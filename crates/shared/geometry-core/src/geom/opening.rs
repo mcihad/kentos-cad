@@ -700,14 +700,6 @@ pub fn jambs(path: &Path, spec: &WallSpec, s0: f64, s1: f64) -> Option<[Vec2; 4]
     ])
 }
 
-fn mul(a: Vec2, k: f64) -> Vec2 {
-    Vec2::new(a.x * k, a.y * k)
-}
-
-fn mid(a: Vec2, b: Vec2) -> Vec2 {
-    Vec2::new((a.x + b.x) / 2.0, (a.y + b.y) / 2.0)
-}
-
 fn rotated(v: Vec2, deg: f64) -> Vec2 {
     let r = deg * kentos_num::PI / 180.0;
     let (c, s) = (cos(r), sin(r));
@@ -743,13 +735,13 @@ pub fn frame_of(place: &[Vec2]) -> Option<Frame> {
     if place.len() != 4 {
         return None;
     }
-    let (m0, m1) = (mid(place[0], place[1]), mid(place[2], place[3]));
+    let (m0, m1) = (place[0].mid(place[1]), place[2].mid(place[3]));
     let d = sub(m1, m0);
     let length = hypot(d.x, d.y);
     if !(length > 0.0) {
         return None;
     }
-    let along = mul(d, 1.0 / length);
+    let along = d.scale(1.0 / length);
     let left = Vec2::new(-along.y, along.x);
     let t = sub(place[0], place[1]);
     Some(Frame {
@@ -845,7 +837,7 @@ fn jambs_centre(place: &[Vec2]) -> Option<Vec2> {
     }
     let w = sub(q, p);
     let t = (w.x * v.y - w.y * v.x) / den;
-    Some(add(p, mul(u, t)))
+    Some(add(p, u.scale(t)))
 }
 
 /// From `a` to `b` round `centre` (the shorter way), or straight.
@@ -872,7 +864,7 @@ fn across_jambs(place: &[Vec2], right: bool, near: f64, far: f64, thickness: f64
     } else {
         (place[0], place[1], place[2], place[3])
     };
-    let at = |f: Vec2, o: Vec2, d: f64| add(f, mul(sub(o, f), d / thickness));
+    let at = |f: Vec2, o: Vec2, d: f64| add(f, sub(o, f).scale(d / thickness));
     [
         at(f0, o0, near),
         at(f0, o0, far),
@@ -1026,7 +1018,7 @@ impl Parts<'_> {
     fn along_start(&self, s: f64, d: f64) -> Vec2 {
         add(
             self.across(self.place[0], self.place[1], d),
-            mul(self.f.along, s),
+            self.f.along.scale(s),
         )
     }
 
@@ -1034,7 +1026,7 @@ impl Parts<'_> {
     fn along_end(&self, s: f64, d: f64) -> Vec2 {
         sub(
             self.across(self.place[2], self.place[3], d),
-            mul(self.f.along, s),
+            self.f.along.scale(s),
         )
     }
 
@@ -1046,9 +1038,9 @@ impl Parts<'_> {
         } else if d == t {
             r
         } else if d == t / 2.0 {
-            mid(l, r)
+            l.mid(r)
         } else {
-            add(l, mul(sub(r, l), if t > 0.0 { d / t } else { 0.0 }))
+            add(l, sub(r, l).scale(if t > 0.0 { d / t } else { 0.0 }))
         }
     }
 
@@ -1072,7 +1064,7 @@ impl Parts<'_> {
         if left {
             self.f.left
         } else {
-            mul(self.f.left, -1.0)
+            self.f.left.scale(-1.0)
         }
     }
 }
@@ -1104,14 +1096,14 @@ fn swing_leaves(p: &Parts, spec: &Spec) -> Vec<Leaf> {
             },
             Leaf {
                 hinge: at1,
-                closed: mul(u, -1.0),
+                closed: u.scale(-1.0),
                 len: p.clear * (1.0 - share),
             },
         ]
     } else if spec.hand_end {
         vec![Leaf {
             hinge: at1,
-            closed: mul(u, -1.0),
+            closed: u.scale(-1.0),
             len: p.clear,
         }]
     } else {
@@ -1126,7 +1118,7 @@ fn swing_leaves(p: &Parts, spec: &Spec) -> Vec<Leaf> {
 /// The turn, degrees, a leaf shut along `closed` makes toward the side it opens to.
 fn turn_of(p: &Parts, spec: &Spec, closed: Vec2) -> f64 {
     let outward = if spec.side_right {
-        mul(p.f.left, -1.0)
+        p.f.left.scale(-1.0)
     } else {
         p.f.left
     };
@@ -1233,22 +1225,22 @@ pub fn symbol_parts(place: &[Vec2], spec: &Spec) -> Vec<(Part, Shape)> {
                 out.push((
                     Part::Leaf,
                     line(
-                        add(m0, mul(p.f.left, k)),
-                        add(m0, add(mul(u, half + lap), mul(p.f.left, k))),
+                        add(m0, p.f.left.scale(k)),
+                        add(m0, add(u.scale(half + lap), p.f.left.scale(k))),
                     ),
                 ));
                 out.push((
                     Part::Leaf,
                     line(
-                        add(m0, add(mul(u, half - lap), mul(p.f.left, -k))),
-                        add(m0, add(mul(u, clear), mul(p.f.left, -k))),
+                        add(m0, add(u.scale(half - lap), p.f.left.scale(-k))),
+                        add(m0, add(u.scale(clear), p.f.left.scale(-k))),
                     ),
                 ));
                 if b.track {
-                    out.push((Part::Track, line(m0, add(m0, mul(u, clear)))));
+                    out.push((Part::Track, line(m0, add(m0, u.scale(clear)))));
                 }
             } else {
-                out.push((Part::Glass, line(m0, add(m0, mul(u, clear)))));
+                out.push((Part::Glass, line(m0, add(m0, u.scale(clear)))));
             }
             let n = f64::from(b.mullions);
             for i in 1..=b.mullions {
@@ -1266,7 +1258,7 @@ pub fn symbol_parts(place: &[Vec2], spec: &Spec) -> Vec<(Part, Shape)> {
                 let (a, c) = (p.along_start(0.0, d), p.along_end(0.0, d));
                 out.push((
                     Part::Sill,
-                    closed_ring(vec![a, c, add(c, mul(o, board)), add(a, mul(o, board))]),
+                    closed_ring(vec![a, c, add(c, o.scale(board)), add(a, o.scale(board))]),
                 ));
             }
         }
@@ -1282,8 +1274,8 @@ pub fn symbol_parts(place: &[Vec2], spec: &Spec) -> Vec<(Part, Shape)> {
                         out.push((
                             Part::Leaf,
                             line(
-                                add(m0, mul(p.f.left, k)),
-                                add(m0, add(mul(u, clear), mul(p.f.left, k))),
+                                add(m0, p.f.left.scale(k)),
+                                add(m0, add(u.scale(clear), p.f.left.scale(k))),
                             ),
                         ));
                     } else {
@@ -1292,19 +1284,19 @@ pub fn symbol_parts(place: &[Vec2], spec: &Spec) -> Vec<(Part, Shape)> {
                         out.push((
                             Part::Leaf,
                             line(
-                                add(m0, mul(p.f.left, k)),
-                                add(m0, add(mul(u, half + lap), mul(p.f.left, k))),
+                                add(m0, p.f.left.scale(k)),
+                                add(m0, add(u.scale(half + lap), p.f.left.scale(k))),
                             ),
                         ));
                         out.push((
                             Part::Leaf,
                             line(
-                                add(m0, add(mul(u, half - lap), mul(p.f.left, -k))),
-                                add(m0, add(mul(u, clear), mul(p.f.left, -k))),
+                                add(m0, add(u.scale(half - lap), p.f.left.scale(-k))),
+                                add(m0, add(u.scale(clear), p.f.left.scale(-k))),
                             ),
                         ));
                         if b.track {
-                            out.push((Part::Track, line(m0, add(m0, mul(u, clear)))));
+                            out.push((Part::Track, line(m0, add(m0, u.scale(clear)))));
                         }
                     }
                 }
@@ -1317,7 +1309,7 @@ pub fn symbol_parts(place: &[Vec2], spec: &Spec) -> Vec<(Part, Shape)> {
                             let rise = if i % 2 == 0 { g.sin } else { -g.sin };
                             let next = add(
                                 at,
-                                add(mul(g.dir, g.width * g.cos), mul(g.out, g.width * rise)),
+                                add(g.dir.scale(g.width * g.cos), g.out.scale(g.width * rise)),
                             );
                             out.push((Part::Leaf, line(at, next)));
                             at = next;
@@ -1325,13 +1317,13 @@ pub fn symbol_parts(place: &[Vec2], spec: &Spec) -> Vec<(Part, Shape)> {
                     }
                 }
                 Operation::Fixed => {
-                    out.push((Part::Leaf, line(m0, add(m0, mul(u, clear)))));
+                    out.push((Part::Leaf, line(m0, add(m0, u.scale(clear)))));
                 }
                 Operation::Swing => {
                     for l in swing_leaves(&p, spec) {
                         let turn = turn_of(&p, spec, l.closed);
                         let open = rotated(l.closed, turn);
-                        let tip = add(l.hinge, mul(open, l.len));
+                        let tip = add(l.hinge, open.scale(l.len));
                         match b.leaf_thickness.filter(|t| *t > 0.0) {
                             // A thick leaf: a band on the side it swung from.
                             Some(t) => {
@@ -1341,8 +1333,8 @@ pub fn symbol_parts(place: &[Vec2], spec: &Spec) -> Vec<(Part, Shape)> {
                                     closed_ring(vec![
                                         l.hinge,
                                         tip,
-                                        add(tip, mul(back, t)),
-                                        add(l.hinge, mul(back, t)),
+                                        add(tip, back.scale(t)),
+                                        add(l.hinge, back.scale(t)),
                                     ]),
                                 ));
                             }
@@ -1392,7 +1384,7 @@ pub fn symbol_parts(place: &[Vec2], spec: &Spec) -> Vec<(Part, Shape)> {
         let (s0, s1) = (fit + fr - w, fit + fr);
         for left in [true, false] {
             let d = if left { 0.0 } else { p.f.thickness };
-            let o = mul(p.out(left), CASING_PROJECTION);
+            let o = p.out(left).scale(CASING_PROJECTION);
             for along_end in [false, true] {
                 let at = |s: f64| {
                     if along_end {
@@ -1550,16 +1542,16 @@ fn multi_slide(p: &Parts, spec: &Spec, window: bool) -> Vec<Shape> {
             p.along_start(a, d + h),
         ]));
         if l.slides {
-            let dir = if l.to_end { u } else { mul(u, -1.0) };
+            let dir = if l.to_end { u } else { u.scale(-1.0) };
             let c = p.along_start(s0 + l.s + w / 2.0, d + sign * sp / 2.0);
             let a = minimum(w / 3.0, 0.3);
             let h = a / 3.0;
-            let tip = add(c, mul(dir, a / 2.0));
-            let tail = sub(c, mul(dir, a / 2.0));
-            let back = sub(tip, mul(dir, h));
+            let tip = add(c, dir.scale(a / 2.0));
+            let tail = sub(c, dir.scale(a / 2.0));
+            let back = sub(tip, dir.scale(h));
             out.push(line(tail, tip));
-            out.push(line(tip, add(back, mul(p.f.left, h / 2.0))));
-            out.push(line(tip, sub(back, mul(p.f.left, h / 2.0))));
+            out.push(line(tip, add(back, p.f.left.scale(h / 2.0))));
+            out.push(line(tip, sub(back, p.f.left.scale(h / 2.0))));
         }
     }
     if spec.build.track {
@@ -1700,7 +1692,7 @@ fn surface_slide(p: &Parts, spec: &Spec) -> Vec<Shape> {
     let o = p.out(left);
     let k = p.f.thickness / 4.0;
     let start = p.fit + p.fr;
-    let on = |s: f64, off: f64| add(p.along_start(s, d), mul(o, off));
+    let on = |s: f64, off: f64| add(p.along_start(s, d), o.scale(off));
     let leaf = closed_ring(vec![
         on(start, k),
         on(start + p.clear, k),
@@ -1747,9 +1739,9 @@ fn fold_groups(p: &Parts, spec: &Spec) -> Vec<FoldGroup> {
         sin: s,
     };
     if spec.build.both_sides {
-        vec![group(at0, u, n / 2), group(at1, mul(u, -1.0), n - n / 2)]
+        vec![group(at0, u, n / 2), group(at1, u.scale(-1.0), n - n / 2)]
     } else if spec.hand_end {
-        vec![group(at1, mul(u, -1.0), n)]
+        vec![group(at1, u.scale(-1.0), n)]
     } else {
         vec![group(at0, u, n)]
     }
@@ -1785,8 +1777,8 @@ pub fn swing_zones(place: &[Vec2], spec: &Spec) -> Vec<Vec<Vec2>> {
                 .into_iter()
                 .filter(|g| g.width > 0.0)
                 .map(|g| {
-                    let along = mul(g.dir, g.width * f64::from(g.panels));
-                    let deep = mul(g.out, g.width);
+                    let along = g.dir.scale(g.width * f64::from(g.panels));
+                    let deep = g.out.scale(g.width);
                     vec![
                         g.hinge,
                         add(g.hinge, along),
@@ -1808,7 +1800,7 @@ pub fn swing_zones(place: &[Vec2], spec: &Spec) -> Vec<Vec<Vec2>> {
             let mut ring = vec![l.hinge];
             for k in 0..=steps {
                 let dir = rotated(l.closed, turn * f64::from(k) / f64::from(steps));
-                ring.push(add(l.hinge, mul(dir, l.len)));
+                ring.push(add(l.hinge, dir.scale(l.len)));
             }
             ring
         })
@@ -1838,7 +1830,7 @@ pub fn door_zones(place: &[Vec2], spec: &Spec) -> Vec<Vec<Vec2>> {
         let o = p.out(left);
         let k = p.f.thickness / 4.0;
         let start = p.fit + p.fr;
-        let on = |s: f64, off: f64| add(p.along_start(s, d), mul(o, off));
+        let on = |s: f64, off: f64| add(p.along_start(s, d), o.scale(off));
         let (a, z) = if spec.hand_end {
             (start, start + 2.0 * p.clear)
         } else {
@@ -1859,7 +1851,7 @@ pub fn use_zone(place: &[Vec2], spec: &Spec) -> Option<Vec<Vec2>> {
     let p = Parts::new(place, spec)?;
     let left = !spec.side_right;
     let d = if left { 0.0 } else { p.f.thickness };
-    let o = mul(p.out(left), depth);
+    let o = p.out(left).scale(depth);
     let (a, c) = (p.along_start(p.fit + p.fr, d), p.along_end(p.fit + p.fr, d));
     Some(vec![a, c, add(c, o), add(a, o)])
 }
@@ -1889,7 +1881,7 @@ pub fn door_approach(
     let jamb = parts.fit + parts.fr;
     let start = parts.along_start(jamb - if spec.hand_end { latch } else { 0.0 }, face);
     let end = parts.along_end(jamb - if spec.hand_end { 0.0 } else { latch }, face);
-    let outward = mul(parts.out(left), depth);
+    let outward = parts.out(left).scale(depth);
     Some([start, end, add(end, outward), add(start, outward)])
 }
 
@@ -1919,10 +1911,10 @@ pub fn read_back(path: &Path, place: &[Vec2], anchor: Anchor, width: f64) -> Opt
     let p = point_at_s(path, s);
     let t = tangent_at_s(path, s);
     let n = Vec2::new(-t.y, t.x);
-    let run = sub(mid(place[2], place[3]), mid(place[0], place[1]));
+    let run = sub(place[2].mid(place[3]), place[0].mid(place[1]));
     let dot = |a: Vec2, b: Vec2| a.x * b.x + a.y * b.y;
-    let left = dot(sub(mid(place[0], place[2]), p), n);
-    let right = dot(sub(mid(place[1], place[3]), p), n);
+    let left = dot(sub(place[0].mid(place[2]), p), n);
+    let right = dot(sub(place[1].mid(place[3]), p), n);
     Some(ReadBack {
         at: at_of_centre(s, anchor, width),
         hand_turned: dot(run, t) < 0.0,

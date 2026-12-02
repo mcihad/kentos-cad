@@ -27,7 +27,7 @@ use kentos_geometry_core::entity::Shape;
 use kentos_geometry_core::geom::arrangement::{Area, Ring};
 use kentos_geometry_core::geom::bulge::bulge_path_outline;
 use kentos_geometry_core::geom::parallel::clean_axis;
-use kentos_geometry_core::geometry::dist;
+use kentos_geometry_core::geometry::{dist, path_length};
 use kentos_geometry_core::ops::areas::areas_of_entity;
 use kentos_geometry_core::ops::parts::one_area;
 use kentos_geometry_core::ops::road::{RoadParts, median_ring, road_junctions, road_parts};
@@ -91,11 +91,6 @@ fn write_roads(input: RoadsEdit, cx: &mut Context<'_>) -> Option<kentos_commands
         input,
     );
     points::written(result, cx)
-}
-
-/// A path's length.
-fn length(pts: &[Vec2]) -> f64 {
-    pts.windows(2).map(|w| dist(w[0], w[1])).sum()
 }
 
 // ── Plan yolu ───────────────────────────────────────────────────────────
@@ -249,7 +244,7 @@ impl PlanRoad {
                 format!(
                     "{kind} eklendi: genişlik {}, eksen {}.",
                     f.length(width),
-                    f.length(length(&axis))
+                    f.length(path_length(&axis, false))
                 ),
             );
         }
@@ -506,7 +501,7 @@ impl Tool for PlanRoad {
                 format!(
                     "{} × {}",
                     format.length(self.width()),
-                    format.length(length(&axis))
+                    format.length(path_length(&axis, false))
                 ),
             ],
         });

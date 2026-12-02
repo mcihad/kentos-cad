@@ -4,6 +4,7 @@
 //! nearest points. A straight segment is a cubic whose controls sit on its
 //! ends, so every segment has one form.
 
+use kentos_linalg::pt2::lerp;
 use kentos_num::{given_or, hypot, maximum, minimum};
 
 use crate::shape::{PathNode, Pt, SubPath};
@@ -103,10 +104,6 @@ pub fn bez_tangent(c: &Cubic, t: f64) -> Pt {
     }
     let l = given_or(hypot(d[0], d[1]), 1.0);
     [d[0] / l, d[1] / l]
-}
-
-fn lerp(a: Pt, b: Pt, t: f64) -> Pt {
-    [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]
 }
 
 /// de Casteljau split at t: the part before and the part after.

@@ -7,14 +7,6 @@
 use kentos_geometry_core::geom::intersect::Edge;
 use kentos_geometry_core::vec2::Vec2;
 
-/// The squared distance, as every rule here takes it.
-#[inline]
-pub fn dist2(a: Vec2, b: Vec2) -> f64 {
-    let dx = a.x - b.x;
-    let dy = a.y - b.y;
-    dx * dx + dy * dy
-}
-
 /// A grid of buckets over a box.
 #[derive(Clone, Debug)]
 pub struct Buckets {
@@ -168,7 +160,7 @@ impl Index {
                         if Some(id) == skip {
                             continue;
                         }
-                        let d2 = dist2(xy[id as usize], q);
+                        let d2 = xy[id as usize].dist2(q);
                         if radius > 0.0 && d2 > r2 {
                             continue;
                         }
@@ -201,7 +193,7 @@ impl Index {
         for j in j0..=j1 {
             for i in i0..=i1 {
                 for &id in self.bucket(i, j) {
-                    let d2 = dist2(xy[id as usize], q);
+                    let d2 = xy[id as usize].dist2(q);
                     if d2 <= r2 {
                         f(id, d2);
                     }
@@ -317,7 +309,7 @@ mod tests {
         let mut all: Vec<(f64, u32)> = xy
             .iter()
             .enumerate()
-            .map(|(i, p)| (dist2(*p, q), i as u32))
+            .map(|(i, p)| (p.dist2(q), i as u32))
             .filter(|&(d2, i)| Some(i) != skip && (radius <= 0.0 || d2 <= radius * radius))
             .collect();
         all.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
@@ -364,7 +356,7 @@ mod tests {
             index.within(&xy, q, r, |id, _| got.push(id));
             got.sort_unstable();
             let want: Vec<u32> = (0..xy.len() as u32)
-                .filter(|&i| dist2(xy[i as usize], q) <= r * r)
+                .filter(|&i| xy[i as usize].dist2(q) <= r * r)
                 .collect();
             assert_eq!(got, want);
         }

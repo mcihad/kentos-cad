@@ -19,6 +19,7 @@ use kentos_geometry_core::geom::intersect::Edge;
 use kentos_geometry_core::geom::opening;
 use kentos_geometry_core::geom::wall as wall_geom;
 use kentos_geometry_core::geometry::point_in_polygon;
+use kentos_geometry_core::vec2::cross_at;
 
 /// How far a zone is shrunk before it is tested, metres: a touch is no clash.
 pub const SLACK: f64 = 0.001;
@@ -100,16 +101,12 @@ fn area(ring: &[V]) -> f64 {
     kentos_geometry_core::geometry::ring_area(ring)
 }
 
-fn cross(o: V, a: V, b: V) -> f64 {
-    (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x)
-}
-
 fn crosses(a: V, b: V, c: V, d: V) -> bool {
     let (d1, d2, d3, d4) = (
-        cross(c, d, a),
-        cross(c, d, b),
-        cross(a, b, c),
-        cross(a, b, d),
+        cross_at(c, d, a),
+        cross_at(c, d, b),
+        cross_at(a, b, c),
+        cross_at(a, b, d),
     );
     ((d1 > 0.0 && d2 < 0.0) || (d1 < 0.0 && d2 > 0.0))
         && ((d3 > 0.0 && d4 < 0.0) || (d3 < 0.0 && d4 > 0.0))

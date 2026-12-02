@@ -12,6 +12,7 @@
 use kentos_geometry_core::geom::arrangement::{Rule, Source};
 use kentos_geometry_core::geom::intersect::Edge;
 use kentos_geometry_core::vec2::Vec2;
+use kentos_linalg::pt2::{cross, sub};
 use kentos_num::{PI, TAU, atan2, cos, hypot, maximum, minimum};
 
 use crate::bezier::{
@@ -81,9 +82,6 @@ struct Poly {
     closed: bool,
 }
 
-fn sub(a: Pt, b: Pt) -> Pt {
-    [a[0] - b[0], a[1] - b[1]]
-}
 fn unit(a: Pt) -> Pt {
     let l = hypot(a[0], a[1]);
     if l > 1e-15 {
@@ -96,9 +94,6 @@ fn unit(a: Pt) -> Pt {
 fn normal(a: Pt, b: Pt) -> Pt {
     let d = unit(sub(b, a));
     [-d[1], d[0]]
-}
-fn cross(a: Pt, b: Pt) -> f64 {
-    a[0] * b[1] - a[1] * b[0]
 }
 
 /// Turns sharper than this (radians) between chords are corners that get the join.

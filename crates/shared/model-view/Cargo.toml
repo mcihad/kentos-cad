@@ -12,6 +12,8 @@ publish.workspace = true
 [dependencies]
 # The numeric base (docs/adr/9403): correctly rounded functions, the same on every platform.
 kentos-num = { path = "../num" }
+# The one linear algebra base (docs/adr/9406): the section caps' vectors.
+kentos-linalg = { path = "../linalg" }
 kentos-scene3d = { path = "../scene3d" }
 # The shared ear-clipper for a section's caps (docs/adr/8131); pure as this core.
 kentos-geometry-core = { path = "../geometry-core" }

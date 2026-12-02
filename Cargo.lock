@@ -3389,6 +3389,7 @@ dependencies = [
  "kentos-codec",
  "kentos-contracts",
  "kentos-geometry-core",
+ "kentos-linalg",
  "kentos-num",
  "kentos-zip",
  "libm",
@@ -3477,6 +3478,7 @@ dependencies = [
  "kentos-contracts",
  "kentos-digital-project",
  "kentos-geometry-core",
+ "kentos-linalg",
  "kentos-model-view",
  "kentos-num",
  "kentos-road",
@@ -3759,6 +3761,7 @@ name = "kentos-model-view"
 version = "0.1.0"
 dependencies = [
  "kentos-geometry-core",
+ "kentos-linalg",
  "kentos-num",
  "kentos-scene3d",
 ]
@@ -3825,6 +3828,7 @@ dependencies = [
  "kentos-contracts",
  "kentos-domain",
  "kentos-geometry-core",
+ "kentos-linalg",
  "kentos-native-application",
  "kentos-num",
  "kentos-scene-query",

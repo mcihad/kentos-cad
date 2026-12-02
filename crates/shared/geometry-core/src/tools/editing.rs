@@ -18,7 +18,6 @@ use crate::ops::edges::entity_edges;
 use crate::ops::path::{path_of, point_at_s, tangent_at_s};
 use crate::ops::vertex::nearest_segment;
 use crate::text::Font;
-use crate::tools::point_input::midpoint;
 use crate::vec2::Vec2;
 use crate::vec2::dot;
 use kentos_num::{
@@ -159,10 +158,7 @@ pub fn shapes_middle(shapes: &[Shape], font: Font) -> Option<Vec2> {
     if is_empty_bounds(&b) {
         return None;
     }
-    Some(midpoint(
-        Vec2::new(b.min_x, b.min_y),
-        Vec2::new(b.max_x, b.max_y),
-    ))
+    Some(Vec2::new(b.min_x, b.min_y).mid(Vec2::new(b.max_x, b.max_y)))
 }
 
 /// The copies' affines of an array, in the order its copies are written

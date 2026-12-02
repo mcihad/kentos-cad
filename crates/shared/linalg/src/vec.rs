@@ -75,6 +75,13 @@ impl Vec2 {
         Vec2::new(self.x + (o.x - self.x) * t, self.y + (o.y - self.y) * t)
     }
 
+    /// The midpoint with `o`: `(self + o) / 2`, component by component, the sum rounded first. It is symmetric; a sum
+    /// past the largest double overflows to infinity.
+    #[inline]
+    pub fn mid(self, o: Vec2) -> Vec2 {
+        Vec2::new((self.x + o.x) / 2.0, (self.y + o.y) / 2.0)
+    }
+
     /// The length, correctly rounded (`kentos_num::hypot`).
     #[inline]
     pub fn len(self) -> f64 {
@@ -318,6 +325,14 @@ pub fn cross(a: Vec2, b: Vec2) -> f64 {
 #[inline]
 pub fn dist(a: Vec2, b: Vec2) -> f64 {
     a.dist(b)
+}
+
+/// The cross product of `a − o` and `b − o`: twice the signed area of the triangle `o, a, b`, positive when it turns
+/// left (counter-clockwise). A rounded value: near nought its sign is the rounding's, so a decision that must hold
+/// there takes an exact predicate instead.
+#[inline]
+pub fn cross_at(o: Vec2, a: Vec2, b: Vec2) -> f64 {
+    (a - o).cross(b - o)
 }
 
 /// [`dist`] for any point type that gives its `[x, y]` (the contracts' `Vec2` too, docs/adr/9401 §9): the crates that

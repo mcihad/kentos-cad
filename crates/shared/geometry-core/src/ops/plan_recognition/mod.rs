@@ -31,9 +31,7 @@ use crate::Vec2;
 use crate::vec2::cross;
 use crate::vec2::dot;
 use crate::vec2::sub;
-use kentos_num::{
-    atan2, cos, hypot, maximum, maximum_of, minimum, round_half_away, round_half_up, sin,
-};
+use kentos_num::{atan2, cos, maximum, maximum_of, minimum, round_half_away, round_half_up, sin};
 
 #[cfg(test)]
 mod tests;
@@ -183,10 +181,6 @@ pub struct Recognized {
     pub used: Vec<usize>,
 }
 
-fn length(v: Vec2) -> f64 {
-    hypot(v.x, v.y)
-}
-
 /// A number to the nanometre, a half away from zero (the value's rule, docs/adr/9403 §1): a plan's coordinates are
 /// drawn to the millimetre and their sums carry nothing finer.
 fn clean(x: f64) -> f64 {
@@ -314,7 +308,7 @@ fn classes(segments: &[Segment], o: &Options) -> Vec<(Frame, Vec<usize>)> {
     let mut items: Vec<(f64, usize)> = segments
         .iter()
         .enumerate()
-        .filter(|(_, s)| s.role == Role::Wall && length(sub(s.b, s.a)) > o.tol)
+        .filter(|(_, s)| s.role == Role::Wall && sub(s.b, s.a).len() > o.tol)
         .map(|(i, s)| {
             let mut th = atan2(s.b.y - s.a.y, s.b.x - s.a.x);
             if th < 0.0 {
@@ -348,7 +342,7 @@ fn classes(segments: &[Segment], o: &Options) -> Vec<(Frame, Vec<usize>)> {
     let frame_of = |i: usize| {
         let s = &segments[i];
         let d = sub(s.b, s.a);
-        let l = length(d);
+        let l = d.len();
         let mut u = Vec2::new(d.x / l, d.y / l);
         if u.x < -1e-12 || (u.x.abs() <= 1e-12 && u.y < 0.0) {
             u = Vec2::new(-u.x, -u.y);
@@ -359,8 +353,8 @@ fn classes(segments: &[Segment], o: &Options) -> Vec<(Frame, Vec<usize>)> {
         let mut longest = g[0];
         for &i in &g {
             let (l, m) = (
-                length(sub(segments[i].b, segments[i].a)),
-                length(sub(segments[longest].b, segments[longest].a)),
+                sub(segments[i].b, segments[i].a).len(),
+                sub(segments[longest].b, segments[longest].a).len(),
             );
             if l > m || (l == m && i < longest) {
                 longest = i;
@@ -797,7 +791,7 @@ impl Plan<'_> {
         let parallel = sin(o.angle * PI / 180.0);
         let along = |s: &Segment| {
             let dv = sub(s.b, s.a);
-            let l = length(dv);
+            let l = dv.len();
             let (ta, tb) = (f.t(s.a), f.t(s.b));
             let rho = (f.rho(s.a) + f.rho(s.b)) / 2.0;
             (l > o.tol && (dot(dv, f.n) / l).abs() <= parallel).then_some((
@@ -911,7 +905,7 @@ impl Plan<'_> {
                 return false;
             }
             let d = sub(s.b, s.a);
-            let l = length(d);
+            let l = d.len();
             if l <= o.tol || (dot(d, f.n) / l).abs() > parallel {
                 return false;
             }
@@ -1241,7 +1235,7 @@ fn taken(
         }
     }
     let inside = |boxes: &[Region], a: Vec2, b: Vec2| {
-        let l = length(sub(b, a));
+        let l = sub(b, a).len();
         let parts: Vec<(f64, f64)> = boxes
             .iter()
             .filter_map(|(f, bx)| clip(f, a, b, *bx))

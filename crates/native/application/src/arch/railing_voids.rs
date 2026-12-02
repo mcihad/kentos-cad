@@ -10,6 +10,7 @@
 use kentos_commands::{Entity, RAILING_GAP, SlabFields, SpacePart, SpaceRing};
 use kentos_domain::Document;
 use kentos_geometry_core::Vec2 as V;
+use kentos_geometry_core::geometry::path_length;
 
 /// A line and whether it closes.
 pub type Piece = (Vec<V>, bool);
@@ -138,12 +139,6 @@ pub fn cut_run(run: &[V], closed: bool, cuts: &[(V, V)]) -> Vec<Piece> {
     pieces.into_iter().map(|p| (p, false)).collect()
 }
 
-fn length(line: &[V]) -> f64 {
-    line.windows(2)
-        .map(|w| kentos_num::hypot(w[1].x - w[0].x, w[1].y - w[0].y))
-        .sum()
-}
-
 /// The sides of `slab`'s void `hole` a railing guards, the slab on `level`: its free sides, open where a stair from the
 /// storey below arrives, no stretch under 0.10 m; each counter-clockwise round the void (the void to its left). None for
 /// a void with arcs (its sides are drawn by hand).
@@ -177,7 +172,7 @@ pub fn void_sides(
             pts.pop();
         }
         for (piece, shut) in cut_run(&pts, closed, &cuts) {
-            if shut || length(&piece) >= RAILING_GAP {
+            if shut || path_length(&piece, false) >= RAILING_GAP {
                 out.push((piece, shut));
             }
         }

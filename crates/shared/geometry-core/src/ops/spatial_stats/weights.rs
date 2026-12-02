@@ -4,7 +4,7 @@
 //! the largest nearest-neighbour distance, so every place has a neighbour.
 
 use super::MOST_PAIRS;
-use super::kdtree::{KdTree, dist2};
+use super::kdtree::KdTree;
 use super::nearest::nearest_distances;
 use crate::vec2::Vec2;
 use kentos_num::maximum;
@@ -104,7 +104,7 @@ pub fn neighbours(
                     .iter()
                     .map(|&j| {
                         let w = if concept == Concept::Inverse && j as usize != i {
-                            1.0 / maximum(dist2(p, pts[j as usize]).sqrt(), 1.0)
+                            1.0 / maximum(p.dist2(pts[j as usize]).sqrt(), 1.0)
                         } else {
                             1.0
                         };

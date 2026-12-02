@@ -15,6 +15,7 @@
 //! soft edges. A fill's triangles cover with anti-aliased edges where the GPU
 //! samples a pixel's centre.
 
+use kentos_linalg::pt2;
 use tiny_skia::{FillRule, Mask, PathBuilder, Pixmap, Transform};
 
 use crate::batches::{BatchKind, StyledBatch, StyledLayer};
@@ -1019,10 +1020,6 @@ fn pattern(st: &Style, p: [f64; 2], k: f64, dpr: f64) -> V4 {
 
 // ── Shapes (`shapes.wgsl`) ────────────────────────────────────────────────
 
-fn length(p: [f64; 2]) -> f64 {
-    kentos_num::hypot(p[0], p[1])
-}
-
 fn m_box(p: [f64; 2], b: [f64; 2]) -> f64 {
     (p[0].abs() - b[0]).max(p[1].abs() - b[1])
 }
@@ -1031,12 +1028,12 @@ fn sd_seg(p: [f64; 2], a: [f64; 2], b: [f64; 2]) -> f64 {
     let pa = [p[0] - a[0], p[1] - a[1]];
     let ba = [b[0] - a[0], b[1] - a[1]];
     let h = clamp01((pa[0] * ba[0] + pa[1] * ba[1]) / (ba[0] * ba[0] + ba[1] * ba[1]));
-    length([pa[0] - ba[0] * h, pa[1] - ba[1] * h])
+    pt2::len([pa[0] - ba[0] * h, pa[1] - ba[1] * h])
 }
 
 fn m_rhombus(q: [f64; 2], b: [f64; 2]) -> f64 {
     let p = [q[0].abs(), q[1].abs()];
-    (p[0] * b[1] + p[1] * b[0] - b[0] * b[1]) / length(b)
+    (p[0] * b[1] + p[1] * b[0] - b[0] * b[1]) / pt2::len(b)
 }
 
 fn m_ngon(p: [f64; 2], a: f64, n: f64, a0: f64) -> f64 {
@@ -1046,7 +1043,7 @@ fn m_ngon(p: [f64; 2], a: f64, n: f64, a0: f64) -> f64 {
     let s = std::f64::consts::TAU / n;
     let mut t = kentos_num::atan2(p[1], p[0]) - a0;
     t -= s * (t / s + 0.5).floor();
-    length(p) * kentos_num::cos(t) - a
+    pt2::len(p) * kentos_num::cos(t) - a
 }
 
 fn sd_star(q: [f64; 2], r: f64, rf: f64) -> f64 {
@@ -1062,7 +1059,7 @@ fn sd_star(q: [f64; 2], r: f64, rf: f64) -> f64 {
     let ba = [rf * -k1[1], rf * k1[0] - 1.0];
     let h = ((p[0] * ba[0] + p[1] * ba[1]) / (ba[0] * ba[0] + ba[1] * ba[1])).clamp(0.0, r);
     let s = p[1] * ba[0] - p[0] * ba[1];
-    length([p[0] - ba[0] * h, p[1] - ba[1] * h])
+    pt2::len([p[0] - ba[0] * h, p[1] - ba[1] * h])
         * if s > 0.0 {
             1.0
         } else if s < 0.0 {
@@ -1085,23 +1082,23 @@ fn sd_gear(p: [f64; 2], r: f64, n: f64, depth: f64) -> f64 {
     ];
     let hw = 0.25 * a * (rb + 0.5 * (r - rb));
     let x0 = rb - 0.5 * (r - rb);
-    (length(p) - rb).min(m_box([q[0] - 0.5 * (x0 + r), q[1]], [0.5 * (r - x0), hw]))
+    (pt2::len(p) - rb).min(m_box([q[0] - 0.5 * (x0 + r), q[1]], [0.5 * (r - x0), hw]))
 }
 
 fn sd_arc(q: [f64; 2], r: f64, ap: f64) -> f64 {
     let p = [q[0].abs(), q[1]];
     let sc = [kentos_num::sin(ap), kentos_num::cos(ap)];
     if sc[1] * p[0] > sc[0] * p[1] {
-        return length([p[0] - sc[0] * r, p[1] - sc[1] * r]);
+        return pt2::len([p[0] - sc[0] * r, p[1] - sc[1] * r]);
     }
-    (length(p) - r).abs()
+    (pt2::len(p) - r).abs()
 }
 
 /// `shapeBase`; `sp`: hole (share of the radius), teeth, opening (radians), tooth depth.
 fn shape_base(s: u32, p: [f64; 2], hs: [f64; 2], sp: V4) -> f64 {
     let r = hs[0].min(hs[1]);
     match s {
-        0 | 1 => length(p) - r,
+        0 | 1 => pt2::len(p) - r,
         2 => m_box(p, [r, r]),
         3 => m_box(p, hs),
         4 => m_rhombus(p, hs),
@@ -1130,10 +1127,10 @@ fn shape_base(s: u32, p: [f64; 2], hs: [f64; 2], sp: V4) -> f64 {
         15 => {
             sd_seg(p, [-hs[0], hs[1]], [hs[0], 0.0]).min(sd_seg(p, [hs[0], 0.0], [-hs[0], -hs[1]]))
         }
-        16 => (length(p) - r).max(-p[1]),
+        16 => (pt2::len(p) - r).max(-p[1]),
         18 => sd_gear(p, r, sp[1].max(3.0), sp[3]),
         19 => sd_arc(p, r, (sp[2] * 0.5).min(std::f64::consts::PI)),
-        _ => (length(p) - r).max((-p[0]).max(-p[1])),
+        _ => (pt2::len(p) - r).max((-p[0]).max(-p[1])),
     }
 }
 
@@ -1145,7 +1142,7 @@ fn is_open(s: u32) -> bool {
 fn shape_dist(s: u32, p: [f64; 2], hs: [f64; 2], sp: V4) -> f64 {
     let mut d = shape_base(s, p, hs, sp);
     if sp[0] > 0.0 && !is_open(s) {
-        d = d.max(sp[0] * hs[0].min(hs[1]) - length(p));
+        d = d.max(sp[0] * hs[0].min(hs[1]) - pt2::len(p));
     }
     d
 }
@@ -1194,7 +1191,7 @@ fn shape_color(
         col = mix(pre(stroke, sa), col);
     }
     if shape == 1 && stroke[3] > 0.0 {
-        let dt = clamp01((1.2 * dpr).max(hs[0] * 0.16) + 0.5 - length(q));
+        let dt = clamp01((1.2 * dpr).max(hs[0] * 0.16) + 0.5 - pt2::len(q));
         col = mix(pre(stroke, dt), col);
     }
     col

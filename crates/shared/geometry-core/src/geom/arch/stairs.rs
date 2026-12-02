@@ -76,7 +76,7 @@ pub fn stair_band(pts: &[Vec2], spec: &StairSpec) -> Shape {
     let half = spec.width / 2.0;
     let side = |s: f64, k: f64| {
         let (p, d) = walk.point(s);
-        let n = left(d);
+        let n = d.perp();
         Vec2::new(p.x + n.x * half * k, p.y + n.y * half * k)
     };
     let l = walk.length();
@@ -107,7 +107,7 @@ pub(super) fn arc_railings(
         let k = if on_left { 1.0 } else { -1.0 };
         let at = |s: f64| {
             let (p, d) = walk.point(s);
-            let n = left(d);
+            let n = d.perp();
             Vec2::new(p.x + n.x * off * k, p.y + n.y * off * k)
         };
         let arc = |s0: f64, s1: f64| {
@@ -158,7 +158,7 @@ pub(super) fn railing_split(
     }
     let off = kentos_num::maximum(half - RAILING_INSET, 0.0) * if left { 1.0 } else { -1.0 };
     let (p, d) = walk.point(s);
-    let n = self::left(d);
+    let n = d.perp();
     let at = Vec2::new(p.x + n.x * off, p.y + n.y * off);
     let mut before: Vec<Vec2> = Vec::new();
     let mut after = vec![at];
@@ -281,8 +281,8 @@ pub fn band(pts: &[Vec2], half: f64) -> Vec<Vec2> {
             .map(|i| {
                 let p = pts[i];
                 let (a, b) = (
-                    left(dirs[i.saturating_sub(1).min(n - 2)]),
-                    left(dirs[i.min(n - 2)]),
+                    dirs[i.saturating_sub(1).min(n - 2)].perp(),
+                    dirs[i.min(n - 2)].perp(),
                 );
                 let m = if i == 0 || i == n - 1 {
                     if i == 0 { b } else { a }
@@ -308,7 +308,7 @@ pub fn band(pts: &[Vec2], half: f64) -> Vec<Vec2> {
 /// A line across the band at arc length `s`.
 pub(super) fn across(walk: &Walk, s: f64, half: f64) -> Shape {
     let (p, d) = walk.point(s);
-    let n = left(d);
+    let n = d.perp();
     line(
         Vec2::new(p.x + n.x * half, p.y + n.y * half),
         Vec2::new(p.x - n.x * half, p.y - n.y * half),
@@ -446,7 +446,7 @@ pub(super) fn winder_inner(
     let s0 = t.corner - t.reach;
     let (p0, d0) = walk.point(s0);
     let k = if t.left { 1.0 } else { -1.0 };
-    let n0 = left(d0);
+    let n0 = d0.perp();
     let foot = Vec2::new(p0.x + n0.x * half * k, p0.y + n0.y * half * k);
     let u = arc_on(&side, t.k - 1, foot) + (s - s0) - winder_lost(t, s);
     Some((u, point_on(&side, u)))
@@ -458,7 +458,7 @@ pub(super) fn winder_inner(
 pub fn riser_ends(walk: &Walk, spec: &StairSpec, s: f64) -> (Vec2, Vec2) {
     let half = spec.width / 2.0;
     let (p, d) = walk.point(s);
-    let n = left(d);
+    let n = d.perp();
     let square = (
         Vec2::new(p.x + n.x * half, p.y + n.y * half),
         Vec2::new(p.x - n.x * half, p.y - n.y * half),
@@ -777,7 +777,7 @@ pub(super) fn stair_upper_pieces_at(
     let t = kentos_num::minimum(s + spec.tread, total);
     let side = |at: f64, k: f64| {
         let (p, d) = walk.point(at);
-        let n = left(d);
+        let n = d.perp();
         Vec2::new(p.x + n.x * half * k, p.y + n.y * half * k)
     };
     match walk.arc {
@@ -1018,7 +1018,7 @@ pub(super) fn stair_pieces_at(
                 continue;
             }
             let (p, d) = walk.point(mid);
-            let n = left(d);
+            let n = d.perp();
             let at = Vec2::new(p.x + n.x * half / 2.0, p.y + n.y * half / 2.0);
             out.push(piece(text(
                 at,
@@ -1245,7 +1245,7 @@ pub(super) fn ramp_pieces_at(
         }
         if let Some((a, b)) = longest {
             let (p, d) = walk.point((a + b) / 2.0);
-            let n = left(d);
+            let n = d.perp();
             // Inside the band when it fits there, else beside it (docs/adr/8011): at 1:200 a 1.2 m ramp's band is no
             // wider than its words, which sat on its edge.
             let off = if 1.7 * h <= half {

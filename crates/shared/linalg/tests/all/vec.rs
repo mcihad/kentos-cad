@@ -3,6 +3,7 @@
 //! tolerance.
 
 use kentos_linalg::vec::{self, Vec2, Vec3};
+use kentos_linalg::{pt2, pt3};
 use kentos_num::tol::{self, Tolerance};
 use serde_json::Value;
 
@@ -34,41 +35,67 @@ fn three(v: Vec3) -> Got {
     Got::Many(vec![v.x, v.y, v.z])
 }
 
-/// The plane's answers. The free functions and the operators are asked too: each must be the method's double.
+/// The plane's answers. The free functions, the operators and the arrays' functions (`pt2`) are asked too: each must
+/// be the method's double.
 fn plane(op: &str, a: Vec2, b: Option<Vec2>, s: &Value) -> Got {
     let b = || b.expect("second vector");
+    let (pa, pb) = (<[f64; 2]>::from(a), || <[f64; 2]>::from(b()));
     match op {
         "add" => {
             assert!(same_bits2(vec::add(a, b()), a + b()));
+            assert!(same_bits2(pt2::add(pa, pb()).into(), a + b()));
             two(a + b())
         }
         "sub" => {
             let d = a - b();
             assert!(same_bits2(vec::sub(a, b()), d));
+            assert!(same_bits2(pt2::sub(pa, pb()).into(), d));
             two(d)
         }
         "neg" => two(-a),
         "scale" => {
             let k = number(s);
             assert!(same_bits2(a * k, a.scale(k)));
+            assert!(same_bits2(pt2::scale(pa, k).into(), a.scale(k)));
             two(a.scale(k))
         }
         "dot" => {
-            assert_eq!(vec::dot(a, b()).to_bits(), a.dot(b()).to_bits());
+            assert!(same_bit(vec::dot(a, b()), a.dot(b())));
+            assert!(same_bit(pt2::dot(pa, pb()), a.dot(b())));
             Got::One(a.dot(b()))
         }
         "cross" => {
-            assert_eq!(vec::cross(a, b()).to_bits(), a.cross(b()).to_bits());
+            assert!(same_bit(vec::cross(a, b()), a.cross(b())));
+            assert!(same_bit(pt2::cross(pa, pb()), a.cross(b())));
             Got::One(a.cross(b()))
         }
         "perp" => two(a.perp()),
-        "lerp" => two(a.lerp(b(), number(s))),
-        "len" => Got::One(a.len()),
+        "lerp" => {
+            let t = number(s);
+            assert!(same_bits2(pt2::lerp(pa, pb(), t).into(), a.lerp(b(), t)));
+            two(a.lerp(b(), t))
+        }
+        "mid" => {
+            let m = a.mid(b());
+            assert!(same_bits2(b().mid(a), m), "the midpoint is symmetric");
+            two(m)
+        }
+        "cross_at" => {
+            let c = numbers(s);
+            let got = vec::cross_at(a, b(), Vec2::new(c[0], c[1]));
+            assert!(same_bit(pt2::cross_at(pa, pb(), [c[0], c[1]]), got));
+            Got::One(got)
+        }
+        "len" => {
+            assert!(same_bit(pt2::len(pa), a.len()));
+            Got::One(a.len())
+        }
         "len2" => Got::One(a.len2()),
         "dist" => {
             let d = a.dist(b());
-            assert_eq!(vec::dist(a, b()).to_bits(), d.to_bits());
-            assert_eq!(vec::dist_xy(a, b()).to_bits(), d.to_bits());
+            assert!(same_bit(vec::dist(a, b()), d));
+            assert!(same_bit(vec::dist_xy(a, b()), d));
+            assert!(same_bit(pt2::dist(pa, pb()), d));
             Got::One(d)
         }
         "dist2" => Got::One(a.dist2(b())),
@@ -80,19 +107,34 @@ fn plane(op: &str, a: Vec2, b: Option<Vec2>, s: &Value) -> Got {
     }
 }
 
+/// Space's answers; the arrays' functions (`pt3`) must give the method's double.
 fn space(op: &str, a: Vec3, b: Option<Vec3>, s: &Value) -> Got {
     let b = || b.expect("second vector");
+    let (pa, pb) = (<[f64; 3]>::from(a), || <[f64; 3]>::from(b()));
     match op {
-        "add" => three(a + b()),
-        "sub" => three(a - b()),
+        "add" => {
+            assert!(same_bits3(pt3::add(pa, pb()).into(), a + b()));
+            three(a + b())
+        }
+        "sub" => {
+            assert!(same_bits3(pt3::sub(pa, pb()).into(), a - b()));
+            three(a - b())
+        }
         "neg" => three(-a),
         "scale" => {
             let k = number(s);
             assert!(same_bits3(a * k, a.scale(k)));
+            assert!(same_bits3(pt3::scale(pa, k).into(), a.scale(k)));
             three(a.scale(k))
         }
-        "dot" => Got::One(a.dot(b())),
-        "cross" => three(a.cross(b())),
+        "dot" => {
+            assert!(same_bit(pt3::dot(pa, pb()), a.dot(b())));
+            Got::One(a.dot(b()))
+        }
+        "cross" => {
+            assert!(same_bits3(pt3::cross(pa, pb()).into(), a.cross(b())));
+            three(a.cross(b()))
+        }
         "lerp" => three(a.lerp(b(), number(s))),
         "len" => Got::One(a.len()),
         "len2" => Got::One(a.len2()),
@@ -106,9 +148,13 @@ fn space(op: &str, a: Vec3, b: Option<Vec3>, s: &Value) -> Got {
     }
 }
 
+/// The same double: the same bits, or both NaN (a NaN's payload is the hardware's).
+fn same_bit(x: f64, y: f64) -> bool {
+    x.to_bits() == y.to_bits() || (x.is_nan() && y.is_nan())
+}
+
 fn same_bits2(a: Vec2, b: Vec2) -> bool {
-    let eq = |x: f64, y: f64| x.to_bits() == y.to_bits() || (x.is_nan() && y.is_nan());
-    eq(a.x, b.x) && eq(a.y, b.y)
+    same_bit(a.x, b.x) && same_bit(a.y, b.y)
 }
 
 fn same_bits3(a: Vec3, b: Vec3) -> bool {

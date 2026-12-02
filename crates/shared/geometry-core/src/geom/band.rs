@@ -32,11 +32,6 @@ fn edge_count(n: usize, closed: bool) -> usize {
     if closed { n } else { n.saturating_sub(1) }
 }
 
-/// The left of a travel direction.
-fn left(t: Vec2) -> Vec2 {
-    Vec2::new(-t.y, t.x)
-}
-
 fn ccw(mut ring: Vec<Vec2>) -> Vec<Vec2> {
     if signed_area(&ring) < 0.0 {
         ring.reverse();
@@ -71,7 +66,7 @@ fn strip(a: Vec2, b: Vec2, bulge: f64, h0: f64, h1: f64) -> Option<Vec<Vec2>> {
     }
     let Some(arc) = bulge_arc(a, b, bulge) else {
         let t = segment_tangent(a, b, 0.0, false);
-        let n = left(t);
+        let n = t.perp();
         return Some(ccw(vec![
             Vec2::new(a.x - n.x * h0, a.y - n.y * h0),
             Vec2::new(b.x - n.x * h1, b.y - n.y * h1),
@@ -108,7 +103,7 @@ fn wedge(v: Vec2, tin: Vec2, hin: f64, tout: Vec2, hout: f64) -> Option<Vec<Vec2
     }
     // A left turn opens its right side.
     let side = if cross > 0.0 { -1.0 } else { 1.0 };
-    let (nin, nout) = (left(tin), left(tout));
+    let (nin, nout) = (tin.perp(), tout.perp());
     let p1 = Vec2::new(v.x + nin.x * hin * side, v.y + nin.y * hin * side);
     let p2 = Vec2::new(v.x + nout.x * hout * side, v.y + nout.y * hout * side);
     // The mitre: p1 on along `tin`, p2 back along `tout`.

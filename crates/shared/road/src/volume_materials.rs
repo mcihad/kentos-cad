@@ -16,6 +16,7 @@
 use crate::stockpile::{keep, moments, oriented, signed_area};
 use crate::surface::Region;
 use crate::volume::{Ground, Triangle};
+use kentos_linalg::pt2::cross_at;
 
 type P = [f64; 2];
 
@@ -59,10 +60,6 @@ fn inside(poly: &[P], t: [P; 3]) -> Vec<P> {
         }
     }
     out
-}
-
-fn turn(a: P, b: P, c: P) -> f64 {
-    (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
 }
 
 /// Each zone's part of the difference of `comparison` over `base`, in the zones' order.
@@ -118,7 +115,7 @@ pub fn measure(comparison: &[Triangle], base: &[Triangle], zones: &[Region]) -> 
             let m = &mut out[k];
             for i in 1..piece.len().saturating_sub(1) {
                 let (a, b, c) = (at(0), at(i), at(i + 1));
-                let det = turn(a.0, b.0, c.0);
+                let det = cross_at(a.0, b.0, c.0);
                 if det <= 0.0 {
                     continue;
                 }
@@ -171,7 +168,7 @@ pub fn overlap(a: &Region, b: &Region) -> f64 {
     for ring in &rb {
         for i in 1..ring.len().saturating_sub(1) {
             let (p, q, r) = (ring[0], ring[i], ring[i + 1]);
-            let s = turn(p, q, r);
+            let s = cross_at(p, q, r);
             if s == 0.0 {
                 continue;
             }

@@ -29,10 +29,6 @@ pub const TIE: f64 = kentos_num::tol::SAME_PLACE.metres();
 /// Two directions this near are parallel: the sine of 0.001°.
 pub const PARALLEL: f64 = 1.745_329_251_994_33e-5;
 
-fn left(u: Vec2) -> Vec2 {
-    Vec2::new(-u.y, u.x)
-}
-
 fn along(p: Vec2, d: Vec2, t: f64) -> Vec2 {
     Vec2::new(p.x + d.x * t, p.y + d.y * t)
 }
@@ -113,7 +109,7 @@ fn frame(walls: &[WallIn<'_>], w: usize, k: usize) -> Result<(Vec2, Vec2, Vec2, 
     })?;
     let l = dist(a, b);
     let u = Vec2::new((b.x - a.x) / l, (b.y - a.y) / l);
-    Ok((a, u, left(u), l))
+    Ok((a, u, u.perp(), l))
 }
 
 /// A gap on one side of an edge.
@@ -176,7 +172,7 @@ pub fn gaps(walls: &[WallIn<'_>], w: usize, k: usize) -> Result<[Option<Gap>; 2]
             }
             // Its faces as offsets to the edge's left: its left face is to its own left, which is the edge's left
             // when they run the same way.
-            let sgn = if dot(left(v), n) > 0.0 { 1.0 } else { -1.0 };
+            let sgn = if dot(v.perp(), n) > 0.0 { 1.0 } else { -1.0 };
             let sd = dot(sub(c, a), n);
             let olf = left_face(other.spec);
             let f_left = sd + sgn * olf;
@@ -294,7 +290,7 @@ pub(crate) fn host_at(walls: &[WallIn<'_>], w: usize, p: Vec2) -> Option<Vec2> {
             };
             let Some(v) = unit(c, d) else { continue };
             let t = dot(sub(p, c), v);
-            let o = dot(sub(p, c), left(v));
+            let o = dot(sub(p, c), v.perp());
             if t >= -JOIN_TOLERANCE
                 && t <= dist(c, d) + JOIN_TOLERANCE
                 && o >= rf - JOIN_TOLERANCE

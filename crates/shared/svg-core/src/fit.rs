@@ -3,26 +3,12 @@
 //! Newton re-parameterisation, and a split at the worst point when one curve is not enough. Straight runs stay lines
 //! and sharp turns stay corners. Simplify, stroke to path and offsets use it.
 
+use kentos_linalg::pt2::{add, dot, len, scale, sub};
 use kentos_num::{PI, cos, given_or, hypot, maximum, minimum};
 
 use crate::bezier::{Cubic, bez, bez_deriv, bez_deriv2};
 use crate::shape::{PathNode, Pt, SubPath};
 
-fn sub(a: Pt, b: Pt) -> Pt {
-    [a[0] - b[0], a[1] - b[1]]
-}
-fn add(a: Pt, b: Pt) -> Pt {
-    [a[0] + b[0], a[1] + b[1]]
-}
-fn mul(a: Pt, k: f64) -> Pt {
-    [a[0] * k, a[1] * k]
-}
-fn dot(a: Pt, b: Pt) -> f64 {
-    a[0] * b[0] + a[1] * b[1]
-}
-fn len(a: Pt) -> f64 {
-    hypot(a[0], a[1])
-}
 fn unit(a: Pt) -> Pt {
     let l = len(a);
     if l > 1e-15 {
@@ -72,12 +58,12 @@ fn generate(d: &[Pt], first: usize, last: usize, u: &[f64], t1: Pt, t2: Pt) -> C
         let b1 = 3.0 * t * s * s;
         let b2 = 3.0 * t * t * s;
         let b3 = t * t * t;
-        let a1 = mul(t1, b1);
-        let a2 = mul(t2, b2);
+        let a1 = scale(t1, b1);
+        let a2 = scale(t2, b2);
         c00 += dot(a1, a1);
         c01 += dot(a1, a2);
         c11 += dot(a2, a2);
-        let tmp = sub(d[first + i], add(mul(p0, b0 + b1), mul(p3, b2 + b3)));
+        let tmp = sub(d[first + i], add(scale(p0, b0 + b1), scale(p3, b2 + b3)));
         x0 += dot(a1, tmp);
         x1 += dot(a2, tmp);
     }
@@ -99,7 +85,12 @@ fn generate(d: &[Pt], first: usize, last: usize, u: &[f64], t1: Pt, t2: Pt) -> C
         alpha1 = seg_len / 3.0;
         alpha2 = alpha1;
     }
-    [p0, add(p0, mul(t1, alpha1)), add(p3, mul(t2, alpha2)), p3]
+    [
+        p0,
+        add(p0, scale(t1, alpha1)),
+        add(p3, scale(t2, alpha2)),
+        p3,
+    ]
 }
 
 fn max_error(d: &[Pt], first: usize, last: usize, c: &Cubic, u: &[f64]) -> (f64, usize) {
@@ -149,8 +140,8 @@ fn fit_range(
         let dist = len(sub(d[last], d[first])) / 3.0;
         out.push([
             d[first],
-            add(d[first], mul(t1, dist)),
-            add(d[last], mul(t2, dist)),
+            add(d[first], scale(t1, dist)),
+            add(d[last], scale(t2, dist)),
             d[last],
         ]);
         return;

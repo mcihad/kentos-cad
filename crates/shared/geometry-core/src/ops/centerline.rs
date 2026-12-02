@@ -60,10 +60,6 @@ impl crate::api::json::ToJson for Centerline {
     }
 }
 
-fn mid(p: Vec2, q: Vec2) -> Vec2 {
-    Vec2::new((p.x + q.x) / 2.0, (p.y + q.y) / 2.0)
-}
-
 /// The edge's start and end.
 fn ends_of(e: &Edge) -> (Vec2, Vec2) {
     match *e {
@@ -117,12 +113,12 @@ fn matched(a: &[Edge], b: &[Edge]) -> Option<(Vec<Vec2>, Vec<f64>)> {
     }
     let mut pts = Vec::with_capacity(a.len() + 1);
     for (ea, eb) in a.iter().zip(b) {
-        pts.push(mid(ends_of(ea).0, ends_of(eb).0));
+        pts.push(ends_of(ea).0.mid(ends_of(eb).0));
     }
     let (Some(la), Some(lb)) = (a.last(), b.last()) else {
         return None;
     };
-    pts.push(mid(ends_of(la).1, ends_of(lb).1));
+    pts.push(ends_of(la).1.mid(ends_of(lb).1));
     Some((pts, bulges))
 }
 
@@ -183,7 +179,7 @@ pub fn centerline(a: &Shape, b: &Shape, step: f64) -> Result<Centerline, String>
     }
     let pts = kept
         .into_iter()
-        .map(|t| mid(wa.frame(t * la).0, wb.frame(t * lb).0))
+        .map(|t| wa.frame(t * la).0.mid(wb.frame(t * lb).0))
         .collect();
     Ok(Centerline {
         method: Method::Sampled,

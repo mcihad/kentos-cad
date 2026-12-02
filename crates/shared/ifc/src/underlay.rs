@@ -15,6 +15,7 @@
 
 use crate::crs::Crs;
 use crate::math::hypot;
+use kentos_linalg::pt3::{cross, sub};
 
 /// How the file is placed in the project.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -214,18 +215,6 @@ pub struct PlanLine {
 const CREASE: f64 = 0.94;
 /// The grid corners are matched on to find which triangles share an edge, metres: a picture's join, not a measure.
 const JOIN: f64 = 1e-5;
-
-fn sub(a: [f64; 3], b: [f64; 3]) -> [f64; 3] {
-    [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
-}
-
-fn cross(a: [f64; 3], b: [f64; 3]) -> [f64; 3] {
-    [
-        a[1] * b[2] - a[2] * b[1],
-        a[2] * b[0] - a[0] * b[2],
-        a[0] * b[1] - a[1] * b[0],
-    ]
-}
 
 fn unit3(v: [f64; 3]) -> Option<[f64; 3]> {
     let r = hypot(hypot(v[0], v[1]), v[2]);

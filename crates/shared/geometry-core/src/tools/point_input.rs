@@ -141,11 +141,6 @@ pub fn constrain_cursor(
     }
 }
 
-/// İki nokta ortası.
-pub fn midpoint(a: Vec2, b: Vec2) -> Vec2 {
-    Vec2::new((a.x + b.x) / 2.0, (a.y + b.y) / 2.0)
-}
-
 /// Hat üzerinde nokta by ratio: `num/den` of the way from A to B.
 pub fn along_ratio(a: Vec2, b: Vec2, num: f64, den: f64) -> Option<Vec2> {
     along_line(a, b, (dist(a, b) * num) / den)
@@ -206,7 +201,7 @@ pub(crate) static OPS: &[Op] = &[
                             tol: f64| {
         constrain_cursor(from, world, exact, ortho, polar_step, tol)
     }),
-    op!("midpoint", |a: Vec2, b: Vec2| midpoint(a, b)),
+    op!("midpoint", |a: Vec2, b: Vec2| a.mid(b)),
     op!("alongRatio", |a: Vec2, b: Vec2, num: f64, den: f64| {
         along_ratio(a, b, num, den)
     }),

@@ -33,10 +33,6 @@ pub struct Adopted {
     pub walls: Vec<usize>,
 }
 
-fn len(a: Vec2) -> f64 {
-    kentos_num::hypot(a.x, a.y)
-}
-
 /// The covered stretches of side `a → b` (lengths along it from `a`), and the walls that cover it.
 fn covered(
     a: Vec2,
@@ -44,7 +40,7 @@ fn covered(
     reference: Reference,
     walls: &[WallIn<'_>],
 ) -> (Vec<(f64, f64)>, Vec<usize>) {
-    let l = len(sub(b, a));
+    let l = sub(b, a).len();
     let u = Vec2::new((b.x - a.x) / l, (b.y - a.y) / l);
     let n = Vec2::new(-u.y, u.x);
     let mut out = Vec::new();
@@ -66,7 +62,7 @@ fn covered(
                 continue;
             }
             let (c, d) = (w.pts[e], w.pts[(e + 1) % w.pts.len()]);
-            let le = len(sub(d, c));
+            let le = sub(d, c).len();
             if le <= 0.0 {
                 continue;
             }
@@ -137,7 +133,7 @@ pub fn adopt(ring: &[Vec2], reference: Reference, walls: &[WallIn<'_>]) -> Adopt
     let mut adopted: Vec<usize> = Vec::new();
     for k in 0..m {
         let (a, b) = (ring[k], ring[(k + 1) % m]);
-        let l = len(sub(b, a));
+        let l = sub(b, a).len();
         start[k + 1] = start[k] + l;
         if l <= 0.0 {
             continue;

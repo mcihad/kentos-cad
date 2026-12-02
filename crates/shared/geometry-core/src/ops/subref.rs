@@ -245,7 +245,7 @@ fn column_edge(shape: &Shape, index: usize) -> Option<(Vec2, Vec2)> {
 fn on_edge(a: Vec2, b: Vec2, k: f64, t: f64) -> Vec2 {
     match edge_arc(a, b, k) {
         Some((c, r, a0, sw)) => point_on_circle(c, r, a0 + t * sw),
-        None => lerp(a, b, t),
+        None => a.lerp(b, t),
     }
 }
 
@@ -272,13 +272,13 @@ pub fn point(e: &Entity, place: Place) -> Option<Vec2> {
     }
     match (&e.shape, place) {
         // Stable jamb roles, independent of the leaf/frame/swing symbol.
-        (Shape::Opening { place, .. }, Place::Start) => Some(lerp(place[0], place[1], 0.5)),
-        (Shape::Opening { place, .. }, Place::End) => Some(lerp(place[2], place[3], 0.5)),
-        (Shape::Opening { place, .. }, Place::Center) => Some(lerp(
-            lerp(place[0], place[1], 0.5),
-            lerp(place[2], place[3], 0.5),
-            0.5,
-        )),
+        (Shape::Opening { place, .. }, Place::Start) => Some(place[0].lerp(place[1], 0.5)),
+        (Shape::Opening { place, .. }, Place::End) => Some(place[2].lerp(place[3], 0.5)),
+        (Shape::Opening { place, .. }, Place::Center) => Some(
+            place[0]
+                .lerp(place[1], 0.5)
+                .lerp(place[2].lerp(place[3], 0.5), 0.5),
+        ),
         (
             Shape::Opening { place, .. },
             Place::Vertex {
@@ -458,7 +458,7 @@ pub fn point(e: &Entity, place: Place) -> Option<Vec2> {
             },
         ) => {
             let (a, b) = column_edge(&e.shape, index)?;
-            Some(lerp(a, b, 0.5))
+            Some(a.lerp(b, 0.5))
         }
         (
             Shape::Column { .. },
@@ -473,7 +473,7 @@ pub fn point(e: &Entity, place: Place) -> Option<Vec2> {
                 return None;
             }
             let (a, b) = column_edge(&e.shape, index)?;
-            Some(lerp(a, b, t))
+            Some(a.lerp(b, t))
         }
         (Shape::Column { .. }, _) => None,
         (_, Place::Vertex { part, ring, index }) => {
@@ -886,10 +886,6 @@ fn edge_arc(a: Vec2, b: Vec2, bulge: f64) -> Option<(Vec2, f64, f64, f64)> {
     bulge_arc(a, b, bulge).map(|g| (g.c, g.r, g.a0, g.sweep))
 }
 
-fn lerp(a: Vec2, b: Vec2, t: f64) -> Vec2 {
-    Vec2::new(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t)
-}
-
 /// The analytic arc of one addressed path edge; none for a straight or missing edge.
 pub fn arc_edge_of(
     shape: &Shape,
@@ -939,7 +935,7 @@ fn along_point(shape: &Shape, part: usize, ring: usize, index: usize, t: f64) ->
     }
     let whole = part == 0 && ring == 0 && index == 0;
     match shape {
-        Shape::Line { a, b } => whole.then(|| lerp(*a, *b, t)),
+        Shape::Line { a, b } => whole.then(|| a.lerp(*b, t)),
         Shape::Arc { c, r, a0, a1 } => {
             whole.then(|| point_on_circle(*c, *r, a0 + t * sweep(*a0, *a1)))
         }
@@ -969,7 +965,7 @@ fn along_point(shape: &Shape, part: usize, ring: usize, index: usize, t: f64) ->
             let (a, b, k) = edge_of(shape, part, ring, index)?;
             Some(match edge_arc(a, b, k) {
                 Some((c, r, a0, sw)) => point_on_circle(c, r, a0 + t * sw),
-                None => lerp(a, b, t),
+                None => a.lerp(b, t),
             })
         }
     }
@@ -992,7 +988,7 @@ fn t_on_segment(a: Vec2, b: Vec2, at: Vec2) -> Option<f64> {
         return None;
     }
     let t = clamp01(((at.x - a.x) * dx + (at.y - a.y) * dy) / ll);
-    let q = lerp(a, b, t);
+    let q = a.lerp(b, t);
     (hypot(q.x - at.x, q.y - at.y) <= near_enough(at)).then_some(t)
 }
 

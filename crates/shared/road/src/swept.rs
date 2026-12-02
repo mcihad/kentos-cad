@@ -13,6 +13,8 @@
 //!   of its front axle (a trailer's from its kingpin), placed at every sample.
 //! - **Clearance:** the least distance from a body's edges to an obstacle segment at any sample; zero where they meet.
 
+use kentos_linalg::pt2::{len, sub};
+
 /// A towed unit behind the tractor's kingpin.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Trailer {
@@ -75,23 +77,15 @@ pub struct Swept {
     pub step: f64,
 }
 
-fn sub(a: [f64; 2], b: [f64; 2]) -> [f64; 2] {
-    [a[0] - b[0], a[1] - b[1]]
-}
-
-fn norm(a: [f64; 2]) -> f64 {
-    kentos_num::hypot(a[0], a[1])
-}
-
 fn unit(a: [f64; 2]) -> [f64; 2] {
-    let n = norm(a);
+    let n = len(a);
     [a[0] / n, a[1] / n]
 }
 
 /// The follower `r` of a leader moving straight from `f` to `g` on a bar of length `l` (exact tractrix).
 fn follow(r: [f64; 2], f: [f64; 2], g: [f64; 2], l: f64) -> [f64; 2] {
     let d = sub(g, f);
-    let s = norm(d);
+    let s = len(d);
     if s == 0.0 {
         return r;
     }
@@ -180,7 +174,7 @@ pub fn resample(path: &[[f64; 2]], step: f64) -> Vec<(f64, [f64; 2])> {
     let mut out = vec![(0.0, path[0])];
     let mut at = 0.0;
     for w in path.windows(2) {
-        let len = norm(sub(w[1], w[0]));
+        let len = len(sub(w[1], w[0]));
         if len == 0.0 {
             continue;
         }
@@ -317,7 +311,7 @@ pub fn drive(vehicle: &Vehicle, path: &[[f64; 2]], step: f64) -> Result<Swept, S
     let mut along = vec![-reach, 0.0];
     for w in places.windows(2) {
         let last = along.last().copied().unwrap_or(0.0);
-        along.push(last + norm(sub(w[1], w[0])));
+        along.push(last + len(sub(w[1], w[0])));
     }
     let off =
         |p: [f64; 2], d: f64| distance_near(&line, &along, d - 2.0 * reach - step, d + step, p);

@@ -5,7 +5,7 @@
 
 use std::collections::VecDeque;
 
-use super::kdtree::{KdTree, dist2};
+use super::kdtree::KdTree;
 use super::stability::{Notes, Stability, stability_result, stable_clusters};
 use super::weights::too_many;
 use super::{MOST_PAIRS, Number, ObjectCopy, Placed, StatsRun, pair, unplaced_note};
@@ -180,7 +180,7 @@ fn nearest_center(p: Vec2, centers: &[Vec2]) -> usize {
     let mut best = 0;
     let mut bd = f64::INFINITY;
     for (c, &q) in centers.iter().enumerate() {
-        let d = dist2(p, q);
+        let d = p.dist2(q);
         if d < bd {
             bd = d;
             best = c;
@@ -202,7 +202,7 @@ pub fn k_means_labels(pts: &[Vec2], k: usize) -> (Vec<u32>, usize, bool) {
     let mean = Vec2::new(mx / nf, my / nf);
     let first = nearest_center(mean, pts);
     let mut centers = vec![pts[first]];
-    let mut least: Vec<f64> = pts.iter().map(|&p| dist2(p, pts[first])).collect();
+    let mut least: Vec<f64> = pts.iter().map(|&p| p.dist2(pts[first])).collect();
     while centers.len() < k {
         let mut far = 0;
         for i in 1..n {
@@ -213,7 +213,7 @@ pub fn k_means_labels(pts: &[Vec2], k: usize) -> (Vec<u32>, usize, bool) {
         let c = pts[far];
         centers.push(c);
         for (i, &p) in pts.iter().enumerate() {
-            let d = dist2(p, c);
+            let d = p.dist2(c);
             if d < least[i] {
                 least[i] = d;
             }

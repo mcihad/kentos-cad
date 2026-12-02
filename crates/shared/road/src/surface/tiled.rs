@@ -17,6 +17,7 @@
 //! halo doubles again and the merge is made anew; when every tile already saw every point, the surface is made whole.
 //! Breaklines, boundaries and voids are not tiled here.
 
+use kentos_linalg::pt2::cross_at;
 use std::collections::HashMap;
 
 use kentos_geometry_core::Vec2;
@@ -46,10 +47,6 @@ pub struct Tiled {
     pub merges: usize,
 }
 
-fn cross(o: [f64; 2], a: [f64; 2], b: [f64; 2]) -> f64 {
-    (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
-}
-
 /// The hull's ring (counter-clockwise), its area and how many of the corners are on it (its vertices and those on its
 /// edges).
 fn hull(points: &[[f64; 2]]) -> (Vec<[f64; 2]>, f64, usize) {
@@ -61,14 +58,18 @@ fn hull(points: &[[f64; 2]]) -> (Vec<[f64; 2]>, f64, usize) {
     }
     let mut lower: Vec<[f64; 2]> = Vec::new();
     for q in &p {
-        while lower.len() >= 2 && cross(lower[lower.len() - 2], lower[lower.len() - 1], *q) <= 0.0 {
+        while lower.len() >= 2
+            && cross_at(lower[lower.len() - 2], lower[lower.len() - 1], *q) <= 0.0
+        {
             lower.pop();
         }
         lower.push(*q);
     }
     let mut upper: Vec<[f64; 2]> = Vec::new();
     for q in p.iter().rev() {
-        while upper.len() >= 2 && cross(upper[upper.len() - 2], upper[upper.len() - 1], *q) <= 0.0 {
+        while upper.len() >= 2
+            && cross_at(upper[upper.len() - 2], upper[upper.len() - 1], *q) <= 0.0
+        {
             upper.pop();
         }
         upper.push(*q);
@@ -86,7 +87,7 @@ fn hull(points: &[[f64; 2]]) -> (Vec<[f64; 2]>, f64, usize) {
         .filter(|q| {
             (0..n).any(|i| {
                 let (a, b) = (ring[i], ring[(i + 1) % n]);
-                cross(a, b, **q) == 0.0
+                cross_at(a, b, **q) == 0.0
                     && q[0] >= a[0].min(b[0])
                     && q[0] <= a[0].max(b[0])
                     && q[1] >= a[1].min(b[1])
@@ -135,7 +136,7 @@ fn area_in(poly: &[[f64; 2]], b: &Box2) -> f64 {
 /// A triangle's circumcircle: centre and radius; none when it has no area.
 fn circle(t: &[[f64; 3]; 3]) -> Option<([f64; 2], f64)> {
     let (a, b, c) = ([t[0][0], t[0][1]], [t[1][0], t[1][1]], [t[2][0], t[2][1]]);
-    let d = 2.0 * cross(a, b, c);
+    let d = 2.0 * cross_at(a, b, c);
     if d == 0.0 {
         return None;
     }
@@ -442,7 +443,7 @@ pub fn build_tiled(
         }
         let area: f64 = triangles
             .iter()
-            .map(|t| cross([t[0][0], t[0][1]], [t[1][0], t[1][1]], [t[2][0], t[2][1]]) / 2.0)
+            .map(|t| cross_at([t[0][0], t[0][1]], [t[1][0], t[1][1]], [t[2][0], t[2][1]]) / 2.0)
             .sum();
         let held =
             triangles.len() == want && (area - hull_area).abs() <= 1e-9 * hull_area.abs().max(1.0);

@@ -77,10 +77,6 @@ pub struct DimensionLayout {
 
 crate::json_struct!(out DimensionLayout { lines, d1, d2, text_at => "textAt", rotation, value, unit, prefix, pick, handle, fills, ext });
 
-fn add(p: Vec2, v: Vec2, k: f64) -> Vec2 {
-    Vec2::new(p.x + v.x * k, p.y + v.y * k)
-}
-
 /// Oblique (45°) ticks centred on a point of a line running along u.
 fn tick(lines: &mut Vec<[Vec2; 2]>, p: Vec2, u: Vec2, size: f64) {
     let t = Vec2::new(
@@ -102,7 +98,7 @@ fn text_along(mid: Vec2, u: Vec2, lift: f64) -> (Vec2, f64) {
         rotation += if rotation > 0.0 { -180.0 } else { 180.0 };
         side = -1.0; // flipped reading direction: "above" is the other normal
     }
-    (add(mid, Vec2::new(-u.y, u.x), side * lift), rotation)
+    (mid + Vec2::new(-u.y, u.x) * (side * lift), rotation)
 }
 
 /// How far a dimension's value's baseline is over its line (docs/adr/0183
@@ -134,9 +130,9 @@ fn end_mark(
     size: f64,
 ) {
     let n = Vec2::new(-into.y, into.x);
-    let base = add(p, into, size);
-    let left = add(base, n, size / 6.0);
-    let right = add(base, n, -size / 6.0);
+    let base = p + into * size;
+    let left = base + n * (size / 6.0);
+    let right = base + n * (-size / 6.0);
     match look.arrow {
         None => tick(lines, p, u, size),
         Some(Arrow::Closed) => fills.push(vec![p, left, right]),
@@ -175,10 +171,6 @@ fn value_width(d: &DimensionGeom, value: f64) -> f64 {
     0.6 * d.height * (digits + affixes) as f64
 }
 
-fn neg(v: Vec2) -> Vec2 {
-    Vec2::new(-v.x, -v.y)
-}
-
 /// The fills as the layout keeps them: none for none.
 fn fills_of(fills: Vec<Vec<Vec2>>) -> Option<Vec<Vec<Vec2>>> {
     (!fills.is_empty()).then_some(fills)
@@ -200,7 +192,7 @@ fn extension(
     }
     let v = Vec2::new((to.x - from.x) / l, (to.y - from.y) / l);
     exts.push(lines.len());
-    lines.push([add(from, v, gap), add(to, v, ext)]);
+    lines.push([from + v * gap, to + v * ext]);
 }
 
 pub fn layout_dimension(d: &DimensionGeom) -> Option<DimensionLayout> {
@@ -214,7 +206,7 @@ fn finish(d: &DimensionGeom, l: &mut DimensionLayout) {
     if let Some((along, across)) = d.look.shift() {
         let t = l.rotation * PI / 180.0;
         let u = Vec2::new(cos(t), sin(t));
-        l.text_at = add(add(l.text_at, u, along), Vec2::new(-u.y, u.x), across);
+        l.text_at = l.text_at + u * along + Vec2::new(-u.y, u.x) * across;
     }
     let straight = matches!(d.style.as_deref(), None | Some("aligned" | "linear"));
     if !straight || d.look.breaks().is_empty() {
@@ -273,12 +265,12 @@ fn cut_segment(seg: [Vec2; 2], cuts: &[Vec2], half: f64) -> Vec<[Vec2; 2]> {
     let mut from = 0.0;
     for (g0, g1) in gaps {
         if g0 > from {
-            out.push([add(a, u, from), add(a, u, minimum(g0, len))]);
+            out.push([a + u * from, a + u * minimum(g0, len)]);
         }
         from = maximum(from, g1);
     }
     if from < len {
-        out.push([add(a, u, from), b]);
+        out.push([a + u * from, b]);
     }
     out
 }
@@ -367,12 +359,8 @@ fn straight(d: &DimensionGeom, u: Vec2, offset: f64) -> Option<DimensionLayout> 
     if value < 1e-9 {
         return None;
     }
-    let d1 = add(d.a, n, offset);
-    let d2 = add(
-        d.b,
-        n,
-        offset + dot(n, Vec2::new(d.a.x - d.b.x, d.a.y - d.b.y)),
-    );
+    let d1 = d.a + n * offset;
+    let d2 = d.b + n * (offset + dot(n, Vec2::new(d.a.x - d.b.x, d.a.y - d.b.y)));
     let (h, look) = (d.height, &d.look);
     let gap = look.ext_offset() * h;
     let mut lines = Vec::new();
@@ -394,14 +382,14 @@ fn straight(d: &DimensionGeom, u: Vec2, offset: f64) -> Option<DimensionLayout> 
         _ => false,
     };
     let (text_at, rotation) = if outside {
-        lines.push([add(d1, along, -2.0 * size), d1]);
-        lines.push([d2, add(d2, along, 2.0 * size + width)]);
-        end_mark(&mut lines, &mut fills, look, d1, along, neg(along), size);
+        lines.push([d1 + along * (-2.0 * size), d1]);
+        lines.push([d2, d2 + along * (2.0 * size + width)]);
+        end_mark(&mut lines, &mut fills, look, d1, along, -along, size);
         end_mark(&mut lines, &mut fills, look, d2, along, along, size);
-        text_along(add(d2, along, 2.0 * size + width / 2.0), along, lift(d))
+        text_along(d2 + along * (2.0 * size + width / 2.0), along, lift(d))
     } else {
         end_mark(&mut lines, &mut fills, look, d1, along, along, size);
-        end_mark(&mut lines, &mut fills, look, d2, along, neg(along), size);
+        end_mark(&mut lines, &mut fills, look, d2, along, -along, size);
         text_along(mid, along, lift(d))
     };
     Some(DimensionLayout {
@@ -473,7 +461,7 @@ fn angular(d: &DimensionGeom) -> Option<DimensionLayout> {
         size,
     );
     let end = tangent(t0 + sweep);
-    end_mark(&mut lines, &mut fills, look, d2, end, neg(end), size);
+    end_mark(&mut lines, &mut fills, look, d2, end, -end, size);
     let tm = t0 + sweep / 2.0;
     let mid = at(tm);
     let (text_at, rotation) = text_along(mid, tangent(tm), lift(d));
@@ -506,13 +494,13 @@ fn radial(d: &DimensionGeom, diameter: bool) -> Option<DimensionLayout> {
     }
     let u = Vec2::new((d.b.x - c.x) / r, (d.b.y - c.y) / r);
     let leader = maximum(0.0, d.offset);
-    let end = add(d.b, u, leader);
-    let start = if diameter { add(c, u, -r) } else { c };
+    let end = d.b + u * leader;
+    let start = if diameter { c + u * (-r) } else { c };
     let mut lines = vec![[start, end]];
     let mut fills = Vec::new();
     let size = d.look.arrow_size() * d.height;
     // The arrowheads on the circle, their bodies inside it.
-    end_mark(&mut lines, &mut fills, &d.look, d.b, u, neg(u), size);
+    end_mark(&mut lines, &mut fills, &d.look, d.b, u, -u, size);
     if diameter {
         end_mark(&mut lines, &mut fills, &d.look, start, u, u, size);
     }

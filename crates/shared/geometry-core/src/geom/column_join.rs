@@ -173,10 +173,6 @@ fn crossings(a: Vec2, b: Vec2, ring: &[Vec2], out: &mut Vec<f64>) {
     }
 }
 
-fn lerp(a: Vec2, b: Vec2, t: f64) -> Vec2 {
-    Vec2::new(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t)
-}
-
 /// The parts of the path `pts` (closed: back to its first point) whose points are not taken by `inside`, split where
 /// `cross` says its edges cross the takers' outlines; none when no part of it is taken.
 fn parts_outside(
@@ -203,8 +199,8 @@ fn parts_outside(
         ts.dedup_by(|x, y| (*x - *y).abs() <= EPS);
         for t in ts.windows(2) {
             let (t0, t1) = (t[0], t[1]);
-            let (p0, p1) = (lerp(a, b, t0), lerp(a, b, t1));
-            if inside(lerp(a, b, (t0 + t1) / 2.0)) {
+            let (p0, p1) = (a.lerp(b, t0), a.lerp(b, t1));
+            if inside(a.lerp(b, (t0 + t1) / 2.0)) {
                 taken = true;
                 if cur.len() >= 2 {
                     parts.push(std::mem::take(&mut cur));

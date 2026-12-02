@@ -19,6 +19,7 @@ use kentos_geometry_core::geom::{
     intersect::{Edge, intersect_edges},
     region, wall,
 };
+use kentos_geometry_core::vec2::{cross, dot, sub};
 
 use crate::document::Document;
 use crate::history::Op;
@@ -65,15 +66,6 @@ fn parts_box(parts: &[SpacePart]) -> Box4 {
     b
 }
 
-fn sub(a: V, b: V) -> V {
-    V::new(a.x - b.x, a.y - b.y)
-}
-fn cross(a: V, b: V) -> f64 {
-    a.x * b.y - a.y * b.x
-}
-fn dot(a: V, b: V) -> f64 {
-    a.x * b.x + a.y * b.y
-}
 fn add_scaled(a: V, b: V, s: f64) -> V {
     V::new(a.x + b.x * s, a.y + b.y * s)
 }

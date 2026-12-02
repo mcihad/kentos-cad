@@ -9,7 +9,7 @@
 //! region's edge (docs/adr/0639 §2).
 
 use super::inference::{self, GENERATOR, Profile, RULE, TIE, folded_p, moments, sim_z};
-use super::kdtree::{KdTree, dist2};
+use super::kdtree::KdTree;
 use super::{Number, Pattern, Placed, StatsRun, Table, p_value, place, text, unplaced_note};
 use crate::entity::Shape;
 use crate::geom::arrangement::Area;
@@ -204,7 +204,7 @@ pub fn nearest_distances(pts: &[crate::vec2::Vec2]) -> Vec<f64> {
         .map(|(i, &p)| {
             tree.nearest(p, 1, Some(i as u32))
                 .first()
-                .map_or(f64::NAN, |&(_, j)| dist2(p, pts[j as usize]).sqrt())
+                .map_or(f64::NAN, |&(_, j)| p.dist2(pts[j as usize]).sqrt())
         })
         .collect()
 }

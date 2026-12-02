@@ -17,6 +17,8 @@
 pub mod affine;
 pub mod dense;
 pub mod mat;
+pub mod pt2;
+pub mod pt3;
 pub mod small;
 pub mod sparse;
 pub mod vec;

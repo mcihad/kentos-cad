@@ -7,6 +7,8 @@
 //! A mesh is a view of a body (CLAUDE.md §23.3): what this finds is a body passing into another as the meshes show it;
 //! its size is the boxes' overlap, never a measured volume.
 
+use kentos_linalg::pt3::{cross, dot, sub};
+
 /// One body: its owner (the caller's index), its corners and triangles.
 #[derive(Clone, Copy, Debug)]
 pub struct Body<'a> {
@@ -58,22 +60,6 @@ fn overlap(a: &[f64; 6], b: &[f64; 6], tolerance: f64) -> Option<[f64; 6]> {
         a[5].min(b[5]),
     ];
     (0..3).all(|i| o[i + 3] - o[i] > tolerance).then_some(o)
-}
-
-fn sub(a: [f64; 3], b: [f64; 3]) -> [f64; 3] {
-    [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
-}
-
-fn cross(a: [f64; 3], b: [f64; 3]) -> [f64; 3] {
-    [
-        a[1] * b[2] - a[2] * b[1],
-        a[2] * b[0] - a[0] * b[2],
-        a[0] * b[1] - a[1] * b[0],
-    ]
-}
-
-fn dot(a: [f64; 3], b: [f64; 3]) -> f64 {
-    a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
 }
 
 fn unit(v: [f64; 3]) -> Option<[f64; 3]> {

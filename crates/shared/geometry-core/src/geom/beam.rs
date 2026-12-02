@@ -47,10 +47,6 @@ fn unit(v: Vec2) -> Vec2 {
     }
 }
 
-fn left(d: Vec2) -> Vec2 {
-    Vec2::new(-d.y, d.x)
-}
-
 /// The line `d` to the left of the axis, mitred at its turns: a band's side, a wall's middle (docs/adr/8173).
 pub fn side(pts: &[Vec2], d: f64) -> Vec<Vec2> {
     let n = pts.len();
@@ -61,8 +57,8 @@ pub fn side(pts: &[Vec2], d: f64) -> Vec<Vec2> {
     (0..n)
         .map(|i| {
             let (a, b) = (
-                left(dirs[i.saturating_sub(1).min(n - 2)]),
-                left(dirs[i.min(n - 2)]),
+                dirs[i.saturating_sub(1).min(n - 2)].perp(),
+                dirs[i.min(n - 2)].perp(),
             );
             let m = if i == 0 {
                 b

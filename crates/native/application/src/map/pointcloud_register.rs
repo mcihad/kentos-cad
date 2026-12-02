@@ -13,6 +13,7 @@
 //! is on its cloud's edge and those whose two normals lie further apart than an angle (docs/adr/2700). The shared cases
 //! are `fixtures/commands/v1/cad.pointclouds.register.json`.
 
+use kentos_linalg::pt3::{cross, dot, sub};
 use std::collections::{BTreeMap, HashMap};
 
 use kentos_commands::{
@@ -35,22 +36,6 @@ const FIELD: &str = "Ad";
 const MOST_WORST: usize = 20;
 
 type P = [f64; 3];
-
-fn sub(a: P, b: P) -> P {
-    [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
-}
-
-fn dot(a: P, b: P) -> f64 {
-    a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
-}
-
-fn cross(a: P, b: P) -> P {
-    [
-        a[1] * b[2] - a[2] * b[1],
-        a[2] * b[0] - a[0] * b[2],
-        a[0] * b[1] - a[1] * b[0],
-    ]
-}
 
 /// A uniform grid over points for exact nearest searches.
 struct Grid<'a> {

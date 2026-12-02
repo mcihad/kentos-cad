@@ -40,10 +40,6 @@ pub const CROSSING: f64 = 0.5;
 /// Two arcs' lines whose centres are this near are concentric (as Kaydır's gaps), metres.
 pub const CONCENTRIC: f64 = kentos_num::tol::TOUCH.metres();
 
-fn left(u: Vec2) -> Vec2 {
-    Vec2::new(-u.y, u.x)
-}
-
 /// Which line of a wall's edge.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum LineKind {
@@ -116,7 +112,7 @@ fn together(a: &Line, b: &Line) -> bool {
 fn offset(a: &Line, b: &Line) -> f64 {
     match (a.round, b.round) {
         (Some(x), Some(y)) => (x.r - y.r) * x.turn,
-        _ => dot(left(a.dir), sub(b.at, a.at)),
+        _ => dot(a.dir.perp(), sub(b.at, a.at)),
     }
 }
 
@@ -124,7 +120,7 @@ fn offset(a: &Line, b: &Line) -> f64 {
 fn along(a: &Line, b: &Line) -> f64 {
     match (a.round, b.round) {
         (Some(x), Some(y)) => x.turn * y.turn,
-        _ => dot(left(a.dir), left(b.dir)),
+        _ => dot(a.dir.perp(), b.dir.perp()),
     }
 }
 
@@ -186,7 +182,7 @@ pub fn measure(bond: &Bond) -> Option<f64> {
             (Item::Line(a), Item::Line(b)) => together(&a, &b).then(|| offset(&a, &b)),
             (Item::Jamb(_), Item::Line(l)) if l.round.is_some() => None,
             (Item::Jamb(j), Item::Line(l)) => {
-                let n = left(l.dir);
+                let n = l.dir.perp();
                 (dot(n, j.dir).abs() >= CROSSING).then(|| dot(n, sub(j.at, l.at)))
             }
             (Item::Jamb(a), Item::Jamb(b)) => Some(dot(a.dir, sub(b.at, a.at))),
@@ -287,13 +283,13 @@ fn rows(vars: usize, bonds: &[Bond]) -> Result<Vec<Row>, (usize, Why)> {
                         return Err((k, Why::Crossing));
                     }
                     (Item::Jamb(j), Item::Line(l)) => {
-                        let n = left(l.dir);
+                        let n = l.dir.perp();
                         if dot(n, j.dir).abs() < CROSSING {
                             return Err((k, Why::Crossing));
                         }
                         row.coef[j.var] += dot(n, j.dir);
                         if let Some(h) = j.host {
-                            row.coef[h] += dot(n, left(j.dir));
+                            row.coef[h] += dot(n, j.dir.perp());
                         }
                         row.coef[l.var] -= 1.0;
                         row.rhs = sigma * value - dot(n, sub(j.at, l.at));

@@ -22,6 +22,7 @@
 //!
 //! A route is the drawing's measure, not an approval.
 
+use kentos_geometry_core::geometry::path_length;
 use std::cmp::Ordering;
 use std::collections::{BTreeMap, BTreeSet, BinaryHeap};
 
@@ -287,10 +288,6 @@ fn distance_to_segment(p: V, a: V, b: V) -> f64 {
     kentos_num::hypot(p.x - a.x - t * dx, p.y - a.y - t * dy)
 }
 
-fn dist(a: V, b: V) -> f64 {
-    kentos_num::hypot(a.x - b.x, a.y - b.y)
-}
-
 /// A room's net outline: its inner faces found again from its seed, else its own.
 pub fn net_parts(search: &mut SpaceSearch<'_>, s: &SpaceFields) -> Vec<SpacePart> {
     if s.method != SpaceMethod::Net && s.seed.is_some() {
@@ -317,7 +314,7 @@ fn rings_of(parts: &[SpacePart]) -> Vec<Vec<V>> {
                 true,
                 kentos_geometry_core::geom::curve_outline::CURVE_TOL,
             );
-            if ring.len() > 1 && dist(ring[0], ring[ring.len() - 1]) < 1e-9 {
+            if ring.len() > 1 && ring[0].dist(ring[ring.len() - 1]) < 1e-9 {
                 ring.pop();
             }
             if ring.len() >= 3 {
@@ -434,7 +431,7 @@ fn best(g: &Graph, room: &Room, room_nodes: &[usize], d: &[f64], p: V) -> Option
     let ways: Vec<(usize, f64)> = room_nodes
         .iter()
         .filter(|&&k| d[k].is_finite() && room.sees(p, g.at[k]))
-        .map(|&k| (k, dist(p, g.at[k]) + d[k]))
+        .map(|&k| (k, p.dist(g.at[k]) + d[k]))
         .collect();
     nearest(ways, |w| w.1)
 }
@@ -451,10 +448,6 @@ fn chain(first: usize, next: &[Option<usize>]) -> Vec<usize> {
         }
     }
     out
-}
-
-fn length(path: &[V]) -> f64 {
-    path.windows(2).map(|w| dist(w[0], w[1])).sum()
 }
 
 /// The storeys' escape routes (docs/adr/8035).
@@ -546,7 +539,7 @@ pub fn escape(doc: &Document) -> Escape {
             let na = ra.map(|r| g.node(a, r));
             let nb = rb.map(|r| g.node(b, r));
             if let (Some(x), Some(y)) = (na, nb) {
-                g.join(x, y, dist(a, b));
+                g.join(x, y, a.dist(b));
             }
             (na, nb)
         };
@@ -625,7 +618,7 @@ pub fn escape(doc: &Document) -> Escape {
             }
             for w in path.pts.windows(2) {
                 let (a, b) = (V::new(w[0].x, w[0].y), V::new(w[1].x, w[1].y));
-                let len = dist(a, b);
+                let len = a.dist(b);
                 let Some(d) = unit(V::new(b.x - a.x, b.y - a.y)) else {
                     continue;
                 };
@@ -709,7 +702,7 @@ pub fn escape(doc: &Document) -> Escape {
             for (i, &a) in nodes.iter().enumerate() {
                 for &b in &nodes[i + 1..] {
                     if rooms[r].sees(g.at[a], g.at[b]) {
-                        g.join(a, b, dist(g.at[a], g.at[b]));
+                        g.join(a, b, g.at[a].dist(g.at[b]));
                     }
                 }
             }
@@ -757,7 +750,7 @@ pub fn escape(doc: &Document) -> Escape {
                         if shared == 0 {
                             0.0
                         } else {
-                            length(&path[..=shared])
+                            path_length(&path[..=shared], false)
                         }
                     }
                 };
@@ -985,7 +978,7 @@ mod tests {
         assert_eq!(inner.len(), 1);
         let p = inner[0];
         assert!(
-            (dist(p, V::new(1.2, 1.2)) - WALL_CLEAR).abs() < 1e-9,
+            (p.dist(V::new(1.2, 1.2)) - WALL_CLEAR).abs() < 1e-9,
             "{p:?}"
         );
         assert!(p.x < 1.2 && p.y < 1.2);

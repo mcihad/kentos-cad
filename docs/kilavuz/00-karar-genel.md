@@ -15,7 +15,8 @@
   (GM-01), crate ve `Vec2`/`Vec3` (GM-02), matrisler ve afin dönüşümler (GM-03), küçük sistemler ve özdeğerler (GM-04),
   yoğun (GM-05) ve seyrek sistemler (GM-06) yapıldı.
   - `make guard` geometrinin temelden kopyalarını sayar (GM-07): yerel vektör yardımcısı, `Vec<Vec<f64>>` matris,
-    kökle yazılan uzunluk. Tabanları yalnız azalır.
+    kökle yazılan uzunluk. Tabanları yalnız azalır. Temelle birebir aynı 71 yardımcı ona bağlandı (`Vec2::mid`,
+    `cross_at`, noktası dizi olan crate'ler için `pt2` ve `pt3`); yardımcı sayısı 124'ten 53'e indi.
   - Yalnız `kentos-num`'a bağlıdır; hazır kitaplık alınmaz. Bağımlılık bekçisinin `only` kuralı bunu denetler.
   - Ona inenler: 21 çözücü ve özdeğer kopyası, 129 yerel vektör yardımcısı, dokuz dönüşüm türü.
   - Tekillik ve sıfır uzunluk kuralları adlıdır. 3B uzunluk `kentos_num::hypot3`'tür.

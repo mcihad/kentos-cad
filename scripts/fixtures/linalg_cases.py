@@ -7,7 +7,8 @@ even one) by comparing it with the middles between doubles: no floating-point op
 the nearest double to the exact one (numeric_hypot.py, numeric_hypot3.py). IEEE 754's special values (NaN, infinities,
 the zero's sign) follow its rules, written out below.
 
-  vec.json     Vec2 and Vec3: add, sub, neg, scale, dot, cross, perp, lerp, len, len2, dist, dist2, try_unit
+  vec.json     Vec2 and Vec3: add, sub, neg, scale, dot, cross, perp, lerp, mid and cross_at (the plane's), len, len2,
+               dist, dist2, try_unit
   mat.json     det2, det3, Mat2 and Mat3 (apply, mul), Mat4 (column by column: mul, apply)
   affine.json  the plane's map (compose, apply, apply_linear, determinant, rotation, scaling, mirror, from_raster),
                space's (apply, then, determinant, inverse) and rotation_zyx
@@ -185,6 +186,10 @@ def answer(op: str, a: list[float], b: list[float], s):
         return [-a[1], a[0]]
     if op == "lerp":
         return [add(x, mul(sub(y, x), s)) for x, y in zip(a, b)]
+    if op == "mid":
+        return [div(add(x, y), 2.0) for x, y in zip(a, b)]
+    if op == "cross_at":
+        return cross(difference(a, b), difference(a, s))
     if op == "len":
         return length(a)
     if op == "len2":
@@ -285,11 +290,27 @@ def vec_cases() -> list[list]:
                     continue
                 target = tol * q.pick([0.5, 1.0, 1.0, 2.0]) * (1 + q.pick([-2, -1, 0, 1, 2]) * 2.0 ** -52)
                 rows.append(("tolerans sınırı", "unit", [x / l * target for x in d], None, name))
+    # The plane's midpoint, (a + b) / 2 with the sum rounded first; its own sequence, so the cases above stay as they
+    # were. Two of the largest give infinity (the sum overflows); an odd subnormal sum halves to the even neighbour.
+    m = Sequence()
+    m.seed = 0x510E527FADE682D1
+    for kind in KINDS:
+        for _ in range(30):
+            a = vector(m, kind, 2)
+            rows.append((kind, "mid", a, vector(m, kind, 2), None))
+    # The cross product at a point o, (a − o) × (b − o): o is the case's a, a its b, b its number. Its own sequence.
+    c = Sequence()
+    c.seed = 0x1F83D9ABFB41BD6B
+    for kind in KINDS:
+        for _ in range(30):
+            o = vector(c, kind, 2)
+            a = vector(c, kind, 2)
+            rows.append((kind, "cross_at", o, a, vector(c, kind, 2)))
     out = []
     for kind, op, a, b, s in rows:
         want = answer(op, a, b, s)
-        out.append([kind, op, [bits(x) for x in a], None if b is None else [bits(x) for x in b],
-                    s if isinstance(s, str) or s is None else bits(s), shown(want)])
+        number = [bits(x) for x in s] if isinstance(s, list) else s if isinstance(s, str) or s is None else bits(s)
+        out.append([kind, op, [bits(x) for x in a], None if b is None else [bits(x) for x in b], number, shown(want)])
     return out
 
 
@@ -1459,7 +1480,8 @@ COMMON = ("Üreteç: scripts/fixtures/linalg_cases.py (docs/adr/9406); her adım
           "IEEE 754 bitleri onaltılık yazıyla; NaN \"nan\".")
 NOTES = {
     "vec": "kentos-linalg'ın Vec2 ve Vec3 işlemleri; uzunluk doğru yuvarlanır. Her durum: tür, işlem, a, b (yoksa "
-           "null), sayı (ölçek, oran ya da toleransın adı; yoksa null), beklenen (sayı, sayılar ya da yön yoksa null). ",
+           "null), sayı (ölçek, oran, toleransın adı ya da cross_at'in üçüncü noktası; yoksa null), beklenen (sayı, "
+           "sayılar ya da yön yoksa null). ",
     "mat": "kentos-linalg'ın küçük matrisleri: det2, det3, Mat2 ve Mat3 satır satır, Mat4 sütun sütun. Her durum: tür, "
            "işlem, girdiler (her biri bir sayı listesi), beklenen (sayı ya da sayılar). ",
     "affine": "kentos-linalg'ın afin dönüşümleri: düzlemin [a, b, c, d, e, f]'si, rasterin sırasından çeviri, uzayın "

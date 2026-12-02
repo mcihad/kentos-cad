@@ -20,9 +20,6 @@ use serde_json::{Value, json};
 const TOL: f64 = 0.0001;
 const MAX_POINTS: usize = 32_768;
 
-fn mid(a: Vec2, b: Vec2) -> Vec2 {
-    Vec2::new((a.x + b.x) / 2., (a.y + b.y) / 2.)
-}
 fn flat(a: Vec2, b: Vec2, p: Vec2) -> bool {
     let dx = b.x - a.x;
     let dy = b.y - a.y;
@@ -47,12 +44,12 @@ fn curve(a: Vec2, b: Vec2, c: Vec2, d: Vec2, depth: u8, out: &mut Vec<Vec2>) -> 
     if depth == 16 {
         return Err("Yazı eğrisinin doğruluğu sağlanamadı.".into());
     }
-    let ab = mid(a, b);
-    let bc = mid(b, c);
-    let cd = mid(c, d);
-    let abc = mid(ab, bc);
-    let bcd = mid(bc, cd);
-    let m = mid(abc, bcd);
+    let ab = a.mid(b);
+    let bc = b.mid(c);
+    let cd = c.mid(d);
+    let abc = ab.mid(bc);
+    let bcd = bc.mid(cd);
+    let m = abc.mid(bcd);
     curve(a, ab, abc, m, depth + 1, out)?;
     curve(m, bcd, cd, d, depth + 1, out)
 }

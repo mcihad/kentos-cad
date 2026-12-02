@@ -4,7 +4,7 @@
 //! the pair rule, a level's point by its place. Lengths are in the value's height h. The independent reference is
 //! `scripts/fixtures/dimension_mark_cases.py`.
 
-use super::{DimensionGeom, DimensionLayout, add, lift, text_along};
+use super::{DimensionGeom, DimensionLayout, lift, text_along};
 use crate::geom::intersect::Edge;
 use crate::vec2::Vec2;
 use kentos_num::{PI, atan2, cos, hypot, sin};
@@ -25,14 +25,6 @@ fn segs(lines: &[[Vec2; 2]]) -> Vec<Edge> {
     lines.iter().map(|&[a, b]| Edge::Seg { a, b }).collect()
 }
 
-fn mid(p: Vec2, q: Vec2) -> Vec2 {
-    Vec2::new((p.x + q.x) / 2.0, (p.y + q.y) / 2.0)
-}
-
-fn neg(v: Vec2) -> Vec2 {
-    Vec2::new(-v.x, -v.y)
-}
-
 /// The cross at the centre `a` of the curve through `b`: two arms h long, turned `angle` degrees from a→b; four
 /// axis lines from h/4 past the arms to `offset` past the curve, when they reach that far. The arms are the
 /// dimension's lines, the axis lines its extension lines (the extension line type: a centre line's dash-dot).
@@ -46,17 +38,14 @@ pub(super) fn center_mark(d: &DimensionGeom) -> Option<DimensionLayout> {
     let u = Vec2::new(cos(t), sin(t));
     let n = Vec2::new(-u.y, u.x);
     let arm = h / 2.0;
-    let mut lines = vec![
-        [add(a, u, -arm), add(a, u, arm)],
-        [add(a, n, -arm), add(a, n, arm)],
-    ];
+    let mut lines = vec![[a + u * (-arm), a + u * arm], [a + n * (-arm), a + n * arm]];
     let mut ext = Vec::new();
     let from = arm + CROSS_GAP * h;
     let reach = r + d.offset;
     if reach > from {
-        for dir in [u, n, neg(u), neg(n)] {
+        for dir in [u, n, -u, -n] {
             ext.push(lines.len());
-            lines.push([add(a, dir, from), add(a, dir, reach)]);
+            lines.push([a + dir * from, a + dir * reach]);
         }
     }
     Some(DimensionLayout {
@@ -70,7 +59,7 @@ pub(super) fn center_mark(d: &DimensionGeom) -> Option<DimensionLayout> {
         unit: "none",
         prefix: "",
         // Its grip: the first axis line's end, `offset` past the curve.
-        handle: add(a, u, if reach > from { reach } else { r }),
+        handle: a + u * (if reach > from { reach } else { r }),
         fills: None,
         ext,
     })
@@ -84,14 +73,14 @@ pub(super) fn center_line(d: &DimensionGeom) -> Option<DimensionLayout> {
         return None;
     }
     let u = Vec2::new((b.x - a.x) / l, (b.y - a.y) / l);
-    let (s, e) = (add(a, u, -d.offset), add(b, u, d.offset));
+    let (s, e) = (a + u * (-d.offset), b + u * d.offset);
     let lines = vec![[s, e]];
     Some(DimensionLayout {
         pick: segs(&lines),
         lines,
         d1: s,
         d2: e,
-        text_at: mid(a, b),
+        text_at: a.mid(b),
         rotation: 0.0,
         value: l,
         unit: "none",
@@ -121,18 +110,18 @@ pub(super) fn elevation(d: &DimensionGeom) -> Option<DimensionLayout> {
     let u = Vec2::new(cos(turn), sin(turn));
     let v = Vec2::new(-u.y, u.x);
     let side = LEVEL_SIDE * h;
-    let top = add(a, v, side * 3f64.sqrt() / 2.0);
-    let (left, right) = (add(top, u, -side / 2.0), add(top, u, side / 2.0));
+    let top = a + v * (side * 3f64.sqrt() / 2.0);
+    let (left, right) = (top + u * (-side / 2.0), top + u * (side / 2.0));
     let mut lines = vec![[a, left], [left, right], [right, a]];
     let away = Vec2::new(b.x - a.x, b.y - a.y);
     let toward = if away.x * u.x + away.y * u.y < 0.0 {
-        neg(u)
+        -u
     } else {
         u
     };
     let at_point = hypot(away.x, away.y) < 1e-9;
     let start = if at_point {
-        add(top, toward, side / 2.0)
+        top + toward * (side / 2.0)
     } else {
         b
     };
@@ -141,9 +130,9 @@ pub(super) fn elevation(d: &DimensionGeom) -> Option<DimensionLayout> {
     }
     let decimals = d.look.decimals.unwrap_or(LEVEL_DECIMALS);
     let width = LEVEL_CHAR * h * level_chars(z, decimals) as f64 + side / 2.0;
-    let end = add(start, toward, width);
+    let end = start + toward * width;
     lines.push([start, end]);
-    let (text_at, rotation) = text_along(mid(start, end), u, lift(d));
+    let (text_at, rotation) = text_along(start.mid(end), u, lift(d));
     Some(DimensionLayout {
         pick: segs(&lines),
         lines,

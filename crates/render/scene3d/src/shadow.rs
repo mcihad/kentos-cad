@@ -13,6 +13,7 @@
 //! - **Size:** 4 096 texels a side (2 048 at Hızlı): a 30 m building's shadow is drawn to 7 mm a texel.
 
 use kentos_scene3d::math;
+use kentos_scene3d::math::{cross, dot};
 
 use crate::{DEPTH_FORMAT, Quality};
 
@@ -113,18 +114,6 @@ pub fn projection(
         texel_m: (size / f64::from(side.max(1))) as f32,
         bias: (size / f64::from(side.max(1)) / depth) as f32,
     }
-}
-
-fn cross(a: [f64; 3], b: [f64; 3]) -> [f64; 3] {
-    [
-        a[1] * b[2] - a[2] * b[1],
-        a[2] * b[0] - a[0] * b[2],
-        a[0] * b[1] - a[1] * b[0],
-    ]
-}
-
-fn dot(a: [f64; 3], b: [f64; 3]) -> f64 {
-    a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
 }
 
 /// The map, the sampler that compares against it, and the pipeline that draws it.

@@ -2,14 +2,12 @@
 //! Bernstein weights; subdivision refines bounds, never a sampled error guess.
 
 use crate::vec2::Vec2;
-use kentos_num::{hypot, maximum, minimum};
+use kentos_linalg::pt2;
+use kentos_num::{maximum, minimum};
 
 #[derive(Clone, Debug)]
 pub(super) struct Bezier(pub Vec<[f64; 3]>);
 
-fn norm(v: [f64; 2]) -> f64 {
-    hypot(v[0], v[1])
-}
 fn derivative(c: &[[f64; 3]]) -> Vec<[f64; 3]> {
     let n = (c.len() - 1) as f64;
     if n == 0. {
@@ -83,7 +81,7 @@ impl Bezier {
             sign * (t[0] * p[2] - p[0] * t[2]),
             sign * (t[1] * p[2] - p[1] * t[2]),
         ];
-        let speed = norm(v);
+        let speed = pt2::len(v);
         if !(speed > 0.) || !speed.is_finite() {
             return None;
         }
@@ -124,7 +122,7 @@ impl Bezier {
         let v = velocity(&c);
         let last = c.last()?;
         let axis = [last[0] / last[2], last[1] / last[2]];
-        let len = norm(axis);
+        let len = pt2::len(axis);
         if !(len > 0.) {
             return None;
         }
@@ -132,7 +130,7 @@ impl Bezier {
             .iter()
             .map(|p| (p[0] * axis[0] + p[1] * axis[1]) / len)
             .fold(f64::INFINITY, minimum);
-        let upper = v.iter().map(|p| norm([p[0], p[1]])).fold(0., maximum);
+        let upper = v.iter().map(|p| pt2::len([p[0], p[1]])).fold(0., maximum);
         // Leave a floating point guard on the convex-hull bounds.
         let lower = lower - upper * 1e-11;
         if !(lower > 0.) {
@@ -143,12 +141,12 @@ impl Bezier {
         let mut dc = c.clone();
         let b0 = c
             .iter()
-            .map(|p| norm([p[0] / p[2], p[1] / p[2]]))
+            .map(|p| pt2::len([p[0] / p[2], p[1] / p[2]]))
             .fold(0., maximum);
         for _ in 0..3 {
             dc = derivative(&dc);
             derivatives.push((
-                dc.iter().map(|p| norm([p[0], p[1]])).fold(0., maximum),
+                dc.iter().map(|p| pt2::len([p[0], p[1]])).fold(0., maximum),
                 dc.iter().map(|p| p[2].abs()).fold(0., maximum),
             ));
         }

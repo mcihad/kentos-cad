@@ -1167,10 +1167,6 @@ impl Walk {
     }
 }
 
-fn left(d: Vec2) -> Vec2 {
-    Vec2::new(-d.y, d.x)
-}
-
 /// The shape a grid, column, stair or ramp stands for where one shape is asked (vertices, edges, picking): a grid's
 /// path, a column's outline, a stair's or ramp's band; none for another shape.
 pub fn outline(shape: &Shape) -> Option<Shape> {

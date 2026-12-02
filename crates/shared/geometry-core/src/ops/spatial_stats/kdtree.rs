@@ -11,14 +11,6 @@
 
 use crate::vec2::Vec2;
 
-/// The squared distance, as every rule of the module takes it.
-#[inline]
-pub fn dist2(a: Vec2, b: Vec2) -> f64 {
-    let dx = a.x - b.x;
-    let dy = a.y - b.y;
-    dx * dx + dy * dy
-}
-
 pub struct KdTree<'p> {
     pts: &'p [Vec2],
     order: Vec<u32>,
@@ -99,7 +91,7 @@ impl<'p> KdTree<'p> {
         let i = self.order[mid];
         let p = self.pts[i as usize];
         if skip != Some(i) {
-            let d2 = dist2(q, p);
+            let d2 = q.dist2(p);
             let better = best.len() < k || {
                 let w = best[best.len() - 1];
                 d2 < w.0 || (d2 == w.0 && i < w.1)
@@ -149,7 +141,7 @@ impl<'p> KdTree<'p> {
         let mid = lo + (hi - lo) / 2;
         let i = self.order[mid];
         let p = self.pts[i as usize];
-        if skip != Some(i) && dist2(q, p).sqrt() <= r {
+        if skip != Some(i) && q.dist2(p).sqrt() <= r {
             out.push(i);
         }
         // The left range's places are at least `diff` from q on the axis, the right range's at least `−diff`.
@@ -171,7 +163,7 @@ mod tests {
     fn brute(pts: &[Vec2], q: Vec2, k: usize, skip: Option<u32>) -> Vec<(f64, u32)> {
         let mut all: Vec<(f64, u32)> = (0..pts.len() as u32)
             .filter(|&i| Some(i) != skip)
-            .map(|i| (dist2(q, pts[i as usize]), i))
+            .map(|i| (q.dist2(pts[i as usize]), i))
             .collect();
         all.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
         all.truncate(k);
@@ -201,7 +193,7 @@ mod tests {
                 tree.within(q, r, None, &mut got);
                 got.sort_unstable();
                 let want: Vec<u32> = (0..pts.len() as u32)
-                    .filter(|&i| dist2(q, pts[i as usize]).sqrt() <= r)
+                    .filter(|&i| q.dist2(pts[i as usize]).sqrt() <= r)
                     .collect();
                 assert_eq!(got, want, "{n} {r}");
             }

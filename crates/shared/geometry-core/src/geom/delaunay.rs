@@ -51,12 +51,6 @@ pub fn prev(e: u32) -> u32 {
     if e.is_multiple_of(3) { e + 2 } else { e - 1 }
 }
 
-fn dist2(a: Vec2, b: Vec2) -> f64 {
-    let dx = a.x - b.x;
-    let dy = a.y - b.y;
-    dx * dx + dy * dy
-}
-
 /// The square of the circumradius of a, b, c (infinite when they are collinear).
 fn circumradius2(a: Vec2, b: Vec2, c: Vec2) -> f64 {
     let (dx, dy) = (b.x - a.x, b.y - a.y);
@@ -216,7 +210,7 @@ pub fn triangulate(points: &[Vec2]) -> Result<Delaunay, String> {
     let mut i0 = 0usize;
     let mut best = f64::INFINITY;
     for (i, p) in points.iter().enumerate() {
-        let d = dist2(*p, c);
+        let d = p.dist2(c);
         if d < best {
             best = d;
             i0 = i;
@@ -226,7 +220,7 @@ pub fn triangulate(points: &[Vec2]) -> Result<Delaunay, String> {
     let mut i1 = usize::MAX;
     best = f64::INFINITY;
     for (i, p) in points.iter().enumerate() {
-        let d = dist2(*p, p0);
+        let d = p.dist2(p0);
         if i != i0 && d > 0.0 && d < best {
             best = d;
             i1 = i;
@@ -262,7 +256,7 @@ pub fn triangulate(points: &[Vec2]) -> Result<Delaunay, String> {
     );
 
     // The others by their distance from the seed's circumcentre.
-    let dists: Vec<f64> = points.iter().map(|p| dist2(*p, center)).collect();
+    let dists: Vec<f64> = points.iter().map(|p| p.dist2(center)).collect();
     let mut ids: Vec<u32> = (0..n as u32).collect();
     ids.sort_by(|&a, &b| {
         dists[a as usize]

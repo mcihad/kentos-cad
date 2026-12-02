@@ -10,8 +10,8 @@
 //! (fixtures/dimension/v1/layout.json).
 
 use super::{
-    DimensionGeom, DimensionLayout, add, at2, dimension_measure, dot, end_mark, fills_of, lift,
-    neg, text_along,
+    DimensionGeom, DimensionLayout, at2, dimension_measure, dot, end_mark, fills_of, lift,
+    text_along,
 };
 use crate::geom::arc::norm_angle;
 use crate::geom::intersect::Edge;
@@ -124,10 +124,6 @@ pub(super) fn fault(d: &DimensionGeom) -> Option<DimensionFault> {
     }
 }
 
-fn mid(p: Vec2, q: Vec2) -> Vec2 {
-    Vec2::new((p.x + q.x) / 2.0, (p.y + q.y) / 2.0)
-}
-
 fn segs(lines: &[[Vec2; 2]]) -> Vec<Edge> {
     lines.iter().map(|&[a, b]| Edge::Seg { a, b }).collect()
 }
@@ -149,7 +145,7 @@ fn away_from(m: Vec2, at: Vec2, rotation: f64, away: Vec2, h: f64, top: f64) -> 
     if dot(up, away) >= 0.0 {
         at
     } else {
-        add(m, up, -(0.12 * h + top))
+        m + up * (-(0.12 * h + top))
     }
 }
 
@@ -179,10 +175,10 @@ pub(super) fn ordinate(d: &DimensionGeom) -> Option<DimensionLayout> {
     if l <= g {
         return None;
     }
-    let start = add(a, u, g);
+    let start = a + u * g;
     let (lines, tail) = if s.abs() > 1e-9 && l >= g + 2.0 * h {
-        let j1 = add(a, u, g + h);
-        let j2 = add(add(a, e, s), u, g + 2.0 * h);
+        let j1 = a + u * (g + h);
+        let j2 = a + e * s + u * (g + 2.0 * h);
         (vec![[start, j1], [j1, j2], [j2, b]], (j2, b))
     } else {
         (vec![[start, b]], (start, b))
@@ -193,7 +189,7 @@ pub(super) fn ordinate(d: &DimensionGeom) -> Option<DimensionLayout> {
     } else {
         u
     };
-    let (text_at, rotation) = text_along(mid(tail.0, tail.1), v, lift(d));
+    let (text_at, rotation) = text_along(tail.0.mid(tail.1), v, lift(d));
     Some(DimensionLayout {
         pick: segs(&lines),
         lines,
@@ -262,7 +258,7 @@ pub(super) fn arc_length(d: &DimensionGeom) -> Option<DimensionLayout> {
         size,
     );
     let end = tangent(t0 + sweep);
-    end_mark(&mut lines, &mut fills, &d.look, d2, end, neg(end), size);
+    end_mark(&mut lines, &mut fills, &d.look, d2, end, -end, size);
     let tm = t0 + sweep / 2.0;
     let handle = at2(c, tm, big);
     let (text_at, rotation) = text_along(handle, tangent(tm), lift(d));
@@ -271,9 +267,9 @@ pub(super) fn arc_length(d: &DimensionGeom) -> Option<DimensionLayout> {
     let text_at = away_from(handle, text_at, rotation, outwards, h, 1.6 * h);
     // The symbol in the value's own frame, clear of its mask (1.25h over its baseline).
     let (along, up) = frame(rotation);
-    let centre = add(text_at, up, 1.3 * h);
+    let centre = text_at + up * (1.3 * h);
     let rho = 0.3 * h;
-    let symbol = |phi: f64| add(add(centre, along, rho * cos(phi)), up, rho * sin(phi));
+    let symbol = |phi: f64| centre + along * (rho * cos(phi)) + up * (rho * sin(phi));
     for i in 0..12 {
         let i = i as f64;
         lines.push([symbol((PI * i) / 12.0), symbol((PI * (i + 1.0)) / 12.0)]);
@@ -341,8 +337,8 @@ pub(super) fn jogged(d: &DimensionGeom) -> Option<DimensionLayout> {
     let n = Vec2::new(-u.y, u.x);
     let jog = s.abs();
     let ta = minimum(maximum(d.offset, 0.0), t - jog);
-    let p1 = add(c, u, ta);
-    let p2 = add(add(p1, u, jog), n, -s);
+    let p1 = c + u * ta;
+    let p2 = p1 + u * jog + n * (-s);
     let mut lines = Vec::new();
     if ta > 1e-9 {
         lines.push([c, p1]);
@@ -363,11 +359,11 @@ pub(super) fn jogged(d: &DimensionGeom) -> Option<DimensionLayout> {
         &d.look,
         b,
         u,
-        neg(u),
+        -u,
         d.look.arrow_size() * h,
     );
     let part = if last >= 3.0 * h { (p2, b) } else { (c, p1) };
-    let (text_at, rotation) = text_along(mid(part.0, part.1), u, lift(d));
+    let (text_at, rotation) = text_along(part.0.mid(part.1), u, lift(d));
     let (unit, prefix) = dimension_measure(Some("jogged"), None);
     Some(DimensionLayout {
         lines,
@@ -398,7 +394,7 @@ pub(super) fn arrowed(d: &DimensionGeom, slope: bool) -> Option<DimensionLayout>
     }
     let u = Vec2::new(dd.x / length, dd.y / length);
     let n = Vec2::new(-u.y, u.x);
-    let m = add(mid(a, b), n, d.offset);
+    let m = a.mid(b) + n * d.offset;
     let (mut w, mut head) = (u, true);
     let value = if slope {
         let (za, zb) = (d.za?, d.zb?);
@@ -411,13 +407,13 @@ pub(super) fn arrowed(d: &DimensionGeom, slope: bool) -> Option<DimensionLayout>
         let t = atan2(dd.x, dd.y);
         if t < 0.0 { t + TAU } else { t }
     };
-    let (tail, tip) = (add(m, w, -1.5 * h), add(m, w, 1.5 * h));
+    let (tail, tip) = (m + w * (-1.5 * h), m + w * (1.5 * h));
     let wn = Vec2::new(-w.y, w.x);
     let mut lines = vec![[tail, tip]];
     if head {
-        let back = add(tip, w, -0.5 * h);
-        lines.push([tip, add(back, wn, 0.2 * h)]);
-        lines.push([tip, add(back, wn, -0.2 * h)]);
+        let back = tip + w * (-0.5 * h);
+        lines.push([tip, back + wn * (0.2 * h)]);
+        lines.push([tip, back + wn * (-0.2 * h)]);
     }
     // Its own arrow and the value's own place: a style's marks and gap are not its (docs/adr/0183 §3).
     let (mut text_at, rotation) = text_along(m, u, super::look::DEFAULT_TEXT_GAP * h);

@@ -11,6 +11,7 @@
 //! the tolerance can be closed.
 
 use crate::alignment::Alignment;
+use kentos_linalg::pt2::dist;
 
 /// The most points a road is flattened to.
 pub const MAX_POINTS: usize = 200_000;
@@ -120,10 +121,6 @@ pub struct Network {
     pub problems: Vec<Problem>,
     /// Each site's connection, in the order given.
     pub sites: Vec<Connection>,
-}
-
-fn dist(a: [f64; 2], b: [f64; 2]) -> f64 {
-    kentos_num::hypot(a[0] - b[0], a[1] - b[1])
 }
 
 /// The nearest point of a polyline to `p`: its distance, the length along it and the point.

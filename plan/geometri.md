@@ -441,6 +441,29 @@ Tablolar ADR 9406'nın “Ölçüm” bölümündedir; burada yalnız iş için 
       `render` altını sayıyordu; bekçi bütün hesap crate'lerini sayar.
     - Sınandı: uydurma bir kaynakta her sayaç kendi kalıbını sayar; bir eksik taban bekçiyi kırmızıya çevirir ve
       `--write` onu yazmaz.
+  - [x] **Birinci dilim: birebir aynı kopyalar** (2 Aralık 2026). 71 yardımcı kalktı (`helpers` 124 → 53); sayılmayan
+    dört kopya da (`opening.rs` ve SVG uydurmasının `mul`'ü, gölgenin `cross`'u ve `dot`'u). Her biri ortak işlemle aynı
+    adımları atar, yani aynı sayıyı verir.
+    - **Temele eklenen:**
+      - `Vec2::mid`: `(a + b) / 2`, toplam önce yuvarlanır. Altı kopyanın hepsi böyle yazıyordu.
+      - `vec::cross_at(o, a, b)`: `(a − o) × (b − o)`. Üçgenlemenin, kapı denetiminin ve yolun iki dosyasının kopyası.
+      - `pt2` ve `pt3`: noktası dizi olan crate'ler için `Vec2` ve `Vec3`'ün işlemleri (`[f64; 2]`, `[f64; 3]`). SVG
+        çekirdeği, dikiş çizgileri, yolun örnekleri, PDF kırpması, stil, 3B sahne, IFC, model görünümü ve nokta bulutu
+        kaydı kendi kopyaları yerine bunları kullanır. Veri türleri değişmedi.
+    - **Bağlananlar:** ölçünün `add(p, v, k)`'si `p + v·k`, `neg`'i `−v` oldu; `left` `perp()` (beş dosya); `dist`,
+      `dist2`, `len`, `length`, `lerp`, `scale` yöntemlere; üç çoklu çizgi uzunluğu `geometry::path_length`'e.
+      `kdtree`'nin ve rasterin dizininin açık `dist2`'si de kalktı.
+    - **Başvuru:** `vec.json`'a 420 durum eklendi (`mid` 210, `cross_at` 210), kendi tohumlarıyla; eski 5 570 durum
+      aynı kaldı. Sınama her `pt2`/`pt3` işlevini yöntemin sayısıyla karşılaştırır.
+    - **Yolda bulunan:** CRS ölçüsünün `length`'i iki noktalı kapalı halkada kapanış kenarını da sayar, `path_length`
+      saymaz; kural farklı, kaldı. Tek noktalı yolda `path_length` +0, eski `sum()` −0 verirdi; yalnız sıfırın işareti.
+    - **Kabul:** dokunulan 14 crate'in sınamaları yeşil: linalg, geometry-core (1 188), SVG, yol (169), PDF, IFC,
+      model görünümü, 3B sahne, stil, raster, alan modeli, etkileşim (kitaplık ve 1 039 bütünleşik), uygulama
+      kitaplığı ve bütün ortak komut durumları (`fixtures::`). clippy temiz; `make guard` yeşil.
+    - **Bozma denemesi:** orta nokta önce yarılanıp toplanınca 17 durum, `cross_at`'in iki kolu yer değiştirince 144
+      durum düştü.
+    - **Yolda bulunan:** `kentos-formats`'ın clippy'si GeoJSON okuyucusunun sınamasında `type_complexity`'de
+      duruyordu (ayrı commit `d7147c9f8`).
 - [ ] **GM-08 — Tek hücre ızgarası ve tek karıştırıcı** (B3).
   - Yeri `geometry-core::store`'dur. 18 ızgara oraya bağlanır, hücre boyları aynı kalır.
   - Dört karıştırıcı teke iner. `scene3d`'ninki kalır (ADR 9406 §2).

@@ -8,13 +8,8 @@ use crate::geometry::{dist, signed_area};
 use crate::op;
 use crate::vec2::Vec2;
 use crate::vec2::sub;
-use kentos_num::{
-    PI, asin, atan2, cos, given_or, hypot, maximum, minimum, round_half_up, sin, tan,
-};
+use kentos_num::{PI, asin, atan2, cos, given_or, maximum, minimum, round_half_up, sin, tan};
 
-fn len(v: Vec2) -> f64 {
-    hypot(v.x, v.y)
-}
 fn ang(from: Vec2, to: Vec2) -> f64 {
     atan2(to.y - from.y, to.x - from.x)
 }
@@ -25,7 +20,7 @@ fn at(c: Vec2, r: f64, a: f64) -> Vec2 {
 /// Rectangle on edge p1→p2, `width` to its left (negative: right).
 pub fn rect_from_edge(p1: Vec2, p2: Vec2, width: f64) -> Option<Vec<Vec2>> {
     let d = sub(p2, p1);
-    let l = len(d);
+    let l = d.len();
     if l < 1e-9 || width.abs() < 1e-9 {
         return None;
     }
@@ -41,7 +36,7 @@ pub fn rect_from_edge(p1: Vec2, p2: Vec2, width: f64) -> Option<Vec<Vec2>> {
 /// Signed distance of p from the line p1→p2 (positive on the left).
 pub fn side_distance(p1: Vec2, p2: Vec2, p: Vec2) -> f64 {
     let d = sub(p2, p1);
-    let l = given_or(len(d), 1.0);
+    let l = given_or(d.len(), 1.0);
     (d.x * (p.y - p1.y) - d.y * (p.x - p1.x)) / l
 }
 
@@ -111,7 +106,7 @@ fn count(n: f64) -> usize {
 /// Regular n-gon about `center`: inscribed (p a vertex) or circumscribed (p an edge middle).
 pub fn regular_polygon(center: Vec2, sides: f64, p: Vec2, mode: &str) -> Option<Vec<Vec2>> {
     let n = round_half_up(sides);
-    let r0 = len(sub(p, center));
+    let r0 = sub(p, center).len();
     if n < 3.0 || r0 < 1e-9 {
         return None;
     }
@@ -129,7 +124,7 @@ pub fn regular_polygon(center: Vec2, sides: f64, p: Vec2, mode: &str) -> Option<
 /// Regular n-gon built on edge p1→p2, counter-clockwise (to the left of the edge).
 pub fn regular_polygon_on_edge(p1: Vec2, p2: Vec2, sides: f64) -> Option<Vec<Vec2>> {
     let n = round_half_up(sides);
-    let s = len(sub(p2, p1));
+    let s = sub(p2, p1).len();
     if n < 3.0 || s < 1e-9 {
         return None;
     }
@@ -175,8 +170,8 @@ fn ccw(c: Vec2, r: f64, a0: f64, sweep: f64) -> Option<ArcGeom> {
 
 /// Start, centre, end direction: counter-clockwise from start to the ray through `end`.
 pub fn arc_start_center_end(start: Vec2, center: Vec2, end: Vec2) -> Option<ArcGeom> {
-    let r = len(sub(start, center));
-    if r < 1e-9 || len(sub(end, center)) < 1e-9 {
+    let r = sub(start, center).len();
+    if r < 1e-9 || sub(end, center).len() < 1e-9 {
         return None;
     }
     let a0 = ang(center, start);
@@ -199,7 +194,7 @@ pub fn arc_start_center_to(start: Vec2, center: Vec2, end: Vec2) -> Option<ArcGe
 
 /// Start, centre, included angle (degrees; negative runs clockwise).
 pub fn arc_start_center_angle(start: Vec2, center: Vec2, degrees: f64) -> Option<ArcGeom> {
-    let r = len(sub(start, center));
+    let r = sub(start, center).len();
     ccw(center, r, ang(center, start), (degrees * PI) / 180.0)
 }
 
@@ -209,13 +204,13 @@ pub fn arc_start_center_sweep(start: Vec2, center: Vec2, sweep: f64) -> Option<A
     if !(sweep.abs() < 2.0 * PI) {
         return None;
     }
-    let r = len(sub(start, center));
+    let r = sub(start, center).len();
     ccw(center, r, ang(center, start), sweep)
 }
 
 /// Start, centre, chord length (positive: minor arc CCW; negative: major arc).
 pub fn arc_start_center_chord(start: Vec2, center: Vec2, chord: f64) -> Option<ArcGeom> {
-    let r = len(sub(start, center));
+    let r = sub(start, center).len();
     let c = chord.abs();
     if r < 1e-9 || c < 1e-9 || c > 2.0 * r + 1e-9 {
         return None;
@@ -252,7 +247,7 @@ pub fn arc_start_end_direction(start: Vec2, end: Vec2, dir: Vec2) -> Option<ArcG
 
 /// Start, end, radius (positive: minor arc CCW from start to end; negative: major arc).
 pub fn arc_start_end_radius(start: Vec2, end: Vec2, radius: f64) -> Option<ArcGeom> {
-    let d = len(sub(end, start));
+    let d = sub(end, start).len();
     let r = radius.abs();
     if d < 1e-9 || r < d / 2.0 - 1e-9 {
         return None;

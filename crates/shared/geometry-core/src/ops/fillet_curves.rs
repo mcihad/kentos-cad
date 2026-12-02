@@ -7,17 +7,10 @@ use crate::vec2::Vec2;
 use crate::vec2::add;
 use crate::vec2::dot;
 use crate::vec2::sub;
-use kentos_num::{atan2, cos, hypot, maximum, minimum, sin};
+use kentos_num::{atan2, cos, maximum, minimum, sin};
 
 const EPS: f64 = 1e-9;
 pub const KINDS: &str = "Bu yuvarlama çizgi, yay ve daire çiftlerinde çalışır; elips/NURBS ve yaylı çoklu çizgi için destek henüz yok.";
-
-fn scale(a: Vec2, k: f64) -> Vec2 {
-    Vec2::new(a.x * k, a.y * k)
-}
-fn length(a: Vec2) -> f64 {
-    hypot(a.x, a.y)
-}
 
 #[derive(Clone, Copy)]
 enum Curve {
@@ -27,7 +20,7 @@ enum Curve {
 fn curve(s: &Shape, origin: Vec2) -> Option<Curve> {
     let finite = |p: Vec2| p.x.is_finite() && p.y.is_finite();
     match *s {
-        Shape::Line { a, b } if finite(a) && finite(b) && length(sub(b, a)) > EPS => {
+        Shape::Line { a, b } if finite(a) && finite(b) && sub(b, a).len() > EPS => {
             Some(Curve::Line(sub(a, origin), sub(b, origin)))
         }
         Shape::Arc { c, r, a0, a1 }
@@ -51,7 +44,7 @@ fn loci(c: Curve, r: f64) -> Vec<Locus> {
     match c {
         Curve::Line(a, b) => {
             let d = sub(b, a);
-            let n = scale(Vec2::new(-d.y, d.x), r / length(d));
+            let n = Vec2::new(-d.y, d.x).scale(r / d.len());
             vec![
                 Locus::Line(add(a, n), add(b, n)),
                 Locus::Line(sub(a, n), sub(b, n)),
@@ -69,7 +62,7 @@ fn intersections(a: Locus, b: Locus) -> Vec<Vec2> {
         (Locus::Line(a, b), Locus::Circle(c, r)) | (Locus::Circle(c, r), Locus::Line(a, b)) => {
             line_circle_params(a, b, c, r)
                 .into_iter()
-                .map(|t| add(a, scale(sub(b, a), t)))
+                .map(|t| add(a, sub(b, a).scale(t)))
                 .collect()
         }
         (Locus::Line(a, b), Locus::Line(c, d)) => crate::geom::intersect::line_line(a, b, c, d)
@@ -82,20 +75,19 @@ fn contacts(curve: Curve, center: Vec2, radius: f64) -> Vec<Vec2> {
     match curve {
         Curve::Line(a, b) => {
             let d = sub(b, a);
-            vec![add(a, scale(d, dot(sub(center, a), d) / dot(d, d)))]
+            vec![add(a, d.scale(dot(sub(center, a), d) / dot(d, d)))]
         }
         Curve::Round(c, r) => {
             let d = sub(center, c);
-            let n = length(d);
+            let n = d.len();
             if n <= EPS {
                 return Vec::new();
             } // coincident loci: infinitely many, no unique contact
             [-1., 1.]
                 .into_iter()
-                .map(|sign| add(c, scale(d, sign * r / n)))
+                .map(|sign| add(c, d.scale(sign * r / n)))
                 .filter(|q| {
-                    (length(sub(*q, center)) - radius).abs()
-                        <= EPS * maximum(maximum(radius, r), 1.)
+                    (sub(*q, center).len() - radius).abs() <= EPS * maximum(maximum(radius, r), 1.)
                 })
                 .collect()
         }
@@ -110,13 +102,13 @@ fn trimmed(s: &Shape, q: Vec2, pick: Vec2, origin: Vec2) -> Option<Shape> {
             let (a, b) = (sub(a, origin), sub(b, origin));
             let d = sub(b, a);
             let along = dot(sub(pick, q), d);
-            let keep_a = if along.abs() > EPS * length(d) {
+            let keep_a = if along.abs() > EPS * d.len() {
                 along < 0.
             } else {
-                length(sub(a, q)) >= length(sub(b, q))
+                sub(a, q).len() >= sub(b, q).len()
             };
             let kept = if keep_a { a } else { b };
-            if length(sub(kept, q)) <= EPS {
+            if sub(kept, q).len() <= EPS {
                 return None;
             }
             Some(if keep_a {
@@ -150,7 +142,7 @@ fn trimmed(s: &Shape, q: Vec2, pick: Vec2, origin: Vec2) -> Option<Shape> {
                 // A real pointer need not land exactly on the finite arc. A
                 // pick just before its start belongs to that end, not one turn later.
                 let point = |t: f64| add(c_local, Vec2::new(r * cos(t), r * sin(t)));
-                picked = if length(sub(pick, point(a0))) <= length(sub(pick, point(a1))) {
+                picked = if sub(pick, point(a0)).len() <= sub(pick, point(a1)).len() {
                     0.
                 } else {
                     sw
@@ -194,7 +186,7 @@ fn smooth(kept: &Shape, q: Vec2, center: Vec2, start: f64, origin: Vec2) -> bool
         Shape::Circle { .. } => return true,
         Shape::Line { a, b } => {
             let (a, b) = (sub(a, origin), sub(b, origin));
-            if length(sub(q, a)) <= length(sub(q, b)) {
+            if sub(q, a).len() <= sub(q, b).len() {
                 sub(b, q)
             } else {
                 sub(a, q)
@@ -209,7 +201,7 @@ fn smooth(kept: &Shape, q: Vec2, center: Vec2, start: f64, origin: Vec2) -> bool
             if from_start <= from_end {
                 t
             } else {
-                scale(t, -1.)
+                t.scale(-1.)
             }
         }
         _ => return false,
@@ -218,7 +210,7 @@ fn smooth(kept: &Shape, q: Vec2, center: Vec2, start: f64, origin: Vec2) -> bool
     let t = Vec2::new(-v.y, v.x);
     let theta = norm_angle(atan2(v.y, v.x));
     let at_start = minimum(norm_angle(theta - start), norm_angle(start - theta)) <= ON_ARC_EPS;
-    dot(away, if at_start { t } else { scale(t, -1.) }) < 0.
+    dot(away, if at_start { t } else { t.scale(-1.) }) < 0.
 }
 
 /// Fillet of two independent lines/arcs/circles. Line–line callers keep the
@@ -267,7 +259,7 @@ pub fn fillet(
                         let arc = if radius == 0. {
                             None
                         } else {
-                            if length(sub(*q1, *q2)) <= EPS {
+                            if sub(*q1, *q2).len() <= EPS {
                                 continue;
                             }
                             let mut a0 = norm_angle(atan2(q1.y - center.y, q1.x - center.x));
@@ -290,7 +282,7 @@ pub fn fillet(
                         if next1 == *first && next2 == *second && arc.is_none() {
                             continue;
                         }
-                        let score = length(sub(*q1, p1)) + length(sub(*q2, p2));
+                        let score = sub(*q1, p1).len() + sub(*q2, p2).len();
                         if best.as_ref().is_none_or(|(old, _)| score < *old) {
                             best = Some((
                                 score,
@@ -355,7 +347,7 @@ mod tests {
         let v = sub(*circle_contact, p(4., 3.));
         let w = sub(*circle_contact, c);
         near(v.x * w.y - v.y * w.x, 0.);
-        near(length(v), 2.); // tangent normals collinear
+        near(v.len(), 2.); // tangent normals collinear
         let Shape::Arc { a0, a1, .. } = made.second else {
             panic!()
         };
@@ -381,9 +373,9 @@ mod tests {
             near(c.x, 0.);
             near(c.y, sign * 4.);
             for q in ends(c, r, t0, t1) {
-                near(length(sub(q, c)), 1.);
+                near(sub(q, c).len(), 1.);
                 let on = if q.x < 0. { p(-3., 0.) } else { p(3., 0.) };
-                near(length(sub(q, on)), 4.);
+                near(sub(q, on).len(), 4.);
                 let (v, w) = (sub(q, c), sub(q, on));
                 near(v.x * w.y - v.y * w.x, 0.);
             }

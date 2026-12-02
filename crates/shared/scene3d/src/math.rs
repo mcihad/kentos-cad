@@ -1,31 +1,10 @@
 //! f64 vectors (`[f64; 3]`) and the column-major 4×4 matrix: the few operations the camera and the tiles need. The
-//! matrix is the linear algebra base's (docs/adr/9406); every platform computes them alike.
+//! vectors' arithmetic (`kentos_linalg::pt3`) and the matrix are the linear algebra base's (docs/adr/9406); every
+//! platform computes them alike.
 
 pub type V3 = [f64; 3];
 
-pub fn add(a: V3, b: V3) -> V3 {
-    [a[0] + b[0], a[1] + b[1], a[2] + b[2]]
-}
-
-pub fn sub(a: V3, b: V3) -> V3 {
-    [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
-}
-
-pub fn scale(a: V3, k: f64) -> V3 {
-    [a[0] * k, a[1] * k, a[2] * k]
-}
-
-pub fn dot(a: V3, b: V3) -> f64 {
-    a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
-}
-
-pub fn cross(a: V3, b: V3) -> V3 {
-    [
-        a[1] * b[2] - a[2] * b[1],
-        a[2] * b[0] - a[0] * b[2],
-        a[0] * b[1] - a[1] * b[0],
-    ]
-}
+pub use kentos_linalg::pt3::{add, cross, dot, scale, sub};
 
 pub fn length(a: V3) -> f64 {
     dot(a, a).sqrt()

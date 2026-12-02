@@ -19,6 +19,7 @@
 //!   SI units; and the Rational method's peak flow Q = C i A / 3.6 (A km², i mm/h, Q m³/s). The roughness, the
 //!   runoff coefficient and the rainfall intensity are the user's.
 
+use kentos_linalg::pt2::cross;
 use std::cmp::Ordering;
 use std::collections::{BinaryHeap, HashMap, HashSet};
 
@@ -117,10 +118,6 @@ impl<'s> Tin<'s> {
     fn triangle_at(&self, x: f64, y: f64) -> Option<u32> {
         self.surface.height(x, y).triangle
     }
-}
-
-fn cross(a: [f64; 2], b: [f64; 2]) -> f64 {
-    a[0] * b[1] - a[1] * b[0]
 }
 
 /// Why a water drop ended.

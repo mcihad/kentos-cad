@@ -23,7 +23,7 @@ use crate::geom::region::{subtract_areas, union_areas};
 use crate::geometry::signed_area;
 use crate::op;
 use crate::predicates::orient2d;
-use crate::vec2::Vec2;
+use crate::vec2::{Vec2, cross_at};
 use kentos_num::{atan2, hypot};
 
 mod earcut;
@@ -241,7 +241,7 @@ fn covers(pts: &[Vec2], rings: &[Range<usize>], idx: &[u32]) -> bool {
         .as_chunks::<3>()
         .0
         .iter()
-        .map(|t| cross(pts[t[0] as usize], pts[t[1] as usize], pts[t[2] as usize]) / 2.0)
+        .map(|t| cross_at(pts[t[0] as usize], pts[t[1] as usize], pts[t[2] as usize]) / 2.0)
         .sum();
     (got - (outer - holes)).abs() <= 1e-9 * all
 }
@@ -312,25 +312,21 @@ fn rightmost(pts: &[Vec2], ring: &[usize]) -> usize {
     m
 }
 
-fn cross(a: Vec2, b: Vec2, c: Vec2) -> f64 {
-    (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)
-}
-
 fn same(p: Vec2, q: Vec2) -> bool {
     p.x == q.x && p.y == q.y
 }
 
 fn in_triangle(p: Vec2, a: Vec2, b: Vec2, c: Vec2) -> bool {
-    cross(a, b, p) >= 0.0 && cross(b, c, p) >= 0.0 && cross(c, a, p) >= 0.0
+    cross_at(a, b, p) >= 0.0 && cross_at(b, c, p) >= 0.0 && cross_at(c, a, p) >= 0.0
 }
 
 /// Whether the diagonal from `a` (between `prev` and `next` on the ring) to `b`
 /// starts inside the ring: `b` lies in `a`'s corner (earcut's `locallyInside`).
 fn locally_inside(prev: Vec2, a: Vec2, next: Vec2, b: Vec2) -> bool {
-    if cross(prev, a, next) > 0.0 {
-        cross(a, b, next) <= 0.0 && cross(a, prev, b) <= 0.0
+    if cross_at(prev, a, next) > 0.0 {
+        cross_at(a, b, next) <= 0.0 && cross_at(a, prev, b) <= 0.0
     } else {
-        cross(a, b, prev) > 0.0 || cross(a, next, b) > 0.0
+        cross_at(a, b, prev) > 0.0 || cross_at(a, next, b) > 0.0
     }
 }
 
@@ -338,7 +334,7 @@ fn locally_inside(prev: Vec2, a: Vec2, next: Vec2, b: Vec2) -> bool {
 /// first (`m`, between `m_prev` and `m_next`) holds the second's (earcut's
 /// `sectorContainsSector`): the inner pass is the one to join.
 fn holds_corner(m_prev: Vec2, m: Vec2, m_next: Vec2, p_prev: Vec2, p_next: Vec2) -> bool {
-    cross(m_prev, m, p_prev) > 0.0 && cross(p_next, m, m_next) > 0.0
+    cross_at(m_prev, m, p_prev) > 0.0 && cross_at(p_next, m, m_next) > 0.0
 }
 
 /// Joins a clockwise hole to a counter-clockwise ring: from the hole's
@@ -404,7 +400,7 @@ fn bridge(pts: &[Vec2], ring: Vec<usize>, hole: &[usize], mi: usize) -> Vec<usiz
     } else {
         let mut best: Option<(f64, f64, usize)> = None;
         // M, I, P as a counter-clockwise triangle for the inside test.
-        let (t0, t1, t2) = if cross(m, hit, p) >= 0.0 {
+        let (t0, t1, t2) = if cross_at(m, hit, p) >= 0.0 {
             (m, hit, p)
         } else {
             (m, p, hit)
@@ -458,7 +454,7 @@ fn ear_clip(pts: &[Vec2], mut idx: Vec<usize>, out: &mut Vec<u32>) {
             let ib = idx[i];
             let ic = idx[(i + 1) % len];
             let (a, b, c) = (pts[ia], pts[ib], pts[ic]);
-            if cross(a, b, c) <= 0.0 {
+            if cross_at(a, b, c) <= 0.0 {
                 continue;
             }
             let mut ear = true;
@@ -490,7 +486,7 @@ fn ear_clip(pts: &[Vec2], mut idx: Vec<usize>, out: &mut Vec<u32>) {
             // Only flat (zero-area) corners left, e.g. a bridge's two edges: drop one.
             let len = idx.len();
             let flat = (0..len).position(|i| {
-                cross(
+                cross_at(
                     pts[idx[(i + len - 1) % len]],
                     pts[idx[i]],
                     pts[idx[(i + 1) % len]],
@@ -504,7 +500,7 @@ fn ear_clip(pts: &[Vec2], mut idx: Vec<usize>, out: &mut Vec<u32>) {
             }
         }
     }
-    if idx.len() == 3 && cross(pts[idx[0]], pts[idx[1]], pts[idx[2]]) > 0.0 {
+    if idx.len() == 3 && cross_at(pts[idx[0]], pts[idx[1]], pts[idx[2]]) > 0.0 {
         out.extend([idx[0] as u32, idx[1] as u32, idx[2] as u32]);
     }
 }
@@ -535,7 +531,7 @@ mod tests {
             .0
             .iter()
             .map(|t| {
-                let a = cross(pts[t[0] as usize], pts[t[1] as usize], pts[t[2] as usize]) / 2.0;
+                let a = cross_at(pts[t[0] as usize], pts[t[1] as usize], pts[t[2] as usize]) / 2.0;
                 assert!(a >= 0.0, "clockwise triangle {t:?}");
                 a
             })
@@ -619,7 +615,7 @@ mod tests {
             .0
             .iter()
             .map(|t| {
-                let a = cross(t[0], t[1], t[2]) / 2.0;
+                let a = cross_at(t[0], t[1], t[2]) / 2.0;
                 assert!(a >= 0.0, "clockwise triangle {t:?}");
                 a
             })

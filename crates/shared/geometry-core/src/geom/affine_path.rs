@@ -4,14 +4,10 @@
 //! what a drawing opens and what it explodes.
 
 use crate::geom::affine::{Affine, apply};
-use crate::vec2::Vec2;
+use crate::vec2::{Vec2, dist};
 
 fn hypot(x: f64, y: f64) -> f64 {
     kentos_num::hypot(x, y)
-}
-
-fn dist(a: Vec2, b: Vec2) -> f64 {
-    hypot(b.x - a.x, b.y - a.y)
 }
 
 fn finite(p: Vec2) -> bool {

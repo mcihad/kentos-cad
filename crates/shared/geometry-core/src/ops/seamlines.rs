@@ -31,12 +31,13 @@
 //!
 //! Everything is computed about the first footprint's first corner (small numbers) and given back in place.
 
+use kentos_linalg::pt2::{cross, dot, len, lerp, sub};
 use std::cmp::Ordering;
 use std::collections::BinaryHeap;
 
 use crate::predicates::orientation;
 use crate::vec2::Vec2;
-use kentos_num::{hypot, maximum};
+use kentos_num::maximum;
 
 /// A point (east, north).
 pub type Pt = [f64; 2];
@@ -81,21 +82,6 @@ enum Near {
     Edge(usize),
 }
 
-fn sub(a: Pt, b: Pt) -> Pt {
-    [a[0] - b[0], a[1] - b[1]]
-}
-fn dot(a: Pt, b: Pt) -> f64 {
-    a[0] * b[0] + a[1] * b[1]
-}
-fn cross(a: Pt, b: Pt) -> f64 {
-    a[0] * b[1] - a[1] * b[0]
-}
-fn len(a: Pt) -> f64 {
-    hypot(a[0], a[1])
-}
-fn lerp(a: Pt, b: Pt, t: f64) -> Pt {
-    [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]
-}
 fn v2(p: Pt) -> Vec2 {
     Vec2::new(p[0], p[1])
 }

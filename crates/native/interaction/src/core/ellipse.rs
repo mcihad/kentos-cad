@@ -20,7 +20,6 @@ use kentos_geometry_core::geom::ellipse::{
 };
 use kentos_geometry_core::geometry::dist;
 use kentos_geometry_core::tools::drawing::ellipse_param_toward;
-use kentos_geometry_core::tools::point_input::midpoint;
 use kentos_geometry_core::tools::point_text::trim_white;
 use kentos_native_application::curves_construct::{curve, curve_at, ellipse_geom};
 use kentos_num::atan2;
@@ -130,11 +129,7 @@ impl Ellipse {
 
     fn center(&self) -> Option<Vec2> {
         let [p0, p1] = [*self.d.pts.first()?, *self.d.pts.get(1)?];
-        Some(if self.from_center {
-            p0
-        } else {
-            midpoint(p0, p1)
-        })
+        Some(if self.from_center { p0 } else { p0.mid(p1) })
     }
 
     fn accept(&mut self, p: Vec2, cx: &mut Context<'_>) {

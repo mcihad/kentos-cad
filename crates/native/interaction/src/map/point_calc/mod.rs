@@ -20,7 +20,7 @@ use kentos_geometry_core::geom::survey::{
     along_line, clockwise_angle, distance_intersection, line_intersection, side_offsets, side_point,
 };
 use kentos_geometry_core::tools::point_calc::{bisector, bisector_nearest, slope};
-use kentos_geometry_core::tools::point_input::{along_ratio, calc_polar, midpoint, nearest_of};
+use kentos_geometry_core::tools::point_input::{along_ratio, calc_polar, nearest_of};
 use kentos_geometry_core::tools::point_text::{is_white, trim_white};
 
 use crate::format::Format;
@@ -404,7 +404,7 @@ impl PointCalc {
     fn all_picked(&mut self, cx: &mut Context<'_>) {
         let (a, b) = (self.pts[0], self.pts[1]);
         match self.kind {
-            CalcKind::Mid => self.finish(Some(midpoint(a, b)), cx),
+            CalcKind::Mid => self.finish(Some(a.mid(b)), cx),
             CalcKind::Lines => match line_intersection(a, b, self.pts[2], self.pts[3]) {
                 Some(x) => self.finish(Some(x), cx),
                 None => {

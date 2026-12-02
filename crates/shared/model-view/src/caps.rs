@@ -8,6 +8,7 @@
 //! body not closed where it is cut have no cap.
 
 use kentos_geometry_core::geometry::point_in_ring;
+use kentos_linalg::pt3::{cross, dot, sub};
 use std::collections::HashMap;
 use std::sync::Arc;
 
@@ -95,22 +96,6 @@ pub fn caps(
             through: false,
         })
         .collect()
-}
-
-fn dot(a: [f64; 3], b: [f64; 3]) -> f64 {
-    a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
-}
-
-fn cross(a: [f64; 3], b: [f64; 3]) -> [f64; 3] {
-    [
-        a[1] * b[2] - a[2] * b[1],
-        a[2] * b[0] - a[0] * b[2],
-        a[0] * b[1] - a[1] * b[0],
-    ]
-}
-
-fn sub(a: [f64; 3], b: [f64; 3]) -> [f64; 3] {
-    [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
 }
 
 fn signed(p: &[f64; 4], v: [f64; 3]) -> f64 {

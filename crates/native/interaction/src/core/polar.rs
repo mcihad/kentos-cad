@@ -19,7 +19,6 @@ use kentos_commands::ArrayLayout;
 use kentos_geometry_core::geom::affine::Affine;
 use kentos_geometry_core::geometry::Bounds;
 use kentos_geometry_core::tools::editing::polar_array_transforms;
-use kentos_geometry_core::tools::point_input::midpoint;
 use kentos_geometry_core::tools::point_text::{parse_number, trim_white};
 
 use crate::Vec2;
@@ -78,7 +77,7 @@ fn middle(cx: &Context<'_>) -> Vec2 {
         max_x: 0.0,
         max_y: 0.0,
     });
-    midpoint(Vec2::new(b.min_x, b.min_y), Vec2::new(b.max_x, b.max_y))
+    Vec2::new(b.min_x, b.min_y).mid(Vec2::new(b.max_x, b.max_y))
 }
 
 impl Stages for Polar {

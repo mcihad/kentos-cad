@@ -4,6 +4,8 @@
 //! a filled part is cut exactly by a convex clip (Sutherland–Hodgman), and otherwise by the plane's area overlay. The
 //! points are in the page's device space.
 
+use kentos_linalg::pt2::lerp;
+
 /// A clipping path: its rings and its fill rule.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Clip {
@@ -98,10 +100,6 @@ impl Clip {
 /// Whether `p` is inside every clip.
 pub fn inside(clips: &[Clip], p: [f64; 2]) -> bool {
     clips.iter().all(|c| c.contains(p))
-}
-
-fn lerp(a: [f64; 2], b: [f64; 2], t: f64) -> [f64; 2] {
-    [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]
 }
 
 /// A stroked part's pieces inside every clip: open runs, the part's own when nothing is cut.
