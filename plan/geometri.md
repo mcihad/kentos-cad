@@ -185,7 +185,8 @@ Tablolar ADR 9406'nın “Ölçüm” bölümündedir; burada yalnız iş için 
     - `map/pointcloud_register.rs`'in `eigen`'i → `sym_eigen`; sınaması `small.rs`'e taşındı.
     - Simetrik 2×2'nin üç aynı kopyası → `sym2_eigen`: `ops/warp.rs`, `geom/hatch_boundary.rs`,
       `map/map_survey_network.rs`. Kalan dört kopyadan yolunki (yalnız açı) GM-07'de bağlandı. Hata elipsi ile
-      standart sapma elipsi GM-09'da bağlandı, çünkü değerleri değişir. Biçim okuyucusununki de yalnız açıyı alır.
+      standart sapma elipsi GM-09'da bağlandı, çünkü değerleri değişir. Biçim okuyucusununki de yalnız açıyı alır;
+      GM-09'da bit bit aynı sonuçla bağlandı. Yedi kopyanın hepsi `sym2_eigen`'dedir.
   - **Karar: çarpanı sıfır olan satır olduğu gibi kalır.**
     - Altı yok etmeden beşi (fit, georef, rubber, propose, raster) böyleydi; NCZ paftasınınki satırdan sıfır kere
       üst satırı çıkarıyordu.
@@ -632,6 +633,10 @@ Tablolar ADR 9406'nın “Ölçüm” bölümündedir; burada yalnız iş için 
          1–2 son basamaktır; o kadarı son yuvarlamaların (`k·√2·√λ`, `b / a`) payıdır.
        - **Kanıt:** geometry-core'un dengeleme ve mekânsal istatistik sınamaları, uygulamanın bütün ortak komut
          durumları yeşil; clippy temiz.
+     - [x] **Biçim okuyucusunun elipsi** (3 Aralık 2026). Herhangi iki eşlenik yarı çaptan (`u`, `v`) asal eksenleri
+       bulan `ellipse_from` açıyı Gram matrisinin `sym2_eigen`'inden alır. Formül aynıdır, sonuç bit bit aynı.
+       Eksenleri zaten `u` ve `v` boyunca olan elipsin denetimi kalır: eksi sıfır `uv`'de açı −0 değil +0'dır.
+       kentos-formats (441) yeşil; açı bilerek bozulunca gerilmiş dairenin elipsi kırmızı.
   2. Sıfırda NaN veren birim vektörlerin çağıranları okunur (B2). Sıfır oraya ulaşabiliyorsa düzeltilir ve sınanır.
   3. Uzunluk olan elle yazılmış kökler `hypot`/`hypot3`'e geçer (B4). Saklanan farklar okunarak yazılır.
   4. Mimari bağların yok etmesi (`arch_bonds.rs`, ADR 0770 §4) pivot için büyüklüğe bakmadan ilk uygun satırı seçer

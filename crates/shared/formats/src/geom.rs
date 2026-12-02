@@ -11,6 +11,7 @@ use kentos_geometry_core::Vec2 as CoreVec2;
 use kentos_geometry_core::geom::arc::DEFAULT_STEP;
 use kentos_geometry_core::geom::bulge::{bulge_arc, bulge_path_outline};
 use kentos_geometry_core::geometry::{point_in_polygon, signed_area};
+use kentos_linalg::small::sym2_eigen;
 
 use crate::math::{TAU, atan2, cos, hypot, norm_angle, sin, sin_cos_deg};
 
@@ -239,10 +240,12 @@ pub fn ellipse_from(
     let uu = u.x * u.x + u.y * u.y;
     let vvv = vv.x * vv.x + vv.y * vv.y;
     let uv = u.x * vv.x + u.y * vv.y;
+    // The major axis's parameter: the angle of the larger eigenvector of the Gram matrix [[uu, uv], [uv, vvv]].
+    // Axes already along u and v keep +0, not the −0 a minus zero uv gives.
     let mut phi = if uv == 0.0 && uu >= vvv {
         0.0
     } else {
-        0.5 * atan2(2.0 * uv, uu - vvv)
+        sym2_eigen(uu, uv, vvv).angle
     };
     let (s, co) = (sin(phi), cos(phi));
     let mut a = v(u.x * co + vv.x * s, u.y * co + vv.y * s);
