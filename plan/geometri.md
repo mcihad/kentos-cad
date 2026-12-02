@@ -214,8 +214,8 @@ Tablolar ADR 9406'nın “Ölçüm” bölümündedir; burada yalnız iş için 
   - **Yolda bulunan:**
     - ncz'nin bütünleşik sınaması clippy'nin `type_complexity`'sine takılıyordu; ayrı commit'te düzeltildi.
     - Dosya başı, kaldırılmış tarayıcı sınamasını anıyordu; o da temizlendi.
-- [~] **GM-05 — `dense`** (2 Aralık 2026). Kalan: mimari bağların en küçük değişimi. Bir doğruluk düzeltmesi
-  taşıdığı için ayrı commit'tir.
+- [x] **GM-05 — `dense`** (2 Aralık 2026). Dört commit: bit bit aynı göçler; hız; işlem sırası değişen üç kopya;
+  mimari bağlar, bir doğruluk düzeltmesiyle.
   - **Türler:**
     - `Dense`: satır düzenli tek `Vec<f64>`. `(i, j)` ile okunur ve yazılır; `row`, `row_mut`.
     - `Definite`, Cholesky'nin kuralı: `Positive`, `RelativeToOwn(k)`, `RelativeToLargest(k)`. Pivot eşiğin
@@ -290,6 +290,18 @@ Tablolar ADR 9406'nın “Ölçüm” bölümündedir; burada yalnız iş için 
       `RelativeToLargest(1e-12)` kaldı. Sistem bir kez ayrılır, doğu ve kuzey için iki kez çözülür. 2 000 sistemin
       588'inde en çok 7,2·10⁻¹³ bağıl oynar. Komut durumları koordinatları bit bit karşılaştırır ve yeşildir:
       santimetrelik yer değiştirmedeki 10⁻¹³, 4,4·10⁶ m'lik koordinatın son basamağına ulaşmaz.
+  - **Mimari bağlar (dördüncü dilim; doğruluk düzeltmesi, önce kırmızı sınama).**
+    - En küçük değişim Gauss–Jordan'dı. Pivot için büyüklüğe bakmadan ilk uygun satırı seçiyordu (mutlak 10⁻⁹).
+      Pivotsuz kalan sütunun bilinmeyenini bölmeden bırakıyordu.
+    - Artık R·Rᵀ'nin yalnız alt üçgeni hesaplanır ve Cholesky'yle çözülür (`RelativeToOwn(COEF)`). Gram matrisinin
+      işi yarıya, çözümün işi altıda bire iner.
+    - Düzeltilen: önceki satırlara dik ama kısa bir pivot satırı (Gram köşegeni 10⁻⁹'un altında, ör. 10⁻⁵ boyunda)
+      bölünmeden kalıyordu; kayması 1 yerine 10⁻¹⁰ çıkıyordu. Kesirlerle tam çözen başvuru (`arch_bond_cases.py`)
+      böyle bir durumda kodla ayrılırdı. Böyle satırı, duvarını biraz farklı açılarla kesen iki çizgiye bağlı bir
+      pervaz kurar. `a_short_independent_row_is_met` eski kodda kırmızıdır (çıkan `[1, 1e-10]`), yenisinde yeşil.
+    - Yok edilmiş satırlar arasında önceki satırların COEF içinde kapsadığı satır (0,002°'den yakın) kendi denklemini
+      getirmez ve dışarıda kalır. Buna ancak yok etmenin küçük bir pivotu ulaşır; kökü GM-09 4'tür.
+    - Kesirlerle tam çözen başvuruya karşı bütün bağ durumları yeşil.
   - **NaN:** ortak kural NaN pivotu ve NaN eşiği reddeder. Kopyaların farklı davranışına açık bir yoldan
     ulaşılamıyor, bu yüzden ayrı bir düzeltme commit'i yok:
     - raster enterpolasyonu: noktaları toplayan `gather` sonlu olmayan yeri atar;
@@ -303,10 +315,11 @@ Tablolar ADR 9406'nın “Ölçüm” bölümündedir; burada yalnız iş için 
     - Karekök tam sayı kökünden. İkinci yol, Python'un kayan noktası, bütün durumlarda aynı.
   - **Kabul:**
     - kentos-linalg (18 + 8): `dense.json` ve `small.json` bit bit aynı.
-    - geometry-core'un dengeleme, GNSS, georeferans, kauçuk levha ve çarpıtma sınamaları ve ağ dengelemesinin
-      başvurusu; nokta bulutu (39 + 13); raster (74; enterpolasyon ve uzaktan algılama başvuruları); yol (117); işlem
-      araçlarının ortak durumları (38); formats'ın raster georeferansı.
-    - Uygulamanın bütün ortak komut durumları (`fixtures::`, 5 sınama); georeferansın ve harita ağının sınamaları.
+    - geometry-core'un dengeleme, GNSS, georeferans, kauçuk levha, çarpıtma ve mimari bağ sınamaları (41) ve ağ
+      dengelemesinin başvurusu; nokta bulutu (39 + 13); raster (74; enterpolasyon ve uzaktan algılama başvuruları);
+      yol (117); işlem araçlarının ortak durumları (38); formats'ın raster georeferansı.
+    - Uygulamanın bütün ortak komut durumları (`fixtures::`, 5 sınama); yay, kolon ve aks bağlarının, georeferansın ve
+      harita ağının sınamaları.
     - Hepsi yeşil.
     - clippy temiz (dokunulan crate'ler, bütün hedefler); `make guard` yeşil.
   - **Başarım** (Intel Core i5-13500, 20 iş parçacığı, Linux; `--release`, p50; önce `d656c20fd`, sonra bu dilim; aynı
@@ -317,6 +330,9 @@ Tablolar ADR 9406'nın “Ölçüm” bölümündedir; burada yalnız iş için 
     | Spline (düzenlemeli, 12 nokta), 2048² | 1,889 s | 1,920 s |
     | Kriging (küresel, 12 nokta), 2048² | 1,046 s | 1,052 s |
     | Denetimli sınıflandırma, en büyük olabilirlik, 6 sınıf, 4096² | 0,644 s | 0,637 s |
+    | Mimari bağ, 400 duvar 100 bağ: kaydırmanın önizlemesi | 10,66 ms | 10,80 ms |
+    | Mimari bağ, 400 duvar 100 bağ: yazma | 21,10 ms | 21,11 ms |
+    | Mimari bağ, 400 duvar: geç çelişkide en kötü ret | 29,34 ms | 23,39 ms |
 
     Hızlandırmadan önce aynı göçle Spline 1,970 s, Kriging 1,112 s sürüyordu (%4 ve %6 yavaş). Aynı koşudaki ilgisiz
     ölçümler (IDW, Delaunay) %1 içinde kaldı.
@@ -325,6 +341,7 @@ Tablolar ADR 9406'nın “Ölçüm” bölümündedir; burada yalnız iş için 
     ve 1,050 s sürdü. LU kullanmayan IDW ve Delaunay aynı turda %0,4–0,7 yavaşladı; fark gürültü içindedir. İkinci
     turda makine yüklendi (bütün ölçümler %2–15 arttı), sayılmadı.
   - **Bozma denemesi:**
+    - Mimari bağların kuralı `RelativeToLargest(COEF)` yapılınca kısa satır sınaması düştü (kısa satır dışarıda kalır).
     - Dengelemenin kuralı `Positive` yapılınca tekile yakın sistem sınaması düştü (pivot 10⁻¹²: sıfırdan büyük ama
       köşegenin 10⁻¹⁰'undan küçük).
     - Yığındaki `lower_inverse` devrik döndürünce başvuru düştü (3×3 durumları yoğun çarpanla karşılaştırılır).
@@ -335,6 +352,9 @@ Tablolar ADR 9406'nın “Ölçüm” bölümündedir; burada yalnız iş için 
       indi.
     - Önceki ölçüm (`gm05_orders.py`) Kriging'i yalnız düzenli ızgarada ölçmüştü ve “hiçbir sayı oynamaz” demişti.
       Rastgele noktalar menzili aşınca bu doğru değil. Ölçüm genişletildi (yukarıda).
+    - Mimari bağların yok etmesinin kendisi de zayıf (GM-09 4).
+    - `ops/constraints/sparse.rs`'in seyrek LDLᵀ'si aynı soruyu çözer: satırın önceki satırların açıklığına uzaklığı
+      ve en küçük normlu çözüm. GM-06 onu taşırken mimari bağların ikinci aşaması da ona bağlanabilir.
 - [ ] **GM-06 — `sparse`.** `survey/adjust/sparse.rs` (zarf Cholesky, RCM, Takahashi) ile `ops/constraints/sparse.rs`
   (LDLᵀ) taşınır; davranış aynıdır. Kabul: dengeleme ve kısıt çözücüsünün ortak durumları farksız.
 - [ ] **GM-07 — Yardımcılar ve bekçi.**
@@ -353,6 +373,14 @@ Tablolar ADR 9406'nın “Ölçüm” bölümündedir; burada yalnız iş için 
      ve büyük koordinat durumları vardır.
   2. Sıfırda NaN veren birim vektörlerin çağıranları okunur (B2). Sıfır oraya ulaşabiliyorsa düzeltilir ve sınanır.
   3. Uzunluk olan elle yazılmış kökler `hypot`/`hypot3`'e geçer (B4). Saklanan farklar okunarak yazılır.
+  4. Mimari bağların yok etmesi (`arch_bonds.rs`, ADR 0770 §4) pivot için büyüklüğe bakmadan ilk uygun satırı seçer
+     (mutlak 10⁻⁹). GM-05'te bulundu.
+     - Küçük katsayılı bir pivot öbür satırları büyütür. Böyle katsayıyı, duvarına neredeyse dik bir çizgiye bağlı
+       pervazın konak katsayısı verir.
+     - Birbirine 0,001°'den (paralelliğin sınırı) yakın iki satır bağımsız sayılır. Örnek: pervaz, tutulmuş iki
+       çizgiye bağlı; biri duvarına dik, öbürü ondan 0,0006° eğik. Birinin değeri 1 m artınca en küçük değişim konağı
+       yaklaşık 100 km kaydırır. Eski kod ise ikinci bağı sessizce 1 m bozuyordu.
+     - Kuralı ADR 0770'le okunarak seçilir; başvuru üreteci (`arch_bond_cases.py`) de onunla değişir.
 
 ### Aşama B — Geometri motorunda XYZ (ADR 9407)
 

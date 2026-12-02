@@ -101,7 +101,7 @@ kilitte listeleniyorlar.
 | `mat` | `Mat2`, `Mat3`, `Mat4` (sütun düzenli, WGSL'in okuduğu gibi), `det2`, `det3` | `scene3d/src/math.rs` `M4` |
 | `affine` | `Affine2` (`[a,b,c,d,e,f]`: x′ = a·x + c·y + e), `Affine3` (3×4), `rotation_zyx` (Rz·Ry·Rx), rasterin (GDAL) sırasına açık çeviriler `from_raster` / `to_raster` | `geom/affine.rs`, `pointcloud/src/ops/network.rs:297` |
 | `small` | `solve<const N>` (kısmi pivotlu Gauss) ve `Pivot`, `sym2_eigen` (kapalı biçim; küçüğü §5'le iptalsiz), `sym_eigen<const N>` (Jacobi) | `ops/fit.rs`, `ncz/sheet.rs`, `tangent_circle.rs` (`det3` → `mat`), `pointcloud_register.rs:54`, `ops/warp.rs`, `geom/hatch_boundary.rs`, `map_survey_network.rs`; `centers.rs:355` §5'le |
-| `dense` | `Dense` (satır düzenli tek `Vec<f64>`), `Definite`, `Cholesky` (+ `L⁻¹` ve ters), `Lu` (bir kez ayrılır, tamponla çözülür); `Qr` çağıranı olmadığı için yazılmadı (GM-05) | `survey/adjust/linalg.rs`, `session.rs`, `gnss.rs`, `pointcloud/src/ops/network.rs`, `georef.rs`, `propose.rs`, `classify.rs`, `raster/src/solve.rs` (kalktı), `rubber.rs`; `arch_bonds.rs` ayrı commit'te |
+| `dense` | `Dense` (satır düzenli tek `Vec<f64>`), `Definite`, `Cholesky` (+ `L⁻¹` ve ters), `Lu` (bir kez ayrılır, tamponla çözülür); `Qr` çağıranı olmadığı için yazılmadı (GM-05) | `survey/adjust/linalg.rs`, `session.rs`, `gnss.rs`, `pointcloud/src/ops/network.rs`, `georef.rs`, `propose.rs`, `classify.rs`, `raster/src/solve.rs` (kalktı), `rubber.rs`, `arch_bonds.rs` |
 | `sparse` | zarf Cholesky (RCM, Takahashi tersi), seyrek LDLᵀ (sıra ve bağımlı satır) | `survey/adjust/sparse.rs`, `ops/constraints/sparse.rs` (taşıma; davranış aynı) |
 
 - **`kentos_num::hypot3`:** doğru yuvarlanan 3B uzunluktur ve `kentos-num`'a eklenir (ADR 9403'ün kuralıyla).
@@ -145,6 +145,9 @@ kilitte listeleniyorlar.
   - raster LU'su eşit pivotların ilkini seçiyordu;
   - kauçuk levhanın geri yerine koyması toplayıp bir kez çıkarıyordu.
 
+  Mimari bağların Gauss–Jordan'ı bir yanlış da taşıyordu: kısa ama bağımsız bir satırı bölmeden bırakıyordu. O göç
+  ayrı commit'tir ve önce kırmızı sınamayla gelir (§5'in kuralı).
+
   Saklanan çıktı oynarsa farkı `scripts/fixtures/ulp_diff.py` ile okunur ve ADR 9403 §6'nın kuralıyla yazılır.
   Beklenen değer başvurudan yeniden üretilir, koddan değil.
 - **Birebir aynı kopya içe aktarılır.** Davranışı farklı olan kopya tek tek okunur ve ya adlı kuralıyla bağlanır ya da
@@ -169,6 +172,10 @@ kilitte listeleniyorlar.
 2. Sıfırda NaN veren birim vektörlerin çağıranları okunur. Sıfır uzunluk oraya ulaşabiliyorsa düzeltilir ve sınaması
    yazılır.
 3. Uzunluk olan elle yazılmış kökler `hypot` / `hypot3`'e geçer. Saklanan farklar okunarak yazılır.
+4. Mimari bağların yok etmesi (`arch_bonds.rs`, ADR 0770 §4) pivot için büyüklüğe bakmadan ilk uygun satırı seçer
+   (mutlak 10⁻⁹). Küçük katsayılı bir pivot öbür satırları büyütür. Birbirine 0,001°'den yakın iki satır bağımsız
+   sayılır; tutarsızlarsa en küçük değişim kilometrelere çıkar. GM-05'te bulundu. Kuralı ADR 0770'le okunarak seçilir;
+   başvuru üreteci (`arch_bond_cases.py`) de onunla değişir.
 
 ## Modüller ve kanallar
 
@@ -203,7 +210,9 @@ kilitte listeleniyorlar.
     Ölçümler:
     - Spline 1,889 → 1,920 s;
     - Kriging 1,046 → 1,052 s;
-    - en büyük olabilirlikle sınıflandırma 0,644 → 0,637 s.
+    - en büyük olabilirlikle sınıflandırma 0,644 → 0,637 s;
+    - mimari bağların önizlemesi (400 duvar, 100 bağ) 10,66 → 10,80 ms;
+    - mimari bağlarda yazma 21,10 → 21,11 ms.
 
     Ortak LU'nun döngüleri hızlandırılmadan önce Spline ve Kriging %4 ve %6 yavaştı.
 

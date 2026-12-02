@@ -21,6 +21,8 @@
 //! coefficient past [`COEF`] the pivot; a row left with no coefficient and a right side past [`TIE`] is a conflict
 //! of the bonds it was made from. `scripts/fixtures/arch_bond_cases.py` writes the same without this code.
 
+use kentos_linalg::{Cholesky, Definite, Dense};
+
 use crate::geom::wall::{Spec, boundaries};
 use crate::vec2::Vec2;
 use crate::vec2::cross;
@@ -383,51 +385,7 @@ pub fn solve(held: &[bool], bonds: &[Bond]) -> Outcome {
     };
     let free = held.iter().filter(|h| !**h).count();
     let rank = pivots.len();
-    // The least change: x = Rᵀ·y with (R·Rᵀ)·y = d over the pivot rows (they span the equations' rows).
-    let mut m: Vec<Vec<f64>> = (0..rank)
-        .map(|i| {
-            (0..rank)
-                .map(|j| {
-                    pivots[i]
-                        .coef
-                        .iter()
-                        .zip(&pivots[j].coef)
-                        .map(|(a, b)| a * b)
-                        .sum()
-                })
-                .collect()
-        })
-        .collect();
-    let mut y: Vec<f64> = pivots.iter().map(|r| r.rhs).collect();
-    for c in 0..rank {
-        let Some(p) = (c..rank).find(|&r| m[r][c].abs() > COEF) else {
-            continue;
-        };
-        m.swap(c, p);
-        y.swap(c, p);
-        for r in 0..rank {
-            if r != c {
-                let f = m[r][c] / m[c][c];
-                if f != 0.0 {
-                    for k in 0..rank {
-                        m[r][k] -= f * m[c][k];
-                    }
-                    y[r] -= f * y[c];
-                }
-            }
-        }
-    }
-    for c in 0..rank {
-        if m[c][c].abs() > COEF {
-            y[c] /= m[c][c];
-        }
-    }
-    let mut shifts = vec![0.0; vars];
-    for (i, p) in pivots.iter().enumerate() {
-        for (v, c) in p.coef.iter().enumerate() {
-            shifts[v] += c * y[i];
-        }
-    }
+    let mut shifts = least_change(&pivots, vars);
     for (v, h) in held.iter().enumerate() {
         if *h || shifts[v].abs() <= TIE {
             shifts[v] = 0.0;
@@ -437,6 +395,42 @@ pub fn solve(held: &[bool], bonds: &[Bond]) -> Outcome {
         shifts,
         dof: free.saturating_sub(rank),
     }
+}
+
+/// The least change over the pivot rows: x = Rᵀ·y with (R·Rᵀ)·y = d (they span the equations' rows). R·Rᵀ is factored
+/// by Cholesky (kentos-linalg's, docs/adr/9406), which reads its lower triangle only. A pivot row is solved however
+/// short it is; one the earlier ones span to within COEF of its own square (closer than 0.002°) adds no equation of
+/// its own and is left out.
+fn least_change(pivots: &[Row], vars: usize) -> Vec<f64> {
+    let mut used: Vec<&Row> = pivots.iter().collect();
+    let (factor, used) = loop {
+        let gram = Dense::from_fn(used.len(), |i, j| {
+            if j <= i {
+                used[i]
+                    .coef
+                    .iter()
+                    .zip(&used[j].coef)
+                    .map(|(a, b)| a * b)
+                    .sum()
+            } else {
+                0.0
+            }
+        });
+        match Cholesky::factor(&gram, Definite::RelativeToOwn(COEF)) {
+            Ok(f) => break (f, used),
+            Err(k) => {
+                used.remove(k);
+            }
+        }
+    };
+    let y = factor.solve(&used.iter().map(|r| r.rhs).collect::<Vec<_>>());
+    let mut shifts = vec![0.0; vars];
+    for (p, y) in used.iter().zip(&y) {
+        for (v, c) in p.coef.iter().enumerate() {
+            shifts[v] += c * y;
+        }
+    }
+    shifts
 }
 
 #[cfg(test)]
@@ -557,5 +551,23 @@ mod tests {
             "{shifts:?}"
         );
         assert_eq!(dof, 1);
+    }
+
+    /// A pivot row is solved however short it is. Rows (1, 0) and (0, 10⁻⁵) are independent; their Gram matrix's
+    /// second pivot, 10⁻¹⁰, is under COEF. The old elimination skipped that pivot and left its unknown undivided: its
+    /// shift was 10⁻¹⁰, not 1, and the exact reference (`arch_bond_cases.py`) disagreed. A jamb bonded to two lines
+    /// crossing its wall at slightly different angles makes such a row.
+    #[test]
+    fn a_short_independent_row_is_met() {
+        let row = |coef: Vec<f64>, rhs: f64| Row {
+            coef,
+            rhs,
+            from: vec![false],
+        };
+        let x = least_change(&[row(vec![1.0, 0.0], 1.0), row(vec![0.0, 1e-5], 1e-5)], 2);
+        assert!(
+            (x[0] - 1.0).abs() < 1e-12 && (x[1] - 1.0).abs() < 1e-12,
+            "{x:?}"
+        );
     }
 }
