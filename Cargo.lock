@@ -4057,6 +4057,7 @@ version = "0.1.0"
 dependencies = [
  "kentos-contracts",
  "kentos-geometry-core",
+ "kentos-linalg",
  "kentos-num",
  "serde",
  "serde_json",

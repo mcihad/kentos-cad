@@ -214,12 +214,54 @@ Tablolar ADR 9406'nın “Ölçüm” bölümündedir; burada yalnız iş için 
   - **Yolda bulunan:**
     - ncz'nin bütünleşik sınaması clippy'nin `type_complexity`'sine takılıyordu; ayrı commit'te düzeltildi.
     - Dosya başı, kaldırılmış tarayıcı sınamasını anıyordu; o da temizlendi.
-- [ ] **GM-05 — `dense`.**
-  - Türler: `Dense` (tek `Vec<f64>`), `Lu` (tamponu yeniden kullanır), `Cholesky` (+ ters), `Qr`.
-  - Göç: beş Cholesky, `georef.rs`, `rubber.rs`, `propose.rs`, `raster/src/solve.rs` ve `arch_bonds.rs:402`.
-  - `georef.rs:241` bir kez çarpanlara ayırır, iki kez çözer.
-  - Kabul: her crate'in ortak durumları yeşil; zamanlama `--release` ile aynı veriyle önce ve sonra ölçülür; donanım
-    ve commit yazılır.
+- [~] **GM-05 — `dense`** (2 Aralık 2026). Kalan: işlem sırası değişen dört kopya (sınıflandırıcı, raster
+  enterpolasyonu, kauçuk levha, mimari bağlar) ve zamanlama; ölçümleriyle ikinci dilimde.
+  - **Türler:**
+    - `Dense`: satır düzenli tek `Vec<f64>`. `(i, j)` ile okunur ve yazılır; `row`, `row_mut`.
+    - `Definite`, Cholesky'nin kuralı: `Positive`, `RelativeToOwn(k)`, `RelativeToLargest(k)`. Pivot eşiğin
+      üstündeyse kullanılır, bu yüzden NaN reddedilir. Ret, denklemlerin belirlemediği ilk sütundur.
+    - `Cholesky`: sütun sütun. Her çarpım girdisinden sırayla çıkarılır; yerine koymalar da böyle. `solve`,
+      `solve_in_place`, `forward`, `lower_inverse`, `inverse`.
+    - `Lu`: kısmi pivotlu. Bir kez ayrılır, her sağ taraf için tamponla çözülür. GM-04'ün kuralları geçerlidir: eşit
+      pivotların sonuncusu seçilir, NaN reddedilir, çarpanı sıfır olan satır olduğu gibi kalır.
+    - Yığında aynı adımlar: `small::cholesky`, `small::forward`, `small::lower_inverse`. 3×3 durumlarında yoğun
+      çarpanla bit bit aynıdır.
+    - **`Qr` yazılmadı:** çağıranı yok. En küçük kareler bugün normal denklemlerle çözülüyor; QR'ı isteyen ilk iş onu
+      getirir.
+  - **Göç, bit bit aynı:**
+    - Dengelemenin normal denklemleri: `Normal` artık `Dense`'in sarmalayıcısıdır ve dengelemenin kuralını taşır
+      (`Definite::RelativeToOwn(1e-10)`). Çarpanı `Cholesky`'dir; `Factor` kalktı.
+    - GNSS oturumunun `cholesky`'si ve `lower_inverse`'i → `Cholesky` (`Positive`) ve onun `lower_inverse`'i.
+    - GNSS bazının 3×3 kapalı biçimi (`cholesky3`) → `small::cholesky`; adımlar aynıdır. `whiten` → `small::forward`.
+      Bazın tasarım satırları dokuz yerine koyma yerine tek `small::lower_inverse`'ten okunur. Birim vektörde yerine
+      koyma aynı adımları attığından bitler aynıdır.
+    - Nokta bulutu ağı (`Vec<Vec<f64>>`, satır sırası) → `Cholesky` (`RelativeToLargest(1e-12)`). Satır ve sütun
+      sırası her sayıyı aynı girdilerden aynı sırayla hesaplar; reddedilen ilk pivot da aynıdır.
+    - Georeferans polinomu → `Lu` (`RelativeToDiagonal(1e-12)`): bir kez ayrılır, iki kez çözülür (A3).
+    - Boykesit önerisinin KKT sistemi → `Lu` (`RelativeToLargest(1e-12)`). Eski eşiğin 10⁻³⁰⁰ tabanı ancak en büyük
+      sayısı 10⁻³⁰⁰'ün altında kalan bir matriste fark ederdi; KKT'nin kısıt satırlarında 1 vardır.
+  - **NaN:** ortak kural NaN pivotu ve NaN eşiği reddeder. Kopyaların farklı davranışına açık bir yoldan
+    ulaşılamıyor, bu yüzden ayrı bir düzeltme commit'i yok:
+    - raster enterpolasyonu: noktaları toplayan `gather` sonlu olmayan yeri atar;
+    - georeferans: ölçek denetimi sonlu olmayan noktayı reddeder;
+    - kauçuk levha: kendi NaN denetimi zaten vardı;
+    - öneri: matris doğrulanmış boykesitin istasyonlarından kurulur, NaN yalnız sağ tarafa düşer.
+  - **Bağımsız başvuru:** `dense.json`, 910 durum.
+    - Cholesky: pozitif tanımlı, harita ölçeği, tekile yakın, belirsiz, iki işaretli sıfır, üst üçgeni dolu (okunmaz),
+      NaN ya da sonsuz; 1–10 bilinmeyen; üç kural. Her birinde L, çözüm, L⁻¹ ve ters.
+    - LU: GM-04'ün sistemleri ve eşit pivotlu Kriging ızgarası; 1–10 bilinmeyen; dört kural; iki sağ taraf.
+    - Karekök tam sayı kökünden. İkinci yol, Python'un kayan noktası, bütün durumlarda aynı.
+  - **Kabul (bu dilim):**
+    - kentos-linalg (17 + 8), geometry-core'un dengeleme, georeferans ve kauçuk levha sınamaları, nokta bulutu (39 +
+      13), yol (117) ve uygulamanın bütün ortak komut durumları (`fixtures::`, 5 sınama) yeşil.
+    - clippy temiz (altı crate); `make guard` yeşil.
+  - **Bozma denemesi:**
+    - Dengelemenin kuralı `Positive` yapılınca tekile yakın sistem sınaması düştü (pivot 10⁻¹²: sıfırdan büyük ama
+      köşegenin 10⁻¹⁰'undan küçük).
+    - Yığındaki `lower_inverse` devrik döndürünce başvuru düştü (3×3 durumları yoğun çarpanla karşılaştırılır).
+  - **Yolda bulunan:**
+    - Yol crate'inin `drainage.rs` sınaması clippy'nin `redundant_closure`'una takılıyordu; ayrı commit'te düzeltildi.
+    - `georef.rs`'in dosya başı başka bir programın adını iki kez anıyordu; açıklama adsız yazıldı.
 - [ ] **GM-06 — `sparse`.** `survey/adjust/sparse.rs` (zarf Cholesky, RCM, Takahashi) ile `ops/constraints/sparse.rs`
   (LDLᵀ) taşınır; davranış aynıdır. Kabul: dengeleme ve kısıt çözücüsünün ortak durumları farksız.
 - [ ] **GM-07 — Yardımcılar ve bekçi.**

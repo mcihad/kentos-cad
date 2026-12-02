@@ -16,6 +16,7 @@ pub use super::session::GnssSession;
 use super::session::{Group, whitener};
 use super::sparse::{Envelope, reverse_cuthill_mckee};
 use super::{ObservationResult, Observed, Statistics, name_key, statistics};
+use kentos_linalg::{Definite, small};
 use kentos_num::{atan2, cos, hypot, maximum, sin};
 
 /// A station: its name, its coordinates when known (m), whether they are held, and when weighted their standard
@@ -210,32 +211,8 @@ fn floating(
 
 /// The lower Cholesky factor of a 3×3 covariance (xx, xy, xz, yy, yz, zz), none when it is not positive definite.
 pub fn cholesky3(c: &[f64; 6]) -> Option<[[f64; 3]; 3]> {
-    let (a, b, d, e, f, g) = (c[0], c[1], c[2], c[3], c[4], c[5]);
-    if !(a > 0.0) {
-        return None;
-    }
-    let l00 = a.sqrt();
-    let l10 = b / l00;
-    let l20 = d / l00;
-    let t = e - l10 * l10;
-    if !(t > 0.0) {
-        return None;
-    }
-    let l11 = t.sqrt();
-    let l21 = (f - l20 * l10) / l11;
-    let s = g - l20 * l20 - l21 * l21;
-    if !(s > 0.0) {
-        return None;
-    }
-    Some([[l00, 0.0, 0.0], [l10, l11, 0.0], [l20, l21, s.sqrt()]])
-}
-
-/// L⁻¹·v for a lower triangular L.
-fn whiten(l: &[[f64; 3]; 3], v: [f64; 3]) -> [f64; 3] {
-    let y0 = v[0] / l[0][0];
-    let y1 = (v[1] - l[1][0] * y0) / l[1][1];
-    let y2 = (v[2] - l[2][0] * y0 - l[2][1] * y1) / l[2][2];
-    [y0, y1, y2]
+    let full = [[c[0], c[1], c[2]], [c[1], c[3], c[4]], [c[2], c[4], c[5]]];
+    small::cholesky(full, Definite::Positive).ok()
 }
 
 /// GRS80's latitude and longitude (radians) of an ECEF point, by Bowring's iteration to convergence.
@@ -667,14 +644,13 @@ pub fn adjust(input: &GnssInput) -> Result<GnssResult, Refused> {
         for c in 0..3 {
             rhs[c] -= known(*to)[c] - known(*from)[c];
         }
-        let wr = whiten(l, rhs);
+        let wr = small::forward(l, rhs);
+        // L⁻¹ applied to the design, row by row (forward substitution on the unit vectors, the same bits).
+        let w = small::lower_inverse(l);
         for r in 0..3 {
-            // Row r of L⁻¹ applied to the design: L⁻¹ = column of whiten on unit vectors.
             let mut coef = Vec::new();
             for c in 0..3 {
-                let mut e = [0.0; 3];
-                e[c] = 1.0;
-                let li = whiten(l, e)[r];
+                let li = w[r][c];
                 if li == 0.0 {
                     continue;
                 }
@@ -703,16 +679,15 @@ pub fn adjust(input: &GnssInput) -> Result<GnssResult, Refused> {
         if let (Some(c), Some(x), Some(t)) = (s.cov, s.xyz, slot[i])
             && let Some(l) = cholesky3(&c)
         {
-            let wr = whiten(
+            let wr = small::forward(
                 &l,
                 [x[0] - known(i)[0], x[1] - known(i)[1], x[2] - known(i)[2]],
             );
+            let w = small::lower_inverse(&l);
             for r in 0..3 {
                 let mut coef = Vec::new();
                 for k in 0..3 {
-                    let mut e = [0.0; 3];
-                    e[k] = 1.0;
-                    let li = whiten(&l, e)[r];
+                    let li = w[r][k];
                     if li != 0.0 {
                         coef.push((t + k, li));
                     }
@@ -823,12 +798,9 @@ pub fn adjust(input: &GnssInput) -> Result<GnssResult, Refused> {
         let mut all = groups.clone();
         for (k, (_, _, l)) in ends.iter().enumerate() {
             if !grouped[k] {
-                let flat = [
-                    l[0][0], 0.0, 0.0, l[1][0], l[1][1], 0.0, l[2][0], l[2][1], l[2][2],
-                ];
                 all.push(Group {
                     baselines: vec![k],
-                    w: super::session::lower_inverse(&flat, 3),
+                    w: small::lower_inverse(l).as_flattened().to_vec(),
                 });
             }
         }
@@ -1127,13 +1099,13 @@ mod tests {
             for c in 0..3 {
                 d[c] -= held(t)[c] - held(f)[c];
             }
-            let wd = whiten(&l, d);
+            let wd = small::forward(&l, d);
             for r in 0..3 {
                 let mut coef = Vec::new();
                 for c in 0..3 {
                     let mut e = [0.0; 3];
                     e[c] = 1.0;
-                    let li = whiten(&l, e)[r];
+                    let li = small::forward(&l, e)[r];
                     if let Some(s) = slot[t] {
                         coef.push((s + c, li));
                     }

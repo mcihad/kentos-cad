@@ -1,14 +1,16 @@
 //! Small systems on the stack (docs/adr/9406 §2): N linear equations by Gaussian elimination with partial pivoting,
-//! a symmetric 2×2's eigenvalues and axis, and a symmetric N×N's eigenvalues and eigenvectors by cyclic Jacobi
-//! rotations.
+//! a Cholesky factor, its forward substitution and its inverse, a symmetric 2×2's eigenvalues and axis, and a symmetric N×N's
+//! eigenvalues and eigenvectors by cyclic Jacobi rotations.
 //!
 //! Each is IEEE 754 arithmetic in the order written here, so its answer is the same double on every platform and an
 //! independent reference (`fixtures/linalg/v1/small.json`) takes the same steps. The orders are those of the copies
-//! this replaces (the projective fit's and the NCZ sheet's eliminations, the error ellipses' 2×2, the point cloud
-//! registration's Jacobi), so their results do not change. When a pivot is too small is the caller's rule, named:
-//! [`Pivot`].
+//! this replaces (the projective fit's and the NCZ sheet's eliminations, a GNSS baseline's 3×3 covariance, the error
+//! ellipses' 2×2, the point cloud registration's Jacobi), so their results do not change. When a pivot is too small is
+//! the caller's rule, named: [`Pivot`], [`Definite`].
 
 use kentos_num::{atan2, hypot, maximum};
+
+use crate::dense::{Definite, cholesky_into, forward_into, lower_inverse_into};
 
 /// When a pivot is too small to divide by. A pivot is used only when its size is above the rule's threshold, so a
 /// NaN pivot never is; the equations then have no single solution.
@@ -28,14 +30,19 @@ impl Pivot {
     /// The size a pivot of `a` must be above; NaN, so that every pivot is refused, when an entry the rule reads is
     /// one.
     pub fn threshold<const N: usize>(self, a: &[[f64; N]; N]) -> f64 {
+        self.threshold_of(a.as_flattened(), N)
+    }
+
+    /// The same for `a`, `n` × `n` row by row (its length checked by the caller).
+    pub(crate) fn threshold_of(self, a: &[f64], n: usize) -> f64 {
         match self {
             Pivot::Exact => 0.0,
             Pivot::Absolute(least) => least,
             Pivot::RelativeToDiagonal(share) => {
-                share * (0..N).fold(0.0, |m, i| maximum(m, a[i][i].abs()))
+                share * (0..n).fold(0.0, |m, i| maximum(m, a[i * n + i].abs()))
             }
             Pivot::RelativeToLargest(share) => {
-                share * a.iter().flatten().fold(0.0, |m, v| maximum(m, v.abs()))
+                share * a.iter().fold(0.0, |m, v| maximum(m, v.abs()))
             }
         }
     }
@@ -78,6 +85,28 @@ pub fn solve<const N: usize>(
         x[i] = (b[i] - s) / a[i][i];
     }
     x.iter().all(|v| v.is_finite()).then_some(x)
+}
+
+/// The lower Cholesky factor of the symmetric `a` (its lower triangle read), or the first column whose pivot `rule`
+/// refuses: [`Cholesky`](crate::dense::Cholesky)'s steps on the stack.
+pub fn cholesky<const N: usize>(a: [[f64; N]; N], rule: Definite) -> Result<[[f64; N]; N], usize> {
+    let mut l = [[0.0; N]; N];
+    cholesky_into(a.as_flattened(), N, l.as_flattened_mut(), rule)?;
+    Ok(l)
+}
+
+/// L⁻¹·b for the lower triangular `l`: each row's products subtracted in order, then divided by its diagonal.
+pub fn forward<const N: usize>(l: &[[f64; N]; N], mut b: [f64; N]) -> [f64; N] {
+    forward_into(l.as_flattened(), N, &mut b);
+    b
+}
+
+/// L⁻¹ of the lower triangular `l`: [`Cholesky::lower_inverse`](crate::dense::Cholesky::lower_inverse)'s steps on the
+/// stack, the same bits as [`forward`] on the unit vectors.
+pub fn lower_inverse<const N: usize>(l: &[[f64; N]; N]) -> [[f64; N]; N] {
+    let mut w = [[0.0; N]; N];
+    lower_inverse_into(l.as_flattened(), N, w.as_flattened_mut());
+    w
 }
 
 /// A symmetric 2×2's eigenvalues and the direction of the larger one's eigenvector.

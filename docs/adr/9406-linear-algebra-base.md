@@ -1,6 +1,6 @@
 # ADR 9406: Tek lineer cebir temeli (`kentos-linalg`)
 
-- **Durum:** kabul edildi (2026-12-02), uygulama bekliyor. Yön sahibin kararıdır; ayrıntılar bu ADR'nin
+- **Durum:** kabul edildi (2026-12-02), uygulanıyor (GM-01 … GM-05). Yön sahibin kararıdır; ayrıntılar bu ADR'nin
   varsayılanlarıdır. Plan: [plan/geometri.md](../../plan/geometri.md) GM-01 … GM-09.
 - **Kural:** CLAUDE.md §14 (tek hesaplama kaynağı, uzunluk `kentos_num::hypot`, platform matematiği yok), §23 (sayısal
   doğruluk), §3 (yeni bağımlılık gerekçe ister), §6.2 (sıcak yol).
@@ -101,7 +101,7 @@ kilitte listeleniyorlar.
 | `mat` | `Mat2`, `Mat3`, `Mat4` (sütun düzenli, WGSL'in okuduğu gibi), `det2`, `det3` | `scene3d/src/math.rs` `M4` |
 | `affine` | `Affine2` (`[a,b,c,d,e,f]`: x′ = a·x + c·y + e), `Affine3` (3×4), `rotation_zyx` (Rz·Ry·Rx), rasterin (GDAL) sırasına açık çeviriler `from_raster` / `to_raster` | `geom/affine.rs`, `pointcloud/src/ops/network.rs:297` |
 | `small` | `solve<const N>` (kısmi pivotlu Gauss) ve `Pivot`, `sym2_eigen` (kapalı biçim; küçüğü §5'le iptalsiz), `sym_eigen<const N>` (Jacobi) | `ops/fit.rs`, `ncz/sheet.rs`, `tangent_circle.rs` (`det3` → `mat`), `pointcloud_register.rs:54`, `ops/warp.rs`, `geom/hatch_boundary.rs`, `map_survey_network.rs`; `centers.rs:355` §5'le |
-| `dense` | `Dense` (satır düzenli tek `Vec<f64>`), `Lu` (tamponu yeniden kullanır), `Cholesky` (+ ters), `Qr` (Householder, en küçük kareler) | `raster/src/solve.rs`, `survey/adjust/linalg.rs` |
+| `dense` | `Dense` (satır düzenli tek `Vec<f64>`), `Definite`, `Cholesky` (+ `L⁻¹` ve ters), `Lu` (bir kez ayrılır, tamponla çözülür); `Qr` çağıranı olmadığı için yazılmadı (GM-05) | `survey/adjust/linalg.rs`, `session.rs`, `gnss.rs`, `pointcloud/src/ops/network.rs`, `georef.rs`, `propose.rs`; ikinci dilimde `classify.rs`, `raster/src/solve.rs`, `rubber.rs`, `arch_bonds.rs` |
 | `sparse` | zarf Cholesky (RCM, Takahashi tersi), seyrek LDLᵀ (sıra ve bağımlı satır) | `survey/adjust/sparse.rs`, `ops/constraints/sparse.rs` (taşıma; davranış aynı) |
 
 - **`kentos_num::hypot3`:** doğru yuvarlanan 3B uzunluktur ve `kentos-num`'a eklenir (ADR 9403'ün kuralıyla).
@@ -120,6 +120,12 @@ kilitte listeleniyorlar.
   sonsuz ise NaN yapardı. Altı yok etmeden beşi böyleydi, NCZ paftasınınki değildi. İki yol yalnız bir sıfırın
   işaretinde ayrılır, o da girdide −0 varken; ortak sınama bunu 40 000 sistemde gösterir. NCZ'nin girdisinde −0 ancak
   ekvatorda çıkar.
+- **Cholesky'nin kuralı da adlıdır** (GM-05, 2 Aralık 2026): `Definite::Positive`, `RelativeToOwn(k)`,
+  `RelativeToLargest(k)`. Pivot eşiğin üstündeyse kullanılır, NaN reddedilir; ret, denklemlerin belirlemediği ilk
+  sütundur. Her çarpım girdisinden sırayla çıkarılır: dengelemenin, GNSS oturumlarının ve nokta bulutu ağının sırası.
+  Yığındaki `small::cholesky`, `forward` ve `lower_inverse` aynı adımları atar.
+- **`Qr` yok** (GM-05). Çağıranı yok: en küçük kareler bugün normal denklemlerle çözülüyor. QR, onu isteyen ilk işle
+  gelir.
 - **Sıfır uzunluğu adlıdır.** `try_unit(tol)` `Option` döner, tolerans `kentos_num::tol`'dan gelir. Sessiz sıfır
   vektörü ve NaN üreten yol bu crate'te yoktur.
 - **Komşu araması bu crate'in işi değildir.** 17 dosyadaki 18 hücre ızgarası ve dört hızlı tamsayı karıştırıcısı

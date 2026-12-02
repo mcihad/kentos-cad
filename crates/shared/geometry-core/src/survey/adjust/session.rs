@@ -5,7 +5,10 @@
 //! correlations a baseline is tested component by component on its own observations: Baarda's w-test for correlated
 //! observations, w = |eᵢᵀPv| / √(eᵢᵀ·P·Qvv·P·eᵢ) with the a priori unit variance, its redundancy number rᵢ = (Qvv·P)ᵢᵢ
 //! (Teunissen, Testing Theory, 2006; Baarda 1968). The independent reference is
-//! `scripts/fixtures/map_survey_network_cases.py` (numpy's dense GLS).
+//! `scripts/fixtures/map_survey_network_cases.py` (numpy's dense GLS). The factor and its inverse are kentos-linalg's
+//! (docs/adr/9406).
+
+use kentos_linalg::{Cholesky, Definite, Dense};
 
 /// A session: its name (for the words), its baselines (indices into the network's) and the cross-covariance between
 /// each pair of them, 3×3 row by row (m², before the variance factor): the row baseline's X, Y, Z against the column
@@ -34,45 +37,6 @@ impl Group {
     }
 }
 
-/// The lower Cholesky factor of a dense symmetric `n` × `n` matrix (row by row), none when it is not positive definite.
-pub(crate) fn cholesky(a: &[f64], n: usize) -> Option<Vec<f64>> {
-    let mut l = vec![0.0; n * n];
-    for j in 0..n {
-        let mut d = a[j * n + j];
-        for k in 0..j {
-            d -= l[j * n + k] * l[j * n + k];
-        }
-        if !(d > 0.0) {
-            return None;
-        }
-        let d = d.sqrt();
-        l[j * n + j] = d;
-        for i in j + 1..n {
-            let mut s = a[i * n + j];
-            for k in 0..j {
-                s -= l[i * n + k] * l[j * n + k];
-            }
-            l[i * n + j] = s / d;
-        }
-    }
-    Some(l)
-}
-
-/// The inverse of a lower triangular `n` × `n` matrix (row by row), by forward substitution on the unit vectors.
-pub(crate) fn lower_inverse(l: &[f64], n: usize) -> Vec<f64> {
-    let mut w = vec![0.0; n * n];
-    for c in 0..n {
-        for r in c..n {
-            let mut s = if r == c { 1.0 } else { 0.0 };
-            for k in c..r {
-                s -= l[r * n + k] * w[k * n + c];
-            }
-            w[r * n + c] = s / l[r * n + r];
-        }
-    }
-    w
-}
-
 /// A group's L⁻¹ from its baselines' own covariances and its cross blocks, times `scale`; none when the whole is not
 /// positive definite.
 pub(crate) fn whitener(
@@ -81,12 +45,12 @@ pub(crate) fn whitener(
     scale: f64,
 ) -> Option<Vec<f64>> {
     let n = 3 * own.len();
-    let mut a = vec![0.0; n * n];
+    let mut a = Dense::new(n);
     for (k, c) in own.iter().enumerate() {
         let full = [[c[0], c[1], c[2]], [c[1], c[3], c[4]], [c[2], c[4], c[5]]];
         for r in 0..3 {
             for q in 0..3 {
-                a[(3 * k + r) * n + 3 * k + q] = full[r][q] * scale;
+                a.set(3 * k + r, 3 * k + q, full[r][q] * scale);
             }
         }
     }
@@ -94,12 +58,14 @@ pub(crate) fn whitener(
         for r in 0..3 {
             for c in 0..3 {
                 let v = b[3 * r + c] * scale;
-                a[(3 * p + r) * n + 3 * q + c] = v;
-                a[(3 * q + c) * n + 3 * p + r] = v;
+                a.set(3 * p + r, 3 * q + c, v);
+                a.set(3 * q + c, 3 * p + r, v);
             }
         }
     }
-    cholesky(&a, n).map(|l| lower_inverse(&l, n))
+    Cholesky::factor(&a, Definite::Positive)
+        .ok()
+        .map(|l| l.lower_inverse().into_vec())
 }
 
 #[cfg(test)]

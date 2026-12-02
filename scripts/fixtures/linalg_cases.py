@@ -12,6 +12,7 @@ the zero's sign) follow its rules, written out below.
   affine.json  the plane's map (compose, apply, apply_linear, determinant, rotation, scaling, mirror, from_raster),
                space's (apply, then, determinant, inverse) and rotation_zyx
   small.json   solve under each pivot rule, sym2_eigen, sym_eigen (cyclic Jacobi)
+  dense.json   Cholesky under each rule (factor, solve, L⁻¹, A⁻¹), LU under each pivot rule (two right sides)
 
 A sine, a cosine and an atan2 are taken from mpmath at 320 bits, turned into an exact fraction and rounded once; the
 same at 640 bits must give the same double, else the script stops. A square root is the nearest double to an integer
@@ -704,8 +705,9 @@ def system(q: Sequence, kind: str, n: int):
         for _ in range(m // 2):
             x, y = q.between(-1.0, 1.0), q.between(-1.0, 1.0)
             tx, ty = q.between(-1.0, 1.0), q.between(-1.0, 1.0)
-            whole = [x, y, 1.0, 0.0, 0.0, 0.0, -x * tx, -y * tx]
-            design += [whole[:n], ([0.0, 0.0, 0.0, x, y, 1.0, -x * ty, -y * ty])[:n]]
+            # Past eight unknowns, two second-order terms (no further draws, so the smaller systems stay as they were).
+            whole = [x, y, 1.0, 0.0, 0.0, 0.0, -x * tx, -y * tx, x * x, 0.0]
+            design += [whole[:n], ([0.0, 0.0, 0.0, x, y, 1.0, -x * ty, -y * ty, 0.0, y * y])[:n]]
             rhs += [tx, ty]
         ata = [[0.0] * n for _ in range(n)]
         atb = [0.0] * n
@@ -777,6 +779,213 @@ def small_cases() -> list[list]:
     return out
 
 
+def cholesky(a, rule: str, share):
+    """dense::Cholesky::factor: column by column, each product subtracted in turn; (L, None) or (None, the column)."""
+    n = len(a)
+    l = [[0.0] * n for _ in range(n)]
+    largest = 0.0
+    if rule == "largest":
+        for i in range(n):
+            largest = maximum(largest, abs(a[i][i]))
+        largest = mul(share, largest)
+    for k in range(n):
+        s = a[k][k]
+        for j in range(k):
+            s = sub(s, mul(l[k][j], l[k][j]))
+        least = 0.0 if rule == "positive" else mul(share, a[k][k]) if rule == "own" else largest
+        if not (s > least):
+            return None, k
+        d = root(s)
+        l[k][k] = d
+        for i in range(k + 1, n):
+            t = a[i][k]
+            for j in range(k):
+                t = sub(t, mul(l[i][j], l[k][j]))
+            l[i][k] = div(t, d)
+    return l, None
+
+
+def forward(l, y):
+    for i in range(len(y)):
+        t = y[i]
+        for j in range(i):
+            t = sub(t, mul(l[i][j], y[j]))
+        y[i] = div(t, l[i][i])
+
+
+def cholesky_solve(l, b):
+    y = b[:]
+    forward(l, y)
+    for i in reversed(range(len(y))):
+        t = y[i]
+        for j in range(i + 1, len(y)):
+            t = sub(t, mul(l[j][i], y[j]))
+        y[i] = div(t, l[i][i])
+    return y
+
+
+def lower_inverse(l):
+    n = len(l)
+    w = [[0.0] * n for _ in range(n)]
+    for c in range(n):
+        for r in range(c, n):
+            s = 1.0 if r == c else 0.0
+            for k in range(c, r):
+                s = sub(s, mul(l[r][k], w[k][c]))
+            w[r][c] = div(s, l[r][r])
+    return w
+
+
+def inverse(l):
+    n = len(l)
+    w = lower_inverse(l)
+    q = [[0.0] * n for _ in range(n)]
+    for i in range(n):
+        for j in range(i + 1):
+            t = 0.0
+            for k in range(i, n):
+                t = add(t, mul(w[k][i], w[k][j]))
+            q[i][j] = q[j][i] = t
+    return q
+
+
+def lu_factor(a, rule: str, share):
+    """dense::Lu::factor: the last of the largest pivots, rows swapped whole, a zero multiplier's row left."""
+    n = len(a)
+    lu, piv = [row[:] for row in a], list(range(n))
+    least = threshold(rule, share, lu)
+    for k in range(n):
+        p = k
+        for i in range(k + 1, n):
+            if size(lu[i][k]) >= size(lu[p][k]):
+                p = i
+        if not (abs(lu[p][k]) > least):
+            return None
+        lu[k], lu[p] = lu[p], lu[k]
+        piv[k], piv[p] = piv[p], piv[k]
+        d = lu[k][k]
+        for r in range(k + 1, n):
+            f = div(lu[r][k], d)
+            lu[r][k] = f
+            if f != 0:
+                for c in range(k + 1, n):
+                    lu[r][c] = sub(lu[r][c], mul(f, lu[k][c]))
+    return lu, piv
+
+
+def lu_solve(factors, b):
+    lu, piv = factors
+    n = len(b)
+    t = [b[p] for p in piv]
+    for r in range(n):
+        s = t[r]
+        for c in range(r):
+            if lu[r][c] != 0:
+                s = sub(s, mul(lu[r][c], t[c]))
+        t[r] = s
+    for r in reversed(range(n)):
+        s = t[r]
+        for c in range(r + 1, n):
+            s = sub(s, mul(lu[r][c], t[c]))
+        t[r] = div(s, lu[r][r])
+    return t
+
+
+def flat(m) -> list[float]:
+    return [x for row in m for x in row]
+
+
+def definite(q: Sequence, kind: str, n: int):
+    """An n × n for a Cholesky factor: B·Bᵀ plus a little diagonal (a drawing's, a map's or mixed sizes), the same
+    with too few columns (nearly singular), a symmetric one that is not definite, one with zeros of both signs, one
+    with NaN or infinities; its upper triangle is not read."""
+    if kind in ("pozitif tanımlı", "harita", "tekile yakın"):
+        cols = n if kind != "tekile yakın" else max(1, n - 1)
+        if kind == "harita":
+            b = [[q.pick([q.between(-1.0, 1.0), 4.4e3 * q.between(0.9, 1.1), q.between(-1e-3, 1e-3)])
+                  for _ in range(cols)] for _ in range(n)]
+        else:
+            b = [[q.between(-3.0, 3.0) for _ in range(cols)] for _ in range(n)]
+        whisker = q.pick([1e-3, 1.0]) if kind != "tekile yakın" else q.pick([0.0, 1e-14, 1e-11, 1e-9])
+        return [[sum(b[i][k] * b[j][k] for k in range(cols)) + (whisker if i == j else 0.0) for j in range(n)]
+                for i in range(n)]
+    if kind == "belirsiz":
+        m = rows([q.between(-2.0, 2.0) for _ in range(n * n)], n)
+        return [[m[min(i, j)][max(i, j)] for j in range(n)] for i in range(n)]
+    if kind == "sıfır":
+        return [[q.between(1.0, 4.0) if i == j else q.pick([0.0, -0.0, 0.0, q.between(-0.3, 0.3)])
+                 for j in range(n)] for i in range(n)]
+    if kind == "üçgenin üstü dolu":
+        lower = definite(q, "pozitif tanımlı", n)
+        return [[lower[i][j] if j <= i else q.pick([math.nan, 1e300, -7.0]) for j in range(n)] for i in range(n)]
+    if kind == "özel":
+        m = definite(q, "pozitif tanımlı", n)
+        i, j = q.next() % n, q.next() % n
+        m[max(i, j)][min(i, j)] = q.pick([math.nan, math.inf, -math.inf])
+        return m
+    raise AssertionError(kind)
+
+
+def kriging(q: Sequence, n: int):
+    """A kriging system on a grid of points (so distances repeat and pivots tie): a linear variogram's γ off the
+    diagonal, zero on it, bordered by ones."""
+    m = n - 1
+    step = q.pick([1.0, 10.0, 2.5])
+    pts = [((i % 3) * step, (i // 3) * step) for i in range(m)]
+    a = [[0.0] * n for _ in range(n)]
+    for i in range(m):
+        for j in range(m):
+            if i != j:
+                a[i][j] = q.pick([1.0, 0.5]) * math.hypot(pts[i][0] - pts[j][0], pts[i][1] - pts[j][1])
+        a[i][m] = a[m][i] = 1.0
+    return a
+
+
+DEFINITE_RULES = {"cholesky_positive": ("positive", (None,)), "cholesky_own": ("own", (1e-10, 1e-12)),
+                  "cholesky_largest": ("largest", (1e-12,))}
+LU_RULES = {"lu_exact": ("exact", (None,)), "lu_absolute": ("absolute", (1e-12, 1.0)),
+            "lu_diagonal": ("diagonal", (1e-12,)), "lu_largest": ("largest", (1e-13, 1e-12))}
+DEFINITE_KINDS = ("pozitif tanımlı", "harita", "tekile yakın", "belirsiz", "sıfır", "üçgenin üstü dolu", "özel")
+LU_KINDS = SOLVE_KINDS + ("kriging",)
+
+
+def dense_cases() -> list[list]:
+    q = Sequence()
+    q.seed = 0x9B05688C2B3E6C1F
+    out = []
+    for kind in DEFINITE_KINDS:
+        for n in (1, 2, 3, 4, 5, 7, 10):
+            for op, (rule, shares) in DEFINITE_RULES.items():
+                for _ in range(2):
+                    a = definite(q, kind, n)
+                    b = [q.between(-5.0, 5.0) for _ in range(n)]
+                    share = q.pick(shares)
+                    l, column = cholesky(a, rule, share)
+                    want = {"refused": column} if l is None else {
+                        "l": shown(flat(l)), "solve": shown(cholesky_solve(l, b)),
+                        "lower_inverse": shown(flat(lower_inverse(l))), "inverse": shown(flat(inverse(l)))}
+                    args = [flat(a), b] + ([] if share is None else [[share]])
+                    out.append([kind, op, [[bits(x) for x in v] for v in args], want])
+    for kind in LU_KINDS:
+        for n in (1, 2, 3, 4, 6, 8, 10):
+            for op, (rule, shares) in LU_RULES.items():
+                for _ in range(2):
+                    if kind == "kriging":
+                        a, b = kriging(q, max(n, 2)), None
+                    else:
+                        a, b = system(q, kind, n)
+                    size_ = len(a)
+                    b = b if b is not None else [q.between(0.0, 30.0) for _ in range(size_ - 1)] + [1.0]
+                    c = [q.pick([-0.0, q.between(-3.0, 3.0)]) for _ in range(size_)]
+                    share = q.pick(shares)
+                    factors = lu_factor(a, rule, share)
+                    want = None if factors is None else {"x": shown(lu_solve(factors, b)),
+                                                         "y": shown(lu_solve(factors, c))}
+                    args = [flat(a), b, c] + ([] if share is None else [[share]])
+                    out.append([kind, op, [[bits(x) for x in v] for v in args], want])
+    return out
+
+
 COMMON = ("Üreteç: scripts/fixtures/linalg_cases.py (docs/adr/9406); her adım kesirlerle tam hesaplanır ve en yakın "
           "çift duyarlıklı sayıya (eşit uzaklıkta çift olana) yuvarlanır, özel değerler IEEE 754'ün kuralıdır. Sayılar "
           "IEEE 754 bitleri onaltılık yazıyla; NaN \"nan\".")
@@ -795,6 +1004,11 @@ NOTES = {
              "ve özvektörleri (döngülü Jacobi; karekök tam sayı kökünden). Her durum: tür, işlem, girdiler (matris "
              "satır satır, sağ yan, pay), beklenen (çözüm; tekilse ya da sonlu değilse null; büyük ve küçük özdeğer "
              "ve açı; artan özdeğerler ve özvektörlerin matrisi satır satır). ",
+    "dense": "kentos-linalg'ın yoğun sistemleri: Cholesky çarpanı (kural işlemin adında: artı, kendi köşegenine ya da en "
+             "büyük köşegene göre; yalnız alt üçgen okunur), çözümü, L⁻¹ ve A⁻¹; kısmi pivotlu LU (eşit pivotların "
+             "sonuncusu, sıfır çarpanlı satır olduğu gibi kalır) ve iki sağ yanın çözümü. Karekök tam sayı kökünden. "
+             "Her durum: tür, işlem, girdiler (matris satır satır, sağ yan(lar), pay), beklenen (Cholesky: l, solve, "
+             "lower_inverse, inverse ya da reddedilen sütun refused; LU: x ve y ya da null). ",
 }
 
 
@@ -822,6 +1036,7 @@ def files() -> dict[str, str]:
         "mat.json": text(document("mat", mat_cases())),
         "affine.json": text(document("affine", affine_cases())),
         "small.json": text(document("small", small_cases())),
+        "dense.json": text(document("dense", dense_cases())),
     }
 
 

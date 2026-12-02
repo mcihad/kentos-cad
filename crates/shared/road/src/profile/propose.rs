@@ -7,7 +7,9 @@
 //! every grade's magnitude is at most the user's, and (balanced) ∫(design − ground) = 0, the area cut equal to the area
 //! filled. A convex quadratic programme, solved by an active set (each step the KKT system of the equalities and the
 //! inequalities taken as equalities; a violated inequality joins, one whose multiplier is negative leaves) until the
-//! KKT conditions hold, which makes the answer the one optimum.
+//! KKT conditions hold, which makes the answer the one optimum. The KKT system is kentos-linalg's LU (docs/adr/9406).
+
+use kentos_linalg::{Dense, Lu, Pivot};
 
 use super::terrain::ProfilePoint;
 use super::vertical::{Pvi, VCurve};
@@ -153,42 +155,8 @@ fn stretches(
     out
 }
 
-/// Solves `m · x = rhs` by Gaussian elimination with partial pivoting; none where `m` is singular.
-fn solve(mut m: Vec<Vec<f64>>, mut rhs: Vec<f64>) -> Option<Vec<f64>> {
-    let n = rhs.len();
-    let scale = m
-        .iter()
-        .flatten()
-        .fold(0.0_f64, |a, v| a.max(v.abs()))
-        .max(1e-300);
-    for c in 0..n {
-        let p = (c..n).max_by(|a, b| m[*a][c].abs().total_cmp(&m[*b][c].abs()))?;
-        if m[p][c].abs() <= 1e-12 * scale {
-            return None;
-        }
-        m.swap(c, p);
-        rhs.swap(c, p);
-        for i in c + 1..n {
-            let f = m[i][c] / m[c][c];
-            if f != 0.0 {
-                let (top, rest) = m.split_at_mut(i);
-                for (v, p) in rest[0][c..n].iter_mut().zip(&top[c][c..n]) {
-                    *v -= f * p;
-                }
-                rhs[i] -= f * rhs[c];
-            }
-        }
-    }
-    let mut x = vec![0.0; n];
-    for i in (0..n).rev() {
-        let mut v = rhs[i];
-        for j in i + 1..n {
-            v -= m[i][j] * x[j];
-        }
-        x[i] = v / m[i][i];
-    }
-    Some(x)
-}
+/// A pivot at or under this share of the KKT matrix's largest entry: the system is singular.
+const SINGULAR: f64 = 1e-12;
 
 /// The proposal for `pvis` against `ground` under `rules`.
 pub fn propose(
@@ -213,7 +181,7 @@ pub fn propose(
         let k = stations.partition_point(|x| *x <= s);
         k.saturating_sub(3)..(k + 3).min(n)
     };
-    let mut h = vec![vec![0.0; n]; n];
+    let mut h = Dense::new(n);
     let mut b = vec![0.0; n];
     let mut a = vec![0.0; n];
     let mut ground_area = 0.0;
@@ -232,7 +200,7 @@ pub fn propose(
                 b[i] += w * half * ci * g;
                 a[i] += w * half * ci;
                 for &(j, cj) in &c {
-                    h[i][j] += w * half * ci * cj;
+                    h[(i, j)] += w * half * ci * cj;
                 }
             }
             ground_area += w * half * g;
@@ -275,6 +243,7 @@ pub fn propose(
         }
     }
     let mut active: Vec<usize> = Vec::new();
+    let mut tmp = Vec::new();
     let tol = |c: f64| 1e-9 * c.abs().max(1.0);
     let mut z = Vec::new();
     let mut done = false;
@@ -282,28 +251,29 @@ pub fn propose(
         let rows: Vec<&(Vec<f64>, f64)> =
             eq.iter().chain(active.iter().map(|i| &ineq[*i])).collect();
         let m = n + rows.len();
-        let mut kkt = vec![vec![0.0; m]; m];
-        let mut rhs = vec![0.0; m];
+        let mut kkt = Dense::new(m);
+        let mut x = vec![0.0; m];
         for i in 0..n {
-            kkt[i][..n].copy_from_slice(&h[i]);
-            rhs[i] = b[i];
+            kkt.row_mut(i)[..n].copy_from_slice(h.row(i));
+            x[i] = b[i];
         }
         for (k, (row, c)) in rows.iter().enumerate() {
             for i in 0..n {
-                kkt[i][n + k] = row[i];
-                kkt[n + k][i] = row[i];
+                kkt[(i, n + k)] = row[i];
+                kkt[(n + k, i)] = row[i];
             }
-            rhs[n + k] = *c;
+            x[n + k] = *c;
         }
         // Singular: with no inequality taken, the ground and the equalities leave an elevation free (or the equalities
         // repeat); with one, the rules cannot hold together.
-        let Some(x) = solve(kkt, rhs) else {
+        let Some(lu) = Lu::factor(kkt, Pivot::RelativeToLargest(SINGULAR)) else {
             return Err(if active.is_empty() {
                 ProposeError::Unfixed
             } else {
                 ProposeError::Infeasible
             });
         };
+        lu.solve(&mut x, &mut tmp);
         z = x[..n].to_vec();
         // An active inequality pulling the wrong way leaves (the most negative first).
         let worst = active

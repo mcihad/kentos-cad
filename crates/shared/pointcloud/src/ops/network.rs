@@ -3,8 +3,9 @@
 //! small correction x = [ω, φ, κ, tx, ty, tz] about the network's centre (a held scan's is zero); each link (a, b) is an
 //! observation m of b's correction relative to a's with its weight N, the registration's last normal matrix moved to
 //! the centre. The residual r = x_b − x_a − m; Σ rᵀ·N·r is least where Σ over the links of the blocks (a, b) of
-//! [N, −N; −N, N] times x equals Σ [−N·m; N·m] — solved by Cholesky in the scans' order. A pivot at or under 10⁻¹² of
-//! the matrix's largest diagonal leaves a direction free (flat ground: a horizontal shift): no answer.
+//! [N, −N; −N, N] times x equals Σ [−N·m; N·m] — solved by Cholesky in the scans' order (kentos-linalg's,
+//! docs/adr/9406). A pivot at or under 10⁻¹² of the matrix's largest diagonal leaves a direction free (flat ground: a
+//! horizontal shift): no answer.
 //!
 //! Loops: the held scans are one node; a breadth-first tree from it over the links in their order gives each scan the
 //! sum of the observations along its tree path; a link off the tree closes a loop, whose misclosure is a's sum + m − b's
@@ -13,6 +14,10 @@
 //! First order: rotations add as vectors, which holds for the small corrections between registered scans.
 
 use kentos_linalg::affine::rotation_zyx;
+use kentos_linalg::{Cholesky, Definite, Dense};
+
+/// A pivot at or under this share of the normal matrix's largest diagonal leaves a direction free.
+const UNDETERMINED: f64 = 1e-12;
 
 /// Six numbers: ω, φ, κ (radians), then tx, ty, tz (metres).
 pub type V6 = [f64; 6];
@@ -191,7 +196,7 @@ pub fn adjust(scans: usize, fixed: &[bool], obs: &[Observation]) -> Result<Adjus
     let free: Vec<usize> = (0..scans).filter(|&k| !held(k)).collect();
     let index = |k: usize| free.iter().position(|&f| f == k);
     let n = 6 * free.len();
-    let mut a = vec![vec![0.0; n]; n];
+    let mut a = Dense::new(n);
     let mut rhs = vec![0.0; n];
     for o in obs {
         let nm = times(&o.n, o.m);
@@ -206,20 +211,21 @@ pub fn adjust(scans: usize, fixed: &[bool], obs: &[Observation]) -> Result<Adjus
             for j in 0..6 {
                 let v = o.n[i][j];
                 if let Some(b) = ib {
-                    a[6 * b + i][6 * b + j] += v;
+                    a[(6 * b + i, 6 * b + j)] += v;
                 }
                 if let Some(aa) = ia {
-                    a[6 * aa + i][6 * aa + j] += v;
+                    a[(6 * aa + i, 6 * aa + j)] += v;
                 }
                 if let (Some(aa), Some(b)) = (ia, ib) {
-                    a[6 * aa + i][6 * b + j] -= v;
-                    a[6 * b + i][6 * aa + j] -= v;
+                    a[(6 * aa + i, 6 * b + j)] -= v;
+                    a[(6 * b + i, 6 * aa + j)] -= v;
                 }
             }
         }
     }
-    let l = factor(&a).ok_or(NetworkFault::Undetermined)?;
-    let solved = solve(&l, &rhs);
+    let l = Cholesky::factor(&a, Definite::RelativeToLargest(UNDETERMINED))
+        .map_err(|_| NetworkFault::Undetermined)?;
+    let solved = l.solve(&rhs);
     let mut x = vec![[0.0; 6]; scans];
     let mut horizontal = vec![None; scans];
     for (k, f) in free.iter().enumerate() {
@@ -229,7 +235,7 @@ pub fn adjust(scans: usize, fixed: &[bool], obs: &[Observation]) -> Result<Adjus
             .map(|c| {
                 let mut e = vec![0.0; n];
                 e[6 * k + 3 + c] = 1.0;
-                solve(&l, &e)
+                l.solve(&e)
             })
             .collect();
         let t = |i: usize, j: usize| cols[j][6 * k + 3 + i];
@@ -251,48 +257,6 @@ pub fn adjust(scans: usize, fixed: &[bool], obs: &[Observation]) -> Result<Adjus
         loops,
         horizontal,
     })
-}
-
-/// A symmetric positive definite matrix's Cholesky factor L (rows in order); none when a pivot is at or under 10⁻¹² of
-/// the largest diagonal.
-fn factor(a: &[Vec<f64>]) -> Option<Vec<Vec<f64>>> {
-    let n = a.len();
-    let big = (0..n).fold(0.0_f64, |m, i| m.max(a[i][i].abs()));
-    if n == 0 {
-        return Some(Vec::new());
-    }
-    if !(big > 0.0) {
-        return None;
-    }
-    let mut l = vec![vec![0.0; n]; n];
-    for i in 0..n {
-        for j in 0..=i {
-            let s = (0..j).fold(a[i][j], |s, k| s - l[i][k] * l[j][k]);
-            if i == j {
-                if !(s > 1e-12 * big) {
-                    return None;
-                }
-                l[i][i] = s.sqrt();
-            } else {
-                l[i][j] = s / l[j][j];
-            }
-        }
-    }
-    Some(l)
-}
-
-/// L·Lᵀ·x = b, forward then back.
-fn solve(l: &[Vec<f64>], b: &[f64]) -> Vec<f64> {
-    let n = b.len();
-    let mut y = vec![0.0; n];
-    for i in 0..n {
-        y[i] = (0..i).fold(b[i], |s, k| s - l[i][k] * y[k]) / l[i][i];
-    }
-    let mut x = vec![0.0; n];
-    for i in (0..n).rev() {
-        x[i] = (i + 1..n).fold(y[i], |s, k| s - l[k][i] * x[k]) / l[i][i];
-    }
-    x
 }
 
 /// The matrix of a correction about `centre`, row by row: p ↦ R(p − centre) + centre + t.

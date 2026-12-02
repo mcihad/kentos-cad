@@ -7,9 +7,10 @@
 //! from the drawing to the pixels, is closed (Helmert, affine, projective);
 //! the polynomials' and the thin plate's is Newton's method on the forward
 //! from a guess fitted apart to the swapped points, so that a pixel sent
-//! and brought back is where it was (GDAL refines its thin plate's reverse
-//! so; its polynomials keep the reverse fitted apart, which is not the
-//! forward's inverse: their warps differ from GDAL's by that fit's error).
+//! and brought back is where it was (a reverse fitted apart is not the
+//! forward's inverse: a warp through it would be off by that fit's error).
+//! The polynomials' normal equations are factored once (kentos-linalg's LU,
+//! docs/adr/9406) and solved for both coordinates.
 //!
 //! A raster's rows go down and the drawing's north up, so the pixel frame is
 //! a mirror of the drawing's: Helmert (a similarity, which keeps the turn) is
@@ -25,6 +26,7 @@ use crate::ops::fit::{self, Fit, FitKind, FitPair};
 use crate::ops::rubber::{Link, Sheet};
 use crate::predicates::orientation;
 use crate::vec2::Vec2;
+use kentos_linalg::{Dense, Lu, Pivot};
 use kentos_num::{hypot, maximum};
 
 /// A transform's kind.
@@ -224,22 +226,25 @@ impl Poly {
             return Err(GeorefError::Collinear);
         }
         let k = if order >= 3 { 10 } else { 6 };
-        let mut ata = vec![vec![0.0f64; k]; k];
-        let mut atx = vec![0.0f64; k];
-        let mut aty = vec![0.0f64; k];
+        let mut ata = Dense::new(k);
+        let mut cx = vec![0.0f64; k];
+        let mut cy = vec![0.0f64; k];
         for (s, d) in src.iter().zip(dst) {
             let t = terms((s.x - from.x) / scale, (s.y - from.y) / scale);
             let (tx, ty) = (d.x - to.x, d.y - to.y);
             for i in 0..k {
-                atx[i] += t[i] * tx;
-                aty[i] += t[i] * ty;
+                cx[i] += t[i] * tx;
+                cy[i] += t[i] * ty;
                 for j in 0..k {
-                    ata[i][j] += t[i] * t[j];
+                    ata[(i, j)] += t[i] * t[j];
                 }
             }
         }
-        let cx = gauss(ata.clone(), atx).ok_or(GeorefError::Singular)?;
-        let cy = gauss(ata, aty).ok_or(GeorefError::Singular)?;
+        let lu =
+            Lu::factor(ata, Pivot::RelativeToDiagonal(SINGULAR)).ok_or(GeorefError::Singular)?;
+        let mut tmp = Vec::with_capacity(k);
+        lu.solve(&mut cx, &mut tmp);
+        lu.solve(&mut cy, &mut tmp);
         Ok(Poly {
             order,
             from,
@@ -253,39 +258,6 @@ impl Poly {
 
 /// A pivot below this share of the largest diagonal: no single solution.
 const SINGULAR: f64 = 1e-12;
-
-/// Gaussian elimination with partial pivoting.
-fn gauss(mut a: Vec<Vec<f64>>, mut b: Vec<f64>) -> Option<Vec<f64>> {
-    let n = b.len();
-    let largest = (0..n).fold(0.0, |m, i| maximum(m, a[i][i].abs()));
-    for col in 0..n {
-        let pivot = (col..n).max_by(|&i, &j| a[i][col].abs().total_cmp(&a[j][col].abs()))?;
-        if a[pivot][col].abs() <= SINGULAR * largest {
-            return None;
-        }
-        a.swap(col, pivot);
-        b.swap(col, pivot);
-        for r in col + 1..n {
-            let f = a[r][col] / a[col][col];
-            if f == 0.0 {
-                continue;
-            }
-            for c in col..n {
-                a[r][c] -= f * a[col][c];
-            }
-            b[r] -= f * b[col];
-        }
-    }
-    let mut x = vec![0.0; n];
-    for r in (0..n).rev() {
-        let mut s = b[r];
-        for c in r + 1..n {
-            s -= a[r][c] * x[c];
-        }
-        x[r] = s / a[r][r];
-    }
-    Some(x)
-}
 
 /// One direction of a transform.
 #[derive(Clone, Debug, PartialEq)]
