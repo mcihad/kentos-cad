@@ -1,13 +1,15 @@
 //! The NCZ reader on the fixtures of `fixtures/formats/v1/ncz/`, which
 //! `scripts/fixtures/ncz_reference.py` writes block by block from their
-//! offsets (the browser's test, reads the
-//! same files through the NCZ module). Expected values are worked out by hand
-//! from that script: what each block holds, where, and on which layer; the
-//! origin is its `N0, E0` (northing 4 448 000, easting 421 000), and a file's
-//! northing is the app's y, its easting the app's x.
+//! offsets. Expected values are worked out by hand from that script: what
+//! each block holds, where, and on which layer; the origin is its `N0, E0`
+//! (northing 4 448 000, easting 421 000), and a file's northing is the app's
+//! y, its easting the app's x.
 
 use kentos_contracts::{CrsSource, Entity, ImportResult, NczReadOptions, SymbolSizeUnit};
 use kentos_formats::watch::{Quiet, STOPPED, Steps};
+
+/// A zoning sign as read back: its symbol, where it is from the sheet's corner, its size and its values.
+type Sign<'a> = (&'a str, (f64, f64), f64, Vec<(&'a str, &'a str)>);
 
 const N0: f64 = 4_448_000.0;
 const E0: f64 = 421_000.0;
@@ -298,7 +300,7 @@ fn version_8_smart_objects_become_their_symbols_on_the_layers_drawn_on_top() {
     // their values the zoning profile's fields, as large as the NCZ draws them (a circle 2 × 10 m × the size 0.5, a
     // line of text 0.5 × 10 m × the size 0.25). The first settlement's rear yard said empty (chkArkaIsNull) is not one
     // of its values; its order is the profile's code (AYRIK A).
-    let signs: Vec<(&str, (f64, f64), f64, Vec<(&str, &str)>)> = r
+    let signs: Vec<Sign> = r
         .entities
         .iter()
         .take(7)
