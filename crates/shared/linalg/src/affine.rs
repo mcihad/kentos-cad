@@ -2,8 +2,9 @@
 //! the rotation Rz·Ry·Rx.
 //!
 //! The plane's map is an array, `[a, b, c, d, e, f]` with x′ = a·x + c·y + e and y′ = b·x + d·y + f: the contracts,
-//! the JSON and the style's SVG carry it so. A raster keeps its six numbers in GDAL's order, `[x₀, a, b, y₀, c, d]`
-//! with x = x₀ + a·u + b·v and y = y₀ + c·u + d·v; [`from_gdal`] and [`to_gdal`] are the one place the orders meet.
+//! the JSON and the style's SVG carry it so. A raster keeps its six numbers origin first, `[x₀, a, b, y₀, c, d]`
+//! with x = x₀ + a·u + b·v and y = y₀ + c·u + d·v; [`from_raster`] and [`to_raster`] are the one place the orders
+//! meet.
 //! Each operation is written in one order (the copies' it replaces: `geom/affine.rs`, the SVG editor's `multiply`,
 //! the point cloud network's rotation), so its answer is the same double on every platform.
 
@@ -102,15 +103,15 @@ pub fn is_reflection(m: &Affine2) -> bool {
     determinant(m) < 0.0
 }
 
-/// A raster's six numbers in GDAL's order, `[x₀, a, b, y₀, c, d]`, as the drawing's map: `[a, c, b, d, x₀, y₀]`.
+/// A raster's six numbers, origin first, `[x₀, a, b, y₀, c, d]`, as the drawing's map: `[a, c, b, d, x₀, y₀]`.
 #[inline]
-pub fn from_gdal([x0, a, b, y0, c, d]: [f64; 6]) -> Affine2 {
+pub fn from_raster([x0, a, b, y0, c, d]: [f64; 6]) -> Affine2 {
     [a, c, b, d, x0, y0]
 }
 
-/// The drawing's map in GDAL's order: the inverse of [`from_gdal`].
+/// The drawing's map in the raster's order: the inverse of [`from_raster`].
 #[inline]
-pub fn to_gdal(m: &Affine2) -> [f64; 6] {
+pub fn to_raster(m: &Affine2) -> [f64; 6] {
     let [a, c, b, d, x0, y0] = *m;
     [x0, a, b, y0, c, d]
 }
@@ -243,8 +244,8 @@ mod tests {
     fn the_two_orders_are_one_map() {
         // A north-up raster: 0.5 m cells, the top left corner at (486 500, 4 420 200).
         let g = [486_500.0, 0.5, 0.0, 4_420_200.0, 0.0, -0.5];
-        let m = from_gdal(g);
-        assert_eq!(to_gdal(&m), g);
+        let m = from_raster(g);
+        assert_eq!(to_raster(&m), g);
         // Pixel (u, v) = (10, 4): x = x₀ + a·u + b·v, y = y₀ + c·u + d·v.
         assert_eq!(
             apply(&m, Vec2::new(10.0, 4.0)),

@@ -9,7 +9,7 @@ the zero's sign) follow its rules, written out below.
 
   vec.json     Vec2 and Vec3: add, sub, neg, scale, dot, cross, perp, lerp, len, len2, dist, dist2, try_unit
   mat.json     det2, det3, Mat2 and Mat3 (apply, mul), Mat4 (column by column: mul, apply)
-  affine.json  the plane's map (compose, apply, apply_linear, determinant, rotation, scaling, mirror, from_gdal),
+  affine.json  the plane's map (compose, apply, apply_linear, determinant, rotation, scaling, mirror, from_raster),
                space's (apply, then, determinant, inverse) and rotation_zyx
 
 A sine and a cosine are taken from mpmath at 320 bits, turned into an exact fraction and rounded once; the same at
@@ -395,7 +395,7 @@ def affine_answer(op, args):
         a = div(sub(mul(dx, dx), mul(dy, dy)), l2)
         b = div(mul(mul(2.0, dx), dy), l2)
         return [a, b, b, -a, sub(sub(px, mul(a, px)), mul(b, py)), add(sub(py, mul(b, px)), mul(a, py))]
-    if op == "from_gdal":
+    if op == "from_raster":
         x0, a, b, y0, c, d = args[0]
         return [a, c, b, d, x0, y0]
     if op == "affine3_apply":
@@ -471,7 +471,7 @@ def mat_cases() -> list[list]:
 
 
 AFFINE_SHAPES = {"compose": (6, 6), "apply": (6, 2), "apply_linear": (6, 2), "determinant": (6,), "rotation": (1, 2),
-                 "scaling": (1, 2), "mirror": (2, 2), "from_gdal": (6,), "affine3_apply": (12, 3),
+                 "scaling": (1, 2), "mirror": (2, 2), "from_raster": (6,), "affine3_apply": (12, 3),
                  "affine3_then": (12, 12), "affine3_determinant": (12,), "affine3_inverse": (12,),
                  "rotation_zyx": (3,)}
 
@@ -515,10 +515,10 @@ NOTES = {
            "null), sayı (ölçek, oran ya da toleransın adı; yoksa null), beklenen (sayı, sayılar ya da yön yoksa null). ",
     "mat": "kentos-linalg'ın küçük matrisleri: det2, det3, Mat2 ve Mat3 satır satır, Mat4 sütun sütun. Her durum: tür, "
            "işlem, girdiler (her biri bir sayı listesi), beklenen (sayı ya da sayılar). ",
-    "affine": "kentos-linalg'ın afin dönüşümleri: düzlemin [a, b, c, d, e, f]'si, GDAL sırasından çeviri, uzayın satır "
-              "satır 12 sayısı ve Rz·Ry·Rx; sinüs ve kosinüs mpmath'ten 320 bitle, bir kez yuvarlanarak (640 bitle "
-              "aynı). Her durum: tür, işlem, girdiler (her biri bir sayı listesi), beklenen (sayı, sayılar ya da ters "
-              "yoksa null). ",
+    "affine": "kentos-linalg'ın afin dönüşümleri: düzlemin [a, b, c, d, e, f]'si, rasterin sırasından çeviri, uzayın "
+              "satır satır 12 sayısı ve Rz·Ry·Rx; sinüs ve kosinüs mpmath'ten 320 bitle, bir kez yuvarlanarak (640 "
+              "bitle aynı). Her durum: tür, işlem, girdiler (her biri bir sayı listesi), beklenen (sayı, sayılar ya da "
+              "ters yoksa null). ",
 }
 
 

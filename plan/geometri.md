@@ -141,12 +141,12 @@ Tablolar ADR 9406'nın “Ölçüm” bölümündedir; burada yalnız iş için 
 - [x] **GM-03 — `mat` ve `affine`** (2 Aralık 2026).
   - **`mat`:** `det2`; `det3` (ilk satır açılımı, `tangent_circle.rs` ve nokta bulutuyla aynı sıra); `Mat2` ve `Mat3`
     satır satır (`m[r][c]` ile okunur); `Mat4` sütun sütun.
-  - **`affine`:** `Affine2` `[a, b, c, d, e, f]` dizisinin adıdır (ADR 9406 §2). `from_gdal` / `to_gdal` iki sıranın
+  - **`affine`:** `Affine2` `[a, b, c, d, e, f]` dizisinin adıdır (ADR 9406 §2). `from_raster` / `to_raster` iki sıranın
     tek buluştuğu yerdir. `Affine3` 12 sayıdır, satır satır: `apply`, `then`, `determinant`, `inverse` (`Option`).
     `rotation_zyx` de buradadır.
   - **Göç:**
     - `geom/affine.rs` hesabı yeniden dışa aktarır; Hizala, `similarity` ve JSON işlemleri orada kaldı.
-    - `geom/raster.rs`'in `transformed`'ı `to_gdal(compose(t, from_gdal(g)))`'dir, bit bit aynı.
+    - `geom/raster.rs`'in `transformed`'ı `to_raster(compose(t, from_raster(g)))`'dir, bit bit aynı.
     - svg-core'un `Matrix`'i `Affine2`'dir; `multiply` ve `apply` tek satırla temele gider.
     - scene3d'nin `M4`'ü kalktı, yerine `Mat4` geldi.
     - İki aynı `Rz·Ry·Rx` (`network.rs`, `pointcloud_register.rs`) `rotation_zyx`'e indi.
@@ -166,6 +166,9 @@ Tablolar ADR 9406'nın “Ölçüm” bölümündedir; burada yalnız iş için 
     - clippy temiz; `make guard` yeşil.
   - **Yolda bulunan:** başvurunun ilk yazımı eksi sinüslerin işaretini düşürüyordu (mpmath'in `man`'ı işaretsizdir).
     Rust sınaması yakaladı; iki Python yolu aynı `trig`'i paylaştığı için göremedi.
+  - **Sonradan düzeltilen:** rasterin sırasının iki çevirisi ilk yazımda başka bir programın adını taşıyordu. Adı ve
+    yorumu kodda yasaktır (CLAUDE.md). `from_raster` / `to_raster` oldu; dokunulan `raster.rs`'in yorumları da
+    temizlendi (ayrı commit).
 - [ ] **GM-04 — `small`.**
   - Türler: `solve<N>` (kısmi pivotlu LU), `sym2_eigen`, `sym_eigen<N>` (Jacobi).
   - Göç: `ops/fit.rs:411`, `ncz/src/sheet.rs:390`, `geom/tangent_circle.rs:201` (`det3`),

@@ -34,9 +34,9 @@ fn answer(op: &str, a: &[Vec<f64>]) -> Got {
         "rotation" => Got::Many(affine::rotation(a[0][0], p2(&a[1])).to_vec()),
         "scaling" => Got::Many(affine::scaling(a[0][0], p2(&a[1])).to_vec()),
         "mirror" => Got::Many(affine::mirror(p2(&a[0]), p2(&a[1])).to_vec()),
-        "from_gdal" => {
-            let m = affine::from_gdal(six(&a[0]));
-            let back = affine::to_gdal(&m);
+        "from_raster" => {
+            let m = affine::from_raster(six(&a[0]));
+            let back = affine::to_raster(&m);
             assert_eq!(back.map(f64::to_bits), six(&a[0]).map(f64::to_bits));
             Got::Many(m.to_vec())
         }

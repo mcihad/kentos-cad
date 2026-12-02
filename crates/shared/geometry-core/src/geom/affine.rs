@@ -9,8 +9,8 @@ use crate::vec2::Vec2;
 use kentos_num::atan2;
 
 pub use kentos_linalg::affine::{
-    IDENTITY, apply, apply_linear, compose, determinant, from_gdal, is_reflection, length_scale,
-    mirror, rotation, scaling, to_gdal, translation,
+    IDENTITY, apply, apply_linear, compose, determinant, from_raster, is_reflection, length_scale,
+    mirror, rotation, scaling, to_raster, translation,
 };
 
 /// The plane's affine map (`kentos_linalg::affine::Affine2`).

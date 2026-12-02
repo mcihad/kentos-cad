@@ -99,7 +99,7 @@ kilitte listeleniyorlar.
 |---|---|---|
 | `vec` | `Vec2`, `Vec3`: `add`, `sub`, `scale`, `dot`, `cross`, `perp`, `lerp`, `len` (`kentos_num::hypot` / `hypot3`), `len2`, `dist`, `dist2`, `try_unit(tol)` | `geometry-core/src/vec2.rs` (`Vec2` taşınır; `geometry-core` onu aynı adla yeniden dışa aktarır, JSON bağı orada kalır) |
 | `mat` | `Mat2`, `Mat3`, `Mat4` (sütun düzenli, WGSL'in okuduğu gibi), `det2`, `det3` | `scene3d/src/math.rs` `M4` |
-| `affine` | `Affine2` (`[a,b,c,d,e,f]`: x′ = a·x + c·y + e), `Affine3` (3×4), `rotation_zyx` (Rz·Ry·Rx), GDAL sırasına açık çeviriler `Affine2::from_gdal` / `to_gdal` | `geom/affine.rs`, `pointcloud/src/ops/network.rs:297` |
+| `affine` | `Affine2` (`[a,b,c,d,e,f]`: x′ = a·x + c·y + e), `Affine3` (3×4), `rotation_zyx` (Rz·Ry·Rx), rasterin (GDAL) sırasına açık çeviriler `from_raster` / `to_raster` | `geom/affine.rs`, `pointcloud/src/ops/network.rs:297` |
 | `small` | `solve<const N>` (kısmi pivotlu LU), `sym2_eigen` (iptalsiz kapalı biçim), `sym_eigen<const N>` (Jacobi) | `ops/fit.rs`, `ncz/sheet.rs`, `pointcloud_register.rs:54`, `centers.rs:355` |
 | `dense` | `Dense` (satır düzenli tek `Vec<f64>`), `Lu` (tamponu yeniden kullanır), `Cholesky` (+ ters), `Qr` (Householder, en küçük kareler) | `raster/src/solve.rs`, `survey/adjust/linalg.rs` |
 | `sparse` | zarf Cholesky (RCM, Takahashi tersi), seyrek LDLᵀ (sıra ve bağımlı satır) | `survey/adjust/sparse.rs`, `ops/constraints/sparse.rs` (taşıma; davranış aynı) |
@@ -110,7 +110,7 @@ kilitte listeleniyorlar.
   `hypot`'unkine eşit (8,9 ns'ye 9,2 ns), iki `hypot`'un yarısından az.
 - **Düzlemin afin haritası dizidir** (GM-03, 2 Aralık 2026). `Affine2` `[f64; 6]`'nın adıdır, yeni bir tür değildir:
   sözleşme, JSON ve SVG onu dizi olarak taşır ve 76 dosya öyle kullanır. Sıra karışıklığını (bulgu A4) tür değil, tek
-  çeviri önler: rasterin GDAL sırası çizimin sırasıyla yalnız `from_gdal` / `to_gdal`'da buluşur. Uzayın haritası
+  çeviri önler: rasterin GDAL sırası çizimin sırasıyla yalnız `from_raster` / `to_raster`'da buluşur. Uzayın haritası
   `Affine3` ise adlı türdür (12 sayı, satır satır); sınırdan geçmez.
 - **Tekillik kuralı adlıdır.** Her çözücü kuralı parametre olarak alır: `Pivot::RelativeToDiagonal(k)`,
   `Pivot::RelativeToLargest(k)`, `Pivot::Exact`. Göçte her çağıran bugünkü kuralını korur. Kuralların birleştirilmesi

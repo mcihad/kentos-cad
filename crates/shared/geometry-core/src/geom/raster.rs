@@ -1,6 +1,6 @@
 //! A raster's frame (docs/adr/0204 §2, §7): the parallelogram its affine
 //! gives its pixels. Column i and row j (pixel corners, 0, 0 the upper
-//! left) lie at x = x₀ + a·i + b·j, y = y₀ + c·i + d·j (GDAL's order). The
+//! left) lie at x = x₀ + a·i + b·j, y = y₀ + c·i + d·j (origin first). The
 //! frame is what the drawing knows of a raster: it is picked by its edge,
 //! snapped at its corners and edges' middles, moved, turned, scaled and
 //! mirrored by composing the affine; its pixels are the raster pass's, which
@@ -49,9 +49,9 @@ pub fn corners(shape: &Shape) -> Option<[Vec2; 4]> {
 }
 
 /// The affine after `t` moves the drawing: x' = t(x) for every pixel's corner. In the drawing's order the raster's map
-/// is composed with `t` (its origin moved, its columns' and rows' steps turned), then written back in GDAL's.
+/// is composed with `t` (its origin moved, its columns' and rows' steps turned), then written back in the raster's.
 pub fn transformed(g: [f64; 6], t: &Affine) -> [f64; 6] {
-    affine::to_gdal(&affine::compose(t, &affine::from_gdal(g)))
+    affine::to_raster(&affine::compose(t, &affine::from_raster(g)))
 }
 
 /// The pixel (column, row; fractional) a point lies on; none when the affine does not invert.
