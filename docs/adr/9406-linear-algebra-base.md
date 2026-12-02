@@ -197,6 +197,11 @@ gerekçesi plandadır. Yerler `--list <sayaç>` ile okunur.
 1. Simetrik 2×2 özdeğerin küçüğü iptalsiz hesaplanır: önce büyüğü (`mid + hypot(half, b)`), küçüğü
    `det / büyük`. Etkilenen yerler: hata elipsi (`horizontal.rs`, `map_survey_network.rs`), afin görüntüdeki elips
    (`warp.rs`, `hatch_boundary.rs`), standart sapma elipsi. Başvuru: Python `fractions` ile kesin özdeğer.
+   - **Yapıldı** (3 Aralık 2026). Büyüklüğü büyük olan özdeğer kapalı biçimdendir (orta değer eksi değilse
+     `mid + kök`, eksiyse `mid − kök`); öbürü determinantın ona bölümüdür. Determinant `kentos_num::diff_of_products`
+     ile doğru yuvarlanır: iki kez yuvarlanmış `p·s − q·q` iptali geri getirir. Kesin özdeğerlerin başvurusu
+     `fixtures/linalg/v1/sym2.json`'dur (1 200 durum); en uzak sonuç 2 sayıdır, eski formül yassı elipste 7,7·10¹⁶
+     sayı uzaktaydı. Determinant sayılarını yitirdiyse (taşma ya da normal sayıların altı) eski fark kalır.
 2. Sıfırda NaN veren birim vektörlerin çağıranları okunur. Sıfır uzunluk oraya ulaşabiliyorsa düzeltilir ve sınaması
    yazılır.
 3. Uzunluk olan elle yazılmış kökler `hypot` / `hypot3`'e geçer. Saklanan farklar okunarak yazılır.

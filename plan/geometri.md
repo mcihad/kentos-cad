@@ -600,6 +600,23 @@ Tablolar ADR 9406'nın “Ölçüm” bölümündedir; burada yalnız iş için 
          karşılaştırıldı; hızlı yol %83'ünü yanıtladı, hepsinde tam sayılarla aynı.
        - **Süre:** 6,3 ns (yayın derlemesi, dört milyon çizim ve harita durumu); düz `a·b − c·d` 2,2 ns. İlk denenen
          kesin toplam (kısmi toplamlar listesi) 32,5 ns'ydi ve bırakıldı.
+     - [x] **Küçük özdeğer** (3 Aralık 2026). `sym2_eigen` büyüklüğü büyük olanı kapalı biçimden alır (m ≥ 0'da
+       m + r, değilse m − r: aynı işaretli iki sayının toplamı). Öbürü determinantın (ps − q², doğru yuvarlanmış)
+       ona bölümüdür. Determinant sayılarını yitirdiyse (2⁵¹¹'i aşan girdiler; ½'den küçük özdeğerin yanında normal
+       sayıların altı) eski fark kalır.
+       - **Başvuru:** `fixtures/linalg/v1/sym2.json`, 1 200 durum. Her biri kesin özdeğerin en yakın sayısıdır; kök
+         tam sayı kökleriyle iki yandan sıkıştırılır. Türler: iki işaretli yassı elips (oran 2⁻³ ile 2⁻⁶¹), işaretleri
+         ayrı, dengelemenin hata elipsi (korelasyon ±1'e 2⁻⁵⁰ yakın), harita koordinatında bir doğru boyunca 30
+         noktanın kareler toplamı, çizim, köşegen, katlı.
+       - **Sınama** (önce kırmızı): eski kodla 1 200 durumun 732'si sınırın dışındaydı. Yassı elipste küçük özdeğer
+         kesin değerden 7,7·10¹⁶ sayı uzaktı (işareti bile yanlış), hata elipsinde 2·10¹⁴, harita koordinatında
+         2,5·10¹¹. Şimdi en uzak büyük de küçük de 2 sayı; sınır 3 ve 5 (hata çözümlemesi: 3u ve 5u).
+         Determinant düz `p·s − q·q` yazılınca 687 durum kırmızı.
+       - **Adım adım başvuru:** `small.json`'un `sym2` adımları yeni sırayla yazıldı; 135 durumun son basamağı değişti.
+         Çoğu işaretleri ayrı matristir. Değişenlerin 21'i `her üs`'tedir: köşegen `[[MAX, 0], [0, 1]]`'in küçüğü
+         eskiden 0'dı, şimdi tam 1.
+       - **Çağıranlar:** çarpıtmanın ve tarama sınırının afin görüntüsü (yassı yaylar), GNSS ağının hata elipsi.
+         geometry-core (1 197), yol (171) ve bütün ortak komut durumları yeşil; hata elipsi durumları 10⁻⁶ içinde.
   2. Sıfırda NaN veren birim vektörlerin çağıranları okunur (B2). Sıfır oraya ulaşabiliyorsa düzeltilir ve sınanır.
   3. Uzunluk olan elle yazılmış kökler `hypot`/`hypot3`'e geçer (B4). Saklanan farklar okunarak yazılır.
   4. Mimari bağların yok etmesi (`arch_bonds.rs`, ADR 0770 §4) pivot için büyüklüğe bakmadan ilk uygun satırı seçer

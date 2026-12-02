@@ -13,6 +13,8 @@ the zero's sign) follow its rules, written out below.
   affine.json  the plane's map (compose, apply, apply_linear, determinant, rotation, scaling, mirror, from_raster),
                space's (apply, then, determinant, inverse) and rotation_zyx
   small.json   solve under each pivot rule, sym2_eigen, sym_eigen (cyclic Jacobi)
+  sym2.json    a symmetric 2×2's exact eigenvalues, each the nearest double: flat ellipses of either sign,
+               an adjustment's error ellipse, the sums of squares of points along a line at map coordinates
   dense.json   Cholesky under each rule (factor, solve, L⁻¹, A⁻¹), LU under each pivot rule (two right sides)
   sparse.json  reverse Cuthill–McKee; the envelope's Cholesky under each rule (factor, solve, the inverse's entries
                within the envelope); sparse rows' Gram factor under each rule (kept, dropped and lengthless rows, a
@@ -44,6 +46,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from numeric_hypot import reference as hypot2  # noqa: E402  (the plane's correctly rounded length)
 from numeric_hypot3 import reference as hypot3  # noqa: E402  (space's)
+from numeric_products import reference as diff_of_products  # noqa: E402  (a·b − c·d, correctly rounded)
 
 import mpmath  # noqa: E402  (a sine and a cosine at 320 and 640 bits)
 
@@ -668,10 +671,28 @@ def solve(a, b, rule: str, share: float):
     return x if all(math.isfinite(v) for v in x) else None
 
 
+def over_determinant(p: float, q: float, s: float, first: float):
+    """The eigenvalue that is not `first`: the determinant ps − q², correctly rounded, over it, when the determinant is
+    a normal double or finite beside a first of at least ½; else none."""
+    det = diff_of_products(p, s, q, q)
+    normal = math.isfinite(det) and abs(det) >= 2.0 ** -1022
+    if (normal or (math.isfinite(det) and abs(first) >= 0.5)) and first != 0:
+        return div(det, first)
+    return None
+
+
 def sym2(p: float, q: float, s: float) -> list[float]:
+    """sym2_eigen: m ± r, the one of the larger size by the closed form and the other by the determinant over it."""
     mid = div(add(p, s), 2.0)
     r = length([div(sub(p, s), 2.0), q])
-    return [add(mid, r), sub(mid, r), mul(0.5, arctan2(mul(2.0, q), sub(p, s)))]
+    angle = mul(0.5, arctan2(mul(2.0, q), sub(p, s)))
+    if mid >= 0:
+        larger = add(mid, r)
+        smaller = over_determinant(p, q, s, larger)
+        return [larger, sub(mid, r) if smaller is None else smaller, angle]
+    smaller = sub(mid, r)
+    larger = over_determinant(p, q, s, smaller)
+    return [add(mid, r) if larger is None else larger, smaller, angle]
 
 
 def turn_columns(m, p: int, q: int, c: float, s: float) -> None:
@@ -813,6 +834,104 @@ def small_cases() -> list[list]:
                 out.append([kind, "sym_eigen", [[bits(x) for row in m for x in row]], shown(jacobi(m))])
     return out
 
+
+
+def near(x: Fraction) -> float:
+    return 0.0 if x == 0 else nearest(x)
+
+
+def root_between(d: Fraction, extra: int) -> tuple[Fraction, Fraction]:
+    """Two fractions around √d ≥ 0, `extra` bits past d's own size apart; equal when d is a fraction's square."""
+    n, m = d.numerator * d.denominator, d.denominator
+    shift = max(0, extra - (n.bit_length() // 2))
+    r = math.isqrt(n << (2 * shift))
+    unit = m << shift
+    if r * r == n << (2 * shift):
+        return Fraction(r, unit), Fraction(r, unit)
+    return Fraction(r, unit), Fraction(r + 1, unit)
+
+
+def exact_eigen(p: float, q: float, s: float) -> list[float]:
+    """The doubles nearest to the exact eigenvalues of [[p, q], [q, s]], larger first: m ± √D, m = (p + s)/2,
+    D = ((p − s)/2)² + q². The one of the larger size is m + √D when m ≥ 0 (m − √D when not), the other the
+    determinant ps − q² over it; √D is bracketed by integer square roots, more bits each time, until both ends of
+    each eigenvalue round to one double."""
+    pp, qq, ss = Fraction(p), Fraction(q), Fraction(s)
+    m = (pp + ss) / 2
+    d = ((pp - ss) / 2) ** 2 + qq * qq
+    det = pp * ss - qq * qq
+    extra = 160
+    while True:
+        lo, hi = root_between(d, extra)
+        big = (m + lo, m + hi) if m >= 0 else (m - hi, m - lo)
+        if big[0] == 0 and big[1] == 0:
+            other = (Fraction(0), Fraction(0))
+        else:
+            # big does not hold zero: |big| ≥ √D ≥ |p − s|/2 and ≥ |m|, not both zero.
+            ends = [det / big[0], det / big[1]]
+            other = (min(ends), max(ends))
+        one = (near(big[0]), near(big[1]))
+        two = (near(other[0]), near(other[1]))
+        if one[0] == one[1] and two[0] == two[1]:
+            return [one[0], two[0]] if m >= 0 else [two[0], one[0]]
+        extra *= 2
+
+
+SYM2_EXACT_KINDS = ("yassı elips", "eksi yassı elips", "işaretleri ayrı", "hata elipsi", "büyük koordinat", "çizim",
+                    "köşegen", "katlı")
+
+
+def turned(q: Sequence, big: float, small: float) -> tuple[float, float, float]:
+    """[[p, q], [q, s]] with eigenvalues big and small, turned by an angle whose cosine and sine are (1 − t²)/(1 + t²)
+    and 2t/(1 + t²): only IEEE 754's arithmetic makes the entries."""
+    t = q.between(-1.0, 1.0)
+    c, s = (1 - t * t) / (1 + t * t), 2 * t / (1 + t * t)
+    return big * c * c + small * s * s, (big - small) * s * c, big * s * s + small * c * c
+
+
+def sym2_exact_cases() -> list[list]:
+    q = Sequence()
+    q.seed = 0x510E527FADE682D1
+    out = []
+    for kind in SYM2_EXACT_KINDS:
+        for _ in range(150):
+            if kind in ("yassı elips", "eksi yassı elips", "işaretleri ayrı"):
+                big = q.between(1.0, 2.0) * 2.0 ** int(q.between(-30, 40))
+                small = big * q.between(1.0, 2.0) * 2.0 ** -int(q.between(3, 60))
+                if kind == "işaretleri ayrı":
+                    small = -small
+                p, qq, s = turned(q, big, small)
+                if kind == "eksi yassı elips":
+                    p, qq, s = -p, -qq, -s
+            elif kind == "hata elipsi":
+                # A point's covariance in m² from an adjustment, the two coordinates nearly fully correlated.
+                p, s = q.between(1.0, 9.0) * 1e-6, q.between(1.0, 9.0) * 1e-6
+                rho = q.signed(1.0 - q.between(1.0, 2.0) * 2.0 ** -int(q.between(2, 50)))
+                p, qq, s = p, rho * math.sqrt(p * s), s
+            elif kind == "büyük koordinat":
+                # The sums of squares of 30 points of a 3° zone along a line, to the millimetre, about their mean:
+                # a standard deviational ellipse's.
+                x0, y0 = 486512.34 + round(q.between(0, 1e3), 3), 4420187.52 + round(q.between(0, 1e3), 3)
+                dx, dy = q.between(-20.0, 20.0), q.between(-20.0, 20.0)
+                spread = q.pick([0.0, 0.001, 0.01])
+                pts = [(round(x0 + i * dx + q.between(-spread, spread), 3), round(y0 + i * dy + q.between(-spread, spread), 3))
+                       for i in range(30)]
+                # Added left to right in doubles (Python's sum() compensates since 3.12).
+                mx = my = p = s = qq = 0.0
+                for x, y in pts:
+                    mx, my = mx + x, my + y
+                mx, my = mx / 30, my / 30
+                for x, y in pts:
+                    p, s, qq = p + (x - mx) * (x - mx), s + (y - my) * (y - my), qq + (x - mx) * (y - my)
+            elif kind == "çizim":
+                p, qq, s = (q.between(-1e3, 1e3) for _ in range(3))
+            elif kind == "köşegen":
+                p, qq, s = q.between(-1e3, 1e3), q.pick([0.0, -0.0]), q.between(-1e3, 1e3)
+            else:
+                v = q.between(-1e3, 1e3)
+                p, qq, s = v, q.pick([0.0, v * 2.0 ** -int(q.between(20, 60))]), v
+            out.append([kind, "sym2_exact", [[bits(p), bits(qq), bits(s)]], shown(exact_eigen(p, qq, s))])
+    return out
 
 def cholesky(a, rule: str, share):
     """dense::Cholesky::factor: column by column, each product subtracted in turn; (L, None) or (None, the column)."""
@@ -1499,6 +1618,11 @@ NOTES = {
               "satır satır 12 sayısı ve Rz·Ry·Rx; sinüs ve kosinüs mpmath'ten 320 bitle, bir kez yuvarlanarak (640 "
               "bitle aynı). Her durum: tür, işlem, girdiler (her biri bir sayı listesi), beklenen (sayı, sayılar ya da "
               "ters yoksa null). ",
+    "sym2": "Simetrik 2×2'nin kesin özdeğerleri (docs/adr/9406 §5.1): her durumda en yakın çift duyarlıklı sayı, "
+            "önce büyük. Kökü tam sayı kökleriyle iki yandan sıkıştırılır, iki uç aynı sayıya yuvarlanana dek. "
+            "sym2_eigen'in yanıtı bunlardan birkaç birim uzaklıktadır; sınama o sınırı okur. Her durum: tür, işlem, "
+            "girdiler (p, q, s), beklenen (büyük, küçük). Bu dosyanın sayıları adımların değil, kesin değerin "
+            "yuvarlanmışıdır. ",
     "small": "kentos-linalg'ın küçük sistemleri: kısmi pivotlu Gauss yok etmesi (pivot kuralı işlemin adında: tam, "
              "mutlak, köşegene ya da en büyük sayıya göre; pay girdilerin sonuncusu), simetrik 2×2'nin özdeğerleri ve "
              "ekseni (atan2 mpmath'ten 320 bitle, bir kez yuvarlanarak; 640 bitle aynı), simetrik N×N'nin özdeğerleri "
@@ -1547,6 +1671,7 @@ def files() -> dict[str, str]:
         "mat.json": text(document("mat", mat_cases())),
         "affine.json": text(document("affine", affine_cases())),
         "small.json": text(document("small", small_cases())),
+        "sym2.json": text(document("sym2", sym2_exact_cases())),
         "dense.json": text(document("dense", dense_cases())),
         "sparse.json": text(document("sparse", sparse_cases())),
     }

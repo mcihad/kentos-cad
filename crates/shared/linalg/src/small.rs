@@ -5,10 +5,12 @@
 //! Each is IEEE 754 arithmetic in the order written here, so its answer is the same double on every platform and an
 //! independent reference (`fixtures/linalg/v1/small.json`) takes the same steps. The orders are those of the copies
 //! this replaces (the projective fit's and the NCZ sheet's eliminations, a GNSS baseline's 3×3 covariance, the error
-//! ellipses' 2×2, the point cloud registration's Jacobi), so their results do not change. When a pivot is too small is
-//! the caller's rule, named: [`Pivot`], [`Definite`].
+//! ellipses' 2×2, the point cloud registration's Jacobi), so their results do not change, but for the 2×2's eigenvalue
+//! of the smaller size: it is the determinant over the other, without the copies' cancellation (docs/adr/9406 §5.1;
+//! its exact values are `fixtures/linalg/v1/sym2.json`). When a pivot is too small is the caller's rule, named:
+//! [`Pivot`], [`Definite`].
 
-use kentos_num::{atan2, hypot};
+use kentos_num::{atan2, diff_of_products, hypot};
 
 use crate::dense::{Definite, cholesky_into, forward_into, lower_inverse_into};
 
@@ -136,23 +138,54 @@ pub fn lower_inverse<const N: usize>(l: &[[f64; N]; N]) -> [[f64; N]; N] {
 /// A symmetric 2×2's eigenvalues and the direction of the larger one's eigenvector.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Sym2Eigen {
-    /// `(p + s)/2 + √(((p − s)/2)² + q²)`.
+    /// The larger eigenvalue.
     pub larger: f64,
-    /// `(p + s)/2 − √(((p − s)/2)² + q²)`: the difference of two near numbers when the eigenvalues are close.
+    /// The smaller eigenvalue.
     pub smaller: f64,
     /// `½·atan2(2q, p − s)`, in [−π/2, π/2]: from the first axis towards the second.
     pub angle: f64,
 }
 
 /// The eigenvalues of `[[p, q], [q, s]]` and the angle of the larger one's eigenvector.
+///
+/// The eigenvalues are m ± r, m = (p + s)/2 and r = √(((p − s)/2)² + q²) ([`hypot`]). The one of the larger size,
+/// m + r when m ≥ 0 and m − r when not, adds two numbers of one sign. The other is the determinant ps − q², correctly
+/// rounded ([`diff_of_products`]), over the first: not m ∓ r, the difference of two near numbers that loses a flat
+/// ellipse's small axis. The first is within 3 doubles of the exact eigenvalue's nearest, the second within 5
+/// (docs/adr/9406 §5.1).
+///
+/// Where the determinant has lost its digits the second is m ∓ r too: past the largest double (entries past 2⁵¹¹),
+/// or under the normal doubles beside a first eigenvalue under ½. A NaN or an infinity among the entries gives m ± r.
 pub fn sym2_eigen(p: f64, q: f64, s: f64) -> Sym2Eigen {
     let mid = (p + s) / 2.0;
     let root = hypot((p - s) / 2.0, q);
+    let (larger, smaller) = if mid >= 0.0 {
+        let larger = mid + root;
+        (
+            larger,
+            over_determinant(p, q, s, larger).unwrap_or(mid - root),
+        )
+    } else {
+        let smaller = mid - root;
+        (
+            over_determinant(p, q, s, smaller).unwrap_or(mid + root),
+            smaller,
+        )
+    };
     Sym2Eigen {
-        larger: mid + root,
-        smaller: mid - root,
+        larger,
+        smaller,
         angle: 0.5 * atan2(2.0 * q, p - s),
     }
+}
+
+/// The eigenvalue that is not `first`: the determinant over it, when the determinant holds its digits. It does when
+/// it is a normal double, or finite beside a `first` of at least ½: then a subnormal's error, 2⁻¹⁰⁷⁵ at most, stays
+/// under the smallest double's place once divided.
+fn over_determinant(p: f64, q: f64, s: f64, first: f64) -> Option<f64> {
+    let det = diff_of_products(p, s, q, q);
+    let digits = det.is_normal() || (det.is_finite() && first.abs() >= 0.5);
+    (digits && first != 0.0).then(|| det / first)
 }
 
 /// Cyclic Jacobi's sweeps at most.

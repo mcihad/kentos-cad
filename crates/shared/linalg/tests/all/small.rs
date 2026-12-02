@@ -166,3 +166,58 @@ fn skipping_a_zero_multiplier_changes_at_most_a_zero_s_sign() {
     // The sign does differ somewhere, so the comparison above saw the two apart.
     assert!(signs > 0);
 }
+
+/// How many doubles lie from a to b, one counted at each end: 0 for the same double (and for +0 and −0).
+fn steps(a: f64, b: f64) -> u64 {
+    let key = |x: f64| {
+        let magnitude = (x.to_bits() & !(1u64 << 63)) as i128;
+        if x.is_sign_negative() {
+            -magnitude
+        } else {
+            magnitude
+        }
+    };
+    (key(a) - key(b)).unsigned_abs() as u64
+}
+
+/// `sym2_eigen`'s eigenvalues against the exact ones (`fixtures/linalg/v1/sym2.json`, each the double nearest to the
+/// exact value): flat ellipses of either sign, an adjustment's error ellipse and the sums of squares of points along
+/// a line at map coordinates among them. The one of the larger size errs by at most 3u of itself (its two roundings
+/// and the root's), the other, the determinant over it, by 5u: 3 and 5 doubles from the nearest
+/// (docs/adr/9406 §5.1).
+#[test]
+fn the_eigenvalues_are_within_a_few_doubles_of_the_exact_ones() {
+    let file = load("sym2");
+    let cases = file["cases"].as_array().expect("cases");
+    assert!(cases.len() >= 1200, "{} cases", cases.len());
+    let (mut failures, mut worst) = (Vec::new(), [0u64; 2]);
+    for c in cases {
+        let a = numbers(&c[2][0]);
+        let want = numbers(&c[3]);
+        let e = small::sym2_eigen(a[0], a[1], a[2]);
+        // The one of the larger size by the closed form, the other by the determinant.
+        let (first, second) = if a[0] + a[2] >= 0.0 { (0, 1) } else { (1, 0) };
+        let got = [e.larger, e.smaller];
+        for (k, bound) in [(first, 3), (second, 5)] {
+            let off = steps(got[k], want[k]);
+            worst[k] = worst[k].max(off);
+            if off > bound {
+                failures.push(format!(
+                    "{} sym2_eigen({:e}, {:e}, {:e}): {} {:e} is {off} doubles from {:e}",
+                    c[0],
+                    a[0],
+                    a[1],
+                    a[2],
+                    ["larger", "smaller"][k],
+                    got[k],
+                    want[k]
+                ));
+            }
+        }
+    }
+    println!(
+        "the farthest: larger {}, smaller {} doubles",
+        worst[0], worst[1]
+    );
+    report(&failures, cases.len());
+}
