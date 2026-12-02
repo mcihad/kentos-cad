@@ -138,11 +138,34 @@ Tablolar ADR 9406'nın “Ölçüm” bölümündedir; burada yalnız iş için 
     - clippy `-D warnings` temiz; `make guard` yeşil.
   - **Yolda bulunan:** `geometry-core`'un clippy'si `tile_pattern.rs`'in sınamasında `f64::round`'da duruyordu (ayrı
     commit `77f5c9722`).
-- [ ] **GM-03 — `mat` ve `affine`.**
-  - Türler: `Mat2`, `Mat3`, sütun düzenli `Mat4`, `det2`, `det3`, `Affine2` (GDAL'a açık çeviriyle), `Affine3`,
-    `rotation_zyx`.
-  - Göç: `geom/affine.rs`, `svg-core/src/path.rs` `Matrix`, `scene3d/src/math.rs` `M4`, iki aynı döndürme (A1).
-  - Kabul: saklanan çıktılar bit bit aynı; değilse fark `ulp_diff.py` ile okunur ve yazılır.
+- [x] **GM-03 — `mat` ve `affine`** (2 Aralık 2026).
+  - **`mat`:** `det2`; `det3` (ilk satır açılımı, `tangent_circle.rs` ve nokta bulutuyla aynı sıra); `Mat2` ve `Mat3`
+    satır satır (`m[r][c]` ile okunur); `Mat4` sütun sütun.
+  - **`affine`:** `Affine2` `[a, b, c, d, e, f]` dizisinin adıdır (ADR 9406 §2). `from_gdal` / `to_gdal` iki sıranın
+    tek buluştuğu yerdir. `Affine3` 12 sayıdır, satır satır: `apply`, `then`, `determinant`, `inverse` (`Option`).
+    `rotation_zyx` de buradadır.
+  - **Göç:**
+    - `geom/affine.rs` hesabı yeniden dışa aktarır; Hizala, `similarity` ve JSON işlemleri orada kaldı.
+    - `geom/raster.rs`'in `transformed`'ı `to_gdal(compose(t, from_gdal(g)))`'dir, bit bit aynı.
+    - svg-core'un `Matrix`'i `Affine2`'dir; `multiply` ve `apply` tek satırla temele gider.
+    - scene3d'nin `M4`'ü kalktı, yerine `Mat4` geldi.
+    - İki aynı `Rz·Ry·Rx` (`network.rs`, `pointcloud_register.rs`) `rotation_zyx`'e indi.
+  - **Kalan (gerekçesiyle, GM-07'de tek tek okunur):**
+    - Rasterin 25 yerdeki `let [x0, a, b, y0, c, d]` açılımı rasterin kendi sırasını okur; çeviri değildir.
+    - Piksel çözen kopyalar (`pixel_of`, `place_in`).
+    - Nokta bulutunun `Affine`'i: Euler döndürmesinin çarpım sırası farklıdır. `then`'i alt satırın `· 0` terimini de
+      toplar, bu da sıfırın işaretini değiştirebilir.
+  - **Bağımsız başvuru:** `mat.json` 1 280, `affine.json` 2 080 durum.
+    - Sinüs ve kosinüs mpmath'ten 320 bitle alınır ve bir kez yuvarlanır; 640 bitle aynıdır.
+    - İkinci yol aynı adımları Python'un kayan noktasıyla atar; fark yok.
+    - Sınama, tek bir birleşme sırası değişikliğini yakaladı (7 durum).
+  - **Kabul:**
+    - Saklanan çıktılar aynı: uygulamanın bütün ortak komut durumları (`fixtures::`) yeşil.
+    - geometry-core, svg-core, scene3d, pointcloud ve style-library sınamaları yeşil.
+    - `Mat4`'ün çarpımı eski `sum()`'la 2 000 rastgele durumda, işaretli sıfırlarla, bit bit aynı.
+    - clippy temiz; `make guard` yeşil.
+  - **Yolda bulunan:** başvurunun ilk yazımı eksi sinüslerin işaretini düşürüyordu (mpmath'in `man`'ı işaretsizdir).
+    Rust sınaması yakaladı; iki Python yolu aynı `trig`'i paylaştığı için göremedi.
 - [ ] **GM-04 — `small`.**
   - Türler: `solve<N>` (kısmi pivotlu LU), `sym2_eigen`, `sym_eigen<N>` (Jacobi).
   - Göç: `ops/fit.rs:411`, `ncz/src/sheet.rs:390`, `geom/tangent_circle.rs:201` (`det3`),

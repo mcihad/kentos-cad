@@ -3795,6 +3795,7 @@ dependencies = [
  "kentos-image-edit",
  "kentos-kcad",
  "kentos-launch",
+ "kentos-linalg",
  "kentos-maplibre",
  "kentos-ncz",
  "kentos-num",
@@ -3891,6 +3892,7 @@ dependencies = [
  "kentos-contracts",
  "kentos-formats",
  "kentos-geometry-core",
+ "kentos-linalg",
  "kentos-num",
  "laz",
  "serde",
@@ -4080,6 +4082,7 @@ dependencies = [
 name = "kentos-scene3d"
 version = "0.1.0"
 dependencies = [
+ "kentos-linalg",
  "kentos-num",
  "serde_json",
 ]
@@ -4179,6 +4182,7 @@ version = "0.1.0"
 dependencies = [
  "kentos-codec",
  "kentos-geometry-core",
+ "kentos-linalg",
  "kentos-num",
  "kentos-style-core",
  "serde_json",

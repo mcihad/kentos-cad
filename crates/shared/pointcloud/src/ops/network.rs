@@ -12,6 +12,8 @@
 //!
 //! First order: rotations add as vectors, which holds for the small corrections between registered scans.
 
+use kentos_linalg::affine::rotation_zyx;
+
 /// Six numbers: ω, φ, κ (radians), then tx, ty, tz (metres).
 pub type V6 = [f64; 6];
 /// A 6 × 6 matrix, row by row.
@@ -293,21 +295,10 @@ fn solve(l: &[Vec<f64>], b: &[f64]) -> Vec<f64> {
     x
 }
 
-/// Rz(κ)·Ry(φ)·Rx(ω).
-pub fn rotation(w: [f64; 3]) -> [[f64; 3]; 3] {
-    let (sa, ca) = kentos_num::sin_cos(w[0]);
-    let (sb, cb) = kentos_num::sin_cos(w[1]);
-    let (sg, cg) = kentos_num::sin_cos(w[2]);
-    [
-        [cg * cb, -sg * ca + cg * sb * sa, sg * sa + cg * sb * ca],
-        [sg * cb, cg * ca + sg * sb * sa, -cg * sa + sg * sb * ca],
-        [-sb, cb * sa, cb * ca],
-    ]
-}
-
 /// The matrix of a correction about `centre`, row by row: p ↦ R(p − centre) + centre + t.
 pub fn matrix(x: V6, centre: [f64; 3]) -> [f64; 16] {
-    let r = rotation([x[0], x[1], x[2]]);
+    // Rz(κ)·Ry(φ)·Rx(ω).
+    let r = rotation_zyx(x[0], x[1], x[2]).0;
     let rc: [f64; 3] =
         std::array::from_fn(|i| r[i][0] * centre[0] + r[i][1] * centre[1] + r[i][2] * centre[2]);
     let t: [f64; 3] = std::array::from_fn(|i| centre[i] + x[3 + i] - rc[i]);
@@ -440,7 +431,7 @@ mod tests {
     fn moving_the_centre_keeps_a_motion() {
         // A rotation about c with a translation is, about C, the same motion: a point moves alike.
         let w = [0.01, -0.02, 0.03];
-        let r = rotation(w);
+        let r = rotation_zyx(w[0], w[1], w[2]).0;
         let (c, to, t) = ([10.0, 20.0, 5.0], [0.0, 0.0, 0.0], [0.3, -0.2, 0.1]);
         let (m, _) = moved(w, r, t, &eye(1.0), c, to);
         let p = [13.0, 17.0, 6.0];

@@ -108,6 +108,10 @@ kilitte listeleniyorlar.
   Bağımsız başvurusu `fixtures/numeric/v1/hypot3.json`'dur; üreteci yalnız Python'un `fractions`'ını kullanır.
   `Vec3::len` ve 3B uzunluk onu kullanır. Yapıldı (2 Aralık 2026, GM-01): 6 370 durum. Aynı ölçümde süre
   `hypot`'unkine eşit (8,9 ns'ye 9,2 ns), iki `hypot`'un yarısından az.
+- **Düzlemin afin haritası dizidir** (GM-03, 2 Aralık 2026). `Affine2` `[f64; 6]`'nın adıdır, yeni bir tür değildir:
+  sözleşme, JSON ve SVG onu dizi olarak taşır ve 76 dosya öyle kullanır. Sıra karışıklığını (bulgu A4) tür değil, tek
+  çeviri önler: rasterin GDAL sırası çizimin sırasıyla yalnız `from_gdal` / `to_gdal`'da buluşur. Uzayın haritası
+  `Affine3` ise adlı türdür (12 sayı, satır satır); sınırdan geçmez.
 - **Tekillik kuralı adlıdır.** Her çözücü kuralı parametre olarak alır: `Pivot::RelativeToDiagonal(k)`,
   `Pivot::RelativeToLargest(k)`, `Pivot::Exact`. Göçte her çağıran bugünkü kuralını korur. Kuralların birleştirilmesi
   ayrı bir karardır ve kendi ortak durumlarıyla gelir.

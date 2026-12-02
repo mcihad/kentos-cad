@@ -21,6 +21,7 @@ use kentos_commands::{
     RegisterCell, RegisterControl, RegisterRejectReport, RegisterRobustReport, cloud_rules_default,
 };
 use kentos_domain::Document;
+use kentos_linalg::affine::rotation_zyx;
 
 use crate::ExecutionContext;
 use crate::checks::{self, Stop, fail};
@@ -261,7 +262,8 @@ impl Rigid {
 
     /// The step (rotation `w` about the centre, translation `t`) after this transform.
     fn then(&self, w: P, t: P) -> Rigid {
-        let s = rotation(w);
+        // Rz(κ)·Ry(φ)·Rx(ω).
+        let s = rotation_zyx(w[0], w[1], w[2]).0;
         let mut r = [[0.0; 3]; 3];
         for i in 0..3 {
             for j in 0..3 {
@@ -274,18 +276,6 @@ impl Rigid {
             t: [st[0] + t[0], st[1] + t[1], st[2] + t[2]],
         }
     }
-}
-
-/// Rz(κ)·Ry(φ)·Rx(ω).
-fn rotation(w: P) -> [[f64; 3]; 3] {
-    let (sa, ca) = kentos_num::sin_cos(w[0]);
-    let (sb, cb) = kentos_num::sin_cos(w[1]);
-    let (sg, cg) = kentos_num::sin_cos(w[2]);
-    [
-        [cg * cb, -sg * ca + cg * sb * sa, sg * sa + cg * sb * ca],
-        [sg * cb, cg * ca + sg * sb * sa, -cg * sa + sg * sb * ca],
-        [-sb, cb * sa, cb * ca],
-    ]
 }
 
 /// The voxel points: each voxel's points' mean, voxels in key order.

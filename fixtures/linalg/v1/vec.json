@@ -1,7 +1,7 @@
 {
  "format": "kentos.linalg-vec",
  "version": 1,
- "note": "kentos-linalg'ın Vec2 ve Vec3 işlemleri (docs/adr/9406). Üreteç: scripts/fixtures/linalg_cases.py; her adım kesirlerle tam hesaplanır ve en yakın çift duyarlıklı sayıya (eşit uzaklıkta çift olana) yuvarlanır, uzunluk doğru yuvarlanır, özel değerler IEEE 754'ün kuralıdır. Her durum: tür, işlem, a, b (yoksa null), sayı (ölçek, oran ya da toleransın adı; yoksa null), beklenen (sayı, sayılar ya da yön yoksa null). Sayılar IEEE 754 bitleri onaltılık yazıyla; NaN \"nan\".",
+ "note": "kentos-linalg'ın Vec2 ve Vec3 işlemleri; uzunluk doğru yuvarlanır. Her durum: tür, işlem, a, b (yoksa null), sayı (ölçek, oran ya da toleransın adı; yoksa null), beklenen (sayı, sayılar ya da yön yoksa null). Üreteç: scripts/fixtures/linalg_cases.py (docs/adr/9406); her adım kesirlerle tam hesaplanır ve en yakın çift duyarlıklı sayıya (eşit uzaklıkta çift olana) yuvarlanır, özel değerler IEEE 754'ün kuralıdır. Sayılar IEEE 754 bitleri onaltılık yazıyla; NaN \"nan\".",
  "tolerances": {
   "NO_LENGTH": "3d719799812dea11",
   "PARALLEL": "3d719799812dea11",

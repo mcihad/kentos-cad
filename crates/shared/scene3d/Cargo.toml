@@ -11,6 +11,8 @@ publish.workspace = true
 [dependencies]
 # The numeric base (docs/adr/9403): correctly rounded functions, the same on every platform.
 kentos-num = { path = "../num" }
+# The one linear algebra base (docs/adr/9406): the camera's 4×4 matrix.
+kentos-linalg = { path = "../linalg" }
 
 [dev-dependencies]
 serde_json = { workspace = true }

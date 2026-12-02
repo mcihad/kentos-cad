@@ -12,7 +12,7 @@
 
 - **Tek lineer cebir temeli: `kentos-linalg` (sahibin kararı).** Uygulanıyor (2 Aralık 2026;
   [ADR 9406](../adr/9406-linear-algebra-base.md), [plan/geometri.md](../../plan/geometri.md) GM-01 … GM-09): `hypot3`
-  (GM-01) ile crate ve `Vec2`/`Vec3` (GM-02) yapıldı.
+  (GM-01), crate ve `Vec2`/`Vec3` (GM-02), matrisler ve afin dönüşümler (GM-03) yapıldı.
   - Yalnız `kentos-num`'a bağlıdır; hazır kitaplık alınmaz. Bağımlılık bekçisinin `only` kuralı bunu denetler.
   - Ona inenler: 21 çözücü ve özdeğer kopyası, 129 yerel vektör yardımcısı, dokuz dönüşüm türü.
   - Tekillik ve sıfır uzunluk kuralları adlıdır. 3B uzunluk `kentos_num::hypot3`'tür.

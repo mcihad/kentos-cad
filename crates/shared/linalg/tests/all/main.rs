@@ -1,3 +1,6 @@
 //! kentos-linalg's integration tests: one binary (docs/adr/9400).
 
+mod affine;
+mod cases;
+mod mat;
 mod vec;

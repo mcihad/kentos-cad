@@ -48,13 +48,10 @@ pub fn corners(shape: &Shape) -> Option<[Vec2; 4]> {
     Some(out)
 }
 
-/// The affine after `t` moves the drawing: x' = t(x) for every pixel's corner.
-pub fn transformed([x0, a, b, y0, c, d]: [f64; 6], t: &Affine) -> [f64; 6] {
-    let o = affine::apply(t, Vec2::new(x0, y0));
-    // The linear part takes the columns' and the rows' steps.
-    let col = affine::apply_linear(t, Vec2::new(a, c));
-    let row = affine::apply_linear(t, Vec2::new(b, d));
-    [o.x, col.x, row.x, o.y, col.y, row.y]
+/// The affine after `t` moves the drawing: x' = t(x) for every pixel's corner. In the drawing's order the raster's map
+/// is composed with `t` (its origin moved, its columns' and rows' steps turned), then written back in GDAL's.
+pub fn transformed(g: [f64; 6], t: &Affine) -> [f64; 6] {
+    affine::to_gdal(&affine::compose(t, &affine::from_gdal(g)))
 }
 
 /// The pixel (column, row; fractional) a point lies on; none when the affine does not invert.

@@ -16,6 +16,8 @@ publish.workspace = true
 kentos-codec = { path = "../codec" }
 # The numeric base (docs/adr/9403): correctly rounded functions, the same on every platform.
 kentos-num = { path = "../num" }
+# The one linear algebra base (docs/adr/9406): the SVG matrix is its plane's affine map.
+kentos-linalg = { path = "../linalg" }
 kentos-geometry-core = { path = "../geometry-core" }
 kentos-style-core = { path = "../style-core" }
 

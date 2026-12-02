@@ -11,7 +11,7 @@
 //! - The vertical exaggeration is the view's alone (SCENE-CAM-14): heights shown are `datum + factor · (z − datum)`;
 //!   the camera lives in that shown space, the sources keep their heights, a pick returns real ones.
 
-use crate::math::{self, M4, V3};
+use crate::math::{self, Mat4, V3};
 use crate::tile::Aabb;
 
 /// How the camera projects.
@@ -165,9 +165,9 @@ impl Camera {
     /// The projection times the rotation, without the eye's translation: what turns a point relative to the eye into
     /// clip space. Reversed depth: perspective's `z/w` is `near / depth` (1 at the near plane, 0 at infinity);
     /// orthographic's `1 − depth / depth_range`.
-    pub fn rotation_projection(&self, aspect: f64) -> M4 {
+    pub fn rotation_projection(&self, aspect: f64) -> Mat4 {
         let (s, u, f) = self.basis();
-        let rotation = M4::from_rows([
+        let rotation = Mat4::from_rows([
             [s[0], s[1], s[2], 0.0],
             [u[0], u[1], u[2], 0.0],
             [-f[0], -f[1], -f[2], 0.0],
@@ -176,7 +176,7 @@ impl Camera {
         let projection = match self.projection {
             Projection::Perspective { fov_y, near } => {
                 let g = 1.0 / kentos_num::tan(fov_y / 2.0);
-                M4::from_rows([
+                Mat4::from_rows([
                     [g / aspect, 0.0, 0.0, 0.0],
                     [0.0, g, 0.0, 0.0],
                     [0.0, 0.0, 0.0, near],
@@ -185,7 +185,7 @@ impl Camera {
             }
             Projection::Orthographic { height, depth } => {
                 let (hh, hw) = (height / 2.0, height / 2.0 * aspect);
-                M4::from_rows([
+                Mat4::from_rows([
                     [1.0 / hw, 0.0, 0.0, 0.0],
                     [0.0, 1.0 / hh, 0.0, 0.0],
                     [0.0, 0.0, 1.0 / depth, 1.0],
@@ -266,7 +266,7 @@ impl Camera {
     /// A shown point's place in the viewport (pixels from its top left) and its reversed depth, none behind the eye.
     pub fn project(&self, p: V3, viewport: &Viewport) -> Option<(f64, f64, f64)> {
         let m = self.rotation_projection(viewport.aspect());
-        let c = m.apply(math::sub(p, self.eye));
+        let c = m.apply(math::sub(p, self.eye).into());
         if c[3] <= 0.0 {
             return None;
         }

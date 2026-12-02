@@ -7,7 +7,13 @@ even one) by comparing it with the middles between doubles: no floating-point op
 the nearest double to the exact one (numeric_hypot.py, numeric_hypot3.py). IEEE 754's special values (NaN, infinities,
 the zero's sign) follow its rules, written out below.
 
-  vec.json   Vec2 and Vec3: add, sub, neg, scale, dot, cross, perp, lerp, len, len2, dist, dist2, try_unit
+  vec.json     Vec2 and Vec3: add, sub, neg, scale, dot, cross, perp, lerp, len, len2, dist, dist2, try_unit
+  mat.json     det2, det3, Mat2 and Mat3 (apply, mul), Mat4 (column by column: mul, apply)
+  affine.json  the plane's map (compose, apply, apply_linear, determinant, rotation, scaling, mirror, from_gdal),
+               space's (apply, then, determinant, inverse) and rotation_zyx
+
+A sine and a cosine are taken from mpmath at 320 bits, turned into an exact fraction and rounded once; the same at
+640 bits must give the same double, else the script stops.
 
 The inputs: a drawing's coordinates, a map's (a projected grid's 4.4 · 10⁶ m and millimetres), a large and a small
 component together, every range of exponents (products that overflow and underflow), subnormals, zeros of both signs,
@@ -29,6 +35,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from numeric_hypot import reference as hypot2  # noqa: E402  (the plane's correctly rounded length)
 from numeric_hypot3 import reference as hypot3  # noqa: E402  (space's)
+
+import mpmath  # noqa: E402  (a sine and a cosine at 320 and 640 bits)
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "fixtures/linalg/v1"
@@ -285,22 +293,245 @@ def shown(v):
     return "nan" if math.isnan(v) else bits(v)
 
 
-def document(cases: list[list]) -> dict:
+def trig(x: float) -> tuple[float, float]:
+    """sin x and cos x, each the nearest double: mpmath at 320 bits, exactly as a fraction, rounded once; 640 bits
+    must agree. NaN for an angle that is not finite."""
+    if not math.isfinite(x):
+        return math.nan, math.nan
+    out = []
+    for prec in (320, 640):
+        with mpmath.workprec(prec):
+            pair = []
+            for f in (mpmath.sin, mpmath.cos):
+                v = f(mpmath.mpf(x))
+                # The value exactly: (−1)^negative · mantissa · 2^exponent (mpmath keeps the sign apart).
+                negative, man, exp, _ = v._mpf_
+                r = (-1) ** negative * Fraction(int(man)) * Fraction(2) ** int(exp) if man else Fraction(0)
+                pair.append(nearest(r) if r != 0 else 0.0 * sign(x))
+            out.append(tuple(pair))
+    assert out[0] == out[1] or any(map(math.isnan, out[0])), f"sin/cos of {x!r} differ between 320 and 640 bits"
+    return out[0]
+
+
+def det2(a, b, c, d):
+    return sub(mul(a, d), mul(b, c))
+
+
+def det3(m):
+    """Rows m (3×3), expanded along the first row in the written order."""
+    x = sub(mul(m[1][1], m[2][2]), mul(m[1][2], m[2][1]))
+    y = sub(mul(m[1][0], m[2][2]), mul(m[1][2], m[2][0]))
+    z = sub(mul(m[1][0], m[2][1]), mul(m[1][1], m[2][0]))
+    return add(sub(mul(m[0][0], x), mul(m[0][1], y)), mul(m[0][2], z))
+
+
+def rows(flat, n):
+    return [flat[n * r:n * r + n] for r in range(n)]
+
+
+def chain(terms):
+    """Left to right: ((t0 + t1) + t2) + …"""
+    s = terms[0]
+    for x in terms[1:]:
+        s = add(s, x)
+    return s
+
+
+def mat_answer(op, args):
+    if op == "det2":
+        return det2(*args[0])
+    if op == "det3":
+        return det3(rows(args[0], 3))
+    if op in ("mat2_apply", "mat3_apply"):
+        n = 2 if op == "mat2_apply" else 3
+        m, v = rows(args[0], n), args[1]
+        return [chain([mul(m[r][k], v[k]) for k in range(n)]) for r in range(n)]
+    if op in ("mat2_mul", "mat3_mul"):
+        n = 2 if op == "mat2_mul" else 3
+        a, b = rows(args[0], n), rows(args[1], n)
+        return [chain([mul(a[r][k], b[k][c]) for k in range(n)]) for r in range(n) for c in range(n)]
+    if op == "mat4_mul":
+        a, b = args
+        at = lambda m, r, c: m[c * 4 + r]  # noqa: E731  column by column
+        return [chain([mul(at(a, i % 4, k), at(b, k, i // 4)) for k in range(4)]) for i in range(16)]
+    if op == "mat4_apply":
+        m, v = args
+        at = lambda r, c: m[c * 4 + r]  # noqa: E731
+        return [chain([mul(at(r, 0), v[0]), mul(at(r, 1), v[1]), mul(at(r, 2), v[2]), at(r, 3)]) for r in range(4)]
+    raise AssertionError(op)
+
+
+def given_or(x, fallback):
+    return fallback if (x == 0 or math.isnan(x)) else x
+
+
+def affine_answer(op, args):
+    if op == "compose":
+        a2, b2, c2, d2, e2, f2 = args[0]
+        a1, b1, c1, d1, e1, f1 = args[1]
+        return [add(mul(a2, a1), mul(c2, b1)), add(mul(b2, a1), mul(d2, b1)), add(mul(a2, c1), mul(c2, d1)),
+                add(mul(b2, c1), mul(d2, d1)), chain([mul(a2, e1), mul(c2, f1), e2]),
+                chain([mul(b2, e1), mul(d2, f1), f2])]
+    if op == "apply":
+        m, (x, y) = args
+        return [chain([mul(m[0], x), mul(m[2], y), m[4]]), chain([mul(m[1], x), mul(m[3], y), m[5]])]
+    if op == "apply_linear":
+        m, (x, y) = args
+        return [add(mul(m[0], x), mul(m[2], y)), add(mul(m[1], x), mul(m[3], y))]
+    if op == "determinant":
+        m = args[0]
+        return sub(mul(m[0], m[3]), mul(m[1], m[2]))
+    if op == "rotation":
+        (angle,), (ox, oy) = args
+        s, c = trig(angle)
+        return [c, s, -s, c, add(sub(ox, mul(c, ox)), mul(s, oy)), sub(sub(oy, mul(s, ox)), mul(c, oy))]
+    if op == "scaling":
+        (s,), (ox, oy) = args
+        return [s, 0.0, 0.0, s, mul(ox, sub(1.0, s)), mul(oy, sub(1.0, s))]
+    if op == "mirror":
+        (px, py), (qx, qy) = args
+        dx, dy = sub(qx, px), sub(qy, py)
+        l2 = given_or(add(mul(dx, dx), mul(dy, dy)), 1.0)
+        a = div(sub(mul(dx, dx), mul(dy, dy)), l2)
+        b = div(mul(mul(2.0, dx), dy), l2)
+        return [a, b, b, -a, sub(sub(px, mul(a, px)), mul(b, py)), add(sub(py, mul(b, px)), mul(a, py))]
+    if op == "from_gdal":
+        x0, a, b, y0, c, d = args[0]
+        return [a, c, b, d, x0, y0]
+    if op == "affine3_apply":
+        m, (x, y, z) = args
+        return [chain([mul(m[4 * r], x), mul(m[4 * r + 1], y), mul(m[4 * r + 2], z), m[4 * r + 3]]) for r in range(3)]
+    if op == "affine3_then":
+        b, a = args  # self, after
+        out = []
+        for k in range(12):
+            i, j = k // 4, k % 4
+            s = chain([mul(a[4 * i], b[j]), mul(a[4 * i + 1], b[4 + j]), mul(a[4 * i + 2], b[8 + j])])
+            out.append(add(s, a[4 * i + 3]) if j == 3 else s)
+        return out
+    if op == "affine3_determinant":
+        m = args[0]
+        return det3([m[0:3], m[4:7], m[8:11]])
+    if op == "affine3_inverse":
+        m = args[0]
+        d = det3([m[0:3], m[4:7], m[8:11]])
+        if not (d != 0 and math.isfinite(d)):
+            return None
+        pairs = [((5, 10), (6, 9)), ((2, 9), (1, 10)), ((1, 6), (2, 5)), ((6, 8), (4, 10)), ((0, 10), (2, 8)),
+                 ((2, 4), (0, 6)), ((4, 9), (5, 8)), ((1, 8), (0, 9)), ((0, 5), (1, 4))]
+        i = [div(sub(mul(m[p], m[q]), mul(m[r], m[s])), d) for (p, q), (r, s) in pairs]
+        t = [-chain([mul(i[3 * r], m[3]), mul(i[3 * r + 1], m[7]), mul(i[3 * r + 2], m[11])]) for r in range(3)]
+        return [i[0], i[1], i[2], t[0], i[3], i[4], i[5], t[1], i[6], i[7], i[8], t[2]]
+    if op == "rotation_zyx":
+        x, y, z = args[0]
+        sa, ca = trig(x)
+        sb, cb = trig(y)
+        sg, cg = trig(z)
+        return [mul(cg, cb), add(mul(-sg, ca), mul(mul(cg, sb), sa)), add(mul(sg, sa), mul(mul(cg, sb), ca)),
+                mul(sg, cb), add(mul(cg, ca), mul(mul(sg, sb), sa)), add(mul(-cg, sa), mul(mul(sg, sb), ca)),
+                -sb, mul(cb, sa), mul(cb, ca)]
+    raise AssertionError(op)
+
+
+def numbers(q: Sequence, kind: str, n: int) -> list[float]:
+    """n numbers of a kind: a drawing's, a map's (a translation's 4.4 · 10⁶ m among a rotation's), and the rest as
+    vector() gives them."""
+    if kind == "harita":
+        return [q.pick([q.between(-1.0, 1.0), 4_420_187.52 + round(q.between(0, 1e3), 3),
+                        486_512.34 + round(q.between(0, 1e3), 3)]) for _ in range(n)]
+    if kind == "tekile yakın":
+        # Rows nearly dependent: the second and third a multiple of the first plus a whisker.
+        base = [q.between(-10.0, 10.0) for _ in range(n)]
+        return [x * (1 + q.pick([0.0, 2.0 ** -40, -(2.0 ** -52)])) for x in base]
+    out: list[float] = []
+    while len(out) < n:
+        out += vector(q, kind, 3)
+    return out[:n]
+
+
+MAT_KINDS = ("çizim", "harita", "büyük ve küçük", "her üs", "subnormal", "sıfır", "özel", "tekile yakın")
+
+
+def mat_cases() -> list[list]:
+    q = Sequence()
+    q.seed = 0xBB67AE8584CAA73B
+    shapes = {"det2": (4,), "det3": (9,), "mat2_apply": (4, 2), "mat2_mul": (4, 4), "mat3_apply": (9, 3),
+              "mat3_mul": (9, 9), "mat4_mul": (16, 16), "mat4_apply": (16, 3)}
+    out = []
+    for kind in MAT_KINDS:
+        for op, shape in shapes.items():
+            for _ in range(20):
+                args = [numbers(q, kind, n) for n in shape]
+                if kind == "tekile yakın" and op == "det3":
+                    r0 = args[0][0:3]
+                    k1, k2 = q.between(-3.0, 3.0), q.between(-3.0, 3.0)
+                    args[0] = r0 + [x * k1 for x in r0] + [x * k2 * (1 + q.pick([0.0, 2.0 ** -45])) for x in r0]
+                out.append([kind, op, [[bits(x) for x in a] for a in args], shown(mat_answer(op, args))])
+    return out
+
+
+AFFINE_SHAPES = {"compose": (6, 6), "apply": (6, 2), "apply_linear": (6, 2), "determinant": (6,), "rotation": (1, 2),
+                 "scaling": (1, 2), "mirror": (2, 2), "from_gdal": (6,), "affine3_apply": (12, 3),
+                 "affine3_then": (12, 12), "affine3_determinant": (12,), "affine3_inverse": (12,),
+                 "rotation_zyx": (3,)}
+
+
+def angle(q: Sequence, kind: str) -> float:
+    if kind == "özel":
+        return q.pick([math.nan, math.inf, -math.inf, 0.0, -0.0, math.pi])
+    if kind == "her üs":
+        return q.signed(q.between(1.0, 2.0) * 2.0 ** int(q.between(-60, 60)))
+    if kind == "sıfır":
+        return q.pick([0.0, -0.0])
+    return q.pick([q.between(-math.pi, math.pi), q.between(-1e-3, 1e-3), math.pi / 2, -math.pi, math.pi / 6,
+                   q.between(-100.0, 100.0)])
+
+
+def affine_cases() -> list[list]:
+    q = Sequence()
+    q.seed = 0x3C6EF372FE94F82B
+    out = []
+    for kind in MAT_KINDS:
+        for op, shape in AFFINE_SHAPES.items():
+            for _ in range(20):
+                if op == "rotation":
+                    args = [[angle(q, kind)], numbers(q, kind, 2)]
+                elif op == "rotation_zyx":
+                    args = [[angle(q, kind), angle(q, kind), angle(q, kind)]]
+                elif op == "scaling":
+                    args = [[q.pick([2.0, 0.5, -1.0, q.between(0.1, 10.0)] if kind != "özel" else [math.nan, 0.0])],
+                            numbers(q, kind, 2)]
+                else:
+                    args = [numbers(q, kind, n) for n in shape]
+                out.append([kind, op, [[bits(x) for x in a] for a in args], shown(affine_answer(op, args))])
+    return out
+
+
+COMMON = ("Üreteç: scripts/fixtures/linalg_cases.py (docs/adr/9406); her adım kesirlerle tam hesaplanır ve en yakın "
+          "çift duyarlıklı sayıya (eşit uzaklıkta çift olana) yuvarlanır, özel değerler IEEE 754'ün kuralıdır. Sayılar "
+          "IEEE 754 bitleri onaltılık yazıyla; NaN \"nan\".")
+NOTES = {
+    "vec": "kentos-linalg'ın Vec2 ve Vec3 işlemleri; uzunluk doğru yuvarlanır. Her durum: tür, işlem, a, b (yoksa "
+           "null), sayı (ölçek, oran ya da toleransın adı; yoksa null), beklenen (sayı, sayılar ya da yön yoksa null). ",
+    "mat": "kentos-linalg'ın küçük matrisleri: det2, det3, Mat2 ve Mat3 satır satır, Mat4 sütun sütun. Her durum: tür, "
+           "işlem, girdiler (her biri bir sayı listesi), beklenen (sayı ya da sayılar). ",
+    "affine": "kentos-linalg'ın afin dönüşümleri: düzlemin [a, b, c, d, e, f]'si, GDAL sırasından çeviri, uzayın satır "
+              "satır 12 sayısı ve Rz·Ry·Rx; sinüs ve kosinüs mpmath'ten 320 bitle, bir kez yuvarlanarak (640 bitle "
+              "aynı). Her durum: tür, işlem, girdiler (her biri bir sayı listesi), beklenen (sayı, sayılar ya da ters "
+              "yoksa null). ",
+}
+
+
+def document(name: str, cases: list[list]) -> dict:
     counts: dict[str, int] = {}
     for c in cases:
         counts[c[1]] = counts.get(c[1], 0) + 1
-    return {
-        "format": "kentos.linalg-vec",
-        "version": 1,
-        "note": "kentos-linalg'ın Vec2 ve Vec3 işlemleri (docs/adr/9406). Üreteç: scripts/fixtures/linalg_cases.py; "
-                "her adım kesirlerle tam hesaplanır ve en yakın çift duyarlıklı sayıya (eşit uzaklıkta çift olana) "
-                "yuvarlanır, uzunluk doğru yuvarlanır, özel değerler IEEE 754'ün kuralıdır. Her durum: tür, işlem, a, "
-                "b (yoksa null), sayı (ölçek, oran ya da toleransın adı; yoksa null), beklenen (sayı, sayılar ya da "
-                "yön yoksa null). Sayılar IEEE 754 bitleri onaltılık yazıyla; NaN \"nan\".",
-        "tolerances": {k: bits(v) for k, v in sorted(TOLERANCES.items())},
-        "counts": counts,
-        "cases": cases,
-    }
+    doc = {"format": f"kentos.linalg-{name}", "version": 1, "note": NOTES[name] + COMMON}
+    if name == "vec":
+        doc["tolerances"] = {k: bits(v) for k, v in sorted(TOLERANCES.items())}
+    doc["counts"] = counts
+    doc["cases"] = cases
+    return doc
 
 
 def text(doc: dict) -> str:
@@ -310,7 +541,11 @@ def text(doc: dict) -> str:
 
 
 def files() -> dict[str, str]:
-    return {"vec.json": text(document(vec_cases()))}
+    return {
+        "vec.json": text(document("vec", vec_cases())),
+        "mat.json": text(document("mat", mat_cases())),
+        "affine.json": text(document("affine", affine_cases())),
+    }
 
 
 def main() -> int:

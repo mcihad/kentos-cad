@@ -10,24 +10,20 @@ use kentos_style_core::js::number;
 
 use crate::shape::{PathNode, Pt, SubPath};
 
-/// An affine matrix as SVG writes it: x' = a·x + c·y + e, y' = b·x + d·y + f.
-pub type Matrix = [f64; 6];
+/// An affine matrix as SVG writes it: x' = a·x + c·y + e, y' = b·x + d·y + f. The drawing's map
+/// (`kentos_linalg::affine::Affine2`, docs/adr/9406): the same six numbers in the same order.
+pub type Matrix = kentos_linalg::affine::Affine2;
 
-pub const IDENTITY: Matrix = [1.0, 0.0, 0.0, 1.0, 0.0, 0.0];
+pub use kentos_linalg::affine::IDENTITY;
 
+/// `m · n`: first `n`, then `m` (`kentos_linalg::affine::compose`).
 pub fn multiply(m: &Matrix, n: &Matrix) -> Matrix {
-    [
-        m[0] * n[0] + m[2] * n[1],
-        m[1] * n[0] + m[3] * n[1],
-        m[0] * n[2] + m[2] * n[3],
-        m[1] * n[2] + m[3] * n[3],
-        m[0] * n[4] + m[2] * n[5] + m[4],
-        m[1] * n[4] + m[3] * n[5] + m[5],
-    ]
+    kentos_linalg::affine::compose(m, n)
 }
 
 pub fn apply(m: &Matrix, x: f64, y: f64) -> Pt {
-    [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]]
+    let p = kentos_linalg::affine::apply(m, kentos_linalg::Vec2::new(x, y));
+    [p.x, p.y]
 }
 
 // ── Parsing ────────────────────────────────────────────────────────────

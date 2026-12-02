@@ -12,6 +12,10 @@
     deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)
 )]
 
+pub mod affine;
+pub mod mat;
 pub mod vec;
 
+pub use affine::{Affine2, Affine3};
+pub use mat::{Mat2, Mat3, Mat4};
 pub use vec::{Vec2, Vec3};

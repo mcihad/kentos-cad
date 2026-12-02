@@ -1,18 +1,12 @@
 //! `Vec2` and `Vec3` against the independent reference in `fixtures/linalg/v1/vec.json` (each step in exact fractions,
 //! rounded to the nearest double, in Python; scripts/fixtures/linalg_cases.py, not KentOS code): bit for bit, without a
-//! tolerance. A NaN is compared as a NaN: its sign and payload are the processor's.
+//! tolerance.
 
 use kentos_linalg::vec::{self, Vec2, Vec3};
 use kentos_num::tol::{self, Tolerance};
 use serde_json::Value;
 
-fn number(v: &Value) -> f64 {
-    f64::from_bits(u64::from_str_radix(v.as_str().expect("hex text"), 16).expect("hex bits"))
-}
-
-fn numbers(v: &Value) -> Vec<f64> {
-    v.as_array().expect("numbers").iter().map(number).collect()
-}
+use crate::cases::{Got, load, number, numbers, report, same};
 
 fn tolerance(name: &str) -> Tolerance {
     match name {
@@ -29,29 +23,6 @@ fn value(t: Tolerance) -> f64 {
         tol::Measure::Length => t.metres(),
         tol::Measure::Ratio => t.ratio_value(),
         tol::Measure::Angle => t.radians(),
-    }
-}
-
-/// What a case's answer is: a number, numbers, or no direction.
-#[derive(Debug)]
-enum Got {
-    One(f64),
-    Many(Vec<f64>),
-    None,
-}
-
-fn same(got: &Got, want: &Value) -> bool {
-    let one = |g: f64, w: &Value| match w.as_str() {
-        Some("nan") => g.is_nan(),
-        _ => g.to_bits() == number(w).to_bits(),
-    };
-    match (got, want) {
-        (Got::None, Value::Null) => true,
-        (Got::One(g), w) if w.is_string() => one(*g, w),
-        (Got::Many(g), Value::Array(w)) => {
-            g.len() == w.len() && g.iter().zip(w).all(|(g, w)| one(*g, w))
-        }
-        _ => false,
     }
 }
 
@@ -146,14 +117,7 @@ fn same_bits3(a: Vec3, b: Vec3) -> bool {
 
 #[test]
 fn every_case_is_the_reference_s_double() {
-    let path = format!(
-        "{}/../../../fixtures/linalg/v1/vec.json",
-        env!("CARGO_MANIFEST_DIR")
-    );
-    let file: Value = serde_json::from_str(&std::fs::read_to_string(path).expect("fixture file"))
-        .expect("fixture JSON");
-    assert_eq!(file["format"], "kentos.linalg-vec");
-    assert_eq!(file["version"], 1);
+    let file = load("vec");
     // The named tolerances are the numeric base's own: a changed value changes the cases.
     for (name, bits) in file["tolerances"].as_object().expect("tolerances") {
         assert_eq!(
@@ -192,11 +156,5 @@ fn every_case_is_the_reference_s_double() {
             failures.push(format!("{} {op} {a:?} {b:?} {s}: {got:?} ≠ {want}", c[0]));
         }
     }
-    assert!(
-        failures.is_empty(),
-        "{} of {} case(s) differ:\n{}",
-        failures.len(),
-        cases.len(),
-        failures[..failures.len().min(20)].join("\n")
-    );
+    report(&failures, cases.len());
 }
