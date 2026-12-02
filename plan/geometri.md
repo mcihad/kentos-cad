@@ -398,12 +398,21 @@ Tablolar ADR 9406'nın “Ölçüm” bölümündedir; burada yalnız iş için 
     - sırada eşitlik büyük numaraya: 39.
   - **Yolda bulunan:** kopyaların yorumları başka iki kitaplığın adını anıyordu, kısıt çözücüsünün dosya başı başka bir
     programın adını; açıklamalar adsız yazıldı.
-- [ ] **GM-07 — Yardımcılar ve bekçi.**
+- [~] **GM-07 — Yardımcılar ve bekçi.**
   - 129 yerel vektör yardımcısı `kentos-linalg`'a bağlanır. Birebir aynı olan içe aktarılır. Davranışı farklı olan tek
     tek okunur: ya adlı kuralıyla bağlanır ya da gerekçesiyle kalır.
   - 3B nokta biçimleri hesapta `Vec3`'e geçer. Okuyucuların kendi kayıt türleri (`dxf/entity.rs:13` `P3` gibi) kalabilir.
-  - `make guard`'a üç sayaç eklenir, tabanları yalnız azalır: yerel yardımcı, matris olarak `Vec<Vec<f64>>`,
-    uzunluk biçimli `.sqrt()`. Betik Ek A'dır (`scripts/dev/geometry_counts.py`, `--check`).
+  - [x] **Bekçi** (2 Aralık 2026). `scripts/dev/geometry_counts.py` `make guard`'dadır; Ek A'nın sayımlarıdır.
+    - Üç sayaç: `helpers` (yerel vektör yardımcısı), `nested` (`Vec<Vec<f64>>`), `roots` (uzunluk biçimli `.sqrt()`).
+      Tabanları `scripts/dev/geometry_counts.baseline.json`'dadır ve yalnız azalır. Sayı artınca bekçi kırmızıdır;
+      `--write` artmış sayıyı yazmaz. `--list <sayaç>` yerleri basar.
+    - Kapsam `platform_math.py`'ninkidir: arayüz kiti, pafta ve 3B görünümün arayüzü, GPU tarafı ve satıcı kodu
+      dışarıdadır. `kentos-linalg` ve çekirdeğin `vec2.rs`'i de dışarıdadır. Ek A'nın 129 yardımcısından beşi
+      arayüzdedir (f32 ekran hesabı, ADR 9406 §3).
+    - İlk taban: `helpers` 124, `nested` 29, `roots` 119. Ek A'nın kökleri yalnız `shared`, `native`, `server` ve
+      `render` altını sayıyordu; bekçi bütün hesap crate'lerini sayar.
+    - Sınandı: uydurma bir kaynakta her sayaç kendi kalıbını sayar; bir eksik taban bekçiyi kırmızıya çevirir ve
+      `--write` onu yazmaz.
 - [ ] **GM-08 — Tek hücre ızgarası ve tek karıştırıcı** (B3).
   - Yeri `geometry-core::store`'dur. 18 ızgara oraya bağlanır, hücre boyları aynı kalır.
   - Dört karıştırıcı teke iner. `scene3d`'ninki kalır (ADR 9406 §2).

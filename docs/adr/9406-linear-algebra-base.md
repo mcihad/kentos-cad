@@ -156,17 +156,22 @@ kilitte listeleniyorlar.
   Beklenen değer başvurudan yeniden üretilir, koddan değil.
 - **Birebir aynı kopya içe aktarılır.** Davranışı farklı olan kopya tek tek okunur ve ya adlı kuralıyla bağlanır ya da
   gerekçesiyle kalır.
-- **Arayüz kiti ve GPU tarafı f32 kalır.** `ui/src/widget/mesh.rs`, `view_cube.rs` ve `render/*` ekran hesabıdır,
-  sonuç üretmez. Bekçinin sayımına girmezler.
+- **Arayüz kiti ve GPU tarafı f32 kalır.** `ui/src/widget/mesh.rs`, `view_cube.rs`, `render/*` ve paftanın
+  arayüzünün tutamakları (`sheet-ui/src/constraint.rs`) ekran hesabıdır, sonuç üretmez. Bekçinin sayımına girmezler.
 
 ### 4. Bekçi
 
-`make guard`'a iki sayaç eklenir. İkisinin de tabanı yalnız azalır:
+`make guard`'a `scripts/dev/geometry_counts.py` eklenir. Hesap crate'lerinde, sınama kodu dışında üç şey sayar;
+tabanları (`geometry_counts.baseline.json`) yalnız azalır:
 
-- Hesap crate'lerinde vektör türü imzalı yerel `unit`, `cross`, `dot`, `sub`, `add`, `len`, `length`, `lerp`, `dist`
-  … tanımları (ölçüm betiği plandadır).
-- Hesap crate'lerinde `Vec<Vec<f64>>` matris ve uzunluk biçimli `.sqrt()`. `platform_math.py`'nin kalıplarına
-  eklenir.
+- `helpers`: vektör türü imzalı yerel `unit`, `cross`, `dot`, `sub`, `add`, `len`, `length`, `lerp`, `dist`, `mid` …
+  tanımları.
+- `nested`: `Vec<Vec<f64>>` matris.
+- `roots`: uzunluk biçimli `.sqrt()` (iki ya da üç karenin toplamı, `dot(v, v)`).
+
+Dışarıda kalanlar `platform_math.py`'ninkilerdir: arayüz kiti, pafta ve 3B görünümün arayüzü, GPU tarafı, satıcı kodu.
+Bunlara `kentos-linalg`'ın kendisi ve çekirdeğin adları yeniden dışa aktaran `vec2.rs`'i eklenir. Kalan her kopyanın
+gerekçesi plandadır. Yerler `--list <sayaç>` ile okunur.
 
 ### 5. Doğruluk düzeltmeleri (ayrı commit, önce kırmızı sınama)
 

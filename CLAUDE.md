@@ -230,7 +230,8 @@ Hesap sayısal temelden (`kentos-num`: en yakın çift duyarlıklı sayı, her p
 oraya geçene kadar, `libm`'den yapılır: uzunluk `kentos_num::hypot`'tur. Platformun matematik yöntemleri (`x.sin()`,
 `x.hypot(y)`, `powi`…) hesap crate'lerinde yazılmaz; sayılar `f64::total_cmp` ile sıralanır (NaN ve −0'ın yeri bellidir);
 taşımanın kalan kuralı `kentos_num::hypot_n` (ölçekli toplamla uzunluk) yeni kullanım almaz. `make guard` platform yöntemlerini ve onu sayar, sayı yalnız azalır
-(plan/bakim.md BK-88). Bir sonucun, girdisinin son basamağına
+(plan/bakim.md BK-88). Vektör, matris ve çözücü `kentos-linalg`'dandır: yerel vektör yardımcısı, `Vec<Vec<f64>>` matris ve kökle
+yazılan uzunluk eklenmez; `make guard` onları da sayar (ADR 9406 §4). Bir sonucun, girdisinin son basamağına
 dayanması kusurdur: kaynağında düzeltilir, tolerans büyütülmez (ADR 9403 §7).
 `unwrap/expect` ile kullanıcı girdisinde panic üretmeyin.
 Yeni hesap çağrısına sınır/rastgele fixture ve bağımsız referans

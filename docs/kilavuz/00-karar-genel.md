@@ -14,6 +14,8 @@
   [ADR 9406](../adr/9406-linear-algebra-base.md), [plan/geometri.md](../../plan/geometri.md) GM-01 … GM-09): `hypot3`
   (GM-01), crate ve `Vec2`/`Vec3` (GM-02), matrisler ve afin dönüşümler (GM-03), küçük sistemler ve özdeğerler (GM-04),
   yoğun (GM-05) ve seyrek sistemler (GM-06) yapıldı.
+  - `make guard` geometrinin temelden kopyalarını sayar (GM-07): yerel vektör yardımcısı, `Vec<Vec<f64>>` matris,
+    kökle yazılan uzunluk. Tabanları yalnız azalır.
   - Yalnız `kentos-num`'a bağlıdır; hazır kitaplık alınmaz. Bağımlılık bekçisinin `only` kuralı bunu denetler.
   - Ona inenler: 21 çözücü ve özdeğer kopyası, 129 yerel vektör yardımcısı, dokuz dönüşüm türü.
   - Tekillik ve sıfır uzunluk kuralları adlıdır. 3B uzunluk `kentos_num::hypot3`'tür.
