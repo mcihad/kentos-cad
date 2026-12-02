@@ -1061,11 +1061,10 @@ mod tests {
     #[test]
     fn broken_or_foreign_files_are_refused_with_the_reason_and_its_kind() {
         use crate::Fault::{Broken, NotThisFormat, Unsupported};
-        let (broken, foreign, unsupported): (
-            fn(String) -> Fault,
-            fn(String) -> Fault,
-            fn(String) -> Fault,
-        ) = (Broken, NotThisFormat, Unsupported);
+        // The refusal's kind, made from its reason.
+        type Kind = fn(String) -> Fault;
+        let (broken, foreign, unsupported): (Kind, Kind, Kind) =
+            (Broken, NotThisFormat, Unsupported);
         for (bytes, why, kind) in [
             (&b""[..], "boş", broken),
             (b"[1,2]", "başlamıyor", foreign),
