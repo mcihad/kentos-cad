@@ -506,11 +506,49 @@ Tablolar ADR 9406'nın “Ölçüm” bölümündedir; burada yalnız iş için 
   - **3B noktalar:** hesap `Vec3`'ün işlemleriyle yapılır. Noktası dizi olan crate'ler (3B sahne, IFC, model görünümü,
     nokta bulutu kaydı) `pt3`'ü kullanır; veri türleri değişmedi, çünkü dizi sahnenin GPU'ya ve kayıtların dosyaya
     giden biçimidir. Okuyucuların kendi kayıt türleri (`dxf/entity.rs:13` `P3` gibi) kaldı.
-- [ ] **GM-08 — Tek hücre ızgarası ve tek karıştırıcı** (B3).
+- [~] **GM-08 — Tek hücre ızgarası ve tek karıştırıcı** (B3).
   - Yeri `geometry-core::store`'dur. 18 ızgara oraya bağlanır, hücre boyları aynı kalır.
   - Dört karıştırıcı teke iner. `scene3d`'ninki kalır (ADR 9406 §2).
   - Kabul: ilgili crate'lerin sınamaları farksız; dolaşan beş yerin sıradan bağımsızlığı (B3) sınamayla korunur;
     zamanlama önce ve sonra ölçülür (büyük CBS katmanında köşe noktaları, ağ kurma, etiket çakışması).
+  - [x] **Tek karıştırıcı** (2 Aralık 2026). `store::quick`: `QuickHasher`, tabloları `QuickMap` ve `QuickSet`.
+    - **Yöntem:** her sözcük duruma XOR'lanır, tek bir tek sayıyla (2⁶⁴/π) 128 bite çarpılır, çarpımın iki yarısı
+      XOR'lanır. Üst yarı sözcüğün üst bitlerini kovaların okunduğu alt bitlere taşır. Durum π'nin kesir bitlerinden
+      başlar. Yalnız tam sayı işlemidir: aynı anahtar her platformda aynı sayıyı, tablo aynı dolaşma sırasını verir.
+    - **Yerine geçtiği altı kopya:** deponun kimlik karıştırıcısı (grafiklerin, kapsamanın ve düzlem bölüntüsünün
+      tabloları da onunlaydı), belgenin yuva karıştırıcısı (sahne sorgusu ve masaüstü sahnesi de), stil gruplarının,
+      ağın, rasterin komşu kümesi önbelleğinin ve masaüstü etiketlerinin parmak izinin. Planın sayımı dört diyordu;
+      raster ve masaüstü etiketleri sayılmamıştı. `scene3d`'ninki kalır.
+    - **Seçim ölçümle** (yayın derlemesi, 2²⁰ anahtar, 2²¹ kova; arama başına ns, ölçüm programı karalamadır):
+
+      | Anahtar | standart | çarpım | deponun | seçilen |
+      |---|---|---|---|---|
+      | sırayla verilen yuva | 15,6 | 6,5 | 8,4 | 7,5 |
+      | tam sayı kimlik (`f64` bitleri) | 32,5 | tek kova | 12,2 | 10,8 |
+      | 1 µm hücre (harita) | 40,2 | 13,0 | 15,9 | 15,1 |
+      | 64 m hücre bloğu | 39,8 | 13,0 | kovaların %2'si | 15,0 |
+      | 1 m hücre (çizim) | 40,3 | 13,0 | 26,0 | 15,0 |
+
+      - Çarpım tek başına alt bitleri yukarı taşır, aşağı taşımaz: alt bitleri sıfır olan tam sayı kimlikler tek
+        kovaya düşer.
+      - Deponunki iki sözcüğü önce `rotl(a, 5) ^ b` ile birleştirir: bitişik hücre bloğunda 2²¹ kovanın 38 581'i.
+      - Sıfırdan başlayan katlanmış çarpımda `(0, b)` ile `(−1, −b − 1)` aynı sayıyı verir: merkez çevresindeki
+        2 048 × 2 048 hücrede 2 048 tam çakışma. Tohumla hiç yok.
+    - **Dolaşma sırası:** karıştırıcı değişince tabloların dolaşma sırası değişir. Bütün dolaşmalar okundu; deponun
+      iki yeri dışında hiçbiri sonuca girmiyordu:
+      - duvarın delikleri başlangıca göre sıralanıyordu, eşit başlangıçta açıklık tablosunun sırası kalıyordu. Artık
+        açıklığın kimliğiyle gelir (ayrı commit `aaaae6e8e`, önce kırmızı sınamayla: eski sıra 5, 7, 9, 3'tü);
+      - renk planının yeniden çizdirdiği alanlar kimlik sırasıyla listelenir (çizim aynı).
+    - **Sınama:** bilinen sayılar elle, 128 bitlik tam sayı çarpımıyla hesaplandı. Yuvalar, kimlikler, hücre bloğu ve
+      merkez çevresi 2¹⁶ kovanın 40 000'inden fazlasına yayılır. Belgenin eski sınaması ardışık yuvaların ayrı
+      kovalara düşmesini istiyordu: bu yalnız çarpımın sağladığı bir özellik. 65 536 yuva artık rastgele bir
+      karıştırıcıdaki gibi ~41 bin kovaya düşer; eşik deponunkidir. Çarpanın son basamağı bozulunca bilinen sayıların
+      sınaması kırmızıya döner.
+    - **Kanıt:** `geometry-core`, `style-core`, `raster`, `domain`, sahne sorgusu, etkileşim, masaüstünün sahne ve
+      etiket sınamaları ve paylaşılan komut durumları yeşil. Clippy bu crate'lerde temiz; masaüstünün dokunulmayan
+      dosyalarında Rust 1.100'ün eski uyarıları duruyor (bu dilimin işi değil).
+    - **Yolda bulunan:** dokunulan iki dosyada başka programların adı geçiyordu (stil grupları, alan istatistikleri);
+      temizlendi.
 - [ ] **GM-09 — Doğruluk düzeltmeleri** (ADR 9406 §5). Her biri ayrı commit'tir ve önce kırmızı sınamayla gelir:
   1. Simetrik 2×2'nin küçük özdeğeri iptalsiz hesaplanır (B1). Başvuru `fractions` ile kesin değerdir; yassı elips
      ve büyük koordinat durumları vardır.

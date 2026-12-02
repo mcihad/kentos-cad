@@ -32,6 +32,7 @@ pub mod placing;
 pub mod polygon;
 pub mod processing;
 pub mod proximity;
+pub mod quick;
 pub mod rtree;
 mod select;
 pub mod snap;
@@ -42,8 +43,7 @@ mod walls;
 
 pub use pack::{Packer, array_packed_objects, transform_packed_objects};
 
-use std::collections::{HashMap, HashSet};
-use std::hash::{BuildHasherDefault, Hasher};
+use std::collections::HashMap;
 use std::sync::Arc;
 
 use crate::api::json::{FromJson, Json};
@@ -52,6 +52,7 @@ use crate::entity::{Entity, Shape, entity_bounds_in};
 use crate::geometry::{Bounds, empty_bounds, is_empty_bounds};
 use crate::text::Font;
 use kentos_num::{maximum, minimum};
+use quick::{QuickMap, QuickSet};
 use rtree::{PackedTree, overlaps};
 
 /// What queries need from an object's layer (`LayerStore.isVisible`,
@@ -215,37 +216,10 @@ impl Item {
     }
 }
 
-/// A quick hash for the store's ids and places (an id's `f64` bits, an
-/// order): every object put looks them up, hundreds of thousands at once,
-/// where the standard hash's protection against chosen keys only costs
-/// time. The splitmix64 finalizer mixes every bit into the low ones the
-/// table's buckets are: a whole number's `f64` has its low bits zero.
-#[derive(Default)]
-pub(crate) struct IdHasher(u64);
-
-impl Hasher for IdHasher {
-    fn finish(&self) -> u64 {
-        let mut x = self.0;
-        x ^= x >> 30;
-        x = x.wrapping_mul(0xbf58_476d_1ce4_e5b9);
-        x ^= x >> 27;
-        x = x.wrapping_mul(0x94d0_49bb_1331_11eb);
-        x ^ (x >> 31)
-    }
-
-    fn write(&mut self, bytes: &[u8]) {
-        for &b in bytes {
-            self.write_u64(u64::from(b));
-        }
-    }
-
-    fn write_u64(&mut self, n: u64) {
-        self.0 = self.0.rotate_left(5) ^ n;
-    }
-}
-
-type IdMap<V> = HashMap<u64, V, BuildHasherDefault<IdHasher>>;
-type IdSet = HashSet<u64, BuildHasherDefault<IdHasher>>;
+/// The store's ids and places (an id's `f64` bits, an order) by the quick hash: every object put looks them up,
+/// hundreds of thousands at once.
+type IdMap<V> = QuickMap<u64, V>;
+type IdSet = QuickSet<u64>;
 
 /// Rebuild the tree when this many objects changed since the last build (or a sixteenth of all, if more).
 const REBUILD_AFTER: usize = 256;
@@ -1307,6 +1281,8 @@ impl Store {
             .map(|(k, _)| *k)
             .collect();
         changed.extend(self.space_fills.keys().filter(|k| !now.contains_key(*k)));
+        // Drawn anew in the ids' order, not the tables' walk.
+        changed.sort_unstable();
         self.space_fills = now;
         for key in changed {
             let Some(&s) = self.by_id.get(&key) else {

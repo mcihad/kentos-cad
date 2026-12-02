@@ -7,14 +7,9 @@
 //! node is a closed edge of its own. An edge keeps the direction of the
 //! first ring that uses it.
 
-use std::collections::HashMap;
-use std::hash::BuildHasherDefault;
-
 use super::Track;
-use crate::store::IdHasher;
+use crate::store::quick::{Quick, QuickMap};
 use crate::vec2::Vec2;
-
-type Fast = BuildHasherDefault<IdHasher>;
 
 /// A vertex's key: its exact coordinates (+0.0 turns −0.0 into 0.0: one key for one place).
 fn key(p: Vec2) -> (u64, u64) {
@@ -49,13 +44,13 @@ struct RingSet {
 /// The coverage of `rings` (closed tracks).
 pub fn build(rings: &[&Track]) -> Coverage {
     let total: usize = rings.iter().map(|r| r.pts.len()).sum();
-    let mut vertex: HashMap<(u64, u64), u32, Fast> =
-        HashMap::with_capacity_and_hasher(total, Fast::default());
-    let mut segment: HashMap<(u32, u32, u64), u32, Fast> =
-        HashMap::with_capacity_and_hasher(total, Fast::default());
+    let mut vertex: QuickMap<(u64, u64), u32> =
+        QuickMap::with_capacity_and_hasher(total, Quick::default());
+    let mut segment: QuickMap<(u32, u32, u64), u32> =
+        QuickMap::with_capacity_and_hasher(total, Quick::default());
     let mut degree: Vec<u32> = Vec::new();
     let mut sets: Vec<RingSet> = Vec::new();
-    let mut more: HashMap<u32, Vec<u32>, Fast> = HashMap::default();
+    let mut more: QuickMap<u32, Vec<u32>> = QuickMap::default();
     // Each ring's segments: the segment and whether the ring goes along it in the key's direction.
     let mut segs: Vec<Vec<(u32, bool)>> = Vec::with_capacity(rings.len());
     let mut vertices: Vec<Vec<u32>> = Vec::with_capacity(rings.len());

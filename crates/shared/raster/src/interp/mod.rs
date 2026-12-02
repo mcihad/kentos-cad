@@ -87,27 +87,8 @@ pub struct Scratch {
 /// and the one before it, in the densest data).
 const CACHE: usize = 8_192;
 
-/// A small multiply-and-rotate hash of a neighbour set (no dependency).
-#[derive(Default, Clone, Copy)]
-struct SetHash(u64);
-
-impl std::hash::Hasher for SetHash {
-    fn finish(&self) -> u64 {
-        self.0
-    }
-
-    fn write(&mut self, bytes: &[u8]) {
-        for &b in bytes {
-            self.0 = (self.0.rotate_left(5) ^ u64::from(b)).wrapping_mul(0x517c_c1b7_2722_0a95);
-        }
-    }
-
-    fn write_u32(&mut self, i: u32) {
-        self.0 = (self.0.rotate_left(5) ^ u64::from(i)).wrapping_mul(0x517c_c1b7_2722_0a95);
-    }
-}
-
-type Sets<T> = std::collections::HashMap<Vec<u32>, T, std::hash::BuildHasherDefault<SetHash>>;
+/// The solutions by their neighbour sets, with the quick hash.
+type Sets<T> = kentos_geometry_core::store::quick::QuickMap<Vec<u32>, T>;
 
 /// The solution for `set`, worked out by `solve` when the cache has none.
 fn cached<'a, T>(cache: &'a mut Sets<T>, set: &[u32], solve: impl FnOnce() -> T) -> &'a T {

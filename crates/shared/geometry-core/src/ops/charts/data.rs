@@ -14,15 +14,9 @@
 
 pub use kentos_num::text::trim_white;
 use std::cmp::Ordering;
-use std::collections::HashMap;
-use std::hash::BuildHasherDefault;
-
-/// A map keyed by the core's quick hash (`store::IdHasher`): a column of
-/// 100 000 rows looks every one up, where the standard hash's protection
-/// against chosen keys only costs time.
-pub(crate) type FastMap<K, V> = HashMap<K, V, BuildHasherDefault<crate::store::IdHasher>>;
 
 use crate::ops::statistics::{Dec, compare, read_number};
+use crate::store::quick::QuickMap;
 use crate::text::natural::natural_cmp;
 use crate::time::days_from_civil;
 
@@ -203,9 +197,9 @@ pub struct Read {
     /// What a key shows: the first shown text met for it (a date's
     /// GG.AA.YYYY, Evet, a label); a number without one its first value's
     /// canonical text (`first`), a text without one itself.
-    pub(crate) shown: FastMap<Key, String>,
+    pub(crate) shown: QuickMap<Key, String>,
     /// Each number key's first value as written (1.50 shows as 1.50 where it came first).
-    pub(crate) first: FastMap<Key, Dec>,
+    pub(crate) first: QuickMap<Key, Dec>,
     /// The column's kind and whether it sorts by what it shows.
     pub kind: Option<Kind>,
     pub labelled: bool,
@@ -264,7 +258,7 @@ impl Read {
             labelled: col.labelled,
             ..Read::default()
         };
-        let mut interned: FastMap<String, u32> = FastMap::default();
+        let mut interned: QuickMap<String, u32> = QuickMap::default();
         // A text's index, and whether it is met for the first time.
         let mut intern = |texts: &mut Vec<String>, t: &str| -> (u32, bool) {
             if let Some(&i) = interned.get(t) {
@@ -431,7 +425,7 @@ impl DataSet {
 /// Groups of rows by their keys in one column: the keys in the column's
 /// order, each with its rows (in the rows' order).
 pub fn groups(read: &Read, rows: &[u32]) -> Vec<(Key, Vec<u32>)> {
-    let mut at: FastMap<Key, usize> = FastMap::default();
+    let mut at: QuickMap<Key, usize> = QuickMap::default();
     let mut out: Vec<(Key, Vec<u32>)> = Vec::new();
     for &r in rows {
         let key = read.key(read.vals[r as usize]);

@@ -71,7 +71,7 @@ impl Spatial {
             let compiled = compile_filter(&filter, unit);
             // A list: only its objects can pass. It is turned into slots once (the document's index
             // of persistent ids), and the layer's other objects are left out unread (docs/adr/0211 §6).
-            let listed: Option<HashSet<Slot, BuildHasherDefault<SlotHasher>>> = compiled
+            let listed: Option<SlotSet> = compiled
                 .as_ref()
                 .ok()
                 .and_then(CompiledFilter::listed)

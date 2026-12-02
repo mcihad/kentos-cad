@@ -28,6 +28,7 @@ use std::time::{Duration, Instant};
 use kentos_commands::{BlockDefinition, BlockId, Entity, LayerNode, LayerStyle};
 use kentos_domain::{ChangeMark, Changes, Slot, SlotMap};
 use kentos_geometry_core::store::Store;
+use kentos_geometry_core::store::quick::QuickSet;
 use kentos_native_style::batches::{DecodeOptions, StyledLayer, decode, merged_order};
 use kentos_native_style::library::StyleLibrary;
 use kentos_native_style::program::{BuildOptions, build_layer};
@@ -251,7 +252,7 @@ impl ViewBuilt {
 }
 
 /// Slots with the quick hash (a temporal layer's hundred thousand objects are asked each step).
-type SlotSet = HashSet<u32, std::hash::BuildHasherDefault<kentos_domain::SlotHasher>>;
+type SlotSet = QuickSet<u32>;
 
 /// The definitions made, changed or removed between two lists of the
 /// document's (an unchanged definition keeps its `Arc`).

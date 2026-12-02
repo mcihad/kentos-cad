@@ -1,14 +1,12 @@
 //! Kümeleme's and Yayma's groups (docs/adr/0213 §2.7, §2.8): points in
 //! their order join the group whose centre is nearest within `d` (the
 //! first made of equals), else start one; a group's centre is the mean of
-//! its points (QGIS's point distance renderer, with a round distance). The
-//! centres are looked for in a grid of `d`-sided cells. And where Yayma puts
-//! a group's points around its centre.
-
-use std::collections::HashMap;
-use std::hash::{BuildHasherDefault, Hasher};
+//! its points and its reach a circle of radius `d`. The centres are looked
+//! for in a grid of `d`-sided cells. And where Yayma puts a group's points
+//! around its centre.
 
 use kentos_geometry_core::Vec2;
+use kentos_geometry_core::store::quick::QuickMap;
 use kentos_num::{PI, cos, maximum, minimum, sin};
 
 use super::place::positive;
@@ -47,34 +45,8 @@ fn cell(p: Vec2, d: f64) -> (i64, i64) {
     ((p.x / d).floor() as i64, (p.y / d).floor() as i64)
 }
 
-/// The grid's cells hashed fast and the same everywhere (rustc's FxHash): every point
-/// asks nine cells, and the map's order is never read.
-#[derive(Default)]
-struct CellHasher(u64);
-
-impl Hasher for CellHasher {
-    fn finish(&self) -> u64 {
-        self.0
-    }
-
-    fn write(&mut self, bytes: &[u8]) {
-        for &b in bytes {
-            self.add(u64::from(b));
-        }
-    }
-
-    fn write_i64(&mut self, i: i64) {
-        self.add(i as u64);
-    }
-}
-
-impl CellHasher {
-    fn add(&mut self, x: u64) {
-        self.0 = (self.0.rotate_left(5) ^ x).wrapping_mul(0x51_7c_c1_b7_27_22_0a_95);
-    }
-}
-
-type Cells = HashMap<(i64, i64), Vec<usize>, BuildHasherDefault<CellHasher>>;
+/// The grid's cells by the quick hash: every point asks nine cells, and the map's order is never read.
+type Cells = QuickMap<(i64, i64), Vec<usize>>;
 
 /// The groups of `points` within `d` (world), in the order they were made.
 pub fn group(points: &[Vec2], d: f64) -> Vec<Group> {

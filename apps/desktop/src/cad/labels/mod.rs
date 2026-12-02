@@ -29,6 +29,7 @@ use iced::{
 use kentos_commands::{DrawingFont, Entity, LabelInk};
 use kentos_domain::{Document, Slot};
 use kentos_geometry_core::labels::engine::{HIDDEN, MASKED, PINNED, UNPLACED};
+use kentos_geometry_core::store::quick::QuickHasher;
 use kentos_geometry_core::text::paragraph::{self, Run, Script, advance};
 use kentos_interaction::spatial::LabelParts;
 use kentos_interaction::spatial::{Grow, LabelSize, default_label};
@@ -1396,35 +1397,6 @@ impl BandMemo {
     #[cfg_attr(not(test), allow(dead_code))]
     pub(crate) fn taken(&self) -> (usize, usize) {
         self.taken
-    }
-}
-
-/// A quick hash of a part's words (`Labels::cells_print`): eight bytes a step, folded and multiplied, as rustc's
-/// own `FxHasher`; a print compares a part with itself in another version, nothing is kept by it.
-#[derive(Default)]
-struct Fx(u64);
-
-impl std::hash::Hasher for Fx {
-    fn finish(&self) -> u64 {
-        self.0
-    }
-
-    fn write(&mut self, bytes: &[u8]) {
-        let (words, rest) = bytes.as_chunks::<8>();
-        for &word in words {
-            self.write_u64(u64::from_le_bytes(word));
-        }
-        let mut last = [0u8; 8];
-        last[..rest.len()].copy_from_slice(rest);
-        self.write_u64(u64::from_le_bytes(last) ^ rest.len() as u64);
-    }
-
-    fn write_u64(&mut self, n: u64) {
-        self.0 = (self.0.rotate_left(5) ^ n).wrapping_mul(0x517c_c1b7_2722_0a95);
-    }
-
-    fn write_usize(&mut self, n: usize) {
-        self.write_u64(n as u64);
     }
 }
 

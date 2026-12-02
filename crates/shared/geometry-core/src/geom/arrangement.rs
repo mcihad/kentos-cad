@@ -10,20 +10,15 @@
 //!      either side, whether a piece bounds the result.
 
 use std::borrow::Cow;
-use std::collections::HashMap;
-use std::hash::BuildHasherDefault;
 
 use crate::geom::intersect::{Edge, closest_on_edge, intersect_edges, on_edge_arc, point_at};
 use crate::geometry::Bounds;
 use crate::predicates::{orient2d, orientation};
-use crate::store::IdHasher;
+use crate::store::quick::QuickMap;
 use crate::vec2::Vec2;
 use kentos_num::{
     PI, TAU, atan2, cos, hypot, maximum, maximum_of, minimum, minimum_of, round_half_up, sign, sin,
 };
-
-/// A map on the store's fast hash: the overlay's grids and indexes are never walked in their order.
-type FastMap<K, V> = HashMap<K, V, BuildHasherDefault<IdHasher>>;
 
 /// Closed boundary as vertices with DXF bulges (same form as a polygon entity).
 #[derive(Clone, Debug, PartialEq)]
@@ -118,7 +113,7 @@ pub struct Vertices {
     pub pos: Vec<Vec2>,
     /// Exact input coordinates (absolute) for vertices that came from input.
     pub input: Vec<Option<Vec2>>,
-    grid: FastMap<(i64, i64), Vec<usize>>,
+    grid: QuickMap<(i64, i64), Vec<usize>>,
 }
 
 impl Vertices {
@@ -513,7 +508,7 @@ struct Placed {
 /// The circles of the arcs placed so far, on a hash grid of their centres.
 #[derive(Default)]
 struct Circles {
-    grid: FastMap<(i64, i64), Vec<(Vec2, f64)>>,
+    grid: QuickMap<(i64, i64), Vec<(Vec2, f64)>>,
 }
 
 impl Circles {
@@ -660,7 +655,7 @@ fn build_with<D: Counts, L: Limits>(
     // (docs/adr/0221 §10).
     // A place is tried once (arcs on one circle meet another edge at the very same place); an arc on the circle of
     // the crossing's own arc is cut there by its own pair with the other edge.
-    let mut tried: FastMap<(u64, u64), ()> = FastMap::default();
+    let mut tried: QuickMap<(u64, u64), ()> = QuickMap::default();
     for &(p, i, j) in &crossings {
         if tried
             .insert(((p.x + 0.0).to_bits(), (p.y + 0.0).to_bits()), ())
@@ -712,7 +707,7 @@ fn build_with<D: Counts, L: Limits>(
 
     let nsrc = local.len();
     let mut pieces: Vec<Piece<D>> = Vec::new();
-    let mut index: FastMap<(usize, usize), Vec<usize>> = FastMap::default();
+    let mut index: QuickMap<(usize, usize), Vec<usize>> = QuickMap::default();
     for (i, placed) in edges.iter().enumerate() {
         let e = placed.e;
         let src = placed.src;
@@ -786,7 +781,7 @@ fn boxes_meet(a: &Bounds, b: &Bounds) -> bool {
 /// Edges' boxes widened by TOL in square cells about twice their usual size; a box over more than 256 cells (a big
 /// circle) kept aside.
 struct BoxCells {
-    cells: FastMap<(i64, i64), Vec<usize>>,
+    cells: QuickMap<(i64, i64), Vec<usize>>,
     big: Vec<usize>,
     is_big: Vec<bool>,
     size: f64,
@@ -800,7 +795,7 @@ impl BoxCells {
             sum += maximum(b.max_x - b.min_x, b.max_y - b.min_y);
         }
         let mut g = BoxCells {
-            cells: FastMap::default(),
+            cells: QuickMap::default(),
             big: Vec::new(),
             is_big: vec![false; n],
             size: maximum((sum / maximum(1.0, n as f64)) * 2.0, 1e-9),
@@ -889,7 +884,7 @@ impl BoxCells {
 
 /// Boxes in square cells, for "what is near this point" without looking at every piece.
 struct PieceGrid {
-    cells: FastMap<(i64, i64), Vec<usize>>,
+    cells: QuickMap<(i64, i64), Vec<usize>>,
     big: Vec<usize>,
     size: f64,
     count: usize,
@@ -903,7 +898,7 @@ impl PieceGrid {
         }
         let size = maximum((sum / maximum(1.0, boxes.len() as f64)) * 2.0, 1e-9);
         let mut g = PieceGrid {
-            cells: FastMap::default(),
+            cells: QuickMap::default(),
             big: Vec::new(),
             size,
             count: boxes.len(),
@@ -1118,7 +1113,7 @@ fn balance(out: Vec<DirPiece>, pieces: &[Piece], shaky: &[bool], verts: usize) -
     if short.iter().all(|&b| b == 0) {
         return out;
     }
-    let mut ways: FastMap<usize, Vec<usize>> = FastMap::default();
+    let mut ways: QuickMap<usize, Vec<usize>> = QuickMap::default();
     for (i, p) in pieces.iter().enumerate() {
         if shaky[i] && state[i] != 2 {
             ways.entry(p.from).or_default().push(i);
@@ -1130,7 +1125,7 @@ fn balance(out: Vec<DirPiece>, pieces: &[Piece], shaky: &[bool], verts: usize) -
     for v in starts {
         while short[v] < 0 {
             // Breadth first from `v` over the shaky pieces that can carry one more use away from it.
-            let mut came: FastMap<usize, (usize, usize)> = FastMap::default();
+            let mut came: QuickMap<usize, (usize, usize)> = QuickMap::default();
             let mut queue = std::collections::VecDeque::from([v]);
             let mut end = None;
             while let Some(x) = queue.pop_front() {

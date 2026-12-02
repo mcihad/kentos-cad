@@ -2,11 +2,12 @@
 //! of every column and the chosen column's full list, its values with their
 //! counts and shares. Numbers follow `kentos.statistics/1` (exact sums, the
 //! mean half to even at the inputs' largest scale plus two); the quartiles
-//! are Hyndman and Fan's seventh (NumPy's, R's, QUARTILE.INC), exact at the
-//! mean's scale since their fraction is a quarter's multiple.
+//! are Hyndman and Fan's seventh definition, exact at the mean's scale since
+//! their fraction is a quarter's multiple.
 
-use super::data::{Column, EMPTY, FastMap, INVALID, Key, Kind, Read, Val, dec_text};
+use super::data::{Column, EMPTY, INVALID, Key, Kind, Read, Val, dec_text};
 use crate::ops::statistics::{Dec, Figures, TOO_LARGE, compare, figures_of};
+use crate::store::quick::QuickMap;
 use crate::time::civil_from_days;
 
 /// Most values a field's list names; the rest are counted.
@@ -148,7 +149,7 @@ fn summary_of(
         objects: rows.len(),
         ..Summary::default()
     };
-    let mut seen: FastMap<Key, ()> = FastMap::default();
+    let mut seen: QuickMap<Key, ()> = QuickMap::default();
     let mut nums: Vec<Dec> = Vec::new();
     let mut dates: (Option<i64>, Option<i64>) = (None, None);
     for &r in rows {

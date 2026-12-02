@@ -35,7 +35,7 @@ impl Labels<'_> {
             .borrow_mut()
             .entry(t as *const _ as usize)
             .or_insert_with(|| {
-                let mut h = Fx::default();
+                let mut h = QuickHasher::default();
                 format!(
                     "{:?}{:?}{:?}{:?}{:?}",
                     t.face, t.base, t.styles, t.merges, t.aligns
@@ -50,7 +50,8 @@ impl Labels<'_> {
                 (t.height.to_bits(), t.header).hash(&mut h);
                 h.finish()
             });
-        let mut h = Fx(look);
+        let mut h = QuickHasher::default();
+        h.write_u64(look);
         for (spot, _) in part {
             let LabelSpot::Cell { row, col, line, .. } = spot else {
                 return None;

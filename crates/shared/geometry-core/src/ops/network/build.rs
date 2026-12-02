@@ -3,9 +3,6 @@
 //! them. `Graph::build_with` runs every stage; `Graph::rebuild` (rebuild.rs) runs the cuts and the joining only where
 //! the edges changed and the rest as here, so the two give the same graph bit for bit.
 
-use std::collections::HashMap;
-use std::hash::{BuildHasherDefault, Hasher};
-
 use super::access::{Access, Varied};
 use super::clock::Clock;
 use super::graph::{
@@ -18,6 +15,7 @@ use super::turns::{Level, TurnIn, level_value};
 use crate::geom::arrangement::{edge_box, edge_len, sub_edge};
 use crate::geom::intersect::{Edge, closest_on_edge, point_at};
 use crate::geometry::Bounds;
+use crate::store::quick::QuickMap;
 use crate::store::rtree::PackedTree;
 use crate::vec2::Vec2;
 use kentos_num::{hypot, maximum, minimum};
@@ -212,31 +210,8 @@ fn span_of(path: &[Edge], cum: &[f64], a: f64, b: f64, out: &mut Vec<Edge>, at: 
     }
 }
 
-/// A cheap hash for the cells (two whole numbers): the joining asks a map millions of times.
-#[derive(Default)]
-pub(super) struct CellHash(u64);
-
-impl Hasher for CellHash {
-    fn write(&mut self, bytes: &[u8]) {
-        for b in bytes {
-            self.write_u64(u64::from(*b));
-        }
-    }
-
-    fn write_i64(&mut self, v: i64) {
-        self.write_u64(v as u64);
-    }
-
-    fn write_u64(&mut self, v: u64) {
-        self.0 = (self.0.rotate_left(5) ^ v).wrapping_mul(0x51_7c_c1_b7_27_22_0a_95);
-    }
-
-    fn finish(&self) -> u64 {
-        self.0
-    }
-}
-
-pub(super) type CellMap<V> = HashMap<(i64, i64), V, BuildHasherDefault<CellHash>>;
+/// The cells (two whole numbers) by the quick hash: the joining asks a map millions of times.
+pub(super) type CellMap<V> = QuickMap<(i64, i64), V>;
 
 /// What every edge and junction gives before the cuts: each edge's primitives' starts along it (`cums`, edge `i`'s
 /// at `cum_start[i]..cum_start[i + 1]`, one more than its primitives), its length and its levels (start, end,

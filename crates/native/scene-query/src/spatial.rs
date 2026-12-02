@@ -28,7 +28,6 @@
 //! and crossing boxes, the snap kinds' weights.
 
 use std::collections::HashSet;
-use std::hash::BuildHasherDefault;
 use std::rc::Rc;
 use std::sync::Arc;
 
@@ -42,7 +41,7 @@ use crate::layer_filter::{CompiledFilter, compile_filter};
 use kentos_commands::{
     BlockDefinition, Entity, EntityId, LayerFilter, LayerNode, LayerSnap, LayerTime,
 };
-use kentos_domain::{ChangeMark, Changes, Document, LayerTree, Slot, SlotHasher, Uuid};
+use kentos_domain::{ChangeMark, Changes, Document, LayerTree, Slot, SlotSet, Uuid};
 use kentos_geometry_core::entity::{Shape, entity_area, entity_length, entity_vertices};
 use kentos_geometry_core::geom::dimension::dimension_measure;
 use kentos_geometry_core::geometry::Bounds;

@@ -141,6 +141,12 @@ kilitte listeleniyorlar.
 - **Komşu araması bu crate'in işi değildir.** 17 dosyadaki 18 hücre ızgarası ve dört hızlı tamsayı karıştırıcısı
   `geometry-core`'un deposunda (`store`) tek ızgaraya ve tek karıştırıcıya iner (plan GM-08; davranış değişmez).
   `scene3d`'nin köşe karıştırıcısı (`chunk.rs:318`) yerinde kalır, çünkü o crate `geometry-core`'a bağlı değildir.
+- **Karıştırıcı tektir: tohumlu katlanmış çarpım** (`store::quick`, GM-08, 2 Aralık 2026). Her sözcük duruma XOR'lanır,
+  2⁶⁴/π ile 128 bite çarpılır, iki yarı XOR'lanır; durum π'nin kesir bitlerinden başlar. Ölçümle seçildi: çarpım tek
+  başına tam sayı kimlikleri (`f64` bitleri) tek kovaya, deponun eski karıştırıcısı bitişik hücreleri kovaların %2'sine
+  topluyordu; bu ikisinde de çökmez, en hızlının 1–2 ns gerisindedir (sayılar planda). Altı kopyanın yerine geçti
+  (sayımın dördü ile raster ve masaüstü etiketleri). Bir tablonun dolaşma sırası karıştırıcınındır: hiçbir sonuç ona
+  dayanmaz (B3). Dayanan iki yer kimlik sırasına bağlandı.
 
 ### 3. Göç kuralı
 

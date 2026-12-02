@@ -1,26 +1,5 @@
-//! The store's own tests: its hashing, layers, picking and the rest of what store/mod.rs keeps (moved out of it to keep
+//! The store's own tests: its layers, picking and the rest of what store/mod.rs keeps (moved out of it to keep
 //! the file under the size limit, CLAUDE.md §8).
-
-use std::hash::{BuildHasher, BuildHasherDefault};
-
-/// Whole-number ids (their `f64` bits end in zeros) and orders in turn
-/// fall into many buckets, the hash's low bits: as a random hash would.
-#[test]
-fn ids_and_orders_spread_over_the_buckets() {
-    let hasher = BuildHasherDefault::<super::IdHasher>::default();
-    let mask = (1u64 << 16) - 1;
-    for keys in [
-        (0..65_536u64)
-            .map(|n| (n as f64).to_bits())
-            .collect::<Vec<_>>(),
-        (0..65_536u64).collect(),
-    ] {
-        let buckets: std::collections::HashSet<u64> =
-            keys.iter().map(|k| hasher.hash_one(k) & mask).collect();
-        // A random hash fills about 63 % of them.
-        assert!(buckets.len() > 40_000, "{} buckets", buckets.len());
-    }
-}
 
 use super::*;
 

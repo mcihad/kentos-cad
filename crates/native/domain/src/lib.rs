@@ -158,7 +158,7 @@ pub use data_uncertain::uncertain_written;
 pub use document::{Document, ObjectPolicy};
 pub use edit::{Refusal, SlotsExhausted, labels};
 pub use external::{External, ExternalMeta};
-pub use hash::{SlotHasher, SlotMap};
+pub use hash::{SlotMap, SlotSet};
 pub use history::{Group, LayerInfo, Savepoint, ServedBy, Temporal, UNDO_LIMIT};
 pub use identity::{Slot, Uuid, new_uid, v1_entity_uids};
 pub use integrity::Fault;
