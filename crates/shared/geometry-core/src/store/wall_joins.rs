@@ -285,9 +285,10 @@ impl Store {
     }
 
     /// Each wall's openings' holes (docs/adr/0719 §3: none for one plan does not cut), for the walls of `keys` in
-    /// their order.
-    fn intervals(&self, keys: &[u64]) -> Vec<Vec<opening::Hole>> {
-        let mut by_wall: IdMap<Vec<opening::Hole>> = IdMap::default();
+    /// their order. A wall's holes go along it; two that start at one place in their openings' ids' order, not the
+    /// order the hosts' table walks them in.
+    pub(super) fn intervals(&self, keys: &[u64]) -> Vec<Vec<opening::Hole>> {
+        let mut by_wall: IdMap<Vec<(f64, opening::Hole)>> = IdMap::default();
         for (&o, &w) in &self.opening_hosts {
             if self.option_out.contains(&o) {
                 continue;
@@ -304,17 +305,18 @@ impl Store {
             } = &it.shape
             {
                 // Its hole and a pocket door's cavities (docs/adr/0777 §2), cut at the view's height (docs/adr/8012).
+                let holes = opening::holes_at(*at, *width, opening, self.wall_view.cut);
                 by_wall
                     .entry(w.to_bits())
                     .or_default()
-                    .extend(opening::holes_at(*at, *width, opening, self.wall_view.cut));
+                    .extend(holes.into_iter().map(|h| (it.id, h)));
             }
         }
         keys.iter()
             .map(|k| {
                 let mut v = by_wall.remove(k).unwrap_or_default();
-                v.sort_by(|a, b| a.s0.total_cmp(&b.s0));
-                v
+                v.sort_by(|a, b| a.1.s0.total_cmp(&b.1.s0).then(a.0.total_cmp(&b.0)));
+                v.into_iter().map(|(_, h)| h).collect()
             })
             .collect()
     }

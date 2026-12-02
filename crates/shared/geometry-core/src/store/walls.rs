@@ -585,3 +585,31 @@ fn another_detail_names_every_object_drawn_for_it_as_drawn_anew() {
     s.set_wall_view(View::new(Detail::Detailed, 20.0));
     assert_eq!(s.redrawn_since(mark), Some(&[][..]));
 }
+
+/// Openings on one wall that start at the same place come in their ids' order, whatever the order the store's
+/// tables walk them in: each one's hole is cut in the same order on every run and with any hash.
+#[test]
+fn holes_starting_at_one_place_come_in_their_openings_order() {
+    let door = |id: u32, width: f64| {
+        let (a, b) = (2.0, 2.0 + width);
+        format!(
+            r#"{{"id":{id},"layerId":"a","kind":"opening","at":2,"anchor":"start","width":{width},"form":"door",
+                 "place":[{{"x":{a},"y":0.125}},{{"x":{a},"y":-0.125}},{{"x":{b},"y":0.125}},{{"x":{b},"y":-0.125}}]}}"#
+        )
+    };
+    let json = format!(
+        r#"[{{"id":1,"layerId":"a","kind":"wall","pts":[{{"x":0,"y":0}},{{"x":6,"y":0}}],"width":0.25,"justify":"center"}},
+            {},{},{},{}]"#,
+        door(7, 0.7),
+        door(3, 0.8),
+        door(5, 0.9),
+        door(9, 1.0)
+    );
+    let mut s = Store::new();
+    s.put_json(&json).unwrap();
+    s.set_hosts([7.0, 3.0, 5.0, 9.0].map(|o| (o, Some(1.0))));
+    let holes = s.intervals(&[1.0f64.to_bits()]);
+    let ends: Vec<(f64, f64)> = holes[0].iter().map(|h| (h.s0, h.s1)).collect();
+    // Ids 3, 5, 7, 9: widths 0.8, 0.9, 0.7, 1.0 from 2.
+    assert_eq!(ends, [(2.0, 2.8), (2.0, 2.9), (2.0, 2.7), (2.0, 3.0)]);
+}
