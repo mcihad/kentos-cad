@@ -78,7 +78,7 @@ fn a_drop_follows_a_valley_to_its_low_end() {
 #[test]
 fn a_bowl_is_a_pond_up_to_its_rim() {
     // A cone bowl z = |r| on a lattice, its rim the lowest edge corner: (±5, 0) and (0, ±5) at 5.
-    let s = surface_of(|x, y| kentos_num::hypot(x, y), -5.0, 5.0, 1.0);
+    let s = surface_of(kentos_num::hypot, -5.0, 5.0, 1.0);
     let tin = Tin::new(&s);
     let ponds = drainage::ponds(&tin, 0.0);
     assert_eq!(ponds.len(), 1, "{ponds:?}");
