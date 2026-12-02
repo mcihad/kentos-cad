@@ -406,12 +406,12 @@ fn projective(src: &[(f64, f64)], dst: &[(f64, f64)]) -> Result<Vec<f64>, FitErr
     ])
 }
 
-/// Gaussian elimination with partial pivoting; none when a pivot is at or
-/// below `least`.
+/// Gaussian elimination with partial pivoting; none when a pivot is not
+/// above `least` (a NaN pivot is not) or the solution is not finite.
 fn solve(mut a: [[f64; 8]; 8], mut b: [f64; 8], least: f64) -> Option<[f64; 8]> {
     for col in 0..8 {
         let pivot = (col..8).max_by(|&i, &j| a[i][col].abs().total_cmp(&a[j][col].abs()))?;
-        if a[pivot][col].abs() <= least {
+        if !(a[pivot][col].abs() > least) {
             return None;
         }
         a.swap(col, pivot);
@@ -431,7 +431,7 @@ fn solve(mut a: [[f64; 8]; 8], mut b: [f64; 8], least: f64) -> Option<[f64; 8]> 
         let s: f64 = (i + 1..8).map(|k| a[i][k] * x[k]).sum();
         x[i] = (b[i] - s) / a[i][i];
     }
-    Some(x)
+    x.iter().all(|v| v.is_finite()).then_some(x)
 }
 
 pub(crate) static OPS: &[Op] = &[
@@ -546,6 +546,30 @@ mod tests {
             "{p:?}"
         );
         assert_eq!(f.m0, None);
+    }
+
+    /// A coordinate that is not a number reaches the projective equations as a NaN pivot: refused as singular, never a
+    /// transform of NaNs (CLAUDE.md §23.1: NaN is a controlled error).
+    #[test]
+    fn a_coordinate_that_is_not_a_number_is_refused_not_solved() {
+        let corner = |x: f64, y: f64| FitPair {
+            source: Vec2::new(x, y),
+            target: Vec2::new(487_000.0 + 2.0 * x, 4_420_000.0 + 2.0 * y + 0.001 * x * y),
+            used: true,
+        };
+        let mut pairs = [
+            corner(0.0, 0.0),
+            corner(100.0, 0.0),
+            corner(100.0, 100.0),
+            corner(0.0, 100.0),
+            corner(50.0, 30.0),
+        ];
+        assert!(fit(&pairs, FitKind::Projective).is_ok());
+        pairs[2].source.x = f64::NAN;
+        assert_eq!(
+            fit(&pairs, FitKind::Projective).map(|f| f.m0),
+            Err(FitError::Singular)
+        );
     }
 
     /// Parametrelerle's linear part as the reference writes it
