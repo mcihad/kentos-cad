@@ -28,6 +28,8 @@ const HOST = execFileSync('rustc', ['-vV'], { encoding: 'utf8' }).match(/^host: 
  * enable: the viewer core's groups take none of its codecs (docs/adr/8054 §11), and
  * Cargo unites a crate's features over the whole graph, so one dependency that keeps
  * the defaults would bring every codec back.
+ * `only`, when given, names the workspace crates the group's graph may reach at all: the numeric base reaches none
+ * (docs/adr/9403 §4), the linear algebra base the numeric base alone (docs/adr/9406 §1).
  */
 const RUNTIMES = ['tokio', 'sqlx*', 'axum*', 'hyper*', 'tower*', 'reqwest'];
 const BROWSER = ['wasm-bindgen*', 'js-sys', 'web-sys'];
@@ -36,6 +38,10 @@ const GROUPS = [
   // The pinned DWG codec.
   // It may use only shared contracts/formats; no UI, runtime or browser reaches its native build (ADR 0580).
   { name: 'cad-codec', path: 'crates/native/dwg/', targets: [HOST], uses: ['shared'], forbid: [...RUNTIMES, ...BROWSER, ...DESKTOP, 'pyo3*', 'gdal*', 'proj', 'proj-sys'] },
+  // The numeric base under every other crate, and the linear algebra base over it alone. Listed before `shared`, whose
+  // path contains them; the same group name, so every user of `shared` reaches them.
+  { name: 'shared', path: 'crates/shared/num/', targets: [HOST], uses: ['shared'], only: [], forbid: [...RUNTIMES, ...BROWSER, ...DESKTOP, 'pyo3*', 'gdal*', 'proj', 'proj-sys'] },
+  { name: 'shared', path: 'crates/shared/linalg/', targets: [HOST], uses: ['shared'], only: ['kentos-num'], forbid: [...RUNTIMES, ...BROWSER, ...DESKTOP, 'pyo3*', 'gdal*', 'proj', 'proj-sys'] },
   { name: 'shared', path: 'crates/shared/', targets: [HOST], uses: ['shared'], forbid: [...RUNTIMES, ...BROWSER, ...DESKTOP, 'pyo3*', 'gdal*', 'proj', 'proj-sys'] },
   // The native drawing document (docs/adr/0020): innermost native layer, pure like the shared
   // libraries but never built for the browser. Listed
@@ -227,6 +233,7 @@ for (const member of members) {
         const used = groupOfPath(`${local}/`);
         if (!used) problems.push(`${where}: ${local} hiçbir gruba ait değil.`);
         else if (!group.uses.includes(used.name)) problems.push(`${where}: ${group.name} grubu ${used.name} grubuna bağlanamaz.`);
+        else if (group.only && !group.only.includes(m[2])) problems.push(group.only.length ? `${where}: ${member.name} çalışma alanından yalnız şunlara bağlanabilir: ${group.only.join(', ')}.` : `${where}: ${member.name} çalışma alanının hiçbir crate'ine bağlanamaz.`);
       } else if (group.forbid.some((p) => matches(m[2], p))) {
         problems.push(`${where}: ${group.name} grubunda ${m[2]} bulunamaz.`);
       }

@@ -1,0 +1,16 @@
+[package]
+name = "kentos-linalg"
+description = "The one linear algebra base: plane and space vectors, matrices, transforms and solvers over the numeric base"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+# Over the numeric base alone (docs/adr/9406 §1): a length is kentos-num's correctly rounded hypot/hypot3, a tolerance
+# its named one. No library's linear algebra: their real-number layers call the platform's functions (CLAUDE.md §14).
+# serde_json reads the shared cases in the tests.
+[dependencies]
+kentos-num = { path = "../num" }
+
+[dev-dependencies]
+serde_json = { workspace = true }

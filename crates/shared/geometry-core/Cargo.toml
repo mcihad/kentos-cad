@@ -18,6 +18,8 @@ publish.workspace = true
 kentos-codec = { path = "../codec" }
 # The numeric base (docs/adr/9403): the correctly rounded functions the core computes with.
 kentos-num = { path = "../num" }
+# The one linear algebra base (docs/adr/9406): the plane's and space's vectors, matrices and solvers.
+kentos-linalg = { path = "../linalg" }
 rust_decimal = { workspace = true }
 libm = { workspace = true }
 geographiclib-rs = { workspace = true }

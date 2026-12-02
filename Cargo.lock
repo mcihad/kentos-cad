@@ -3416,6 +3416,7 @@ version = "0.1.0"
 dependencies = [
  "geographiclib-rs",
  "kentos-codec",
+ "kentos-linalg",
  "kentos-num",
  "libm",
  "rust_decimal",
@@ -3709,6 +3710,14 @@ dependencies = [
  "png 0.18.1",
  "rfd",
  "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "kentos-linalg"
+version = "0.1.0"
+dependencies = [
+ "kentos-num",
  "serde_json",
 ]
 

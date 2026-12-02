@@ -84,7 +84,9 @@ kilitte listeleniyorlar.
 - **Bağımlılık:** yalnız `kentos-num`. `#![forbid(unsafe_code)]`; sınama dışında `unwrap`, `expect` ve `panic` yok.
   Platform matematiği yok (`clippy.toml`, `make guard`). Bütün hesap crate'leri (`geometry-core`, `road`, `raster`,
   `pointcloud`, `scene3d`, `model-view`, `ifc`, `svg-core`, `formats`, `ncz`, `sheet`) onu kullanır.
-  Bağımlılık yönü bekçisine (`scripts/arch/deps.mjs`) ve modül bağları tabanına eklenir.
+  Bağımlılık yönü bekçisine (`scripts/arch/deps.mjs`) ve modül bağları tabanına eklenir. Yapıldı (2 Aralık 2026,
+  GM-02): bekçinin `only` kuralıyla `kentos-linalg` çalışma alanından yalnız `kentos-num`'a, `kentos-num` hiçbir crate'e
+  bağlanır. Modül bağları tabanı masaüstünün klasörlerini sayar, bu crate'i değil; değişmedi.
 - **Neden kitaplık değil:** sahibin kararı (2 Aralık 2026). Gerekçesi:
   - `nalgebra`'nın gerçek sayı katmanı platformun aşkın işlevlerini çağırır; bu §14'ün yasağıdır.
   - `glam` küçük f64 türlerini verir ama çözücüsü yoktur; uzunluğu da `kentos_num::hypot` değildir.

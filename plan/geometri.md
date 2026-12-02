@@ -114,15 +114,30 @@ Tablolar ADR 9406'nın “Ölçüm” bölümündedir; burada yalnız iş için 
     aynı ölçümde `hypot` 9,2 ns, `hypot(hypot(x, y), z)` 20,5 ns, `sqrt(x² + y² + z²)` 2,0 ns. Hızlı yol kenarları
     sıralamaz; sıralamanın dalları rastgele veride süreyi 14,8 ns'ye çıkarıyordu.
   - **Yolda bulunan:** `sinh(−0)` işlemciye göre değişiyordu (ADR 9403; ayrı commit `216f158fc`).
-- [ ] **GM-02 — `kentos-linalg` iskeleti ve `vec`.**
-  - Crate `crates/shared/linalg`'tadır, yalnız `kentos-num`'a bağlıdır, `#![forbid(unsafe_code)]`'dur.
-  - `Vec2` `geometry-core`'dan taşınır. `geometry-core` onu aynı adla yeniden dışa aktarır. `impl From<Vec2> for
-    [f64; 2]` türle birlikte gider (yetim kuralı). JSON bağı `geometry-core`'da kalır (`ToJson`/`FromJson` onun
-    kendi özellikleridir).
-  - `Vec3`'ün `len`'i `hypot3`'tür. `try_unit(tol)` `Option` döner.
-  - `deps.mjs` ve modül bağları tabanı güncellenir.
-  - Kabul: bütün crate'ler derlenir; `make guard` yeşil; `cargo test -p kentos-linalg`; `scripts/fixtures/linalg_cases.py`
-    ve `fixtures/linalg/v1/` başvurusu.
+- [x] **GM-02 — `kentos-linalg` iskeleti ve `vec`** (2 Aralık 2026).
+  - Crate `crates/shared/linalg`'tadır, yalnız `kentos-num`'a bağlıdır, `#![forbid(unsafe_code)]`'dur. Kendi
+    `clippy.toml`'u platform matematiğini yasaklar.
+  - `Vec2` taşındı. `geometry-core::vec2` onu ve düzlemin serbest işlevlerini (`add`, `sub`, `dot`, `cross`, `dist`,
+    `dist_xy`) aynı adlarla yeniden dışa aktarır; JSON bağı orada kaldı. Çağıranların hiçbiri değişmedi.
+  - `Vec2` ve `Vec3`'ün yöntemleri: `scale`, `dot`, `cross`, `perp` (yalnız düzlem), `lerp`, `len`, `len2`, `dist`,
+    `dist2`, `try_unit(tol)`, `with_z` ve `xy`. İşleçler: `+`, `−`, tekli `−`, `· k`.
+  - Formüller bugünkü kopyaların sırasıdır: `a + (b − a)·t`, bileşen bölü uzunluk. GM-07'de birebir aynı kopyalar
+    böylece içe aktarılabilir.
+  - `try_unit`, uzunluk toleransı aşmıyorsa ya da sonlu değilse `None` döner. Uzunluğun, oranın ve açının toleransı kendi
+    ölçüsüyle okunur.
+  - **Bağımsız başvuru:** `scripts/fixtures/linalg_cases.py` → `fixtures/linalg/v1/vec.json`, 5 570 durum.
+    - Girdiler: çizim, harita, büyük ve küçük, her üs, subnormal, sıfır, özel değerler ve toleransın kıyısı.
+    - Her adım kesirle hesaplanır ve orta noktalarla en yakın sayıya yuvarlanır.
+    - Dosya ikinci bir yoldan denetlendi: aynı adımlar Python'un IEEE 754 kayan noktasıyla; fark yok.
+  - **Bekçi:** `deps.mjs`'e `only` kuralı eklendi. `kentos-num` çalışma alanının hiçbir crate'ine, `kentos-linalg`
+    yalnız `kentos-num`'a bağlanır. Kural sınandı: eklenen bir `kentos-codec` bağı reddedildi. Modül bağları tabanı
+    masaüstünün klasörlerini sayar; değişmedi.
+  - **Kabul:**
+    - `cargo check --workspace --all-targets` temiz.
+    - `kentos-linalg` (4 birim sınaması ve 5 570 durum) ve `geometry-core`'un bütün sınamaları yeşil.
+    - clippy `-D warnings` temiz; `make guard` yeşil.
+  - **Yolda bulunan:** `geometry-core`'un clippy'si `tile_pattern.rs`'in sınamasında `f64::round`'da duruyordu (ayrı
+    commit `77f5c9722`).
 - [ ] **GM-03 — `mat` ve `affine`.**
   - Türler: `Mat2`, `Mat3`, sütun düzenli `Mat4`, `det2`, `det3`, `Affine2` (GDAL'a açık çeviriyle), `Affine3`,
     `rotation_zyx`.
