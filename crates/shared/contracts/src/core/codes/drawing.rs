@@ -201,7 +201,7 @@ codes! {
     NOTHING_TO_FILL = "nothing_to_fill", Failed, false, "Doldurulacak eksik kot yok ya da eksik köşelerin hiçbiri yol boyunca doldurulamıyor.";
     /// A warning: Yol boyunca doldur left vertices of an object without a Z: a path without any, an open path with
     /// one, a multi-point's points (docs/adr/9407 §6, decision 13).
-    ELEVATION_UNFILLED = "elevation_unfilled", Warning, false, "Bazı eksik köşeler yol boyunca doldurulamadı: yollarında değer alınacak Z'li köşe yok.";
+    ELEVATION_UNFILLED = "elevation_unfilled", Warning, false, "Bazı eksik köşeler yol boyunca doldurulamadı: yollarında değer alınacak iki Z'li köşe yok.";
     /// An object whose vertices mix Zs and no Zs (old data, docs/adr/9407 §6, decision 15) in work that reads every
     /// vertex's Z: an XYZ file would write 0 for a path's ones without (`withoutZ: zero`), a terrain leaves a
     /// breakline out and takes a multi-point's points with Zs (`left[].why`). Kot ver's Yol boyunca doldur fills a

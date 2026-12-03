@@ -252,15 +252,20 @@ def filled(i):
 # ── The command's words ───────────────────────────────────────────────────────────────────────────────────────────
 
 NONE_MISSING = "Seçili nesnelerde eksik kot yok: hiçbirinde Z'li ve Z'siz köşe bir arada değil."
-NONE_FILLED = ("Seçili nesnelerin eksik köşeleri yol boyunca doldurulamıyor: yollarında değer alınacak Z'li köşe yok. "
-               "Kotu Sabit ile verin.")
+# Sabit writes one Z to every vertex of the object, its real ones too: a path's vertices no rule reaches take theirs
+# in Koordinat listesi, vertex by vertex, which every module has; a multi-point's points are parted first.
+NONE_FILLED = ("Seçili nesnelerin eksik köşeleri yol boyunca doldurulamıyor: yollarında değer alınacak iki Z'li köşe yok. "
+               "Kotlarını Koordinat listesinde yazın ya da nesneye tek kot uygunsa Sabit ile verin; çoklu noktayı önce "
+               "Patlat ile ayırın.")
 
 
 def unfilled(i, at, n, points=False):
-    what, why = ("noktası", "noktalar bir yol oluşturmaz") if points else (
-        "köşesi", "yolunda değer alınacak Z'li köşe yok")
+    what, why, repair = ("noktası", "noktalar bir yol oluşturmaz",
+                         "çoklu noktayı Patlat ile ayırıp Z'siz noktalara kotu Sabit ile verin") if points else (
+        "köşesi", "yolunda değer alınacak iki Z'li köşe yok",
+        "kotunu Koordinat listesinde yazın ya da nesneye tek kot uygunsa Sabit ile verin")
     return {"code": "elevation_unfilled", "path": f"work.ids[{at}]",
-            "message": f"“{U(i)}” nesnesinin {n} {what} doldurulamadı: {why}; kotunu Sabit ile verin."}
+            "message": f"“{U(i)}” nesnesinin {n} {what} doldurulamadı: {why}; {repair}."}
 
 
 def work(ids):
@@ -348,7 +353,8 @@ def cases():
 # ── The drawing check: missing Zs ─────────────────────────────────────────────────────────────────────────────────
 
 HIDDEN = {layer["id"] for layer in SETUP["layers"] if not layer["visible"]}
-REPAIR = "Kot ver › Yol boyunca doldur ile doldurun; doldurulamayan köşeye kotu Sabit ile verin."
+REPAIR = ("Kot ver › Yol boyunca doldur ile doldurun; doldurulamayan köşenin kotunu Koordinat listesinde yazın ya da "
+          "nesneye tek kot uygunsa Sabit ile verin.")
 POINTS_REPAIR = "Noktalar yol oluşturmaz: çoklu noktayı Patlat ile ayırıp Z'siz noktalara kotu Kot ver › Sabit ile verin."
 
 

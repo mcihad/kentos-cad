@@ -116876,7 +116876,7 @@
       "code": "elevation_unfilled",
       "kind": "warning",
       "retryable": false,
-      "meaning": "Bazı eksik köşeler yol boyunca doldurulamadı: yollarında değer alınacak Z'li köşe yok."
+      "meaning": "Bazı eksik köşeler yol boyunca doldurulamadı: yollarında değer alınacak iki Z'li köşe yok."
     },
     {
       "code": "missing_z",

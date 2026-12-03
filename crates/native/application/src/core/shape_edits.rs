@@ -609,15 +609,26 @@ fn fill_of(doc: &Document, ids: &[String]) -> Result<Prepared, Stop> {
             continue;
         };
         if left > 0 {
-            let (what, why) = match e {
-                Entity::Point(_) => ("noktası", "noktalar bir yol oluşturmaz"),
-                _ => ("köşesi", "yolunda değer alınacak Z'li köşe yok"),
+            // Sabit writes one Z to every vertex, the real ones too: it is the repair only when one Z suits the
+            // object. A path's vertex takes its own in Koordinat listesi, which every module has; a multi-point's
+            // points are parted first.
+            let (what, why, repair) = match e {
+                Entity::Point(_) => (
+                    "noktası",
+                    "noktalar bir yol oluşturmaz",
+                    "çoklu noktayı Patlat ile ayırıp Z'siz noktalara kotu Sabit ile verin",
+                ),
+                _ => (
+                    "köşesi",
+                    "yolunda değer alınacak iki Z'li köşe yok",
+                    "kotunu Koordinat listesinde yazın ya da nesneye tek kot uygunsa Sabit ile verin",
+                ),
             };
             let at = ids.iter().position(|id| id == uid).unwrap_or(0);
             warnings.push(CommandWarning {
                 code: codes::ELEVATION_UNFILLED.into(),
                 message: format!(
-                    "“{uid}” nesnesinin {left} {what} doldurulamadı: {why}; kotunu Sabit ile verin."
+                    "“{uid}” nesnesinin {left} {what} doldurulamadı: {why}; {repair}."
                 ),
                 path: Some(format!("work.ids[{at}]")),
             });
@@ -633,7 +644,9 @@ fn fill_of(doc: &Document, ids: &[String]) -> Result<Prepared, Stop> {
     if changes.is_empty() {
         return Err(refuse(
             codes::NOTHING_TO_FILL,
-            "Seçili nesnelerin eksik köşeleri yol boyunca doldurulamıyor: yollarında değer alınacak Z'li köşe yok. Kotu Sabit ile verin.",
+            "Seçili nesnelerin eksik köşeleri yol boyunca doldurulamıyor: yollarında değer alınacak iki Z'li köşe yok. \
+             Kotlarını Koordinat listesinde yazın ya da nesneye tek kot uygunsa Sabit ile verin; çoklu noktayı önce \
+             Patlat ile ayırın.",
             "work.ids",
         ));
     }

@@ -397,6 +397,12 @@ uygulamada (3 Aralık 2026) verildi.
       | `elevation_unfilled` | uyarı | bir nesnenin bazı köşeleri doldurulamadı; ileti nesnenin kimliğini ve köşe sayısını söyler (yolu `work.ids[i]`) |
       | `not_a_path` | ret | seçimde kot alan nesne yok |
 
+      - Doldurulamayan köşenin onarımı Koordinat listesidir: köşenin Z'si orada yazılır, liste dört modülde vardır.
+        Sabit yalnız nesneye tek kot uygunsa önerilir: nesnenin bütün köşelerine tek kot yazar, gerçek Z'leri de ezer.
+        Eğimle kot ver yalnız Harita ve Yol'dadır, öneride anılmaz. Çoklu noktanın noktaları önce Patlat ile ayrılır.
+      - Neden “yolunda değer alınacak iki Z'li köşe yok”tur: tek Z'li açık yol da doldurulamaz.
+      - İlk yazımın iletileri doldurulamayan köşeye Sabit'i öneriyordu ve nedeni “Z'li köşe yok” diyordu.
+
     - **Arayüz.** Kot ver'in isteminde ve şeridin listesinde “Yol boyunca doldur (D)” vardır; simgesi
       `setElevationFill`. Kotu kaldır gibi hemen yazar; seçim yoksa önce nesneleri ister. İleti doldurulan köşeleri ve
       nesneleri sayar: “Eksik kotlar yol boyunca dolduruldu: 2 köşe, 1 nesne.”
@@ -429,7 +435,8 @@ uygulamada (3 Aralık 2026) verildi.
       - Kodu `missing_z`, önemi uyarı. Nesnenin kimliğini ve Z'siz köşelerini taşır: yolların sırasıyla, çoklu
         noktanın Z'siz noktaları.
       - İleti sayıyı söyler: “Nesnenin 4 köşesinin kotu eksik: Z'li ve Z'siz köşe bir arada.”
-      - Onarım Kot ver › Yol boyunca doldur'dur, doldurulamayan köşeye Sabit.
+      - Onarım Kot ver › Yol boyunca doldur'dur. Doldurulamayan köşenin Z'si Koordinat listesinde yazılır; Sabit
+        yalnız nesneye tek kot uygunsa (karar 13).
       - Çoklu nokta yol oluşturmaz. Onun onarımı noktaları Patlat ile ayırıp Z'siz olanlara Sabit vermektir. Sabit çoklu
         noktanın bütün noktalarına tek kot yazar, Z'li noktaların kotunu ezerdi.
     - **Sıra.** Bulgular sağlığın öbür bulgularından sonra, çizimin sırasıyla gelir; `limit` onları da sayar. Kilitli

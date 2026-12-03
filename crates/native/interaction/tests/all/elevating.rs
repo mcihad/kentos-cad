@@ -627,7 +627,7 @@ fn yol_boyunca_doldur_says_in_the_commands_words_what_it_could_not_fill() {
     assert_eq!(
         b.last_text(),
         Some(
-            "Seçili nesnelerin eksik köşeleri yol boyunca doldurulamıyor: yollarında değer alınacak Z'li köşe yok. Kotu Sabit ile verin."
+            "Seçili nesnelerin eksik köşeleri yol boyunca doldurulamıyor: yollarında değer alınacak iki Z'li köşe yok. Kotlarını Koordinat listesinde yazın ya da nesneye tek kot uygunsa Sabit ile verin; çoklu noktayı önce Patlat ile ayırın."
         )
     );
     assert_eq!(b.last_level(), Some(Level::Warn));
@@ -643,7 +643,7 @@ fn yol_boyunca_doldur_says_in_the_commands_words_what_it_could_not_fill() {
         said(&b, before),
         [
             format!(
-                "warn: “{uid}” nesnesinin 2 köşesi doldurulamadı: yolunda değer alınacak Z'li köşe yok; kotunu Sabit ile verin."
+                "warn: “{uid}” nesnesinin 2 köşesi doldurulamadı: yolunda değer alınacak iki Z'li köşe yok; kotunu Koordinat listesinde yazın ya da nesneye tek kot uygunsa Sabit ile verin."
             ),
             "info: Eksik kotlar yol boyunca dolduruldu: 1 köşe, 1 nesne.".into()
         ]

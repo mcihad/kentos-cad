@@ -2012,7 +2012,7 @@
               {
                 "code": "elevation_unfilled",
                 "path": "work.ids[0]",
-                "message": "“$uidOf:11” nesnesinin 4 köşesi doldurulamadı: yolunda değer alınacak Z'li köşe yok; kotunu Sabit ile verin."
+                "message": "“$uidOf:11” nesnesinin 4 köşesi doldurulamadı: yolunda değer alınacak iki Z'li köşe yok; kotunu Koordinat listesinde yazın ya da nesneye tek kot uygunsa Sabit ile verin."
               }
             ]
           },
@@ -2133,7 +2133,7 @@
             "status": "failed",
             "error": {
               "code": "nothing_to_fill",
-              "message": "Seçili nesnelerin eksik köşeleri yol boyunca doldurulamıyor: yollarında değer alınacak Z'li köşe yok. Kotu Sabit ile verin.",
+              "message": "Seçili nesnelerin eksik köşeleri yol boyunca doldurulamıyor: yollarında değer alınacak iki Z'li köşe yok. Kotlarını Koordinat listesinde yazın ya da nesneye tek kot uygunsa Sabit ile verin; çoklu noktayı önce Patlat ile ayırın.",
               "path": "work.ids"
             }
           },
@@ -2189,7 +2189,7 @@
             "status": "failed",
             "error": {
               "code": "nothing_to_fill",
-              "message": "Seçili nesnelerin eksik köşeleri yol boyunca doldurulamıyor: yollarında değer alınacak Z'li köşe yok. Kotu Sabit ile verin.",
+              "message": "Seçili nesnelerin eksik köşeleri yol boyunca doldurulamıyor: yollarında değer alınacak iki Z'li köşe yok. Kotlarını Koordinat listesinde yazın ya da nesneye tek kot uygunsa Sabit ile verin; çoklu noktayı önce Patlat ile ayırın.",
               "path": "work.ids"
             }
           },
@@ -2245,7 +2245,7 @@
             "status": "failed",
             "error": {
               "code": "nothing_to_fill",
-              "message": "Seçili nesnelerin eksik köşeleri yol boyunca doldurulamıyor: yollarında değer alınacak Z'li köşe yok. Kotu Sabit ile verin.",
+              "message": "Seçili nesnelerin eksik köşeleri yol boyunca doldurulamıyor: yollarında değer alınacak iki Z'li köşe yok. Kotlarını Koordinat listesinde yazın ya da nesneye tek kot uygunsa Sabit ile verin; çoklu noktayı önce Patlat ile ayırın.",
               "path": "work.ids"
             }
           },
@@ -2377,12 +2377,12 @@
               {
                 "code": "elevation_unfilled",
                 "path": "work.ids[1]",
-                "message": "“$uidOf:12” nesnesinin 2 köşesi doldurulamadı: yolunda değer alınacak Z'li köşe yok; kotunu Sabit ile verin."
+                "message": "“$uidOf:12” nesnesinin 2 köşesi doldurulamadı: yolunda değer alınacak iki Z'li köşe yok; kotunu Koordinat listesinde yazın ya da nesneye tek kot uygunsa Sabit ile verin."
               },
               {
                 "code": "elevation_unfilled",
                 "path": "work.ids[2]",
-                "message": "“$uidOf:14” nesnesinin 1 noktası doldurulamadı: noktalar bir yol oluşturmaz; kotunu Sabit ile verin."
+                "message": "“$uidOf:14” nesnesinin 1 noktası doldurulamadı: noktalar bir yol oluşturmaz; çoklu noktayı Patlat ile ayırıp Z'siz noktalara kotu Sabit ile verin."
               }
             ]
           },
@@ -2601,7 +2601,7 @@
               {
                 "code": "elevation_unfilled",
                 "path": "work.ids[0]",
-                "message": "“$uidOf:18” nesnesinin 2 köşesi doldurulamadı: yolunda değer alınacak Z'li köşe yok; kotunu Sabit ile verin."
+                "message": "“$uidOf:18” nesnesinin 2 köşesi doldurulamadı: yolunda değer alınacak iki Z'li köşe yok; kotunu Koordinat listesinde yazın ya da nesneye tek kot uygunsa Sabit ile verin."
               }
             ]
           },

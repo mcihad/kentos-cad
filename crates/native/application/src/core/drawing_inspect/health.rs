@@ -9,12 +9,14 @@
 //!   different names.
 //! - `missing_z` (docs/adr/9407 §6, decision 14): an object with vertices with Zs and vertices without (data written
 //!   before the rule), with its vertices without in its paths' order. Kot ver's Yol boyunca doldur repairs it; a
-//!   multi-point's points make no path: Patlat parts them, then Sabit gives each its Z.
+//!   vertex it cannot fill takes its Z in Koordinat listesi (Sabit would write over the real ones too, so it is named
+//!   only for an object one Z suits); a multi-point's points make no path: Patlat parts them, then Sabit gives each
+//!   its Z.
 
 use super::*;
 
-const REPAIR: &str =
-    "Kot ver › Yol boyunca doldur ile doldurun; doldurulamayan köşeye kotu Sabit ile verin.";
+const REPAIR: &str = "Kot ver › Yol boyunca doldur ile doldurun; doldurulamayan köşenin kotunu Koordinat \
+                      listesinde yazın ya da nesneye tek kot uygunsa Sabit ile verin.";
 const POINTS_REPAIR: &str = "Noktalar yol oluşturmaz: çoklu noktayı Patlat ile ayırıp Z'siz noktalara kotu Kot ver › Sabit ile verin.";
 
 /// An examined object with missing Zs.
