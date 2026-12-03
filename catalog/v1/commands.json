@@ -89278,6 +89278,7 @@
           "invalid_tool_layers",
           "invalid_pens",
           "heights_need_system",
+          "not_finite",
           "invalid_revision",
           "revision_conflict"
         ]
