@@ -4,6 +4,9 @@ from pathlib import Path
 import argparse
 import json
 from copy import deepcopy
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -103,7 +106,7 @@ def main():
     result = dict(format="kentos.command-cases",version=1,command="cad.blocks.convert",commandVersion=1,
                   title="Tekrarları bloğa dönüştür",note="Independent script; exact topology/relations and snapshot equality are tested in blocks_convert.rs.",setup=setup,cases=cases)
     target=ROOT/"fixtures/commands/v1/cad.blocks.convert.json"
-    text=json.dumps(result,ensure_ascii=False,indent=2)+"\n"
+    text=json.dumps(xyz_wire.wire(result),ensure_ascii=False,indent=2)+"\n"
     if args.check:
         if target.read_text()!=text:raise SystemExit("cad.blocks.convert cases out of date")
         print(f"cad.blocks.convert: {len(cases)} independent cases are current")

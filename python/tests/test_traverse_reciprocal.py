@@ -94,7 +94,7 @@ class TraverseReciprocal(unittest.TestCase):
                                      "heights": {"start": HEIGHTS[0], "zeniths": fore, "instruments": INST,
                                                  "targets": TGT, "back": back}})
         out = cad.survey.points(doc, layer_id="yapi", work=work, unit="grad")
-        return [doc.entity(u).entity.to_json()["z"] for u in out.uids], out.to_json()
+        return [doc.entity(u).entity.to_json()["p"]["z"] for u in out.uids], out.to_json()
 
     def test_sighted_back_the_heights_are_the_paths_whatever_k(self) -> None:
         _, lengths = readings()

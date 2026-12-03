@@ -32,7 +32,7 @@ def digest(setup: dict, job: dict) -> str:
         text += f"k\t{layer}\n"
         for e in setup["entities"]:
             if e["kind"] == "point" and e["layerId"] == layer:
-                z = "-" if e.get("z") is None else f"{e['z']:.6f}"
+                z = "-" if e["p"].get("z") is None else f"{e['p']['z']:.6f}"
                 text += f"p\t{e['attrs'].get('Ad', '').strip()}\t{e['p']['x']:.6f}\t{e['p']['y']:.6f}\t{z}\n"
     return hashlib.sha256(text.encode()).hexdigest()
 

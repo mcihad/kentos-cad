@@ -50,6 +50,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import road_terrain_command_cases as rt  # noqa: E402
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "fixtures/commands/v1/road.terrains.sheetcontours.json"
@@ -1117,7 +1118,7 @@ def main():
            "note": "ADR 1820, 2320, 2720, 4740. Bağımsız başvuru scripts/fixtures/road_sheet_contour_cases.py: yüzey Triangle'ın, eğri arası "
                    "kuralı, kırpma ve yazılar elle; KentOS kodu yok. Yazma tek geri alma adımıdır.",
            "setup": setup(), "cases": cases()}
-    text = json.dumps(doc, ensure_ascii=False, indent=1) + "\n"
+    text = json.dumps(xyz_wire.wire(doc), ensure_ascii=False, indent=1) + "\n"
     if "--check" in sys.argv[1:]:
         ok = OUT.exists() and OUT.read_text("utf-8") == text
         print("Pafta eğrileri ortak durumları güncel." if ok else f"{OUT.relative_to(ROOT)} güncel değil.")

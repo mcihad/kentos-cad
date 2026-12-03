@@ -39,6 +39,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import road_grades  # noqa: E402
 import road_project_cases as rp  # noqa: E402
 import road_terrain_zeroline_cases as zc  # noqa: E402
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 OUT = Path(__file__).resolve().parents[2] / "fixtures/commands/v1/road.project.graph.json"
 ANY = "$any"
@@ -573,7 +574,7 @@ def file():
 
 def main():
     content = road_grades.fixture(file())
-    text = json.dumps(content, ensure_ascii=False, indent=1) + "\n"
+    text = json.dumps(xyz_wire.wire(content), ensure_ascii=False, indent=1) + "\n"
     if "--check" in sys.argv[1:]:
         if not OUT.exists() or OUT.read_text("utf-8") != text:
             sys.exit(f"{OUT.name}: güncel değil")

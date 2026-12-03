@@ -27,6 +27,7 @@ from shapely.geometry import Polygon, box
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import road_terrain_analysis_cases as analysis  # noqa: E402
 import road_terrain_compare_cases as cmp  # noqa: E402
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 OUT = cmp.OUT
 W = cmp.W
@@ -264,7 +265,7 @@ def main():
                    "GEOS'ta (shapely) kesişir, parçanın integrali alanı çarpı ağırlık merkezindeki fark; bölge dışı "
                    "bütün farktan bölgelerinkinin çıkarılmasıyla, KentOS kodu olmadan.",
            "setup": s, "cases": found}
-    text = json.dumps(doc, ensure_ascii=False, indent=1) + "\n"
+    text = json.dumps(xyz_wire.wire(doc), ensure_ascii=False, indent=1) + "\n"
     path = OUT / "road.terrains.compare.zones.json"
     if "--check" in sys.argv:
         if not path.exists() or path.read_text() != text:

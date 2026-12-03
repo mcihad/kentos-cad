@@ -620,6 +620,7 @@ SCENARIOS = {"change": change, "house": house, "curved": curved, "renovation": r
 # scripts/acceptance/trace_metrics.py counts by. Points are the world's, east and north of the view's centre.
 
 import acceptance_flat as flat  # noqa: E402
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 
 def drawing(name: str, levels: list[dict], layers: list[dict] | None = None) -> dict:
@@ -884,7 +885,7 @@ def compare(folder: Path) -> list[str]:
                     problems.append(f"{sid}: {other} ile {names[0]} farklı: {key}")
         if len(names) < 2:
             problems.append(f"{folder / sid}: karşılaştırılacak en az iki çizim yok ({names})")
-        print(sid, json.dumps({n: {"kinds": m["kinds"], "rooms": m["rooms"]} for n, m in seen.items()}, ensure_ascii=False))
+        print(sid, json.dumps(xyz_wire.wire({n: {"kinds": m["kinds"], "rooms": m["rooms"]} for n, m in seen.items()}), ensure_ascii=False))
     return problems
 
 
@@ -901,7 +902,7 @@ def main(argv: list[str]) -> int:
         t, d = f()
         outputs[TRACES / f"acceptance-{k}.json"] = t
         outputs[TRACES / f"acceptance-{k}.kcad"] = d
-    texts = {p: json.dumps(v, ensure_ascii=False, indent=1) + "\n" for p, v in outputs.items()}
+    texts = {p: json.dumps(xyz_wire.wire(v), ensure_ascii=False, indent=1) + "\n" for p, v in outputs.items()}
     if argv[:1] == ["--check"]:
         stale = [p for p, t in texts.items() if not p.exists() or p.read_text(encoding="utf-8") != t]
         for p in stale:

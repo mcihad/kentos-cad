@@ -9,6 +9,9 @@
 //! - the settings: the drawing's name and the project's settings;
 //! - the styles: the project's style library;
 //! - the sheets: the book and its pictures' SHA-256s (`null` without a book).
+//!
+//! An object's and a definition's JSON is read with the Zs beside their places, as the contract wrote them before they
+//! were in the points (`kentos_contracts::zs_beside`, docs/adr/9407 decision 16): a stamp kept stays as it was.
 
 use std::collections::BTreeSet;
 use std::sync::{Arc, OnceLock};
@@ -35,12 +38,13 @@ pub fn entity_value(entity: &Entity) -> Value {
 
 /// The stamp of the object `uid` holding `entity`.
 pub fn entity_stamp(uid: Uuid, entity: &Entity) -> String {
-    stamp_of(&json!({ "uid": uid.to_string(), "entity": entity_value(entity) }))
+    let entity = kentos_contracts::zs_beside(|| entity_value(entity));
+    stamp_of(&json!({ "uid": uid.to_string(), "entity": entity }))
 }
 
 /// The stamp of a block definition.
 pub fn block_stamp(block: &BlockDefinition) -> String {
-    stamp_of(&serde_json::to_value(block).unwrap_or(Value::Null))
+    stamp_of(&kentos_contracts::zs_beside(|| serde_json::to_value(block)).unwrap_or(Value::Null))
 }
 
 fn layers_stamp_of(layers: &LayerTree) -> String {

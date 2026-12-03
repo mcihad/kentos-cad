@@ -443,6 +443,9 @@ class Emit:
                 return f"{t.name} | {t.name}Name"
             if k == "vec2" and loose:
                 return "Vec2Like"
+            # A point with its Z (docs/adr/9407 decision 16) is given as loosely as a Vec2: a pair or a triple too.
+            if t.name == "Coord" and loose:
+                return "CoordLike"
             return t.name
         if isinstance(t, ListT):
             inner = self.hint(t.item, loose)
@@ -469,6 +472,8 @@ class Emit:
                 return f"_enum_out({v})"
             if k == "vec2":
                 return f"_vec2_out({v})"
+            if t.name == "Coord":
+                return f"_coord_out({v})"
             if k == "alias":
                 return v
             if t.name == "PaperOp":
@@ -598,6 +603,24 @@ def attributes_doc(fields: list[Field]) -> str:
     return "\n".join(out)
 
 
+# The types whose points carry their Zs (docs/adr/9407 decision 16) and the old fields their JSON had beside the
+# places: read and turned, as the contract reads them (`_old_zs`).
+OLD_ZS = {
+    "PathEntity": "path",
+    "RingGeometry": "path",
+    "AreaPart": "path",
+    "PolylineEntityGeometry": "geometry",
+    "PolygonEntityGeometry": "geometry",
+    "LineEntity": "ends",
+    "DimensionEntity": "ends",
+    "DimensionEntityGeometry": "ends",
+    "LineEntityGeometry": "line",
+    "PointEntity": "point",
+    "PointEntityGeometry": "point",
+    "PointPart": "part",
+}
+
+
 def emit_struct(em: Emit, name: str, description: str, fields: list[Field], bases: str,
                 tag: tuple[str, str] | None, self_typed: bool = False) -> str:
     doc = doc_text(description) + attributes_doc(fields)
@@ -626,6 +649,8 @@ def emit_struct(em: Emit, name: str, description: str, fields: list[Field], base
         lines.append(f"    def from_json(cls: type[_{name}T], data: Mapping[str, Any]) -> _{name}T:")
     else:
         lines.append(f"    def from_json(cls, data: Mapping[str, Any]) -> {name}:")
+    if name in OLD_ZS:
+        lines.append(f'        data = _old_zs(data, "{OLD_ZS[name]}")')
     if fields:
         lines.append("        return cls(")
         for f in fields:
@@ -795,10 +820,12 @@ from typing import TYPE_CHECKING, Any, ClassVar, Literal, NamedTuple, TypeVar, U
 from ._runtime import (
     UNSET,
     Unset,
+    _coord_out,
     _enum_in,
     _StrEnum,
     _enum_out,
     _Model,
+    _old_zs,
     _Union,
     _variant,
     _vec2_out,
@@ -806,6 +833,10 @@ from ._runtime import (
 
 Vec2Like = Union["Vec2", "tuple[float, float]", "Sequence[float]"]
 """A point: :class:`Vec2`, or a pair ``(x, y)``: x east (Y), y north (X)."""
+
+CoordLike = Union["Coord", "Vec2", "tuple[float, float]", "tuple[float, float, float | None]", "Sequence[float | None]"]
+"""A point with its Z (docs/adr/9407 decision 16): :class:`Coord`, a :class:`Vec2`, anything with ``x`` and ``y`` (and
+``z``), a pair ``(x, y)`` or a triple ``(x, y, z)``, ``z`` ``None`` for a point without one in a list with Zs."""
 '''
 
 VEC2 = '''class Vec2(NamedTuple):
@@ -1178,6 +1209,8 @@ def referenced_hints(em: Emit, model: Model, cmds: list[Command]) -> set[str]:
                 names.update({t.name, t.name + "Name"})
             elif k == "vec2":
                 names.update({"Vec2", "Vec2Like"})
+            elif t.name == "Coord":
+                names.update({"Coord", "CoordLike"})
             else:
                 names.add(t.name)
         elif isinstance(t, (ListT,)):
@@ -1283,7 +1316,7 @@ def type_names(model: Model) -> list[str]:
         + list(model.structs)
         + list(model.aliases)
         + [v.cls for u in model.unions.values() for v in u.variants if v.cls != v.base_struct]
-        + ["Vec2Like"]
+        + ["Vec2Like", "CoordLike"]
     )
 
 

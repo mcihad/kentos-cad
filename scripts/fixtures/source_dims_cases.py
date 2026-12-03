@@ -31,6 +31,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bound_sources_cases as bs  # noqa: E402
 import gpkg_import_cases as gi  # noqa: E402
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 ROOT = Path(__file__).resolve().parents[2]
 FILE = ROOT / "fixtures/geopackage/v1/boyut.gpkg"
@@ -288,7 +289,7 @@ def main():
         write_files()
         print(f"yazıldı: {FILE.relative_to(ROOT)}")
         return
-    text = json.dumps(build(), ensure_ascii=False, indent=1) + "\n"
+    text = json.dumps(xyz_wire.wire(build()), ensure_ascii=False, indent=1) + "\n"
     if "--check" in sys.argv:
         if OUT.read_text() != text:
             sys.exit(f"{OUT.relative_to(ROOT)} güncel değil; betiği --check'siz çalıştırın")

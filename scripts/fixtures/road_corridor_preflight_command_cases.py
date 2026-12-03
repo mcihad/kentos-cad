@@ -28,6 +28,7 @@ import road_corridor_command_cases as ccmd  # noqa: E402
 import road_grades  # noqa: E402
 import road_profile_command_cases as pcmd  # noqa: E402
 import road_section_command_cases as scmd  # noqa: E402
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 OUT = Path(__file__).resolve().parents[2] / "fixtures/commands/v1/road.corridors.preflight.json"
 completed, failed, step, case = ccmd.completed, ccmd.failed, ccmd.step, ccmd.case
@@ -377,7 +378,7 @@ def main():
                     "(shapely); KentOS kodu yok.",
             "setup": ccmd.setup(), "cases": cases()}
     data = road_grades.fixture(data)
-    text = json.dumps(data, ensure_ascii=False, indent=1) + "\n"
+    text = json.dumps(xyz_wire.wire(data), ensure_ascii=False, indent=1) + "\n"
     if "--check" in sys.argv:
         if OUT.read_text(encoding="utf-8") != text:
             raise SystemExit(f"{OUT} güncel değil")

@@ -28,6 +28,7 @@ import road_profile_command_cases as pcmd  # noqa: E402
 import road_section_command_cases as scmd  # noqa: E402
 import road_superelevation_command_cases as sup  # noqa: E402
 import road_widening_cases as wref  # noqa: E402
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "fixtures/commands/v1/road.superelevations.widen.json"
@@ -264,7 +265,7 @@ def main():
                     "dingil dingil, 40 basamak), sürüş bisiklet modelinin Runge–Kutta tümlevi; KentOS kodu yok.",
             "setup": sup.setup(), "cases": cases()}
     data = road_grades.fixture(data)
-    text = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
+    text = json.dumps(xyz_wire.wire(data), ensure_ascii=False, indent=2) + "\n"
     if "--check" in sys.argv:
         if OUT.read_text() != text:
             sys.exit(f"{OUT} is not what the reference writes")

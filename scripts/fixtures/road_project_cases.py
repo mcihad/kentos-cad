@@ -37,6 +37,7 @@ import road_volume_command_cases as vc  # noqa: E402
 import road_wall_cases as wv  # noqa: E402
 import pipes_profile_cases as ppc  # noqa: E402
 import road_terrain_zeroline_cases as zc  # noqa: E402
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 OUT = Path(__file__).resolve().parents[2] / "fixtures/commands/v1"
 completed, failed, step, case = ccmd.completed, ccmd.failed, ccmd.step, ccmd.case
@@ -990,7 +991,7 @@ def main():
     for name, content in files():
         path = OUT / name
         content = road_grades.fixture(content)
-        text = json.dumps(content, ensure_ascii=False, indent=1) + "\n"
+        text = json.dumps(xyz_wire.wire(content), ensure_ascii=False, indent=1) + "\n"
         if "--check" in sys.argv:
             if path.read_text() != text:
                 sys.exit(f"{path.name}: güncel değil")

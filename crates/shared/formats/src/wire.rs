@@ -1,14 +1,16 @@
 //! The objects' JSON as the writers take it (DXF, GeoJSON, KML, GPX): the contract's objects and block
 //! definitions, read by one hand-written serde visitor per object instead of the contract's derived code. The
-//! derive reads a tagged enum of flattened structs by buffering every object and weighs about 100 KB in the formats
-//! module, which the browser downloads for an export (CLAUDE.md §20); this reads the same JSON field by field,
-//! straight into the objects (no tree in between, so a large export is not held twice). Its own module, not the
-//! DXF writer's, so the other writers build without the DXF codec (docs/adr/8054 §11); the DXF writer's tests
-//! (`dxf::writer::input`) check it against the contract's own deserializer.
+//! derive reads a tagged enum of flattened structs by buffering every object; this reads the same JSON field by
+//! field, straight into the objects (no tree in between, so a large export is not held twice). The points' Zs are
+//! the contract's (docs/adr/9407 §5): each list of points one, the old fields beside the places read, by the
+//! contract's own rules (`kentos_contracts::coord`). Its own module, not the DXF writer's, so the other writers build
+//! without the DXF codec (docs/adr/8054 §11); the DXF writer's tests (`dxf::writer::input`) check it against the
+//! contract's own deserializer.
 
 use std::collections::BTreeMap;
 use std::fmt;
 
+use kentos_contracts::coord::{Coord, ends_with_old, path_in, points_in};
 use kentos_contracts::{
     ArcEntity, AreaPart, AttributeDefinition, BlockDefinition, BlockId, CellRange, CircleEntity,
     ConstructionEntity, DimensionArrow, DimensionEntity, DimensionLook, DimensionStyle,
@@ -49,15 +51,15 @@ impl<'de> Deserialize<'de> for Hole {
 }
 
 /// A part of a multi-part object, every field either kind of part may have:
-/// an area's or a polyline's (`pts` …), a multi-point object's (`p`, `z`;
-/// docs/adr/0174). The object's kind says which it is.
+/// an area's or a polyline's (`pts` …), a multi-point object's (`p`, the old
+/// `z`; docs/adr/0174). The object's kind says which it is.
 #[derive(serde::Deserialize)]
 struct Part {
-    pts: Option<Vec<Vec2>>,
+    pts: Option<Vec<Coord>>,
     bulges: Option<Vec<f64>>,
     holes: Option<Vec<RingGeometry>>,
     zs: Option<Vec<Option<f64>>>,
-    p: Option<Vec2>,
+    p: Option<Coord>,
     z: Option<f64>,
 }
 
@@ -75,14 +77,15 @@ struct Fields {
     look: kentos_contracts::look::ObjectLook,
     widths: Option<Vec<[f64; 2]>>,
     ms: Option<Vec<Option<f64>>>,
-    p: Option<Vec2>,
+    /// Points with their Zs as the contract writes them; a kind without Zs takes their places.
+    p: Option<Coord>,
     z: Option<f64>,
-    a: Option<Vec2>,
-    b: Option<Vec2>,
+    a: Option<Coord>,
+    b: Option<Coord>,
     za: Option<f64>,
     zb: Option<f64>,
     c: Option<Vec2>,
-    pts: Option<Vec<Vec2>>,
+    pts: Option<Vec<Coord>>,
     zs: Option<Vec<Option<f64>>>,
     bulges: Option<Vec<f64>>,
     holes: Option<Vec<Hole>>,
@@ -178,6 +181,15 @@ fn need<T, E: de::Error>(v: Option<T>, name: &'static str) -> Result<T, E> {
     v.ok_or_else(|| E::missing_field(name))
 }
 
+/// A point's place, for a kind whose points have no Z.
+fn place(p: Option<Coord>) -> Option<Vec2> {
+    p.map(|c| c.place())
+}
+
+fn places(pts: Option<Vec<Coord>>) -> Option<Vec<Vec2>> {
+    pts.map(|ps| ps.iter().map(Coord::place).collect())
+}
+
 impl Fields {
     fn entity<E: de::Error>(self) -> Result<Entity, E> {
         let kind = need(self.kind, "kind")?;
@@ -226,43 +238,68 @@ impl Fields {
                 .map(|ps| {
                     ps.into_iter()
                         .map(|q| {
+                            let (pts, zs) =
+                                path_in(&need(q.pts, "pts")?, q.zs).map_err(E::custom)?;
                             Ok(AreaPart {
                                 ms: None,
-                                pts: need(q.pts, "pts")?,
+                                pts,
                                 bulges: q.bulges,
                                 holes: q.holes,
-                                zs: q.zs,
+                                zs,
                             })
                         })
                         .collect()
                 })
                 .transpose()
         };
-        let point_parts = |parts: Option<Vec<Part>>| -> Result<Option<Vec<PointPart>>, E> {
-            parts
+        // A point's place and a multi-point's other points, one list.
+        let point = |base: EntityBase,
+                     p: Option<Coord>,
+                     z: Option<f64>,
+                     parts: Option<Vec<Part>>|
+         -> Result<PointEntity, E> {
+            let p = need(p, "p")?;
+            let others = parts
                 .map(|ps| {
                     ps.into_iter()
-                        .map(|q| {
-                            Ok(PointPart {
-                                p: need(q.p, "p")?,
-                                z: q.z,
-                            })
+                        .map(|q| Ok((need(q.p, "p")?, q.z)))
+                        .collect::<Result<Vec<_>, E>>()
+                })
+                .transpose()?;
+            let mut coords = vec![p];
+            let mut old = vec![z];
+            for (c, z) in others.iter().flatten() {
+                coords.push(*c);
+                old.push(*z);
+            }
+            let zs = points_in(&coords, &old).map_err(E::custom)?;
+            Ok(PointEntity {
+                base,
+                p: p.place(),
+                z: zs[0],
+                parts: others.map(|o| {
+                    o.iter()
+                        .zip(&zs[1..])
+                        .map(|((c, _), z)| PointPart {
+                            p: c.place(),
+                            z: *z,
                         })
                         .collect()
-                })
-                .transpose()
+                }),
+            })
         };
         let path = |base: EntityBase,
-                    pts: Option<Vec<Vec2>>,
+                    pts: Option<Vec<Coord>>,
                     bulges,
                     holes,
                     parts|
          -> Result<PathEntity, E> {
+            let (pts, zs) = path_in(&need(pts, "pts")?, zs).map_err(E::custom)?;
             Ok(PathEntity {
                 space_separator: None,
                 ms: self.ms.clone(),
                 base,
-                pts: need(pts, "pts")?,
+                pts,
                 bulges,
                 holes: rings(holes)?,
                 zs,
@@ -270,6 +307,14 @@ impl Fields {
                 closed: self.closed.unwrap_or(false),
                 widths: self.widths.clone(),
             })
+        };
+        // Two points, one list: a line's ends, a dimension's points.
+        let ends = |a: Option<Coord>,
+                    b: Option<Coord>|
+         -> Result<(Vec2, Vec2, Option<f64>, Option<f64>), E> {
+            let (a, b) = (need(a, "a")?, need(b, "b")?);
+            let (za, zb) = ends_with_old(&a, &b, self.za, self.zb).map_err(E::custom)?;
+            Ok((a.place(), b.place(), za, zb))
         };
         let construction = |base: EntityBase,
                             p: Option<Vec2>,
@@ -282,21 +327,19 @@ impl Fields {
             })
         };
         Ok(match kind.as_str() {
-            "point" => Entity::Point(PointEntity {
-                base,
-                p: need(self.p, "p")?,
-                z: self.z,
-                parts: point_parts(parts)?,
-            }),
-            "line" => Entity::Line(LineEntity {
-                ma: None,
-                mb: None,
-                base,
-                a: need(self.a, "a")?,
-                b: need(self.b, "b")?,
-                za: self.za,
-                zb: self.zb,
-            }),
+            "point" => Entity::Point(point(base, self.p, self.z, parts)?),
+            "line" => {
+                let (a, b, za, zb) = ends(self.a, self.b)?;
+                Entity::Line(LineEntity {
+                    ma: None,
+                    mb: None,
+                    base,
+                    a,
+                    b,
+                    za,
+                    zb,
+                })
+            }
             "polyline" => Entity::Polyline(path(
                 base,
                 self.pts,
@@ -333,7 +376,7 @@ impl Fields {
             }),
             "spline" => Entity::Spline(SplineEntity {
                 base,
-                pts: need(self.pts, "pts")?,
+                pts: need(places(self.pts), "pts")?,
                 closed: need(self.closed, "closed")?,
             }),
             "nurbs" => Entity::Nurbs(NurbsEntity {
@@ -348,12 +391,12 @@ impl Fields {
                 tangents: self.tangents,
                 fit_tolerance: self.fit_tolerance,
             }),
-            "xline" => Entity::Xline(construction(base, self.p, self.dir)?),
-            "ray" => Entity::Ray(construction(base, self.p, self.dir)?),
+            "xline" => Entity::Xline(construction(base, place(self.p), self.dir)?),
+            "ray" => Entity::Ray(construction(base, place(self.p), self.dir)?),
             "text" => Entity::Text(TextEntity {
                 annotative: None,
                 base,
-                p: need(self.p, "p")?,
+                p: need(place(self.p), "p")?,
                 text: need(self.text, "text")?,
                 height: need(self.height, "height")?,
                 rotation: need(self.rotation, "rotation")?,
@@ -382,53 +425,58 @@ impl Fields {
                 .into(),
                 path: self.path.map(Box::new),
             }),
-            "dimension" => Entity::Dimension(Box::new(DimensionEntity {
-                annotative: None,
-                text_shift: None,
-                breaks: Vec::new(),
-                base,
-                a: need(self.a, "a")?,
-                b: need(self.b, "b")?,
-                offset: need(self.offset, "offset")?,
-                height: need(self.height, "height")?,
-                text: self.text,
-                style: self.style,
-                angle: self.angle,
-                c: self.c,
-                mask: self.mask.unwrap_or(false),
-                za: self.za,
-                zb: self.zb,
-                refs: None,
-                look: DimensionLook {
-                    overrides: Vec::new(),
-                    options: None,
-                    dim_style: self.dim_style,
-                    arrow: match self.arrow.as_deref() {
-                        Some(name) => Some(DimensionArrow::from_name(name).ok_or_else(|| {
-                            E::unknown_variant(name, &["closed", "open", "dot", "none"])
-                        })?),
-                        None => None,
+            "dimension" => {
+                let (a, b, za, zb) = ends(self.a, self.b)?;
+                Entity::Dimension(Box::new(DimensionEntity {
+                    annotative: None,
+                    text_shift: None,
+                    breaks: Vec::new(),
+                    base,
+                    a,
+                    b,
+                    offset: need(self.offset, "offset")?,
+                    height: need(self.height, "height")?,
+                    text: self.text,
+                    style: self.style,
+                    angle: self.angle,
+                    c: self.c,
+                    mask: self.mask.unwrap_or(false),
+                    za,
+                    zb,
+                    refs: None,
+                    look: DimensionLook {
+                        overrides: Vec::new(),
+                        options: None,
+                        dim_style: self.dim_style,
+                        arrow: match self.arrow.as_deref() {
+                            Some(name) => {
+                                Some(DimensionArrow::from_name(name).ok_or_else(|| {
+                                    E::unknown_variant(name, &["closed", "open", "dot", "none"])
+                                })?)
+                            }
+                            None => None,
+                        },
+                        arrow_size: self.arrow_size,
+                        ext_offset: self.ext_offset,
+                        ext_beyond: self.ext_beyond,
+                        text_gap: self.text_gap,
+                        text_place: self.text_place,
+                        decimals: self.decimals,
+                        unit: self.unit,
+                        prefix: self.prefix,
+                        suffix: self.suffix,
+                        font: self.font,
+                        dim_line_color: self.dim_line_color,
+                        dim_line_weight: self.dim_line_weight,
+                        dim_line_type: self.dim_line_type,
+                        ext_color: self.ext_color,
+                        ext_weight: self.ext_weight,
+                        ext_line_type: self.ext_line_type,
+                        text_color: self.text_color,
                     },
-                    arrow_size: self.arrow_size,
-                    ext_offset: self.ext_offset,
-                    ext_beyond: self.ext_beyond,
-                    text_gap: self.text_gap,
-                    text_place: self.text_place,
-                    decimals: self.decimals,
-                    unit: self.unit,
-                    prefix: self.prefix,
-                    suffix: self.suffix,
-                    font: self.font,
-                    dim_line_color: self.dim_line_color,
-                    dim_line_weight: self.dim_line_weight,
-                    dim_line_type: self.dim_line_type,
-                    ext_color: self.ext_color,
-                    ext_weight: self.ext_weight,
-                    ext_line_type: self.ext_line_type,
-                    text_color: self.text_color,
-                },
-                level: None,
-            })),
+                    level: None,
+                }))
+            }
             "hatch" => Entity::Hatch(HatchEntity {
                 base,
                 ring: need(self.ring, "ring")?,
@@ -446,7 +494,7 @@ impl Fields {
                 attribute_places: Default::default(),
                 base,
                 block: need(self.block, "block")?,
-                p: need(self.p, "p")?,
+                p: need(place(self.p), "p")?,
                 scale: need(self.scale, "scale")?,
                 y_scale: self.y_scale,
                 rotation: need(self.rotation, "rotation")?,
@@ -460,7 +508,7 @@ impl Fields {
                 arms: Vec::new(),
                 annotative: None,
                 base,
-                pts: need(self.pts, "pts")?,
+                pts: need(places(self.pts), "pts")?,
                 text: self.text,
                 height: need(self.height, "height")?,
                 rotation: need(self.rotation, "rotation")?,
@@ -481,7 +529,7 @@ impl Fields {
                 formulas: Vec::new(),
                 fields: Vec::new(),
                 base,
-                p: need(self.p, "p")?,
+                p: need(place(self.p), "p")?,
                 rotation: need(self.rotation, "rotation")?,
                 height: need(self.height, "height")?,
                 rows: need(self.rows, "rows")?,

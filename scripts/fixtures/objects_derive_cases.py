@@ -24,6 +24,8 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 import mixed_dimensions_cases as mixed  # noqa: E402  (a region of lines with Zs and without: docs/adr/9407 §4)
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "fixtures/commands/v1"
@@ -267,7 +269,7 @@ def build():
 
 
 def main():
-    text = json.dumps(build(), ensure_ascii=False, indent=2) + "\n"
+    text = json.dumps(xyz_wire.wire(build()), ensure_ascii=False, indent=2) + "\n"
     if "--check" in sys.argv:
         if not FILE.exists() or FILE.read_text(encoding="utf-8") != text:
             print("cad.objects.derive durumları güncel değil; betiği --check'siz çalıştırın.")

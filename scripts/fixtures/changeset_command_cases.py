@@ -25,6 +25,8 @@ import sys
 # The fixture's own placeholders begin with “$” (`$current`, `$uidOf:3`); a change set's reference to a step is
 # written “$$ad”, the text “$ad” itself (fixtures/commands/README.md).
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "fixtures/commands/v1/cad.changeset.apply.json"
@@ -384,7 +386,7 @@ def build() -> dict:
 
 
 def main() -> int:
-    text = json.dumps(build(), ensure_ascii=False, indent=1) + "\n"
+    text = json.dumps(xyz_wire.wire(build()), ensure_ascii=False, indent=1) + "\n"
     if "--check" in sys.argv:
         if not OUT.exists() or OUT.read_text("utf-8") != text:
             print(f"{OUT.relative_to(ROOT)} güncel değil: betiği --check olmadan çalıştırın.")

@@ -49,7 +49,7 @@ class AsbuiltNearest(unittest.TestCase):
             self.assertAlmostEqual(p.nearest, p.surface / K, places=9, msg=p.name)
             # The point less its nearest place, along the normal, as long as the distance.
             point = self.doc.entity(p.uid).entity.to_json()
-            v = (point["p"]["x"] - q[0], point["p"]["y"] - q[1], point["z"] - q[2])
+            v = (point["p"]["x"] - q[0], point["p"]["y"] - q[1], point["p"]["z"] - q[2])
             self.assertAlmostEqual(math.hypot(*v), abs(p.nearest), places=9, msg=p.name)
             self.assertAlmostEqual(v[0] * 1.0 + v[2] * 0.02, 0.0, places=9, msg=p.name)
             self.assertAlmostEqual(v[1] * 1.0 + v[2] * 0.01, 0.0, places=9, msg=p.name)

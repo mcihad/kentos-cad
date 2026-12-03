@@ -27,6 +27,8 @@ sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts" / "fixtures"))
 from topology_cases import clean  # noqa: E402  (the independent reference of docs/adr/0148)
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 OUT = ROOT / "fixtures" / "commands" / "v1" / "cad.topology.clean.json"
 X0, Y0 = 487000.0, 4420000.0
@@ -341,7 +343,7 @@ def main():
            "note": "ADR 1262. Bağımsız başvuru scripts/fixtures/topology_clean_cases.py: temizlik ADR 0148'in bağımsız "
                    "başvurusuyla (topology_cases.py), rapor elle; KentOS kodu yok.",
            "setup": setup(), "cases": cases()}
-    text = json.dumps(doc, ensure_ascii=False, indent=1) + "\n"
+    text = json.dumps(xyz_wire.wire(doc), ensure_ascii=False, indent=1) + "\n"
     if "--check" in sys.argv[1:]:
         ok_ = OUT.exists() and OUT.read_text("utf-8") == text
         print("Topolojik temizlik ortak durumları güncel." if ok_ else f"{OUT.relative_to(ROOT)} güncel değil.")

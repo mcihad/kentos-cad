@@ -675,9 +675,10 @@ pub(crate) fn draw(
     Ok(out)
 }
 
-/// The digest of what an elevation draws: its objects by role, without their ids.
+/// The digest of what an elevation draws: its objects by role, without their ids; their Zs beside their places, as
+/// before they were in the points (docs/adr/9407 decision 16), so a digest kept stays as it was.
 pub fn digest(items: &[(String, Entity)]) -> String {
-    let text = serde_json::to_string(items).unwrap_or_default();
+    let text = kentos_commands::zs_beside(|| serde_json::to_string(items)).unwrap_or_default();
     let mut h = Sha256::new();
     h.update(text.as_bytes());
     h.finalize().iter().map(|b| format!("{b:02x}")).collect()

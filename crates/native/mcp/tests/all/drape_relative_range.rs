@@ -44,7 +44,9 @@ fn drape_over_and_within_a_range_over_mcp() {
         "drawing.entity",
         json!({"drawing": drawing, "uid": uid(5)}),
     );
-    let z = point["structuredContent"]["entity"]["z"].as_f64().unwrap();
+    let z = point["structuredContent"]["entity"]["p"]["z"]
+        .as_f64()
+        .unwrap();
     assert!(
         (z - (100.0 + 0.04 * 60.0 + 0.1 * 20.0 + 0.15)).abs() < 1e-9,
         "{z}"
@@ -67,7 +69,7 @@ fn drape_over_and_within_a_range_over_mcp() {
         "drawing.entity",
         json!({"drawing": drawing, "uid": uid(8)}),
     );
-    let zs = line["structuredContent"]["entity"]["zs"]
+    let zs = crate::zs_of(&line["structuredContent"]["entity"]["pts"])
         .as_array()
         .unwrap()
         .clone();
@@ -127,7 +129,7 @@ fn drape_a_range_on_a_further_parts_hole_over_mcp() {
         json!({"drawing": drawing, "uid": uid(18)}),
     );
     let e = &area["structuredContent"]["entity"];
-    let zs: Vec<Option<f64>> = e["parts"][0]["holes"][0]["zs"]
+    let zs: Vec<Option<f64>> = crate::zs_of(&e["parts"][0]["holes"][0]["pts"])
         .as_array()
         .unwrap()
         .iter()
@@ -152,7 +154,7 @@ fn drape_a_range_on_a_further_parts_hole_over_mcp() {
         }
     }
     assert!(
-        e["zs"].is_null() && e["parts"][0]["zs"].is_null(),
+        crate::zs_of(&e["pts"]).is_null() && crate::zs_of(&e["parts"][0]["pts"]).is_null(),
         "the other rings are left: {e}"
     );
 

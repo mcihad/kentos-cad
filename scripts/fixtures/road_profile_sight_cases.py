@@ -22,6 +22,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import road_profile_command_cases as cmd  # noqa: E402
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 OUT = Path(__file__).resolve().parents[2] / "fixtures/commands/v1"
 W = 2e-3
@@ -270,7 +271,7 @@ def main():
                    "kesirleriyle, çizgiye en çok yükselme 5 cm ızgarada ve altın oranla, ilk kapanan uzaklık 25 cm "
                    "yürüyüş ve ikiye bölmeyle; KentOS kodu olmadan. KentOS en çok 1 mm kısa bulur: 2 mm içinde.",
            "setup": cmd.setup(PROFILES), "cases": found}
-    text = json.dumps(doc, ensure_ascii=False, indent=1) + "\n"
+    text = json.dumps(xyz_wire.wire(doc), ensure_ascii=False, indent=1) + "\n"
     path = OUT / "road.profiles.sight.json"
     if "--check" in sys.argv:
         if not path.exists() or path.read_text() != text:

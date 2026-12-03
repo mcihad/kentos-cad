@@ -17,9 +17,8 @@
 //! Names are hashed as UTF-8 text. SHA-1 serves determinism here, not
 //! security. The same steps are computed independently, with Python's
 //! standard library, by `scripts/fixtures/v1_identity_reference.py`;
-//! `fixtures/document/v1/identity` holds its results, which the native test
-//! (`tests/identity.rs`) and the browser's
-//! reproduce.
+//! `fixtures/document/v1/identity` holds its results, which the test
+//! (`tests/all/identity.rs`) reproduces.
 
 use std::collections::HashSet;
 use std::fmt::Write as _;
@@ -260,7 +259,9 @@ fn hex(bytes: &[u8]) -> String {
 ///
 /// The declaration order of the contract's fields is part of this text:
 /// reordering them would give every v1 drawing new ids, and the fixture test
-/// fails.
+/// fails. So are the Zs as v1 wrote them, beside their places (`z`, `za`,
+/// `zb`, `zs`): the contract writes them in the points now (docs/adr/9407
+/// decision 16), the canonical text as before (`zs_beside`).
 pub fn write_canonical_v1<W: io::Write>(
     snapshot: &DocumentSnapshotV1,
     out: W,
@@ -285,7 +286,8 @@ pub fn write_canonical_v1<W: io::Write>(
 }
 
 fn write<W: io::Write>(snapshot: &DocumentSnapshotV1, out: W) -> Result<(), String> {
-    serde_json::to_writer(out, snapshot).map_err(|e| format!("Çizim yazılamadı: {e}"))
+    crate::entity::zs_beside(|| serde_json::to_writer(out, snapshot))
+        .map_err(|e| format!("Çizim yazılamadı: {e}"))
 }
 
 /// Whether every object in the opaque parts lists its keys in order.
@@ -375,7 +377,7 @@ pub fn v1_uids(snapshot: &DocumentSnapshotV1) -> Result<V1Uids, String> {
     })
 }
 
-/// `v1_uids` in text form, as the browser and the fixture take them.
+/// `v1_uids` in text form, as the fixture takes them.
 pub fn v1_identities_of(snapshot: &DocumentSnapshotV1) -> Result<V1Identities, String> {
     let ids = v1_uids(snapshot)?;
     Ok(V1Identities {

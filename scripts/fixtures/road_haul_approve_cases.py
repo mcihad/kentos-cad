@@ -22,6 +22,7 @@ import road_grades  # noqa: E402
 import road_haul_command_cases as hc  # noqa: E402
 import road_haul_plan_cases as pc  # noqa: E402
 import road_volume_command_cases as vcmd  # noqa: E402
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 OUT = Path(__file__).resolve().parents[2] / "fixtures/commands/v1"
 W = 1e-3
@@ -169,7 +170,7 @@ def main():
                    "sürümleri yazar, biten onay geçmişe gider; KentOS kodu yok. `expect.road` projenin yol ayarlarıdır.",
            "setup": hc.setup(START, VOLUMES), "cases": found}
     doc = road_grades.fixture(doc)
-    text = json.dumps(doc, ensure_ascii=False, indent=1) + "\n"
+    text = json.dumps(xyz_wire.wire(doc), ensure_ascii=False, indent=1) + "\n"
     path = OUT / "road.hauls.approve.json"
     if "--check" in sys.argv:
         if not path.exists() or path.read_text() != text:

@@ -21,6 +21,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import road_grades  # noqa: E402
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 OUT = Path(__file__).resolve().parents[2] / "fixtures/commands/v1"
 W = 1e-6
@@ -738,7 +739,7 @@ def main():
     for name, data in files.items():
         path = OUT / f"{name}.json"
         data = road_grades.fixture(data)
-        text = json.dumps(data, ensure_ascii=False, indent=1) + "\n"
+        text = json.dumps(xyz_wire.wire(data), ensure_ascii=False, indent=1) + "\n"
         if check:
             if path.read_text(encoding="utf-8") != text:
                 raise SystemExit(f"{path} güncel değil: python3 {Path(__file__).name}")

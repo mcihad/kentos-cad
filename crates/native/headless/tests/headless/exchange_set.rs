@@ -46,13 +46,14 @@ fn the_exchange_set_opens_edits_and_goes_back_with_every_loss_said() {
     let original = std::fs::read(&source).expect("reads");
     let mut s = Session::open(&source).expect("opens");
     let all = objects(&s);
-    // Z is kept on opening: nothing sets it to 0 or drops it unasked.
+    // Z is kept on opening: nothing sets it to 0 or drops it unasked. Each point carries its Z (docs/adr/9407
+    // decision 16).
     let line = all
         .iter()
-        .find(|e| e["kind"] == "line" && e["za"].is_number())
+        .find(|e| e["kind"] == "line" && e["a"]["z"].is_number())
         .expect("the elevated line");
     assert_eq!(
-        (line["za"].as_f64(), line["zb"].as_f64()),
+        (line["a"]["z"].as_f64(), line["b"]["z"].as_f64()),
         (Some(3.5), Some(4.25)),
         "{line}"
     );
@@ -60,7 +61,7 @@ fn the_exchange_set_opens_edits_and_goes_back_with_every_loss_said() {
         .iter()
         .find(|e| e["kind"] == "point")
         .expect("the point");
-    assert_eq!(point["z"].as_f64(), Some(12.0), "{point}");
+    assert_eq!(point["p"]["z"].as_f64(), Some(12.0), "{point}");
     // Analytic kinds stay analytic.
     assert!(all.iter().any(|e| e["kind"] == "ellipse"), "the ellipse");
     let nurbs = all
@@ -181,7 +182,7 @@ fn the_exchange_set_opens_edits_and_goes_back_with_every_loss_said() {
     );
 
     // 2B düzleme indir: previewed, one undo step; opening did not do it.
-    let line_uid = uid_of(&s, "line", |v| v["za"].is_number());
+    let line_uid = uid_of(&s, "line", |v| v["a"]["z"].is_number());
     let point_uid = uid_of(&s, "point", |_| true);
     let preview = call(
         &mut s,
@@ -211,7 +212,7 @@ fn the_exchange_set_opens_edits_and_goes_back_with_every_loss_said() {
     assert!(
         objects(&s)
             .iter()
-            .all(|e| e["za"].is_null() && e["z"].is_null()),
+            .all(|e| e["a"]["z"].is_null() && e["p"]["z"].is_null()),
         "flattened"
     );
     assert_eq!(s.undo().as_deref(), Some("2B düzleme indir"));
@@ -270,10 +271,10 @@ fn the_exchange_set_opens_edits_and_goes_back_with_every_loss_said() {
     }
     let line = again_objects
         .iter()
-        .find(|e| e["kind"] == "line" && e["za"].is_number())
+        .find(|e| e["kind"] == "line" && e["a"]["z"].is_number())
         .expect("z kept");
     assert_eq!(
-        (line["za"].as_f64(), line["zb"].as_f64()),
+        (line["a"]["z"].as_f64(), line["b"]["z"].as_f64()),
         (Some(3.5), Some(4.25))
     );
     assert!(replaced["output"]["report"].is_object(), "{replaced}");

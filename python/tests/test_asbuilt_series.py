@@ -33,7 +33,7 @@ DAYS = {"donem1": "2026-01-15", "donem2": "2026-04-15", "donem3": "2026-07-15"}
 
 def epoch(layer: str) -> dict[str, tuple[float, float, float]]:
     """A layer's marks by name, read from the drawing by this test."""
-    return {e["attrs"]["Ad"]: (e["p"]["x"], e["p"]["y"], e["z"]) for e in SETUP["entities"] if e["layerId"] == layer}
+    return {e["attrs"]["Ad"]: (e["p"]["x"], e["p"]["y"], e["p"]["z"]) for e in SETUP["entities"] if e["layerId"] == layer}
 
 
 class AsbuiltSeries(unittest.TestCase):

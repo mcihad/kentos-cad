@@ -72,6 +72,8 @@ import unicodedata
 from pathlib import Path
 
 from shapely.geometry import Polygon
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 sys.dont_write_bytecode = True
 
@@ -1203,7 +1205,7 @@ def main():
                    "oranı ve ağırlık merkezi shapely (GEOS) ile; KentOS kodu yok. Sınıflar KentOS'un harita-varliklari "
                    "profilinden (veri).",
            "setup": setup(), "cases": cases()}
-    text = json.dumps(doc, ensure_ascii=False, indent=1) + "\n"
+    text = json.dumps(xyz_wire.wire(doc), ensure_ascii=False, indent=1) + "\n"
     if "--check" in sys.argv[1:]:
         ok = OUT.exists() and OUT.read_text("utf-8") == text
         print("map.features.reconcile ortak durumları güncel." if ok else f"{OUT.relative_to(ROOT)} eski.")

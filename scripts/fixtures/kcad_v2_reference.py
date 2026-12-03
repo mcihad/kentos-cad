@@ -39,6 +39,8 @@ DIR = ROOT / "fixtures/kcad/v2"
 sys.dont_write_bytecode = True  # no __pycache__ in the tree
 sys.path.insert(0, str(ROOT / "tools/kcad"))
 import kcad  # noqa: E402  (the independent reader, for --check)
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import xyz_wire  # noqa: E402  (the contract's points with their Zs, docs/adr/9407 decision 16)
 
 MAGIC = b"\x89KCAD\r\n\x1a\n"
 
@@ -2129,7 +2131,10 @@ def look_rule(e, in_block):
 
 
 def entity(e, uid, index):
-    """An object; `uid` None for a block definition's object, which has no persistent id (schema 6)."""
+    """An object; `uid` None for a block definition's object, which has no persistent id (schema 6). The contract
+    writes a point's Z in the point (docs/adr/9407 decision 16); the file keeps the Zs in its own fields beside the
+    places (`zs`, `za`, `zb`, `z`), so they are taken out of the points first."""
+    e = xyz_wire.unwire(e)
     kind = e["kind"]
     if kind == "wall" and "justify" not in e:
         # A wall that does not say its justification is centred (the drawing contract's default); the file always holds it.

@@ -27,6 +27,8 @@ import copy
 import json
 import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 sys.dont_write_bytecode = True
 
@@ -427,7 +429,7 @@ def main():
            "note": "ADR 1360. Bağımsız başvuru scripts/fixtures/map_features_cases.py: kodun okunuşu, dizilerin "
                    "birleştirilmesi ve iletiler ADR'den elle; profil catalog/v1/profiles/harita-varliklari.json; KentOS kodu yok.",
            "setup": setup(), "cases": cases()}
-    text = json.dumps(doc, ensure_ascii=False, indent=1) + "\n"
+    text = json.dumps(xyz_wire.wire(doc), ensure_ascii=False, indent=1) + "\n"
     if "--check" in sys.argv[1:]:
         if not OUT.exists() or OUT.read_text("utf-8") != text:
             print(f"{OUT.relative_to(ROOT)} güncel değil; betiği --check olmadan çalıştırıp farkı okuyun.")

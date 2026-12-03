@@ -131468,26 +131468,12 @@
           "x-unit": "measure"
         },
         "pts": {
+          "description": "Its vertices, each with its elevation when the part has any (`null` for a vertex without one).",
           "items": {
-            "$ref": "#/$defs/Vec2"
+            "$ref": "#/$defs/Coord"
           },
           "type": "array",
           "x-unit": "length"
-        },
-        "zs": {
-          "description": "Each vertex's elevation, as the area's own `zs` (docs/adr/0142).",
-          "items": {
-            "format": "double",
-            "type": [
-              "number",
-              "null"
-            ]
-          },
-          "type": [
-            "array",
-            "null"
-          ],
-          "x-unit": "elevation"
         }
       },
       "required": [
@@ -143164,6 +143150,33 @@
         }
       ]
     },
+    "Coord": {
+      "description": "A point as the contract writes it: x east (Y, sağa), y north (X, yukarı), z up, in the project's units (m).",
+      "properties": {
+        "x": {
+          "format": "double",
+          "type": "number"
+        },
+        "y": {
+          "format": "double",
+          "type": "number"
+        },
+        "z": {
+          "description": "The elevation (Z), m. Absent: its list of points has no Zs. Null: this point has none while its list's others\nhave (data written before docs/adr/9407, §6); in a geometry an edit writes, none on purpose.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ],
+          "x-unit": "elevation"
+        }
+      },
+      "required": [
+        "x",
+        "y"
+      ],
+      "type": "object"
+    },
     "CornerNamed": {
       "description": "Where a corner's name came from: the point standing on it, or a new number.",
       "enum": [
@@ -149231,10 +149244,10 @@
       ]
     },
     "DimensionEntity": {
-      "description": "Fields every object has. `id` is the object's local id inside a v1 file.\nv1 keeps no persistent id: it is derived from the file's content when the\nfile is opened (`identity`, docs/adr/0014); the server's is a UUID in\nPostgreSQL (`feature.id`).",
+      "description": "A dimension (docs/adr/0147). Its two points' elevations are in its points on the wire, one list: both have a `z`\nwhen one has; `c` has none.",
       "properties": {
         "a": {
-          "$ref": "#/$defs/Vec2",
+          "$ref": "#/$defs/Coord",
           "x-unit": "length"
         },
         "angle": {
@@ -149292,7 +149305,7 @@
           "type": "object"
         },
         "b": {
-          "$ref": "#/$defs/Vec2",
+          "$ref": "#/$defs/Coord",
           "x-unit": "length"
         },
         "background": {
@@ -149472,7 +149485,7 @@
               "type": "null"
             }
           ],
-          "description": "A Kot's level (docs/adr/0721 §2): `za` is the level's elevation plus its offset, written again when the\nlevel's elevation changes; absent: its own `za`. An elevation mark's only."
+          "description": "A Kot's level (docs/adr/0721 §2): `a`'s elevation (its `z`) is the level's elevation plus its offset, written\nagain when the level's elevation changes; absent: its own. An elevation mark's only."
         },
         "linePattern": {
           "description": "Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:\n`line_type`.",
@@ -149688,23 +149701,6 @@
             }
           ],
           "description": "An area's mask: it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
-        },
-        "za": {
-          "description": "Slope: the two points' elevations, metres (docs/adr/0147).",
-          "format": "double",
-          "type": [
-            "number",
-            "null"
-          ],
-          "x-unit": "elevation"
-        },
-        "zb": {
-          "format": "double",
-          "type": [
-            "number",
-            "null"
-          ],
-          "x-unit": "elevation"
         }
       },
       "required": [
@@ -154926,13 +154922,14 @@
       "description": "A drawing object's geometry alone: its kind and the fields that place and\nshape it, without the fields every object has (layer, colour, attributes,\nlabel, symbol). Coordinates are x east (Y), y north (X), in the project's\nunits (m), float64; angles in radians unless said otherwise.",
       "oneOf": [
         {
+          "description": "A point; its elevation and a multi-point's other points' are in the points, one list (docs/adr/9407 §5).",
           "properties": {
             "kind": {
               "const": "point",
               "type": "string"
             },
             "p": {
-              "$ref": "#/$defs/Vec2",
+              "$ref": "#/$defs/Coord",
               "x-unit": "length"
             },
             "parts": {
@@ -154944,14 +154941,6 @@
                 "array",
                 "null"
               ]
-            },
-            "z": {
-              "format": "double",
-              "type": [
-                "number",
-                "null"
-              ],
-              "x-unit": "elevation"
             }
           },
           "required": [
@@ -154961,13 +154950,14 @@
           "type": "object"
         },
         {
+          "description": "A line. Its ends' elevations (Z) are in its two points, one list (docs/adr/9407 §5): a `z` on both, `null` for\none without, both `null` none; no `z`: the line is in plan, but an edit that moves an object's own ends keeps\neach one's (docs/adr/9407 decision 11).",
           "properties": {
             "a": {
-              "$ref": "#/$defs/Vec2",
+              "$ref": "#/$defs/Coord",
               "x-unit": "length"
             },
             "b": {
-              "$ref": "#/$defs/Vec2",
+              "$ref": "#/$defs/Coord",
               "x-unit": "length"
             },
             "kind": {
@@ -154988,21 +154978,6 @@
                 "null"
               ],
               "x-unit": "measure"
-            },
-            "zs": {
-              "description": "The ends' elevations (Z) as written (docs/adr/0142): `null` for one without; all `null`: none. Absent: the\nline is in plan, but an edit that moves an object's own ends keeps each one's (docs/adr/9407 decision 11).",
-              "items": {
-                "format": "double",
-                "type": [
-                  "number",
-                  "null"
-                ]
-              },
-              "type": [
-                "array",
-                "null"
-              ],
-              "x-unit": "elevation"
             }
           },
           "required": [
@@ -155060,8 +155035,9 @@
               ]
             },
             "pts": {
+              "description": "The vertices with their elevations (Z) as written (docs/adr/0142, 9407 §5): a `z` on each, `null` for one\nwithout, all `null` none; a part's come with it. No `z` anywhere: the path is in plan, but an edit that\nmoves an object's own vertices keeps each one's (docs/adr/9407 decision 11).",
               "items": {
-                "$ref": "#/$defs/Vec2"
+                "$ref": "#/$defs/Coord"
               },
               "type": "array",
               "x-unit": "length"
@@ -155082,21 +155058,6 @@
                 "null"
               ],
               "x-unit": "length"
-            },
-            "zs": {
-              "description": "The vertices' elevations (Z) as written (docs/adr/0142): as many as the vertices, `null` for one without;\nall `null`: none; a part's come with it (`AreaPart.zs`). Absent everywhere: the path is in plan, but an edit\nthat moves an object's own vertices keeps each one's (docs/adr/9407 decision 11).",
-              "items": {
-                "format": "double",
-                "type": [
-                  "number",
-                  "null"
-                ]
-              },
-              "type": [
-                "array",
-                "null"
-              ],
-              "x-unit": "elevation"
             }
           },
           "required": [
@@ -155143,26 +155104,12 @@
               ]
             },
             "pts": {
+              "description": "The vertices with their elevations (Z) as written (docs/adr/0142, 9407 §5): a `z` on each, `null` for one\nwithout, all `null` none; the holes' and parts' come with them, each its own list. No `z` anywhere: the\narea is in plan, but an edit that moves an object's own vertices keeps each one's (docs/adr/9407 decision\n11).",
               "items": {
-                "$ref": "#/$defs/Vec2"
+                "$ref": "#/$defs/Coord"
               },
               "type": "array",
               "x-unit": "length"
-            },
-            "zs": {
-              "description": "The vertices' elevations (Z) as written (docs/adr/0142): as many as the vertices, `null` for one without;\nall `null`: none. The holes' and parts' come with them (`RingGeometry.zs`, `AreaPart.zs`). Absent\neverywhere: the area is in plan, but an edit that moves an object's own vertices keeps each one's\n(docs/adr/9407 decision 11).",
-              "items": {
-                "format": "double",
-                "type": [
-                  "number",
-                  "null"
-                ]
-              },
-              "type": [
-                "array",
-                "null"
-              ],
-              "x-unit": "elevation"
             }
           },
           "required": [
@@ -155596,10 +155543,10 @@
           "type": "object"
         },
         {
-          "description": "A dimension from `a` to `b` (an angular one's vertex is `c`), its line\n`offset` metres away, its text `height` metres high; `text` replaces\nthe measured value, `angle` is a linear one's measured direction in\ndegrees counter-clockwise from east (0 = ΔY, 90 = ΔX). What the fields\nmean for the styles of docs/adr/0147 (an ordinate's `angle`, an arc\nlength's and a jogged one's `c`, a slope's `za` and `zb`) is that ADR's\ntable.",
+          "description": "A dimension from `a` to `b` (an angular one's vertex is `c`), its line\n`offset` metres away, its text `height` metres high; `text` replaces\nthe measured value, `angle` is a linear one's measured direction in\ndegrees counter-clockwise from east (0 = ΔY, 90 = ΔX). What the fields\nmean for the styles of docs/adr/0147 (an ordinate's `angle`, an arc\nlength's and a jogged one's `c`, a slope's elevations) is that ADR's\ntable. Its two points' elevations are in its points, one list (docs/adr/9407 §5).",
           "properties": {
             "a": {
-              "$ref": "#/$defs/Vec2",
+              "$ref": "#/$defs/Coord",
               "x-unit": "length"
             },
             "angle": {
@@ -155642,7 +155589,7 @@
               "x-unit": "1"
             },
             "b": {
-              "$ref": "#/$defs/Vec2",
+              "$ref": "#/$defs/Coord",
               "x-unit": "length"
             },
             "breaks": {
@@ -155900,23 +155847,6 @@
                 }
               ],
               "description": "The unit lengths and coordinates are written in; absent: the project's."
-            },
-            "za": {
-              "description": "A slope's two elevations, metres (docs/adr/0147).",
-              "format": "double",
-              "type": [
-                "number",
-                "null"
-              ],
-              "x-unit": "elevation"
-            },
-            "zb": {
-              "format": "double",
-              "type": [
-                "number",
-                "null"
-              ],
-              "x-unit": "elevation"
             }
           },
           "required": [
@@ -173797,10 +173727,10 @@
       "type": "string"
     },
     "LineEntity": {
-      "description": "Fields every object has. `id` is the object's local id inside a v1 file.\nv1 keeps no persistent id: it is derived from the file's content when the\nfile is opened (`identity`, docs/adr/0014); the server's is a UUID in\nPostgreSQL (`feature.id`).",
+      "description": "A line. Its ends' elevations are in its two points on the wire, one list: both have a `z` when one has.",
       "properties": {
         "a": {
-          "$ref": "#/$defs/Vec2",
+          "$ref": "#/$defs/Coord",
           "x-unit": "length"
         },
         "attachments": {
@@ -173818,7 +173748,7 @@
           "type": "object"
         },
         "b": {
-          "$ref": "#/$defs/Vec2",
+          "$ref": "#/$defs/Coord",
           "x-unit": "length"
         },
         "background": {
@@ -173979,24 +173909,6 @@
             }
           ],
           "description": "An area's mask: it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
-        },
-        "za": {
-          "description": "The start's elevation, m; absent = none (docs/adr/0142).",
-          "format": "double",
-          "type": [
-            "number",
-            "null"
-          ],
-          "x-unit": "elevation"
-        },
-        "zb": {
-          "description": "The end's elevation, m; absent = none.",
-          "format": "double",
-          "type": [
-            "number",
-            "null"
-          ],
-          "x-unit": "elevation"
         }
       },
       "required": [
@@ -197107,7 +197019,7 @@
       "type": "object"
     },
     "PathEntity": {
-      "description": "Polyline or polygon: vertices, DXF bulges (tan(θ/4), CCW positive) and, for polygons, holes.",
+      "description": "Polyline or polygon: vertices, DXF bulges (tan(θ/4), CCW positive) and, for polygons, holes. Its vertices'\nelevations are in its points on the wire, each path (a hole, a part) its own list.",
       "properties": {
         "attachments": {
           "description": "The photos and documents it carries, in their order (docs/adr/0225\n§1); none on a block's objects.",
@@ -197263,8 +197175,9 @@
           ]
         },
         "pts": {
+          "description": "Its vertices, each with its elevation when the path has any (`null` for a vertex without one).",
           "items": {
-            "$ref": "#/$defs/Vec2"
+            "$ref": "#/$defs/Coord"
           },
           "type": "array",
           "x-unit": "length"
@@ -197347,21 +197260,6 @@
             }
           ],
           "description": "An area's mask: it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
-        },
-        "zs": {
-          "description": "Each vertex's elevation, m, as many as `pts`; `null` for a vertex\nwithout one (not 0); absent when no vertex has one (docs/adr/0142).",
-          "items": {
-            "format": "double",
-            "type": [
-              "number",
-              "null"
-            ]
-          },
-          "type": [
-            "array",
-            "null"
-          ],
-          "x-unit": "elevation"
         }
       },
       "required": [
@@ -201175,7 +201073,7 @@
       ]
     },
     "PointEntity": {
-      "description": "Fields every object has. `id` is the object's local id inside a v1 file.\nv1 keeps no persistent id: it is derived from the file's content when the\nfile is opened (`identity`, docs/adr/0014); the server's is a UUID in\nPostgreSQL (`feature.id`).",
+      "description": "A point, or a multi-point object (docs/adr/0174). Its elevations are in its points on the wire (`Coord`,\ndocs/adr/9407 §5): its place's and a multi-point's other points', one list.",
       "properties": {
         "attachments": {
           "description": "The photos and documents it carries, in their order (docs/adr/0225\n§1); none on a block's objects.",
@@ -201282,7 +201180,8 @@
           "x-unit": "count"
         },
         "p": {
-          "$ref": "#/$defs/Vec2",
+          "$ref": "#/$defs/Coord",
+          "description": "Its place and its elevation; a multi-point's points are one list: every one has a `z` when one has.",
           "x-unit": "length"
         },
         "parts": {
@@ -201345,14 +201244,6 @@
             }
           ],
           "description": "An area's mask: it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
-        },
-        "z": {
-          "format": "double",
-          "type": [
-            "number",
-            "null"
-          ],
-          "x-unit": "elevation"
         }
       },
       "required": [
@@ -201430,16 +201321,8 @@
       "description": "A point of a multi-point object past its first (docs/adr/0174): its\nplace and elevation, as the point's own fields hold the first's.",
       "properties": {
         "p": {
-          "$ref": "#/$defs/Vec2",
+          "$ref": "#/$defs/Coord",
           "x-unit": "length"
-        },
-        "z": {
-          "format": "double",
-          "type": [
-            "number",
-            "null"
-          ],
-          "x-unit": "elevation"
         }
       },
       "required": [
@@ -211930,7 +211813,7 @@
       "type": "object"
     },
     "RingGeometry": {
-      "description": "A closed ring in vertex + bulge form (a polygon hole).",
+      "description": "A closed ring in vertex + bulge form (a polygon hole). Its vertices' elevations are in its points on the wire.",
       "properties": {
         "bulges": {
           "items": {
@@ -211944,26 +211827,12 @@
           "x-unit": "1"
         },
         "pts": {
+          "description": "Its vertices, each with its elevation when the ring has any (`null` for a vertex without one).",
           "items": {
-            "$ref": "#/$defs/Vec2"
+            "$ref": "#/$defs/Coord"
           },
           "type": "array",
           "x-unit": "length"
-        },
-        "zs": {
-          "description": "Each vertex's elevation, m, as many as `pts`; `null` for a vertex\nwithout one (not 0); absent when no vertex has one (docs/adr/0142).",
-          "items": {
-            "format": "double",
-            "type": [
-              "number",
-              "null"
-            ]
-          },
-          "type": [
-            "array",
-            "null"
-          ],
-          "x-unit": "elevation"
         }
       },
       "required": [

@@ -31,6 +31,8 @@ from pathlib import Path
 
 import laspy
 import numpy as np
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "fixtures/commands/v1"
@@ -759,7 +761,7 @@ def main():
         print(LAS_TM36)
         return
     doc = document()
-    text = json.dumps(doc, ensure_ascii=False, indent=1) + "\n"
+    text = json.dumps(xyz_wire.wire(doc), ensure_ascii=False, indent=1) + "\n"
     path = OUT / "road.terrains.cloud.json"
     if "--check" in sys.argv:
         if path.read_text() != text:

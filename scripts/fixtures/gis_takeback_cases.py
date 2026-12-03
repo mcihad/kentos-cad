@@ -33,6 +33,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import cad_gis_derivation_cases as cg  # noqa: E402
 import gis_derivation_drawing as dd  # noqa: E402
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 ROOT = Path(__file__).resolve().parents[2]
 DIR = ROOT / "fixtures/gis-derivation/v1"
@@ -161,7 +162,7 @@ def make_formats():
             f["properties"]["ad"] = "E-200"
         if u == uid("Yol", 3):
             f["geometry"]["coordinates"] = [[x + 0.5, y, *z] for x, y, *z in f["geometry"]["coordinates"]]
-    (DIR / "ada-yol-geri.geojson").write_text(json.dumps(fc, ensure_ascii=False))
+    (DIR / "ada-yol-geri.geojson").write_text(json.dumps(xyz_wire.wire(fc), ensure_ascii=False))
     # The architectural GeoPackage: the wall's state, width and place; the dimension's note and value; the space's name.
     shutil.copyfile(DIR / "mimari.gpkg", MIMARI_EDITED)
     ds = o.Open(str(MIMARI_EDITED), 1)
@@ -360,7 +361,8 @@ def takeback_cases():
                           "bulges": None}}))]))
     c.append(case("GIS'te boşaltılan değer kaynağın özniteliğini siler; yaylı parselin geometrisi değişmez", [
         take([row("Parsel", 1)], done(output([taken("Parsel", 1, ["parsel_no"])], 1)),
-             wrote({"1": {"attrs": {"ada": "101"}, "pts": p1["pts"], "bulges": p1["bulges"], "holes": p1["holes"]}}))]))
+             wrote({"1": {"attrs": {"ada": "101"}, "pts": p1["pts"], "zs": p1["zs"], "bulges": p1["bulges"],
+                          "holes": p1["holes"]}}))]))
     c.append(case("zorunlu alan GIS'te boşaltılmışsa geri alınmaz", [
         fields_step({"parsel_no": {"required": True}}),
         refused("attribute_required", "rows.0.attrs.parsel_no",
@@ -998,7 +1000,7 @@ def main():
         check_written()
         return
     check_file()
-    out = {p: json.dumps(v, ensure_ascii=False, indent=1) + "\n" for p, v in files().items()}
+    out = {p: json.dumps(xyz_wire.wire(v), ensure_ascii=False, indent=1) + "\n" for p, v in files().items()}
     if "--check" in sys.argv:
         for p, text in out.items():
             if not p.exists() or p.read_text() != text:

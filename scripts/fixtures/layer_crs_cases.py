@@ -31,6 +31,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import crs_area_test as AT  # noqa: E402
 import crs_chain_rules as rules  # noqa: E402
 import crs_transform_cases as ct  # noqa: E402
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "fixtures/commands/v1"
@@ -544,7 +545,7 @@ def main():
     }
     bad = False
     for name, data in files.items():
-        text = json.dumps(data, ensure_ascii=False, indent=1) + "\n"
+        text = json.dumps(xyz_wire.wire(data), ensure_ascii=False, indent=1) + "\n"
         path = OUT / name
         if "--check" in sys.argv:
             if path.read_text() != text:

@@ -26,6 +26,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import asbuilt_cases as ab  # noqa: E402
 import asbuilt_series_cases as sc  # noqa: E402
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 OUT = Path(__file__).resolve().parents[2] / "fixtures" / "commands" / "v1" / "cad.asbuilt.review.json"
 STEP = "İzleme incelemesi"
@@ -276,7 +277,7 @@ def main():
                    "asbuilt_series_cases.py'nin (elle); işin kaydı, noktaların son hareketi ve durumu, okunan "
                    "noktaların SHA-256 özeti ve güncellik betikte; KentOS kodu yok.",
            "setup": setup(), "cases": cases()}
-    text = json.dumps(doc, ensure_ascii=False, indent=1) + "\n"
+    text = json.dumps(xyz_wire.wire(doc), ensure_ascii=False, indent=1) + "\n"
     if "--check" in sys.argv[1:]:
         good = OUT.exists() and OUT.read_text("utf-8") == text
         print("İzleme incelemesi ortak durumları güncel." if good else f"{OUT.name} güncel değil.")

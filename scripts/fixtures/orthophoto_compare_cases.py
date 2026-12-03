@@ -60,6 +60,8 @@ import math
 import struct
 import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[2]
@@ -1216,7 +1218,7 @@ def main():
                    "ADR 4060: dönük birinci görüntü ızgaranın kendisidir. ADR 4460: iki görüntünün dikiş çokgenlerinin "
                    "ortak sınırı boyunca ölçüm.",
            "setup": BASE, "cases": cases()}
-    text = json.dumps(doc, ensure_ascii=False, indent=1) + "\n"
+    text = json.dumps(xyz_wire.wire(doc), ensure_ascii=False, indent=1) + "\n"
     files = {name: geotiff(ROWS[name], IMAGES[name][0]) for name in IMAGES}
     files.update({name: geotiff(ROWS[name], (t[0], t[3]), pixel=t[1], affine=t) for name, (t, _, _) in RESAMPLED.items()})
     if "--check" in sys.argv[1:]:

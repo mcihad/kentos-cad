@@ -21,6 +21,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts/fixtures"))
 import raster_ops_processing_cases as rop  # noqa: E402  (its GeoTIFF writer, layer ids, thousands)
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 DIR = ROOT / "fixtures/processing/v1"
 RASTERS = DIR / "raster-vector"
@@ -396,8 +398,8 @@ def main():
             if affine != r["affine"] or len(got) != len(want) or any(
                     not ((math.isnan(a) and math.isnan(b)) or a == b) for a, b in zip(got, want)):
                 problems.append(f"{path.name} başvurunun girdisi değil")
-    texts = {DRAWING: json.dumps(drawing(), ensure_ascii=False, indent=1) + "\n",
-             CASES: json.dumps(build(), ensure_ascii=False, indent=1) + "\n"}
+    texts = {DRAWING: json.dumps(xyz_wire.wire(drawing()), ensure_ascii=False, indent=1) + "\n",
+             CASES: json.dumps(xyz_wire.wire(build()), ensure_ascii=False, indent=1) + "\n"}
     for path, text in texts.items():
         if check:
             if not path.exists() or path.read_text("utf-8") != text:

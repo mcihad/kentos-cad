@@ -128,6 +128,23 @@ fn a_byte_order_mark_changes_nothing() {
     );
 }
 
+/// The Zs in the points (docs/adr/9407 §5) change no v1 drawing's canonical text: its point's elevation written in its
+/// place gives the ids it had.
+#[test]
+fn a_point_with_its_z_in_its_place_keeps_its_ids() {
+    let mut v: serde_json::Value = serde_json::from_str(&read("sample.compact.kcad")).unwrap();
+    let point = &mut v["entities"][0];
+    let z = point
+        .as_object_mut()
+        .and_then(|p| p.remove("z"))
+        .expect("the point's elevation");
+    point["p"]["z"] = z;
+    assert_eq!(
+        v1_identities(&v.to_string()).expect("readable"),
+        expected().cases[0].identities()
+    );
+}
+
 #[test]
 fn local_ids_must_be_unique_and_positive() {
     let mut v: serde_json::Value = serde_json::from_str(&read("sample.compact.kcad")).unwrap();

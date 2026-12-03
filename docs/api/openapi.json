@@ -1770,26 +1770,12 @@
             "x-unit": "measure"
           },
           "pts": {
+            "description": "Its vertices, each with its elevation when the part has any (`null` for a vertex without one).",
             "items": {
-              "$ref": "#/components/schemas/Vec2"
+              "$ref": "#/components/schemas/Coord"
             },
             "type": "array",
             "x-unit": "length"
-          },
-          "zs": {
-            "description": "Each vertex's elevation, as the area's own `zs` (docs/adr/0142).",
-            "items": {
-              "format": "double",
-              "type": [
-                "number",
-                "null"
-              ]
-            },
-            "type": [
-              "array",
-              "null"
-            ],
-            "x-unit": "elevation"
           }
         },
         "required": [
@@ -6205,6 +6191,33 @@
         ],
         "type": "string"
       },
+      "Coord": {
+        "description": "A point as the contract writes it: x east (Y, sağa), y north (X, yukarı), z up, in the project's units (m).",
+        "properties": {
+          "x": {
+            "format": "double",
+            "type": "number"
+          },
+          "y": {
+            "format": "double",
+            "type": "number"
+          },
+          "z": {
+            "description": "The elevation (Z), m. Absent: its list of points has no Zs. Null: this point has none while its list's others\nhave (data written before docs/adr/9407, §6); in a geometry an edit writes, none on purpose.",
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ],
+            "x-unit": "elevation"
+          }
+        },
+        "required": [
+          "x",
+          "y"
+        ],
+        "type": "object"
+      },
       "CorrelationBlock": {
         "additionalProperties": false,
         "description": "The correlations between two baselines of a session, X, Y, Z by X, Y, Z, row by row.",
@@ -7789,10 +7802,10 @@
         "type": "object"
       },
       "DimensionEntity": {
-        "description": "Fields every object has. `id` is the object's local id inside a v1 file.\nv1 keeps no persistent id: it is derived from the file's content when the\nfile is opened (`identity`, docs/adr/0014); the server's is a UUID in\nPostgreSQL (`feature.id`).",
+        "description": "A dimension (docs/adr/0147). Its two points' elevations are in its points on the wire, one list: both have a `z`\nwhen one has; `c` has none.",
         "properties": {
           "a": {
-            "$ref": "#/components/schemas/Vec2",
+            "$ref": "#/components/schemas/Coord",
             "x-unit": "length"
           },
           "angle": {
@@ -7850,7 +7863,7 @@
             "type": "object"
           },
           "b": {
-            "$ref": "#/components/schemas/Vec2",
+            "$ref": "#/components/schemas/Coord",
             "x-unit": "length"
           },
           "background": {
@@ -8030,7 +8043,7 @@
                 "type": "null"
               }
             ],
-            "description": "A Kot's level (docs/adr/0721 §2): `za` is the level's elevation plus its offset, written again when the\nlevel's elevation changes; absent: its own `za`. An elevation mark's only."
+            "description": "A Kot's level (docs/adr/0721 §2): `a`'s elevation (its `z`) is the level's elevation plus its offset, written\nagain when the level's elevation changes; absent: its own. An elevation mark's only."
           },
           "linePattern": {
             "description": "Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:\n`line_type`.",
@@ -8246,23 +8259,6 @@
               }
             ],
             "description": "An area's mask: it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
-          },
-          "za": {
-            "description": "Slope: the two points' elevations, metres (docs/adr/0147).",
-            "format": "double",
-            "type": [
-              "number",
-              "null"
-            ],
-            "x-unit": "elevation"
-          },
-          "zb": {
-            "format": "double",
-            "type": [
-              "number",
-              "null"
-            ],
-            "x-unit": "elevation"
           }
         },
         "required": [
@@ -20104,10 +20100,10 @@
         ]
       },
       "LineEntity": {
-        "description": "Fields every object has. `id` is the object's local id inside a v1 file.\nv1 keeps no persistent id: it is derived from the file's content when the\nfile is opened (`identity`, docs/adr/0014); the server's is a UUID in\nPostgreSQL (`feature.id`).",
+        "description": "A line. Its ends' elevations are in its two points on the wire, one list: both have a `z` when one has.",
         "properties": {
           "a": {
-            "$ref": "#/components/schemas/Vec2",
+            "$ref": "#/components/schemas/Coord",
             "x-unit": "length"
           },
           "attachments": {
@@ -20125,7 +20121,7 @@
             "type": "object"
           },
           "b": {
-            "$ref": "#/components/schemas/Vec2",
+            "$ref": "#/components/schemas/Coord",
             "x-unit": "length"
           },
           "background": {
@@ -20286,24 +20282,6 @@
               }
             ],
             "description": "An area's mask: it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
-          },
-          "za": {
-            "description": "The start's elevation, m; absent = none (docs/adr/0142).",
-            "format": "double",
-            "type": [
-              "number",
-              "null"
-            ],
-            "x-unit": "elevation"
-          },
-          "zb": {
-            "description": "The end's elevation, m; absent = none.",
-            "format": "double",
-            "type": [
-              "number",
-              "null"
-            ],
-            "x-unit": "elevation"
           }
         },
         "required": [
@@ -24133,7 +24111,7 @@
         "type": "object"
       },
       "PathEntity": {
-        "description": "Polyline or polygon: vertices, DXF bulges (tan(θ/4), CCW positive) and, for polygons, holes.",
+        "description": "Polyline or polygon: vertices, DXF bulges (tan(θ/4), CCW positive) and, for polygons, holes. Its vertices'\nelevations are in its points on the wire, each path (a hole, a part) its own list.",
         "properties": {
           "attachments": {
             "description": "The photos and documents it carries, in their order (docs/adr/0225\n§1); none on a block's objects.",
@@ -24289,8 +24267,9 @@
             ]
           },
           "pts": {
+            "description": "Its vertices, each with its elevation when the path has any (`null` for a vertex without one).",
             "items": {
-              "$ref": "#/components/schemas/Vec2"
+              "$ref": "#/components/schemas/Coord"
             },
             "type": "array",
             "x-unit": "length"
@@ -24373,21 +24352,6 @@
               }
             ],
             "description": "An area's mask: it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
-          },
-          "zs": {
-            "description": "Each vertex's elevation, m, as many as `pts`; `null` for a vertex\nwithout one (not 0); absent when no vertex has one (docs/adr/0142).",
-            "items": {
-              "format": "double",
-              "type": [
-                "number",
-                "null"
-              ]
-            },
-            "type": [
-              "array",
-              "null"
-            ],
-            "x-unit": "elevation"
           }
         },
         "required": [
@@ -25958,7 +25922,7 @@
         "type": "object"
       },
       "PointEntity": {
-        "description": "Fields every object has. `id` is the object's local id inside a v1 file.\nv1 keeps no persistent id: it is derived from the file's content when the\nfile is opened (`identity`, docs/adr/0014); the server's is a UUID in\nPostgreSQL (`feature.id`).",
+        "description": "A point, or a multi-point object (docs/adr/0174). Its elevations are in its points on the wire (`Coord`,\ndocs/adr/9407 §5): its place's and a multi-point's other points', one list.",
         "properties": {
           "attachments": {
             "description": "The photos and documents it carries, in their order (docs/adr/0225\n§1); none on a block's objects.",
@@ -26065,7 +26029,8 @@
             "x-unit": "count"
           },
           "p": {
-            "$ref": "#/components/schemas/Vec2",
+            "$ref": "#/components/schemas/Coord",
+            "description": "Its place and its elevation; a multi-point's points are one list: every one has a `z` when one has.",
             "x-unit": "length"
           },
           "parts": {
@@ -26128,14 +26093,6 @@
               }
             ],
             "description": "An area's mask: it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
-          },
-          "z": {
-            "format": "double",
-            "type": [
-              "number",
-              "null"
-            ],
-            "x-unit": "elevation"
           }
         },
         "required": [
@@ -26165,16 +26122,8 @@
         "description": "A point of a multi-point object past its first (docs/adr/0174): its\nplace and elevation, as the point's own fields hold the first's.",
         "properties": {
           "p": {
-            "$ref": "#/components/schemas/Vec2",
+            "$ref": "#/components/schemas/Coord",
             "x-unit": "length"
-          },
-          "z": {
-            "format": "double",
-            "type": [
-              "number",
-              "null"
-            ],
-            "x-unit": "elevation"
           }
         },
         "required": [
@@ -28403,6 +28352,15 @@
               "$ref": "#/components/schemas/WallStyleDef"
             },
             "type": "array"
+          },
+          "workingElevation": {
+            "description": "The project's working elevation (Çalışma kotu, docs/adr/9407 §4): the Z a vertex without one takes when a\ncommand joins it with vertices that have one and is told to (`mixedDimensions: work`); absent: 0. In the\ndrawing's unit (the `.kcad` extension `kentos.working-elevation`).",
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ],
+            "x-unit": "elevation"
           },
           "workspace": {
             "anyOf": [
@@ -31038,7 +30996,7 @@
         "type": "object"
       },
       "RingGeometry": {
-        "description": "A closed ring in vertex + bulge form (a polygon hole).",
+        "description": "A closed ring in vertex + bulge form (a polygon hole). Its vertices' elevations are in its points on the wire.",
         "properties": {
           "bulges": {
             "items": {
@@ -31052,26 +31010,12 @@
             "x-unit": "1"
           },
           "pts": {
+            "description": "Its vertices, each with its elevation when the ring has any (`null` for a vertex without one).",
             "items": {
-              "$ref": "#/components/schemas/Vec2"
+              "$ref": "#/components/schemas/Coord"
             },
             "type": "array",
             "x-unit": "length"
-          },
-          "zs": {
-            "description": "Each vertex's elevation, m, as many as `pts`; `null` for a vertex\nwithout one (not 0); absent when no vertex has one (docs/adr/0142).",
-            "items": {
-              "format": "double",
-              "type": [
-                "number",
-                "null"
-              ]
-            },
-            "type": [
-              "array",
-              "null"
-            ],
-            "x-unit": "elevation"
           }
         },
         "required": [

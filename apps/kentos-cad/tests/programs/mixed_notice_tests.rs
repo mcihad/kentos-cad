@@ -92,7 +92,8 @@ fn zs(app: &App, uid: &str) -> (Option<f64>, Option<f64>) {
         .slot_of(kentos_domain::Uuid::parse_str(uid).expect("an id"))
         .expect("the line");
     let e = serde_json::to_value(model.get(slot).expect("the line")).expect("json");
-    (e["za"].as_f64(), e["zb"].as_f64())
+    // The contract writes a line's Zs in its two points (docs/adr/9407 decision 16).
+    (e["a"]["z"].as_f64(), e["b"]["z"].as_f64())
 }
 
 #[test]

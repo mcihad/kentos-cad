@@ -38,7 +38,7 @@ fn a_kot_bound_to_a_level_follows_it_and_keeps_it() {
         .clone()
     };
     let item = kot(&mut server);
-    assert_eq!(item["entity"]["za"], json!(3.25 + -0.02), "{item}");
+    assert_eq!(item["entity"]["a"]["z"], json!(3.25 + -0.02), "{item}");
     assert_eq!(item["entity"]["level"], json!({"id":"k1","offset":-0.02}));
     // 1. kat raised: the Kot follows.
     let raised = json!([levels[0], {"id":"k1","name":"1. kat","elevation":6.5}]);
@@ -48,7 +48,7 @@ fn a_kot_bound_to_a_level_follows_it_and_keeps_it() {
         json!({"drawing":drawing,"arch":{"levels":raised}}),
     );
     assert_eq!(set["isError"], false, "{set}");
-    assert_eq!(kot(&mut server)["entity"]["za"], json!(6.5 + -0.02));
+    assert_eq!(kot(&mut server)["entity"]["a"]["z"], json!(6.5 + -0.02));
     // Taken away while the Kot names it: kept, its id said.
     let gone = call(
         &mut server,

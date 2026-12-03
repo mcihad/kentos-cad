@@ -31,6 +31,7 @@ import road_grades  # noqa: E402
 import road_guardrail_cases as grc  # noqa: E402
 import road_haul_command_cases as hc  # noqa: E402
 import road_profile_command_cases as pcmd  # noqa: E402
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 OUT = Path(__file__).resolve().parents[2] / "fixtures/commands/v1/road.hauls.network.json"
 completed, failed, step, case = hc.completed, hc.failed, hc.step, hc.case
@@ -481,7 +482,7 @@ def main():
                    "uzaklıklar ve kesişmeler GEOS (shapely), en kısa yol Dijkstra; KentOS kodu yok.",
            "setup": setup([H1N, pc.H2, pc.H3], pc.VOLUMES), "cases": found}
     doc = road_grades.fixture(doc)
-    text = json.dumps(doc, ensure_ascii=False, indent=1) + "\n"
+    text = json.dumps(xyz_wire.wire(doc), ensure_ascii=False, indent=1) + "\n"
     if "--check" in sys.argv:
         if not OUT.exists() or OUT.read_text() != text:
             sys.exit("güncel değil: road.hauls.network.json")

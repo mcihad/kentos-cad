@@ -25,8 +25,7 @@ pub struct Path {
     pub cum: Vec<f64>,
     pub length: f64,
     pub closed: bool,
-    /// The Zs along it, as its object has them (docs/adr/9407 §3). Not the path's JSON, which holds the plane's
-    /// (plan/geometri.md GM-26).
+    /// The Zs along it, as its object has them (docs/adr/9407 §3). Not in the path's JSON: its edges are the plane's.
     pub rise: Rise,
 }
 

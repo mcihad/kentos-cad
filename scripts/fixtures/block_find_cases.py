@@ -4,6 +4,9 @@ from pathlib import Path
 import argparse
 import json
 from copy import deepcopy
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -112,9 +115,9 @@ def main():
     semantic_case('blok öznitelik değeri varsayılan olarak korunur',tagged,1,[1])
     semantic_case('yalnız tanımlı blok etiketlerinin değerleri çeşit olabilir diğer veri korunur',tagged,1,[1,2],attributeVariants=True)
     target = ROOT / "fixtures/commands/v1/cad.blocks.find.json"
-    expected = json.dumps(dict(format="kentos.command-cases", version=1, command="cad.blocks.find",
+    expected = json.dumps(xyz_wire.wire(dict(format="kentos.command-cases", version=1, command="cad.blocks.find",
         commandVersion=1, title="Tekrarlanan bileşenleri bul", note="Written by scripts/fixtures/block_find_cases.py; independent expectations, no KentOS imports.",
-        setup=setup, cases=cases), ensure_ascii=False, indent=2)+"\n"
+        setup=setup, cases=cases)), ensure_ascii=False, indent=2)+"\n"
     if cli.check:
         if target.read_text() != expected:
             raise SystemExit(f"out of date: {target.relative_to(ROOT)}")

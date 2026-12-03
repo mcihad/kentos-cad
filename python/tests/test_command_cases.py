@@ -363,11 +363,17 @@ class Case:
         same(got, self.fill(want, at), f"{at}: result", step.get("within"), bool(step.get("relative")))
 
     def untyped(self, step: dict[str, Any], wrapper: Any, filled: Any, at: str, why: Exception) -> None:
-        """A step whose input is not of the command's type (an assignment without its target's kind, docs/adr/1130):
-        the typed layer cannot build it, so a program using it never sends it. Only a refusal for `invalid_input` may
-        be such a step; the input as it is goes to the host, whose answer must be the case's and write nothing."""
+        """A step whose input is not of the command's type (an assignment without its target's kind, docs/adr/1130),
+        or whose old `zs` is not one per vertex, which points cannot hold (docs/adr/9407 decision 16): the typed layer
+        cannot build it, so a program using it never sends it. Only a refusal for `invalid_input` or
+        `invalid_elevations` may be such a step; the input as it is goes to the host, whose answer must be the case's
+        and write nothing."""
         want = json.loads(json.dumps(step["result"]))
-        refused = isinstance(want, dict) and want.get("status") == "failed" and want.get("error", {}).get("code") == "invalid_input"
+        refused = (
+            isinstance(want, dict)
+            and want.get("status") == "failed"
+            and want.get("error", {}).get("code") in ("invalid_input", "invalid_elevations")
+        )
         assert refused, f"{at}: the typed layer cannot read the input ({type(why).__name__}: {why})"
         held = self.held()
         answer = self.doc._command(wrapper.id, wrapper.version, step["op"], filled)
@@ -388,14 +394,15 @@ class Case:
                     record = slots.get(int(slot))
                     same(None if record is None else record.entity.to_json(), self.block_ids(entity, at), f"{at}: object {slot}", within)
             elif key == "fields":
-                # Only the fields named of each object, each whole (docs/adr/0257 §3).
+                # Only the fields named of each object, each whole (docs/adr/0257 §3); a Z by its point's name
+                # (`field_of`).
                 slots = self.slots()
                 for slot, fields in want.items():
                     record = slots.get(int(slot))
                     assert record is not None, f"{at}: no object in slot {slot}"
                     data = record.entity.to_json()
                     for k, v in fields.items():
-                        same(data.get(k), self.block_ids(v, at), f"{at}: object {slot}.{k}", within)
+                        same(field_of(data, k), self.block_ids(v, at), f"{at}: object {slot}.{k}", within)
             elif key == "nodes":
                 # Only the fields named of each layer-tree node; `parent` the group it is in (docs/adr/0257 §3).
                 found: dict[str, tuple[dict[str, Any], str | None]] = {}
@@ -662,6 +669,21 @@ def shape_summary(entity: dict[str, Any]) -> dict[str, Any]:
             "holes": len(holes)}
 
 
+def field_of(data: dict[str, Any], name: str) -> Any:
+    """An object's field a case names (`expect.fields`), None when it has none. A Z named without its point is named by
+    the point (docs/adr/9407 decision 16): `p.z`, `a.z`, `b.z` the point's Z, None without one; `pts.z` the path's Zs,
+    one per vertex (None for one without), None when no vertex has one."""
+    if name == "pts.z":
+        pts = data.get("pts")
+        if isinstance(pts, list) and any("z" in p for p in pts):
+            return [p.get("z") for p in pts]
+        return None
+    if name in ("p.z", "a.z", "b.z"):
+        point = data.get(name[0])
+        return point.get("z") if isinstance(point, dict) else None
+    return data.get(name)
+
+
 def same(got: Any, want: Any, at: str, within: float | None = None, relative: bool = False) -> None:
     """Equal as JSON, numbers as numbers (the file's 1 is 1.0); an expected "$any" takes whatever is there (a reader's
     report, docs/adr/0257 §3). With `within`, numbers within it of each other (a transcendental value the reference
@@ -697,7 +719,7 @@ def put_non_finite(value: Any, table: dict[str, str]) -> None:
     tuple (Vec2): its holder takes a new one."""
     for path, text in table.items():
         number = NON_FINITE[text]
-        *head, last = re.findall(r"[A-Za-z0-9_]+|\[\d+\]", path)
+        *head, last = in_points(value, re.findall(r"[A-Za-z0-9_]+|\[\d+\]", path))
         if last in ("x", "y") and head:
             *outer, key = head
             holder = _walk(value, outer)
@@ -706,6 +728,30 @@ def put_non_finite(value: Any, table: dict[str, str]) -> None:
                 _set(holder, key, point._replace(**{last: number}))
                 continue
         _set(_walk(value, head), last, number)
+
+
+def in_points(value: Any, parts: list[str]) -> list[str]:
+    """A case that sends a drawing object's Z in an old field (`geometry.za`, `geometry.zs[1]`, a point's `z`) names it
+    there; the SDK reads the old fields into the points (docs/adr/9407 decision 16), so the typed input holds it in its
+    point: `geometry.a.z`, `geometry.pts[1].z` (a line's `zs[0]` and `zs[1]` are its `a.z` and `b.z`), `p.z`."""
+    *head, last = parts
+    if last.startswith("[") and head and head[-1] == "zs":
+        base, old, index = head[:-1], "zs", last
+    else:
+        base, old, index = head, last, None
+    holder = _walk(value, base)
+    if old not in ("zs", "za", "zb", "z") or hasattr(holder, old):
+        return parts
+    if old in ("za", "zb") and hasattr(holder, old[1]):
+        return base + [old[1], "z"]
+    if old == "z" and hasattr(holder, "p"):
+        return base + ["p", "z"]
+    if old == "zs" and index is not None:
+        if hasattr(holder, "pts"):
+            return base + ["pts", index, "z"]
+        if hasattr(holder, "a") and hasattr(holder, "b"):
+            return base + [("a", "b")[int(index[1:-1])], "z"]
+    return parts
 
 
 def _walk(value: Any, parts: list[str]) -> Any:

@@ -24,6 +24,7 @@ import uuid
 from pathlib import Path
 
 from osgeo import ogr, osr
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 ogr.UseExceptions()
 sys.dont_write_bytecode = True
@@ -939,7 +940,7 @@ def main():
     if "--profile-files" in sys.argv:
         profile_files()
         return 0
-    text = json.dumps(build(), ensure_ascii=False, indent=1) + "\n"
+    text = json.dumps(xyz_wire.wire(build()), ensure_ascii=False, indent=1) + "\n"
     if "--check" in sys.argv:
         if not OUT.exists() or OUT.read_text("utf-8") != text:
             print(f"{OUT.relative_to(ROOT)} eski: betiği --check'siz çalıştırın", file=sys.stderr)

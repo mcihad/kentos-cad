@@ -38,6 +38,8 @@ mod text_place;
 pub use text_place::*;
 #[path = "entity/text_json.rs"]
 mod text_json;
+#[path = "entity/z_json.rs"]
+mod z_json;
 use kentos_num::{PI, TAU, cos, maximum, sin};
 pub use text_json::*;
 
@@ -293,8 +295,6 @@ pub struct Part {
     pub holes: Option<Vec<Ring>>,
 }
 
-crate::json_struct!(Part { pts, bulges, holes });
-
 /// A point of a multi-point object past its first (docs/adr/0174): its
 /// place and elevation, as the point's own fields hold the first's.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -302,8 +302,6 @@ pub struct PointPart {
     pub p: Vec2,
     pub z: Option<f64>,
 }
-
-crate::json_struct!(PointPart { p, z });
 
 /// A table's merged range: `rows` × `cols` cells from row `row`, column `col` (docs/adr/0184 §1).
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -416,7 +414,7 @@ pub enum Shape {
         a: Vec2,
         b: Vec2,
         /// Its ends' Zs: none for an XY line (docs/adr/9407 §2; two numbers, not a path's column, for the most
-        /// numerous objects). The core's JSON leaves them among the object's other fields, as the contract's `za`/`zb`.
+        /// numerous objects). The JSON writes them in its two points (§5).
         za: Option<f64>,
         zb: Option<f64>,
     },
@@ -739,13 +737,6 @@ pub enum Shape {
 }
 
 crate::json_tagged!(Shape, "kind",
-    Point => "point" { p, z, parts },
-    // A line's ends' Zs are the typed hosts' until the contract writes them (plan/geometri.md GM-26).
-    Line => "line" { a, b; za, zb },
-    // A closed polyline and its widths (docs/adr/0258) are the typed hosts': the JSON API reads it
-    // open and without them.
-    Polyline => "polyline" { pts, bulges, holes, parts; closed, widths },
-    Polygon => "polygon" { pts, bulges, holes, parts },
     Circle => "circle" { c, r },
     Arc => "arc" { c, r, a0, a1 },
     Ellipse => "ellipse" { c, major, ratio, t0, t1 },
@@ -755,7 +746,6 @@ crate::json_tagged!(Shape, "kind",
     // A NURBS curve's tangents are the typed hosts' (docs/adr/0259): the JSON API reads it without them.
     Nurbs => "nurbs" { degree, ctrl, knots, weights, closed, periodic, fit, fit_tolerance => "fitTolerance"; tangents },
     Text => "text" { p, text, height, rotation, align, width_factor => "widthFactor", mask, box_width => "boxWidth", line_spacing => "lineSpacing", runs, flow => "layout", path & face: crate::text::face::Face },
-    Dimension => "dimension" { a, b, offset, height, text, style, angle, c, mask, za, zb & look: Box<crate::geom::dimension::Look> },
     Hatch => "hatch" { ring, holes, pattern, assoc, boundary },
     Insert => "insert" { block, p, scale, y_scale => "yScale", rotation, mirror; attrs, places, params, clip },
     Leader => "leader" { pts, text, height, rotation, arrow, arrow_size => "arrowSize", mask, arms, blocks },
@@ -775,7 +765,16 @@ crate::json_tagged!(Shape, "kind",
     Roof => "roof" { pts & roof: crate::geom::roof::RoofSpec },
     Railing => "railing" { pts & railing: crate::geom::railing::RailingSpec },
     Tag => "tag" { at & tag: crate::geom::tag::Spec },
-    ViewMark => "viewmark" { points & mark: crate::geom::viewmark::Spec },
+    ViewMark => "viewmark" { points & mark: crate::geom::viewmark::Spec };
+    // Their points carry their Zs (docs/adr/9407 §5). A closed polyline and its widths (docs/adr/0258) are the typed
+    // hosts': the JSON API reads it open and without them.
+    by z_json {
+        Point => "point",
+        Line => "line",
+        Polyline => "polyline",
+        Polygon => "polygon",
+        Dimension => "dimension",
+    }
 );
 
 /// An entity: its geometry and every other field, untouched and in order.

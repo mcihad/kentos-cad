@@ -21,6 +21,8 @@ import json
 import math
 import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "fixtures/commands/v1/cad.units.change.json"
@@ -434,7 +436,7 @@ def build():
 
 def main() -> int:
     doc = build()
-    text_ = json.dumps(doc, ensure_ascii=False, indent=2) + "\n"
+    text_ = json.dumps(xyz_wire.wire(doc), ensure_ascii=False, indent=2) + "\n"
     if "--check" in sys.argv[1:]:
         if not OUT.exists() or OUT.read_text(encoding="utf-8") != text_:
             print(f"{OUT.relative_to(ROOT)} yeniden üretilenle aynı değil (betiği --check olmadan çalıştırın)", file=sys.stderr)

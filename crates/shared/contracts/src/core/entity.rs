@@ -76,90 +76,134 @@ pub struct EntityBase {
 /// a plotter pen reaches 100 (docs/adr/0139).
 pub const MAX_LINE_WEIGHT: f64 = 100.0;
 
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+/// A point, or a multi-point object (docs/adr/0174). Its elevations are in its points on the wire (`Coord`,
+/// docs/adr/9407 §5): its place's and a multi-point's other points', one list.
+#[derive(Clone, Debug, PartialEq)]
 #[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct PointEntity {
-    #[serde(flatten)]
     #[cfg_attr(feature = "ts", ts(flatten))]
+    #[cfg_attr(feature = "schema", schemars(flatten))]
     pub base: EntityBase,
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
+    /// Its place and its elevation; a multi-point's points are one list: every one has a `z` when one has.
+    #[cfg_attr(feature = "ts", ts(as = "Coord"))]
+    #[cfg_attr(
+        feature = "schema",
+        schemars(with = "Coord", extend("x-unit" = "length"))
+    )]
     pub p: Vec2,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "elevation")))]
+    /// Its elevation (Z), m; none without one. On the wire `p`'s `z`.
+    #[cfg_attr(feature = "ts", ts(skip))]
+    #[cfg_attr(feature = "schema", schemars(skip))]
     pub z: Option<f64>,
     /// A multi-point object's points past its first, whose own are the
     /// fields above; absent for one point (docs/adr/0174).
-    #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "ts", ts(optional))]
+    #[cfg_attr(
+        feature = "schema",
+        schemars(default, skip_serializing_if = "Option::is_none")
+    )]
     pub parts: Option<Vec<PointPart>>,
 }
 
 /// A point of a multi-point object past its first (docs/adr/0174): its
 /// place and elevation, as the point's own fields hold the first's.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq)]
 #[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct PointPart {
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
+    #[cfg_attr(feature = "ts", ts(as = "Coord"))]
+    #[cfg_attr(
+        feature = "schema",
+        schemars(with = "Coord", extend("x-unit" = "length"))
+    )]
     pub p: Vec2,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "elevation")))]
+    /// Its elevation (Z), m; none without one. On the wire `p`'s `z`.
+    #[cfg_attr(feature = "ts", ts(skip))]
+    #[cfg_attr(feature = "schema", schemars(skip))]
     pub z: Option<f64>,
 }
 
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+/// A line. Its ends' elevations are in its two points on the wire, one list: both have a `z` when one has.
+#[derive(Clone, Debug, PartialEq)]
 #[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct LineEntity {
-    #[serde(flatten)]
     #[cfg_attr(feature = "ts", ts(flatten))]
+    #[cfg_attr(feature = "schema", schemars(flatten))]
     pub base: EntityBase,
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
+    #[cfg_attr(feature = "ts", ts(as = "Coord"))]
+    #[cfg_attr(
+        feature = "schema",
+        schemars(with = "Coord", extend("x-unit" = "length"))
+    )]
     pub a: Vec2,
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
+    #[cfg_attr(feature = "ts", ts(as = "Coord"))]
+    #[cfg_attr(
+        feature = "schema",
+        schemars(with = "Coord", extend("x-unit" = "length"))
+    )]
     pub b: Vec2,
-    /// The start's elevation, m; absent = none (docs/adr/0142).
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "elevation")))]
+    /// The start's elevation, m; none without one (docs/adr/0142). On the wire `a`'s `z`.
+    #[cfg_attr(feature = "ts", ts(skip))]
+    #[cfg_attr(feature = "schema", schemars(skip))]
     pub za: Option<f64>,
-    /// The end's elevation, m; absent = none.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "elevation")))]
+    /// The end's elevation, m; none without one. On the wire `b`'s `z`.
+    #[cfg_attr(feature = "ts", ts(skip))]
+    #[cfg_attr(feature = "schema", schemars(skip))]
     pub zb: Option<f64>,
     /// The start's measure (M) on a route, in the route's own unit; absent =
     /// none (docs/adr/0224 §1).
-    #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "ts", ts(optional))]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "measure")))]
+    #[cfg_attr(
+        feature = "schema",
+        schemars(
+            default,
+            skip_serializing_if = "Option::is_none",
+            extend("x-unit" = "measure")
+        )
+    )]
     pub ma: Option<f64>,
     /// The end's measure; absent = none.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "ts", ts(optional))]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "measure")))]
+    #[cfg_attr(
+        feature = "schema",
+        schemars(
+            default,
+            skip_serializing_if = "Option::is_none",
+            extend("x-unit" = "measure")
+        )
+    )]
     pub mb: Option<f64>,
 }
 
-/// A closed ring in vertex + bulge form (a polygon hole).
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+/// A closed ring in vertex + bulge form (a polygon hole). Its vertices' elevations are in its points on the wire.
+#[derive(Clone, Debug, PartialEq)]
 #[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct RingGeometry {
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
+    /// Its vertices, each with its elevation when the ring has any (`null` for a vertex without one).
+    #[cfg_attr(feature = "ts", ts(as = "Vec<Coord>"))]
+    #[cfg_attr(
+        feature = "schema",
+        schemars(with = "Vec<Coord>", extend("x-unit" = "length"))
+    )]
     pub pts: Vec<Vec2>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "ts", ts(optional))]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "1")))]
+    #[cfg_attr(
+        feature = "schema",
+        schemars(
+            default,
+            skip_serializing_if = "Option::is_none",
+            extend("x-unit" = "1")
+        )
+    )]
     pub bulges: Option<Vec<f64>>,
-    /// Each vertex's elevation, m, as many as `pts`; `null` for a vertex
+    /// Each vertex's elevation, m, as many as `pts`; none for a vertex
     /// without one (not 0); absent when no vertex has one (docs/adr/0142).
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "elevation")))]
+    /// On the wire each point's `z`.
+    #[cfg_attr(feature = "ts", ts(skip))]
+    #[cfg_attr(feature = "schema", schemars(skip))]
     pub zs: Option<Vec<Option<f64>>>,
 }
 
@@ -167,92 +211,148 @@ pub struct RingGeometry {
 /// ring in vertex + bulge form, its holes and its vertices' elevations, as
 /// the area's own fields hold the first part's. A multi-part polyline's
 /// part is the same, open and without holes (docs/adr/0174).
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq)]
 #[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct AreaPart {
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
+    /// Its vertices, each with its elevation when the part has any (`null` for a vertex without one).
+    #[cfg_attr(feature = "ts", ts(as = "Vec<Coord>"))]
+    #[cfg_attr(
+        feature = "schema",
+        schemars(with = "Vec<Coord>", extend("x-unit" = "length"))
+    )]
     pub pts: Vec<Vec2>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "ts", ts(optional))]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "1")))]
+    #[cfg_attr(
+        feature = "schema",
+        schemars(
+            default,
+            skip_serializing_if = "Option::is_none",
+            extend("x-unit" = "1")
+        )
+    )]
     pub bulges: Option<Vec<f64>>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "ts", ts(optional))]
+    #[cfg_attr(
+        feature = "schema",
+        schemars(default, skip_serializing_if = "Option::is_none")
+    )]
     pub holes: Option<Vec<RingGeometry>>,
-    /// Each vertex's elevation, as the area's own `zs` (docs/adr/0142).
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "elevation")))]
+    /// Each vertex's elevation, as the area's own `zs` (docs/adr/0142). On
+    /// the wire each point's `z`.
+    #[cfg_attr(feature = "ts", ts(skip))]
+    #[cfg_attr(feature = "schema", schemars(skip))]
     pub zs: Option<Vec<Option<f64>>>,
     /// A polyline's part's measures, as the polyline's own `ms`
     /// (docs/adr/0224 §1); an area's part has none.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "ts", ts(optional))]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "measure")))]
+    #[cfg_attr(
+        feature = "schema",
+        schemars(
+            default,
+            skip_serializing_if = "Option::is_none",
+            extend("x-unit" = "measure")
+        )
+    )]
     pub ms: Option<Vec<Option<f64>>>,
 }
 
-/// Polyline or polygon: vertices, DXF bulges (tan(θ/4), CCW positive) and, for polygons, holes.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+/// Polyline or polygon: vertices, DXF bulges (tan(θ/4), CCW positive) and, for polygons, holes. Its vertices'
+/// elevations are in its points on the wire, each path (a hole, a part) its own list.
+#[derive(Clone, Debug, PartialEq)]
 #[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct PathEntity {
     /// Explicit virtual room boundary; absent keeps an ordinary path. Only a
     /// single planar, widthless polyline may carry the architectural role.
     // Boxed: else 512 bytes on every path (plan/render.md RM-19).
-    #[serde(
-        rename = "spaceSeparator",
-        default,
-        skip_serializing_if = "Option::is_none"
+    #[cfg_attr(feature = "ts", ts(rename = "spaceSeparator", optional))]
+    #[cfg_attr(
+        feature = "schema",
+        schemars(
+            rename = "spaceSeparator",
+            default,
+            skip_serializing_if = "Option::is_none"
+        )
     )]
-    #[cfg_attr(feature = "ts", ts(optional))]
     pub space_separator: Option<Box<crate::ArchInfo>>,
-    #[serde(flatten)]
     #[cfg_attr(feature = "ts", ts(flatten))]
+    #[cfg_attr(feature = "schema", schemars(flatten))]
     pub base: EntityBase,
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
+    /// Its vertices, each with its elevation when the path has any (`null` for a vertex without one).
+    #[cfg_attr(feature = "ts", ts(as = "Vec<Coord>"))]
+    #[cfg_attr(
+        feature = "schema",
+        schemars(with = "Vec<Coord>", extend("x-unit" = "length"))
+    )]
     pub pts: Vec<Vec2>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "ts", ts(optional))]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "1")))]
+    #[cfg_attr(
+        feature = "schema",
+        schemars(
+            default,
+            skip_serializing_if = "Option::is_none",
+            extend("x-unit" = "1")
+        )
+    )]
     pub bulges: Option<Vec<f64>>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "ts", ts(optional))]
+    #[cfg_attr(
+        feature = "schema",
+        schemars(default, skip_serializing_if = "Option::is_none")
+    )]
     pub holes: Option<Vec<RingGeometry>>,
-    /// Each vertex's elevation, m, as many as `pts`; `null` for a vertex
+    /// Each vertex's elevation, m, as many as `pts`; none for a vertex
     /// without one (not 0); absent when no vertex has one (docs/adr/0142).
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "elevation")))]
+    /// On the wire each point's `z`.
+    #[cfg_attr(feature = "ts", ts(skip))]
+    #[cfg_attr(feature = "schema", schemars(skip))]
     pub zs: Option<Vec<Option<f64>>>,
     /// A polyline's vertices' measures (M) on a route, as many as `pts`;
     /// `null` for a vertex without one; absent when none has one
     /// (docs/adr/0224 §1). A polygon has none: a route is a line.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "ts", ts(optional))]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "measure")))]
+    #[cfg_attr(
+        feature = "schema",
+        schemars(
+            default,
+            skip_serializing_if = "Option::is_none",
+            extend("x-unit" = "measure")
+        )
+    )]
     pub ms: Option<Vec<Option<f64>>>,
     /// A polygon's or a polyline's parts past its first, whose own are the
     /// fields above; absent for one part (docs/adr/0143, 0174). A
     /// polyline's parts are open, of two vertices or more, without holes.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "ts", ts(optional))]
+    #[cfg_attr(
+        feature = "schema",
+        schemars(default, skip_serializing_if = "Option::is_none")
+    )]
     pub parts: Option<Vec<AreaPart>>,
     /// A polyline whose last vertex joins its first: a closed line, not an
     /// area (docs/adr/0258 §1); its closing edge's bulge is the last of
     /// `bulges`. One part only. A polygon is a ring without saying so.
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
+    #[cfg_attr(
+        feature = "schema",
+        schemars(default, skip_serializing_if = "std::ops::Not::not")
+    )]
     pub closed: bool,
     /// A polyline's widths: the start and the end of the edge from each
     /// vertex, as many as `pts` (the last is the closing edge's, `[0, 0]`
     /// on an open polyline), in the drawing's length, not the paper's line
     /// weight (docs/adr/0258 §2). Absent: none, the line is drawn with its
     /// line weight. One part only.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "ts", ts(optional))]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
+    #[cfg_attr(
+        feature = "schema",
+        schemars(
+            default,
+            skip_serializing_if = "Option::is_none",
+            extend("x-unit" = "length")
+        )
+    )]
     pub widths: Option<Vec<[f64; 2]>>,
 }
 
@@ -1171,80 +1271,126 @@ impl DimensionStyle {
     }
 }
 
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+/// A dimension (docs/adr/0147). Its two points' elevations are in its points on the wire, one list: both have a `z`
+/// when one has; `c` has none.
+#[derive(Clone, Debug, PartialEq)]
 #[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct DimensionEntity {
-    #[serde(flatten)]
     #[cfg_attr(feature = "ts", ts(flatten))]
+    #[cfg_attr(feature = "schema", schemars(flatten))]
     pub base: EntityBase,
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
+    #[cfg_attr(feature = "ts", ts(as = "Coord"))]
+    #[cfg_attr(
+        feature = "schema",
+        schemars(with = "Coord", extend("x-unit" = "length"))
+    )]
     pub a: Vec2,
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
+    #[cfg_attr(feature = "ts", ts(as = "Coord"))]
+    #[cfg_attr(
+        feature = "schema",
+        schemars(with = "Coord", extend("x-unit" = "length"))
+    )]
     pub b: Vec2,
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub offset: f64,
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub height: f64,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "ts", ts(optional))]
+    #[cfg_attr(
+        feature = "schema",
+        schemars(default, skip_serializing_if = "Option::is_none")
+    )]
     pub text: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "ts", ts(optional))]
+    #[cfg_attr(
+        feature = "schema",
+        schemars(default, skip_serializing_if = "Option::is_none")
+    )]
     pub style: Option<DimensionStyle>,
     /// Linear: measured direction in degrees (0 = ΔY, 90 = ΔX).
-    #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "ts", ts(optional))]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "deg")))]
+    #[cfg_attr(
+        feature = "schema",
+        schemars(
+            default,
+            skip_serializing_if = "Option::is_none",
+            extend("x-unit" = "deg")
+        )
+    )]
     pub angle: Option<f64>,
     /// Angular: the vertex. Arc length: the arc's centre. Jogged: the centre
     /// the line starts from (docs/adr/0147).
-    #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "ts", ts(optional))]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
+    #[cfg_attr(
+        feature = "schema",
+        schemars(
+            default,
+            skip_serializing_if = "Option::is_none",
+            extend("x-unit" = "length")
+        )
+    )]
     pub c: Option<Vec2>,
     /// The value is drawn over the drawing's background (docs/adr/0147, as a
     /// text's mask, docs/adr/0145).
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
+    #[cfg_attr(
+        feature = "schema",
+        schemars(default, skip_serializing_if = "std::ops::Not::not")
+    )]
     pub mask: bool,
-    /// Slope: the two points' elevations, metres (docs/adr/0147).
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "elevation")))]
+    /// Slope: the two points' elevations, metres (docs/adr/0147); an elevation mark: its point's. On the wire `a`'s
+    /// `z`.
+    #[cfg_attr(feature = "ts", ts(skip))]
+    #[cfg_attr(feature = "schema", schemars(skip))]
     pub za: Option<f64>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "elevation")))]
+    /// On the wire `b`'s `z`.
+    #[cfg_attr(feature = "ts", ts(skip))]
+    #[cfg_attr(feature = "schema", schemars(skip))]
     pub zb: Option<f64>,
     /// The objects its points follow (docs/adr/0249): an associative dimension; none, free points.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "ts", ts(optional))]
+    #[cfg_attr(
+        feature = "schema",
+        schemars(default, skip_serializing_if = "Option::is_none")
+    )]
     pub refs: Option<Box<crate::DimensionRefs>>,
     /// Its value moved from its place (docs/adr/0321 §1).
-    #[serde(default, rename = "textShift", skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
+    #[cfg_attr(feature = "ts", ts(rename = "textShift", optional))]
+    #[cfg_attr(
+        feature = "schema",
+        schemars(default, rename = "textShift", skip_serializing_if = "Option::is_none")
+    )]
     pub text_shift: Option<crate::TextShift>,
     /// The gaps in its lines where other objects cross them (docs/adr/0321 §1).
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[cfg_attr(
         feature = "ts",
         ts(as = "Option<Vec<crate::DimensionBreak>>", optional)
     )]
+    #[cfg_attr(
+        feature = "schema",
+        schemars(default, skip_serializing_if = "Vec::is_empty")
+    )]
     pub breaks: Vec<crate::DimensionBreak>,
     /// The style it follows, its arrowheads, sizes and value's writing (docs/adr/0183 §3).
-    #[serde(flatten)]
     #[cfg_attr(feature = "ts", ts(flatten))]
+    #[cfg_attr(feature = "schema", schemars(flatten))]
     pub look: crate::DimensionLook,
     /// Its scales: drawn at the paper height it was given at every scale it takes part in, hidden
     /// at others (docs/adr/0323); absent: one height.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "ts", ts(optional))]
+    #[cfg_attr(
+        feature = "schema",
+        schemars(default, skip_serializing_if = "Option::is_none")
+    )]
     pub annotative: Option<Box<crate::Annotative>>,
-    /// A Kot's level (docs/adr/0721 §2): `za` is the level's elevation plus its offset, written again when the
-    /// level's elevation changes; absent: its own `za`. An elevation mark's only.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    /// A Kot's level (docs/adr/0721 §2): `a`'s elevation (its `z`) is the level's elevation plus its offset, written
+    /// again when the level's elevation changes; absent: its own. An elevation mark's only.
     #[cfg_attr(feature = "ts", ts(optional))]
+    #[cfg_attr(
+        feature = "schema",
+        schemars(default, skip_serializing_if = "Option::is_none")
+    )]
     pub level: Option<Box<crate::DimensionLevel>>,
 }
 
@@ -1374,9 +1520,17 @@ pub use blocks::*;
 // Vertices with Zs and vertices without in one object (docs/adr/9407 §4, §6): `Entity::mixes_z`, `without_z`.
 #[path = "entity/mixed_z.rs"]
 mod mixed_z;
+// The point with its Z on the wire (docs/adr/9407 §5, decision 16): `Coord`, and the objects that carry it, written and
+// read.
+#[path = "entity/coord.rs"]
+pub mod coord;
+pub use coord::Coord;
+#[path = "entity/wire.rs"]
+pub(crate) mod wire;
 pub use leader_rules::{
     MAX_LEADER_ARMS, MAX_LEADER_ARROW, MIN_LEADER_ARROW, leader_arrow_holds, leader_problem,
 };
+pub use wire::zs_beside;
 
 /// A leader's arrowhead other than the filled triangle (Dolu üçgen,
 /// Closed filled), which is no value but the field's absence: a

@@ -77,6 +77,28 @@ fn same(a: &Value, b: &Value) -> bool {
     }
 }
 
+/// An object's field a case names (`expect.fields`, docs/adr/0257 §3), null when it has none. A Z the case names
+/// without its point is named by the point (docs/adr/9407 decision 16): `p.z`, `a.z`, `b.z` the point's Z, null
+/// without one; `pts.z` the path's Zs, one per vertex (null for one without), null when no vertex has one.
+fn field_of(object: &Value, name: &str) -> Value {
+    match name.split_once('.') {
+        Some(("pts", "z")) => match object.get("pts").and_then(Value::as_array) {
+            Some(pts) if pts.iter().any(|p| p.get("z").is_some()) => Value::Array(
+                pts.iter()
+                    .map(|p| p.get("z").cloned().unwrap_or(Value::Null))
+                    .collect(),
+            ),
+            _ => Value::Null,
+        },
+        Some((point @ ("p" | "a" | "b"), "z")) => object
+            .get(point)
+            .and_then(|p| p.get("z"))
+            .cloned()
+            .unwrap_or(Value::Null),
+        _ => object.get(name).cloned().unwrap_or(Value::Null),
+    }
+}
+
 /// [`same`] with numbers within `within` of each other (metres, radians): a result whose transcendental values
 /// (an arc's angles, a tangent circle's centre) the reference rounds once from 60 digits and the core reaches
 /// by a chain of roundings (docs/adr/0289 §4).
@@ -1040,7 +1062,7 @@ fn check(
                 }
             }
             // Only the fields named of each object, each whole (docs/adr/0257 §3: a reader's
-            // object holds more than a case should know of it).
+            // object holds more than a case should know of it); a Z named by its point (`field_of`).
             "fields" => {
                 for (id, fields) in want.as_object().unwrap_or(&empty) {
                     let slot = id
@@ -1055,7 +1077,7 @@ fn check(
                         .ok_or_else(|| format!("{at}: {id} yuvasında nesne yok"))?;
                     for (k, v) in fields.as_object().unwrap_or(&empty) {
                         let v = block_ids(v, doc, state, at)?;
-                        let have = got.get(k).unwrap_or(&Value::Null);
+                        let have = &field_of(&got, k);
                         match within {
                             // Coordinates a reference moved by PROJ (docs/adr/0563 §1): within the step's `within`.
                             Some(w) if !close(have, &v, w) => {

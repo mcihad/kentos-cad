@@ -24,6 +24,7 @@ import road_profile_command_cases as pcmd  # noqa: E402
 import road_section_command_cases as scmd  # noqa: E402
 import road_terrain_command_cases as tcmd  # noqa: E402
 import road_volume_command_cases as vcmd  # noqa: E402
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "fixtures/commands/v1/road.volumes.compare.json"
@@ -222,7 +223,7 @@ def main():
                     "road_alternatives_cases.py'nin (sık örnekleme ve kesin inceltme); KentOS kodu yok.",
             "setup": doc0, "cases": got}
     data = road_grades.fixture(data)
-    text = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
+    text = json.dumps(xyz_wire.wire(data), ensure_ascii=False, indent=2) + "\n"
     if "--check" in sys.argv[1:]:
         if OUT.read_text("utf-8") != text:
             sys.exit(f"güncel değil: {OUT.relative_to(ROOT)}")

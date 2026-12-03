@@ -29,6 +29,8 @@ import json
 import math
 import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 sys.dont_write_bytecode = True
 
@@ -708,7 +710,7 @@ def build():
 def main():
     check = "--check" in sys.argv[1:]
     data = build()
-    text = json.dumps(data, ensure_ascii=False, indent=1) + "\n"
+    text = json.dumps(xyz_wire.wire(data), ensure_ascii=False, indent=1) + "\n"
     if check:
         if not OUT.exists() or OUT.read_text() != text:
             print(f"{OUT.relative_to(ROOT)} eski: betiği --check'siz çalıştırın", file=sys.stderr)

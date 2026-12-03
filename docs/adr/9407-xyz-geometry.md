@@ -160,7 +160,8 @@ güvenen kural 2'nin yerini köşenin kendisi alır.
 ### 5. Dış görünüş: sözleşme ve `.kcad`
 
 - **Sözleşme (sahibin kararı):** nokta `{x, y, z?}`; tel türünün adı `Coord`. XYZ nesnenin her noktası `z` taşır, XY
-  nesnenin hiçbiri taşımaz; karışık nokta listesi `mixed_dimensions`'tır.
+  nesnenin hiçbiri taşımaz; karışık nokta listesi `mixed_dimensions`'tır. Uygulamada kural liste liste geçerlidir ve
+  karışık liste okunurken `invalid_input`'tur (karar 16).
   - Eski alanlar okunur ve çevrilir, yazılmaz: `zs`, `za`, `zb`, ayrıca noktanın ve çoklu noktanın ayrı `z`'si.
     Python SDK, MCP şemaları, eklenti API'si, ajanın araçları ve katalog şeması aynı işte değişir.
   - Ortak durumlar bağımsız üreteçlerle yeniden üretilir (koddan değil).
@@ -204,7 +205,7 @@ güvenen kural 2'nin yerini köşenin kendisi alır.
 | Yol (CAD) | var | arazi noktaları ve kırık çizgiler XYZ, koridor çıktısı XYZ. Yatay eksen ve boykesit (istasyon, kot) alanın modelidir ve kalır |
 | Mimari | var (türetilmiş) | çizim nesneleri XYZ; yapı öğelerinin Z'si kat kotundan türetilir; 3B görünüm, kesit ve IFC XYZ okur |
 | MCP | var | aynı komutlar ve sözleşme (`{x, y, z?}`); `mixed_dimensions`, `missing_z` aynı |
-| Python | var | SDK'nın nokta türü `{x, y, z?}`; eski `zs` girdisi okunur; aynı komutlar |
+| Python | var | SDK'nın nokta türü `{x, y, z?}` (`Coord`); eski `zs`, `za`, `zb` ve `z` tipli katmanda da okunur ve noktalara çevrilir (karar 16); aynı komutlar |
 | Eklenti | var | eklenti API'si aynı tel türünü görür; çizim yalnız komutla değişir |
 | Yapay zekâ ajanı | var | araçları komutları sarar; aynı doğrulama ve önizleme |
 
@@ -226,7 +227,7 @@ söylenir. Sözleşmedeki `zs` açıklaması bunu söyler; komut kataloğu ve Py
 
 ## Sonradan verilen kararlar
 
-Sahip soruları bana bıraktı (2 Aralık 2026): “Sen karar ver ve devam et bitene kadar da durma”. 1–3 o gün, 4–15
+Sahip soruları bana bıraktı (2 Aralık 2026): “Sen karar ver ve devam et bitene kadar da durma”. 1–3 o gün, 4–16
 uygulamada (3 Aralık 2026) verildi.
 
 1. **Koordinatın üçüncü ekseni “Z”dir.** Bu kural koordinatı gösteren ve alan her yerde geçerlidir: Koordinat oku,
@@ -245,7 +246,8 @@ uygulamada (3 Aralık 2026) verildi.
    sözleşmede bugün Z alanı yoktur. Çekirdeğin `z`'si sözleşme ve `.kcad` uzantısıyla birlikte eklenir (GM-26, GM-27).
 6. **Sözleşmenin `zs`'i sınırda bir kez okunur** (`Coords::read_or_plane`). Z sayısı köşe sayısını tutmayan yol
    XY'dir; `zs` yazıldığı yerde denetlenir. Kural tek yerdedir; biçimler, sahne sorgusu ve çizici onu çağırır.
-   Çekirdeğin JSON'u GM-26'ya kadar yalnız yerleri okur.
+   Çekirdeğin JSON'u GM-26'ya kadar yalnız yerleri okuyordu; GM-26'dan beri noktaların Z'sini de okur ve yazar (karar
+   16).
 7. **Ötele'nin karşılık gelen noktası kaynağın köşesidir** (GM-23). Kopyanın her köşesi kaynağın bir köşesinde
    yapılır: gönye ve pahın iki ucu o köşenin Z'sini alır, açık yolun uçları uçlarınkini. Dönüşün içinde iki paralelin
    kesiştiği köşe de köşenin Z'sini alır. Kaynağın o yere en yakın noktası bir kenarın üstündedir, köşede değil; en
@@ -528,6 +530,86 @@ uygulamada (3 Aralık 2026) verildi.
       dahil, çekirdekten bağımsız yazar. XYZ'nin sınamaları `xyz_missing_z.rs`'tedir: ret, `skip`, hiç Z'si olmayan
       nesne, çoklu nokta ve yalnız noktalar.
 
+16. **Noktalar Z'lerini taşır; her nokta listesi tektir** (GM-26, §5).
+    - **Liste.** Bir nokta listesi tek birimdir: yolun köşeleri (her delik ve her parça ayrı liste), çizginin ve ölçünün
+      iki noktası, noktanın yeri ile çoklu noktanın öbür noktaları. Listede Z varsa her noktası `z` yazar (Z'siz nokta
+      `null`), yoksa hiçbiri yazmaz. §5'in “XYZ nesnenin her noktası” sözü liste liste uygulanır: bellekteki model ve
+      `.kcad` her halkanın Z'sini ayrı tutar. Nesne başına kural Z'siz deliği bir gidiş-dönüşte eksik kotlu yapardı.
+    - **Karışık liste** (bazı noktası `z`'li, bazısı değil) okunurken reddedilir: `invalid_input`, “Bir nokta listesinin
+      bazı noktalarında z var, bazılarında yok…”. §5 bunu `mixed_dimensions` diye adlandırmıştı; o kod komutun sorusudur
+      (karar 12: Z'li ve Z'siz köşe bir nesnede birleşirken komut sorar). Karışık liste ise telin bozukluğudur, sorulacak
+      bir seçim yoktur.
+    - **Eski alanlar** (`zs`, `za`, `zb`, noktanın ve çoklu noktanın ayrı `z`'si) okunur, noktalara çevrilir, yazılmaz.
+      Aynı listenin Z'si iki yoldan verilirse (noktada `z`, yanında eski alan) reddedilir: “Bir noktanın kotu iki kez
+      verildi…”.
+    - **`null`:** Z'li listede Z'siz noktadır. Düzenlemenin geometrisinde (`EntityGeometry`) noktalarda hiç `z` yoksa
+      Z'ler korunur (karar 11'in “yok = koru”su); hepsi `null`'sa Z yoktur.
+    - **Karar 6 yazımda:** köşe sayısını tutmayan Z'ler hiçbir yolun değildir; yol `z`'siz yazılır.
+    - **Ölçünün `c`'si** listenin noktası değildir, Z taşımaz.
+    - **Çekirdeğin JSON'u** (`kentos-geometry-core`, `entity/z_json.rs`) aynı kuralla okur ve yazar. Delik ve parçanın
+      Z'si önceden çekirdeğin JSON'unda düşüyordu; artık korunur.
+    - **Kapsam.** Çizim nesneleri (`Entity`), düzenlemenin geometrisi (`EntityGeometry`) ve çekirdeğin onlara ait JSON'u.
+      Komut parametreleri kendi biçimlerini korur: `PointCreate.z`, eğim ölçüsünün `za` ve `zb`'si, Kot ver'in `z`'si,
+      ölçme noktaları. Bunlar çizimin noktası değil, komutun girdisidir.
+    - **Python SDK'sı.** Tipli katman (`kentos.cad`) eski alanları sözleşme gibi okur, noktalara çevirir, iki kez verilen
+      kotu `DecodeError` ile reddeder (`_runtime._old_zs`; üreteç `scripts/python/sdk.py`'nin `OLD_ZS` tablosu). Önceden
+      tanımadığı alanı sessizce bırakırdı: eski JSON'dan okunan nesne Z'sini yitirirdi. Köşe sayısını tutmayan eski
+      `zs` çizimin nesnesinde karar 6'yla bırakılır (yol XY'dir). Düzenlemenin geometrisinde (`EntityGeometry`,
+      parçaları ve delikleriyle) `DecodeError`'la reddedilir: komut onu `invalid_elevations` ile reddeder, noktalar o
+      sayıyı tutamaz, bırakmak nesneyi söylemeden düzlemde yazardı. Tipli katman o adımı kuramaz; ortak durumların
+      sınaması girdiyi olduğu gibi yollar ve komutun yanıtını karşılaştırır (`test_command_cases.py`, `untyped`).
+    - **Şema eskisi gibidir.** Düzenleme geometrisinin noktası Z taşıyan türleri (nokta, çizgi, yol, alan, ölçü) kendi
+      yazıcısıyla yazılır; serde onun yanında alanın `skip_serializing_if`'ini kabul etmez. Bayrak ve liste alanları
+      (`closed`, `mask`, `breaks`) şemada `default` ile isteğe bağlı kalır, değeri şemadan çıkarılır (`no_default`).
+      Değer şemada kalsaydı tipli istemci alanı her çağrıda yazardı: iki ortak durumun (`cad.arch.escapes`) girdisi
+      bu yüzden değişti, düzeltildi.
+    - **Saklanan metinler eski biçimde kalır** (`kentos_contracts::zs_beside`). İçerikten türetilip saklanan değerler
+      Z'ler noktaya girince değişirdi. Bunlar Z'leri yerlerinin yanında, eski alanlarıyla ve eski sırayla yazar:
+      - v1 çiziminin kanonik metni ve ondan türeyen kalıcı kimlikler ([ADR 0014](0014-persistent-entity-identity.md)).
+        v1 dosyası, Z'si hangi biçimde verilirse verilsin, aynı kimlikleri alır.
+      - Bağlı katmanın özeti (`essence`, `layer_digest`), satır ve şekil özetleri.
+      - Topoloji bulgusunun geometri özeti; nesne ve blok damgaları ([ADR 0253](0253-command-protocol.md) §2).
+      - Yol çizimlerinin kaynak damgaları; türetme, görünüş ve pafta bağımlılık özetleri; blok yükseltmesinin kimlikleri.
+      - Nesne özeti (`kentos.object-digest/1`, [ADR 1320](1320-sheet-sources-and-update-publication.md) §2) ve paftanın
+        parça özetleri: yayının ve atlasın kaydettiği özetler eski yayınla karşılaştırılır.
+      - Harita işinin onayı: nesnelerin parça özetleri ([ADR 3280](3280-map-work-changed-object-parts.md)) ve onaylanan
+        değerlerin metni ([ADR 3680](3680-map-work-approved-values.md)); onaydan sonra Z'si değişmeyen nesne
+        değişmiş sayılmaz.
+
+      Yazılıp yeniden okunan biçimler (dosya, sunucu, Python, MCP, eklenti) yeni biçimdedir; yalnız özeti ve kimliği
+      kalıcı olan metinler kipi açar. Yayın planının bir oturumluk belge damgası (`document_pin`) kipsizdir: önizleme
+      ile yayın aynı sürümde karşılaştırılır.
+
+      Kip yalnız açıldığı iş parçacığında, verilen işin süresince açıktır; çıkışta, panikte de, eski hâline döner. Paralel
+      hesaplayan özet (katman özeti) kipi her iş parçacığında kendisi açar: `essence` onu sarar.
+    - **Bulut birleştirmesi** ([ADR 0553](0553-field-merge-groups-and-layers.md) §4) noktanın yerini ve Z'sini eskisi gibi ayrı alan
+      sayar (`p.z`, `a.z`, `b.z`, `pts.z`). Biri noktayı taşırken öbürü Z verirse ikisi de kazanır. Z'siz nokta alansız
+      sayılır, birleşen liste kuralla yeniden yazılır. Bir yanın köşeleri öbür yanın Z'leriyle sayıca tutmazsa `pts` ve
+      `pts.z` çatışmadır. Ortak durumlar `entity_merge_cases.py`'dedir (50 durum, 12'si Z'li).
+    - **Saklanan çıktılar.** Ortak durumların girdileri ve cevapları aynı kuralla yeni biçime çevrildi; değerler değişmedi.
+      Bu bir biçim taşımasıdır, hataya göre yenileme değildir (CLAUDE.md §23.4). Üreteçler çıktılarını
+      `scripts/fixtures/xyz_wire.py`'den (`wire`) geçirir. Başka bir fikstürü girdi olarak okuyan üreteç onu
+      `unwire` ile okur: başvuruların hesabı Z'yi yerin yanında okur. Taşınan her dosya, üretecinin yeni çıktısıyla
+      bayt bayt aynıdır (`--check`). Kalanlar eski biçimdedir:
+      - kayıtlı v1 örneği (`fixtures/document/v1/sample.json`) ve v1 kimliklerinin kanonik metinleri;
+      - `.kcad` v1 dosyaları;
+      - `.kcad` v2'nin başvuru JSON'ları (bağımsız ikili kodlayıcının girdisi; v2'nin kendi şeması vardır). Kodlayıcı
+        (`kcad_v2_reference.py`) nesneyi `xyz_wire.unwire` ile okur, iki biçimi de kodlar;
+      - Karar 6'nın nesneleri (Z sayısı köşe sayısını tutmaz): sözleşme onları zaten Z'siz okur, durum eski alanı
+        okumanın kendisini sınar;
+      - adımın girdisi eski alanı `nonFinite` ile sonsuza çeviren durumlar: sınanan, eski alanın okunuşudur;
+      - noktası `{x, y}` olmayan girdiler (örneğin `[x, y]` dizisi): sözleşmenin noktası değildir;
+      - çekirdeğin donmuş çağrı durumlarının girdileri (`fixtures/geometry/v1/calls-*.json`, `args`): çekirdeğin eski
+        alanları okuyuşu sınanır. Beklenen çıktılar yeni biçimdedir: üç Z'li noktanın Z'si noktasındadır.
+    - **Beklenen alanlar** (`expect.fields`, [ADR 0257](0257-dxf-file-unit-and-import-command.md), çalıştırıcıların ekleri). Durum bir noktayı bütün
+      adlandırınca nokta `z`'siyle karşılaştırılır. Noktasını adlandırmadan Z adlandıran eski beklenti (`z`, `za`,
+      `zb`, `zs`) noktanın adıyla yazılır: `p.z`, `a.z`, `b.z` (noktanın Z'si, Z'siz noktada `null`) ve `pts.z`
+      (köşe başına bir Z; hiçbir köşede Z yoksa `null`). Koşucular (`tests/all/fixtures/mod.rs` ve
+      `python/tests/test_command_cases.py`, ikisinde de `field_of`) bu adları nesnenin noktalarından okur.
+    - **Raster noktaları** (`kentos-raster`, `points::Source`) nesneyi sözleşmenin kuralıyla okur: noktanın `z`'si,
+      eski alanlar ve karışık listenin reddi. Önceden yalnız `zs`'yi okur, noktadaki `z`'yi sessizce bırakırdı.
+    - **Uyumluluk.** Eski KentOS sürümleri noktanın `z`'sini tanımaz, okurken bırakır. Masaüstü, sunucu ve SDK birlikte
+      güncellenir. `.kcad` v2 etkilenmez.
 ## Doğrulama
 
 - **Bağımsız başvuru:** `scripts/fixtures/xyz_cases.py` yalnız Python'un `fractions`'ını kullanır ve

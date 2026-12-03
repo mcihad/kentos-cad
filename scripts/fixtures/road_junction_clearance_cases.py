@@ -20,6 +20,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import road_vertical_cases as vref  # noqa: E402
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 OUT = Path(__file__).resolve().parents[2] / "fixtures/commands/v1"
 JUNCTIONS = json.loads((OUT / "road.junctions.query.json").read_text())
@@ -394,7 +395,7 @@ def main():
                    "road_vertical_cases.py'nin kesin kesirleri ve dairesi, örnekleme ADR 0917 §2'nin kuralıyla; KentOS "
                    "kodu olmadan.",
            "setup": setup(), "cases": found}
-    text = json.dumps(doc, ensure_ascii=False, indent=1) + "\n"
+    text = json.dumps(xyz_wire.wire(doc), ensure_ascii=False, indent=1) + "\n"
     path = OUT / "road.junctions.clearance.json"
     if "--check" in sys.argv:
         if not path.exists() or path.read_text() != text:

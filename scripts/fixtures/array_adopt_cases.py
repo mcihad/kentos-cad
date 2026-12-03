@@ -4,6 +4,9 @@ import argparse
 from copy import deepcopy
 import json
 from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 ROOT = Path(__file__).resolve().parents[2]
 BLOCK = "01925f3e-7c1a-7d2b-9e4f-0a1b2c3d4001"
@@ -95,7 +98,7 @@ def main():
         title="Mevcut blokları diziye bağla", note="ADR0873. Independent script; topology/dimensions and exact stale-job/Undo snapshots: arrays_adopt.rs.",
         setup=setup, cases=cases)
     target = ROOT / "fixtures/commands/v1/cad.arrays.adopt.json"
-    text = json.dumps(result, ensure_ascii=False, indent=2) + "\n"
+    text = json.dumps(xyz_wire.wire(result), ensure_ascii=False, indent=2) + "\n"
     if args.check:
         if target.read_text() != text:
             raise SystemExit("cad.arrays.adopt cases out of date")

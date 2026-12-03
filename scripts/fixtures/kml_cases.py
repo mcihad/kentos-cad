@@ -70,6 +70,7 @@ import zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 from crs_transform_cases import system, transformer  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -1170,9 +1171,9 @@ def main():
     parser.add_argument("--check", action="store_true", help="compare with the files instead of writing them")
     args = parser.parse_args()
     files = {DIR / file: data for file, _, data in samples()}
-    files[DIR / "cases.json"] = (json.dumps(build(), ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+    files[DIR / "cases.json"] = (json.dumps(xyz_wire.wire(build()), ensure_ascii=False, indent=2) + "\n").encode("utf-8")
     for name, case in write_inputs():
-        files[WRITE / f"{name}.case.json"] = (json.dumps(case, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+        files[WRITE / f"{name}.case.json"] = (json.dumps(xyz_wire.wire(case), ensure_ascii=False, indent=2) + "\n").encode("utf-8")
     if args.check:
         problems = [f"{p.relative_to(ROOT)} kurallardan çıkanla aynı değil" for p, data in files.items() if not p.exists() or p.read_bytes() != data]
         for name, case in write_inputs():

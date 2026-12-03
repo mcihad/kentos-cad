@@ -13,6 +13,8 @@ line from the centroid to the nearest place on the new layer, its fields and its
 import json
 import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[2]
@@ -111,8 +113,8 @@ def build():
 
 
 def main():
-    outs = [(OUT, json.dumps(build(), ensure_ascii=False, indent=1) + "\n"),
-            (DIR / DOCUMENT, json.dumps(case_of(ALL)["setup"], ensure_ascii=False, indent=1) + "\n")]
+    outs = [(OUT, json.dumps(xyz_wire.wire(build()), ensure_ascii=False, indent=1) + "\n"),
+            (DIR / DOCUMENT, json.dumps(xyz_wire.wire(case_of(ALL)["setup"]), ensure_ascii=False, indent=1) + "\n")]
     if "--check" in sys.argv[1:]:
         bad = [p for p, t in outs if not p.exists() or p.read_text("utf-8") != t]
         for p in bad:

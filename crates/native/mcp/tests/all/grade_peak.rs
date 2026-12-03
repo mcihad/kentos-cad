@@ -98,7 +98,8 @@ fn the_high_point_over_mcp_is_the_case_s() {
         .find(|e| e["id"] == json!(1))
         .unwrap();
     let fields = &step["expect"]["fields"]["1"];
-    for key in ["pts", "bulges", "zs"] {
+    // The points with their Zs (docs/adr/9407 decision 16).
+    for key in ["pts", "bulges"] {
         assert!(
             close(&polyline[key], &fields[key], 1e-6),
             "{key}: {} != {}",
@@ -148,14 +149,16 @@ fn a_range_on_a_further_parts_hole_over_mcp() {
     let e = &area["structuredContent"]["entity"];
     assert!(
         close(
-            &e["parts"][0]["holes"][0]["zs"],
+            &crate::zs_of(&e["parts"][0]["holes"][0]["pts"]),
             &json!([null, 101.0, 101.2, 101.6]),
             1e-9
         ),
         "{e}"
     );
     assert!(
-        e["zs"].is_null() && e["parts"][0]["zs"].is_null() && e["holes"][0]["zs"].is_null(),
+        crate::zs_of(&e["pts"]).is_null()
+            && crate::zs_of(&e["parts"][0]["pts"]).is_null()
+            && crate::zs_of(&e["holes"][0]["pts"]).is_null(),
         "{e}"
     );
     let r = call(

@@ -26,6 +26,7 @@ from scipy.optimize import minimize
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import road_profile_command_cases as cmd  # noqa: E402
 import road_vertical_cases as vref  # noqa: E402
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 mp.mp.dps = 40
 OUT = Path(__file__).resolve().parents[2] / "fixtures/commands/v1"
@@ -395,7 +396,7 @@ def main():
                    "toplamı kesirlerle tam, program SLSQP'den başlar ve etkin kümesi kesirlerle KKT koşullarıyla "
                    "doğrulanır; KentOS kodu yok.",
            "setup": cmd.setup(PROFILES), "cases": found}
-    text = json.dumps(doc, ensure_ascii=False, indent=1) + "\n"
+    text = json.dumps(xyz_wire.wire(doc), ensure_ascii=False, indent=1) + "\n"
     path = OUT / "road.profiles.propose.json"
     if "--check" in sys.argv:
         if not path.exists() or path.read_text() != text:

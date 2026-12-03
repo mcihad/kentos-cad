@@ -34,6 +34,8 @@ import math
 import sys
 from fractions import Fraction as F
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "fixtures" / "sheet" / "v1" / "survey-scope.json"
@@ -251,7 +253,7 @@ def main():
     doc = {"format": "kentos.sheet-survey-scope", "version": 1,
            "source": "scripts/fixtures/sheet_survey_scope_cases.py (docs/adr/2800), KentOS kodu yok",
            "drawing": d, "sheet": sheet(), "shown": shown, "maps": words, "texts": texts, "findings": findings}
-    text = json.dumps(doc, ensure_ascii=False, indent=1) + "\n"
+    text = json.dumps(xyz_wire.wire(doc), ensure_ascii=False, indent=1) + "\n"
     if "--check" in sys.argv[1:]:
         ok = OUT.exists() and OUT.read_text("utf-8") == text
         print("Haritanın ölçme kalitesi durumları güncel." if ok else f"{OUT.relative_to(ROOT)} güncel değil.")

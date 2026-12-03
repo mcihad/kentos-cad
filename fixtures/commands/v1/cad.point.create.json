@@ -163,14 +163,14 @@
       "name": "kot ve yanında görünen yazı olduğu gibi yazılır",
       "note": "Kot noktası aracının yazdığı biçim: kot, iki basamaklı yazı ve öznitelikler.",
       "steps": [
-        {"op": "execute", "input": {"layerId": "yapi", "p": {"x": 487010, "y": 4420010}, "z": 812.35, "label": "812.35", "attrs": {"Tür": "Kot noktası", "Z (m)": "812.350"}}, "result": {"status": "completed", "output": {"uid": "$uid", "id": 10, "revision": "$current"}, "warnings": []}, "expect": {"entities": {"10": {"kind": "point", "id": 10, "layerId": "yapi", "attrs": {"Tür": "Kot noktası", "Z (m)": "812.350"}, "label": "812.35", "p": {"x": 487010, "y": 4420010}, "z": 812.35}}}}
+        {"op": "execute", "input": {"layerId": "yapi", "p": {"x": 487010, "y": 4420010}, "z": 812.35, "label": "812.35", "attrs": {"Tür": "Kot noktası", "Z (m)": "812.350"}}, "result": {"status": "completed", "output": {"uid": "$uid", "id": 10, "revision": "$current"}, "warnings": []}, "expect": {"entities": {"10": {"kind": "point", "id": 10, "layerId": "yapi", "attrs": {"Tür": "Kot noktası", "Z (m)": "812.350"}, "label": "812.35", "p": {"x": 487010, "y": 4420010, "z": 812.35}}}}}
       ]
     },
     {
       "name": "sıfır kot da yazılır; boş yazı da",
       "note": "Sıfır ve boş metin “yok” değildir.",
       "steps": [
-        {"op": "execute", "input": {"layerId": "yapi", "p": {"x": 487010, "y": 4420010}, "z": 0, "label": ""}, "result": {"status": "completed", "output": {"uid": "$uid", "id": 10, "revision": "$current"}, "warnings": []}, "expect": {"entities": {"10": {"kind": "point", "id": 10, "layerId": "yapi", "attrs": {}, "label": "", "p": {"x": 487010, "y": 4420010}, "z": 0}}}}
+        {"op": "execute", "input": {"layerId": "yapi", "p": {"x": 487010, "y": 4420010}, "z": 0, "label": ""}, "result": {"status": "completed", "output": {"uid": "$uid", "id": 10, "revision": "$current"}, "warnings": []}, "expect": {"entities": {"10": {"kind": "point", "id": 10, "layerId": "yapi", "attrs": {}, "label": "", "p": {"x": 487010, "y": 4420010, "z": 0}}}}}
       ]
     },
     {

@@ -27,6 +27,7 @@ import road_haul_fleet_cases as fleet  # noqa: E402
 import road_haul_plan_cases as hp  # noqa: E402
 import road_profile_command_cases as pcmd  # noqa: E402
 import road_section_command_cases as scmd  # noqa: E402
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 OUT = Path(__file__).resolve().parents[2] / "fixtures/commands/v1"
 W = 2e-3
@@ -362,7 +363,7 @@ def main():
                    "boylarının 2·10⁻³'ü içinde (relative); KentOS kodu yok.",
            "setup": hc.setup(HAULS, hp.VOLUMES), "cases": found}
     doc = road_grades.fixture(doc)
-    text = json.dumps(doc, ensure_ascii=False, indent=1) + "\n"
+    text = json.dumps(xyz_wire.wire(doc), ensure_ascii=False, indent=1) + "\n"
     path = OUT / "road.hauls.trucks.json"
     if "--check" in sys.argv:
         if not path.exists() or path.read_text() != text:

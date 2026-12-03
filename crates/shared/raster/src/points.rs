@@ -1,11 +1,13 @@
 //! The points an interpolation or a density takes (docs/adr/0232 §2): the
 //! vertices of points, lines, polylines and areas with their elevations or
 //! their object's value, equal places joined; a density's points with their
-//! weights; a line density's edges. One rule for both platforms: the web
-//! hands its objects over as JSON (only their places and elevations), the
-//! desktop from the contract (`Source::of`), and the values as the texts of
-//! the chosen field, read by `kentos.statistics/1` (ADR 0200 §4).
+//! weights; a line density's edges. The objects come from the contract
+//! (`Source::of`); read as JSON (only their places and elevations, as the
+//! shared cases give them), their points carry their Zs by the contract's
+//! rules (docs/adr/9407 decision 16). The values are the texts of the chosen
+//! field, read by `kentos.statistics/1` (ADR 0200 §4).
 
+use kentos_contracts::coord::{Coord, ends_with_old, path_in, points_in};
 use kentos_contracts::{AreaPart, Entity, PointPart, RingGeometry, Vec2 as Place};
 use kentos_geometry_core::entity::Shape;
 use kentos_geometry_core::geom::intersect::Edge;
@@ -20,39 +22,128 @@ pub const MOST_POINTS: usize = 10_000_000;
 /// An object the points are taken from: its place and elevations as the
 /// drawing holds them. Other kinds take no part.
 #[derive(Clone, Debug, Deserialize)]
-#[serde(tag = "kind", rename_all = "lowercase")]
+#[serde(try_from = "Wire")]
 pub enum Source {
     Point {
         p: Place,
-        #[serde(default)]
         z: Option<f64>,
-        #[serde(default)]
         parts: Option<Vec<PointPart>>,
     },
     Line {
         a: Place,
         b: Place,
+        za: Option<f64>,
+        zb: Option<f64>,
+    },
+    Polyline(Path),
+    Polygon(Path),
+    Other,
+}
+
+/// A polyline's or an area's vertices and elevations, with its holes and parts.
+#[derive(Clone, Debug, Default)]
+pub struct Path {
+    pub pts: Vec<Place>,
+    pub zs: Option<Vec<Option<f64>>>,
+    pub holes: Option<Vec<RingGeometry>>,
+    pub parts: Option<Vec<AreaPart>>,
+}
+
+/// An object as the contract writes it: its points with their Zs, an old field beside the places (`z`, `za`, `zb`,
+/// `zs`) read too; each list of points is one, by the contract's own rules.
+#[derive(Deserialize)]
+#[serde(tag = "kind", rename_all = "lowercase")]
+enum Wire {
+    Point {
+        p: Coord,
+        #[serde(default)]
+        z: Option<f64>,
+        #[serde(default)]
+        parts: Option<Vec<PartWire>>,
+    },
+    Line {
+        a: Coord,
+        b: Coord,
         #[serde(default)]
         za: Option<f64>,
         #[serde(default)]
         zb: Option<f64>,
     },
-    Polyline(Path),
-    Polygon(Path),
+    Polyline(PathWire),
+    Polygon(PathWire),
     #[serde(other)]
     Other,
 }
 
-/// A polyline's or an area's vertices and elevations, with its holes and parts.
-#[derive(Clone, Debug, Default, Deserialize)]
-pub struct Path {
-    pub pts: Vec<Place>,
+#[derive(Deserialize)]
+struct PartWire {
+    p: Coord,
     #[serde(default)]
-    pub zs: Option<Vec<Option<f64>>>,
+    z: Option<f64>,
+}
+
+#[derive(Deserialize)]
+struct PathWire {
+    pts: Vec<Coord>,
     #[serde(default)]
-    pub holes: Option<Vec<RingGeometry>>,
+    zs: Option<Vec<Option<f64>>>,
     #[serde(default)]
-    pub parts: Option<Vec<AreaPart>>,
+    holes: Option<Vec<RingGeometry>>,
+    #[serde(default)]
+    parts: Option<Vec<AreaPart>>,
+}
+
+impl TryFrom<Wire> for Source {
+    type Error = &'static str;
+
+    fn try_from(w: Wire) -> Result<Source, &'static str> {
+        let path = |w: PathWire| -> Result<Path, &'static str> {
+            let (pts, zs) = path_in(&w.pts, w.zs)?;
+            Ok(Path {
+                pts,
+                zs,
+                holes: w.holes,
+                parts: w.parts,
+            })
+        };
+        Ok(match w {
+            Wire::Point { p, z, parts } => {
+                // The place and a multi-point's other points are one list.
+                let coords: Vec<Coord> = std::iter::once(p)
+                    .chain(parts.iter().flatten().map(|q| q.p))
+                    .collect();
+                let old: Vec<Option<f64>> = std::iter::once(z)
+                    .chain(parts.iter().flatten().map(|q| q.z))
+                    .collect();
+                let zs = points_in(&coords, &old)?;
+                Source::Point {
+                    p: p.place(),
+                    z: zs[0],
+                    parts: parts.map(|list| {
+                        list.iter()
+                            .zip(&zs[1..])
+                            .map(|(q, z)| PointPart {
+                                p: q.p.place(),
+                                z: *z,
+                            })
+                            .collect()
+                    }),
+                }
+            }
+            Wire::Line { a, b, za, zb } => {
+                let (za, zb) = ends_with_old(&a, &b, za, zb)?;
+                Source::Line {
+                    a: a.place(),
+                    b: b.place(),
+                    za,
+                    zb,
+                }
+            }
+            Wire::Polyline(w) => Source::Polyline(path(w)?),
+            Wire::Polygon(w) => Source::Polygon(path(w)?),
+            Wire::Other => Source::Other,
+        })
+    }
 }
 
 impl Source {

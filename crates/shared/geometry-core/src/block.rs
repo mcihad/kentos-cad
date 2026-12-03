@@ -1009,22 +1009,15 @@ fn exact_path(e: &Entity, m: &Affine) -> Option<Shape> {
     else {
         return None;
     };
-    // Its Zs are on its vertices, or among its other fields as the core's JSON reads them (plan/geometri.md GM-26).
-    let written = e.rest.iter().find(|(k, _)| k == "zs").map(|(_, v)| v);
     let level = pts
         .zs()
-        .is_none_or(|zs| zs.windows(2).all(|w| w[0] == w[1]))
-        && match written {
-            None | Some(Json::Null) => true,
-            Some(Json::Arr(zs)) => zs.windows(2).all(|w| w[0] == w[1]),
-            Some(_) => false,
-        };
+        .is_none_or(|zs| zs.windows(2).all(|w| w[0] == w[1]));
     let arcs = bulges.as_ref().is_some_and(|b| b.iter().any(|b| *b != 0.0));
     let wide = widths
         .as_ref()
         .is_some_and(|w| w.iter().flatten().any(|w| *w != 0.0));
     if arcs {
-        let flat = !pts.has_z() && matches!(written, None | Some(Json::Null));
+        let flat = !pts.has_z();
         if *closed || wide || !flat {
             return None;
         }

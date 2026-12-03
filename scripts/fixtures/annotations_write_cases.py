@@ -27,6 +27,7 @@ import stationing_cases as km  # noqa: E402
 import text_along_command_cases as along_ref  # noqa: E402
 import labels_to_text_cases as labels_ref  # noqa: E402
 import quick_dimension_cases as quick_ref  # noqa: E402
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 POLYGON = json.loads((OUT / "cad.polygon.create.json").read_text(encoding="utf-8"))
 X, Y = 487000, 4420000
@@ -436,7 +437,7 @@ def build():
 
 
 def main():
-    text = json.dumps(build(), ensure_ascii=False, indent=2) + "\n"
+    text = json.dumps(xyz_wire.wire(build()), ensure_ascii=False, indent=2) + "\n"
     if "--check" in sys.argv:
         if not FILE.exists() or FILE.read_text(encoding="utf-8") != text:
             print("cad.annotations.write durumları güncel değil; betiği --check'siz çalıştırın.")

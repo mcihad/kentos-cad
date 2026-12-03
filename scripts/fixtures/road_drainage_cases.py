@@ -26,6 +26,8 @@ import json
 import math
 import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 OUT = Path(__file__).resolve().parents[2] / "fixtures/commands/v1"
 W = 1e-6
@@ -88,7 +90,8 @@ LATTICES = [("vadi", valley_z, [VX + 100.0 * i for i in range(11)], [100.0 * j f
 
 def setup(work="road"):
     cases = json.loads((OUT / "road.culverts.edit.json").read_text())
-    s = copy.deepcopy(cases["setup"])
+    # The reference reads an object's Zs beside its places (docs/adr/9407 decision 16).
+    s = xyz_wire.unwire(cases["setup"])
     base = {"type": "layer", "visible": True, "locked": False, "expanded": True,
             "style": {"color": "ink", "lineType": "continuous", "lineWeight": 0.25}, "children": []}
     for lid, name in (("vadi", "Vadi"), ("cukur", "Çukur"), ("duz", "Düz"), ("drenaj", "Drenaj")):
@@ -405,7 +408,7 @@ def main():
             "road.drainage.draw.json": document("road.drainage.draw", "Drenajı çiz: havza ve göletler", draw_cases())}
     stale = []
     for name, doc in docs.items():
-        text = json.dumps(doc, ensure_ascii=False, indent=1) + "\n"
+        text = json.dumps(xyz_wire.wire(doc), ensure_ascii=False, indent=1) + "\n"
         path = OUT / name
         if "--check" in sys.argv:
             if path.read_text() != text:

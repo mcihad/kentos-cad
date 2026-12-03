@@ -96,6 +96,136 @@ def _vec2_out(value: Any) -> dict[str, float]:
     return {"x": float(x), "y": float(y)}
 
 
+def _coord_out(value: Any) -> dict[str, Any]:
+    """A point with its Z as the contract writes it (docs/adr/9407 decision 16): a ``Coord``, a ``Vec2``, anything with
+    ``x`` and ``y`` (and ``z``), a pair ``(x, y)`` or a triple ``(x, y, z)``; a ``z`` of ``None`` is written null (a point
+    without one in a list with Zs), a ``z`` left out or ``UNSET`` is not written."""
+    if hasattr(value, "x") and hasattr(value, "y"):
+        out: dict[str, Any] = {"x": float(value.x), "y": float(value.y)}
+        z = getattr(value, "z", UNSET)
+    else:
+        parts = list(value)
+        if len(parts) not in (2, 3):
+            raise ValueError(f"Bir nokta (x, y) ya da (x, y, z) olmalı; {len(parts)} sayı verildi.")
+        out = {"x": float(parts[0]), "y": float(parts[1])}
+        z = parts[2] if len(parts) == 3 else UNSET
+    if z is not UNSET:
+        out["z"] = None if z is None else float(z)
+    return out
+
+
+# ---------------------------------------------------------------- old Zs
+
+_TWICE: Final = (
+    "Bir noktanın kotu iki kez verildi: noktanın z'si ile eski alan (zs, za, zb ya da noktanın ayrı z'si) birlikte. "
+    "Kotu yalnız noktaların z'siyle verin."
+)
+
+
+def _has_z(points: Any) -> bool:
+    return isinstance(points, list) and any(isinstance(p, Mapping) and "z" in p for p in points)
+
+
+def _with_z(point: Any, z: Any) -> Any:
+    return {**point, "z": z} if isinstance(point, Mapping) else point
+
+
+def _maps(v: Any) -> list[Mapping[str, Any]]:
+    return [m for m in v if isinstance(m, Mapping)] if isinstance(v, list) else []
+
+
+def _counted(zs: Any, points: Any) -> None:
+    """An old ``zs`` of an edit's geometry one per vertex, else refused in the command's words: points cannot hold
+    another count, and leaving it out would write the object in plan without saying so (the command refuses it,
+    ``invalid_elevations``; an object of the drawing is in plan then, docs/adr/9407 decision 6)."""
+    vertices = len(points) if isinstance(points, list) else 0
+    if isinstance(zs, list) and len(zs) != vertices:
+        raise DecodeError(
+            "decode",
+            f"Kotların sayısı köşelerin sayısıyla aynı olmalı; {vertices} köşeye {len(zs)} kot verildi. Her köşeye "
+            "bir kot verin; kotsuz köşeye null.",
+        )
+
+
+def _old_zs(data: Mapping[str, Any], shape: str) -> Mapping[str, Any]:
+    """``data`` with the old fields beside its places in its points' ``z``, as the contract reads them
+    (docs/adr/9407 decision 16): a path's ``zs`` (``path``), a line's or a dimension's ``za`` and ``zb`` (``ends``), a
+    geometry's line's two ``zs`` (``line``), a point's ``z`` with a multi-point's other points' (``point``), a
+    multi-point's point's own (``part``). They are read and turned, never written; a Z given both ways is refused. Zs
+    that are not one per vertex are no path's (decision 6): an object's are left out, an edit's geometry's
+    (``geometry``, a path with its parts and holes, and ``line``) refused, as the command refuses them."""
+    if not isinstance(data, Mapping):
+        return data
+    if shape == "geometry":
+        # Its parts and holes are read as an object's are: their counts are checked here, before.
+        _counted(data.get("zs"), data.get("pts"))
+        for p in _maps(data.get("parts")):
+            _counted(p.get("zs"), p.get("pts"))
+            for h in _maps(p.get("holes")):
+                _counted(h.get("zs"), h.get("pts"))
+        for h in _maps(data.get("holes")):
+            _counted(h.get("zs"), h.get("pts"))
+        shape = "path"
+    if shape == "path" or shape == "line":
+        if data.get("zs") is None:
+            return {k: v for k, v in data.items() if k != "zs"} if "zs" in data else data
+        out = dict(data)
+        zs = out.pop("zs")
+        if shape == "path":
+            points = out.get("pts")
+            if _has_z(points):
+                raise DecodeError("decode", _TWICE)
+            if isinstance(points, list) and isinstance(zs, list) and len(zs) == len(points):
+                out["pts"] = [_with_z(p, z) for p, z in zip(points, zs)]
+            return out
+        if _has_z([out.get("a"), out.get("b")]):
+            raise DecodeError("decode", _TWICE)
+        if isinstance(zs, list):
+            _counted(zs, [out.get("a"), out.get("b")])
+            out["a"], out["b"] = _with_z(out.get("a"), zs[0]), _with_z(out.get("b"), zs[1])
+        return out
+    if shape == "ends":
+        if "za" not in data and "zb" not in data:
+            return data
+        out = dict(data)
+        za, zb = out.pop("za", None), out.pop("zb", None)
+        if za is None and zb is None:
+            return out
+        if _has_z([out.get("a"), out.get("b")]):
+            raise DecodeError("decode", _TWICE)
+        out["a"], out["b"] = _with_z(out.get("a"), za), _with_z(out.get("b"), zb)
+        return out
+    if shape == "part":
+        if "z" not in data:
+            return data
+        out = dict(data)
+        z = out.pop("z")
+        if z is None:
+            return out
+        if _has_z([out.get("p")]):
+            raise DecodeError("decode", _TWICE)
+        out["p"] = _with_z(out.get("p"), z)
+        return out
+    # A point's place and a multi-point's other points, one list.
+    parts = data.get("parts")
+    parts = [dict(q) if isinstance(q, Mapping) else q for q in parts] if isinstance(parts, list) else None
+    if "z" not in data and not any(isinstance(q, dict) and "z" in q for q in parts or []):
+        return data
+    out = dict(data)
+    zs = [out.pop("z", None)] + [q.pop("z", None) if isinstance(q, dict) else None for q in parts or []]
+    if parts is not None:
+        out["parts"] = parts
+    if all(z is None for z in zs):
+        return out
+    if _has_z([out.get("p")] + [q.get("p") for q in parts or [] if isinstance(q, dict)]):
+        raise DecodeError("decode", _TWICE)
+    out["p"] = _with_z(out.get("p"), zs[0])
+    for q, z in zip(parts or [], zs[1:]):
+        if isinstance(q, dict):
+            q["p"] = _with_z(q.get("p"), z)
+    return out
+
+
 _U = TypeVar("_U")
 
 

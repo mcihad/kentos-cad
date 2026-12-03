@@ -37,6 +37,11 @@ def polyline(doc: cad.Document) -> dict:
     return doc.entity(POLY).entity.to_json()
 
 
+def zs(path: dict) -> list:
+    """A path's Zs, one per vertex: each point carries its own (docs/adr/9407 decision 16)."""
+    return [p.get("z") for p in path["pts"]]
+
+
 class GradePeak(unittest.TestCase):
     def test_a_high_point_inside_a_straight_edge_adds_a_vertex(self) -> None:
         doc = drawing()
@@ -51,11 +56,11 @@ class GradePeak(unittest.TestCase):
         self.assertEqual(len(e["pts"]), 6)
         for got, w in zip(e["pts"], after["pts"]):
             self.assertLess(math.dist((got["x"], got["y"]), (w["x"], w["y"])), 1e-6)
-        for got, w in zip(e["zs"], after["zs"]):
+        for got, w in zip(zs(e), after["zs"]):
             self.assertTrue((got is None and w is None) or abs(got - w) < 1e-9, (got, w))
         # Up to the point 4 % from the start; after it 1 % from the end.
-        self.assertAlmostEqual(e["zs"][1], 850.0 + 0.04 * 30.0, places=9)
-        self.assertAlmostEqual(e["zs"][3], 851.25 + 0.01 * (want["length"] - 70.0), places=9)
+        self.assertAlmostEqual(zs(e)[1], 850.0 + 0.04 * 30.0, places=9)
+        self.assertAlmostEqual(zs(e)[3], 851.25 + 0.01 * (want["length"] - 70.0), places=9)
         doc.undo()
         self.assertEqual(len(polyline(doc)["pts"]), 5, "one step")
 

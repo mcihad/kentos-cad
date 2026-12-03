@@ -107,6 +107,7 @@ from mpmath import cos, mp, mpf, pi, sin
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import measure_cases as measure  # noqa: E402  (exact areas, perimeters and ellipse lengths; the display rule)
 import paragraph_cases as paragraph  # noqa: E402  (the typefaces' measured advances)
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "fixtures/table/v1/cases.json"
@@ -988,7 +989,7 @@ def build():
 
 
 def text_of(v):
-    return json.dumps(v, ensure_ascii=False, indent=1) + "\n"
+    return json.dumps(xyz_wire.wire(v), ensure_ascii=False, indent=1) + "\n"
 
 
 def main():

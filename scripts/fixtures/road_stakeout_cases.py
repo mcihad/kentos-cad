@@ -26,6 +26,7 @@ import road_alignment_cases as aref  # noqa: E402
 import road_corridor_cases as cref  # noqa: E402
 import road_corridor_command_cases as ccmd  # noqa: E402
 import road_grades  # noqa: E402
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "fixtures/commands/v1/road.stakeout.query.json"
@@ -313,7 +314,7 @@ def main():
                     "(ground_survey_cases.py); KentOS kodu yok. Okur, yazmaz.",
             "setup": setup(), "cases": cases()}
     data = road_grades.fixture(data)
-    text = json.dumps(data, ensure_ascii=False, indent=1) + "\n"
+    text = json.dumps(xyz_wire.wire(data), ensure_ascii=False, indent=1) + "\n"
     if "--check" in sys.argv:
         if OUT.read_text(encoding="utf-8") != text:
             raise SystemExit(f"{OUT} güncel değil: python3 {Path(__file__).name}")

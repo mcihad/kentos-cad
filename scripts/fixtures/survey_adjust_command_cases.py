@@ -32,6 +32,8 @@ import sys
 from pathlib import Path
 
 import mpmath as mp
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -546,7 +548,7 @@ def build_cases():
 
 
 def compact(v):
-    return json.dumps(v, ensure_ascii=False, separators=(", ", ": "))
+    return json.dumps(xyz_wire.wire(v), ensure_ascii=False, separators=(", ", ": "))
 
 
 def build(cases):

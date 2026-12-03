@@ -2,29 +2,29 @@
 import type { ArchInfo } from "./ArchInfo";
 import type { AreaPart } from "./AreaPart";
 import type { Attachment } from "./Attachment";
+import type { Coord } from "./Coord";
 import type { EntityId } from "./EntityId";
 import type { LabelPin } from "./LabelPin";
 import type { LineType } from "./LineType";
 import type { LookPart } from "./LookPart";
 import type { RingGeometry } from "./RingGeometry";
 import type { SymbolPlace } from "./SymbolPlace";
-import type { Vec2 } from "./Vec2";
 import type { Wipeout } from "./Wipeout";
 
 /**
- * Polyline or polygon: vertices, DXF bulges (tan(θ/4), CCW positive) and, for polygons, holes.
+ * Polyline or polygon: vertices, DXF bulges (tan(θ/4), CCW positive) and, for polygons, holes. Its vertices'
+ * elevations are in its points on the wire, each path (a hole, a part) its own list.
  */
 export type PathEntity = { 
 /**
  * Explicit virtual room boundary; absent keeps an ordinary path. Only a
  * single planar, widthless polyline may carry the architectural role.
  */
-spaceSeparator?: ArchInfo, pts: Array<Vec2>, bulges?: Array<number>, holes?: Array<RingGeometry>, 
+spaceSeparator?: ArchInfo, 
 /**
- * Each vertex's elevation, m, as many as `pts`; `null` for a vertex
- * without one (not 0); absent when no vertex has one (docs/adr/0142).
+ * Its vertices, each with its elevation when the path has any (`null` for a vertex without one).
  */
-zs?: Array<number | null>, 
+pts: Array<Coord>, bulges?: Array<number>, holes?: Array<RingGeometry>, 
 /**
  * A polyline's vertices' measures (M) on a route, as many as `pts`;
  * `null` for a vertex without one; absent when none has one

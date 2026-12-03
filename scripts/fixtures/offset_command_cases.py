@@ -39,6 +39,9 @@ from fractions import Fraction as F
 
 sys.dont_write_bytecode = True  # no __pycache__ in the tree
 from affine_reference import assert_no_negative_zero  # noqa: E402  (beside this file)
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 style = {"color": "ink", "lineType": "continuous", "lineWeight": 0.25}
 
@@ -782,7 +785,7 @@ for c in cases:
 
 
 def compact(v):
-    return json.dumps(v, ensure_ascii=False, separators=(", ", ": "))
+    return json.dumps(xyz_wire.wire(v), ensure_ascii=False, separators=(", ", ": "))
 
 
 def write(command, title, note, cases):

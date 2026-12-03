@@ -196,6 +196,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from affine_reference import text_frame  # noqa: E402  (docs/adr/0292's rule, written without KentOS code)
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 ROOT = Path(__file__).resolve().parents[2]
 DIR = ROOT / "fixtures" / "formats" / "v1" / "dxf-write"
@@ -1829,7 +1830,8 @@ def check_hatch(o: list[tuple[int, str]], e: dict, layer_colours: dict[str, str]
 
 
 def check(name: str) -> list[str]:
-    spec = json.loads((DIR / f"{name}.input.json").read_text(encoding="utf-8"))
+    # The objects' Zs beside their places, as this reference reads them (docs/adr/9407 decision 16).
+    spec = xyz_wire.unwire(json.loads((DIR / f"{name}.input.json").read_text(encoding="utf-8")))
     p = pairs((DIR / f"{name}.dxf").read_bytes())
     # The drawing in the file's unit: a local project's (docs/adr/0165 §2), else metres.
     unit = spec.get("unit") or "m"

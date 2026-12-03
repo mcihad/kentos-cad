@@ -32,6 +32,7 @@ from mpmath import atan, ceil, mp, mpf, pi, sin
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gis_derivation_drawing as dd  # noqa: E402
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 mp.dps = 50
 ROOT = Path(__file__).resolve().parents[2]
@@ -532,8 +533,8 @@ def cases_file():
 
 
 def texts():
-    return {CHORDS: json.dumps(chords(), ensure_ascii=False, indent=1) + "\n",
-            CASES: json.dumps(cases_file(), ensure_ascii=False, indent=1) + "\n"}
+    return {CHORDS: json.dumps(xyz_wire.wire(chords()), ensure_ascii=False, indent=1) + "\n",
+            CASES: json.dumps(xyz_wire.wire(cases_file()), ensure_ascii=False, indent=1) + "\n"}
 
 
 def main():

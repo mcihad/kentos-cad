@@ -991,7 +991,7 @@ INVISIBLE = "\u0085\u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\
 
 
 def compact(v):
-    text = json.dumps(v, ensure_ascii=False, separators=(", ", ": "))
+    text = json.dumps(xyz_wire.wire(v), ensure_ascii=False, separators=(", ", ": "))
     return "".join(f"\\u{ord(c):04x}" if c in INVISIBLE else c for c in text)
 
 
@@ -1898,6 +1898,9 @@ cases.append({
 # ── Kılavuz (docs/adr/0146 §6): its geometry rows, grips and vertices, Patlat ──
 
 from leader_cases import layout as leader_layout  # noqa: E402  (the layout's rule, written once, independently)
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 # Their own drawing: a leader with a note, a broken one with an open arrow and a mask, and one on the locked layer.
 LEADER_ENTITIES = [

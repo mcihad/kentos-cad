@@ -24,6 +24,7 @@ import road_grades  # noqa: E402
 import road_profile_command_cases as pcmd  # noqa: E402
 import road_volume_command_cases as vcmd  # noqa: E402
 import road_volume_uncertainty_cases as uref  # noqa: E402
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "fixtures/commands/v1/road.volumes.uncertainty.json"
@@ -186,7 +187,7 @@ def main():
                     "(kesirli bindirme, farklarla ve Monte Carlo denemeleriyle sınanmış); KentOS kodu yok.",
             "setup": vcmd.setup(), "cases": cases()}
     data = road_grades.fixture(data)
-    text = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
+    text = json.dumps(xyz_wire.wire(data), ensure_ascii=False, indent=2) + "\n"
     if "--check" in sys.argv[1:]:
         if OUT.read_text("utf-8") != text:
             sys.exit(f"güncel değil: {OUT.relative_to(ROOT)}")

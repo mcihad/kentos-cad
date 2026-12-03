@@ -23,11 +23,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts/fixtures"))
 from numeric_display import shown  # noqa: E402  (the display rule's own reference)
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 DIR = ROOT / "fixtures/processing/v1"
 DRAWING = DIR / "interpolation.kcad"
 CASES = DIR / "interpolation.json"
-REF = json.loads((ROOT / "fixtures/interpolation/v1/cases.json").read_text("utf-8"))
+# The objects' Zs beside their places, as this reference reads them (docs/adr/9407 decision 16).
+REF = xyz_wire.unwire(json.loads((ROOT / "fixtures/interpolation/v1/cases.json").read_text("utf-8")))
 RASTER_LAYER = "#7A6B5B"
 
 

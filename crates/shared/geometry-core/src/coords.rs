@@ -3,6 +3,7 @@
 //! vertices had some without one, its missing Zs marked (§6). The plane's algorithms read [`Coords::xy`] without a copy;
 //! the Z column costs nothing for an XY path and one number for a level one.
 
+use crate::api::json::{FromJson, Json, Nullable, ToJson, field};
 use crate::vec2::Vec2;
 use kentos_linalg::Vec3;
 
@@ -132,8 +133,8 @@ impl Coords {
         Ok(Coords::column(xy, &zs))
     }
 
-    /// A path as [`Coords::read`] finds it, or XY when its Zs are not one per vertex. The contract's paths are read so
-    /// until the contract writes each point's Z: their `zs` is checked where it is written (plan/geometri.md GM-26).
+    /// A path as [`Coords::read`] finds it, or XY when its Zs are not one per vertex (docs/adr/9407 decision 6: such
+    /// Zs are no path's; the contract writes them so, without a `z`).
     pub fn read_or_plane(xy: Vec<Vec2>, zs: Option<&[Option<f64>]>) -> Coords {
         match zs {
             Some(zs) if zs.len() == xy.len() => Coords::column(xy, zs),
@@ -448,16 +449,117 @@ impl Default for Coords {
 // dimension (`plane`, `ends`, `begin`, `pick`, `read`), and a write back takes the places and the Zs together
 // (`into_written`).
 
-/// The core's JSON reads and writes the places; an object's `zs` stays among its other fields (GM-26 writes `z` on each
-/// point).
-impl crate::api::json::FromJson for Coords {
-    fn from_json(v: &crate::api::json::Json) -> Result<Coords, String> {
-        Ok(Coords::plane(Vec::<Vec2>::from_json(v)?))
+// ── The JSON: a path's points with their Zs (docs/adr/9407 §5 and decision 16) ───────────────────────────────────
+
+/// The words of a list some of whose points have a `z` and some none (the contract's).
+pub const MIXED: &str = "Bir nokta listesinin bazı noktalarında z var, bazılarında yok. Z'li listede her nokta z \
+                         taşır, Z'si olmayan nokta z: null ile; Z'siz listede hiçbiri taşımaz.";
+
+/// The words of a Z given in a point and in an old field beside it (the contract's).
+pub const TWICE: &str = "Bir noktanın kotu iki kez verildi: noktanın z'si ile eski alan (zs, za, zb ya da noktanın \
+                         ayrı z'si) birlikte. Kotu yalnız noktaların z'siyle verin.";
+
+/// A point of a list as the JSON gives it: its place, and its `z` when it has the key (`Some(None)`: null, a point
+/// without a Z in a list with Zs).
+pub fn place(v: &Json) -> Result<(Vec2, Option<Option<f64>>), String> {
+    let p = Vec2::from_json(v)?;
+    let z = v
+        .find("z")
+        .map(Option::<f64>::from_json)
+        .transpose()
+        .map_err(|e| format!("“z”: {e}"))?;
+    Ok((p, z))
+}
+
+/// A point of a list as the JSON writes it: `{x, y}`, with its `z` when its list has Zs (null for one without).
+pub struct Place(pub Vec2, pub Option<Option<f64>>);
+
+impl ToJson for Place {
+    fn write_json(&self, out: &mut String) {
+        out.push('{');
+        let mut first = true;
+        field(out, &mut first, "x", &self.0.x);
+        field(out, &mut first, "y", &self.0.y);
+        if let Some(z) = &self.1 {
+            field(out, &mut first, "z", &Nullable(z));
+        }
+        out.push('}');
     }
 }
 
-impl crate::api::json::ToJson for Coords {
+/// A list's Zs from its points' `z` keys and the old fields beside them, one each: the points' when every one has the
+/// key, the old ones when none has; a list some of whose points have it is [`MIXED`], a point's beside an old one
+/// [`TWICE`].
+pub fn list_zs(
+    keys: &[Option<Option<f64>>],
+    old: &[Option<f64>],
+) -> Result<Vec<Option<f64>>, String> {
+    let with = keys.iter().filter(|k| k.is_some()).count();
+    if with == 0 {
+        return Ok(old.to_vec());
+    }
+    if with < keys.len() {
+        return Err(MIXED.into());
+    }
+    if old.iter().any(Option::is_some) {
+        return Err(TWICE.into());
+    }
+    Ok(keys.iter().map(|k| k.flatten()).collect())
+}
+
+/// A path as the JSON gives it, `pts` with the old `zs` beside them: the points' Zs, or the old ones when the points
+/// have none (an XY path when they are not one per vertex, docs/adr/9407 decision 6); both are [`TWICE`].
+pub fn read_written(pts: &Json, zs: &Json) -> Result<Coords, String> {
+    let path = Coords::from_json(pts).map_err(|e| format!("“pts”: {e}"))?;
+    let old = Option::<Vec<Option<f64>>>::from_json(zs).map_err(|e| format!("“zs”: {e}"))?;
+    match old {
+        None => Ok(path),
+        Some(_) if path.has_z() => Err(TWICE.into()),
+        Some(zs) => Ok(Coords::read_or_plane(path.xy, Some(&zs))),
+    }
+}
+
+/// A list of points: `{x, y}` each for an XY path, `{x, y, z}` each for one with Zs (null for a vertex without one,
+/// read as a missing Z). A list some of whose points have a `z` and some none is refused ([`MIXED`]).
+impl FromJson for Coords {
+    fn from_json(v: &Json) -> Result<Coords, String> {
+        let Json::Arr(items) = v else {
+            return Vec::<Vec2>::from_json(v).map(Coords::plane);
+        };
+        let mut xy = Vec::with_capacity(items.len());
+        let mut zs: Option<Vec<Option<f64>>> = None;
+        for item in items {
+            let (p, z) = place(item)?;
+            if xy.is_empty() && z.is_some() {
+                zs = Some(Vec::with_capacity(items.len()));
+            }
+            match (&mut zs, z) {
+                (Some(zs), Some(z)) => zs.push(z),
+                (None, None) => {}
+                _ => return Err(MIXED.into()),
+            }
+            xy.push(p);
+        }
+        Ok(match zs {
+            Some(zs) => Coords::column(xy, &zs),
+            None => Coords::plane(xy),
+        })
+    }
+}
+
+/// An XY path's points `{x, y}`; an XYZ one's `{x, y, z}` each, null for a missing Z.
+impl ToJson for Coords {
     fn write_json(&self, out: &mut String) {
-        self.xy.write_json(out);
+        if !self.has_z() {
+            return self.xy.write_json(out);
+        }
+        out.push('[');
+        for (i, (p, z)) in self.with_z().enumerate() {
+            if i > 0 {
+                out.push(',');
+            }
+            Place(p, Some(z)).write_json(out);
+        }
+        out.push(']');
     }
 }

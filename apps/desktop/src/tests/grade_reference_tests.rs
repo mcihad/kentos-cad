@@ -102,8 +102,9 @@ fn referanstan_previews_the_case_and_writes_one_step() {
         (&want["moved"], &want["unset"])
     );
     let _ = app.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::Grade(G::Apply))));
+    // The case names the path's Zs by its points (`pts.z`, docs/adr/9407 decision 16).
     let after: Vec<Option<f64>> =
-        serde_json::from_value(step["expect"]["fields"]["1"]["zs"].clone()).expect("zs");
+        serde_json::from_value(step["expect"]["fields"]["1"]["pts.z"].clone()).expect("pts.z");
     for (a, b) in zs(&app, 1).iter().zip(&after) {
         assert!(
             a.zip(*b).is_none_or(|(a, b)| (a - b).abs() < 1e-9) && a.is_some() == b.is_some(),
@@ -368,9 +369,11 @@ fn the_vertex_click_chooses_the_hole_and_uygula_writes_the_case() {
     let Some(kentos_commands::Entity::Polygon(p)) = doc.model.get(Slot(3)) else {
         panic!("the area")
     };
-    let got = serde_json::json!({"zs": p.zs, "holes": p.holes, "parts": p.parts});
+    // As the case names them: the area's own Zs by its points (`pts.z`), its holes and parts as the contract writes
+    // them, the Zs in their points (docs/adr/9407 decision 16).
+    let got = serde_json::json!({"pts.z": p.zs, "holes": p.holes, "parts": p.parts});
     let fields = &want["steps"][0]["expect"]["fields"]["3"];
-    for k in ["zs", "holes", "parts"] {
+    for k in ["pts.z", "holes", "parts"] {
         let (g, w) = (&got[k], &fields[k]);
         let flat = |v: &Value| v.to_string();
         // Elevations within 1e-9: compared through the case's numbers.

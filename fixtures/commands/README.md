@@ -156,7 +156,7 @@ Yalnız yazılan alanlar denetlenir.
 | `activeLayer` | etkin katmanın kimliği; `"$layer"` da olur (ADR 0248) |
 | `name` | çizimin adı (ADR 0248 §6) |
 | `settings` | `{ "anahtar": değer }`: projenin ayarlarından yalnız verilenler, alan alan eşit; yazılmayan (boş liste, verilmeyen değer) `null` (ADR 0248) |
-| `fields` | `{ "kimlik": { "alan": değer } }`: nesnenin yalnız verilen alanları, her biri bütün; okuyucunun verdiği nesnenin bu durumların bilmediği alanları denetlenmez (ADR 0257 §3) |
+| `fields` | `{ "kimlik": { "alan": değer } }`: nesnenin yalnız verilen alanları, her biri bütün; okuyucunun verdiği nesnenin bu durumların bilmediği alanları denetlenmez (ADR 0257 §3). Bütün adlandırılan nokta `z`'siyle karşılaştırılır; noktası adlandırılmayan Z noktanın adıyla yazılır: `p.z`, `a.z`, `b.z` (noktanın Z'si, Z'siz noktada `null`) ve `pts.z` (köşe başına bir Z; hiçbir köşede yoksa `null`; ADR 9407 karar 16) |
 | `nodes` | `{ "düğüm": { "alan": değer } }`: katman ağacının düğümünün yalnız verilen alanları; `parent` içinde olduğu grubun kimliği, ağacın üstündeyse `null` (ADR 0257 §3) |
 
 ## Kurallar

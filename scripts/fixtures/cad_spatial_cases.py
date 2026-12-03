@@ -8,6 +8,8 @@ from decimal import Decimal as D, getcontext
 import json
 from pathlib import Path
 import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 getcontext().prec = 50
 ROOT = Path(__file__).resolve().parents[2]
@@ -128,7 +130,7 @@ def build():
                     expected.append(entity(kind,[tuple(c*factor for c in p) for p in transformed]))
             files[OUT/f'{name}.dxf'] = data
             cases.append(dict(name=name,source=f'formats/v1/cad-spatial/{name}.dxf',expected=expected))
-    files[OUT/'expected.json'] = json.dumps(dict(format='kentos.cad-spatial',cases=cases),ensure_ascii=False,indent=2)+'\n'
+    files[OUT/'expected.json'] = json.dumps(xyz_wire.wire(dict(format='kentos.cad-spatial',cases=cases)),ensure_ascii=False,indent=2)+'\n'
     # Product path: actual import -> one undo -> redo, UI/Python/MCP all use this command.
     setup = json.loads((ROOT/'fixtures/commands/v1/file.import.dxf.json').read_text())['setup']
     commands = []
@@ -142,8 +144,8 @@ def build():
             expect=dict(ids=list(range(1,count+2)),fields={str(i+2):e for i,e in enumerate(case['expected'])})),
             dict(op='undo',expect=dict(ids=[1],canRedo=True)),dict(op='redo',within=within,expect=dict(ids=list(range(1,count+2)),
                 fields={str(i+2):e for i,e in enumerate(case['expected'])}))]))
-    files[ROOT/'fixtures/commands/v1/file.import.spatial.json'] = json.dumps(dict(format='kentos.command-cases',version=1,
-        command='file.import.dxf',commandVersion=1,title='Bloklarda tam XYZ yerleştirme',note=__doc__.strip(),setup=setup,cases=commands),
+    files[ROOT/'fixtures/commands/v1/file.import.spatial.json'] = json.dumps(xyz_wire.wire(dict(format='kentos.command-cases',version=1,
+        command='file.import.dxf',commandVersion=1,title='Bloklarda tam XYZ yerleştirme',note=__doc__.strip(),setup=setup,cases=commands)),
         ensure_ascii=False,indent=2)+'\n'
     for path, data in files.items():
         if '--check' in sys.argv:

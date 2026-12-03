@@ -414,10 +414,11 @@ fn dependencies(
 ) -> Vec<SheetDependency> {
     use kentos_domain::{Uuid, joinery_list::JOINERY_LIST_ID};
     use sha2::{Digest, Sha256};
-    // A block's objects as compared: their ids aside.
+    // A block's objects as compared: their ids aside, their Zs beside their places as before they were in the points
+    // (docs/adr/9407 decision 16).
     let fingerprint = |objects: &[Entity]| {
         let bare: Vec<Entity> = objects.iter().map(crate::elevations::bare).collect();
-        let bytes = serde_json::to_vec(&bare).unwrap_or_default();
+        let bytes = kentos_commands::zs_beside(|| serde_json::to_vec(&bare)).unwrap_or_default();
         Sha256::digest(bytes)
             .iter()
             .map(|b| format!("{b:02x}"))

@@ -188,12 +188,13 @@ impl Gathered {
 }
 
 /// The digest of shapes' geometry: the SHA-256 of their canonical JSON one after another, its first 8 bytes in
-/// lowercase hexadecimal.
+/// lowercase hexadecimal. The Zs are beside their places, as the contract wrote them before they were in the points
+/// (docs/adr/9407 decision 16): a finding's digest a project keeps stays as it was.
 pub fn digest_of<'a>(shapes: impl Iterator<Item = &'a Shape>) -> String {
     let mut h = Sha256::new();
     for s in shapes {
         let text = edit_geometry(s.clone())
-            .and_then(|g| serde_json::to_value(g).ok())
+            .and_then(|g| kentos_commands::zs_beside(|| serde_json::to_value(g)).ok())
             .map(|v| kentos_commands::canonical::canonical_json(&v))
             .unwrap_or_default();
         h.update(text.as_bytes());

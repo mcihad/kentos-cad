@@ -53,6 +53,8 @@ import sys
 from pathlib import Path
 
 import numpy as np
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[2]
@@ -763,7 +765,7 @@ def main():
                    "ICP (Low 2004), güç, kapsam ve kontrol elle (numpy yalnız öz değerler için); bulutlar sentetik metin "
                    "bulutlarıdır; KentOS kodu yok.",
            "setup": setup(), "cases": cases()}
-    out = json.dumps(doc, ensure_ascii=False, indent=1) + "\n"
+    out = json.dumps(xyz_wire.wire(doc), ensure_ascii=False, indent=1) + "\n"
     if check_only:
         ok_ = not stale and OUT.exists() and OUT.read_text("utf-8") == out
         print("Tarama kaydı ortak durumları güncel." if ok_ else f"güncel değil: {stale or OUT.relative_to(ROOT)}")

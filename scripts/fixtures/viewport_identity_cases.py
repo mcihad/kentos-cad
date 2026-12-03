@@ -1,6 +1,8 @@
 """Independent source identities and exact clip snap candidates, in metres (no KentOS runtime)."""
 import copy,json,sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 ROOT=Path(__file__).resolve().parents[2]
 base=json.loads((ROOT/'fixtures/sheet/v1/viewport-annotations.json').read_text())['cases'];cases=[]
 for src in base:
@@ -18,6 +20,6 @@ for src in base:
  c['origin']=origin
  c['expected']['selectedSlots']=[1,2]+([3] if c['expected']['visible'] else [])+[5]
  cases.append(c)
-path=ROOT/'fixtures/sheet/v1/viewport-identities.json';text=json.dumps({'version':1,'cases':cases},ensure_ascii=False,indent=2)+'\n'
+path=ROOT/'fixtures/sheet/v1/viewport-identities.json';text=json.dumps(xyz_wire.wire({'version':1,'cases':cases}),ensure_ascii=False,indent=2)+'\n'
 if '--check' in sys.argv:assert path.read_text()==text
 else:path.write_text(text)

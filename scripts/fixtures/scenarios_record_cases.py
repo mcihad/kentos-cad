@@ -23,6 +23,7 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import scenarios_impact_cases as impact  # noqa: E402
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "fixtures" / "commands" / "v1" / "cad.scenarios.record.json"
@@ -205,7 +206,7 @@ def main():
            "note": "ADR 5060. Bağımsız başvuru scripts/fixtures/scenarios_record_cases.py: karşılaştırma "
                    "scenarios_impact_cases.py'den, hücreler ve damgalar elle; KentOS kodu yok.",
            "setup": impact.BASE_SETUP, "cases": cases()}
-    text = json.dumps(doc, ensure_ascii=False, indent=1) + "\n"
+    text = json.dumps(xyz_wire.wire(doc), ensure_ascii=False, indent=1) + "\n"
     if "--check" in sys.argv[1:]:
         ok_ = OUT.exists() and OUT.read_text("utf-8") == text
         print("Ölçüleri çizime yaz ortak durumları güncel." if ok_ else f"{OUT.relative_to(ROOT)} güncel değil.")

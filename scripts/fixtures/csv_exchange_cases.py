@@ -21,6 +21,8 @@ import uuid
 from pathlib import Path
 
 from osgeo import gdal, ogr
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 ogr.UseExceptions()
 gdal.UseExceptions()
@@ -301,7 +303,7 @@ def main():
         write_files()
         return
     data = build()
-    text = json.dumps(data, ensure_ascii=False, indent=1) + "\n"
+    text = json.dumps(xyz_wire.wire(data), ensure_ascii=False, indent=1) + "\n"
     if "--check" in sys.argv:
         problems = []
         if OUT.read_text(encoding="utf-8") != text:

@@ -24,6 +24,7 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "fixtures/commands/v1/cad.settings.set.json"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import levels_assign_cases as la  # noqa: E402  (ADR 0717's drawing: every kind that has a level of its own)
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 REGISTRY = {s["srid"] for s in json.loads((ROOT / "fixtures/crs/v1/registry.json").read_text(encoding="utf-8"))["systems"]}
 
 STYLE = {"color": "fg", "lineType": "continuous", "lineWeight": 0.25}
@@ -829,7 +830,7 @@ def build():
 
 def main() -> int:
     doc = build()
-    text_ = json.dumps(doc, ensure_ascii=False, indent=2) + "\n"
+    text_ = json.dumps(xyz_wire.wire(doc), ensure_ascii=False, indent=2) + "\n"
     if "--check" in sys.argv[1:]:
         if not OUT.exists() or OUT.read_text(encoding="utf-8") != text_:
             print(f"{OUT.relative_to(ROOT)} yeniden üretilenle aynı değil (betiği --check olmadan çalıştırın)", file=sys.stderr)

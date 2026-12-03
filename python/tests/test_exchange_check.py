@@ -105,6 +105,11 @@ def curved(e):
     return e["kind"] == "circle" or any(b != 0 for b in e.get("bulges") or [])
 
 
+def has_z(e):
+    """Whether the object has Zs: a point's own, or its path's (each point carries its Z, docs/adr/9407 decision 16)."""
+    return (isinstance(e.get("p"), dict) and e["p"].get("z") is not None) or any("z" in p for p in e.get("pts") or [])
+
+
 # ── What GDAL reads ────────────────────────────────────────────────────────────────────────────────────────────────
 def ogr_features(path: Path) -> list[dict]:
     """Each feature's geometry WKT (its type and numbers) and field names, by ogrinfo's text listing."""
@@ -172,7 +177,7 @@ class ExchangeAgainstGdal(unittest.TestCase):
             self.assertEqual(chorded, sum(c for (k, _), c in losses.items() if k == "chorded"), fmt)
             m_lost = sum(1 for e, fs in got.values() if e.get("ms") and not any(m for *_, m in fs))
             self.assertEqual(m_lost, losses.get(("mLost", None), 0), fmt)
-            z_lost = sum(1 for e, fs in got.values() if (e.get("z") is not None or e.get("zs")) and not any(z for _, _, z, _ in fs))
+            z_lost = sum(1 for e, fs in got.values() if has_z(e) and not any(z for _, _, z, _ in fs))
             self.assertEqual(z_lost, losses.get(("zLost", None), 0), fmt)
             for e, fs in got.values():
                 fields = set().union(*(f["fields"] for f, *_ in fs))

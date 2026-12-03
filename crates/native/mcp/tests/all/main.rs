@@ -25,6 +25,19 @@ pub(crate) fn call(server: &mut Server, name: &str, args: Value) -> Value {
         .clone()
 }
 
+/// A list of points' Zs as the contract writes them (docs/adr/9407 decision 16): each point's `z`, null for one
+/// without; null when no point of the list has a `z`.
+pub(crate) fn zs_of(points: &Value) -> Value {
+    match points.as_array() {
+        Some(pts) if pts.iter().any(|p| p.get("z").is_some()) => Value::Array(
+            pts.iter()
+                .map(|p| p.get("z").cloned().unwrap_or(Value::Null))
+                .collect(),
+        ),
+        _ => Value::Null,
+    }
+}
+
 /// A drawing layer added to `drawing` to draw on: a new CBS project holds its Açıklama alone (docs/adr/9302), on
 /// which no geometry is written.
 pub(crate) fn drawing_layer(server: &mut Server, drawing: &str) -> String {

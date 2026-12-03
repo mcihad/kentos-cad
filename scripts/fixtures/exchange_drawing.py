@@ -16,6 +16,8 @@ project (“Parselin malikleri”: Malik's points hold the parcel's persistent i
 import json
 import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "fixtures" / "exchange" / "v1" / "devir.json"
@@ -96,12 +98,12 @@ def block_document():
 def main():
     outs = [(OUT, document()), (OUT_BLOCK, block_document())]
     if "--check" in sys.argv[1:]:
-        bad = [o for o, d in outs if not o.exists() or o.read_text("utf-8") != json.dumps(d, ensure_ascii=False,
+        bad = [o for o, d in outs if not o.exists() or o.read_text("utf-8") != json.dumps(xyz_wire.wire(d), ensure_ascii=False,
                                                                                             indent=1) + "\n"]
         print("Aktarım örneği çizimleri güncel." if not bad else f"{bad[0].relative_to(ROOT)} güncel değil.")
         return 0 if not bad else 1
     for out, d in outs:
-        out.write_text(json.dumps(d, ensure_ascii=False, indent=1) + "\n", "utf-8")
+        out.write_text(json.dumps(xyz_wire.wire(d), ensure_ascii=False, indent=1) + "\n", "utf-8")
         print(f"yazıldı: {out.relative_to(ROOT)}")
     return 0
 

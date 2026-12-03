@@ -129,6 +129,21 @@ fn coord_json(c: &Coord) -> J {
     json!({ "x": c.x, "y": c.y })
 }
 
+/// A point of a list with its Z as the contract writes it (docs/adr/9407 §5): with a `z` when its list has Zs (`with`),
+/// null for one without.
+fn coord_with(c: &Coord, with: bool) -> J {
+    let mut p = coord_json(c);
+    if with {
+        p["z"] = c.z.filter(|z| z.is_finite()).map_or(J::Null, |z| json!(z));
+    }
+    p
+}
+
+/// Whether a list of points has a Z: one of them a finite one.
+fn has_z(cs: &[Coord]) -> bool {
+    cs.iter().any(|c| c.z.is_some_and(f64::is_finite))
+}
+
 /// The bulge, tan(θ/4), of the arc from `a` through `m` to `b` (counter-clockwise positive; docs/adr/1071), from the
 /// angle at `m` rather than the circle's centre: with u = a − m and v = b − m, θ/4 = (π − ∠amb)/2, so the bulge is
 /// (v × u) / (|u||v| − u·v). Only differences of the points enter, so map coordinates lose nothing, and
@@ -213,23 +228,13 @@ impl Walk {
 }
 
 fn path_fields(p: &Walk, measures: bool, out: &mut serde_json::Map<String, J>) {
+    let with = has_z(&p.pts);
     out.insert(
         "pts".into(),
-        J::Array(p.pts.iter().map(coord_json).collect()),
+        J::Array(p.pts.iter().map(|c| coord_with(c, with)).collect()),
     );
     if p.bulges.iter().any(|b| *b != 0.0) {
         out.insert("bulges".into(), json!(p.bulges));
-    }
-    if p.pts.iter().any(|c| c.z.is_some_and(f64::is_finite)) {
-        out.insert(
-            "zs".into(),
-            J::Array(
-                p.pts
-                    .iter()
-                    .map(|c| c.z.filter(|z| z.is_finite()).map_or(J::Null, |z| json!(z)))
-                    .collect(),
-            ),
-        );
     }
     if measures && p.pts.iter().any(|c| c.m.is_some_and(f64::is_finite)) {
         out.insert(
@@ -275,32 +280,20 @@ fn geometry_json(
     let mut m = serde_json::Map::new();
     match g {
         Geometry::Point(Some(c)) => {
-            m.insert("p".into(), coord_json(c));
-            if let Some(z) = c.z.filter(|z| z.is_finite()) {
-                m.insert("z".into(), json!(z));
-            }
+            m.insert("p".into(), coord_with(c, has_z(std::slice::from_ref(c))));
             if c.m.is_some() {
                 losses.insert("noktanın ölçüsü (M) alınmadı".into());
             }
             Some(("point", m))
         }
+        // A multi-point's points are one list.
         Geometry::MultiPoint(ps) if !ps.is_empty() => {
-            let first = ps[0];
-            m.insert("p".into(), coord_json(&first));
-            if let Some(z) = first.z.filter(|z| z.is_finite()) {
-                m.insert("z".into(), json!(z));
-            }
+            let with = has_z(ps);
+            m.insert("p".into(), coord_with(&ps[0], with));
             if ps.len() > 1 {
                 let parts: Vec<J> = ps[1..]
                     .iter()
-                    .map(|c| {
-                        let mut q = serde_json::Map::new();
-                        q.insert("p".into(), coord_json(c));
-                        if let Some(z) = c.z.filter(|z| z.is_finite()) {
-                            q.insert("z".into(), json!(z));
-                        }
-                        J::Object(q)
-                    })
+                    .map(|c| json!({ "p": coord_with(c, with) }))
                     .collect();
                 m.insert("parts".into(), J::Array(parts));
             }

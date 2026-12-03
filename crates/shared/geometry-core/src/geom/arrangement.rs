@@ -29,7 +29,20 @@ pub struct Ring {
     pub bulges: Option<Vec<f64>>,
 }
 
-crate::json_struct!(Ring { pts, bulges });
+crate::json_struct!(out Ring { pts, bulges });
+
+/// A ring with its old `zs` beside its points read (docs/adr/9407 §5); written with its Zs in its points.
+impl crate::api::json::FromJson for Ring {
+    fn from_json(v: &crate::api::json::Json) -> Result<Ring, String> {
+        if !matches!(v, crate::api::json::Json::Obj(_)) {
+            return Err("Ring nesnesi bekleniyordu".into());
+        }
+        Ok(Ring {
+            pts: crate::coords::read_written(v.get("pts"), v.get("zs"))?,
+            bulges: crate::api::json::read_field(v, "bulges")?,
+        })
+    }
+}
 
 /// One area: a counter-clockwise outer ring and clockwise holes.
 #[derive(Clone, Debug, PartialEq)]
@@ -50,7 +63,7 @@ pub struct Source {
     /// Cut lines take no part in inside tests; a cut inside the result splits it.
     pub cut: Option<bool>,
     /// Each edge's two ends' Zs, one pair per edge (docs/adr/9407 §3; a missing one none); none for an XY source.
-    /// Not the source's JSON, which holds the plane's (plan/geometri.md GM-26).
+    /// Not in the source's JSON: its edges are the plane's.
     pub rise: Option<Vec<[Option<f64>; 2]>>,
 }
 

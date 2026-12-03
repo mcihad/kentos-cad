@@ -9,6 +9,8 @@ import json
 import math
 from pathlib import Path
 import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / 'fixtures/formats/v1/cad-io'
 def pairs(*p): return ''.join(f'{k}\n{v}\n' for k,v in p)
@@ -69,7 +71,7 @@ def build():
     doc={'format':'kentos.command-cases','version':1,'command':'file.import.dxf','commandVersion':1,
         'title':'Çoklu çizgi bütünlüğü','note':__doc__.strip(),'setup':setup,'cases':cases}
     files={OUT/f'{name}.dxf':data for name,data,_ in sources()}
-    files[ROOT/'fixtures/commands/v1/file.import.polyline-policy.json']=(json.dumps(doc,ensure_ascii=False,indent=2)+'\n').encode()
+    files[ROOT/'fixtures/commands/v1/file.import.polyline-policy.json']=(json.dumps(xyz_wire.wire(doc),ensure_ascii=False,indent=2)+'\n').encode()
     for file,data in files.items():
         if '--check' in sys.argv:
             if file.read_bytes()!=data:raise SystemExit(f'fixture drift: {file}')

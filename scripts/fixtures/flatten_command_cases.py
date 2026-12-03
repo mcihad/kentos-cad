@@ -19,6 +19,8 @@ import copy
 import json
 import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "fixtures" / "commands" / "v1" / "cad.entities.flatten.json"
@@ -245,7 +247,7 @@ def main():
     doc = {"format": "kentos.command-cases", "version": 1, "command": "cad.entities.flatten", "commandVersion": 1,
            "title": "2B düzleme indir", "note": "Written by scripts/fixtures/flatten_command_cases.py from docs/adr/1061 §4; do not edit by hand.",
            "setup": SETUP, "cases": resolved(cases)}
-    text = json.dumps(doc, ensure_ascii=False, indent=1) + "\n"
+    text = json.dumps(xyz_wire.wire(doc), ensure_ascii=False, indent=1) + "\n"
     if "--check" in sys.argv[1:]:
         if not OUT.exists() or OUT.read_text(encoding="utf-8") != text:
             sys.exit(f"{OUT.relative_to(ROOT)} güncel değil")

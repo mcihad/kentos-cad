@@ -70,6 +70,8 @@ import json
 import crmath as math  # correctly rounded: the same digits on every system (docs/adr/9303)
 import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "fixtures/dimension/v1/layout.json"
@@ -374,7 +376,7 @@ def document():
 
 
 def main():
-    text = json.dumps(document(), ensure_ascii=False, indent=2) + "\n"
+    text = json.dumps(xyz_wire.wire(document()), ensure_ascii=False, indent=2) + "\n"
     if "--check" in sys.argv[1:]:
         if OUT.read_text(encoding="utf-8") != text:
             print(f"{OUT.relative_to(ROOT)} kurallardan yeniden üretilenle aynı değil (betiği --check olmadan çalıştırın)")

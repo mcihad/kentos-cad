@@ -24,6 +24,7 @@ import road_grades  # noqa: E402
 import road_profile_command_cases as pcmd  # noqa: E402
 import road_section_command_cases as scmd  # noqa: E402
 import road_superelevation_cases as supref  # noqa: E402
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "fixtures/commands/v1"
@@ -354,7 +355,7 @@ def main():
     bad = False
     for name, data in files.items():
         data = road_grades.fixture(data)
-        text = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
+        text = json.dumps(xyz_wire.wire(data), ensure_ascii=False, indent=2) + "\n"
         path = OUT / name
         if check:
             if not path.exists() or path.read_text("utf-8") != text:

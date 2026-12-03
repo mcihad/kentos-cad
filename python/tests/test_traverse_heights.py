@@ -72,7 +72,7 @@ def at(p):
 
 class TraverseHeights(unittest.TestCase):
     def heights_of(self, doc, out) -> list[float]:
-        return [doc.entity(u).entity.to_json()["z"] for u in out.uids]
+        return [doc.entity(u).entity.to_json()["p"]["z"] for u in out.uids]
 
     def test_an_open_traverse_adds_its_differences(self) -> None:
         path = [A, (40.0, 130.0), (-35.0, 290.0)]

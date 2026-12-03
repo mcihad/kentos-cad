@@ -6,8 +6,7 @@
 //! raster's level 0 is the independent surface reference's
 //! (fixtures/terrain/v1/cases.json: a 32-bit sample within one unit in the
 //! last place, a byte exact) and the contour lines are the contour
-//! reference's (fixtures/contours/v1/cases.json), bit for bit. The web plays
-//! the same file.
+//! reference's (fixtures/contours/v1/cases.json), bit for bit.
 
 use kentos_commands::{CloudSource, RasterFields};
 use kentos_formats::multidim::cube::{Cube, Part, Want};
@@ -248,7 +247,8 @@ pub(crate) fn level0(bytes: &[u8]) -> Vec<f64> {
         .collect()
 }
 
-/// The contour reference's lines as the tool's polylines on `layer`.
+/// The contour reference's lines as the tool's polylines on `layer`, each point with the line's elevation
+/// (docs/adr/9407 decision 16).
 fn contour_objects(k: usize, layer: &str) -> Vec<Value> {
     let doc: Value = serde_json::from_slice(&surface_fixture("../../contours/v1/cases.json"))
         .expect("the contours read");
@@ -259,13 +259,11 @@ fn contour_objects(k: usize, layer: &str) -> Vec<Value> {
         .iter()
         .map(|l| {
             let main = l["index"].as_bool().unwrap();
-            let n = l["pts"].as_array().unwrap().len();
             let mut o = json!({
                 "kind": "polyline",
                 "layerId": layer,
                 "attrs": { "Kot": case["texts"][l["k"].to_string()], "Tür": if main { "Ana" } else { "Ara" } },
-                "pts": l["pts"].as_array().unwrap().iter().map(|p| json!({ "x": p[0], "y": p[1] })).collect::<Vec<_>>(),
-                "zs": vec![l["value"].clone(); n],
+                "pts": l["pts"].as_array().unwrap().iter().map(|p| json!({ "x": p[0], "y": p[1], "z": l["value"] })).collect::<Vec<_>>(),
             });
             if main {
                 o["lineWeight"] = json!(0.35);

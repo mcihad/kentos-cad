@@ -20,6 +20,8 @@ use serde::{Deserialize, Serialize};
 
 #[cfg(feature = "schema")]
 use crate::cad::{REVISION_TEXT, UID_TEXT};
+#[cfg(feature = "schema")]
+use crate::entity::Coord;
 use crate::entity::{
     AreaPart, DimensionStyle, Entity, LeaderArrow, PointPart, RingGeometry, TextAlign, Vec2,
 };
@@ -200,97 +202,126 @@ pub enum EditOperation {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(tag = "kind", rename_all = "lowercase")]
+// The variants whose points carry their Zs on the wire (point, line, polyline, polygon, dimension) are written and read
+// by `entity::wire`. Their fields give the schema alone, the input's: a Z field is out of it by `skip_deserializing`
+// (`skip` and `skip_serializing_if` are refused beside a variant's own writer), an optional one is optional by its
+// type, and a flag or a list by `default`, its value kept out of the schema (`no_default`) as the field's own
+// `skip_serializing_if` kept it: a typed client given a default writes it on every call.
 pub enum EntityGeometry {
+    /// A point; its elevation and a multi-point's other points' are in the points, one list (docs/adr/9407 §5).
+    #[serde(
+        serialize_with = "crate::entity::wire::point_out",
+        deserialize_with = "crate::entity::wire::point_in"
+    )]
     Point {
-        #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
+        #[cfg_attr(
+            feature = "schema",
+            schemars(with = "Coord", extend("x-unit" = "length"))
+        )]
         p: Vec2,
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "elevation")))]
+        /// Its elevation; on the wire `p`'s `z`.
+        #[cfg_attr(feature = "schema", schemars(skip_deserializing))]
         z: Option<f64>,
         /// A multi-point object's points past its first, each with its
         /// elevation (docs/adr/0174). The geometry is the whole object:
         /// absent, it has one point, so an edit of a multi-point object
         /// writes every point.
-        #[serde(default, skip_serializing_if = "Option::is_none")]
         parts: Option<Vec<PointPart>>,
     },
+    /// A line. Its ends' elevations (Z) are in its two points, one list (docs/adr/9407 §5): a `z` on both, `null` for
+    /// one without, both `null` none; no `z`: the line is in plan, but an edit that moves an object's own ends keeps
+    /// each one's (docs/adr/9407 decision 11).
+    #[serde(
+        serialize_with = "crate::entity::wire::line_out",
+        deserialize_with = "crate::entity::wire::line_in"
+    )]
     Line {
-        #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
+        #[cfg_attr(
+            feature = "schema",
+            schemars(with = "Coord", extend("x-unit" = "length"))
+        )]
         a: Vec2,
-        #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
+        #[cfg_attr(
+            feature = "schema",
+            schemars(with = "Coord", extend("x-unit" = "length"))
+        )]
         b: Vec2,
-        /// The ends' elevations (Z) as written (docs/adr/0142): `null` for one without; all `null`: none. Absent: the
-        /// line is in plan, but an edit that moves an object's own ends keeps each one's (docs/adr/9407 decision 11).
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "elevation")))]
+        /// The ends' elevations as written (docs/adr/0142); on the wire `a`'s and `b`'s `z`.
+        #[cfg_attr(feature = "schema", schemars(skip_deserializing))]
         zs: Option<Vec<Option<f64>>>,
         /// The ends' measures (M) as written (docs/adr/0224 §2), as `zs`;
         /// absent: each takes one from the objects the edit names.
-        #[serde(default, skip_serializing_if = "Option::is_none")]
         #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "measure")))]
         ms: Option<Vec<Option<f64>>>,
     },
     /// A path: vertices and DXF bulges (tan(θ/4), CCW positive), the one at
     /// vertex i bending the edge to vertex i + 1; open unless `closed`.
+    #[serde(
+        serialize_with = "crate::entity::wire::polyline_out",
+        deserialize_with = "crate::entity::wire::polyline_in"
+    )]
     Polyline {
-        #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
+        /// The vertices with their elevations (Z) as written (docs/adr/0142, 9407 §5): a `z` on each, `null` for one
+        /// without, all `null` none; a part's come with it. No `z` anywhere: the path is in plan, but an edit that
+        /// moves an object's own vertices keeps each one's (docs/adr/9407 decision 11).
+        #[cfg_attr(
+            feature = "schema",
+            schemars(with = "Vec<Coord>", extend("x-unit" = "length"))
+        )]
         pts: Vec<Vec2>,
-        #[serde(default, skip_serializing_if = "Option::is_none")]
         #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "1")))]
         bulges: Option<Vec<f64>>,
-        /// The vertices' elevations (Z) as written (docs/adr/0142): as many as the vertices, `null` for one without;
-        /// all `null`: none; a part's come with it (`AreaPart.zs`). Absent everywhere: the path is in plan, but an edit
-        /// that moves an object's own vertices keeps each one's (docs/adr/9407 decision 11).
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "elevation")))]
+        /// The vertices' elevations as written; on the wire each point's `z`.
+        #[cfg_attr(feature = "schema", schemars(skip_deserializing))]
         zs: Option<Vec<Option<f64>>>,
         /// The vertices' measures (M) as written (docs/adr/0224 §2), as
         /// `zs`; a part's come with it (`AreaPart.ms`). Absent: each vertex
         /// takes one from the objects the edit names.
-        #[serde(default, skip_serializing_if = "Option::is_none")]
         #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "measure")))]
         ms: Option<Vec<Option<f64>>>,
         /// A multi-part polyline's parts past its first, each its vertices,
         /// arcs and elevations, without holes (docs/adr/0174). The geometry
         /// is the whole polyline: absent, it has one part, so an edit of a
         /// multi-part polyline writes every part.
-        #[serde(default, skip_serializing_if = "Option::is_none")]
         parts: Option<Vec<AreaPart>>,
         /// A closed line, not an area (docs/adr/0258 §1): its last vertex
         /// joins its first by the edge the last of `bulges` bends. Absent:
         /// open. One part only.
-        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        #[cfg_attr(feature = "schema", schemars(default, transform = no_default))]
         closed: bool,
         /// The edges' widths as written (docs/adr/0258 §2): a start and an
         /// end for each vertex's edge, in the drawing's length (the last
         /// `[0, 0]` on an open line); all 0: none. Absent: each edge takes
         /// its widths from the objects the edit names, where it runs along
         /// one of their edges, as measures do. One part only.
-        #[serde(default, skip_serializing_if = "Option::is_none")]
         #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
         widths: Option<Vec<[f64; 2]>>,
     },
     /// A closed area: its ring and, when it has any, its holes.
+    #[serde(
+        serialize_with = "crate::entity::wire::polygon_out",
+        deserialize_with = "crate::entity::wire::polygon_in"
+    )]
     Polygon {
-        #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
+        /// The vertices with their elevations (Z) as written (docs/adr/0142, 9407 §5): a `z` on each, `null` for one
+        /// without, all `null` none; the holes' and parts' come with them, each its own list. No `z` anywhere: the
+        /// area is in plan, but an edit that moves an object's own vertices keeps each one's (docs/adr/9407 decision
+        /// 11).
+        #[cfg_attr(
+            feature = "schema",
+            schemars(with = "Vec<Coord>", extend("x-unit" = "length"))
+        )]
         pts: Vec<Vec2>,
-        #[serde(default, skip_serializing_if = "Option::is_none")]
         #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "1")))]
         bulges: Option<Vec<f64>>,
-        #[serde(default, skip_serializing_if = "Option::is_none")]
         holes: Option<Vec<RingGeometry>>,
-        /// The vertices' elevations (Z) as written (docs/adr/0142): as many as the vertices, `null` for one without;
-        /// all `null`: none. The holes' and parts' come with them (`RingGeometry.zs`, `AreaPart.zs`). Absent
-        /// everywhere: the area is in plan, but an edit that moves an object's own vertices keeps each one's
-        /// (docs/adr/9407 decision 11).
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "elevation")))]
+        /// The vertices' elevations as written; on the wire each point's `z`.
+        #[cfg_attr(feature = "schema", schemars(skip_deserializing))]
         zs: Option<Vec<Option<f64>>>,
         /// A multi-part area's parts past its first, each its ring, arcs,
         /// holes and elevations (docs/adr/0143). The geometry is the whole
         /// area: absent, it has one part, so an edit of a multi-part area
         /// writes every part.
-        #[serde(default, skip_serializing_if = "Option::is_none")]
         parts: Option<Vec<AreaPart>>,
     },
     Circle {
@@ -429,55 +460,56 @@ pub enum EntityGeometry {
     /// the measured value, `angle` is a linear one's measured direction in
     /// degrees counter-clockwise from east (0 = ΔY, 90 = ΔX). What the fields
     /// mean for the styles of docs/adr/0147 (an ordinate's `angle`, an arc
-    /// length's and a jogged one's `c`, a slope's `za` and `zb`) is that ADR's
-    /// table.
+    /// length's and a jogged one's `c`, a slope's elevations) is that ADR's
+    /// table. Its two points' elevations are in its points, one list (docs/adr/9407 §5).
+    #[serde(
+        serialize_with = "crate::entity::wire::dimension_out",
+        deserialize_with = "crate::entity::wire::dimension_in"
+    )]
     Dimension {
-        #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
+        #[cfg_attr(
+            feature = "schema",
+            schemars(with = "Coord", extend("x-unit" = "length"))
+        )]
         a: Vec2,
-        #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
+        #[cfg_attr(
+            feature = "schema",
+            schemars(with = "Coord", extend("x-unit" = "length"))
+        )]
         b: Vec2,
         #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
         offset: f64,
         #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
         height: f64,
-        #[serde(default, skip_serializing_if = "Option::is_none")]
         text: Option<String>,
-        #[serde(default, skip_serializing_if = "Option::is_none")]
         style: Option<DimensionStyle>,
-        #[serde(default, skip_serializing_if = "Option::is_none")]
         #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "deg")))]
         angle: Option<f64>,
-        #[serde(default, skip_serializing_if = "Option::is_none")]
         #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
         c: Option<Vec2>,
         /// The value over the drawing's background (docs/adr/0147).
-        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        #[cfg_attr(feature = "schema", schemars(default, transform = no_default))]
         mask: bool,
-        /// A slope's two elevations, metres (docs/adr/0147).
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "elevation")))]
+        /// A slope's two elevations, metres (docs/adr/0147); on the wire `a`'s and `b`'s `z`.
+        #[cfg_attr(feature = "schema", schemars(skip_deserializing))]
         za: Option<f64>,
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "elevation")))]
+        #[cfg_attr(feature = "schema", schemars(skip_deserializing))]
         zb: Option<f64>,
         /// The objects its points follow (docs/adr/0249): an associative dimension; none, free points.
-        #[serde(default, skip_serializing_if = "Option::is_none")]
         refs: Option<Box<crate::DimensionRefs>>,
         /// Its value moved from its place (docs/adr/0321 §1).
-        #[serde(default, rename = "textShift", skip_serializing_if = "Option::is_none")]
+        #[cfg_attr(feature = "schema", schemars(rename = "textShift"))]
         text_shift: Option<crate::TextShift>,
         /// The gaps in its lines (docs/adr/0321 §1).
-        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        #[cfg_attr(feature = "schema", schemars(default, transform = no_default))]
         breaks: Vec<crate::DimensionBreak>,
         /// The style it follows, its arrowheads, sizes and value's writing (docs/adr/0183 §3).
-        #[serde(flatten)]
+        #[cfg_attr(feature = "schema", schemars(flatten))]
         look: crate::DimensionLook,
         /// Its scales (docs/adr/0323 §4); absent: an object updated keeps its own (only
         /// `cad.annotations.scales` takes them away), a new one has none.
-        #[serde(default, skip_serializing_if = "Option::is_none")]
         annotative: Option<Box<crate::Annotative>>,
         /// A Kot's level (docs/adr/0721 §2); absent: an elevation mark updated keeps its own, a new one has none.
-        #[serde(default, skip_serializing_if = "Option::is_none")]
         level: Option<Box<crate::DimensionLevel>>,
     },
     /// A hatched area: its ring, its holes when it has any, and its pattern.
@@ -632,6 +664,13 @@ pub enum EntityGeometry {
     /// A wall (docs/adr/0339 §1): its path (the base line, bulges one per vertex), width, justification, base line
     /// offset, components from its left face, ends, schematic fill, height and architectural information.
     Wall(crate::WallFields),
+}
+
+/// A flag's or a list's schema without the default `schemars(default)` writes in it: the field stays optional, and a
+/// typed client leaves it out unless it is set (`EntityGeometry`'s note).
+#[cfg(feature = "schema")]
+fn no_default(schema: &mut schemars::Schema) {
+    schema.remove("default");
 }
 
 impl EntityGeometry {

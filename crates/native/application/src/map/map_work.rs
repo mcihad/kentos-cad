@@ -163,12 +163,13 @@ pub fn content_objects(
     pairs
 }
 
-/// An object's parts' digests now (docs/adr/3280); none when the drawing has no object of the id.
+/// An object's parts' digests now (docs/adr/3280); none when the drawing has no object of the id. Its Zs are written
+/// beside their places as when the approval took them (docs/adr/9407 decision 16).
 fn parts_now(doc: &Document, uid: &kentos_commands::EntityId) -> Option<[String; 4]> {
     let slot = doc.slot_of(kentos_domain::Uuid::from_bytes(uid.0))?;
     let entity = doc.get(slot)?;
     Some(kentos_commands::object_parts(
-        &serde_json::to_value(entity).ok()?,
+        &kentos_commands::zs_beside(|| serde_json::to_value(entity)).ok()?,
     ))
 }
 
@@ -184,10 +185,12 @@ pub(crate) fn parts_of(
         .unwrap_or_default()
 }
 
-/// An object's snapshot form now without its slot id (the value its digest is taken of); none when not in the drawing.
+/// An object's snapshot form now without its slot id (the value its digest is taken of, its Zs beside their places as
+/// [`crate::sheets_sources::object_digest`] writes them); none when not in the drawing.
 fn value_now(doc: &Document, uid: &kentos_commands::EntityId) -> Option<serde_json::Value> {
     let slot = doc.slot_of(kentos_domain::Uuid::from_bytes(uid.0))?;
-    let mut v = serde_json::to_value(doc.get(slot)?).ok()?;
+    let entity = doc.get(slot)?;
+    let mut v = kentos_commands::zs_beside(|| serde_json::to_value(entity)).ok()?;
     v.as_object_mut()?.remove("id");
     Some(v)
 }

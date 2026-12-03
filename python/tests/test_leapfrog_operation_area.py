@@ -23,6 +23,7 @@ sys.path.insert(0, str(ROOT / "scripts/fixtures"))
 from kentos import cad  # noqa: E402
 
 import kcad_v2_reference as kr  # noqa: E402
+from xyz_wire import unwire  # noqa: E402
 
 POLYGONS = json.loads((ROOT / "fixtures/crs/v1/area-polygons.json").read_text("utf-8"))
 TRANSFORM = json.loads((ROOT / "fixtures/commands/v1/cad.crs.transform.json").read_text("utf-8"))
@@ -39,7 +40,9 @@ def inside(rings, x, y) -> bool:
 
 
 def opened(setup) -> cad.Document:
-    d = json.loads(json.dumps(dict(setup, version=2)))
+    # The case writes its drawing as the contract does, the Zs in the points; the file's reference reads them beside
+    # the places (docs/adr/9407 decision 16).
+    d = unwire(json.loads(json.dumps(dict(setup, version=2))))
     d["uids"] = [f"0192f5c0-5300-7000-8000-{i + 1:012x}" for i in range(len(d["entities"]))]
     return cad.Document.from_bytes(kr.container(kr.document(d)))
 

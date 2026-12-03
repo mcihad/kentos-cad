@@ -44,7 +44,7 @@ def epochs() -> list[tuple[str, dict[str, tuple[float, float, float]]]]:
         marks: dict[str, list] = {}
         for e in SETUP["entities"]:
             if e.get("layerId") == layer and e["kind"] == "point":
-                marks.setdefault(e["attrs"]["Ad"], []).append((e["p"]["x"], e["p"]["y"], e["z"]))
+                marks.setdefault(e["attrs"]["Ad"], []).append((e["p"]["x"], e["p"]["y"], e["p"]["z"]))
         out.append((day, {k: v[0] for k, v in marks.items() if len(v) == 1}))
     return out
 

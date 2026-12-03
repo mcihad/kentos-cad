@@ -32,6 +32,8 @@ from pathlib import Path
 sys.dont_write_bytecode = True  # no __pycache__ in the tree
 from affine_reference import assert_no_negative_zero  # noqa: E402  (beside this file)
 from dimension_value_cases import value as written  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "fixtures/commands/v1"
@@ -479,7 +481,7 @@ def main() -> int:
     bad = False
     for name, doc in files.items():
         assert_no_negative_zero(doc, name)
-        text = json.dumps(doc, ensure_ascii=False, indent=2) + "\n"
+        text = json.dumps(xyz_wire.wire(doc), ensure_ascii=False, indent=2) + "\n"
         path = OUT / name
         if "--check" in sys.argv[1:]:
             if not path.exists() or path.read_text(encoding="utf-8") != text:

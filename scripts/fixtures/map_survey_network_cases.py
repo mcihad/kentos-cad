@@ -102,6 +102,7 @@ from scipy.stats import norm  # noqa: E402
 from scipy.stats import t as student  # noqa: E402
 
 import map_survey_cases as ms  # noqa: E402
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "fixtures/commands/v1/map.survey.network.json"
@@ -2210,7 +2211,7 @@ def main():
                    "TM30'u (crs_vertical_cases.py); kural paketi catalog/v1/rules/gnss-ag-bohhbuy-2018.json; KentOS kodu "
                    "yok. Sayılar 1e-6 içinde.",
            "setup": networked().document(), "cases": cases}
-    text = json.dumps(doc, ensure_ascii=False, indent=1) + "\n"
+    text = json.dumps(xyz_wire.wire(doc), ensure_ascii=False, indent=1) + "\n"
     stale = []
     for name, data in WRITTEN.items():
         path = FILES / name

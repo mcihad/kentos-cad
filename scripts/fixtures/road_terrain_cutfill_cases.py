@@ -52,6 +52,7 @@ import road_terrain_analysis_cases as analysis  # noqa: E402
 import road_terrain_compare_cases as cmp  # noqa: E402
 import road_terrain_compare_section_cases as sec  # noqa: E402
 import road_terrain_zeroline_cases as zeroline  # noqa: E402
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 OUT = Path(__file__).resolve().parents[2] / "fixtures/commands/v1"
 W = 1e-6
@@ -699,7 +700,7 @@ def main():
                    "ve aralığın katlarında kesilir, bir bandın parçaları shapely (GEOS) ile birleşir; ADR 1840'ın halka "
                    "kuralıyla, KentOS kodu olmadan.",
            "setup": setup(), "cases": found}
-    text = json.dumps(doc, ensure_ascii=False, indent=1) + "\n"
+    text = json.dumps(xyz_wire.wire(doc), ensure_ascii=False, indent=1) + "\n"
     path = OUT / "road.terrains.cutfill.json"
     if "--check" in sys.argv:
         if not path.exists() or path.read_text() != text:

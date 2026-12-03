@@ -25,6 +25,7 @@ import mpmath as mp
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import road_corridor_command_cases as ccmd  # noqa: E402
 import road_grades  # noqa: E402
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "fixtures/commands/v1/file.export.landxml.json"
@@ -675,7 +676,7 @@ def main():
                     "Dosyanın içeriği --written ile xmllint (LandXML 1.2 şeması) ve başvurularla denetlenir.",
             "setup": SETUP, "cases": cases()}
     data = road_grades.fixture(data)
-    text = json.dumps(data, ensure_ascii=False, indent=1) + "\n"
+    text = json.dumps(xyz_wire.wire(data), ensure_ascii=False, indent=1) + "\n"
     if "--check" in sys.argv:
         if (OUT.read_text(encoding="utf-8") != text or AKS.read_text(encoding="utf-8") != aks_xml()
                 or not AKS_HIZ.exists() or AKS_HIZ.read_text(encoding="utf-8") != aks_hiz_xml()):
@@ -692,7 +693,7 @@ def main():
                     "kodu olmadan yazar, beklenen PI'lar aksların tanımındakilerdir (±1e-6).",
             "setup": import_setup(), "cases": import_cases()}
     data = road_grades.fixture(data)
-    IMPORT_OUT.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    IMPORT_OUT.write_text(json.dumps(xyz_wire.wire(data), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(f"{IMPORT_OUT.name}: {len(data['cases'])} durum")
 
 

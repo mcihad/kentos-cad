@@ -48,6 +48,9 @@ sys.dont_write_bytecode = True  # no __pycache__ in the tree
 sys.path.insert(0, str(ROOT / "tools/formats"))
 import gis  # noqa: E402  (the independent reader)
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
+
 # ── GeoJSON, written by hand ────────────────────────────────────────────
 # `@u` below is a JSON \u escape: the writer puts the backslash in (json_text), because
 # some editing tools turn a typed backslash-u escape of a printable character into the
@@ -1820,7 +1823,8 @@ def check_exports():
     names = []
     for name in sorted(inputs & outputs):
         try:
-            spec = json.loads((EXPORT / f"{name}.input.json").read_text("utf-8"))
+            # The objects' Zs beside their places, as this reference reads them (docs/adr/9407 decision 16).
+            spec = xyz_wire.unwire(json.loads((EXPORT / f"{name}.input.json").read_text("utf-8")))
             problems += check_export(name, spec, (EXPORT / f"{name}.geojson").read_bytes())
         except (ValueError, KeyError, TypeError, IndexError) as e:
             problems.append(f"export/{name}: denetlenemedi ({type(e).__name__}: {e})")

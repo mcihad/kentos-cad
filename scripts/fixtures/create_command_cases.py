@@ -1739,7 +1739,7 @@ INVISIBLE = "\u0085\u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\
 
 
 def compact(v):
-    text = json.dumps(v, ensure_ascii=False, separators=(", ", ": "))
+    text = json.dumps(xyz_wire.wire(v), ensure_ascii=False, separators=(", ", ": "))
     return "".join(f"\\u{ord(c):04x}" if c in INVISIBLE else c for c in text)
 
 
@@ -1795,6 +1795,9 @@ def write(command, title, note, cases):
 # words are the independent reference's (scripts/fixtures/layer_field_cases.py).
 sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent))
 from layer_field_cases import check as field_check  # noqa: E402
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 YAPI_FIELDS = [
     {"name": "Ada", "kind": "text", "required": True},

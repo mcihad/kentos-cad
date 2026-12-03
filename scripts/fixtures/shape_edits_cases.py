@@ -38,6 +38,7 @@ OUT = ROOT / "fixtures/commands/v1"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import area_rules_cases as cellwork  # noqa: E402  (cells and corners: no KentOS code)
 import split_pieces_cases as pieces  # noqa: E402  (Parçala: no KentOS code)
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 POLYGON = json.loads((OUT / "cad.polygon.create.json").read_text(encoding="utf-8"))
 X, Y = 487000, 4420000
@@ -475,7 +476,7 @@ def build():
 
 
 def main():
-    text = json.dumps(build(), ensure_ascii=False, indent=2) + "\n"
+    text = json.dumps(xyz_wire.wire(build()), ensure_ascii=False, indent=2) + "\n"
     if "--check" in sys.argv:
         if not FILE.exists() or FILE.read_text(encoding="utf-8") != text:
             print("cad.shapes.edit durumları güncel değil; betiği --check'siz çalıştırın.")

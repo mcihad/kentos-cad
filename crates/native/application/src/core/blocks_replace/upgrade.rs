@@ -137,7 +137,9 @@ pub(super) fn check(
             }
             let mut content: Vec<_> = closure.into_iter().map(|id| by_id[&id]).collect();
             content.sort_by_key(|b| b.id.0);
-            let value = serde_json::to_value(content)
+            // The Zs beside their places, as before they were in the points (docs/adr/9407 decision 16): the ids of
+            // definitions upgraded before stay theirs.
+            let value = kentos_commands::zs_beside(|| serde_json::to_value(content))
                 .map_err(|why| refused(format!("Yayın içeriği hazırlanamadı: {why}")))?;
             let content = kentos_commands::canonical::canonical_json(&value);
             let mut hash = Sha256::new();

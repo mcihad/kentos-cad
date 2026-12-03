@@ -29,6 +29,7 @@ from shapely.ops import unary_union
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from layer_ops_cases import new_id  # noqa: E402
 from numeric_display import shown  # noqa: E402
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 ROOT = Path(__file__).resolve().parents[2]
 PROC_DIR = ROOT / "fixtures" / "processing" / "v1"
@@ -1295,8 +1296,9 @@ def build():
 
 
 def main():
+    # The drawing is a v1 file: it keeps its Zs beside its points (docs/adr/9407 decision 16).
     doc = json.dumps(DOCUMENT, ensure_ascii=False, indent=1) + "\n"
-    proc = json.dumps(build(), ensure_ascii=False, indent=1) + "\n"
+    proc = json.dumps(xyz_wire.wire(build()), ensure_ascii=False, indent=1) + "\n"
     outs = [(PROC_DIR / "generalize.json", proc), (PROC_DIR / "generalize.kcad", doc)]
     if "--check" in sys.argv[1:]:
         bad = [p for p, t in outs if not p.exists() or p.read_text() != t]

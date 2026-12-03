@@ -26,9 +26,10 @@ fn value_digest(v: &serde_json::Value) -> String {
 }
 
 /// An object's content digest ([`OBJECT_DIGEST`]): its snapshot form without its slot `id`, which a reload may renumber
-/// (the persistent id names the object).
+/// (the persistent id names the object). Its Zs are written beside their places as before (docs/adr/9407 decision 16):
+/// a publication's recorded digests are compared with these.
 pub fn object_digest(e: &Entity) -> String {
-    let mut v = serde_json::to_value(e).unwrap_or_default();
+    let mut v = kentos_commands::zs_beside(|| serde_json::to_value(e)).unwrap_or_default();
     if let Some(m) = v.as_object_mut() {
         m.remove("id");
     }
@@ -36,8 +37,13 @@ pub fn object_digest(e: &Entity) -> String {
 }
 
 /// The digests of what every page draws with besides its objects: the project settings, layers, styles, block
-/// definitions and the sheet book without its sheets (masters, templates, profiles, page setups), by name.
+/// definitions and the sheet book without its sheets (masters, templates, profiles, page setups), by name. The blocks'
+/// objects write their Zs as [`object_digest`] does.
 pub fn part_digests(doc: &Document, book: Option<&SheetBook>) -> BTreeMap<String, String> {
+    kentos_commands::zs_beside(|| parts_digested(doc, book))
+}
+
+fn parts_digested(doc: &Document, book: Option<&SheetBook>) -> BTreeMap<String, String> {
     let mut out = BTreeMap::new();
     let mut put = |name: &str, v: serde_json::Value| {
         out.insert(name.to_owned(), value_digest(&v));
@@ -69,8 +75,9 @@ pub fn part_digests(doc: &Document, book: Option<&SheetBook>) -> BTreeMap<String
 
 /// A sheet's own record's digest (its items, page, drawing information), none when the book has no such sheet.
 pub fn sheet_digest(book: &SheetBook, id: &str) -> Option<String> {
-    book.sheet(id)
-        .map(|s| value_digest(&serde_json::to_value(s).unwrap_or_default()))
+    book.sheet(id).map(|s| {
+        value_digest(&kentos_commands::zs_beside(|| serde_json::to_value(s)).unwrap_or_default())
+    })
 }
 
 /// Every object once, in drawing order: its persistent id, box, slot and itself.

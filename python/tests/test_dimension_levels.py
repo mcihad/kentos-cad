@@ -33,12 +33,12 @@ class DimensionLevels(unittest.TestCase):
         doc = cad.Document.from_bytes(LEVELLED)
         uid = self.kot(doc, cad.DimensionLevel(id='k1', offset=-0.02))
         d = doc.entity(uid).entity
-        self.assertEqual((d.za, d.level.id, d.level.offset), (3.25 + -0.02, 'k1', -0.02))
+        self.assertEqual((d.a.z, d.level.id, d.level.offset), (3.25 + -0.02, 'k1', -0.02))
         # Raised in the project's settings: the Kot follows, no undo step of its own.
         arch = doc.info().settings.arch
         raised = [arch.levels[0], replace(arch.levels[1], elevation=6.5)]
         cad.settings.set(doc, arch=replace(arch, levels=raised))
-        self.assertEqual(doc.entity(uid).entity.za, 6.5 + -0.02)
+        self.assertEqual(doc.entity(uid).entity.a.z, 6.5 + -0.02)
         # Taken away while the Kot names it: kept, the Kot's id said.
         before = doc.to_bytes()
         with self.assertRaises(CommandFailed) as refused:
@@ -50,7 +50,7 @@ class DimensionLevels(unittest.TestCase):
         # Set free through cad.dimensions.edit: the value it had stays.
         cad.dimensions.edit(doc, edit=cad.LevelDimensionEdit(uids=[uid], level=None))
         d = doc.entity(uid).entity
-        self.assertEqual((d.za, d.level), (6.5 + -0.02, cad.UNSET))
+        self.assertEqual((d.a.z, d.level), (6.5 + -0.02, cad.UNSET))
 
     def test_the_file_says_the_level_in_schema_121(self):
         doc = cad.Document.from_bytes(LEVELLED)

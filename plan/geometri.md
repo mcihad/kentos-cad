@@ -815,8 +815,8 @@ Aşama A'nın GM-01 ve GM-02'sinden sonra başlar (`Vec3`, `hypot3`).
       `into_xy` ve `IntoIterator`. İşlemin yalnız yerlerden kurduğu yol bu maddede XY'dir. Aynı biçimde 123 yerde XY
       çizgi kurulur (`za: None, zb: None`). GM-22 ve GM-23 bunları tek tek Z kuralına bağlar; köprü kalkınca derleyici
       kalanları gösterir.
-    - Çekirdeğin JSON'u GM-26'ya kadar yalnız yerleri okur ve yazar: `Entity::from_json`, `from_document_json` ve
-      işlem durumları.
+    - Çekirdeğin JSON'u GM-26'ya kadar yalnız yerleri okurdu (`Entity::from_json`, `from_document_json`, işlem
+      durumları); GM-26'da Z'yi noktalarda okur ve yazar (`entity/z_json.rs`).
   - **Sınama:** dokunulan 15 crate'in, masaüstünün, dört modül paketinin ve programların (`-p kentos-cad`) bütün
     sınamaları yeşil: ortak durumlar, `.kcad` gidiş-dönüşleri ve modül matrisi. Masaüstünün takımında bir sınama
     (`long_menu_tests::typing_into_a_long_panel_narrows_it`) kırmızı çıktı, tek başına yeşil: bilinen kararsız sınamadır,
@@ -1191,7 +1191,8 @@ Aşama A'nın GM-01 ve GM-02'sinden sonra başlar (`Vec3`, `hypot3`).
     - Ortak durumlar `mixed_dimensions_cases.py`'nin 33 durumu ve kuralla değişen eski durumlardır. Dört modülün
       programı `kentos-cad`'in `mixed_notice_tests.rs`'inde sınanır.
   - Kalan:
-    - `cad.entities.create` karışık girdiyi GM-26'nın sözleşmesine kadar sormaz.
+    - `cad.entities.create` karışık girdiyi sormaz: GM-26'dan beri karışık nokta listesi `invalid_input` ile
+      reddedilir; listeleri ayrı boyutta olan nesne (Z'li dış halka, Z'siz delik) geçerlidir (ADR 9407 karar 16).
     - Topoloji onarımının sorusu bir ortak durumla kurulmadı: başvurunun bulguları Z'siz alanlarla kuruludur
       (`unreached.rs`).
     - Toplu alan'ın `work` durumu her köşenin kendi Z'sini sınamaz: kurulumun Z'li yolu çalışma kotundadır.
@@ -1201,12 +1202,34 @@ Aşama A'nın GM-01 ve GM-02'sinden sonra başlar (`Vec3`, `hypot3`).
   - Harita ve Yol'da çizim aracında “Z ile çiz” seçilir; kenetin Z'si köşeye geçer.
   - Mimari'de türetilir.
   - Kabul: resimler (`screens`), gerçek pencerede fare ve klavyeyle sınama, modül matrisi.
-- [ ] **GM-26 — Sözleşme `Coord {x, y, z?}`.**
-  - Eski `zs`, `za`, `zb` ve noktanın ayrı `z`'si okunur ve çevrilir, yazılmaz. Karışık nokta listesi
-    `mixed_dimensions` ile reddedilir.
+- [x] **GM-26 — Sözleşme `Coord {x, y, z?}`** (3 Aralık 2026).
+  - Eski `zs`, `za`, `zb` ve noktanın ayrı `z`'si okunur ve çevrilir, yazılmaz. Karışık nokta listesi reddedilir
+    (`invalid_input`: telin bozukluğudur, sorulacak seçim yoktur; ADR 9407 karar 16).
   - Aynı işte değişenler: Python SDK türleri, MCP şemaları, eklenti API'si, ajanın araçları, katalog şeması.
   - Ortak durumlar bağımsız üreteçlerle yeniden üretilir.
   - Kabul: eski girdi örnekleri yeni çıktıya çevrilir; `pnpm py:test` ve MCP sınamaları yeşil.
+  - Yapıldı (ADR 9407 karar 16):
+    - Sözleşmenin noktası `Coord {x, y, z?}`'dir (`entity/coord.rs`). Her nokta listesi tek birimdir: yolun köşeleri,
+      her delik ve parça, çizginin ve ölçünün iki noktası, noktanın yeri ve parçaları. Okuyucu (`entity/wire.rs`)
+      eski alanları da okur; iki kez verilen kotu ve karışık listeyi reddeder.
+    - Çekirdeğin JSON'u (`entity/z_json.rs`) aynı kuralla okur ve yazar; deliğin ve parçanın Z'si artık korunur.
+    - Kalıcı özetler ve kimlikler eski biçimde hesaplanır (`zs_beside`): v1 kanonik metni, katman, nesne ve pafta
+      özetleri, harita işinin onayı. Yayın planının bir oturumluk damgası kipsizdir.
+    - Python SDK'sı eski alanları okur (`_runtime._old_zs`, üreteç `OLD_ZS`); düzenlemenin geometrisinde köşe sayısını
+      tutmayan eski `zs`'i komutun sözüyle reddeder (komut `invalid_elevations` verir). Portalın türlerine `Coord`
+      girdi; katalog ve MCP şemaları sözleşmeden üretildi. Şemanın bayrak ve liste alanları (`closed`, `mask`,
+      `breaks`) eskisi gibi isteğe bağlıdır ve varsayılan değer yazmaz: tipli istemci onları her çağrıda yazmaz.
+    - Raster noktaları nesneyi sözleşmenin kuralıyla okur; önceden noktadaki `z`'yi bırakırdı.
+    - Ortak durumlar değerleri değişmeden taşındı: 220 dosya eski değerlerin yeni biçimidir. Öbür dördü: birleştirmenin
+      yeni durumları, çağrı durumlarının beklentisi (girdileri eski biçimde kalır), belgenin işlem durumları ve geri
+      dönüşün beklentisi (artık köşelerin Z'sini de karşılaştırır). Üreteçler çıktılarını `xyz_wire.wire`'dan geçirir,
+      başka fikstürü `unwire` ile okur. Beklenen alanlarda noktası adlandırılmayan Z `p.z`, `a.z`, `b.z`, `pts.z`'dir.
+  - Kalan:
+    - Komut parametreleri kendi biçimlerini korur (`PointCreate.z`, eğim ölçüsünün `za`/`zb`'si, Kot ver'in `z`'si).
+    - Eski KentOS sürümleri noktanın `z`'sini okumaz: masaüstü, sunucu ve SDK birlikte güncellenir.
+    - Üreteçlerin kilitli ortamı (`.run/fixtures-py`) bu makinede kurulamadı: kilit GDAL 3.13.3 ister, sistemde
+      3.12.2 var. Denetim aynı sürümlerle, yalnız GDAL'ı 3.12.2 olan bir ortamda koştu. Son basamakta ayrılan çıktılar
+      (başka sayısal kitaplık) yazılmadı; kilitli ortamda bir kez daha `make fixtures-check` gerekir.
 - [ ] **GM-27 — `.kcad`: `kentos.xyz` uzantısı.**
   - Uzantı öbür türlerin düzlem Z'sini ve spline/NURBS Z'sini taşır.
   - Belirtimin §3.6.1 tablosuna girer. Rust ve Python okuyucuları onu okur; geçerli ve bozuk örnekleri vardır.
@@ -1287,7 +1310,8 @@ Her madde ya da ilişkili madde kümesi bir commit'tir ve biten madde burada tar
 - IFC'nin geometri hattı (`ifc-lite-geometry`, `nalgebra`): dış kitaplıktır, yalnız bağımlılık olarak bakıldı.
 - Sunucunun PostGIS SQL'i: yalnız `cad.rs` ve `ewkb.rs`.
 - Okuyucular: `formats`'ın yalnız `geom.rs`'i ve `dxf/entity.rs`'i okundu.
-- Python SDK, MCP şemaları ve eklenti API'sinin kot alanları sayılmadı. GM-26'da okunur.
+- Python SDK, MCP şemaları ve eklenti API'sinin kot alanları sayılmadı. GM-26'da okundu: SDK'nın tipli katmanı
+  ve MCP'nin şemaları sözleşmeden üretilir, eklenti SDK'yı kullanır.
 - Çözücü dışındaki `Vec<Vec<f64>>`'ler (raster bantları, yay listeleri) yargılanmadı.
 
 ## Düzeltmeler

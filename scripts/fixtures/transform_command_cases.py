@@ -25,6 +25,7 @@ sys.dont_write_bytecode = True  # no __pycache__ in the tree
 from affine_reference import alignment, assert_no_negative_zero, mirror, moved, rotation, scaling, translation  # noqa: E402  (the maps, beside this file)
 from numeric_display import shown  # noqa: E402  (the display rule, docs/adr/0149)
 import sheet_f64  # noqa: E402  (Kauçuk levha's sheet in the core's arithmetic, docs/adr/0158)
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 style = {"color": "ink", "lineType": "continuous", "lineWeight": 0.25}
 
@@ -1130,7 +1131,7 @@ def compact(v):
 
 
 def write(command, title, note, cases):
-    fixture = {"format": "kentos.command-cases", "version": 1, "command": command, "commandVersion": 1, "title": title, "note": note, "setup": SETUP, "cases": cases}
+    fixture = xyz_wire.wire({"format": "kentos.command-cases", "version": 1, "command": command, "commandVersion": 1, "title": title, "note": note, "setup": SETUP, "cases": cases})
     out = ["{"]
     for key in ["format", "version", "command", "commandVersion", "title", "note"]:
         out.append(f'  "{key}": {compact(fixture[key])},')
@@ -1149,7 +1150,7 @@ def write(command, title, note, cases):
     out.append("  },")
     out.append('  "cases": [')
     blocks = []
-    for c in cases:
+    for c in fixture["cases"]:
         lines = ["    {", f'      "name": {compact(c["name"])},']
         if "note" in c:
             lines.append(f'      "note": {compact(c["note"])},')

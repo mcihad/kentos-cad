@@ -22,6 +22,9 @@ import sys
 from fractions import Fraction as F
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
+
 sys.dont_write_bytecode = True
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -647,7 +650,7 @@ def main():
     for command in FILES:
         path = OUT / f"{command}.parts.json"
         data = build(command)
-        text = json.dumps(data, ensure_ascii=False, indent=1) + "\n"
+        text = json.dumps(xyz_wire.wire(data), ensure_ascii=False, indent=1) + "\n"
         if check:
             if not path.exists() or path.read_text() != text:
                 print(f"{path.relative_to(ROOT)} eski: betiği --check'siz çalıştırın", file=sys.stderr)

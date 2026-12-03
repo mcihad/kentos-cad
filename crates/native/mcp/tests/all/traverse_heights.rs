@@ -71,9 +71,11 @@ fn a_traverse_s_heights_over_mcp() {
                 json!({"drawing": input["drawing"], "uid": uid}),
             );
             assert_eq!(got["isError"], false, "{got}");
-            let z = got["structuredContent"]["entity"]["z"].as_f64().unwrap();
+            let z = got["structuredContent"]["entity"]["p"]["z"]
+                .as_f64()
+                .unwrap();
             assert!(
-                (z - w["z"].as_f64().unwrap()).abs() < 1e-6,
+                (z - w["p"]["z"].as_f64().unwrap()).abs() < 1e-6,
                 "{name}: {z} {w}"
             );
         }

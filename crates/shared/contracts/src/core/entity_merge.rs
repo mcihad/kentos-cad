@@ -1,7 +1,8 @@
 //! The three-way merge of an object two editors changed (docs/adr/0553 §4): against the copy both started from (the
 //! base), each top-level field of the object's JSON takes the side that changed it, the attributes one by one; only a
-//! field both changed, differently, is a conflict. Pure: the cloud client uses it where a version check alone would
-//! make the whole object a conflict.
+//! field both changed, differently, is a conflict. A point's place and its Z are fields apart (docs/adr/9407 decision
+//! 16): the JSON writes them in one point, the merge splits them (`p.z`, `a.z`, `b.z`, `pts.z`). Pure: the cloud
+//! client uses it where a version check alone would make the whole object a conflict.
 
 use std::collections::BTreeSet;
 
@@ -43,8 +44,120 @@ fn pick<'a>(
 
 fn object(e: &Entity) -> Option<Map<String, Value>> {
     match serde_json::to_value(e).ok()? {
-        Value::Object(m) => Some(m),
+        Value::Object(mut m) => {
+            split(&mut m);
+            Some(m)
+        }
         _ => None,
+    }
+}
+
+/// The fields whose points carry their Zs (docs/adr/9407 §5): one point each, or `pts` a list. A hole's and a part's Zs
+/// stay in `holes` and `parts`, as they did before the Zs were in the points.
+const ONE: [&str; 3] = ["p", "a", "b"];
+
+/// The places and their Zs apart, as the merge compares them: an edit in plan keeps the Zs and giving Zs keeps the
+/// places (docs/adr/9407 §3), so one side that moves a point and another that gives it a Z both win. A point's Z is a
+/// field of its own (`p.z`, `a.z`, `b.z`) and a path's vertices' Zs one (`pts.z`), as when they were fields beside the
+/// places; a point without a Z has none, though the JSON writes it null in a list with Zs (a multi-point's other points
+/// too), so that a Z given to one point is no change to the others.
+fn split(m: &mut Map<String, Value>) {
+    for key in ONE {
+        if let Some(Value::Object(p)) = m.get_mut(key)
+            && let Some(z) = p.remove("z")
+            && !z.is_null()
+        {
+            m.insert(format!("{key}.z"), z);
+        }
+    }
+    if let Some(Value::Array(pts)) = m.get_mut("pts")
+        && pts
+            .iter()
+            .any(|p| p.as_object().is_some_and(|p| p.contains_key("z")))
+    {
+        let zs: Vec<Value> = pts
+            .iter_mut()
+            .map(|p| {
+                p.as_object_mut()
+                    .and_then(|p| p.remove("z"))
+                    .unwrap_or(Value::Null)
+            })
+            .collect();
+        m.insert("pts.z".into(), Value::Array(zs));
+    }
+    if m.get("kind").and_then(Value::as_str) == Some("point")
+        && let Some(Value::Array(parts)) = m.get_mut("parts")
+    {
+        for q in parts {
+            if let Some(Value::Object(p)) = q.get_mut("p")
+                && p.get("z").is_some_and(Value::is_null)
+            {
+                p.remove("z");
+            }
+        }
+    }
+}
+
+/// The Zs back in their points; the names of the fields that do not go together when a side's places and the other's
+/// Zs are not one per vertex.
+fn join(m: &mut Map<String, Value>) -> Result<(), Vec<String>> {
+    for key in ONE {
+        let name = format!("{key}.z");
+        if let Some(z) = m.remove(&name) {
+            match m.get_mut(key) {
+                Some(Value::Object(p)) => {
+                    p.insert("z".into(), z);
+                }
+                _ => return Err(vec![key.into(), name]),
+            }
+        }
+    }
+    if let Some(zs) = m.remove("pts.z") {
+        let (Some(Value::Array(pts)), Value::Array(zs)) = (m.get_mut("pts"), zs) else {
+            return Err(vec!["pts".into(), "pts.z".into()]);
+        };
+        if pts.len() != zs.len() {
+            return Err(vec!["pts".into(), "pts.z".into()]);
+        }
+        for (p, z) in pts.iter_mut().zip(zs) {
+            if let Value::Object(p) = p {
+                p.insert("z".into(), z);
+            }
+        }
+    }
+    one_list(m);
+    Ok(())
+}
+
+/// A point's place with a multi-point's other points, and a line's or a dimension's two ends, are one list each (docs/
+/// adr/9407 decision 16): when one of its points has a `z`, every one has, null for a point without a Z.
+fn one_list(m: &mut Map<String, Value>) {
+    let has = |p: Option<&Value>| p.and_then(|p| p.get("z")).is_some();
+    let fill = |p: Option<&mut Value>| {
+        if let Some(Value::Object(p)) = p {
+            p.entry("z").or_insert(Value::Null);
+        }
+    };
+    match m.get("kind").and_then(Value::as_str) {
+        Some("point") => {
+            let with = has(m.get("p"))
+                || m.get("parts")
+                    .and_then(Value::as_array)
+                    .is_some_and(|parts| parts.iter().any(|q| has(q.get("p"))));
+            if with {
+                fill(m.get_mut("p"));
+                if let Some(Value::Array(parts)) = m.get_mut("parts") {
+                    for q in parts {
+                        fill(q.get_mut("p"));
+                    }
+                }
+            }
+        }
+        Some("line" | "dimension") if has(m.get("a")) || has(m.get("b")) => {
+            fill(m.get_mut("a"));
+            fill(m.get_mut("b"));
+        }
+        _ => {}
     }
 }
 
@@ -130,6 +243,7 @@ pub fn merge_entities(
     if !clashes.is_empty() {
         return Err(clashes);
     }
+    join(&mut out)?;
     // Two sides' changes to fields that belong together (a kind and its geometry) may not make an object.
     let Ok(entity) = serde_json::from_value::<Entity>(Value::Object(out)) else {
         return Err(vec!["entity".into()]);

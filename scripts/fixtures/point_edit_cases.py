@@ -54,6 +54,9 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
+
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "fixtures" / "point-editor" / "v1" / "edits.json"
 ON = 1e-6
@@ -357,7 +360,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--check", action="store_true", help="compare with the written file instead of writing it")
     args = ap.parse_args()
-    text = json.dumps(build(), ensure_ascii=False, indent=1) + "\n"
+    text = json.dumps(xyz_wire.wire(build()), ensure_ascii=False, indent=1) + "\n"
     if args.check:
         if OUT.read_text() != text:
             print(f"{OUT} güncel değil: python3 scripts/fixtures/point_edit_cases.py", file=sys.stderr)

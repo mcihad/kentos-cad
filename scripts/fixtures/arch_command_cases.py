@@ -61,6 +61,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import arch_cases as ac  # noqa: E402  (the stair's risers, the ramp's run)
 import roof_cases as roof_core  # noqa: E402  (a roof's faces, exact: docs/adr/8044 §2)
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "fixtures/commands/v1"
@@ -3820,7 +3821,7 @@ def main():
     bad = 0
     for name, doc in files().items():
         path = OUT / name
-        text = json.dumps(doc, ensure_ascii=False, indent=2) + "\n"
+        text = json.dumps(xyz_wire.wire(doc), ensure_ascii=False, indent=2) + "\n"
         assert len(doc["cases"]) >= 20, (name, len(doc["cases"]))
         if args.check:
             if not path.exists() or path.read_text() != text:

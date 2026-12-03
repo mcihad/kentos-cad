@@ -34,6 +34,7 @@ import matplotlib.tri as mtri
 from osgeo import gdal, ogr
 
 from numeric_hypot import reference as hypot
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 gdal.UseExceptions()
 mpmath.mp.dps = 40
@@ -917,7 +918,7 @@ def build():
 
 def main():
     data = build()
-    text = json.dumps(data, ensure_ascii=False, indent=1) + '\n'
+    text = json.dumps(xyz_wire.wire(data), ensure_ascii=False, indent=1) + '\n'
     if '--check' in sys.argv:
         with open(OUT, encoding='utf-8') as f:
             if f.read() != text:

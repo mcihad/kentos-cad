@@ -37,6 +37,8 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 import shapely
 from osgeo import ogr
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 ogr.UseExceptions()
 sys.dont_write_bytecode = True
@@ -567,7 +569,7 @@ def main():
     if "--written" in sys.argv:
         return 0 if written() else 1
     built = build()
-    text = json.dumps(built, ensure_ascii=False, indent=1) + "\n"
+    text = json.dumps(xyz_wire.wire(built), ensure_ascii=False, indent=1) + "\n"
     if "--check" in sys.argv:
         if OUT.read_text() != text:
             print(f"{OUT} güncel değil: betiği --check'siz çalıştırın")

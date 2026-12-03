@@ -41,6 +41,15 @@ impl Json {
         Ok(v)
     }
 
+    /// A field of an object when it has the key (a `null` one included); none when absent or when this is not an
+    /// object. [`Json::get`] reads an absent field as `null`.
+    pub fn find(&self, key: &str) -> Option<&Json> {
+        match self {
+            Json::Obj(fields) => fields.iter().rev().find(|(k, _)| k == key).map(|(_, v)| v),
+            _ => None,
+        }
+    }
+
     /// A field of an object; `null` when absent (or when this is not an object).
     pub fn get(&self, key: &str) -> &Json {
         match self {
@@ -603,9 +612,12 @@ macro_rules! json_struct {
 /// read as their default, not written; the owner fills them. Fields after a
 /// `&` sit in the variant's object as serde's flatten does (`Text => "text" {
 /// …; & face: Face }`): a `Flat` reads and writes its own names there.
+/// Variants after `; by module { Point => "point", … }` are read and written by
+/// the module's `from_json`, `write_fields`, `field_names` and `owns_field`
+/// (a shape whose points carry their Zs, docs/adr/9407 §5).
 #[macro_export]
 macro_rules! json_tagged {
-    ($t:ident, $tag:literal, $($v:ident => $name:literal { $($f:ident $(=> $n:literal)?),* $(,)? $(; $($skip:ident),+)? $(& $($flat:ident : $ft:ty),+)? }),* $(,)?) => {
+    ($t:ident, $tag:literal, $($v:ident => $name:literal { $($f:ident $(=> $n:literal)?),* $(,)? $(; $($skip:ident),+)? $(& $($flat:ident : $ft:ty),+)? }),* $(,)? $(; by $m:ident { $($cv:ident => $cname:literal),+ $(,)? })?) => {
         impl $t {
             /// The tag and fields, without the braces (to share an object with more fields).
             #[allow(dead_code)]
@@ -616,6 +628,7 @@ macro_rules! json_tagged {
                         $($crate::api::json::field(out, first, $crate::json_name!($f $(, $n)?), $f);)*
                         $($( $crate::api::json::Flat::write_flat($flat, out, first); )+)?
                     })*
+                    $($($t::$cv { .. } => $m::write_fields(self, out, first),)+)?
                 }
             }
             /// The JSON names of a variant's own fields, by tag (a flattened
@@ -624,6 +637,7 @@ macro_rules! json_tagged {
             pub fn field_names(tag: &str) -> &'static [&'static str] {
                 match tag {
                     $($name => &[$($crate::json_name!($f $(, $n)?)),*],)*
+                    $($($cname => $m::field_names($cname),)+)?
                     _ => &[],
                 }
             }
@@ -635,6 +649,7 @@ macro_rules! json_tagged {
                         let own: &[&str] = &[$($crate::json_name!($f $(, $n)?)),*];
                         own.contains(&key) $($(|| <$ft as $crate::api::json::Flat>::NAMES.contains(&key))+)?
                     })*
+                    $($($cname => $m::owns_field($cname, key),)+)?
                     _ => false,
                 }
             }
@@ -656,6 +671,7 @@ macro_rules! json_tagged {
                         $($($skip: Default::default(),)+)?
                         $($($flat: <$ft as $crate::api::json::Flat>::read_flat(v)?,)+)?
                     }),)*
+                    $($($cname => $m::from_json($cname, v),)+)?
                     other => Err(format!("{}: bilinmeyen tür “{}”", stringify!($t), other)),
                 }
             }

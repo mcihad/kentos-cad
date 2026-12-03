@@ -26,6 +26,8 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[2]
@@ -717,7 +719,7 @@ def main():
         return check_files()
     if "--gpkg" in args:
         return write_gpkg()
-    text = json.dumps(document(), ensure_ascii=False, indent=1) + "\n"
+    text = json.dumps(xyz_wire.wire(document()), ensure_ascii=False, indent=1) + "\n"
     if "--check" in args:
         if not OUT.exists() or OUT.read_text() != text:
             sys.exit(f"{OUT} güncel değil: python3 scripts/fixtures/atlas_cases.py")

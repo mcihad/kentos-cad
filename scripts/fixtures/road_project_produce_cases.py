@@ -62,6 +62,7 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import road_terrain_zeroline_cases as zc  # noqa: E402
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "fixtures/commands/v1/road.project.produce.json"
@@ -1038,8 +1039,8 @@ def main():
                    "graf biçimi) fixtures/recipes/v1 altında elle yazılır; sıfır hatlarının çizgi sayısı "
                    "road_terrain_zeroline_cases.py'den; KentOS kodu yok.",
            "setup": zc.setup(work="road"), "cases": found}
-    text = json.dumps(doc, ensure_ascii=False, indent=1) + "\n"
-    files = {n: (json.dumps(v, ensure_ascii=False, indent=2) + "\n") for n, v in FILES.items()}
+    text = json.dumps(xyz_wire.wire(doc), ensure_ascii=False, indent=1) + "\n"
+    files = {n: (json.dumps(xyz_wire.wire(v), ensure_ascii=False, indent=2) + "\n") for n, v in FILES.items()}
     if "--check" in sys.argv[1:]:
         ok = OUT.exists() and OUT.read_text("utf-8") == text and all(
             (RECIPES / n).exists() and (RECIPES / n).read_text("utf-8") == t for n, t in files.items())

@@ -32,6 +32,7 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import asbuilt_cases as ab  # noqa: E402
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 OUT = Path(__file__).resolve().parents[2] / "fixtures" / "commands" / "v1" / "cad.asbuilt.check.series.json"
 
@@ -359,7 +360,7 @@ def main():
                    "doğrusu ve Student t'nin kapalı biçimleriyle anlamlılık, uyarı ve alarm eşikleri elle; dördüncü dönem "
                    "kendi kurulumunda.",
            "setup": setup(), "cases": cases()}
-    text = json.dumps(doc, ensure_ascii=False, indent=1) + "\n"
+    text = json.dumps(xyz_wire.wire(doc), ensure_ascii=False, indent=1) + "\n"
     if "--check" in sys.argv[1:]:
         good = OUT.exists() and OUT.read_text("utf-8") == text
         print("Dönem dizisi ortak durumları güncel." if good else f"{OUT.name} güncel değil.")

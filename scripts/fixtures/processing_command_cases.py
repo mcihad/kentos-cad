@@ -31,6 +31,8 @@ import json
 import re
 import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 ROOT = Path(__file__).resolve().parents[2]
 PROCESSING = ROOT / "fixtures/processing/v1"
@@ -1297,7 +1299,7 @@ def write_text(name: str, text: str, check: bool) -> bool:
 
 def write(name: str, data: dict, check: bool) -> bool:
     path = OUT / name
-    text = json.dumps(data, ensure_ascii=False, indent=1) + "\n"
+    text = json.dumps(xyz_wire.wire(data), ensure_ascii=False, indent=1) + "\n"
     if check:
         if not path.exists() or path.read_text(encoding="utf-8") != text:
             print(f"{path.relative_to(ROOT)} güncel değil: --check'siz çalıştırın")

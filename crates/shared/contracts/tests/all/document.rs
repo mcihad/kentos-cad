@@ -1,6 +1,6 @@
-//! The drawing snapshot of `fixtures/document/v1/sample.json` (recorded when the web app wrote it)
-//! reads into the Rust contracts and writes back to the same JSON, every
-//! float64 kept; unknown formats and versions are refused.
+//! The drawing snapshot of `fixtures/document/v1/sample.json` (a recorded v1 drawing) reads into the Rust contracts and
+//! writes back to the same JSON, every float64 kept, but its point's elevation, written in its place now (docs/adr/9407
+//! §5); unknown formats and versions are refused.
 
 use kentos_contracts::{DocumentSnapshotV1, Entity};
 use serde_json::Value;
@@ -76,8 +76,15 @@ fn the_typescript_snapshot_round_trips_through_the_contracts() {
         ]
     );
     // Written back, the JSON is the same value: every float64 exact, optional fields kept or left out
-    // as they were. JSON writes 0 and 0.0 alike, so numbers are compared as float64.
-    let original: Value = serde_json::from_str(&text).unwrap();
+    // as they were, the point's elevation in its place. JSON writes 0 and 0.0 alike, so numbers are
+    // compared as float64.
+    let mut original: Value = serde_json::from_str(&text).unwrap();
+    let point = &mut original["entities"][0];
+    let z = point
+        .as_object_mut()
+        .and_then(|p| p.remove("z"))
+        .expect("the point's elevation beside its place");
+    point["p"]["z"] = z;
     let again = serde_json::to_value(&snap).unwrap();
     assert_eq!(as_f64(again), as_f64(original));
 }

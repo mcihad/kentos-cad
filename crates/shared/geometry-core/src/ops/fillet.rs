@@ -395,13 +395,12 @@ pub(crate) static OPS: &[Op] = &[
                          d2: f64| {
         chamfer_lines(l1, pick1, l2, pick2, d1, d2)
     }),
-    op!("cornerOfPath", |pts: Vec<Vec2>,
+    op!("cornerOfPath", |pts: Coords,
                          bulges: Option<Vec<f64>>,
                          closed: bool,
                          index: usize,
                          op: CornerOp| {
-        // The call's JSON holds the plane's places (plan/geometri.md GM-26).
-        corner_of_path(&Coords::plane(pts), bulges.as_deref(), closed, index, &op)
+        corner_of_path(&pts, bulges.as_deref(), closed, index, &op)
     }),
     op!("cornerInPath", |e: Entity, index: usize, op: CornerOp| {
         corner_in_path(&e.shape, index, &op)

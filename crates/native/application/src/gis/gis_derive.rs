@@ -663,9 +663,10 @@ const LOOK_KEYS: [&str; 15] = [
 ];
 
 /// The source's digest (`DERIVATION_DIGEST`): SHA-256 of the object's canonical JSON without its look; for an
-/// insert with its block's name and attribute definitions.
+/// insert with its block's name and attribute definitions. Its Zs are beside their places, as the contract wrote them
+/// before they were in the points (docs/adr/9407 decision 16): a digest a derived row keeps stays as it was.
 pub fn digest(doc: &Document, e: &Entity) -> String {
-    let mut v = serde_json::to_value(e).unwrap_or(J::Null);
+    let mut v = kentos_commands::zs_beside(|| serde_json::to_value(e)).unwrap_or(J::Null);
     if let J::Object(m) = &mut v {
         for k in LOOK_KEYS {
             m.remove(k);

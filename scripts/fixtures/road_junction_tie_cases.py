@@ -21,6 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import road_grades  # noqa: E402
 import road_junction_clearance_cases as cref  # noqa: E402
 import road_vertical_cases as vref  # noqa: E402
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 OUT = cref.OUT
 W = 1e-6
@@ -376,7 +377,7 @@ def main():
                    "bağ ADR 0918 §2'nin kuralıyla; KentOS kodu olmadan.",
            "setup": setup(), "cases": found}
     doc = road_grades.fixture(doc)
-    text = json.dumps(doc, ensure_ascii=False, indent=1) + "\n"
+    text = json.dumps(xyz_wire.wire(doc), ensure_ascii=False, indent=1) + "\n"
     path = OUT / "road.junctions.tie.json"
     if "--check" in sys.argv:
         if not path.exists() or path.read_text() != text:

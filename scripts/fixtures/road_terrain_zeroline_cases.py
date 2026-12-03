@@ -25,6 +25,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import road_drainage_cases as drainage  # noqa: E402
 import road_terrain_analysis_cases as analysis  # noqa: E402
 import road_terrain_compare_cases as compare  # noqa: E402
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 OUT = Path(__file__).resolve().parents[2] / "fixtures/commands/v1"
 W = 1e-6
@@ -255,7 +256,7 @@ def main():
            "note": "scripts/fixtures/road_terrain_zeroline_cases.py'den; kafeslerin dikdörtgenlerinde fark doğrusal, sıfır "
                    "kümesi kenarlar arasında parça, ADR 1620'nin birleştirme kuralıyla, KentOS kodu olmadan.",
            "setup": setup(), "cases": found}
-    text = json.dumps(doc, ensure_ascii=False, indent=1) + "\n"
+    text = json.dumps(xyz_wire.wire(doc), ensure_ascii=False, indent=1) + "\n"
     path = OUT / "road.terrains.zeroline.json"
     if "--check" in sys.argv:
         if not path.exists() or path.read_text() != text:

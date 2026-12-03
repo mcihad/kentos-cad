@@ -26,6 +26,7 @@ import road_grades  # noqa: E402
 import road_haul_command_cases as hcmd  # noqa: E402
 import road_profile_command_cases as pcmd  # noqa: E402
 import road_volume_command_cases as vcmd  # noqa: E402
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 ROWS = ["HAFİR", "HAFİRLİ FAK.", "İMLA", "ARİYET", "DEPO"]
 
@@ -159,7 +160,7 @@ def main():
             "cases": [{"name": c["name"], "haul": c["steps"][0]["input"]["haul"], "profile": c["profile"],
                        "setup": c.get("setup"), "earthwork": c["earthwork"]} for c in cs if "earthwork" in c]}
     data = road_grades.fixture(data)
-    text = json.dumps(data, ensure_ascii=False, indent=1) + "\n"
+    text = json.dumps(xyz_wire.wire(data), ensure_ascii=False, indent=1) + "\n"
     if "--check" in sys.argv[1:]:
         if not BANDS.exists() or BANDS.read_text(encoding="utf-8") != text:
             raise SystemExit(f"{BANDS.name} güncel değil: python3 {Path(__file__).name}")

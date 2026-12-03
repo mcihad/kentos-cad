@@ -56,7 +56,9 @@ fn drape_over_mcp() {
         "drawing.entity",
         json!({"drawing": drawing, "uid": uid(5)}),
     );
-    let z = point["structuredContent"]["entity"]["z"].as_f64().unwrap();
+    let z = point["structuredContent"]["entity"]["p"]["z"]
+        .as_f64()
+        .unwrap();
     assert!((z - (100.0 + 0.04 * 60.0 + 0.1 * 20.0)).abs() < 1e-9, "{z}");
     let line = call(
         &mut server,

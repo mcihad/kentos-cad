@@ -25,6 +25,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts/fixtures"))
 import numeric_display as nd  # noqa: E402
 import raster_ops_processing_cases as rop  # noqa: E402
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 gdal.UseExceptions()
 
@@ -385,7 +386,7 @@ def main():
             problems.append(f"{(FILES / name).relative_to(ROOT)} beklenen raster değil")
     texts = {
         DRAWING: json.dumps(drawing(), ensure_ascii=False, indent=1) + "\n",
-        CASES: json.dumps(build(), ensure_ascii=False, indent=1) + "\n",
+        CASES: json.dumps(xyz_wire.wire(build()), ensure_ascii=False, indent=1) + "\n",
     }
     for path, text in texts.items():
         if check:

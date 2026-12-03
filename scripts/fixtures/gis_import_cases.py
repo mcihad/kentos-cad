@@ -42,6 +42,8 @@ sys.path.insert(0, str(ROOT / "tools/formats"))
 sys.path.insert(0, str(ROOT / "scripts/fixtures"))
 import gis  # noqa: E402  (tools/formats/gis.py: the independent Shapefile and GeoJSON reader)
 import kml_cases as K  # noqa: E402  (the independent KML reader and PROJ's moves)
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 DIR = ROOT / "fixtures/gis-import/v1"
 # The zip bomb's entry as Python's zipfile reads its central record: its sizes are the message's.
@@ -983,7 +985,7 @@ def main():
     if "--files" in sys.argv:
         write_files()
         return 0
-    texts = {fmt: json.dumps(build(fmt), ensure_ascii=False, indent=1) + "\n" for fmt in CASES}
+    texts = {fmt: json.dumps(xyz_wire.wire(build(fmt)), ensure_ascii=False, indent=1) + "\n" for fmt in CASES}
     if "--check" in sys.argv:
         problems = []
         for fmt, text in texts.items():

@@ -49,6 +49,7 @@ import table_file_cases as tf  # noqa: E402
 from layer_ops_cases import new_id  # noqa: E402
 
 from pyproj import Transformer  # noqa: E402
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 ROOT = HERE.parents[1]
 PROC = ROOT / "fixtures/processing/v1"
@@ -318,7 +319,7 @@ def cases():
 
 
 def text_of(v):
-    return json.dumps(v, ensure_ascii=False, indent=1) + "\n"
+    return json.dumps(xyz_wire.wire(v), ensure_ascii=False, indent=1) + "\n"
 
 
 def outputs():

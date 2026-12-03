@@ -1,12 +1,15 @@
 """Every object of the project file's samples reaches Python as it is (plan/cad.md ``CAD-DATA-22``, docs/adr/0265):
 each valid sample of ``fixtures/kcad/v2`` (the drawings ``expected.json`` names, with the kinds and fields every schema
 added) is opened by the native module, each object is read into the typed layer (``kentos.cad``'s ``Entity``) and
-written back, and must equal the sample's object, with its persistent id."""
+written back, and must equal the sample's object, with its persistent id. The samples write an object's Zs beside its
+points, as the file's reference does; the contract writes them in its points (docs/adr/9407 decision 16), so a sample's
+object is compared in that form (``scripts/fixtures/xyz_wire.py``)."""
 
 from __future__ import annotations
 
 import json
 import math
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -14,7 +17,11 @@ from pathlib import Path
 import kentos.cad as cad
 from kentos.cad._runtime import dumps
 
-DIR = Path(__file__).resolve().parents[2] / "fixtures" / "kcad" / "v2"
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts/fixtures"))
+from xyz_wire import wire  # noqa: E402
+
+DIR = ROOT / "fixtures" / "kcad" / "v2"
 
 
 def same(a: object, b: object) -> bool:
@@ -41,7 +48,7 @@ class CarriageTests(unittest.TestCase):
             doc = cad.Document.open(DIR / case["file"])
             records = list(doc.entities())
             self.assertEqual([r.uid for r in records], sample.get("uids", [r.uid for r in records]), content)
-            for record, want in zip(records, sample["entities"]):
+            for record, want in zip(records, wire(sample["entities"])):
                 got = json.loads(dumps(record.entity.to_json()))
                 with self.subTest(file=content, kind=want["kind"]):
                     self.assertTrue(same(got, want), f"{got}\n≠\n{want}")

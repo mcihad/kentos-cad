@@ -24,6 +24,7 @@ import mpmath as mp
 import shapely
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 from layer_ops_cases import new_id, order  # noqa: E402
 from numeric_display import shown  # noqa: E402
 from table_file_cases import read_text  # noqa: E402
@@ -1172,13 +1173,14 @@ def build():
 
 def main():
     tables = [(PROC_DIR / "convert-semt.csv", SEMT), (PROC_DIR / "convert-xy.csv", XY), (PROC_DIR / "convert-elips.csv", ELIPS)]
+    # The drawing is a v1 file: it keeps its Zs beside its points (docs/adr/9407 decision 16).
     doc = json.dumps(DOCUMENT, ensure_ascii=False, indent=1) + "\n"
     check = "--check" in sys.argv[1:]
     if not check:
         # The tables first: the cases read them.
         for p, t in tables:
             p.write_text(t)
-    proc = json.dumps(build(), ensure_ascii=False, indent=1) + "\n"
+    proc = json.dumps(xyz_wire.wire(build()), ensure_ascii=False, indent=1) + "\n"
     outs = [*tables, (PROC_DIR / "convert.json", proc), (PROC_DIR / "convert.kcad", doc)]
     if check:
         bad = [p for p, t in outs if not p.exists() or p.read_text() != t]

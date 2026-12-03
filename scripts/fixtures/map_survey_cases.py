@@ -61,6 +61,7 @@ import geoid_cases as gc  # noqa: E402
 import gnss_nmea_cases as nm  # noqa: E402
 from numeric_hypot3 import reference as hypot3  # noqa: E402  (a length, correctly rounded: docs/adr/9403 §2)
 import pyproj  # noqa: E402
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "fixtures/commands/v1"
@@ -1644,8 +1645,8 @@ def build():
 def main():
     check = "--check" in sys.argv[1:]
     q, e = build()
-    outs = {OUT / "map.survey.query.json": json.dumps(q, ensure_ascii=False, indent=1) + "\n",
-            OUT / "map.survey.edit.json": json.dumps(e, ensure_ascii=False, indent=1) + "\n"}
+    outs = {OUT / "map.survey.query.json": json.dumps(xyz_wire.wire(q), ensure_ascii=False, indent=1) + "\n",
+            OUT / "map.survey.edit.json": json.dumps(xyz_wire.wire(e), ensure_ascii=False, indent=1) + "\n"}
     stale = []
     for name, data in WRITTEN.items():
         path = FILES / name

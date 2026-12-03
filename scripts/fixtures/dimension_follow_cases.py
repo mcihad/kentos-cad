@@ -39,6 +39,8 @@ from dimension_create_cases import (  # noqa: E402
     P, X, Y, along, dimension, edge, edge_arms, hypot, jog, layer, linear_through, place, radial, refs, signed_offset,
     t_on_arc, t_on_segment, vertex, vertex_arms,
 )
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "fixtures/commands/v1"
@@ -361,7 +363,7 @@ def build():
 def main() -> int:
     doc = build()
     assert_no_negative_zero(doc, "cad.dimensions.follow")
-    text = json.dumps(doc, ensure_ascii=False, indent=2) + "\n"
+    text = json.dumps(xyz_wire.wire(doc), ensure_ascii=False, indent=2) + "\n"
     path = OUT / "cad.dimensions.follow.json"
     if "--check" in sys.argv[1:]:
         if not path.exists() or path.read_text(encoding="utf-8") != text:

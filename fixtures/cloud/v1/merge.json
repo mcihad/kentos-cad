@@ -981,9 +981,9 @@
     },
     "p": {
      "x": 487000.0,
-     "y": 4420000.0
-    },
-    "z": 1024.5
+     "y": 4420000.0,
+     "z": 1024.5
+    }
    },
    "merged": {
     "attrs": {
@@ -995,15 +995,15 @@
     "layerId": "parsel",
     "p": {
      "x": 487005.0,
-     "y": 4420000.0
-    },
-    "z": 1024.5
+     "y": 4420000.0,
+     "z": 1024.5
+    }
    },
    "fromMine": [
     "p"
    ],
    "fromTheirs": [
-    "z"
+    "p.z"
    ]
   },
   {
@@ -1592,6 +1592,916 @@
    "fromMine": [],
    "fromTheirs": [
     "attrs.ad"
+   ]
+  },
+  {
+   "name": "kotu ikisi farklı verdi: çatışma",
+   "base": {
+    "kind": "point",
+    "id": 1,
+    "layerId": "parsel",
+    "attrs": {
+     "ad": "A1",
+     "ada": "101"
+    },
+    "p": {
+     "x": 487000.0,
+     "y": 4420000.0
+    }
+   },
+   "mine": {
+    "kind": "point",
+    "id": 1,
+    "layerId": "parsel",
+    "attrs": {
+     "ad": "A1",
+     "ada": "101"
+    },
+    "p": {
+     "x": 487000.0,
+     "y": 4420000.0,
+     "z": 1024.5
+    }
+   },
+   "theirs": {
+    "kind": "point",
+    "id": 1,
+    "layerId": "parsel",
+    "attrs": {
+     "ad": "A1",
+     "ada": "101"
+    },
+    "p": {
+     "x": 487000.0,
+     "y": 4420000.0,
+     "z": 1025.0
+    }
+   },
+   "clashes": [
+    "p.z"
+   ]
+  },
+  {
+   "name": "ben kotu sildim, onlar taşıdı",
+   "base": {
+    "kind": "point",
+    "id": 1,
+    "layerId": "parsel",
+    "attrs": {
+     "ad": "A1",
+     "ada": "101"
+    },
+    "p": {
+     "x": 487000.0,
+     "y": 4420000.0,
+     "z": 1024.5
+    }
+   },
+   "mine": {
+    "kind": "point",
+    "id": 1,
+    "layerId": "parsel",
+    "attrs": {
+     "ad": "A1",
+     "ada": "101"
+    },
+    "p": {
+     "x": 487000.0,
+     "y": 4420000.0
+    }
+   },
+   "theirs": {
+    "kind": "point",
+    "id": 1,
+    "layerId": "parsel",
+    "attrs": {
+     "ad": "A1",
+     "ada": "101"
+    },
+    "p": {
+     "x": 487005.0,
+     "y": 4420000.0,
+     "z": 1024.5
+    }
+   },
+   "merged": {
+    "attrs": {
+     "ad": "A1",
+     "ada": "101"
+    },
+    "id": 1,
+    "kind": "point",
+    "layerId": "parsel",
+    "p": {
+     "x": 487005.0,
+     "y": 4420000.0
+    }
+   },
+   "fromMine": [
+    "p.z"
+   ],
+   "fromTheirs": [
+    "p"
+   ]
+  },
+  {
+   "name": "çizgi: ben bir ucu taşıdım, onlar uçlara kot verdi",
+   "base": {
+    "kind": "line",
+    "id": 2,
+    "layerId": "yol",
+    "attrs": {},
+    "a": {
+     "x": 487000.0,
+     "y": 4420000.0
+    },
+    "b": {
+     "x": 487050.0,
+     "y": 4420000.0
+    }
+   },
+   "mine": {
+    "kind": "line",
+    "id": 2,
+    "layerId": "yol",
+    "attrs": {},
+    "a": {
+     "x": 487001.0,
+     "y": 4420000.0
+    },
+    "b": {
+     "x": 487050.0,
+     "y": 4420000.0
+    }
+   },
+   "theirs": {
+    "kind": "line",
+    "id": 2,
+    "layerId": "yol",
+    "attrs": {},
+    "a": {
+     "x": 487000.0,
+     "y": 4420000.0,
+     "z": 1020.0
+    },
+    "b": {
+     "x": 487050.0,
+     "y": 4420000.0,
+     "z": 1021.5
+    }
+   },
+   "merged": {
+    "a": {
+     "x": 487001.0,
+     "y": 4420000.0,
+     "z": 1020.0
+    },
+    "attrs": {},
+    "b": {
+     "x": 487050.0,
+     "y": 4420000.0,
+     "z": 1021.5
+    },
+    "id": 2,
+    "kind": "line",
+    "layerId": "yol"
+   },
+   "fromMine": [
+    "a"
+   ],
+   "fromTheirs": [
+    "a.z",
+    "b.z"
+   ]
+  },
+  {
+   "name": "çizgi: onlar yalnız bir uca kot verdi, ben öbür ucu taşıdım",
+   "base": {
+    "kind": "line",
+    "id": 2,
+    "layerId": "yol",
+    "attrs": {},
+    "a": {
+     "x": 487000.0,
+     "y": 4420000.0
+    },
+    "b": {
+     "x": 487050.0,
+     "y": 4420000.0
+    }
+   },
+   "mine": {
+    "kind": "line",
+    "id": 2,
+    "layerId": "yol",
+    "attrs": {},
+    "a": {
+     "x": 487000.0,
+     "y": 4420000.0
+    },
+    "b": {
+     "x": 487051.0,
+     "y": 4420000.0
+    }
+   },
+   "theirs": {
+    "kind": "line",
+    "id": 2,
+    "layerId": "yol",
+    "attrs": {},
+    "a": {
+     "x": 487000.0,
+     "y": 4420000.0,
+     "z": 1020.0
+    },
+    "b": {
+     "x": 487050.0,
+     "y": 4420000.0,
+     "z": null
+    }
+   },
+   "merged": {
+    "a": {
+     "x": 487000.0,
+     "y": 4420000.0,
+     "z": 1020.0
+    },
+    "attrs": {},
+    "b": {
+     "x": 487051.0,
+     "y": 4420000.0,
+     "z": null
+    },
+    "id": 2,
+    "kind": "line",
+    "layerId": "yol"
+   },
+   "fromMine": [
+    "b"
+   ],
+   "fromTheirs": [
+    "a.z"
+   ]
+  },
+  {
+   "name": "alan: ben köşe taşıdım, onlar köşelere kot verdi",
+   "base": {
+    "kind": "polygon",
+    "id": 4,
+    "layerId": "parsel",
+    "attrs": {
+     "parsel_no": "5",
+     "malik": "Ali"
+    },
+    "pts": [
+     {
+      "x": 487000,
+      "y": 4420000
+     },
+     {
+      "x": 487010,
+      "y": 4420000
+     },
+     {
+      "x": 487010,
+      "y": 4420010
+     },
+     {
+      "x": 487000,
+      "y": 4420010
+     }
+    ]
+   },
+   "mine": {
+    "kind": "polygon",
+    "id": 4,
+    "layerId": "parsel",
+    "attrs": {
+     "parsel_no": "5",
+     "malik": "Ali"
+    },
+    "pts": [
+     {
+      "x": 487000,
+      "y": 4420000
+     },
+     {
+      "x": 487012,
+      "y": 4420000
+     },
+     {
+      "x": 487010,
+      "y": 4420010
+     },
+     {
+      "x": 487000,
+      "y": 4420010
+     }
+    ]
+   },
+   "theirs": {
+    "kind": "polygon",
+    "id": 4,
+    "layerId": "parsel",
+    "attrs": {
+     "parsel_no": "5",
+     "malik": "Ali"
+    },
+    "pts": [
+     {
+      "x": 487000,
+      "y": 4420000,
+      "z": 1000.0
+     },
+     {
+      "x": 487010,
+      "y": 4420000,
+      "z": 1001.0
+     },
+     {
+      "x": 487010,
+      "y": 4420010,
+      "z": null
+     },
+     {
+      "x": 487000,
+      "y": 4420010,
+      "z": 1003.0
+     }
+    ]
+   },
+   "merged": {
+    "attrs": {
+     "malik": "Ali",
+     "parsel_no": "5"
+    },
+    "id": 4,
+    "kind": "polygon",
+    "layerId": "parsel",
+    "pts": [
+     {
+      "x": 487000,
+      "y": 4420000,
+      "z": 1000.0
+     },
+     {
+      "x": 487012,
+      "y": 4420000,
+      "z": 1001.0
+     },
+     {
+      "x": 487010,
+      "y": 4420010,
+      "z": null
+     },
+     {
+      "x": 487000,
+      "y": 4420010,
+      "z": 1003.0
+     }
+    ]
+   },
+   "fromMine": [
+    "pts"
+   ],
+   "fromTheirs": [
+    "pts.z"
+   ]
+  },
+  {
+   "name": "alan: ben köşe ekledim, onlar köşelere kot verdi: çatışma",
+   "base": {
+    "kind": "polygon",
+    "id": 4,
+    "layerId": "parsel",
+    "attrs": {
+     "parsel_no": "5",
+     "malik": "Ali"
+    },
+    "pts": [
+     {
+      "x": 487000,
+      "y": 4420000
+     },
+     {
+      "x": 487010,
+      "y": 4420000
+     },
+     {
+      "x": 487010,
+      "y": 4420010
+     },
+     {
+      "x": 487000,
+      "y": 4420010
+     }
+    ]
+   },
+   "mine": {
+    "kind": "polygon",
+    "id": 4,
+    "layerId": "parsel",
+    "attrs": {
+     "parsel_no": "5",
+     "malik": "Ali"
+    },
+    "pts": [
+     {
+      "x": 487000,
+      "y": 4420000
+     },
+     {
+      "x": 487012,
+      "y": 4420000
+     },
+     {
+      "x": 487010,
+      "y": 4420010
+     },
+     {
+      "x": 487005,
+      "y": 4420012
+     },
+     {
+      "x": 487000,
+      "y": 4420010
+     }
+    ]
+   },
+   "theirs": {
+    "kind": "polygon",
+    "id": 4,
+    "layerId": "parsel",
+    "attrs": {
+     "parsel_no": "5",
+     "malik": "Ali"
+    },
+    "pts": [
+     {
+      "x": 487000,
+      "y": 4420000,
+      "z": 1000.0
+     },
+     {
+      "x": 487010,
+      "y": 4420000,
+      "z": 1001.0
+     },
+     {
+      "x": 487010,
+      "y": 4420010,
+      "z": 1002.0
+     },
+     {
+      "x": 487000,
+      "y": 4420010,
+      "z": 1003.0
+     }
+    ]
+   },
+   "clashes": [
+    "pts",
+    "pts.z"
+   ]
+  },
+  {
+   "name": "alan: ikisi köşelere farklı kot verdi: çatışma",
+   "base": {
+    "kind": "polygon",
+    "id": 4,
+    "layerId": "parsel",
+    "attrs": {
+     "parsel_no": "5",
+     "malik": "Ali"
+    },
+    "pts": [
+     {
+      "x": 487000,
+      "y": 4420000
+     },
+     {
+      "x": 487010,
+      "y": 4420000
+     },
+     {
+      "x": 487010,
+      "y": 4420010
+     },
+     {
+      "x": 487000,
+      "y": 4420010
+     }
+    ]
+   },
+   "mine": {
+    "kind": "polygon",
+    "id": 4,
+    "layerId": "parsel",
+    "attrs": {
+     "parsel_no": "5",
+     "malik": "Ali"
+    },
+    "pts": [
+     {
+      "x": 487000,
+      "y": 4420000,
+      "z": 1000.0
+     },
+     {
+      "x": 487010,
+      "y": 4420000,
+      "z": 1001.0
+     },
+     {
+      "x": 487010,
+      "y": 4420010,
+      "z": 1002.0
+     },
+     {
+      "x": 487000,
+      "y": 4420010,
+      "z": 1003.0
+     }
+    ]
+   },
+   "theirs": {
+    "kind": "polygon",
+    "id": 4,
+    "layerId": "parsel",
+    "attrs": {
+     "parsel_no": "5",
+     "malik": "Ali"
+    },
+    "pts": [
+     {
+      "x": 487000,
+      "y": 4420000,
+      "z": 1000.0
+     },
+     {
+      "x": 487010,
+      "y": 4420000,
+      "z": 1001.0
+     },
+     {
+      "x": 487010,
+      "y": 4420010,
+      "z": 1002.5
+     },
+     {
+      "x": 487000,
+      "y": 4420010,
+      "z": 1003.0
+     }
+    ]
+   },
+   "clashes": [
+    "pts.z"
+   ]
+  },
+  {
+   "name": "çoklu nokta: ben kot verdim, onlar nokta ekledi",
+   "base": {
+    "kind": "point",
+    "id": 1,
+    "layerId": "parsel",
+    "attrs": {
+     "ad": "A1",
+     "ada": "101"
+    },
+    "p": {
+     "x": 487000.0,
+     "y": 4420000.0
+    }
+   },
+   "mine": {
+    "kind": "point",
+    "id": 1,
+    "layerId": "parsel",
+    "attrs": {
+     "ad": "A1",
+     "ada": "101"
+    },
+    "p": {
+     "x": 487000.0,
+     "y": 4420000.0,
+     "z": 1024.5
+    }
+   },
+   "theirs": {
+    "kind": "point",
+    "id": 1,
+    "layerId": "parsel",
+    "attrs": {
+     "ad": "A1",
+     "ada": "101"
+    },
+    "p": {
+     "x": 487000.0,
+     "y": 4420000.0
+    },
+    "parts": [
+     {
+      "p": {
+       "x": 487010.0,
+       "y": 4420010.0
+      }
+     }
+    ]
+   },
+   "merged": {
+    "attrs": {
+     "ad": "A1",
+     "ada": "101"
+    },
+    "id": 1,
+    "kind": "point",
+    "layerId": "parsel",
+    "p": {
+     "x": 487000.0,
+     "y": 4420000.0,
+     "z": 1024.5
+    },
+    "parts": [
+     {
+      "p": {
+       "x": 487010.0,
+       "y": 4420010.0,
+       "z": null
+      }
+     }
+    ]
+   },
+   "fromMine": [
+    "p.z"
+   ],
+   "fromTheirs": [
+    "parts"
+   ]
+  },
+  {
+   "name": "çizgi: ben bir uca, onlar öbür uca kot verdi: ikisi de",
+   "base": {
+    "kind": "line",
+    "id": 2,
+    "layerId": "yol",
+    "attrs": {},
+    "a": {
+     "x": 487000.0,
+     "y": 4420000.0
+    },
+    "b": {
+     "x": 487050.0,
+     "y": 4420000.0
+    }
+   },
+   "mine": {
+    "kind": "line",
+    "id": 2,
+    "layerId": "yol",
+    "attrs": {},
+    "a": {
+     "x": 487000.0,
+     "y": 4420000.0,
+     "z": null
+    },
+    "b": {
+     "x": 487050.0,
+     "y": 4420000.0,
+     "z": 1021.5
+    }
+   },
+   "theirs": {
+    "kind": "line",
+    "id": 2,
+    "layerId": "yol",
+    "attrs": {},
+    "a": {
+     "x": 487000.0,
+     "y": 4420000.0,
+     "z": 1020.0
+    },
+    "b": {
+     "x": 487050.0,
+     "y": 4420000.0,
+     "z": null
+    }
+   },
+   "merged": {
+    "a": {
+     "x": 487000.0,
+     "y": 4420000.0,
+     "z": 1020.0
+    },
+    "attrs": {},
+    "b": {
+     "x": 487050.0,
+     "y": 4420000.0,
+     "z": 1021.5
+    },
+    "id": 2,
+    "kind": "line",
+    "layerId": "yol"
+   },
+   "fromMine": [
+    "b.z"
+   ],
+   "fromTheirs": [
+    "a.z"
+   ]
+  },
+  {
+   "name": "çoklu nokta: ben yerine kot verdim, onlar öbür noktayı taşıdı",
+   "base": {
+    "kind": "point",
+    "id": 1,
+    "layerId": "parsel",
+    "attrs": {
+     "ad": "A1",
+     "ada": "101"
+    },
+    "p": {
+     "x": 487000.0,
+     "y": 4420000.0
+    },
+    "parts": [
+     {
+      "p": {
+       "x": 487010.0,
+       "y": 4420010.0
+      }
+     }
+    ]
+   },
+   "mine": {
+    "kind": "point",
+    "id": 1,
+    "layerId": "parsel",
+    "attrs": {
+     "ad": "A1",
+     "ada": "101"
+    },
+    "p": {
+     "x": 487000.0,
+     "y": 4420000.0,
+     "z": 1024.5
+    },
+    "parts": [
+     {
+      "p": {
+       "x": 487010.0,
+       "y": 4420010.0,
+       "z": null
+      }
+     }
+    ]
+   },
+   "theirs": {
+    "kind": "point",
+    "id": 1,
+    "layerId": "parsel",
+    "attrs": {
+     "ad": "A1",
+     "ada": "101"
+    },
+    "p": {
+     "x": 487000.0,
+     "y": 4420000.0
+    },
+    "parts": [
+     {
+      "p": {
+       "x": 487011.0,
+       "y": 4420010.0
+      }
+     }
+    ]
+   },
+   "merged": {
+    "attrs": {
+     "ad": "A1",
+     "ada": "101"
+    },
+    "id": 1,
+    "kind": "point",
+    "layerId": "parsel",
+    "p": {
+     "x": 487000.0,
+     "y": 4420000.0,
+     "z": 1024.5
+    },
+    "parts": [
+     {
+      "p": {
+       "x": 487011.0,
+       "y": 4420010.0,
+       "z": null
+      }
+     }
+    ]
+   },
+   "fromMine": [
+    "p.z"
+   ],
+   "fromTheirs": [
+    "parts"
+   ]
+  },
+  {
+   "name": "çoklu nokta: onlar öbür noktaya kot verdi, ben yerini taşıdım",
+   "base": {
+    "kind": "point",
+    "id": 1,
+    "layerId": "parsel",
+    "attrs": {
+     "ad": "A1",
+     "ada": "101"
+    },
+    "p": {
+     "x": 487000.0,
+     "y": 4420000.0
+    },
+    "parts": [
+     {
+      "p": {
+       "x": 487010.0,
+       "y": 4420010.0
+      }
+     }
+    ]
+   },
+   "mine": {
+    "kind": "point",
+    "id": 1,
+    "layerId": "parsel",
+    "attrs": {
+     "ad": "A1",
+     "ada": "101"
+    },
+    "p": {
+     "x": 487005.0,
+     "y": 4420000.0
+    },
+    "parts": [
+     {
+      "p": {
+       "x": 487010.0,
+       "y": 4420010.0
+      }
+     }
+    ]
+   },
+   "theirs": {
+    "kind": "point",
+    "id": 1,
+    "layerId": "parsel",
+    "attrs": {
+     "ad": "A1",
+     "ada": "101"
+    },
+    "p": {
+     "x": 487000.0,
+     "y": 4420000.0,
+     "z": null
+    },
+    "parts": [
+     {
+      "p": {
+       "x": 487010.0,
+       "y": 4420010.0,
+       "z": 1030.0
+      }
+     }
+    ]
+   },
+   "merged": {
+    "attrs": {
+     "ad": "A1",
+     "ada": "101"
+    },
+    "id": 1,
+    "kind": "point",
+    "layerId": "parsel",
+    "p": {
+     "x": 487005.0,
+     "y": 4420000.0,
+     "z": null
+    },
+    "parts": [
+     {
+      "p": {
+       "x": 487010.0,
+       "y": 4420010.0,
+       "z": 1030.0
+      }
+     }
+    ]
+   },
+   "fromMine": [
+    "p"
+   ],
+   "fromTheirs": [
+    "parts"
    ]
   },
   {

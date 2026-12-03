@@ -21,6 +21,7 @@ import mpmath as mp
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import road_profile_command_cases as pcmd  # noqa: E402
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 mp.mp.dps = 40
 ROOT = Path(__file__).resolve().parents[2]
@@ -312,7 +313,7 @@ def main():
                     "basamakta (mpmath), boykesit road_vertical_cases.py'nin başvurusuyla kurulur ve denetlenir; "
                     "KentOS kodu yok. `expect.road` projenin yol ayarlarıdır.",
             "setup": setup(), "cases": cases()}
-    text = json.dumps(data, ensure_ascii=False, indent=1) + "\n"
+    text = json.dumps(xyz_wire.wire(data), ensure_ascii=False, indent=1) + "\n"
     if "--check" in sys.argv:
         if OUT.read_text(encoding="utf-8") != text:
             raise SystemExit(f"{OUT} güncel değil: python3 {Path(__file__).name}")

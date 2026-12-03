@@ -19,6 +19,8 @@ import sys
 from pathlib import Path
 
 import numpy as np
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 ROOT = Path(__file__).resolve().parents[2]
 DIR = ROOT / "fixtures" / "multidim" / "v2"
@@ -571,7 +573,7 @@ def main():
         write_mesh_copies()
     made = cases()
     path = DIR / "cases.json"
-    text = json.dumps(made, ensure_ascii=False, indent=1, sort_keys=True) + "\n"
+    text = json.dumps(xyz_wire.wire(made), ensure_ascii=False, indent=1, sort_keys=True) + "\n"
     if "--check" in sys.argv:
         if path.read_text() != text:
             print(f"{path}: güncel değil; --files ya da --check'siz çalıştırın")

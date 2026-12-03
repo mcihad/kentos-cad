@@ -32,6 +32,8 @@ import json
 import math
 import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[2]
@@ -348,7 +350,7 @@ def main():
            "note": "ADR 5120. Bağımsız başvuru scripts/fixtures/section_check_cases.py: kesişimler Cramer kuralıyla, "
                    "enterpolasyon ve sınırlar betikte; KentOS kodu yok.",
            "setup": setup(), "cases": cases()}
-    text = json.dumps(doc, ensure_ascii=False, indent=1) + "\n"
+    text = json.dumps(xyz_wire.wire(doc), ensure_ascii=False, indent=1) + "\n"
     if check:
         same = OUT.exists() and OUT.read_text("utf-8") == text
         print("road.terrains.sectioncheck durumları güncel." if same else f"{OUT.relative_to(ROOT)} güncel değil.")

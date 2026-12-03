@@ -38,6 +38,12 @@ fn floats(value: Value) -> Value {
     }
 }
 
+/// An object's JSON as a stamp reads it: its Zs beside their places, as the contract wrote them before they were in
+/// the points (docs/adr/9407 decision 16), so a stamp a drawing keeps stays as it was.
+fn beside(e: &kentos_commands::Entity) -> Value {
+    kentos_commands::zs_beside(|| serde_json::to_value(e)).unwrap_or(Value::Null)
+}
+
 /// The stamp of `value`'s JSON, its numbers floats.
 pub(crate) fn stamp<T: Serialize>(value: &T) -> String {
     stamp_of(&floats(serde_json::to_value(value).unwrap_or(Value::Null)))
@@ -60,7 +66,7 @@ fn network_stamp(doc: &Document, id: &str) -> Option<String> {
     let objects: Vec<Value> = doc
         .entities()
         .filter(|e| layers.contains(e.base().layer_id.as_str()))
-        .map(|e| serde_json::to_value(e).unwrap_or(Value::Null))
+        .map(|e| beside(e))
         .collect();
     Some(stamp(
         &serde_json::json!({ "network": def, "objects": objects }),
@@ -81,7 +87,7 @@ fn layer_stamp(doc: &Document, id: &str) -> Option<String> {
         .map(|e| {
             // The object's JSON without what its base holds (its number, layer, look, attributes, label): its kind and
             // geometry.
-            let mut v = serde_json::to_value(e).unwrap_or(Value::Null);
+            let mut v = beside(e);
             if let (Value::Object(o), Ok(Value::Object(base))) =
                 (&mut v, serde_json::to_value(e.base()))
             {
@@ -231,7 +237,7 @@ fn objects_list(doc: &Document, uids: &[String], numbered: bool) -> (String, usi
                 .and_then(|s| doc.get(s));
             present += usize::from(entity.is_some());
             entity.map_or(Value::Null, |e| {
-                let mut v = serde_json::to_value(e).unwrap_or(Value::Null);
+                let mut v = beside(e);
                 if !numbered && let Value::Object(o) = &mut v {
                     o.remove("id");
                 }

@@ -102,11 +102,32 @@ fn xy(c: &Coord) -> J {
     json!({ "x": c.x, "y": c.y })
 }
 
-/// The Z (or M) values of `coords`, none when none has one.
-fn values(coords: &[Coord], m: bool) -> Option<J> {
+/// A point of a list with its Z as the contract writes it (docs/adr/9407 §5): with a `z` when its list has Zs (`with`),
+/// null for one without.
+fn at(c: &Coord, with: bool) -> J {
+    let mut p = xy(c);
+    if with {
+        p["z"] = json!(c.z.filter(|v| v.is_finite()));
+    }
+    p
+}
+
+/// Whether a list of points has a Z: one of them a finite one.
+fn has_z(coords: &[Coord]) -> bool {
+    coords.iter().any(|c| c.z.is_some_and(f64::is_finite))
+}
+
+/// A list of points, each with its Z when the list has any.
+fn points(coords: &[Coord]) -> J {
+    let with = has_z(coords);
+    J::Array(coords.iter().map(|c| at(c, with)).collect())
+}
+
+/// The M values of `coords`, none when none has one.
+fn measures(coords: &[Coord]) -> Option<J> {
     let vals: Vec<Option<f64>> = coords
         .iter()
-        .map(|c| if m { c.m } else { c.z }.filter(|v| v.is_finite()))
+        .map(|c| c.m.filter(|v| v.is_finite()))
         .collect();
     vals.iter().any(Option::is_some).then(|| json!(vals))
 }
@@ -129,20 +150,10 @@ fn ring(c: &Curve) -> Vec<Coord> {
 
 fn area_part(rings: &[Curve]) -> J {
     let outer = rings.first().map(ring).unwrap_or_default();
-    let mut part = json!({ "pts": outer.iter().map(xy).collect::<Vec<_>>() });
-    if let Some(z) = values(&outer, false) {
-        part["zs"] = z;
-    }
+    let mut part = json!({ "pts": points(&outer) });
     let holes: Vec<J> = rings[1.min(rings.len())..]
         .iter()
-        .map(|h| {
-            let pts = ring(h);
-            let mut hole = json!({ "pts": pts.iter().map(xy).collect::<Vec<_>>() });
-            if let Some(z) = values(&pts, false) {
-                hole["zs"] = z;
-            }
-            hole
-        })
+        .map(|h| json!({ "pts": points(&ring(h)) }))
         .collect();
     if !holes.is_empty() {
         part["holes"] = json!(holes);
@@ -152,11 +163,8 @@ fn area_part(rings: &[Curve]) -> J {
 
 fn line_part(c: &Curve) -> J {
     let pts = line_coords(c);
-    let mut part = json!({ "pts": pts.iter().map(xy).collect::<Vec<_>>() });
-    if let Some(z) = values(&pts, false) {
-        part["zs"] = z;
-    }
-    if let Some(m) = values(&pts, true) {
+    let mut part = json!({ "pts": points(&pts) });
+    if let Some(m) = measures(&pts) {
         part["ms"] = m;
     }
     part
@@ -179,42 +187,28 @@ fn with_geometry(e: &Entity, g: &Geometry) -> Option<Entity> {
         }
         (_, Geometry::Point(Some(c))) => {
             put("kind", json!("point"));
-            put("p", xy(c));
-            if let Some(z) = c.z.filter(|v| v.is_finite()) {
-                put("z", json!(z));
-            }
+            put("p", at(c, has_z(std::slice::from_ref(c))));
         }
+        // A multi-point's points are one list.
         (_, Geometry::MultiPoint(all)) if !all.is_empty() => {
+            let with = has_z(all);
             put("kind", json!("point"));
-            put("p", xy(&all[0]));
-            if let Some(z) = all[0].z.filter(|v| v.is_finite()) {
-                put("z", json!(z));
-            }
+            put("p", at(&all[0], with));
             if all.len() > 1 {
                 let parts: Vec<J> = all[1..]
                     .iter()
-                    .map(|c| {
-                        let mut p = json!({ "p": xy(c) });
-                        if let Some(z) = c.z.filter(|v| v.is_finite()) {
-                            p["z"] = json!(z);
-                        }
-                        p
-                    })
+                    .map(|c| json!({ "p": at(c, with) }))
                     .collect();
                 put("parts", json!(parts));
             }
         }
         (Entity::Line(_), Geometry::Curve(c)) if line_coords(c).len() == 2 => {
             let pts = line_coords(c);
+            let with = has_z(&pts);
             put("kind", json!("line"));
-            put("a", xy(&pts[0]));
-            put("b", xy(&pts[1]));
-            for (k, v) in [
-                ("za", pts[0].z),
-                ("zb", pts[1].z),
-                ("ma", pts[0].m),
-                ("mb", pts[1].m),
-            ] {
+            put("a", at(&pts[0], with));
+            put("b", at(&pts[1], with));
+            for (k, v) in [("ma", pts[0].m), ("mb", pts[1].m)] {
                 if let Some(v) = v.filter(|v| v.is_finite()) {
                     put(k, json!(v));
                 }

@@ -24,10 +24,12 @@ from typing import TYPE_CHECKING, Any, ClassVar, Literal, NamedTuple, TypeVar, U
 from ._runtime import (
     UNSET,
     Unset,
+    _coord_out,
     _enum_in,
     _StrEnum,
     _enum_out,
     _Model,
+    _old_zs,
     _Union,
     _variant,
     _vec2_out,
@@ -35,6 +37,10 @@ from ._runtime import (
 
 Vec2Like = Union["Vec2", "tuple[float, float]", "Sequence[float]"]
 """A point: :class:`Vec2`, or a pair ``(x, y)``: x east (Y), y north (X)."""
+
+CoordLike = Union["Coord", "Vec2", "tuple[float, float]", "tuple[float, float, float | None]", "Sequence[float | None]"]
+"""A point with its Z (docs/adr/9407 decision 16): :class:`Coord`, a :class:`Vec2`, anything with ``x`` and ``y`` (and
+``z``), a pair ``(x, y)`` or a triple ``(x, y, z)``, ``z`` ``None`` for a point without one in a list with Zs."""
 
 
 #: What the fields' ``Unit:`` notes mean (the catalog's ``units``, docs/adr/0256 §3): every number
@@ -18936,39 +18942,35 @@ class AreaPart(_Model):
     the area's own fields hold the first part's. A multi-part polyline's
     part is the same, open and without holes (docs/adr/0174).
     Attributes:
-        pts: Unit: length.
+        pts: Its vertices, each with its elevation when the part has any (`null` for a vertex without one). Unit: length.
         bulges: Unit: 1.
         ms: A polyline's part's measures, as the polyline's own `ms`
             (docs/adr/0224 §1); an area's part has none. Unit: measure.
-        zs: Each vertex's elevation, as the area's own `zs` (docs/adr/0142). Unit: elevation.
     """
-    pts: list[Vec2]
+    pts: list[Coord]
     bulges: list[float] | None | Unset = UNSET
     holes: list[RingGeometry] | None | Unset = UNSET
     ms: list[float | None] | None | Unset = UNSET
-    zs: list[float | None] | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
-        out["pts"] = [_vec2_out(e0) for e0 in self.pts]
+        out["pts"] = [_coord_out(e0) for e0 in self.pts]
         if self.bulges is not UNSET:
             out["bulges"] = None if self.bulges is None else [float(e0) for e0 in self.bulges]
         if self.holes is not UNSET:
             out["holes"] = None if self.holes is None else [e0.to_json() for e0 in self.holes]
         if self.ms is not UNSET:
             out["ms"] = None if self.ms is None else [None if e0 is None else float(e0) for e0 in self.ms]
-        if self.zs is not UNSET:
-            out["zs"] = None if self.zs is None else [None if e0 is None else float(e0) for e0 in self.zs]
         return out
 
     @classmethod
     def from_json(cls, data: Mapping[str, Any]) -> AreaPart:
+        data = _old_zs(data, "path")
         return cls(
-            pts=[Vec2.from_json(e0) for e0 in data["pts"]],
+            pts=[Coord.from_json(e0) for e0 in data["pts"]],
             bulges=UNSET if "bulges" not in data else None if data["bulges"] is None else [float(e0) for e0 in data["bulges"]],
             holes=UNSET if "holes" not in data else None if data["holes"] is None else [RingGeometry.from_json(e0) for e0 in data["holes"]],
             ms=UNSET if "ms" not in data else None if data["ms"] is None else [None if e0 is None else float(e0) for e0 in data["ms"]],
-            zs=UNSET if "zs" not in data else None if data["zs"] is None else [None if e0 is None else float(e0) for e0 in data["zs"]],
         )
 
 
@@ -28713,6 +28715,34 @@ class ContourRules(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
+class Coord(_Model):
+    """A point as the contract writes it: x east (Y, sağa), y north (X, yukarı), z up, in the project's units (m).
+    Attributes:
+        z: The elevation (Z), m. Absent: its list of points has no Zs. Null: this point has none while its list's others
+            have (data written before docs/adr/9407, §6); in a geometry an edit writes, none on purpose. Unit: elevation.
+    """
+    x: float
+    y: float
+    z: float | None | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["x"] = float(self.x)
+        out["y"] = float(self.y)
+        if self.z is not UNSET:
+            out["z"] = None if self.z is None else float(self.z)
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> Coord:
+        return cls(
+            x=float(data["x"]),
+            y=float(data["y"]),
+            z=UNSET if "z" not in data else None if data["z"] is None else float(data["z"]),
+        )
+
+
+@dataclass(kw_only=True, slots=True)
 class CorrelationBlock(_Model):
     """The correlations between two baselines of a session, X, Y, Z by X, Y, Z, row by row.
     Attributes:
@@ -33704,10 +33734,8 @@ class DimensionBreak(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class DimensionEntity(Entity):
-    """Fields every object has. `id` is the object's local id inside a v1 file.
-    v1 keeps no persistent id: it is derived from the file's content when the
-    file is opened (`identity`, docs/adr/0014); the server's is a UUID in
-    PostgreSQL (`feature.id`).
+    """A dimension (docs/adr/0147). Its two points' elevations are in its points on the wire, one list: both have a `z`
+    when one has; `c` has none.
     Attributes:
         id: Unit: id.
         attrs: GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).
@@ -33748,8 +33776,8 @@ class DimensionEntity(Entity):
         font: The value's typeface; absent: the project's.
         label_pins: Its labels moved, turned, pinned or hidden by hand (docs/adr/0212
             §3.7), one a class at most.
-        level: A Kot's level (docs/adr/0721 §2): `za` is the level's elevation plus its offset, written again when the
-            level's elevation changes; absent: its own `za`. An elevation mark's only.
+        level: A Kot's level (docs/adr/0721 §2): `a`'s elevation (its `z`) is the level's elevation plus its offset, written
+            again when the level's elevation changes; absent: its own. An elevation mark's only.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
         line_type: Its own line type; absent: its source's (the layer's, or the insert's in a block).
@@ -33783,15 +33811,13 @@ class DimensionEntity(Entity):
         unit: The unit lengths and coordinates are written in; absent: the project's.
         wipeout: An area's mask: it fills with the drawing's background and covers
             what is drawn before it; only an area has it.
-        za: Slope: the two points' elevations, metres (docs/adr/0147). Unit: elevation.
-        zb: Unit: elevation.
     """
     TAG_VALUE: ClassVar[str] = "dimension"
     id: int
     layer_id: str
     attrs: dict[str, str]
-    a: Vec2
-    b: Vec2
+    a: Coord
+    b: Coord
     offset: float
     height: float
     angle: float | None | Unset = UNSET
@@ -33841,16 +33867,14 @@ class DimensionEntity(Entity):
     transparency: float | None | Unset = UNSET
     unit: DrawingUnit | DrawingUnitName | None | Unset = UNSET
     wipeout: Wipeout | None | Unset = UNSET
-    za: float | None | Unset = UNSET
-    zb: float | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {"kind": "dimension"}
         out["id"] = self.id
         out["layerId"] = self.layer_id
         out["attrs"] = dict(self.attrs)
-        out["a"] = _vec2_out(self.a)
-        out["b"] = _vec2_out(self.b)
+        out["a"] = _coord_out(self.a)
+        out["b"] = _coord_out(self.b)
         out["offset"] = float(self.offset)
         out["height"] = float(self.height)
         if self.angle is not UNSET:
@@ -33947,20 +33971,17 @@ class DimensionEntity(Entity):
             out["unit"] = None if self.unit is None else _enum_out(self.unit)
         if self.wipeout is not UNSET:
             out["wipeout"] = None if self.wipeout is None else self.wipeout.to_json()
-        if self.za is not UNSET:
-            out["za"] = None if self.za is None else float(self.za)
-        if self.zb is not UNSET:
-            out["zb"] = None if self.zb is None else float(self.zb)
         return out
 
     @classmethod
     def from_json(cls, data: Mapping[str, Any]) -> DimensionEntity:
+        data = _old_zs(data, "ends")
         return cls(
             id=data["id"],
             layer_id=data["layerId"],
             attrs=dict(data["attrs"]),
-            a=Vec2.from_json(data["a"]),
-            b=Vec2.from_json(data["b"]),
+            a=Coord.from_json(data["a"]),
+            b=Coord.from_json(data["b"]),
             offset=float(data["offset"]),
             height=float(data["height"]),
             angle=UNSET if "angle" not in data else None if data["angle"] is None else float(data["angle"]),
@@ -34010,8 +34031,6 @@ class DimensionEntity(Entity):
             transparency=UNSET if "transparency" not in data else None if data["transparency"] is None else float(data["transparency"]),
             unit=UNSET if "unit" not in data else None if data["unit"] is None else _enum_in(DrawingUnit, data["unit"]),
             wipeout=UNSET if "wipeout" not in data else None if data["wipeout"] is None else Wipeout.from_json(data["wipeout"]),
-            za=UNSET if "za" not in data else None if data["za"] is None else float(data["za"]),
-            zb=UNSET if "zb" not in data else None if data["zb"] is None else float(data["zb"]),
         )
 
 
@@ -62468,10 +62487,7 @@ class LineCreated(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class LineEntity(Entity):
-    """Fields every object has. `id` is the object's local id inside a v1 file.
-    v1 keeps no persistent id: it is derived from the file's content when the
-    file is opened (`identity`, docs/adr/0014); the server's is a UUID in
-    PostgreSQL (`feature.id`).
+    """A line. Its ends' elevations are in its two points on the wire, one list: both have a `z` when one has.
     Attributes:
         id: Unit: id.
         attrs: GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).
@@ -62511,15 +62527,13 @@ class LineEntity(Entity):
         transparency: How transparent it is, 0 to 0.9; absent: its source's (none for a layer). Unit: 1.
         wipeout: An area's mask: it fills with the drawing's background and covers
             what is drawn before it; only an area has it.
-        za: The start's elevation, m; absent = none (docs/adr/0142). Unit: elevation.
-        zb: The end's elevation, m; absent = none. Unit: elevation.
     """
     TAG_VALUE: ClassVar[str] = "line"
     id: int
     layer_id: str
     attrs: dict[str, str]
-    a: Vec2
-    b: Vec2
+    a: Coord
+    b: Coord
     attachments: list[Attachment] | Unset = UNSET
     background: str | None | Unset = UNSET
     by_layer: list[LookPart | LookPartName] | Unset = UNSET
@@ -62538,16 +62552,14 @@ class LineEntity(Entity):
     symbol_place: SymbolPlace | None | Unset = UNSET
     transparency: float | None | Unset = UNSET
     wipeout: Wipeout | None | Unset = UNSET
-    za: float | None | Unset = UNSET
-    zb: float | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {"kind": "line"}
         out["id"] = self.id
         out["layerId"] = self.layer_id
         out["attrs"] = dict(self.attrs)
-        out["a"] = _vec2_out(self.a)
-        out["b"] = _vec2_out(self.b)
+        out["a"] = _coord_out(self.a)
+        out["b"] = _coord_out(self.b)
         if self.attachments is not UNSET:
             out["attachments"] = [e0.to_json() for e0 in self.attachments]
         if self.background is not UNSET:
@@ -62584,20 +62596,17 @@ class LineEntity(Entity):
             out["transparency"] = None if self.transparency is None else float(self.transparency)
         if self.wipeout is not UNSET:
             out["wipeout"] = None if self.wipeout is None else self.wipeout.to_json()
-        if self.za is not UNSET:
-            out["za"] = None if self.za is None else float(self.za)
-        if self.zb is not UNSET:
-            out["zb"] = None if self.zb is None else float(self.zb)
         return out
 
     @classmethod
     def from_json(cls, data: Mapping[str, Any]) -> LineEntity:
+        data = _old_zs(data, "ends")
         return cls(
             id=data["id"],
             layer_id=data["layerId"],
             attrs=dict(data["attrs"]),
-            a=Vec2.from_json(data["a"]),
-            b=Vec2.from_json(data["b"]),
+            a=Coord.from_json(data["a"]),
+            b=Coord.from_json(data["b"]),
             attachments=[Attachment.from_json(e0) for e0 in data["attachments"]] if "attachments" in data else UNSET,
             background=data.get("background", UNSET),
             by_layer=[_enum_in(LookPart, e0) for e0 in data["byLayer"]] if "byLayer" in data else UNSET,
@@ -62616,8 +62625,6 @@ class LineEntity(Entity):
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
             transparency=UNSET if "transparency" not in data else None if data["transparency"] is None else float(data["transparency"]),
             wipeout=UNSET if "wipeout" not in data else None if data["wipeout"] is None else Wipeout.from_json(data["wipeout"]),
-            za=UNSET if "za" not in data else None if data["za"] is None else float(data["za"]),
-            zb=UNSET if "zb" not in data else None if data["zb"] is None else float(data["zb"]),
         )
 
 
@@ -77948,11 +77955,12 @@ class PatLineProblem(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class PathEntity(_Model):
-    """Polyline or polygon: vertices, DXF bulges (tan(θ/4), CCW positive) and, for polygons, holes.
+    """Polyline or polygon: vertices, DXF bulges (tan(θ/4), CCW positive) and, for polygons, holes. Its vertices'
+    elevations are in its points on the wire, each path (a hole, a part) its own list.
     Attributes:
         id: Unit: id.
         attrs: GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).
-        pts: Unit: length.
+        pts: Its vertices, each with its elevation when the path has any (`null` for a vertex without one). Unit: length.
         attachments: The photos and documents it carries, in their order (docs/adr/0225
             §1); none on a block's objects.
         background: A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region
@@ -78001,13 +78009,11 @@ class PathEntity(_Model):
             line weight. One part only. Unit: length.
         wipeout: An area's mask: it fills with the drawing's background and covers
             what is drawn before it; only an area has it.
-        zs: Each vertex's elevation, m, as many as `pts`; `null` for a vertex
-            without one (not 0); absent when no vertex has one (docs/adr/0142). Unit: elevation.
     """
     id: int
     layer_id: str
     attrs: dict[str, str]
-    pts: list[Vec2]
+    pts: list[Coord]
     attachments: list[Attachment] | Unset = UNSET
     background: str | None | Unset = UNSET
     bulges: list[float] | None | Unset = UNSET
@@ -78031,14 +78037,13 @@ class PathEntity(_Model):
     transparency: float | None | Unset = UNSET
     widths: list[list[float]] | None | Unset = UNSET
     wipeout: Wipeout | None | Unset = UNSET
-    zs: list[float | None] | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
         out["id"] = self.id
         out["layerId"] = self.layer_id
         out["attrs"] = dict(self.attrs)
-        out["pts"] = [_vec2_out(e0) for e0 in self.pts]
+        out["pts"] = [_coord_out(e0) for e0 in self.pts]
         if self.attachments is not UNSET:
             out["attachments"] = [e0.to_json() for e0 in self.attachments]
         if self.background is not UNSET:
@@ -78085,17 +78090,16 @@ class PathEntity(_Model):
             out["widths"] = None if self.widths is None else [[float(e1) for e1 in e0] for e0 in self.widths]
         if self.wipeout is not UNSET:
             out["wipeout"] = None if self.wipeout is None else self.wipeout.to_json()
-        if self.zs is not UNSET:
-            out["zs"] = None if self.zs is None else [None if e0 is None else float(e0) for e0 in self.zs]
         return out
 
     @classmethod
     def from_json(cls: type[_PathEntityT], data: Mapping[str, Any]) -> _PathEntityT:
+        data = _old_zs(data, "path")
         return cls(
             id=data["id"],
             layer_id=data["layerId"],
             attrs=dict(data["attrs"]),
-            pts=[Vec2.from_json(e0) for e0 in data["pts"]],
+            pts=[Coord.from_json(e0) for e0 in data["pts"]],
             attachments=[Attachment.from_json(e0) for e0 in data["attachments"]] if "attachments" in data else UNSET,
             background=data.get("background", UNSET),
             bulges=UNSET if "bulges" not in data else None if data["bulges"] is None else [float(e0) for e0 in data["bulges"]],
@@ -78119,7 +78123,6 @@ class PathEntity(_Model):
             transparency=UNSET if "transparency" not in data else None if data["transparency"] is None else float(data["transparency"]),
             widths=UNSET if "widths" not in data else None if data["widths"] is None else [[float(e1) for e1 in e0] for e0 in data["widths"]],
             wipeout=UNSET if "wipeout" not in data else None if data["wipeout"] is None else Wipeout.from_json(data["wipeout"]),
-            zs=UNSET if "zs" not in data else None if data["zs"] is None else [None if e0 is None else float(e0) for e0 in data["zs"]],
         )
 
 
@@ -82539,14 +82542,12 @@ class PointCreated(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class PointEntity(Entity):
-    """Fields every object has. `id` is the object's local id inside a v1 file.
-    v1 keeps no persistent id: it is derived from the file's content when the
-    file is opened (`identity`, docs/adr/0014); the server's is a UUID in
-    PostgreSQL (`feature.id`).
+    """A point, or a multi-point object (docs/adr/0174). Its elevations are in its points on the wire (`Coord`,
+    docs/adr/9407 §5): its place's and a multi-point's other points', one list.
     Attributes:
         id: Unit: id.
         attrs: GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).
-        p: Unit: length.
+        p: Its place and its elevation; a multi-point's points are one list: every one has a `z` when one has. Unit: length.
         attachments: The photos and documents it carries, in their order (docs/adr/0225
             §1); none on a block's objects.
         background: A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region
@@ -82580,13 +82581,12 @@ class PointEntity(Entity):
         transparency: How transparent it is, 0 to 0.9; absent: its source's (none for a layer). Unit: 1.
         wipeout: An area's mask: it fills with the drawing's background and covers
             what is drawn before it; only an area has it.
-        z: Unit: elevation.
     """
     TAG_VALUE: ClassVar[str] = "point"
     id: int
     layer_id: str
     attrs: dict[str, str]
-    p: Vec2
+    p: Coord
     attachments: list[Attachment] | Unset = UNSET
     background: str | None | Unset = UNSET
     by_layer: list[LookPart | LookPartName] | Unset = UNSET
@@ -82604,14 +82604,13 @@ class PointEntity(Entity):
     symbol_place: SymbolPlace | None | Unset = UNSET
     transparency: float | None | Unset = UNSET
     wipeout: Wipeout | None | Unset = UNSET
-    z: float | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {"kind": "point"}
         out["id"] = self.id
         out["layerId"] = self.layer_id
         out["attrs"] = dict(self.attrs)
-        out["p"] = _vec2_out(self.p)
+        out["p"] = _coord_out(self.p)
         if self.attachments is not UNSET:
             out["attachments"] = [e0.to_json() for e0 in self.attachments]
         if self.background is not UNSET:
@@ -82646,17 +82645,16 @@ class PointEntity(Entity):
             out["transparency"] = None if self.transparency is None else float(self.transparency)
         if self.wipeout is not UNSET:
             out["wipeout"] = None if self.wipeout is None else self.wipeout.to_json()
-        if self.z is not UNSET:
-            out["z"] = None if self.z is None else float(self.z)
         return out
 
     @classmethod
     def from_json(cls, data: Mapping[str, Any]) -> PointEntity:
+        data = _old_zs(data, "point")
         return cls(
             id=data["id"],
             layer_id=data["layerId"],
             attrs=dict(data["attrs"]),
-            p=Vec2.from_json(data["p"]),
+            p=Coord.from_json(data["p"]),
             attachments=[Attachment.from_json(e0) for e0 in data["attachments"]] if "attachments" in data else UNSET,
             background=data.get("background", UNSET),
             by_layer=[_enum_in(LookPart, e0) for e0 in data["byLayer"]] if "byLayer" in data else UNSET,
@@ -82674,7 +82672,6 @@ class PointEntity(Entity):
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
             transparency=UNSET if "transparency" not in data else None if data["transparency"] is None else float(data["transparency"]),
             wipeout=UNSET if "wipeout" not in data else None if data["wipeout"] is None else Wipeout.from_json(data["wipeout"]),
-            z=UNSET if "z" not in data else None if data["z"] is None else float(data["z"]),
         )
 
 
@@ -82726,23 +82723,19 @@ class PointPart(_Model):
     place and elevation, as the point's own fields hold the first's.
     Attributes:
         p: Unit: length.
-        z: Unit: elevation.
     """
-    p: Vec2
-    z: float | None | Unset = UNSET
+    p: Coord
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
-        out["p"] = _vec2_out(self.p)
-        if self.z is not UNSET:
-            out["z"] = None if self.z is None else float(self.z)
+        out["p"] = _coord_out(self.p)
         return out
 
     @classmethod
     def from_json(cls, data: Mapping[str, Any]) -> PointPart:
+        data = _old_zs(data, "part")
         return cls(
-            p=Vec2.from_json(data["p"]),
-            z=UNSET if "z" not in data else None if data["z"] is None else float(data["z"]),
+            p=Coord.from_json(data["p"]),
         )
 
 
@@ -95821,32 +95814,27 @@ class RinexFacts(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class RingGeometry(_Model):
-    """A closed ring in vertex + bulge form (a polygon hole).
+    """A closed ring in vertex + bulge form (a polygon hole). Its vertices' elevations are in its points on the wire.
     Attributes:
-        pts: Unit: length.
+        pts: Its vertices, each with its elevation when the ring has any (`null` for a vertex without one). Unit: length.
         bulges: Unit: 1.
-        zs: Each vertex's elevation, m, as many as `pts`; `null` for a vertex
-            without one (not 0); absent when no vertex has one (docs/adr/0142). Unit: elevation.
     """
-    pts: list[Vec2]
+    pts: list[Coord]
     bulges: list[float] | None | Unset = UNSET
-    zs: list[float | None] | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
-        out["pts"] = [_vec2_out(e0) for e0 in self.pts]
+        out["pts"] = [_coord_out(e0) for e0 in self.pts]
         if self.bulges is not UNSET:
             out["bulges"] = None if self.bulges is None else [float(e0) for e0 in self.bulges]
-        if self.zs is not UNSET:
-            out["zs"] = None if self.zs is None else [None if e0 is None else float(e0) for e0 in self.zs]
         return out
 
     @classmethod
     def from_json(cls, data: Mapping[str, Any]) -> RingGeometry:
+        data = _old_zs(data, "path")
         return cls(
-            pts=[Vec2.from_json(e0) for e0 in data["pts"]],
+            pts=[Coord.from_json(e0) for e0 in data["pts"]],
             bulges=UNSET if "bulges" not in data else None if data["bulges"] is None else [float(e0) for e0 in data["bulges"]],
-            zs=UNSET if "zs" not in data else None if data["zs"] is None else [None if e0 is None else float(e0) for e0 in data["zs"]],
         )
 
 
@@ -135071,72 +135059,65 @@ class RemoveEntityEdit(EntityEdit):
 
 @dataclass(kw_only=True, slots=True)
 class PointEntityGeometry(EntityGeometry):
-    """
+    """A point; its elevation and a multi-point's other points' are in the points, one list (docs/adr/9407 §5).
     Attributes:
         p: Unit: length.
         parts: A multi-point object's points past its first, each with its
             elevation (docs/adr/0174). The geometry is the whole object:
             absent, it has one point, so an edit of a multi-point object
             writes every point.
-        z: Unit: elevation.
     """
     TAG_VALUE: ClassVar[str] = "point"
-    p: Vec2
+    p: Coord
     parts: list[PointPart] | None | Unset = UNSET
-    z: float | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {"kind": "point"}
-        out["p"] = _vec2_out(self.p)
+        out["p"] = _coord_out(self.p)
         if self.parts is not UNSET:
             out["parts"] = None if self.parts is None else [e0.to_json() for e0 in self.parts]
-        if self.z is not UNSET:
-            out["z"] = None if self.z is None else float(self.z)
         return out
 
     @classmethod
     def from_json(cls, data: Mapping[str, Any]) -> PointEntityGeometry:
+        data = _old_zs(data, "point")
         return cls(
-            p=Vec2.from_json(data["p"]),
+            p=Coord.from_json(data["p"]),
             parts=UNSET if "parts" not in data else None if data["parts"] is None else [PointPart.from_json(e0) for e0 in data["parts"]],
-            z=UNSET if "z" not in data else None if data["z"] is None else float(data["z"]),
         )
 
 
 @dataclass(kw_only=True, slots=True)
 class LineEntityGeometry(EntityGeometry):
-    """
+    """A line. Its ends' elevations (Z) are in its two points, one list (docs/adr/9407 §5): a `z` on both, `null` for
+    one without, both `null` none; no `z`: the line is in plan, but an edit that moves an object's own ends keeps
+    each one's (docs/adr/9407 decision 11).
     Attributes:
         a: Unit: length.
         b: Unit: length.
         ms: The ends' measures (M) as written (docs/adr/0224 §2), as `zs`;
             absent: each takes one from the objects the edit names. Unit: measure.
-        zs: The ends' elevations (Z) as written (docs/adr/0142): `null` for one without; all `null`: none. Absent: the
-            line is in plan, but an edit that moves an object's own ends keeps each one's (docs/adr/9407 decision 11). Unit: elevation.
     """
     TAG_VALUE: ClassVar[str] = "line"
-    a: Vec2
-    b: Vec2
+    a: Coord
+    b: Coord
     ms: list[float | None] | None | Unset = UNSET
-    zs: list[float | None] | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {"kind": "line"}
-        out["a"] = _vec2_out(self.a)
-        out["b"] = _vec2_out(self.b)
+        out["a"] = _coord_out(self.a)
+        out["b"] = _coord_out(self.b)
         if self.ms is not UNSET:
             out["ms"] = None if self.ms is None else [None if e0 is None else float(e0) for e0 in self.ms]
-        if self.zs is not UNSET:
-            out["zs"] = None if self.zs is None else [None if e0 is None else float(e0) for e0 in self.zs]
         return out
 
     @classmethod
     def from_json(cls, data: Mapping[str, Any]) -> LineEntityGeometry:
+        data = _old_zs(data, "line")
         return cls(
-            a=Vec2.from_json(data["a"]),
-            b=Vec2.from_json(data["b"]),
+            a=Coord.from_json(data["a"]),
+            b=Coord.from_json(data["b"]),
             ms=UNSET if "ms" not in data else None if data["ms"] is None else [None if e0 is None else float(e0) for e0 in data["ms"]],
-            zs=UNSET if "zs" not in data else None if data["zs"] is None else [None if e0 is None else float(e0) for e0 in data["zs"]],
         )
 
 
@@ -135145,7 +135126,9 @@ class PolylineEntityGeometry(EntityGeometry):
     """A path: vertices and DXF bulges (tan(θ/4), CCW positive), the one at
     vertex i bending the edge to vertex i + 1; open unless `closed`.
     Attributes:
-        pts: Unit: length.
+        pts: The vertices with their elevations (Z) as written (docs/adr/0142, 9407 §5): a `z` on each, `null` for one
+            without, all `null` none; a part's come with it. No `z` anywhere: the path is in plan, but an edit that
+            moves an object's own vertices keeps each one's (docs/adr/9407 decision 11). Unit: length.
         bulges: Unit: 1.
         closed: A closed line, not an area (docs/adr/0258 §1): its last vertex
             joins its first by the edge the last of `bulges` bends. Absent:
@@ -135162,22 +135145,18 @@ class PolylineEntityGeometry(EntityGeometry):
             `[0, 0]` on an open line); all 0: none. Absent: each edge takes
             its widths from the objects the edit names, where it runs along
             one of their edges, as measures do. One part only. Unit: length.
-        zs: The vertices' elevations (Z) as written (docs/adr/0142): as many as the vertices, `null` for one without;
-            all `null`: none; a part's come with it (`AreaPart.zs`). Absent everywhere: the path is in plan, but an edit
-            that moves an object's own vertices keeps each one's (docs/adr/9407 decision 11). Unit: elevation.
     """
     TAG_VALUE: ClassVar[str] = "polyline"
-    pts: list[Vec2]
+    pts: list[Coord]
     bulges: list[float] | None | Unset = UNSET
     closed: bool | Unset = UNSET
     ms: list[float | None] | None | Unset = UNSET
     parts: list[AreaPart] | None | Unset = UNSET
     widths: list[list[float]] | None | Unset = UNSET
-    zs: list[float | None] | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {"kind": "polyline"}
-        out["pts"] = [_vec2_out(e0) for e0 in self.pts]
+        out["pts"] = [_coord_out(e0) for e0 in self.pts]
         if self.bulges is not UNSET:
             out["bulges"] = None if self.bulges is None else [float(e0) for e0 in self.bulges]
         if self.closed is not UNSET:
@@ -135188,20 +135167,18 @@ class PolylineEntityGeometry(EntityGeometry):
             out["parts"] = None if self.parts is None else [e0.to_json() for e0 in self.parts]
         if self.widths is not UNSET:
             out["widths"] = None if self.widths is None else [[float(e1) for e1 in e0] for e0 in self.widths]
-        if self.zs is not UNSET:
-            out["zs"] = None if self.zs is None else [None if e0 is None else float(e0) for e0 in self.zs]
         return out
 
     @classmethod
     def from_json(cls, data: Mapping[str, Any]) -> PolylineEntityGeometry:
+        data = _old_zs(data, "geometry")
         return cls(
-            pts=[Vec2.from_json(e0) for e0 in data["pts"]],
+            pts=[Coord.from_json(e0) for e0 in data["pts"]],
             bulges=UNSET if "bulges" not in data else None if data["bulges"] is None else [float(e0) for e0 in data["bulges"]],
             closed=data.get("closed", UNSET),
             ms=UNSET if "ms" not in data else None if data["ms"] is None else [None if e0 is None else float(e0) for e0 in data["ms"]],
             parts=UNSET if "parts" not in data else None if data["parts"] is None else [AreaPart.from_json(e0) for e0 in data["parts"]],
             widths=UNSET if "widths" not in data else None if data["widths"] is None else [[float(e1) for e1 in e0] for e0 in data["widths"]],
-            zs=UNSET if "zs" not in data else None if data["zs"] is None else [None if e0 is None else float(e0) for e0 in data["zs"]],
         )
 
 
@@ -135209,45 +135186,41 @@ class PolylineEntityGeometry(EntityGeometry):
 class PolygonEntityGeometry(EntityGeometry):
     """A closed area: its ring and, when it has any, its holes.
     Attributes:
-        pts: Unit: length.
+        pts: The vertices with their elevations (Z) as written (docs/adr/0142, 9407 §5): a `z` on each, `null` for one
+            without, all `null` none; the holes' and parts' come with them, each its own list. No `z` anywhere: the
+            area is in plan, but an edit that moves an object's own vertices keeps each one's (docs/adr/9407 decision
+            11). Unit: length.
         bulges: Unit: 1.
         parts: A multi-part area's parts past its first, each its ring, arcs,
             holes and elevations (docs/adr/0143). The geometry is the whole
             area: absent, it has one part, so an edit of a multi-part area
             writes every part.
-        zs: The vertices' elevations (Z) as written (docs/adr/0142): as many as the vertices, `null` for one without;
-            all `null`: none. The holes' and parts' come with them (`RingGeometry.zs`, `AreaPart.zs`). Absent
-            everywhere: the area is in plan, but an edit that moves an object's own vertices keeps each one's
-            (docs/adr/9407 decision 11). Unit: elevation.
     """
     TAG_VALUE: ClassVar[str] = "polygon"
-    pts: list[Vec2]
+    pts: list[Coord]
     bulges: list[float] | None | Unset = UNSET
     holes: list[RingGeometry] | None | Unset = UNSET
     parts: list[AreaPart] | None | Unset = UNSET
-    zs: list[float | None] | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {"kind": "polygon"}
-        out["pts"] = [_vec2_out(e0) for e0 in self.pts]
+        out["pts"] = [_coord_out(e0) for e0 in self.pts]
         if self.bulges is not UNSET:
             out["bulges"] = None if self.bulges is None else [float(e0) for e0 in self.bulges]
         if self.holes is not UNSET:
             out["holes"] = None if self.holes is None else [e0.to_json() for e0 in self.holes]
         if self.parts is not UNSET:
             out["parts"] = None if self.parts is None else [e0.to_json() for e0 in self.parts]
-        if self.zs is not UNSET:
-            out["zs"] = None if self.zs is None else [None if e0 is None else float(e0) for e0 in self.zs]
         return out
 
     @classmethod
     def from_json(cls, data: Mapping[str, Any]) -> PolygonEntityGeometry:
+        data = _old_zs(data, "geometry")
         return cls(
-            pts=[Vec2.from_json(e0) for e0 in data["pts"]],
+            pts=[Coord.from_json(e0) for e0 in data["pts"]],
             bulges=UNSET if "bulges" not in data else None if data["bulges"] is None else [float(e0) for e0 in data["bulges"]],
             holes=UNSET if "holes" not in data else None if data["holes"] is None else [RingGeometry.from_json(e0) for e0 in data["holes"]],
             parts=UNSET if "parts" not in data else None if data["parts"] is None else [AreaPart.from_json(e0) for e0 in data["parts"]],
-            zs=UNSET if "zs" not in data else None if data["zs"] is None else [None if e0 is None else float(e0) for e0 in data["zs"]],
         )
 
 
@@ -135592,8 +135565,8 @@ class DimensionEntityGeometry(EntityGeometry):
     the measured value, `angle` is a linear one's measured direction in
     degrees counter-clockwise from east (0 = ΔY, 90 = ΔX). What the fields
     mean for the styles of docs/adr/0147 (an ordinate's `angle`, an arc
-    length's and a jogged one's `c`, a slope's `za` and `zb`) is that ADR's
-    table.
+    length's and a jogged one's `c`, a slope's elevations) is that ADR's
+    table. Its two points' elevations are in its points, one list (docs/adr/9407 §5).
     Attributes:
         a: Unit: length.
         b: Unit: length.
@@ -135633,12 +135606,10 @@ class DimensionEntityGeometry(EntityGeometry):
         text_place: Where the value stands; absent: over the line.
         text_shift: Its value moved from its place (docs/adr/0321 §1).
         unit: The unit lengths and coordinates are written in; absent: the project's.
-        za: A slope's two elevations, metres (docs/adr/0147). Unit: elevation.
-        zb: Unit: elevation.
     """
     TAG_VALUE: ClassVar[str] = "dimension"
-    a: Vec2
-    b: Vec2
+    a: Coord
+    b: Coord
     offset: float
     height: float
     angle: float | None | Unset = UNSET
@@ -135672,13 +135643,11 @@ class DimensionEntityGeometry(EntityGeometry):
     text_place: DimensionTextPlace | DimensionTextPlaceName | None | Unset = UNSET
     text_shift: TextShift | None | Unset = UNSET
     unit: DrawingUnit | DrawingUnitName | None | Unset = UNSET
-    za: float | None | Unset = UNSET
-    zb: float | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {"kind": "dimension"}
-        out["a"] = _vec2_out(self.a)
-        out["b"] = _vec2_out(self.b)
+        out["a"] = _coord_out(self.a)
+        out["b"] = _coord_out(self.b)
         out["offset"] = float(self.offset)
         out["height"] = float(self.height)
         if self.angle is not UNSET:
@@ -135743,17 +135712,14 @@ class DimensionEntityGeometry(EntityGeometry):
             out["textShift"] = None if self.text_shift is None else self.text_shift.to_json()
         if self.unit is not UNSET:
             out["unit"] = None if self.unit is None else _enum_out(self.unit)
-        if self.za is not UNSET:
-            out["za"] = None if self.za is None else float(self.za)
-        if self.zb is not UNSET:
-            out["zb"] = None if self.zb is None else float(self.zb)
         return out
 
     @classmethod
     def from_json(cls, data: Mapping[str, Any]) -> DimensionEntityGeometry:
+        data = _old_zs(data, "ends")
         return cls(
-            a=Vec2.from_json(data["a"]),
-            b=Vec2.from_json(data["b"]),
+            a=Coord.from_json(data["a"]),
+            b=Coord.from_json(data["b"]),
             offset=float(data["offset"]),
             height=float(data["height"]),
             angle=UNSET if "angle" not in data else None if data["angle"] is None else float(data["angle"]),
@@ -135787,8 +135753,6 @@ class DimensionEntityGeometry(EntityGeometry):
             text_place=UNSET if "textPlace" not in data else None if data["textPlace"] is None else _enum_in(DimensionTextPlace, data["textPlace"]),
             text_shift=UNSET if "textShift" not in data else None if data["textShift"] is None else TextShift.from_json(data["textShift"]),
             unit=UNSET if "unit" not in data else None if data["unit"] is None else _enum_in(DrawingUnit, data["unit"]),
-            za=UNSET if "za" not in data else None if data["za"] is None else float(data["za"]),
-            zb=UNSET if "zb" not in data else None if data["zb"] is None else float(data["zb"]),
         )
 
 
@@ -152492,6 +152456,8 @@ __all__ = [
     "ConventionName",
     "ConvertFail",
     "ConvertFailName",
+    "Coord",
+    "CoordLike",
     "CoordinateListPaperItemKind",
     "CoordinatesAnnotationWork",
     "CoordinatesTableSource",

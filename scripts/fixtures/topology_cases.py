@@ -68,6 +68,8 @@ import crmath as math  # correctly rounded: the same digits on every system (doc
 import random
 import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "fixtures/topology/v1/clean.json"
@@ -697,7 +699,7 @@ def document():
 
 def main() -> int:
     doc = document()
-    text = json.dumps(doc, ensure_ascii=False, indent=1) + "\n"
+    text = json.dumps(xyz_wire.wire(doc), ensure_ascii=False, indent=1) + "\n"
     count = len(doc["cases"])
     if "--check" in sys.argv[1:]:
         if OUT.read_text(encoding="utf-8") != text:

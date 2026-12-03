@@ -26,6 +26,7 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gpkg_import_cases as gi  # noqa: E402
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 ROOT = Path(__file__).resolve().parents[2]
 DIR = ROOT / "fixtures/geopackage/v1"
@@ -1538,7 +1539,7 @@ def main():
     for command in FILES:
         out = OUT / f"{command}.json"
         data = build(command)
-        text = json.dumps(data, ensure_ascii=False, indent=1) + "\n"
+        text = json.dumps(xyz_wire.wire(data), ensure_ascii=False, indent=1) + "\n"
         if "--check" in sys.argv:
             if not out.exists() or out.read_text("utf-8") != text:
                 print(f"{out.relative_to(ROOT)} eski: betiği --check'siz çalıştırın", file=sys.stderr)

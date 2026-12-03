@@ -7,7 +7,7 @@
     { "id": "egri", "name": "Eğriler" }
   ],
   "entities": [
-    { "kind": "point", "id": 1, "layerId": "kot", "attrs": { "Ad": "P1", "Kot": "105.20", "Not": "tırnak \" ve ters bölü \\" }, "label": "P1", "p": { "x": 512345.678, "y": 4423456.789 }, "z": 105.2 },
+    { "kind": "point", "id": 1, "layerId": "kot", "attrs": { "Ad": "P1", "Kot": "105.20", "Not": "tırnak \" ve ters bölü \\" }, "label": "P1", "p": { "x": 512345.678, "y": 4423456.789, "z": 105.2 } },
     { "kind": "point", "id": 2, "layerId": "kot", "attrs": {}, "p": { "x": 512400.125, "y": 4423500.5 }, "color": "#d04040", "symbol": "survey.nail" },
     { "kind": "line", "id": 3, "layerId": "kot", "attrs": { "tur": "sınır" }, "a": { "x": 512300, "y": 4423400 }, "b": { "x": 512310.5, "y": 4423410.25 } },
     { "kind": "polyline", "id": 4, "layerId": "kot", "attrs": {}, "pts": [ { "x": 512000, "y": 4423000 }, { "x": 512010, "y": 4423005 }, { "x": 512020, "y": 4423000.000000001 } ] },

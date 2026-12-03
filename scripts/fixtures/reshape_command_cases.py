@@ -42,6 +42,7 @@ from pathlib import Path
 sys.dont_write_bytecode = True  # no __pycache__ in the tree
 from affine_reference import assert_no_negative_zero  # noqa: E402  (beside this file)
 import mixed_dimensions_cases as mixed  # noqa: E402  (vertices with Zs and without joined: docs/adr/9407 §4)
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "fixtures/commands/v1"
@@ -991,7 +992,7 @@ def main() -> int:
     for command, title, cases in FILES:
         doc = build(command, title, cases)
         assert_no_negative_zero(doc, command)
-        text = json.dumps(doc, ensure_ascii=False, indent=2) + "\n"
+        text = json.dumps(xyz_wire.wire(doc), ensure_ascii=False, indent=2) + "\n"
         path = OUT / f"{command}.json"
         if check:
             if not path.exists() or path.read_text(encoding="utf-8") != text:

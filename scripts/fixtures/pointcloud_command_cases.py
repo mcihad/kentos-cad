@@ -25,6 +25,8 @@ implementation's output.
 import json
 import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 OUT = Path(__file__).resolve().parents[2] / "fixtures" / "commands" / "v1" / "desktop"
 
@@ -422,7 +424,7 @@ FILES = {
 
 
 def text_of(d):
-    return json.dumps(d, ensure_ascii=False, indent=1) + "\n"
+    return json.dumps(xyz_wire.wire(d), ensure_ascii=False, indent=1) + "\n"
 
 
 def main():

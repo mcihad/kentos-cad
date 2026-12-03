@@ -31,6 +31,7 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import asbuilt_cases as asb  # noqa: E402
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "fixtures" / "commands" / "v1" / "cad.field.package.json"
@@ -182,7 +183,7 @@ def main():
            "note": "ADR 1920. Bağımsız başvuru scripts/fixtures/field_package_cases.py: Uygulama kontrolünün çizimi, tasarım "
                    "özeti onun kuralıyla (SHA-256), noktalar ve sınırlar elle; KentOS kodu yok. Dosyanın baytları komutun.",
            "setup": asb.setup(), "cases": cases()}
-    text = json.dumps(doc, ensure_ascii=False, indent=1) + "\n"
+    text = json.dumps(xyz_wire.wire(doc), ensure_ascii=False, indent=1) + "\n"
     if "--check" in sys.argv[1:]:
         ok_ = OUT.exists() and OUT.read_text("utf-8") == text
         print("Saha paketi ortak durumları güncel." if ok_ else f"{OUT.relative_to(ROOT)} güncel değil.")

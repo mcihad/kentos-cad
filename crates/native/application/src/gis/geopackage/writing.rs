@@ -1253,13 +1253,16 @@ pub(super) fn table_name(
 
 // ── One object against a table (docs/adr/0503) ─────────────────────────────
 
-/// What a layer and its table are compared on: an object's kind, geometry and attributes (not its look).
+/// What a layer and its table are compared on: an object's kind, geometry and attributes (not its look). Its Zs are
+/// beside its places, as the contract wrote them before they were in the points (docs/adr/9407 decision 16): the
+/// layer's digest a project keeps (`sources::layer_digest`) stays as it was.
 pub fn essence(e: &Entity) -> J {
     const KEYS: [&str; 11] = [
         "kind", "attrs", "p", "z", "parts", "pts", "bulges", "zs", "ms", "holes", "closed",
     ];
     let mut out = serde_json::Map::new();
-    if let J::Object(m) = serde_json::to_value(e).unwrap_or(J::Null) {
+    if let J::Object(m) = kentos_commands::zs_beside(|| serde_json::to_value(e)).unwrap_or(J::Null)
+    {
         for (k, v) in m {
             if KEYS.contains(&k.as_str()) {
                 out.insert(k, v);

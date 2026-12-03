@@ -26,6 +26,7 @@ import road_profile_command_cases as pcmd  # noqa: E402
 import road_section_command_cases as scmd  # noqa: E402
 import road_superelevation_command_cases as sup  # noqa: E402
 import road_superelevation_physics_cases as phys  # noqa: E402
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "fixtures/commands/v1/road.superelevations.check.json"
@@ -214,7 +215,7 @@ def main():
                     "KentOS kodu yok.",
             "setup": sup.setup(), "cases": cases()}
     data = road_grades.fixture(data)
-    text = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
+    text = json.dumps(xyz_wire.wire(data), ensure_ascii=False, indent=2) + "\n"
     if "--check" in sys.argv[1:]:
         if OUT.read_text("utf-8") != text:
             sys.exit(f"güncel değil: {OUT.relative_to(ROOT)}")

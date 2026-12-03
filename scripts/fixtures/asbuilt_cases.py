@@ -43,6 +43,8 @@ import json
 import math
 import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[2]
@@ -887,7 +889,7 @@ def main():
                    "işaretli dik uzaklık, durum ve özet elle; KentOS kodu yok. Toleranslar durumların kendi değerleridir. "
                    "ADR 2420: saha paketleri fixtures/asbuilt/v1/files altında Python'un zipfile'ıyla yazılır.",
            "setup": setup(), "cases": cases()}
-    text = json.dumps(doc, ensure_ascii=False, indent=1) + "\n"
+    text = json.dumps(xyz_wire.wire(doc), ensure_ascii=False, indent=1) + "\n"
     files = package_files()
     if "--check" in sys.argv[1:]:
         ok_ = OUT.exists() and OUT.read_text("utf-8") == text and all(

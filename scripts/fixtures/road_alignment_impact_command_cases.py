@@ -30,6 +30,7 @@ import road_grades  # noqa: E402
 import road_profile_command_cases as pcmd  # noqa: E402
 import road_profile_impact_command_cases as pimp  # noqa: E402
 import road_section_command_cases as scmd  # noqa: E402
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 mp.mp.dps = 25
 ROOT = Path(__file__).resolve().parents[2]
@@ -447,7 +448,7 @@ def main_():
                    "KentOS kodu yok. Çizim road_profile_impact_command_cases.py'nindir.",
            "setup": base, "cases": cs}
     doc = road_grades.fixture(doc)
-    text = json.dumps(doc, ensure_ascii=False, indent=1) + "\n"
+    text = json.dumps(xyz_wire.wire(doc), ensure_ascii=False, indent=1) + "\n"
     if "--check" in sys.argv:
         if OUT.read_text() != text:
             sys.exit(f"{OUT} is not what the reference writes")

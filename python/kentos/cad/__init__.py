@@ -784,6 +784,8 @@ __all__ = [
     "Conventions",
     "ConvertFail",
     "ConvertFailName",
+    "Coord",
+    "CoordLike",
     "CoordinateListPaperItemKind",
     "CoordinatesAnnotationWork",
     "CoordinatesTableSource",

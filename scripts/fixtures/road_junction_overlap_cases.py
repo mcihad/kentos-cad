@@ -21,6 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import road_alignment_command_cases as acmd  # noqa: E402
 import road_corridor_command_cases as ccmd  # noqa: E402
 import road_profile_command_cases as pcmd  # noqa: E402
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 OUT = Path(__file__).resolve().parents[2] / "fixtures/commands/v1"
 JUNCTIONS = json.loads((OUT / "road.junctions.query.json").read_text())
@@ -299,7 +300,7 @@ def main():
                    "road_corridor_command_cases.py'nin, arazi road_profile_command_cases.py'nin TIN'i, km aks "
                    "başvurusunun ayağı, ızgara ADR 0919 §2'nin kuralıyla; KentOS kodu olmadan.",
            "setup": setup(), "cases": found}
-    text = json.dumps(doc, ensure_ascii=False, indent=1) + "\n"
+    text = json.dumps(xyz_wire.wire(doc), ensure_ascii=False, indent=1) + "\n"
     path = OUT / "road.junctions.overlap.json"
     if "--check" in sys.argv:
         if not path.exists() or path.read_text() != text:

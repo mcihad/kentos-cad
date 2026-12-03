@@ -24,6 +24,7 @@ sys.path.insert(0, str(HERE))
 import road_corridor_command_cases as ccmd  # noqa: E402
 import road_grades  # noqa: E402
 import road_profile_command_cases as pcmd  # noqa: E402
+import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 ROWS = ["SOL DOL.ŞEVİ", "SOL YAR.ŞEVİ", "PLATFORM GEN.", "ÜST YAPI KAL.", "SAĞ DOL.ŞEVİ", "SAĞ YAR.ŞEVİ"]
 # KGM's 0.45 m of pavement (the 2024 sample sheets' ÜST YAPI KAL.).
@@ -159,7 +160,7 @@ def main():
             "cases": [{"name": c["name"], "setup": c.get("setup"), "corridor": c["steps"][0]["input"]["corridor"],
                        "profile": c["steps"][0]["input"]["profile"], "rows": c["rows"]} for c in cs if "rows" in c]}
     data = road_grades.fixture(data)
-    text = json.dumps(data, ensure_ascii=False, indent=1) + "\n"
+    text = json.dumps(xyz_wire.wire(data), ensure_ascii=False, indent=1) + "\n"
     if "--check" in sys.argv[1:]:
         if not BANDS.exists() or BANDS.read_text(encoding="utf-8") != text:
             raise SystemExit(f"{BANDS.name} güncel değil: python3 {Path(__file__).name}")
