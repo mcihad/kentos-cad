@@ -6,6 +6,7 @@ use super::bounding::{Bound, Kind, bound, convex_hull, min_area_box, min_circle}
 use super::concave::concave_hull;
 use super::points::outline_points;
 use super::voronoi::{Cell, Frame, delaunay_triangles, frame_of, normalised, voronoi};
+use crate::coords::Coords;
 use crate::entity::Shape;
 use crate::predicates::orient2d;
 use crate::vec2::Vec2;
@@ -414,13 +415,12 @@ fn the_concave_hull_wears_down_to_the_ratio() {
 #[test]
 fn a_pole_is_inside_and_a_circles_is_its_centre() {
     let sq = Shape::Polygon {
-        pts: vec![
+        pts: Coords::plane(vec![
             Vec2::new(0.0, 0.0),
             Vec2::new(40.0, 0.0),
             Vec2::new(40.0, 10.0),
             Vec2::new(0.0, 10.0),
-        ]
-        .into(),
+        ]),
         bulges: None,
         holes: None,
         parts: None,
@@ -447,13 +447,12 @@ fn bounding_parts_timing() {
             );
             let s = 10.0 + (k % 7) as f64;
             Shape::Polygon {
-                pts: vec![
+                pts: Coords::plane(vec![
                     Vec2::new(x, y),
                     Vec2::new(x + s, y),
                     Vec2::new(x + s, y + s),
                     Vec2::new(x, y + s),
-                ]
-                .into(),
+                ]),
                 bulges: None,
                 holes: None,
                 parts: None,

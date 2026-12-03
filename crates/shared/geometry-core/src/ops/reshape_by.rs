@@ -13,6 +13,7 @@
 
 use crate::api::Op;
 use crate::api::json::{ToJson, field};
+use crate::coords::Coords;
 use crate::entity::{Entity, Shape, area_parts, replace_part};
 use crate::geom::arrangement::{Area, Ring, Source};
 use crate::geom::bulge::{
@@ -429,7 +430,7 @@ fn reshape_path(pts: &[Vec2], b: &[f64], sketch: &[Vec2]) -> Result<Shape, Resha
         return Err(ReshapeRefusal::NoCrossing);
     }
     Ok(Shape::Polyline {
-        pts: clean.pts.into(),
+        pts: Coords::plane(clean.pts),
         bulges: clean.bulges,
         holes: None,
         parts: None,

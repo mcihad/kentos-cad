@@ -13,6 +13,7 @@ pub mod clip;
 pub mod reproject;
 pub mod validity;
 
+use crate::coords::Coords;
 use crate::entity::{Shape, area_parts, join_parts};
 use crate::geom::arrangement::{Area, Rule, TOL, WindingIndex, edge_len};
 use crate::geom::bulge::bulge_of_sweep;
@@ -221,8 +222,9 @@ pub fn path_shape(path: &[Edge]) -> Option<Shape> {
         });
     }
     let curved = bulges.iter().any(|b| *b != 0.0);
+    // The edges are in plan: a geoprocessed object's Zs are plan/geometri.md GM-30's.
     Some(Shape::Polyline {
-        pts: pts.into(),
+        pts: Coords::plane(pts),
         bulges: curved.then_some(bulges),
         holes: None,
         parts: None,

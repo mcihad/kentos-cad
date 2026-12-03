@@ -1,6 +1,7 @@
 //! CAD-ADV-05: a path arc varies its own bulge while retaining vertices, sign and minor/major branch.
 use super::tests::{c, dim, r, solve_of};
 use super::*;
+use crate::coords::Coords;
 use crate::geom::bulge::bulge_arc;
 use crate::vec2::Vec2;
 const EDGE: Element = Element::ArcEdge {
@@ -17,7 +18,7 @@ fn vertex(index: u32) -> Element {
 }
 fn path(bulge: f64, origin: Vec2) -> Shape {
     Shape::Polyline {
-        pts: vec![origin, Vec2::new(origin.x + 4., origin.y)].into(),
+        pts: Coords::plane(vec![origin, Vec2::new(origin.x + 4., origin.y)]),
         bulges: Some(vec![bulge, 0.]),
         holes: None,
         parts: None,
@@ -178,20 +179,27 @@ fn closing_arc_in_a_multipart_hole_preserves_every_other_vertex_and_bulge() {
     use crate::entity::Part;
     use crate::geom::arrangement::Ring;
     let shape = Shape::Polygon {
-        pts: vec![Vec2::new(0., 0.), Vec2::new(10., 0.), Vec2::new(10., 10.)].into(),
+        pts: Coords::plane(vec![
+            Vec2::new(0., 0.),
+            Vec2::new(10., 0.),
+            Vec2::new(10., 10.),
+        ]),
         bulges: None,
         holes: None,
         parts: Some(vec![Part {
-            pts: vec![
+            pts: Coords::plane(vec![
                 Vec2::new(20., 0.),
                 Vec2::new(30., 0.),
                 Vec2::new(30., 10.),
                 Vec2::new(20., 10.),
-            ]
-            .into(),
+            ]),
             bulges: None,
             holes: Some(vec![Ring {
-                pts: vec![Vec2::new(22., 2.), Vec2::new(26., 2.), Vec2::new(24., 5.)].into(),
+                pts: Coords::plane(vec![
+                    Vec2::new(22., 2.),
+                    Vec2::new(26., 2.),
+                    Vec2::new(24., 5.),
+                ]),
                 bulges: Some(vec![0., 0., 0.5]),
             }]),
         }]),
@@ -243,7 +251,11 @@ fn closing_arc_in_a_multipart_hole_preserves_every_other_vertex_and_bulge() {
 #[test]
 fn adjacent_straight_and_circular_edges_are_tangent_at_their_inherent_shared_vertex() {
     let shape = Shape::Polyline {
-        pts: vec![Vec2::new(-3., 4.), Vec2::new(0., 0.), Vec2::new(4., 0.)].into(),
+        pts: Coords::plane(vec![
+            Vec2::new(-3., 4.),
+            Vec2::new(0., 0.),
+            Vec2::new(4., 0.),
+        ]),
         bulges: Some(vec![0., 0.35, 0.]),
         holes: None,
         parts: None,

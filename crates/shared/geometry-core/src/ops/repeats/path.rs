@@ -310,15 +310,15 @@ pub(super) fn map_place(
 mod tests {
     use super::super::{Error, Options, VERTEX_LIMIT, find};
     use super::*;
+    use crate::coords::Coords;
 
     fn path() -> Shape {
         Shape::Polyline {
-            pts: vec![
+            pts: Coords::plane(vec![
                 Vec2::new(0.0, 0.0),
                 Vec2::new(2.0, 0.0),
                 Vec2::new(1.5, 1.0),
-            ]
-            .into(),
+            ]),
             bulges: Some(vec![0.25, 0.0, -0.1]),
             widths: Some(vec![[0.1, 0.2], [0.2, 0.3], [0.3, 0.1]]),
             closed: true,
@@ -331,12 +331,11 @@ mod tests {
     fn cyclic_reverse_keeps_the_edge_bulge_and_each_width_endpoint() {
         let a = path();
         let b = Shape::Polyline {
-            pts: vec![
+            pts: Coords::plane(vec![
                 Vec2::new(2.0, 0.0),
                 Vec2::new(0.0, 0.0),
                 Vec2::new(1.5, 1.0),
-            ]
-            .into(),
+            ]),
             bulges: Some(vec![-0.25, 0.1, 0.0]),
             widths: Some(vec![[0.2, 0.1], [0.1, 0.3], [0.3, 0.2]]),
             closed: true,
@@ -417,7 +416,7 @@ mod tests {
             w[2] = [0.0; 2];
         }
         Shape::Polyline {
-            pts: p.into(),
+            pts: Coords::plane(p),
             bulges: Some(b),
             widths: Some(w),
             closed,
@@ -481,12 +480,11 @@ mod tests {
     #[test]
     fn open_direction_widths_work_budget_and_preparation_limits_are_explicit() {
         let a = Shape::Polyline {
-            pts: vec![
+            pts: Coords::plane(vec![
                 Vec2::new(0.0, 0.0),
                 Vec2::new(2.0, 0.0),
                 Vec2::new(3.0, 1.0),
-            ]
-            .into(),
+            ]),
             bulges: Some(vec![0.25, 0.0]),
             widths: Some(vec![[0.1, 0.2], [0.3, 0.4], [0.0; 2]]),
             closed: false,
@@ -494,12 +492,11 @@ mod tests {
             parts: None,
         };
         let b = Shape::Polyline {
-            pts: vec![
+            pts: Coords::plane(vec![
                 Vec2::new(3.0, 1.0),
                 Vec2::new(2.0, 0.0),
                 Vec2::new(0.0, 0.0),
-            ]
-            .into(),
+            ]),
             bulges: Some(vec![0.0, -0.25]),
             widths: Some(vec![[0.4, 0.3], [0.2, 0.1], [0.0; 2]]),
             closed: false,
@@ -554,7 +551,7 @@ mod tests {
             ..
         } = &mut big
         {
-            *pts = vec![Vec2::new(1.0, 1.0); 4096].into();
+            *pts = crate::coords::Coords::plane(vec![Vec2::new(1.0, 1.0); 4096]);
             *bulges = None;
             *widths = None;
         }

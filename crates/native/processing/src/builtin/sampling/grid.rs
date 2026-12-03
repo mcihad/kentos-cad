@@ -17,6 +17,7 @@ use crate::types::{
     EnumOption, Feedback, OutputDef, OutputKind, ParamDef, ParamKind, Resolved, RunContext,
     RunResult, Target, Tool, Values,
 };
+use kentos_geometry_core::coords::Coords;
 
 fn shape_is(v: &Values, keys: &[&str]) -> bool {
     let s = v.get("shape").and_then(Value::as_str).unwrap_or("rect");
@@ -172,7 +173,7 @@ fn run(v: &Resolved<'_>, ctx: &RunContext<'_>, feedback: &mut dyn Feedback) -> R
                 attrs.insert("Sütun".to_owned(), c.to_string());
             }
             Shape::Polygon {
-                pts: p.pts.into(),
+                pts: Coords::plane(p.pts),
                 bulges: None,
                 holes: None,
                 parts: None,

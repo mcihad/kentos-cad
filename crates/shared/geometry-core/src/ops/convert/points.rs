@@ -357,6 +357,7 @@ pub fn vertex_points(s: &Shape, zs: Option<&Zs>, which: Which) -> Vec<VertexPoin
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::coords::Coords;
     use crate::geom::bulge::bulge_of_sweep;
 
     fn v(x: f64, y: f64) -> Vec2 {
@@ -365,7 +366,7 @@ mod tests {
 
     fn polygon(pts: Vec<Vec2>, bulges: Option<Vec<f64>>) -> Shape {
         Shape::Polygon {
-            pts: pts.into(),
+            pts: Coords::plane(pts),
             bulges,
             holes: None,
             parts: None,

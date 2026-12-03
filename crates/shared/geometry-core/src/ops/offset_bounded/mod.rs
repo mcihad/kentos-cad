@@ -8,6 +8,7 @@ mod crossings;
 #[cfg(test)]
 mod tests;
 
+use crate::coords::Coords;
 use crate::entity::Shape;
 use crate::geom::ellipse::{closest_param, ellipse_derivative, ellipse_point, ellipse_sweep};
 use crate::geom::nurbs::{self, Nurbs, OwnedNurbs};
@@ -291,16 +292,18 @@ pub fn offset(s: &Shape, d: f64, through: Vec2, tolerance: f64) -> Result<Bounde
         return Err(BUDGET.into());
     }
     let vertices = b.points.len();
+    // In plan: a curve's Zs through an operation are plan/geometri.md GM-27's.
+    let pts = Coords::plane(b.points);
     let shape = if src.area {
         Shape::Polygon {
-            pts: b.points.into(),
+            pts,
             bulges: None,
             holes: None,
             parts: None,
         }
     } else {
         Shape::Polyline {
-            pts: b.points.into(),
+            pts,
             bulges: None,
             holes: None,
             parts: None,

@@ -893,17 +893,17 @@ pub(crate) static OPS: &[Op] = &[
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::coords::Coords;
     use crate::geom::affine::apply;
 
     #[test]
     fn a_path_array_follows_a_bend_and_turns_with_it() {
         let path = Shape::Polyline {
-            pts: vec![
+            pts: Coords::plane(vec![
                 Vec2::new(0.0, 0.0),
                 Vec2::new(10.0, 0.0),
                 Vec2::new(10.0, 10.0),
-            ]
-            .into(),
+            ]),
             bulges: None,
             holes: None,
             parts: None,

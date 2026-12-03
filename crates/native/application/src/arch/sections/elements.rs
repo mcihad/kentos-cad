@@ -1,6 +1,7 @@
 //! Walls, openings, curtain walls, slabs and railings cut by a section (sections.rs re-exports it).
 
 use super::*;
+use kentos_geometry_core::coords::Coords;
 
 /// The walls, joined as the plan joins them and cut by the columns on their storeys, with their openings.
 pub(super) fn walls(doc: &Document, entities: &[(Uuid, &Entity)], m: &mut Model) {
@@ -571,7 +572,7 @@ pub(super) fn slab(
             let (pts, b) = ring(x);
             Ring {
                 bulges: b.iter().any(|v| *v != 0.0).then_some(b),
-                pts: pts.into(),
+                pts: Coords::plane(pts),
             }
         };
         Area {
@@ -606,7 +607,7 @@ pub(super) fn slab(
                 m.slab_cuts.push(SlabCut {
                     owner: owner.clone(),
                     source: uid.clone(),
-                    ring: pts.into_xy(),
+                    ring: pts.into_parts().0,
                     bulges: a.outer.bulges.clone().unwrap_or_else(|| vec![0.0; n]),
                 });
             }

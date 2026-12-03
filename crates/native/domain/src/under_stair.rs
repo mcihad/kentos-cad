@@ -14,6 +14,7 @@ use kentos_geometry_core::geometry::point_in_rings;
 use kentos_geometry_core::vec2::Vec2;
 
 use crate::Document;
+use kentos_geometry_core::coords::Coords;
 
 /// A stair's places lower than 1.80 m under it: its persistent id, its storey, the places (solid ones and spaces
 /// together) and the spaces alone (the body over its floor there), and whether its waist is known.
@@ -37,7 +38,7 @@ fn area_of(mut ring: Vec<Vec2>) -> Area {
     }
     Area {
         outer: Ring {
-            pts: ring.into(),
+            pts: Coords::plane(ring),
             bulges: None,
         },
         holes: Vec::new(),

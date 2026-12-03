@@ -22,6 +22,7 @@ use kentos_geometry_core::geom::region::inside_area;
 use kentos_geometry_core::ops::geoprocess::union_all;
 
 use crate::volume::{Ground, Triangle, cut_at, integral, split};
+use kentos_geometry_core::coords::Coords;
 
 /// A difference this near zero (m) is zero: 1 nm, below any survey's resolution and above the rounding of two planes
 /// interpolated at one place at heights of thousands of metres.
@@ -226,7 +227,7 @@ fn dissolve(band: i64, pieces: &[Piece]) -> Vec<Zone> {
         .iter()
         .map(|p| Area {
             outer: Ring {
-                pts: p.pts.iter().map(|q| Vec2::new(q[0], q[1])).collect(),
+                pts: Coords::plane(p.pts.iter().map(|q| Vec2::new(q[0], q[1])).collect()),
                 bulges: None,
             },
             holes: Vec::new(),

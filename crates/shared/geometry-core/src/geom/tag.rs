@@ -15,6 +15,7 @@
 
 use crate::api::json::{FromJson, Json, ToJson, field};
 use crate::block::{Piece, PieceStroke};
+use crate::coords::Coords;
 use crate::entity::Shape;
 use crate::text::{Font, TextAlign, width_em};
 use crate::vec2::Vec2;
@@ -326,7 +327,7 @@ pub fn pieces(at: Vec2, spec: &Spec, scale: f64) -> Vec<Piece> {
         _ => {
             if let Some((pts, bulges)) = ring(at, spec, scale) {
                 out.push(piece(Shape::Polygon {
-                    pts: pts.into(),
+                    pts: Coords::plane(pts),
                     bulges,
                     holes: None,
                     parts: None,

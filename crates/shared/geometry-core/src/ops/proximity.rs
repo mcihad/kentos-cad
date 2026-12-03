@@ -363,18 +363,18 @@ pub fn overlap_area(a: &Geometry, b: &Geometry) -> f64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::coords::Coords;
     use crate::entity::Shape;
     use crate::ops::spatial_query::{distance, geometry_of};
 
     fn square(x: f64, y: f64, s: f64) -> Geometry {
         geometry_of(&Shape::Polygon {
-            pts: vec![
+            pts: Coords::plane(vec![
                 Vec2::new(x, y),
                 Vec2::new(x + s, y),
                 Vec2::new(x + s, y + s),
                 Vec2::new(x, y + s),
-            ]
-            .into(),
+            ]),
             bulges: None,
             holes: None,
             parts: None,

@@ -18,6 +18,7 @@ use crate::types::{
     ChangeSet, Feedback, OutputDef, OutputKind, ParamDef, ParamKind, Resolved, RunContext,
     RunResult, Target, Tool,
 };
+use kentos_geometry_core::coords::Coords;
 
 fn points(description: &str) -> ParamDef {
     ParamDef::new(
@@ -120,7 +121,7 @@ fn run_voronoi(v: &Resolved<'_>, _ctx: &RunContext<'_>, feedback: &mut dyn Feedb
                     attrs.insert("Parça".into(), k.to_string());
                 }
                 let shape = Shape::Polygon {
-                    pts: pts.into(),
+                    pts: Coords::plane(pts),
                     bulges: None,
                     holes: None,
                     parts: None,
@@ -214,7 +215,7 @@ fn run_delaunay(v: &Resolved<'_>, _ctx: &RunContext<'_>, feedback: &mut dyn Feed
             ("Nokta 3".to_owned(), names[t[2]].clone()),
         ]);
         let shape = Shape::Polygon {
-            pts: t.iter().map(|&i| sites[i].p).collect(),
+            pts: Coords::plane(t.iter().map(|&i| sites[i].p).collect()),
             bulges: None,
             holes: None,
             parts: None,

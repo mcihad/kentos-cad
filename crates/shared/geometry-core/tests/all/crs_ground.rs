@@ -16,6 +16,7 @@
 use kentos_geometry_core::Vec2;
 use kentos_geometry_core::api::json::{FromJson, Json};
 use kentos_geometry_core::api::run_named;
+use kentos_geometry_core::coords::Coords;
 use kentos_geometry_core::crs::System;
 use kentos_geometry_core::crs::ground::{
     GroundMeasures, ground_measures, line_factors, line_scale, point_scale,
@@ -57,12 +58,14 @@ fn rings(v: &Value) -> Vec<Ring> {
         .expect("rings")
         .iter()
         .map(|r| Ring {
-            pts: r["pts"]
-                .as_array()
-                .expect("points")
-                .iter()
-                .map(point)
-                .collect(),
+            pts: Coords::plane(
+                r["pts"]
+                    .as_array()
+                    .expect("points")
+                    .iter()
+                    .map(point)
+                    .collect(),
+            ),
             bulges: r["bulges"].as_array().map(|b| b.iter().map(num).collect()),
         })
         .collect()

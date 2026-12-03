@@ -4,6 +4,7 @@
 //! (pieces become rays or lines).
 
 use crate::api::json::{ToJson, field};
+use crate::coords::Coords;
 use crate::entity::{Entity, Shape, ellipse_geom};
 use crate::geom::arc::norm_angle;
 use crate::geom::ellipse::{
@@ -264,18 +265,19 @@ pub fn offset_ellipse(e: &EllipseGeom, d: f64, through: Vec2) -> Geometry {
         pts.push(Vec2::new(p.x + (dp.y / l) * s, p.y - (dp.x / l) * s));
         i += 1.0;
     }
-    // A whole ellipse's parallel is still an area, as the TypeScript's: a closed line would be the
-    // CAD drawing's (docs/adr/0258 §5), with the web's.
+    // A whole ellipse's parallel stays an area (a closed line is the drawing's other form, docs/adr/0258 §5). An
+    // ellipse's one plane Z is not in the contract yet (plan/geometri.md GM-27): its parallel is in plan.
+    let pts = Coords::plane(pts);
     Geometry::Ok(Entity::new(if closed {
         Shape::Polygon {
-            pts: pts.into(),
+            pts,
             bulges: None,
             holes: None,
             parts: None,
         }
     } else {
         Shape::Polyline {
-            pts: pts.into(),
+            pts,
             bulges: None,
             holes: None,
             parts: None,

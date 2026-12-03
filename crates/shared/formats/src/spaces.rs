@@ -3,6 +3,7 @@
 
 use kentos_contracts::{SpaceFields, SpaceMethod, SpacePart, SpaceRing, Vec2};
 use kentos_geometry_core::Vec2 as CoreVec2;
+use kentos_geometry_core::coords::Coords;
 use kentos_geometry_core::entity::Shape;
 use kentos_geometry_core::geom::arrangement::{Area, Ring};
 use kentos_geometry_core::geom::space::{Method, Spec};
@@ -18,7 +19,7 @@ pub fn method(m: SpaceMethod) -> Method {
 
 fn ring(r: &SpaceRing) -> Ring {
     Ring {
-        pts: r.pts.iter().map(|p| CoreVec2::new(p.x, p.y)).collect(),
+        pts: Coords::plane(r.pts.iter().map(|p| CoreVec2::new(p.x, p.y)).collect()),
         bulges: r.bulges.clone(),
     }
 }

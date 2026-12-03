@@ -7,6 +7,7 @@ use crate::{
 };
 use kentos_commands::{Entity, WallFields};
 use kentos_domain::Document;
+use kentos_geometry_core::coords::Coords;
 use kentos_geometry_core::{
     entity::Shape,
     geom::{
@@ -138,7 +139,7 @@ pub(super) fn room_face(w: &WallFields, path: &str) -> Result<Ring, Stop> {
     let spec = kentos_formats::walls::spec(w);
     let offset = wall::left_face(&spec);
     let source = Ring {
-        pts: pts.clone().into(),
+        pts: Coords::plane(pts.clone()),
         bulges: w.bulges.clone(),
     };
     let edges = bulge_path_edges(&pts, w.bulges.as_deref(), true);
@@ -147,7 +148,7 @@ pub(super) fn room_face(w: &WallFields, path: &str) -> Result<Ring, Stop> {
         let line =
             wall::line_at(&pts, w.bulges.as_deref(), true, d).map_err(|e| invalid(&e, path))?;
         let face = Ring {
-            pts: line.pts.into(),
+            pts: Coords::plane(line.pts),
             bulges: Some(line.bulges),
         };
         if !ring_area(&face).is_finite() || ring_area(&face) * ring_area(&source) <= 0.0 {
@@ -215,7 +216,7 @@ fn same_ring(a: &Ring, b: &Ring) -> bool {
 }
 fn ring(w: &WallFields) -> Ring {
     Ring {
-        pts: crate::walls::core_points(&w.pts).into(),
+        pts: Coords::plane(crate::walls::core_points(&w.pts)),
         bulges: w.bulges.clone(),
     }
 }

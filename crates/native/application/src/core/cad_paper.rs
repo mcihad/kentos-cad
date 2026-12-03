@@ -1,5 +1,6 @@
 //! Analytic paper copies; model entities remain in their original document (ADR 0593).
 use kentos_commands::Entity;
+use kentos_geometry_core::coords::Coords;
 use kentos_geometry_core::{
     Vec2,
     entity::Shape,
@@ -157,12 +158,12 @@ pub fn write(cad: &CadShape, item: &Item, height: f64, base: &Value) -> Option<(
                  tangents: Option<[Option<[f64; 2]>; 2]>,
                  tol: Option<f64>| Shape::Nurbs {
         degree,
-        ctrl: control.iter().copied().map(v).collect(),
+        ctrl: Coords::plane(control.iter().copied().map(v).collect()),
         knots,
         weights: (!weights.is_empty()).then_some(weights),
         closed,
         periodic,
-        fit: (!fit.is_empty()).then(|| fit.into_iter().map(v).collect()),
+        fit: (!fit.is_empty()).then(|| Coords::plane(fit.into_iter().map(v).collect())),
         tangents: tangents.map(|ts| ts.map(|t| t.map(v))),
         fit_tolerance: tol,
     };
@@ -274,7 +275,7 @@ pub fn write(cad: &CadShape, item: &Item, height: f64, base: &Value) -> Option<(
                     }
                 } else {
                     shapes.push(Shape::Polyline {
-                        pts: line.points.iter().copied().map(v).collect(),
+                        pts: Coords::plane(line.points.iter().copied().map(v).collect()),
                         bulges: (!line.bulges.is_empty()).then(|| line.bulges.clone()),
                         holes: None,
                         parts: None,
@@ -304,12 +305,12 @@ pub fn write(cad: &CadShape, item: &Item, height: f64, base: &Value) -> Option<(
         {
             Shape::Nurbs {
                 degree,
-                ctrl: ctrl.into_iter().map(|q| p([q.x, q.y])).collect(),
+                ctrl: Coords::plane(ctrl.into_iter().map(|q| p([q.x, q.y])).collect()),
                 knots,
                 weights,
                 closed,
                 periodic,
-                fit: fit.map(|ps| ps.into_iter().map(|q| p([q.x, q.y])).collect()),
+                fit: fit.map(|ps| Coords::plane(ps.into_iter().map(|q| p([q.x, q.y])).collect())),
                 tangents: tangents.map(|ts| {
                     ts.map(|t| {
                         t.map(|t| {

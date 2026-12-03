@@ -6,6 +6,7 @@
 //! `scripts/fixtures/reshape_cases.py`.
 
 use crate::api::Op;
+use crate::coords::Coords;
 use crate::entity::{Entity, Shape};
 use crate::geom::bulge::{bulge_at, clean_bulge_path, segment_tangent};
 use crate::op;
@@ -106,7 +107,7 @@ pub fn continue_path(e: &Shape, from_first: bool, drawn: &[Vec2], bulges: &[f64]
     };
     let clean = clean_bulge_path(&all, Some(&all_b), false, SAME);
     (clean.pts.len() > n0).then_some(Shape::Polyline {
-        pts: clean.pts.into(),
+        pts: Coords::plane(clean.pts),
         bulges: clean.bulges,
         holes: None,
         parts: None,

@@ -12,6 +12,7 @@
 //! A round column meets the walls as a 64-sided ring (its fill's, [`crate::geom::arch`]): at 1:50 its sides stray from
 //! the circle by a hundredth of a millimetre on paper.
 
+use crate::coords::Coords;
 use crate::geom::arch::{ColumnSpec, column_center, column_corners};
 use crate::geom::arrangement::{Area, Ring};
 use crate::geom::intersect::line_line;
@@ -69,7 +70,7 @@ impl Foot {
     pub fn area(&self) -> Area {
         Area {
             outer: Ring {
-                pts: self.ring.clone().into(),
+                pts: Coords::plane(self.ring.clone()),
                 bulges: None,
             },
             holes: Vec::new(),
@@ -283,7 +284,7 @@ fn cut_body(body: &Body, feet: &[&Foot]) -> Option<Vec<Body>> {
     }
     let area = Area {
         outer: Ring {
-            pts: body.0.clone().into(),
+            pts: Coords::plane(body.0.clone()),
             bulges: None,
         },
         holes: body
@@ -291,7 +292,7 @@ fn cut_body(body: &Body, feet: &[&Foot]) -> Option<Vec<Body>> {
             .iter()
             .flatten()
             .map(|h| Ring {
-                pts: h.clone().into(),
+                pts: Coords::plane(h.clone()),
                 bulges: None,
             })
             .collect(),
@@ -304,8 +305,12 @@ fn cut_body(body: &Body, feet: &[&Foot]) -> Option<Vec<Body>> {
     Some(
         left.into_iter()
             .map(|a| {
-                let holes: Vec<Vec<Vec2>> = a.holes.into_iter().map(|h| h.pts.into_xy()).collect();
-                (a.outer.pts.into_xy(), (!holes.is_empty()).then_some(holes))
+                let holes: Vec<Vec<Vec2>> =
+                    a.holes.into_iter().map(|h| h.pts.into_parts().0).collect();
+                (
+                    a.outer.pts.into_parts().0,
+                    (!holes.is_empty()).then_some(holes),
+                )
             })
             .collect(),
     )
@@ -427,7 +432,7 @@ fn covers(foot: &Foot, body: &Body) -> bool {
         foot.area(),
         Area {
             outer: Ring {
-                pts: body.0.clone().into(),
+                pts: Coords::plane(body.0.clone()),
                 bulges: None,
             },
             holes: body
@@ -435,7 +440,7 @@ fn covers(foot: &Foot, body: &Body) -> bool {
                 .iter()
                 .flatten()
                 .map(|h| Ring {
-                    pts: h.clone().into(),
+                    pts: Coords::plane(h.clone()),
                     bulges: None,
                 })
                 .collect(),

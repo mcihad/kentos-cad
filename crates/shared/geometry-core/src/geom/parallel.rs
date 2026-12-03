@@ -3,6 +3,7 @@
 
 use crate::api::Op;
 use crate::api::json::{Nullable, ToJson, field};
+use crate::coords::Coords;
 use crate::geom::arrangement::{Area, Ring};
 use crate::geom::offset::offset_path;
 use crate::geometry::signed_area;
@@ -80,7 +81,7 @@ pub fn corridor_area(axis: &[Vec2], left: f64, right: f64, closed: bool) -> Opti
         pts.clone()
     };
     let ring = |pts: Vec<Vec2>| Ring {
-        pts: pts.into(),
+        pts: Coords::plane(pts),
         bulges: None,
     };
     if !closed {

@@ -36,6 +36,7 @@ use crate::bezier::{
 };
 use crate::fit::{FitOptions, dist_to_segment, fit_polyline};
 use crate::shape::{PathNode, Pt, SubPath};
+use kentos_geometry_core::coords::Coords;
 
 /// A number as it crosses to the geometry core in JSON (−0 is written 0).
 pub fn z(x: f64) -> f64 {
@@ -69,7 +70,7 @@ pub fn z_edge(e: &Edge) -> Edge {
 
 pub fn z_ring(r: &Ring) -> Ring {
     Ring {
-        pts: r.pts.iter().map(|&p| zvec(p)).collect(),
+        pts: Coords::plane(r.pts.iter().map(|&p| zvec(p)).collect()),
         bulges: r.bulges.as_ref().map(|b| b.iter().map(|&x| z(x)).collect()),
     }
 }

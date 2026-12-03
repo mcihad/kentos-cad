@@ -1,4 +1,5 @@
 use iced::Size;
+use kentos_geometry_core::coords::Coords;
 use kentos_sheet_ui::questions::QuestionsMessage;
 use kentos_sheet_ui::{InspectorTab, Message as Sheet};
 
@@ -161,13 +162,12 @@ fn a_copy_at_another_scale_takes_the_band() {
     let mut main = Spatial::new();
     main.reload(&doc.model);
     let square = kentos_geometry_core::entity::Shape::Polygon {
-        pts: vec![
+        pts: Coords::plane(vec![
             Vec2::new(10.0, 0.0),
             Vec2::new(20.0, 0.0),
             Vec2::new(20.0, 10.0),
             Vec2::new(10.0, 10.0),
-        ]
-        .into(),
+        ]),
         bulges: None,
         holes: None,
         parts: None,

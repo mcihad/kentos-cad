@@ -103,6 +103,7 @@ use crate::tool::{
 };
 use crate::trace_work::WorkCache;
 use crate::wall;
+use kentos_geometry_core::coords::Coords;
 
 // The type's methods by topic (plan/bakim.md BK-40).
 #[path = "path/clicks.rs"]
@@ -507,7 +508,7 @@ impl Path {
     ) -> Option<(f64, Option<f64>)> {
         let system = self.geographic.as_ref()?;
         let ring = Ring {
-            pts: pts.to_vec().into(),
+            pts: Coords::plane(pts.to_vec()),
             bulges: bulges.map(<[f64]>::to_vec),
         };
         kentos_geometry_core::crs::ground::ground_measures(system, &[ring], closed, None)
@@ -1125,7 +1126,7 @@ impl Tool for Path {
     fn draft_path(&self) -> Option<kentos_geometry_core::entity::Shape> {
         (!self.pts.is_empty() && !self.fixed()).then(|| {
             kentos_geometry_core::entity::Shape::Polyline {
-                pts: self.pts.clone().into(),
+                pts: Coords::plane(self.pts.clone()),
                 bulges: has_bulges(Some(&self.bulges)).then(|| self.bulges.clone()),
                 holes: None,
                 parts: None,

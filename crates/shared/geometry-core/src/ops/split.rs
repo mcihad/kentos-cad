@@ -11,6 +11,7 @@ use std::collections::HashMap;
 
 use crate::api::Op;
 use crate::api::json::{Json, ToJson, field};
+use crate::coords::Coords;
 use crate::entity::{Entity, Part, Shape, area_parts, is_multi_part, join_parts};
 use crate::geom::arrangement::Ring;
 use crate::geom::bulge::{BulgePath, clean_bulge_path};
@@ -484,7 +485,7 @@ pub fn cleanup_findings(list: &[Entity]) -> Findings {
                         Shape::Polyline { pts, bulges, .. } => {
                             without_repeats(pts, bulges.as_deref(), false).map(|c| {
                                 Shape::Polyline {
-                                    pts: c.pts.into(),
+                                    pts: Coords::plane(c.pts),
                                     bulges: c.bulges,
                                     holes: None,
                                     parts: None,
@@ -518,7 +519,7 @@ pub fn cleanup_findings(list: &[Entity]) -> Findings {
                 closed,
                 ..
             } => without_repeats(pts, bulges.as_deref(), *closed).map(|c| Shape::Polyline {
-                pts: c.pts.into(),
+                pts: Coords::plane(c.pts),
                 bulges: c.bulges,
                 holes: holes.clone(),
                 parts: None,
@@ -581,14 +582,14 @@ fn area_without_repeats(s: &Shape) -> Option<Shape> {
             bulges: bulges.clone(),
         });
         Shape::Polygon {
-            pts: o.pts.into(),
+            pts: Coords::plane(o.pts),
             bulges: o.bulges,
             holes: holes.as_ref().map(|hs| {
                 hs.iter()
                     .zip(inner.unwrap_or_default())
                     .map(|(h, c)| match c {
                         Some(c) => Ring {
-                            pts: c.pts.into(),
+                            pts: Coords::plane(c.pts),
                             bulges: c.bulges,
                         },
                         None => h.clone(),
@@ -631,6 +632,7 @@ pub(crate) static OPS: &[Op] = &[
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::coords::Coords;
     use kentos_num::PI;
 
     fn v(x: f64, y: f64) -> Vec2 {
@@ -767,7 +769,7 @@ mod tests {
         assert!(split_equal(&l, 1.0).is_none());
         assert!(split_by_length(&l, 0.0, false).is_none());
         let area = Entity::new(Shape::Polygon {
-            pts: vec![v(0.0, 0.0), v(1.0, 0.0), v(1.0, 1.0)].into(),
+            pts: Coords::plane(vec![v(0.0, 0.0), v(1.0, 0.0), v(1.0, 1.0)]),
             bulges: None,
             holes: None,
             parts: None,
@@ -781,7 +783,7 @@ mod tests {
     #[test]
     fn a_polyline_keeps_its_arc_edges_in_its_pieces() {
         let p = Entity::new(Shape::Polyline {
-            pts: vec![v(0.0, 0.0), v(10.0, 0.0), v(20.0, 0.0)].into(),
+            pts: Coords::plane(vec![v(0.0, 0.0), v(10.0, 0.0), v(20.0, 0.0)]),
             bulges: Some(vec![0.0, 1.0, 0.0]),
             holes: None,
             parts: None,
@@ -810,7 +812,7 @@ mod tests {
                 id,
                 layer,
                 Shape::Polygon {
-                    pts: vec![v(0.0, 0.0), v(1.0, 0.0), v(1.0, 1.0), v(0.0, 1.0)].into(),
+                    pts: Coords::plane(vec![v(0.0, 0.0), v(1.0, 0.0), v(1.0, 1.0), v(0.0, 1.0)]),
                     bulges: None,
                     holes: None,
                     parts: None,
@@ -855,7 +857,7 @@ mod tests {
                 7.0,
                 "a",
                 Shape::Polyline {
-                    pts: vec![v(0.0, 5.0), v(1.0, 5.0), v(1.0, 5.0), v(2.0, 5.0)].into(),
+                    pts: Coords::plane(vec![v(0.0, 5.0), v(1.0, 5.0), v(1.0, 5.0), v(2.0, 5.0)]),
                     bulges: None,
                     holes: None,
                     parts: None,

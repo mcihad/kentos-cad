@@ -25,6 +25,7 @@ use kentos_geometry_core::geom::region;
 use crate::Document;
 use crate::history::Op;
 use crate::store::Stored;
+use kentos_geometry_core::coords::Coords;
 
 /// One parcel edge as the site plan reads it.
 #[derive(Clone, Debug, PartialEq)]
@@ -152,7 +153,7 @@ fn band(a: Vec2, b: Vec2, d: f64, n: usize) -> Ring {
         });
     }
     Ring {
-        pts: pts.into(),
+        pts: Coords::plane(pts),
         bulges: None,
     }
 }
@@ -287,7 +288,7 @@ impl Document {
         }
         let parcel = Area {
             outer: Ring {
-                pts: ring.clone().into(),
+                pts: Coords::plane(ring.clone()),
                 bulges: None,
             },
             holes: Vec::new(),

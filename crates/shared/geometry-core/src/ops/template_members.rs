@@ -7,6 +7,7 @@
 
 use crate::api::Op;
 use crate::api::json::{ToJson, field};
+use crate::coords::Coords;
 use crate::entity::{Entity, Shape, entity_anchor, is_multi_part};
 use crate::geom::bulge::{bulge_ring_area, has_bulges};
 use crate::geom::offset::{OffsetResult, offset_bulge_path, offset_path};
@@ -105,7 +106,7 @@ fn offset_signed(shape: &Shape, d: f64) -> Result<Shape, String> {
             {
                 return match offset_bulge_path(pts, bs, d, closed) {
                     OffsetResult::Path { pts, bulges } => {
-                        Ok(path_like(shape, pts.into(), Some(bulges)))
+                        Ok(path_like(shape, Coords::plane(pts), Some(bulges)))
                     }
                     OffsetResult::Error { error } => Err(error),
                 };
@@ -114,7 +115,7 @@ fn offset_signed(shape: &Shape, d: f64) -> Result<Shape, String> {
             if out.len() < if closed { 3 } else { 2 } {
                 return Err(none());
             }
-            Ok(path_like(shape, out.into(), None))
+            Ok(path_like(shape, Coords::plane(out), None))
         }
         _ => Err(none()),
     }

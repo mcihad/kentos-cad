@@ -3,6 +3,7 @@
 
 use kentos_geometry_core::Vec2;
 use kentos_geometry_core::api::json::Json;
+use kentos_geometry_core::coords::Coords;
 use kentos_geometry_core::entity::Shape;
 use kentos_geometry_core::geometry::Bounds;
 use kentos_geometry_core::store::Store;
@@ -17,13 +18,12 @@ fn v(x: f64, y: f64) -> Vec2 {
 
 fn square(x0: f64, y0: f64, side: f64) -> Shape {
     Shape::Polygon {
-        pts: vec![
+        pts: Coords::plane(vec![
             v(x0, y0),
             v(x0 + side, y0),
             v(x0 + side, y0 + side),
             v(x0, y0 + side),
-        ]
-        .into(),
+        ]),
         holes: None,
         bulges: None,
         parts: None,

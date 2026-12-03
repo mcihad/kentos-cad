@@ -6,6 +6,7 @@
 //! That reader's own curve area for this ring (38 956.275 m²) is 0.244 m² off the exact one; its linear copy agrees
 //! with it. Which reader and version: the ADR of the arcs' reading.
 
+use kentos_geometry_core::coords::Coords;
 use std::collections::BTreeSet;
 
 use kentos_geometry_core::geom::arrangement::{Area, Ring};
@@ -59,7 +60,7 @@ fn ring_of(wkt: &str) -> Ring {
             .collect::<Vec<f64>>()
     });
     Ring {
-        pts: pts.into(),
+        pts: Coords::plane(pts),
         bulges,
     }
 }

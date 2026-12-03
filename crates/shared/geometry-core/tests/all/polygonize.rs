@@ -8,6 +8,7 @@
 #![allow(clippy::disallowed_methods)]
 
 use kentos_geometry_core::api::run_named;
+use kentos_geometry_core::coords::Coords;
 use serde_json::{Value, json};
 
 type Pt = [f64; 2];
@@ -237,13 +238,12 @@ fn ten_thousand_parcels_are_found_in_one_call() {
     for k in (0..side * side).step_by(4) {
         let (x, y) = (e + (k % side) as f64 * cell, n + (k / side) as f64 * cell);
         lines.push(Entity::new(Shape::Polygon {
-            pts: vec![
+            pts: Coords::plane(vec![
                 Vec2::new(x, y),
                 Vec2::new(x + cell, y),
                 Vec2::new(x + cell, y + cell),
                 Vec2::new(x, y + cell),
-            ]
-            .into(),
+            ]),
             bulges: None,
             holes: None,
             parts: None,

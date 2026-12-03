@@ -10,6 +10,7 @@ use kentos_geometry_core::ops::geoprocess::{buffer, subtract_all, union_all, uni
 
 use crate::ExecutionContext;
 use crate::checks::{Stop, error};
+use kentos_geometry_core::coords::Coords;
 
 const EDGE_LIMIT: usize = 256;
 const NODE_LIMIT: usize = 384;
@@ -39,7 +40,7 @@ fn edges(areas: &[Area]) -> Vec<Edge> {
 fn polygon(pts: Vec<Point>) -> Area {
     Area {
         outer: Ring {
-            pts: pts.into(),
+            pts: Coords::plane(pts),
             bulges: None,
         },
         holes: Vec::new(),
@@ -179,14 +180,14 @@ fn walk_objects(doc: &Document, level: Option<&str>, shell: bool) -> Vec<(Slot, 
                 o.slot,
                 Area {
                     outer: Ring {
-                        pts: o.outer.into(),
+                        pts: Coords::plane(o.outer),
                         bulges: None,
                     },
                     holes: o
                         .holes
                         .into_iter()
                         .map(|pts| Ring {
-                            pts: pts.into(),
+                            pts: Coords::plane(pts),
                             bulges: None,
                         })
                         .collect(),

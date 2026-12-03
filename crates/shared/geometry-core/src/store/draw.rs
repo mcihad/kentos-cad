@@ -40,6 +40,7 @@
 
 use super::Store;
 use crate::api::Op;
+use crate::coords::Coords;
 use crate::entity::{
     Entity, Shape, area_parts, dimension_geom, entity_anchor, entity_area, entity_length,
     entity_outline, is_closed_outline, is_multi_part, polygon_ring,
@@ -200,7 +201,7 @@ fn drawn_record(s: &Shape, oriented: bool, clip: Option<&Bounds>, refs: bool, ou
         // Its jambs' ring until the store expands it into its pieces (docs/adr/0341).
         Shape::Opening { place, .. } if place.len() == 4 => drawn_record(
             &Shape::Polyline {
-                pts: vec![place[0], place[2], place[3], place[1]].into(),
+                pts: Coords::plane(vec![place[0], place[2], place[3], place[1]]),
                 bulges: None,
                 holes: None,
                 parts: None,

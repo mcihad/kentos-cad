@@ -57,7 +57,7 @@ pub struct Parallel {
 fn ring_points(r: &Ring) -> Vec<Vec2> {
     match &r.bulges {
         Some(b) => bulge_path_outline(&r.pts, Some(b), true, DEFAULT_STEP),
-        None => r.pts.clone().into_xy(),
+        None => r.pts.to_vec(),
     }
 }
 

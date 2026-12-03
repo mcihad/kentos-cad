@@ -602,6 +602,7 @@ pub(crate) static OPS: &[Op] = &[
 mod tests {
     use super::*;
     use crate::api::json::{FromJson, Json};
+    use crate::coords::Coords;
 
     fn v(x: f64, y: f64) -> Vec2 {
         Vec2::new(x, y)
@@ -609,7 +610,7 @@ mod tests {
 
     fn polygon(pts: &[(f64, f64)]) -> Entity {
         Entity::new(Shape::Polygon {
-            pts: pts.iter().map(|&(x, y)| v(x, y)).collect(),
+            pts: Coords::plane(pts.iter().map(|&(x, y)| v(x, y)).collect()),
             bulges: None,
             holes: None,
             parts: None,
@@ -618,7 +619,7 @@ mod tests {
 
     fn polyline(pts: &[(f64, f64)]) -> Entity {
         Entity::new(Shape::Polyline {
-            pts: pts.iter().map(|&(x, y)| v(x, y)).collect(),
+            pts: Coords::plane(pts.iter().map(|&(x, y)| v(x, y)).collect()),
             bulges: None,
             holes: None,
             parts: None,
@@ -702,7 +703,7 @@ mod tests {
     #[test]
     fn a_corner_next_to_an_arc_is_left_and_counted() {
         let p = Entity::new(Shape::Polyline {
-            pts: vec![v(0.0, 0.0), v(10.0, 0.0), v(10.0, 10.0), v(0.0, 10.0)].into(),
+            pts: Coords::plane(vec![v(0.0, 0.0), v(10.0, 0.0), v(10.0, 10.0), v(0.0, 10.0)]),
             bulges: Some(vec![0.0, 0.5, 0.0, 0.0]),
             holes: None,
             parts: None,
@@ -717,10 +718,15 @@ mod tests {
     #[test]
     fn a_hole_is_rounded_too_and_bad_values_are_refused() {
         let e = Entity::new(Shape::Polygon {
-            pts: vec![v(0.0, 0.0), v(40.0, 0.0), v(40.0, 40.0), v(0.0, 40.0)].into(),
+            pts: Coords::plane(vec![v(0.0, 0.0), v(40.0, 0.0), v(40.0, 40.0), v(0.0, 40.0)]),
             bulges: None,
             holes: Some(vec![Ring {
-                pts: vec![v(10.0, 10.0), v(10.0, 20.0), v(20.0, 20.0), v(20.0, 10.0)].into(),
+                pts: Coords::plane(vec![
+                    v(10.0, 10.0),
+                    v(10.0, 20.0),
+                    v(20.0, 20.0),
+                    v(20.0, 10.0),
+                ]),
                 bulges: None,
             }]),
             parts: None,
@@ -739,7 +745,7 @@ mod tests {
     #[test]
     fn reversing_twice_gives_the_object_back_and_arcs_turn_round() {
         let p = Entity::new(Shape::Polyline {
-            pts: vec![v(0.0, 0.0), v(10.0, 0.0), v(10.0, 10.0)].into(),
+            pts: Coords::plane(vec![v(0.0, 0.0), v(10.0, 0.0), v(10.0, 10.0)]),
             bulges: Some(vec![0.4, 0.0, 0.0]),
             holes: None,
             parts: None,
@@ -800,7 +806,7 @@ mod tests {
         assert_eq!((none.done, &none.entity), (0, &p));
         // The ends of an arc edge stay.
         let a = Entity::new(Shape::Polyline {
-            pts: vec![v(0.0, 0.0), v(5.0, 0.001), v(10.0, 0.0), v(20.0, 0.0)].into(),
+            pts: Coords::plane(vec![v(0.0, 0.0), v(5.0, 0.001), v(10.0, 0.0), v(20.0, 0.0)]),
             bulges: Some(vec![0.0, 0.0, 0.3, 0.0]),
             holes: None,
             parts: None,

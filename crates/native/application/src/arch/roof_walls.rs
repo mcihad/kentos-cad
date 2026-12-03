@@ -18,6 +18,7 @@
 use kentos_commands::Entity;
 use kentos_domain::Document;
 use kentos_geometry_core::Vec2 as V;
+use kentos_geometry_core::coords::Coords;
 use kentos_geometry_core::entity::Shape;
 use kentos_geometry_core::geom::arrangement::{Area, Ring};
 use kentos_geometry_core::geom::region::inside_area;
@@ -69,7 +70,7 @@ pub fn walls_over(doc: &Document, pts: &[V], spec: &core::RoofSpec) -> Vec<WallO
     }
     let roof = Area {
         outer: Ring {
-            pts: pts.to_vec().into(),
+            pts: Coords::plane(pts.to_vec()),
             bulges: None,
         },
         holes: Vec::new(),

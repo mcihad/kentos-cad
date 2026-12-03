@@ -1,6 +1,7 @@
 //! Bounded endpoint constraints must use genuine clamped NURBS endpoints and preserve source data.
 use super::tests::{c, dim, r, solve_of};
 use super::*;
+use crate::coords::Coords;
 use crate::vec2::Vec2;
 const START: Element = Element::Point(PointAt::Start);
 const END: Element = Element::Point(PointAt::End);
@@ -19,12 +20,12 @@ fn curve(degree: usize, origin: Vec2) -> Shape {
     knots.extend(vec![8.; degree + 1]);
     Shape::Nurbs {
         degree,
-        ctrl: ctrl.clone().into(),
+        ctrl: Coords::plane(ctrl.clone()),
         knots,
         weights: Some((0..count).map(|i| 1. + i as f64 / 3.).collect()),
         closed: false,
         periodic: false,
-        fit: Some(ctrl.into()),
+        fit: Some(Coords::plane(ctrl)),
         fit_tolerance: Some(1e-5),
         tangents: Some([Some(Vec2::new(1., 2.)), Some(Vec2::new(1., -2.))]),
     }

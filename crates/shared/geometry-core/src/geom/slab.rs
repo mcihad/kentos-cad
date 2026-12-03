@@ -13,6 +13,7 @@
 //! - Pieces: its rings, and along each run the edge: a railing's two lines `width` apart, a parapet's band (its two
 //!   lines and its ends), on the slab's side of the outline.
 
+use crate::coords::Coords;
 use crate::entity::{Entity, Shape};
 use crate::geom::arrangement::{Area, Ring};
 use crate::geom::bulge::segment_mid;
@@ -286,7 +287,7 @@ fn tidy(mut r: Run) -> Run {
 
 fn polyline(pts: Vec<Vec2>, bulges: Option<Vec<f64>>, closed: bool) -> Shape {
     Shape::Polyline {
-        pts: pts.into(),
+        pts: Coords::plane(pts),
         bulges,
         holes: None,
         parts: None,

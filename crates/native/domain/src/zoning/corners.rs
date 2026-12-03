@@ -6,6 +6,7 @@
 //! The wall between them is the line halfway between the two rooms' net outlines at the corner: the perpendicular
 //! bisector of the two points of the net outlines nearest the corner's middle (for a straight wall, its axis).
 
+use kentos_geometry_core::coords::Coords;
 use kentos_geometry_core::geom::arrangement::{Area, Ring};
 use kentos_geometry_core::geom::region;
 use kentos_geometry_core::vec2::Vec2;
@@ -91,7 +92,7 @@ pub(super) fn split(
     let at = |s: f64, t: f64| Vec2::new(m.x + u.x * s - d.x * t, m.y + u.y * s - d.y * t);
     let half = Area {
         outer: Ring {
-            pts: vec![at(-r, 0.0), at(r, 0.0), at(r, r), at(-r, r)].into(),
+            pts: Coords::plane(vec![at(-r, 0.0), at(r, 0.0), at(r, r), at(-r, r)]),
             bulges: None,
         },
         holes: Vec::new(),
@@ -104,17 +105,17 @@ pub(super) fn split(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use kentos_geometry_core::coords::Coords;
 
     fn rect(x0: f64, y0: f64, x1: f64, y1: f64) -> Area {
         Area {
             outer: Ring {
-                pts: vec![
+                pts: Coords::plane(vec![
                     Vec2::new(x0, y0),
                     Vec2::new(x1, y0),
                     Vec2::new(x1, y1),
                     Vec2::new(x0, y1),
-                ]
-                .into(),
+                ]),
                 bulges: None,
             },
             holes: Vec::new(),

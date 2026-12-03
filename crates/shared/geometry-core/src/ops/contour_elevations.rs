@@ -70,6 +70,7 @@ pub(crate) static OPS: &[Op] = &[op!(
 mod tests {
     use super::*;
     use crate::api::json::{FromJson, Json};
+    use crate::coords::Coords;
 
     /// The shared cases (fixtures/raster-vector/v1/cases.json's `elevations`),
     /// written by scripts/fixtures/raster_vector_cases.py from docs/adr/0234 §9
@@ -132,13 +133,12 @@ mod tests {
         assert_eq!(z, vec![Some(97.5), Some(95.0), None, Some(100.0)]);
         // A closed curve crossed twice counts once, at its nearer crossing.
         let ring = Shape::Polygon {
-            pts: vec![
+            pts: Coords::plane(vec![
                 Vec2::new(2.0, 4.0),
                 Vec2::new(8.0, 4.0),
                 Vec2::new(8.0, 6.0),
                 Vec2::new(2.0, 6.0),
-            ]
-            .into(),
+            ]),
             bulges: None,
             holes: None,
             parts: None,

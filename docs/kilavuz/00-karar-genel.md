@@ -13,7 +13,8 @@
   kenarın eğimini sürdürür; Ötele'nin köşesi kaynağın karşılık gelen köşesinin Z'sini alır, en yakın noktanınkini
   değil; tutamaç ve Esnet köşenin Z'sini korur (GM-23, birinci kısım). Birleştir'de iki kotta buluşan uçların ikisi
   de kalır, aralarında düşey kenar olur; zincir yalnız uzayda düzse çizgi olur. Uygulama çekirdeğin verdiği Z'yi
-  yazar; `carry_elevations` yalnız Z'siz dönen işlemde kalır (GM-23, ikinci kısım).
+  yazar; `carry_elevations` yalnız Z'siz dönen işlemde kalır (GM-23, ikinci kısım). Köprü kalktı: düzlemde kalan
+  her yol bunu açıkça söyler (`Coords::plane`); derleyici Z'yi düşüren yerleri gösterdi (GM-23, üçüncü kısım).
   - Boyut nesnenindir: XY ya da XYZ. XYZ nesnenin her köşesinin gerçek bir Z'si vardır.
   - Karışım sessiz olmaz: çalışma kotu verilir ya da `mixed_dimensions` ile reddedilir. Eski verinin eksik Z'si
     “eksik kot” denetimiyle bulunur, Kot ver'in “yol boyunca doldur” biçimiyle onarılır.

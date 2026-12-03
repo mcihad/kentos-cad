@@ -5,6 +5,7 @@
 
 use crate::Vec2;
 use crate::block::{Piece, PieceStroke};
+use crate::coords::Coords;
 use crate::entity::Shape;
 use crate::geom::arch::Level;
 use crate::geom::arrangement::Ring;
@@ -35,7 +36,7 @@ pub fn faces(pts: &[Vec2], spec: &RailingSpec) -> Option<(Vec<Vec2>, Vec<Vec2>)>
 pub fn outline(pts: &[Vec2], spec: &RailingSpec) -> Shape {
     let Some((left, mut right)) = faces(pts, spec) else {
         return Shape::Polygon {
-            pts: Vec::new().into(),
+            pts: Coords::plane(Vec::new()),
             bulges: None,
             holes: None,
             parts: None,
@@ -50,10 +51,10 @@ pub fn outline(pts: &[Vec2], spec: &RailingSpec) -> Shape {
             (right, left)
         };
         return Shape::Polygon {
-            pts: outer.into(),
+            pts: Coords::plane(outer),
             bulges: None,
             holes: Some(vec![Ring {
-                pts: inner.into(),
+                pts: Coords::plane(inner),
                 bulges: None,
             }]),
             parts: None,
@@ -63,7 +64,7 @@ pub fn outline(pts: &[Vec2], spec: &RailingSpec) -> Shape {
     let mut band = left;
     band.extend(right);
     Shape::Polygon {
-        pts: band.into(),
+        pts: Coords::plane(band),
         bulges: None,
         holes: None,
         parts: None,
@@ -85,7 +86,7 @@ fn piece(shape: Shape) -> Piece {
 
 fn line(pts: Vec<Vec2>, closed: bool) -> Shape {
     Shape::Polyline {
-        pts: pts.into(),
+        pts: Coords::plane(pts),
         bulges: None,
         holes: None,
         parts: None,

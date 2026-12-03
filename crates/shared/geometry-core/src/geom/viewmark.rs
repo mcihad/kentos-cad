@@ -16,6 +16,7 @@
 
 use crate::api::json::{FromJson, Json, ToJson, field};
 use crate::block::{Piece, PieceStroke};
+use crate::coords::Coords;
 use crate::entity::Shape;
 use crate::text::{Font, TextAlign, width_em};
 use crate::vec2::Vec2;
@@ -220,12 +221,11 @@ fn bubble(out: &mut Vec<Piece>, c: Vec2, spec: &Spec, scale: f64, u: Option<Vec2
         let a = atan2(u.y, u.x);
         let at = |t: f64| Vec2::new(c.x + r * cos(t), c.y + r * sin(t));
         out.push(piece(Shape::Polygon {
-            pts: vec![
+            pts: Coords::plane(vec![
                 Vec2::new(c.x + 1.7 * r * u.x, c.y + 1.7 * r * u.y),
                 at(a + 60.0 * DEG),
                 at(a - 60.0 * DEG),
-            ]
-            .into(),
+            ]),
             bulges: None,
             holes: None,
             parts: None,

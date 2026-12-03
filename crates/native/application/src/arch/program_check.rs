@@ -32,6 +32,7 @@ use crate::ExecutionContext;
 use crate::checks::Stop;
 use crate::codes;
 use crate::spaces::{self, fail};
+use kentos_geometry_core::coords::Coords;
 
 /// The codes of the program group, in the order its findings come.
 pub const CODES: [&str; 10] = [
@@ -430,7 +431,7 @@ fn quad_area(pts: [V; 4]) -> Area {
     }
     Area {
         outer: Ring {
-            pts: pts.into(),
+            pts: Coords::plane(pts),
             bulges: None,
         },
         holes: Vec::new(),

@@ -811,7 +811,7 @@ Aşama A'nın GM-01 ve GM-02'sinden sonra başlar (`Vec3`, `hypot3`).
       çizici. Çizginin `za`/`zb`'si `Line`'a gider. Spline'ın ve NURBS'ün sözleşmede Z'si yoktur, XY okunur.
     - Geri yazım bugünkü gibidir: sözleşmenin `zs`'i işlemden önceki nesneden taşınır (`carry_elevations`, GM-23'e
       kadar).
-    - **Köprü (GM-23'te kalkar):** yerlerden `Coords` kuran `From<Vec<Vec2>>` ve `FromIterator`; yerleri veren
+    - **Köprü (GM-23'te kalktı):** yerlerden `Coords` kuran `From<Vec<Vec2>>` ve `FromIterator`; yerleri veren
       `into_xy` ve `IntoIterator`. İşlemin yalnız yerlerden kurduğu yol bu maddede XY'dir. Aynı biçimde 123 yerde XY
       çizgi kurulur (`za: None, zb: None`). GM-22 ve GM-23 bunları tek tek Z kuralına bağlar; köprü kalkınca derleyici
       kalanları gösterir.
@@ -919,8 +919,8 @@ Aşama A'nın GM-01 ve GM-02'sinden sonra başlar (`Vec3`, `hypot3`).
       kırmızı çıktı, tek başına yeşil.
 - [~] **GM-23 — İşlemlerin Z kuralı, ikinci dilim; `carry_elevations` kalkar.** Birinci kısım (3 Aralık 2026):
   çekirdeğin Uzat, Uzat-kısalt, Ötele, tutamaç ve Esnet işlemleri. İkinci kısım (3 Aralık 2026): Birleştir ve
-  uygulamanın geri yazımı (`edit_geometry` çekirdeğin Z'sini yazar). Kalan: köprünün kalkması; `carry_elevations`'ın
-  kalkması; süre karşılaştırması.
+  uygulamanın geri yazımı (`edit_geometry` çekirdeğin Z'sini yazar). Üçüncü kısım (3 Aralık 2026): köprü kalktı.
+  Kalan: köprünün gösterdiği Z kayıplarının düzeltilmesi; `carry_elevations`'ın kalkması; süre karşılaştırması.
   - İşlemler: Uzat, Uzat-kısalt, Ötele, Birleştir, tutamaç, Esnet, yazılan koordinat.
   - Değişen yanıtlar ayrı commit'tir ve önce kırmızı sınamayla gelir:
     - Birleştir'de iki ucun farklı Z'si korunur, aralarında düşey kenar olur;
@@ -988,6 +988,32 @@ Aşama A'nın GM-01 ve GM-02'sinden sonra başlar (`Vec3`, `hypot3`).
     - Geometri çekirdeğini gören 23 crate'in sınamaları (5681), masaüstü (2699), modül paketleri ve programlar (648)
       yeşil. İki sınama yük altında bir kez kırmızı çıktı, tek başına ve yeniden koşulan takımda yeşil: `kentos-headless`
       `save_crash` ve masaüstünün `custom_crs` fare sınaması.
+  - **Yapılan (üçüncü kısım, köprü):**
+    - `Coords`'u yerlerden kuran `From<Vec<Vec2>>` ve `FromIterator<Vec2>` kalktı. Yerleri veren `into_xy` ve sahiplenen
+      `IntoIterator` da kalktı.
+    - Yerlerden yol kuran 312 yer (sınamalarda 93 daha) bunu açıkça söyler: `Coords::plane(…)`. Yerleri okuyan yer
+      `into_parts().0` ya da `to_vec()` ile okur. Hiçbir yanıt değişmedi: köprü de aynı şeyi yapıyordu.
+    - Düzlemde kalanlar ve gerekçeleri:
+      - Mimari'nin öğeleri (duvar, döşeme, çatı, kiriş, kolon, korkuluk, açıklık, mahal): Z kattan ve kot farkından
+        türetilir, saklanmaz (ADR 9407 §2).
+      - Sembol, tarama sınırı, çerçeve, pafta, kâğıt, yazı ve ölçü: düzlem çizimidir.
+      - Spline, NURBS, elips ve yayın çizgiye çevrilmesi: düzlem Z'si GM-27'dedir.
+      - CBS kaynakları ve işlem araçlarının yeni nesneleri: katmanın boyutu GM-30'dadır.
+      - Vektör oturtma (`warp`) Z'yi kendi `zs` listesiyle taşır, rotanın ölçüsüyle aynı yoldan. Yolu düzlemde verir;
+        uygulama Z'yi o listeden yazar.
+    - `Coords::into_written` yerleri ve sözleşmenin yazdığı `zs`'i verir. Sahne sorgusu işlemin alanlarını ve
+      parçalarını onunla geri yazar.
+    - **Köprünün gösterdiği Z kayıpları** sonraki commit'lerdedir, önce kırmızı sınamayla:
+      - köşe ortaklığı (`topology_edit`), Bitişik alan'ın köşeleri (`adjoin::junctions`), Sürdür, yaylı kenarda
+        Kenarı kaydır, NURBS'ün yönünü çevirme;
+      - eşit olmayan ölçekli bloğun patlatılması: yerleştirme Z'siz Vektör oturtma'dan geçiyordu;
+      - Dönüştür, genelleştirme ve kenar eşleme şekilleri Z'yi yalnız ayrı listede veriyordu;
+      - sahne sorgusu, köşe sayısını değiştiren işlemde nesnenin Z'sini siliyordu (orta tutamaç).
+  - **Sınama (üçüncü kısım):**
+    - Geometri çekirdeğini gören 23 crate'in sınamaları (5681), masaüstü (2698) ve modül paketleri ile programlar
+      (648) yeşil. Masaüstünün bilinen kararsız sınaması (`long_menu_tests::typing_into_a_long_panel_narrows_it`)
+      takımda kırmızı, tek başına yeşil.
+    - `make guard` yeşil. “the web” anan satırların tabanı 1844'ten 1835'e indi.
 - [ ] **GM-24 — Karışık boyut.**
   - Hata: `mixed_dimensions`. Komut girdisi `work` / `drop`; `drop`'un uyarısı `elevation_lost`'tur. Çalışma kotu
     proje ayarıdır (ayar şeması).

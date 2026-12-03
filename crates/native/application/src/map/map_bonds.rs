@@ -180,20 +180,20 @@ pub(crate) fn rule_problem(doc: &Document, rule: &ConstraintRule) -> Option<Stri
 #[cfg(test)]
 mod tests {
     use super::*;
+    use kentos_geometry_core::coords::Coords;
     use kentos_geometry_core::geom::arrangement::Ring;
 
     fn square() -> Shape {
         Shape::Polygon {
-            pts: vec![
+            pts: Coords::plane(vec![
                 P::new(0.0, 0.0),
                 P::new(10.0, 0.0),
                 P::new(10.0, 10.0),
                 P::new(0.0, 10.0),
-            ]
-            .into(),
+            ]),
             bulges: None,
             holes: Some(vec![Ring {
-                pts: vec![P::new(2.0, 2.0), P::new(2.0, 4.0), P::new(4.0, 4.0)].into(),
+                pts: Coords::plane(vec![P::new(2.0, 2.0), P::new(2.0, 4.0), P::new(4.0, 4.0)]),
                 bulges: None,
             }]),
             parts: None,
@@ -208,7 +208,7 @@ mod tests {
         assert_eq!(ends(&s, 1, 2), Some((2, 0)));
         assert_eq!(ends(&s, 2, 0), None);
         let path = Shape::Polyline {
-            pts: vec![P::new(0.0, 0.0), P::new(5.0, 0.0), P::new(5.0, 5.0)].into(),
+            pts: Coords::plane(vec![P::new(0.0, 0.0), P::new(5.0, 0.0), P::new(5.0, 5.0)]),
             bulges: None,
             holes: None,
             parts: None,
@@ -223,26 +223,24 @@ mod tests {
     fn sliding_along_itself_is_no_move_but_across_or_turned_is() {
         let s = square();
         let slid = Shape::Polygon {
-            pts: vec![
+            pts: Coords::plane(vec![
                 P::new(-3.0, 0.0),
                 P::new(10.0, 0.0),
                 P::new(10.0, 10.0),
                 P::new(0.0, 10.0),
-            ]
-            .into(),
+            ]),
             bulges: None,
             holes: None,
             parts: None,
         };
         assert!(!moved(&s, &slid, 0, 0, 0));
         let across = Shape::Polygon {
-            pts: vec![
+            pts: Coords::plane(vec![
                 P::new(0.0, -1.0),
                 P::new(10.0, -1.0),
                 P::new(10.0, 10.0),
                 P::new(0.0, 10.0),
-            ]
-            .into(),
+            ]),
             bulges: None,
             holes: None,
             parts: None,
@@ -250,13 +248,12 @@ mod tests {
         assert!(moved(&s, &across, 0, 0, 0));
         assert!(!moved(&s, &across, 0, 0, 2), "the far edge stayed");
         let turned = Shape::Polygon {
-            pts: vec![
+            pts: Coords::plane(vec![
                 P::new(0.0, 0.0),
                 P::new(10.0, 0.5),
                 P::new(10.0, 10.0),
                 P::new(0.0, 10.0),
-            ]
-            .into(),
+            ]),
             bulges: None,
             holes: None,
             parts: None,

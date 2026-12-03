@@ -45,6 +45,7 @@ use crate::prompt::{Prompt, upper_tr};
 use crate::tool::{
     Context, Cursor, Flow, Memory, OptionChoice, Pointer, Preview, Stroke, Tag, Tool,
 };
+use kentos_geometry_core::coords::Coords;
 
 /// Plan yolu's id: its command is `tool.planRoad`.
 pub const ROAD_ID: &str = "planRoad";
@@ -821,7 +822,7 @@ impl Stages for RoadJunctions {
 fn path_of(e: &kentos_commands::Entity) -> Option<Ring> {
     match shape(e) {
         Shape::Line { a, b, .. } => Some(Ring {
-            pts: vec![a, b].into(),
+            pts: Coords::plane(vec![a, b]),
             bulges: None,
         }),
         Shape::Polyline {

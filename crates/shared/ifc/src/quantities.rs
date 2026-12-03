@@ -20,6 +20,7 @@ use kentos_geometry_core::geom::wall::line_at;
 use kentos_geometry_core::ops::edges::edge_length;
 
 use crate::building::{Opening, Qto, Shape, Value, flat_rings, nest};
+use kentos_geometry_core::coords::Coords;
 
 /// A prism's footprint as the overlay's areas: each outer ring with its holes (even-odd, nested as the file nests them),
 /// arcs kept.
@@ -28,7 +29,7 @@ pub fn areas(rings: &[Vec<[f64; 2]>], bulges: &[Vec<f64>]) -> Vec<Area> {
     let kept: Vec<usize> = (0..rings.len()).filter(|&i| flat[i].len() >= 3).collect();
     let nested: Vec<Vec<[f64; 2]>> = kept.iter().map(|&i| flat[i].clone()).collect();
     let ring = |i: usize| Ring {
-        pts: rings[i].iter().map(|p| P::new(p[0], p[1])).collect(),
+        pts: Coords::plane(rings[i].iter().map(|p| P::new(p[0], p[1])).collect()),
         bulges: bulges.get(i).filter(|b| has_bulges(Some(b))).cloned(),
     };
     nest(&nested)

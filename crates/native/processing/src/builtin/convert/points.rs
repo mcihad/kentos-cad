@@ -22,6 +22,7 @@ use crate::types::{
     ChangeSet, EnumOption, Feedback, OutputDef, OutputKind, ParamDef, ParamKind, Resolved, Returns,
     RunContext, RunResult, Target, Tool,
 };
+use kentos_geometry_core::coords::Coords;
 
 fn features(kinds: &[&str], description: &str, label: &str) -> ParamDef {
     ParamDef::new(
@@ -406,14 +407,14 @@ fn run_points_to_path(
         let pts = g.pts.clone();
         let s = if close {
             Shape::Polygon {
-                pts: pts.into(),
+                pts: Coords::plane(pts),
                 bulges: None,
                 holes: None,
                 parts: None,
             }
         } else {
             Shape::Polyline {
-                pts: pts.into(),
+                pts: Coords::plane(pts),
                 bulges: None,
                 holes: None,
                 parts: None,

@@ -9,6 +9,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use crate::api::Op;
 use crate::api::json::{FromJson, Json, ToJson, field};
+use crate::coords::Coords;
 use crate::entity::{Shape, entity_vertices, is_multi_part};
 use crate::geom::intersect::{Edge, closest_on_edge};
 use crate::geometry::dist;
@@ -607,7 +608,7 @@ fn put(member: &Member, targets: [Option<Vec2>; 2], method: Method) -> Option<Pu
         }
     } else {
         Shape::Polyline {
-            pts: pts.into(),
+            pts: Coords::plane(pts),
             bulges: Some(bulges),
             holes: None,
             parts: None,

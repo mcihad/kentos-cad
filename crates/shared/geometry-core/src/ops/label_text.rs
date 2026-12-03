@@ -414,6 +414,7 @@ pub(crate) static OPS: &[Op] =
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::coords::Coords;
 
     #[test]
     fn a_template_is_filled_literally_once() {
@@ -431,13 +432,12 @@ mod tests {
     #[test]
     fn one_objects_label_is_the_stores_for_it_alone() {
         let parcel = Shape::Polygon {
-            pts: vec![
+            pts: Coords::plane(vec![
                 Vec2::new(0.0, 0.0),
                 Vec2::new(30.0, 0.0),
                 Vec2::new(30.0, 20.0),
                 Vec2::new(0.0, 20.0),
-            ]
-            .into(),
+            ]),
             bulges: None,
             holes: None,
             parts: None,

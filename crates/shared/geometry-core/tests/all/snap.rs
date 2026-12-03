@@ -10,6 +10,7 @@
 #![allow(clippy::disallowed_methods)]
 
 use kentos_geometry_core::Vec2;
+use kentos_geometry_core::coords::Coords;
 use kentos_geometry_core::entity::Shape;
 use kentos_geometry_core::store::Store;
 use kentos_geometry_core::store::snap::{Extension, SnapExtras, SnapKind};
@@ -78,7 +79,7 @@ fn extras(v: &Value) -> SnapExtras {
         .get("draft")
         .map(|d| {
             vec![Shape::Polyline {
-                pts: d["pts"].as_array().unwrap().iter().map(pt).collect(),
+                pts: Coords::plane(d["pts"].as_array().unwrap().iter().map(pt).collect()),
                 bulges: d
                     .get("bulges")
                     .and_then(Value::as_array)

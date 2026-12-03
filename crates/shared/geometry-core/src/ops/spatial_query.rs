@@ -9,6 +9,7 @@
 //! (`Store::relate_pairs`); the independent reference is
 //! scripts/fixtures/spatial_query_cases.py (fixtures/spatial-query/v1).
 
+use crate::coords::Coords;
 use crate::entity::{Shape, area_parts, entity_anchor};
 use crate::geom::arrangement::{Area, Ring};
 use crate::geom::centroid::shape_centroid;
@@ -100,14 +101,14 @@ impl Geometry {
 fn area_of_hatch(ring: &[Vec2], holes: Option<&Vec<Vec<Vec2>>>) -> Area {
     Area {
         outer: Ring {
-            pts: ring.to_vec().into(),
+            pts: Coords::plane(ring.to_vec()),
             bulges: None,
         },
         holes: holes
             .into_iter()
             .flatten()
             .map(|h| Ring {
-                pts: h.clone().into(),
+                pts: Coords::plane(h.clone()),
                 bulges: None,
             })
             .collect(),
@@ -418,16 +419,16 @@ pub fn reach(relation: Relation, within: f64) -> f64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::coords::Coords;
 
     fn square(x0: f64, y0: f64, x1: f64, y1: f64) -> Shape {
         Shape::Polygon {
-            pts: vec![
+            pts: Coords::plane(vec![
                 Vec2::new(x0, y0),
                 Vec2::new(x1, y0),
                 Vec2::new(x1, y1),
                 Vec2::new(x0, y1),
-            ]
-            .into(),
+            ]),
             bulges: None,
             holes: None,
             parts: None,

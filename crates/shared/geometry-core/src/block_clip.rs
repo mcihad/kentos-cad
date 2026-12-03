@@ -5,6 +5,7 @@
 //! the outside is kept. A plotted frame is one more piece, a closed polyline along the boundary.
 
 use crate::block::Piece;
+use crate::coords::Coords;
 use crate::entity::{Clipping, Shape, entity_bounds};
 use crate::geom::affine::{Affine, apply};
 use crate::geom::arrangement::{Area, WindingIndex};
@@ -23,8 +24,9 @@ pub fn placed_ring(clip: &Clipping, base: Vec2, m: &Affine) -> Vec<Vec2> {
 }
 
 fn ring_area(ring: &[Vec2]) -> Vec<Area> {
+    // The boundary is a plan outline (docs/adr/0351 §1).
     let polygon = Shape::Polygon {
-        pts: ring.to_vec().into(),
+        pts: Coords::plane(ring.to_vec()),
         bulges: None,
         holes: None,
         parts: None,
@@ -108,7 +110,7 @@ pub fn clipped(pieces: Vec<Piece>, ring: &[Vec2], inverted: bool, plot_frame: bo
     if plot_frame {
         out.push(Piece {
             shape: Shape::Polyline {
-                pts: ring.to_vec().into(),
+                pts: Coords::plane(ring.to_vec()),
                 bulges: None,
                 holes: None,
                 parts: None,

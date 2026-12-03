@@ -1222,6 +1222,7 @@ fn balance(out: Vec<DirPiece>, pieces: &[Piece], shaky: &[bool], verts: usize) -
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::coords::Coords;
     use std::f64::consts::PI;
 
     const E: f64 = 486512.34;
@@ -1422,7 +1423,7 @@ mod tests {
     fn disc(c: Vec2, r: f64) -> Area {
         Area {
             outer: Ring {
-                pts: vec![Vec2::new(c.x + r, c.y), Vec2::new(c.x - r, c.y)].into(),
+                pts: Coords::plane(vec![Vec2::new(c.x + r, c.y), Vec2::new(c.x - r, c.y)]),
                 bulges: Some(vec![1.0, 1.0]),
             },
             holes: Vec::new(),
@@ -1453,13 +1454,12 @@ mod tests {
         let (r, d) = (2.5, 4e-5);
         let band = Area {
             outer: Ring {
-                pts: vec![
+                pts: Coords::plane(vec![
                     Vec2::new(-5.0, r),
                     Vec2::new(5.0, r),
                     Vec2::new(5.0, r + 1.0),
                     Vec2::new(-5.0, r + 1.0),
-                ]
-                .into(),
+                ]),
                 bulges: None,
             },
             holes: Vec::new(),

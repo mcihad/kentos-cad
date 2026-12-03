@@ -9,6 +9,7 @@ use kentos_formats::raster::TILE;
 use kentos_formats::raster::samples::Samples;
 use kentos_formats::raster::source::{Reader, open_bytes};
 use kentos_formats::raster::write::Geo;
+use kentos_geometry_core::coords::Coords;
 use kentos_geometry_core::entity::Shape;
 use kentos_geometry_core::vec2::Vec2;
 use kentos_raster::inputs::Input;
@@ -269,13 +270,12 @@ fn a_mask_keeps_the_cells_inside_it_and_crops() {
     let a = Raster::f32(PLACE, 10, 8, ramp(10, 8));
     // x 1004..1010, y 1990..1996: cells i 2..5, rows 2..5 (centres x 1005, 1007, 1009; y 1995, 1993, 1991).
     let mask = Shape::Polygon {
-        pts: vec![
+        pts: Coords::plane(vec![
             Vec2::new(1004.0, 1990.0),
             Vec2::new(1010.0, 1990.0),
             Vec2::new(1010.0, 1996.0),
             Vec2::new(1004.0, 1996.0),
-        ]
-        .into(),
+        ]),
         bulges: None,
         holes: None,
         parts: None,
@@ -330,13 +330,12 @@ fn resampling_by_the_mean_of_the_overlapped_cells() {
 fn zonal_figures_by_area() {
     let a = Raster::f32(PLACE, 10, 8, ramp(10, 8));
     let zone = |x0: f64, y0: f64, x1: f64, y1: f64| Shape::Polygon {
-        pts: vec![
+        pts: Coords::plane(vec![
             Vec2::new(x0, y0),
             Vec2::new(x1, y0),
             Vec2::new(x1, y1),
             Vec2::new(x0, y1),
-        ]
-        .into(),
+        ]),
         bulges: None,
         holes: None,
         parts: None,

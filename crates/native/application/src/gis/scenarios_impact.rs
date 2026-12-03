@@ -13,6 +13,7 @@
 //! scenario layers' stamp and the comparisons written in the drawing (`scenarios_record`). The shared cases are
 //! `fixtures/commands/v1/cad.scenarios.impact.json`.
 
+use kentos_geometry_core::coords::Coords;
 use std::collections::BTreeMap;
 
 use kentos_commands::{
@@ -449,10 +450,11 @@ fn slope_triangles(s: &kentos_road::surface::Surface) -> Vec<SlopeTriangle> {
             // Counter-clockwise, as an area's outer ring.
             let pts = if n[2] > 0.0 { [a, b, c] } else { [a, c, b] };
             let ring = Ring {
-                pts: pts
-                    .iter()
-                    .map(|p| kentos_geometry_core::Vec2::new(p[0], p[1]))
-                    .collect(),
+                pts: Coords::plane(
+                    pts.iter()
+                        .map(|p| kentos_geometry_core::Vec2::new(p[0], p[1]))
+                        .collect(),
+                ),
                 bulges: None,
             };
             let xs = [a[0], b[0], c[0]];

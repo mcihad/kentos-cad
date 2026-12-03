@@ -706,7 +706,8 @@ pub fn of(shape: &crate::entity::Shape) -> Option<Nurbs<'_>> {
 }
 
 /// A NURBS shape with another curve: its closed and periodic words kept, its fit points dropped (the
-/// curve is no longer the one drawn through them).
+/// curve is no longer the one drawn through them). The new curve is in plan: a NURBS's Zs through an operation are
+/// plan/geometri.md GM-27's.
 pub fn with_curve(
     like: &crate::entity::Shape,
     c: OwnedNurbs,
@@ -715,7 +716,7 @@ pub fn with_curve(
     let periodic = matches!(like, crate::entity::Shape::Nurbs { periodic: true, .. }) && closed;
     crate::entity::Shape::Nurbs {
         degree: c.degree,
-        ctrl: c.ctrl.into(),
+        ctrl: crate::coords::Coords::plane(c.ctrl),
         knots: c.knots,
         weights: c.weights,
         closed,

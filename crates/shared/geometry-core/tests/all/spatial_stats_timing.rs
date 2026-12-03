@@ -9,6 +9,7 @@
 //! ten neighbours a point (λπr² = 10). Each tool's function as the desktop
 //! calls it; Moran's I also through the call the web makes (its JSON both ways).
 
+use kentos_geometry_core::coords::Coords;
 use std::time::Instant;
 
 use kentos_geometry_core::api::run_named;
@@ -243,10 +244,10 @@ fn spatial_study_timing() {
             .collect()
     };
     let area = Shape::Polygon {
-        pts: ring(360, 4_900.0, false).into(),
+        pts: Coords::plane(ring(360, 4_900.0, false)),
         bulges: None,
         holes: Some(vec![Ring {
-            pts: ring(120, 1_500.0, true).into(),
+            pts: Coords::plane(ring(120, 1_500.0, true)),
             bulges: None,
         }]),
         parts: None,

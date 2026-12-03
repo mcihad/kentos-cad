@@ -14,6 +14,7 @@
 //! an arc of its own circle.
 
 use crate::api::Op;
+use crate::coords::Coords;
 use crate::entity::{Entity, Shape, is_multi_part};
 use crate::geom::arrangement::Ring;
 use crate::geom::bulge::{bulge_at, bulge_path_edges, bulge_ring_area};
@@ -90,7 +91,7 @@ fn with_rings(shape: &Shape, mut rings: Vec<Ring>) -> Shape {
         Shape::Polygon { holes, parts, .. } => {
             let rest = rings.split_off(1.min(rings.len()));
             let outer = rings.pop().unwrap_or(Ring {
-                pts: Vec::new().into(),
+                pts: Coords::plane(Vec::new()),
                 bulges: None,
             });
             Shape::Polygon {
@@ -107,7 +108,7 @@ fn with_rings(shape: &Shape, mut rings: Vec<Ring>) -> Shape {
             ..
         } => {
             let path = rings.into_iter().next().unwrap_or(Ring {
-                pts: Vec::new().into(),
+                pts: Coords::plane(Vec::new()),
                 bulges: None,
             });
             Shape::Polyline {
@@ -311,7 +312,7 @@ fn arc_shift(rings: &Rings, ring: usize, edge: usize, d: f64) -> Result<Ring, &'
         d,
     )?;
     Ok(Ring {
-        pts: m.pts.into(),
+        pts: Coords::plane(m.pts),
         bulges: Some(m.bulges),
     })
 }

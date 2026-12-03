@@ -133,9 +133,10 @@ pub fn curve_polyline(e: &Shape, density: Density) -> Option<Result<Shape, Strin
         None,
         crate::ops::path::DivisionEnds::Both,
     );
+    // In plan: a curve's Zs through an operation are plan/geometri.md GM-27's.
     let pts: Vec<Vec2> = places.into_iter().map(|p| p.at).collect();
     Some(Ok(Shape::Polyline {
-        pts: pts.into(),
+        pts: Coords::plane(pts),
         bulges: None,
         holes: None,
         parts: None,
@@ -144,8 +145,8 @@ pub fn curve_polyline(e: &Shape, density: Density) -> Option<Result<Shape, Strin
     }))
 }
 
-/// Patlat as the web's frozen calls know it (`explodeEntity`, ADR 0228): a circle and an ellipse refused, an arc a
-/// basic object. The desktop's command takes [`explode_with`] (docs/adr/0308).
+/// Patlat as the core's `explodeEntity` call gives it: a circle and an ellipse refused, an arc a basic object. The
+/// desktop's command takes [`explode_with`] (docs/adr/0308).
 pub fn explode_entity(e: &Shape, value_text: &str, font: Font) -> Cut {
     match e {
         Shape::Circle { .. } => {
@@ -283,19 +284,19 @@ pub fn explode_with(e: &Shape, value_text: &str, font: Font, density: Option<Den
         }
         Shape::Spline { pts, closed } => {
             // Chords within 0.1 mm of the curve (docs/adr/0149 §5.3); a closed ring does not repeat its first point.
-            let out = spline_outline(pts, *closed);
-            // A closed curve's chords are still an area, as the TypeScript's: a closed line would be
-            // the CAD drawing's (docs/adr/0258 §5), with the web's.
+            // In plan: a curve's Zs through an operation are plan/geometri.md GM-27's.
+            let out = Coords::plane(spline_outline(pts, *closed));
+            // A closed curve's chords stay an area (a closed line is the drawing's other form, docs/adr/0258 §5).
             Cut::Pieces(vec![Entity::new(if *closed {
                 Shape::Polygon {
-                    pts: out.into(),
+                    pts: out,
                     bulges: None,
                     holes: None,
                     parts: None,
                 }
             } else {
                 Shape::Polyline {
-                    pts: out.into(),
+                    pts: out,
                     bulges: None,
                     holes: None,
                     parts: None,
@@ -311,8 +312,9 @@ pub fn explode_with(e: &Shape, value_text: &str, font: Font, density: Option<Den
             if ring {
                 out.pop();
             }
+            // In plan, as a spline's chords.
             Cut::Pieces(vec![Entity::new(Shape::Polyline {
-                pts: out.into(),
+                pts: Coords::plane(out),
                 bulges: None,
                 holes: None,
                 parts: None,
@@ -448,9 +450,10 @@ pub fn explode_with(e: &Shape, value_text: &str, font: Font, density: Option<Den
             let Some(l) = leader::layout_of(e) else {
                 return Cut::Error("Kılavuzun köşesi yok.".into());
             };
+            // A leader's one plane Z is not in the contract yet (plan/geometri.md GM-27): its pieces are in plan.
             let path = |pts: Vec<Vec2>| {
                 Entity::new(Shape::Polyline {
-                    pts: pts.into(),
+                    pts: Coords::plane(pts),
                     bulges: None,
                     holes: None,
                     parts: None,
@@ -564,6 +567,7 @@ pub(crate) static OPS: &[Op] = &[op!(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::coords::Coords;
 
     fn count(e: &Shape, d: Density) -> (usize, bool) {
         match curve_polyline(e, d) {
@@ -582,13 +586,12 @@ mod tests {
         assert_eq!(count(&circle, Density::Count(1)), (3, true));
         assert_eq!(count(&circle, Density::Deviation(DEVIATION)), (71, true));
         let spline = Shape::Spline {
-            pts: vec![
+            pts: Coords::plane(vec![
                 Vec2::new(0.0, 60.0),
                 Vec2::new(5.0, 64.0),
                 Vec2::new(10.0, 60.0),
                 Vec2::new(15.0, 64.0),
-            ]
-            .into(),
+            ]),
             closed: false,
         };
         assert_eq!(count(&spline, Density::Count(10)), (11, false));

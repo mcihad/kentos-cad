@@ -24,6 +24,7 @@
 //! - **Ramps** (docs/adr/8070 §1): each run a sloped slab (the ramp's plane over its band, as thick as the slab it
 //!   arrives at), each landing a flat slab at its height.
 
+use kentos_geometry_core::coords::Coords;
 use std::collections::{BTreeMap, BTreeSet};
 
 use kentos_commands::{BeamRole, Entity, OpeningForm, SlabLayerKind, Vec2, ViewMarkForm};
@@ -940,7 +941,7 @@ fn area_of(ring: &[P]) -> kentos_geometry_core::geom::arrangement::Area {
     }
     kentos_geometry_core::geom::arrangement::Area {
         outer: kentos_geometry_core::geom::arrangement::Ring {
-            pts: pts.into(),
+            pts: Coords::plane(pts),
             bulges: None,
         },
         holes: Vec::new(),

@@ -1,6 +1,7 @@
 //! Separate-process release timings; /usr/bin/time -l measures process peak RSS.
 //! The known rectangular chain has 3n-3 runs and unique length 11n+3 m (n>=2).
 #![allow(clippy::disallowed_methods)]
+use kentos_geometry_core::coords::Coords;
 use kentos_geometry_core::{
     Vec2,
     geom::{
@@ -16,13 +17,12 @@ fn rooms(n: usize, separated: bool) -> Vec<Ring> {
             let x = 500000. + i as f64 * if separated { 10. } else { 4. };
             let y = 4400000.;
             Ring {
-                pts: vec![
+                pts: Coords::plane(vec![
                     Vec2::new(x, y),
                     Vec2::new(x + 4., y),
                     Vec2::new(x + 4., y + 3.),
                     Vec2::new(x, y + 3.),
-                ]
-                .into(),
+                ]),
                 bulges: None,
             }
         })

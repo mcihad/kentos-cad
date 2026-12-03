@@ -27,6 +27,7 @@ use kentos_geometry_core::geom::wall::{self as wall_geom, Justify, Spec};
 use kentos_geometry_core::vec2::Vec2;
 
 use crate::Document;
+use kentos_geometry_core::coords::Coords;
 
 /// The thickness an exterior stone wall keeps in katlar alanı and taban alanı, metres (PAİY 20/8-j, 5/8).
 pub const EXTERIOR_KEPT: f64 = 0.25;
@@ -127,14 +128,14 @@ fn band(pts: &[Vec2], bulges: Option<&[f64]>, closed: bool, left: f64, right: f6
     let (outer, holes) = wall_geom::body(pts, bulges, &spec).ok()?;
     Some(Area {
         outer: Ring {
-            pts: outer.into(),
+            pts: Coords::plane(outer),
             bulges: None,
         },
         holes: holes
             .unwrap_or_default()
             .into_iter()
             .map(|pts| Ring {
-                pts: pts.into(),
+                pts: Coords::plane(pts),
                 bulges: None,
             })
             .collect(),

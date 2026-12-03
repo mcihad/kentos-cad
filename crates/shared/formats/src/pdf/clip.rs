@@ -4,6 +4,7 @@
 //! a filled part is cut exactly by a convex clip (Sutherland–Hodgman), and otherwise by the plane's area overlay. The
 //! points are in the page's device space.
 
+use kentos_geometry_core::coords::Coords;
 use kentos_linalg::pt2::lerp;
 
 /// A clipping path: its rings and its fill rule.
@@ -171,7 +172,7 @@ fn by_overlay(subject: &[[f64; 2]], clip: &Clip) -> Vec<Vec<[f64; 2]>> {
     use kentos_geometry_core::geom::region::intersect_areas;
     use kentos_geometry_core::vec2::Vec2;
     let ring = |pts: &[[f64; 2]]| Ring {
-        pts: pts.iter().map(|p| Vec2::new(p[0], p[1])).collect(),
+        pts: Coords::plane(pts.iter().map(|p| Vec2::new(p[0], p[1])).collect()),
         bulges: None,
     };
     let a = Area {

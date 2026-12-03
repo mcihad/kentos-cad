@@ -19,6 +19,7 @@ use crate::types::{
     ChangeSet, Feedback, OutputDef, OutputKind, ParamDef, ParamKind, Resolved, RunContext,
     RunResult, Tool,
 };
+use kentos_geometry_core::coords::Coords;
 
 pub fn tool() -> Tool {
     Tool {
@@ -123,7 +124,7 @@ fn go(
             p.holes
                 .iter()
                 .map(|h| Ring {
-                    pts: ring(h).into(),
+                    pts: Coords::plane(ring(h)),
                     bulges: None,
                 })
                 .collect()
@@ -133,13 +134,13 @@ fn go(
     let rest: Vec<Part> = found[1..]
         .iter()
         .map(|p| Part {
-            pts: ring(&p.outer).into(),
+            pts: Coords::plane(ring(&p.outer)),
             bulges: None,
             holes: holes(p),
         })
         .collect();
     let shape = Shape::Polygon {
-        pts: ring(&first.outer).into(),
+        pts: Coords::plane(ring(&first.outer)),
         bulges: None,
         holes: holes(first),
         parts: (!rest.is_empty()).then_some(rest),

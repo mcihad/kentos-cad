@@ -3,6 +3,7 @@
 
 use super::areas::part_area;
 use super::{Finding, Objects, Rule, Spot, is_areas, taken, written};
+use crate::coords::Coords;
 use crate::entity::{PointPart, Shape, area_parts, join_parts};
 use crate::geom::arrangement::Area;
 use crate::geom::bulge::bulge_of_sweep;
@@ -60,7 +61,7 @@ fn with_ring(s: &Shape, spot: Spot, pts: Vec<Vec2>, bulges: Vec<f64>) -> Option<
         Shape::Polyline {
             pts: p, bulges: b, ..
         } => {
-            *p = pts.into();
+            *p = Coords::plane(pts);
             *b = bulges;
         }
         Shape::Polygon {
@@ -70,11 +71,11 @@ fn with_ring(s: &Shape, spot: Spot, pts: Vec<Vec2>, bulges: Vec<f64>) -> Option<
             ..
         } => {
             if spot.ring == 0 {
-                *p = pts.into();
+                *p = Coords::plane(pts);
                 *b = bulges;
             } else {
                 let h = holes.as_mut()?.get_mut(spot.ring - 1)?;
-                h.pts = pts.into();
+                h.pts = Coords::plane(pts);
                 h.bulges = bulges;
             }
         }

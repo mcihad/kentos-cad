@@ -7,6 +7,7 @@
 use crate::api::Op;
 use crate::api::json::Json;
 use crate::block::Blocks;
+use crate::coords::Coords;
 use crate::entity::{Entity, Shape, TextPlace, polygon_ring};
 use crate::geom::arrangement::{Area, Ring};
 use crate::geom::region::{inside_area, intersect_areas, net_area, subtract_areas};
@@ -94,7 +95,7 @@ pub fn cut_base(base: &Area, islands: &[Vec<Area>], cutouts: &[Vec<Vec2>]) -> Cu
         }
         let a = Area {
             outer: Ring {
-                pts: c.clone().into(),
+                pts: Coords::plane(c.clone()),
                 bulges: None,
             },
             holes: Vec::new(),

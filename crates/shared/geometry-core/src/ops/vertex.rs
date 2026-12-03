@@ -338,6 +338,7 @@ pub(crate) static OPS: &[Op] = &[
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::coords::Coords;
 
     /// docs/adr/5000: two quarter arcs of the unit circle join into a half (bulge tan 45° = 1); opposite turns and a
     /// straight side do not join.
@@ -356,7 +357,7 @@ mod tests {
         assert_eq!(arc_join(p, v, q, quarter, -quarter, 1.0), ArcJoin::Opposite);
         assert_eq!(arc_join(p, v, q, 0.0, quarter, 1.0), ArcJoin::Straight);
         let shape = Shape::Polyline {
-            pts: vec![p, v, q].into(),
+            pts: Coords::plane(vec![p, v, q]),
             bulges: Some(vec![quarter, quarter]),
             holes: None,
             parts: None,
@@ -370,7 +371,7 @@ mod tests {
         let Shape::Polyline { pts, bulges, .. } = done.shape else {
             panic!("not a polyline");
         };
-        assert_eq!(pts, vec![p, q].into());
+        assert_eq!(pts, Coords::plane(vec![p, q]));
         assert!((bulges.expect("an arc")[0] - 1.0).abs() < 1e-12);
     }
 }

@@ -4,6 +4,7 @@
 //! along one path refuse them.
 
 use kentos_geometry_core::Vec2;
+use kentos_geometry_core::coords::Coords;
 use kentos_geometry_core::entity::{
     Entity, MULTI_PART_REFUSED, Part, PointPart, Shape, area_parts, entity_anchor, entity_bounds,
     entity_length, entity_vertices, is_multi_part,
@@ -24,11 +25,11 @@ fn v(x: f64, y: f64) -> Vec2 {
 /// A road of two strips: (0,0)→(10,0)→(10,5) and, 20 m east, (30,0)→(36,0).
 fn road() -> Shape {
     Shape::Polyline {
-        pts: vec![v(0.0, 0.0), v(10.0, 0.0), v(10.0, 5.0)].into(),
+        pts: Coords::plane(vec![v(0.0, 0.0), v(10.0, 0.0), v(10.0, 5.0)]),
         bulges: None,
         holes: None,
         parts: Some(vec![Part {
-            pts: vec![v(30.0, 0.0), v(36.0, 0.0)].into(),
+            pts: Coords::plane(vec![v(30.0, 0.0), v(36.0, 0.0)]),
             bulges: None,
             holes: None,
         }]),
@@ -69,7 +70,7 @@ fn a_multi_part_object_is_measured_part_by_part() {
         unreachable!()
     };
     let long_second = Shape::Polyline {
-        pts: vec![pts[0], v(2.0, 0.0)].into(),
+        pts: Coords::plane(vec![pts[0], v(2.0, 0.0)]),
         bulges: None,
         holes: None,
         parts,
@@ -283,11 +284,11 @@ fn toplu_alan_takes_a_part_as_a_path_of_its_own() {
     use kentos_geometry_core::ops::polygonize::polygonize;
     // Two strips meeting end to end close nothing, and where they meet is no free end.
     let corner = Shape::Polyline {
-        pts: vec![v(0.0, 0.0), v(10.0, 0.0)].into(),
+        pts: Coords::plane(vec![v(0.0, 0.0), v(10.0, 0.0)]),
         bulges: None,
         holes: None,
         parts: Some(vec![Part {
-            pts: vec![v(10.0, 0.0), v(10.0, 10.0)].into(),
+            pts: Coords::plane(vec![v(10.0, 0.0), v(10.0, 10.0)]),
             bulges: None,
             holes: None,
         }]),

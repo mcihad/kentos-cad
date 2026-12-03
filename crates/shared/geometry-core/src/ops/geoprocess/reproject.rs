@@ -2,9 +2,11 @@
 //! from the system its coordinates are in to the project's, the project's
 //! datum choices taken (`crs::transform_in`); arcs and circles first become
 //! chords within 1 mm of the curve (a projection does not keep a circle a
-//! circle), ellipses and curves enter as their 0.1 mm chords.
+//! circle), ellipses and curves enter as their 0.1 mm chords. The result is in
+//! plan: what a transformation does to Z is plan/geometri.md GM-32's.
 
 use super::{Class, shape_of};
+use crate::coords::Coords;
 use crate::crs::{Choice, System, Unreached, transform_in};
 use crate::entity::Shape;
 use crate::geom::arrangement::{Area, Ring};
@@ -76,7 +78,7 @@ pub fn reproject(s: &Shape, from: &System, to: &System, choices: &[Choice]) -> P
                             .map(&mut *moved)
                             .collect::<Result<Vec<Vec2>, Unreached>>()?;
                         Ok(Ring {
-                            pts: pts.into(),
+                            pts: Coords::plane(pts),
                             bulges: None,
                         })
                     };

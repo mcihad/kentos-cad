@@ -488,6 +488,7 @@ fn first_right(lo: Vec2, hi: Vec2, ux: f64, vr: f64, w: i64) -> i64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use kentos_geometry_core::coords::Coords;
     use kentos_geometry_core::geom::arrangement::Ring;
 
     fn grid(w: u32, h: u32) -> Grid {
@@ -501,13 +502,12 @@ mod tests {
 
     fn square(x0: f64, y0: f64, x1: f64, y1: f64) -> Shape {
         Shape::Polygon {
-            pts: vec![
+            pts: Coords::plane(vec![
                 Vec2::new(x0, y0),
                 Vec2::new(x1, y0),
                 Vec2::new(x1, y1),
                 Vec2::new(x0, y1),
-            ]
-            .into(),
+            ]),
             bulges: None,
             holes: None,
             parts: None,
@@ -576,13 +576,12 @@ mod tests {
         let mut outer = square(1.0, 1.0, 11.0, 11.0);
         if let Shape::Polygon { holes, .. } = &mut outer {
             *holes = Some(vec![Ring {
-                pts: vec![
+                pts: Coords::plane(vec![
                     Vec2::new(4.0, 4.0),
                     Vec2::new(8.0, 4.0),
                     Vec2::new(8.0, 8.0),
                     Vec2::new(4.0, 8.0),
-                ]
-                .into(),
+                ]),
                 bulges: None,
             }]);
         }
@@ -658,7 +657,7 @@ mod tests {
         let g = grid(20, 20);
         // A half disc: the chord from (15, 10) to (5, 10) with bulge 1, centre (10, 10), radius 5, above it.
         let half = Shape::Polygon {
-            pts: vec![Vec2::new(5.0, 10.0), Vec2::new(15.0, 10.0)].into(),
+            pts: Coords::plane(vec![Vec2::new(5.0, 10.0), Vec2::new(15.0, 10.0)]),
             bulges: Some(vec![0.0, 1.0]),
             holes: None,
             parts: None,

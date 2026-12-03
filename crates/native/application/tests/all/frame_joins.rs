@@ -3,6 +3,7 @@
 //! part beyond its edge keeps its height); a column cuts a beam; where two beams cross, the one drawn first holds the
 //! crossing. The volumes are worked by hand from the drawing's numbers.
 use kentos_domain::Document;
+use kentos_geometry_core::coords::Coords;
 use kentos_geometry_core::geom::arrangement::{Area, Ring, Rule};
 use kentos_geometry_core::geom::overlay::overlay;
 use kentos_geometry_core::geom::region::{area_source, intersect_area_sets, net_area};
@@ -49,7 +50,7 @@ fn footprint(m: &Model, i: usize) -> Vec<Area> {
         .map(|r| {
             area_source(&[Area {
                 outer: Ring {
-                    pts: r.clone().into(),
+                    pts: Coords::plane(r.clone()),
                     bulges: None,
                 },
                 holes: Vec::new(),

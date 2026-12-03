@@ -4,9 +4,8 @@ use super::*;
 
 /// `entity` with `shape` as its geometry: the core's answer for it (a moved,
 /// rotated, scaled or mirrored copy of its own shape). Every other field is
-/// kept, as the web's `withGeometry` keeps them; the geometry fields are the
-/// shape's, float64 bit for bit. None when the shape is of another kind: the
-/// core's transforms never change a kind.
+/// kept; the geometry fields are the shape's, float64 bit for bit. None when
+/// the shape is of another kind: the core's transforms never change a kind.
 pub fn with_shape(entity: &Entity, shape: Shape) -> Option<Entity> {
     let mut out = entity.clone();
     match (&mut out, shape) {
@@ -31,7 +30,7 @@ pub fn with_shape(entity: &Entity, shape: Shape) -> Option<Entity> {
                 widths,
             },
         ) => {
-            e.pts = back(pts.into_xy());
+            e.pts = back(pts.into_parts().0);
             e.bulges = bulges;
             // The transforms keep a closed line closed and scale its widths with it (docs/adr/0258).
             e.closed = closed;
@@ -57,7 +56,7 @@ pub fn with_shape(entity: &Entity, shape: Shape) -> Option<Entity> {
                 parts: None,
             },
         ) => {
-            e.pts = back(pts.into_xy());
+            e.pts = back(pts.into_parts().0);
             e.bulges = bulges;
             // A transform moves each vertex and keeps it: the elevations stay
             // with their vertices, the holes' too (docs/adr/0142).
@@ -77,7 +76,7 @@ pub fn with_shape(entity: &Entity, shape: Shape) -> Option<Entity> {
                 parts: Some(parts),
             },
         ) => {
-            e.pts = back(pts.into_xy());
+            e.pts = back(pts.into_parts().0);
             e.bulges = bulges;
             let before = e.holes.take();
             e.holes = holes_back(holes, before.as_deref());
@@ -131,7 +130,7 @@ pub fn with_shape(entity: &Entity, shape: Shape) -> Option<Entity> {
             e.t1 = t1;
         }
         (Entity::Spline(e), Shape::Spline { pts, closed }) => {
-            e.pts = back(pts.into_xy());
+            e.pts = back(pts.into_parts().0);
             e.closed = closed;
         }
         (
@@ -149,12 +148,12 @@ pub fn with_shape(entity: &Entity, shape: Shape) -> Option<Entity> {
             },
         ) => {
             e.degree = degree as u32;
-            e.ctrl = back(ctrl.into_xy());
+            e.ctrl = back(ctrl.into_parts().0);
             e.knots = knots;
             e.weights = weights;
             e.closed = closed;
             e.periodic = periodic;
-            e.fit = fit.map(|f| back(f.into_xy()));
+            e.fit = fit.map(|f| back(f.into_parts().0));
             e.fit_tolerance = fit_tolerance;
             e.tangents = tangents.map(|[a, b]| [a.map(p), b.map(p)]);
         }

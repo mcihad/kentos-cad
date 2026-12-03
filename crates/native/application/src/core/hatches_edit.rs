@@ -323,7 +323,7 @@ fn recreated(loops: &[HatchLoop], form: BoundaryForm, layer: &str) -> (Vec<Entit
                     }) => Entity::Nurbs(NurbsEntity {
                         base: base_on(layer),
                         degree: degree as u32,
-                        ctrl: ctrl.into_iter().map(wire).collect(),
+                        ctrl: ctrl.iter().copied().map(wire).collect(),
                         knots,
                         weights,
                         closed: true,

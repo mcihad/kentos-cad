@@ -14,6 +14,7 @@ use kentos_geometry_core::geom::intersect::intersect_edges;
 use kentos_geometry_core::geom::region::ring_area;
 
 use crate::building::{Building, Opening, Shape, View, flat_rings};
+use kentos_geometry_core::coords::Coords;
 
 /// What keeps `shape` from being a closed solid, in words; empty when it is one.
 pub fn faults(shape: &Shape) -> Vec<String> {
@@ -70,7 +71,7 @@ fn prism(rings: &[Vec<[f64; 2]>], bulges: &[Vec<f64>], bottom: f64, top: f64) ->
         let pts: Vec<P> = r.iter().map(|p| P::new(p[0], p[1])).collect();
         let b = bulges.get(i).cloned().unwrap_or_default();
         let ring = Ring {
-            pts: pts.clone().into(),
+            pts: Coords::plane(pts.clone()),
             bulges: Some(b.clone()),
         };
         if ring_area(&ring).abs() <= 1e-12 {

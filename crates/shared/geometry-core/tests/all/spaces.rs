@@ -3,6 +3,7 @@
 //! perimeters. Rings are compared as their vertices without collinear ones, in any order.
 
 use kentos_geometry_core::api::json::{Flat, Json};
+use kentos_geometry_core::coords::Coords;
 use kentos_geometry_core::geom::arrangement::Ring;
 use kentos_geometry_core::geom::space::{self, Method};
 use kentos_geometry_core::geom::wall::Spec;
@@ -134,7 +135,7 @@ fn a_void_is_crossed_inside_its_parts() {
     use kentos_geometry_core::entity::Shape;
     use kentos_geometry_core::geom::arrangement::Area;
     let ring = |pts: &[(f64, f64)]| Ring {
-        pts: pts.iter().map(|&(x, y)| Vec2::new(x, y)).collect(),
+        pts: Coords::plane(pts.iter().map(|&(x, y)| Vec2::new(x, y)).collect()),
         bulges: None,
     };
     let lines = |shapes: Vec<Shape>| -> Vec<(Vec2, Vec2)> {
@@ -207,7 +208,7 @@ fn a_tagged_space_is_drawn_without_its_label() {
     use kentos_geometry_core::geom::arrangement::Area;
     use kentos_geometry_core::store::Store;
     let ring = |pts: &[(f64, f64)]| Ring {
-        pts: pts.iter().map(|&(x, y)| Vec2::new(x, y)).collect(),
+        pts: Coords::plane(pts.iter().map(|&(x, y)| Vec2::new(x, y)).collect()),
         bulges: None,
     };
     let room = Area {
@@ -248,7 +249,7 @@ fn a_filled_space_is_drawn_solid_under_its_rings() {
     use kentos_geometry_core::geom::arrangement::Area;
     use kentos_geometry_core::store::Store;
     let ring = |pts: &[(f64, f64)]| Ring {
-        pts: pts.iter().map(|&(x, y)| Vec2::new(x, y)).collect(),
+        pts: Coords::plane(pts.iter().map(|&(x, y)| Vec2::new(x, y)).collect()),
         bulges: None,
     };
     let room = Area {

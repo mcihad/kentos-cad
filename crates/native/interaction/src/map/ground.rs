@@ -155,6 +155,7 @@ pub fn lines(settings: &ProjectSettings, rings: &[Ring], closed: bool, f: &Forma
 mod tests {
     use super::*;
     use crate::Vec2;
+    use kentos_geometry_core::coords::Coords;
 
     fn settings(json: &str) -> ProjectSettings {
         serde_json::from_str(json).expect("settings")
@@ -162,13 +163,12 @@ mod tests {
 
     fn square(o: Vec2, side: f64) -> Ring {
         Ring {
-            pts: vec![
+            pts: Coords::plane(vec![
                 o,
                 Vec2::new(o.x + side, o.y),
                 Vec2::new(o.x + side, o.y + side),
                 Vec2::new(o.x, o.y + side),
-            ]
-            .into(),
+            ]),
             bulges: None,
         }
     }

@@ -5,6 +5,7 @@
 //! platforms by the processing tests; the core's own rules by
 //! `store::proximity`'s and `ops::proximity`'s unit tests.
 
+use kentos_geometry_core::coords::Coords;
 use kentos_geometry_core::entity::Shape;
 use kentos_geometry_core::store::Store;
 use kentos_geometry_core::store::proximity::{Measure, NEAREST_STRIDE, NEIGHBOR_STRIDE};
@@ -49,7 +50,7 @@ pub fn scene() -> Scene {
     // Put at once, as a run's store is (`put_many` builds the index).
     let mut items: Vec<(f64, &str, bool, Shape)> = Vec::new();
     let polygon = |pts: Vec<Vec2>| Shape::Polygon {
-        pts: pts.into(),
+        pts: Coords::plane(pts),
         bulges: None,
         holes: None,
         parts: None,

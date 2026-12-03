@@ -5,6 +5,7 @@
 
 use crate::Vec2;
 use crate::block::{Piece, PieceStroke};
+use crate::coords::Coords;
 use crate::entity::Shape;
 use crate::geom::arch::{LABEL_MM, Level};
 use crate::text::TextAlign;
@@ -93,7 +94,7 @@ pub fn band(pts: &[Vec2], spec: &BeamSpec) -> Vec<Vec2> {
 /// Its band as one shape: a closed outline.
 pub fn outline(pts: &[Vec2], spec: &BeamSpec) -> Shape {
     Shape::Polygon {
-        pts: band(pts, spec).into(),
+        pts: Coords::plane(band(pts, spec)),
         bulges: None,
         holes: None,
         parts: None,
@@ -126,7 +127,7 @@ pub(crate) fn pieces_at(pts: &[Vec2], spec: &BeamSpec, scale: f64, level: Level)
         return Vec::new();
     }
     let mut outline = piece(Shape::Polyline {
-        pts: ring.into(),
+        pts: Coords::plane(ring),
         bulges: None,
         holes: None,
         parts: None,

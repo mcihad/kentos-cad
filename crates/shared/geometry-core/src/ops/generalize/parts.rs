@@ -4,6 +4,7 @@
 //! unchanged, elevations too.
 
 use super::Track;
+use crate::coords::Coords;
 use crate::geom::arrangement::Ring;
 use crate::geom::region::ring_area;
 
@@ -29,7 +30,7 @@ pub struct Kept {
 /// A ring's area, unsigned (its arcs exact).
 pub fn track_area(t: &Track) -> f64 {
     ring_area(&Ring {
-        pts: t.pts.clone().into(),
+        pts: Coords::plane(t.pts.clone()),
         bulges: t.bulges.iter().any(|&b| b != 0.0).then(|| t.bulges.clone()),
     })
     .abs()

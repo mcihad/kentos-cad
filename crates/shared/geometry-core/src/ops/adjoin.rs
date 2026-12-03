@@ -7,6 +7,7 @@
 
 use crate::api::Op;
 use crate::api::json::{ToJson, field};
+use crate::coords::Coords;
 use crate::entity::{Entity, Shape, area_parts};
 use crate::geom::arrangement::{Area, Ring, Source, TOL, edge_box};
 use crate::geom::bulge::{bulge_of_sweep, bulge_path_edges};
@@ -265,7 +266,7 @@ fn ring_with(ring: &Ring, extra: &[Vec2]) -> (Ring, usize) {
     let (path, added) = with_corners(&path, extra);
     let straight = ring.bulges.is_none() && path.bulges.iter().all(|&b| b == 0.0);
     let ring = Ring {
-        pts: path.pts.into(),
+        pts: Coords::plane(path.pts),
         bulges: (!straight).then_some(path.bulges),
     };
     (ring, added)
@@ -369,19 +370,19 @@ pub(crate) static OPS: &[Op] = &[
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::coords::Coords;
     use crate::entity::Shape;
     use crate::geom::arrangement::Ring;
 
     fn square(x: f64, y: f64, w: f64) -> Area {
         Area {
             outer: Ring {
-                pts: vec![
+                pts: Coords::plane(vec![
                     Vec2::new(x, y),
                     Vec2::new(x + w, y),
                     Vec2::new(x + w, y + w),
                     Vec2::new(x, y + w),
-                ]
-                .into(),
+                ]),
                 bulges: None,
             },
             holes: Vec::new(),
@@ -428,7 +429,7 @@ mod tests {
 
     fn polygon(pts: &[(f64, f64)]) -> Shape {
         Shape::Polygon {
-            pts: pts.iter().map(|&(x, y)| Vec2::new(x, y)).collect(),
+            pts: Coords::plane(pts.iter().map(|&(x, y)| Vec2::new(x, y)).collect()),
             bulges: None,
             holes: None,
             parts: None,
@@ -487,7 +488,7 @@ mod tests {
         // (10, 10) round to (0, 10) (bulge 1); the new area's corner (5, 15)
         // lies half way along it.
         let half = neighbour(Shape::Polygon {
-            pts: vec![Vec2::new(0.0, 10.0), Vec2::new(10.0, 10.0)].into(),
+            pts: Coords::plane(vec![Vec2::new(0.0, 10.0), Vec2::new(10.0, 10.0)]),
             bulges: Some(vec![0.0, 1.0]),
             holes: None,
             parts: None,
@@ -495,12 +496,11 @@ mod tests {
         let top = Vec2::new(5.0, 15.0);
         let spike = Area {
             outer: Ring {
-                pts: vec![
+                pts: Coords::plane(vec![
                     Vec2::new(4.0, 20.0),
                     Vec2::new(5.0, 15.0),
                     Vec2::new(6.0, 20.0),
-                ]
-                .into(),
+                ]),
                 bulges: None,
             },
             holes: Vec::new(),

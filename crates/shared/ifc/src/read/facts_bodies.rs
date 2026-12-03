@@ -9,6 +9,7 @@
 //! What is a finding is the rule's (`dijital_proje.form`): two spaces overlap here when their footprints share more
 //! than the geometry core's overlay gives as zero.
 
+use kentos_geometry_core::coords::Coords;
 use std::collections::{BTreeMap, HashMap};
 
 use kentos_geometry_core::Vec2;
@@ -190,12 +191,11 @@ fn footprint(b: &Body, lowest: f64) -> Vec<Area> {
                 return None;
             }
             let ring = Ring {
-                pts: vec![
+                pts: Coords::plane(vec![
                     Vec2::new(a[0], a[1]),
                     Vec2::new(c[0], c[1]),
                     Vec2::new(d[0], d[1]),
-                ]
-                .into(),
+                ]),
                 bulges: None,
             };
             Some(Area {

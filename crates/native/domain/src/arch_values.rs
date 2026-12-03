@@ -25,6 +25,7 @@ use kentos_geometry_core::geom::bulge::{bulge_at, bulge_path_length, segment_mid
 
 use crate::document::Document;
 use crate::text_fields::number_text;
+use kentos_geometry_core::coords::Coords;
 
 /// What a curtain wall is called in a schedule: its type without a style, its form among the doors and windows
 /// (docs/adr/8070 §9).
@@ -62,7 +63,7 @@ fn core(p: &[Vec2]) -> Vec<CoreVec2> {
 /// The core's areas of a space's parts.
 pub fn core_areas(parts: &[SpacePart]) -> Vec<Area> {
     let ring = |r: &kentos_contracts::SpaceRing| Ring {
-        pts: core(&r.pts).into(),
+        pts: Coords::plane(core(&r.pts)),
         bulges: r.bulges.clone(),
     };
     parts

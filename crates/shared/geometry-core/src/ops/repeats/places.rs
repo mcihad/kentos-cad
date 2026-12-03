@@ -99,6 +99,7 @@ pub fn map_place(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::coords::Coords;
     use crate::entity::Entity;
     use crate::ops::subref;
     use crate::ops::transform::transform_shape;
@@ -133,7 +134,7 @@ mod tests {
     }
     fn path() -> Shape {
         Shape::Polyline {
-            pts: vec![v(0., 0.), v(4., 0.), v(0., 4.)].into(),
+            pts: Coords::plane(vec![v(0., 0.), v(4., 0.), v(0., 4.)]),
             bulges: Some(vec![0.25, 0., 0.25]),
             widths: Some(vec![[0.1, 0.2], [0.3, 0.4], [0.5, 0.6]]),
             closed: true,
@@ -173,7 +174,7 @@ mod tests {
             ws[2] = [0.; 2];
         }
         Shape::Polyline {
-            pts: indices.iter().map(|i| pts[*i]).collect(),
+            pts: Coords::plane(indices.iter().map(|i| pts[*i]).collect()),
             bulges: Some(bs),
             widths: Some(ws),
             closed,
@@ -260,15 +261,14 @@ mod tests {
     #[test]
     fn complete_correspondence_disambiguates_crossing_and_refuses_repeated_traversal() {
         let a = Shape::Polyline {
-            pts: vec![
+            pts: Coords::plane(vec![
                 v(0., 0.),
                 v(2., 0.),
                 v(2., 1.),
                 v(0., 0.),
                 v(0., 3.),
                 v(-1., 3.),
-            ]
-            .into(),
+            ]),
             bulges: None,
             widths: None,
             closed: true,
@@ -278,15 +278,14 @@ mod tests {
         // A repeated vertex alone is not ambiguous: its surrounding full traversal differs.
         assert_eq!(mapped(&a, &a, vertex(3)), PlaceMatch::At(vertex(3)));
         let b = Shape::Polyline {
-            pts: vec![
+            pts: Coords::plane(vec![
                 v(0., 0.),
                 v(2., 0.),
                 v(0., 3.),
                 v(0., 0.),
                 v(2., 0.),
                 v(0., 3.),
-            ]
-            .into(),
+            ]),
             bulges: None,
             widths: None,
             closed: true,

@@ -321,10 +321,11 @@ pub fn vertices_beyond(then: &Shape, now: &Shape, limit: f64) -> Option<usize> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::coords::Coords;
 
     fn poly(pts: &[(f64, f64)], bulges: Option<Vec<f64>>, closed: bool) -> Shape {
         Shape::Polyline {
-            pts: pts.iter().map(|&(x, y)| Vec2::new(x, y)).collect(),
+            pts: Coords::plane(pts.iter().map(|&(x, y)| Vec2::new(x, y)).collect()),
             bulges,
             holes: None,
             parts: None,

@@ -106,6 +106,7 @@ pub(crate) static OPS: &[Op] = &[
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::coords::Coords;
     use crate::entity::{Part, entity_area, entity_length};
     use crate::ops::grips::{entity_grips, hole_grip, mid_grip_segment, move_grip};
     use crate::vec2::Vec2;
@@ -121,7 +122,7 @@ mod tests {
 
     fn line(pts: &[(f64, f64)]) -> Shape {
         Shape::Polyline {
-            pts: pts.iter().map(|&(x, y)| Vec2::new(x, y)).collect(),
+            pts: Coords::plane(pts.iter().map(|&(x, y)| Vec2::new(x, y)).collect()),
             bulges: None,
             holes: None,
             parts: None,
@@ -164,17 +165,19 @@ mod tests {
     /// A 10 m square with a 2 m hole, and a 4 m square part 20 m east.
     fn two() -> Shape {
         Shape::Polygon {
-            pts: square(0.0, 10.0).into(),
+            pts: Coords::plane(square(0.0, 10.0)),
             bulges: None,
             holes: Some(vec![crate::geom::arrangement::Ring {
-                pts: square(4.0, 2.0)
-                    .iter()
-                    .map(|p| Vec2::new(p.x, p.y + 4.0))
-                    .collect(),
+                pts: Coords::plane(
+                    square(4.0, 2.0)
+                        .iter()
+                        .map(|p| Vec2::new(p.x, p.y + 4.0))
+                        .collect(),
+                ),
                 bulges: None,
             }]),
             parts: Some(vec![Part {
-                pts: square(20.0, 4.0).into(),
+                pts: Coords::plane(square(20.0, 4.0)),
                 bulges: None,
                 holes: None,
             }]),
@@ -380,13 +383,12 @@ mod tests {
         ));
         // A band across both parts meets each: the set is taken whole.
         let band = crate::ops::areas::area_of_entity(&Shape::Polygon {
-            pts: vec![
+            pts: Coords::plane(vec![
                 Vec2::new(-1.0, 1.0),
                 Vec2::new(30.0, 1.0),
                 Vec2::new(30.0, 3.0),
                 Vec2::new(-1.0, 3.0),
-            ]
-            .into(),
+            ]),
             bulges: None,
             holes: None,
             parts: None,
@@ -409,13 +411,12 @@ mod tests {
         use crate::geom::region::{intersect_area_sets, net_area, union_areas};
         let a = areas_of_entity(&two());
         let band = crate::ops::areas::area_of_entity(&Shape::Polygon {
-            pts: vec![
+            pts: Coords::plane(vec![
                 Vec2::new(-3.0, 3.5),
                 Vec2::new(27.0, 1.25),
                 Vec2::new(27.5, 5.75),
                 Vec2::new(-2.5, 7.0),
-            ]
-            .into(),
+            ]),
             bulges: Some(vec![0.0, 0.0, 0.2, 0.0]),
             holes: None,
             parts: None,

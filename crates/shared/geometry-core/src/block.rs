@@ -40,6 +40,7 @@ use std::sync::{Arc, Mutex};
 
 use crate::api::json::Json;
 use crate::block_dynamic::Dynamic;
+use crate::coords::Coords;
 use crate::entity::{Attrs, Entity, Places, Shape, entity_bounds_in};
 use crate::geom::affine::{Affine, apply, compose, translation};
 use crate::geometry::{Bounds, empty_bounds, extend_bounds};
@@ -1029,7 +1030,7 @@ fn exact_path(e: &Entity, m: &Affine) -> Option<Shape> {
             crate::geom::affine_path::arcs_as_nurbs(m, pts, bulges.as_deref().unwrap_or(&[]))?;
         return Some(Shape::Nurbs {
             degree: 2,
-            ctrl: ctrl.into(),
+            ctrl: Coords::plane(ctrl),
             knots,
             weights: Some(weights),
             closed: false,
@@ -1044,7 +1045,7 @@ fn exact_path(e: &Entity, m: &Affine) -> Option<Shape> {
     }
     let widths = crate::geom::affine_path::exact_widths(m, pts, widths.as_deref()?, *closed)?;
     Some(Shape::Polyline {
-        pts: pts.iter().map(|p| apply(m, *p)).collect(),
+        pts: Coords::plane(pts.iter().map(|p| apply(m, *p)).collect()),
         bulges: bulges.clone(),
         holes: None,
         parts: None,

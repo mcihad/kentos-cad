@@ -2,6 +2,7 @@
 //! (each copy's vertex the distance from the curve, within the chords' tolerance and the mitres'), an area's hole
 //! going the other way, a ring turning over refused as a collapse, a copy crossing itself counted.
 
+use kentos_geometry_core::coords::Coords;
 use kentos_geometry_core::entity::Shape;
 use kentos_geometry_core::geom::curve_outline::{CURVE_TOL, spline_outline};
 use kentos_geometry_core::ops::curve_cuts::Geometry;
@@ -33,7 +34,7 @@ fn distance_to(p: Vec2, curve: &[Vec2]) -> f64 {
 fn a_fit_point_curve_is_offset_by_its_chords_within_the_tolerance() {
     let pts = vec![v(0.0, 0.0), v(10.0, 4.0), v(20.0, 0.0), v(30.0, 5.0)];
     let curve = Shape::Spline {
-        pts: pts.clone().into(),
+        pts: Coords::plane(pts.clone()),
         closed: false,
     };
     let (g, note) = offset_noted(&curve, 2.0, v(10.0, 10.0));
@@ -59,10 +60,10 @@ fn a_fit_point_curve_is_offset_by_its_chords_within_the_tolerance() {
 #[test]
 fn an_area_s_hole_goes_the_other_way() {
     let area = Shape::Polygon {
-        pts: vec![v(0.0, 0.0), v(20.0, 0.0), v(20.0, 20.0), v(0.0, 20.0)].into(),
+        pts: Coords::plane(vec![v(0.0, 0.0), v(20.0, 0.0), v(20.0, 20.0), v(0.0, 20.0)]),
         bulges: None,
         holes: Some(vec![kentos_geometry_core::geom::arrangement::Ring {
-            pts: vec![v(6.0, 6.0), v(6.0, 14.0), v(14.0, 14.0), v(14.0, 6.0)].into(),
+            pts: Coords::plane(vec![v(6.0, 6.0), v(6.0, 14.0), v(14.0, 14.0), v(14.0, 6.0)]),
             bulges: None,
         }]),
         parts: None,
@@ -81,11 +82,11 @@ fn an_area_s_hole_goes_the_other_way() {
     };
     assert_eq!(
         pts,
-        vec![v(2.0, 2.0), v(18.0, 2.0), v(18.0, 18.0), v(2.0, 18.0)].into()
+        Coords::plane(vec![v(2.0, 2.0), v(18.0, 2.0), v(18.0, 18.0), v(2.0, 18.0)])
     );
     assert_eq!(
         holes[0].pts,
-        vec![v(4.0, 4.0), v(4.0, 16.0), v(16.0, 16.0), v(16.0, 4.0)].into()
+        Coords::plane(vec![v(4.0, 4.0), v(4.0, 16.0), v(16.0, 16.0), v(16.0, 4.0)])
     );
     assert_eq!(note.approximate, None);
     // Inward past what the hole leaves: refused as the area closing up.
@@ -98,7 +99,7 @@ fn an_area_s_hole_goes_the_other_way() {
 #[test]
 fn a_square_offset_inward_past_its_middle_collapses() {
     let square = Shape::Polygon {
-        pts: vec![v(0.0, 0.0), v(8.0, 0.0), v(8.0, 8.0), v(0.0, 8.0)].into(),
+        pts: Coords::plane(vec![v(0.0, 0.0), v(8.0, 0.0), v(8.0, 8.0), v(0.0, 8.0)]),
         bulges: None,
         holes: None,
         parts: None,
@@ -112,7 +113,7 @@ fn a_square_offset_inward_past_its_middle_collapses() {
 #[test]
 fn a_copy_crossing_itself_is_counted() {
     let path = Shape::Polyline {
-        pts: vec![
+        pts: Coords::plane(vec![
             v(0.0, 0.0),
             v(10.0, 0.0),
             v(10.0, 4.0),
@@ -120,8 +121,7 @@ fn a_copy_crossing_itself_is_counted() {
             v(6.0, 1.0),
             v(3.0, 1.0),
             v(3.0, 6.0),
-        ]
-        .into(),
+        ]),
         bulges: None,
         holes: None,
         parts: None,

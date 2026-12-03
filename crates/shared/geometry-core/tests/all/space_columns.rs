@@ -1,4 +1,5 @@
 //! Column deductions are physical analytic area differences, not display fills.
+use kentos_geometry_core::coords::Coords;
 use kentos_geometry_core::geom::{
     arch::{ColumnSpec, column_area},
     arrangement::{Area, Ring},
@@ -9,13 +10,12 @@ use kentos_geometry_core::vec2::Vec2;
 fn room(x: f64, y: f64) -> Area {
     Area {
         outer: Ring {
-            pts: vec![
+            pts: Coords::plane(vec![
                 Vec2::new(x, y),
                 Vec2::new(x + 10., y),
                 Vec2::new(x + 10., y + 8.),
                 Vec2::new(x, y + 8.),
-            ]
-            .into(),
+            ]),
             bulges: None,
         },
         holes: vec![],

@@ -908,6 +908,7 @@ pub fn escape(doc: &Document) -> Escape {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use kentos_geometry_core::coords::Coords;
 
     fn square(x0: f64, y0: f64, x1: f64, y1: f64) -> Room {
         let rings = vec![vec![
@@ -918,7 +919,7 @@ mod tests {
         ]];
         let areas = vec![Area {
             outer: kentos_geometry_core::geom::arrangement::Ring {
-                pts: rings[0].clone().into(),
+                pts: Coords::plane(rings[0].clone()),
                 bulges: None,
             },
             holes: Vec::new(),
@@ -968,7 +969,7 @@ mod tests {
             V::new(0.0, 4.0),
         ];
         let mut r = square(0.0, 0.0, 1.0, 1.0);
-        r.areas[0].outer.pts = pts.clone().into();
+        r.areas[0].outer.pts = Coords::plane(pts.clone());
         r.rings = vec![pts];
         let (_, inner) = r.corners();
         assert_eq!(inner.len(), 1);

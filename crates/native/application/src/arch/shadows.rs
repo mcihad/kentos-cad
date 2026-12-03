@@ -33,6 +33,7 @@ use kentos_geometry_core::vec2::Vec2 as P;
 
 use crate::checks::{self, Stop, error};
 use crate::{ExecutionContext, codes, create, delete};
+use kentos_geometry_core::coords::Coords;
 
 /// The attribute the shadows carry: what a new drawing takes away.
 pub const MARK_ATTR: &str = SHADOW_MARK_ATTR;
@@ -134,7 +135,7 @@ pub fn sun_at(place: &Place, day: u32, hours: f64) -> (Sun, [f64; 3]) {
 fn area(pts: Vec<P>) -> Area {
     Area {
         outer: Ring {
-            pts: pts.into(),
+            pts: Coords::plane(pts),
             bulges: None,
         },
         holes: Vec::new(),
@@ -273,7 +274,7 @@ fn covered(model: &crate::sections::Model, ground: Vec<Area>) -> Vec<Area> {
                 })
             })
         })
-        .map(|h| area(h.pts.clone().into_xy()))
+        .map(|h| area(h.pts.to_vec()))
         .collect();
     if filled.is_empty() {
         return ground;

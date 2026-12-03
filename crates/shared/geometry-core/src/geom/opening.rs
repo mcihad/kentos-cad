@@ -12,6 +12,7 @@
 //! is not leaves its wall whole and draws its outline dashed ([`pieces`]).
 
 use crate::api::json::{FromJson, Json, ToJson, field};
+use crate::coords::Coords;
 use crate::entity::Shape;
 use crate::geom::wall::{self, Spec as WallSpec, path_shape};
 use crate::ops::edges::edge_length;
@@ -716,7 +717,7 @@ fn line(a: Vec2, b: Vec2) -> Shape {
 
 fn closed_ring(pts: Vec<Vec2>) -> Shape {
     Shape::Polyline {
-        pts: pts.into(),
+        pts: Coords::plane(pts),
         bulges: None,
         holes: None,
         parts: None,
@@ -1661,7 +1662,7 @@ fn arc_pocket_leaves(p: &Parts, spec: &Spec, c: Vec2, t: f64) -> Vec<Shape> {
     let band = |a: f64, z: f64| {
         let q = kentos_num::tan((z - a) / 4.0);
         Shape::Polyline {
-            pts: vec![at(r1, a), at(r1, z), at(r2, z), at(r2, a)].into(),
+            pts: Coords::plane(vec![at(r1, a), at(r1, z), at(r2, z), at(r2, a)]),
             bulges: Some(vec![q, 0.0, -q, 0.0]),
             holes: None,
             parts: None,

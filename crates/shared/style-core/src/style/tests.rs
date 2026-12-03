@@ -3,6 +3,7 @@
 //! dimension hairlines). The frozen answers of random symbols and layers
 //! are held in `tests/style.rs` (fixtures/style/v1/cases.json).
 
+use kentos_geometry_core::coords::Coords;
 use std::collections::HashMap;
 
 use kentos_geometry_core::Vec2;
@@ -800,7 +801,7 @@ fn a_pattern_runs_on_along_a_path_past_its_vertices() {
     );
     let path = |closed: bool| Obj {
         shape: Shape::Polyline {
-            pts: vec![v(0.0, 0.0), v(3.0, 4.0), v(3.0, 10.0)].into(),
+            pts: Coords::plane(vec![v(0.0, 0.0), v(3.0, 4.0), v(3.0, 10.0)]),
             bulges: None,
             holes: None,
             parts: None,

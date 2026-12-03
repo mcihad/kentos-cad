@@ -11,6 +11,7 @@
 //! cells; a 4096² surface's points; a capture and a closing on an 8192²
 //! scanned sheet; 10 000 curves given their elevations.
 
+use kentos_geometry_core::coords::Coords;
 use std::time::Instant;
 
 use kentos_contracts::RasterSample;
@@ -163,13 +164,12 @@ fn parcels() -> Vec<Shape> {
                 Y1 - 8192.0 + f64::from(j) * 81.92 + 3.0,
             );
             out.push(Shape::Polygon {
-                pts: vec![
+                pts: Coords::plane(vec![
                     Vec2::new(x0, y0),
                     Vec2::new(x0 + 70.0, y0 + 5.0),
                     Vec2::new(x0 + 75.0, y0 + 72.0),
                     Vec2::new(x0 - 2.0, y0 + 66.0),
-                ]
-                .into(),
+                ]),
                 bulges: None,
                 holes: None,
                 parts: None,
@@ -332,15 +332,17 @@ fn vector_timing() {
         .map(|k| {
             let base = f64::from(k) * 2.0;
             Shape::Polyline {
-                pts: (0..60)
-                    .map(|q| {
-                        let x = f64::from(q) * 50.0;
-                        Vec2::new(
-                            X0 + x,
-                            Y1 + base + 0.6 * kentos_num::sin(x / 300.0 + f64::from(k) * 0.01),
-                        )
-                    })
-                    .collect(),
+                pts: Coords::plane(
+                    (0..60)
+                        .map(|q| {
+                            let x = f64::from(q) * 50.0;
+                            Vec2::new(
+                                X0 + x,
+                                Y1 + base + 0.6 * kentos_num::sin(x / 300.0 + f64::from(k) * 0.01),
+                            )
+                        })
+                        .collect(),
+                ),
                 bulges: None,
                 holes: None,
                 parts: None,

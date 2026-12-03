@@ -14,6 +14,7 @@
 //! grid sparse) for the web's measurement (`scripts/perf/raster.mjs --only
 //! multidim`).
 
+use kentos_geometry_core::coords::Coords;
 use std::time::Instant;
 
 use kentos_contracts::{RasterSample, RasterStretch, RasterStyle};
@@ -393,7 +394,10 @@ fn multidim_timing() {
         .map(|k| {
             let y = 4_420_300.0 + 600.0 * f64::from(k);
             Shape::Polyline {
-                pts: vec![Vec2::new(500_100.0, y), Vec2::new(506_900.0, y + 80.0)].into(),
+                pts: Coords::plane(vec![
+                    Vec2::new(500_100.0, y),
+                    Vec2::new(506_900.0, y + 80.0),
+                ]),
                 bulges: None,
                 holes: None,
                 parts: None,

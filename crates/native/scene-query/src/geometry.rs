@@ -1120,11 +1120,19 @@ fn back(pts: Vec<Vec2>) -> Vec<Point> {
     pts.into_iter().map(p).collect()
 }
 
-/// A ring back with the Zs its operation gave its vertices (docs/adr/9407 §3); none for an XY one.
+/// A path's places and the Zs its operation gave its vertices (docs/adr/9407 §3), as the contract writes them; none for
+/// an XY one.
+fn written(pts: kentos_geometry_core::coords::Coords) -> (Vec<Point>, Option<Vec<Option<f64>>>) {
+    let (xy, zs) = pts.into_written();
+    (back(xy), zs)
+}
+
+/// A ring back with the Zs its operation gave its vertices.
 fn ring_back(r: Ring) -> RingGeometry {
+    let (pts, zs) = written(r.pts);
     RingGeometry {
-        zs: r.pts.zs(),
-        pts: back(r.pts.into_xy()),
+        zs,
+        pts,
         bulges: r.bulges,
     }
 }
@@ -1159,7 +1167,7 @@ fn parts_back(parts: Option<Vec<Part>>, before: Option<&[AreaPart]>) -> Option<V
             .enumerate()
             .map(|(i, p)| {
                 let was = before.and_then(|b| b.get(i));
-                let pts = back(p.pts.into_xy());
+                let pts = back(p.pts.into_parts().0);
                 let same = was.filter(|w| w.pts.len() == pts.len());
                 AreaPart {
                     zs: same.and_then(|w| w.zs.clone()),
@@ -1178,12 +1186,15 @@ fn parts_back(parts: Option<Vec<Part>>, before: Option<&[AreaPart]>) -> Option<V
 fn parts_with_z(parts: Option<Vec<Part>>) -> Option<Vec<AreaPart>> {
     parts.map(|ps| {
         ps.into_iter()
-            .map(|p| AreaPart {
-                zs: p.pts.zs(),
-                ms: None,
-                holes: p.holes.map(|hs| hs.into_iter().map(ring_back).collect()),
-                pts: back(p.pts.into_xy()),
-                bulges: p.bulges,
+            .map(|p| {
+                let (pts, zs) = written(p.pts);
+                AreaPart {
+                    zs,
+                    ms: None,
+                    holes: p.holes.map(|hs| hs.into_iter().map(ring_back).collect()),
+                    pts,
+                    bulges: p.bulges,
+                }
             })
             .collect()
     })
@@ -1311,34 +1322,40 @@ pub fn edit_geometry(shape: Shape) -> Option<EntityGeometry> {
             closed,
             widths,
             ..
-        } => EntityGeometry::Polyline {
-            zs: pts.zs(),
-            pts: back(pts.into_xy()),
-            bulges,
-            ms: None,
-            parts: parts_with_z(parts).map(|ps| {
-                ps.into_iter()
-                    .map(|mut q| {
-                        q.holes = None;
-                        q
-                    })
-                    .collect()
-            }),
-            closed,
-            widths,
-        },
+        } => {
+            let (pts, zs) = written(pts);
+            EntityGeometry::Polyline {
+                zs,
+                pts,
+                bulges,
+                ms: None,
+                parts: parts_with_z(parts).map(|ps| {
+                    ps.into_iter()
+                        .map(|mut q| {
+                            q.holes = None;
+                            q
+                        })
+                        .collect()
+                }),
+                closed,
+                widths,
+            }
+        }
         Shape::Polygon {
             pts,
             bulges,
             holes,
             parts,
-        } => EntityGeometry::Polygon {
-            zs: pts.zs(),
-            pts: back(pts.into_xy()),
-            bulges,
-            holes: holes.map(|hs| hs.into_iter().map(ring_back).collect()),
-            parts: parts_with_z(parts),
-        },
+        } => {
+            let (pts, zs) = written(pts);
+            EntityGeometry::Polygon {
+                zs,
+                pts,
+                bulges,
+                holes: holes.map(|hs| hs.into_iter().map(ring_back).collect()),
+                parts: parts_with_z(parts),
+            }
+        }
         Shape::Circle { c, r } => EntityGeometry::Circle { c: p(c), r },
         Shape::Arc { c, r, a0, a1 } => EntityGeometry::Arc { c: p(c), r, a0, a1 },
         Shape::Ellipse {
@@ -1354,8 +1371,9 @@ pub fn edit_geometry(shape: Shape) -> Option<EntityGeometry> {
             t0,
             t1,
         },
+        // A spline's and a NURBS curve's Zs are not in the contract yet (plan/geometri.md GM-27).
         Shape::Spline { pts, closed } => EntityGeometry::Spline {
-            pts: back(pts.into_xy()),
+            pts: back(pts.into_parts().0),
             closed,
         },
         Shape::Nurbs {
@@ -1370,12 +1388,12 @@ pub fn edit_geometry(shape: Shape) -> Option<EntityGeometry> {
             tangents,
         } => EntityGeometry::Nurbs {
             degree: degree as u32,
-            ctrl: back(ctrl.into_xy()),
+            ctrl: back(ctrl.into_parts().0),
             knots,
             weights,
             closed,
             periodic,
-            fit: fit.map(|f| back(f.into_xy())),
+            fit: fit.map(|f| back(f.into_parts().0)),
             tangents: tangents.map(|[a, b]| [a.map(p), b.map(p)]),
             fit_tolerance,
         },

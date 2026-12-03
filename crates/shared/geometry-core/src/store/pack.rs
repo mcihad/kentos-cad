@@ -1,9 +1,8 @@
-//! Objects packed as numbers (docs/adr/0008: points cross as `Float64Array`):
-//! how the page sends whole drawings to the store. A JSON array of 80 000
-//! parcels is 26 MB and builds a tree of millions of small values before a
-//! single object is read; the packed form is one run of numbers and a short
-//! list of strings (layer ids, texts), read straight into shapes. Every number is a float64, so ids and
-//! coordinates arrive bit for bit (−0 and NaN included).
+//! Objects packed as numbers (docs/adr/0008): a whole drawing as one run of numbers and a short list of strings
+//! (layer ids, texts), read straight into shapes. A JSON array of 80 000 parcels is 26 MB and builds a tree of millions
+//! of small values before a single object is read. Every number is a float64, so ids and coordinates arrive bit for
+//! bit (−0 and NaN included). A line's ends and a path's vertices cross without their Zs: what the pack reads of them
+//! is in plan (a point's `z` crosses).
 //!
 //! Per object: `id, layer, label, kind`, then the kind's fields:
 //!
@@ -62,8 +61,7 @@
 //!
 //! The store answers in the same layout (`Packer`): moved, copied, arrayed
 //! and pasted objects come back as numbers, not JSON
-//! (`Store::transform_packed`; the page reads them with `pack.ts`
-//! `unpackEntities`).
+//! (`Store::transform_packed`).
 
 use std::collections::HashMap;
 
@@ -194,7 +192,7 @@ impl Reader<'_> {
                 (0..n)
                     .map(|_| {
                         Ok(Ring {
-                            pts: (self.points()?).into(),
+                            pts: Coords::plane(self.points()?),
                             bulges: self.values()?,
                         })
                     })
@@ -250,7 +248,7 @@ impl Reader<'_> {
                 let (pts, bulges, holes) = self.path()?;
                 if kind != 3.0 {
                     Shape::Polyline {
-                        pts: pts.into(),
+                        pts: Coords::plane(pts),
                         bulges,
                         holes,
                         parts: None,
@@ -259,7 +257,7 @@ impl Reader<'_> {
                     }
                 } else {
                     Shape::Polygon {
-                        pts: pts.into(),
+                        pts: Coords::plane(pts),
                         bulges,
                         holes,
                         parts: None,
@@ -300,7 +298,7 @@ impl Reader<'_> {
                     mirror: mirror.then_some(true),
                     block,
                     attrs,
-                    // Moved attributes are the typed hosts' (docs/adr/0317 §1): the web's packed store has none.
+                    // Moved attributes are the typed hosts' (docs/adr/0317 §1): the pack has none.
                     places: None,
                     clip: None,
                 }
@@ -312,7 +310,7 @@ impl Reader<'_> {
                     .map(|_| {
                         let (pts, bulges, holes) = self.path()?;
                         Ok(Part {
-                            pts: pts.into(),
+                            pts: Coords::plane(pts),
                             bulges,
                             holes,
                         })
@@ -320,7 +318,7 @@ impl Reader<'_> {
                     .collect::<Result<Vec<_>, String>>()?;
                 if kind == 16.0 {
                     Shape::Polyline {
-                        pts: pts.into(),
+                        pts: Coords::plane(pts),
                         bulges,
                         holes,
                         parts: Some(parts),
@@ -329,7 +327,7 @@ impl Reader<'_> {
                     }
                 } else {
                     Shape::Polygon {
-                        pts: pts.into(),
+                        pts: Coords::plane(pts),
                         bulges,
                         holes,
                         parts: Some(parts),
@@ -362,7 +360,7 @@ impl Reader<'_> {
                 dir: self.pt()?,
             },
             9 => Shape::Spline {
-                pts: (self.points()?).into(),
+                pts: Coords::plane(self.points()?),
                 closed: self.flag()?,
             },
             23 => {
@@ -384,12 +382,12 @@ impl Reader<'_> {
                 let tangents = [tangent(a, b), tangent(c, d)];
                 Shape::Nurbs {
                     degree,
-                    ctrl: ctrl.into(),
+                    ctrl: Coords::plane(ctrl),
                     knots,
                     weights,
                     closed,
                     periodic,
-                    fit: fit.map(Coords::from),
+                    fit: fit.map(Coords::plane),
                     fit_tolerance: (!t.is_nan()).then_some(t),
                     tangents: tangents.iter().any(Option::is_some).then_some(tangents),
                 }
@@ -575,7 +573,7 @@ impl Reader<'_> {
                             text_color,
                         }
                         .boxed(),
-                        // The page sends no options, moved values or breaks (docs/adr/0321; the web waits, ADR 0228).
+                        // The pack has no options, moved values or breaks (docs/adr/0321).
                         more: None,
                     }),
                 }
@@ -682,7 +680,7 @@ impl Reader<'_> {
                 let mask = self.flag()?.then_some(true);
                 let size = self.num()?;
                 // docs/adr/0326: kind 24, a leader with arms or content blocks: its other arms' points, then how many
-                // content blocks (their ids are the host's). Kind 15 stays the record the web packs.
+                // content blocks (their ids are the host's). Kind 15 stays the one-arm record.
                 let (mut arms, mut blocks) = (Vec::new(), 0);
                 if kind == 24.0 {
                     let n = self.count()?;
@@ -980,7 +978,7 @@ impl Reader<'_> {
 
 /// Writes objects in the packed layout, the reader's other direction:
 /// numbers, and the strings they point at, each once in the order first
-/// met (as `pack.ts` writes them).
+/// met.
 #[derive(Default)]
 pub struct Packer {
     pub nums: Vec<f64>,
@@ -1726,9 +1724,8 @@ pub(crate) fn unpack(
 }
 
 /// Packed objects moved by each affine in turn, packed again: what
-/// `Store::transform_packed` answers, without a store (docs/adr/0037). The
-/// web's `cad.entities.transform` handler packs the objects it names and
-/// only numbers cross: ids and coordinates, −0 and NaN included, arrive and
+/// `Store::transform_packed` answers, without a store (docs/adr/0037). Only
+/// numbers cross: ids and coordinates, −0 and NaN included, arrive and
 /// leave bit for bit, which JSON could not do. Records come affine after
 /// affine, each run in the order the objects were packed; nothing is read
 /// unless every record is.
@@ -1741,8 +1738,8 @@ pub fn transform_packed_objects(
     Ok(moved_packed(&objects, affines))
 }
 
-/// Packed objects copied into an array, packed again (the web's
-/// `cad.entities.array` handler, docs/adr/0047): `affines` makes the
+/// Packed objects copied into an array, packed again (`cad.entities.array`,
+/// docs/adr/0047): `affines` makes the
 /// copies' affines from the objects' shapes (`array_transforms`: a polar
 /// array that does not turn is placed by their middle), then every object
 /// goes by every affine as in [`transform_packed_objects`]. None when

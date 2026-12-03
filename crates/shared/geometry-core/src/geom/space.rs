@@ -12,6 +12,7 @@
 //!   inaccessibility.
 
 use crate::api::json::{FromJson, Json, ToJson, field};
+use crate::coords::Coords;
 use crate::entity::{Entity, Shape};
 use crate::geom::arrangement::{Area, Ring};
 use crate::geom::bulge::{bulge_path_length, segment_mid, segment_tangent};
@@ -310,7 +311,7 @@ pub(crate) fn moved_ring(r: &Ring, reach: &[f64]) -> Ring {
     }
     let curved = bulges.iter().any(|b| *b != 0.0);
     Ring {
-        pts: pts.into(),
+        pts: Coords::plane(pts),
         bulges: curved.then_some(bulges),
     }
 }

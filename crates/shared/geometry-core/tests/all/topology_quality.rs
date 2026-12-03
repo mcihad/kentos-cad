@@ -5,6 +5,7 @@
 //! rectangles (not the core's own functions). And how far a repair takes source vertices (`shift`): kept bit for bit,
 //! moved by the distance to the new geometry, a deletion not measured, no rounding at the storage precision.
 
+use kentos_geometry_core::coords::Coords;
 use std::collections::HashSet;
 
 use kentos_geometry_core::entity::Shape;
@@ -26,7 +27,7 @@ fn p(x: f64, y: f64) -> Vec2 {
 
 fn area(pts: Vec<Vec2>, bulges: Option<Vec<f64>>, holes: Vec<Vec<Vec2>>) -> Shape {
     Shape::Polygon {
-        pts: pts.into(),
+        pts: Coords::plane(pts),
         bulges,
         holes: (!holes.is_empty()).then(|| {
             holes
@@ -34,7 +35,7 @@ fn area(pts: Vec<Vec2>, bulges: Option<Vec<f64>>, holes: Vec<Vec<Vec2>>) -> Shap
                 .map(|mut pts| {
                     pts.reverse();
                     Ring {
-                        pts: pts.into(),
+                        pts: Coords::plane(pts),
                         bulges: None,
                     }
                 })

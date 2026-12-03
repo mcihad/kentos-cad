@@ -18,6 +18,7 @@
 use std::ops::Range;
 
 use crate::api::Op;
+use crate::coords::Coords;
 use crate::geom::arrangement::{Area, Ring};
 use crate::geom::region::{subtract_areas, union_areas};
 use crate::geometry::signed_area;
@@ -102,7 +103,7 @@ pub fn fill_into(pts: &[Vec2], rings: &[Range<usize>], out: &mut Vec<Vec2>) {
         }
     }
     let ring = |r: &Range<usize>| Ring {
-        pts: pts[r.clone()].to_vec().into(),
+        pts: Coords::plane(pts[r.clone()].to_vec()),
         bulges: None,
     };
     let outer = [Area {

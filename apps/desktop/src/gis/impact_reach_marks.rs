@@ -11,6 +11,7 @@
 //! through the warning colour to the steepest in the danger colour, with a key of the classes and their areas (the
 //! window's numbers) in the lower left corner.
 
+use kentos_geometry_core::coords::Coords;
 use std::cell::RefCell;
 use std::sync::Arc;
 
@@ -101,10 +102,11 @@ pub struct ReachMarks {
 /// An area of a ring and holes as the command writes them.
 fn area_of(ring: &[[f64; 2]], holes: &[Vec<[f64; 2]>]) -> Area {
     let r = |pts: &[[f64; 2]]| Ring {
-        pts: pts
-            .iter()
-            .map(|p| kentos_geometry_core::Vec2::new(p[0], p[1]))
-            .collect(),
+        pts: Coords::plane(
+            pts.iter()
+                .map(|p| kentos_geometry_core::Vec2::new(p[0], p[1]))
+                .collect(),
+        ),
         bulges: None,
     };
     Area {

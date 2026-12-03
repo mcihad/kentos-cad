@@ -254,6 +254,12 @@ impl Coords {
         (self.xy, self.z)
     }
 
+    /// The places and the Zs as the contract and the file hold them ([`Coords::zs`]): what a write back writes.
+    pub fn into_written(self) -> (Vec<Vec2>, Option<Vec<Option<f64>>>) {
+        let zs = self.zs();
+        (self.xy, zs)
+    }
+
     /// Every place moved in plan by `f`; the Zs stay (docs/adr/9407 §7: Taşı, döndür, aynala).
     pub fn map_xy(&mut self, mut f: impl FnMut(Vec2) -> Vec2) {
         for p in &mut self.xy {
@@ -422,40 +428,9 @@ impl Default for Coords {
     }
 }
 
-// Until each operation gives the vertices it makes their Z (plan/geometri.md GM-22, GM-23), a path an operation builds
-// from places alone is XY and `carry_elevations` gives what is written its Zs, as before. These four conversions are
-// that bridge and go with GM-23: then the compiler names every place that still builds one.
-
-/// Places alone: an XY path (GM-21 … GM-23's bridge).
-impl From<Vec<Vec2>> for Coords {
-    fn from(xy: Vec<Vec2>) -> Coords {
-        Coords::plane(xy)
-    }
-}
-
-/// Places alone: an XY path (GM-21 … GM-23's bridge).
-impl FromIterator<Vec2> for Coords {
-    fn from_iter<I: IntoIterator<Item = Vec2>>(iter: I) -> Coords {
-        Coords::plane(iter.into_iter().collect())
-    }
-}
-
-/// The places alone, the Zs let go (GM-21 … GM-23's bridge).
-impl IntoIterator for Coords {
-    type Item = Vec2;
-    type IntoIter = std::vec::IntoIter<Vec2>;
-
-    fn into_iter(self) -> Self::IntoIter {
-        self.xy.into_iter()
-    }
-}
-
-impl Coords {
-    /// The places alone, the Zs let go (GM-21 … GM-23's bridge).
-    pub fn into_xy(self) -> Vec<Vec2> {
-        self.xy
-    }
-}
+// No conversion makes a path of places alone or lets its Zs go unseen (plan/geometri.md GM-23): a path is built in its
+// dimension (`plane`, `ends`, `begin`, `pick`, `read`), and a write back takes the places and the Zs together
+// (`into_written`).
 
 /// The core's JSON reads and writes the places; an object's `zs` stays among its other fields (GM-26 writes `z` on each
 /// point).

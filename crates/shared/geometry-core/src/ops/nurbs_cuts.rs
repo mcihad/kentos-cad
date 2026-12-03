@@ -6,6 +6,7 @@
 //! picked part round to the one before it, its two halves joined where the
 //! curve closed.
 
+use crate::coords::Coords;
 use crate::entity::{Entity, Shape};
 use crate::geom::intersect::{Edge, closest_on_edge, intersect_edges};
 use crate::geom::nurbs::{Nurbs, OwnedNurbs, of, with_curve};
@@ -238,12 +239,14 @@ pub fn reversed(s: &Shape) -> Option<Shape> {
     };
     Some(Shape::Nurbs {
         degree: r.degree,
-        ctrl: r.ctrl.into(),
+        ctrl: Coords::plane(r.ctrl),
         knots: r.knots,
         weights: r.weights,
         closed: *closed,
         periodic: *periodic,
-        fit: fit.as_ref().map(|f| f.iter().rev().copied().collect()),
+        fit: fit
+            .as_ref()
+            .map(|f| Coords::plane(f.iter().rev().copied().collect())),
         fit_tolerance: *fit_tolerance,
         tangents: tangents.map(|[a, b]| {
             let neg = |t: Option<Vec2>| t.map(|t| Vec2::new(-t.x, -t.y));
@@ -255,17 +258,17 @@ pub fn reversed(s: &Shape) -> Option<Shape> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::coords::Coords;
 
     fn s_curve() -> Entity {
         Entity::new(Shape::Nurbs {
             degree: 3,
-            ctrl: vec![
+            ctrl: Coords::plane(vec![
                 Vec2::new(0.0, 0.0),
                 Vec2::new(2.0, 4.0),
                 Vec2::new(6.0, -4.0),
                 Vec2::new(8.0, 0.0),
-            ]
-            .into(),
+            ]),
             knots: vec![0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0],
             weights: None,
             closed: false,

@@ -4,6 +4,7 @@
 
 use kentos_geometry_core::api::json::{Flat, Json};
 use kentos_geometry_core::block::{self, Piece};
+use kentos_geometry_core::coords::Coords;
 use kentos_geometry_core::entity::Shape;
 use kentos_geometry_core::geom::arch::{self, ColumnSpec, RampSpec, StairSpec};
 use kentos_geometry_core::geom::arrangement::{Area, Ring};
@@ -188,7 +189,7 @@ fn a_ramp_drops_its_railings_at_1_200_and_keeps_its_slope_off_its_edge() {
 #[test]
 fn a_slab_edge_is_its_outer_line_at_1_200() {
     let ring = |pts: &[(f64, f64)]| Ring {
-        pts: pts.iter().map(|&(x, y)| Vec2::new(x, y)).collect(),
+        pts: Coords::plane(pts.iter().map(|&(x, y)| Vec2::new(x, y)).collect()),
         bulges: None,
     };
     let parts = vec![Area {
@@ -242,13 +243,12 @@ fn piece(shape: Shape) -> Piece {
 
 fn rect(x0: f64, y0: f64, x1: f64, y1: f64) -> Shape {
     Shape::Polyline {
-        pts: vec![
+        pts: Coords::plane(vec![
             Vec2::new(x0, y0),
             Vec2::new(x1, y0),
             Vec2::new(x1, y1),
             Vec2::new(x0, y1),
-        ]
-        .into(),
+        ]),
         bulges: None,
         holes: None,
         parts: None,

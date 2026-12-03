@@ -27,6 +27,7 @@ use crate::history::ArchOp;
 use crate::history::Op;
 use crate::identity::Slot;
 use crate::store::Stored;
+use kentos_geometry_core::coords::Coords;
 
 /// A box: min x, min y, max x, max y.
 type Box4 = [f64; 4];
@@ -55,7 +56,7 @@ pub fn core_separator(e: &Entity) -> Option<Shape> {
         return None;
     }
     Some(Shape::Polyline {
-        pts: p.pts.iter().map(|p| CoreVec2::new(p.x, p.y)).collect(),
+        pts: Coords::plane(p.pts.iter().map(|p| CoreVec2::new(p.x, p.y)).collect()),
         bulges: p.bulges.clone(),
         closed: p.closed,
         holes: None,
@@ -206,7 +207,7 @@ fn column_box(e: &Entity) -> Option<Box4> {
 
 fn core_parts(parts: &[SpacePart]) -> Vec<Area> {
     let ring = |r: &SpaceRing| Ring {
-        pts: r.pts.iter().map(|p| CoreVec2::new(p.x, p.y)).collect(),
+        pts: Coords::plane(r.pts.iter().map(|p| CoreVec2::new(p.x, p.y)).collect()),
         bulges: r.bulges.clone(),
     };
     parts

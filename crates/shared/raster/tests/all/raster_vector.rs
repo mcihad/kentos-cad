@@ -6,6 +6,7 @@
 
 use kentos_contracts::RasterSample;
 use kentos_formats::raster::source::open_bytes;
+use kentos_geometry_core::coords::Coords;
 use kentos_geometry_core::entity::Shape;
 use kentos_geometry_core::vec2::Vec2;
 use kentos_raster::from_points::{PointInput, PointJob, PointSpec};
@@ -366,13 +367,12 @@ fn burn(
 #[test]
 fn objects_burn_onto_their_box_and_onto_a_raster_s_grid() {
     let square = Shape::Polygon {
-        pts: vec![
+        pts: Coords::plane(vec![
             Vec2::new(0.0, 0.0),
             Vec2::new(4.0, 0.0),
             Vec2::new(4.0, 4.0),
             Vec2::new(0.0, 4.0),
-        ]
-        .into(),
+        ]),
         bulges: None,
         holes: None,
         parts: None,

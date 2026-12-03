@@ -156,7 +156,7 @@ pub fn plain_pieces(base: &EntityBase, o: &OpeningFields, view: View) -> Vec<Ent
                 } => Entity::Polyline(PathEntity {
                     space_separator: None,
                     base: b,
-                    pts: pts.into_iter().map(back).collect(),
+                    pts: pts.iter().map(|&p| back(p)).collect(),
                     bulges,
                     holes: None,
                     zs: None,

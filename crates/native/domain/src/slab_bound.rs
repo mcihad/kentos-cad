@@ -26,6 +26,7 @@ use crate::history::Op;
 use crate::identity::{Slot, Uuid};
 use crate::slab_follow::{core_parts, slab_box};
 use crate::store::Stored;
+use kentos_geometry_core::coords::Coords;
 
 /// A box: min x, min y, max x, max y.
 type Box4 = [f64; 4];
@@ -170,7 +171,7 @@ fn solve_edges(
     }
     let mask = Area {
         outer: Ring {
-            pts: points.clone().into(),
+            pts: Coords::plane(points.clone()),
             bulges: None,
         },
         holes: vec![],

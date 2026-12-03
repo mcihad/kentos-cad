@@ -11,6 +11,7 @@
 
 mod reference;
 
+use kentos_geometry_core::coords::Coords;
 use std::fmt::Write as _;
 use std::process::Command;
 use std::time::Instant;
@@ -398,13 +399,12 @@ fn typed_and_shapes(sizes: &[usize], runs: usize, warm: usize) -> Vec<(String, S
                     10.0 + (i % 4) as f64,
                 );
                 Shape::Polygon {
-                    pts: vec![
+                    pts: Coords::plane(vec![
                         Vec2::new(x, y),
                         Vec2::new(x + s, y),
                         Vec2::new(x + s, y + s),
                         Vec2::new(x, y + s),
-                    ]
-                    .into(),
+                    ]),
                     bulges: None,
                     holes: None,
                     parts: None,

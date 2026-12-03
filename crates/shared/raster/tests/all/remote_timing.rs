@@ -11,6 +11,7 @@
 //! Deflate GeoTIFFs in memory; each tool run whole as a host runs it (the
 //! blocks handed over and decoded, the cells worked out, the result written).
 
+use kentos_geometry_core::coords::Coords;
 use std::time::Instant;
 
 use kentos_contracts::RasterSample;
@@ -131,13 +132,12 @@ fn square(i0: u32, j0: u32, k: u32) -> Shape {
         y0 - CELL * f64::from(k) + 1.0,
     );
     Shape::Polygon {
-        pts: vec![
+        pts: Coords::plane(vec![
             Vec2::new(x0, y1),
             Vec2::new(x1, y1),
             Vec2::new(x1, y0),
             Vec2::new(x0, y0),
-        ]
-        .into(),
+        ]),
         bulges: None,
         holes: None,
         parts: None,

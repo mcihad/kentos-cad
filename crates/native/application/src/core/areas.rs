@@ -26,6 +26,7 @@ use kentos_geometry_core::vec2::Vec2;
 use crate::checks::{self, Stop, error, is_uid_text};
 use crate::geometry::{edit_geometry, shape};
 use crate::{ExecutionContext, codes, edit};
+use kentos_geometry_core::coords::Coords;
 
 /// The kinds that enclose an area, as the messages name them.
 const AREA_KINDS: &str = "kapalı alan, daire, elips ya da kapalı eğri";
@@ -966,7 +967,7 @@ fn hole_add_of(
     }
     let before = shape(e);
     let hole = Ring {
-        pts: ring.iter().copied().map(v).collect(),
+        pts: Coords::plane(ring.iter().copied().map(v).collect()),
         bulges: bulges.map(<[f64]>::to_vec),
     };
     let after = hole_add(&before, &hole).map_err(|why| hole_refusal(&why, "work.id"))?;

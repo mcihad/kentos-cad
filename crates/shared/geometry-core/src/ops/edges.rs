@@ -216,16 +216,16 @@ pub(crate) static OPS: &[Op] = &[
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::coords::Coords;
 
     #[test]
     fn the_nearest_edge_is_the_clicked_segment_or_the_circle() {
         let path = Shape::Polyline {
-            pts: vec![
+            pts: Coords::plane(vec![
                 Vec2::new(0.0, 0.0),
                 Vec2::new(10.0, 0.0),
                 Vec2::new(10.0, 10.0),
-            ]
-            .into(),
+            ]),
             bulges: None,
             holes: None,
             parts: None,

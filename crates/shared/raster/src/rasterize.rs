@@ -653,6 +653,7 @@ fn too_big(v: f64) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use kentos_geometry_core::coords::Coords;
 
     fn cells(p0: (f64, f64), p1: (f64, f64)) -> Vec<(u32, u32)> {
         let mut out = Vec::new();
@@ -698,13 +699,12 @@ mod tests {
     fn overlaps() {
         let grid = Grid::of([0.0, 1.0, 0.0, 3.0, 0.0, -1.0], 3, 3).unwrap();
         let sq = Shape::Polygon {
-            pts: vec![
+            pts: Coords::plane(vec![
                 Vec2::new(0.0, 0.0),
                 Vec2::new(2.0, 0.0),
                 Vec2::new(2.0, 2.0),
                 Vec2::new(0.0, 2.0),
-            ]
-            .into(),
+            ]),
             bulges: None,
             holes: None,
             parts: None,

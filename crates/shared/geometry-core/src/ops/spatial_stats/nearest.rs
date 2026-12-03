@@ -510,6 +510,7 @@ pub fn nearest_edged(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::coords::Coords;
     use crate::geom::arrangement::Ring;
 
     fn square(x0: f64, y0: f64, x1: f64, y1: f64) -> Vec<Vec2> {
@@ -532,10 +533,10 @@ mod tests {
     #[test]
     fn a_study_area_takes_its_net_area_and_leaves_the_hole_out() {
         let area = Shape::Polygon {
-            pts: square(0.0, 0.0, 100.0, 100.0).into(),
+            pts: Coords::plane(square(0.0, 0.0, 100.0, 100.0)),
             bulges: None,
             holes: Some(vec![Ring {
-                pts: square(30.0, 30.0, 70.0, 70.0).into(),
+                pts: Coords::plane(square(30.0, 30.0, 70.0, 70.0)),
                 bulges: None,
             }]),
             parts: None,

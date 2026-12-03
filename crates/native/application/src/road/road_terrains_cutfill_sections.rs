@@ -9,6 +9,7 @@ use kentos_commands::{
     AnnotationKind, CutFillLabel, CutFillSection, CutFillSectionLabel, EntityBase, EntityGeometry,
     NewObject, TableAlign, TableEntity, TerrainZoneVolumes, TerrainsCutFilled, TextAlign, Vec2,
 };
+use kentos_geometry_core::coords::Coords;
 use kentos_geometry_core::entity::Shape;
 use kentos_geometry_core::geom::arrangement::Ring;
 use kentos_geometry_core::ops::convert::points::interior_point;
@@ -120,14 +121,14 @@ pub(crate) fn material_label(m: &TerrainZoneVolumes, region: &Region) -> Option<
             .collect::<Vec<_>>()
     };
     let shape = Shape::Polygon {
-        pts: v(&region.outer).into(),
+        pts: Coords::plane(v(&region.outer)),
         bulges: None,
         holes: (!region.holes.is_empty()).then(|| {
             region
                 .holes
                 .iter()
                 .map(|h| Ring {
-                    pts: v(h).into(),
+                    pts: Coords::plane(v(h)),
                     bulges: None,
                 })
                 .collect()

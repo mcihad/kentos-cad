@@ -16,6 +16,7 @@
 
 use crate::api::json::{FromJson, Json, ToJson, field};
 use crate::block::{Piece, PieceStroke};
+use crate::coords::Coords;
 use crate::entity::{HatchPattern, Shape};
 use crate::geom::arc::DEFAULT_STEP;
 use crate::geom::bulge::{bulge_path_outline, has_bulges};
@@ -519,7 +520,7 @@ pub struct Line {
 impl Line {
     pub fn shape(&self, closed: bool) -> Shape {
         Shape::Polyline {
-            pts: self.pts.clone().into(),
+            pts: Coords::plane(self.pts.clone()),
             bulges: has_bulges(Some(&self.bulges)).then(|| self.bulges.clone()),
             holes: None,
             parts: None,
@@ -731,7 +732,7 @@ fn zigzags(first: &[Stroke], second: &[Stroke], least: f64) -> Vec<Shape> {
         }
         if pts.len() >= 3 {
             out.push(Shape::Polyline {
-                pts: pts.into(),
+                pts: Coords::plane(pts),
                 bulges: None,
                 holes: None,
                 parts: None,
@@ -1080,7 +1081,12 @@ fn curtain_pieces(
             );
             out.push(piece(
                 Shape::Polygon {
-                    pts: vec![at(s0, left), at(s1, left), at(s1, right), at(s0, right)].into(),
+                    pts: Coords::plane(vec![
+                        at(s0, left),
+                        at(s1, left),
+                        at(s1, right),
+                        at(s0, right),
+                    ]),
                     bulges: None,
                     holes: None,
                     parts: None,
@@ -1097,7 +1103,7 @@ fn curtain_pieces(
 /// The wall's base line as a polyline (what its grips, its stretch and its transforms act on).
 pub fn path_shape(pts: &[Vec2], bulges: Option<&[f64]>, closed: bool) -> Shape {
     Shape::Polyline {
-        pts: pts.to_vec().into(),
+        pts: Coords::plane(pts.to_vec()),
         bulges: bulges.map(<[f64]>::to_vec),
         holes: None,
         parts: None,
@@ -1125,8 +1131,9 @@ pub fn with_path(wall: &Shape, path: Shape) -> Option<Shape> {
         b.resize(n, 0.0);
         b
     });
+    // A wall's base line is in plan: its Zs are its level's (docs/adr/9407 §2).
     Some(Shape::Wall {
-        pts: pts.into_xy(),
+        pts: pts.into_parts().0,
         bulges,
         wall: spec.clone(),
     })
@@ -1202,7 +1209,7 @@ pub fn exterior(bodies: &[Vec<Vec2>]) -> Vec<usize> {
         .iter()
         .map(|ring| Area {
             outer: Ring {
-                pts: ring.clone().into(),
+                pts: Coords::plane(ring.clone()),
                 bulges: None,
             },
             holes: Vec::new(),

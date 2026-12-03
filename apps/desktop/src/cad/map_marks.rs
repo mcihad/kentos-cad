@@ -32,6 +32,7 @@ use kentos_render_wgpu::Camera;
 use kentos_ui::theme::typography;
 
 use crate::labels::Colors;
+use kentos_geometry_core::coords::Coords;
 
 /// How far on screen the scale bar aims to reach, pixels.
 const TARGET: f64 = 120.0;
@@ -425,11 +426,10 @@ pub fn metres_per_unit(settings: &kentos_commands::ProjectSettings, camera: &Cam
     let half = TARGET / 2.0 / camera.scale;
     let c = camera.center;
     let ring = kentos_geometry_core::crs::measure::Ring {
-        pts: vec![
+        pts: Coords::plane(vec![
             kentos_geometry_core::Vec2::new(c.x - half, c.y),
             kentos_geometry_core::Vec2::new(c.x + half, c.y),
-        ]
-        .into(),
+        ]),
         bulges: None,
     };
     match kentos_geometry_core::crs::ground::ground_measures(&system, &[ring], false, None) {

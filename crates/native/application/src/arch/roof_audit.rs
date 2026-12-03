@@ -25,6 +25,7 @@
 use kentos_commands::{Entity, RoofPart, RoofPartKind};
 use kentos_domain::{Document, Slot};
 use kentos_geometry_core::Vec2 as V;
+use kentos_geometry_core::coords::Coords;
 use kentos_geometry_core::entity::Shape;
 use kentos_geometry_core::geom::roof as core;
 use kentos_linalg::pt3::{add, dot, len, scale, sub};
@@ -186,7 +187,7 @@ fn past(pts: &[V], ring: &[V]) -> f64 {
     use kentos_geometry_core::geom::arrangement::{Area, Ring};
     let area = |p: &[V]| Area {
         outer: Ring {
-            pts: p.to_vec().into(),
+            pts: Coords::plane(p.to_vec()),
             bulges: None,
         },
         holes: Vec::new(),
@@ -226,7 +227,7 @@ fn past_projections(
     use kentos_geometry_core::geom::region::inside_area;
     let roof = Area {
         outer: Ring {
-            pts: pts.to_vec().into(),
+            pts: Coords::plane(pts.to_vec()),
             bulges: None,
         },
         holes: Vec::new(),
@@ -378,6 +379,7 @@ fn segment_distance(p: [f64; 3], q: [f64; 3], s: [f64; 3], t: [f64; 3]) -> f64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use kentos_geometry_core::coords::Coords;
 
     #[test]
     fn segments_apart_in_space() {
@@ -442,7 +444,7 @@ mod tests {
         use kentos_geometry_core::geom::arrangement::{Area, Ring};
         let area = |pts: Vec<V>| Area {
             outer: Ring {
-                pts: pts.into(),
+                pts: Coords::plane(pts),
                 bulges: None,
             },
             holes: Vec::new(),

@@ -25,6 +25,7 @@ use crate::log::Level;
 use crate::points;
 use crate::prompt::{Prompt, upper_tr};
 use crate::tool::{Area, Context, Cursor, Flow, OptionChoice, Pointer, Preview, Tag, Tone, Tool};
+use kentos_geometry_core::coords::Coords;
 
 pub const SPACE_ID: &str = "space";
 pub const SPLIT_ID: &str = "spaceSplit";
@@ -78,7 +79,7 @@ fn drawn_space(e: &Entity, tone: Tone, out: &mut Preview) {
     if s.space.void {
         use kentos_geometry_core::geom::arrangement::{Area as CoreArea, Ring};
         let ring = |r: &kentos_commands::SpaceRing| Ring {
-            pts: r.pts.iter().map(|p| Vec2::new(p.x, p.y)).collect(),
+            pts: Coords::plane(r.pts.iter().map(|p| Vec2::new(p.x, p.y)).collect()),
             bulges: r.bulges.clone(),
         };
         let parts: Vec<CoreArea> = s

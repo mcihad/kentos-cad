@@ -62,6 +62,7 @@ use kentos_extensions::audit_facts::building::{
     RoomPeople, SeparatingElement, SeparationFacts, ShaftFacts, ShaftVentFacts, SpaceFacts,
     StoreyHolds, UnderStairFacts, UnderStairRoom,
 };
+use kentos_geometry_core::coords::Coords;
 
 /// The drawing's building facts; empty (no storey) for a project without Mimari's storeys.
 pub fn measure(doc: &Document) -> BuildingFacts {
@@ -717,7 +718,7 @@ fn seat_slabs(
     };
     let outline = Area {
         outer: Ring {
-            pts: roof.pts.iter().map(|p| Vec2::new(p.x, p.y)).collect(),
+            pts: Coords::plane(roof.pts.iter().map(|p| Vec2::new(p.x, p.y)).collect()),
             bulges: None,
         },
         holes: Vec::new(),

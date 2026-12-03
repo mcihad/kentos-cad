@@ -9,6 +9,7 @@
 //! cells, the levels and the coding all counted; 10 000 parcels for the
 //! mask and the zones.
 
+use kentos_geometry_core::coords::Coords;
 use std::time::Instant;
 
 use kentos_contracts::RasterSample;
@@ -56,13 +57,12 @@ fn parcels() -> Vec<Shape> {
                 4_420_000.0 - 8192.0 + f64::from(j) * 81.92 + 3.0,
             );
             out.push(Shape::Polygon {
-                pts: vec![
+                pts: Coords::plane(vec![
                     Vec2::new(x0, y0),
                     Vec2::new(x0 + 70.0, y0 + 5.0),
                     Vec2::new(x0 + 75.0, y0 + 72.0),
                     Vec2::new(x0 - 2.0, y0 + 66.0),
-                ]
-                .into(),
+                ]),
                 bulges: None,
                 holes: None,
                 parts: None,

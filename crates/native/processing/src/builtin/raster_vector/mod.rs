@@ -30,6 +30,7 @@ use super::raster_ops::{drive, names_of, rasters_for, spec_of};
 use super::surface::{base, files_of, system_of};
 use crate::files::Beside;
 use crate::types::{ChangeSet, Feedback, Patch, Resolved, RunContext, RunResult};
+use kentos_geometry_core::coords::Coords;
 
 pub use tools::{
     capture_line, close_area, contour_elevations_tool, rasterize, to_lines, to_points, to_polygons,
@@ -90,7 +91,7 @@ pub fn objects_of(
                 let n = pts.len();
                 new_object(
                     Shape::Polyline {
-                        pts: pts.into(),
+                        pts: Coords::plane(pts),
                         bulges: None,
                         holes: None,
                         parts: None,
@@ -116,13 +117,13 @@ pub fn objects_of(
                 let outline = rings.remove(0);
                 new_object(
                     Shape::Polygon {
-                        pts: outline.into(),
+                        pts: Coords::plane(outline),
                         bulges: None,
                         holes: (!rings.is_empty()).then(|| {
                             rings
                                 .into_iter()
                                 .map(|pts| Ring {
-                                    pts: pts.into(),
+                                    pts: Coords::plane(pts),
                                     bulges: None,
                                 })
                                 .collect()

@@ -11,6 +11,7 @@
 //! weights of 15 criteria alone; ROC over every cell with 10 000 presence
 //! cells (an area).
 
+use kentos_geometry_core::coords::Coords;
 use std::time::Instant;
 
 use kentos_contracts::RasterSample;
@@ -181,13 +182,12 @@ fn suitability_timing() {
         let (x0, y0) = (X0 + CELL * i0 + 0.1, Y1 - CELL * j0 - 0.1);
         let (x1, y1) = (x0 + CELL * k - 0.2, y0 - CELL * k + 0.2);
         Shape::Polygon {
-            pts: vec![
+            pts: Coords::plane(vec![
                 Vec2::new(x0, y1),
                 Vec2::new(x1, y1),
                 Vec2::new(x1, y0),
                 Vec2::new(x0, y0),
-            ]
-            .into(),
+            ]),
             bulges: None,
             holes: None,
             parts: None,

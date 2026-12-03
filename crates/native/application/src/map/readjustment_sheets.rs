@@ -37,6 +37,7 @@ use crate::checks::{self, Stop, error, fail};
 use crate::{
     ExecutionContext, codes, readjustment_scope, separation_number_clear, sheets_edit, sheets_fit,
 };
+use kentos_geometry_core::coords::Coords;
 
 /// The layer of a parcel's numbered pieces outside is named “‹Ada/Parsel› dış parçalar” (docs/adr/3480).
 const PIECES: &str = "dış parçalar";
@@ -176,13 +177,13 @@ fn part_areas(part: &ScopePart) -> Vec<Area> {
         let pts: Vec<_> = r.pts.iter().copied().map(point).collect();
         if (bulge_ring_area(&pts, r.bulges.as_deref()) > 0.0) == ccw {
             Ring {
-                pts: pts.into(),
+                pts: Coords::plane(pts),
                 bulges: r.bulges.clone(),
             }
         } else {
             let back = reverse_bulge_path(&pts, r.bulges.as_deref(), true);
             Ring {
-                pts: back.pts.into(),
+                pts: Coords::plane(back.pts),
                 bulges: back.bulges,
             }
         }
@@ -240,7 +241,7 @@ fn text_inside(
     };
     let block = Area {
         outer: Ring {
-            pts: ring.into(),
+            pts: Coords::plane(ring),
             bulges: None,
         },
         holes: Vec::new(),

@@ -22,6 +22,7 @@ use kentos_geometry_core::vec2::Vec2;
 use crate::checks::{Stop, error};
 use crate::codes;
 use crate::geometry::{edit_geometry, shape};
+use kentos_geometry_core::coords::Coords;
 
 /// What the rules make of a new area: the areas to write as one object (the first its own fields, the others its
 /// parts), the neighbours' corners and what to say.
@@ -333,7 +334,7 @@ pub(crate) fn area_of(
     holes: Option<&[RingGeometry]>,
 ) -> Area {
     let ring = |pts: &[Wire], bulges: Option<&[f64]>| Ring {
-        pts: pts.iter().map(|p| Vec2::new(p.x, p.y)).collect(),
+        pts: Coords::plane(pts.iter().map(|p| Vec2::new(p.x, p.y)).collect()),
         bulges: bulges.map(<[f64]>::to_vec),
     };
     Area {

@@ -511,11 +511,12 @@ pub fn holds(a: &Geometry, b: &Geometry, p: Predicate) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::coords::Coords;
     use crate::entity::Shape as S;
 
     fn poly(pts: &[(f64, f64)]) -> Geometry {
         geometry_of(&S::Polygon {
-            pts: pts.iter().map(|&(x, y)| Vec2::new(x, y)).collect(),
+            pts: Coords::plane(pts.iter().map(|&(x, y)| Vec2::new(x, y)).collect()),
             bulges: None,
             holes: None,
             parts: None,

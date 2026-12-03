@@ -5,6 +5,7 @@
 //! one drawn first holds the crossing. The 3D view, the IFC (bodies and quantities) and the drawn section all read these
 //! solids, so a join is made once, here. A solid nothing else reaches into is left as it was, bit for bit.
 
+use kentos_geometry_core::coords::Coords;
 use std::collections::HashMap;
 
 use kentos_geometry_core::geom::arrangement::{Area, Ring, Rule};
@@ -433,7 +434,7 @@ fn exact_rings(m: &Model, i: usize) -> Vec<ExactRing> {
 /// Rings read by the even-odd rule (a solid's footprint) as areas: outer rings with their holes.
 fn areas(rings: &[ExactRing]) -> Vec<Area> {
     let ring = |(pts, b): &ExactRing| Ring {
-        pts: pts.clone().into(),
+        pts: Coords::plane(pts.clone()),
         bulges: b.iter().any(|x| *x != 0.0).then(|| b.clone()),
     };
     let kept: Vec<&ExactRing> = rings.iter().filter(|(pts, _)| pts.len() >= 3).collect();

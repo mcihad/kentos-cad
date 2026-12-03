@@ -319,15 +319,15 @@ pub fn paths_overlap(a: &Ring, b_pts: &[Vec2], b_bulges: Option<&[f64]>, closed:
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::coords::Coords;
     fn rectangle(x: f64, y: f64, w: f64, h: f64) -> Ring {
         Ring {
-            pts: vec![
+            pts: Coords::plane(vec![
                 Vec2::new(x, y),
                 Vec2::new(x + w, y),
                 Vec2::new(x + w, y + h),
                 Vec2::new(x, y + h),
-            ]
-            .into(),
+            ]),
             bulges: None,
         }
     }
@@ -360,7 +360,7 @@ mod tests {
     #[test]
     fn circle_inside_a_hole_remains_one_exact_closed_arc_wall() {
         let a = Ring {
-            pts: vec![Vec2::new(3., 0.), Vec2::new(-3., 0.)].into(),
+            pts: Coords::plane(vec![Vec2::new(3., 0.), Vec2::new(-3., 0.)]),
             bulges: Some(vec![-1., -1.]),
         };
         let b = Ring {

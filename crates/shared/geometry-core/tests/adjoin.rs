@@ -8,6 +8,7 @@
 #![allow(clippy::disallowed_methods)]
 
 use kentos_geometry_core::api::run_named;
+use kentos_geometry_core::coords::Coords;
 use serde_json::{Value, json};
 
 type Pt = [f64; 2];
@@ -454,13 +455,12 @@ fn a_view_of_parcels_fills_in_time() {
                 let (x, y) = (e0 + i as f64 * w, n0 + j as f64 * w);
                 sets.push(vec![Area {
                     outer: Ring {
-                        pts: vec![
+                        pts: Coords::plane(vec![
                             Vec2::new(x, y),
                             Vec2::new(x + w, y),
                             Vec2::new(x + w, y + w),
                             Vec2::new(x, y + w),
-                        ]
-                        .into(),
+                        ]),
                         bulges: None,
                     },
                     holes: Vec::new(),

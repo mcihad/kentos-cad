@@ -3,6 +3,7 @@
 //! measure, exception, fixes) and what the fixes write, by name.
 
 use kentos_geometry_core::api::run_named;
+use kentos_geometry_core::coords::Coords;
 use serde_json::{Value, json};
 
 fn cases() -> Value {
@@ -296,7 +297,7 @@ fn timing() {
                 pts.insert(2, Vec2::new(x + 20.0, y + 7.0));
             }
             shapes.push(Shape::Polygon {
-                pts: pts.into(),
+                pts: Coords::plane(pts),
                 bulges: None,
                 holes: None,
                 parts: None,
@@ -313,13 +314,12 @@ fn timing() {
             let off = if k.is_multiple_of(50) { 12.0 } else { 0.0 };
             k += 1;
             shapes.push(Shape::Polygon {
-                pts: vec![
+                pts: Coords::plane(vec![
                     Vec2::new(x + 5.0 + off, y + 5.0),
                     Vec2::new(x + 15.0 + off, y + 5.0),
                     Vec2::new(x + 15.0 + off, y + 15.0),
                     Vec2::new(x + 5.0 + off, y + 15.0),
-                ]
-                .into(),
+                ]),
                 bulges: None,
                 holes: None,
                 parts: None,

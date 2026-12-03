@@ -22,6 +22,7 @@
 //! A cut that cannot be made (a wall shorter than the joint) leaves both walls as they were and is said, with the
 //! join mode that would resolve it ([`Issue::fix`]).
 
+use crate::coords::Coords;
 use crate::entity::Shape;
 use crate::geom::bulge::{bulge_arc, bulge_path_edges, reverse_bulge_path, segment_tangent};
 use crate::geom::intersect::{
@@ -242,7 +243,7 @@ fn line_of_shape(shape: &Shape, n_hint: usize) -> Option<Line> {
 
 fn open_shape(pts: Vec<Vec2>, bulges: Vec<f64>) -> Shape {
     Shape::Polyline {
-        pts: pts.into(),
+        pts: Coords::plane(pts),
         bulges: Some(bulges),
         holes: None,
         parts: None,

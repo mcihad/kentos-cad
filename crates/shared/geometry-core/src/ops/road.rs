@@ -9,6 +9,7 @@
 
 use crate::api::Op;
 use crate::api::json::{ToJson, field};
+use crate::coords::Coords;
 use crate::geom::arrangement::{Area, Ring};
 use crate::geom::bulge::bulge_at;
 use crate::geom::offset::offset_path;
@@ -117,7 +118,7 @@ pub fn median_ring(
     }
     let arcs = bulges.iter().any(|b| *b != 0.0);
     Some(Ring {
-        pts: pts.into(),
+        pts: Coords::plane(pts),
         bulges: arcs.then_some(bulges),
     })
 }

@@ -16,6 +16,7 @@
 //! cargo test --release -p kentos-desktop perf::clouds -- --ignored --nocapture --test-threads=1
 //! ```
 
+use kentos_geometry_core::coords::Coords;
 use std::collections::{BTreeMap, HashMap};
 use std::io::{Seek, SeekFrom, Write};
 use std::path::Path;
@@ -542,7 +543,7 @@ fn clouds() {
         format!("{} parça", parts.len())
     });
     let circle = Shape::Polygon {
-        pts: (0..64)
+        pts: Coords::plane((0..64)
             .map(|k| {
                 let a = f64::from(k) / 64.0 * std::f64::consts::TAU;
                 kentos_geometry_core::vec2::Vec2::new(
@@ -550,7 +551,7 @@ fn clouds() {
                     Y0 + 500.0 + 300.0 * kentos_num::sin(a),
                 )
             })
-            .collect(),
+            .collect()),
         bulges: None,
         holes: None,
         parts: None,

@@ -11,6 +11,7 @@ use kentos_geometry_core::geom::centroid::area_centroid;
 use kentos_geometry_core::geom::region::{intersect_area_sets, net_area};
 
 use crate::building::{Shape, flat_rings};
+use kentos_geometry_core::coords::Coords;
 
 /// A plane `z = c + dx·x + dy·y`.
 pub type Plane = (f64, f64, f64);
@@ -39,7 +40,7 @@ pub fn pieces(
     for (ring, plane) in faces {
         let face = Area {
             outer: Ring {
-                pts: ring.iter().map(|p| Vec2::new(p[0], p[1])).collect(),
+                pts: Coords::plane(ring.iter().map(|p| Vec2::new(p[0], p[1])).collect()),
                 bulges: None,
             },
             holes: Vec::new(),

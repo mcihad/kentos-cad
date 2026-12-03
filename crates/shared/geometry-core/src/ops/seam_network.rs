@@ -16,6 +16,7 @@
 
 use std::collections::HashMap;
 
+use crate::coords::Coords;
 use crate::geom::arrangement::{Area, Ring};
 use crate::geom::region::subtract_areas;
 use crate::vec2::Vec2;
@@ -87,7 +88,7 @@ fn clip(poly: &[Pt], n: Pt, c: f64) -> Vec<Pt> {
 fn area_of(ring: &[Pt]) -> Area {
     Area {
         outer: Ring {
-            pts: ring.iter().map(|p| Vec2::new(p[0], p[1])).collect(),
+            pts: Coords::plane(ring.iter().map(|p| Vec2::new(p[0], p[1])).collect()),
             bulges: None,
         },
         holes: Vec::new(),

@@ -5,6 +5,7 @@
 use crate::geometry::shape;
 use kentos_commands::{AngleUnit, Bounds, DrawingUnit, Entity, ProjectSettings, Workspace};
 use kentos_domain::{Document, Slot, Uuid};
+use kentos_geometry_core::coords::Coords;
 use kentos_geometry_core::crs::System;
 use kentos_geometry_core::crs::ground::ground_measures;
 use kentos_geometry_core::crs::measure::Ring;
@@ -520,7 +521,7 @@ fn pt(v: kentos_commands::Vec2) -> P {
 
 fn ring(pts: &[kentos_commands::Vec2], bulges: Option<&Vec<f64>>) -> Ring {
     Ring {
-        pts: pts.iter().copied().map(pt).collect(),
+        pts: Coords::plane(pts.iter().copied().map(pt).collect()),
         bulges: bulges.cloned(),
     }
 }
@@ -563,7 +564,7 @@ fn rings_of(e: &Entity) -> Option<Vec<(Vec<Ring>, bool)>> {
         // A whole circle: two half circles (a bulge of 1 is a half turn).
         Entity::Circle(c) => vec![(
             vec![Ring {
-                pts: vec![P::new(c.c.x + c.r, c.c.y), P::new(c.c.x - c.r, c.c.y)].into(),
+                pts: Coords::plane(vec![P::new(c.c.x + c.r, c.c.y), P::new(c.c.x - c.r, c.c.y)]),
                 bulges: Some(vec![1.0, 1.0]),
             }],
             true,
@@ -581,7 +582,7 @@ fn rings_of(e: &Entity) -> Option<Vec<(Vec<Ring>, bool)>> {
             };
             vec![(
                 vec![Ring {
-                    pts: vec![at(a.a0), at(a.a1)].into(),
+                    pts: Coords::plane(vec![at(a.a0), at(a.a1)]),
                     bulges: Some(vec![kentos_num::tan(sweep / 4.0)]),
                 }],
                 false,
@@ -597,7 +598,7 @@ fn rings_of(e: &Entity) -> Option<Vec<(Vec<Ring>, bool)>> {
             let closed = is_full_ellipse(&g);
             vec![(
                 vec![Ring {
-                    pts: ellipse_outline(&g).into(),
+                    pts: Coords::plane(ellipse_outline(&g)),
                     bulges: None,
                 }],
                 closed,
@@ -617,7 +618,7 @@ fn rings_of(e: &Entity) -> Option<Vec<(Vec<Ring>, bool)>> {
             }
             vec![(
                 vec![Ring {
-                    pts: pts.into(),
+                    pts: Coords::plane(pts),
                     bulges: None,
                 }],
                 closed,
@@ -627,7 +628,7 @@ fn rings_of(e: &Entity) -> Option<Vec<(Vec<Ring>, bool)>> {
             let pts: Vec<P> = sp.pts.iter().copied().map(pt).collect();
             vec![(
                 vec![Ring {
-                    pts: spline_outline(&pts, sp.closed).into(),
+                    pts: Coords::plane(spline_outline(&pts, sp.closed)),
                     bulges: None,
                 }],
                 sp.closed,

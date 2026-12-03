@@ -5,7 +5,8 @@
   alan işlemleri (kesişimin Z'si konu nesnenin kenarından) ve iki nesne arasındaki köşe dahildir. Çekirdeğin Uzat,
   Uzat-kısalt, Ötele, tutamaç ve Esnet işlemleri de Z'yi kendi kuralıyla verir (GM-23, birinci kısım). Birleştir
   farklı Z'li uçları düşey kenarla tutar; uygulama çekirdeğin verdiği Z'yi yazar, `carry_elevations` yalnız Z'siz
-  dönen işlemde kalır (GM-23, ikinci kısım). Yön sahibin
+  dönen işlemde kalır (GM-23, ikinci kısım). Köprü kalktı: yerlerden yol kuran dönüşüm yoktur, düzlemde kalan her
+  yol bunu açıkça söyler (GM-23, üçüncü kısım). Yön sahibin
   kararıdır; ayrıntılar bu ADR'nin varsayılanlarıdır. Plan: [plan/geometri.md](../../plan/geometri.md) GM-20 … GM-34.
 - **Değiştirdiği:** [ADR 0142](0142-vertex-elevation.md):
   - §1'in “kotsuz köşe `null`” kuralı;

@@ -1,6 +1,7 @@
 //! The path tool finished: wipeouts, polygons, polylines, parcels and arcs (path.rs's Path).
 
 use super::*;
+use kentos_geometry_core::coords::Coords;
 
 impl Path {
     /// Commits the shape when it has enough points, then starts over.
@@ -50,7 +51,7 @@ impl Path {
             Shape::MeasureLength if self.fixed() => {}
             Shape::MeasureLength => {
                 let path = Ring {
-                    pts: pts.clone().into(),
+                    pts: Coords::plane(pts.clone()),
                     bulges: bulges.clone(),
                 };
                 let text = match measured_on_ellipsoid(std::slice::from_ref(&path), false, cx) {
@@ -72,7 +73,7 @@ impl Path {
             }
             Shape::MeasureArea => {
                 let ring = Ring {
-                    pts: pts.clone().into(),
+                    pts: Coords::plane(pts.clone()),
                     bulges: bulges.clone(),
                 };
                 let text = measured_on_ellipsoid(std::slice::from_ref(&ring), true, cx)
@@ -96,7 +97,7 @@ impl Path {
                 say_second(&[ring], true, cx);
                 self.measured = Some(Region {
                     outer: Ring {
-                        pts: pts.into(),
+                        pts: Coords::plane(pts),
                         bulges,
                     },
                     holes: Vec::new(),
@@ -154,7 +155,7 @@ impl Path {
                     holes::add(
                         slot,
                         Ring {
-                            pts: pts.into(),
+                            pts: Coords::plane(pts),
                             bulges,
                         },
                         cx,

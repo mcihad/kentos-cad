@@ -9,6 +9,7 @@
 // Test harness code, not the core: the std float methods are fine here.
 #![allow(clippy::disallowed_methods)]
 
+use kentos_geometry_core::coords::Coords;
 use kentos_geometry_core::entity::Shape;
 use kentos_geometry_core::ops::geocode::fields::{self, AreaFields, DoorFields, StreetFields};
 use kentos_geometry_core::ops::geocode::parse::from_columns;
@@ -192,12 +193,14 @@ fn input(scene: &Value) -> Input {
             .map(|s| StreetInput {
                 order: order(s),
                 shape: Shape::Polyline {
-                    pts: s["pts"]
-                        .as_array()
-                        .expect("points")
-                        .iter()
-                        .map(point)
-                        .collect(),
+                    pts: Coords::plane(
+                        s["pts"]
+                            .as_array()
+                            .expect("points")
+                            .iter()
+                            .map(point)
+                            .collect(),
+                    ),
                     bulges: None,
                     holes: None,
                     parts: None,
@@ -223,12 +226,14 @@ fn input(scene: &Value) -> Input {
                         _ => Level::Province,
                     },
                     shape: Shape::Polygon {
-                        pts: rings[0]
-                            .as_array()
-                            .expect("a ring")
-                            .iter()
-                            .map(point)
-                            .collect(),
+                        pts: Coords::plane(
+                            rings[0]
+                                .as_array()
+                                .expect("a ring")
+                                .iter()
+                                .map(point)
+                                .collect(),
+                        ),
                         bulges: None,
                         holes: None,
                         parts: None,
@@ -414,13 +419,12 @@ fn city() -> (Input, Vec<(String, String, u32, Vec2)>) {
         order
     };
     let square = |x0: f64, y0: f64, w: f64, h: f64| Shape::Polygon {
-        pts: vec![
+        pts: Coords::plane(vec![
             Vec2::new(x0, y0),
             Vec2::new(x0 + w, y0),
             Vec2::new(x0 + w, y0 + h),
             Vec2::new(x0, y0 + h),
-        ]
-        .into(),
+        ]),
         bulges: None,
         holes: None,
         parts: None,
@@ -466,7 +470,7 @@ fn city() -> (Input, Vec<(String, String, u32, Vec2)>) {
             input.streets.push(StreetInput {
                 order: next(),
                 shape: Shape::Polyline {
-                    pts: vec![Vec2::new(gx + 10.0, y), Vec2::new(gx + 190.0, y)].into(),
+                    pts: Coords::plane(vec![Vec2::new(gx + 10.0, y), Vec2::new(gx + 190.0, y)]),
                     bulges: None,
                     holes: None,
                     parts: None,

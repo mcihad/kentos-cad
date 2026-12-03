@@ -405,6 +405,7 @@ pub fn cloud_arcs(ring: &[Vec2], arc: f64) -> f64 {
 #[cfg(test)]
 mod method_tests {
     use super::*;
+    use crate::coords::Coords;
     use crate::entity::Shape;
 
     /// RECTANG's Alan (docs/adr/0287): the other side is the area over the side given.
@@ -428,7 +429,7 @@ mod method_tests {
             Vec2::new(0.0, 10.0),
         ];
         let area = Shape::Polygon {
-            pts: square.clone().into(),
+            pts: Coords::plane(square.clone()),
             bulges: None,
             holes: None,
             parts: None,

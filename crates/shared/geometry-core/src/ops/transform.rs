@@ -689,7 +689,8 @@ pub fn transform_shape_in(shape: &Shape, m: &Affine, policy: TextPolicy, font: F
                     crate::geom::bulge::reverse_bulge_path(&pts, bulges.as_deref(), wall.closed);
                 (r.pts, r.bulges)
             } else {
-                (pts.into_xy(), bulges)
+                // A wall's base line is in plan (docs/adr/9407 §2).
+                (pts.into_parts().0, bulges)
             };
             Shape::Wall {
                 pts,
@@ -700,7 +701,7 @@ pub fn transform_shape_in(shape: &Shape, m: &Affine, policy: TextPolicy, font: F
         // Its rings and its seed map (docs/adr/0342 §3); a mirror turns its rings over, the document orients them.
         Shape::Space { parts, space } => {
             let ring = |r: &crate::geom::arrangement::Ring| crate::geom::arrangement::Ring {
-                pts: r.pts.iter().map(|q| apply(m, *q)).collect(),
+                pts: Coords::plane(r.pts.iter().map(|q| apply(m, *q)).collect()),
                 bulges: r.bulges.as_ref().map(|b| {
                     if is_reflection(m) {
                         b.iter().map(|x| -x).collect()

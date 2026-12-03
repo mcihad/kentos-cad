@@ -4,6 +4,7 @@
 //! `--outputs FILE`, which checks the cases with freedoms left, whose solution is not unique.
 
 use kentos_geometry_core::Vec2;
+use kentos_geometry_core::coords::Coords;
 use kentos_geometry_core::entity::Shape;
 use kentos_geometry_core::ops::constraints::{
     Axis, Constraint, Element, Hold, PointAt, Problem, Ref, Rule, Status, solve,
@@ -54,12 +55,14 @@ fn shape(v: &Value) -> Shape {
             a1: f(&v[3]),
         },
         "polyline" | "polygon" => {
-            let pts = v["pts"]
-                .as_array()
-                .expect("points")
-                .iter()
-                .map(pt)
-                .collect();
+            let pts = Coords::plane(
+                v["pts"]
+                    .as_array()
+                    .expect("points")
+                    .iter()
+                    .map(pt)
+                    .collect(),
+            );
             let bulges = v["bulges"].as_array().map(|b| b.iter().map(f).collect());
             if kind == "polygon" {
                 Shape::Polygon {

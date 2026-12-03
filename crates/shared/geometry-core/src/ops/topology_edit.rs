@@ -6,6 +6,7 @@
 
 use crate::api::Op;
 use crate::api::json::{FromJson, Json, ToJson, field, read_field};
+use crate::coords::Coords;
 use crate::entity::{Part, Shape};
 use crate::geom::arrangement::Ring;
 use crate::geometry::dist;
@@ -228,13 +229,13 @@ pub(crate) fn shape_of(paths: Vec<Path>, plan: Plan) -> Shape {
                         .by_ref()
                         .take(n)
                         .map(|q| Part {
-                            pts: q.pts.into(),
+                            pts: Coords::plane(q.pts),
                             bulges: Some(q.bulges),
                             holes: None,
                         })
                         .collect();
                     Shape::Polyline {
-                        pts: pts.into(),
+                        pts: Coords::plane(pts),
                         bulges: Some(bulges),
                         holes,
                         parts: (n > 0).then_some(parts),
@@ -243,7 +244,7 @@ pub(crate) fn shape_of(paths: Vec<Path>, plan: Plan) -> Shape {
                     }
                 }
                 _ => Shape::Polyline {
-                    pts: pts.into(),
+                    pts: Coords::plane(pts),
                     bulges: Some(bulges),
                     holes: None,
                     parts: None,
@@ -259,7 +260,7 @@ pub(crate) fn shape_of(paths: Vec<Path>, plan: Plan) -> Shape {
                 let holes: Vec<Ring> = (0..count)
                     .filter_map(|_| paths.next())
                     .map(|h| Ring {
-                        pts: h.pts.into(),
+                        pts: Coords::plane(h.pts),
                         bulges: Some(h.bulges),
                     })
                     .collect();
@@ -270,7 +271,7 @@ pub(crate) fn shape_of(paths: Vec<Path>, plan: Plan) -> Shape {
             let mut rings = rings.into_iter();
             let Some((first, holes)) = rings.next() else {
                 return Shape::Polygon {
-                    pts: Vec::new().into(),
+                    pts: Coords::plane(Vec::new()),
                     bulges: None,
                     holes: None,
                     parts: None,
@@ -278,13 +279,13 @@ pub(crate) fn shape_of(paths: Vec<Path>, plan: Plan) -> Shape {
             };
             let parts: Vec<Part> = rings
                 .map(|(r, h)| Part {
-                    pts: r.pts.into(),
+                    pts: Coords::plane(r.pts),
                     bulges: Some(r.bulges),
                     holes: h,
                 })
                 .collect();
             Shape::Polygon {
-                pts: first.pts.into(),
+                pts: Coords::plane(first.pts),
                 bulges: Some(first.bulges),
                 holes,
                 parts: (!parts.is_empty()).then_some(parts),
@@ -889,6 +890,7 @@ pub(crate) static OPS: &[Op] = &[
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::coords::Coords;
 
     fn line(a: (f64, f64), b: (f64, f64)) -> Neighbour {
         Neighbour {
@@ -907,13 +909,12 @@ mod tests {
     #[test]
     fn a_turned_edge_carries_the_corner_inside_it_at_its_fraction() {
         let before = Shape::Polygon {
-            pts: vec![
+            pts: Coords::plane(vec![
                 Vec2::new(0.0, 0.0),
                 Vec2::new(40.0, 0.0),
                 Vec2::new(40.0, 30.0),
                 Vec2::new(0.0, 30.0),
-            ]
-            .into(),
+            ]),
             bulges: None,
             holes: None,
             parts: None,
@@ -942,7 +943,7 @@ mod tests {
     #[test]
     fn a_lost_corner_s_edges_carry_their_vertices_to_the_joined_edge() {
         let square = |pts: Vec<Vec2>| Shape::Polygon {
-            pts: pts.into(),
+            pts: Coords::plane(pts),
             bulges: None,
             holes: None,
             parts: None,
@@ -980,7 +981,7 @@ mod tests {
         }
         // An open path's end: its edge goes, nothing is joined.
         let road = |pts: Vec<Vec2>| Shape::Polyline {
-            pts: pts.into(),
+            pts: Coords::plane(pts),
             bulges: None,
             holes: None,
             parts: None,
@@ -1005,12 +1006,11 @@ mod tests {
         );
         // An arc beside the corner: not joined.
         let arced = Shape::Polyline {
-            pts: vec![
+            pts: Coords::plane(vec![
                 Vec2::new(0.0, 0.0),
                 Vec2::new(40.0, 0.0),
                 Vec2::new(40.0, -20.0),
-            ]
-            .into(),
+            ]),
             bulges: Some(vec![0.5, 0.0, 0.0]),
             holes: None,
             parts: None,
@@ -1034,7 +1034,7 @@ mod tests {
         let new = (Vec2::new(0.0, 0.0), Vec2::new(30.0, 0.0), 1.0);
         let n = Neighbour {
             shape: Shape::Polyline {
-                pts: vec![Vec2::new(10.0, -10.0), Vec2::new(20.0, 0.0)].into(),
+                pts: Coords::plane(vec![Vec2::new(10.0, -10.0), Vec2::new(20.0, 0.0)]),
                 bulges: Some(vec![kentos_num::tan(kentos_num::PI / 8.0)]),
                 holes: None,
                 parts: None,
@@ -1093,7 +1093,7 @@ mod tests {
     fn area(pts: &[(f64, f64)]) -> Neighbour {
         Neighbour {
             shape: Shape::Polygon {
-                pts: pts.iter().map(|&(x, y)| Vec2::new(x, y)).collect(),
+                pts: Coords::plane(pts.iter().map(|&(x, y)| Vec2::new(x, y)).collect()),
                 bulges: None,
                 holes: None,
                 parts: None,

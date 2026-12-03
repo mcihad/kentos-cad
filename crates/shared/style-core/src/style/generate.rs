@@ -8,6 +8,7 @@
 //! scripts/fixtures/geometry_generator_cases.py.
 
 use kentos_geometry_core::Vec2;
+use kentos_geometry_core::coords::Coords;
 use kentos_geometry_core::geom::arrangement::{Area, Ring};
 use kentos_geometry_core::geom::intersect::Edge;
 use kentos_geometry_core::geom::offset::offset_path;
@@ -601,14 +602,14 @@ fn buffered(g: &Gen, d: f64, side: &str, tol: f64) -> Gen {
                 .filter(|rings| rings.first().is_some_and(|r| r.len() >= 3))
                 .map(|rings| Area {
                     outer: Ring {
-                        pts: rings[0].clone().into(),
+                        pts: Coords::plane(rings[0].clone()),
                         bulges: None,
                     },
                     holes: rings[1..]
                         .iter()
                         .filter(|r| r.len() >= 3)
                         .map(|r| Ring {
-                            pts: r.clone().into(),
+                            pts: Coords::plane(r.clone()),
                             bulges: None,
                         })
                         .collect(),

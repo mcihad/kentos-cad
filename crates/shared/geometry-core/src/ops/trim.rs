@@ -478,6 +478,7 @@ pub(crate) static OPS: &[Op] = &[
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::coords::Coords;
 
     /// EDGEMODE 1 (docs/adr/0294): a line bounds as its whole line, an open polyline past its ends only, a
     /// closed object where it is.
@@ -512,12 +513,11 @@ mod tests {
         };
         assert!((a.x - 5.0).abs() < 1e-9 && a.y.abs() < 1e-9, "{a:?}");
         let square = Shape::Polygon {
-            pts: vec![
+            pts: Coords::plane(vec![
                 Vec2::new(0.0, 0.0),
                 Vec2::new(1.0, 0.0),
                 Vec2::new(1.0, 1.0),
-            ]
-            .into(),
+            ]),
             bulges: None,
             holes: None,
             parts: None,
@@ -556,13 +556,12 @@ mod tests {
     #[test]
     fn a_fence_picks_each_object_where_it_crosses_it_in_its_order() {
         let square = Entity::new(Shape::Polygon {
-            pts: vec![
+            pts: Coords::plane(vec![
                 Vec2::new(0.0, 0.0),
                 Vec2::new(10.0, 0.0),
                 Vec2::new(10.0, 10.0),
                 Vec2::new(0.0, 10.0),
-            ]
-            .into(),
+            ]),
             bulges: None,
             holes: None,
             parts: None,

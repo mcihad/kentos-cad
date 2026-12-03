@@ -761,10 +761,12 @@ pub(super) fn covers(
         use kentos_geometry_core::geom::arrangement::{Area, Ring};
         let area_of = |rings: &[Vec<[f64; 2]>], bulges: &[Vec<f64>]| -> Vec<Area> {
             let ring = |i: usize| Ring {
-                pts: rings[i]
-                    .iter()
-                    .map(|p| kentos_geometry_core::Vec2 { x: p[0], y: p[1] })
-                    .collect(),
+                pts: kentos_geometry_core::coords::Coords::plane(
+                    rings[i]
+                        .iter()
+                        .map(|p| kentos_geometry_core::Vec2 { x: p[0], y: p[1] })
+                        .collect(),
+                ),
                 bulges: bulges
                     .get(i)
                     .filter(|b| b.iter().any(|x| *x != 0.0))

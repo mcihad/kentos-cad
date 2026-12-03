@@ -162,17 +162,17 @@ impl Region {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use kentos_geometry_core::coords::Coords;
     use kentos_geometry_core::geom::arrangement::Ring;
 
     fn square(x: f64, y: f64, s: f64) -> Ring {
         Ring {
-            pts: vec![
+            pts: Coords::plane(vec![
                 Vec2::new(x, y),
                 Vec2::new(x + s, y),
                 Vec2::new(x + s, y + s),
                 Vec2::new(x, y + s),
-            ]
-            .into(),
+            ]),
             bulges: None,
         }
     }
@@ -187,7 +187,7 @@ mod tests {
             // A half disc on top of the square: an arc of bulge 1 from (10, 10) to (0, 10).
             Area {
                 outer: Ring {
-                    pts: vec![Vec2::new(0.0, 10.0), Vec2::new(10.0, 10.0)].into(),
+                    pts: Coords::plane(vec![Vec2::new(0.0, 10.0), Vec2::new(10.0, 10.0)]),
                     bulges: Some(vec![0.0, 1.0]),
                 },
                 holes: vec![],

@@ -1269,6 +1269,7 @@ fn shape_snaps(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::coords::Coords;
     use crate::geom::arrangement::Ring;
     use crate::geom::intersect::seg_seg;
     use kentos_num::{PI, TAU, cos, exp, ln, sin};
@@ -1425,7 +1426,7 @@ mod tests {
                 add(
                     &mut s,
                     Shape::Polyline {
-                        pts: pts.into(),
+                        pts: Coords::plane(pts),
                         bulges: None,
                         holes: None,
                         parts: None,
@@ -1454,7 +1455,7 @@ mod tests {
                     add(
                         &mut s,
                         Shape::Polygon {
-                            pts: pts.into(),
+                            pts: Coords::plane(pts),
                             bulges,
                             holes: None,
                             parts: None,
@@ -1497,7 +1498,7 @@ mod tests {
                 3 => {
                     let n = 2 + rng.below(4);
                     Shape::Polyline {
-                        pts: (0..n).map(|_| near(rng)).collect(),
+                        pts: Coords::plane((0..n).map(|_| near(rng)).collect()),
                         bulges: Some(
                             (0..n)
                                 .map(|_| {
@@ -1524,7 +1525,7 @@ mod tests {
                     dir: unit(rng.range(0.0, TAU)),
                 },
                 6 => Shape::Spline {
-                    pts: (0..3 + rng.below(3)).map(|_| near(rng)).collect(),
+                    pts: Coords::plane((0..3 + rng.below(3)).map(|_| near(rng)).collect()),
                     closed: rng.next() < 0.3,
                 },
                 7 => Shape::Point {
@@ -1559,10 +1560,10 @@ mod tests {
                     },
                 },
                 _ => Shape::Polygon {
-                    pts: (0..4).map(|_| near(rng)).collect(),
+                    pts: Coords::plane((0..4).map(|_| near(rng)).collect()),
                     bulges: None,
                     holes: Some(vec![Ring {
-                        pts: (0..3).map(|_| near(rng)).collect(),
+                        pts: Coords::plane((0..3).map(|_| near(rng)).collect()),
                         bulges: None,
                     }]),
                     parts: None,
@@ -1700,13 +1701,12 @@ mod tests {
             add(
                 &mut t,
                 Shape::Polygon {
-                    pts: vec![
+                    pts: Coords::plane(vec![
                         Vec2::new(o.x + x, o.y + y),
                         Vec2::new(o.x + x + 10.0, o.y + y),
                         Vec2::new(o.x + x + 10.0, o.y + y + 10.0),
                         Vec2::new(o.x + x, o.y + y + 10.0),
-                    ]
-                    .into(),
+                    ]),
                     bulges: None,
                     holes: None,
                     parts: None,

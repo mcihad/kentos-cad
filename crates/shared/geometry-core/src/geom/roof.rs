@@ -18,6 +18,7 @@
 
 use crate::Vec2;
 use crate::block::{Piece, PieceStroke};
+use crate::coords::Coords;
 use crate::entity::Shape;
 use crate::geom::arch::{HEAD_MM, LABEL_MM, Level};
 use crate::text::TextAlign;
@@ -654,7 +655,7 @@ pub fn lines(pts: &[Vec2], spec: &RoofSpec) -> Result<Vec<RoofLine>, Problem> {
 /// Its eaves as one shape: a closed outline.
 pub fn outline(pts: &[Vec2]) -> Shape {
     Shape::Polygon {
-        pts: pts.to_vec().into(),
+        pts: Coords::plane(pts.to_vec()),
         bulges: None,
         holes: None,
         parts: None,
@@ -775,7 +776,7 @@ pub(crate) fn pieces_at(pts: &[Vec2], spec: &RoofSpec, scale: f64, _level: Level
     }
     let Ok(lines) = lines(pts, spec) else {
         return vec![piece(Shape::Polyline {
-            pts: pts.to_vec().into(),
+            pts: Coords::plane(pts.to_vec()),
             bulges: None,
             holes: None,
             parts: None,

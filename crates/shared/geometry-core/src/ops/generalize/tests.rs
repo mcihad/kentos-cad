@@ -7,6 +7,7 @@ use super::coverage::{self, build};
 use super::orthogonal::{Squaring, square_track};
 use super::simplify::simplify;
 use super::smooth::{Smoothing, smooth_track};
+use crate::coords::Coords;
 use crate::vec2::Vec2;
 
 fn v(x: f64, y: f64) -> Vec2 {
@@ -141,17 +142,19 @@ fn closing_phases() {
         .iter()
         .map(|&(x, y)| Area {
             outer: Ring {
-                pts: [
-                    (0.0, 0.0),
-                    (12.0, 0.0),
-                    (12.0, 8.0),
-                    (6.0, 8.0),
-                    (6.0, 8.8),
-                    (0.0, 8.8),
-                ]
-                .iter()
-                .map(|&(a, b)| v(487_000.0 + x + a, 4_420_000.0 + y + b))
-                .collect(),
+                pts: crate::coords::Coords::plane(
+                    [
+                        (0.0, 0.0),
+                        (12.0, 0.0),
+                        (12.0, 8.0),
+                        (6.0, 8.0),
+                        (6.0, 8.8),
+                        (0.0, 8.8),
+                    ]
+                    .iter()
+                    .map(|&(a, b)| v(487_000.0 + x + a, 4_420_000.0 + y + b))
+                    .collect(),
+                ),
                 bulges: None,
             },
             holes: Vec::new(),
@@ -272,7 +275,7 @@ fn a_turned_block_joins() {
             })
             .collect();
         shapes.push(Shape::Polygon {
-            pts: pts.into(),
+            pts: Coords::plane(pts),
             bulges: None,
             holes: None,
             parts: None,

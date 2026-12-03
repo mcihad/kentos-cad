@@ -15,6 +15,7 @@ use crate::document::Document;
 use crate::history::Op;
 use crate::identity::Slot;
 use crate::store::Stored;
+use kentos_geometry_core::coords::Coords;
 
 /// A box: min x, min y, max x, max y.
 type Box4 = [f64; 4];
@@ -58,7 +59,7 @@ pub fn slab_box(s: &SlabFields) -> Box4 {
 
 fn core_ring(r: &SpaceRing) -> Ring {
     Ring {
-        pts: r.pts.iter().map(|p| CoreVec2::new(p.x, p.y)).collect(),
+        pts: Coords::plane(r.pts.iter().map(|p| CoreVec2::new(p.x, p.y)).collect()),
         bulges: r.bulges.clone(),
     }
 }

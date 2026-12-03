@@ -43,6 +43,7 @@ use crate::codes;
 use crate::road_terrains::{self as terrains, fail};
 use crate::road_terrains_compare as compare;
 use crate::road_terrains_cutfill_sections as sections_draw;
+use kentos_geometry_core::coords::Coords;
 
 /// The cut's colour and the fill's: the red and the blue KentOS's road drawings already use (road_sections_draw.rs).
 const CUT: &str = "#d62828";
@@ -387,13 +388,13 @@ fn label_at(z: &TerrainCutFillZone) -> Option<[f64; 2]> {
             .collect::<Vec<_>>()
     };
     let shape = Shape::Polygon {
-        pts: v(&z.ring).into(),
+        pts: Coords::plane(v(&z.ring)),
         bulges: None,
         holes: (!z.holes.is_empty()).then(|| {
             z.holes
                 .iter()
                 .map(|h| Ring {
-                    pts: v(h).into(),
+                    pts: Coords::plane(v(h)),
                     bulges: None,
                 })
                 .collect()

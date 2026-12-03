@@ -8,6 +8,7 @@
 //! carries the loops (`mapped`): a similarity keeps the arcs, an affine map
 //! turns them into ellipses' arcs, a curve's control points move with it.
 
+use crate::coords::Coords;
 use crate::entity::{HatchCurve, HatchLoop, Shape, polygon_ring};
 use crate::geom::arc::{DEFAULT_STEP, norm_angle};
 use crate::geom::arrangement::Area;
@@ -263,7 +264,7 @@ pub fn area_of(loops: &[HatchLoop]) -> Option<Area> {
     let mut rings = loops.iter().map(|l| {
         let (pts, bulges, _) = chorded(l);
         crate::geom::arrangement::Ring {
-            pts: pts.into(),
+            pts: Coords::plane(pts),
             bulges: bulges.iter().any(|b| *b != 0.0).then_some(bulges),
         }
     });
@@ -304,7 +305,7 @@ pub fn whole_curve(l: &HatchLoop) -> Option<Shape> {
             weights,
         } => Some(Shape::Nurbs {
             degree: *degree,
-            ctrl: ctrl.clone().into(),
+            ctrl: Coords::plane(ctrl.clone()),
             knots: knots.clone(),
             weights: weights.clone(),
             closed: true,
@@ -876,6 +877,7 @@ pub fn stretched(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::coords::Coords;
     use crate::geom::arrangement::Ring;
     use crate::geom::region::subtract_areas;
     use crate::ops::areas::areas_of_entity;
@@ -920,7 +922,12 @@ mod tests {
         let base = areas_of_entity(&e).remove(0);
         let square = Area {
             outer: Ring {
-                pts: vec![v(10.0, 0.0), v(20.0, 0.0), v(20.0, 10.0), v(10.0, 10.0)].into(),
+                pts: Coords::plane(vec![
+                    v(10.0, 0.0),
+                    v(20.0, 0.0),
+                    v(20.0, 10.0),
+                    v(10.0, 10.0),
+                ]),
                 bulges: None,
             },
             holes: Vec::new(),
@@ -942,7 +949,7 @@ mod tests {
     fn arcs_stay_bulges_and_lines_lines() {
         let area = Area {
             outer: Ring {
-                pts: vec![v(0.0, 0.0), v(4.0, 0.0), v(4.0, 4.0), v(0.0, 4.0)].into(),
+                pts: Coords::plane(vec![v(0.0, 0.0), v(4.0, 0.0), v(4.0, 4.0), v(0.0, 4.0)]),
                 bulges: Some(vec![0.0, 0.5, 0.0, 0.0]),
             },
             holes: Vec::new(),
@@ -1048,7 +1055,7 @@ mod tests {
     #[test]
     fn a_closed_spline_comes_back_as_a_nurbs_curve() {
         let s = Shape::Spline {
-            pts: vec![v(0.0, 0.0), v(6.0, -1.0), v(8.0, 4.0), v(2.0, 6.0)].into(),
+            pts: Coords::plane(vec![v(0.0, 0.0), v(6.0, -1.0), v(8.0, 4.0), v(2.0, 6.0)]),
             closed: true,
         };
         let area = areas_of_entity(&s).remove(0);

@@ -18,6 +18,7 @@
 //! step “Mozaik elemanları”; the layer `mozaik-elemanlari` is made in the same step when none is given and the drawing
 //! has none. The shared cases are `fixtures/commands/v1/cad.orthophoto.seamlines.json`.
 
+use kentos_geometry_core::coords::Coords;
 use std::collections::BTreeMap;
 
 use kentos_commands::{
@@ -246,10 +247,11 @@ fn avoided(doc: &Document, layer: &str) -> Result<Vec<Area>, Stop> {
         ));
     }
     let ring = |pts: &[Vec2], bulges: Option<&Vec<f64>>| Ring {
-        pts: pts
-            .iter()
-            .map(|p| kentos_geometry_core::Vec2::new(p.x, p.y))
-            .collect(),
+        pts: Coords::plane(
+            pts.iter()
+                .map(|p| kentos_geometry_core::Vec2::new(p.x, p.y))
+                .collect(),
+        ),
         bulges: bulges.cloned(),
     };
     let mut out = Vec::new();

@@ -5,6 +5,7 @@
 
 use kentos_geometry_core::api::json::{FromJson, Json};
 use kentos_geometry_core::api::run_named;
+use kentos_geometry_core::coords::Coords;
 use kentos_geometry_core::entity::Entity;
 use kentos_geometry_core::geom::region::inside_area;
 use kentos_geometry_core::ops::areas::areas_of_entity;
@@ -371,7 +372,7 @@ fn timing() {
             })
             .collect();
         Shape::Polygon {
-            pts: pts.into(),
+            pts: Coords::plane(pts),
             bulges: None,
             holes: None,
             parts: None,
@@ -417,7 +418,7 @@ fn closing_of(rings: &[Vec<Vec2>], d: f64) -> (f64, usize) {
         .iter()
         .flat_map(|pts| {
             areas_of_entity(&Shape::Polygon {
-                pts: pts.clone().into(),
+                pts: Coords::plane(pts.clone()),
                 bulges: None,
                 holes: None,
                 parts: None,

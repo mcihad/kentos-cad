@@ -17,6 +17,7 @@ use kentos_project::systems;
 
 use crate::Vec2;
 use crate::format::Format;
+use kentos_geometry_core::coords::Coords;
 
 /// A measurement as its box shows it.
 #[derive(Clone, Debug, PartialEq)]
@@ -119,7 +120,7 @@ pub fn path(
     for (i, pair) in pts.windows(2).enumerate() {
         let bulge = bulges.and_then(|b| b.get(i)).copied().unwrap_or(0.0);
         let part = Ring {
-            pts: pair.to_vec().into(),
+            pts: Coords::plane(pair.to_vec()),
             bulges: (bulge != 0.0).then(|| vec![bulge]),
         };
         let length = match on_ellipsoid(settings, &part, false) {

@@ -5,6 +5,7 @@ use super::{
     Boxes, Finding, MeasureKind, Pace, Spot, Taken, below, box_dist, dist, middle_of, pairs,
     written,
 };
+use crate::coords::Coords;
 use crate::entity::{Shape, area_parts};
 use crate::geom::arrangement::WindingIndex;
 use crate::geom::arrangement::{Area, Ring, Rule, edge_box, edge_len};
@@ -227,13 +228,12 @@ fn frame(b: &Bounds, margin: f64) -> Area {
     );
     Area {
         outer: Ring {
-            pts: vec![
+            pts: Coords::plane(vec![
                 Vec2::new(x0, y0),
                 Vec2::new(x1, y0),
                 Vec2::new(x1, y1),
                 Vec2::new(x0, y1),
-            ]
-            .into(),
+            ]),
             bulges: None,
         },
         holes: Vec::new(),

@@ -1,6 +1,7 @@
 //! The path tool's clicks: points, closing, rays, picks and switching (path.rs's Path).
 
 use super::*;
+use kentos_geometry_core::coords::Coords;
 
 impl Path {
     pub(super) fn on_point(&mut self, p: Vec2, cx: &mut Context<'_>) {
@@ -181,7 +182,7 @@ impl Path {
         self.bulges.push(0.0);
         let f = cx.format();
         let ray = [Ring {
-            pts: vec![first, p].into(),
+            pts: Coords::plane(vec![first, p]),
             bulges: None,
         }];
         let length =
@@ -197,7 +198,7 @@ impl Path {
         // The ray's length in the second system's plane too, when it has one (docs/adr/0167 §2).
         if let Some(second) = Second::of(cx.doc.settings()) {
             let ray = Ring {
-                pts: vec![first, p].into(),
+                pts: Coords::plane(vec![first, p]),
                 bulges: None,
             };
             if let Ok(m) = second.measure(&[ray], false) {
@@ -214,7 +215,7 @@ impl Path {
             .enumerate()
             .map(|(i, &q)| {
                 let ray = [Ring {
-                    pts: vec![first, q].into(),
+                    pts: Coords::plane(vec![first, q]),
                     bulges: None,
                 }];
                 let length = measured_on_ellipsoid(&ray, false, cx)

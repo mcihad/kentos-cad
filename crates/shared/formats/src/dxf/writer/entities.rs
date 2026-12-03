@@ -55,6 +55,7 @@ use crate::gis::Zs;
 use crate::math::{PI, TAU, atan, atan2, cos, deg, hypot, norm_angle, rad, sin, sin_cos_deg};
 use crate::num::dxf_real;
 use crate::report::Report;
+use kentos_geometry_core::coords::Coords;
 
 // The type's methods by topic (plan/bakim.md BK-40).
 mod annotations;
@@ -108,13 +109,13 @@ fn hatched_seed(h: &HatchEntity, seed: Vec2) -> Vec2 {
         return seed;
     }
     let shape = kentos_geometry_core::entity::Shape::Polygon {
-        pts: ring(&h.ring).into(),
+        pts: Coords::plane(ring(&h.ring)),
         bulges: None,
         holes: (!holes.is_empty()).then(|| {
             holes
                 .into_iter()
                 .map(|pts| Ring {
-                    pts: pts.into(),
+                    pts: Coords::plane(pts),
                     bulges: None,
                 })
                 .collect()

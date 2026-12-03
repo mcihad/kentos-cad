@@ -4,6 +4,7 @@ use kentos_commands::{
     CEILING_DEVICE_ATTR, CEILING_SPACE_ATTR, CeilingRange, Entity, SpaceEntity, SpacePart,
 };
 use kentos_domain::{Document, Slot, Uuid};
+use kentos_geometry_core::coords::Coords;
 use kentos_geometry_core::{
     Vec2,
     geom::{
@@ -18,7 +19,7 @@ fn by_uid<'a>(doc: &'a Document, uid: &str) -> Option<&'a Entity> {
 
 fn areas(parts: &[SpacePart]) -> impl Iterator<Item = Area> + '_ {
     let ring = |r: &kentos_commands::SpaceRing| Ring {
-        pts: r.pts.iter().map(|p| Vec2::new(p.x, p.y)).collect(),
+        pts: Coords::plane(r.pts.iter().map(|p| Vec2::new(p.x, p.y)).collect()),
         bulges: r.bulges.clone(),
     };
     parts.iter().map(move |p| Area {
@@ -105,7 +106,7 @@ pub fn align(doc: &Document, room: Slot, p: Vec2) -> Option<(Vec2, f64)> {
             return None;
         }
         let as_ring = |pts: &[kentos_commands::Vec2]| Ring {
-            pts: pts.iter().map(|q| Vec2::new(q.x, q.y)).collect(),
+            pts: Coords::plane(pts.iter().map(|q| Vec2::new(q.x, q.y)).collect()),
             bulges: None,
         };
         let area = Area {

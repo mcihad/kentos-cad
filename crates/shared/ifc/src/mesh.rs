@@ -19,6 +19,7 @@ use kentos_geometry_core::geom::arrangement::{Area, Ring};
 use kentos_geometry_core::triangulate::triangulate_into;
 
 use crate::building::{Building, Class, Opening, Shape, flat_rings, nest};
+use kentos_geometry_core::coords::Coords;
 
 /// What a mesh is of.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -145,7 +146,7 @@ fn areas(rings: &[Vec<[f64; 2]>]) -> Vec<Area> {
             pts.reverse();
         }
         Ring {
-            pts: pts.into(),
+            pts: Coords::plane(pts),
             bulges: None,
         }
     };

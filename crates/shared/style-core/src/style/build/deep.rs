@@ -18,6 +18,7 @@ use kentos_num::TAU;
 
 use super::Deep;
 use crate::style::compile::Geom;
+use kentos_geometry_core::coords::Coords;
 
 /// A circle's, an arc's or an ellipse's geometry in a deep view (`geom::deep`): round to the view's tolerance in and
 /// near its box, as coarse as the drawing draws it away from the box (72 steps a turn), its crossings of the box's
@@ -73,7 +74,7 @@ pub(super) fn refined(s: &Shape, d: &Deep) -> Option<Shape> {
         bulge_path_in_box(pts, bulges, closed, &d.bounds, d.tolerance)
     };
     let ring = |r: &Ring| Ring {
-        pts: path(&r.pts, r.bulges.as_deref(), true).into(),
+        pts: Coords::plane(path(&r.pts, r.bulges.as_deref(), true)),
         bulges: None,
     };
     let holes = |h: &Option<Vec<Ring>>| h.as_ref().map(|h| h.iter().map(ring).collect());
@@ -102,14 +103,14 @@ pub(super) fn refined(s: &Shape, d: &Deep) -> Option<Shape> {
         } => {
             let wide = widths.iter().flatten().any(|[a, b]| *a > 0.0 || *b > 0.0);
             (!wide && bent(bulges, h, parts)).then(|| Shape::Polyline {
-                pts: path(pts, bulges.as_deref(), *closed).into(),
+                pts: Coords::plane(path(pts, bulges.as_deref(), *closed)),
                 bulges: None,
                 holes: holes(h),
                 parts: parts.as_ref().map(|parts| {
                     parts
                         .iter()
                         .map(|p| Part {
-                            pts: path(&p.pts, p.bulges.as_deref(), false).into(),
+                            pts: Coords::plane(path(&p.pts, p.bulges.as_deref(), false)),
                             bulges: None,
                             holes: holes(&p.holes),
                         })
@@ -125,14 +126,14 @@ pub(super) fn refined(s: &Shape, d: &Deep) -> Option<Shape> {
             holes: h,
             parts,
         } => bent(bulges, h, parts).then(|| Shape::Polygon {
-            pts: path(pts, bulges.as_deref(), true).into(),
+            pts: Coords::plane(path(pts, bulges.as_deref(), true)),
             bulges: None,
             holes: holes(h),
             parts: parts.as_ref().map(|parts| {
                 parts
                     .iter()
                     .map(|p| Part {
-                        pts: path(&p.pts, p.bulges.as_deref(), true).into(),
+                        pts: Coords::plane(path(&p.pts, p.bulges.as_deref(), true)),
                         bulges: None,
                         holes: holes(&p.holes),
                     })
@@ -183,6 +184,7 @@ mod tests {
     use super::*;
     use crate::style::build::{LayerObjects, MODE_SET, Program, View, build_layer_with};
     use kentos_geometry_core::api::json::Json;
+    use kentos_geometry_core::coords::Coords;
     use kentos_geometry_core::geom::deep::COARSE_STEP;
     use kentos_geometry_core::store::Store;
     use kentos_num::{hypot, maximum};
@@ -378,7 +380,7 @@ mod tests {
         // A half disc bulging right through the box: its arc's points put in, every one on the arc.
         let v = Vec2::new;
         let area = Shape::Polygon {
-            pts: vec![v(-19.5, -20.0), v(-19.5, 20.0)].into(),
+            pts: Coords::plane(vec![v(-19.5, -20.0), v(-19.5, 20.0)]),
             bulges: Some(vec![1.0, 0.0]),
             holes: None,
             parts: None,
@@ -397,14 +399,14 @@ mod tests {
         );
         // A straight area, and a wide polyline (its band follows its vertices): drawn as they are.
         let straight = Shape::Polygon {
-            pts: vec![v(0.0, 0.0), v(1.0, 0.0), v(0.0, 1.0)].into(),
+            pts: Coords::plane(vec![v(0.0, 0.0), v(1.0, 0.0), v(0.0, 1.0)]),
             bulges: Some(vec![0.0; 3]),
             holes: None,
             parts: None,
         };
         assert!(refined(&straight, &d).is_none());
         let wide = Shape::Polyline {
-            pts: vec![v(-19.5, -20.0), v(-19.5, 20.0)].into(),
+            pts: Coords::plane(vec![v(-19.5, -20.0), v(-19.5, 20.0)]),
             bulges: Some(vec![1.0]),
             holes: None,
             parts: None,

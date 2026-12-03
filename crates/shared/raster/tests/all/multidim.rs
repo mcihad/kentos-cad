@@ -5,6 +5,7 @@
 
 use kentos_formats::multidim::cube::{Cube, Part, Want};
 use kentos_formats::raster::source::Reader;
+use kentos_geometry_core::coords::Coords;
 use kentos_geometry_core::display::fixed;
 use kentos_geometry_core::entity::Shape;
 use kentos_geometry_core::vec2::Vec2;
@@ -111,12 +112,13 @@ fn kesit_reads_every_point_as_the_reference() {
             .unwrap()
             .iter()
             .map(|l| Shape::Polyline {
-                pts: l
-                    .as_array()
-                    .unwrap()
-                    .iter()
-                    .map(|p| Vec2::new(p[0].as_f64().unwrap(), p[1].as_f64().unwrap()))
-                    .collect(),
+                pts: Coords::plane(
+                    l.as_array()
+                        .unwrap()
+                        .iter()
+                        .map(|p| Vec2::new(p[0].as_f64().unwrap(), p[1].as_f64().unwrap()))
+                        .collect(),
+                ),
                 bulges: None,
                 holes: None,
                 parts: None,

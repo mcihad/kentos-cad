@@ -3,6 +3,7 @@
 //! added) 150 times from three seeds; after each edit the recheck from the last result and the full check are the same
 //! findings (rule, problem, objects by uid, place, measure, exception), the same counts. Lasting keys stay.
 
+use kentos_geometry_core::coords::Coords;
 use std::collections::HashSet;
 
 use kentos_geometry_core::entity::Shape;
@@ -15,13 +16,12 @@ const T: f64 = 0.001;
 
 fn square(x: f64, y: f64, w: f64, h: f64) -> Shape {
     Shape::Polygon {
-        pts: vec![
+        pts: Coords::plane(vec![
             Vec2::new(x, y),
             Vec2::new(x + w, y),
             Vec2::new(x + w, y + h),
             Vec2::new(x, y + h),
-        ]
-        .into(),
+        ]),
         bulges: None,
         holes: None,
         parts: None,

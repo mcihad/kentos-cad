@@ -213,7 +213,7 @@ fn answered_ring(
     r: &kentos_geometry_core::geom::arrangement::Ring,
     ccw: bool,
 ) -> kentos_commands::RingGeometry {
-    let mut pts: Vec<Vec2> = r.pts.clone().into_xy();
+    let mut pts: Vec<Vec2> = r.pts.to_vec();
     let mut bulges: Vec<f64> = (0..pts.len())
         .map(|i| {
             r.bulges

@@ -214,6 +214,7 @@ mod tests {
         AngleUnit, AreaUnit, Convention, CrsBase, CrsDefinition, CrsPlane, CrsSystem,
         DatumTransform, GridChoice, Helmert, LocalDefinition, RegistryDatum, Workspace,
     };
+    use kentos_geometry_core::coords::Coords;
     use kentos_geometry_core::crs::Plane;
 
     fn settings(srid: u32, second: Option<u32>) -> ProjectSettings {
@@ -329,13 +330,12 @@ mod tests {
         let second = Second::of(&s).expect("ED50 TM30");
         let f = Format::of(&s);
         let ring = Ring {
-            pts: vec![
+            pts: Coords::plane(vec![
                 Vec2::new(414_000.0, 4_540_000.0),
                 Vec2::new(414_040.0, 4_540_000.0),
                 Vec2::new(414_040.0, 4_540_025.0),
                 Vec2::new(414_000.0, 4_540_025.0),
-            ]
-            .into(),
+            ]),
             bulges: None,
         };
         // fixtures/geodesy/v1/measure.json: 1000.0104879 m², 130.0006813 m (PROJ).
@@ -442,7 +442,7 @@ mod tests {
         assert_eq!(
             second.measures_line(
                 &[Ring {
-                    pts: vec![p, Vec2::new(1_010.0, 2_000.0)].into(),
+                    pts: Coords::plane(vec![p, Vec2::new(1_010.0, 2_000.0)]),
                     bulges: None,
                 }],
                 false,

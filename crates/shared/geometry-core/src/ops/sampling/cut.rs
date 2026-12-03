@@ -12,6 +12,7 @@
 
 use std::collections::HashMap;
 
+use crate::coords::Coords;
 use crate::geom::arrangement::{Area, Ring, TOL, WindingIndex, winding};
 use crate::geom::bulge::{bulge_arc, bulge_at, bulge_of_sweep};
 use crate::geom::intersect::{Edge, intersect_edges, point_at};
@@ -234,7 +235,7 @@ fn rings(pieces: &[Piece]) -> Vec<Ring> {
             .collect();
         let curved = bulges.iter().any(|&b| b != 0.0);
         out.push(Ring {
-            pts: pts.into(),
+            pts: Coords::plane(pts),
             bulges: curved.then_some(bulges),
         });
     }
