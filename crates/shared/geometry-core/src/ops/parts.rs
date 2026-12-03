@@ -3,6 +3,7 @@
 //! core takes an area part by part through `entity::area_parts`.
 
 use crate::api::Op;
+use crate::coords::Coords;
 use crate::entity::{Entity, Shape, area_parts, join_parts};
 use crate::geom::arrangement::Area;
 use crate::geom::region::net_area;
@@ -69,13 +70,14 @@ pub fn part_near(s: &Shape, at: crate::vec2::Vec2) -> usize {
 }
 
 /// Pieces of a multi-part polyline's parts as one polyline again, in order (docs/adr/0307): a
-/// two-vertex piece a cut gives as a line stays a polyline's part. None of none, or of an area.
+/// two-vertex piece a cut gives as a line stays a polyline's part, its ends' Zs with it
+/// (docs/adr/9407 §3). None of none, or of an area.
 pub fn polyline_of_pieces(pieces: &[Shape]) -> Option<Shape> {
     let lines: Vec<Shape> = pieces
         .iter()
         .map(|p| match p {
-            Shape::Line { a, b, .. } => Shape::Polyline {
-                pts: vec![*a, *b].into(),
+            Shape::Line { a, b, za, zb } => Shape::Polyline {
+                pts: Coords::ends(*a, *b, *za, *zb),
                 bulges: None,
                 holes: None,
                 parts: None,

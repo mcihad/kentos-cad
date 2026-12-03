@@ -917,9 +917,10 @@ Aşama A'nın GM-01 ve GM-02'sinden sonra başlar (`Vec3`, `hypot3`).
     - Geometri çekirdeğini gören 23 crate'in sınamaları (5680), masaüstü (2698), modül paketleri ve programlar (648)
       yeşil. Masaüstünün takımında bilinen kararsız sınama (`long_menu_tests::typing_into_a_long_panel_narrows_it`)
       kırmızı çıktı, tek başına yeşil.
-- [~] **GM-23 — İşlemlerin Z kuralı, ikinci dilim; `carry_elevations` kalkar.** Birinci kısım yapıldı (3 Aralık
-  2026): çekirdeğin Uzat, Uzat-kısalt, Ötele, tutamaç ve Esnet işlemleri. Kalan: Birleştir; uygulamanın geri yazımı
-  (`edit_geometry` çekirdeğin Z'sini yazar); köprünün kalkması; `carry_elevations`'ın kalkması; süre karşılaştırması.
+- [~] **GM-23 — İşlemlerin Z kuralı, ikinci dilim; `carry_elevations` kalkar.** Birinci kısım (3 Aralık 2026):
+  çekirdeğin Uzat, Uzat-kısalt, Ötele, tutamaç ve Esnet işlemleri. İkinci kısım (3 Aralık 2026): Birleştir ve
+  uygulamanın geri yazımı (`edit_geometry` çekirdeğin Z'sini yazar). Kalan: köprünün kalkması; `carry_elevations`'ın
+  kalkması; süre karşılaştırması.
   - İşlemler: Uzat, Uzat-kısalt, Ötele, Birleştir, tutamaç, Esnet, yazılan koordinat.
   - Değişen yanıtlar ayrı commit'tir ve önce kırmızı sınamayla gelir:
     - Birleştir'de iki ucun farklı Z'si korunur, aralarında düşey kenar olur;
@@ -955,6 +956,38 @@ Aşama A'nın GM-01 ve GM-02'sinden sonra başlar (`Vec3`, `hypot3`).
     - Geometri çekirdeğini gören 23 crate'in sınamaları (5680), masaüstü (2698), modül paketleri ve programlar (648)
       yeşil. Masaüstünün bilinen kararsız sınaması (`long_menu_tests::typing_into_a_long_panel_narrows_it`) takımda
       kırmızı, tek başına yeşil.
+  - **Yapılan (ikinci kısım):**
+    - **Birleştir** (`join`): her köşe kendi Z'sini korur.
+      - Buluşan iki uç, Z'leri aynıysa ya da biri Z'sizse tek köşedir. İkisinin de Z'si var ve farklıysa ikisi de
+        kalır: ikincisi birincinin yerindedir, aralarında düşey bir kenar olur. Başka kotta kapanan halka son köşesini
+        ilk köşenin yerinde tutar.
+      - Zincir uzayda tek bir doğruysa (1 µm, `straight_in_space`) çizgi olur. Düzlemde düz ama kotta kırılan zincir
+        çoklu çizgi kalır.
+      - Yay XY'dir (GM-27). XY parçanın köşeleri Z'li zincirde eksik Z'lidir (`Gaps`); karışımın kararı GM-24'tedir.
+      - Tekrar eden köşeyi temizleyen adım (`clean_bulge_coords_apart`) düzlemde aynı yerdeki iki köşeyi, Z'leri
+        farklıysa, ikisini de tutar.
+    - **Geri yazım:** `edit_geometry` çekirdeğin verdiği Z'yi yazar: çizginin iki ucu, yolun, alanın, deliğin ve
+      parçanın köşeleri. Yazılan Z'yi `carry_elevations` ezmez. Z'siz dönen işlemde (yay, daire…) taşıma, kaldırılana
+      kadar sürer.
+    - **Bulunan:** çok parçalı çoklu çizginin kesilen iki köşeli parçası çizgi olarak döner. Yola çevrilirken köprüden
+      geçip Z'sini düşürüyordu: çekirdekte `polyline_of_pieces`, uygulamada Kır'ın parçaları (`break_join.rs`).
+      Taşıma bunu örtüyordu. `edit_geometry` Z yazınca Kır ve Buda'nın 27 ortak durumu kırmızıya döndü, iki
+      düzeltmeyle yeşil. Köprü kalkınca derleyici bu türden kalanları gösterir.
+    - Değişen yanıtlar, önce kırmızı:
+      - Birleştir'in üç durumu: iki kotta buluşan uçlar düşey kenarla kalır, kotta kırılan zincir yol kalır, başka
+        kotta kapanan halka son köşesini tutar. Eski kodda ilk kaynağın Z'si kazanıyordu, zincir çizgiye iniyordu.
+      - Ötele'nin firketesi: pahın iki ucu ve dönüşün içindeki kesişim köşenin Z'sini alır. Eski kodda kesişim en yakın
+        noktanın Z'sini alıyordu: köşeden 0,9 m ötede, sonraki kenarın üstünde 20,905 m (köşe 20 m).
+  - **Sınama (ikinci kısım):**
+    - Bağımsız başvuru 79 durum, 8'i Birleştir'in: tek kotta ve iki kotta buluşan uçlar, uzayda düz zincir, kotta
+      kırılan zincir, başka kotta kapanan halka, tolerans içinde buluşan uçlar, XY çizgiler, büyük koordinat.
+    - Ortak durumlar (`scripts/fixtures/reshape_command_cases.py`): Birleştir'e 5, Esnet'e 2, Kır'a 3 Z durumu.
+      Birleştir'in üçü eski kodda kırmızıydı, öbürleri kapsamadır.
+    - Uygulamanın birim sınaması (`offset::tests::a_copys_vertices_take_their_counterparts_zs_at_a_bevel_and_a_crossing`)
+      eski kodda kırmızıydı.
+    - Geometri çekirdeğini gören 23 crate'in sınamaları (5681), masaüstü (2699), modül paketleri ve programlar (648)
+      yeşil. İki sınama yük altında bir kez kırmızı çıktı, tek başına ve yeniden koşulan takımda yeşil: `kentos-headless`
+      `save_crash` ve masaüstünün `custom_crs` fare sınaması.
 - [ ] **GM-24 — Karışık boyut.**
   - Hata: `mixed_dimensions`. Komut girdisi `work` / `drop`; `drop`'un uyarısı `elevation_lost`'tur. Çalışma kotu
     proje ayarıdır (ayar şeması).

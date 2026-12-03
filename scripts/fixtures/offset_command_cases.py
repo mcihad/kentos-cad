@@ -213,7 +213,8 @@ def offset(i, d, at, layer=None):
         return None
     out = {**base, "pts": [J(q) for q in moved]}
     if "zs" in e:
-        # Ötele's copy has a vertex for each of its source's: each takes the elevation in its place (ADR 0142).
+        # Each vertex of the copy is made at a vertex of its source, its counterpart, and takes that vertex's Z
+        # (ADR 9407 §3). These paths turn below the mitre limit: one copy vertex a source vertex.
         out["zs"] = e["zs"]
     return out
 

@@ -11,8 +11,9 @@
   Alan işlemlerinde kesişim Z'sini konu nesnenin kenarından alır. İki nesne arasındaki köşede uçlar ve kesim
   kenarlarının Z'sini alır. Bağımsız başvuru `scripts/fixtures/xyz_cases.py`'dir (GM-22). Uzat ve Uzat-kısalt uç
   kenarın eğimini sürdürür; Ötele'nin köşesi kaynağın karşılık gelen köşesinin Z'sini alır, en yakın noktanınkini
-  değil; tutamaç ve Esnet köşenin Z'sini korur (GM-23, birinci kısım; uygulama ikinci kısma kadar
-  `carry_elevations`'la yazar).
+  değil; tutamaç ve Esnet köşenin Z'sini korur (GM-23, birinci kısım). Birleştir'de iki kotta buluşan uçların ikisi
+  de kalır, aralarında düşey kenar olur; zincir yalnız uzayda düzse çizgi olur. Uygulama çekirdeğin verdiği Z'yi
+  yazar; `carry_elevations` yalnız Z'siz dönen işlemde kalır (GM-23, ikinci kısım).
   - Boyut nesnenindir: XY ya da XYZ. XYZ nesnenin her köşesinin gerçek bir Z'si vardır.
   - Karışım sessiz olmaz: çalışma kotu verilir ya da `mixed_dimensions` ile reddedilir. Eski verinin eksik Z'si
     “eksik kot” denetimiyle bulunur, Kot ver'in “yol boyunca doldur” biçimiyle onarılır.

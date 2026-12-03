@@ -1120,11 +1120,12 @@ fn back(pts: Vec<Vec2>) -> Vec<Point> {
     pts.into_iter().map(p).collect()
 }
 
+/// A ring back with the Zs its operation gave its vertices (docs/adr/9407 §3); none for an XY one.
 fn ring_back(r: Ring) -> RingGeometry {
     RingGeometry {
+        zs: r.pts.zs(),
         pts: back(r.pts.into_xy()),
         bulges: r.bulges,
-        zs: None,
     }
 }
 
@@ -1167,6 +1168,22 @@ fn parts_back(parts: Option<Vec<Part>>, before: Option<&[AreaPart]>) -> Option<V
                     pts,
                     bulges: p.bulges,
                 }
+            })
+            .collect()
+    })
+}
+
+/// An operation's parts back (docs/adr/0143), each with the Zs the operation gave its vertices and its holes'
+/// (docs/adr/9407 §3). A route's measures (docs/adr/0224) are not the core's: the edit carries them.
+fn parts_with_z(parts: Option<Vec<Part>>) -> Option<Vec<AreaPart>> {
+    parts.map(|ps| {
+        ps.into_iter()
+            .map(|p| AreaPart {
+                zs: p.pts.zs(),
+                ms: None,
+                holes: p.holes.map(|hs| hs.into_iter().map(ring_back).collect()),
+                pts: back(p.pts.into_xy()),
+                bulges: p.bulges,
             })
             .collect()
     })
@@ -1278,13 +1295,15 @@ pub fn edit_geometry(shape: Shape) -> Option<EntityGeometry> {
             z,
             parts: points_back(parts),
         },
-        Shape::Line { a, b, .. } => EntityGeometry::Line {
+        // Its ends' Zs, the ones the operation gave them (docs/adr/9407 §3); none when neither has one.
+        Shape::Line { a, b, za, zb } => EntityGeometry::Line {
             a: p(a),
             b: p(b),
-            zs: None,
+            zs: (za.is_some() || zb.is_some()).then(|| vec![za, zb]),
             ms: None,
         },
-        // The core's widths when it kept them; none: the edit carries them (docs/adr/0258 §2).
+        // The core's widths when it kept them; none: the edit carries them (docs/adr/0258 §2). Its vertices' Zs as the
+        // operation gave them, as a line's.
         Shape::Polyline {
             pts,
             bulges,
@@ -1293,11 +1312,11 @@ pub fn edit_geometry(shape: Shape) -> Option<EntityGeometry> {
             widths,
             ..
         } => EntityGeometry::Polyline {
+            zs: pts.zs(),
             pts: back(pts.into_xy()),
             bulges,
-            zs: None,
             ms: None,
-            parts: parts_back(parts, None).map(|ps| {
+            parts: parts_with_z(parts).map(|ps| {
                 ps.into_iter()
                     .map(|mut q| {
                         q.holes = None;
@@ -1314,11 +1333,11 @@ pub fn edit_geometry(shape: Shape) -> Option<EntityGeometry> {
             holes,
             parts,
         } => EntityGeometry::Polygon {
+            zs: pts.zs(),
             pts: back(pts.into_xy()),
             bulges,
             holes: holes.map(|hs| hs.into_iter().map(ring_back).collect()),
-            zs: None,
-            parts: parts_back(parts, None),
+            parts: parts_with_z(parts),
         },
         Shape::Circle { c, r } => EntityGeometry::Circle { c: p(c), r },
         Shape::Arc { c, r, a0, a1 } => EntityGeometry::Arc { c: p(c), r, a0, a1 },

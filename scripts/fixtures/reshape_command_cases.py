@@ -300,6 +300,25 @@ def stretch_case(name, w, dx, dy, uids=None, topology=False, extra=(), stop=Fals
     ]}
 
 
+def zpoly(kind, i, pts):
+    """A path whose vertices are (x, y, z)."""
+    return {**poly(kind, i, [q[:2] for q in pts]), "zs": [num(q[2]) for q in pts]}
+
+
+Z_PATH = [(X, Y, 10), (X + 10, Y, 20), (X + 10, Y + 10, 30)]
+
+
+def z_stretch_case(name, kind, pts, w, dx, dy):
+    """Esnet on a drawing of its own (docs/adr/9407 §3): a vertex in the window moves in plan and keeps its Z."""
+    moved = [((x + dx, y + dy, z) if inside((x, y), w) else (x, y, z)) for x, y, z in pts]
+    return {"name": name, "setup": {**SETUP, "entities": [zpoly(kind, 1, pts)]}, "steps": [
+        {"op": "execute", "input": {"window": window_input(w), "dx": num(dx), "dy": num(dy)},
+         "result": completed({"stretched": [UID(1)], "followed": [], "revision": "$current"}),
+         "expect": {"ids": [1], "entities": {"1": zpoly(kind, 1, moved)}, "revision": "changed", "canUndo": True,
+                    "canRedo": False, "dirty": True}},
+    ]}
+
+
 def stretch_cases():
     end10 = ((X + 9, Y - 1), (X + 11, Y + 1))
     corner = ((X + 29, Y - 1), (X + 31, Y + 1))
@@ -318,6 +337,10 @@ def stretch_cases():
         stretch_case("Nokta penceredeyse taşınır", ((X + 49, Y - 1), (X + 51, Y + 1)), -1, 2),
         stretch_case("Alanın deliğinin köşesi de esner", ((X + 73, Y + 3), (X + 75, Y + 5)), 1, 1),
         stretch_case("Eksi yer değiştirme: çizginin başı batıya ve kuzeye", ((X - 1, Y - 1), (X + 1, Y + 1)), -2, 3),
+        z_stretch_case("Kot: penceredeki köşe düzlemde taşınır, kendi kotunu korur; öbürleri kalır", "polyline", Z_PATH,
+                       ((X + 9, Y - 1), (X + 11, Y + 1)), 2, 3),
+        z_stretch_case("Kot: alanın penceredeki iki köşesi kotlarıyla taşınır", "polygon",
+                       [(X, Y, 1), (X + 10, Y, 2), (X + 10, Y + 10, 3), (X, Y + 10, 4)], ((X + 9, Y - 1), (X + 11, Y + 11)), 5, 0),
     ]
     out.append({"name": "Sıfır yer değiştirme: hiçbir şey yazılmaz, listeler boş", "steps": [
         {"op": "execute", "input": {"window": window_input(end10), "dx": 0, "dy": 0},
@@ -465,6 +488,57 @@ def break_case(name, eid, p1, p2=None, plan=False, extra=()):
     ]}
 
 
+def z_broken(pts, p1, p2):
+    """Kır on an open path of axis-parallel edges (x, y, z), with its Zs: a cut takes its edge's Z linearly along it."""
+    plan = [q[:2] for q in pts]
+    total = sum(length(a, b) for a, b in edges(plan, False))
+    s1, s2 = place(plan, False, p1), place(plan, False, p2)
+
+    def z_at(s):
+        g = F(0)
+        for (a, b), (za, zb) in zip(edges(plan, False), zip([q[2] for q in pts], [q[2] for q in pts[1:]])):
+            ln = length(a, b)
+            if s <= g + ln:
+                return za + (zb - za) * (s - g) / ln
+            g += ln
+        return pts[-1][2]
+
+    def with_z(walked, s0):
+        # A walked piece's vertices are its start, the source's vertices it passes, and its end.
+        out, s = [], s0
+        for k, q in enumerate(walked):
+            if k:
+                s += length(walked[k - 1], q)
+            out.append((q[0], q[1], z_at(s)))
+        return out
+
+    lo, hi = min(s1, s2), max(s1, s2)
+    if s1 == s2:
+        return [with_z(walk(plan, False, F(0), s1), F(0)), with_z(walk(plan, False, s1, total), s1)]
+    return [q for q in (lo > 0 and with_z(walk(plan, False, F(0), lo), F(0)),
+                        hi < total and with_z(walk(plan, False, hi, total), hi)) if q]
+
+
+def z_break_case(name, kind, pts, p1, p2=None):
+    """Kır on a drawing of its own (docs/adr/9407 §3): the pieces' vertices keep their Zs, a cut's is its edge's."""
+    pieces = z_broken(pts, p1, p1 if p2 is None else p2)
+    entity = zline(1, *pts) if kind == "line" else zpoly(kind, 1, pts)
+
+    def written(q, pid):
+        return zline(pid, *q) if kind == "line" and len(q) == 2 else zpoly("polyline", pid, q)
+
+    created = [written(q, 2 + k) for k, q in enumerate(pieces[1:])]
+    inp = {"uid": UID(1), "first": P(*p1)}
+    if p2 is not None:
+        inp["second"] = P(*p2)
+    return {"name": name, "setup": {**SETUP, "entities": [entity]}, "steps": [
+        {"op": "execute", "input": inp,
+         "result": completed({"changed": [UID(1)], "created": [UID(c["id"]) for c in created], "removed": [], "revision": "$current"}),
+         "expect": {"ids": [1] + [c["id"] for c in created], "entities": {"1": written(pieces[0], 1), **{str(c["id"]): c for c in created}},
+                    "revision": "changed", "canUndo": True, "canRedo": False, "dirty": True}},
+    ]}
+
+
 def break_cases():
     out = [
         break_case("Çizginin iki noktası arası gider: iki parça, ilki yerinde, öbürü yeni; ikisi de öznitelikleri ve rengi taşır; adım “Kır”",
@@ -478,6 +552,12 @@ def break_cases():
         break_case("Kapalı alan tek noktada: halka o noktadan açılır, tek açık çoklu çizgi", 12, (X + 25, Y)),
         break_case("Noktalar ters sırayla verilse de aynı kısım gider", 10, (X + 6, Y), (X + 4, Y)),
         break_case("Plan: parçalar yazılacakları gibi, yeni olan id 0; hiçbir şey yazılmaz", 10, (X + 4, Y), (X + 6, Y), plan=True),
+        z_break_case("Kot: çoklu çizgi bir noktada ikiye bölünür, kesim kenarının kotunu kenar boyunca doğrusal alır",
+                     "polyline", Z_PATH, (X + 5, Y)),
+        z_break_case("Kot: iki nokta arası gider; kalan parçaların uçları kenarlarının kotunu alır, köşeler kendi kotunu",
+                     "polyline", Z_PATH, (X + 5, Y), (X + 10, Y + 5)),
+        z_break_case("Kot: çizginin iki noktası arası gider, iki parçanın yeni uçları kot alır", "line",
+                     [(X, Y, 0), (X + 8, Y, 8)], (X + 2, Y), (X + 6, Y)),
     ]
     one = {"uid": UID(10), "first": P(X + 4, Y), "second": P(X + 6, Y)}
     out += [
@@ -581,7 +661,7 @@ def chain_walk(seed):
 
 
 def straight(pts):
-    """A chain on one straight line running one way (AutoCAD's JOIN makes it a line, docs/adr/0296)."""
+    """A chain on one straight line running one way: Birleştir makes it a line (docs/adr/0296)."""
     (ax, ay), (bx, by) = pts[0], pts[-1]
     dx, dy = bx - ax, by - ay
     if dx == 0 and dy == 0:
@@ -680,6 +760,76 @@ def join_case(name, uids, tol=F(1, 1000), chain=False, plan=False, input_tol=Non
 NOTHING_TO_JOIN = "Uçları birleşen çizgi, yay ya da açık çoklu çizgi bulunamadı. Toleransı artırmayı deneyin."
 
 
+# Birleştir with Zs (docs/adr/9407 §3), each case on a drawing of its own: every vertex keeps its Z. Two ends meeting at
+# one Z are one vertex; at two Zs both stay, an edge straight up between them, and a ring closing at another Z keeps
+# its last vertex at its first's place. A run of lines is one line only when it is straight in space: straight in plan
+# and its Zs linear along it.
+
+def zline(i, a, b):
+    """A line whose ends are (x, y, z)."""
+    return {**line(i, a[:2], b[:2]), "za": num(a[2]), "zb": num(b[2])}
+
+
+def z_chain(ends):
+    """The lines' ends in order, each line starting where the one before ends in plan: the chain's vertices (x, y, z)
+    and whether it closes."""
+    out = [ends[0][0]]
+    for a, b in ends:
+        last = out[-1]
+        assert last[:2] == a[:2], (last, a)
+        if last[2] != a[2]:
+            out.append(a)
+        out.append(b)
+    closed = len(out) > 2 and out[-1][:2] == out[0][:2]
+    if closed and out[-1][2] == out[0][2]:
+        out.pop()
+    return out, closed
+
+
+def straight_in_space(pts):
+    """Straight in plan, one way, without an edge straight up, its Zs linear along it."""
+    plan = [p[:2] for p in pts]
+    if any(plan[k] == plan[k + 1] for k in range(len(plan) - 1)) or not straight(plan):
+        return False
+    (ax, ay, az), (bx, by, bz) = pts[0], pts[-1]
+    whole = (bx - ax) ** 2 + (by - ay) ** 2
+    return all(z - az == (bz - az) * ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / whole for x, y, z in pts)
+
+
+def z_join_case(name, ends):
+    """Lines 1, 2 … joined in order: line 1 keeps its place, its id and its data; the others go."""
+    entities = [zline(k + 1, a, b) for k, (a, b) in enumerate(ends)]
+    pts, closed = z_chain(ends)
+    out = {"kind": "polygon" if closed else "polyline", "id": 1, "layerId": "yapi", "attrs": {}}
+    if not closed and straight_in_space(pts):
+        out.update(kind="line", a=P(*pts[0][:2]), b=P(*pts[-1][:2]), za=num(pts[0][2]), zb=num(pts[-1][2]))
+    else:
+        out.update(pts=[P(*q[:2]) for q in pts], zs=[num(q[2]) for q in pts])
+    ids = [e["id"] for e in entities]
+    removed = ids[1:]
+    return {"name": name, "setup": {**SETUP, "entities": entities}, "steps": [
+        *({"op": "captureUid", "id": i, "as": f"u{i}"} for i in removed),
+        {"op": "execute", "input": {"uids": [UID(i) for i in ids]},
+         "result": completed({"changed": [UID(1)], "created": [], "removed": [f"$uid:u{i}" for i in removed], "revision": "$current"}),
+         "expect": {"ids": [1], "entities": {"1": out}, "revision": "changed", "canUndo": True, "canRedo": False, "dirty": True}},
+    ]}
+
+
+def z_join_cases():
+    a, b, c = (X, Y, 10), (X + 10, Y, 20), (X + 10, Y + 10, 30)
+    return [
+        z_join_case("Kot: tek kotta buluşan uçlar tek köşe olur, her köşe kendi kotunu korur", [(a, b), (b, c)]),
+        z_join_case("Kot: iki kotta buluşan uçların ikisi de kalır, aralarında düşey bir kenar olur",
+                    [(a, b), ((X + 10, Y, 25), c)]),
+        z_join_case("Kot: uzayda düz giden çizgiler tek çizgi olur",
+                    [((X, Y, 0), (X + 10, Y, 5)), ((X + 10, Y, 5), (X + 20, Y, 10))]),
+        z_join_case("Kot: düzlemde düz ama kotta kırılan çizgiler çoklu çizgi kalır, ortadaki kot korunur",
+                    [((X, Y, 0), (X + 10, Y, 5)), ((X + 10, Y, 5), (X + 20, Y, 20))]),
+        z_join_case("Kot: başka kotta kapanan halka son köşesini ilk köşenin yerinde tutar",
+                    [((X, Y, 1), (X + 10, Y, 2)), ((X + 10, Y, 2), (X, Y + 10, 3)), ((X, Y + 10, 3), (X, Y, 4))]),
+    ]
+
+
 def join_cases():
     out = [
         join_case("Uç uca üç çizgi tek çoklu çizgi olur: ilkinin yerinde, kimliği ve verisiyle; öbürleri gider; adım “Birleştir”", [17, 18, 19],
@@ -690,6 +840,7 @@ def join_cases():
         join_case("Zincir: tohum ortadaki çizgi; bağlı çizgiler onunla birleşir, tohum yerini ve kimliğini verir", [18], chain=True),
         join_case("Zincir kilitli nesnede durur: chain_stopped uyarısı", [23], chain=True),
         join_case("Plan: birleşen nesne yazılacağı gibi; hiçbir şey yazılmaz", [17, 18, 19], plan=True),
+        *z_join_cases(),
     ]
     out += [
         refused("Kimlik yok", {"uids": []}, "no_entities", "Birleştirilecek nesne yok. En az bir nesnenin kalıcı kimliğini verin.", "uids"),

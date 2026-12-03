@@ -306,6 +306,26 @@ pub fn clean_bulge_coords(
     (pts.pick(&kept), bulges)
 }
 
+/// [`clean_bulge_coords`], except that two vertices within `tol` in plan whose Zs differ both stay, an edge straight up
+/// between them (Birleştir's ends, docs/adr/9407 §3). A vertex without a Z is one with any.
+pub fn clean_bulge_coords_apart(
+    pts: &Coords,
+    bulges: Option<&[f64]>,
+    closed: bool,
+    tol: f64,
+) -> (Coords, Option<Vec<f64>>) {
+    let same = |i: usize, j: usize| {
+        let (a, b) = (pts[i], pts[j]);
+        hypot(a.x - b.x, a.y - b.y) <= tol
+            && match (pts.z_at(i), pts.z_at(j)) {
+                (Some(x), Some(y)) => x == y,
+                _ => true,
+            }
+    };
+    let (kept, bulges) = clean_bulge_kept_by(pts, bulges, closed, same);
+    (pts.pick(&kept), bulges)
+}
+
 /// [`clean_bulge_path`]'s choice: the vertices it keeps (the first of each run within `tol` of one another), in
 /// order, and their bulges.
 pub(crate) fn clean_bulge_kept(
@@ -314,11 +334,26 @@ pub(crate) fn clean_bulge_kept(
     closed: bool,
     tol: f64,
 ) -> (Vec<usize>, Option<Vec<f64>>) {
+    let near = |i: usize, j: usize| {
+        let (a, b) = (pts[i], pts[j]);
+        hypot(a.x - b.x, a.y - b.y) <= tol
+    };
+    clean_bulge_kept_by(pts, bulges, closed, near)
+}
+
+/// The vertices kept when each run of vertices `same` as the run's first is that one vertex (a ring's last too, when it
+/// is the first), and their bulges: a run's bulge is its last vertex's.
+fn clean_bulge_kept_by(
+    pts: &[Vec2],
+    bulges: Option<&[f64]>,
+    closed: bool,
+    same: impl Fn(usize, usize) -> bool,
+) -> (Vec<usize>, Option<Vec<f64>>) {
     let mut kept: Vec<usize> = Vec::new();
     let mut out_b: Vec<f64> = Vec::new();
-    for (i, &p) in pts.iter().enumerate() {
-        if let Some(&last) = kept.last().map(|&k| &pts[k])
-            && hypot(p.x - last.x, p.y - last.y) <= tol
+    for i in 0..pts.len() {
+        if let Some(&last) = kept.last()
+            && same(last, i)
         {
             if let Some(b) = out_b.last_mut() {
                 *b = bulge_at(bulges, i);
@@ -328,13 +363,9 @@ pub(crate) fn clean_bulge_kept(
         kept.push(i);
         out_b.push(bulge_at(bulges, i));
     }
-    if closed && kept.len() > 1 {
-        let f = pts[kept[0]];
-        let l = pts[kept[kept.len() - 1]];
-        if hypot(f.x - l.x, f.y - l.y) <= tol {
-            kept.pop();
-            out_b.pop();
-        }
+    if closed && kept.len() > 1 && same(kept[0], kept[kept.len() - 1]) {
+        kept.pop();
+        out_b.pop();
     }
     if !closed && let Some(b) = out_b.last_mut() {
         *b = 0.0;

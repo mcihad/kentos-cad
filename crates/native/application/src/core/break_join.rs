@@ -22,6 +22,7 @@ use kentos_commands::{
 };
 use kentos_domain::{Document, Slot, Uuid};
 use kentos_geometry_core::api::json::Json;
+use kentos_geometry_core::coords::Coords;
 use kentos_geometry_core::entity::{Entity as CoreEntity, Shape, area_parts, is_multi_part};
 use kentos_geometry_core::geometry::Bounds;
 use kentos_geometry_core::ops::breaking::break_entity;
@@ -269,14 +270,14 @@ fn check_break(doc: &Document, input: &EntitiesBreak) -> Result<Checked, Stop> {
         )),
         Cut::Pieces(pieces) => {
             // A polyline's (or an area's) pieces stay polylines, two-vertex ones too: their widths go with them
-            // (docs/adr/0296).
+            // (docs/adr/0296), and their ends' Zs (docs/adr/9407 §3).
             let path = matches!(e, Entity::Polyline(_) | Entity::Polygon(_));
             let shapes: Vec<_> = pieces
                 .into_iter()
                 .map(|p| match p.shape {
-                    kentos_geometry_core::entity::Shape::Line { a, b, .. } if path => {
+                    kentos_geometry_core::entity::Shape::Line { a, b, za, zb } if path => {
                         kentos_geometry_core::entity::Shape::Polyline {
-                            pts: vec![a, b].into(),
+                            pts: Coords::ends(a, b, za, zb),
                             bulges: None,
                             holes: None,
                             parts: None,

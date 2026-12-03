@@ -2,20 +2,28 @@
 //! meet become polylines with arc segments; a chain that returns to its
 //! start becomes a closed polygon. Entities that connect to nothing are
 //! left out.
+//!
+//! Every vertex keeps its Z (docs/adr/9407 §3). Two ends that meet are one
+//! vertex when their Zs are one (or one of them has none); when they differ,
+//! both stay, the second at the first's place, an edge straight up between
+//! them. A chain of lines is one line only when it is one straight line in
+//! space.
 
 use crate::api::Op;
 use crate::api::json::{Json, ToJson, field};
+use crate::coords::{Coords, between};
 use crate::entity::{Entity, Shape};
 use crate::geom::arc::{ArcGeom, arc_end, arc_start, bulge_from_arc, norm_angle};
-use crate::geom::bulge::{bulge_at, clean_bulge_path, reverse_bulge_path};
+use crate::geom::bulge::{bulge_at, clean_bulge_coords_apart, reverse_bulge_path};
 use crate::op;
 use crate::vec2::Vec2;
+use kentos_num::tol::TOUCH;
 use kentos_num::{atan2, hypot, maximum};
 
-/// An open run of vertices with segment bulges (bulges[i] for pts[i] → pts[i+1]).
+/// An open run of vertices, each with its Z, with segment bulges (bulges[i] for pts[i] → pts[i+1]).
 #[derive(Clone)]
 struct Chain {
-    pts: Vec<Vec2>,
+    pts: Coords,
     bulges: Vec<f64>,
 }
 
@@ -25,8 +33,8 @@ fn chain_of(e: &Shape) -> Option<Chain> {
         return None;
     }
     match e {
-        Shape::Line { a, b, .. } => Some(Chain {
-            pts: vec![*a, *b],
+        Shape::Line { a, b, za, zb } => Some(Chain {
+            pts: Coords::ends(*a, *b, *za, *zb),
             bulges: vec![0.0, 0.0],
         }),
         Shape::Arc { c, r, a0, a1 } => {
@@ -36,15 +44,16 @@ fn chain_of(e: &Shape) -> Option<Chain> {
                 a0: *a0,
                 a1: *a1,
             };
+            // An arc has no Z in the contract (plan/geometri.md GM-27).
             Some(Chain {
-                pts: vec![arc_start(&g), arc_end(&g)],
+                pts: Coords::plane(vec![arc_start(&g), arc_end(&g)]),
                 bulges: vec![bulge_from_arc(&g), 0.0],
             })
         }
         // A closed polyline has no end to go on from (docs/adr/0258 §1).
         Shape::Polyline { closed: true, .. } => None,
         Shape::Polyline { pts, bulges, .. } => Some(Chain {
-            pts: pts.to_vec(),
+            pts: pts.clone(),
             bulges: (0..pts.len())
                 .map(|i| bulge_at(bulges.as_deref(), i))
                 .collect(),
@@ -70,44 +79,83 @@ fn last(c: &Chain) -> Result<Vec2, String> {
 
 fn reversed(c: &Chain) -> Chain {
     let r = reverse_bulge_path(&c.pts, Some(&c.bulges), false);
+    let mut pts = c.pts.clone();
+    pts.reverse();
     Chain {
-        pts: r.pts,
+        pts,
         bulges: r.bulges.unwrap_or_default(),
     }
 }
 
-/// a followed by b; b's first point is dropped (it meets a's last).
+/// A chain's vertices with a column of Zs when it has none and `other` has: its vertices then miss theirs, and the
+/// command settles the mix (plan/geometri.md GM-24).
+fn widened(pts: &Coords, other: &Coords) -> Coords {
+    if pts.has_z() || !other.has_z() {
+        return pts.clone();
+    }
+    Coords::read(pts.to_vec(), Some(vec![None; pts.len()])).unwrap_or_else(|_| pts.clone())
+}
+
+/// Two ends' Zs, when both have one and they differ: the ends stay two vertices.
+fn apart(za: Option<f64>, zb: Option<f64>) -> bool {
+    matches!((za, zb), (Some(x), Some(y)) if x != y)
+}
+
+/// a followed by b. b's first point meets a's last: one vertex at a's last place with their Z (whichever has one), or,
+/// when their Zs differ, both, b's first at a's last place with its own Z.
 fn append(a: &Chain, b: &Chain) -> Chain {
-    let mut pts = a.pts.clone();
-    pts.extend(b.pts.iter().skip(1).copied());
+    let mut pts = widened(&a.pts, &b.pts);
+    let n = pts.len();
     let mut bulges: Vec<f64> = a.bulges[..a.bulges.len().saturating_sub(1)].to_vec();
+    if let (Some(&at), Some(_)) = (pts.last(), b.pts.first()) {
+        let (za, zb) = (pts.z_at(n - 1), b.pts.z_at(0));
+        if apart(za, zb) {
+            pts.push(at, zb);
+            bulges.push(0.0);
+        } else {
+            pts.put(n - 1, at, za.or(zb));
+        }
+    }
+    for (p, z) in b.pts.with_z().skip(1) {
+        pts.push(p, z);
+    }
     bulges.extend_from_slice(&b.bulges);
     Chain { pts, bulges }
 }
 
 fn to_geometry(c: &Chain, tol: f64) -> Result<Entity, String> {
-    let closed = c.pts.len() > 2 && near(first(c)?, last(c)?, tol);
-    let (pts, bulges) = if closed {
-        // Closed: the last segment (into the dropped duplicate) becomes the closing one.
-        (
-            &c.pts[..c.pts.len() - 1],
-            &c.bulges[..c.bulges.len().saturating_sub(1)],
-        )
-    } else {
-        (&c.pts[..], &c.bulges[..])
-    };
-    let clean = clean_bulge_path(pts, Some(bulges), closed, 1e-9);
+    let n = c.pts.len();
+    let closed = n > 2 && near(first(c)?, last(c)?, tol);
+    let mut pts = c.pts.clone();
+    let mut bulges = c.bulges.clone();
+    if closed {
+        let (z0, zl) = (pts.z_at(0), pts.z_at(n - 1));
+        if apart(z0, zl) {
+            // The last stays at the first's place with its own Z: the ring closes by an edge straight up.
+            let at = pts[0];
+            pts.put(n - 1, at, zl);
+            bulges.resize(n, 0.0);
+            bulges[n - 1] = 0.0;
+        } else {
+            // The last is the first: it goes, and the last segment (into it) becomes the closing one.
+            let at = pts[0];
+            pts.put(0, at, z0.or(zl));
+            pts.truncate(n - 1);
+            bulges.truncate(bulges.len().saturating_sub(1));
+        }
+    }
+    let (pts, bulges) = clean_bulge_coords_apart(&pts, Some(&bulges), closed, 1e-9);
     Ok(Entity::new(if closed {
         Shape::Polygon {
-            pts: clean.pts.into(),
-            bulges: clean.bulges,
+            pts,
+            bulges,
             holes: None,
             parts: None,
         }
     } else {
         Shape::Polyline {
-            pts: clean.pts.into(),
-            bulges: clean.bulges,
+            pts,
+            bulges,
             holes: None,
             parts: None,
             closed: false,
@@ -247,6 +295,7 @@ pub fn simplest(joined: &Shape, members: &[Shape], tol: f64) -> Shape {
             pts, closed: false, ..
         } = joined
         && let (Some(&a), Some(&b)) = (pts.first(), pts.last())
+        && straight_in_space(pts)
     {
         let (dx, dy) = (b.x - a.x, b.y - a.y);
         let len = hypot(dx, dy);
@@ -266,8 +315,8 @@ pub fn simplest(joined: &Shape, members: &[Shape], tol: f64) -> Shape {
                 return Shape::Line {
                     a,
                     b,
-                    za: None,
-                    zb: None,
+                    za: pts.z_at(0),
+                    zb: pts.z_at(pts.len() - 1),
                 };
             }
         }
@@ -316,6 +365,32 @@ pub fn simplest(joined: &Shape, members: &[Shape], tol: f64) -> Shape {
         }
     }
     joined.clone()
+}
+
+/// Whether a path's Zs lie on one straight line in space with its places, within 1 µm (`TOUCH`): each vertex's Z the
+/// ends' at its fraction of the way in plan. An XY path does; one with a missing Z does not (its Z is not made up), nor
+/// one with an edge straight up.
+fn straight_in_space(pts: &Coords) -> bool {
+    if !pts.has_z() {
+        return true;
+    }
+    let n = pts.len();
+    if pts.missing() > 0 || n < 2 {
+        return false;
+    }
+    let (a, b) = (pts[0], pts[n - 1]);
+    let length = hypot(b.x - a.x, b.y - a.y);
+    if !(length > 0.0) {
+        return false;
+    }
+    (0..n).all(|k| {
+        let p = pts[k];
+        let t = hypot(p.x - a.x, p.y - a.y) / length;
+        match (pts.z_at(k), between(pts.z_at(0), pts.z_at(n - 1), t)) {
+            (Some(z), Some(on)) => (z - on).abs() <= TOUCH.metres(),
+            _ => false,
+        }
+    })
 }
 
 /// An object Zincir may walk through: its shape and whether its layer is locked.

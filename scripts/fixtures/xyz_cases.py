@@ -20,9 +20,11 @@ yuvarla at a path's corner, köşe yuvarla between two lines, the area operation
 across an arc, a split by a line, XY areas: a crossing takes the Z of the first area's edge, a vertex of either area
 its own), Uzat and Uzat-kısalt (a line at either end, a path's straight end and its arc end, an XY line, a level
 path, a path shortened to two vertices), Ötele (a line, a path, a bevel and a mitre, a level path, an arc path, an
-area), tutamaç (a line's end, a path's vertex, an edge's middle, an area's closing edge's middle, a vertex with a
-missing Z, an XY path, a level one), Esnet (a line's end, a path's vertices, an area's, a level path), and the same far
-out on TM coordinates (4,4·10⁶ m), a quarter turn, a difference, Uzat, Ötele, a grip and Esnet among them.
+area), Birleştir (ends at one Z, ends at two, one straight line in space and one bent in Z, a ring closing at another
+Z, ends within the tolerance, XY lines), tutamaç (a line's end, a path's vertex, an edge's middle, an area's closing
+edge's middle, a vertex with a missing Z, an XY path, a level one), Esnet (a line's end, a path's vertices, an area's,
+a level path), and the same far out on TM coordinates (4,4·10⁶ m), a quarter turn, a difference, Uzat, Ötele,
+Birleştir, a grip and Esnet among them.
 
   python3 scripts/fixtures/xyz_cases.py          # writes fixtures/geometry/v1/xyz/operations.json
   python3 scripts/fixtures/xyz_cases.py --check  # fails when the file differs
@@ -348,6 +350,33 @@ def cases() -> list[dict]:
          [piece("polygon", kept(F(1), F(1), ring[0][2]), kept(F(9), F(1), ring[1][2]), kept(F(9), F(9), ring[2][2]),
                 kept(F(1), F(9), ring[3][2]))])
 
+    # ── Birleştir: every vertex keeps its Z. Ends that meet at one Z are one vertex; at two, both stay, the second at the
+    # first's place, an edge straight up between them. A run of lines is one line only when straight in space ──
+    def join(*others, tolerance=0.001):
+        return {"kind": "join", "others": list(others), "tolerance": tolerance}
+
+    j0, j1, j2 = p(0, 0, 10), p(10, 0, 20), p(10, 10, 30)
+    case("join-ends-at-one-z", line(j0, j1), join(line(j1, j2)),
+         [piece("polyline", kept(*j0), kept(*j1), kept(*j2))])
+    j1b = p(10, 0, 25)
+    case("join-ends-at-two-zs", line(j0, j1), join(line(j1b, j2)),
+         [piece("polyline", kept(*j0), kept(*j1), kept(*j1b), kept(*j2))])
+    r0, r1, r2 = p(0, 0, 0), p(10, 0, 5), p(20, 0, 10)
+    case("join-a-straight-run-in-space", line(r0, r1), join(line(r1, r2)),
+         [piece("line", kept(*r0), kept(*r2))])
+    r2b = p(20, 0, 20)
+    case("join-a-straight-run-bent-in-z", line(r0, r1), join(line(r1, r2b)),
+         [piece("polyline", kept(*r0), kept(*r1), kept(*r2b))])
+    t0, t1, t2, t3 = p(0, 0, 1), p(10, 0, 2), p(0, 10, 3), p(0, 0, 4)
+    case("join-a-ring-closing-at-another-z", line(t0, t1), join(line(t1, t2), line(t2, t3)),
+         [piece("polygon", kept(*t0), kept(*t1), kept(*t2), kept(*t3))])
+    # Ends 0,5 m apart joined within 1 m: the second's first vertex goes to the chain's end, with its own Z.
+    w1 = p(F(21, 2), 0, 25)
+    case("join-within-the-tolerance", line(j0, j1), join(line(w1, p(F(21, 2), 10, 30)), tolerance=1),
+         [piece("polyline", kept(*j0), kept(*j1), kept(j1[0], j1[1], w1[2]), kept(F(21, 2), F(10), F(30)))])
+    case("join-xy-lines", line(flat_a, flat_b), join(line(flat_b, p(10, 10))),
+         [piece("polyline", kept(*flat_a), kept(*flat_b), kept(F(10), F(10), None))])
+
     # ── Tutamaç, a plane grip: the vertex moves in plan and keeps its Z; an edge's middle, dragged, is a new vertex at
     # the edge's Z halfway along. A path's grips are its vertices, then its edges' middles ──
     case("grip-a-line-end", line(*up), {"kind": "grip", "index": 1, "to": [12, 3]},
@@ -395,6 +424,7 @@ def cases() -> list[dict]:
          [piece("line", kept(*fa), on_segment(fa, fb, F(3, 2)))])
     case("far-offset", line(fa, fb), {"kind": "offset", "distance": 1, "through": xy(far(5, 1))},
          [piece("line", kept(fa[0], fa[1] + 1, fa[2]), kept(fb[0], fb[1] + 1, fb[2]))])
+    case("far-join", line(fa, fb), join(line(fb, fc)), [piece("polyline", kept(*fa), kept(*fb), kept(*fc))])
     # The middle of the edge fb → fc, dragged 1 m east: Z halfway.
     case("far-grip", path("polyline", [fa, fb, fc]), {"kind": "grip", "index": 4, "to": xy(far(F(45, 4), F(41, 8)))},
          [piece("polyline", kept(*fa), kept(*fb),

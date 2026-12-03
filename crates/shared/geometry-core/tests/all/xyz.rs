@@ -1,14 +1,15 @@
 //! The Zs an operation gives the vertices it keeps and makes (docs/adr/9407 §3) against the independent reference in
 //! `fixtures/geometry/v1/xyz/operations.json` (`scripts/fixtures/xyz_cases.py`: exact fractions, no KentOS code):
 //! Yönü çevir, Taşı, aynala, Ölçekle, köşe ekle and sil, Sadeleştir, Patlat, Kır, Buda, Parçala, Pah and köşe
-//! yuvarla, the area operations, Uzat, Uzat-kısalt, Ötele, tutamaç and Esnet, an object with a missing Z, an XY one,
-//! a level one, and the same far out on TM coordinates.
+//! yuvarla, the area operations, Uzat, Uzat-kısalt, Ötele, Birleştir, tutamaç and Esnet, an object with a missing Z,
+//! an XY one, a level one, and the same far out on TM coordinates.
 //!
 //! A vertex the operation keeps has its own Z, the same number. A vertex it makes lies on its edge in space: its Z is
 //! the reference's within 10⁻⁹ m (`SAME_PLACE`) and the edge's slope times how far the vertex is from the reference's
 //! place in plan (an intersection found within a few units in the last place moves along the edge).
 
 use kentos_geometry_core::Vec2;
+use kentos_geometry_core::api::json::Json;
 use kentos_geometry_core::coords::Coords;
 use kentos_geometry_core::entity::{Entity, Shape};
 use kentos_geometry_core::geom::intersect::Edge;
@@ -25,6 +26,7 @@ use kentos_geometry_core::ops::explode::explode_entity;
 use kentos_geometry_core::ops::fillet::{CornerOp, corner_in_path};
 use kentos_geometry_core::ops::fillet_curves::fillet;
 use kentos_geometry_core::ops::grips::move_grip;
+use kentos_geometry_core::ops::join::{join_entities, simplest};
 use kentos_geometry_core::ops::lengthen::{Change, lengthen};
 use kentos_geometry_core::ops::offset::offset_entity;
 use kentos_geometry_core::ops::reshape::{reverse, simplify};
@@ -129,6 +131,30 @@ fn run(op: &Value, shape: Shape) -> Result<Vec<Shape>, String> {
             Ok(areas(split_area(&a, &cut)))
         }
         "reverse" => Ok(vec![reverse(&e).ok_or("no direction")?.shape]),
+        // Birleştir as the command does it: the chains, each in its simplest kind.
+        "join" => {
+            let others = op["others"]
+                .as_array()
+                .expect("others")
+                .iter()
+                .map(shape_of);
+            let members: Vec<Shape> = std::iter::once(shape.clone()).chain(others).collect();
+            let list: Vec<Entity> = members
+                .iter()
+                .enumerate()
+                .map(|(k, m)| Entity {
+                    shape: m.clone(),
+                    rest: vec![("id".to_owned(), Json::Num(k as f64))],
+                })
+                .collect();
+            let tolerance = number(op, "tolerance");
+            let joined = join_entities(&list, tolerance)?;
+            Ok(joined
+                .groups
+                .iter()
+                .map(|g| simplest(&g.geometry.shape, &members, tolerance))
+                .collect())
+        }
         "offset" => one(offset_entity(&shape, number(op, "distance"), at("through"))),
         "transform" => {
             let m: Vec<f64> = op["m"]

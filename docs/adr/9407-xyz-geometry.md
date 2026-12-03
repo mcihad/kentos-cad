@@ -3,7 +3,9 @@
 - **Durum:** kabul edildi (2026-12-02), uygulanıyor (3 Aralık 2026): `Coords` türü ve başarım tabanı (GM-20),
   çekirdeğin nesneleri `Coords` taşır (GM-21). İşlemler tuttukları ve yarattıkları köşelere Z verir (GM-22). Buna
   alan işlemleri (kesişimin Z'si konu nesnenin kenarından) ve iki nesne arasındaki köşe dahildir. Çekirdeğin Uzat,
-  Uzat-kısalt, Ötele, tutamaç ve Esnet işlemleri de Z'yi kendi kuralıyla verir (GM-23, birinci kısım). Yön sahibin
+  Uzat-kısalt, Ötele, tutamaç ve Esnet işlemleri de Z'yi kendi kuralıyla verir (GM-23, birinci kısım). Birleştir
+  farklı Z'li uçları düşey kenarla tutar; uygulama çekirdeğin verdiği Z'yi yazar, `carry_elevations` yalnız Z'siz
+  dönen işlemde kalır (GM-23, ikinci kısım). Yön sahibin
   kararıdır; ayrıntılar bu ADR'nin varsayılanlarıdır. Plan: [plan/geometri.md](../../plan/geometri.md) GM-20 … GM-34.
 - **Değiştirdiği:** [ADR 0142](0142-vertex-elevation.md):
   - §1'in “kotsuz köşe `null`” kuralı;
@@ -116,7 +118,7 @@ da sütunun) boyutu sayar. Eksik Z, Z'li geometride ayrıca işaretlenen ve onar
 
 | Köşe | Z'si |
 |---|---|
-| Kaynaktan olduğu gibi gelen (yönü çevir, patlat, birleştir, sadeleştir, köşe sil, kopya) | kendi Z'si. Birleştir uçları düzlemde eşler; eşlenen iki ucun Z'si farklıysa ikisi de kalır ve aralarında düşey bir kenar olur (bugün ilk kaynağınki kazanır) |
+| Kaynaktan olduğu gibi gelen (yönü çevir, patlat, birleştir, sadeleştir, köşe sil, kopya) | kendi Z'si. Birleştir uçları düzlemde eşler; eşlenen iki ucun Z'si farklıysa ikisi de kalır ve aralarında düşey bir kenar olur (GM-23'e kadar ilk kaynağınki kazanıyordu) |
 | Kaynak kenarı üstünde yeni (buda, kır, parçala, köşe ekle, pah, köşe yuvarlamanın uçları, alan işlemlerinin kesişimi) | o kenarın uçlarından doğrusal: düz kenarda uzunlukla, yayda açıyla. Kesişim noktası **konu** nesnenin kenarından alınır |
 | Açık yolun uzayan ucu (uzat, uzat-kısalt) | uç kenarın eğimi sürer |
 | Ötele | her yeni köşe, kaynağının yolunda karşılık gelen noktanın Z'si (işlem o noktayı bilir; arama yok) |
@@ -206,7 +208,7 @@ Kanallar hesap yazmaz. Doğrulama, yetki, önizleme ve sonuç arayüzle aynıdı
 
 ## Sonradan verilen kararlar
 
-Sahip soruları bana bıraktı (2 Aralık 2026): “Sen karar ver ve devam et bitene kadar da durma”. 1–3 o gün, 4–8
+Sahip soruları bana bıraktı (2 Aralık 2026): “Sen karar ver ve devam et bitene kadar da durma”. 1–3 o gün, 4–9
 uygulamada (3 Aralık 2026) verildi.
 
 1. **Koordinatın üçüncü ekseni “Z”dir.** Bu kural koordinatı gösteren ve alan her yerde geçerlidir: Koordinat oku,
@@ -232,6 +234,9 @@ uygulamada (3 Aralık 2026) verildi.
    yakın nokta kuralı (bugünkü `carry_elevations`) orada kenarın Z'sini verirdi. Arama yoktur, işlem köşeyi bilir.
 8. **Orta tutamacın yeni köşesi kenarın yarısındaki Z'yi alır** (GM-23). Köşe kenarın ortasında yaratılır, sonra
    kullanıcının yerine taşınır; düzlem tutamacı Z yazmaz. Bir ucu Z'siz kenarın ortası Z'siz kalır (eksik kot).
+9. **Birleştir yalnız uzayda düz zinciri çizgiye indirir** (GM-23). Zincirin her köşesinin Z'si iki ucun Z'si
+   arasında düzlemdeki yerine göre doğrusal olmalıdır (1 µm). Düzlemde düz ama kotta kırılan zincir çoklu çizgi
+   kalır; çizgiye inse ortadaki kot kaybolurdu. Z'si eksik köşesi olan zincir de yol kalır: eksik Z uydurulmaz.
 
 ## Doğrulama
 
