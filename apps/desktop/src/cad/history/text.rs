@@ -139,6 +139,7 @@ fn field_name(key: &str) -> Option<&'static str> {
         "lineTypeScale" => "Çizgi tipi ölçeği",
         "lineWeight" => "Çizgi kalınlığı",
         "locked" => "Kilitli",
+        "mixedDimensions" => "Karışık boyut",
         "name" => "Ad",
         "note" => "Not",
         "objects" => "Nesneler",
@@ -172,7 +173,7 @@ fn field_name(key: &str) -> Option<&'static str> {
         "transparency" => "Saydamlık",
         "trim" => "Kırp",
         "uid" => "Nesne",
-        "uids" => "Nesneler",
+        "uids" | "ids" => "Nesneler",
         "unit" => "Birim",
         "value" => "Değer",
         "visible" => "Görünür",
@@ -299,7 +300,7 @@ fn value(key: &str, v: &Value, layer: &dyn Fn(&str) -> Option<String>, deep: boo
             }
         }
         Value::Array(items) => {
-            if key == "uids" || key == "objects" {
+            if matches!(key, "uids" | "ids" | "objects") {
                 return format!("{} nesne", items.len());
             }
             if items.iter().all(|i| point(i).is_some()) && !items.is_empty() {
@@ -371,6 +372,14 @@ fn is_id(s: &str) -> bool {
 
 /// A tag or a choice said in Turkish: `left` is sol, `clear` net (docs/adr/8004).
 fn enum_word(key: &str, s: &str) -> Option<&'static str> {
+    // The answer to a join of vertices with Zs and without (docs/adr/9407 §4).
+    if key == "mixedDimensions" {
+        return match s {
+            "work" => Some("çalışma kotu"),
+            "drop" => Some("Z'siz yaz"),
+            _ => None,
+        };
+    }
     let keyed = matches!(
         key,
         "kind"
@@ -480,6 +489,11 @@ pub(crate) fn inputs_for(
             on(i.scales.unwrap_or(false))
         );
     }
+    if command == Some(kentos_commands::CAD_SHAPES_EDIT)
+        && let Some(said) = shape_work(input, layer)
+    {
+        return said;
+    }
     let words = inputs(input, layer);
     // A wall's width is its Kalınlık (docs/adr/8003, 8004).
     if command.is_some_and(|c| c.starts_with("cad.walls.")) {
@@ -490,11 +504,57 @@ pub(crate) fn inputs_for(
     words
 }
 
+/// `cad.shapes.edit`'s input by its tool's name (docs/adr/0622 §9): “Kot ver · Yol boyunca doldur · Nesneler: 2
+/// nesne”, then the work's other fields and the call's as any input's. None for a work not known here.
+fn shape_work(input: &Value, layer: &dyn Fn(&str) -> Option<String>) -> Option<String> {
+    let call = input.as_object()?;
+    let work = call.get("work")?.as_object()?;
+    let tool = match work.get("kind")?.as_str()? {
+        "reshape" => "Biçim değiştir",
+        "continue" => "Sürdür",
+        "edgeShift" => "Paralel kaydır",
+        "simplify" => "Sadeleştir",
+        "elevation" => "Kot ver",
+        "readable" => "Okunur yap",
+        "split" => "Parçala",
+        _ => return None,
+    };
+    let mut said = vec![tool.to_owned()];
+    // Kot ver's way, with its number.
+    if let Some(e) = work.get("elevation") {
+        let n = |k: &str| e.get(k).and_then(Value::as_f64).map(number);
+        said.push(match e.get("mode")?.as_str()? {
+            "set" => format!("Sabit: {}", n("z")?),
+            "raise" => format!("Artır: {}", n("by")?),
+            "clear" => "Kotu kaldır".to_owned(),
+            "fill" => "Yol boyunca doldur".to_owned(),
+            _ => return None,
+        });
+    }
+    let without = |map: &serde_json::Map<String, Value>, keys: &[&str]| {
+        Value::Object(
+            map.iter()
+                .filter(|(k, _)| !keys.contains(&k.as_str()))
+                .map(|(k, v)| (k.clone(), v.clone()))
+                .collect(),
+        )
+    };
+    said.extend(
+        [
+            inputs(&without(work, &["kind", "elevation"]), layer),
+            inputs(&without(call, &["work"]), layer),
+        ]
+        .into_iter()
+        .filter(|s| !s.is_empty()),
+    );
+    Some(said.join(" · "))
+}
+
 pub(crate) fn inputs(input: &Value, layer: &dyn Fn(&str) -> Option<String>) -> String {
     let Some(map) = input.as_object() else {
         return String::new();
     };
-    let first = ["uids", "uid", "layerId", "layer"];
+    let first = ["uids", "ids", "uid", "layerId", "layer"];
     let mut keys: Vec<&String> = map.keys().collect();
     keys.sort_by_key(|k| first.iter().position(|f| f == k).unwrap_or(first.len()));
     let parts: Vec<String> = keys
@@ -677,6 +737,47 @@ mod tests {
             "Sıra · 3 yer · 2 mevcut blok · 1 eksik · 1 korunan · Tolerans: 0,001 mm"
         );
         assert_eq!(input, before, "the replay input stays in model metres");
+    }
+
+    /// `cad.shapes.edit`'s input is said by its tool's name and in words, not by its keys: Kot ver's call record read
+    /// “work: elevation (elevation 1 alan, ids 1 nesne, 1 nesne)”.
+    #[test]
+    fn a_shape_edit_is_said_by_its_tool() {
+        let ids = json!([
+            "01925f3e-7c1a-7d2b-9e4f-0a1b2c3d4e5f",
+            "01925f3e-7c1a-7d2b-9e4f-0a1b2c3d4e60"
+        ]);
+        let said =
+            |input: Value| inputs_for(Some(kentos_commands::CAD_SHAPES_EDIT), &input, &|_| None);
+        let elevation =
+            |e: Value| json!({"work": {"kind": "elevation", "ids": ids, "elevation": e}});
+        assert_eq!(
+            said(elevation(json!({"mode": "fill"}))),
+            "Kot ver · Yol boyunca doldur · Nesneler: 2 nesne"
+        );
+        assert_eq!(
+            said(elevation(json!({"mode": "set", "z": 100.5}))),
+            "Kot ver · Sabit: 100.5 · Nesneler: 2 nesne"
+        );
+        assert_eq!(
+            said(elevation(json!({"mode": "raise", "by": -1.5}))),
+            "Kot ver · Artır: -1.5 · Nesneler: 2 nesne"
+        );
+        assert_eq!(
+            said(elevation(json!({"mode": "clear"}))),
+            "Kot ver · Kotu kaldır · Nesneler: 2 nesne"
+        );
+        assert_eq!(
+            said(json!({"work": {"kind": "simplify", "ids": ids, "tolerance": 0.05}})),
+            "Sadeleştir · Nesneler: 2 nesne · Tolerans: 0.05"
+        );
+        assert_eq!(
+            said(
+                json!({"work": {"kind": "readable", "ids": ids}, "mixedDimensions": "drop",
+                "expectedRevision": "4"})
+            ),
+            "Okunur yap · Nesneler: 2 nesne · Karışık boyut: Z'siz yaz"
+        );
     }
 
     #[test]
