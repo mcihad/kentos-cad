@@ -170,7 +170,9 @@ pub enum XyzSeparator {
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum XyzWithoutZ {
-    /// Written with Z 0 (the file has three columns; the drawing's position stays without an elevation).
+    /// Written with Z 0 (the file has three columns; the drawing's position stays without an elevation). A line, a
+    /// polyline or an area whose vertices mix Zs and no Zs is refused (`missing_z`): a 0 among its real Zs is no
+    /// elevation. A multi-point's points are positions on their own, written as single points are.
     #[default]
     Zero,
     /// Not written, counted.
@@ -181,7 +183,9 @@ pub enum XyzWithoutZ {
 /// north in the project's system, as the common XYZ readers and point cloud tools read them; the file names no system, the
 /// answer does). Numbers are the shortest text that reads back to the double, or `decimals` places. Written whole or
 /// not at all. Refusals, in order: `invalid_file_path`, `file_exists`, `invalid_input` (`decimals` over 15),
-/// `layer_not_found`, `nothing_to_export`, `file_unwritable`. Warnings: `export_losses`.
+/// `layer_not_found`, `missing_z` (a line, a polyline or an area whose vertices mix Zs and no Zs would have 0 written
+/// for the ones without; `withoutZ: skip` or Kot ver's Yol boyunca doldur, docs/adr/9407 decision 15),
+/// `nothing_to_export`, `file_unwritable`. Warnings: `export_losses`.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]

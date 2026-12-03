@@ -293,3 +293,6 @@ mod processing_typed_tables;
 mod xyz_timing;
 // The Zs a command writes with its geometry (docs/adr/9407 §3).
 mod xyz_writes;
+// XYZ yaz refuses zeros for an object whose vertices mix Zs and no Zs (docs/adr/9407 decision 15).
+#[cfg(feature = "mod-gis")]
+mod xyz_missing_z;

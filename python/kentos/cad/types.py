@@ -10071,7 +10071,7 @@ XyzVerticesName = Literal["points", "all"]
 class XyzWithoutZ(_StrEnum):
     """What a position without an elevation becomes.
 
-    - ``zero``: Written with Z 0 (the file has three columns; the drawing's position stays without an elevation).
+    - ``zero``: Written with Z 0 (the file has three columns; the drawing's position stays without an elevation). A line, a
     - ``skip``: Not written, counted.
     """
     ZERO = "zero"
@@ -42831,7 +42831,9 @@ class ExportXyz(_Model):
     north in the project's system, as the common XYZ readers and point cloud tools read them; the file names no system, the
     answer does). Numbers are the shortest text that reads back to the double, or `decimals` places. Written whole or
     not at all. Refusals, in order: `invalid_file_path`, `file_exists`, `invalid_input` (`decimals` over 15),
-    `layer_not_found`, `nothing_to_export`, `file_unwritable`. Warnings: `export_losses`.
+    `layer_not_found`, `missing_z` (a line, a polyline or an area whose vertices mix Zs and no Zs would have 0 written
+    for the ones without; `withoutZ: skip` or Kot ver's Yol boyunca doldur, docs/adr/9407 decision 15),
+    `nothing_to_export`, `file_unwritable`. Warnings: `export_losses`.
     Attributes:
         path: An absolute path ending `.xyz` (or `.txt`, `.csv`, `.pts`).
         decimals: Decimal places (0 to 15), fixed; absent: the shortest text that reads back to the number. Unit: count.
@@ -117156,8 +117158,8 @@ class TerrainHeight(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class TerrainLeft(_Model):
-    """What a surface names and could not use, and why: `missing` (not in the drawing), `no_height`, `arc_edge`,
-    `wrong_kind`, `not_closed`, `too_few`.
+    """What a surface names and could not use, and why: `missing` (not in the drawing), `no_height` (no Z), `missing_z`
+    (vertices with Zs and without, docs/adr/9407 decision 15), `arc_edge`, `wrong_kind`, `not_closed`, `too_few`.
     Attributes:
         id: The object's or the layer's id.
         role: `points`, `breaklines`, `boundary`, `voids`, or `edits` (its id `edits[k]`, docs/adr/1560).

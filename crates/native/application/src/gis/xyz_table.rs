@@ -2,7 +2,9 @@
 //! `X Y Z` (east, north, elevation, in the project's system; the file names no system). The points' positions, or
 //! every vertex of every object; an arc's middle point is no vertex and a closed ring's repeated last vertex is
 //! written once. The geometry is the GeoPackage export's (`geopackage::geometry_of`), so a circle is its arc's end
-//! points and an ellipse, a curve or a NURBS the vertices of the chords it is written as.
+//! points and an ellipse, a curve or a NURBS the vertices of the chords it is written as. A position without an
+//! elevation is written with 0 or skipped (`withoutZ`); zeros for a line, a polyline or an area whose vertices mix Zs
+//! and no Zs are refused (`missing_z`, docs/adr/9407 decision 15), a multi-point's points written as single points.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -143,6 +145,7 @@ fn export_all(doc: &Document, input: &ExportXyz) -> Result<Made, (String, String
     }
     let (mut points, mut objects, mut with_z) = (0u32, 0u32, 0u32);
     let (mut no_z, mut skipped_z, mut middles, mut chords) = (0u32, 0u32, 0u32, 0u32);
+    let mut mixed = 0u32;
     let mut left: BTreeMap<String, u32> = BTreeMap::new();
     let mut lost: BTreeSet<String> = BTreeSet::new();
     for id in &ids {
@@ -171,6 +174,17 @@ fn export_all(doc: &Document, input: &ExportXyz) -> Result<Made, (String, String
                     continue;
                 }
             };
+            // A path whose vertices mix Zs and no Zs (docs/adr/9407 decision 15): a 0 among its real Zs is no
+            // elevation, so zeros are not written for it. A multi-point's points are positions on their own, as single
+            // points are: their zeros are said as any position's.
+            if input.without_z == XyzWithoutZ::Zero
+                && !matches!(entity, Entity::Point(_))
+                && entity.mixes_z()
+                && pts.iter().any(|c| c.z.is_none())
+            {
+                mixed += 1;
+                continue;
+            }
             let mut wrote = false;
             for c in pts {
                 let z = match (c.z, input.without_z) {
@@ -200,6 +214,17 @@ fn export_all(doc: &Document, input: &ExportXyz) -> Result<Made, (String, String
                 objects += 1;
             }
         }
+    }
+    if mixed > 0 {
+        return Err((
+            kentos_commands::codes::MISSING_Z.to_owned(),
+            format!(
+                "{mixed} nesnenin kotu eksik (Z'li ve Z'siz köşe bir arada): Z'siz konumlarına 0 yazılırdı ve gerçek \
+                 kotların arasında sahte bir kot olurdu. Kot ver › Yol boyunca doldur ile doldurun ya da kotsuz \
+                 konumları atlayın (withoutZ: skip)."
+            ),
+            "withoutZ".into(),
+        ));
     }
     if points == 0 {
         return Err((

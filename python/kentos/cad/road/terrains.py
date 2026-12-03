@@ -1111,14 +1111,14 @@ class _RoadTerrainsCreate(LocalCommand[TerrainsCreate, TerrainsWritten, Terrains
     köşeleri yüzeyin kotunu alır. tolerance aynı yerdeki iki kaydın tek köşe olacağı kot
     farkı (m, varsayılan 0,001), maxEdge dış kenarı bundan uzun dış üçgenlerin atılacağı
     uzunluk (m). Üçgenler kaydedilmez: yüzey her açılışta kaynaklarından yeniden
-    kurulur. Kullanılamayan her kaynak (çizimde yok, kotu eksik, yaylı kenar, türü
-    uymuyor, kapalı değil) terrain_source_left uyarısıdır; yüzey onsuz kurulur.
-    Kurulamayan yüzey (çok az nokta, bir yerde iki kot, kesişen kırık hatlar, noktaların
-    dışında sınır) terrain_unbuildable ile reddedilir, ileti yeri söyler. id verilmezse
-    t-1, t-2 … ilk boş olanıdır; kimlik ve ad (büyük küçük harf ayrımsız) projede
-    tektir. Proje ayarıdır: çizimi kirli yapar, geri alma adımı değildir. Retler:
-    not_a_road_project, invalid_terrain, invalid_revision, revision_conflict,
-    terrain_unbuildable.
+    kurulur. Kullanılamayan her kaynak (çizimde yok, kotu yok, kotu eksik: Z'li ve Z'siz
+    köşe bir arada, yaylı kenar, türü uymuyor, kapalı değil) terrain_source_left
+    uyarısıdır; yüzey onsuz kurulur. Kurulamayan yüzey (çok az nokta, bir yerde iki kot,
+    kesişen kırık hatlar, noktaların dışında sınır) terrain_unbuildable ile reddedilir,
+    ileti yeri söyler. id verilmezse t-1, t-2 … ilk boş olanıdır; kimlik ve ad (büyük
+    küçük harf ayrımsız) projede tektir. Proje ayarıdır: çizimi kirli yapar, geri alma
+    adımı değildir. Retler: not_a_road_project, invalid_terrain, invalid_revision,
+    revision_conflict, terrain_unbuildable.
     """
     __slots__ = ()
     id = "road.terrains.create"
@@ -1157,13 +1157,14 @@ class _RoadTerrainsCreate(LocalCommand[TerrainsCreate, TerrainsWritten, Terrains
         tolerance aynı yerdeki iki kaydın tek köşe olacağı kot farkı (m, varsayılan 0,001),
         maxEdge dış kenarı bundan uzun dış üçgenlerin atılacağı uzunluk (m). Üçgenler
         kaydedilmez: yüzey her açılışta kaynaklarından yeniden kurulur. Kullanılamayan her
-        kaynak (çizimde yok, kotu eksik, yaylı kenar, türü uymuyor, kapalı değil)
-        terrain_source_left uyarısıdır; yüzey onsuz kurulur. Kurulamayan yüzey (çok az
-        nokta, bir yerde iki kot, kesişen kırık hatlar, noktaların dışında sınır)
-        terrain_unbuildable ile reddedilir, ileti yeri söyler. id verilmezse t-1, t-2 … ilk
-        boş olanıdır; kimlik ve ad (büyük küçük harf ayrımsız) projede tektir. Proje
-        ayarıdır: çizimi kirli yapar, geri alma adımı değildir. Retler: not_a_road_project,
-        invalid_terrain, invalid_revision, revision_conflict, terrain_unbuildable.
+        kaynak (çizimde yok, kotu yok, kotu eksik: Z'li ve Z'siz köşe bir arada, yaylı
+        kenar, türü uymuyor, kapalı değil) terrain_source_left uyarısıdır; yüzey onsuz
+        kurulur. Kurulamayan yüzey (çok az nokta, bir yerde iki kot, kesişen kırık hatlar,
+        noktaların dışında sınır) terrain_unbuildable ile reddedilir, ileti yeri söyler. id
+        verilmezse t-1, t-2 … ilk boş olanıdır; kimlik ve ad (büyük küçük harf ayrımsız)
+        projede tektir. Proje ayarıdır: çizimi kirli yapar, geri alma adımı değildir.
+        Retler: not_a_road_project, invalid_terrain, invalid_revision, revision_conflict,
+        terrain_unbuildable.
 
         Args:
             doc: The drawing it works on.

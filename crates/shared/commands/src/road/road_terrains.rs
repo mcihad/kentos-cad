@@ -131,8 +131,8 @@ pub enum TerrainState {
     Unbuildable,
 }
 
-/// What a surface names and could not use, and why: `missing` (not in the drawing), `no_height`, `arc_edge`,
-/// `wrong_kind`, `not_closed`, `too_few`.
+/// What a surface names and could not use, and why: `missing` (not in the drawing), `no_height` (no Z), `missing_z`
+/// (vertices with Zs and without, docs/adr/9407 decision 15), `arc_edge`, `wrong_kind`, `not_closed`, `too_few`.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]

@@ -179,11 +179,7 @@ impl Made {
         left.chain(skipped)
             .map(|(id, role, why)| CommandWarning {
                 code: codes::TERRAIN_SOURCE_LEFT.into(),
-                message: format!(
-                    "{id} ({}) kullanılamadı: {}.",
-                    role_words(role),
-                    why_words(why)
-                ),
+                message: left_words(&id, role, why),
                 path: Some(role.to_owned()),
             })
             .collect()
@@ -218,6 +214,22 @@ fn problem_words(code: &str) -> &'static str {
     }
 }
 
+/// A source or an edit it could not use, in the user's words. A multi-point whose points mix Zs and no Zs is used in
+/// part (docs/adr/9407 decision 15): its points with Zs are taken, and its points make no path to fill along.
+fn left_words(id: &str, role: &str, why: &str) -> String {
+    if (role, why) == ("points", "missing_z") {
+        return format!(
+            "{id} (nokta) kısmen kullanıldı: Z'li noktaları alındı, Z'siz noktalarının kotu yok. Çoklu noktayı Patlat \
+             ile ayırıp Z'siz noktalara kotu Kot ver › Sabit ile verin."
+        );
+    }
+    format!(
+        "{id} ({}) kullanılamadı: {}.",
+        role_words(role),
+        why_words(why)
+    )
+}
+
 fn role_words(role: &str) -> &'static str {
     match role {
         "points" => "nokta",
@@ -232,7 +244,10 @@ fn role_words(role: &str) -> &'static str {
 pub fn why_words(why: &str) -> &'static str {
     match why {
         "missing" => "çizimde yok",
-        "no_height" => "kotu eksik",
+        "no_height" => "kotu yok",
+        "missing_z" => {
+            "kotu eksik (Z'li ve Z'siz köşe bir arada); Kot ver › Yol boyunca doldur ile doldurun"
+        }
         "arc_edge" => "yaylı kenarı var",
         "wrong_kind" => "türü uymuyor",
         "not_closed" => "kapalı değil",

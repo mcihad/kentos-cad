@@ -202,6 +202,11 @@ codes! {
     /// A warning: Yol boyunca doldur left vertices of an object without a Z: a path without any, an open path with
     /// one, a multi-point's points (docs/adr/9407 §6, decision 13).
     ELEVATION_UNFILLED = "elevation_unfilled", Warning, false, "Bazı eksik köşeler yol boyunca doldurulamadı: yollarında değer alınacak Z'li köşe yok.";
+    /// An object whose vertices mix Zs and no Zs (old data, docs/adr/9407 §6, decision 15) in work that reads every
+    /// vertex's Z: an XYZ file would write 0 for a path's ones without (`withoutZ: zero`), a terrain leaves a
+    /// breakline out and takes a multi-point's points with Zs (`left[].why`). Kot ver's Yol boyunca doldur fills a
+    /// path's.
+    MISSING_Z = "missing_z", Failed, false, "Nesnenin kotu eksik: Z'li ve Z'siz köşe bir arada. Kot ver › Yol boyunca doldur ile doldurun.";
     /// Elevations written with a geometry that are not one for each vertex (docs/adr/0142).
     INVALID_ELEVATIONS = "invalid_elevations", Failed, false, "Geometriyle yazılan kotlar her köşeye bir tane değil.";
     /// A warning: an edit could not carry the measures (M) of a route's

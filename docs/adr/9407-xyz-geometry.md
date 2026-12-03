@@ -16,7 +16,9 @@
   (GM-23, düzeltme). Düzenlemeden sonra Z yapıştırılmaz: Z'siz gelen geometri düzlemde yazılır, yalnız köşeleri
   taşıyan düzenleme köşenin Z'sini yerinde tutar; `carry_elevations` kalktı, ölçü (M) kendi kuralıyla taşınır (GM-23,
   karar 11). Büyük düzenleme GM-20'nin tabanından yüz kat hızlıdır, alım ve eşyükselti aynıdır (GM-23, süre).
-  Z'li ve Z'siz köşe bir nesnede birleşirken komut sorar, çalışma kotu proje ayarıdır (GM-24, karar 12). Yön
+  Z'li ve Z'siz köşe bir nesnede birleşirken komut sorar, çalışma kotu proje ayarıdır (GM-24, karar 12). Eski
+  verinin eksik kotu çizim denetimiyle bulunur, Kot ver'in Yol boyunca doldur'uyla onarılır; Z'ye dayanan iş onu
+  adıyla söyler (GM-28, kararlar 13–15). Yön
   sahibin kararıdır; ayrıntılar bu ADR'nin varsayılanlarıdır. Plan: [plan/geometri.md](../../plan/geometri.md) GM-20 … GM-34.
 - **Değiştirdiği:** [ADR 0142](0142-vertex-elevation.md):
   - §1'in “kotsuz köşe `null`” kuralı;
@@ -224,7 +226,7 @@ söylenir. Sözleşmedeki `zs` açıklaması bunu söyler; komut kataloğu ve Py
 
 ## Sonradan verilen kararlar
 
-Sahip soruları bana bıraktı (2 Aralık 2026): “Sen karar ver ve devam et bitene kadar da durma”. 1–3 o gün, 4–14
+Sahip soruları bana bıraktı (2 Aralık 2026): “Sen karar ver ve devam et bitene kadar da durma”. 1–3 o gün, 4–15
 uygulamada (3 Aralık 2026) verildi.
 
 1. **Koordinatın üçüncü ekseni “Z”dir.** Bu kural koordinatı gösteren ve alan her yerde geçerlidir: Koordinat oku,
@@ -460,6 +462,64 @@ uygulamada (3 Aralık 2026) verildi.
       tek Z'li halka, delik, parça, yay, çizgi, çoklu nokta, kilitli ve gizli katman); Yol boyunca doldur'dan sonra
       bulgunun kalkması ve doldurulamayan köşelerin kalması. Çizim, sağlığın öbür bulgusu çıkmayacak biçimde kuruludur
       (eksene oturan kenarlar, tek çizgi, birbirine yakın nesneler, blok yok); üreteç bunu denetler.
+15. **Z'ye dayanan iş eksik kotu adıyla söyler** (GM-28, §6). §6'daki “reddeder” her işin kendi kuralıyla uygulanır.
+    Bir kaynağı bırakabilen iş onu bırakır ve söyler. Sıfır yazacak iş reddeder. Değer uydurulmaz.
+    - **Arazi yüzeyi** (`road.terrains.*`, [ADR 0900](0900-road-terrain-surface.md) §10).
+      - Kırık hat her köşesinin Z'siyle girer.
+      - Z'li ve Z'siz köşesi bir arada olan nesne bırakılır; nedeni `missing_z`'dir. Bu köşe yolun, deliğin ya da bir
+        parçanın köşesi olabilir. Hiç Z'si olmayan nesnenin nedeni `no_height` kalır.
+      - Uyarı (`terrain_source_left`): “… (kırık hat) kullanılamadı: kotu eksik (Z'li ve Z'siz köşe bir arada); Kot
+        ver › Yol boyunca doldur ile doldurun.”
+      - `no_height`'ın sözü “kotu yok” oldu. Eskiden “kotu eksik”ti; bu söz artık karışık nesnenindir.
+      - Nokta kaynağında çoklu noktanın Z'li noktaları alınır, Z'sizleri bırakılır. Nesne `missing_z` ile söylenir: “…
+        (nokta) kısmen kullanıldı: Z'li noktaları alındı, Z'siz noktalarının kotu yok. Çoklu noktayı Patlat ile ayırıp
+        Z'siz noktalara kotu Kot ver › Sabit ile verin.”
+      - Noktalar yol oluşturmaz; Yol boyunca doldur onları dolduramaz (karar 14).
+      - Karışım kuralı paylaşılan sözleşmededir (`Entity::mixes_z`, `kentos-contracts`). Kaynakları okuyan `kentos-road`
+        ve çizim denetimi aynı tanımı sorar.
+      - Eşyükselti, hacim ve yüzeyin öbür işleri kaynağı değil yüzeyi okur. Bırakılan kaynak onlarda da yoktur.
+    - **XYZ yaz** (`file.export.xyz`, [ADR 0545](0545-gml-and-xyz.md)).
+      - `withoutZ: zero` ile Z'li ve Z'siz köşesi bir arada olan çizgi, çoklu çizgi ya da alan reddedilir (`missing_z`,
+        yol `withoutZ`). Gerçek kotların arasına yazılan 0 kot değildir.
+      - İleti nesne sayısını ve iki çözümü söyler: Yol boyunca doldur ya da `withoutZ: skip`. `skip` ile Z'li konumlar
+        yazılır, Z'sizler sayılır.
+      - Çoklu noktanın noktaları birbirinden bağımsız konumlardır ve tek noktalar gibi yazılır. Z'siz olanına 0 yazılır,
+        kayıplarda söylenir.
+      - Hiç Z'si olmayan nesne eskisi gibi 0'la yazılır ve söylenir. Onun gerçek kotu yoktur; 0 başka kotların arasına
+        karışmaz.
+      - Ret sırası: `layer_not_found`'dan sonra, `nothing_to_export`'tan önce.
+    - **Öbür okuyucular.**
+      - 3B uzunluk ve 3B çevre her köşe Z'li değilse gösterilmez (`space_length`, `length_3d`).
+      - Boru denetiminin `inverts: heights` biçimi Z'si eksik boruyu `noInvert` bulgusuyla verir ve eğimini
+        hesaplamaz.
+      - `road.profiles.fit` köşenin Z'sini okumaz.
+    - **Kod.** `missing_z` ortak kod tablosundadır (`Failed`). Çizim denetiminin bulgusu (karar 14), arazinin
+      `left[].why`'ı ve XYZ'nin reddi aynı kodu taşır. Komut kataloğunda `file.export.xyz`'nin retleri ve
+      `road.terrains.create`'in özeti onu söyler.
+    - **Modüller ve kanallar.**
+
+      | | Arazi kaynakları | XYZ yaz | Gerekçe |
+      |---|---|---|---|
+      | CBS | yok | var | Arazi yüzeyi Harita ve Yol projelerinindir ([ADR 1520](1520-map-project-terrain-surfaces.md)); XYZ yaz CBS'nin profilindedir |
+      | Harita | var | var | ikisi de profilindedir; kısmi kotlu ölçme verisi burada doğar |
+      | Yol (CAD) | var | yok | XYZ yaz Yol'un profilinde yoktur (`catalog/v1/modules.json`) |
+      | Mimari | yok | yok | ikisi de Mimari'nin profilinde yoktur |
+      | MCP | var | var | aynı komutlar; cevap, uyarı ve ret aynıdır |
+      | Python | var | var | aynı komutlar; ortak durumlar Python katmanından da koşar |
+      | Eklenti | var | yok | arazi `run` ya da `call` ile; dosya işleri eklentiye kapalıdır |
+      | Yapay zekâ ajanı | var | var | araçları aynı komutları sarar |
+
+    - **Ortak durumlar.** `road_terrain_command_cases.py`'nin `eksik` katmanında altı nesne vardır:
+      - Z'li ve Z'siz köşesi bir arada kırık hat;
+      - hiç Z'si olmayan kırık hat;
+      - tek ucu Z'li çizgi;
+      - deliği Z'siz alan;
+      - bir noktası Z'siz çoklu nokta;
+      - hiç Z'si olmayan çoklu nokta.
+
+      `road.terrains.create.json`'a iki durum eklendi (31 durum). Üreteç kaynakların okunuşunu, delikler ve parçalar
+      dahil, çekirdekten bağımsız yazar. XYZ'nin sınamaları `xyz_missing_z.rs`'tedir: ret, `skip`, hiç Z'si olmayan
+      nesne, çoklu nokta ve yalnız noktalar.
 
 ## Doğrulama
 

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Writes fixtures/commands/v1/road.terrains.{create,edit,query}.json: the shared cases of KentOS Yol's terrain surface
 commands (plan/road.md Y2.3, docs/adr/0900 §10–§11), their expectations built here without KentOS code: the sources
-are read from the drawing by the definition's rules (ADR 0900 §10), the surface is Shewchuk's Triangle's (the
+are read from the drawing by the definition's rules (ADR 0900 §10; an object whose vertices mix Zs and no Zs is left
+out as `missing_z`, one with no Z as `no_height`, docs/adr/9407 decision 15), the surface is Shewchuk's Triangle's (the
 `triangle` package, as scripts/fixtures/road_surface_cases.py), heights, areas and sections are exact fractions, the
 digest is the canonical JSON's SHA-256 (scripts/fixtures/protocol_cases.py). The desktop
 (crates/native/application/tests/all/fixtures.rs) and Python (python/tests/test_command_cases.py) run them.
@@ -79,24 +80,39 @@ PAD_TOE = [(10.0, 6.0, 101.0), (30.0, 7.0, 101.5), (29.0, 24.0, 102.5), (11.0, 2
 PAD_TOP = [(15.0, 11.0, 103.0), (25.0, 11.5, 103.0), (24.0, 19.0, 103.0), (16.0, 18.5, 103.0)]
 PAD = [("polygon", "dolgu", {"pts": [P(x, y) for x, y, _ in ring], "zs": [z for _, _, z in ring]})
        for ring in (PAD_TOE, PAD_TOP)]
-ALL_ENTITIES = ENTITIES + PAD
+# Eksik kot (docs/adr/9407 decision 15), on `eksik`: a breakline with a vertex without a Z between two with, one with no
+# Z at all, a line with one end's Z, an area whose hole has none; a multi-point with one point without a Z and one with
+# none. Only the missing-Z cases' drawing holds them; the other cases name neither the layer nor the objects.
+MISSING = [
+    ("polyline", "eksik", {"pts": [P(6, 20), P(20, 20), P(34, 20)], "zs": [101.25, None, 102.75]}),
+    ("polyline", "eksik", {"pts": [P(6, 22), P(34, 22)]}),
+    ("line", "eksik", {"a": P(6, 17), "b": P(34, 17), "za": 101.0}),
+    ("polygon", "eksik", {"pts": [P(14, 3), P(26, 3), P(26, 4), P(14, 4)], "zs": [100.5, 100.75, 100.75, 100.5],
+                          "holes": [{"pts": [P(15, 3.25), P(16, 3.25), P(16, 3.75), P(15, 3.75)]}]}),
+    ("point", "eksik", {"p": P(12, 10), "z": 101.0, "parts": [{"p": P(28, 25)}]}),
+    ("point", "eksik", {"p": P(15, 27), "parts": [{"p": P(25, 27)}]}),
+]
+ALL_ENTITIES = ENTITIES + PAD + MISSING
 ALL_UIDS = [U(i + 1) for i in range(len(ALL_ENTITIES))]
+(M_PATH, M_PLAIN, M_LINE, M_HOLE, M_POINTS, M_PLAIN_POINTS) = ALL_UIDS[len(ENTITIES) + len(PAD):]
 PAD_LAYERS = LAYERS + [node("dolgu", "Dolgu")]
+MISSING_LAYERS = PAD_LAYERS + [node("eksik", "Eksik kotlar")]
 
 
 def entity_json(slot, kind, layer, geo):
     return {"kind": kind, "id": slot, "layerId": layer, "attrs": {}, **copy.deepcopy(geo)}
 
 
-def setup(surfaces=None, work="road", pad=False):
+def setup(surfaces=None, work="road", pad=False, missing=False):
     settings = {"srid": 5254, "lengthDecimals": 3, "areaDecimals": 2, "areaUnit": "m2", "angleUnit": "deg",
                 "plotScale": 1000.0, "workspace": "cad", "cadWork": work, "drawingFont": "barlow"}
     if surfaces:
         settings["road"] = {"surfaces": surfaces}
-    entities = ALL_ENTITIES if pad else ENTITIES
+    entities = ALL_ENTITIES if missing else ENTITIES + PAD if pad else ENTITIES
     return {
         "format": "kentos.document", "version": 2, "name": "Yol yüzeyleri", "settings": settings,
-        "origin": {"x": 0.0, "y": 0.0}, "layers": copy.deepcopy(PAD_LAYERS if pad else LAYERS), "activeLayer": "0",
+        "origin": {"x": 0.0, "y": 0.0},
+        "layers": copy.deepcopy(MISSING_LAYERS if missing else PAD_LAYERS if pad else LAYERS), "activeLayer": "0",
         "entities": [entity_json(i + 1, k, l, g) for i, (k, l, g) in enumerate(entities)],
         "uids": list(ALL_UIDS[:len(entities)]), "styles": {"items": [], "categories": []},
     }
@@ -117,7 +133,7 @@ def find_node(nodes, id_):
 def layer_set(named):
     out, missing = set(), []
     for id_ in named:
-        n = find_node(PAD_LAYERS, id_)
+        n = find_node(MISSING_LAYERS, id_)
         if n is None:
             missing.append(id_)
             continue
@@ -142,17 +158,51 @@ def path_of(pts, zs, bulges):
 
 
 def lines_of(kind, g):
+    """A breakline object's paths (with whether each is closed), or why it gives none: a polyline's own path and its
+    parts' (open), an area's rings and holes, part after part (closed)."""
     if kind == "line":
         if g.get("za") is None or g.get("zb") is None:
             return "no_height"
         return [([(g["a"]["x"], g["a"]["y"], g["za"]), (g["b"]["x"], g["b"]["y"], g["zb"])], False)]
     if kind == "polyline":
-        r = path_of(g["pts"], g.get("zs"), g.get("bulges"))
-        return r if isinstance(r, str) else [(r, g.get("closed", False))]
-    if kind == "polygon":
-        r = path_of(g["pts"], g.get("zs"), g.get("bulges"))
-        return r if isinstance(r, str) else [(r, True)]
-    return None
+        runs = [(g, g.get("closed", False))] + [(q, False) for q in g.get("parts", [])]
+    elif kind == "polygon":
+        runs = [(r, True) for q in [g] + g.get("parts", []) for r in [q] + q.get("holes", [])]
+    else:
+        return None
+    out = []
+    for r, closed in runs:
+        path = path_of(r["pts"], r.get("zs"), r.get("bulges"))
+        if isinstance(path, str):
+            return path
+        out.append((path, closed))
+    return out
+
+
+def zs_of(kind, g):
+    """Every vertex's Z (None without one) of an object with Zs: a point's and its parts', a line's ends, a path's,
+    its holes' and its parts'."""
+    def run(r):
+        return r.get("zs") or [None] * len(r["pts"])
+
+    if kind == "point":
+        return [g.get("z")] + [q.get("z") for q in g.get("parts", [])]
+    if kind == "line":
+        return [g.get("za"), g.get("zb")]
+    if kind in ("polyline", "polygon"):
+        return [z for q in [g] + g.get("parts", []) for r in [q] + q.get("holes", []) for z in run(r)]
+    return []
+
+
+def mixes(kind, g):
+    """Vertices with Zs and vertices without in one object (docs/adr/9407 §4)."""
+    zs = zs_of(kind, g)
+    return any(z is not None for z in zs) and any(z is None for z in zs)
+
+
+def no_z(kind, g):
+    """Why an object without every vertex's Z is left out: `missing_z` when it mixes, `no_height` when it has none."""
+    return "missing_z" if mixes(kind, g) else "no_height"
 
 
 def ring_of(kind, g):
@@ -189,17 +239,21 @@ def gather(d, others=()):
                     if named:
                         left.append((uid, role, "wrong_kind"))
                     continue
-                if g.get("z") is None:
-                    left.append((uid, role, "no_height"))
-                else:
-                    points.append((g["p"]["x"], g["p"]["y"], g["z"], uid))
+                lost = False
+                for p, z in [(g["p"], g.get("z"))] + [(q["p"], q.get("z")) for q in g.get("parts", [])]:
+                    if z is None:
+                        lost = True
+                    else:
+                        points.append((p["x"], p["y"], z, uid))
+                if lost:
+                    left.append((uid, role, no_z(kind, g)))
             else:
                 r = lines_of(kind, g)
                 if r is None:
                     if named:
                         left.append((uid, role, "wrong_kind"))
                 elif isinstance(r, str):
-                    left.append((uid, role, r))
+                    left.append((uid, role, no_z(kind, g) if r == "no_height" else r))
                 else:
                     breaklines += [(pts, closed, uid) for pts, closed in r]
 
@@ -724,7 +778,9 @@ def section(s, line):
 # ── The answers ─────────────────────────────────────────────────────────────────────────────────────────────────────
 
 ROLE = {"points": "nokta", "breaklines": "kırık hat", "boundary": "sınır", "voids": "boşluk", "edits": "düzenleme"}
-WHY = {"missing": "çizimde yok", "no_height": "kotu eksik", "arc_edge": "yaylı kenarı var", "wrong_kind": "türü uymuyor",
+WHY = {"missing": "çizimde yok", "no_height": "kotu yok",
+       "missing_z": "kotu eksik (Z'li ve Z'siz köşe bir arada); Kot ver › Yol boyunca doldur ile doldurun",
+       "arc_edge": "yaylı kenarı var", "wrong_kind": "türü uymuyor",
        "not_closed": "kapalı değil", "too_few": "köşesi az",
        "occupied": "o yerde zaten bir kayıt var; kotunu Kot değiştir ile verin",
        "no_point": "o yerde nokta ya da kırık hat köşesi yok", "no_corner": "bir ucu yüzeyin köşesi değil",
@@ -782,10 +838,18 @@ def report(d, others=()):
     return out
 
 
+def left_message(i, r, w):
+    """A source or an edit not used, in the user's words; a multi-point whose points mix Zs and no Zs is used in part
+    (docs/adr/9407 decision 15)."""
+    if (r, w) == ("points", "missing_z"):
+        return (f"{i} (nokta) kısmen kullanıldı: Z'li noktaları alındı, Z'siz noktalarının kotu yok. Çoklu noktayı "
+                "Patlat ile ayırıp Z'siz noktalara kotu Kot ver › Sabit ile verin.")
+    return f"{i} ({ROLE[r]}) kullanılamadı: {WHY[w]}."
+
+
 def warnings(d, others=()):
     left = all_left(d, others)
-    return [{"code": "terrain_source_left", "message": f"{i} ({ROLE[r]}) kullanılamadı: {WHY[w]}.", "path": r}
-            for i, r, w in left]
+    return [{"code": "terrain_source_left", "message": left_message(i, r, w), "path": r} for i, r, w in left]
 
 
 def unbuildable_error(d):
@@ -894,6 +958,17 @@ def create_cases():
     written("Aynı yerde aynı kot: tek köşe", {"name": "Zemin", "points": {"layers": ["zemin"], "uids": [DUP]}, "tolerance": 0.5},
             {"id": "t-2", "name": "Zemin", "points": {"layers": ["zemin"], "uids": [DUP]}, "tolerance": 0.5})
     written("Plan yazmaz", {"name": "Zemin", "points": pts}, {"id": "t-2", "name": "Zemin", "points": pts}, op="plan")
+    # Docs/adr/9407 decision 15: an object whose vertices mix Zs and no Zs is left out as `missing_z`, one with no Z as
+    # `no_height`; a multi-point's points with Zs are taken.
+    eksik = {"layers": ["kirik", "eksik"]}
+    written("Eksik kot: Z'li ve Z'siz köşesi bir arada kırık hat kullanılmaz (missing_z), Z'siz olanın kotu yok",
+            {"name": "Zemin", "points": pts, "breaklines": eksik},
+            {"id": "t-2", "name": "Zemin", "points": pts, "breaklines": eksik},
+            "eksik kotlu yol, tek ucu Z'li çizgi ve deliği Z'siz alan missing_z; hiç Z'si olmayan yol no_height")
+    pts_eksik = {"layers": ["zemin", "eksik"]}
+    written("Eksik kot: çoklu noktanın Z'li noktası alınır, Z'sizi söylenir",
+            {"name": "Zemin", "points": pts_eksik}, {"id": "t-2", "name": "Zemin", "points": pts_eksik},
+            "bir noktası Z'siz çoklu nokta missing_z, hiç Z'si olmayan no_height")
     # ADR 1520: a Harita project holds surfaces too, as a Yol project does.
     written("Harita projesinde de yüzey kurulur", {"name": "Zemin", "points": pts}, {"id": "t-2", "name": "Zemin", "points": pts})
     cases[-1]["setup"] = setup([OLD], work="map")
@@ -926,8 +1001,9 @@ def create_cases():
     return file("road.terrains.create", "Arazi yüzeyi oluştur (plan/road.md Y2.3, ADR 0900 §11)",
                 "scripts/fixtures/road_terrain_command_cases.py yazar; kaynaklar ADR 0900 §10'un kuralıyla okunur, yüzey "
                 "Triangle'ındır, ölçüler kesirlerle, özet kanonik JSON'un SHA-256'sıdır; KentOS kodu yok. `expect.road` "
-                "projenin yol ayarlarıdır. Yüzey proje ayarıdır: geri alma adımı yazılmaz.",
-                setup([OLD]), cases)
+                "projenin yol ayarlarıdır. Yüzey proje ayarıdır: geri alma adımı yazılmaz. Çizimde eksik kotlu nesneler "
+                "`eksik` katmanındadır; yalnız eksik kot durumları onu adlandırır.",
+                setup([OLD], missing=True), cases)
 
 
 # ── road.terrains.edit ──────────────────────────────────────────────────────────────────────────────────────────────

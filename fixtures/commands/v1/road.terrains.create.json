@@ -4,7 +4,7 @@
   "command": "road.terrains.create",
   "commandVersion": 1,
   "title": "Arazi yüzeyi oluştur (plan/road.md Y2.3, ADR 0900 §11)",
-  "note": "scripts/fixtures/road_terrain_command_cases.py yazar; kaynaklar ADR 0900 §10'un kuralıyla okunur, yüzey Triangle'ındır, ölçüler kesirlerle, özet kanonik JSON'un SHA-256'sıdır; KentOS kodu yok. `expect.road` projenin yol ayarlarıdır. Yüzey proje ayarıdır: geri alma adımı yazılmaz.",
+  "note": "scripts/fixtures/road_terrain_command_cases.py yazar; kaynaklar ADR 0900 §10'un kuralıyla okunur, yüzey Triangle'ındır, ölçüler kesirlerle, özet kanonik JSON'un SHA-256'sıdır; KentOS kodu yok. `expect.road` projenin yol ayarlarıdır. Yüzey proje ayarıdır: geri alma adımı yazılmaz. Çizimde eksik kotlu nesneler `eksik` katmanındadır; yalnız eksik kot durumları onu adlandırır.",
   "setup": {
     "format": "kentos.document",
     "version": 2,
@@ -160,6 +160,34 @@
         "name": "Gizli",
         "type": "layer",
         "visible": false,
+        "locked": false,
+        "expanded": true,
+        "style": {
+          "color": "ink",
+          "lineType": "continuous",
+          "lineWeight": 0.25
+        },
+        "children": []
+      },
+      {
+        "id": "dolgu",
+        "name": "Dolgu",
+        "type": "layer",
+        "visible": true,
+        "locked": false,
+        "expanded": true,
+        "style": {
+          "color": "ink",
+          "lineType": "continuous",
+          "lineWeight": 0.25
+        },
+        "children": []
+      },
+      {
+        "id": "eksik",
+        "name": "Eksik kotlar",
+        "type": "layer",
+        "visible": true,
         "locked": false,
         "expanded": true,
         "style": {
@@ -460,6 +488,211 @@
           "y": 15.0
         },
         "z": 104.0
+      },
+      {
+        "kind": "polygon",
+        "id": 19,
+        "layerId": "dolgu",
+        "attrs": {},
+        "pts": [
+          {
+            "x": 10.0,
+            "y": 6.0
+          },
+          {
+            "x": 30.0,
+            "y": 7.0
+          },
+          {
+            "x": 29.0,
+            "y": 24.0
+          },
+          {
+            "x": 11.0,
+            "y": 23.0
+          }
+        ],
+        "zs": [
+          101.0,
+          101.5,
+          102.5,
+          102.0
+        ]
+      },
+      {
+        "kind": "polygon",
+        "id": 20,
+        "layerId": "dolgu",
+        "attrs": {},
+        "pts": [
+          {
+            "x": 15.0,
+            "y": 11.0
+          },
+          {
+            "x": 25.0,
+            "y": 11.5
+          },
+          {
+            "x": 24.0,
+            "y": 19.0
+          },
+          {
+            "x": 16.0,
+            "y": 18.5
+          }
+        ],
+        "zs": [
+          103.0,
+          103.0,
+          103.0,
+          103.0
+        ]
+      },
+      {
+        "kind": "polyline",
+        "id": 21,
+        "layerId": "eksik",
+        "attrs": {},
+        "pts": [
+          {
+            "x": 6.0,
+            "y": 20.0
+          },
+          {
+            "x": 20.0,
+            "y": 20.0
+          },
+          {
+            "x": 34.0,
+            "y": 20.0
+          }
+        ],
+        "zs": [
+          101.25,
+          null,
+          102.75
+        ]
+      },
+      {
+        "kind": "polyline",
+        "id": 22,
+        "layerId": "eksik",
+        "attrs": {},
+        "pts": [
+          {
+            "x": 6.0,
+            "y": 22.0
+          },
+          {
+            "x": 34.0,
+            "y": 22.0
+          }
+        ]
+      },
+      {
+        "kind": "line",
+        "id": 23,
+        "layerId": "eksik",
+        "attrs": {},
+        "a": {
+          "x": 6.0,
+          "y": 17.0
+        },
+        "b": {
+          "x": 34.0,
+          "y": 17.0
+        },
+        "za": 101.0
+      },
+      {
+        "kind": "polygon",
+        "id": 24,
+        "layerId": "eksik",
+        "attrs": {},
+        "pts": [
+          {
+            "x": 14.0,
+            "y": 3.0
+          },
+          {
+            "x": 26.0,
+            "y": 3.0
+          },
+          {
+            "x": 26.0,
+            "y": 4.0
+          },
+          {
+            "x": 14.0,
+            "y": 4.0
+          }
+        ],
+        "zs": [
+          100.5,
+          100.75,
+          100.75,
+          100.5
+        ],
+        "holes": [
+          {
+            "pts": [
+              {
+                "x": 15.0,
+                "y": 3.25
+              },
+              {
+                "x": 16.0,
+                "y": 3.25
+              },
+              {
+                "x": 16.0,
+                "y": 3.75
+              },
+              {
+                "x": 15.0,
+                "y": 3.75
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "point",
+        "id": 25,
+        "layerId": "eksik",
+        "attrs": {},
+        "p": {
+          "x": 12.0,
+          "y": 10.0
+        },
+        "z": 101.0,
+        "parts": [
+          {
+            "p": {
+              "x": 28.0,
+              "y": 25.0
+            }
+          }
+        ]
+      },
+      {
+        "kind": "point",
+        "id": 26,
+        "layerId": "eksik",
+        "attrs": {},
+        "p": {
+          "x": 15.0,
+          "y": 27.0
+        },
+        "parts": [
+          {
+            "p": {
+              "x": 25.0,
+              "y": 27.0
+            }
+          }
+        ]
       }
     ],
     "uids": [
@@ -480,7 +713,15 @@
       "0192f5a0-7c3e-7d4a-9b1e-00000000000f",
       "0192f5a0-7c3e-7d4a-9b1e-000000000010",
       "0192f5a0-7c3e-7d4a-9b1e-000000000011",
-      "0192f5a0-7c3e-7d4a-9b1e-000000000012"
+      "0192f5a0-7c3e-7d4a-9b1e-000000000012",
+      "0192f5a0-7c3e-7d4a-9b1e-000000000013",
+      "0192f5a0-7c3e-7d4a-9b1e-000000000014",
+      "0192f5a0-7c3e-7d4a-9b1e-000000000015",
+      "0192f5a0-7c3e-7d4a-9b1e-000000000016",
+      "0192f5a0-7c3e-7d4a-9b1e-000000000017",
+      "0192f5a0-7c3e-7d4a-9b1e-000000000018",
+      "0192f5a0-7c3e-7d4a-9b1e-000000000019",
+      "0192f5a0-7c3e-7d4a-9b1e-00000000001a"
     ],
     "styles": {
       "items": [],
@@ -561,7 +802,7 @@
             "warnings": [
               {
                 "code": "terrain_source_left",
-                "message": "0192f5a0-7c3e-7d4a-9b1e-000000000006 (nokta) kullanılamadı: kotu eksik.",
+                "message": "0192f5a0-7c3e-7d4a-9b1e-000000000006 (nokta) kullanılamadı: kotu yok.",
                 "path": "points"
               }
             ]
@@ -685,7 +926,7 @@
             "warnings": [
               {
                 "code": "terrain_source_left",
-                "message": "0192f5a0-7c3e-7d4a-9b1e-000000000006 (nokta) kullanılamadı: kotu eksik.",
+                "message": "0192f5a0-7c3e-7d4a-9b1e-000000000006 (nokta) kullanılamadı: kotu yok.",
                 "path": "points"
               }
             ]
@@ -816,7 +1057,7 @@
             "warnings": [
               {
                 "code": "terrain_source_left",
-                "message": "0192f5a0-7c3e-7d4a-9b1e-000000000006 (nokta) kullanılamadı: kotu eksik.",
+                "message": "0192f5a0-7c3e-7d4a-9b1e-000000000006 (nokta) kullanılamadı: kotu yok.",
                 "path": "points"
               }
             ]
@@ -956,7 +1197,7 @@
             "warnings": [
               {
                 "code": "terrain_source_left",
-                "message": "0192f5a0-7c3e-7d4a-9b1e-000000000006 (nokta) kullanılamadı: kotu eksik.",
+                "message": "0192f5a0-7c3e-7d4a-9b1e-000000000006 (nokta) kullanılamadı: kotu yok.",
                 "path": "points"
               }
             ]
@@ -1082,7 +1323,7 @@
             "warnings": [
               {
                 "code": "terrain_source_left",
-                "message": "0192f5a0-7c3e-7d4a-9b1e-000000000006 (nokta) kullanılamadı: kotu eksik.",
+                "message": "0192f5a0-7c3e-7d4a-9b1e-000000000006 (nokta) kullanılamadı: kotu yok.",
                 "path": "points"
               }
             ]
@@ -1200,7 +1441,7 @@
             "warnings": [
               {
                 "code": "terrain_source_left",
-                "message": "0192f5a0-7c3e-7d4a-9b1e-000000000006 (nokta) kullanılamadı: kotu eksik.",
+                "message": "0192f5a0-7c3e-7d4a-9b1e-000000000006 (nokta) kullanılamadı: kotu yok.",
                 "path": "points"
               }
             ]
@@ -1317,7 +1558,7 @@
             "warnings": [
               {
                 "code": "terrain_source_left",
-                "message": "0192f5a0-7c3e-7d4a-9b1e-000000000006 (nokta) kullanılamadı: kotu eksik.",
+                "message": "0192f5a0-7c3e-7d4a-9b1e-000000000006 (nokta) kullanılamadı: kotu yok.",
                 "path": "points"
               }
             ]
@@ -1573,7 +1814,7 @@
               },
               {
                 "code": "terrain_source_left",
-                "message": "0192f5a0-7c3e-7d4a-9b1e-000000000006 (nokta) kullanılamadı: kotu eksik.",
+                "message": "0192f5a0-7c3e-7d4a-9b1e-000000000006 (nokta) kullanılamadı: kotu yok.",
                 "path": "points"
               }
             ]
@@ -1702,7 +1943,7 @@
             "warnings": [
               {
                 "code": "terrain_source_left",
-                "message": "0192f5a0-7c3e-7d4a-9b1e-000000000006 (nokta) kullanılamadı: kotu eksik.",
+                "message": "0192f5a0-7c3e-7d4a-9b1e-000000000006 (nokta) kullanılamadı: kotu yok.",
                 "path": "points"
               },
               {
@@ -1848,7 +2089,7 @@
             "warnings": [
               {
                 "code": "terrain_source_left",
-                "message": "0192f5a0-7c3e-7d4a-9b1e-000000000006 (nokta) kullanılamadı: kotu eksik.",
+                "message": "0192f5a0-7c3e-7d4a-9b1e-000000000006 (nokta) kullanılamadı: kotu yok.",
                 "path": "points"
               },
               {
@@ -1858,7 +2099,7 @@
               },
               {
                 "code": "terrain_source_left",
-                "message": "0192f5a0-7c3e-7d4a-9b1e-00000000000e (kırık hat) kullanılamadı: kotu eksik.",
+                "message": "0192f5a0-7c3e-7d4a-9b1e-00000000000e (kırık hat) kullanılamadı: kotu yok.",
                 "path": "breaklines"
               }
             ]
@@ -1999,7 +2240,7 @@
             "warnings": [
               {
                 "code": "terrain_source_left",
-                "message": "0192f5a0-7c3e-7d4a-9b1e-000000000006 (nokta) kullanılamadı: kotu eksik.",
+                "message": "0192f5a0-7c3e-7d4a-9b1e-000000000006 (nokta) kullanılamadı: kotu yok.",
                 "path": "points"
               },
               {
@@ -2136,7 +2377,7 @@
             "warnings": [
               {
                 "code": "terrain_source_left",
-                "message": "0192f5a0-7c3e-7d4a-9b1e-000000000006 (nokta) kullanılamadı: kotu eksik.",
+                "message": "0192f5a0-7c3e-7d4a-9b1e-000000000006 (nokta) kullanılamadı: kotu yok.",
                 "path": "points"
               }
             ]
@@ -2254,7 +2495,7 @@
             "warnings": [
               {
                 "code": "terrain_source_left",
-                "message": "0192f5a0-7c3e-7d4a-9b1e-000000000006 (nokta) kullanılamadı: kotu eksik.",
+                "message": "0192f5a0-7c3e-7d4a-9b1e-000000000006 (nokta) kullanılamadı: kotu yok.",
                 "path": "points"
               }
             ]
@@ -2278,6 +2519,317 @@
                     ]
                   },
                   "built": "0645d9481a0f3dbda5925e67f8ce1797c3a025af5d89daa49ee634c08b8c8174"
+                }
+              ]
+            }
+          },
+          "within": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "Eksik kot: Z'li ve Z'siz köşesi bir arada kırık hat kullanılmaz (missing_z), Z'siz olanın kotu yok",
+      "note": "eksik kotlu yol, tek ucu Z'li çizgi ve deliği Z'siz alan missing_z; hiç Z'si olmayan yol no_height",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "name": "Zemin",
+            "points": {
+              "layers": [
+                "zemin"
+              ]
+            },
+            "breaklines": {
+              "layers": [
+                "kirik",
+                "eksik"
+              ]
+            }
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "surfaces": [
+                {
+                  "id": "t-1",
+                  "name": "Eski zemin",
+                  "points": {
+                    "uids": [
+                      "0192f5a0-7c3e-7d4a-9b1e-000000000001",
+                      "0192f5a0-7c3e-7d4a-9b1e-000000000002",
+                      "0192f5a0-7c3e-7d4a-9b1e-000000000003",
+                      "0192f5a0-7c3e-7d4a-9b1e-000000000004"
+                    ]
+                  },
+                  "built": "0645d9481a0f3dbda5925e67f8ce1797c3a025af5d89daa49ee634c08b8c8174"
+                },
+                {
+                  "id": "t-2",
+                  "name": "Zemin",
+                  "points": {
+                    "layers": [
+                      "zemin"
+                    ]
+                  },
+                  "breaklines": {
+                    "layers": [
+                      "kirik",
+                      "eksik"
+                    ]
+                  },
+                  "built": "5089180c02d7e623026f5fb32abea32b568a1c25e27f32c3d1e35cff4a55d58c"
+                }
+              ],
+              "surface": {
+                "id": "t-2",
+                "name": "Zemin",
+                "state": "current",
+                "digest": "5089180c02d7e623026f5fb32abea32b568a1c25e27f32c3d1e35cff4a55d58c",
+                "built": "5089180c02d7e623026f5fb32abea32b568a1c25e27f32c3d1e35cff4a55d58c",
+                "left": [
+                  {
+                    "id": "0192f5a0-7c3e-7d4a-9b1e-000000000006",
+                    "role": "points",
+                    "why": "no_height"
+                  },
+                  {
+                    "id": "0192f5a0-7c3e-7d4a-9b1e-000000000015",
+                    "role": "breaklines",
+                    "why": "missing_z"
+                  },
+                  {
+                    "id": "0192f5a0-7c3e-7d4a-9b1e-000000000016",
+                    "role": "breaklines",
+                    "why": "no_height"
+                  },
+                  {
+                    "id": "0192f5a0-7c3e-7d4a-9b1e-000000000017",
+                    "role": "breaklines",
+                    "why": "missing_z"
+                  },
+                  {
+                    "id": "0192f5a0-7c3e-7d4a-9b1e-000000000018",
+                    "role": "breaklines",
+                    "why": "missing_z"
+                  }
+                ],
+                "figures": {
+                  "vertices": 9,
+                  "triangles": 12,
+                  "constrained": 2,
+                  "area": 1200.0,
+                  "merged": 0,
+                  "split": 0,
+                  "trimmed": 0,
+                  "minZ": 100.0,
+                  "maxZ": 103.25
+                },
+                "algorithm": "kentos.cdt/1"
+              },
+              "revision": "$current"
+            },
+            "warnings": [
+              {
+                "code": "terrain_source_left",
+                "message": "0192f5a0-7c3e-7d4a-9b1e-000000000006 (nokta) kullanılamadı: kotu yok.",
+                "path": "points"
+              },
+              {
+                "code": "terrain_source_left",
+                "message": "0192f5a0-7c3e-7d4a-9b1e-000000000015 (kırık hat) kullanılamadı: kotu eksik (Z'li ve Z'siz köşe bir arada); Kot ver › Yol boyunca doldur ile doldurun.",
+                "path": "breaklines"
+              },
+              {
+                "code": "terrain_source_left",
+                "message": "0192f5a0-7c3e-7d4a-9b1e-000000000016 (kırık hat) kullanılamadı: kotu yok.",
+                "path": "breaklines"
+              },
+              {
+                "code": "terrain_source_left",
+                "message": "0192f5a0-7c3e-7d4a-9b1e-000000000017 (kırık hat) kullanılamadı: kotu eksik (Z'li ve Z'siz köşe bir arada); Kot ver › Yol boyunca doldur ile doldurun.",
+                "path": "breaklines"
+              },
+              {
+                "code": "terrain_source_left",
+                "message": "0192f5a0-7c3e-7d4a-9b1e-000000000018 (kırık hat) kullanılamadı: kotu eksik (Z'li ve Z'siz köşe bir arada); Kot ver › Yol boyunca doldur ile doldurun.",
+                "path": "breaklines"
+              }
+            ]
+          },
+          "expect": {
+            "canUndo": false,
+            "canRedo": false,
+            "dirty": true,
+            "revision": "changed",
+            "road": {
+              "surfaces": [
+                {
+                  "id": "t-1",
+                  "name": "Eski zemin",
+                  "points": {
+                    "uids": [
+                      "0192f5a0-7c3e-7d4a-9b1e-000000000001",
+                      "0192f5a0-7c3e-7d4a-9b1e-000000000002",
+                      "0192f5a0-7c3e-7d4a-9b1e-000000000003",
+                      "0192f5a0-7c3e-7d4a-9b1e-000000000004"
+                    ]
+                  },
+                  "built": "0645d9481a0f3dbda5925e67f8ce1797c3a025af5d89daa49ee634c08b8c8174"
+                },
+                {
+                  "id": "t-2",
+                  "name": "Zemin",
+                  "points": {
+                    "layers": [
+                      "zemin"
+                    ]
+                  },
+                  "breaklines": {
+                    "layers": [
+                      "kirik",
+                      "eksik"
+                    ]
+                  },
+                  "built": "5089180c02d7e623026f5fb32abea32b568a1c25e27f32c3d1e35cff4a55d58c"
+                }
+              ]
+            }
+          },
+          "within": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "Eksik kot: çoklu noktanın Z'li noktası alınır, Z'sizi söylenir",
+      "note": "bir noktası Z'siz çoklu nokta missing_z, hiç Z'si olmayan no_height",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "name": "Zemin",
+            "points": {
+              "layers": [
+                "zemin",
+                "eksik"
+              ]
+            }
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "surfaces": [
+                {
+                  "id": "t-1",
+                  "name": "Eski zemin",
+                  "points": {
+                    "uids": [
+                      "0192f5a0-7c3e-7d4a-9b1e-000000000001",
+                      "0192f5a0-7c3e-7d4a-9b1e-000000000002",
+                      "0192f5a0-7c3e-7d4a-9b1e-000000000003",
+                      "0192f5a0-7c3e-7d4a-9b1e-000000000004"
+                    ]
+                  },
+                  "built": "0645d9481a0f3dbda5925e67f8ce1797c3a025af5d89daa49ee634c08b8c8174"
+                },
+                {
+                  "id": "t-2",
+                  "name": "Zemin",
+                  "points": {
+                    "layers": [
+                      "zemin",
+                      "eksik"
+                    ]
+                  },
+                  "built": "ba2acb54f40fde9fbd4a0eadbdf8069240046a223feea56b037b330b02eb6a62"
+                }
+              ],
+              "surface": {
+                "id": "t-2",
+                "name": "Zemin",
+                "state": "current",
+                "digest": "ba2acb54f40fde9fbd4a0eadbdf8069240046a223feea56b037b330b02eb6a62",
+                "built": "ba2acb54f40fde9fbd4a0eadbdf8069240046a223feea56b037b330b02eb6a62",
+                "left": [
+                  {
+                    "id": "0192f5a0-7c3e-7d4a-9b1e-000000000006",
+                    "role": "points",
+                    "why": "no_height"
+                  },
+                  {
+                    "id": "0192f5a0-7c3e-7d4a-9b1e-000000000019",
+                    "role": "points",
+                    "why": "missing_z"
+                  },
+                  {
+                    "id": "0192f5a0-7c3e-7d4a-9b1e-00000000001a",
+                    "role": "points",
+                    "why": "no_height"
+                  }
+                ],
+                "figures": {
+                  "vertices": 6,
+                  "triangles": 6,
+                  "constrained": 0,
+                  "area": 1200.0,
+                  "merged": 0,
+                  "split": 0,
+                  "trimmed": 0,
+                  "minZ": 100.0,
+                  "maxZ": 103.25
+                },
+                "algorithm": "kentos.cdt/1"
+              },
+              "revision": "$current"
+            },
+            "warnings": [
+              {
+                "code": "terrain_source_left",
+                "message": "0192f5a0-7c3e-7d4a-9b1e-000000000006 (nokta) kullanılamadı: kotu yok.",
+                "path": "points"
+              },
+              {
+                "code": "terrain_source_left",
+                "message": "0192f5a0-7c3e-7d4a-9b1e-000000000019 (nokta) kısmen kullanıldı: Z'li noktaları alındı, Z'siz noktalarının kotu yok. Çoklu noktayı Patlat ile ayırıp Z'siz noktalara kotu Kot ver › Sabit ile verin.",
+                "path": "points"
+              },
+              {
+                "code": "terrain_source_left",
+                "message": "0192f5a0-7c3e-7d4a-9b1e-00000000001a (nokta) kullanılamadı: kotu yok.",
+                "path": "points"
+              }
+            ]
+          },
+          "expect": {
+            "canUndo": false,
+            "canRedo": false,
+            "dirty": true,
+            "revision": "changed",
+            "road": {
+              "surfaces": [
+                {
+                  "id": "t-1",
+                  "name": "Eski zemin",
+                  "points": {
+                    "uids": [
+                      "0192f5a0-7c3e-7d4a-9b1e-000000000001",
+                      "0192f5a0-7c3e-7d4a-9b1e-000000000002",
+                      "0192f5a0-7c3e-7d4a-9b1e-000000000003",
+                      "0192f5a0-7c3e-7d4a-9b1e-000000000004"
+                    ]
+                  },
+                  "built": "0645d9481a0f3dbda5925e67f8ce1797c3a025af5d89daa49ee634c08b8c8174"
+                },
+                {
+                  "id": "t-2",
+                  "name": "Zemin",
+                  "points": {
+                    "layers": [
+                      "zemin",
+                      "eksik"
+                    ]
+                  },
+                  "built": "ba2acb54f40fde9fbd4a0eadbdf8069240046a223feea56b037b330b02eb6a62"
                 }
               ]
             }
@@ -2358,7 +2910,7 @@
             "warnings": [
               {
                 "code": "terrain_source_left",
-                "message": "0192f5a0-7c3e-7d4a-9b1e-000000000006 (nokta) kullanılamadı: kotu eksik.",
+                "message": "0192f5a0-7c3e-7d4a-9b1e-000000000006 (nokta) kullanılamadı: kotu yok.",
                 "path": "points"
               }
             ]
@@ -2901,7 +3453,7 @@
             "warnings": [
               {
                 "code": "terrain_source_left",
-                "message": "0192f5a0-7c3e-7d4a-9b1e-000000000006 (nokta) kullanılamadı: kotu eksik.",
+                "message": "0192f5a0-7c3e-7d4a-9b1e-000000000006 (nokta) kullanılamadı: kotu yok.",
                 "path": "points"
               }
             ]

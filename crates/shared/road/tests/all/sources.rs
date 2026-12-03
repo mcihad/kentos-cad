@@ -93,8 +93,9 @@ fn a_surface_goes_out_of_date_when_its_sources_change() {
 #[test]
 fn what_a_surface_cannot_use_is_said_by_its_id_and_why() {
     let mut doc = sample();
-    // A point without an elevation, the breakline's second vertex without one, the boundary gone, a void that is an
-    // open polyline, a named object of no kind a list takes, a layer that is not there.
+    // A point without an elevation, the breakline's second vertex without one (its vertices mix Zs and no Zs:
+    // `missing_z`, docs/adr/9407 decision 15), the boundary gone, a void that is an open polyline, a named object of
+    // no kind a list takes, a layer that is not there.
     doc["entities"][1].as_object_mut().unwrap().remove("z");
     doc["entities"][5]["zs"] = json!([101.0, null]);
     let entities = doc["entities"].as_array_mut().unwrap();
@@ -115,7 +116,7 @@ fn what_a_surface_cannot_use_is_said_by_its_id_and_why() {
             left("yok", "points", "missing"),
             left(&format!("{U}1"), "points", "wrong_kind"),
             left(&format!("{U}2"), "points", "no_height"),
-            left(&format!("{U}6"), "breaklines", "no_height"),
+            left(&format!("{U}6"), "breaklines", "missing_z"),
             left(&format!("{U}9"), "boundary", "missing"),
             left(&format!("{U}7"), "voids", "not_closed"),
         ]

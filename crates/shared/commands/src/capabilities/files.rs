@@ -724,6 +724,8 @@ pub(super) const ENTRIES: &[Entry] = &[
             "file_exists",
             "invalid_input",
             "layer_not_found",
+            // A path whose vertices mix Zs and no Zs with `withoutZ: zero` (docs/adr/9407 decision 15).
+            "missing_z",
             "nothing_to_export",
             "file_unwritable",
         ]],

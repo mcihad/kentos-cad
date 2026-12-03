@@ -1,14 +1,16 @@
 //! A terrain surface's input gathered from the drawing (plan/road.md Y2.2, docs/adr/0900 §10): its definition names
 //! layers and objects, this reads their geometry into a [`SurfaceInput`], says what it could not use and why, and
 //! takes the digest of what it read, so a surface whose sources changed since it was last accepted is known out of
-//! date (Civil 3D's “out of date”). The drawing's numbers are metres in the project's plane, as the surface's.
+//! date. The drawing's numbers are metres in the project's plane, as the surface's.
 //!
 //! What each source gives:
 //! - a point object: each of its places with an elevation (a multi-point object's parts too); one without an
-//!   elevation is left out (`no_height`);
+//!   elevation is left out, and the object said;
 //! - a breakline: a line with both ends' elevations; a polyline's each part, or a polygon's outer ring and holes,
-//!   closed, with every vertex's elevation (`no_height` else); an arc edge is left out (`arc_edge`: Y2.2 takes straight
-//!   breaklines only);
+//!   closed, with every vertex's elevation, else the object is left out; an arc edge is left out (`arc_edge`: Y2.2
+//!   takes straight breaklines only);
+//! - an object said for a vertex without an elevation is `missing_z` when its vertices mix Zs and no Zs (old data,
+//!   docs/adr/9407 decision 15: Kot ver's Yol boyunca doldur fills them), `no_height` when it has none;
 //! - the boundary and a void: a polygon's outer ring or a closed polyline, of straight edges; its heights are the
 //!   surface's (drape), its own elevations are not read.
 //!
@@ -40,9 +42,9 @@ pub struct Left {
     pub id: String,
     /// The list that names it: `points`, `breaklines`, `boundary`, `voids`.
     pub role: &'static str,
-    /// `missing` (not in the drawing), `no_height`, `arc_edge`, `wrong_kind`, `not_closed`, `too_few`; an edit's
-    /// `occupied`, `no_point`, and a paste's `no_surface`, `cycle` (it comes back to a surface being made) or
-    /// `unbuildable` (docs/adr/3920).
+    /// `missing` (not in the drawing), `no_height`, `missing_z`, `arc_edge`, `wrong_kind`, `not_closed`, `too_few`;
+    /// an edit's `occupied`, `no_point`, and a paste's `no_surface`, `cycle` (it comes back to a surface being made)
+    /// or `unbuildable` (docs/adr/3920).
     pub why: &'static str,
 }
 
@@ -196,7 +198,7 @@ pub(crate) fn gather_in<'a>(
                             }
                         }
                         if lost {
-                            leave(&mut left, o.uid, role, "no_height");
+                            leave(&mut left, o.uid, role, no_z(o.entity));
                         }
                     }
                     None if by_name => leave(&mut left, o.uid, role, "wrong_kind"),
@@ -211,6 +213,7 @@ pub(crate) fn gather_in<'a>(
                             source: source.clone(),
                         }))
                     }
+                    Some(Err("no_height")) => leave(&mut left, o.uid, role, no_z(o.entity)),
                     Some(Err(why)) => leave(&mut left, o.uid, role, why),
                     None if by_name => leave(&mut left, o.uid, role, "wrong_kind"),
                     None => {}
@@ -352,6 +355,16 @@ pub(crate) fn gather_in<'a>(
 pub fn digest_of(input: &SurfaceInput) -> String {
     let value = serde_json::json!({ "algorithm": ALGORITHM, "input": input });
     kentos_contracts::canonical::digest_of(&value, 64)
+}
+
+/// Why an object without every vertex's elevation is left out (docs/adr/9407 decision 15): `missing_z` when its
+/// vertices mix Zs and no Zs, `no_height` when it has none.
+fn no_z(e: &Entity) -> &'static str {
+    if e.mixes_z() {
+        "missing_z"
+    } else {
+        "no_height"
+    }
 }
 
 /// A point object's places and their elevations; none for another kind.
