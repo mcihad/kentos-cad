@@ -177,6 +177,9 @@ mod edge_shift_junction_scenes;
 #[path = "tests/topology_inner_scenes.rs"]
 mod topology_inner_scenes;
 #[cfg(test)]
+#[path = "tests/grip_z_tests.rs"]
+mod grip_z_tests;
+#[cfg(test)]
 #[path = "tests/arc_join_scenes.rs"]
 mod arc_join_scenes;
 #[cfg(test)]

@@ -19,7 +19,8 @@
   kendi kuralıyla verir; çizilen noktanın Z'si yoktur (GM-23, dördüncü kısım). Eşit olmayan ölçekli bloğun
   patlatılan nesneleri Z'lerini korur; Dönüştür, genelleştirme ve kenar eşleme Z'yi şeklin köşelerine yazar (GM-23,
   beşinci kısım). Orta tutamacın ve köşe ortaklığının yeni köşesi kenarın üstündeyse kenarın oradaki Z'sini alır,
-  dışındaysa Z'siz kalır (ADR 0160 §4; ADR 9407 karar 8 buna göre düzeltildi).
+  dışındaysa Z'siz kalır (ADR 0160 §4; ADR 9407 karar 8 buna göre düzeltildi). Sahne sorgusu çekirdeğin verdiği
+  Z'yi nesneye yazar (GM-23, altıncı kısım).
   - Boyut nesnenindir: XY ya da XYZ. XYZ nesnenin her köşesinin gerçek bir Z'si vardır.
   - Karışım sessiz olmaz: çalışma kotu verilir ya da `mixed_dimensions` ile reddedilir. Eski verinin eksik Z'si
     “eksik kot” denetimiyle bulunur, Kot ver'in “yol boyunca doldur” biçimiyle onarılır.

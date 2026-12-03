@@ -1127,6 +1127,18 @@ fn written(pts: kentos_geometry_core::coords::Coords) -> (Vec<Point>, Option<Vec
     (back(xy), zs)
 }
 
+/// A path written back onto an object: its vertices with the Zs the operation gave them (docs/adr/9407 §3), else,
+/// a path in plan, the object's own while they are as many (an operation that does not carry them: its vertices are
+/// the object's, moved in plan, docs/adr/0142).
+fn zs_back(
+    pts: kentos_geometry_core::coords::Coords,
+    own: Option<&[Option<f64>]>,
+) -> (Vec<Point>, Option<Vec<Option<f64>>>) {
+    let (pts, zs) = written(pts);
+    let zs = zs.or_else(|| own.filter(|z| z.len() == pts.len()).map(<[_]>::to_vec));
+    (pts, zs)
+}
+
 /// A ring back with the Zs its operation gave its vertices.
 fn ring_back(r: Ring) -> RingGeometry {
     let (pts, zs) = written(r.pts);
@@ -1137,9 +1149,8 @@ fn ring_back(r: Ring) -> RingGeometry {
     }
 }
 
-/// The core's holes back, each keeping the elevations of the hole it was
-/// when its vertex count is the same (a transform moves each vertex and
-/// keeps it; docs/adr/0142).
+/// The core's holes back, each with its Zs as `zs_back` writes them: the operation's, else the hole's own while its
+/// vertex count is the same (a transform moves each vertex and keeps it; docs/adr/0142).
 fn holes_back(
     holes: Option<Vec<Ring>>,
     before: Option<&[RingGeometry]>,
@@ -1148,29 +1159,30 @@ fn holes_back(
         hs.into_iter()
             .enumerate()
             .map(|(i, h)| {
-                let mut ring = ring_back(h);
-                ring.zs = before
-                    .and_then(|b| b.get(i))
-                    .filter(|b| b.pts.len() == ring.pts.len())
-                    .and_then(|b| b.zs.clone());
-                ring
+                let own = before.and_then(|b| b.get(i)).and_then(|b| b.zs.as_deref());
+                let (pts, zs) = zs_back(h.pts, own);
+                RingGeometry {
+                    zs,
+                    pts,
+                    bulges: h.bulges,
+                }
             })
             .collect()
     })
 }
 
-/// The core's parts back, each keeping its own elevations, measures
-/// (docs/adr/0224) and its holes' as `holes_back` does (docs/adr/0143).
+/// The core's parts back, each with its Zs as `zs_back` writes them, its own measures (docs/adr/0224) while its
+/// vertex count is the same, and its holes' as `holes_back` does (docs/adr/0143).
 fn parts_back(parts: Option<Vec<Part>>, before: Option<&[AreaPart]>) -> Option<Vec<AreaPart>> {
     parts.map(|ps| {
         ps.into_iter()
             .enumerate()
             .map(|(i, p)| {
                 let was = before.and_then(|b| b.get(i));
-                let pts = back(p.pts.into_parts().0);
+                let (pts, zs) = zs_back(p.pts, was.and_then(|w| w.zs.as_deref()));
                 let same = was.filter(|w| w.pts.len() == pts.len());
                 AreaPart {
-                    zs: same.and_then(|w| w.zs.clone()),
+                    zs,
                     ms: same.and_then(|w| w.ms.clone()),
                     holes: holes_back(p.holes, was.and_then(|w| w.holes.as_deref())),
                     pts,

@@ -921,8 +921,8 @@ Aşama A'nın GM-01 ve GM-02'sinden sonra başlar (`Vec3`, `hypot3`).
   çekirdeğin Uzat, Uzat-kısalt, Ötele, tutamaç ve Esnet işlemleri. İkinci kısım (3 Aralık 2026): Birleştir ve
   uygulamanın geri yazımı (`edit_geometry` çekirdeğin Z'sini yazar). Üçüncü kısım (3 Aralık 2026): köprü kalktı.
   Dördüncü kısım (3 Aralık 2026): köprünün gösterdiği, çekirdeğin işlemlerindeki Z kayıpları. Beşinci kısım (3
-  Aralık 2026): blok patlatma, Dönüştür, genelleştirme ve kenar eşleme. Kalan: sahne sorgusundaki Z kaybı;
-  `carry_elevations`'ın kalkması; süre karşılaştırması.
+  Aralık 2026): blok patlatma, Dönüştür, genelleştirme ve kenar eşleme. Altıncı kısım (3 Aralık 2026): sahne
+  sorgusu çekirdeğin Z'sini yazar. Kalan: `carry_elevations`'ın kalkması; süre karşılaştırması.
   - İşlemler: Uzat, Uzat-kısalt, Ötele, Birleştir, tutamaç, Esnet, yazılan koordinat.
   - Değişen yanıtlar ayrı commit'tir ve önce kırmızı sınamayla gelir:
     - Birleştir'de iki ucun farklı Z'si korunur, aralarında düşey kenar olur;
@@ -1086,6 +1086,25 @@ Aşama A'nın GM-01 ve GM-02'sinden sonra başlar (`Vec3`, `hypot3`).
       eski kod da düz kotu veriyordu.
     - Yeşil: çekirdek, sahne sorgusu, uygulama ve etkileşim (3364); masaüstü (2702; iki menü sınaması yük altında
       kararsız, tek başına yeşil); modül paketleri ve programlar (648, `topology-edit` izi dahil).
+  - **Yapılan (altıncı kısım, sahne sorgusu):**
+    - `with_shape` çekirdeğin şeklini nesneye yazarken işlemin verdiği Z'yi yazar: yolun, alanın, deliklerin ve
+      parçaların köşeleri (`zs_back`), çizginin uçları. İşlem Z vermediyse (düzlemde yol), nesnenin kendi Z'si köşe
+      sayısı aynıyken kalır. Bu, Z'yi henüz taşımayan işlemlerin yoludur (GM-27).
+    - Önce köşe sayısı değişince nesnenin Z'si siliniyordu, uygulama eski taşımayla Z veriyordu. Masaüstünün tutamacı
+      ve çoklu tutamaçla Esnet'i bu yoldan yazar (`stretched`, sonra `edit_geometry`).
+    - Masaüstünde görünen yanıt değişmedi. Orta tutamacın köşesi kenarın üstüne bırakılınca kenarın oradaki Z'sini
+      alır, dışına bırakılınca Z'siz kalır (karar 8). Bu Z artık eski taşımadan değil çekirdekten gelir. Taşıma
+      kalkınca yanıt aynı kalmalıdır.
+  - **Sınama (altıncı kısım):**
+    - Sahne sorgusunun iki birim sınaması (`shapes_in::z_tests`). Orta tutamacınki eski kodda kırmızıydı: köşe sayısı
+      değişen nesnenin Z'si siliniyordu. Öbürü düzlemdeki yolun kuralını sabitler (kapsama).
+    - Masaüstü, fare olaylarıyla ve yazılan noktayla (`grip_z_tests`): orta tutamaç kenarın dışında ve üstünde, köşe
+      tutamacı, geri al. Eski kodda da yeşildi: eski taşımanın da verdiği yanıtı sabitler (kapsama); taşıma kalkınca
+      bekçidir.
+    - Bu kısmın doğrulamasında `topology-edit` izi karar 8'in ilk yazımını yakaladı (düzeltme yukarıda).
+    - Geometri çekirdeğini gören 23 crate'in sınamaları (5688) yeşil. Düzeltmenin doğrulaması (çekirdek, sahne
+      sorgusu, uygulama ve etkileşim 3364; masaüstü 2702; modül paketleri ve programlar 648) bu kısmın dosyalarıyla
+      koştu.
 - [ ] **GM-24 — Karışık boyut.**
   - Hata: `mixed_dimensions`. Komut girdisi `work` / `drop`; `drop`'un uyarısı `elevation_lost`'tur. Çalışma kotu
     proje ayarıdır (ayar şeması).

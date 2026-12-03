@@ -15,9 +15,13 @@ pub fn with_shape(entity: &Entity, shape: Shape) -> Option<Entity> {
             // Every point too, with its elevation (docs/adr/0174).
             e.parts = points_back(parts);
         }
-        (Entity::Line(e), Shape::Line { a, b, .. }) => {
+        (Entity::Line(e), Shape::Line { a, b, za, zb }) => {
             e.a = p(a);
             e.b = p(b);
+            // The ends' Zs as the operation gave them; a line in plan keeps its own (`zs_back`'s rule).
+            if za.is_some() || zb.is_some() {
+                (e.za, e.zb) = (za, zb);
+            }
         }
         (
             Entity::Polyline(e),
@@ -30,7 +34,7 @@ pub fn with_shape(entity: &Entity, shape: Shape) -> Option<Entity> {
                 widths,
             },
         ) => {
-            e.pts = back(pts.into_parts().0);
+            (e.pts, e.zs) = zs_back(pts, e.zs.as_deref());
             e.bulges = bulges;
             // The transforms keep a closed line closed and scale its widths with it (docs/adr/0258).
             e.closed = closed;
@@ -40,9 +44,6 @@ pub fn with_shape(entity: &Entity, shape: Shape) -> Option<Entity> {
             // Every part too, with its elevations and measures (docs/adr/0174, 0224).
             let was = e.parts.take();
             e.parts = parts_back(parts, was.as_deref());
-            if e.zs.as_ref().is_some_and(|zs| zs.len() != e.pts.len()) {
-                e.zs = None;
-            }
             if e.ms.as_ref().is_some_and(|ms| ms.len() != e.pts.len()) {
                 e.ms = None;
             }
@@ -56,16 +57,13 @@ pub fn with_shape(entity: &Entity, shape: Shape) -> Option<Entity> {
                 parts: None,
             },
         ) => {
-            e.pts = back(pts.into_parts().0);
-            e.bulges = bulges;
             // A transform moves each vertex and keeps it: the elevations stay
             // with their vertices, the holes' too (docs/adr/0142).
+            (e.pts, e.zs) = zs_back(pts, e.zs.as_deref());
+            e.bulges = bulges;
             let before = e.holes.take();
             e.holes = holes_back(holes, before.as_deref());
             e.parts = None;
-            if e.zs.as_ref().is_some_and(|zs| zs.len() != e.pts.len()) {
-                e.zs = None;
-            }
         }
         (
             Entity::Polygon(e),
@@ -76,16 +74,13 @@ pub fn with_shape(entity: &Entity, shape: Shape) -> Option<Entity> {
                 parts: Some(parts),
             },
         ) => {
-            e.pts = back(pts.into_parts().0);
+            (e.pts, e.zs) = zs_back(pts, e.zs.as_deref());
             e.bulges = bulges;
             let before = e.holes.take();
             e.holes = holes_back(holes, before.as_deref());
             // Every part too, with its elevations and its holes' (docs/adr/0143).
             let was = e.parts.take();
             e.parts = parts_back(Some(parts), was.as_deref());
-            if e.zs.as_ref().is_some_and(|zs| zs.len() != e.pts.len()) {
-                e.zs = None;
-            }
         }
         (Entity::Circle(e), Shape::Circle { c, r }) => {
             e.c = p(c);
@@ -442,4 +437,83 @@ pub fn with_shape(entity: &Entity, shape: Shape) -> Option<Entity> {
 /// none in it is no list.
 pub(super) fn held(zs: Option<Vec<Option<f64>>>) -> Option<Vec<Option<f64>>> {
     zs.filter(|z| z.iter().any(Option::is_some))
+}
+
+#[cfg(test)]
+mod z_tests {
+    use super::*;
+    use kentos_geometry_core::entity::Entity as CoreEntity;
+    use kentos_geometry_core::ops::grips::move_grip;
+
+    fn entity(json: &str) -> Entity {
+        serde_json::from_str(json).expect("an object")
+    }
+
+    /// A straight edge's middle let go on the edge (a plane grip, docs/adr/0160 §4, 9407 decision 8) adds a vertex at
+    /// the edge's Z there, and let go off it one without a Z: the object takes the Zs the core gives, one more than it
+    /// had, its other vertices keeping theirs; a line its ends'.
+    #[test]
+    fn the_object_takes_the_zs_the_core_gives() {
+        let path = entity(
+            r#"{"kind":"polyline","id":3,"layerId":"a","attrs":{},"pts":[{"x":0,"y":0},{"x":10,"y":0},{"x":10,"y":10}],"zs":[10,20,30]}"#,
+        );
+        // Its grips: the three vertices, then the two edges' middles; the second edge's is grip 4.
+        let grip = |to: Vec2| {
+            let moved = move_grip(&CoreEntity::new(shape(&path)), 4, to).expect("a grip");
+            let Some(Entity::Polyline(after)) = with_shape(&path, moved.shape) else {
+                panic!("a polyline")
+            };
+            assert_eq!(after.pts.len(), 4);
+            after.zs
+        };
+        // (10, 4) is on the edge, 40 % of the way from 20 m to 30 m; (12, 5) is off it.
+        assert_eq!(
+            grip(Vec2::new(10.0, 4.0)),
+            Some(vec![Some(10.0), Some(20.0), Some(24.0), Some(30.0)])
+        );
+        assert_eq!(
+            grip(Vec2::new(12.0, 5.0)),
+            Some(vec![Some(10.0), Some(20.0), None, Some(30.0)])
+        );
+        let line = entity(
+            r#"{"kind":"line","id":2,"layerId":"a","attrs":{},"a":{"x":0,"y":0},"b":{"x":3,"y":4},"za":1,"zb":2}"#,
+        );
+        let moved =
+            move_grip(&CoreEntity::new(shape(&line)), 1, Vec2::new(6.0, 8.0)).expect("a grip");
+        let Some(Entity::Line(after)) = with_shape(&line, moved.shape) else {
+            panic!("a line")
+        };
+        assert_eq!((after.za, after.zb), (Some(1.0), Some(2.0)));
+    }
+
+    /// A path in plan, from an operation that does not carry Zs, leaves the object's while its vertices are as many,
+    /// and none when they are not (docs/adr/0142).
+    #[test]
+    fn a_path_in_plan_keeps_the_object_s_zs_while_its_vertices_are_as_many() {
+        let path = entity(
+            r#"{"kind":"polyline","id":3,"layerId":"a","attrs":{},"pts":[{"x":0,"y":0},{"x":10,"y":0}],"zs":[10,20]}"#,
+        );
+        let plane = |pts: Vec<Vec2>| Shape::Polyline {
+            pts: Coords::plane(pts),
+            bulges: None,
+            holes: None,
+            parts: None,
+            closed: false,
+            widths: None,
+        };
+        let moved = plane(vec![Vec2::new(1.0, 1.0), Vec2::new(11.0, 1.0)]);
+        let Some(Entity::Polyline(after)) = with_shape(&path, moved) else {
+            panic!("a polyline")
+        };
+        assert_eq!(after.zs, Some(vec![Some(10.0), Some(20.0)]));
+        let more = plane(vec![
+            Vec2::new(0.0, 0.0),
+            Vec2::new(5.0, 0.0),
+            Vec2::new(10.0, 0.0),
+        ]);
+        let Some(Entity::Polyline(after)) = with_shape(&path, more) else {
+            panic!("a polyline")
+        };
+        assert_eq!(after.zs, None);
+    }
 }
