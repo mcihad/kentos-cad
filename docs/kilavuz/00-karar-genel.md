@@ -41,7 +41,9 @@
     Sıfır uzunlukta NaN veren birim vektörlerden yalnız yolun süpürülen alanınınkine sıfır ulaşıyordu: koordinatlarda
     ayırt edilemeyen bir dingil aralığı artık NaN köşeler vermez, reddedilir.
     Üç noktadan yayın şişkinliği |u||v|'yi (u·v, u × v)'nin uzunluğundan alır: tek kök, dik açıya yakın en kötü
-    hata yarıya indi.
+    hata yarıya indi. Elle yazılmış 140 uzunluk kökü `hypot`/`hypot3`'e geçti; kalan tek kök gölgeli kabartmanın
+    normalidir (sonucu değiştirmez, süreyi %39 artırırdı). Oynayan saklanan çıktılar okunup kesin değerin en yakın
+    sayısına geçti.
 
 - **İçe aktarma penceresinde yaklaşık alınacak nesneler birincil düğmeyle kabul edilir: rapor sayıyorsa düğme “Kabul et
   ve içe aktar” der, yanındaki satır nesneleri sayar; kabul kutusu kalktı. Pasif düğme nedenini yanında söyler

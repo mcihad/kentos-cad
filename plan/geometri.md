@@ -708,6 +708,24 @@ Tablolar ADR 9406'nın “Ölçüm” bölümündedir; burada yalnız iş için 
        - **Başka program adları:** dokunulan dosyaların yorumları yeniden yazıldı; kontrol noktası örneği
          `qgis.points` → `plain.points` oldu (dosyanın sekiz sütunu).
        - **Kanıt:** dokunulan crate'lerin bütün sınamaları yeşil; clippy temiz.
+     - [x] **Uygulama, programlar ve sunucu** (3 Aralık 2026). Son 39 kök geçti, 9'u `powi`'li: masaüstü (10), Harita
+       programı (6), Mimari programı (1), uygulama katmanı (19), sunucunun önizlemesi (3).
+       - Nokta bulutu kaydının dönme açısı `atan2(hypot3(ax, ay, az), iz − 1)`'dir: ekseni ve açıyı aynı üç sayıdan
+         alır. Çatı denetimi ve nokta bulutu kaydı uzunluğu `pt3::len`'den alır.
+       - Ekran hesabı f32 kalır: etiketlerin bandı ve iç boşluğu, işaretler, grafikler ve bazın oku uzunluğu f64'te
+         `hypot`'la alıp f32'ye çevirir.
+       - **Saklanan fark (5 baz):** GNSS bazlarının uzunluğu `hypot3`'le alınınca beş baz son basamakta oynadı; her
+         biri kesin değerin en yakın sayısıdır. Üreteç (`map_survey_cases.py`) uzunluğu ve sıralamayı doğru
+         yuvarlanmış `hypot3`'ten alır. Bu makinenin PROJ'u bazları 10⁻¹⁰ m oynattığı için durum dosyaları yeniden
+         üretilmedi; yalnız üretecin değişen alanı uygulandı.
+       - **Başka program adları:** ölçme ağının etiket notu yeniden yazıldı (`map_survey_network_cases.py` ve durum
+         dosyasındaki karşılığı). `map_survey_cases.py` macOS'ta PROJ'u bir başka programın Python'undan alıyor;
+         o yol işlevseldir ve yirmi kadar üreteçte ortaktır, sahibin kararına bırakıldı.
+       - **Kanıt:** uygulamanın bütün ortak komut durumları, Harita ve Mimari programlarının sınamaları, sunucunun
+         önizlemesi yeşil; clippy temiz. Masaüstünün 2 699 sınamasından biri (uzun panelde yazınca daralma, Esc)
+         tam koşuda bir kez kırmızı oldu, tek başına yeşil; değişen dosyalara dokunmaz, yükte oynayan bir arayüz
+         sınamasıdır.
+     - Sonuç: `roots` 141 → 1 (bekçi `powi`'li kökleri de sayar), `helpers` 36 → 32.
   4. Mimari bağların yok etmesi (`arch_bonds.rs`, ADR 0770 §4) pivot için büyüklüğe bakmadan ilk uygun satırı seçer
      (mutlak 10⁻⁹). GM-05'te bulundu.
      - Küçük katsayılı bir pivot öbür satırları büyütür. Böyle katsayıyı, duvarına neredeyse dik bir çizgiye bağlı

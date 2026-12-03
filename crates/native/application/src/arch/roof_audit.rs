@@ -27,6 +27,7 @@ use kentos_domain::{Document, Slot};
 use kentos_geometry_core::Vec2 as V;
 use kentos_geometry_core::entity::Shape;
 use kentos_geometry_core::geom::roof as core;
+use kentos_linalg::pt3::{add, dot, len, scale, sub};
 
 /// A roof part as the rules read it: its drawn values, its top's rise (a chimney's or a vent's: its own, else its
 /// kind's) and a window's distance to the facade lines.
@@ -341,9 +342,7 @@ fn ring_distance(a: &[[f64; 3]], b: &[[f64; 3]]) -> f64 {
 /// The shortest distance between the segments `p`→`q` and `s`→`t` in space (Ericson, Real-Time Collision Detection
 /// 5.1.9: the closest points of two segments).
 fn segment_distance(p: [f64; 3], q: [f64; 3], s: [f64; 3], t: [f64; 3]) -> f64 {
-    let sub = |a: [f64; 3], b: [f64; 3]| [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-    let dot = |a: [f64; 3], b: [f64; 3]| a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-    let at = |o: [f64; 3], d: [f64; 3], k: f64| [o[0] + d[0] * k, o[1] + d[1] * k, o[2] + d[2] * k];
+    let at = |o: [f64; 3], d: [f64; 3], k: f64| add(o, scale(d, k));
     let (d1, d2, r) = (sub(q, p), sub(t, s), sub(p, s));
     let (a, e, f) = (dot(d1, d1), dot(d2, d2), dot(d2, r));
     let (k1, k2) = if a <= 1e-18 && e <= 1e-18 {
@@ -373,8 +372,7 @@ fn segment_distance(p: [f64; 3], q: [f64; 3], s: [f64; 3], t: [f64; 3]) -> f64 {
             (k1, k2)
         }
     };
-    let gap = sub(at(p, d1, k1), at(s, d2, k2));
-    dot(gap, gap).sqrt()
+    len(sub(at(p, d1, k1), at(s, d2, k2)))
 }
 
 #[cfg(test)]

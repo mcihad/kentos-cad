@@ -592,10 +592,7 @@ fn solve(
                 .points
                 .windows(2)
                 .map(|w| {
-                    (kentos_num::powi(w[1][1] - w[0][1], 2)
-                        + kentos_num::powi(w[1][2] - w[0][2], 2)
-                        + kentos_num::powi(w[1][3] - w[0][3], 2))
-                    .sqrt()
+                    kentos_num::hypot3(w[1][1] - w[0][1], w[1][2] - w[0][2], w[1][3] - w[0][3])
                 })
                 .sum();
             CorridorFeature {

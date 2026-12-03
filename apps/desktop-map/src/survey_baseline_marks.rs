@@ -154,7 +154,7 @@ fn draw_one(
         },
     );
     let (dx, dy) = (b.x - a.x, b.y - a.y);
-    let length = (dx * dx + dy * dy).sqrt();
+    let length = kentos_num::hypot(f64::from(dx), f64::from(dy)) as f32;
     if length < 1.0 {
         return;
     }

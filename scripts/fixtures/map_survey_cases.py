@@ -59,6 +59,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import crs_vertical_cases as cv  # noqa: E402
 import geoid_cases as gc  # noqa: E402
 import gnss_nmea_cases as nm  # noqa: E402
+from numeric_hypot3 import reference as hypot3  # noqa: E402  (a length, correctly rounded: docs/adr/9403 §2)
 import pyproj  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -869,7 +870,7 @@ class Model:
             for b in sv["baselines"]:
                 c = b["covariance"]
                 row = {"id": b["id"], "campaign": b["campaign"], "from": b["from"], "to": b["to"],
-                       "length": math.sqrt(b["d"][0] * b["d"][0] + b["d"][1] * b["d"][1] + b["d"][2] * b["d"][2]),
+                       "length": hypot3(*b["d"]),
                        "sigma": [math.sqrt(c[0]), math.sqrt(c[3]), math.sqrt(c[5])]}
                 if "excluded" in b:
                     row["excluded"] = b["excluded"]
@@ -976,7 +977,7 @@ def independent_of(sv, session):
     (a spanning forest grown by length), the rest dependent."""
     by_id = {b["id"]: b for b in sv.get("baselines", [])}
     members = [by_id[i] for i in session["baselines"] if i in by_id and "excluded" not in by_id[i]]
-    members.sort(key=lambda b: (math.sqrt(sum(x * x for x in b["d"])), int(b["id"].split("-")[-1])))
+    members.sort(key=lambda b: (hypot3(*b["d"]), int(b["id"].split("-")[-1])))
     group = {}
 
     def find(x):

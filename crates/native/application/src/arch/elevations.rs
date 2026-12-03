@@ -299,7 +299,7 @@ pub(crate) fn draw(
         }
         let (a, b) = (edge.a, edge.b);
         let (dx, dy) = (b.x - a.x, b.y - a.y);
-        let len = (dx * dx + dy * dy).sqrt();
+        let len = kentos_num::hypot(dx, dy);
         if len <= 1e-9 {
             continue;
         }
@@ -338,7 +338,7 @@ pub(crate) fn draw(
                 }
                 let (p, q) = (pts[j], pts[(j + 1) % n]);
                 let (vx, vy) = (q.x - p.x, q.y - p.y);
-                let vl = (vx * vx + vy * vy).sqrt();
+                let vl = kentos_num::hypot(vx, vy);
                 if vl <= 1e-9 {
                     continue;
                 }

@@ -92,7 +92,7 @@ fn changes(older: &Model, newer: &Model, list: &[Change]) -> Vec<IfcChange> {
             },
             Change::Moved { by } => IfcChange::Moved {
                 by: by.to_vec(),
-                distance: (by[0] * by[0] + by[1] * by[1] + by[2] * by[2]).sqrt(),
+                distance: kentos_num::hypot3(by[0], by[1], by[2]),
             },
             Change::Resized { old, new } => IfcChange::Resized {
                 old: old.to_vec(),

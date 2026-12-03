@@ -593,7 +593,7 @@ fn undersides(doc: &Document, level: Option<&str>) -> Vec<kentos_ifc::under_roof
                 r.roof.thickness_m()
             } else {
                 r.roof.layers.iter().map(|l| l.thickness).sum::<f64>()
-                    * (1.0 + dx * dx + dy * dy).sqrt()
+                    * kentos_num::hypot3(1.0, dx, dy)
             }
         };
         let ring = |q: &[kentos_geometry_core::Vec2]| {

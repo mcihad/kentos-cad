@@ -135,7 +135,7 @@ fn rasters(doc: &Document, format: &Format) -> Vec<(String, String)> {
                 .get(&r.base.layer_id)
                 .map_or_else(|| r.base.layer_id.clone(), |n| n.name.clone());
             let a = r.raster.affine;
-            let cell = (a[1] * a[1] + a[4] * a[4]).sqrt();
+            let cell = kentos_num::hypot(a[1], a[4]);
             Some((
                 uid.to_string(),
                 format!(

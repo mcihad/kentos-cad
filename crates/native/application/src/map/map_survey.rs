@@ -517,7 +517,7 @@ pub fn independent_baselines(
 
 /// A baseline's length (m).
 pub(crate) fn baseline_length(b: &SurveyBaseline) -> f64 {
-    (b.d[0] * b.d[0] + b.d[1] * b.d[1] + b.d[2] * b.d[2]).sqrt()
+    kentos_num::hypot3(b.d[0], b.d[1], b.d[2])
 }
 
 /// A baseline's row: its length, its processed standard deviations, its file as it stands, the adjustments made with

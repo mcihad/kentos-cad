@@ -375,7 +375,8 @@ fn splat(pix: &mut Pixmap, pts: &[f32], r: f32, k: f32, c: iced::Color, alpha: f
             let dy = j as f32 + 0.5 - cy;
             for i in x0..x1 {
                 let dx = i as f32 + 0.5 - cx;
-                let cover = (r + 0.5 - (dx * dx + dy * dy).sqrt()).clamp(0.0, 1.0);
+                let d = kentos_num::hypot(f64::from(dx), f64::from(dy)) as f32;
+                let cover = (r + 0.5 - d).clamp(0.0, 1.0);
                 if cover <= 0.0 {
                     continue;
                 }

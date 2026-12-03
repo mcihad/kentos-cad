@@ -43,7 +43,7 @@ fn nearest_in(entry: &Entry, at: [f64; 2], reach: f64) -> Result<Option<(f64, Fa
                 let zm = (entry.z[0] + entry.z[1]) / 2.0;
                 let d = [at[0] - p[3], at[1] - p[7], zm - p[11]];
                 let back = [0, 1].map(|a| p[a] * d[0] + p[4 + a] * d[1] + p[8 + a] * d[2]);
-                let lean = (p[8] * p[8] + p[9] * p[9]).sqrt() * (entry.z[1] - entry.z[0]).abs();
+                let lean = kentos_num::hypot(p[8], p[9]) * (entry.z[1] - entry.z[0]).abs();
                 (back, reach + lean)
             }
             None => (at, reach),

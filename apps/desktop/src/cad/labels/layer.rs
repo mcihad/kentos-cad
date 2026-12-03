@@ -87,7 +87,7 @@ fn band_mesh(
         let half = thick / 2.0;
         for [a, b] in segments {
             let (dx, dy) = (b.x - a.x, b.y - a.y);
-            let length = (dx * dx + dy * dy).sqrt();
+            let length = kentos_num::hypot(f64::from(dx), f64::from(dy)) as f32;
             if length.is_nan() || length <= 0.0 {
                 continue;
             }

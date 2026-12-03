@@ -436,8 +436,7 @@ impl BaselinesWindowApp for App {
                             .iter()
                             .enumerate()
                             .map(|(i, b)| {
-                                let len =
-                                    (b.v[0] * b.v[0] + b.v[1] * b.v[1] + b.v[2] * b.v[2]).sqrt();
+                                let len = kentos_num::hypot3(b.v[0], b.v[1], b.v[2]);
                                 let state = match (b.flag.as_str(), a.worst == Some(i as u32)) {
                                     ("blunder", _) => "Kaba hata",
                                     _ if b.factor.is_some_and(|f| f < 1.0) => "Ağırlık düştü",

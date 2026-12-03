@@ -1017,7 +1017,7 @@ fn arc_chords(a: Coord, m: Coord, b: Coord, out: &mut Vec<Coord>) {
     let (a2, m2, b2) = (ax * ax + ay * ay, mx * mx + my * my, bx * bx + by * by);
     let cx = (a2 * (my - by) + m2 * (by - ay) + b2 * (ay - my)) / d;
     let cy = (a2 * (bx - mx) + m2 * (ax - bx) + b2 * (mx - ax)) / d;
-    let r = (kentos_num::powi(ax - cx, 2) + kentos_num::powi(ay - cy, 2)).sqrt();
+    let r = kentos_num::hypot(ax - cx, ay - cy);
     let angle = |x: f64, y: f64| kentos_num::atan2(y - cy, x - cx);
     let (t0, tm, t1) = (angle(ax, ay), angle(mx, my), angle(bx, by));
     let tau = std::f64::consts::TAU;

@@ -607,7 +607,7 @@ impl Corridor {
         let mut at = 0.0;
         for w in pts.windows(2) {
             let (dx, dy) = (w[1][0] - w[0][0], w[1][1] - w[0][1]);
-            let len = (dx * dx + dy * dy).sqrt();
+            let len = kentos_num::hypot(dx, dy);
             starts.push(at);
             lens.push(len);
             at += len;

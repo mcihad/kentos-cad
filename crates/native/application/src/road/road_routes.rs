@@ -180,7 +180,7 @@ pub(crate) fn find(doc: &Document, ask: &RouteAsk) -> Result<RouteFound, Stop> {
     let (mut length, mut climb, mut steepest) = (0.0, 0.0, 0.0_f64);
     for w in kept.windows(2) {
         let (dx, dy) = (w[1][0] - w[0][0], w[1][1] - w[0][1]);
-        let l = (dx * dx + dy * dy).sqrt();
+        let l = kentos_num::hypot(dx, dy);
         let rise = (w[1][2] - w[0][2]).abs();
         length += l;
         climb += rise;

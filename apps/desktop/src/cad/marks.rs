@@ -594,7 +594,7 @@ fn ways(
             let s = camera.world_to_screen(mid);
             let t = camera.world_to_screen(Vec2::new(mid.x + dir.x * len, mid.y + dir.y * len));
             let (dx, dy) = ((t[0] - s[0]) as f32, (t[1] - s[1]) as f32);
-            let span = (dx * dx + dy * dy).sqrt();
+            let span = kentos_num::hypot(t[0] - s[0], t[1] - s[1]) as f32;
             if !span.is_finite() || span < 48.0 {
                 continue;
             }

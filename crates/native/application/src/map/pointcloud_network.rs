@@ -241,8 +241,8 @@ fn run(
         .iter()
         .map(|lp| NetworkLoop {
             scans: lp.path.iter().map(|&k| uids[k].clone()).collect(),
-            rotation: (lp.w[0] * lp.w[0] + lp.w[1] * lp.w[1] + lp.w[2] * lp.w[2]).sqrt(),
-            translation: (lp.w[3] * lp.w[3] + lp.w[4] * lp.w[4] + lp.w[5] * lp.w[5]).sqrt(),
+            rotation: kentos_num::hypot3(lp.w[0], lp.w[1], lp.w[2]),
+            translation: kentos_num::hypot3(lp.w[3], lp.w[4], lp.w[5]),
         })
         .collect();
     let shift = if pairs > 0 {

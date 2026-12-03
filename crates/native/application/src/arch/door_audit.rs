@@ -155,7 +155,7 @@ pub(crate) fn shrunk(ring: &[V]) -> Vec<V> {
     ring.iter()
         .map(|p| {
             let (dx, dy) = (p.x - c.x, p.y - c.y);
-            let d = (dx * dx + dy * dy).sqrt();
+            let d = kentos_num::hypot(dx, dy);
             if d <= SLACK {
                 c
             } else {

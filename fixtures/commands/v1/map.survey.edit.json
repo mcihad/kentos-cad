@@ -43360,7 +43360,7 @@
   },
   {
    "name": "Ağı kabul et, etiketler: N1'in doğusundaki etiketi 15 m ötedeki N6'nın elipsine düşer, sağ üste geçer; N6'nınki doğuda kalır",
-   "note": "Yerler sırayla denenir: doğu, sağ üst, sol üst, sağ alt, sol alt, batı, üst, alt (QGIS'in kartografik sırası, doğu önde); etiketin kutusu çizimin yazı tipiyle (Barlow 500) ölçülür.",
+   "note": "Yerler sırayla denenir: doğu, sağ üst, sol üst, sağ alt, sol alt, batı, üst, alt (kartografik sıra, doğu önde); etiketin kutusu çizimin yazı tipiyle (Barlow 500) ölçülür.",
    "steps": [
     {
      "op": "execute",
@@ -69727,7 +69727,7 @@
          "campaign": "kp-1",
          "from": "BN2",
          "to": "N1",
-         "length": 4622.807148909405,
+         "length": 4622.8071489094045,
          "sigma": [
           0.0038036386161555734,
           0.0030192054870723344,
@@ -69740,7 +69740,7 @@
          "campaign": "kp-1",
          "from": "BN1",
          "to": "N4",
-         "length": 7815.550630279839,
+         "length": 7815.5506302798385,
          "sigma": [
           0.0038055519150739818,
           0.003016649544224242,
@@ -77445,7 +77445,7 @@
          "campaign": "kp-1",
          "from": "BN2",
          "to": "N1",
-         "length": 4622.807148909405,
+         "length": 4622.8071489094045,
          "sigma": [
           0.0038036386161555734,
           0.0030192054870723344,
@@ -77461,7 +77461,7 @@
          "campaign": "kp-1",
          "from": "BN1",
          "to": "N4",
-         "length": 7815.550630279839,
+         "length": 7815.5506302798385,
          "sigma": [
           0.0038055519150739818,
           0.003016649544224242,

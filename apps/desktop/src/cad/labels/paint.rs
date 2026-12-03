@@ -557,7 +557,9 @@ impl Labels<'_> {
                                 );
                                 let inset = q.map(|p| {
                                     let (dx, dy) = (cx - p.x, cy - p.y);
-                                    let l = (dx * dx + dy * dy).sqrt().max(1.0);
+                                    let l = (kentos_num::hypot(f64::from(dx), f64::from(dy))
+                                        as f32)
+                                        .max(1.0);
                                     Point::new(p.x + dx / l * 1.0, p.y + dy / l * 1.0)
                                 });
                                 self.fill_cell(frame, inset, &f.fill, Some(slot));

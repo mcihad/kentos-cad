@@ -467,7 +467,7 @@ fn stations_of(path: &[kentos_commands::Vec2], step: f64) -> Result<(f64, Vec<St
         .windows(2)
         .map(|w| {
             let (dx, dy) = (w[1].x - w[0].x, w[1].y - w[0].y);
-            (dx * dx + dy * dy).sqrt()
+            kentos_num::hypot(dx, dy)
         })
         .collect();
     let mut starts = Vec::with_capacity(lens.len());

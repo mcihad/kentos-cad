@@ -979,7 +979,7 @@ impl SurveyNetworkWindowApp for App {
                                             session: sv.session_of(&b.id).map(|x| x.id.clone()).unwrap_or_default(),
                                             from: b.from.clone(),
                                             to: b.to.clone(),
-                                            length: (b.d[0] * b.d[0] + b.d[1] * b.d[1] + b.d[2] * b.d[2]).sqrt(),
+                                            length: kentos_num::hypot3(b.d[0], b.d[1], b.d[2]),
                                             up: tested.map(|t| t.free.v[2]),
                                             w: tested.and_then(|t| t.free.w),
                                             state,

@@ -215,6 +215,12 @@ gerekçesi plandadır. Yerler `--list <sayaç>` ile okunur.
    - **Üç noktadan yay** (3 Aralık 2026). Şişkinliğin |u||v|'si (u·v, u × v)'nin `hypot`'udur (Lagrange
      özdeşliği): şişkinlik iki sayının tuttuğu açıdan çıkar, ortak hataları birbirini götürür. Dik açıya yakın en
      kötü hata 4 sayıdan 2'ye indi; ADR 0288'in tam değerleri tam kaldı.
+   - **Yapıldı** (3 Aralık 2026). 140 kök `hypot`/`hypot3`'e geçti: hesap çekirdeği, paylaşılan crate'ler,
+     uygulama, programlar ve sunucu. Bekçi karesi `powi`'yle yazılan kökleri de sayar (141 → 1). Kalan tek kök
+     gölgeli kabartmanın normalidir: bayta yuvarlanan gölgede sonucu değiştirmez, karonun süresini %39 artırırdı.
+     Noktası dizi olan crate'ler için `pt3::len` ve `pt3::dist` eklendi. Saklanan farklar okundu: NURBS teğetinin
+     birim vektörü, kontrol noktası artığı ve beş GNSS bazı kesin değerin en yakın sayısına geçti; variogramın altı
+     kutusunun ortalaması doğru yuvarlanmış uzaklıkların toplamıdır. Üreteçleri doğru yuvarlanmış başvuruya bağlandı.
 4. Mimari bağların yok etmesi (`arch_bonds.rs`, ADR 0770 §4) pivot için büyüklüğe bakmadan ilk uygun satırı seçer
    (mutlak 10⁻⁹). Küçük katsayılı bir pivot öbür satırları büyütür. Birbirine 0,001°'den yakın iki satır bağımsız
    sayılır; tutarsızlarsa en küçük değişim kilometrelere çıkar. GM-05'te bulundu. Kuralı ADR 0770'le okunarak seçilir;

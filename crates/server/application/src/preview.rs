@@ -143,7 +143,7 @@ fn bulged(pts: &[Vec2], bulges: Option<&Vec<f64>>, closed: bool) -> Vec<Vec2> {
         }
         // The arc from p to q whose bulge is tan(θ/4).
         let theta = 4.0 * kentos_num::atan(b);
-        let chord = (kentos_num::powi(q.x - p.x, 2) + kentos_num::powi(q.y - p.y, 2)).sqrt();
+        let chord = kentos_num::hypot(q.x - p.x, q.y - p.y);
         if chord < 1e-12 {
             continue;
         }
@@ -181,7 +181,7 @@ fn to_left(pts: &[Vec2], d: f64, closed: bool) -> Vec<Vec2> {
     }
     let n = pts.len();
     let normal = |a: Vec2, b: Vec2| -> Option<(f64, f64)> {
-        let len = (kentos_num::powi(b.x - a.x, 2) + kentos_num::powi(b.y - a.y, 2)).sqrt();
+        let len = kentos_num::hypot(b.x - a.x, b.y - a.y);
         (len > 1e-12).then(|| (-(b.y - a.y) / len, (b.x - a.x) / len))
     };
     (0..n)
@@ -195,7 +195,7 @@ fn to_left(pts: &[Vec2], d: f64, closed: bool) -> Vec<Vec2> {
             let (nx, ny) = match (before, after) {
                 (Some(a), Some(b)) => {
                     let (mx, my) = (a.0 + b.0, a.1 + b.1);
-                    let len = (mx * mx + my * my).sqrt();
+                    let len = kentos_num::hypot(mx, my);
                     let cos = if len > 1e-12 {
                         (mx * a.0 + my * a.1) / len
                     } else {

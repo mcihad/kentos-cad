@@ -508,7 +508,7 @@ fn side_title(s: &Side) -> String {
 
 fn rss(a: Option<f64>, b: Option<f64>) -> Option<f64> {
     a.zip(b).map(|(a, b)| {
-        let r = (a * a + b * b).sqrt();
+        let r = kentos_num::hypot(a, b);
         (r * 1000.0).round() / 1000.0
     })
 }

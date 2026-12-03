@@ -311,7 +311,7 @@ impl NetworkForm {
                     || "yeni".to_owned(),
                     |d| {
                         let (dy, dx) = (d.p.x - p.y, d.p.y - p.x);
-                        fixed((dy * dy + dx * dx).sqrt() * 1000.0, 1)
+                        fixed(kentos_num::hypot(dy, dx) * 1000.0, 1)
                     },
                 );
                 vec![

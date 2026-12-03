@@ -52,7 +52,7 @@ fn dist_seg(p: Pt, a: Pt, b: Pt) -> f64 {
     } else {
         0.0
     };
-    (kentos_num::powi(p[0] - a[0] - t * dx, 2) + kentos_num::powi(p[1] - a[1] - t * dy, 2)).sqrt()
+    kentos_num::hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy)
 }
 
 /// Whether a shape takes a press at `p` (drawing units); `px` is a pixel in drawing units.

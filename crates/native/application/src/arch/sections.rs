@@ -960,7 +960,7 @@ fn merged(mut pieces: Vec<(P, P)>) -> Vec<(P, P)> {
     let key = |a: P, b: P| -> (i64, i64, i64) {
         // The line's direction (normalised, pointing right or up) and its offset, to a micrometre.
         let (dx, dy) = (b.x - a.x, b.y - a.y);
-        let l = (dx * dx + dy * dy).sqrt();
+        let l = kentos_num::hypot(dx, dy);
         let (mut ux, mut uy) = (dx / l, dy / l);
         if ux < -1e-12 || (ux.abs() <= 1e-12 && uy < 0.0) {
             ux = -ux;

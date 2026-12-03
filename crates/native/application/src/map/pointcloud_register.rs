@@ -13,7 +13,7 @@
 //! is on its cloud's edge and those whose two normals lie further apart than an angle (docs/adr/2700). The shared cases
 //! are `fixtures/commands/v1/cad.pointclouds.register.json`.
 
-use kentos_linalg::pt3::{cross, dot, sub};
+use kentos_linalg::pt3::{cross, dot, len, sub};
 use std::collections::{BTreeMap, HashMap};
 
 use kentos_commands::{
@@ -319,8 +319,8 @@ fn on_edge(points: &[P], p: P, n: P, near: &[(f64, u32)]) -> bool {
         [1.0, 0.0, 0.0]
     };
     let u = cross(n, e);
-    let len = dot(u, u).sqrt();
-    let u = [u[0] / len, u[1] / len, u[2] / len];
+    let l = len(u);
+    let u = [u[0] / l, u[1] / l, u[2] / l];
     let v = cross(n, u);
     let mut angles: Vec<f64> = near
         .iter()

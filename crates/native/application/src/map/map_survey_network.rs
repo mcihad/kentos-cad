@@ -186,7 +186,7 @@ fn similarity(
         let step = normal.cholesky().ok()?.solve(&b);
         let (dd, w) = (step[3], [step[4], step[5], step[6]]);
         // R ← exp([w]×)·R by Rodrigues; λ ← λ·(1 + dd).
-        let angle = (w[0] * w[0] + w[1] * w[1] + w[2] * w[2]).sqrt();
+        let angle = kentos_num::hypot3(w[0], w[1], w[2]);
         let turn = if angle > 0.0 {
             let k = w.map(|v| v / angle);
             let (s, c) = kentos_num::sin_cos(angle);

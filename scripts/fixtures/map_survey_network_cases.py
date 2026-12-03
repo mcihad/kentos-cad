@@ -1923,8 +1923,8 @@ def edit_cases():
                        "geçer; N6'nınki doğuda kalır",
                        write(near_net, after_n, {"op": "network", "ellipses": with_n}, answer,
                              "Ağ dengelemesini kabul et", extra={"ids": sorted(after_n.entities), "fields": fields}),
-                       "Yerler sırayla denenir: doğu, sağ üst, sol üst, sağ alt, sol alt, batı, üst, alt (QGIS'in "
-                       "kartografik sırası, doğu önde); etiketin kutusu çizimin yazı tipiyle (Barlow 500) ölçülür.",
+                       "Yerler sırayla denenir: doğu, sağ üst, sol üst, sağ alt, sol alt, batı, üst, alt (kartografik "
+                       "sıra, doğu önde); etiketin kutusu çizimin yazı tipiyle (Barlow 500) ölçülür.",
                        d=near_net))
     out.append(ms.case("Ağı kabul et, hata elipsleri: etiket yüksekliği 0", [refusal(
         {"op": "network", "ellipses": {"layer": "gnss", "scale": 1000.0, "labels": True, "labelHeight": 0.0}},
