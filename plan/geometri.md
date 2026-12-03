@@ -1125,6 +1125,11 @@ Aşama A'nın GM-01 ve GM-02'sinden sonra başlar (`Vec3`, `hypot3`).
       (köşeden geçen ve tek kenarda), Rotayı kalibre et, Sürdür'de uç kenarın uzantısına çizilen nokta.
     - Yeşil: çekirdek, sahne sorgusu, uygulama, işlem araçları ve etkileşim (3504); masaüstü (2702); modül paketleri
       ve programlar (648).
+  - **Düzeltme (Parçaları birleştir):**
+    - Alan olmayan nesneden (kapalı yol) gelen parçanın Z'si siliniyordu (`contract_parts`, `zs: None`). İlk alanın
+      Z'si varsa geometri yazılmış sayıldığından taşıma da yapılmıyordu, parça düzlemde kalıyordu.
+    - Parça artık köşelerinin Z'sini taşır: çekirdeğin halkasındaki Z (`polygon_of_area`).
+    - Sınama: `xyz_writes` (uygulama, `cad.areas.edit`) eski kodda kırmızıydı; uygulamanın sınamaları (996) yeşil.
 - [ ] **GM-24 — Karışık boyut.**
   - Hata: `mixed_dimensions`. Komut girdisi `work` / `drop`; `drop`'un uyarısı `elevation_lost`'tur. Çalışma kotu
     proje ayarıdır (ayar şeması).

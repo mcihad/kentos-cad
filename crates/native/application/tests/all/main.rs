@@ -291,3 +291,5 @@ mod processing_typed_tables;
 // purpose in release.
 #[cfg(all(feature = "mod-gis", feature = "mod-road"))]
 mod xyz_timing;
+// The Zs a command writes with its geometry (docs/adr/9407 §3).
+mod xyz_writes;

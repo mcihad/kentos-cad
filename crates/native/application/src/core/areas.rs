@@ -138,8 +138,8 @@ fn replacement(uid: &str, a: &Area) -> Option<EntityEdit> {
     })
 }
 
-/// An object's parts as the contract has them, each with its size: a polygon's own fields and parts (elevations
-/// kept), else the one area it encloses as a polygon.
+/// An object's parts as the contract has them, each with its size: a polygon's own fields and parts (Zs kept), else
+/// the one area it encloses as a polygon, with the Zs of its vertices (docs/adr/9407 §3).
 fn contract_parts(x: &Whole<'_>) -> Vec<(f64, AreaPart)> {
     let Entity::Polygon(p) = x.e else {
         return x
@@ -147,7 +147,11 @@ fn contract_parts(x: &Whole<'_>) -> Vec<(f64, AreaPart)> {
             .iter()
             .filter_map(|a| match edit_geometry(polygon_of_area(a).shape)? {
                 EntityGeometry::Polygon {
-                    pts, bulges, holes, ..
+                    pts,
+                    bulges,
+                    holes,
+                    zs,
+                    ..
                 } => Some((
                     net_area(a),
                     AreaPart {
@@ -155,7 +159,7 @@ fn contract_parts(x: &Whole<'_>) -> Vec<(f64, AreaPart)> {
                         pts,
                         bulges,
                         holes,
-                        zs: None,
+                        zs,
                     },
                 )),
                 _ => None,
