@@ -163,7 +163,7 @@ fn edge_frame(shape: &Shape, at: Vec2) -> Option<(Vec2, f64)> {
 /// A point keeps `current`'s angle.
 pub fn object_frame(shape: &Shape, at: Vec2, current: f64) -> Option<(Vec2, f64)> {
     match shape {
-        Shape::Line { a, b } => Some(if dist(at, *a) <= dist(at, *b) {
+        Shape::Line { a, b, .. } => Some(if dist(at, *a) <= dist(at, *b) {
             (*a, atan2(b.y - a.y, b.x - a.x))
         } else {
             (*b, atan2(a.y - b.y, a.x - b.x))
@@ -305,6 +305,8 @@ mod tests {
         let line = Shape::Line {
             a: Vec2::new(0.0, 0.0),
             b: Vec2::new(0.0, 10.0),
+            za: None,
+            zb: None,
         };
         assert_eq!(
             object_frame(&line, Vec2::new(0.0, 9.0), 0.0),

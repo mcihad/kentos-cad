@@ -274,7 +274,8 @@ fn a_mask_keeps_the_cells_inside_it_and_crops() {
             Vec2::new(1010.0, 1990.0),
             Vec2::new(1010.0, 1996.0),
             Vec2::new(1004.0, 1996.0),
-        ],
+        ]
+        .into(),
         bulges: None,
         holes: None,
         parts: None,
@@ -334,7 +335,8 @@ fn zonal_figures_by_area() {
             Vec2::new(x1, y0),
             Vec2::new(x1, y1),
             Vec2::new(x0, y1),
-        ],
+        ]
+        .into(),
         bulges: None,
         holes: None,
         parts: None,

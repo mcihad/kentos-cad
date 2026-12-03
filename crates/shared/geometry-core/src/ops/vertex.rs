@@ -126,7 +126,7 @@ pub fn insert_vertex(e: &Shape, seg: usize, p: Vec2) -> Result<Geometry, String>
         );
     }
     let (pts, bulges, closed) = match e {
-        Shape::Line { a, b } => {
+        Shape::Line { a, b, .. } => {
             let q = closest_on_edge(&Edge::Seg { a: *a, b: *b }, p);
             if q.t <= 1e-9 || q.t >= 1.0 - 1e-9 {
                 return Ok(Geometry::Error(
@@ -134,7 +134,7 @@ pub fn insert_vertex(e: &Shape, seg: usize, p: Vec2) -> Result<Geometry, String>
                 ));
             }
             return Ok(Geometry::Ok(Entity::new(Shape::Polyline {
-                pts: vec![*a, q.p, *b],
+                pts: vec![*a, q.p, *b].into(),
                 bulges: None,
                 holes: None,
                 parts: None,
@@ -359,7 +359,7 @@ mod tests {
         assert_eq!(arc_join(p, v, q, quarter, -quarter, 1.0), ArcJoin::Opposite);
         assert_eq!(arc_join(p, v, q, 0.0, quarter, 1.0), ArcJoin::Straight);
         let shape = Shape::Polyline {
-            pts: vec![p, v, q],
+            pts: vec![p, v, q].into(),
             bulges: Some(vec![quarter, quarter]),
             holes: None,
             parts: None,
@@ -373,7 +373,7 @@ mod tests {
         let Shape::Polyline { pts, bulges, .. } = done.shape else {
             panic!("not a polyline");
         };
-        assert_eq!(pts, vec![p, q]);
+        assert_eq!(pts, vec![p, q].into());
         assert!((bulges.expect("an arc")[0] - 1.0).abs() < 1e-12);
     }
 }

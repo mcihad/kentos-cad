@@ -19,12 +19,12 @@ fn curve(degree: usize, origin: Vec2) -> Shape {
     knots.extend(vec![8.; degree + 1]);
     Shape::Nurbs {
         degree,
-        ctrl: ctrl.clone(),
+        ctrl: ctrl.clone().into(),
         knots,
         weights: Some((0..count).map(|i| 1. + i as f64 / 3.).collect()),
         closed: false,
         periodic: false,
-        fit: Some(ctrl),
+        fit: Some(ctrl.into()),
         fit_tolerance: Some(1e-5),
         tangents: Some([Some(Vec2::new(1., 2.)), Some(Vec2::new(1., -2.))]),
     }

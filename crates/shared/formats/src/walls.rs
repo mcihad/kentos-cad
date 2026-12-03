@@ -363,7 +363,7 @@ fn plain_of(base: &EntityBase, pieces: Vec<kentos_geometry_core::block::Piece>) 
                 closed,
                 widths: None,
             }),
-            Shape::Line { a, b: end } => Entity::Line(LineEntity {
+            Shape::Line { a, b: end, .. } => Entity::Line(LineEntity {
                 base: b,
                 a: Vec2 { x: a.x, y: a.y },
                 b: Vec2 { x: end.x, y: end.y },

@@ -264,7 +264,7 @@ fn defs(shape: &Shape) -> Defs {
             pts.extend(parts.iter().flatten().map(|q| q.p));
             comps.push(Comp::Fixed(pts));
         }
-        Shape::Line { a, b } => comps.push(path(&[*a, *b], None)),
+        Shape::Line { a, b, .. } => comps.push(path(&[*a, *b], None)),
         Shape::Polyline {
             pts, bulges, parts, ..
         } => {
@@ -329,7 +329,7 @@ fn defs(shape: &Shape) -> Defs {
             closed,
             ..
         } => {
-            comps.push(Comp::Fixed(ctrl.clone()));
+            comps.push(Comp::Fixed(ctrl.to_vec()));
             others.push(Other::Num(*degree as f64));
             others.extend(knots.iter().map(|k| Other::Num(*k)));
             others.extend(weights.iter().flatten().map(|w| Other::Num(*w)));

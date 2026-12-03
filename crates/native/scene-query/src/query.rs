@@ -563,7 +563,7 @@ fn rings_of(e: &Entity) -> Option<Vec<(Vec<Ring>, bool)>> {
         // A whole circle: two half circles (a bulge of 1 is a half turn).
         Entity::Circle(c) => vec![(
             vec![Ring {
-                pts: vec![P::new(c.c.x + c.r, c.c.y), P::new(c.c.x - c.r, c.c.y)],
+                pts: vec![P::new(c.c.x + c.r, c.c.y), P::new(c.c.x - c.r, c.c.y)].into(),
                 bulges: Some(vec![1.0, 1.0]),
             }],
             true,
@@ -581,7 +581,7 @@ fn rings_of(e: &Entity) -> Option<Vec<(Vec<Ring>, bool)>> {
             };
             vec![(
                 vec![Ring {
-                    pts: vec![at(a.a0), at(a.a1)],
+                    pts: vec![at(a.a0), at(a.a1)].into(),
                     bulges: Some(vec![kentos_num::tan(sweep / 4.0)]),
                 }],
                 false,
@@ -597,7 +597,7 @@ fn rings_of(e: &Entity) -> Option<Vec<(Vec<Ring>, bool)>> {
             let closed = is_full_ellipse(&g);
             vec![(
                 vec![Ring {
-                    pts: ellipse_outline(&g),
+                    pts: ellipse_outline(&g).into(),
                     bulges: None,
                 }],
                 closed,
@@ -615,13 +615,19 @@ fn rings_of(e: &Entity) -> Option<Vec<(Vec<Ring>, bool)>> {
             if closed && pts.len() > 3 {
                 pts.pop();
             }
-            vec![(vec![Ring { pts, bulges: None }], closed)]
+            vec![(
+                vec![Ring {
+                    pts: pts.into(),
+                    bulges: None,
+                }],
+                closed,
+            )]
         }
         Entity::Spline(sp) => {
             let pts: Vec<P> = sp.pts.iter().copied().map(pt).collect();
             vec![(
                 vec![Ring {
-                    pts: spline_outline(&pts, sp.closed),
+                    pts: spline_outline(&pts, sp.closed).into(),
                     bulges: None,
                 }],
                 sp.closed,

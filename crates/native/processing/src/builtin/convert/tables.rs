@@ -89,7 +89,14 @@ fn lines(
     rows: Vec<Result<[kentos_geometry_core::vec2::Vec2; 2], RowFault>>,
 ) -> Vec<Result<Shape, RowFault>> {
     rows.into_iter()
-        .map(|r| r.map(|[a, b]| Shape::Line { a, b }))
+        .map(|r| {
+            r.map(|[a, b]| Shape::Line {
+                a,
+                b,
+                za: None,
+                zb: None,
+            })
+        })
         .collect()
 }
 

@@ -232,7 +232,8 @@ fn frame(b: &Bounds, margin: f64) -> Area {
                 Vec2::new(x1, y0),
                 Vec2::new(x1, y1),
                 Vec2::new(x0, y1),
-            ],
+            ]
+            .into(),
             bulges: None,
         },
         holes: Vec::new(),

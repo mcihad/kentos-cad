@@ -90,7 +90,7 @@ pub fn objects_of(
                 let n = pts.len();
                 new_object(
                     Shape::Polyline {
-                        pts,
+                        pts: pts.into(),
                         bulges: None,
                         holes: None,
                         parts: None,
@@ -116,12 +116,15 @@ pub fn objects_of(
                 let outline = rings.remove(0);
                 new_object(
                     Shape::Polygon {
-                        pts: outline,
+                        pts: outline.into(),
                         bulges: None,
                         holes: (!rings.is_empty()).then(|| {
                             rings
                                 .into_iter()
-                                .map(|pts| Ring { pts, bulges: None })
+                                .map(|pts| Ring {
+                                    pts: pts.into(),
+                                    bulges: None,
+                                })
                                 .collect()
                         }),
                         parts: None,

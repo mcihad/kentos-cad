@@ -572,7 +572,7 @@ impl Written {
 pub(crate) fn written(s: &Shape) -> Vec<Written> {
     let mut out = Vec::new();
     match s {
-        Shape::Line { a, b } => out.push(Written {
+        Shape::Line { a, b, .. } => out.push(Written {
             part: 0,
             ring: 0,
             pts: vec![*a, *b],
@@ -585,7 +585,7 @@ pub(crate) fn written(s: &Shape) -> Vec<Written> {
                     out.push(Written {
                         part: k,
                         ring: 0,
-                        pts: pts.clone(),
+                        pts: pts.to_vec(),
                         bulges: bulges_of(pts.len(), bulges.as_deref()),
                         closed: false,
                     });
@@ -601,7 +601,7 @@ pub(crate) fn written(s: &Shape) -> Vec<Written> {
                     out.push(Written {
                         part: k,
                         ring: 0,
-                        pts: pts.clone(),
+                        pts: pts.to_vec(),
                         bulges: bulges_of(pts.len(), bulges.as_deref()),
                         closed: true,
                     });
@@ -609,7 +609,7 @@ pub(crate) fn written(s: &Shape) -> Vec<Written> {
                         out.push(Written {
                             part: k,
                             ring: h + 1,
-                            pts: ring.pts.clone(),
+                            pts: ring.pts.to_vec(),
                             bulges: bulges_of(ring.pts.len(), ring.bulges.as_deref()),
                             closed: true,
                         });

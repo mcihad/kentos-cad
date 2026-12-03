@@ -401,7 +401,7 @@ fn set(m: &mut Model, i: usize, (fp, bottom, top): &Piece) {
         .map(|r| {
             let n = r.pts.len();
             (
-                r.pts.clone(),
+                r.pts.to_vec(),
                 r.bulges.clone().unwrap_or_else(|| vec![0.0; n]),
             )
         })
@@ -433,7 +433,7 @@ fn exact_rings(m: &Model, i: usize) -> Vec<ExactRing> {
 /// Rings read by the even-odd rule (a solid's footprint) as areas: outer rings with their holes.
 fn areas(rings: &[ExactRing]) -> Vec<Area> {
     let ring = |(pts, b): &ExactRing| Ring {
-        pts: pts.clone(),
+        pts: pts.clone().into(),
         bulges: b.iter().any(|x| *x != 0.0).then(|| b.clone()),
     };
     let kept: Vec<&ExactRing> = rings.iter().filter(|(pts, _)| pts.len() >= 3).collect();

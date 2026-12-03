@@ -820,8 +820,8 @@ impl Stages for RoadJunctions {
 /// A line's or an open, one-part polyline's path, as the core takes a ring's.
 fn path_of(e: &kentos_commands::Entity) -> Option<Ring> {
     match shape(e) {
-        Shape::Line { a, b } => Some(Ring {
-            pts: vec![a, b],
+        Shape::Line { a, b, .. } => Some(Ring {
+            pts: vec![a, b].into(),
             bulges: None,
         }),
         Shape::Polyline {

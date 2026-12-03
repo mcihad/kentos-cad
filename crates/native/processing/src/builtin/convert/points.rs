@@ -406,14 +406,14 @@ fn run_points_to_path(
         let pts = g.pts.clone();
         let s = if close {
             Shape::Polygon {
-                pts,
+                pts: pts.into(),
                 bulges: None,
                 holes: None,
                 parts: None,
             }
         } else {
             Shape::Polyline {
-                pts,
+                pts: pts.into(),
                 bulges: None,
                 holes: None,
                 parts: None,

@@ -200,7 +200,7 @@ fn drawn_record(s: &Shape, oriented: bool, clip: Option<&Bounds>, refs: bool, ou
         // Its jambs' ring until the store expands it into its pieces (docs/adr/0341).
         Shape::Opening { place, .. } if place.len() == 4 => drawn_record(
             &Shape::Polyline {
-                pts: vec![place[0], place[2], place[3], place[1]],
+                pts: vec![place[0], place[2], place[3], place[1]].into(),
                 bulges: None,
                 holes: None,
                 parts: None,
@@ -309,7 +309,7 @@ fn drawn_record(s: &Shape, oriented: bool, clip: Option<&Bounds>, refs: bool, ou
                 }
             }
         }
-        Shape::Line { a, b } => {
+        Shape::Line { a, b, .. } => {
             out.extend([LINE, 1.0]);
             if refs {
                 out.extend([0.0, SOURCE]);

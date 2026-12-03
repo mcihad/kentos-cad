@@ -108,12 +108,15 @@ fn hatched_seed(h: &HatchEntity, seed: Vec2) -> Vec2 {
         return seed;
     }
     let shape = kentos_geometry_core::entity::Shape::Polygon {
-        pts: ring(&h.ring),
+        pts: ring(&h.ring).into(),
         bulges: None,
         holes: (!holes.is_empty()).then(|| {
             holes
                 .into_iter()
-                .map(|pts| Ring { pts, bulges: None })
+                .map(|pts| Ring {
+                    pts: pts.into(),
+                    bulges: None,
+                })
                 .collect()
         }),
         parts: None,

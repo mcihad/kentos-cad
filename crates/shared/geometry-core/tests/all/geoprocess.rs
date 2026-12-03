@@ -371,7 +371,7 @@ fn timing() {
             })
             .collect();
         Shape::Polygon {
-            pts,
+            pts: pts.into(),
             bulges: None,
             holes: None,
             parts: None,
@@ -417,7 +417,7 @@ fn closing_of(rings: &[Vec<Vec2>], d: f64) -> (f64, usize) {
         .iter()
         .flat_map(|pts| {
             areas_of_entity(&Shape::Polygon {
-                pts: pts.clone(),
+                pts: pts.clone().into(),
                 bulges: None,
                 holes: None,
                 parts: None,

@@ -46,7 +46,7 @@ fn same_piece(name: &str, got: &opening::Mark, want: &Value) {
         "{name}: parçanın kesikliliği {got:?}, başvuru {want}"
     );
     match (want["kind"].as_str().unwrap(), &got.shape) {
-        ("line", Shape::Line { a, b }) => {
+        ("line", Shape::Line { a, b, .. }) => {
             assert!(
                 close(*a, pt(&want["a"])) && close(*b, pt(&want["b"])),
                 "{name}: çizgi {a:?} {b:?}, başvuru {want}"

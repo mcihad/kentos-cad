@@ -40,7 +40,7 @@ pub fn entity_edges_in(e: &Shape, area: &Bounds) -> Vec<Edge> {
 /// Decomposes an entity into primitive edges (points and text have none).
 pub fn entity_edges(e: &Shape) -> Vec<Edge> {
     match e {
-        Shape::Line { a, b } => vec![Edge::Seg { a: *a, b: *b }],
+        Shape::Line { a, b, .. } => vec![Edge::Seg { a: *a, b: *b }],
         // Part after part, each its own path (docs/adr/0174).
         Shape::Polyline { .. } if is_multi_part(e) => {
             area_parts(e).iter().flat_map(entity_edges).collect()
@@ -224,7 +224,8 @@ mod tests {
                 Vec2::new(0.0, 0.0),
                 Vec2::new(10.0, 0.0),
                 Vec2::new(10.0, 10.0),
-            ],
+            ]
+            .into(),
             bulges: None,
             holes: None,
             parts: None,

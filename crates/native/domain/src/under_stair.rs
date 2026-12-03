@@ -37,7 +37,7 @@ fn area_of(mut ring: Vec<Vec2>) -> Area {
     }
     Area {
         outer: Ring {
-            pts: ring,
+            pts: ring.into(),
             bulges: None,
         },
         holes: Vec::new(),

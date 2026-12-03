@@ -77,7 +77,7 @@ pub fn end_tangent(e: &Shape) -> Option<EndTangent> {
         {
             None
         }
-        Shape::Line { a, b } if dist(*a, *b) > 1e-9 => {
+        Shape::Line { a, b, .. } if dist(*a, *b) > 1e-9 => {
             let l = dist(*a, *b);
             Some(EndTangent {
                 p: *b,
@@ -114,7 +114,7 @@ pub fn end_tangent(e: &Shape) -> Option<EndTangent> {
 /// direction. A closed polyline has no start apart from its end; none.
 pub fn start_tangent(e: &Shape) -> Option<EndTangent> {
     match e {
-        Shape::Line { a, b } if dist(*a, *b) > 1e-9 => {
+        Shape::Line { a, b, .. } if dist(*a, *b) > 1e-9 => {
             let l = dist(*a, *b);
             Some(EndTangent {
                 p: *a,

@@ -519,7 +519,7 @@ pub struct Line {
 impl Line {
     pub fn shape(&self, closed: bool) -> Shape {
         Shape::Polyline {
-            pts: self.pts.clone(),
+            pts: self.pts.clone().into(),
             bulges: has_bulges(Some(&self.bulges)).then(|| self.bulges.clone()),
             holes: None,
             parts: None,
@@ -642,8 +642,7 @@ pub fn component_hatch(pattern: &str, size: f64, angle: f64, scale: f64) -> Opti
 
 /// The pattern a wall's layer draws as TS 5319's insulation symbol fitted to its thickness (docs/adr/8014): SN55, one
 /// zigzag between the layer's two sides, each vee as wide as half the layer is thick, its points on both faces; not a
-/// pattern tiled at a size of its own (Revit's Insulation, Archicad's fills fitted to a skin). Elsewhere (a hatch of its
-/// own) SN55 tiles as the library's rows.
+/// pattern tiled at a size of its own. Elsewhere (a hatch of its own) SN55 tiles as the library's rows.
 pub const FITTED_INSULATION: &str = "SN55";
 
 /// At most this many points in one zigzag: a layer longer than that many vees draws its first ones.
@@ -732,7 +731,7 @@ fn zigzags(first: &[Stroke], second: &[Stroke], least: f64) -> Vec<Shape> {
         }
         if pts.len() >= 3 {
             out.push(Shape::Polyline {
-                pts,
+                pts: pts.into(),
                 bulges: None,
                 holes: None,
                 parts: None,
@@ -930,7 +929,16 @@ pub fn pieces_of(d: &Drawn, pts: &[Vec2], spec: &Spec, view: View) -> Vec<Piece>
         }
     }
     for &(a, b) in &d.caps {
-        out.push(piece(Shape::Line { a, b }, None, None));
+        out.push(piece(
+            Shape::Line {
+                a,
+                b,
+                za: None,
+                zb: None,
+            },
+            None,
+            None,
+        ));
     }
     for st in &d.recesses {
         out.push(piece(st.line.shape(st.closed), None, None));
@@ -967,7 +975,16 @@ fn curtain_pieces(
         }
     }
     for &(a, b) in &d.caps {
-        out.push(piece(Shape::Line { a, b }, None, None));
+        out.push(piece(
+            Shape::Line {
+                a,
+                b,
+                za: None,
+                zb: None,
+            },
+            None,
+            None,
+        ));
     }
     let left = left_face(spec);
     let right = left - spec.width;
@@ -1025,6 +1042,8 @@ fn curtain_pieces(
                         Shape::Line {
                             a: from.1,
                             b: at(s0, middle),
+                            za: None,
+                            zb: None,
                         },
                         None,
                         None,
@@ -1037,7 +1056,16 @@ fn curtain_pieces(
                 from = (s1, at(s1, middle));
             }
             if t1 > from.0 + 1e-9 {
-                out.push(piece(Shape::Line { a: from.1, b: g1 }, None, None));
+                out.push(piece(
+                    Shape::Line {
+                        a: from.1,
+                        b: g1,
+                        za: None,
+                        zb: None,
+                    },
+                    None,
+                    None,
+                ));
             }
         }
         let lines = crate::geom::curtain::divisions(length, spacing);
@@ -1052,7 +1080,7 @@ fn curtain_pieces(
             );
             out.push(piece(
                 Shape::Polygon {
-                    pts: vec![at(s0, left), at(s1, left), at(s1, right), at(s0, right)],
+                    pts: vec![at(s0, left), at(s1, left), at(s1, right), at(s0, right)].into(),
                     bulges: None,
                     holes: None,
                     parts: None,
@@ -1069,7 +1097,7 @@ fn curtain_pieces(
 /// The wall's base line as a polyline (what its grips, its stretch and its transforms act on).
 pub fn path_shape(pts: &[Vec2], bulges: Option<&[f64]>, closed: bool) -> Shape {
     Shape::Polyline {
-        pts: pts.to_vec(),
+        pts: pts.to_vec().into(),
         bulges: bulges.map(<[f64]>::to_vec),
         holes: None,
         parts: None,
@@ -1098,7 +1126,7 @@ pub fn with_path(wall: &Shape, path: Shape) -> Option<Shape> {
         b
     });
     Some(Shape::Wall {
-        pts,
+        pts: pts.into_xy(),
         bulges,
         wall: spec.clone(),
     })
@@ -1174,7 +1202,7 @@ pub fn exterior(bodies: &[Vec<Vec2>]) -> Vec<usize> {
         .iter()
         .map(|ring| Area {
             outer: Ring {
-                pts: ring.clone(),
+                pts: ring.clone().into(),
                 bulges: None,
             },
             holes: Vec::new(),
@@ -1258,7 +1286,7 @@ mod tests {
             Shape::Polyline { pts, .. } | Shape::Polygon { pts, .. } if pts.len() >= 2 => {
                 pts.iter().all(|q| q.y.abs() < 1e-12) && (pts[0].x - 0.0).abs() < 1e-9
             }
-            Shape::Line { a, b } => a.y.abs() < 1e-12 && b.y.abs() < 1e-12,
+            Shape::Line { a, b, .. } => a.y.abs() < 1e-12 && b.y.abs() < 1e-12,
             _ => false,
         }));
     }
@@ -1304,7 +1332,9 @@ mod tests {
         let glass: Vec<(f64, f64)> = pieces
             .iter()
             .filter_map(|p| match &p.shape {
-                Shape::Line { a, b } if a.y.abs() < 1e-12 && b.y.abs() < 1e-12 => Some((a.x, b.x)),
+                Shape::Line { a, b, .. } if a.y.abs() < 1e-12 && b.y.abs() < 1e-12 => {
+                    Some((a.x, b.x))
+                }
                 _ => None,
             })
             .collect();
@@ -1384,8 +1414,8 @@ mod tests {
         let Shape::Polyline { pts, .. } = &got[0].shape else {
             panic!()
         };
-        assert_eq!(pts, &[v(0.0, 0.1), v(4.0, 0.1)]);
-        let Shape::Line { a, b } = &got[3].shape else {
+        assert_eq!(pts.xy(), [v(0.0, 0.1), v(4.0, 0.1)]);
+        let Shape::Line { a, b, .. } = &got[3].shape else {
             panic!()
         };
         assert_eq!((*a, *b), (v(4.0, 0.1), v(4.0, -0.1)));

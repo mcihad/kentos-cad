@@ -35,6 +35,7 @@ use kentos_contracts::{
     DocumentSnapshotV1, DrawingFont, Entity, HatchEntity, HatchPatternType, LayerNode,
     LayerNodeType, PathEntity, PointSymbol, RingGeometry,
 };
+use kentos_geometry_core::coords::Coords;
 use kentos_geometry_core::entity::{
     HatchPattern, Part, PointPart, Shape, dimension_geom, entity_bounds_in,
 };
@@ -1372,7 +1373,7 @@ fn font_id(font: Option<DrawingFont>) -> &'static str {
 
 fn ring(r: &RingGeometry) -> Ring {
     Ring {
-        pts: points(&r.pts),
+        pts: Coords::read_or_plane(points(&r.pts), r.zs.as_deref()),
         bulges: r.bulges.clone(),
     }
 }
@@ -1520,16 +1521,18 @@ fn shape(entity: &Entity) -> Shape {
         Entity::Line(l) => Shape::Line {
             a: v(&l.a),
             b: v(&l.b),
+            za: l.za,
+            zb: l.zb,
         },
         Entity::Polyline(p) => Shape::Polyline {
-            pts: points(&p.pts),
+            pts: Coords::read_or_plane(points(&p.pts), p.zs.as_deref()),
             bulges: p.bulges.clone(),
             holes: p.holes.as_ref().map(|hs| hs.iter().map(ring).collect()),
             // Every part of a multi-part polyline (docs/adr/0174).
             parts: p.parts.as_ref().map(|ps| {
                 ps.iter()
                     .map(|q| Part {
-                        pts: points(&q.pts),
+                        pts: Coords::read_or_plane(points(&q.pts), q.zs.as_deref()),
                         bulges: q.bulges.clone(),
                         holes: None,
                     })
@@ -1539,14 +1542,14 @@ fn shape(entity: &Entity) -> Shape {
             widths: None,
         },
         Entity::Polygon(p) => Shape::Polygon {
-            pts: points(&p.pts),
+            pts: Coords::read_or_plane(points(&p.pts), p.zs.as_deref()),
             bulges: p.bulges.clone(),
             holes: p.holes.as_ref().map(|hs| hs.iter().map(ring).collect()),
             // Every part of a multi-part area (docs/adr/0143).
             parts: p.parts.as_ref().map(|ps| {
                 ps.iter()
                     .map(|q| Part {
-                        pts: points(&q.pts),
+                        pts: Coords::read_or_plane(points(&q.pts), q.zs.as_deref()),
                         bulges: q.bulges.clone(),
                         holes: q.holes.as_ref().map(|hs| hs.iter().map(ring).collect()),
                     })
@@ -1712,17 +1715,17 @@ fn shape(entity: &Entity) -> Shape {
             t1: e.t1,
         },
         Entity::Spline(s) => Shape::Spline {
-            pts: points(&s.pts),
+            pts: Coords::plane(points(&s.pts)),
             closed: s.closed,
         },
         Entity::Nurbs(n) => Shape::Nurbs {
             degree: n.degree as usize,
-            ctrl: points(&n.ctrl),
+            ctrl: Coords::plane(points(&n.ctrl)),
             knots: n.knots.clone(),
             weights: n.weights.clone(),
             closed: n.closed,
             periodic: n.periodic,
-            fit: n.fit.as_deref().map(points),
+            fit: n.fit.as_deref().map(|f| Coords::plane(points(f))),
             fit_tolerance: n.fit_tolerance,
             tangents: n
                 .tangents

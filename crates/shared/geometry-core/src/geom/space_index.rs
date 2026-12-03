@@ -81,7 +81,15 @@ impl BoundaryIndex {
                 }
             }
             for (a, b) in drawn.caps {
-                faces.push((Shape::Line { a, b }, 0.0));
+                faces.push((
+                    Shape::Line {
+                        a,
+                        b,
+                        za: None,
+                        zb: None,
+                    },
+                    0.0,
+                ));
                 if !discovery {
                     continue;
                 }

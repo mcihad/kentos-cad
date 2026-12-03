@@ -73,7 +73,7 @@ pub(super) fn refined(s: &Shape, d: &Deep) -> Option<Shape> {
         bulge_path_in_box(pts, bulges, closed, &d.bounds, d.tolerance)
     };
     let ring = |r: &Ring| Ring {
-        pts: path(&r.pts, r.bulges.as_deref(), true),
+        pts: path(&r.pts, r.bulges.as_deref(), true).into(),
         bulges: None,
     };
     let holes = |h: &Option<Vec<Ring>>| h.as_ref().map(|h| h.iter().map(ring).collect());
@@ -102,14 +102,14 @@ pub(super) fn refined(s: &Shape, d: &Deep) -> Option<Shape> {
         } => {
             let wide = widths.iter().flatten().any(|[a, b]| *a > 0.0 || *b > 0.0);
             (!wide && bent(bulges, h, parts)).then(|| Shape::Polyline {
-                pts: path(pts, bulges.as_deref(), *closed),
+                pts: path(pts, bulges.as_deref(), *closed).into(),
                 bulges: None,
                 holes: holes(h),
                 parts: parts.as_ref().map(|parts| {
                     parts
                         .iter()
                         .map(|p| Part {
-                            pts: path(&p.pts, p.bulges.as_deref(), false),
+                            pts: path(&p.pts, p.bulges.as_deref(), false).into(),
                             bulges: None,
                             holes: holes(&p.holes),
                         })
@@ -125,14 +125,14 @@ pub(super) fn refined(s: &Shape, d: &Deep) -> Option<Shape> {
             holes: h,
             parts,
         } => bent(bulges, h, parts).then(|| Shape::Polygon {
-            pts: path(pts, bulges.as_deref(), true),
+            pts: path(pts, bulges.as_deref(), true).into(),
             bulges: None,
             holes: holes(h),
             parts: parts.as_ref().map(|parts| {
                 parts
                     .iter()
                     .map(|p| Part {
-                        pts: path(&p.pts, p.bulges.as_deref(), true),
+                        pts: path(&p.pts, p.bulges.as_deref(), true).into(),
                         bulges: None,
                         holes: holes(&p.holes),
                     })
@@ -378,7 +378,7 @@ mod tests {
         // A half disc bulging right through the box: its arc's points put in, every one on the arc.
         let v = Vec2::new;
         let area = Shape::Polygon {
-            pts: vec![v(-19.5, -20.0), v(-19.5, 20.0)],
+            pts: vec![v(-19.5, -20.0), v(-19.5, 20.0)].into(),
             bulges: Some(vec![1.0, 0.0]),
             holes: None,
             parts: None,
@@ -397,14 +397,14 @@ mod tests {
         );
         // A straight area, and a wide polyline (its band follows its vertices): drawn as they are.
         let straight = Shape::Polygon {
-            pts: vec![v(0.0, 0.0), v(1.0, 0.0), v(0.0, 1.0)],
+            pts: vec![v(0.0, 0.0), v(1.0, 0.0), v(0.0, 1.0)].into(),
             bulges: Some(vec![0.0; 3]),
             holes: None,
             parts: None,
         };
         assert!(refined(&straight, &d).is_none());
         let wide = Shape::Polyline {
-            pts: vec![v(-19.5, -20.0), v(-19.5, 20.0)],
+            pts: vec![v(-19.5, -20.0), v(-19.5, 20.0)].into(),
             bulges: Some(vec![1.0]),
             holes: None,
             parts: None,

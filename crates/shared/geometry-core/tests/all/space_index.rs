@@ -235,6 +235,8 @@ fn separator(a: (f64, f64), b: (f64, f64)) -> kentos_geometry_core::entity::Shap
     kentos_geometry_core::entity::Shape::Line {
         a: Vec2::new(a.0, a.1),
         b: Vec2::new(b.0, b.1),
+        za: None,
+        zb: None,
     }
 }
 

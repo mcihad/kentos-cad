@@ -186,7 +186,8 @@ fn suitability_timing() {
                 Vec2::new(x1, y1),
                 Vec2::new(x1, y0),
                 Vec2::new(x0, y0),
-            ],
+            ]
+            .into(),
             bulges: None,
             holes: None,
             parts: None,

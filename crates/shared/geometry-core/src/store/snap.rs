@@ -1371,7 +1371,12 @@ mod tests {
     }
 
     fn line(a: Vec2, b: Vec2) -> Shape {
-        Shape::Line { a, b }
+        Shape::Line {
+            a,
+            b,
+            za: None,
+            zb: None,
+        }
     }
 
     /// Many edges within reach: families of long crossing lines, contour-like
@@ -1420,7 +1425,7 @@ mod tests {
                 add(
                     &mut s,
                     Shape::Polyline {
-                        pts,
+                        pts: pts.into(),
                         bulges: None,
                         holes: None,
                         parts: None,
@@ -1449,7 +1454,7 @@ mod tests {
                     add(
                         &mut s,
                         Shape::Polygon {
-                            pts,
+                            pts: pts.into(),
                             bulges,
                             holes: None,
                             parts: None,
@@ -1700,7 +1705,8 @@ mod tests {
                         Vec2::new(o.x + x + 10.0, o.y + y),
                         Vec2::new(o.x + x + 10.0, o.y + y + 10.0),
                         Vec2::new(o.x + x, o.y + y + 10.0),
-                    ],
+                    ]
+                    .into(),
                     bulges: None,
                     holes: None,
                     parts: None,

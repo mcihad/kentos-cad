@@ -79,7 +79,10 @@ pub fn corridor_area(axis: &[Vec2], left: f64, right: f64, closed: bool) -> Opti
     } else {
         pts.clone()
     };
-    let ring = |pts: Vec<Vec2>| Ring { pts, bulges: None };
+    let ring = |pts: Vec<Vec2>| Ring {
+        pts: pts.into(),
+        bulges: None,
+    };
     if !closed {
         let mut ring_pts = l;
         ring_pts.extend(r.into_iter().rev());

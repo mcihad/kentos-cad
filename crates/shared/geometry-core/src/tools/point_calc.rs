@@ -518,6 +518,8 @@ mod tests {
         let line = Shape::Line {
             a: Vec2::new(0.0, 0.0),
             b: Vec2::new(10.0, 0.0),
+            za: None,
+            zb: None,
         };
         assert_eq!(
             station(&line, false, 4.0, 2.0).point,

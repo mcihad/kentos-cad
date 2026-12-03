@@ -83,7 +83,7 @@ pub enum Error {
 /// First recognition slice: analytic primitives only. Unsupported source shapes are refused, never skipped.
 pub fn supported(shape: &Shape) -> bool {
     match shape {
-        Shape::Line { a, b } => finite(*a) && finite(*b) && dist(*a, *b) > 0.0,
+        Shape::Line { a, b, .. } => finite(*a) && finite(*b) && dist(*a, *b) > 0.0,
         Shape::Circle { c, r } => finite(*c) && r.is_finite() && *r > 0.0,
         Shape::Arc { c, r, a0, a1 } => {
             finite(*c) && r.is_finite() && *r > 0.0 && a0.is_finite() && a1.is_finite()
@@ -100,7 +100,9 @@ fn finite(p: Vec2) -> bool {
 
 fn centre(shape: &Shape) -> Option<Vec2> {
     match shape {
-        Shape::Line { a, b } => Some(Vec2::new(a.x + (b.x - a.x) / 2.0, a.y + (b.y - a.y) / 2.0)),
+        Shape::Line { a, b, .. } => {
+            Some(Vec2::new(a.x + (b.x - a.x) / 2.0, a.y + (b.y - a.y) / 2.0))
+        }
         Shape::Circle { c, .. } | Shape::Arc { c, .. } => Some(*c),
         Shape::Polyline { .. } => path::centre(shape),
         Shape::Text { p, .. } | Shape::Insert { p, .. } => Some(*p),
@@ -145,7 +147,7 @@ fn equal_with(
         (Shape::Polyline { .. }, Shape::Polyline { .. }) => {
             return path::equal(a, b, tolerance, check);
         }
-        (Shape::Line { a, b }, Shape::Line { a: c, b: d }) => {
+        (Shape::Line { a, b, .. }, Shape::Line { a: c, b: d, .. }) => {
             (dist(*a, *c) <= tolerance && dist(*b, *d) <= tolerance)
                 || (dist(*a, *d) <= tolerance && dist(*b, *c) <= tolerance)
         }
@@ -176,7 +178,7 @@ fn equal_with(
 /// Prefer a genuine directed feature. Circle-only collections use their centres (a concentric set needs no turn).
 fn anchor(scene: &[Shape], source: &[usize]) -> (usize, Vec2, Vec2, bool) {
     for &i in source {
-        if let Shape::Line { a, b } = scene[i] {
+        if let Shape::Line { a, b, .. } = scene[i] {
             return (i, a, b, false);
         }
     }
@@ -217,7 +219,7 @@ fn pairs(scene: &[Shape], source: &Shape, target: usize, circle_pair: bool) -> V
                 .unwrap_or_default()
         }
         (Shape::Polyline { .. }, Shape::Polyline { .. }) => path::pairs(&scene[target]),
-        (Shape::Line { .. }, Shape::Line { a, b }) => vec![(*a, *b), (*b, *a)],
+        (Shape::Line { .. }, Shape::Line { a, b, .. }) => vec![(*a, *b), (*b, *a)],
         (Shape::Arc { .. }, Shape::Arc { c, r, a0, a1 }) => {
             vec![(*c, on(*c, *r, *a0)), (*c, on(*c, *r, *a1))]
         }
@@ -501,10 +503,14 @@ mod tests {
             Shape::Line {
                 a: Vec2::new(0.0, 0.0),
                 b: Vec2::new(2.0, 0.0),
+                za: None,
+                zb: None,
             },
             Shape::Line {
                 a: Vec2::new(0.0, 0.0),
                 b: Vec2::new(0.0, 1.0),
+                za: None,
+                zb: None,
             },
             Shape::Circle {
                 c: Vec2::new(0.6, 0.3),
@@ -670,6 +676,8 @@ mod tests {
             scene.push(Shape::Line {
                 a: Vec2::new(100.0 + i as f64 * 10.0, 100.0),
                 b: Vec2::new(103.0 + i as f64 * 10.0, 100.0),
+                za: None,
+                zb: None,
             });
         }
         let found = find(

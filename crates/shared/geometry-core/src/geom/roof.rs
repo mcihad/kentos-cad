@@ -654,7 +654,7 @@ pub fn lines(pts: &[Vec2], spec: &RoofSpec) -> Result<Vec<RoofLine>, Problem> {
 /// Its eaves as one shape: a closed outline.
 pub fn outline(pts: &[Vec2]) -> Shape {
     Shape::Polygon {
-        pts: pts.to_vec(),
+        pts: pts.to_vec().into(),
         bulges: None,
         holes: None,
         parts: None,
@@ -675,7 +675,12 @@ fn piece(shape: Shape) -> Piece {
 }
 
 fn segment(a: Vec2, b: Vec2) -> Shape {
-    Shape::Line { a, b }
+    Shape::Line {
+        a,
+        b,
+        za: None,
+        zb: None,
+    }
 }
 
 /// A slope as a plan writes it: "%33", "%32,5".
@@ -770,7 +775,7 @@ pub(crate) fn pieces_at(pts: &[Vec2], spec: &RoofSpec, scale: f64, _level: Level
     }
     let Ok(lines) = lines(pts, spec) else {
         return vec![piece(Shape::Polyline {
-            pts: pts.to_vec(),
+            pts: pts.to_vec().into(),
             bulges: None,
             holes: None,
             parts: None,

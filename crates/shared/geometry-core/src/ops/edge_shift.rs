@@ -90,7 +90,7 @@ fn with_rings(shape: &Shape, mut rings: Vec<Ring>) -> Shape {
         Shape::Polygon { holes, parts, .. } => {
             let rest = rings.split_off(1.min(rings.len()));
             let outer = rings.pop().unwrap_or(Ring {
-                pts: Vec::new(),
+                pts: Vec::new().into(),
                 bulges: None,
             });
             Shape::Polygon {
@@ -107,7 +107,7 @@ fn with_rings(shape: &Shape, mut rings: Vec<Ring>) -> Shape {
             ..
         } => {
             let path = rings.into_iter().next().unwrap_or(Ring {
-                pts: Vec::new(),
+                pts: Vec::new().into(),
                 bulges: None,
             });
             Shape::Polyline {
@@ -311,7 +311,7 @@ fn arc_shift(rings: &Rings, ring: usize, edge: usize, d: f64) -> Result<Ring, &'
         d,
     )?;
     Ok(Ring {
-        pts: m.pts,
+        pts: m.pts.into(),
         bulges: Some(m.bulges),
     })
 }
@@ -375,8 +375,8 @@ pub fn shifted(shape: &Shape, ring: usize, edge: usize, d: f64) -> Result<Shape,
     let (a, b) = moved(&m, d).map_err(str::to_owned)?;
     let r = &mut rings[ring];
     let n = r.pts.len();
-    r.pts[edge] = a;
-    r.pts[(edge + 1) % n] = b;
+    r.pts.set(edge, a);
+    r.pts.set((edge + 1) % n, b);
     Ok(with_rings(shape, rings))
 }
 

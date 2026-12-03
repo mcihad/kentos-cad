@@ -139,6 +139,69 @@ fn a_move_keeps_the_zs_and_a_reverse_takes_them() {
     );
 }
 
+/// plan/geometri.md GM-21: the contract's paths are read with their `zs`; Zs that are not one per vertex are not the
+/// path's, and it stays XY (the contract checks its `zs` where it is written).
+#[test]
+fn the_contract_s_paths_are_read_with_their_zs_or_as_xy() {
+    let zs = [Some(1.0), None, Some(3.0), Some(4.0)];
+    assert_eq!(
+        Coords::read_or_plane(square(), Some(&zs)),
+        Coords::read(square(), Some(zs.to_vec())).expect("one per vertex")
+    );
+    assert_eq!(
+        Coords::read_or_plane(square(), Some(&[Some(2.0); 4])).z(),
+        &Z::Each(vec![2.0; 4])
+    );
+    assert_eq!(
+        Coords::read_or_plane(square(), Some(&zs[..3])),
+        Coords::plane(square())
+    );
+    assert_eq!(
+        Coords::read_or_plane(square(), None),
+        Coords::plane(square())
+    );
+}
+
+/// docs/adr/9407 §3: an edit in plan moves places and keeps each vertex's Z; cutting a path short or starting a ring
+/// elsewhere takes each Z with its vertex.
+#[test]
+fn an_edit_in_plan_keeps_each_vertex_s_z() {
+    let mut c = Coords::each(square(), vec![1.0, 2.0, 3.0, 4.0]).expect("XYZ");
+    c.set(1, Vec2::new(12.0, -1.0));
+    c.xy_mut()[3] = Vec2::new(-1.0, 11.0);
+    assert_eq!(
+        (c.xy()[1], c.xy()[3], c.z()),
+        (
+            Vec2::new(12.0, -1.0),
+            Vec2::new(-1.0, 11.0),
+            &Z::Each(vec![1.0, 2.0, 3.0, 4.0])
+        )
+    );
+    c.rotate_left(1);
+    assert_eq!(c.xy()[0], Vec2::new(12.0, -1.0));
+    assert_eq!(
+        c.zs(),
+        Some(vec![Some(2.0), Some(3.0), Some(4.0), Some(1.0)])
+    );
+    c.truncate(3);
+    assert_eq!(
+        (c.len(), c.zs()),
+        (3, Some(vec![Some(2.0), Some(3.0), Some(4.0)]))
+    );
+    let mut gaps =
+        Coords::read(square(), Some(vec![None, Some(2.0), None, Some(4.0)])).expect("gaps");
+    gaps.rotate_left(3);
+    gaps.truncate(2);
+    assert_eq!(gaps.zs(), Some(vec![Some(4.0), None]));
+    let mut level = Coords::level(square(), 5.0).expect("level");
+    level.rotate_left(2);
+    level.truncate(1);
+    assert_eq!(
+        (level.xy(), level.z()),
+        (&[Vec2::new(10.0, 10.0)][..], &Z::Level(5.0))
+    );
+}
+
 /// plan/geometri.md GM-20: a million vertices. Today a path's places and its Zs are `Vec<Vec2>` and
 /// `Vec<Option<f64>>`, 32 bytes a vertex; an XYZ path takes 24, a level one 16 and one number, an XY one 16.
 #[test]

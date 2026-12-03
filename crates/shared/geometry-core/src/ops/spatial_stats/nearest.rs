@@ -532,10 +532,10 @@ mod tests {
     #[test]
     fn a_study_area_takes_its_net_area_and_leaves_the_hole_out() {
         let area = Shape::Polygon {
-            pts: square(0.0, 0.0, 100.0, 100.0),
+            pts: square(0.0, 0.0, 100.0, 100.0).into(),
             bulges: None,
             holes: Some(vec![Ring {
-                pts: square(30.0, 30.0, 70.0, 70.0),
+                pts: square(30.0, 30.0, 70.0, 70.0).into(),
                 bulges: None,
             }]),
             parts: None,

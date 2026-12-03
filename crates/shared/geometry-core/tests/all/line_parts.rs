@@ -24,11 +24,11 @@ fn v(x: f64, y: f64) -> Vec2 {
 /// A road of two strips: (0,0)→(10,0)→(10,5) and, 20 m east, (30,0)→(36,0).
 fn road() -> Shape {
     Shape::Polyline {
-        pts: vec![v(0.0, 0.0), v(10.0, 0.0), v(10.0, 5.0)],
+        pts: vec![v(0.0, 0.0), v(10.0, 0.0), v(10.0, 5.0)].into(),
         bulges: None,
         holes: None,
         parts: Some(vec![Part {
-            pts: vec![v(30.0, 0.0), v(36.0, 0.0)],
+            pts: vec![v(30.0, 0.0), v(36.0, 0.0)].into(),
             bulges: None,
             holes: None,
         }]),
@@ -69,7 +69,7 @@ fn a_multi_part_object_is_measured_part_by_part() {
         unreachable!()
     };
     let long_second = Shape::Polyline {
-        pts: vec![pts[0], v(2.0, 0.0)],
+        pts: vec![pts[0], v(2.0, 0.0)].into(),
         bulges: None,
         holes: None,
         parts,
@@ -199,7 +199,7 @@ fn an_offset_an_explosion_and_a_reversal_take_every_part() {
     let parts = area_parts(&out.shape);
     assert_eq!(parts.len(), 2);
     assert!(
-        matches!(&parts[1], Shape::Polyline { pts, .. } if pts == &vec![v(30.0, -1.0), v(36.0, -1.0)])
+        matches!(&parts[1], Shape::Polyline { pts, .. } if pts.xy() == [v(30.0, -1.0), v(36.0, -1.0)])
     );
     assert!(
         matches!(&parts[0], Shape::Polyline { pts, .. } if pts[0] == v(0.0, -1.0) && pts[1] == v(11.0, -1.0))
@@ -210,7 +210,7 @@ fn an_offset_an_explosion_and_a_reversal_take_every_part() {
     };
     assert_eq!(pieces.len(), 3);
     assert!(
-        matches!(pieces[2].shape, Shape::Line { a, b } if a == v(30.0, 0.0) && b == v(36.0, 0.0))
+        matches!(pieces[2].shape, Shape::Line { a, b, .. } if a == v(30.0, 0.0) && b == v(36.0, 0.0))
     );
     let Cut::Pieces(points) = explode_entity(&marks(), "", Font::DEFAULT) else {
         panic!("comes apart")
@@ -252,7 +252,12 @@ fn edits_that_run_along_one_path_refuse_a_multi_part_polyline() {
     );
     // Birleştir leaves it out, and joins the others.
     let line = |a: Vec2, b: Vec2, id: f64| {
-        let mut e = Entity::new(Shape::Line { a, b });
+        let mut e = Entity::new(Shape::Line {
+            a,
+            b,
+            za: None,
+            zb: None,
+        });
         e.rest
             .push(("id".into(), kentos_geometry_core::api::json::Json::Num(id)));
         e
@@ -278,11 +283,11 @@ fn toplu_alan_takes_a_part_as_a_path_of_its_own() {
     use kentos_geometry_core::ops::polygonize::polygonize;
     // Two strips meeting end to end close nothing, and where they meet is no free end.
     let corner = Shape::Polyline {
-        pts: vec![v(0.0, 0.0), v(10.0, 0.0)],
+        pts: vec![v(0.0, 0.0), v(10.0, 0.0)].into(),
         bulges: None,
         holes: None,
         parts: Some(vec![Part {
-            pts: vec![v(10.0, 0.0), v(10.0, 10.0)],
+            pts: vec![v(10.0, 0.0), v(10.0, 10.0)].into(),
             bulges: None,
             holes: None,
         }]),

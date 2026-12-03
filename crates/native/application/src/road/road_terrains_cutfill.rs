@@ -387,13 +387,13 @@ fn label_at(z: &TerrainCutFillZone) -> Option<[f64; 2]> {
             .collect::<Vec<_>>()
     };
     let shape = Shape::Polygon {
-        pts: v(&z.ring),
+        pts: v(&z.ring).into(),
         bulges: None,
         holes: (!z.holes.is_empty()).then(|| {
             z.holes
                 .iter()
                 .map(|h| Ring {
-                    pts: v(h),
+                    pts: v(h).into(),
                     bulges: None,
                 })
                 .collect()

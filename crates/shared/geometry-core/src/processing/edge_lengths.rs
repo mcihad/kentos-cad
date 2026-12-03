@@ -44,7 +44,7 @@ pub fn edge_paths(s: &Shape) -> Vec<EdgePath<'_>> {
 /// The labelled path of an object, if it has one (a multi-part area's first part's).
 pub fn edge_path(s: &Shape) -> Option<EdgePath<'_>> {
     match s {
-        Shape::Line { a, b } => Some(EdgePath {
+        Shape::Line { a, b, .. } => Some(EdgePath {
             pts: Cow::Owned(vec![*a, *b]),
             closed: false,
             bulges: None,

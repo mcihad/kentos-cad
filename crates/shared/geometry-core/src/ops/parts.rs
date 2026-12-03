@@ -74,8 +74,8 @@ pub fn polyline_of_pieces(pieces: &[Shape]) -> Option<Shape> {
     let lines: Vec<Shape> = pieces
         .iter()
         .map(|p| match p {
-            Shape::Line { a, b } => Shape::Polyline {
-                pts: vec![*a, *b],
+            Shape::Line { a, b, .. } => Shape::Polyline {
+                pts: vec![*a, *b].into(),
                 bulges: None,
                 holes: None,
                 parts: None,
@@ -147,6 +147,8 @@ mod tests {
             Shape::Line {
                 a: Vec2::new(0.0, 0.0),
                 b: Vec2::new(4.0, 0.0),
+                za: None,
+                zb: None,
             },
             line(&[(6.0, 0.0), (10.0, 0.0)]),
         ])
@@ -160,7 +162,7 @@ mod tests {
     /// A 10 m square with a 2 m hole, and a 4 m square part 20 m east.
     fn two() -> Shape {
         Shape::Polygon {
-            pts: square(0.0, 10.0),
+            pts: square(0.0, 10.0).into(),
             bulges: None,
             holes: Some(vec![crate::geom::arrangement::Ring {
                 pts: square(4.0, 2.0)
@@ -170,7 +172,7 @@ mod tests {
                 bulges: None,
             }]),
             parts: Some(vec![Part {
-                pts: square(20.0, 4.0),
+                pts: square(20.0, 4.0).into(),
                 bulges: None,
                 holes: None,
             }]),
@@ -381,7 +383,8 @@ mod tests {
                 Vec2::new(30.0, 1.0),
                 Vec2::new(30.0, 3.0),
                 Vec2::new(-1.0, 3.0),
-            ],
+            ]
+            .into(),
             bulges: None,
             holes: None,
             parts: None,
@@ -409,7 +412,8 @@ mod tests {
                 Vec2::new(27.0, 1.25),
                 Vec2::new(27.5, 5.75),
                 Vec2::new(-2.5, 7.0),
-            ],
+            ]
+            .into(),
             bulges: Some(vec![0.0, 0.0, 0.2, 0.0]),
             holes: None,
             parts: None,

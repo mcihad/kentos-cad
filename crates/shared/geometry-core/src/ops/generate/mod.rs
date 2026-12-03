@@ -99,12 +99,15 @@ pub fn bound_shape(b: &Bound) -> Shape {
 /// Rings (the outer first) as an area.
 pub fn area(outer: Vec<Vec2>, holes: Vec<Vec<Vec2>>) -> Shape {
     Shape::Polygon {
-        pts: outer,
+        pts: outer.into(),
         bulges: None,
         holes: (!holes.is_empty()).then(|| {
             holes
                 .into_iter()
-                .map(|pts| Ring { pts, bulges: None })
+                .map(|pts| Ring {
+                    pts: pts.into(),
+                    bulges: None,
+                })
                 .collect()
         }),
         parts: None,

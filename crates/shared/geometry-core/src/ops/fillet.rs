@@ -325,13 +325,13 @@ pub fn corner_in_path(e: &Shape, index: usize, op: &CornerOp) -> Result<Geometry
     };
     let part = match holes {
         Some(holes) => Shape::Polygon {
-            pts: path.pts,
+            pts: path.pts.into(),
             bulges: path.bulges,
             holes,
             parts: None,
         },
         None => Shape::Polyline {
-            pts: path.pts,
+            pts: path.pts.into(),
             bulges: path.bulges,
             holes: None,
             parts: None,

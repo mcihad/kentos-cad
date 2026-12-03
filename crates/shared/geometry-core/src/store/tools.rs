@@ -131,8 +131,8 @@ fn reach_of(target: &Shape, pick: Vec2) -> Reach {
         }
         Shape::Line { .. } | Shape::Polyline { .. } => {
             let (pts, bulges): (Vec<Vec2>, Option<&[f64]>) = match target {
-                Shape::Line { a, b } => (vec![*a, *b], None),
-                Shape::Polyline { pts, bulges, .. } => (pts.clone(), bulges.as_deref()),
+                Shape::Line { a, b, .. } => (vec![*a, *b], None),
+                Shape::Polyline { pts, bulges, .. } => (pts.to_vec(), bulges.as_deref()),
                 _ => return Reach::Nowhere,
             };
             let n = pts.len();

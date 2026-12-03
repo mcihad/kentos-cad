@@ -69,6 +69,7 @@ use std::collections::HashMap;
 
 use super::Store;
 use crate::api::json::Json;
+use crate::coords::Coords;
 use crate::entity::{Attrs, CellRange, HatchAssoc, HatchPattern, Part, PointPart, Shape};
 use crate::geom::affine::Affine;
 use crate::geom::arrangement::Ring;
@@ -193,7 +194,7 @@ impl Reader<'_> {
                 (0..n)
                     .map(|_| {
                         Ok(Ring {
-                            pts: self.points()?,
+                            pts: (self.points()?).into(),
                             bulges: self.values()?,
                         })
                     })
@@ -242,12 +243,14 @@ impl Reader<'_> {
             1 => Shape::Line {
                 a: self.pt()?,
                 b: self.pt()?,
+                za: None,
+                zb: None,
             },
             2 | 3 | 22 => {
                 let (pts, bulges, holes) = self.path()?;
                 if kind != 3.0 {
                     Shape::Polyline {
-                        pts,
+                        pts: pts.into(),
                         bulges,
                         holes,
                         parts: None,
@@ -256,7 +259,7 @@ impl Reader<'_> {
                     }
                 } else {
                     Shape::Polygon {
-                        pts,
+                        pts: pts.into(),
                         bulges,
                         holes,
                         parts: None,
@@ -308,12 +311,16 @@ impl Reader<'_> {
                 let parts = (0..n)
                     .map(|_| {
                         let (pts, bulges, holes) = self.path()?;
-                        Ok(Part { pts, bulges, holes })
+                        Ok(Part {
+                            pts: pts.into(),
+                            bulges,
+                            holes,
+                        })
                     })
                     .collect::<Result<Vec<_>, String>>()?;
                 if kind == 16.0 {
                     Shape::Polyline {
-                        pts,
+                        pts: pts.into(),
                         bulges,
                         holes,
                         parts: Some(parts),
@@ -322,7 +329,7 @@ impl Reader<'_> {
                     }
                 } else {
                     Shape::Polygon {
-                        pts,
+                        pts: pts.into(),
                         bulges,
                         holes,
                         parts: Some(parts),
@@ -355,7 +362,7 @@ impl Reader<'_> {
                 dir: self.pt()?,
             },
             9 => Shape::Spline {
-                pts: self.points()?,
+                pts: (self.points()?).into(),
                 closed: self.flag()?,
             },
             23 => {
@@ -377,12 +384,12 @@ impl Reader<'_> {
                 let tangents = [tangent(a, b), tangent(c, d)];
                 Shape::Nurbs {
                     degree,
-                    ctrl,
+                    ctrl: ctrl.into(),
                     knots,
                     weights,
                     closed,
                     periodic,
-                    fit,
+                    fit: fit.map(Coords::from),
                     fit_tolerance: (!t.is_nan()).then_some(t),
                     tangents: tangents.iter().any(Option::is_some).then_some(tangents),
                 }
@@ -1098,7 +1105,7 @@ impl Packer {
             Shape::Point { p, z, .. } => {
                 self.put(&[0.0, p.x, p.y, flag(z.is_some()), z.unwrap_or(f64::NAN)]);
             }
-            Shape::Line { a, b } => self.put(&[1.0, a.x, a.y, b.x, b.y]),
+            Shape::Line { a, b, .. } => self.put(&[1.0, a.x, a.y, b.x, b.y]),
             // An empty part list is a one-part area, laid out as kind 3.
             Shape::Polygon {
                 pts,

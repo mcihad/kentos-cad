@@ -307,6 +307,8 @@ pub(super) fn complex_linetype_timing(gpu: &mut Gpu) {
             Shape::Line {
                 a: Vec2::new(0., y),
                 b: Vec2::new(4., y),
+                za: None,
+                zb: None,
             },
         )]);
     }

@@ -16,7 +16,7 @@ pub fn with_shape(entity: &Entity, shape: Shape) -> Option<Entity> {
             // Every point too, with its elevation (docs/adr/0174).
             e.parts = points_back(parts);
         }
-        (Entity::Line(e), Shape::Line { a, b }) => {
+        (Entity::Line(e), Shape::Line { a, b, .. }) => {
             e.a = p(a);
             e.b = p(b);
         }
@@ -31,7 +31,7 @@ pub fn with_shape(entity: &Entity, shape: Shape) -> Option<Entity> {
                 widths,
             },
         ) => {
-            e.pts = back(pts);
+            e.pts = back(pts.into_xy());
             e.bulges = bulges;
             // The transforms keep a closed line closed and scale its widths with it (docs/adr/0258).
             e.closed = closed;
@@ -57,7 +57,7 @@ pub fn with_shape(entity: &Entity, shape: Shape) -> Option<Entity> {
                 parts: None,
             },
         ) => {
-            e.pts = back(pts);
+            e.pts = back(pts.into_xy());
             e.bulges = bulges;
             // A transform moves each vertex and keeps it: the elevations stay
             // with their vertices, the holes' too (docs/adr/0142).
@@ -77,7 +77,7 @@ pub fn with_shape(entity: &Entity, shape: Shape) -> Option<Entity> {
                 parts: Some(parts),
             },
         ) => {
-            e.pts = back(pts);
+            e.pts = back(pts.into_xy());
             e.bulges = bulges;
             let before = e.holes.take();
             e.holes = holes_back(holes, before.as_deref());
@@ -131,7 +131,7 @@ pub fn with_shape(entity: &Entity, shape: Shape) -> Option<Entity> {
             e.t1 = t1;
         }
         (Entity::Spline(e), Shape::Spline { pts, closed }) => {
-            e.pts = back(pts);
+            e.pts = back(pts.into_xy());
             e.closed = closed;
         }
         (
@@ -149,12 +149,12 @@ pub fn with_shape(entity: &Entity, shape: Shape) -> Option<Entity> {
             },
         ) => {
             e.degree = degree as u32;
-            e.ctrl = back(ctrl);
+            e.ctrl = back(ctrl.into_xy());
             e.knots = knots;
             e.weights = weights;
             e.closed = closed;
             e.periodic = periodic;
-            e.fit = fit.map(back);
+            e.fit = fit.map(|f| back(f.into_xy()));
             e.fit_tolerance = fit_tolerance;
             e.tangents = tangents.map(|[a, b]| [a.map(p), b.map(p)]);
         }

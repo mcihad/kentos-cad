@@ -1,7 +1,7 @@
 # ADR 9407: Geometri motorunda XYZ: kot alanın kavramıdır, motorun değil
 
-- **Durum:** kabul edildi (2026-12-02), uygulanıyor: `Coords` türü ve başarım tabanı (GM-20, 3 Aralık 2026). Yön
-  sahibin kararıdır; ayrıntılar bu ADR'nin varsayılanlarıdır. Plan: [plan/geometri.md](../../plan/geometri.md) GM-20 … GM-34.
+- **Durum:** kabul edildi (2026-12-02), uygulanıyor (3 Aralık 2026): `Coords` türü ve başarım tabanı (GM-20),
+  çekirdeğin nesneleri `Coords` taşır (GM-21). Yön sahibin kararıdır; ayrıntılar bu ADR'nin varsayılanlarıdır. Plan: [plan/geometri.md](../../plan/geometri.md) GM-20 … GM-34.
 - **Değiştirdiği:** [ADR 0142](0142-vertex-elevation.md):
   - §1'in “kotsuz köşe `null`” kuralı;
   - §4'ün “çekirdeğin geometrisi kotsuz gelir, işleyici kotu sonradan verir” düzeni (`carry_elevations`);
@@ -98,7 +98,8 @@ da sütunun) boyutu sayar. Eksik Z, Z'li geometride ayrıca işaretlenen ve onar
 - **Düzlem algoritmaları `xy()`'yi kopyasız okur.** 826 açık işlevin imzası değişmez; `Vec2` düzlemin hesap türü
   olarak kalır (ADR 9406). Z'li iş `Vec3` ve `Coords` üstünden yapılır.
 - **Türler:**
-  - Nokta, çizgi, çoklu çizgi, alan, halka ve parçalar `Coords` taşır.
+  - Çoklu çizgi, alan, halka ve parçalar `Coords` taşır. Nokta ve çizgi aynı anlamı kendi alanlarında taşır: nokta
+    `p` ve `z`, çizgi `a`, `b`, `za`, `zb` (sonradan verilen karar 4).
   - Ölçünün `za`/`zb`'si iki köşenin Z'sidir.
   - Spline ve NURBS'ün denetim noktaları ve uydurma noktaları `Coords`'tur.
   - Daire, yay, elips, yazı, blok yerleştirme, tarama, tablo, resim ve öncü tek bir düzlem Z'si taşır
@@ -200,9 +201,10 @@ Kanallar hesap yazmaz. Doğrulama, yetki, önizleme ve sonuç arayüzle aynıdı
 - Sözleşme ve SDK kırılır; geçiş penceresinde eski girdi okunur.
 - M değerleri (ADR 0224) bu kararın dışındadır. Aynı yolla `Coords`'a girmesi ayrı bir karardır.
 
-## Sonradan verilen kararlar (2 Aralık 2026)
+## Sonradan verilen kararlar
 
-Sahip üç soruyu bana bıraktı: “Sen karar ver ve devam et bitene kadar da durma”.
+Sahip soruları bana bıraktı (2 Aralık 2026): “Sen karar ver ve devam et bitene kadar da durma”. 1–3 o gün, 4–6
+uygulamada (3 Aralık 2026) verildi.
 
 1. **Koordinatın üçüncü ekseni “Z”dir.** Bu kural koordinatı gösteren ve alan her yerde geçerlidir: Koordinat oku,
    tutamaç etiketi, köşe tablosu, koordinat girişi, Öznitelikler'in koordinat ve Z satırları (“Z (başlangıç)”, “Z
@@ -212,6 +214,15 @@ Sahip üç soruyu bana bıraktı: “Sen karar ver ve devam et bitene kadar da d
    istek XYZ'dir. Bir modül M'yi motorda isterse aynı yolla ayrı bir sütun olarak gelir.
 3. **Ayrı 3B ölçek komutu yok.** Ölçekle hiçbir modülde Z'yi ölçeklemez; kural tektir. Mimari'nin yapı öğelerinin Z'si
    kat kotlarından türetilir, yükseklik değişikliği katların işidir.
+4. **Nokta ve çizgi `Coords` taşımaz** (GM-21). Aynı anlamı kendi alanlarında taşırlar: nokta `p` ve `z`, çizgi `a`,
+   `b`, `za`, `zb`. Nesne XY ya da XYZ'dir; okunan eski veride bir ucun Z'si eksik olabilir. `Coords` yığında yer
+   ayırır; en çok sayıdaki iki nesne (CBS'nin nokta katmanları, çizimin çizgileri) bir ya da iki köşe için ayırma
+   yapmaz. Alanlar sözleşmeninkilerle birebirdir.
+5. **Öbür türlerin düzlem Z'si GM-27'yle gelir.** Daire, yay, elips, yazı, blok, tarama, tablo, resim ve öncünün
+   sözleşmede bugün Z alanı yoktur. Çekirdeğin `z`'si sözleşme ve `.kcad` uzantısıyla birlikte eklenir (GM-26, GM-27).
+6. **Sözleşmenin `zs`'i sınırda bir kez okunur** (`Coords::read_or_plane`). Z sayısı köşe sayısını tutmayan yol
+   XY'dir; `zs` yazıldığı yerde denetlenir. Kural tek yerdedir; biçimler, sahne sorgusu ve çizici onu çağırır.
+   Çekirdeğin JSON'u GM-26'ya kadar yalnız yerleri okur.
 
 ## Doğrulama
 

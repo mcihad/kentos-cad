@@ -91,7 +91,7 @@ pub(super) fn split(
     let at = |s: f64, t: f64| Vec2::new(m.x + u.x * s - d.x * t, m.y + u.y * s - d.y * t);
     let half = Area {
         outer: Ring {
-            pts: vec![at(-r, 0.0), at(r, 0.0), at(r, r), at(-r, r)],
+            pts: vec![at(-r, 0.0), at(r, 0.0), at(r, r), at(-r, r)].into(),
             bulges: None,
         },
         holes: Vec::new(),
@@ -113,7 +113,8 @@ mod tests {
                     Vec2::new(x1, y0),
                     Vec2::new(x1, y1),
                     Vec2::new(x0, y1),
-                ],
+                ]
+                .into(),
                 bulges: None,
             },
             holes: Vec::new(),

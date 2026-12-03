@@ -1,12 +1,11 @@
 //! Kartografik genelleştirme (docs/adr/0221): the Genelleştirme tools'
 //! smoothing, squaring, building simplification, aggregation, part removal,
-//! elimination and coverage simplification, one rule for both platforms: the
-//! desktop's tools call the functions with shapes, the web's
-//! (`model/ops/generalize.ts`) call the operations in `calls` with whole
-//! lists. The independent reference is scripts/fixtures/generalize_cases.py.
+//! elimination and coverage simplification. The tools call the functions with
+//! shapes; the operations in `calls` take whole lists. The independent
+//! reference is scripts/fixtures/generalize_cases.py.
 //!
 //! - `smooth`: Yumuşat, Chaikin's corner cutting (§2).
-//! - `orthogonal`: Dik açılandır, the iD and QGIS rule (§3).
+//! - `orthogonal`: Dik açılandır (§3).
 //! - `building`: Bina sadeleştir, Ruas's short edges (§4).
 //! - `aggregate`: Alanları kümele, the closing's bridges (§5).
 //! - `parts`: Küçük parçaları ayıkla (§6).
@@ -159,7 +158,7 @@ pub fn polygon_of(parts: &[(Track, Vec<Track>)]) -> Option<Elevations> {
     let ((outer, holes), rest) = parts.split_first()?;
     let bulged = |t: &Track| t.bulges.iter().any(|&b| b != 0.0).then(|| t.bulges.clone());
     let ring = |t: &Track| Ring {
-        pts: t.pts.clone(),
+        pts: t.pts.clone().into(),
         bulges: bulged(t),
     };
     let mut zs: Zs = vec![outer.zs.clone()];
@@ -169,14 +168,14 @@ pub fn polygon_of(parts: &[(Track, Vec<Track>)]) -> Option<Elevations> {
         zs.push(o.zs.clone());
         zs.extend(hs.iter().map(|h| h.zs.clone()));
         others.push(Part {
-            pts: o.pts.clone(),
+            pts: o.pts.clone().into(),
             bulges: bulged(o),
             holes: (!hs.is_empty()).then(|| hs.iter().map(ring).collect()),
         });
     }
     Some(Elevations {
         shape: Shape::Polygon {
-            pts: outer.pts.clone(),
+            pts: outer.pts.clone().into(),
             bulges: bulged(outer),
             holes: (!holes.is_empty()).then(|| holes.iter().map(ring).collect()),
             parts: (!others.is_empty()).then_some(others),

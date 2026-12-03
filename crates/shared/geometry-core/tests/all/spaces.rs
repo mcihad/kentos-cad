@@ -20,7 +20,7 @@ fn pt(v: &Value) -> Vec2 {
 
 /// The ring's vertices without collinear ones, sorted.
 fn plain(r: &Ring) -> Vec<Vec2> {
-    let mut out = r.pts.clone();
+    let mut out = r.pts.to_vec();
     loop {
         let n = out.len();
         if n <= 3 {
@@ -141,7 +141,7 @@ fn a_void_is_crossed_inside_its_parts() {
         shapes
             .into_iter()
             .map(|s| match s {
-                Shape::Line { a, b } => (a, b),
+                Shape::Line { a, b, .. } => (a, b),
                 other => panic!("a line, not {other:?}"),
             })
             .collect()

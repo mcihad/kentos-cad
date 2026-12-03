@@ -403,7 +403,8 @@ fn typed_and_shapes(sizes: &[usize], runs: usize, warm: usize) -> Vec<(String, S
                         Vec2::new(x + s, y),
                         Vec2::new(x + s, y + s),
                         Vec2::new(x, y + s),
-                    ],
+                    ]
+                    .into(),
                     bulges: None,
                     holes: None,
                     parts: None,

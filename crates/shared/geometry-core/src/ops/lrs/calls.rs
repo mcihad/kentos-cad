@@ -142,7 +142,7 @@ crate::json_struct!(Located {
 /// vertices part after part, an arc's ends and middle.
 fn line_points(s: &Shape) -> Option<Vec<Vec2>> {
     Some(match s {
-        Shape::Line { a, b } => vec![*a, *b],
+        Shape::Line { a, b, .. } => vec![*a, *b],
         Shape::Polyline { pts, parts, .. } => pts
             .iter()
             .copied()

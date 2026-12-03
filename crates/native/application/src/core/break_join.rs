@@ -268,15 +268,15 @@ fn check_break(doc: &Document, input: &EntitiesBreak) -> Result<Checked, Stop> {
             "first",
         )),
         Cut::Pieces(pieces) => {
-            // A polyline's (or an area's) pieces stay polylines, two-vertex ones too, as AutoCAD's BREAK
-            // leaves them: their widths go with them (docs/adr/0296).
+            // A polyline's (or an area's) pieces stay polylines, two-vertex ones too: their widths go with them
+            // (docs/adr/0296).
             let path = matches!(e, Entity::Polyline(_) | Entity::Polygon(_));
             let shapes: Vec<_> = pieces
                 .into_iter()
                 .map(|p| match p.shape {
-                    kentos_geometry_core::entity::Shape::Line { a, b } if path => {
+                    kentos_geometry_core::entity::Shape::Line { a, b, .. } if path => {
                         kentos_geometry_core::entity::Shape::Polyline {
-                            pts: vec![a, b],
+                            pts: vec![a, b].into(),
                             bulges: None,
                             holes: None,
                             parts: None,
@@ -561,8 +561,8 @@ fn check_join(
         Json::Num(n) if *n >= 0.0 && n.fract() == 0.0 => Some(Slot(*n as u32)),
         _ => None,
     };
-    // Each chain is its first object (or the seed), joined, in its simplest kind (AutoCAD's JOIN): its slot,
-    // persistent id and all it carried; the others go, their differing attributes said (docs/adr/0296).
+    // Each chain is its first object (or the seed), joined, in its simplest kind: its slot, persistent id and all
+    // it carried; the others go, their differing attributes said (docs/adr/0296).
     let mut changes = Vec::new();
     let mut ties = Ties::default();
     let mut joined: Vec<Slot> = Vec::new();

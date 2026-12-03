@@ -127,13 +127,16 @@ fn band(pts: &[Vec2], bulges: Option<&[f64]>, closed: bool, left: f64, right: f6
     let (outer, holes) = wall_geom::body(pts, bulges, &spec).ok()?;
     Some(Area {
         outer: Ring {
-            pts: outer,
+            pts: outer.into(),
             bulges: None,
         },
         holes: holes
             .unwrap_or_default()
             .into_iter()
-            .map(|pts| Ring { pts, bulges: None })
+            .map(|pts| Ring {
+                pts: pts.into(),
+                bulges: None,
+            })
             .collect(),
     })
 }

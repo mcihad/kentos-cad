@@ -15,6 +15,7 @@ use kentos_contracts::{
 use kentos_geometry_core::Vec2 as CoreVec2;
 use kentos_geometry_core::api::json::{FromJson, Json};
 use kentos_geometry_core::block::{Attribute, Blocks, Definition};
+use kentos_geometry_core::coords::Coords;
 use kentos_geometry_core::entity::{
     Attrs, Entity as CoreEntity, HatchPattern as CorePattern, Part, PointPart as CorePoint, Shape,
 };
@@ -487,7 +488,7 @@ fn points_back(pts: &[CoreVec2]) -> Vec<Vec2> {
 
 fn ring(r: &RingGeometry) -> Ring {
     Ring {
-        pts: points(&r.pts),
+        pts: Coords::read_or_plane(points(&r.pts), r.zs.as_deref()),
         bulges: r.bulges.clone(),
     }
 }
@@ -548,7 +549,7 @@ fn contract_pattern(p: &CorePattern) -> HatchPattern {
 pub(crate) fn shape(e: &Entity) -> Shape {
     let path = |p: &PathEntity| {
         (
-            points(&p.pts),
+            Coords::read_or_plane(points(&p.pts), p.zs.as_deref()),
             p.bulges.clone(),
             p.holes.as_ref().map(|hs| hs.iter().map(ring).collect()),
         )
@@ -570,6 +571,8 @@ pub(crate) fn shape(e: &Entity) -> Shape {
         Entity::Line(l) => Shape::Line {
             a: core(l.a),
             b: core(l.b),
+            za: l.za,
+            zb: l.zb,
         },
         Entity::Polyline(p) => {
             let (pts, bulges, holes) = path(p);
@@ -581,7 +584,7 @@ pub(crate) fn shape(e: &Entity) -> Shape {
                 parts: p.parts.as_ref().map(|ps| {
                     ps.iter()
                         .map(|part| Part {
-                            pts: points(&part.pts),
+                            pts: Coords::read_or_plane(points(&part.pts), part.zs.as_deref()),
                             bulges: part.bulges.clone(),
                             holes: None,
                         })
@@ -601,7 +604,7 @@ pub(crate) fn shape(e: &Entity) -> Shape {
                 parts: p.parts.as_ref().map(|ps| {
                     ps.iter()
                         .map(|part| Part {
-                            pts: points(&part.pts),
+                            pts: Coords::read_or_plane(points(&part.pts), part.zs.as_deref()),
                             bulges: part.bulges.clone(),
                             holes: part.holes.as_ref().map(|hs| hs.iter().map(ring).collect()),
                         })
@@ -646,17 +649,17 @@ pub(crate) fn shape(e: &Entity) -> Shape {
             t1: e.t1,
         },
         Entity::Spline(s) => Shape::Spline {
-            pts: points(&s.pts),
+            pts: Coords::plane(points(&s.pts)),
             closed: s.closed,
         },
         Entity::Nurbs(n) => Shape::Nurbs {
             degree: n.degree as usize,
-            ctrl: points(&n.ctrl),
+            ctrl: Coords::plane(points(&n.ctrl)),
             knots: n.knots.clone(),
             weights: n.weights.clone(),
             closed: n.closed,
             periodic: n.periodic,
-            fit: n.fit.as_deref().map(points),
+            fit: n.fit.as_deref().map(|f| Coords::plane(points(f))),
             fit_tolerance: n.fit_tolerance,
             tangents: n.tangents.map(|[a, b]| [a.map(core), b.map(core)]),
         },
@@ -864,7 +867,7 @@ fn entity(s: &Shape) -> Option<Entity> {
                     .collect()
             }),
         }),
-        Shape::Line { a, b } => Entity::Line(LineEntity {
+        Shape::Line { a, b, .. } => Entity::Line(LineEntity {
             ma: None,
             mb: None,
             base,

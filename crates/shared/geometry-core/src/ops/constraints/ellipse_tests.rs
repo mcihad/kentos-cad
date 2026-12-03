@@ -216,6 +216,8 @@ fn symmetry_of_two_elliptical_arc_ends_fits_dual_capacity() {
         Shape::Line {
             a: Vec2::new(0., -5.),
             b: Vec2::new(0., 5.),
+            za: None,
+            zb: None,
         },
     ];
     let constraints = [c(Rule::Symmetric {
@@ -240,7 +242,7 @@ fn symmetry_of_two_elliptical_arc_ends_fits_dual_capacity() {
         panic!()
     };
     let (p, q) = (at(&out.shapes[0], a), at(&out.shapes[1], b));
-    let Shape::Line { a, b } = out.shapes[2] else {
+    let Shape::Line { a, b, .. } = out.shapes[2] else {
         panic!()
     };
     let midpoint = Vec2::new((p.x + q.x) / 2., (p.y + q.y) / 2.);

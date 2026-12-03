@@ -326,8 +326,8 @@ fn area_problems(a: &Area, out: &mut Vec<Problem>) {
 /// A path's vertices as written.
 fn path_points(s: &Shape) -> Vec<Vec2> {
     match s {
-        Shape::Polyline { pts, .. } => pts.clone(),
-        Shape::Line { a, b } => vec![*a, *b],
+        Shape::Polyline { pts, .. } => pts.to_vec(),
+        Shape::Line { a, b, .. } => vec![*a, *b],
         _ => {
             let edges = entity_edges(s);
             edges

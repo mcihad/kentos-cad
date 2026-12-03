@@ -1,7 +1,7 @@
-//! Küçük parçaları ayıkla (docs/adr/0221 §6): ArcGIS's Eliminate Polygon
-//! Part. A part or a hole smaller than the least area, or than the share of
-//! the object's outer rings' area, goes; an object whose parts are all small
-//! keeps its largest. What stays is unchanged, elevations too.
+//! Küçük parçaları ayıkla (docs/adr/0221 §6): a part or a hole smaller than
+//! the least area, or than the share of the object's outer rings' area, goes;
+//! an object whose parts are all small keeps its largest. What stays is
+//! unchanged, elevations too.
 
 use super::Track;
 use crate::geom::arrangement::Ring;
@@ -29,7 +29,7 @@ pub struct Kept {
 /// A ring's area, unsigned (its arcs exact).
 pub fn track_area(t: &Track) -> f64 {
     ring_area(&Ring {
-        pts: t.pts.clone(),
+        pts: t.pts.clone().into(),
         bulges: t.bulges.iter().any(|&b| b != 0.0).then(|| t.bulges.clone()),
     })
     .abs()

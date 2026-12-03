@@ -26,12 +26,12 @@ pub fn orient_ring(r: &Ring, ccw: bool) -> Ring {
     let rev = reverse_bulge_path(&r.pts, r.bulges.as_deref(), true);
     if has_bulges(rev.bulges.as_deref()) {
         Ring {
-            pts: rev.pts,
+            pts: rev.pts.into(),
             bulges: rev.bulges,
         }
     } else {
         Ring {
-            pts: rev.pts,
+            pts: rev.pts.into(),
             bulges: None,
         }
     }

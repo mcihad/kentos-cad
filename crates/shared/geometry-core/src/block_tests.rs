@@ -118,7 +118,7 @@ fn insert(block: &str, p: (f64, f64), scale: f64, rotation: f64, mirror: bool) -
 fn corners(s: &Shape) -> Vec<(f64, f64)> {
     match s {
         Shape::Polygon { pts, .. } => pts.iter().map(|q| (q.x, q.y)).collect(),
-        Shape::Line { a, b } => vec![(a.x, a.y), (b.x, b.y)],
+        Shape::Line { a, b, .. } => vec![(a.x, a.y), (b.x, b.y)],
         Shape::Point { p, .. } => vec![(p.x, p.y)],
         other => panic!("{other:?}"),
     }

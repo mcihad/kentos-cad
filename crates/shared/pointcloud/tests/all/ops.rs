@@ -181,7 +181,8 @@ fn shapes(o: &Json) -> (Area, Area, Area) {
             Vec2::new(x0 + r[2], y0 + r[1]),
             Vec2::new(x0 + r[2], y0 + r[3]),
             Vec2::new(x0 + r[0], y0 + r[3]),
-        ],
+        ]
+        .into(),
         bulges: None,
     };
     let r = nums(&sh["rect"]);
@@ -197,7 +198,8 @@ fn shapes(o: &Json) -> (Area, Area, Area) {
                 pts: vec![
                     Vec2::new(x0 + d[0] + d[2], y0 + d[1]),
                     Vec2::new(x0 + d[0] - d[2], y0 + d[1]),
-                ],
+                ]
+                .into(),
                 bulges: Some(vec![1.0, 1.0]),
             },
             holes: vec![],

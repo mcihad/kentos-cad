@@ -133,7 +133,10 @@ pub fn sun_at(place: &Place, day: u32, hours: f64) -> (Sun, [f64; 3]) {
 
 fn area(pts: Vec<P>) -> Area {
     Area {
-        outer: Ring { pts, bulges: None },
+        outer: Ring {
+            pts: pts.into(),
+            bulges: None,
+        },
         holes: Vec::new(),
     }
 }
@@ -270,7 +273,7 @@ fn covered(model: &crate::sections::Model, ground: Vec<Area>) -> Vec<Area> {
                 })
             })
         })
-        .map(|h| area(h.pts.clone()))
+        .map(|h| area(h.pts.clone().into_xy()))
         .collect();
     if filled.is_empty() {
         return ground;

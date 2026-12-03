@@ -1125,7 +1125,15 @@ impl Store {
                     }
                     // The wall it removes: its two faces across, dashed (iptal).
                     for (a, z) in [(place[0], place[2]), (place[1], place[3])] {
-                        pieces.push(renovation_piece(Shape::Line { a, b: z }, Some("dashed")));
+                        pieces.push(renovation_piece(
+                            Shape::Line {
+                                a,
+                                b: z,
+                                za: None,
+                                zb: None,
+                            },
+                            Some("dashed"),
+                        ));
                     }
                 }
                 self.expanded_of(pieces, b)
@@ -1858,15 +1866,15 @@ fn space_fill(a: &crate::geom::arrangement::Area) -> Shape {
             .is_some_and(|b| b.iter().any(|x| *x != 0.0))
     });
     Shape::Hatch {
-        ring: a.outer.pts.clone(),
-        holes: (!a.holes.is_empty()).then(|| a.holes.iter().map(|h| h.pts.clone()).collect()),
+        ring: a.outer.pts.to_vec(),
+        holes: (!a.holes.is_empty()).then(|| a.holes.iter().map(|h| h.pts.to_vec()).collect()),
         pattern: Box::new(crate::entity::HatchPattern::user("solid", 0.0, 1.0)),
         assoc: None,
         boundary: curved.then(|| {
             std::iter::once(&a.outer)
                 .chain(&a.holes)
                 .map(|r| crate::entity::HatchLoop {
-                    pts: r.pts.clone(),
+                    pts: r.pts.to_vec(),
                     bulges: r.bulges.clone(),
                     curves: None,
                 })

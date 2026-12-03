@@ -123,7 +123,7 @@ fn go(
             p.holes
                 .iter()
                 .map(|h| Ring {
-                    pts: ring(h),
+                    pts: ring(h).into(),
                     bulges: None,
                 })
                 .collect()
@@ -133,13 +133,13 @@ fn go(
     let rest: Vec<Part> = found[1..]
         .iter()
         .map(|p| Part {
-            pts: ring(&p.outer),
+            pts: ring(&p.outer).into(),
             bulges: None,
             holes: holes(p),
         })
         .collect();
     let shape = Shape::Polygon {
-        pts: ring(&first.outer),
+        pts: ring(&first.outer).into(),
         bulges: None,
         holes: holes(first),
         parts: (!rest.is_empty()).then_some(rest),

@@ -176,13 +176,13 @@ fn part_areas(part: &ScopePart) -> Vec<Area> {
         let pts: Vec<_> = r.pts.iter().copied().map(point).collect();
         if (bulge_ring_area(&pts, r.bulges.as_deref()) > 0.0) == ccw {
             Ring {
-                pts,
+                pts: pts.into(),
                 bulges: r.bulges.clone(),
             }
         } else {
             let back = reverse_bulge_path(&pts, r.bulges.as_deref(), true);
             Ring {
-                pts: back.pts,
+                pts: back.pts.into(),
                 bulges: back.bulges,
             }
         }
@@ -240,7 +240,7 @@ fn text_inside(
     };
     let block = Area {
         outer: Ring {
-            pts: ring,
+            pts: ring.into(),
             bulges: None,
         },
         holes: Vec::new(),

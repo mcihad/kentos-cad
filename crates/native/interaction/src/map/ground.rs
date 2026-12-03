@@ -167,7 +167,8 @@ mod tests {
                 Vec2::new(o.x + side, o.y),
                 Vec2::new(o.x + side, o.y + side),
                 Vec2::new(o.x, o.y + side),
-            ],
+            ]
+            .into(),
             bulges: None,
         }
     }

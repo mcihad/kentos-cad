@@ -119,7 +119,10 @@ fn transform_holes(holes: &Option<Vec<Ring>>, m: &Affine) -> Option<Vec<Ring>> {
         hs.iter()
             .map(|h| {
                 let (pts, bulges) = transform_ring(&h.pts, &h.bulges, m);
-                Ring { pts, bulges }
+                Ring {
+                    pts: pts.into(),
+                    bulges,
+                }
             })
             .collect()
     })
@@ -155,9 +158,11 @@ pub fn transform_shape_in(shape: &Shape, m: &Affine, policy: TextPolicy, font: F
                     .collect()
             }),
         },
-        Shape::Line { a, b } => Shape::Line {
+        Shape::Line { a, b, .. } => Shape::Line {
             a: apply(m, *a),
             b: apply(m, *b),
+            za: None,
+            zb: None,
         },
         Shape::Polyline {
             pts,
@@ -175,7 +180,7 @@ pub fn transform_shape_in(shape: &Shape, m: &Affine, policy: TextPolicy, font: F
                     .map(|p| {
                         let (pts, bulges) = transform_ring(&p.pts, &p.bulges, m);
                         Part {
-                            pts,
+                            pts: pts.into(),
                             bulges,
                             holes: None,
                         }
@@ -183,7 +188,7 @@ pub fn transform_shape_in(shape: &Shape, m: &Affine, policy: TextPolicy, font: F
                     .collect()
             });
             Shape::Polyline {
-                pts,
+                pts: pts.into(),
                 bulges,
                 holes: holes.clone(),
                 parts,
@@ -209,7 +214,7 @@ pub fn transform_shape_in(shape: &Shape, m: &Affine, policy: TextPolicy, font: F
                     .map(|p| {
                         let (pts, bulges) = transform_ring(&p.pts, &p.bulges, m);
                         Part {
-                            pts,
+                            pts: pts.into(),
                             bulges,
                             holes: transform_holes(&p.holes, m),
                         }
@@ -217,7 +222,7 @@ pub fn transform_shape_in(shape: &Shape, m: &Affine, policy: TextPolicy, font: F
                     .collect()
             });
             Shape::Polygon {
-                pts,
+                pts: pts.into(),
                 bulges,
                 holes,
                 parts,
@@ -681,7 +686,7 @@ pub fn transform_shape_in(shape: &Shape, m: &Affine, policy: TextPolicy, font: F
                     crate::geom::bulge::reverse_bulge_path(&pts, bulges.as_deref(), wall.closed);
                 (r.pts, r.bulges)
             } else {
-                (pts, bulges)
+                (pts.into_xy(), bulges)
             };
             Shape::Wall {
                 pts,

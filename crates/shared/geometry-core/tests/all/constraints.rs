@@ -40,6 +40,8 @@ fn shape(v: &Value) -> Shape {
         "line" => Shape::Line {
             a: pt(&v[0]),
             b: pt(&v[1]),
+            za: None,
+            zb: None,
         },
         "circle" => Shape::Circle {
             c: pt(&v[0]),
@@ -85,7 +87,7 @@ fn shape_json(s: &Shape) -> Value {
     let p = |v: &Vec2| json!([v.x, v.y]);
     match s {
         Shape::Point { p: q, .. } => json!({ "point": p(q) }),
-        Shape::Line { a, b } => json!({ "line": [p(a), p(b)] }),
+        Shape::Line { a, b, .. } => json!({ "line": [p(a), p(b)] }),
         Shape::Circle { c, r } => json!({ "circle": [p(c), r] }),
         Shape::Arc { c, r, a0, a1 } => json!({ "arc": [p(c), r, a0, a1] }),
         Shape::Polygon { pts, .. } => {

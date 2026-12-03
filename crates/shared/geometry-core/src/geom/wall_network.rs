@@ -79,7 +79,7 @@ pub fn build(rings: &[Ring]) -> Result<Option<Network>, Problem> {
         .iter()
         .map(|r| Source {
             edges: ring_edges(r),
-            points: Some(r.pts.clone()),
+            points: Some(r.pts.to_vec()),
             cut: None,
         })
         .collect();
@@ -325,7 +325,8 @@ mod tests {
                 Vec2::new(x + w, y),
                 Vec2::new(x + w, y + h),
                 Vec2::new(x, y + h),
-            ],
+            ]
+            .into(),
             bulges: None,
         }
     }
@@ -358,7 +359,7 @@ mod tests {
     #[test]
     fn circle_inside_a_hole_remains_one_exact_closed_arc_wall() {
         let a = Ring {
-            pts: vec![Vec2::new(3., 0.), Vec2::new(-3., 0.)],
+            pts: vec![Vec2::new(3., 0.), Vec2::new(-3., 0.)].into(),
             bulges: Some(vec![-1., -1.]),
         };
         let b = Ring {

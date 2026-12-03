@@ -69,7 +69,7 @@ pub fn reshape(e: &Shape, sketch: &[Vec2]) -> Result<Shape, ReshapeRefusal> {
     }
     match e {
         Shape::Polygon { .. } => reshape_area(e, sketch),
-        Shape::Line { a, b } => reshape_path(&[*a, *b], &[0.0, 0.0], sketch),
+        Shape::Line { a, b, .. } => reshape_path(&[*a, *b], &[0.0, 0.0], sketch),
         Shape::Polyline { .. } if crate::entity::is_multi_part(e) => Err(ReshapeRefusal::MultiPart),
         // A closed polyline is reshaped as an area's ring and stays a closed line (docs/adr/0258 §1).
         Shape::Polyline {
@@ -134,7 +134,7 @@ fn line_source(pts: &[Vec2]) -> Source {
 fn ring_source(r: &Ring) -> Source {
     Source {
         edges: ring_edges(r),
-        points: Some(r.pts.clone()),
+        points: Some(r.pts.to_vec()),
         cut: None,
     }
 }
@@ -427,7 +427,7 @@ fn reshape_path(pts: &[Vec2], b: &[f64], sketch: &[Vec2]) -> Result<Shape, Resha
         return Err(ReshapeRefusal::NoCrossing);
     }
     Ok(Shape::Polyline {
-        pts: clean.pts,
+        pts: clean.pts.into(),
         bulges: clean.bulges,
         holes: None,
         parts: None,

@@ -706,12 +706,17 @@ fn rotated(v: Vec2, deg: f64) -> Vec2 {
 }
 
 fn line(a: Vec2, b: Vec2) -> Shape {
-    Shape::Line { a, b }
+    Shape::Line {
+        a,
+        b,
+        za: None,
+        zb: None,
+    }
 }
 
 fn closed_ring(pts: Vec<Vec2>) -> Shape {
     Shape::Polyline {
-        pts,
+        pts: pts.into(),
         bulges: None,
         holes: None,
         parts: None,
@@ -802,8 +807,8 @@ impl Part {
         }
     }
 
-    /// Whether a drawing at `view` shows it (docs/adr/8010, ADV-15), as a Revit door's subcategories show by the
-    /// view's detail level: the detail is the walls' (`wall::View`), from the sheet's scale or the view's own.
+    /// Whether a drawing at `view` shows it (docs/adr/8010, ADV-15), by the view's detail level: the detail is the
+    /// walls' (`wall::View`), from the sheet's scale or the view's own.
     /// - schematic beyond 1:[`SWING_UP_TO`] (1:200): the leaves and a window's glass in the wall's hole;
     /// - schematic (1:100): and a door's swing and a window's faces;
     /// - standard (1:50) and detailed (1:20): every part, the frame's sides, the mullions, the sill, the threshold, a
@@ -1656,7 +1661,7 @@ fn arc_pocket_leaves(p: &Parts, spec: &Spec, c: Vec2, t: f64) -> Vec<Shape> {
     let band = |a: f64, z: f64| {
         let q = kentos_num::tan((z - a) / 4.0);
         Shape::Polyline {
-            pts: vec![at(r1, a), at(r1, z), at(r2, z), at(r2, a)],
+            pts: vec![at(r1, a), at(r1, z), at(r2, z), at(r2, a)].into(),
             bulges: Some(vec![q, 0.0, -q, 0.0]),
             holes: None,
             parts: None,

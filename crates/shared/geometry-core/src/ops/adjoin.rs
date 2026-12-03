@@ -257,14 +257,14 @@ fn with_corners(path: &Path, extra: &[Vec2]) -> (Path, usize) {
 /// without bulges stays without when its new edges are straight.
 fn ring_with(ring: &Ring, extra: &[Vec2]) -> (Ring, usize) {
     let path = Path {
-        pts: ring.pts.clone(),
+        pts: ring.pts.to_vec(),
         bulges: padded(&ring.bulges, ring.pts.len()),
         closed: true,
     };
     let (path, added) = with_corners(&path, extra);
     let straight = ring.bulges.is_none() && path.bulges.iter().all(|&b| b == 0.0);
     let ring = Ring {
-        pts: path.pts,
+        pts: path.pts.into(),
         bulges: (!straight).then_some(path.bulges),
     };
     (ring, added)
@@ -379,7 +379,8 @@ mod tests {
                     Vec2::new(x + w, y),
                     Vec2::new(x + w, y + w),
                     Vec2::new(x, y + w),
-                ],
+                ]
+                .into(),
                 bulges: None,
             },
             holes: Vec::new(),
@@ -391,6 +392,8 @@ mod tests {
         let line = Entity::new(Shape::Line {
             a: Vec2::new(0.0, 0.0),
             b: Vec2::new(5.0, 0.0),
+            za: None,
+            zb: None,
         });
         let circle = Entity::new(Shape::Circle {
             c: Vec2::new(10.0, 5.0),
@@ -448,7 +451,7 @@ mod tests {
         };
         let joined = junctions(&[square(0.0, 0.0, 10.0)], &[right, above], false);
         assert_eq!(
-            joined.areas[0].outer.pts,
+            joined.areas[0].outer.pts.xy(),
             [
                 Vec2::new(0.0, 0.0),
                 Vec2::new(10.0, 0.0),
@@ -466,8 +469,8 @@ mod tests {
             panic!("one edited polygon: {:?}", joined.edited);
         };
         assert_eq!(
-            pts,
-            &[
+            pts.xy(),
+            [
                 Vec2::new(10.0, -5.0),
                 Vec2::new(20.0, -5.0),
                 Vec2::new(20.0, 4.0),
@@ -483,7 +486,7 @@ mod tests {
         // (10, 10) round to (0, 10) (bulge 1); the new area's corner (5, 15)
         // lies half way along it.
         let half = neighbour(Shape::Polygon {
-            pts: vec![Vec2::new(0.0, 10.0), Vec2::new(10.0, 10.0)],
+            pts: vec![Vec2::new(0.0, 10.0), Vec2::new(10.0, 10.0)].into(),
             bulges: Some(vec![0.0, 1.0]),
             holes: None,
             parts: None,
@@ -495,7 +498,8 @@ mod tests {
                     Vec2::new(4.0, 20.0),
                     Vec2::new(5.0, 15.0),
                     Vec2::new(6.0, 20.0),
-                ],
+                ]
+                .into(),
                 bulges: None,
             },
             holes: Vec::new(),

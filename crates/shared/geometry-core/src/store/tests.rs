@@ -213,6 +213,8 @@ fn typed_puts_and_layers_are_the_json_ones() {
         let shape = Shape::Line {
             a: crate::Vec2::new(x, 0.0),
             b: crate::Vec2::new(x, 10.0),
+            za: None,
+            zb: None,
         };
         (x, layer, false, shape)
     }));

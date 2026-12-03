@@ -147,7 +147,12 @@ fn piece(shape: Shape) -> Piece {
 }
 
 fn line(a: Vec2, b: Vec2) -> Piece {
-    piece(Shape::Line { a, b })
+    piece(Shape::Line {
+        a,
+        b,
+        za: None,
+        zb: None,
+    })
 }
 
 fn words(p: Vec2, text: &str, h: f64) -> Piece {
@@ -219,7 +224,8 @@ fn bubble(out: &mut Vec<Piece>, c: Vec2, spec: &Spec, scale: f64, u: Option<Vec2
                 Vec2::new(c.x + 1.7 * r * u.x, c.y + 1.7 * r * u.y),
                 at(a + 60.0 * DEG),
                 at(a - 60.0 * DEG),
-            ],
+            ]
+            .into(),
             bulges: None,
             holes: None,
             parts: None,

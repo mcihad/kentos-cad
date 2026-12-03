@@ -918,7 +918,7 @@ mod tests {
         ]];
         let areas = vec![Area {
             outer: kentos_geometry_core::geom::arrangement::Ring {
-                pts: rings[0].clone(),
+                pts: rings[0].clone().into(),
                 bulges: None,
             },
             holes: Vec::new(),
@@ -968,7 +968,7 @@ mod tests {
             V::new(0.0, 4.0),
         ];
         let mut r = square(0.0, 0.0, 1.0, 1.0);
-        r.areas[0].outer.pts = pts.clone();
+        r.areas[0].outer.pts = pts.clone().into();
         r.rings = vec![pts];
         let (_, inner) = r.corners();
         assert_eq!(inner.len(), 1);

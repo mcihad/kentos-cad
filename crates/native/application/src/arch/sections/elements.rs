@@ -571,7 +571,7 @@ pub(super) fn slab(
             let (pts, b) = ring(x);
             Ring {
                 bulges: b.iter().any(|v| *v != 0.0).then_some(b),
-                pts,
+                pts: pts.into(),
             }
         };
         Area {
@@ -606,7 +606,7 @@ pub(super) fn slab(
                 m.slab_cuts.push(SlabCut {
                     owner: owner.clone(),
                     source: uid.clone(),
-                    ring: pts,
+                    ring: pts.into_xy(),
                     bulges: a.outer.bulges.clone().unwrap_or_else(|| vec![0.0; n]),
                 });
             }
@@ -622,7 +622,7 @@ pub(super) fn slab(
                 .map(|r| {
                     let n = r.pts.len();
                     (
-                        r.pts.clone(),
+                        r.pts.to_vec(),
                         r.bulges.clone().unwrap_or_else(|| vec![0.0; n]),
                     )
                 })

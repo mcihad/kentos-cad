@@ -215,7 +215,15 @@ pub fn wall_faces(walls: &[WallIn<'_>]) -> Vec<(Shape, f64)> {
         }
         for (a, b) in &d.caps {
             // An end is no wall's face: what runs along it stays.
-            out.push((Shape::Line { a: *a, b: *b }, 0.0));
+            out.push((
+                Shape::Line {
+                    a: *a,
+                    b: *b,
+                    za: None,
+                    zb: None,
+                },
+                0.0,
+            ));
         }
     }
     out
@@ -302,7 +310,7 @@ pub(crate) fn moved_ring(r: &Ring, reach: &[f64]) -> Ring {
     }
     let curved = bulges.iter().any(|b| *b != 0.0);
     Ring {
-        pts,
+        pts: pts.into(),
         bulges: curved.then_some(bulges),
     }
 }
@@ -458,6 +466,8 @@ pub fn void_cross(parts: &[Area]) -> Vec<Shape> {
                     out.push(Shape::Line {
                         a: Vec2::new(a.x + (b.x - a.x) * t0, a.y + (b.y - a.y) * t0),
                         b: Vec2::new(a.x + (b.x - a.x) * t1, a.y + (b.y - a.y) * t1),
+                        za: None,
+                        zb: None,
                     });
                 }
             }

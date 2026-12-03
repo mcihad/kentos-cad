@@ -133,7 +133,7 @@ fn paths(shape: &Shape) -> Option<Vec<(Vec<Run>, Rule)>> {
         (runs(pts, bulges, true), rule)
     };
     match shape {
-        Shape::Line { a, b } => Some(vec![(runs(&[*a, *b], None, false), Rule::Open)]),
+        Shape::Line { a, b, .. } => Some(vec![(runs(&[*a, *b], None, false), Rule::Open)]),
         // A closed polyline is a ring, its closing edge measured too, placed as an area's outer ring.
         Shape::Polyline {
             pts,

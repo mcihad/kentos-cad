@@ -69,7 +69,7 @@ impl Foot {
     pub fn area(&self) -> Area {
         Area {
             outer: Ring {
-                pts: self.ring.clone(),
+                pts: self.ring.clone().into(),
                 bulges: None,
             },
             holes: Vec::new(),
@@ -283,7 +283,7 @@ fn cut_body(body: &Body, feet: &[&Foot]) -> Option<Vec<Body>> {
     }
     let area = Area {
         outer: Ring {
-            pts: body.0.clone(),
+            pts: body.0.clone().into(),
             bulges: None,
         },
         holes: body
@@ -291,7 +291,7 @@ fn cut_body(body: &Body, feet: &[&Foot]) -> Option<Vec<Body>> {
             .iter()
             .flatten()
             .map(|h| Ring {
-                pts: h.clone(),
+                pts: h.clone().into(),
                 bulges: None,
             })
             .collect(),
@@ -304,8 +304,8 @@ fn cut_body(body: &Body, feet: &[&Foot]) -> Option<Vec<Body>> {
     Some(
         left.into_iter()
             .map(|a| {
-                let holes: Vec<Vec<Vec2>> = a.holes.into_iter().map(|h| h.pts).collect();
-                (a.outer.pts, (!holes.is_empty()).then_some(holes))
+                let holes: Vec<Vec<Vec2>> = a.holes.into_iter().map(|h| h.pts.into_xy()).collect();
+                (a.outer.pts.into_xy(), (!holes.is_empty()).then_some(holes))
             })
             .collect(),
     )
@@ -427,7 +427,7 @@ fn covers(foot: &Foot, body: &Body) -> bool {
         foot.area(),
         Area {
             outer: Ring {
-                pts: body.0.clone(),
+                pts: body.0.clone().into(),
                 bulges: None,
             },
             holes: body
@@ -435,7 +435,7 @@ fn covers(foot: &Foot, body: &Body) -> bool {
                 .iter()
                 .flatten()
                 .map(|h| Ring {
-                    pts: h.clone(),
+                    pts: h.clone().into(),
                     bulges: None,
                 })
                 .collect(),

@@ -419,7 +419,8 @@ fn city() -> (Input, Vec<(String, String, u32, Vec2)>) {
             Vec2::new(x0 + w, y0),
             Vec2::new(x0 + w, y0 + h),
             Vec2::new(x0, y0 + h),
-        ],
+        ]
+        .into(),
         bulges: None,
         holes: None,
         parts: None,
@@ -465,7 +466,7 @@ fn city() -> (Input, Vec<(String, String, u32, Vec2)>) {
             input.streets.push(StreetInput {
                 order: next(),
                 shape: Shape::Polyline {
-                    pts: vec![Vec2::new(gx + 10.0, y), Vec2::new(gx + 190.0, y)],
+                    pts: vec![Vec2::new(gx + 10.0, y), Vec2::new(gx + 190.0, y)].into(),
                     bulges: None,
                     holes: None,
                     parts: None,

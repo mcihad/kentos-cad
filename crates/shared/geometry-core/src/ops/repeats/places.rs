@@ -51,7 +51,7 @@ pub fn map_place(
         Place::Along { part:0,ring:0,index:0,t } if (0.0..=1.0).contains(&t))
     };
     match (replacement, target) {
-        (Shape::Line { a, b }, Shape::Line { a: c, b: d }) => {
+        (Shape::Line { a, b, .. }, Shape::Line { a: c, b: d, .. }) => {
             if !matches!(
                 place,
                 Place::Start
@@ -133,7 +133,7 @@ mod tests {
     }
     fn path() -> Shape {
         Shape::Polyline {
-            pts: vec![v(0., 0.), v(4., 0.), v(0., 4.)],
+            pts: vec![v(0., 0.), v(4., 0.), v(0., 4.)].into(),
             bulges: Some(vec![0.25, 0., 0.25]),
             widths: Some(vec![[0.1, 0.2], [0.3, 0.4], [0.5, 0.6]]),
             closed: true,
@@ -267,7 +267,8 @@ mod tests {
                 v(0., 0.),
                 v(0., 3.),
                 v(-1., 3.),
-            ],
+            ]
+            .into(),
             bulges: None,
             widths: None,
             closed: true,
@@ -284,7 +285,8 @@ mod tests {
                 v(0., 0.),
                 v(2., 0.),
                 v(0., 3.),
-            ],
+            ]
+            .into(),
             bulges: None,
             widths: None,
             closed: true,
@@ -309,10 +311,14 @@ mod tests {
         let a = Shape::Line {
             a: v(0., 0.),
             b: v(4., 0.),
+            za: None,
+            zb: None,
         };
         let b = Shape::Line {
             a: v(4., 0.),
             b: v(0., 0.),
+            za: None,
+            zb: None,
         };
         assert_eq!(mapped(&a, &b, Place::Start), PlaceMatch::At(Place::End));
         assert_eq!(mapped(&a, &b, Place::End), PlaceMatch::At(Place::Start));
@@ -324,6 +330,8 @@ mod tests {
         let tiny = Shape::Line {
             a: v(0., 0.),
             b: v(0.0000001, 0.),
+            za: None,
+            zb: None,
         };
         assert_eq!(mapped(&tiny, &tiny, Place::Start), PlaceMatch::Ambiguous);
         assert_eq!(mapped(&tiny, &tiny, mid(0)), PlaceMatch::At(mid(0)));

@@ -1,4 +1,4 @@
-//! An insert's clipping (docs/adr/0351 §1; AutoCAD's XCLIP): the insert's pieces, placed in the drawing, cut by its
+//! An insert's clipping (docs/adr/0351 §1): the insert's pieces, placed in the drawing, cut by its
 //! boundary. A filled area is cut as an area; a line, an arc, a polyline and every outline (a circle, an ellipse, a
 //! closed curve: drawn as their boundaries) as paths, cut where they cross the boundary and kept by where their pieces'
 //! middles stand; a text, a point, a hatch or an image whole or not at all, by the middle of its box. With `inverted`
@@ -24,7 +24,7 @@ pub fn placed_ring(clip: &Clipping, base: Vec2, m: &Affine) -> Vec<Vec2> {
 
 fn ring_area(ring: &[Vec2]) -> Vec<Area> {
     let polygon = Shape::Polygon {
-        pts: ring.to_vec(),
+        pts: ring.to_vec().into(),
         bulges: None,
         holes: None,
         parts: None,
@@ -108,7 +108,7 @@ pub fn clipped(pieces: Vec<Piece>, ring: &[Vec2], inverted: bool, plot_frame: bo
     if plot_frame {
         out.push(Piece {
             shape: Shape::Polyline {
-                pts: ring.to_vec(),
+                pts: ring.to_vec().into(),
                 bulges: None,
                 holes: None,
                 parts: None,
@@ -148,6 +148,8 @@ mod tests {
         Shape::Line {
             a: Vec2::new(a.0, a.1),
             b: Vec2::new(b.0, b.1),
+            za: None,
+            zb: None,
         }
     }
 
@@ -169,7 +171,7 @@ mod tests {
         let Shape::Polyline { pts, .. } = &kept[0].shape else {
             panic!("{kept:?}")
         };
-        assert_eq!(pts, &[Vec2::new(0.0, 5.0), Vec2::new(10.0, 5.0)]);
+        assert_eq!(pts.xy(), [Vec2::new(0.0, 5.0), Vec2::new(10.0, 5.0)]);
         let outside = clipped(
             vec![piece(line((-5.0, 5.0), (15.0, 5.0)))],
             &SQUARE,
@@ -179,7 +181,7 @@ mod tests {
         let Shape::Polyline { pts, parts, .. } = &outside[0].shape else {
             panic!("{outside:?}")
         };
-        assert_eq!(pts, &[Vec2::new(-5.0, 5.0), Vec2::new(0.0, 5.0)]);
+        assert_eq!(pts.xy(), [Vec2::new(-5.0, 5.0), Vec2::new(0.0, 5.0)]);
         assert_eq!(parts.as_ref().map(Vec::len), Some(1));
     }
 

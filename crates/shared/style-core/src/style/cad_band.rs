@@ -362,7 +362,7 @@ pub(super) fn compile(
         let (parts, dots) = if l.dash.as_ref().is_none_or(Vec::is_empty) {
             (
                 vec![Piece {
-                    pts: pts.clone(),
+                    pts: pts.to_vec(),
                     bulges: bulges.clone().unwrap_or_else(|| vec![0.; pts.len()]),
                     widths: widths.clone(),
                     closed: *closed,

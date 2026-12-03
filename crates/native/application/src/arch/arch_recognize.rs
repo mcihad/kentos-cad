@@ -243,7 +243,7 @@ fn read_shape(s: &Shape, role: Role, source: usize, lines: &mut read::Lines) -> 
         lines.rings.push(read::Ring { pts, role, source });
     };
     match s {
-        Shape::Line { a, b } => lines.segments.push(read::Segment {
+        Shape::Line { a, b, .. } => lines.segments.push(read::Segment {
             a: *a,
             b: *b,
             role,
@@ -257,7 +257,7 @@ fn read_shape(s: &Shape, role: Role, source: usize, lines: &mut read::Lines) -> 
             ..
         } if pts.len() >= 2 => {
             if role == Role::Column && *closed && pts.len() >= 3 {
-                ring(pts.clone(), lines);
+                ring(pts.clone().into_xy(), lines);
             } else {
                 edges(pts, bulges.as_deref(), *closed, role, source, lines);
             }
@@ -269,7 +269,7 @@ fn read_shape(s: &Shape, role: Role, source: usize, lines: &mut read::Lines) -> 
             ..
         } if pts.len() >= 3 => {
             if role == Role::Column {
-                ring(pts.clone(), lines);
+                ring(pts.clone().into_xy(), lines);
             } else {
                 edges(pts, bulges.as_deref(), true, role, source, lines);
             }
@@ -358,7 +358,7 @@ fn outline_of(s: &Shape) -> Option<Result<(V, f64), Vec<V>>> {
             bulges,
             parts: None,
             ..
-        } if straight(bulges) => Some(Err(pts.clone())),
+        } if straight(bulges) => Some(Err(pts.clone().into_xy())),
         _ => None,
     }
 }

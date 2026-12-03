@@ -238,7 +238,7 @@ pub fn reversed(s: &Shape) -> Option<Shape> {
     };
     Some(Shape::Nurbs {
         degree: r.degree,
-        ctrl: r.ctrl,
+        ctrl: r.ctrl.into(),
         knots: r.knots,
         weights: r.weights,
         closed: *closed,
@@ -264,7 +264,8 @@ mod tests {
                 Vec2::new(2.0, 4.0),
                 Vec2::new(6.0, -4.0),
                 Vec2::new(8.0, 0.0),
-            ],
+            ]
+            .into(),
             knots: vec![0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0],
             weights: None,
             closed: false,

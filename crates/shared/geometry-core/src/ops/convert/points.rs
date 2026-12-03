@@ -365,7 +365,7 @@ mod tests {
 
     fn polygon(pts: Vec<Vec2>, bulges: Option<Vec<f64>>) -> Shape {
         Shape::Polygon {
-            pts,
+            pts: pts.into(),
             bulges,
             holes: None,
             parts: None,

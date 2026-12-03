@@ -73,7 +73,7 @@ fn pieces(list: Vec<Area>) -> Vec<Area> {
 /// corner.
 fn sheet_ring(r: &Ring, outer: bool) -> ScopeRing {
     let n = r.pts.len();
-    let mut pts: Vec<Vec2> = r.pts.clone();
+    let mut pts: Vec<Vec2> = r.pts.clone().into_xy();
     let mut bulges: Vec<f64> = (0..n)
         .map(|i| {
             r.bulges

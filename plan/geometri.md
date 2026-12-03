@@ -789,12 +789,47 @@ Aşama A'nın GM-01 ve GM-02'sinden sonra başlar (`Vec3`, `hypot3`).
 
     Bellek sütunu sürecindir ve önceki işlerin ayırdığını da tutar; karşılaştırma aynı sırayla koşulan aynı ölçümle
     yapılır (GM-23).
-- [ ] **GM-21 — Çekirdeğin nesneleri `Coords` taşır.**
-  - Nokta, çizgi, çoklu çizgi, alan, halka ve parçalar `Coords` taşır.
-  - Ölçünün iki ucu `Coords`'tur. Spline ve NURBS noktaları `Coords`'tur. Öbür türler düzlem Z'si taşır
-    (`z: Option<f64>`).
+- [x] **GM-21 — Çekirdeğin nesneleri `Coords` taşır** (3 Aralık 2026).
+  - Çoklu çizgi, alan, halka ve parçalar `Coords` taşır. Spline ve NURBS noktaları `Coords`'tur. Ölçünün iki ucu
+    `za`/`zb`'dir.
+  - Öbür türlerin düzlem Z'si (`z: Option<f64>`) GM-27'ye kalır: sözleşmede bugün alanı yoktur, sözleşme ve `.kcad`
+    uzantısıyla birlikte gelir.
   - Sözleşme bu maddede değişmez: sınırda `zs`/`za`/`zb` ↔ `Coords` çevrilir.
   - Kabul: bütün ortak durumlar ve `.kcad` örnekleri bayt bayt aynı.
+  - **Kapsam kararı** (ADR 9407, sonradan verilen karar 4): nokta ve çizgi `Coords` taşımaz, aynı anlamı kendi
+    alanlarında taşır. Nokta `p` ve `z`'dir (bugünkü gibi), çizgi `a`, `b`, `za`, `zb`'dir (yeni). `Coords` yığında yer
+    ayırır; en çok sayıdaki iki nesne bir ya da iki köşe için ayırma yapmaz. Alanlar sözleşmeninkilerle birebirdir.
+  - **Yapılan:**
+    - `Coords` olanlar: çoklu çizginin ve alanın `pts`'i, parçanın (`Part`) ve halkanın (`arrangement::Ring`, delikler)
+      `pts`'i, spline'ın `pts`'i, NURBS'ün `ctrl`'ü ve `fit`'i. `Shape::Line` `za` ve `zb` alır; çekirdeğin JSON'u
+      onları okumaz ve yazmaz, nesnenin öbür alanları arasında kalırlar.
+    - Düzlem algoritmaları değişmedi: `Coords` yerlerini `&[Vec2]` olarak kopyasız verir (`Deref`).
+    - Düzlemde köşe taşıyan işlemler Z'yi korur: `set` ve `xy_mut` (köşe sayısı değişmez). `truncate` ve `rotate_left`
+      her Z'yi köşesiyle götürür.
+    - **Sınır:** sözleşmenin yolu, deliği ve parçası `zs`'iyle okunur (`Coords::read_or_plane`). Z sayısı köşe sayısını
+      tutmazsa yol XY'dir. Kural çekirdekte tek yerdedir; üç okuyucu onu çağırır: biçimlerin blokları, sahne sorgusu ve
+      çizici. Çizginin `za`/`zb`'si `Line`'a gider. Spline'ın ve NURBS'ün sözleşmede Z'si yoktur, XY okunur.
+    - Geri yazım bugünkü gibidir: sözleşmenin `zs`'i işlemden önceki nesneden taşınır (`carry_elevations`, GM-23'e
+      kadar).
+    - **Köprü (GM-23'te kalkar):** yerlerden `Coords` kuran `From<Vec<Vec2>>` ve `FromIterator`; yerleri veren
+      `into_xy` ve `IntoIterator`. İşlemin yalnız yerlerden kurduğu yol bu maddede XY'dir. Aynı biçimde 123 yerde XY
+      çizgi kurulur (`za: None, zb: None`). GM-22 ve GM-23 bunları tek tek Z kuralına bağlar; köprü kalkınca derleyici
+      kalanları gösterir.
+    - Çekirdeğin JSON'u GM-26'ya kadar yalnız yerleri okur ve yazar: `Entity::from_json`, `from_document_json` ve
+      işlem durumları.
+  - **Sınama:** dokunulan 15 crate'in, masaüstünün, dört modül paketinin ve programların (`-p kentos-cad`) bütün
+    sınamaları yeşil: ortak durumlar, `.kcad` gidiş-dönüşleri ve modül matrisi. Masaüstünün takımında bir sınama
+    (`long_menu_tests::typing_into_a_long_panel_narrows_it`) kırmızı çıktı, tek başına yeşil: bilinen kararsız sınamadır,
+    geometriye dokunmaz. İki yeni birim sınaması (`coords::`):
+    - sözleşmenin yolu `zs`'iyle ya da XY okunur;
+    - düzlemdeki düzenleme her köşenin Z'sini korur.
+
+    Bozma denemesi: `rotate_left` Z'yi döndürmeyince ve `read_or_plane` sayıyı denetlemeyince ikisi de kırmızı.
+  - **Bellek** (`size_of`, x86-64): `Shape` 248 bayt ve `Entity` 272 bayt kaldı; türün boyunu en büyük kolu belirler,
+    `Coords`'lu kollar onun altındadır. Halka 48 → 80, parça 72 → 104 bayt (`Coords` 56, `Vec<Vec2>` 24). XY yolun
+    yığındaki köşe başına 16 baytı değişmedi (GM-20).
+  - **Bulunan:** GM-09'un paylaşılan crate'ler dilimi nokta bulutu dönüşümünün kaymasını `hypot3`'e taşımıştı. İşlem
+    araçlarının durumları o dilimde koşulmamıştı; ayrı commit'le düzeltildi (GM-09, saklanan farklar).
 - [ ] **GM-22 — İşlemlerin Z kuralı, birinci dilim** (ADR 9407 §3).
   - İşlemler: yönü çevir, patlat, sadeleştir, köşe sil, kopya, buda, kır, parçala, köşe ekle, pah, köşe yuvarlama,
     alan işlemleri.

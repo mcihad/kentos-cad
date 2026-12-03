@@ -478,6 +478,8 @@ fn line(
         shape: Shape::Line {
             a: v(a.0, a.1),
             b: v(b.0, b.1),
+            za: None,
+            zb: None,
         },
         attrs,
         how,
@@ -798,7 +800,7 @@ fn a_pattern_runs_on_along_a_path_past_its_vertices() {
     );
     let path = |closed: bool| Obj {
         shape: Shape::Polyline {
-            pts: vec![v(0.0, 0.0), v(3.0, 4.0), v(3.0, 10.0)],
+            pts: vec![v(0.0, 0.0), v(3.0, 4.0), v(3.0, 10.0)].into(),
             bulges: None,
             holes: None,
             parts: None,

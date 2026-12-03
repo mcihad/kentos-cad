@@ -50,8 +50,8 @@ pub fn substring(s: &Shape, zs: Option<&Zs>, s0: f64, s1: f64) -> Option<Elevati
     let has = zs.is_some_and(|z| z.iter().flatten().any(Option::is_some));
     let piece_zs = has.then(|| {
         let pts: Vec<Vec2> = match &piece {
-            Shape::Line { a, b } => vec![*a, *b],
-            Shape::Polyline { pts, .. } => pts.clone(),
+            Shape::Line { a, b, .. } => vec![*a, *b],
+            Shape::Polyline { pts, .. } => pts.to_vec(),
             _ => Vec::new(),
         };
         vec![carry_elevations(
@@ -109,7 +109,7 @@ pub fn rings_as_lines(s: &Shape, zs: Option<&Zs>) -> Vec<RingLine> {
             RingLine {
                 line: Elevations {
                     shape: Shape::Polyline {
-                        pts,
+                        pts: pts.into(),
                         bulges,
                         holes: None,
                         parts: None,
@@ -177,7 +177,7 @@ pub fn line_area(s: &Shape, zs: Option<&Zs>, close: bool) -> Result<Elevations, 
         })
         .collect();
     let area = Shape::Polygon {
-        pts: pts[..m].to_vec(),
+        pts: pts[..m].to_vec().into(),
         bulges: ring_bulges.iter().any(|&b| b != 0.0).then_some(ring_bulges),
         holes: None,
         parts: None,
@@ -230,8 +230,8 @@ fn parts_of(len: f64, by: Density) -> u64 {
 /// A line as a two-vertex polyline (what Köşe ekle writes of it).
 fn as_path(s: &Shape) -> Shape {
     match s {
-        Shape::Line { a, b } => Shape::Polyline {
-            pts: vec![*a, *b],
+        Shape::Line { a, b, .. } => Shape::Polyline {
+            pts: vec![*a, *b].into(),
             bulges: None,
             holes: None,
             parts: None,
@@ -331,13 +331,13 @@ pub(crate) fn rebuild(s: &Shape, new: Vec<(Vec<Vec2>, Vec<f64>)>) -> Shape {
             for _ in parts.iter().flatten() {
                 let (pts, bulges) = take();
                 new_parts.push(Part {
-                    pts,
+                    pts: pts.into(),
                     bulges,
                     holes: None,
                 });
             }
             Shape::Polyline {
-                pts,
+                pts: pts.into(),
                 bulges,
                 holes: None,
                 parts: parts.as_ref().map(|_| new_parts),
@@ -350,7 +350,10 @@ pub(crate) fn rebuild(s: &Shape, new: Vec<(Vec<Vec2>, Vec<f64>)>) -> Shape {
             let mut new_holes = Vec::new();
             for _ in holes.iter().flatten() {
                 let (pts, bulges) = take();
-                new_holes.push(Ring { pts, bulges });
+                new_holes.push(Ring {
+                    pts: pts.into(),
+                    bulges,
+                });
             }
             let mut new_parts = Vec::new();
             for part in parts.iter().flatten() {
@@ -358,16 +361,19 @@ pub(crate) fn rebuild(s: &Shape, new: Vec<(Vec<Vec2>, Vec<f64>)>) -> Shape {
                 let mut part_holes = Vec::new();
                 for _ in part.holes.iter().flatten() {
                     let (pts, bulges) = take();
-                    part_holes.push(Ring { pts, bulges });
+                    part_holes.push(Ring {
+                        pts: pts.into(),
+                        bulges,
+                    });
                 }
                 new_parts.push(Part {
-                    pts,
+                    pts: pts.into(),
                     bulges,
                     holes: part.holes.as_ref().map(|_| part_holes),
                 });
             }
             Shape::Polygon {
-                pts,
+                pts: pts.into(),
                 bulges,
                 holes: holes.as_ref().map(|_| new_holes),
                 parts: parts.as_ref().map(|_| new_parts),
@@ -388,7 +394,7 @@ mod tests {
     #[test]
     fn a_polylines_piece_keeps_its_elevations_along() {
         let s = Shape::Polyline {
-            pts: vec![v(0.0, 0.0), v(10.0, 0.0), v(10.0, 10.0)],
+            pts: vec![v(0.0, 0.0), v(10.0, 0.0), v(10.0, 10.0)].into(),
             bulges: None,
             holes: None,
             parts: None,
@@ -400,7 +406,7 @@ mod tests {
         let Shape::Polyline { pts, .. } = &got.shape else {
             panic!("{:?}", got.shape);
         };
-        assert_eq!(pts, &vec![v(5.0, 0.0), v(10.0, 0.0), v(10.0, 5.0)]);
+        assert_eq!(pts.xy(), [v(5.0, 0.0), v(10.0, 0.0), v(10.0, 5.0)]);
         assert_eq!(got.zs, Some(vec![vec![Some(5.0), Some(10.0), Some(15.0)]]));
         assert_eq!(substring(&s, None, 15.0, 5.0), None);
     }
@@ -408,7 +414,7 @@ mod tests {
     #[test]
     fn a_closed_line_is_an_area_and_an_open_one_is_closed_when_asked() {
         let open = Shape::Polyline {
-            pts: vec![v(0.0, 0.0), v(4.0, 0.0), v(4.0, 3.0)],
+            pts: vec![v(0.0, 0.0), v(4.0, 0.0), v(4.0, 3.0)].into(),
             bulges: None,
             holes: None,
             parts: None,
@@ -419,7 +425,7 @@ mod tests {
         let area = line_area(&open, None, true).expect("an area");
         assert_eq!(entity_area(&area.shape), Some(6.0));
         let flat = Shape::Polyline {
-            pts: vec![v(0.0, 0.0), v(4.0, 0.0)],
+            pts: vec![v(0.0, 0.0), v(4.0, 0.0)].into(),
             bulges: None,
             holes: None,
             parts: None,
@@ -432,7 +438,7 @@ mod tests {
     #[test]
     fn densifying_keeps_an_arc_an_arc_and_counts_what_it_adds() {
         let half = Shape::Polygon {
-            pts: vec![v(1.0, 0.0), v(-1.0, 0.0)],
+            pts: vec![v(1.0, 0.0), v(-1.0, 0.0)].into(),
             bulges: Some(vec![1.0, 0.0]),
             holes: None,
             parts: None,

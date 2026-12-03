@@ -247,7 +247,8 @@ fn rect(x0: f64, y0: f64, x1: f64, y1: f64) -> Shape {
             Vec2::new(x1, y0),
             Vec2::new(x1, y1),
             Vec2::new(x0, y1),
-        ],
+        ]
+        .into(),
         bulges: None,
         holes: None,
         parts: None,
@@ -290,6 +291,8 @@ fn furniture_is_its_outline_beyond_1_150() {
         piece(Shape::Line {
             a: Vec2::new(a.0, a.1),
             b: Vec2::new(b.0, b.1),
+            za: None,
+            zb: None,
         })
     })
     .collect();

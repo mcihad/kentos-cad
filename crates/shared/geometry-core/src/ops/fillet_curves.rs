@@ -20,7 +20,7 @@ enum Curve {
 fn curve(s: &Shape, origin: Vec2) -> Option<Curve> {
     let finite = |p: Vec2| p.x.is_finite() && p.y.is_finite();
     match *s {
-        Shape::Line { a, b } if finite(a) && finite(b) && sub(b, a).len() > EPS => {
+        Shape::Line { a, b, .. } if finite(a) && finite(b) && sub(b, a).len() > EPS => {
             Some(Curve::Line(sub(a, origin), sub(b, origin)))
         }
         Shape::Arc { c, r, a0, a1 }
@@ -98,7 +98,7 @@ fn contacts(curve: Curve, center: Vec2, radius: f64) -> Vec<Vec2> {
 /// Arc contacts outside its finite span are refused, rather than silently extended.
 fn trimmed(s: &Shape, q: Vec2, pick: Vec2, origin: Vec2) -> Option<Shape> {
     match *s {
-        Shape::Line { a, b } => {
+        Shape::Line { a, b, .. } => {
             let (a, b) = (sub(a, origin), sub(b, origin));
             let d = sub(b, a);
             let along = dot(sub(pick, q), d);
@@ -115,11 +115,15 @@ fn trimmed(s: &Shape, q: Vec2, pick: Vec2, origin: Vec2) -> Option<Shape> {
                 Shape::Line {
                     a: add(a, origin),
                     b: add(q, origin),
+                    za: None,
+                    zb: None,
                 }
             } else {
                 Shape::Line {
                     a: add(q, origin),
                     b: add(b, origin),
+                    za: None,
+                    zb: None,
                 }
             })
         }
@@ -184,7 +188,7 @@ pub struct CurvedFillet {
 fn smooth(kept: &Shape, q: Vec2, center: Vec2, start: f64, origin: Vec2) -> bool {
     let away = match *kept {
         Shape::Circle { .. } => return true,
-        Shape::Line { a, b } => {
+        Shape::Line { a, b, .. } => {
             let (a, b) = (sub(a, origin), sub(b, origin));
             if sub(q, a).len() <= sub(q, b).len() {
                 sub(b, q)
@@ -325,6 +329,8 @@ mod tests {
         let line = Shape::Line {
             a: p(-5., 0.),
             b: p(10., 0.),
+            za: None,
+            zb: None,
         };
         let arc = Shape::Arc {
             c: p(4., 3.),
@@ -353,7 +359,7 @@ mod tests {
         };
         near(a0, PI);
         assert!(a1 > PI && a1 < TAU);
-        assert!(matches!(made.first,Shape::Line{a,b} if a==p(-5.,0.) && (b.x-c.x).abs()<1e-8));
+        assert!(matches!(made.first,Shape::Line{a,b, ..} if a==p(-5.,0.) && (b.x-c.x).abs()<1e-8));
     }
     #[test]
     fn picks_select_both_solutions_and_circles_are_never_trimmed() {
@@ -432,6 +438,8 @@ mod tests {
         let line = Shape::Line {
             a: p(-5., 0.),
             b: p(10., 0.),
+            za: None,
+            zb: None,
         };
         let arc = Shape::Arc {
             c: p(4., 3.),
@@ -454,6 +462,8 @@ mod tests {
         let line = Shape::Line {
             a: p(-5., 0.),
             b: p(10., 0.),
+            za: None,
+            zb: None,
         };
         let circle = Shape::Circle {
             c: p(4., 1.),

@@ -199,11 +199,13 @@ pub fn sub_path(path: &Path, s0: f64, s1: f64, source: &Shape) -> Entity {
         return Entity::new(Shape::Line {
             a: pts[0],
             b: pts[pts.len() - 1],
+            za: None,
+            zb: None,
         });
     }
     let clean = clean_bulge_path(&pts, Some(&bulges), false, 1e-9);
     Entity::new(Shape::Polyline {
-        pts: clean.pts,
+        pts: clean.pts.into(),
         bulges: clean.bulges,
         holes: None,
         parts: None,

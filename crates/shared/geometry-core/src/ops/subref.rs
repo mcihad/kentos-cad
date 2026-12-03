@@ -309,7 +309,7 @@ pub fn point(e: &Entity, place: Place) -> Option<Vec2> {
         (Shape::Line { a, .. }, Place::Start) => Some(*a),
         (Shape::Line { b, .. }, Place::End) => Some(*b),
         (
-            Shape::Line { a, b },
+            Shape::Line { a, b, .. },
             Place::Mid {
                 part: 0,
                 ring: 0,
@@ -935,7 +935,7 @@ fn along_point(shape: &Shape, part: usize, ring: usize, index: usize, t: f64) ->
     }
     let whole = part == 0 && ring == 0 && index == 0;
     match shape {
-        Shape::Line { a, b } => whole.then(|| a.lerp(*b, t)),
+        Shape::Line { a, b, .. } => whole.then(|| a.lerp(*b, t)),
         Shape::Arc { c, r, a0, a1 } => {
             whole.then(|| point_on_circle(*c, *r, a0 + t * sweep(*a0, *a1)))
         }
@@ -1019,7 +1019,7 @@ fn along_at(e: &Entity, at: Vec2) -> Option<Place> {
         t,
     };
     match &e.shape {
-        Shape::Line { a, b } => t_on_segment(*a, *b, at).map(whole),
+        Shape::Line { a, b, .. } => t_on_segment(*a, *b, at).map(whole),
         Shape::Arc { c, r, a0, a1 } => t_on_arc(*c, *r, *a0, sweep(*a0, *a1), at).map(whole),
         Shape::Circle { c, r } => t_on_arc(*c, *r, 0.0, TAU, at).map(|t| whole(t % 1.0)),
         Shape::Nurbs { .. } => {
@@ -1169,7 +1169,7 @@ pub fn edge_place_near(e: &Entity, kind: EdgeKind, near: Vec2) -> Option<Place> 
         t,
     };
     match (&e.shape, kind) {
-        (Shape::Line { a, b }, EdgeKind::Straight) => {
+        (Shape::Line { a, b, .. }, EdgeKind::Straight) => {
             return (a != b).then(|| whole(t_nearest_on_segment(*a, *b, near)));
         }
         (Shape::Arc { c, a0, a1, .. }, EdgeKind::Arc | EdgeKind::Round) => {
@@ -1273,7 +1273,7 @@ pub fn curve_centre(e: &Entity, place: Place) -> Option<Vec2> {
 pub fn edge_line(e: &Entity, place: Place) -> Option<(Vec2, Vec2)> {
     match (&e.shape, place) {
         (
-            Shape::Line { a, b },
+            Shape::Line { a, b, .. },
             Place::Along { .. } | Place::Mid { .. } | Place::Start | Place::End,
         ) => Some((*a, *b)),
         // A straight grid's line (docs/adr/0725 §7).
@@ -1379,7 +1379,7 @@ pub fn range_length(e: &Entity, from: Place, to: Place) -> Option<f64> {
     }
     let behind = (i1, t1) < (i0, t0);
     match &e.shape {
-        Shape::Line { a, b } => (!behind).then(|| hypot(b.x - a.x, b.y - a.y) * (t1 - t0)),
+        Shape::Line { a, b, .. } => (!behind).then(|| hypot(b.x - a.x, b.y - a.y) * (t1 - t0)),
         Shape::Arc { r, a0, a1, .. } => (!behind).then(|| r * sweep(*a0, *a1) * (t1 - t0)),
         Shape::Nurbs { closed, .. } => {
             let c = crate::geom::nurbs::of(&e.shape)?;

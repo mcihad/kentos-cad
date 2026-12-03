@@ -170,7 +170,7 @@ fn solve_edges(
     }
     let mask = Area {
         outer: Ring {
-            pts: points.clone(),
+            pts: points.clone().into(),
             bulges: None,
         },
         holes: vec![],

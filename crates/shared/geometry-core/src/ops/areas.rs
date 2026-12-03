@@ -20,9 +20,15 @@ const CLOSE_TOL: f64 = kentos_num::tol::TOUCH.metres();
 
 fn ring(pts: Vec<Vec2>, bulges: Option<Vec<f64>>) -> Ring {
     if has_bulges(bulges.as_deref()) {
-        Ring { pts, bulges }
+        Ring {
+            pts: pts.into(),
+            bulges,
+        }
     } else {
-        Ring { pts, bulges: None }
+        Ring {
+            pts: pts.into(),
+            bulges: None,
+        }
     }
 }
 
@@ -43,16 +49,16 @@ pub fn area_of_entity(e: &Shape) -> Option<Area> {
         Shape::Polygon {
             pts, bulges, holes, ..
         } => (pts.len() >= 2).then(|| Area {
-            outer: ring(pts.clone(), bulges.clone()),
+            outer: ring(pts.to_vec(), bulges.clone()),
             holes: holes
                 .iter()
                 .flatten()
-                .map(|h| ring(h.pts.clone(), h.bulges.clone()))
+                .map(|h| ring(h.pts.to_vec(), h.bulges.clone()))
                 .collect(),
         }),
         Shape::Circle { c, r } => Some(Area {
             outer: Ring {
-                pts: vec![Vec2::new(c.x + r, c.y), Vec2::new(c.x - r, c.y)],
+                pts: vec![Vec2::new(c.x + r, c.y), Vec2::new(c.x - r, c.y)].into(),
                 bulges: Some(vec![1.0, 1.0]),
             },
             holes: Vec::new(),
@@ -70,7 +76,7 @@ pub fn area_of_entity(e: &Shape) -> Option<Area> {
             }
             Some(Area {
                 outer: Ring {
-                    pts: ellipse_outline(&g),
+                    pts: ellipse_outline(&g).into(),
                     bulges: None,
                 },
                 holes: Vec::new(),
@@ -80,7 +86,7 @@ pub fn area_of_entity(e: &Shape) -> Option<Area> {
             let ring = spline_outline(pts, true);
             Area {
                 outer: Ring {
-                    pts: ring,
+                    pts: ring.into(),
                     bulges: None,
                 },
                 holes: Vec::new(),
@@ -94,7 +100,7 @@ pub fn area_of_entity(e: &Shape) -> Option<Area> {
             }
             (ring.len() >= 3).then(|| Area {
                 outer: Ring {
-                    pts: ring,
+                    pts: ring.into(),
                     bulges: None,
                 },
                 holes: Vec::new(),
@@ -107,7 +113,7 @@ pub fn area_of_entity(e: &Shape) -> Option<Area> {
             closed: true,
             ..
         } => (pts.len() >= 2).then(|| Area {
-            outer: ring(pts.clone(), bulges.clone()),
+            outer: ring(pts.to_vec(), bulges.clone()),
             holes: Vec::new(),
         }),
         Shape::Polyline { pts, bulges, .. } => {
@@ -168,7 +174,7 @@ pub fn polylines_of_polygon(e: &Shape) -> Result<Vec<Entity>, String> {
             let Some(&start) = pts.first() else {
                 return Err("Boş bir halka çoklu çizgiye çevrilemez.".to_string());
             };
-            let mut out = pts.clone();
+            let mut out = pts.to_vec();
             out.push(start);
             let bulges = has_bulges(bulges.as_deref()).then(|| {
                 let mut b: Vec<f64> = (0..pts.len())
@@ -178,7 +184,7 @@ pub fn polylines_of_polygon(e: &Shape) -> Result<Vec<Entity>, String> {
                 b
             });
             Ok(Entity::new(Shape::Polyline {
-                pts: out,
+                pts: out.into(),
                 bulges,
                 holes: None,
                 parts: None,
@@ -198,7 +204,7 @@ pub fn line_source(entities: &[Entity]) -> Source {
     let mut points: Vec<Vec2> = Vec::new();
     for e in entities {
         match &e.shape {
-            Shape::Line { a, b } => points.extend([*a, *b]),
+            Shape::Line { a, b, .. } => points.extend([*a, *b]),
             // Every part's ring and holes (docs/adr/0143), every polyline's part (docs/adr/0174).
             Shape::Polyline { .. } | Shape::Polygon { .. } => {
                 points.extend(entity_vertices(&e.shape))

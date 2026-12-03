@@ -25,7 +25,7 @@ fn chain_of(e: &Shape) -> Option<Chain> {
         return None;
     }
     match e {
-        Shape::Line { a, b } => Some(Chain {
+        Shape::Line { a, b, .. } => Some(Chain {
             pts: vec![*a, *b],
             bulges: vec![0.0, 0.0],
         }),
@@ -44,7 +44,7 @@ fn chain_of(e: &Shape) -> Option<Chain> {
         // A closed polyline has no end to go on from (docs/adr/0258 §1).
         Shape::Polyline { closed: true, .. } => None,
         Shape::Polyline { pts, bulges, .. } => Some(Chain {
-            pts: pts.clone(),
+            pts: pts.to_vec(),
             bulges: (0..pts.len())
                 .map(|i| bulge_at(bulges.as_deref(), i))
                 .collect(),
@@ -99,14 +99,14 @@ fn to_geometry(c: &Chain, tol: f64) -> Result<Entity, String> {
     let clean = clean_bulge_path(pts, Some(bulges), closed, 1e-9);
     Ok(Entity::new(if closed {
         Shape::Polygon {
-            pts: clean.pts,
+            pts: clean.pts.into(),
             bulges: clean.bulges,
             holes: None,
             parts: None,
         }
     } else {
         Shape::Polyline {
-            pts: clean.pts,
+            pts: clean.pts.into(),
             bulges: clean.bulges,
             holes: None,
             parts: None,
@@ -263,7 +263,12 @@ pub fn simplest(joined: &Shape, members: &[Shape], tol: f64) -> Shape {
                 ok
             });
             if straight {
-                return Shape::Line { a, b };
+                return Shape::Line {
+                    a,
+                    b,
+                    za: None,
+                    zb: None,
+                };
             }
         }
     }

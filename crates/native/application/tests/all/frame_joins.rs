@@ -49,7 +49,7 @@ fn footprint(m: &Model, i: usize) -> Vec<Area> {
         .map(|r| {
             area_source(&[Area {
                 outer: Ring {
-                    pts: r.clone(),
+                    pts: r.clone().into(),
                     bulges: None,
                 },
                 holes: Vec::new(),

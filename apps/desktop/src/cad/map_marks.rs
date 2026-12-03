@@ -428,7 +428,8 @@ pub fn metres_per_unit(settings: &kentos_commands::ProjectSettings, camera: &Cam
         pts: vec![
             kentos_geometry_core::Vec2::new(c.x - half, c.y),
             kentos_geometry_core::Vec2::new(c.x + half, c.y),
-        ],
+        ]
+        .into(),
         bulges: None,
     };
     match kentos_geometry_core::crs::ground::ground_measures(&system, &[ring], false, None) {

@@ -78,7 +78,7 @@ impl WallPath {
 
 fn of_shape(shape: &Shape) -> Option<WallPath> {
     match shape {
-        Shape::Line { a, b } => Some(WallPath::new(&[*a, *b], None, false)),
+        Shape::Line { a, b, .. } => Some(WallPath::new(&[*a, *b], None, false)),
         Shape::Polyline { pts, bulges, .. } => Some(WallPath::new(pts, bulges.as_deref(), false)),
         _ => None,
     }

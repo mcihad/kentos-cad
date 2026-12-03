@@ -220,7 +220,7 @@ fn oriented(l: &Line, end: End) -> (Vec<Vec2>, Vec<f64>) {
 
 fn line_of_shape(shape: &Shape, n_hint: usize) -> Option<Line> {
     match shape {
-        Shape::Line { a, b } => Some(Line {
+        Shape::Line { a, b, .. } => Some(Line {
             pts: vec![*a, *b],
             bulges: vec![0.0, 0.0],
         }),
@@ -232,7 +232,7 @@ fn line_of_shape(shape: &Shape, n_hint: usize) -> Option<Line> {
             }
             let _ = n_hint;
             Some(Line {
-                pts: pts.clone(),
+                pts: pts.to_vec(),
                 bulges: b,
             })
         }
@@ -242,7 +242,7 @@ fn line_of_shape(shape: &Shape, n_hint: usize) -> Option<Line> {
 
 fn open_shape(pts: Vec<Vec2>, bulges: Vec<f64>) -> Shape {
     Shape::Polyline {
-        pts,
+        pts: pts.into(),
         bulges: Some(bulges),
         holes: None,
         parts: None,

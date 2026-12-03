@@ -282,7 +282,7 @@ fn open_path(shape: &Shape) -> Option<([Vec2; 2], Vec<Vec2>)> {
         // A closed polyline has no ends (docs/adr/0258 §1).
         Shape::Polyline {
             pts, closed: false, ..
-        } => ends(&edges()).map(|e| (e, pts.clone())),
+        } => ends(&edges()).map(|e| (e, pts.to_vec())),
         Shape::Line { .. } | Shape::Arc { .. } => ends(&edges()).map(|e| (e, e.to_vec())),
         Shape::Spline { closed: false, .. } | Shape::Nurbs { closed: false, .. } => {
             ends(&edges()).map(|e| (e, e.to_vec()))

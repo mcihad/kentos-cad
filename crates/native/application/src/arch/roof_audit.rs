@@ -186,7 +186,7 @@ fn past(pts: &[V], ring: &[V]) -> f64 {
     use kentos_geometry_core::geom::arrangement::{Area, Ring};
     let area = |p: &[V]| Area {
         outer: Ring {
-            pts: p.to_vec(),
+            pts: p.to_vec().into(),
             bulges: None,
         },
         holes: Vec::new(),
@@ -226,7 +226,7 @@ fn past_projections(
     use kentos_geometry_core::geom::region::inside_area;
     let roof = Area {
         outer: Ring {
-            pts: pts.to_vec(),
+            pts: pts.to_vec().into(),
             bulges: None,
         },
         holes: Vec::new(),
@@ -441,7 +441,10 @@ mod tests {
     fn eaves_past_a_projection() {
         use kentos_geometry_core::geom::arrangement::{Area, Ring};
         let area = |pts: Vec<V>| Area {
-            outer: Ring { pts, bulges: None },
+            outer: Ring {
+                pts: pts.into(),
+                bulges: None,
+            },
             holes: Vec::new(),
         };
         let rect = |x0: f64, y0: f64, x1: f64, y1: f64| {

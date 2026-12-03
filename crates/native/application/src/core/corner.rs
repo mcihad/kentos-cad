@@ -442,9 +442,15 @@ pub fn done(c: &Corner, size: Size, doc: &Document) -> Result<Done, String> {
                     let Chamfer(j) = chamfer_lines(s1.seg, pick1, s2.seg, pick2, d1, d2);
                     match j {
                         Joined::Error(e) => return Err(e),
-                        Joined::Ok { line1, line2, join } => {
-                            ((line1, line2), join.map(|s| Shape::Line { a: s.a, b: s.b }))
-                        }
+                        Joined::Ok { line1, line2, join } => (
+                            (line1, line2),
+                            join.map(|s| Shape::Line {
+                                a: s.a,
+                                b: s.b,
+                                za: None,
+                                zb: None,
+                            }),
+                        ),
                     }
                 }
             };
@@ -483,14 +489,19 @@ fn side_after(e: &Entity, side: Side, kept: Seg) -> Result<Shape, String> {
         } else {
             kept
         };
-        return Ok(Shape::Line { a: s.a, b: s.b });
+        return Ok(Shape::Line {
+            a: s.a,
+            b: s.b,
+            za: None,
+            zb: None,
+        });
     };
     let mut path = shape(e);
     let Shape::Polyline { pts, .. } = &mut path else {
         return Err(NOT_STRAIGHT.into());
     };
     let i = moved_index(side, kept, pts.len()).ok_or_else(|| String::from(INNER_END))?;
-    pts[i] = kept.b;
+    pts.set(i, kept.b);
     Ok(path)
 }
 
@@ -523,7 +534,7 @@ fn closed_path(
     let n = pts.len();
     for (side, kept) in [one, two] {
         let i = moved_index(side, kept, n).ok_or_else(|| String::from(INNER_END))?;
-        pts[i] = kept.b;
+        pts.set(i, kept.b);
     }
     let mut bs = bulges.clone().unwrap_or_else(|| vec![0.0; n]);
     bs.resize(n, 0.0);
@@ -542,7 +553,7 @@ fn closed_path(
         Some(_) => bs[n - 1] = 0.0,
         None => {
             // The ends met: the last vertex is the first.
-            pts.pop();
+            pts.truncate(n - 1);
             bs.truncate(n - 1);
             if let Some(w) = widths {
                 w.truncate(n - 1);
@@ -688,7 +699,12 @@ pub fn line_corners(doc: &Document, lines: &[Slot], size: Size) -> LineCorners {
                 a0: norm_angle(a.a0),
                 a1: norm_angle(a.a1),
             }),
-            Size::Cut(..) => chamfer_line(&geom, d1, d2).map(|p| Shape::Line { a: p.a, b: p.b }),
+            Size::Cut(..) => chamfer_line(&geom, d1, d2).map(|p| Shape::Line {
+                a: p.a,
+                b: p.b,
+                za: None,
+                zb: None,
+            }),
         };
         if let Some(piece) = piece {
             out.pieces.push((lines[k], piece));
@@ -704,6 +720,8 @@ pub fn line_corners(doc: &Document, lines: &[Slot], size: Size) -> LineCorners {
             Shape::Line {
                 a: m[0].unwrap_or(segs[k].a),
                 b: m[1].unwrap_or(segs[k].b),
+                za: None,
+                zb: None,
             },
         ));
     }
@@ -720,7 +738,12 @@ pub fn piece(c: &Corner, size: Size) -> Option<Shape> {
             a0: norm_angle(a.a0),
             a1: norm_angle(a.a1),
         }),
-        Size::Cut(d1, d2) => chamfer_line(&c.geom, d1, d2).map(|p| Shape::Line { a: p.a, b: p.b }),
+        Size::Cut(d1, d2) => chamfer_line(&c.geom, d1, d2).map(|p| Shape::Line {
+            a: p.a,
+            b: p.b,
+            za: None,
+            zb: None,
+        }),
     }
 }
 

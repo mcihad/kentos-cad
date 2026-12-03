@@ -715,7 +715,7 @@ pub fn with_curve(
     let periodic = matches!(like, crate::entity::Shape::Nurbs { periodic: true, .. }) && closed;
     crate::entity::Shape::Nurbs {
         degree: c.degree,
-        ctrl: c.ctrl,
+        ctrl: c.ctrl.into(),
         knots: c.knots,
         weights: c.weights,
         closed,
@@ -731,7 +731,7 @@ pub fn with_curve(
 pub fn outline(shape: &crate::entity::Shape) -> Vec<Vec2> {
     match (of(shape), shape) {
         (Some(n), _) => n.tessellate(TOLERANCE),
-        (None, crate::entity::Shape::Nurbs { ctrl, .. }) => ctrl.clone(),
+        (None, crate::entity::Shape::Nurbs { ctrl, .. }) => ctrl.to_vec(),
         _ => Vec::new(),
     }
 }

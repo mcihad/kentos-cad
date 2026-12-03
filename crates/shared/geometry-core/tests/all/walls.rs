@@ -134,12 +134,12 @@ fn every_wall_draws_as_the_reference_says() {
                             &got[got.len() - 1]
                         };
                         faces += 1;
-                        assert_eq!(fp, &line.pts, "{at}: yüz");
+                        assert_eq!(fp.xy(), line.pts, "{at}: yüz");
                     }
                     ("cap", Shape::Line { .. }) => {}
                     ("boundary", Shape::Polyline { pts: bp, .. }) => {
                         let k = w["at"].as_u64().unwrap() as usize;
-                        assert_eq!(bp, &got[k].pts, "{at}: {k}. sınır");
+                        assert_eq!(bp.xy(), got[k].pts, "{at}: {k}. sınır");
                     }
                     (kind, shape) => panic!("{at}: başvuru {kind}, çekirdek {shape:?}"),
                 }

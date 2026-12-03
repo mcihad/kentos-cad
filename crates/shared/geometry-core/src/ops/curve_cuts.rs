@@ -268,14 +268,14 @@ pub fn offset_ellipse(e: &EllipseGeom, d: f64, through: Vec2) -> Geometry {
     // CAD drawing's (docs/adr/0258 §5), with the web's.
     Geometry::Ok(Entity::new(if closed {
         Shape::Polygon {
-            pts,
+            pts: pts.into(),
             bulges: None,
             holes: None,
             parts: None,
         }
     } else {
         Shape::Polyline {
-            pts,
+            pts: pts.into(),
             bulges: None,
             holes: None,
             parts: None,
@@ -313,6 +313,8 @@ fn line_piece(e: &Construction, lo: f64, hi: f64) -> Entity {
         Shape::Line {
             a: at(lo),
             b: at(hi),
+            za: None,
+            zb: None,
         }
     })
 }

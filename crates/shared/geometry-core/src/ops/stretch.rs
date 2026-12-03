@@ -165,9 +165,11 @@ pub fn stretch_entity(e: &Entity, r: &Bounds, dx: f64, dy: f64) -> Option<Entity
             }
             moved
         })?,
-        Shape::Line { a, b } => any(&[*a, *b]).then(|| Shape::Line {
+        Shape::Line { a, b, .. } => any(&[*a, *b]).then(|| Shape::Line {
             a: mv(*a),
             b: mv(*b),
+            za: None,
+            zb: None,
         })?,
         // A block moves whole when its insertion point is in the window (docs/adr/0144).
         Shape::Insert {

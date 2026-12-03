@@ -8,11 +8,10 @@ pub fn entity_vertices(e: &Shape) -> Vec<Vec2> {
         // Part after part, an area's each its ring's then its holes' (docs/adr/0143, 0174).
         _ if is_multi_part(e) => area_parts(e).iter().flat_map(entity_vertices).collect(),
         Shape::Point { p, .. } | Shape::Text { p, .. } | Shape::Insert { p, .. } => vec![*p],
-        Shape::Line { a, b } => vec![*a, *b],
+        Shape::Line { a, b, .. } => vec![*a, *b],
         // A wall's are its path's (docs/adr/0339 §1): its faces' corners are its pieces'.
-        Shape::Polyline { pts, .. } | Shape::Leader { pts, .. } | Shape::Wall { pts, .. } => {
-            pts.clone()
-        }
+        Shape::Polyline { pts, .. } => pts.to_vec(),
+        Shape::Leader { pts, .. } | Shape::Wall { pts, .. } => pts.clone(),
         // Its jambs' four points (docs/adr/0341 §2).
         Shape::Opening { place, .. } => place.clone(),
         // Its rings' (docs/adr/0342 §2).
@@ -35,7 +34,7 @@ pub fn entity_vertices(e: &Shape) -> Vec<Vec2> {
                 .copied()
                 .chain(h.iter().flat_map(|r| r.pts.iter().copied()))
                 .collect(),
-            _ => pts.clone(),
+            _ => pts.to_vec(),
         },
         Shape::Circle { c, r } => {
             vec![
@@ -76,9 +75,9 @@ pub fn entity_vertices(e: &Shape) -> Vec<Vec2> {
             out
         }
         Shape::Xline { p, .. } | Shape::Ray { p, .. } => vec![*p],
-        Shape::Spline { pts, .. } => pts.clone(),
+        Shape::Spline { pts, .. } => pts.to_vec(),
         // Its control points: the grips and the coordinate table (docs/adr/0259 §2).
-        Shape::Nurbs { ctrl, .. } => ctrl.clone(),
+        Shape::Nurbs { ctrl, .. } => ctrl.to_vec(),
         // The corners of the part shown (docs/adr/0192 §4).
         Shape::Image { .. } => crate::geom::image::shown(e),
         // Its frame's corners (docs/adr/0204 §7).

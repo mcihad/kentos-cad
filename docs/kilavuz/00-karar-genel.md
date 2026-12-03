@@ -4,7 +4,9 @@
 
 - **Geometri motorunda XYZ; kot alanın kavramıdır, motorun değil (sahibin kararı).** Uygulanıyor (3 Aralık 2026;
   [ADR 9407](../adr/9407-xyz-geometry.md), [plan/geometri.md](../../plan/geometri.md) GM-20 … GM-34): köşelerin tek
-  türü `Coords` (yer ve Z sütunu: yok, düz kot, köşe başına, eksik) ve başarım tabanı yapıldı (GM-20).
+  türü `Coords` (yer ve Z sütunu: yok, düz kot, köşe başına, eksik) ve başarım tabanı yapıldı (GM-20). Çekirdeğin
+  yolları, alanları, halkaları, parçaları, spline'ı ve NURBS'ü `Coords` taşır; nokta ve çizgi Z'yi kendi alanlarında
+  tutar. Sözleşme sınırda `Coords::read_or_plane`'le okunur (GM-21).
   - Boyut nesnenindir: XY ya da XYZ. XYZ nesnenin her köşesinin gerçek bir Z'si vardır.
   - Karışım sessiz olmaz: çalışma kotu verilir ya da `mixed_dimensions` ile reddedilir. Eski verinin eksik Z'si
     “eksik kot” denetimiyle bulunur, Kot ver'in “yol boyunca doldur” biçimiyle onarılır.

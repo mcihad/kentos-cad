@@ -326,7 +326,7 @@ pub fn pieces(at: Vec2, spec: &Spec, scale: f64) -> Vec<Piece> {
         _ => {
             if let Some((pts, bulges)) = ring(at, spec, scale) {
                 out.push(piece(Shape::Polygon {
-                    pts,
+                    pts: pts.into(),
                     bulges,
                     holes: None,
                     parts: None,
@@ -367,6 +367,8 @@ pub fn pieces(at: Vec2, spec: &Spec, scale: f64) -> Vec<Piece> {
                 out.push(piece(Shape::Line {
                     a: Vec2::new(at.x + d.x * t, at.y + d.y * t),
                     b: to,
+                    za: None,
+                    zb: None,
                 }));
             }
         }

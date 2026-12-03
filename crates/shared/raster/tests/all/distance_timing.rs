@@ -312,6 +312,8 @@ fn distance_timing() {
             X0 + f64::from(hash(k, 5) % 20_480) + 0.71,
             Y1 - f64::from(hash(k, 6) % 20_480) - 0.53,
         ),
+        za: None,
+        zb: None,
     }));
     let spec: PointSpec = serde_json::from_value(json!({
         "tool": { "kind": "distance", "max": 0.0, "result": "distance", "margin": 0.0 },

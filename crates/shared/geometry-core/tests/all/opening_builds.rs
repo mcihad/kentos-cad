@@ -200,7 +200,7 @@ fn a_door_and_a_window_show_their_parts_by_the_scale() {
         opening::pieces_at(&place(), &spec(window), View::new(detail, scale))
             .into_iter()
             .filter_map(|m| match m.shape {
-                kentos_geometry_core::entity::Shape::Line { a, b }
+                kentos_geometry_core::entity::Shape::Line { a, b, .. }
                     if matches!(m.part, Face | Glass) =>
                 {
                     Some((m.part, minimum(a.x, b.x), maximum(a.x, b.x)))
@@ -223,8 +223,8 @@ fn a_door_and_a_window_show_their_parts_by_the_scale() {
             );
         }
     }
-    // A view's own detail outranks its scale, as a view's Detail Level does in Revit: 1:200 drawn for construction
-    // shows the frame and the swing, 1:50 drawn schematically 1:100's parts.
+    // A view's own detail outranks its scale: 1:200 drawn for construction shows the frame and the swing, 1:50 drawn
+    // schematically 1:100's parts.
     assert_eq!(
         parts(door, Detail::Standard, 200.0),
         [

@@ -120,14 +120,14 @@ pub(crate) fn material_label(m: &TerrainZoneVolumes, region: &Region) -> Option<
             .collect::<Vec<_>>()
     };
     let shape = Shape::Polygon {
-        pts: v(&region.outer),
+        pts: v(&region.outer).into(),
         bulges: None,
         holes: (!region.holes.is_empty()).then(|| {
             region
                 .holes
                 .iter()
                 .map(|h| Ring {
-                    pts: v(h),
+                    pts: v(h).into(),
                     bulges: None,
                 })
                 .collect()

@@ -171,7 +171,8 @@ mod tests {
                 Vec2::new(x + s, y),
                 Vec2::new(x + s, y + s),
                 Vec2::new(x, y + s),
-            ],
+            ]
+            .into(),
             bulges: None,
         }
     }
@@ -186,7 +187,7 @@ mod tests {
             // A half disc on top of the square: an arc of bulge 1 from (10, 10) to (0, 10).
             Area {
                 outer: Ring {
-                    pts: vec![Vec2::new(0.0, 10.0), Vec2::new(10.0, 10.0)],
+                    pts: vec![Vec2::new(0.0, 10.0), Vec2::new(10.0, 10.0)].into(),
                     bulges: Some(vec![0.0, 1.0]),
                 },
                 holes: vec![],

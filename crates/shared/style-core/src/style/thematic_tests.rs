@@ -22,7 +22,8 @@ fn square(x0: f64, y0: f64, side: f64) -> Shape {
             v(x0 + side, y0),
             v(x0 + side, y0 + side),
             v(x0, y0 + side),
-        ],
+        ]
+        .into(),
         holes: None,
         bulges: None,
         parts: None,

@@ -166,7 +166,8 @@ fn a_copy_at_another_scale_takes_the_band() {
             Vec2::new(20.0, 0.0),
             Vec2::new(20.0, 10.0),
             Vec2::new(10.0, 10.0),
-        ],
+        ]
+        .into(),
         bulges: None,
         holes: None,
         parts: None,

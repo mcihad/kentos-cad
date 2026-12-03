@@ -94,7 +94,7 @@ pub fn cut_base(base: &Area, islands: &[Vec<Area>], cutouts: &[Vec<Vec2>]) -> Cu
         }
         let a = Area {
             outer: Ring {
-                pts: c.clone(),
+                pts: c.clone().into(),
                 bulges: None,
             },
             holes: Vec::new(),
@@ -270,7 +270,7 @@ pub struct Bridge {
 /// (each part's), an open fit-point curve's; none for anything closed.
 fn free_ends(s: &Shape) -> Vec<Vec2> {
     match s {
-        Shape::Line { a, b } => vec![*a, *b],
+        Shape::Line { a, b, .. } => vec![*a, *b],
         Shape::Arc { c, r, a0, a1 } => {
             let g = crate::geom::arc::ArcGeom {
                 c: *c,
@@ -356,9 +356,12 @@ pub fn face_region(
 ) -> Option<Area> {
     let shapes: Vec<Shape> = bounds.iter().chain(islands).cloned().collect();
     // The gaps the hatch was found across closed again (docs/adr/0329 §3).
-    let bridged = bridges(&shapes, gap)
-        .into_iter()
-        .map(|b| Shape::Line { a: b.a, b: b.b });
+    let bridged = bridges(&shapes, gap).into_iter().map(|b| Shape::Line {
+        a: b.a,
+        b: b.b,
+        za: None,
+        zb: None,
+    });
     let lines: Vec<Entity> = shapes.into_iter().chain(bridged).map(Entity::new).collect();
     let index = crate::geom::region::FaceIndex::new(&[crate::ops::areas::line_source(&lines)]);
     let face = index.at(seed, !islands.is_empty())?;

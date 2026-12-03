@@ -102,7 +102,7 @@ pub fn fill_into(pts: &[Vec2], rings: &[Range<usize>], out: &mut Vec<Vec2>) {
         }
     }
     let ring = |r: &Range<usize>| Ring {
-        pts: pts[r.clone()].to_vec(),
+        pts: pts[r.clone()].to_vec().into(),
         bulges: None,
     };
     let outer = [Area {
@@ -123,7 +123,7 @@ pub fn fill_into(pts: &[Vec2], rings: &[Range<usize>], out: &mut Vec<Vec2>) {
         subtract_areas(&outer, &holes)
     };
     for a in &areas {
-        let mut p = a.outer.pts.clone();
+        let mut p = a.outer.pts.to_vec();
         let mut rr = Vec::with_capacity(1 + a.holes.len());
         rr.push(0..p.len());
         for h in &a.holes {

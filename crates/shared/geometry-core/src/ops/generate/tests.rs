@@ -419,7 +419,8 @@ fn a_pole_is_inside_and_a_circles_is_its_centre() {
             Vec2::new(40.0, 0.0),
             Vec2::new(40.0, 10.0),
             Vec2::new(0.0, 10.0),
-        ],
+        ]
+        .into(),
         bulges: None,
         holes: None,
         parts: None,
@@ -451,7 +452,8 @@ fn bounding_parts_timing() {
                     Vec2::new(x + s, y),
                     Vec2::new(x + s, y + s),
                     Vec2::new(x, y + s),
-                ],
+                ]
+                .into(),
                 bulges: None,
                 holes: None,
                 parts: None,

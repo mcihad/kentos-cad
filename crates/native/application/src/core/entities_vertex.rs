@@ -282,7 +282,7 @@ fn check(doc: &Document, store: Option<&Store>, input: &EntitiesVertex) -> Resul
     // Köşeyi sil's two arcs: joined into one, or why not (docs/adr/5000).
     let mut joined = None;
     let edited = if line {
-        let Shape::Line { a, b } = s else {
+        let Shape::Line { a, b, .. } = s else {
             return Err(no_place());
         };
         if index != 0 {

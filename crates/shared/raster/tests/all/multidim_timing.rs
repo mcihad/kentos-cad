@@ -393,7 +393,7 @@ fn multidim_timing() {
         .map(|k| {
             let y = 4_420_300.0 + 600.0 * f64::from(k);
             Shape::Polyline {
-                pts: vec![Vec2::new(500_100.0, y), Vec2::new(506_900.0, y + 80.0)],
+                pts: vec![Vec2::new(500_100.0, y), Vec2::new(506_900.0, y + 80.0)].into(),
                 bulges: None,
                 holes: None,
                 parts: None,

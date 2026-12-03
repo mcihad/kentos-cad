@@ -196,7 +196,7 @@ fn path(shape: &Shape) -> Option<(Vec<Vec2>, Vec<f64>)> {
         return None;
     }
     match shape {
-        Shape::Line { a, b } => (dist(*a, *b) > SAME).then(|| (vec![*a, *b], vec![0.0])),
+        Shape::Line { a, b, .. } => (dist(*a, *b) > SAME).then(|| (vec![*a, *b], vec![0.0])),
         Shape::Polyline {
             pts,
             bulges,
@@ -209,7 +209,7 @@ fn path(shape: &Shape) -> Option<(Vec<Vec2>, Vec<f64>)> {
             }
             let mut b = bulges.clone().unwrap_or_default();
             b.resize(n - 1, 0.0);
-            Some((pts.clone(), b))
+            Some((pts.to_vec(), b))
         }
         _ => None,
     }
@@ -602,10 +602,12 @@ fn put(member: &Member, targets: [Option<Vec2>; 2], method: Method) -> Option<Pu
         Shape::Line {
             a: pts[0],
             b: pts[1],
+            za: None,
+            zb: None,
         }
     } else {
         Shape::Polyline {
-            pts,
+            pts: pts.into(),
             bulges: Some(bulges),
             holes: None,
             parts: None,
@@ -778,7 +780,7 @@ mod tests {
     fn same_shape(a: &Shape, b: &Shape, metres: f64) -> bool {
         let close = |p: &Vec2, q: &Vec2| dist(*p, *q) <= metres;
         match (a, b) {
-            (Shape::Line { a: a1, b: b1 }, Shape::Line { a: a2, b: b2 }) => {
+            (Shape::Line { a: a1, b: b1, .. }, Shape::Line { a: a2, b: b2, .. }) => {
                 close(a1, a2) && close(b1, b2)
             }
             (
@@ -946,7 +948,12 @@ mod tests {
     #[test]
     fn meeting_on_the_border_needs_one() {
         let m = |a: Vec2, b: Vec2| Member {
-            shape: Shape::Line { a, b },
+            shape: Shape::Line {
+                a,
+                b,
+                za: None,
+                zb: None,
+            },
             zs: vec![vec![None, None]],
             key: None,
         };

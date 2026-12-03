@@ -222,7 +222,7 @@ pub fn path_shape(path: &[Edge]) -> Option<Shape> {
     }
     let curved = bulges.iter().any(|b| *b != 0.0);
     Some(Shape::Polyline {
-        pts,
+        pts: pts.into(),
         bulges: curved.then_some(bulges),
         holes: None,
         parts: None,

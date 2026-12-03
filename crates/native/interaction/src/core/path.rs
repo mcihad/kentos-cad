@@ -507,7 +507,7 @@ impl Path {
     ) -> Option<(f64, Option<f64>)> {
         let system = self.geographic.as_ref()?;
         let ring = Ring {
-            pts: pts.to_vec(),
+            pts: pts.to_vec().into(),
             bulges: bulges.map(<[f64]>::to_vec),
         };
         kentos_geometry_core::crs::ground::ground_measures(system, &[ring], closed, None)
@@ -1125,7 +1125,7 @@ impl Tool for Path {
     fn draft_path(&self) -> Option<kentos_geometry_core::entity::Shape> {
         (!self.pts.is_empty() && !self.fixed()).then(|| {
             kentos_geometry_core::entity::Shape::Polyline {
-                pts: self.pts.clone(),
+                pts: self.pts.clone().into(),
                 bulges: has_bulges(Some(&self.bulges)).then(|| self.bulges.clone()),
                 holes: None,
                 parts: None,

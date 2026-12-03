@@ -168,7 +168,8 @@ fn parcels() -> Vec<Shape> {
                     Vec2::new(x0 + 70.0, y0 + 5.0),
                     Vec2::new(x0 + 75.0, y0 + 72.0),
                     Vec2::new(x0 - 2.0, y0 + 66.0),
-                ],
+                ]
+                .into(),
                 bulges: None,
                 holes: None,
                 parts: None,

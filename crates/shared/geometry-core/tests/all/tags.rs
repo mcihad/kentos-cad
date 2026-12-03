@@ -32,7 +32,7 @@ fn tags_draw_as_the_reference_says() {
                 Shape::Text {
                     p, text, height, ..
                 } => texts.push((*p, text.clone(), *height)),
-                Shape::Line { a, b } => lines.push((*a, *b)),
+                Shape::Line { a, b, .. } => lines.push((*a, *b)),
                 other => panic!("{name}: beklenmeyen parça {other:?}"),
             }
         }

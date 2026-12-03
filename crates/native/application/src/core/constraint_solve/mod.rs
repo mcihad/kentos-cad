@@ -618,7 +618,7 @@ fn ring_area(pts: &[kentos_geometry_core::Vec2]) -> f64 {
 /// reversed, a circle's or an arc's radius not above nought, an arc's sweep reversed.
 pub fn turned(before: &Shape, after: &Shape) -> bool {
     match (before, after) {
-        (Shape::Line { a, b }, Shape::Line { a: c, b: d }) => {
+        (Shape::Line { a, b, .. }, Shape::Line { a: c, b: d, .. }) => {
             let (u, v) = ((b.x - a.x, b.y - a.y), (d.x - c.x, d.y - c.y));
             u.0 * v.0 + u.1 * v.1 < 0.0
         }
@@ -656,7 +656,7 @@ pub fn kind_of(rule: &ConstraintRule) -> ParameterKind {
     }
 }
 
-/// The next free parameter name for a dimension (AutoCAD's d1, ang1, rad1, dia1).
+/// The next free parameter name for a dimension, by its kind: d1, ang1, rad1, dia1.
 pub fn next_name(params: &[CadParameter], rule: &ConstraintRule) -> String {
     let stem = match rule {
         ConstraintRule::Angle { .. } => "ang",

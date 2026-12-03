@@ -232,7 +232,7 @@ fn same_shape(a: &Shape, b: &Shape) -> bool {
                     .zip(theirs)
                     .all(|(a, b)| same_pt(a.p, b.p) && a.z.unwrap_or(0.0) == b.z.unwrap_or(0.0))
         }
-        (Shape::Line { a, b }, Shape::Line { a: c, b: d }) => {
+        (Shape::Line { a, b, .. }, Shape::Line { a: c, b: d, .. }) => {
             (same_pt(*a, *c) && same_pt(*b, *d)) || (same_pt(*a, *d) && same_pt(*b, *c))
         }
         (
@@ -376,7 +376,7 @@ fn same_shape(a: &Shape, b: &Shape) -> bool {
 /// not a finite number.
 fn anchor(s: &Shape) -> Option<f64> {
     let x = match s {
-        Shape::Line { a, b } => minimum(a.x, b.x),
+        Shape::Line { a, b, .. } => minimum(a.x, b.x),
         Shape::Point { p, .. }
         | Shape::Text { p, .. }
         | Shape::Insert { p, .. }
@@ -385,10 +385,10 @@ fn anchor(s: &Shape) -> Option<f64> {
         Shape::Raster { affine, .. } => affine[0],
         Shape::PointCloud { bounds, .. } => bounds[0],
         Shape::Record {} => return None,
-        Shape::Polyline { pts, .. }
-        | Shape::Polygon { pts, .. }
-        | Shape::Spline { pts, .. }
-        | Shape::Leader { pts, .. }
+        Shape::Polyline { pts, .. } | Shape::Polygon { pts, .. } | Shape::Spline { pts, .. } => {
+            pts.first()?.x
+        }
+        Shape::Leader { pts, .. }
         | Shape::Wall { pts, .. }
         | Shape::Grid { pts, .. }
         | Shape::Stair { pts, .. }
@@ -418,7 +418,7 @@ fn field_of<'a>(e: &'a Entity, name: &str) -> Option<&'a Json> {
 fn is_empty(s: &Shape) -> bool {
     let tiny = |l: f64| l <= 1e-9;
     match s {
-        Shape::Line { a, b } => tiny(hypot(b.x - a.x, b.y - a.y)),
+        Shape::Line { a, b, .. } => tiny(hypot(b.x - a.x, b.y - a.y)),
         Shape::Circle { r, .. } | Shape::Arc { r, .. } => tiny(*r),
         Shape::Polyline { pts, .. } | Shape::Polygon { pts, .. } | Shape::Spline { pts, .. } => {
             pts.windows(2).all(|w| same_pt(w[0], w[1]))
@@ -484,7 +484,7 @@ pub fn cleanup_findings(list: &[Entity]) -> Findings {
                         Shape::Polyline { pts, bulges, .. } => {
                             without_repeats(pts, bulges.as_deref(), false).map(|c| {
                                 Shape::Polyline {
-                                    pts: c.pts,
+                                    pts: c.pts.into(),
                                     bulges: c.bulges,
                                     holes: None,
                                     parts: None,
@@ -518,7 +518,7 @@ pub fn cleanup_findings(list: &[Entity]) -> Findings {
                 closed,
                 ..
             } => without_repeats(pts, bulges.as_deref(), *closed).map(|c| Shape::Polyline {
-                pts: c.pts,
+                pts: c.pts.into(),
                 bulges: c.bulges,
                 holes: holes.clone(),
                 parts: None,
@@ -577,18 +577,18 @@ fn area_without_repeats(s: &Shape) -> Option<Shape> {
         .is_some_and(|v| v.iter().any(Option::is_some));
     (outer.is_some() || any_hole).then(|| {
         let o = outer.unwrap_or_else(|| BulgePath {
-            pts: pts.clone(),
+            pts: pts.to_vec(),
             bulges: bulges.clone(),
         });
         Shape::Polygon {
-            pts: o.pts,
+            pts: o.pts.into(),
             bulges: o.bulges,
             holes: holes.as_ref().map(|hs| {
                 hs.iter()
                     .zip(inner.unwrap_or_default())
                     .map(|(h, c)| match c {
                         Some(c) => Ring {
-                            pts: c.pts,
+                            pts: c.pts.into(),
                             bulges: c.bulges,
                         },
                         None => h.clone(),
@@ -651,6 +651,8 @@ mod tests {
         Entity::new(Shape::Line {
             a: v(ax, ay),
             b: v(bx, by),
+            za: None,
+            zb: None,
         })
     }
 
@@ -674,11 +676,15 @@ mod tests {
             vec![
                 Shape::Line {
                     a: v(-5.0, 0.0),
-                    b: v(0.0, 0.0)
+                    b: v(0.0, 0.0),
+                    za: None,
+                    zb: None
                 },
                 Shape::Line {
                     a: v(0.0, 0.0),
-                    b: v(5.0, 0.0)
+                    b: v(5.0, 0.0),
+                    za: None,
+                    zb: None
                 },
             ]
         );
@@ -717,6 +723,8 @@ mod tests {
             Shape::Line {
                 a: v(0.0, 0.0),
                 b: v(10.0, 0.0),
+                za: None,
+                zb: None,
             },
         );
         let parts = split_equal(&l, 4.0).expect("four");
@@ -725,7 +733,9 @@ mod tests {
             parts[1].shape,
             Shape::Line {
                 a: v(2.5, 0.0),
-                b: v(5.0, 0.0)
+                b: v(5.0, 0.0),
+                za: None,
+                zb: None
             }
         );
         assert_eq!(parts[1].rest, l.rest, "the pieces keep the object's fields");
@@ -735,7 +745,9 @@ mod tests {
             by[3].shape,
             Shape::Line {
                 a: v(9.0, 0.0),
-                b: v(10.0, 0.0)
+                b: v(10.0, 0.0),
+                za: None,
+                zb: None
             }
         );
         let back = split_by_length(&l, 3.0, true).expect("pieces");
@@ -743,7 +755,9 @@ mod tests {
             back[0].shape,
             Shape::Line {
                 a: v(0.0, 0.0),
-                b: v(1.0, 0.0)
+                b: v(1.0, 0.0),
+                za: None,
+                zb: None
             }
         );
         assert!(
@@ -753,7 +767,7 @@ mod tests {
         assert!(split_equal(&l, 1.0).is_none());
         assert!(split_by_length(&l, 0.0, false).is_none());
         let area = Entity::new(Shape::Polygon {
-            pts: vec![v(0.0, 0.0), v(1.0, 0.0), v(1.0, 1.0)],
+            pts: vec![v(0.0, 0.0), v(1.0, 0.0), v(1.0, 1.0)].into(),
             bulges: None,
             holes: None,
             parts: None,
@@ -767,7 +781,7 @@ mod tests {
     #[test]
     fn a_polyline_keeps_its_arc_edges_in_its_pieces() {
         let p = Entity::new(Shape::Polyline {
-            pts: vec![v(0.0, 0.0), v(10.0, 0.0), v(20.0, 0.0)],
+            pts: vec![v(0.0, 0.0), v(10.0, 0.0), v(20.0, 0.0)].into(),
             bulges: Some(vec![0.0, 1.0, 0.0]),
             holes: None,
             parts: None,
@@ -796,7 +810,7 @@ mod tests {
                 id,
                 layer,
                 Shape::Polygon {
-                    pts: vec![v(0.0, 0.0), v(1.0, 0.0), v(1.0, 1.0), v(0.0, 1.0)],
+                    pts: vec![v(0.0, 0.0), v(1.0, 0.0), v(1.0, 1.0), v(0.0, 1.0)].into(),
                     bulges: None,
                     holes: None,
                     parts: None,
@@ -813,6 +827,8 @@ mod tests {
                 Shape::Line {
                     a: v(5.0, 5.0),
                     b: v(5.0, 5.0),
+                    za: None,
+                    zb: None,
                 },
             ),
             with_id(
@@ -821,6 +837,8 @@ mod tests {
                 Shape::Line {
                     a: v(0.0, 0.0),
                     b: v(3.0, 0.0),
+                    za: None,
+                    zb: None,
                 },
             ),
             with_id(
@@ -829,13 +847,15 @@ mod tests {
                 Shape::Line {
                     a: v(3.0, 0.0),
                     b: v(0.0, 0.0),
+                    za: None,
+                    zb: None,
                 },
             ),
             with_id(
                 7.0,
                 "a",
                 Shape::Polyline {
-                    pts: vec![v(0.0, 5.0), v(1.0, 5.0), v(1.0, 5.0), v(2.0, 5.0)],
+                    pts: vec![v(0.0, 5.0), v(1.0, 5.0), v(1.0, 5.0), v(2.0, 5.0)].into(),
                     bulges: None,
                     holes: None,
                     parts: None,
@@ -870,6 +890,8 @@ mod tests {
             Shape::Line {
                 a: v(x - 5e-11, 0.0),
                 b: v(3.0, 0.0),
+                za: None,
+                zb: None,
             },
         );
         let b = with_id(
@@ -878,6 +900,8 @@ mod tests {
             Shape::Line {
                 a: v(x + 5e-11, 0.0),
                 b: v(3.0, 0.0),
+                za: None,
+                zb: None,
             },
         );
         assert_eq!(cleanup_findings(&[a, b]).repeats, vec![Json::Num(2.0)]);
@@ -890,6 +914,8 @@ mod tests {
                     Shape::Line {
                         a: v(x, 0.0),
                         b: v(x + 1.0, 1.0),
+                        za: None,
+                        zb: None,
                     },
                 )
             })
@@ -908,6 +934,8 @@ mod tests {
             Shape::Line {
                 a: v(0.0, 0.0),
                 b: v(3.0, 0.0),
+                za: None,
+                zb: None,
             },
         );
         let b = with_id(
@@ -916,6 +944,8 @@ mod tests {
             Shape::Line {
                 a: v(0.0, 0.0),
                 b: v(3.001, 0.0),
+                za: None,
+                zb: None,
             },
         );
         let f = cleanup_findings(&[a, b]);

@@ -33,7 +33,7 @@ pub fn path_like(like: &Shape, pts: Vec<Vec2>, bulges: Option<Vec<f64>>) -> Shap
     match like {
         Shape::Polygon { .. } => path_shape(true, pts, bulges),
         _ => Shape::Polyline {
-            pts,
+            pts: pts.into(),
             bulges,
             holes: None,
             parts: None,
@@ -46,14 +46,14 @@ pub fn path_like(like: &Shape, pts: Vec<Vec2>, bulges: Option<Vec<f64>>) -> Shap
 pub(crate) fn path_shape(closed: bool, pts: Vec<Vec2>, bulges: Option<Vec<f64>>) -> Shape {
     if closed {
         Shape::Polygon {
-            pts,
+            pts: pts.into(),
             bulges,
             holes: None,
             parts: None,
         }
     } else {
         Shape::Polyline {
-            pts,
+            pts: pts.into(),
             bulges,
             holes: None,
             parts: None,
@@ -84,7 +84,7 @@ fn offset_parts(e: &Shape, distance: f64, through: Vec2) -> Geometry {
         let ring = match bulges.as_deref() {
             Some(bs) if has_bulges(Some(bs)) => match offset_bulge_path(pts, bs, d, true) {
                 OffsetResult::Path { pts, bulges } => Ring {
-                    pts,
+                    pts: pts.into(),
                     bulges: Some(bulges),
                 },
                 OffsetResult::Error { .. } => continue,
@@ -95,7 +95,7 @@ fn offset_parts(e: &Shape, distance: f64, through: Vec2) -> Geometry {
                     continue;
                 }
                 Ring {
-                    pts: out,
+                    pts: out.into(),
                     bulges: None,
                 }
             }
@@ -172,11 +172,16 @@ pub fn offset_entity(e: &Shape, distance: f64, through: Vec2) -> Geometry {
         return offset_parts(e, distance, through);
     }
     match e {
-        Shape::Line { a, b } => {
+        Shape::Line { a, b, .. } => {
             let side = side_of(&[*a, *b], false, through);
             let pts = offset_path(&[*a, *b], f64::from(side) * distance, false);
             match pts[..] {
-                [a, b] => Geometry::Ok(Entity::new(Shape::Line { a, b })),
+                [a, b] => Geometry::Ok(Entity::new(Shape::Line {
+                    a,
+                    b,
+                    za: None,
+                    zb: None,
+                })),
                 _ => Geometry::Error("Öteleme sonucu geçerli bir şekil oluşmadı.".into()),
             }
         }
@@ -352,7 +357,7 @@ fn offset_chords(chords: &[Vec2], closed: bool, distance: f64, through: Vec2) ->
         return Geometry::Error("Öteleme sonucu geçerli bir şekil oluşmadı.".into());
     }
     Geometry::Ok(Entity::new(Shape::Polyline {
-        pts: out,
+        pts: out.into(),
         bulges: None,
         holes: None,
         parts: None,
@@ -395,14 +400,17 @@ fn offset_ring_raw(r: &Ring, d: f64) -> Option<Ring> {
     match r.bulges.as_deref() {
         Some(bs) if has_bulges(Some(bs)) => match offset_bulge_path(&r.pts, bs, d, true) {
             OffsetResult::Path { pts, bulges } => Some(Ring {
-                pts,
+                pts: pts.into(),
                 bulges: Some(bulges),
             }),
             OffsetResult::Error { .. } => None,
         },
         _ => {
             let pts = offset_path(&r.pts, d, true);
-            (pts.len() >= 3).then_some(Ring { pts, bulges: None })
+            (pts.len() >= 3).then_some(Ring {
+                pts: pts.into(),
+                bulges: None,
+            })
         }
     }
 }

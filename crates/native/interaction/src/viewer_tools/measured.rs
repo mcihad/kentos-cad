@@ -119,7 +119,7 @@ pub fn path(
     for (i, pair) in pts.windows(2).enumerate() {
         let bulge = bulges.and_then(|b| b.get(i)).copied().unwrap_or(0.0);
         let part = Ring {
-            pts: pair.to_vec(),
+            pts: pair.to_vec().into(),
             bulges: (bulge != 0.0).then(|| vec![bulge]),
         };
         let length = match on_ellipsoid(settings, &part, false) {

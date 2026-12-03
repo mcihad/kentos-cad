@@ -213,7 +213,7 @@ fn it_explodes_into_a_polyline_its_arrowhead_and_its_note() {
     assert_eq!(shapes.len(), 3);
     // Its line leaves the filled triangle's back, the arrowhead's length (the height) from the tip (docs/adr/0205 §7).
     assert!(
-        matches!(shapes[0], Shape::Polyline { pts, .. } if pts == &[Vec2::new(1.6, 1.2), Vec2::new(4.0, 3.0), Vec2::new(8.0, 3.0)]),
+        matches!(shapes[0], Shape::Polyline { pts, .. } if pts.xy() == [Vec2::new(1.6, 1.2), Vec2::new(4.0, 3.0), Vec2::new(8.0, 3.0)]),
         "{:?}",
         shapes[0]
     );

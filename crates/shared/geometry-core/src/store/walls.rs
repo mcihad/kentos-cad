@@ -418,14 +418,14 @@ fn a_shear_wall_a_column_and_a_brick_wall_meet_as_one_section() {
             .iter()
             .map(|sh| match sh {
                 Shape::Polyline { pts, closed, .. } => {
-                    let mut p = pts.clone();
+                    let mut p = pts.to_vec();
                     if *closed {
                         p.push(pts[0]);
                     }
                     length(&p)
                 }
                 Shape::Polygon { pts, .. } => {
-                    let mut p = pts.clone();
+                    let mut p = pts.to_vec();
                     p.push(pts[0]);
                     length(&p)
                 }
@@ -443,8 +443,8 @@ fn a_shear_wall_a_column_and_a_brick_wall_meet_as_one_section() {
         let x = s.get(id).unwrap().expanded.clone().unwrap();
         for sh in &x.shapes {
             let pts: Vec<Vec2> = match sh {
-                Shape::Polyline { pts, .. } | Shape::Polygon { pts, .. } => pts.clone(),
-                Shape::Line { a, b } => vec![*a, *b],
+                Shape::Polyline { pts, .. } | Shape::Polygon { pts, .. } => pts.to_vec(),
+                Shape::Line { a, b, .. } => vec![*a, *b],
                 Shape::Hatch { ring, .. } => ring.clone(),
                 _ => Vec::new(),
             };

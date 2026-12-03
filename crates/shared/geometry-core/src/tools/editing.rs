@@ -531,13 +531,13 @@ pub fn corner_near(candidates: &[Shape], p: Vec2, tol: f64, same: f64) -> Option
     let far_end = |a: Vec2, b: Vec2, near: Vec2| if dist(a, near) <= dist(b, near) { b } else { a };
     for (i, e) in candidates.iter().enumerate() {
         match e {
-            Shape::Line { a, b } => {
+            Shape::Line { a, b, .. } => {
                 for end in [*a, *b] {
                     if dist(end, p) > tol {
                         continue;
                     }
                     for (j, o) in candidates.iter().enumerate() {
-                        let Shape::Line { a: oa, b: ob } = o else {
+                        let Shape::Line { a: oa, b: ob, .. } = o else {
                             continue;
                         };
                         if j == i {
@@ -902,7 +902,8 @@ mod tests {
                 Vec2::new(0.0, 0.0),
                 Vec2::new(10.0, 0.0),
                 Vec2::new(10.0, 10.0),
-            ],
+            ]
+            .into(),
             bulges: None,
             holes: None,
             parts: None,
@@ -1004,6 +1005,8 @@ mod tests {
         let line = Shape::Line {
             a: Vec2::new(487000.0, 4420000.0),
             b: Vec2::new(487010.0, 4420000.0),
+            za: None,
+            zb: None,
         };
         let circle = Shape::Circle {
             c: Vec2::new(487020.0, 4420010.0),
@@ -1042,6 +1045,8 @@ mod tests {
         let line = Shape::Line {
             a: Vec2::new(487000.0, 4420000.0),
             b: Vec2::new(487010.0, 4420000.0),
+            za: None,
+            zb: None,
         };
         let f = Font::DEFAULT;
         assert_eq!(

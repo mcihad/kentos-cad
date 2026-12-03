@@ -10,6 +10,8 @@ fn line(ax: f64, ay: f64, bx: f64, by: f64) -> Shape {
     Shape::Line {
         a: Vec2::new(ax, ay),
         b: Vec2::new(bx, by),
+        za: None,
+        zb: None,
     }
 }
 
@@ -117,7 +119,7 @@ fn len(v: Vec2) -> f64 {
 
 fn ends(shape: &Shape) -> (Vec2, Vec2) {
     match shape {
-        Shape::Line { a, b } => (*a, *b),
+        Shape::Line { a, b, .. } => (*a, *b),
         _ => panic!("not a line"),
     }
 }

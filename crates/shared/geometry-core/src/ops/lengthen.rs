@@ -282,9 +282,9 @@ fn lengthened(e: &Entity, at_end: bool, new_length: f64) -> Result<Entity, Why> 
             sub_path(&path, l - new_length, l, s)
         };
         // A short polyline stays a polyline.
-        if let (Shape::Polyline { .. }, Shape::Line { a, b }) = (s, &g.shape) {
+        if let (Shape::Polyline { .. }, Shape::Line { a, b, .. }) = (s, &g.shape) {
             return Ok(Entity::new(Shape::Polyline {
-                pts: vec![*a, *b],
+                pts: vec![*a, *b].into(),
                 bulges: None,
                 holes: None,
                 parts: None,
@@ -296,14 +296,24 @@ fn lengthened(e: &Entity, at_end: bool, new_length: f64) -> Result<Entity, Why> 
     }
     let delta = new_length - l;
     match s {
-        Shape::Line { a, b } => {
+        Shape::Line { a, b, .. } => {
             let (from, to) = if at_end { (*a, *b) } else { (*b, *a) };
             let k = new_length / l;
             let end = Vec2::new(from.x + (to.x - from.x) * k, from.y + (to.y - from.y) * k);
             Ok(Entity::new(if at_end {
-                Shape::Line { a: *a, b: end }
+                Shape::Line {
+                    a: *a,
+                    b: end,
+                    za: None,
+                    zb: None,
+                }
             } else {
-                Shape::Line { a: end, b: *b }
+                Shape::Line {
+                    a: end,
+                    b: *b,
+                    za: None,
+                    zb: None,
+                }
             }))
         }
         Shape::Arc { c, r, a0, a1 } => {
@@ -354,7 +364,7 @@ fn lengthened(e: &Entity, at_end: bool, new_length: f64) -> Result<Entity, Why> 
                         fixed.x + (moving.x - fixed.x) * k,
                         fixed.y + (moving.y - fixed.y) * k,
                     );
-                    pts[if at_end { n - 1 } else { 0 }] = end;
+                    pts.set(if at_end { n - 1 } else { 0 }, end);
                 }
                 Some(arc) => {
                     // Grow the arc on its circle: the sweep gains delta / r in its own direction.
@@ -373,9 +383,9 @@ fn lengthened(e: &Entity, at_end: bool, new_length: f64) -> Result<Entity, Why> 
                         arc.c.y + sin(a0 + sw) * arc.r,
                     );
                     if at_end {
-                        pts[n - 1] = end;
+                        pts.set(n - 1, end);
                     } else {
-                        pts[0] = start;
+                        pts.set(0, start);
                     }
                     bulges[seg] = bulge_of_sweep(sw);
                 }

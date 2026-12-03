@@ -218,7 +218,14 @@ fn ten_thousand_parcels_are_found_in_one_call() {
     use kentos_geometry_core::ops::polygonize::{PolyLabel, polygonize};
     let (e, n, side, cell) = (487_000.0, 4_420_000.0, 100usize, 20.0);
     let span = side as f64 * cell;
-    let line = |a: Vec2, b: Vec2| Entity::new(Shape::Line { a, b });
+    let line = |a: Vec2, b: Vec2| {
+        Entity::new(Shape::Line {
+            a,
+            b,
+            za: None,
+            zb: None,
+        })
+    };
     let mut lines = Vec::new();
     for i in 0..=side {
         let x = e + i as f64 * cell;
@@ -235,7 +242,8 @@ fn ten_thousand_parcels_are_found_in_one_call() {
                 Vec2::new(x + cell, y),
                 Vec2::new(x + cell, y + cell),
                 Vec2::new(x, y + cell),
-            ],
+            ]
+            .into(),
             bulges: None,
             holes: None,
             parts: None,

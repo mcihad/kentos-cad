@@ -296,7 +296,7 @@ fn timing() {
                 pts.insert(2, Vec2::new(x + 20.0, y + 7.0));
             }
             shapes.push(Shape::Polygon {
-                pts,
+                pts: pts.into(),
                 bulges: None,
                 holes: None,
                 parts: None,
@@ -318,7 +318,8 @@ fn timing() {
                     Vec2::new(x + 15.0 + off, y + 5.0),
                     Vec2::new(x + 15.0 + off, y + 15.0),
                     Vec2::new(x + 5.0 + off, y + 15.0),
-                ],
+                ]
+                .into(),
                 bulges: None,
                 holes: None,
                 parts: None,
@@ -328,6 +329,8 @@ fn timing() {
                 shapes.push(Shape::Line {
                     a: Vec2::new(x, y),
                     b: Vec2::new(x + dx, y + dy),
+                    za: None,
+                    zb: None,
                 });
                 layers.push("yol".to_owned());
             }

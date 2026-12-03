@@ -49,7 +49,7 @@ pub fn scene() -> Scene {
     // Put at once, as a run's store is (`put_many` builds the index).
     let mut items: Vec<(f64, &str, bool, Shape)> = Vec::new();
     let polygon = |pts: Vec<Vec2>| Shape::Polygon {
-        pts,
+        pts: pts.into(),
         bulges: None,
         holes: None,
         parts: None,
@@ -122,6 +122,8 @@ pub fn scene() -> Scene {
             Shape::Line {
                 a: Vec2::new(x, y),
                 b: Vec2::new(x + 15.0 * (2.0 * v - 1.0), y + 10.0),
+                za: None,
+                zb: None,
             },
         ));
         roads.push(id);

@@ -459,7 +459,8 @@ fn a_view_of_parcels_fills_in_time() {
                             Vec2::new(x + w, y),
                             Vec2::new(x + w, y + w),
                             Vec2::new(x, y + w),
-                        ],
+                        ]
+                        .into(),
                         bulges: None,
                     },
                     holes: Vec::new(),

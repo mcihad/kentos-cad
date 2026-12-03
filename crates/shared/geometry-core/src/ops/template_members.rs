@@ -85,10 +85,15 @@ pub fn member_offsets(shape: &Shape, distance: f64, side: Side) -> Result<Vec<Sh
 fn offset_signed(shape: &Shape, d: f64) -> Result<Shape, String> {
     let none = || "Öteleme sonucu geçerli bir şekil oluşmadı.".to_owned();
     match shape {
-        Shape::Line { a, b } => {
+        Shape::Line { a, b, .. } => {
             let out = offset_path(&[*a, *b], d, false);
             match out.as_slice() {
-                [a, b] => Ok(Shape::Line { a: *a, b: *b }),
+                [a, b] => Ok(Shape::Line {
+                    a: *a,
+                    b: *b,
+                    za: None,
+                    zb: None,
+                }),
                 _ => Err(none()),
             }
         }

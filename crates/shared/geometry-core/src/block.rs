@@ -1029,7 +1029,7 @@ fn exact_path(e: &Entity, m: &Affine) -> Option<Shape> {
             crate::geom::affine_path::arcs_as_nurbs(m, pts, bulges.as_deref().unwrap_or(&[]))?;
         return Some(Shape::Nurbs {
             degree: 2,
-            ctrl,
+            ctrl: ctrl.into(),
             knots,
             weights: Some(weights),
             closed: false,

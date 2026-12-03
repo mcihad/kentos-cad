@@ -123,7 +123,7 @@ fn check_piece(name: &str, got: &Shape, want: &Value) {
     let kind = want["kind"].as_str().unwrap();
     match kind {
         "line" => {
-            let Shape::Line { a, b } = got else {
+            let Shape::Line { a, b, .. } = got else {
                 panic!("{name}: çizgi değil: {got:?}")
             };
             near(name, "baş", *a, pt(&want["ends"][0]), TOL);

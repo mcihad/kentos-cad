@@ -160,14 +160,19 @@ fn run(v: &Resolved<'_>, ctx: &RunContext<'_>, feedback: &mut dyn Feedback) -> R
                 attrs.insert("Sütun".to_owned(), c.to_string());
                 attrs.insert("Doğu".to_owned(), length_text(ctx.units, a.x));
             }
-            Shape::Line { a, b }
+            Shape::Line {
+                a,
+                b,
+                za: None,
+                zb: None,
+            }
         } else {
             if let (Some(r), Some(c)) = (p.row, p.col) {
                 attrs.insert("Satır".to_owned(), r.to_string());
                 attrs.insert("Sütun".to_owned(), c.to_string());
             }
             Shape::Polygon {
-                pts: p.pts,
+                pts: p.pts.into(),
                 bulges: None,
                 holes: None,
                 parts: None,

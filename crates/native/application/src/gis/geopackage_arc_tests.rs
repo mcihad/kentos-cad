@@ -58,7 +58,10 @@ fn ring_of(wkt: &str) -> Ring {
             .map(|v| v.as_f64().unwrap())
             .collect::<Vec<f64>>()
     });
-    Ring { pts, bulges }
+    Ring {
+        pts: pts.into(),
+        bulges,
+    }
 }
 
 /// The ring's length, each bulged edge its arc: chord · (θ/2) / sin(θ/2), θ = 4·atan(bulge).

@@ -371,7 +371,7 @@ impl Canvas {
                     self.dot_at(q.p, c);
                 }
             }
-            Shape::Line { a, b } => self.path(&[*a, *b], false, c),
+            Shape::Line { a, b, .. } => self.path(&[*a, *b], false, c),
             Shape::Polyline { pts, bulges, .. } => {
                 let pts = self.bulged(pts, bulges.as_deref(), false);
                 self.path(&pts, false, c);

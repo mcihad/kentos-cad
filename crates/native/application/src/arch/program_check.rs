@@ -429,7 +429,10 @@ fn quad_area(pts: [V; 4]) -> Area {
         pts.reverse();
     }
     Area {
-        outer: Ring { pts, bulges: None },
+        outer: Ring {
+            pts: pts.into(),
+            bulges: None,
+        },
         holes: Vec::new(),
     }
 }

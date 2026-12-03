@@ -100,14 +100,14 @@ impl Geometry {
 fn area_of_hatch(ring: &[Vec2], holes: Option<&Vec<Vec<Vec2>>>) -> Area {
     Area {
         outer: Ring {
-            pts: ring.to_vec(),
+            pts: ring.to_vec().into(),
             bulges: None,
         },
         holes: holes
             .into_iter()
             .flatten()
             .map(|h| Ring {
-                pts: h.clone(),
+                pts: h.clone().into(),
                 bulges: None,
             })
             .collect(),
@@ -426,7 +426,8 @@ mod tests {
                 Vec2::new(x1, y0),
                 Vec2::new(x1, y1),
                 Vec2::new(x0, y1),
-            ],
+            ]
+            .into(),
             bulges: None,
             holes: None,
             parts: None,

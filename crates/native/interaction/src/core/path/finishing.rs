@@ -50,7 +50,7 @@ impl Path {
             Shape::MeasureLength if self.fixed() => {}
             Shape::MeasureLength => {
                 let path = Ring {
-                    pts: pts.clone(),
+                    pts: pts.clone().into(),
                     bulges: bulges.clone(),
                 };
                 let text = match measured_on_ellipsoid(std::slice::from_ref(&path), false, cx) {
@@ -72,7 +72,7 @@ impl Path {
             }
             Shape::MeasureArea => {
                 let ring = Ring {
-                    pts: pts.clone(),
+                    pts: pts.clone().into(),
                     bulges: bulges.clone(),
                 };
                 let text = measured_on_ellipsoid(std::slice::from_ref(&ring), true, cx)
@@ -95,7 +95,10 @@ impl Path {
                 *cx.measured = Some(m);
                 say_second(&[ring], true, cx);
                 self.measured = Some(Region {
-                    outer: Ring { pts, bulges },
+                    outer: Ring {
+                        pts: pts.into(),
+                        bulges,
+                    },
                     holes: Vec::new(),
                 });
             }
@@ -148,7 +151,14 @@ impl Path {
             }
             Shape::Hole => {
                 if let Some(slot) = self.target {
-                    holes::add(slot, Ring { pts, bulges }, cx);
+                    holes::add(
+                        slot,
+                        Ring {
+                            pts: pts.into(),
+                            bulges,
+                        },
+                        cx,
+                    );
                 }
                 cx.selection.set_hover(None);
             }

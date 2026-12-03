@@ -106,9 +106,9 @@ type At = (
 fn vertices(s: &Shape) -> Vec<Vec2> {
     match s {
         Shape::Point { p, .. } => vec![*p],
-        Shape::Line { a, b } => vec![*a, *b],
+        Shape::Line { a, b, .. } => vec![*a, *b],
         Shape::Polyline { pts, holes, .. } | Shape::Polygon { pts, holes, .. } => {
-            let mut out = pts.clone();
+            let mut out = pts.to_vec();
             for h in holes.iter().flatten() {
                 out.extend(h.pts.iter().copied());
             }

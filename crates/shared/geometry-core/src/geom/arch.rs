@@ -586,12 +586,17 @@ fn text(p: Vec2, s: String, height: f64, align: TextAlign) -> Shape {
 }
 
 fn line(a: Vec2, b: Vec2) -> Shape {
-    Shape::Line { a, b }
+    Shape::Line {
+        a,
+        b,
+        za: None,
+        zb: None,
+    }
 }
 
 fn polyline(pts: Vec<Vec2>) -> Shape {
     Shape::Polyline {
-        pts,
+        pts: pts.into(),
         bulges: None,
         holes: None,
         parts: None,
@@ -602,7 +607,7 @@ fn polyline(pts: Vec<Vec2>) -> Shape {
 
 fn polygon(pts: Vec<Vec2>) -> Shape {
     Shape::Polygon {
-        pts,
+        pts: pts.into(),
         bulges: None,
         holes: None,
         parts: None,
@@ -611,7 +616,7 @@ fn polygon(pts: Vec<Vec2>) -> Shape {
 
 fn bulged_polygon(pts: Vec<Vec2>, bulges: Vec<f64>) -> Shape {
     Shape::Polygon {
-        pts,
+        pts: pts.into(),
         bulges: Some(bulges),
         holes: None,
         parts: None,
@@ -620,7 +625,7 @@ fn bulged_polygon(pts: Vec<Vec2>, bulges: Vec<f64>) -> Shape {
 
 fn arc_polyline(a: Vec2, b: Vec2, bulge: f64) -> Shape {
     Shape::Polyline {
-        pts: vec![a, b],
+        pts: vec![a, b].into(),
         bulges: Some(vec![bulge, 0.0]),
         holes: None,
         parts: None,
@@ -659,7 +664,7 @@ fn bent(a: Vec2, b: Vec2, k: f64) -> Shape {
         return line(a, b);
     }
     Shape::Polyline {
-        pts: vec![a, b],
+        pts: vec![a, b].into(),
         bulges: Some(vec![k, 0.0]),
         holes: None,
         parts: None,
@@ -713,7 +718,7 @@ pub fn grid_pieces(
     let mut out = Vec::new();
     let path = match bulges.filter(|b| b.iter().any(|x| *x != 0.0)) {
         Some(b) => Shape::Polyline {
-            pts: pts.to_vec(),
+            pts: pts.to_vec().into(),
             bulges: Some(b.to_vec()),
             holes: None,
             parts: None,
@@ -841,12 +846,12 @@ pub fn column_area(at: Vec2, spec: &ColumnSpec) -> Option<crate::geom::arrangeme
         let r = spec.width / 2.0;
         let c = column_center(at, spec);
         Ring {
-            pts: vec![Vec2::new(c.x + r, c.y), Vec2::new(c.x - r, c.y)],
+            pts: vec![Vec2::new(c.x + r, c.y), Vec2::new(c.x - r, c.y)].into(),
             bulges: Some(vec![1.0, 1.0]),
         }
     } else {
         Ring {
-            pts: column_corners(at, spec),
+            pts: column_corners(at, spec).into(),
             bulges: None,
         }
     };
@@ -1174,7 +1179,7 @@ pub fn outline(shape: &Shape) -> Option<Shape> {
         Shape::Grid { pts, bulges, .. } => {
             match bulges.as_ref().filter(|b| b.iter().any(|x| *x != 0.0)) {
                 Some(b) => Shape::Polyline {
-                    pts: pts.clone(),
+                    pts: pts.clone().into(),
                     bulges: Some(b.clone()),
                     holes: None,
                     parts: None,
@@ -1217,7 +1222,7 @@ pub fn outline(shape: &Shape) -> Option<Shape> {
                 parts: None,
             },
             _ => Shape::Polyline {
-                pts: points.clone(),
+                pts: points.clone().into(),
                 bulges: None,
                 holes: None,
                 parts: None,

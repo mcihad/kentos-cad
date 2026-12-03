@@ -21,7 +21,8 @@ fn rooms(n: usize, separated: bool) -> Vec<Ring> {
                     Vec2::new(x + 4., y),
                     Vec2::new(x + 4., y + 3.),
                     Vec2::new(x, y + 3.),
-                ],
+                ]
+                .into(),
                 bulges: None,
             }
         })

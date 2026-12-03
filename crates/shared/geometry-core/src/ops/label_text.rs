@@ -436,7 +436,8 @@ mod tests {
                 Vec2::new(30.0, 0.0),
                 Vec2::new(30.0, 20.0),
                 Vec2::new(0.0, 20.0),
-            ],
+            ]
+            .into(),
             bulges: None,
             holes: None,
             parts: None,

@@ -60,7 +60,7 @@ fn arch_elements_draw_as_the_reference_says() {
                     .into_iter()
                     .filter(|p| p.stroke.line_type.as_deref() == Some("dashdot"))
                     .map(|p| match p.shape {
-                        Shape::Line { a, b } => (a, b, 0.0),
+                        Shape::Line { a, b, .. } => (a, b, 0.0),
                         Shape::Polyline { pts, bulges, .. } => {
                             (pts[0], pts[1], bulges.map_or(0.0, |b| b[0]))
                         }
@@ -257,7 +257,7 @@ fn curved_stair(
     let risers: Vec<_> = pieces
         .iter()
         .filter_map(|p| match p.shape {
-            Shape::Line { a, b } => Some([a, b]),
+            Shape::Line { a, b, .. } => Some([a, b]),
             _ => None,
         })
         .take(stations.len())
@@ -332,17 +332,17 @@ fn upper_stair(
         );
         return;
     }
-    let polylines: Vec<(&Vec<kentos_geometry_core::vec2::Vec2>, Option<&Vec<f64>>)> = pieces
+    let polylines: Vec<(&[kentos_geometry_core::vec2::Vec2], Option<&Vec<f64>>)> = pieces
         .iter()
         .filter_map(|p| match &p.shape {
-            Shape::Polyline { pts, bulges, .. } => Some((pts, bulges.as_ref())),
+            Shape::Polyline { pts, bulges, .. } => Some((pts.xy(), bulges.as_ref())),
             _ => None,
         })
         .collect();
     let lines: Vec<[kentos_geometry_core::vec2::Vec2; 2]> = pieces
         .iter()
         .filter_map(|p| match p.shape {
-            Shape::Line { a, b } => Some([a, b]),
+            Shape::Line { a, b, .. } => Some([a, b]),
             _ => None,
         })
         .collect();

@@ -27,7 +27,12 @@ use kentos_num::{PI, cos, hypot, maximum, sin};
 pub const EXPLODE_PIECES: usize = 20_000;
 
 fn line(a: Vec2, b: Vec2) -> Entity {
-    Entity::new(Shape::Line { a, b })
+    Entity::new(Shape::Line {
+        a,
+        b,
+        za: None,
+        zb: None,
+    })
 }
 
 /// How dense an exploded curve's vertices are (docs/adr/0308): equal pieces along it, this many, none longer than a
@@ -129,7 +134,7 @@ pub fn curve_polyline(e: &Shape, density: Density) -> Option<Result<Shape, Strin
     );
     let pts: Vec<Vec2> = places.into_iter().map(|p| p.at).collect();
     Some(Ok(Shape::Polyline {
-        pts,
+        pts: pts.into(),
         bulges: None,
         holes: None,
         parts: None,
@@ -282,14 +287,14 @@ pub fn explode_with(e: &Shape, value_text: &str, font: Font, density: Option<Den
             // the CAD drawing's (docs/adr/0258 §5), with the web's.
             Cut::Pieces(vec![Entity::new(if *closed {
                 Shape::Polygon {
-                    pts: out,
+                    pts: out.into(),
                     bulges: None,
                     holes: None,
                     parts: None,
                 }
             } else {
                 Shape::Polyline {
-                    pts: out,
+                    pts: out.into(),
                     bulges: None,
                     holes: None,
                     parts: None,
@@ -306,7 +311,7 @@ pub fn explode_with(e: &Shape, value_text: &str, font: Font, density: Option<Den
                 out.pop();
             }
             Cut::Pieces(vec![Entity::new(Shape::Polyline {
-                pts: out,
+                pts: out.into(),
                 bulges: None,
                 holes: None,
                 parts: None,
@@ -444,7 +449,7 @@ pub fn explode_with(e: &Shape, value_text: &str, font: Font, density: Option<Den
             };
             let path = |pts: Vec<Vec2>| {
                 Entity::new(Shape::Polyline {
-                    pts,
+                    pts: pts.into(),
                     bulges: None,
                     holes: None,
                     parts: None,
@@ -574,7 +579,8 @@ mod tests {
                 Vec2::new(5.0, 64.0),
                 Vec2::new(10.0, 60.0),
                 Vec2::new(15.0, 64.0),
-            ],
+            ]
+            .into(),
             closed: false,
         };
         assert_eq!(count(&spline, Density::Count(10)), (11, false));
@@ -590,7 +596,9 @@ mod tests {
             curve_polyline(
                 &Shape::Line {
                     a: Vec2::new(0.0, 0.0),
-                    b: Vec2::new(1.0, 0.0)
+                    b: Vec2::new(1.0, 0.0),
+                    za: None,
+                    zb: None
                 },
                 Density::Count(4)
             )

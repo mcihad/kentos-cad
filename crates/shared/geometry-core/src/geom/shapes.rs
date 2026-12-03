@@ -428,7 +428,7 @@ mod method_tests {
             Vec2::new(0.0, 10.0),
         ];
         let area = Shape::Polygon {
-            pts: square.clone(),
+            pts: square.clone().into(),
             bulges: None,
             holes: None,
             parts: None,
@@ -442,6 +442,8 @@ mod method_tests {
         let line = Shape::Line {
             a: Vec2::new(0.0, 0.0),
             b: Vec2::new(10.0, 0.0),
+            za: None,
+            zb: None,
         };
         assert_eq!(cloud_around(&line, 2.0, 64.0), None);
     }

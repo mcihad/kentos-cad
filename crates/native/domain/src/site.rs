@@ -151,7 +151,10 @@ fn band(a: Vec2, b: Vec2, d: f64, n: usize) -> Ring {
             y: a.y + d * kentos_num::sin(t),
         });
     }
-    Ring { pts, bulges: None }
+    Ring {
+        pts: pts.into(),
+        bulges: None,
+    }
 }
 
 impl Document {
@@ -284,7 +287,7 @@ impl Document {
         }
         let parcel = Area {
             outer: Ring {
-                pts: ring.clone(),
+                pts: ring.clone().into(),
                 bulges: None,
             },
             holes: Vec::new(),

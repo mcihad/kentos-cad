@@ -69,7 +69,7 @@ pub fn walls_over(doc: &Document, pts: &[V], spec: &core::RoofSpec) -> Vec<WallO
     }
     let roof = Area {
         outer: Ring {
-            pts: pts.to_vec(),
+            pts: pts.to_vec().into(),
             bulges: None,
         },
         holes: Vec::new(),

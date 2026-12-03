@@ -62,7 +62,7 @@ fn core(p: &[Vec2]) -> Vec<CoreVec2> {
 /// The core's areas of a space's parts.
 pub fn core_areas(parts: &[SpacePart]) -> Vec<Area> {
     let ring = |r: &kentos_contracts::SpaceRing| Ring {
-        pts: core(&r.pts),
+        pts: core(&r.pts).into(),
         bulges: r.bulges.clone(),
     };
     parts

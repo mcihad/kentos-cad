@@ -417,7 +417,7 @@ pub fn warp_shape(shape: &Shape, zs: &[Vec<Option<f64>>], warp: &Warp) -> Result
                         out_zs.push(z);
                         curves |= d;
                         out.push(crate::entity::Part {
-                            pts: p,
+                            pts: p.into(),
                             bulges: if d { None } else { part.bulges.clone() },
                             holes: None,
                         });
@@ -428,7 +428,7 @@ pub fn warp_shape(shape: &Shape, zs: &[Vec<Option<f64>>], warp: &Warp) -> Result
             };
             Warped {
                 shape: Shape::Polyline {
-                    pts: pts2,
+                    pts: pts2.into(),
                     bulges: if dense { None } else { bulges.clone() },
                     holes: holes.clone(),
                     parts,
@@ -457,7 +457,7 @@ pub fn warp_shape(shape: &Shape, zs: &[Vec<Option<f64>>], warp: &Warp) -> Result
                 dense |= d;
                 Ok(Ring {
                     bulges: if d { None } else { bulges.clone() },
-                    pts: p,
+                    pts: p.into(),
                 })
             };
             let outer = ring(pts, bulges)?;
@@ -574,15 +574,18 @@ fn common<M: Map + ?Sized>(
                 None => None,
             },
         }),
-        Shape::Line { a, b } => plain(Shape::Line {
+        Shape::Line { a, b, .. } => plain(Shape::Line {
             a: m.at(*a)?,
             b: m.at(*b)?,
+            za: None,
+            zb: None,
         }),
         Shape::Spline { pts, closed } => plain(Shape::Spline {
-            pts: pts
+            pts: (pts
                 .iter()
                 .map(|&p| m.at(p))
-                .collect::<Result<Vec<_>, _>>()?,
+                .collect::<Result<Vec<_>, _>>()?)
+            .into(),
             closed: *closed,
         }),
         // Its control points mapped: exact under an affine map, the curve's shape near it under the
@@ -597,10 +600,11 @@ fn common<M: Map + ?Sized>(
             ..
         } => plain(Shape::Nurbs {
             degree: *degree,
-            ctrl: ctrl
+            ctrl: (ctrl
                 .iter()
                 .map(|&p| m.at(p))
-                .collect::<Result<Vec<_>, _>>()?,
+                .collect::<Result<Vec<_>, _>>()?)
+            .into(),
             knots: knots.clone(),
             weights: weights.clone(),
             closed: *closed,
@@ -908,7 +912,7 @@ fn curve(
         }
         return Ok(Warped {
             shape: Shape::Polyline {
-                pts,
+                pts: pts.into(),
                 bulges: None,
                 holes: None,
                 parts: None,
@@ -1024,7 +1028,7 @@ pub fn sheet_shape(shape: &Shape, zs: &[Vec<Option<f64>>], sheet: &Sheet) -> (Wa
     };
     let map = |ps: &[Vec2]| ps.iter().map(|&p| sheet.map(p)).collect::<Vec<_>>();
     let ring = |r: &Ring| Ring {
-        pts: map(&r.pts),
+        pts: map(&r.pts).into(),
         bulges: r.bulges.clone(),
     };
     let warped = match shape {
@@ -1036,14 +1040,14 @@ pub fn sheet_shape(shape: &Shape, zs: &[Vec<Option<f64>>], sheet: &Sheet) -> (Wa
             closed,
             widths,
         } => plain(Shape::Polyline {
-            pts: map(pts),
+            pts: map(pts).into(),
             bulges: bulges.clone(),
             // Only a polygon's holes move (as `transform_shape`).
             holes: holes.clone(),
             parts: parts.as_ref().map(|ps| {
                 ps.iter()
                     .map(|part| crate::entity::Part {
-                        pts: map(&part.pts),
+                        pts: map(&part.pts).into(),
                         bulges: part.bulges.clone(),
                         holes: None,
                     })
@@ -1058,13 +1062,13 @@ pub fn sheet_shape(shape: &Shape, zs: &[Vec<Option<f64>>], sheet: &Sheet) -> (Wa
             holes,
             parts,
         } => plain(Shape::Polygon {
-            pts: map(pts),
+            pts: map(pts).into(),
             bulges: bulges.clone(),
             holes: holes.as_ref().map(|hs| hs.iter().map(ring).collect()),
             parts: parts.as_ref().map(|ps| {
                 ps.iter()
                     .map(|part| crate::entity::Part {
-                        pts: map(&part.pts),
+                        pts: map(&part.pts).into(),
                         bulges: part.bulges.clone(),
                         holes: part.holes.as_ref().map(|hs| hs.iter().map(ring).collect()),
                     })
@@ -1113,7 +1117,7 @@ fn bend_of(shape: &Shape, sheet: &Sheet) -> f64 {
         worst
     };
     match shape {
-        Shape::Line { a, b } => edge_bend(*a, *b, 0.0, sheet),
+        Shape::Line { a, b, .. } => edge_bend(*a, *b, 0.0, sheet),
         Shape::Polyline { pts, bulges, .. } => ring(pts, bulges.as_ref(), false),
         Shape::Leader { pts, .. } => ring(pts, None, false),
         Shape::Polygon {

@@ -27,7 +27,7 @@ fn viewmarks_draw_as_the_reference_says() {
         for (k, (p, w)) in pieces.iter().zip(want).enumerate() {
             let at = format!("{name} › {k}");
             match (&p.shape, w["kind"].as_str().unwrap()) {
-                (Shape::Line { a, b }, "line") => {
+                (Shape::Line { a, b, .. }, "line") => {
                     close(a.x, &w["a"][0], &at);
                     close(a.y, &w["a"][1], &at);
                     close(b.x, &w["b"][0], &at);

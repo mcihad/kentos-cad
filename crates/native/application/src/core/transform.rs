@@ -1072,7 +1072,7 @@ pub(crate) fn finite_shape(s: &Shape) -> bool {
                 .all(|a| pts(&a.outer.pts) && a.holes.iter().all(|h| pts(&h.pts)))
                 && space.seed.as_ref().is_none_or(pt)
         }
-        Shape::Line { a, b } => pt(a) && pt(b),
+        Shape::Line { a, b, .. } => pt(a) && pt(b),
         Shape::Polyline {
             pts: p,
             bulges,

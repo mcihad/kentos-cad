@@ -36,7 +36,7 @@ crate::json_struct!(Ends {
 /// A line's or an open polyline's vertices and one bulge per vertex.
 fn path_of(e: &Shape) -> Option<(Vec<Vec2>, Vec<f64>)> {
     match e {
-        Shape::Line { a, b } => Some((vec![*a, *b], vec![0.0, 0.0])),
+        Shape::Line { a, b, .. } => Some((vec![*a, *b], vec![0.0, 0.0])),
         // One part: a multi-part polyline is not continued (docs/adr/0174 §3); a closed one has
         // no free end (docs/adr/0258 §1).
         Shape::Polyline {
@@ -50,7 +50,7 @@ fn path_of(e: &Shape) -> Option<(Vec<Vec2>, Vec<f64>)> {
             let b = (0..pts.len())
                 .map(|i| bulge_at(bulges.as_deref(), i))
                 .collect();
-            Some((pts.clone(), b))
+            Some((pts.to_vec(), b))
         }
         _ => None,
     }
@@ -106,7 +106,7 @@ pub fn continue_path(e: &Shape, from_first: bool, drawn: &[Vec2], bulges: &[f64]
     };
     let clean = clean_bulge_path(&all, Some(&all_b), false, SAME);
     (clean.pts.len() > n0).then_some(Shape::Polyline {
-        pts: clean.pts,
+        pts: clean.pts.into(),
         bulges: clean.bulges,
         holes: None,
         parts: None,

@@ -45,7 +45,12 @@ fn with_ring(s: &Shape, spot: Spot, pts: Vec<Vec2>, bulges: Vec<f64>) -> Option<
     let bulges = bulges.iter().any(|b| *b != 0.0).then_some(bulges);
     if let Shape::Line { .. } = s {
         return match pts.as_slice() {
-            [a, b] => Some(Shape::Line { a: *a, b: *b }),
+            [a, b] => Some(Shape::Line {
+                a: *a,
+                b: *b,
+                za: None,
+                zb: None,
+            }),
             _ => None,
         };
     }
@@ -55,7 +60,7 @@ fn with_ring(s: &Shape, spot: Spot, pts: Vec<Vec2>, bulges: Vec<f64>) -> Option<
         Shape::Polyline {
             pts: p, bulges: b, ..
         } => {
-            *p = pts;
+            *p = pts.into();
             *b = bulges;
         }
         Shape::Polygon {
@@ -65,11 +70,11 @@ fn with_ring(s: &Shape, spot: Spot, pts: Vec<Vec2>, bulges: Vec<f64>) -> Option<
             ..
         } => {
             if spot.ring == 0 {
-                *p = pts;
+                *p = pts.into();
                 *b = bulges;
             } else {
                 let h = holes.as_mut()?.get_mut(spot.ring - 1)?;
-                h.pts = pts;
+                h.pts = pts.into();
                 h.bulges = bulges;
             }
         }

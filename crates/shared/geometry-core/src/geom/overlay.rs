@@ -365,11 +365,14 @@ fn to_ring(edges: Vec<Edge>, cycle_from: &[usize], verts: &Vertices, origin: Vec
     let area = bulge_ring_area(&local, Some(&bulges));
     let ring = if bulges.iter().any(|&b| b != 0.0) {
         Ring {
-            pts,
+            pts: pts.into(),
             bulges: Some(bulges),
         }
     } else {
-        Ring { pts, bulges: None }
+        Ring {
+            pts: pts.into(),
+            bulges: None,
+        }
     };
     // Probe: a hair to the left of the longest edge's middle.
     let mut best = 0;

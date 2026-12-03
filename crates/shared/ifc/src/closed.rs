@@ -70,7 +70,7 @@ fn prism(rings: &[Vec<[f64; 2]>], bulges: &[Vec<f64>], bottom: f64, top: f64) ->
         let pts: Vec<P> = r.iter().map(|p| P::new(p[0], p[1])).collect();
         let b = bulges.get(i).cloned().unwrap_or_default();
         let ring = Ring {
-            pts: pts.clone(),
+            pts: pts.clone().into(),
             bulges: Some(b.clone()),
         };
         if ring_area(&ring).abs() <= 1e-12 {

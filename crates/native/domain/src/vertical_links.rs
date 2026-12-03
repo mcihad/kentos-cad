@@ -79,7 +79,7 @@ fn inside(areas: &[Area], p: Vec2) -> bool {
 
 /// A ring's points as straight sides, its closing point dropped.
 fn corners(r: &Ring) -> Vec<Vec2> {
-    let mut pts = r.pts.clone();
+    let mut pts = r.pts.to_vec();
     if pts.len() > 1 && pts.first() == pts.last() {
         pts.pop();
     }

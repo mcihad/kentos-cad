@@ -251,7 +251,7 @@ pub fn all_corners(e: &Entity, op: &CornerOp) -> Option<Reshaped> {
             let (p, done, skipped) = all_corners_of_path(pts, bulges.as_deref(), *closed, op);
             (
                 Shape::Polyline {
-                    pts: p.pts,
+                    pts: p.pts.into(),
                     bulges: p.bulges,
                     holes: holes.clone(),
                     parts: None,
@@ -273,7 +273,7 @@ pub fn all_corners(e: &Entity, op: &CornerOp) -> Option<Reshaped> {
                         done += d;
                         skipped += s;
                         Ring {
-                            pts: hp.pts,
+                            pts: hp.pts.into(),
                             bulges: hp.bulges,
                         }
                     })
@@ -281,7 +281,7 @@ pub fn all_corners(e: &Entity, op: &CornerOp) -> Option<Reshaped> {
             });
             (
                 Shape::Polygon {
-                    pts: p.pts,
+                    pts: p.pts.into(),
                     bulges: p.bulges,
                     holes,
                     parts: None,
@@ -315,7 +315,12 @@ pub fn reverse(e: &Entity) -> Option<Entity> {
         return Some(e.with(join_parts(&shapes?)?));
     }
     let shape = match &e.shape {
-        Shape::Line { a, b } => Shape::Line { a: *b, b: *a },
+        Shape::Line { a, b, .. } => Shape::Line {
+            a: *b,
+            b: *a,
+            za: None,
+            zb: None,
+        },
         // A closed polyline turns as an area's ring (docs/adr/0258 §1).
         Shape::Polyline {
             pts,
@@ -326,7 +331,7 @@ pub fn reverse(e: &Entity) -> Option<Entity> {
         } => {
             let r = reverse_bulge_path(pts, bulges.as_deref(), *closed);
             Shape::Polyline {
-                pts: r.pts,
+                pts: r.pts.into(),
                 bulges: bulges.as_ref().and(r.bulges),
                 holes: holes.clone(),
                 parts: None,
@@ -340,14 +345,14 @@ pub fn reverse(e: &Entity) -> Option<Entity> {
             let r = reverse_bulge_path(pts, bulges.as_deref(), true);
             Shape::Polygon {
                 parts: None,
-                pts: r.pts,
+                pts: r.pts.into(),
                 bulges: bulges.as_ref().and(r.bulges),
                 holes: holes.as_ref().map(|hs| {
                     hs.iter()
                         .map(|h| {
                             let r = reverse_bulge_path(&h.pts, h.bulges.as_deref(), true);
                             Ring {
-                                pts: r.pts,
+                                pts: r.pts.into(),
                                 bulges: h.bulges.as_ref().and(r.bulges),
                             }
                         })
@@ -529,7 +534,7 @@ pub fn simplify(e: &Entity, tol: f64) -> Option<Reshaped> {
             let (p, removed, dev) = simplify_path(pts, bulges.as_deref(), *closed, tol);
             (
                 Shape::Polyline {
-                    pts: p.pts,
+                    pts: p.pts.into(),
                     bulges: p.bulges,
                     holes: holes.clone(),
                     parts: None,
@@ -551,7 +556,7 @@ pub fn simplify(e: &Entity, tol: f64) -> Option<Reshaped> {
                         removed += r;
                         dev = maximum(dev, d);
                         Ring {
-                            pts: hp.pts,
+                            pts: hp.pts.into(),
                             bulges: hp.bulges,
                         }
                     })
@@ -559,7 +564,7 @@ pub fn simplify(e: &Entity, tol: f64) -> Option<Reshaped> {
             });
             (
                 Shape::Polygon {
-                    pts: p.pts,
+                    pts: p.pts.into(),
                     bulges: p.bulges,
                     holes,
                     parts: None,
@@ -688,7 +693,7 @@ mod tests {
     #[test]
     fn a_corner_next_to_an_arc_is_left_and_counted() {
         let p = Entity::new(Shape::Polyline {
-            pts: vec![v(0.0, 0.0), v(10.0, 0.0), v(10.0, 10.0), v(0.0, 10.0)],
+            pts: vec![v(0.0, 0.0), v(10.0, 0.0), v(10.0, 10.0), v(0.0, 10.0)].into(),
             bulges: Some(vec![0.0, 0.5, 0.0, 0.0]),
             holes: None,
             parts: None,
@@ -703,10 +708,10 @@ mod tests {
     #[test]
     fn a_hole_is_rounded_too_and_bad_values_are_refused() {
         let e = Entity::new(Shape::Polygon {
-            pts: vec![v(0.0, 0.0), v(40.0, 0.0), v(40.0, 40.0), v(0.0, 40.0)],
+            pts: vec![v(0.0, 0.0), v(40.0, 0.0), v(40.0, 40.0), v(0.0, 40.0)].into(),
             bulges: None,
             holes: Some(vec![Ring {
-                pts: vec![v(10.0, 10.0), v(10.0, 20.0), v(20.0, 20.0), v(20.0, 10.0)],
+                pts: vec![v(10.0, 10.0), v(10.0, 20.0), v(20.0, 20.0), v(20.0, 10.0)].into(),
                 bulges: None,
             }]),
             parts: None,
@@ -725,7 +730,7 @@ mod tests {
     #[test]
     fn reversing_twice_gives_the_object_back_and_arcs_turn_round() {
         let p = Entity::new(Shape::Polyline {
-            pts: vec![v(0.0, 0.0), v(10.0, 0.0), v(10.0, 10.0)],
+            pts: vec![v(0.0, 0.0), v(10.0, 0.0), v(10.0, 10.0)].into(),
             bulges: Some(vec![0.4, 0.0, 0.0]),
             holes: None,
             parts: None,
@@ -736,18 +741,22 @@ mod tests {
         let Shape::Polyline { pts, bulges, .. } = &r.shape else {
             panic!("polyline");
         };
-        assert_eq!(pts, &vec![v(10.0, 10.0), v(10.0, 0.0), v(0.0, 0.0)]);
+        assert_eq!(pts.xy(), [v(10.0, 10.0), v(10.0, 0.0), v(0.0, 0.0)]);
         assert_eq!(bulges.as_deref(), Some(&[0.0, -0.4, 0.0][..]));
         assert_eq!(reverse(&r).expect("back"), p);
         let line = Entity::new(Shape::Line {
             a: v(0.0, 0.0),
             b: v(1.0, 2.0),
+            za: None,
+            zb: None,
         });
         assert_eq!(
             reverse(&line).expect("line").shape,
             Shape::Line {
                 a: v(1.0, 2.0),
-                b: v(0.0, 0.0)
+                b: v(0.0, 0.0),
+                za: None,
+                zb: None
             }
         );
         let arc = Entity::new(Shape::Arc {
@@ -782,7 +791,7 @@ mod tests {
         assert_eq!((none.done, &none.entity), (0, &p));
         // The ends of an arc edge stay.
         let a = Entity::new(Shape::Polyline {
-            pts: vec![v(0.0, 0.0), v(5.0, 0.001), v(10.0, 0.0), v(20.0, 0.0)],
+            pts: vec![v(0.0, 0.0), v(5.0, 0.001), v(10.0, 0.0), v(20.0, 0.0)].into(),
             bulges: Some(vec![0.0, 0.0, 0.3, 0.0]),
             holes: None,
             parts: None,
@@ -793,7 +802,7 @@ mod tests {
         let Shape::Polyline { pts, bulges, .. } = &s.entity.shape else {
             panic!("polyline");
         };
-        assert_eq!(pts, &vec![v(0.0, 0.0), v(10.0, 0.0), v(20.0, 0.0)]);
+        assert_eq!(pts.xy(), [v(0.0, 0.0), v(10.0, 0.0), v(20.0, 0.0)]);
         assert_eq!(bulges.as_deref(), Some(&[0.0, 0.3, 0.0][..]));
     }
 

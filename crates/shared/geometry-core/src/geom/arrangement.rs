@@ -11,6 +11,7 @@
 
 use std::borrow::Cow;
 
+use crate::coords::Coords;
 use crate::geom::intersect::{Edge, closest_on_edge, intersect_edges, on_edge_arc, point_at};
 use crate::geometry::Bounds;
 use crate::predicates::{orient2d, orientation};
@@ -24,7 +25,7 @@ use kentos_num::{
 /// Closed boundary as vertices with DXF bulges (same form as a polygon entity).
 #[derive(Clone, Debug, PartialEq)]
 pub struct Ring {
-    pub pts: Vec<Vec2>,
+    pub pts: Coords,
     pub bulges: Option<Vec<f64>>,
 }
 
@@ -1359,7 +1360,7 @@ mod tests {
     fn disc(c: Vec2, r: f64) -> Area {
         Area {
             outer: Ring {
-                pts: vec![Vec2::new(c.x + r, c.y), Vec2::new(c.x - r, c.y)],
+                pts: vec![Vec2::new(c.x + r, c.y), Vec2::new(c.x - r, c.y)].into(),
                 bulges: Some(vec![1.0, 1.0]),
             },
             holes: Vec::new(),
@@ -1395,7 +1396,8 @@ mod tests {
                     Vec2::new(5.0, r),
                     Vec2::new(5.0, r + 1.0),
                     Vec2::new(-5.0, r + 1.0),
-                ],
+                ]
+                .into(),
                 bulges: None,
             },
             holes: Vec::new(),

@@ -120,7 +120,7 @@ fn run_voronoi(v: &Resolved<'_>, _ctx: &RunContext<'_>, feedback: &mut dyn Feedb
                     attrs.insert("Parça".into(), k.to_string());
                 }
                 let shape = Shape::Polygon {
-                    pts,
+                    pts: pts.into(),
                     bulges: None,
                     holes: None,
                     parts: None,

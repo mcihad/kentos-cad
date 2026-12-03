@@ -194,7 +194,8 @@ fn footprint(b: &Body, lowest: f64) -> Vec<Area> {
                     Vec2::new(a[0], a[1]),
                     Vec2::new(c[0], c[1]),
                     Vec2::new(d[0], d[1]),
-                ],
+                ]
+                .into(),
                 bulges: None,
             };
             Some(Area {

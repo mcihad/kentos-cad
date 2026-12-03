@@ -88,7 +88,7 @@ fn a_bulge_path_keeps_its_phase_from_the_line_through_the_arc() {
     // 3 m east, a semicircle of radius 1 (bulge 1), 2 m west.
     let pts = vec![p(0., 0.), p(3., 0.), p(3., 2.), p(1., 2.)];
     let shape = Shape::Polyline {
-        pts: pts.clone(),
+        pts: pts.clone().into(),
         bulges: Some(vec![0., 1., 0., 0.]),
         closed: false,
         widths: None,
@@ -154,7 +154,7 @@ fn an_ellipse_quarter_is_a_quarter_of_its_length() {
 fn a_rational_nurbs_circle_is_measured_by_its_own_arc() {
     let shape = Shape::Nurbs {
         degree: 2,
-        ctrl: vec![p(1., 0.), p(1., 1.), p(0., 1.)],
+        ctrl: vec![p(1., 0.), p(1., 1.), p(0., 1.)].into(),
         knots: vec![0., 0., 0., 1., 1., 1.],
         weights: Some(vec![1., FRAC_1_SQRT_2, 1.]),
         closed: false,

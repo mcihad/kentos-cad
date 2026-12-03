@@ -293,14 +293,14 @@ pub fn offset(s: &Shape, d: f64, through: Vec2, tolerance: f64) -> Result<Bounde
     let vertices = b.points.len();
     let shape = if src.area {
         Shape::Polygon {
-            pts: b.points,
+            pts: b.points.into(),
             bulges: None,
             holes: None,
             parts: None,
         }
     } else {
         Shape::Polyline {
-            pts: b.points,
+            pts: b.points.into(),
             bulges: None,
             holes: None,
             parts: None,

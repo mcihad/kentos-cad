@@ -234,7 +234,7 @@ fn rings(pieces: &[Piece]) -> Vec<Ring> {
             .collect();
         let curved = bulges.iter().any(|&b| b != 0.0);
         out.push(Ring {
-            pts,
+            pts: pts.into(),
             bulges: curved.then_some(bulges),
         });
     }

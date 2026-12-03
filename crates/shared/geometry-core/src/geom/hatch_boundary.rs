@@ -263,7 +263,7 @@ pub fn area_of(loops: &[HatchLoop]) -> Option<Area> {
     let mut rings = loops.iter().map(|l| {
         let (pts, bulges, _) = chorded(l);
         crate::geom::arrangement::Ring {
-            pts,
+            pts: pts.into(),
             bulges: bulges.iter().any(|b| *b != 0.0).then_some(bulges),
         }
     });
@@ -304,7 +304,7 @@ pub fn whole_curve(l: &HatchLoop) -> Option<Shape> {
             weights,
         } => Some(Shape::Nurbs {
             degree: *degree,
-            ctrl: ctrl.clone(),
+            ctrl: ctrl.clone().into(),
             knots: knots.clone(),
             weights: weights.clone(),
             closed: true,
@@ -321,7 +321,7 @@ pub fn of_rings(area: &Area) -> Vec<HatchLoop> {
     std::iter::once(&area.outer)
         .chain(&area.holes)
         .map(|r| HatchLoop {
-            pts: r.pts.clone(),
+            pts: r.pts.to_vec(),
             bulges: r.bulges.clone().filter(|b| has_bulges(Some(b))),
             curves: None,
         })
@@ -920,7 +920,7 @@ mod tests {
         let base = areas_of_entity(&e).remove(0);
         let square = Area {
             outer: Ring {
-                pts: vec![v(10.0, 0.0), v(20.0, 0.0), v(20.0, 10.0), v(10.0, 10.0)],
+                pts: vec![v(10.0, 0.0), v(20.0, 0.0), v(20.0, 10.0), v(10.0, 10.0)].into(),
                 bulges: None,
             },
             holes: Vec::new(),
@@ -942,7 +942,7 @@ mod tests {
     fn arcs_stay_bulges_and_lines_lines() {
         let area = Area {
             outer: Ring {
-                pts: vec![v(0.0, 0.0), v(4.0, 0.0), v(4.0, 4.0), v(0.0, 4.0)],
+                pts: vec![v(0.0, 0.0), v(4.0, 0.0), v(4.0, 4.0), v(0.0, 4.0)].into(),
                 bulges: Some(vec![0.0, 0.5, 0.0, 0.0]),
             },
             holes: Vec::new(),
@@ -1048,7 +1048,7 @@ mod tests {
     #[test]
     fn a_closed_spline_comes_back_as_a_nurbs_curve() {
         let s = Shape::Spline {
-            pts: vec![v(0.0, 0.0), v(6.0, -1.0), v(8.0, 4.0), v(2.0, 6.0)],
+            pts: vec![v(0.0, 0.0), v(6.0, -1.0), v(8.0, 4.0), v(2.0, 6.0)].into(),
             closed: true,
         };
         let area = areas_of_entity(&s).remove(0);

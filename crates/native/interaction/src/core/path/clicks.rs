@@ -181,7 +181,7 @@ impl Path {
         self.bulges.push(0.0);
         let f = cx.format();
         let ray = [Ring {
-            pts: vec![first, p],
+            pts: vec![first, p].into(),
             bulges: None,
         }];
         let length =
@@ -197,7 +197,7 @@ impl Path {
         // The ray's length in the second system's plane too, when it has one (docs/adr/0167 §2).
         if let Some(second) = Second::of(cx.doc.settings()) {
             let ray = Ring {
-                pts: vec![first, p],
+                pts: vec![first, p].into(),
                 bulges: None,
             };
             if let Ok(m) = second.measure(&[ray], false) {
@@ -214,7 +214,7 @@ impl Path {
             .enumerate()
             .map(|(i, &q)| {
                 let ray = [Ring {
-                    pts: vec![first, q],
+                    pts: vec![first, q].into(),
                     bulges: None,
                 }];
                 let length = measured_on_ellipsoid(&ray, false, cx)

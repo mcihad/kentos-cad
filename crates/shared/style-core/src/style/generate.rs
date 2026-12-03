@@ -601,14 +601,14 @@ fn buffered(g: &Gen, d: f64, side: &str, tol: f64) -> Gen {
                 .filter(|rings| rings.first().is_some_and(|r| r.len() >= 3))
                 .map(|rings| Area {
                     outer: Ring {
-                        pts: rings[0].clone(),
+                        pts: rings[0].clone().into(),
                         bulges: None,
                     },
                     holes: rings[1..]
                         .iter()
                         .filter(|r| r.len() >= 3)
                         .map(|r| Ring {
-                            pts: r.clone(),
+                            pts: r.clone().into(),
                             bulges: None,
                         })
                         .collect(),

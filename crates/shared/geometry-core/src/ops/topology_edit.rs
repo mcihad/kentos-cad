@@ -131,7 +131,7 @@ pub(crate) fn padded(bulges: &Option<Vec<f64>>, n: usize) -> Vec<f64> {
 /// holes, then each further part's ring and holes.
 pub(crate) fn paths_of(shape: &Shape) -> Option<(Vec<Path>, Plan)> {
     match shape {
-        Shape::Line { a, b } => Some((
+        Shape::Line { a, b, .. } => Some((
             vec![Path {
                 pts: vec![*a, *b],
                 bulges: vec![0.0],
@@ -149,15 +149,15 @@ pub(crate) fn paths_of(shape: &Shape) -> Option<(Vec<Path>, Plan)> {
             closed,
             ..
         } => {
-            let path = |pts: &Vec<Vec2>, bulges: &Option<Vec<f64>>| Path {
-                pts: pts.clone(),
+            let path = |pts: &[Vec2], bulges: &Option<Vec<f64>>| Path {
+                pts: pts.to_vec(),
                 bulges: padded(bulges, pts.len().saturating_sub(1)),
                 closed: false,
             };
             // A closed line's first path is a ring, its closing edge's bulge with it (docs/adr/0258 §1).
             let first = if *closed {
                 Path {
-                    pts: pts.clone(),
+                    pts: pts.to_vec(),
                     bulges: padded(bulges, pts.len()),
                     closed: true,
                 }
@@ -177,23 +177,22 @@ pub(crate) fn paths_of(shape: &Shape) -> Option<(Vec<Path>, Plan)> {
         } => {
             let mut out = Vec::new();
             let mut plan = Vec::new();
-            let mut ring =
-                |pts: &Vec<Vec2>, bulges: &Option<Vec<f64>>, holes: &Option<Vec<Ring>>| {
+            let mut ring = |pts: &[Vec2], bulges: &Option<Vec<f64>>, holes: &Option<Vec<Ring>>| {
+                out.push(Path {
+                    pts: pts.to_vec(),
+                    bulges: padded(bulges, pts.len()),
+                    closed: true,
+                });
+                let holes = holes.as_deref().unwrap_or_default();
+                for h in holes {
                     out.push(Path {
-                        pts: pts.clone(),
-                        bulges: padded(bulges, pts.len()),
+                        pts: h.pts.to_vec(),
+                        bulges: padded(&h.bulges, h.pts.len()),
                         closed: true,
                     });
-                    let holes = holes.as_deref().unwrap_or_default();
-                    for h in holes {
-                        out.push(Path {
-                            pts: h.pts.clone(),
-                            bulges: padded(&h.bulges, h.pts.len()),
-                            closed: true,
-                        });
-                    }
-                    plan.push(holes.len());
-                };
+                }
+                plan.push(holes.len());
+            };
             ring(pts, bulges, holes);
             for part in parts.iter().flatten() {
                 ring(&part.pts, &part.bulges, &part.holes);
@@ -221,19 +220,21 @@ pub(crate) fn shape_of(paths: Vec<Path>, plan: Plan) -> Shape {
                 Plan::Line if pts.len() == 2 && bulges.iter().all(|&b| b == 0.0) => Shape::Line {
                     a: pts[0],
                     b: pts[1],
+                    za: None,
+                    zb: None,
                 },
                 Plan::Polyline(holes, n) => {
                     let parts: Vec<Part> = paths
                         .by_ref()
                         .take(n)
                         .map(|q| Part {
-                            pts: q.pts,
+                            pts: q.pts.into(),
                             bulges: Some(q.bulges),
                             holes: None,
                         })
                         .collect();
                     Shape::Polyline {
-                        pts,
+                        pts: pts.into(),
                         bulges: Some(bulges),
                         holes,
                         parts: (n > 0).then_some(parts),
@@ -242,7 +243,7 @@ pub(crate) fn shape_of(paths: Vec<Path>, plan: Plan) -> Shape {
                     }
                 }
                 _ => Shape::Polyline {
-                    pts,
+                    pts: pts.into(),
                     bulges: Some(bulges),
                     holes: None,
                     parts: None,
@@ -258,7 +259,7 @@ pub(crate) fn shape_of(paths: Vec<Path>, plan: Plan) -> Shape {
                 let holes: Vec<Ring> = (0..count)
                     .filter_map(|_| paths.next())
                     .map(|h| Ring {
-                        pts: h.pts,
+                        pts: h.pts.into(),
                         bulges: Some(h.bulges),
                     })
                     .collect();
@@ -269,7 +270,7 @@ pub(crate) fn shape_of(paths: Vec<Path>, plan: Plan) -> Shape {
             let mut rings = rings.into_iter();
             let Some((first, holes)) = rings.next() else {
                 return Shape::Polygon {
-                    pts: Vec::new(),
+                    pts: Vec::new().into(),
                     bulges: None,
                     holes: None,
                     parts: None,
@@ -277,13 +278,13 @@ pub(crate) fn shape_of(paths: Vec<Path>, plan: Plan) -> Shape {
             };
             let parts: Vec<Part> = rings
                 .map(|(r, h)| Part {
-                    pts: r.pts,
+                    pts: r.pts.into(),
                     bulges: Some(r.bulges),
                     holes: h,
                 })
                 .collect();
             Shape::Polygon {
-                pts: first.pts,
+                pts: first.pts.into(),
                 bulges: Some(first.bulges),
                 holes,
                 parts: (!parts.is_empty()).then_some(parts),
@@ -297,7 +298,7 @@ pub(crate) fn shape_of(paths: Vec<Path>, plan: Plan) -> Shape {
 fn vertices(shape: &Shape, points: bool) -> Vec<Vec2> {
     let mut out = Vec::new();
     match shape {
-        Shape::Line { a, b } => {
+        Shape::Line { a, b, .. } => {
             out.push(*a);
             out.push(*b);
         }
@@ -894,6 +895,8 @@ mod tests {
             shape: Shape::Line {
                 a: Vec2::new(a.0, a.1),
                 b: Vec2::new(b.0, b.1),
+                za: None,
+                zb: None,
             },
             locked: false,
         }
@@ -909,14 +912,15 @@ mod tests {
                 Vec2::new(40.0, 0.0),
                 Vec2::new(40.0, 30.0),
                 Vec2::new(0.0, 30.0),
-            ],
+            ]
+            .into(),
             bulges: None,
             holes: None,
             parts: None,
         };
         let mut after = before.clone();
         if let Shape::Polygon { pts, .. } = &mut after {
-            pts[1] = Vec2::new(40.0, 4.0);
+            pts.set(1, Vec2::new(40.0, 4.0));
         }
         let edges = changed_edges(&before, &after);
         assert_eq!(edges.len(), 2, "{edges:?}");
@@ -938,7 +942,7 @@ mod tests {
     #[test]
     fn a_lost_corner_s_edges_carry_their_vertices_to_the_joined_edge() {
         let square = |pts: Vec<Vec2>| Shape::Polygon {
-            pts,
+            pts: pts.into(),
             bulges: None,
             holes: None,
             parts: None,
@@ -976,7 +980,7 @@ mod tests {
         }
         // An open path's end: its edge goes, nothing is joined.
         let road = |pts: Vec<Vec2>| Shape::Polyline {
-            pts,
+            pts: pts.into(),
             bulges: None,
             holes: None,
             parts: None,
@@ -1005,7 +1009,8 @@ mod tests {
                 Vec2::new(0.0, 0.0),
                 Vec2::new(40.0, 0.0),
                 Vec2::new(40.0, -20.0),
-            ],
+            ]
+            .into(),
             bulges: Some(vec![0.5, 0.0, 0.0]),
             holes: None,
             parts: None,
@@ -1029,7 +1034,7 @@ mod tests {
         let new = (Vec2::new(0.0, 0.0), Vec2::new(30.0, 0.0), 1.0);
         let n = Neighbour {
             shape: Shape::Polyline {
-                pts: vec![Vec2::new(10.0, -10.0), Vec2::new(20.0, 0.0)],
+                pts: vec![Vec2::new(10.0, -10.0), Vec2::new(20.0, 0.0)].into(),
                 bulges: Some(vec![kentos_num::tan(kentos_num::PI / 8.0)]),
                 holes: None,
                 parts: None,
@@ -1107,6 +1112,8 @@ mod tests {
             shape: Shape::Line {
                 a: Vec2::new(10.0, 25.0),
                 b: Vec2::new(15.0, 30.0),
+                za: None,
+                zb: None,
             },
             locked: false,
         };
@@ -1114,6 +1121,8 @@ mod tests {
             shape: Shape::Line {
                 a: Vec2::new(10.001, 16.0),
                 b: Vec2::new(20.0, 16.0),
+                za: None,
+                zb: None,
             },
             locked: false,
         };
@@ -1147,6 +1156,8 @@ mod tests {
             shape: Shape::Line {
                 a: mid,
                 b: Vec2::new(9.0, 10.0),
+                za: None,
+                zb: None,
             },
             locked: false,
         };
@@ -1154,11 +1165,18 @@ mod tests {
             shape: Shape::Line {
                 a: Vec2::new(0.0, 10.0),
                 b: Vec2::new(-5.0, 10.0),
+                za: None,
+                zb: None,
             },
             locked: false,
         };
         let ends = Neighbour {
-            shape: Shape::Line { a, b },
+            shape: Shape::Line {
+                a,
+                b,
+                za: None,
+                zb: None,
+            },
             locked: false,
         };
         let got = inside_arc(&[on, chord, ends], arc.c, arc.r, arc.a0, arc.sweep, false);

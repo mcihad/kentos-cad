@@ -266,11 +266,14 @@ pub fn faces_bridged(
         gap,
     );
     let mut lines = lines;
-    lines.extend(
-        bridged
-            .iter()
-            .map(|b| CoreEntity::new(Shape::Line { a: b.a, b: b.b })),
-    );
+    lines.extend(bridged.iter().map(|b| {
+        CoreEntity::new(Shape::Line {
+            a: b.a,
+            b: b.b,
+            za: None,
+            zb: None,
+        })
+    }));
     (FaceIndex::new(&[line_source(&lines)]), bridged)
 }
 
@@ -1499,8 +1502,8 @@ fn boundary_objects(a: &HatchAssoc) -> Vec<EntityId> {
         .collect()
 }
 
-/// Each new hatch's place in its layer's draw order (docs/adr/0332 §1; AutoCAD's HPDRAWORDER): none, under or over
-/// every object of the layer, or just under or over its boundary's objects there. A boundary only on other layers
+/// Each new hatch's place in its layer's draw order (docs/adr/0332 §1): none, under or over every object of the layer,
+/// or just under or over its boundary's objects there. A boundary only on other layers
 /// leaves the hatch as a new object and says that the layers' order decides (`order_other_layer`).
 fn hatch_orders(
     doc: &Document,

@@ -371,7 +371,8 @@ fn objects_burn_onto_their_box_and_onto_a_raster_s_grid() {
             Vec2::new(4.0, 0.0),
             Vec2::new(4.0, 4.0),
             Vec2::new(0.0, 4.0),
-        ],
+        ]
+        .into(),
         bulges: None,
         holes: None,
         parts: None,
@@ -379,6 +380,8 @@ fn objects_burn_onto_their_box_and_onto_a_raster_s_grid() {
     let road = Shape::Line {
         a: Vec2::new(0.5, 0.5),
         b: Vec2::new(9.5, 0.5),
+        za: None,
+        zb: None,
     };
     let well = Shape::Point {
         p: Vec2::new(8.5, 3.5),

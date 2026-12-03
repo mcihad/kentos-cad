@@ -80,16 +80,16 @@ fn slot(set: &SymbolSet, kind: SymbolType) -> Option<&SymbolRef> {
 /// The object's own points of path or ring `k`, which a record refers to instead of copying them.
 fn own_points(s: &Shape, k: usize) -> Vec<Vec2> {
     match s {
-        Shape::Line { a, b } => vec![*a, *b],
-        Shape::Polyline { pts, .. } => pts.clone(),
+        Shape::Line { a, b, .. } => vec![*a, *b],
+        Shape::Polyline { pts, .. } => pts.to_vec(),
         Shape::Polygon { pts, holes, .. } => {
             if k == 0 {
-                pts.clone()
+                pts.to_vec()
             } else {
                 holes
                     .as_ref()
                     .and_then(|h| h.get(k - 1))
-                    .map_or_else(Vec::new, |h| h.pts.clone())
+                    .map_or_else(Vec::new, |h| h.pts.to_vec())
             }
         }
         Shape::Hatch { ring, holes, .. } => {

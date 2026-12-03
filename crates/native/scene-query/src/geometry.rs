@@ -16,6 +16,7 @@ use kentos_commands::{
 };
 use kentos_geometry_core::Vec2;
 use kentos_geometry_core::api::json::Json;
+use kentos_geometry_core::coords::Coords;
 use kentos_geometry_core::entity::{
     Attrs, HatchAssoc as CoreAssoc, HatchPattern, Part, PointPart as CorePoint, Shape,
 };
@@ -458,7 +459,7 @@ fn points(pts: &[Point]) -> Vec<Vec2> {
 
 fn ring(r: &RingGeometry) -> Ring {
     Ring {
-        pts: points(&r.pts),
+        pts: Coords::read_or_plane(points(&r.pts), r.zs.as_deref()),
         bulges: r.bulges.clone(),
     }
 }
@@ -484,7 +485,7 @@ fn points_back(parts: Option<Vec<CorePoint>>) -> Option<Vec<kentos_commands::Poi
 /// A part of a multi-part area or polyline as the core takes it (docs/adr/0143, 0174).
 fn part(p: &AreaPart) -> Part {
     Part {
-        pts: points(&p.pts),
+        pts: Coords::read_or_plane(points(&p.pts), p.zs.as_deref()),
         bulges: p.bulges.clone(),
         holes: p.holes.as_ref().map(|hs| hs.iter().map(ring).collect()),
     }
@@ -889,9 +890,11 @@ pub fn shape(entity: &Entity) -> Shape {
         Entity::Line(l) => Shape::Line {
             a: v(&l.a),
             b: v(&l.b),
+            za: l.za,
+            zb: l.zb,
         },
         Entity::Polyline(p) => Shape::Polyline {
-            pts: points(&p.pts),
+            pts: Coords::read_or_plane(points(&p.pts), p.zs.as_deref()),
             bulges: p.bulges.clone(),
             holes: p.holes.as_ref().map(|hs| hs.iter().map(ring).collect()),
             // Every part of a multi-part polyline (docs/adr/0174).
@@ -901,7 +904,7 @@ pub fn shape(entity: &Entity) -> Shape {
             widths: p.widths.clone(),
         },
         Entity::Polygon(p) => Shape::Polygon {
-            pts: points(&p.pts),
+            pts: Coords::read_or_plane(points(&p.pts), p.zs.as_deref()),
             bulges: p.bulges.clone(),
             holes: p.holes.as_ref().map(|hs| hs.iter().map(ring).collect()),
             parts: p.parts.as_ref().map(|ps| ps.iter().map(part).collect()),
@@ -964,17 +967,17 @@ pub fn shape(entity: &Entity) -> Shape {
             t1: e.t1,
         },
         Entity::Spline(s) => Shape::Spline {
-            pts: points(&s.pts),
+            pts: Coords::plane(points(&s.pts)),
             closed: s.closed,
         },
         Entity::Nurbs(n) => Shape::Nurbs {
             degree: n.degree as usize,
-            ctrl: points(&n.ctrl),
+            ctrl: Coords::plane(points(&n.ctrl)),
             knots: n.knots.clone(),
             weights: n.weights.clone(),
             closed: n.closed,
             periodic: n.periodic,
-            fit: n.fit.as_deref().map(points),
+            fit: n.fit.as_deref().map(|f| Coords::plane(points(f))),
             fit_tolerance: n.fit_tolerance,
             tangents: n
                 .tangents
@@ -1119,7 +1122,7 @@ fn back(pts: Vec<Vec2>) -> Vec<Point> {
 
 fn ring_back(r: Ring) -> RingGeometry {
     RingGeometry {
-        pts: back(r.pts),
+        pts: back(r.pts.into_xy()),
         bulges: r.bulges,
         zs: None,
     }
@@ -1155,7 +1158,7 @@ fn parts_back(parts: Option<Vec<Part>>, before: Option<&[AreaPart]>) -> Option<V
             .enumerate()
             .map(|(i, p)| {
                 let was = before.and_then(|b| b.get(i));
-                let pts = back(p.pts);
+                let pts = back(p.pts.into_xy());
                 let same = was.filter(|w| w.pts.len() == pts.len());
                 AreaPart {
                     zs: same.and_then(|w| w.zs.clone()),
@@ -1275,7 +1278,7 @@ pub fn edit_geometry(shape: Shape) -> Option<EntityGeometry> {
             z,
             parts: points_back(parts),
         },
-        Shape::Line { a, b } => EntityGeometry::Line {
+        Shape::Line { a, b, .. } => EntityGeometry::Line {
             a: p(a),
             b: p(b),
             zs: None,
@@ -1290,7 +1293,7 @@ pub fn edit_geometry(shape: Shape) -> Option<EntityGeometry> {
             widths,
             ..
         } => EntityGeometry::Polyline {
-            pts: back(pts),
+            pts: back(pts.into_xy()),
             bulges,
             zs: None,
             ms: None,
@@ -1311,7 +1314,7 @@ pub fn edit_geometry(shape: Shape) -> Option<EntityGeometry> {
             holes,
             parts,
         } => EntityGeometry::Polygon {
-            pts: back(pts),
+            pts: back(pts.into_xy()),
             bulges,
             holes: holes.map(|hs| hs.into_iter().map(ring_back).collect()),
             zs: None,
@@ -1333,7 +1336,7 @@ pub fn edit_geometry(shape: Shape) -> Option<EntityGeometry> {
             t1,
         },
         Shape::Spline { pts, closed } => EntityGeometry::Spline {
-            pts: back(pts),
+            pts: back(pts.into_xy()),
             closed,
         },
         Shape::Nurbs {
@@ -1348,12 +1351,12 @@ pub fn edit_geometry(shape: Shape) -> Option<EntityGeometry> {
             tangents,
         } => EntityGeometry::Nurbs {
             degree: degree as u32,
-            ctrl: back(ctrl),
+            ctrl: back(ctrl.into_xy()),
             knots,
             weights,
             closed,
             periodic,
-            fit: fit.map(back),
+            fit: fit.map(|f| back(f.into_xy())),
             tangents: tangents.map(|[a, b]| [a.map(p), b.map(p)]),
             fit_tolerance,
         },

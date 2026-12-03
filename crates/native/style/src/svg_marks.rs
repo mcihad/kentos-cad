@@ -659,7 +659,7 @@ fn nonzero(rings: &[Vec<Vec2>]) -> Option<Vec<f64>> {
     }
     let mut out = Vec::new();
     for a in &areas {
-        let holes: Vec<Vec<Vec2>> = a.holes.iter().map(|h| h.pts.clone()).collect();
+        let holes: Vec<Vec<Vec2>> = a.holes.iter().map(|h| h.pts.to_vec()).collect();
         out.extend(triangulate(&a.outer.pts, &holes, Vec2::new(0.0, 0.0)));
     }
     Some(out)

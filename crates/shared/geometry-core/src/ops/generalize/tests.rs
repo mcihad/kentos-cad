@@ -272,7 +272,7 @@ fn a_turned_block_joins() {
             })
             .collect();
         shapes.push(Shape::Polygon {
-            pts,
+            pts: pts.into(),
             bulges: None,
             holes: None,
             parts: None,

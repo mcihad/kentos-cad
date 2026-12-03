@@ -112,6 +112,8 @@ mod tests {
         Shape::Line {
             a: Vec2::new(x, 0.0),
             b: Vec2::new(x + 1.0, 10.0),
+            za: None,
+            zb: None,
         }
     }
 
@@ -135,7 +137,8 @@ mod tests {
                 Vec2::new(8.0, 4.0),
                 Vec2::new(8.0, 6.0),
                 Vec2::new(2.0, 6.0),
-            ],
+            ]
+            .into(),
             bulges: None,
             holes: None,
             parts: None,

@@ -50,7 +50,7 @@ crate::json_struct!(out Measured { semt, length, radius, arc });
 /// A line's or an arc's measurements; none for another kind.
 pub fn measure(shape: &Shape) -> Option<Measured> {
     match shape {
-        Shape::Line { a, b } => Some(Measured {
+        Shape::Line { a, b, .. } => Some(Measured {
             semt: bearing_grad(*a, *b),
             length: dist(*a, *b),
             radius: None,

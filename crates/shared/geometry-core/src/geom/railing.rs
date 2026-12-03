@@ -35,7 +35,7 @@ pub fn faces(pts: &[Vec2], spec: &RailingSpec) -> Option<(Vec<Vec2>, Vec<Vec2>)>
 pub fn outline(pts: &[Vec2], spec: &RailingSpec) -> Shape {
     let Some((left, mut right)) = faces(pts, spec) else {
         return Shape::Polygon {
-            pts: Vec::new(),
+            pts: Vec::new().into(),
             bulges: None,
             holes: None,
             parts: None,
@@ -50,10 +50,10 @@ pub fn outline(pts: &[Vec2], spec: &RailingSpec) -> Shape {
             (right, left)
         };
         return Shape::Polygon {
-            pts: outer,
+            pts: outer.into(),
             bulges: None,
             holes: Some(vec![Ring {
-                pts: inner,
+                pts: inner.into(),
                 bulges: None,
             }]),
             parts: None,
@@ -63,7 +63,7 @@ pub fn outline(pts: &[Vec2], spec: &RailingSpec) -> Shape {
     let mut band = left;
     band.extend(right);
     Shape::Polygon {
-        pts: band,
+        pts: band.into(),
         bulges: None,
         holes: None,
         parts: None,
@@ -85,7 +85,7 @@ fn piece(shape: Shape) -> Piece {
 
 fn line(pts: Vec<Vec2>, closed: bool) -> Shape {
     Shape::Polyline {
-        pts,
+        pts: pts.into(),
         bulges: None,
         holes: None,
         parts: None,
@@ -112,8 +112,18 @@ pub(crate) fn pieces_at(pts: &[Vec2], spec: &RailingSpec, level: Level) -> Vec<P
         && let (Some(&l0), Some(&r0), Some(&l1), Some(&r1)) =
             (left.first(), right.first(), left.last(), right.last())
     {
-        out.push(piece(Shape::Line { a: l0, b: r0 }));
-        out.push(piece(Shape::Line { a: l1, b: r1 }));
+        out.push(piece(Shape::Line {
+            a: l0,
+            b: r0,
+            za: None,
+            zb: None,
+        }));
+        out.push(piece(Shape::Line {
+            a: l1,
+            b: r1,
+            za: None,
+            zb: None,
+        }));
     }
     out.push(piece(line(left, spec.closed)));
     out.push(piece(line(right, spec.closed)));

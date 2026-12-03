@@ -38,7 +38,10 @@ fn edges(areas: &[Area]) -> Vec<Edge> {
 
 fn polygon(pts: Vec<Point>) -> Area {
     Area {
-        outer: Ring { pts, bulges: None },
+        outer: Ring {
+            pts: pts.into(),
+            bulges: None,
+        },
         holes: Vec::new(),
     }
 }
@@ -176,13 +179,16 @@ fn walk_objects(doc: &Document, level: Option<&str>, shell: bool) -> Vec<(Slot, 
                 o.slot,
                 Area {
                     outer: Ring {
-                        pts: o.outer,
+                        pts: o.outer.into(),
                         bulges: None,
                     },
                     holes: o
                         .holes
                         .into_iter()
-                        .map(|pts| Ring { pts, bulges: None })
+                        .map(|pts| Ring {
+                            pts: pts.into(),
+                            bulges: None,
+                        })
                         .collect(),
                 },
             )

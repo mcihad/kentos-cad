@@ -153,7 +153,7 @@ pub(crate) fn chord_paths(s: &Shape, out: &mut Vec<Vec<Vec2>>) {
         p
     };
     match s {
-        Shape::Line { a, b } => out.push(vec![*a, *b]),
+        Shape::Line { a, b, .. } => out.push(vec![*a, *b]),
         Shape::Polyline {
             pts, bulges, parts, ..
         } => {
@@ -703,7 +703,8 @@ mod tests {
                 Vec2::new(2.0, 0.0),
                 Vec2::new(2.0, 2.0),
                 Vec2::new(0.0, 2.0),
-            ],
+            ]
+            .into(),
             bulges: None,
             holes: None,
             parts: None,
@@ -711,6 +712,8 @@ mod tests {
         let line = Shape::Line {
             a: Vec2::new(0.5, 1.5),
             b: Vec2::new(2.5, 1.5),
+            za: None,
+            zb: None,
         };
         let texts = [Some("3".to_owned()), Some("5".to_owned())];
         let run = |overlap| {
@@ -742,6 +745,8 @@ mod tests {
         let line = Shape::Line {
             a: Vec2::new(0.0, 0.0),
             b: Vec2::new(1.0, 1.0),
+            za: None,
+            zb: None,
         };
         let objects = Objects::new(vec![line], None, 300.0).unwrap();
         let grid = Grid::of([0.0, 1.0, 0.0, 3.0, 0.0, -1.0], 3, 3).unwrap();

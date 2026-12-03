@@ -144,7 +144,10 @@ fn areas(rings: &[Vec<[f64; 2]>]) -> Vec<Area> {
         if (signed(&pts) > 0.0) != ccw {
             pts.reverse();
         }
-        Ring { pts, bulges: None }
+        Ring {
+            pts: pts.into(),
+            bulges: None,
+        }
     };
     nest(rings)
         .into_iter()
@@ -172,8 +175,8 @@ fn prism(m: &mut Mesh, rings: &[Vec<[f64; 2]>], bottom: f64, top: f64) {
 
 /// One area between two heights: its caps and its sides.
 fn band_of(m: &mut Mesh, a: &Area, z0: f64, z1: f64) {
-    let rings: Vec<&Vec<Vec2>> = std::iter::once(&a.outer.pts)
-        .chain(a.holes.iter().map(|h| &h.pts))
+    let rings: Vec<&[Vec2]> = std::iter::once(a.outer.pts.xy())
+        .chain(a.holes.iter().map(|h| h.pts.xy()))
         .collect();
     let mut pts: Vec<Vec2> = Vec::new();
     let mut ranges: Vec<Range<usize>> = Vec::new();

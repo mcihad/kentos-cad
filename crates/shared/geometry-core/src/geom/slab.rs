@@ -237,7 +237,7 @@ pub fn free_runs(parts: &[Area], faces: &[(Shape, f64)]) -> Vec<Run> {
                 })
                 .collect();
             if free.iter().all(|f| *f) {
-                let mut pts = r.pts.clone();
+                let mut pts = r.pts.to_vec();
                 pts.push(r.pts[0]);
                 out.push(Run {
                     pts,
@@ -286,7 +286,7 @@ fn tidy(mut r: Run) -> Run {
 
 fn polyline(pts: Vec<Vec2>, bulges: Option<Vec<f64>>, closed: bool) -> Shape {
     Shape::Polyline {
-        pts,
+        pts: pts.into(),
         bulges,
         holes: None,
         parts: None,
@@ -359,8 +359,18 @@ fn edge_pieces_with(edge: &Edge, inner_too: bool) -> Vec<Shape> {
             else {
                 continue;
             };
-            out.push(Shape::Line { a: *a0, b: *b0 });
-            out.push(Shape::Line { a: *a1, b: *b1 });
+            out.push(Shape::Line {
+                a: *a0,
+                b: *b0,
+                za: None,
+                zb: None,
+            });
+            out.push(Shape::Line {
+                a: *a1,
+                b: *b1,
+                za: None,
+                zb: None,
+            });
         }
         out.push(polyline(ipts, ibulges, closed));
     }
@@ -372,7 +382,7 @@ pub fn pieces(parts: &[Area], look: &Look) -> Vec<Shape> {
     let mut out: Vec<Shape> = parts
         .iter()
         .flat_map(|a| std::iter::once(&a.outer).chain(&a.holes))
-        .map(|r| polyline(r.pts.clone(), r.bulges.clone(), true))
+        .map(|r| polyline(r.pts.to_vec(), r.bulges.clone(), true))
         .collect();
     if !look.overhead
         && let Some(e) = &look.edge
@@ -387,7 +397,7 @@ pub fn pieces_in(parts: &[Area], look: &Look, view: crate::geom::wall::View) -> 
     let mut out: Vec<Shape> = parts
         .iter()
         .flat_map(|a| std::iter::once(&a.outer).chain(&a.holes))
-        .map(|r| polyline(r.pts.clone(), r.bulges.clone(), true))
+        .map(|r| polyline(r.pts.to_vec(), r.bulges.clone(), true))
         .collect();
     if !look.overhead
         && let Some(e) = &look.edge

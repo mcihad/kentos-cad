@@ -210,7 +210,7 @@ impl ReachMarks {
         let lines = entities(&n.alternative_lines)
             .into_iter()
             .filter_map(|e| match shape(e) {
-                kentos_geometry_core::entity::Shape::Line { a, b } => Some(vec![a, b]),
+                kentos_geometry_core::entity::Shape::Line { a, b, .. } => Some(vec![a, b]),
                 kentos_geometry_core::entity::Shape::Polyline { pts, bulges, .. } => {
                     let size: f64 = pts
                         .windows(2)

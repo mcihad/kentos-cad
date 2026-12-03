@@ -485,7 +485,7 @@ impl Plan {
 fn corners(shape: &Shape) -> Vec<Vec2> {
     match shape {
         Shape::Polyline { pts, holes, .. } | Shape::Polygon { pts, holes, .. } => {
-            let mut all = pts.clone();
+            let mut all = pts.to_vec();
             for ring in holes.iter().flatten() {
                 all.extend(ring.pts.iter().copied());
             }

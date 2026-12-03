@@ -9,6 +9,7 @@ use std::borrow::Cow;
 
 use crate::api::json::{FromJson, Json, ToJson, write_str};
 use crate::api::{Op, json};
+use crate::coords::Coords;
 use crate::geom::arc::{
     ArcGeom, DEFAULT_STEP, arc_end, arc_length, arc_mid, arc_start, tessellate_arc,
 };
@@ -287,7 +288,7 @@ crate::json_struct!(HatchLoop {
 /// first part's. Its vertices' elevations stay with the host, as a hole's do.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Part {
-    pub pts: Vec<Vec2>,
+    pub pts: Coords,
     pub bulges: Option<Vec<f64>>,
     pub holes: Option<Vec<Ring>>,
 }
@@ -414,9 +415,13 @@ pub enum Shape {
     Line {
         a: Vec2,
         b: Vec2,
+        /// Its ends' Zs: none for an XY line (docs/adr/9407 §2; two numbers, not a path's column, for the most
+        /// numerous objects). The core's JSON leaves them among the object's other fields, as the contract's `za`/`zb`.
+        za: Option<f64>,
+        zb: Option<f64>,
     },
     Polyline {
-        pts: Vec<Vec2>,
+        pts: Coords,
         bulges: Option<Vec<f64>>,
         holes: Option<Vec<Ring>>,
         /// A multi-part polyline's parts past its first, whose own are the
@@ -433,7 +438,7 @@ pub enum Shape {
         widths: Option<Vec<[f64; 2]>>,
     },
     Polygon {
-        pts: Vec<Vec2>,
+        pts: Coords,
         bulges: Option<Vec<f64>>,
         holes: Option<Vec<Ring>>,
         /// A multi-part area's parts past its first, whose own are the
@@ -466,7 +471,7 @@ pub enum Shape {
         dir: Vec2,
     },
     Spline {
-        pts: Vec<Vec2>,
+        pts: Coords,
         closed: bool,
     },
     /// A general NURBS curve (docs/adr/0259): its source numbers, never
@@ -475,12 +480,12 @@ pub enum Shape {
     /// changes the curve's shape drops them.
     Nurbs {
         degree: usize,
-        ctrl: Vec<Vec2>,
+        ctrl: Coords,
         knots: Vec<f64>,
         weights: Option<Vec<f64>>,
         closed: bool,
         periodic: bool,
-        fit: Option<Vec<Vec2>>,
+        fit: Option<Coords>,
         fit_tolerance: Option<f64>,
         tangents: Option<[Option<Vec2>; 2]>,
     },
@@ -735,7 +740,8 @@ pub enum Shape {
 
 crate::json_tagged!(Shape, "kind",
     Point => "point" { p, z, parts },
-    Line => "line" { a, b },
+    // A line's ends' Zs are the typed hosts' until the contract writes them (plan/geometri.md GM-26).
+    Line => "line" { a, b; za, zb },
     // A closed polyline and its widths (docs/adr/0258) are the typed hosts': the JSON API reads it
     // open and without them.
     Polyline => "polyline" { pts, bulges, holes, parts; closed, widths },
@@ -1142,11 +1148,11 @@ pub fn entity_anchor(e: &Shape) -> Option<Vec2> {
             a0: *a0,
             a1: *a1,
         }),
-        Shape::Line { a, b } => Vec2::new((a.x + b.x) / 2.0, (a.y + b.y) / 2.0),
-        Shape::Polyline { pts, .. }
-        | Shape::Spline { pts, .. }
-        | Shape::Leader { pts, .. }
-        | Shape::Wall { pts, .. } => {
+        Shape::Line { a, b, .. } => Vec2::new((a.x + b.x) / 2.0, (a.y + b.y) / 2.0),
+        Shape::Polyline { pts, .. } | Shape::Spline { pts, .. } => {
+            return pts.get(pts.len() / 2).copied();
+        }
+        Shape::Leader { pts, .. } | Shape::Wall { pts, .. } => {
             return pts.get(pts.len() / 2).copied();
         }
         // The middle between its jambs (docs/adr/0341 §2).
@@ -1219,7 +1225,7 @@ pub fn entity_length(e: &Shape) -> Option<f64> {
             bulges.as_deref(),
             wall.closed,
         )),
-        Shape::Line { a, b } => Some(path_length(&[*a, *b], false)),
+        Shape::Line { a, b, .. } => Some(path_length(&[*a, *b], false)),
         // A multi-part area's perimeter and a multi-part polyline's length
         // are their parts' (docs/adr/0143, 0174).
         Shape::Polygon { .. } | Shape::Polyline { .. } if is_multi_part(e) => {

@@ -132,7 +132,7 @@ pub fn plain_pieces(base: &EntityBase, o: &OpeningFields, view: View) -> Vec<Ent
                 b.look.line_type = kentos_contracts::LineType::from_name("dashed");
             }
             Some(match m.shape {
-                Shape::Line { a, b: end } => Entity::Line(LineEntity {
+                Shape::Line { a, b: end, .. } => Entity::Line(LineEntity {
                     base: b,
                     a: back(a),
                     b: back(end),

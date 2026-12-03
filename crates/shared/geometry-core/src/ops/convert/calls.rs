@@ -198,7 +198,16 @@ pub(crate) static OPS: &[Op] = &[
         |rows: Vec<Vec<String>>, unit: String| {
             bearing_rows(&rows, &unit)
                 .into_iter()
-                .map(|r| RowOut(r.map(|[a, b]| Entity::new(Shape::Line { a, b }))))
+                .map(|r| {
+                    RowOut(r.map(|[a, b]| {
+                        Entity::new(Shape::Line {
+                            a,
+                            b,
+                            za: None,
+                            zb: None,
+                        })
+                    }))
+                })
                 .collect::<Vec<_>>()
         }
     ),
@@ -206,7 +215,16 @@ pub(crate) static OPS: &[Op] = &[
     op!("convertXyRows", |rows: Vec<Vec<String>>| {
         xy_rows(&rows)
             .into_iter()
-            .map(|r| RowOut(r.map(|[a, b]| Entity::new(Shape::Line { a, b }))))
+            .map(|r| {
+                RowOut(r.map(|[a, b]| {
+                    Entity::new(Shape::Line {
+                        a,
+                        b,
+                        za: None,
+                        zb: None,
+                    })
+                }))
+            })
             .collect::<Vec<_>>()
     }),
     // Tablodan nokta: rows of east, north and elevation cells, moved from `from` into `to`.

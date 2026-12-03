@@ -467,6 +467,8 @@ mod tests {
         Shape::Line {
             a: Vec2::new(0.0, 0.0),
             b: Vec2::new(45.0, 0.0),
+            za: None,
+            zb: None,
         }
     }
 

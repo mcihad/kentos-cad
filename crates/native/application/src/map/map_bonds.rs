@@ -189,10 +189,11 @@ mod tests {
                 P::new(10.0, 0.0),
                 P::new(10.0, 10.0),
                 P::new(0.0, 10.0),
-            ],
+            ]
+            .into(),
             bulges: None,
             holes: Some(vec![Ring {
-                pts: vec![P::new(2.0, 2.0), P::new(2.0, 4.0), P::new(4.0, 4.0)],
+                pts: vec![P::new(2.0, 2.0), P::new(2.0, 4.0), P::new(4.0, 4.0)].into(),
                 bulges: None,
             }]),
             parts: None,
@@ -207,7 +208,7 @@ mod tests {
         assert_eq!(ends(&s, 1, 2), Some((2, 0)));
         assert_eq!(ends(&s, 2, 0), None);
         let path = Shape::Polyline {
-            pts: vec![P::new(0.0, 0.0), P::new(5.0, 0.0), P::new(5.0, 5.0)],
+            pts: vec![P::new(0.0, 0.0), P::new(5.0, 0.0), P::new(5.0, 5.0)].into(),
             bulges: None,
             holes: None,
             parts: None,
@@ -227,7 +228,8 @@ mod tests {
                 P::new(10.0, 0.0),
                 P::new(10.0, 10.0),
                 P::new(0.0, 10.0),
-            ],
+            ]
+            .into(),
             bulges: None,
             holes: None,
             parts: None,
@@ -239,7 +241,8 @@ mod tests {
                 P::new(10.0, -1.0),
                 P::new(10.0, 10.0),
                 P::new(0.0, 10.0),
-            ],
+            ]
+            .into(),
             bulges: None,
             holes: None,
             parts: None,
@@ -252,7 +255,8 @@ mod tests {
                 P::new(10.0, 0.5),
                 P::new(10.0, 10.0),
                 P::new(0.0, 10.0),
-            ],
+            ]
+            .into(),
             bulges: None,
             holes: None,
             parts: None,

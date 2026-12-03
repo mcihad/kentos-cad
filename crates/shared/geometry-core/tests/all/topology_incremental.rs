@@ -20,7 +20,8 @@ fn square(x: f64, y: f64, w: f64, h: f64) -> Shape {
             Vec2::new(x + w, y),
             Vec2::new(x + w, y + h),
             Vec2::new(x, y + h),
-        ],
+        ]
+        .into(),
         bulges: None,
         holes: None,
         parts: None,
@@ -143,6 +144,8 @@ fn edited(seed: u64, steps: usize) {
             Shape::Line {
                 a: Vec2::new(e, y),
                 b: Vec2::new(e + 160.0, y),
+                za: None,
+                zb: None,
             },
             "yol",
         );
@@ -214,9 +217,11 @@ fn edited(seed: u64, steps: usize) {
                             pts[2].y - pts[1].y,
                         )
                     }
-                    Shape::Line { a, b } => Shape::Line {
+                    Shape::Line { a, b, .. } => Shape::Line {
                         a: Vec2::new(a.x + dx * 5.0, a.y),
                         b: *b,
+                        za: None,
+                        zb: None,
                     },
                     Shape::Point { p, .. } => Shape::Point {
                         p: Vec2::new(p.x + dx * 30.0, p.y + dy * 30.0),

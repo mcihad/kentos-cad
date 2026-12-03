@@ -117,7 +117,7 @@ pub fn median_ring(
     }
     let arcs = bulges.iter().any(|b| *b != 0.0);
     Some(Ring {
-        pts,
+        pts: pts.into(),
         bulges: arcs.then_some(bulges),
     })
 }
@@ -152,7 +152,14 @@ fn round_ring(ring: &Ring, area_left: bool, radius: f64) -> (Ring, usize, usize)
             turns_inward(&ring.pts, bulges, i, area_left)
         });
     let BulgePath { pts, bulges } = path;
-    (Ring { pts, bulges }, done, skipped)
+    (
+        Ring {
+            pts: pts.into(),
+            bulges,
+        },
+        done,
+        skipped,
+    )
 }
 
 /// The area's inner corners (its outer ring's and its holes') rounded with

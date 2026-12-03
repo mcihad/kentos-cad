@@ -155,7 +155,7 @@ fn tiles(kind: Kind, side: f64, around: usize) {
             .filter(|c| {
                 let area = Area {
                     outer: Ring {
-                        pts: c.pts.clone(),
+                        pts: c.pts.clone().into(),
                         bulges: None,
                     },
                     holes: Vec::new(),
@@ -200,6 +200,8 @@ fn objects() -> Vec<Shape> {
         Shape::Line {
             a: v(100.0, 70.0),
             b: v(110.0, 80.0),
+            za: None,
+            zb: None,
         },
     ]
 }
@@ -241,10 +243,10 @@ fn meeting_cells_are_the_queries_kesişen() {
 #[test]
 fn inside_is_the_areas_own() {
     let s = Shape::Polygon {
-        pts: vec![v(0.0, 0.0), v(100.0, 0.0), v(100.0, 60.0), v(0.0, 60.0)],
+        pts: vec![v(0.0, 0.0), v(100.0, 0.0), v(100.0, 60.0), v(0.0, 60.0)].into(),
         bulges: Some(vec![0.0, 0.4, 0.0, -0.3]),
         holes: Some(vec![Ring {
-            pts: vec![v(20.0, 20.0), v(40.0, 20.0), v(40.0, 40.0), v(20.0, 40.0)],
+            pts: vec![v(20.0, 20.0), v(40.0, 20.0), v(40.0, 40.0), v(20.0, 40.0)].into(),
             bulges: None,
         }]),
         parts: None,
@@ -460,7 +462,10 @@ fn cut_timing() {
         })
         .collect();
     let star = Area {
-        outer: Ring { pts, bulges: None },
+        outer: Ring {
+            pts: pts.into(),
+            bulges: None,
+        },
         holes: Vec::new(),
     };
     let half = Area {
@@ -470,7 +475,8 @@ fn cut_timing() {
                 v(487_000.0, 4_419_500.0),
                 v(487_000.0, 4_420_500.0),
                 v(486_500.0, 4_420_500.0),
-            ],
+            ]
+            .into(),
             bulges: None,
         },
         holes: Vec::new(),
@@ -544,7 +550,7 @@ fn cuts_along_a_line_are_the_overlays() {
     let areas = vec![
         Area {
             outer: Ring {
-                pts: star(12, 30.0, 70.0, 0.0, 0.0),
+                pts: star(12, 30.0, 70.0, 0.0, 0.0).into(),
                 bulges: None,
             },
             holes: vec![Ring {
@@ -564,7 +570,8 @@ fn cuts_along_a_line_are_the_overlays() {
                     v(15.0, 18.0),
                     v(15.0, 30.0),
                     v(0.0, 30.0),
-                ],
+                ]
+                .into(),
                 bulges: None,
             },
             holes: vec![Ring {
@@ -574,7 +581,7 @@ fn cuts_along_a_line_are_the_overlays() {
         },
         Area {
             outer: Ring {
-                pts: rect(0.0, 0.0, 100.0, 60.0),
+                pts: rect(0.0, 0.0, 100.0, 60.0).into(),
                 bulges: Some(vec![0.0, 0.45, 0.0, -0.3]),
             },
             holes: Vec::new(),
@@ -627,7 +634,7 @@ fn cuts_along_a_line_are_the_overlays() {
                 };
                 let boxed = Area {
                     outer: Ring {
-                        pts: rect(half.min_x, half.min_y, half.max_x, half.max_y),
+                        pts: rect(half.min_x, half.min_y, half.max_x, half.max_y).into(),
                         bulges: None,
                     },
                     holes: Vec::new(),
@@ -668,7 +675,7 @@ fn a_line_touching_the_area_at_its_vertices_leaves_it_whole() {
     // The west side is an arc bending into the area between two vertices on x = 0.
     let a = Area {
         outer: Ring {
-            pts: vec![v(0.0, 0.0), v(100.0, 0.0), v(100.0, 60.0), v(0.0, 60.0)],
+            pts: vec![v(0.0, 0.0), v(100.0, 0.0), v(100.0, 60.0), v(0.0, 60.0)].into(),
             bulges: Some(vec![0.0, 0.45, 0.0, -0.3]),
         },
         holes: Vec::new(),

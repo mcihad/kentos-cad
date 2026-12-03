@@ -36,7 +36,7 @@ fn piece(pts: Vec<Vec2>, bulges: Vec<f64>) -> Area {
     let curved = bulges.iter().any(|b| *b != 0.0);
     Area {
         outer: Ring {
-            pts,
+            pts: pts.into(),
             bulges: curved.then_some(bulges),
         },
         holes: Vec::new(),

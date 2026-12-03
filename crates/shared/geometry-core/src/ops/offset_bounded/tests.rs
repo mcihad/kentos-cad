@@ -29,7 +29,7 @@ fn gap(s: &Shape, p: Vec2) -> f64 {
 fn rational_quarter(o: Vec2) -> Shape {
     Shape::Nurbs {
         degree: 2,
-        ctrl: vec![v(o.x + 1., o.y), v(o.x + 1., o.y + 1.), v(o.x, o.y + 1.)],
+        ctrl: vec![v(o.x + 1., o.y), v(o.x + 1., o.y + 1.), v(o.x, o.y + 1.)].into(),
         knots: vec![0., 0., 0., 1., 1., 1.],
         weights: Some(vec![1., core::f64::consts::FRAC_1_SQRT_2, 1.]),
         closed: false,
@@ -141,7 +141,7 @@ fn weighted_multispan_and_unclamped_knots_follow_the_same_analytic_curve() {
     ] {
         let s = Shape::Nurbs {
             degree,
-            ctrl,
+            ctrl: ctrl.into(),
             knots,
             weights: Some(weights),
             closed: false,
@@ -180,7 +180,7 @@ fn weighted_multispan_and_unclamped_knots_follow_the_same_analytic_curve() {
 fn c0_joins_and_zero_velocity_do_not_get_an_invented_bridge() {
     let s = Shape::Nurbs {
         degree: 1,
-        ctrl: vec![v(0., 0.), v(1., 0.), v(1., 1.)],
+        ctrl: vec![v(0., 0.), v(1., 0.), v(1., 1.)].into(),
         knots: vec![0., 0., 0.5, 1., 1.],
         weights: None,
         closed: false,
@@ -195,7 +195,7 @@ fn c0_joins_and_zero_velocity_do_not_get_an_invented_bridge() {
             .contains("birleşim")
     );
     let s = Shape::Spline {
-        pts: vec![v(0., 0.), v(0., 0.), v(1., 1.)],
+        pts: vec![v(0., 0.), v(0., 0.), v(1., 1.)].into(),
         closed: false,
     };
     assert!(offset(&s, 0.1, v(2., 2.), 1e-4).is_err());
@@ -204,7 +204,7 @@ fn c0_joins_and_zero_velocity_do_not_get_an_invented_bridge() {
 #[test]
 fn closed_fit_curve_keeps_its_seam_and_a_long_output_is_actually_checked() {
     let source = Shape::Spline {
-        pts: vec![v(0., -2.), v(3., 0.), v(0., 2.), v(-3., 0.)],
+        pts: vec![v(0., -2.), v(3., 0.), v(0., 2.), v(-3., 0.)].into(),
         closed: true,
     };
     let out = offset(&source, 0.2, v(4., 0.), 1e-4).unwrap();
@@ -218,7 +218,7 @@ fn closed_fit_curve_keeps_its_seam_and_a_long_output_is_actually_checked() {
         })
         .collect();
     let ring = Shape::Polyline {
-        pts,
+        pts: pts.into(),
         closed: true,
         bulges: None,
         holes: None,
@@ -227,7 +227,7 @@ fn closed_fit_curve_keeps_its_seam_and_a_long_output_is_actually_checked() {
     };
     assert_eq!(crossings::count(&ring).unwrap(), 0);
     let crossing = Shape::Polyline {
-        pts: vec![v(0., 0.), v(2., 2.), v(0., 2.), v(2., 0.)],
+        pts: vec![v(0., 0.), v(2., 2.), v(0., 2.), v(2., 0.)].into(),
         closed: false,
         bulges: None,
         holes: None,

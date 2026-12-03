@@ -334,7 +334,8 @@ mod tests {
                 Vec2::new(414_040.0, 4_540_000.0),
                 Vec2::new(414_040.0, 4_540_025.0),
                 Vec2::new(414_000.0, 4_540_025.0),
-            ],
+            ]
+            .into(),
             bulges: None,
         };
         // fixtures/geodesy/v1/measure.json: 1000.0104879 m², 130.0006813 m (PROJ).
@@ -441,7 +442,7 @@ mod tests {
         assert_eq!(
             second.measures_line(
                 &[Ring {
-                    pts: vec![p, Vec2::new(1_010.0, 2_000.0)],
+                    pts: vec![p, Vec2::new(1_010.0, 2_000.0)].into(),
                     bulges: None,
                 }],
                 false,

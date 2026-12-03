@@ -939,7 +939,10 @@ fn area_of(ring: &[P]) -> kentos_geometry_core::geom::arrangement::Area {
         pts.reverse();
     }
     kentos_geometry_core::geom::arrangement::Area {
-        outer: kentos_geometry_core::geom::arrangement::Ring { pts, bulges: None },
+        outer: kentos_geometry_core::geom::arrangement::Ring {
+            pts: pts.into(),
+            bulges: None,
+        },
         holes: Vec::new(),
     }
 }

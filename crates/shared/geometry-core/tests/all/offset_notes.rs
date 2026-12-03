@@ -33,7 +33,7 @@ fn distance_to(p: Vec2, curve: &[Vec2]) -> f64 {
 fn a_fit_point_curve_is_offset_by_its_chords_within_the_tolerance() {
     let pts = vec![v(0.0, 0.0), v(10.0, 4.0), v(20.0, 0.0), v(30.0, 5.0)];
     let curve = Shape::Spline {
-        pts: pts.clone(),
+        pts: pts.clone().into(),
         closed: false,
     };
     let (g, note) = offset_noted(&curve, 2.0, v(10.0, 10.0));
@@ -59,10 +59,10 @@ fn a_fit_point_curve_is_offset_by_its_chords_within_the_tolerance() {
 #[test]
 fn an_area_s_hole_goes_the_other_way() {
     let area = Shape::Polygon {
-        pts: vec![v(0.0, 0.0), v(20.0, 0.0), v(20.0, 20.0), v(0.0, 20.0)],
+        pts: vec![v(0.0, 0.0), v(20.0, 0.0), v(20.0, 20.0), v(0.0, 20.0)].into(),
         bulges: None,
         holes: Some(vec![kentos_geometry_core::geom::arrangement::Ring {
-            pts: vec![v(6.0, 6.0), v(6.0, 14.0), v(14.0, 14.0), v(14.0, 6.0)],
+            pts: vec![v(6.0, 6.0), v(6.0, 14.0), v(14.0, 14.0), v(14.0, 6.0)].into(),
             bulges: None,
         }]),
         parts: None,
@@ -81,11 +81,11 @@ fn an_area_s_hole_goes_the_other_way() {
     };
     assert_eq!(
         pts,
-        vec![v(2.0, 2.0), v(18.0, 2.0), v(18.0, 18.0), v(2.0, 18.0)]
+        vec![v(2.0, 2.0), v(18.0, 2.0), v(18.0, 18.0), v(2.0, 18.0)].into()
     );
     assert_eq!(
         holes[0].pts,
-        vec![v(4.0, 4.0), v(4.0, 16.0), v(16.0, 16.0), v(16.0, 4.0)]
+        vec![v(4.0, 4.0), v(4.0, 16.0), v(16.0, 16.0), v(16.0, 4.0)].into()
     );
     assert_eq!(note.approximate, None);
     // Inward past what the hole leaves: refused as the area closing up.
@@ -98,7 +98,7 @@ fn an_area_s_hole_goes_the_other_way() {
 #[test]
 fn a_square_offset_inward_past_its_middle_collapses() {
     let square = Shape::Polygon {
-        pts: vec![v(0.0, 0.0), v(8.0, 0.0), v(8.0, 8.0), v(0.0, 8.0)],
+        pts: vec![v(0.0, 0.0), v(8.0, 0.0), v(8.0, 8.0), v(0.0, 8.0)].into(),
         bulges: None,
         holes: None,
         parts: None,
@@ -120,7 +120,8 @@ fn a_copy_crossing_itself_is_counted() {
             v(6.0, 1.0),
             v(3.0, 1.0),
             v(3.0, 6.0),
-        ],
+        ]
+        .into(),
         bulges: None,
         holes: None,
         parts: None,

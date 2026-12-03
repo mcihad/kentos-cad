@@ -222,8 +222,8 @@ pub fn extend_entity(target: &Entity, pick: Vec2, boundaries: &[Edge]) -> Geomet
     match s {
         Shape::Line { .. } | Shape::Polyline { .. } => {
             let (mut pts, mut bulges) = match s {
-                Shape::Line { a, b } => (vec![*a, *b], None),
-                Shape::Polyline { pts, bulges, .. } => (pts.clone(), bulges.clone()),
+                Shape::Line { a, b, .. } => (vec![*a, *b], None),
+                Shape::Polyline { pts, bulges, .. } => (pts.to_vec(), bulges.clone()),
                 _ => (Vec::new(), None),
             };
             let n = pts.len();
@@ -265,7 +265,7 @@ pub fn extend_entity(target: &Entity, pick: Vec2, boundaries: &[Edge]) -> Geomet
                     b[seg] = bulge_of_sweep(sw);
                 }
                 return Geometry::Ok(Entity::new(Shape::Polyline {
-                    pts,
+                    pts: pts.into(),
                     bulges: Some(b),
                     holes: None,
                     parts: None,
@@ -299,10 +299,12 @@ pub fn extend_entity(target: &Entity, pick: Vec2, boundaries: &[Edge]) -> Geomet
                 return Geometry::Ok(Entity::new(Shape::Line {
                     a: pts[0],
                     b: pts[1],
+                    za: None,
+                    zb: None,
                 }));
             }
             Geometry::Ok(Entity::new(Shape::Polyline {
-                pts,
+                pts: pts.into(),
                 bulges,
                 holes: None,
                 parts: None,
@@ -412,7 +414,7 @@ pub fn extended_edges(s: &Shape) -> Option<Vec<Edge>> {
         Edge::Arc { c, r, .. } => full_circle(c, r),
     };
     match s {
-        Shape::Line { a, b } => Some(vec![on(*a, *b, true, true)]),
+        Shape::Line { a, b, .. } => Some(vec![on(*a, *b, true, true)]),
         Shape::Arc { c, r, .. } => Some(vec![full_circle(*c, *r)]),
         Shape::Polyline { closed: false, .. } if !is_multi_part(s) => {
             let mut edges = crate::ops::edges::entity_edges(s);
@@ -485,10 +487,14 @@ mod tests {
         let target = Entity::new(Shape::Line {
             a: Vec2::new(0.0, 0.0),
             b: Vec2::new(30.0, 0.0),
+            za: None,
+            zb: None,
         });
         let short = Shape::Line {
             a: Vec2::new(5.0, 2.0),
             b: Vec2::new(5.0, 6.0),
+            za: None,
+            zb: None,
         };
         let pick = Vec2::new(3.0, 0.0);
         assert!(matches!(
@@ -511,7 +517,8 @@ mod tests {
                 Vec2::new(0.0, 0.0),
                 Vec2::new(1.0, 0.0),
                 Vec2::new(1.0, 1.0),
-            ],
+            ]
+            .into(),
             bulges: None,
             holes: None,
             parts: None,
@@ -525,6 +532,8 @@ mod tests {
         let line = Shape::Line {
             a: Vec2::new(0.0, 0.0),
             b: Vec2::new(10.0, 0.0),
+            za: None,
+            zb: None,
         };
         let w = |x0: f64, y0: f64, x1: f64, y1: f64| Bounds {
             min_x: x0,
@@ -553,7 +562,8 @@ mod tests {
                 Vec2::new(10.0, 0.0),
                 Vec2::new(10.0, 10.0),
                 Vec2::new(0.0, 10.0),
-            ],
+            ]
+            .into(),
             bulges: None,
             holes: None,
             parts: None,

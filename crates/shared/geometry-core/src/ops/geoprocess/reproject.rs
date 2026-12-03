@@ -75,7 +75,10 @@ pub fn reproject(s: &Shape, from: &System, to: &System, choices: &[Choice]) -> P
                             .into_iter()
                             .map(&mut *moved)
                             .collect::<Result<Vec<Vec2>, Unreached>>()?;
-                        Ok(Ring { pts, bulges: None })
+                        Ok(Ring {
+                            pts: pts.into(),
+                            bulges: None,
+                        })
                     };
                     let outer = ring(&a.outer, &mut chorded, &mut moved)?;
                     let mut holes = Vec::with_capacity(a.holes.len());

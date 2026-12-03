@@ -76,18 +76,42 @@ impl Coords {
                 zs: zs.len(),
             });
         }
+        Ok(Coords::column(xy, &zs))
+    }
+
+    /// A path as [`Coords::read`] finds it, or XY when its Zs are not one per vertex. The contract's paths are read so
+    /// until the contract writes each point's Z: their `zs` is checked where it is written (plan/geometri.md GM-26).
+    pub fn read_or_plane(xy: Vec<Vec2>, zs: Option<&[Option<f64>]>) -> Coords {
+        match zs {
+            Some(zs) if zs.len() == xy.len() => Coords::column(xy, zs),
+            _ => Coords::plane(xy),
+        }
+    }
+
+    /// Zs one per vertex (counted before): `Each` when every one is real, else `Gaps` with the missing ones marked.
+    fn column(xy: Vec<Vec2>, zs: &[Option<f64>]) -> Coords {
         let real = |z: &Option<f64>| z.filter(|v| v.is_finite());
         if zs.iter().all(|z| real(z).is_some()) {
             let zs = zs.iter().filter_map(real).collect();
-            return Ok(Coords { xy, z: Z::Each(zs) });
+            return Coords { xy, z: Z::Each(zs) };
         }
         let zs = zs.iter().map(real).collect();
-        Ok(Coords { xy, z: Z::Gaps(zs) })
+        Coords { xy, z: Z::Gaps(zs) }
     }
 
     /// The vertices' places in plan, without a copy.
     pub fn xy(&self) -> &[Vec2] {
         &self.xy
+    }
+
+    /// The places, as a vector's slice is read.
+    pub fn as_slice(&self) -> &[Vec2] {
+        &self.xy
+    }
+
+    /// Vertex `i` moved in plan to `p`; its Z stays (docs/adr/9407 §3: a plane grip keeps the vertex's Z).
+    pub fn set(&mut self, i: usize, p: Vec2) {
+        self.xy[i] = p;
     }
 
     /// The Z column.
@@ -173,6 +197,31 @@ impl Coords {
         }
     }
 
+    /// Its vertices turned to start at vertex `k` (a ring's start moved), each Z with its place.
+    pub fn rotate_left(&mut self, k: usize) {
+        self.xy.rotate_left(k);
+        match &mut self.z {
+            Z::None | Z::Level(_) => {}
+            Z::Each(zs) => zs.rotate_left(k),
+            Z::Gaps(zs) => zs.rotate_left(k),
+        }
+    }
+
+    /// Its first `n` vertices kept, each with its Z (the rest go).
+    pub fn truncate(&mut self, n: usize) {
+        self.xy.truncate(n);
+        match &mut self.z {
+            Z::None | Z::Level(_) => {}
+            Z::Each(zs) => zs.truncate(n),
+            Z::Gaps(zs) => zs.truncate(n),
+        }
+    }
+
+    /// The places, to move in plan: their count stays, and each vertex keeps its Z (docs/adr/9407 §3).
+    pub fn xy_mut(&mut self) -> &mut [Vec2] {
+        &mut self.xy
+    }
+
     /// The bytes its vertices take on the heap (what it holds room for).
     pub fn heap_bytes(&self) -> usize {
         let xy = self.xy.capacity() * size_of::<Vec2>();
@@ -181,5 +230,78 @@ impl Coords {
             Z::Each(zs) => zs.capacity() * size_of::<f64>(),
             Z::Gaps(zs) => zs.capacity() * size_of::<Option<f64>>(),
         }
+    }
+}
+
+/// The places alone, as the plane's algorithms read them (docs/adr/9407 §2: without a copy).
+impl std::ops::Deref for Coords {
+    type Target = [Vec2];
+
+    fn deref(&self) -> &[Vec2] {
+        &self.xy
+    }
+}
+
+impl<'a> IntoIterator for &'a Coords {
+    type Item = &'a Vec2;
+    type IntoIter = std::slice::Iter<'a, Vec2>;
+
+    fn into_iter(self) -> Self::IntoIter {
+        self.xy.iter()
+    }
+}
+
+impl Default for Coords {
+    fn default() -> Coords {
+        Coords::plane(Vec::new())
+    }
+}
+
+// Until each operation gives the vertices it makes their Z (plan/geometri.md GM-22, GM-23), a path an operation builds
+// from places alone is XY and `carry_elevations` gives what is written its Zs, as before. These four conversions are
+// that bridge and go with GM-23: then the compiler names every place that still builds one.
+
+/// Places alone: an XY path (GM-21 … GM-23's bridge).
+impl From<Vec<Vec2>> for Coords {
+    fn from(xy: Vec<Vec2>) -> Coords {
+        Coords::plane(xy)
+    }
+}
+
+/// Places alone: an XY path (GM-21 … GM-23's bridge).
+impl FromIterator<Vec2> for Coords {
+    fn from_iter<I: IntoIterator<Item = Vec2>>(iter: I) -> Coords {
+        Coords::plane(iter.into_iter().collect())
+    }
+}
+
+/// The places alone, the Zs let go (GM-21 … GM-23's bridge).
+impl IntoIterator for Coords {
+    type Item = Vec2;
+    type IntoIter = std::vec::IntoIter<Vec2>;
+
+    fn into_iter(self) -> Self::IntoIter {
+        self.xy.into_iter()
+    }
+}
+
+impl Coords {
+    /// The places alone, the Zs let go (GM-21 … GM-23's bridge).
+    pub fn into_xy(self) -> Vec<Vec2> {
+        self.xy
+    }
+}
+
+/// The core's JSON reads and writes the places; an object's `zs` stays among its other fields (GM-26 writes `z` on each
+/// point).
+impl crate::api::json::FromJson for Coords {
+    fn from_json(v: &crate::api::json::Json) -> Result<Coords, String> {
+        Ok(Coords::plane(Vec::<Vec2>::from_json(v)?))
+    }
+}
+
+impl crate::api::json::ToJson for Coords {
+    fn write_json(&self, out: &mut String) {
+        self.xy.write_json(out);
     }
 }

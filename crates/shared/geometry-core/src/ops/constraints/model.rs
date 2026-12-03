@@ -177,7 +177,7 @@ impl Model {
                         push(&mut m, q.p.y, VarKind::North);
                     }
                 }
-                Shape::Line { a, b } => {
+                Shape::Line { a, b, .. } => {
                     for v in [a, b] {
                         push(&mut m, v.x, VarKind::East);
                         push(&mut m, v.y, VarKind::North);
@@ -506,7 +506,7 @@ pub(super) fn write_back(shape: &mut Shape, slot: &Slot, x: &[f64]) {
                 q.p = Vec2::new(x[s + 2 + 2 * k], x[s + 3 + 2 * k]);
             }
         }
-        Shape::Line { a, b } => {
+        Shape::Line { a, b, .. } => {
             *a = Vec2::new(x[s], x[s + 1]);
             *b = Vec2::new(x[s + 2], x[s + 3]);
         }
@@ -518,8 +518,8 @@ pub(super) fn write_back(shape: &mut Shape, slot: &Slot, x: &[f64]) {
             ..
         } => {
             let last = ctrl.len() - 1;
-            ctrl[0] = Vec2::new(x[s], x[s + 1]);
-            ctrl[last] = Vec2::new(x[s + 2], x[s + 3]);
+            ctrl.set(0, Vec2::new(x[s], x[s + 1]));
+            ctrl.set(last, Vec2::new(x[s + 2], x[s + 3]));
             // The source fit describes the old shape; interior poles and the actual NURBS source remain exact.
             *fit = None;
             *fit_tolerance = None;
@@ -591,7 +591,7 @@ pub(super) fn write_back(shape: &mut Shape, slot: &Slot, x: &[f64]) {
                         .map(|r| (&mut r.pts, &mut r.bulges)),
                 };
                 if let Some((points, bulges)) = ring {
-                    for (i, v) in points.iter_mut().enumerate() {
+                    for (i, v) in points.xy_mut().iter_mut().enumerate() {
                         *v = Vec2::new(x[at.start + 2 * i], x[at.start + 2 * i + 1]);
                     }
                     for (i, &var) in at.edge_vars.iter().enumerate() {

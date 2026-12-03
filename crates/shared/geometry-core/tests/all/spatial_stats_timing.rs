@@ -243,10 +243,10 @@ fn spatial_study_timing() {
             .collect()
     };
     let area = Shape::Polygon {
-        pts: ring(360, 4_900.0, false),
+        pts: ring(360, 4_900.0, false).into(),
         bulges: None,
         holes: Some(vec![Ring {
-            pts: ring(120, 1_500.0, true),
+            pts: ring(120, 1_500.0, true).into(),
             bulges: None,
         }]),
         parts: None,

@@ -264,7 +264,12 @@ pub fn write(cad: &CadShape, item: &Item, height: f64, base: &Value) -> Option<(
                                 a1,
                             });
                         } else {
-                            shapes.push(Shape::Line { a, b });
+                            shapes.push(Shape::Line {
+                                a,
+                                b,
+                                za: None,
+                                zb: None,
+                            });
                         }
                     }
                 } else {

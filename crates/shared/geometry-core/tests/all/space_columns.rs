@@ -14,7 +14,8 @@ fn room(x: f64, y: f64) -> Area {
                 Vec2::new(x + 10., y),
                 Vec2::new(x + 10., y + 8.),
                 Vec2::new(x, y + 8.),
-            ],
+            ]
+            .into(),
             bulges: None,
         },
         holes: vec![],

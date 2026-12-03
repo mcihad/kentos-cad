@@ -472,9 +472,8 @@ impl Store {
             let Some(it) = self.get(id) else { continue };
             let grips = entity_grips(&it.shape);
             let vertices = match &it.shape {
-                Shape::Polyline { pts, .. }
-                | Shape::Polygon { pts, .. }
-                | Shape::Leader { pts, .. } => pts.len(),
+                Shape::Polyline { pts, .. } | Shape::Polygon { pts, .. } => pts.len(),
+                Shape::Leader { pts, .. } => pts.len(),
                 _ => 0,
             };
             out.extend([id, grips.len() as f64, vertices as f64]);

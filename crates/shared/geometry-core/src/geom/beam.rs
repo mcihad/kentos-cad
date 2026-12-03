@@ -93,7 +93,7 @@ pub fn band(pts: &[Vec2], spec: &BeamSpec) -> Vec<Vec2> {
 /// Its band as one shape: a closed outline.
 pub fn outline(pts: &[Vec2], spec: &BeamSpec) -> Shape {
     Shape::Polygon {
-        pts: band(pts, spec),
+        pts: band(pts, spec).into(),
         bulges: None,
         holes: None,
         parts: None,
@@ -126,7 +126,7 @@ pub(crate) fn pieces_at(pts: &[Vec2], spec: &BeamSpec, scale: f64, level: Level)
         return Vec::new();
     }
     let mut outline = piece(Shape::Polyline {
-        pts: ring,
+        pts: ring.into(),
         bulges: None,
         holes: None,
         parts: None,

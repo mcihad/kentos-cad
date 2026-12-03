@@ -26,14 +26,17 @@ fn p(x: f64, y: f64) -> Vec2 {
 
 fn area(pts: Vec<Vec2>, bulges: Option<Vec<f64>>, holes: Vec<Vec<Vec2>>) -> Shape {
     Shape::Polygon {
-        pts,
+        pts: pts.into(),
         bulges,
         holes: (!holes.is_empty()).then(|| {
             holes
                 .into_iter()
                 .map(|mut pts| {
                     pts.reverse();
-                    Ring { pts, bulges: None }
+                    Ring {
+                        pts: pts.into(),
+                        bulges: None,
+                    }
                 })
                 .collect()
         }),
