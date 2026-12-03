@@ -22,7 +22,8 @@
   dışındaysa Z'siz kalır (ADR 0160 §4; ADR 9407 karar 8 buna göre düzeltildi). Sahne sorgusu çekirdeğin verdiği
   Z'yi nesneye yazar (GM-23, altıncı kısım). Çizginin parçası, rotalar ve Toplu alan Z'yi çekirdekten alır (GM-23,
   yedinci kısım). Düzenlemeden sonra Z yapıştırılmaz: Z'siz geometri düzlemde yazılır, köşeleri taşıyan düzenleme
-  köşenin Z'sini yerinde tutar; `carry_elevations` kalktı (GM-23, sekizinci kısım; ADR 9407 karar 11).
+  köşenin Z'sini yerinde tutar; `carry_elevations` kalktı (GM-23, sekizinci kısım; ADR 9407 karar 11). Büyük
+  düzenleme (10 000 köşe) 677 ms'den 6,8 ms'ye indi; alım ve eşyükselti GM-20'nin tabanıyla aynı (GM-23, süre).
   - Boyut nesnenindir: XY ya da XYZ. XYZ nesnenin her köşesinin gerçek bir Z'si vardır.
   - Karışım sessiz olmaz: çalışma kotu verilir ya da `mixed_dimensions` ile reddedilir. Eski verinin eksik Z'si
     “eksik kot” denetimiyle bulunur, Kot ver'in “yol boyunca doldur” biçimiyle onarılır.

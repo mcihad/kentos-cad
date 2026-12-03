@@ -917,13 +917,14 @@ Aşama A'nın GM-01 ve GM-02'sinden sonra başlar (`Vec3`, `hypot3`).
     - Geometri çekirdeğini gören 23 crate'in sınamaları (5680), masaüstü (2698), modül paketleri ve programlar (648)
       yeşil. Masaüstünün takımında bilinen kararsız sınama (`long_menu_tests::typing_into_a_long_panel_narrows_it`)
       kırmızı çıktı, tek başına yeşil.
-- [~] **GM-23 — İşlemlerin Z kuralı, ikinci dilim; `carry_elevations` kalkar.** Birinci kısım (3 Aralık 2026):
+- [x] **GM-23 — İşlemlerin Z kuralı, ikinci dilim; `carry_elevations` kalkar.** Birinci kısım (3 Aralık 2026):
   çekirdeğin Uzat, Uzat-kısalt, Ötele, tutamaç ve Esnet işlemleri. İkinci kısım (3 Aralık 2026): Birleştir ve
   uygulamanın geri yazımı (`edit_geometry` çekirdeğin Z'sini yazar). Üçüncü kısım (3 Aralık 2026): köprü kalktı.
   Dördüncü kısım (3 Aralık 2026): köprünün gösterdiği, çekirdeğin işlemlerindeki Z kayıpları. Beşinci kısım (3
   Aralık 2026): blok patlatma, Dönüştür, genelleştirme ve kenar eşleme. Altıncı kısım (3 Aralık 2026): sahne
   sorgusu çekirdeğin Z'sini yazar. Yedinci kısım (3 Aralık 2026): Çizginin parçası, rotalar ve Toplu alan Z'yi
-  çekirdekten alır. Sekizinci kısım (3 Aralık 2026): `carry_elevations` kalktı. Kalan: süre karşılaştırması.
+  çekirdekten alır. Sekizinci kısım (3 Aralık 2026): `carry_elevations` kalktı. Süre karşılaştırması (3 Aralık
+  2026): büyük düzenleme yüz kat hızlı, öbür ikisi aynı.
   - İşlemler: Uzat, Uzat-kısalt, Ötele, Birleştir, tutamaç, Esnet, yazılan koordinat.
   - Değişen yanıtlar ayrı commit'tir ve önce kırmızı sınamayla gelir:
     - Birleştir'de iki ucun farklı Z'si korunur, aralarında düşey kenar olur;
@@ -1161,6 +1162,18 @@ Aşama A'nın GM-01 ve GM-02'sinden sonra başlar (`Vec3`, `hypot3`).
       yazdığını korur.
     - Yeşil: çekirdek, sahne sorgusu, uygulama, işlem araçları, etkileşim, kcad ve komutlar (3844); sözleşmeler
       (403); masaüstü (2702); modül paketleri ve programlar (648).
+  - **Süre, GM-20'nin tabanıyla** (yayın, i5-13500, `c86a408fa`; aynı ölçüm, aynı sıra, tek iş parçacığı):
+
+    | İş | Köşe | GM-20 en iyi / ortanca | GM-23 en iyi / ortanca | RSS / tepe (GM-20 → GM-23) |
+    |---|---|---|---|---|
+    | CBS katmanı, GeoJSON alımı | 1 000 000 | 178,4 / 188,1 ms | 174,6 / 188,1 ms | 145 / 194 → 147 / 195 MB |
+    | Eşyükselti, 0,25 m | 221 842 | 460,8 / 466,6 ms | 457,5 / 464,8 ms | 430 / 430 → 430 / 430 MB |
+    | Büyük düzenleme, Ötele kopyası | 10 000 | 677,3 / 681,6 ms | 6,8 / 6,8 ms | 434 / 434 → 434 / 434 MB |
+
+    - Büyük düzenleme yüz kat hızlandı. Kopyanın her köşesi Z'sini sıradaki köşeden alır (`elevation::keep`, O(V)).
+      Önce kaynağın her köşesinde yere göre aranıyordu (taşıma, O(V·S)).
+    - Alım ve eşyükseltinin farkı ölçümün oynaması içindedir: Z'yi `Coords` taşır, yol başına ek bir iş yoktur.
+    - Bellek değişmedi. Sütun sürecindir, önceki işlerin ayırdığını da tutar (GM-20).
 - [ ] **GM-24 — Karışık boyut.**
   - Hata: `mixed_dimensions`. Komut girdisi `work` / `drop`; `drop`'un uyarısı `elevation_lost`'tur. Çalışma kotu
     proje ayarıdır (ayar şeması).

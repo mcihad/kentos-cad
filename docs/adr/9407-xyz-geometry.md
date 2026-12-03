@@ -15,8 +15,8 @@
   çekirdekten alır (GM-23, yedinci kısım). Parçaları birleştir'in kapalı yoldan gelen parçası Z'sini korur
   (GM-23, düzeltme). Düzenlemeden sonra Z yapıştırılmaz: Z'siz gelen geometri düzlemde yazılır, yalnız köşeleri
   taşıyan düzenleme köşenin Z'sini yerinde tutar; `carry_elevations` kalktı, ölçü (M) kendi kuralıyla taşınır (GM-23,
-  karar 11). Yön sahibin
-  kararıdır; ayrıntılar bu ADR'nin varsayılanlarıdır. Plan: [plan/geometri.md](../../plan/geometri.md) GM-20 … GM-34.
+  karar 11). Büyük düzenleme GM-20'nin tabanından yüz kat hızlıdır, alım ve eşyükselti aynıdır (GM-23, süre). Yön
+  sahibin kararıdır; ayrıntılar bu ADR'nin varsayılanlarıdır. Plan: [plan/geometri.md](../../plan/geometri.md) GM-20 … GM-34.
 - **Değiştirdiği:** [ADR 0142](0142-vertex-elevation.md):
   - §1'in “kotsuz köşe `null`” kuralı;
   - §4'ün “çekirdeğin geometrisi kotsuz gelir, işleyici kotu sonradan verir” düzeni (`carry_elevations`);
@@ -292,3 +292,7 @@ uygulamada (3 Aralık 2026) verildi.
 - **Modül matrisi:** CBS, Harita, Yol ve Mimari'de; kanallarda (Python, MCP, eklenti, ajan) aynı ortak durumlar.
 - **Başarım:** bellek ve süre `--release` ölçümüyle önce ve sonra ölçülür: 1 milyon köşeli CBS katmanı, 100 bin köşeli
   eşyükselti, büyük düzenleme.
+  - Önce: GM-20'nin tabanı. Sonra: GM-23, `carry_elevations` kalktıktan sonra (`xyz_timing`, plan/geometri.md GM-23).
+  - Büyük düzenleme (10 000 köşeli 3B yolun Ötele kopyası) 677,3 ms'den 6,8 ms'ye indi. Köşe Z'sini sıradaki köşeden
+    alır (O(V)); önce kaynağın köşelerinde yere göre aranıyordu (O(V·S)).
+  - Alım (174,6 ms) ve eşyükselti (457,5 ms) ölçümün oynaması içinde aynıdır. Bellek değişmedi.
