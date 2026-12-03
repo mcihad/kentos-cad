@@ -7,6 +7,7 @@
 
 use std::collections::HashMap;
 
+use crate::coords::Coords;
 use crate::geom::arc::norm_angle;
 use crate::geom::arrangement::{
     Area, Built, DirPiece, Ring, Rule, Source, TOL, Vertices, build, classify, classify_with, dir,
@@ -347,6 +348,7 @@ pub(crate) struct LocalRing {
 
 fn to_ring(edges: Vec<Edge>, cycle_from: &[usize], verts: &Vertices, origin: Vec2) -> LocalRing {
     let mut pts = Vec::with_capacity(edges.len());
+    let mut zs = Vec::with_capacity(edges.len());
     let mut bulges = Vec::with_capacity(edges.len());
     let mut local = Vec::with_capacity(edges.len());
     for (i, e) in edges.iter().enumerate() {
@@ -357,22 +359,27 @@ fn to_ring(edges: Vec<Edge>, cycle_from: &[usize], verts: &Vertices, origin: Vec
             Some(input) => input,
             None => Vec2::new(p.x + origin.x, p.y + origin.y),
         });
+        zs.push(verts.z(v));
         bulges.push(match *e {
             Edge::Arc { sweep, .. } => bulge_of_sweep(sweep),
             Edge::Seg { .. } => 0.0,
         });
     }
     let area = bulge_ring_area(&local, Some(&bulges));
+    // The vertices' Zs as the sources gave them (docs/adr/9407 §3): XY when none did; a vertex none gave one to
+    // misses it (an XY source's with an XYZ one's: the command settles that, §4).
+    let pts = if zs.iter().all(Option::is_none) {
+        Coords::plane(pts)
+    } else {
+        Coords::read_or_plane(pts, Some(&zs))
+    };
     let ring = if bulges.iter().any(|&b| b != 0.0) {
         Ring {
-            pts: pts.into(),
+            pts,
             bulges: Some(bulges),
         }
     } else {
-        Ring {
-            pts: pts.into(),
-            bulges: None,
-        }
+        Ring { pts, bulges: None }
     };
     // Probe: a hair to the left of the longest edge's middle.
     let mut best = 0;
@@ -469,6 +476,7 @@ pub(crate) fn localize(sources: &[Source], o: Vec2) -> Vec<Source> {
                 .collect(),
             points: s.points.clone(),
             cut: s.cut,
+            rise: s.rise.clone(),
         })
         .collect()
 }
@@ -679,11 +687,13 @@ pub fn overlay_buffers(pieces: &[Area], cores: &[Edge], r: f64) -> Vec<Area> {
         edges: local,
         points: None,
         cut: None,
+        rise: None,
     }];
     let abs = [Source {
         edges: abs,
         points: None,
         cut: None,
+        rise: None,
     }];
     let built = build(&local, &abs, o);
     let inside = |_: usize, p: Vec2| cores.within(p, cores.r);
@@ -724,6 +734,8 @@ pub fn face_rings(sources: &[Source]) -> Vec<FaceRing> {
             edges: s.edges.clone(),
             points: s.points.clone(),
             cut: Some(true),
+            // A face's vertices keep the line work's Zs (docs/adr/9407 §3).
+            rise: s.rise.clone(),
         })
         .collect();
     let (built, dps, o) = run(&cuts, Rule::Always);
@@ -811,12 +823,14 @@ pub fn adjoin_faces(neighbours: &[Source], path: &Source) -> Vec<Area> {
             edges: s.edges.clone(),
             points: s.points.clone(),
             cut: None,
+            rise: s.rise.clone(),
         })
         .collect();
     sources.push(Source {
         edges: path.edges.clone(),
         points: path.points.clone(),
         cut: Some(true),
+        rise: path.rise.clone(),
     });
     let o = origin_of(&sources);
     let local = localize(&sources, o);
@@ -1109,11 +1123,13 @@ mod tests {
                     edges: vec![seg(o, Vec2::new(o.x + 1.0, o.y))],
                     points: None,
                     cut: None,
+                    rise: None,
                 },
                 Source {
                     edges: (0..4).map(|i| seg(frame[i], frame[(i + 1) % 4])).collect(),
                     points: None,
                     cut: None,
+                    rise: None,
                 },
                 Source {
                     edges: vec![
@@ -1122,11 +1138,13 @@ mod tests {
                     ],
                     points: None,
                     cut: None,
+                    rise: None,
                 },
                 Source {
                     edges: vec![arc(1.0), arc(-1.0)],
                     points: None,
                     cut: None,
+                    rise: None,
                 },
             ];
             let faces: Vec<FaceRing> = face_rings(&sources)

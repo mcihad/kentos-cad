@@ -51,6 +51,7 @@ fn source(t: &[Vec2; 3]) -> Source {
             .collect(),
         points: Some(t.to_vec()),
         cut: None,
+        rise: None,
     }
 }
 

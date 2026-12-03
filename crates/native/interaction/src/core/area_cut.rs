@@ -265,6 +265,7 @@ fn line_source(cut: &Cut) -> Source {
         edges: vec![Edge::Seg { a, b }],
         points: Some(vec![a, b]),
         cut: Some(true),
+        rise: None,
     }
 }
 

@@ -94,6 +94,16 @@ fn rise_of(e: &Shape) -> Rise {
     }
 }
 
+/// Each of an object's `edges` edges' two ends' Zs, in [`entity_edges`]' order (docs/adr/9407 §3): none for an XY
+/// object, or one whose Zs are not its edges' (a multi-part area's).
+pub(crate) fn edge_ends(e: &Shape, edges: usize) -> Option<Vec<[Option<f64>; 2]>> {
+    match rise_of(e) {
+        Rise::None => None,
+        Rise::Level(z) => Some(vec![[Some(z), Some(z)]; edges]),
+        Rise::Ends(ends) => (ends.len() == edges).then_some(ends),
+    }
+}
+
 fn rings_rise(rings: &[(&Coords, bool)]) -> Rise {
     if rings.iter().all(|(c, _)| !c.has_z()) {
         return Rise::None;

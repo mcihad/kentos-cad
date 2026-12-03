@@ -1,8 +1,9 @@
 # ADR 9407: Geometri motorunda XYZ: kot alanın kavramıdır, motorun değil
 
 - **Durum:** kabul edildi (2026-12-02), uygulanıyor (3 Aralık 2026): `Coords` türü ve başarım tabanı (GM-20),
-  çekirdeğin nesneleri `Coords` taşır (GM-21), çekirdeğin işlemleri tuttukları ve yarattıkları köşelere Z verir
-  (GM-22'nin birinci kısmı; alan işlemleri ve iki nesne arasındaki köşe kaldı). Yön sahibin kararıdır; ayrıntılar bu ADR'nin varsayılanlarıdır. Plan: [plan/geometri.md](../../plan/geometri.md) GM-20 … GM-34.
+  çekirdeğin nesneleri `Coords` taşır (GM-21). İşlemler tuttukları ve yarattıkları köşelere Z verir (GM-22). Buna
+  alan işlemleri (kesişimin Z'si konu nesnenin kenarından) ve iki nesne arasındaki köşe dahildir. Yön sahibin
+  kararıdır; ayrıntılar bu ADR'nin varsayılanlarıdır. Plan: [plan/geometri.md](../../plan/geometri.md) GM-20 … GM-34.
 - **Değiştirdiği:** [ADR 0142](0142-vertex-elevation.md):
   - §1'in “kotsuz köşe `null`” kuralı;
   - §4'ün “çekirdeğin geometrisi kotsuz gelir, işleyici kotu sonradan verir” düzeni (`carry_elevations`);

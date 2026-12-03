@@ -310,6 +310,7 @@ impl Pieces {
             edges: self.edges,
             points: Some(self.points),
             cut: None,
+            rise: None,
         }
     }
 }

@@ -45,6 +45,18 @@ pub fn between(a: Option<f64>, b: Option<f64>, t: f64) -> Option<f64> {
     Some(along(a?, b?, t))
 }
 
+/// The Z at place `p` of the straight edge `a` → `b` whose ends' Zs are `za` and `zb` (docs/adr/9407 §3): by the
+/// fraction of `p`'s foot along it ([`between`]), an end's own at the end; past an end the grade carries on. An edge
+/// without length gives `za`.
+pub fn z_on_segment(a: Vec2, b: Vec2, za: Option<f64>, zb: Option<f64>, p: Vec2) -> Option<f64> {
+    let (dx, dy) = (b.x - a.x, b.y - a.y);
+    let dd = dx * dx + dy * dy;
+    if dd == 0.0 {
+        return za;
+    }
+    between(za, zb, ((p.x - a.x) * dx + (p.y - a.y) * dy) / dd)
+}
+
 /// Why vertices and Zs do not make a path.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CoordsError {
@@ -284,8 +296,28 @@ impl Coords {
     /// (docs/adr/9407 §3). An XY path stays XY, a level one at its level when `z` is the level; a vertex without a Z
     /// in an XYZ path misses it.
     pub fn insert(&mut self, i: usize, p: Vec2, z: Option<f64>) {
-        let z = z.filter(|v| v.is_finite());
         self.xy.insert(i, p);
+        // The column's place for it; its Z is given below.
+        match &mut self.z {
+            Z::None | Z::Level(_) => {}
+            Z::Each(zs) => zs.insert(i, 0.0),
+            Z::Gaps(zs) => zs.insert(i, None),
+        }
+        self.give(i, z);
+    }
+
+    /// Vertex `i` moved to `p` with the Z the operation gives it (a side's end where a corner cut it, docs/adr/9407
+    /// §3), as [`Coords::insert`] gives it.
+    pub fn put(&mut self, i: usize, p: Vec2, z: Option<f64>) {
+        self.xy[i] = p;
+        self.give(i, z);
+        self.settle();
+    }
+
+    /// Vertex `i`'s Z, its place in the column already there: an XY path stays XY, a level one at its level while
+    /// `z` is the level; none (or one not finite) in an XYZ path is missing.
+    fn give(&mut self, i: usize, z: Option<f64>) {
+        let z = z.filter(|v| v.is_finite());
         match &mut self.z {
             Z::None => {}
             Z::Level(level) if z == Some(*level) => {}
@@ -295,14 +327,14 @@ impl Coords {
                 self.z = Coords::column_of(&zs);
             }
             Z::Each(zs) => match z {
-                Some(z) => zs.insert(i, z),
+                Some(z) => zs[i] = z,
                 None => {
                     let mut gaps: Vec<Option<f64>> = zs.iter().copied().map(Some).collect();
-                    gaps.insert(i, None);
+                    gaps[i] = None;
                     self.z = Z::Gaps(gaps);
                 }
             },
-            Z::Gaps(zs) => zs.insert(i, z),
+            Z::Gaps(zs) => zs[i] = z,
         }
     }
 

@@ -119,6 +119,7 @@ fn polygons(ops: Vec<OutlineOp>) -> Result<Vec<Vec<Vec<[f64; 2]>>>, String> {
             edges,
             points: Some(points),
             cut: None,
+            rise: None,
         }],
         Rule::First,
     );

@@ -149,6 +149,7 @@ impl Neighbours {
             edges: bulge_path_edges(pts, bulges, false),
             points: Some(pts.to_vec()),
             cut: Some(true),
+            rise: None,
         };
         let sources: Vec<Source> = self.sets.iter().map(|set| area_source(set)).collect();
         adjoin_faces(&sources, &path)

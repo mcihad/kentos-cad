@@ -372,6 +372,7 @@ fn check(doc: &Document, input: &SpacesEdit) -> Result<Work, Stop> {
                     .collect(),
                 points: Some(pts.clone()),
                 cut: Some(true),
+                rise: None,
             };
             for (at, slot, s) in &list {
                 let mut pieces: Vec<_> = spaces::areas(&s.space.parts)

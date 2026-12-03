@@ -128,6 +128,7 @@ fn line_source(pts: &[Vec2]) -> Source {
         edges: segments(pts),
         points: Some(pts.to_vec()),
         cut: None,
+        rise: None,
     }
 }
 
@@ -136,6 +137,7 @@ fn ring_source(r: &Ring) -> Source {
         edges: ring_edges(r),
         points: Some(r.pts.to_vec()),
         cut: None,
+        rise: None,
     }
 }
 

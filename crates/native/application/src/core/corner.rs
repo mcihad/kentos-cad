@@ -29,7 +29,10 @@ use kentos_commands::{
     EntitiesCornered, EntitiesEdit, EntitiesFillet, Entity, EntityEdit,
 };
 use kentos_domain::{Document, Slot, Uuid};
-use kentos_geometry_core::entity::{Entity as CoreEntity, Shape};
+use kentos_geometry_core::coords::z_on_segment;
+use kentos_geometry_core::entity::{
+    Entity as CoreEntity, Shape, area_parts, locate_part, outer_count,
+};
 use kentos_geometry_core::geom::intersect::closest_on_edge;
 use kentos_geometry_core::ops::curve_cuts::Geometry;
 use kentos_geometry_core::ops::edges::entity_edges;
@@ -444,11 +447,12 @@ pub fn done(c: &Corner, size: Size, doc: &Document) -> Result<Done, String> {
                         Joined::Error(e) => return Err(e),
                         Joined::Ok { line1, line2, join } => (
                             (line1, line2),
+                            // The cut's ends take their sides' Zs along them (docs/adr/9407 §3).
                             join.map(|s| Shape::Line {
                                 a: s.a,
                                 b: s.b,
-                                za: None,
-                                zb: None,
+                                za: side_z(e1, s1, s.a),
+                                zb: side_z(e2, s2, s.b),
                             }),
                         ),
                     }
@@ -475,7 +479,8 @@ pub fn done(c: &Corner, size: Size, doc: &Document) -> Result<Done, String> {
 }
 
 /// A side's new geometry from the core's kept segment (the kept end first, then the arc's or the cut's end): a line
-/// keeps its direction, a polyline's free end moves.
+/// keeps its direction, a polyline's free end moves. The kept end keeps its Z; the moved one takes the side's along
+/// it (docs/adr/9407 §3).
 fn side_after(e: &Entity, side: Side, kept: Seg) -> Result<Shape, String> {
     let Some(_) = side.edge else {
         // A side keeps its direction: the core gives the kept end first, which is the line's end when the corner
@@ -492,17 +497,63 @@ fn side_after(e: &Entity, side: Side, kept: Seg) -> Result<Shape, String> {
         return Ok(Shape::Line {
             a: s.a,
             b: s.b,
-            za: None,
-            zb: None,
+            za: side_z(e, side, s.a),
+            zb: side_z(e, side, s.b),
         });
     };
+    let z = side_z(e, side, kept.b);
     let mut path = shape(e);
     let Shape::Polyline { pts, .. } = &mut path else {
         return Err(NOT_STRAIGHT.into());
     };
     let i = moved_index(side, kept, pts.len()).ok_or_else(|| String::from(INNER_END))?;
-    pts.set(i, kept.b);
+    pts.put(i, kept.b, z);
     Ok(path)
+}
+
+/// The Z at `p` along a side (docs/adr/9407 §3): from its ends' Zs, a line's or its polyline edge's; carried on past
+/// an end.
+fn side_z(e: &Entity, side: Side, p: Vec2) -> Option<f64> {
+    let (za, zb) = match (shape(e), side.edge) {
+        (Shape::Line { za, zb, .. }, None) => (za, zb),
+        (Shape::Polyline { pts, .. }, Some(i)) => (pts.z_at(i), pts.z_at(i + 1)),
+        _ => (None, None),
+    };
+    z_on_segment(side.seg.a, side.seg.b, za, zb, p)
+}
+
+/// The Z at `p` along the corner's first side or, `second`, its other (docs/adr/9407 §3): a path's edge from the
+/// corner's vertex towards the vertex before it or after it, as the core names the sides; a line or a polyline's end
+/// edge. None for curves (an arc holds no Z in the contract, plan/geometri.md GM-27).
+fn corner_side_z(doc: &Document, c: &Corner, second: bool, p: Vec2) -> Option<f64> {
+    match c.site {
+        Site::Vertex { slot, vertex } => {
+            let whole = shape(doc.get(slot)?);
+            let parts = area_parts(&whole);
+            let (k, i) = locate_part(&parts, vertex, outer_count)?;
+            let (Shape::Polyline { pts, .. } | Shape::Polygon { pts, .. }) = &parts[k] else {
+                return None;
+            };
+            let n = pts.len();
+            let j = if second { (i + 1) % n } else { (i + n - 1) % n };
+            z_on_segment(pts[i], pts[j], pts.z_at(i), pts.z_at(j), p)
+        }
+        Site::Lines {
+            first,
+            pick1,
+            second: other,
+            pick2,
+        } => {
+            let (slot, pick) = if second {
+                (other, pick2)
+            } else {
+                (first, pick1)
+            };
+            let e = doc.get(slot)?;
+            side_z(e, side_of(e, pick).ok()?, p)
+        }
+        Site::Curves { .. } => None,
+    }
 }
 
 /// Which vertex of a polyline side the kept segment moved: the one that is not its kept end.
@@ -532,9 +583,11 @@ fn closed_path(
         return Err(NOT_STRAIGHT.into());
     };
     let n = pts.len();
-    for (side, kept) in [one, two] {
+    // Each free end takes its edge's Z where it moves (docs/adr/9407 §3), read before either moves.
+    let zs = [side_z(e, one.0, one.1.b), side_z(e, two.0, two.1.b)];
+    for ((side, kept), z) in [one, two].into_iter().zip(zs) {
         let i = moved_index(side, kept, n).ok_or_else(|| String::from(INNER_END))?;
-        pts.set(i, kept.b);
+        pts.put(i, kept.b, z);
     }
     let mut bs = bulges.clone().unwrap_or_else(|| vec![0.0; n]);
     bs.resize(n, 0.0);
@@ -584,10 +637,19 @@ pub struct LineCorners {
 
 /// [`LineCorners`] of `lines` (in the order given, lines only) with `size`, every value above zero.
 pub fn line_corners(doc: &Document, lines: &[Slot], size: Size) -> LineCorners {
-    let segs: Vec<Seg> = lines
+    // Each line and its ends' Zs: a moved end takes its line's Z along it (docs/adr/9407 §3).
+    let (segs, zs): (Vec<Seg>, Vec<[Option<f64>; 2]>) = lines
         .iter()
-        .filter_map(|s| doc.get(*s).and_then(line_of))
-        .collect();
+        .filter_map(|s| {
+            let e = doc.get(*s)?;
+            let z = match shape(e) {
+                Shape::Line { za, zb, .. } => [za, zb],
+                _ => [None, None],
+            };
+            Some((line_of(e)?, z))
+        })
+        .unzip();
+    let z_at = |k: usize, p: Vec2| z_on_segment(segs[k].a, segs[k].b, zs[k][0], zs[k][1], p);
     let ends = |k: usize| [segs[k].a, segs[k].b];
     // Every end, and the others that meet it bit for bit.
     let mut corners: Vec<((usize, usize), (usize, usize))> = Vec::new();
@@ -702,8 +764,8 @@ pub fn line_corners(doc: &Document, lines: &[Slot], size: Size) -> LineCorners {
             Size::Cut(..) => chamfer_line(&geom, d1, d2).map(|p| Shape::Line {
                 a: p.a,
                 b: p.b,
-                za: None,
-                zb: None,
+                za: z_at(k, p.a),
+                zb: z_at(j, p.b),
             }),
         };
         if let Some(piece) = piece {
@@ -720,8 +782,8 @@ pub fn line_corners(doc: &Document, lines: &[Slot], size: Size) -> LineCorners {
             Shape::Line {
                 a: m[0].unwrap_or(segs[k].a),
                 b: m[1].unwrap_or(segs[k].b),
-                za: None,
-                zb: None,
+                za: m[0].map_or(zs[k][0], |p| z_at(k, p)),
+                zb: m[1].map_or(zs[k][1], |p| z_at(k, p)),
             },
         ));
     }
@@ -729,7 +791,7 @@ pub fn line_corners(doc: &Document, lines: &[Slot], size: Size) -> LineCorners {
 }
 
 /// The arc or the cut alone, without Kırp.
-pub fn piece(c: &Corner, size: Size) -> Option<Shape> {
+pub fn piece(c: &Corner, size: Size, doc: &Document) -> Option<Shape> {
     match size {
         // Its angles in [0, 2π), as the trimmed corner's arc (`fillet_lines`).
         Size::Radius(r) => fillet_arc(&c.geom, r).map(|a| Shape::Arc {
@@ -738,11 +800,12 @@ pub fn piece(c: &Corner, size: Size) -> Option<Shape> {
             a0: norm_angle(a.a0),
             a1: norm_angle(a.a1),
         }),
+        // The cut's ends take their sides' Zs along them (docs/adr/9407 §3).
         Size::Cut(d1, d2) => chamfer_line(&c.geom, d1, d2).map(|p| Shape::Line {
             a: p.a,
             b: p.b,
-            za: None,
-            zb: None,
+            za: corner_side_z(doc, c, false, p.a),
+            zb: corner_side_z(doc, c, true, p.b),
         }),
     }
 }
@@ -1218,7 +1281,7 @@ fn add_corner(
         let piece = if matches!(c.site, Site::Curves { .. }) {
             done.add.map(|(_, s)| s)
         } else {
-            piece(c, size)
+            piece(c, size, doc)
         };
         let Some(piece) = piece else {
             return Err("Ölçü köşeye sığmıyor; daha küçük bir değer verin.".into());
@@ -1441,3 +1504,7 @@ mod curved_tests {
         assert_eq!(doc.to_snapshot_v2(), after);
     }
 }
+
+#[cfg(test)]
+#[path = "corner_z_tests.rs"]
+mod z_tests;

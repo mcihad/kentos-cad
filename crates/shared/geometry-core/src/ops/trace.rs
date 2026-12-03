@@ -115,6 +115,7 @@ impl TraceGraph {
                 edges: s.edges.clone(),
                 points: s.points.clone(),
                 cut: Some(true),
+                rise: None,
             })
             .collect();
         let origin = origin_of(&cuts);

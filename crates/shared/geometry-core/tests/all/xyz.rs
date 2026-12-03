@@ -1,7 +1,8 @@
 //! The Zs an operation gives the vertices it keeps and makes (docs/adr/9407 §3) against the independent reference in
 //! `fixtures/geometry/v1/xyz/operations.json` (`scripts/fixtures/xyz_cases.py`: exact fractions, no KentOS code):
 //! Yönü çevir, Taşı, aynala, Ölçekle, köşe ekle and sil, Sadeleştir, Patlat, Kır, Buda, Parçala, Pah and köşe
-//! yuvarla, an object with a missing Z, an XY one, a level one, and the same far out on TM coordinates.
+//! yuvarla, the area operations, an object with a missing Z, an XY one, a level one, and the same far out on TM
+//! coordinates.
 //!
 //! A vertex the operation keeps has its own Z, the same number. A vertex it makes lies on its edge in space: its Z is
 //! the reference's within 10⁻⁹ m (`SAME_PLACE`) and the edge's slope times how far the vertex is from the reference's
@@ -11,6 +12,12 @@ use kentos_geometry_core::Vec2;
 use kentos_geometry_core::coords::Coords;
 use kentos_geometry_core::entity::{Entity, Shape};
 use kentos_geometry_core::geom::intersect::Edge;
+use kentos_geometry_core::geom::region::{
+    intersect_areas, split_area, subtract_areas, union_areas,
+};
+use kentos_geometry_core::ops::areas::{
+    area_of_entity, areas_of_entity, line_source, polygon_of_area,
+};
 use kentos_geometry_core::ops::breaking::break_entity;
 use kentos_geometry_core::ops::curve_cuts::{Cut, Geometry};
 use kentos_geometry_core::ops::explode::explode_entity;
@@ -95,7 +102,27 @@ fn run(op: &Value, shape: Shape) -> Result<Vec<Shape>, String> {
     let e = Entity::new(shape.clone());
     let at = |name: &str| pt(&op[name]);
     let index = |name: &str| op[name].as_u64().expect("an index") as usize;
+    let areas = |list: Vec<kentos_geometry_core::geom::arrangement::Area>| {
+        list.iter().map(|a| polygon_of_area(a).shape).collect()
+    };
     match op["kind"].as_str().expect("an operation") {
+        // The first area is the subject: a crossing takes its edge's Z.
+        kind @ ("union" | "subtract" | "intersect") => {
+            let (a, b) = (
+                areas_of_entity(&shape),
+                areas_of_entity(&shape_of(&op["with"])),
+            );
+            Ok(areas(match kind {
+                "union" => union_areas(&[a, b].concat()),
+                "intersect" => intersect_areas(&[a, b].concat()),
+                _ => subtract_areas(&a, &b),
+            }))
+        }
+        "split-area" => {
+            let a = area_of_entity(&shape).ok_or("not an area")?;
+            let cut = line_source(&[Entity::new(shape_of(&op["line"]))]);
+            Ok(areas(split_area(&a, &cut)))
+        }
         "reverse" => Ok(vec![reverse(&e).ok_or("no direction")?.shape]),
         "transform" => {
             let m: Vec<f64> = op["m"]
@@ -227,8 +254,20 @@ fn every_operation_gives_its_vertices_the_reference_s_zs() {
             continue;
         }
         for (k, (g, w)) in got.iter().zip(want).enumerate() {
-            let (kind, vs) = vertices(g);
+            let (kind, mut vs) = vertices(g);
             let wv = w["vertices"].as_array().expect("vertices");
+            // An area operation's ring starts where its tracing did: read from the vertex at the reference's first.
+            if w["cyclic"] == true
+                && let Some(first) = wv.first()
+            {
+                let at = pt(first);
+                let off = |v: &(Vec2, Option<f64>)| hypot(v.0.x - at.x, v.0.y - at.y);
+                if let Some(start) =
+                    (0..vs.len()).min_by(|&i, &j| off(&vs[i]).total_cmp(&off(&vs[j])))
+                {
+                    vs.rotate_left(start);
+                }
+            }
             if kind != w["kind"] || vs.len() != wv.len() {
                 bad.push(format!(
                     "{id} piece {k}: {kind} of {} vertices, the reference's {} of {}",

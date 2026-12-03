@@ -89,6 +89,7 @@ pub fn z_source(s: &Source) -> Source {
             .as_ref()
             .map(|ps| ps.iter().map(|&p| zvec(p)).collect()),
         cut: s.cut,
+        rise: None,
     }
 }
 
@@ -417,6 +418,7 @@ pub fn region_source(input: &RegionInput, tr: &mut Tracer) -> Source {
             edges: rings.iter().flat_map(|r| ring_edges(r)).collect(),
             points: Some(points),
             cut: None,
+            rise: None,
         };
     }
     if !rings_cross(&rings) {
@@ -443,6 +445,7 @@ pub fn region_source(input: &RegionInput, tr: &mut Tracer) -> Source {
             edges,
             points: Some(points),
             cut: None,
+            rise: None,
         };
     }
     // Crossing rings: faces of the line work, kept where the winding is odd.
@@ -450,6 +453,7 @@ pub fn region_source(input: &RegionInput, tr: &mut Tracer) -> Source {
         edges: rings.iter().flat_map(|r| ring_edges(r)).collect(),
         points: Some(points),
         cut: Some(true),
+        rise: None,
     }]);
     let in_box = |r: &kentos_geometry_core::geom::overlay::FaceRing, p: Vec2| {
         p.x >= r.bx.min_x && p.x <= r.bx.max_x && p.y >= r.bx.min_y && p.y <= r.bx.max_y
@@ -823,6 +827,7 @@ pub fn boolean_op(op: BoolOp, inputs: &[RegionInput]) -> Vec<Vec<SubPath>> {
                     edges: cuts,
                     points: Some(points),
                     cut: Some(true),
+                    rise: None,
                 },
             ],
             Rule::First,

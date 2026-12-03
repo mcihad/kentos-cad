@@ -2,12 +2,13 @@
 """The Zs an operation gives the vertices it keeps and makes (docs/adr/9407 §3), without KentOS code.
 
 Each case is an object with its vertices' Zs, an operation and what it gives: its pieces, each piece's kind and its
-vertices in order, each `[x, y, z, slope]`. A vertex the operation keeps from the object has its own Z: its slope is
-null and the Z must be the same number. A vertex it makes on an edge takes the edge's Z linearly along it, by length
-on a straight edge and by angle on an arc; a vertex past an open end carries the end edge's grade on. Its slope is the
-edge's rise over its length in plan: a vertex the operation finds a little off the exact place moves along the edge in
-space, and the harness allows its Z that slope times how far off it is, and 10⁻⁹ m (`SAME_PLACE`) more. An edge with an
-end without a Z (old data's missing Z, §6) gives none; an XY object stays XY.
+vertices in order, each `[x, y, z, slope]`; an area operation's ring may start at any of its vertices (`cyclic`). A
+vertex the operation keeps from the object has its own Z: its slope is null and the Z must be the same number. A vertex
+it makes on an edge takes the edge's Z linearly along it, by length on a straight edge and by angle on an arc; a vertex
+past an open end carries the end edge's grade on. Its slope is the edge's rise over its length in plan: a vertex the
+operation finds a little off the exact place moves along the edge in space, and the harness allows its Z that slope
+times how far off it is, and 10⁻⁹ m (`SAME_PLACE`) more. An edge with an end without a Z (old data's missing Z, §6)
+gives none; an XY object stays XY.
 
 Exact arithmetic: places, fractions along the edges and Zs are fractions; a place on an arc needs √2, taken from the
 integers' square root to 200 bits. A slope bounds a tolerance; it is not a reference value.
@@ -15,8 +16,9 @@ integers' square root to 200 bits. A slope bounds a tolerance; it is not a refer
 Cases (plan/geometri.md GM-22): Yönü çevir, Taşı, aynala, Ölçekle, köşe ekle (on a straight edge and an arc), köşe
 sil, Sadeleştir, Patlat, Kır (at a point, between two points, round a ring, on an arc, with a missing Z, an XY object,
 a level one, across edges whose lengths are not exact), Buda, Parçala (equal parts, a length), Pah and köşe yuvarla at
-a path's corner, köşe yuvarla between two lines, and the same far out on TM coordinates (4,4·10⁶ m), a quarter turn
-among them.
+a path's corner, köşe yuvarla between two lines, the area operations (union, difference and intersection, across an
+arc, a split by a line, XY areas: a crossing takes the Z of the first area's edge, a vertex of either area its own),
+and the same far out on TM coordinates (4,4·10⁶ m), a quarter turn and a difference among them.
 
   python3 scripts/fixtures/xyz_cases.py          # writes fixtures/geometry/v1/xyz/operations.json
   python3 scripts/fixtures/xyz_cases.py --check  # fails when the file differs
@@ -75,6 +77,11 @@ def on_segment(a, b, t: F) -> list:
 
 def piece(kind: str, *vertices: list) -> dict:
     return {"kind": kind, "vertices": list(vertices)}
+
+
+def area(*vertices: list) -> dict:
+    """An area operation's ring: counter-clockwise, its start the operation's choice (`cyclic`)."""
+    return {"kind": "polygon", "vertices": list(vertices), "cyclic": True}
 
 
 def line(a, b) -> dict:
@@ -239,6 +246,35 @@ def cases() -> list[dict]:
     case("fillet-a-corner", path("polyline", [a, b, c]), {"kind": "fillet", "index": 1, "radius": 2},
          [piece("polyline", kept(*a), on_segment(b, a, F(1, 5)), on_segment(b, c, F(1, 5)), kept(*c))])
 
+    # ── Alan işlemleri: a crossing takes its Z from the subject's edge (the first area), a vertex of either area
+    # its own ──
+    other = [p(5, 5, 10), p(15, 5, 20), p(15, 15, 30), p(5, 15, 40)]
+    right, top = on_segment(ring[1], ring[2], F(1, 2)), on_segment(ring[2], ring[3], F(1, 2))
+    case("union-of-two-areas", path("polygon", ring), {"kind": "union", "with": path("polygon", other)},
+         [area(kept(*ring[0]), kept(*ring[1]), right, kept(*other[1]), kept(*other[2]), kept(*other[3]), top,
+               kept(*ring[3]))])
+    case("subtract-an-area", path("polygon", ring), {"kind": "subtract", "with": path("polygon", other)},
+         [area(kept(*ring[0]), kept(*ring[1]), right, kept(*other[0]), top, kept(*ring[3]))])
+    case("intersect-two-areas", path("polygon", ring), {"kind": "intersect", "with": path("polygon", other)},
+         [area(kept(*other[0]), right, kept(*ring[2]), top)])
+    # Across an arc: the half disc below (0,0)–(10,0) less everything east of x = 5. The cut meets the arc at half
+    # its sweep, (5, −5), and the closing edge at its middle, (5, 0).
+    disc = [p(0, 0, 0), p(10, 0, 8)]
+    east = [p(5, -20, 100), p(20, -20, 100), p(20, 20, 100), p(5, 20, 100)]
+    case("subtract-across-an-arc", path("polygon", disc, bulges=[1.0, 0.0]),
+         {"kind": "subtract", "with": path("polygon", east)},
+         [area(kept(*disc[0]), made(F(5), F(-5), F(4), arc_slope), on_segment(disc[1], disc[0], F(1, 2)))])
+    # Split by an XY line: the pieces' new vertices are on the area's edges, smallest piece first.
+    low, high = on_segment(ring[0], ring[1], F(2, 5)), on_segment(ring[2], ring[3], F(3, 5))
+    case("split-an-area-by-a-line", path("polygon", ring),
+         {"kind": "split-area", "line": line(p(4, -5), p(4, 15))},
+         [area(kept(*ring[0]), low, high, kept(*ring[3])), area(low, kept(*ring[1]), kept(*ring[2]), high)])
+    flat = [p(0, 0), p(10, 0), p(10, 10), p(0, 10)]
+    flat_other = [p(5, 5), p(15, 5), p(15, 15), p(5, 15)]
+    case("union-of-xy-areas", path("polygon", flat), {"kind": "union", "with": path("polygon", flat_other)},
+         [area(kept(*flat[0]), kept(*flat[1]), made(F(10), F(5), None, None), kept(*flat_other[1]),
+               kept(*flat_other[2]), kept(*flat_other[3]), made(F(5), F(10), None, None), kept(*flat[3]))])
+
     # ── Köşe yuvarla between two lines: each line's new end along it, the arc without a Z ──
     l1, l2 = (p(0, 0, 0), p(11, 0, 11)), (p(12, 1, 1), p(12, 10, 10))
     case("fillet-two-lines", line(*l1),
@@ -256,6 +292,11 @@ def cases() -> list[dict]:
          [piece("polyline", kept(*fa), kept(*fb), on_segment(fb, fc, F(1, 2)), kept(*fc))])
     case("far-chamfer", path("polyline", [fa, fb, fc]), {"kind": "chamfer", "index": 1, "d1": 1, "d2": 1},
          [piece("polyline", kept(*fa), on_segment(fb, fa, F(1, 10)), on_segment(fb, fc, F(1, 10)), kept(*fc))])
+    far_ring = [far(0, 0, 1001), far(10, 0, 1002), far(10, 10, 1003), far(0, 10, 1004)]
+    far_other = [far(5, 5, 1010), far(15, 5, 1020), far(15, 15, 1030), far(5, 15, 1040)]
+    case("far-subtract", path("polygon", far_ring), {"kind": "subtract", "with": path("polygon", far_other)},
+         [area(kept(*far_ring[0]), kept(*far_ring[1]), on_segment(far_ring[1], far_ring[2], F(1, 2)),
+               kept(*far_other[0]), on_segment(far_ring[2], far_ring[3], F(1, 2)), kept(*far_ring[3]))])
     # A quarter turn about the place (EAST, NORTH): x′ = −y + (E + N), y′ = x + (N − E).
     turn = [0, 1, -1, 0, EAST + NORTH, NORTH - EAST]
     case("far-rotate", path("polyline", [fa, fb, fc]), {"kind": "transform", "m": affine(turn)},

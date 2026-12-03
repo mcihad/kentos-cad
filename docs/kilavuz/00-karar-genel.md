@@ -8,7 +8,8 @@
   yolları, alanları, halkaları, parçaları, spline'ı ve NURBS'ü `Coords` taşır; nokta ve çizgi Z'yi kendi alanlarında
   tutar. Sözleşme sınırda `Coords::read_or_plane`'le okunur (GM-21). Çekirdeğin işlemleri köşeye Z'sini kendisi
   verir: tutulan köşe kendi Z'sini, kenarda yaratılan doğrusal Z'yi alır; taşı, döndür, aynala, ölçekle Z'yi korur.
-  Bağımsız başvuru `scripts/fixtures/xyz_cases.py`'dir (GM-22, birinci kısım).
+  Alan işlemlerinde kesişim Z'sini konu nesnenin kenarından alır. İki nesne arasındaki köşede uçlar ve kesim
+  kenarlarının Z'sini alır. Bağımsız başvuru `scripts/fixtures/xyz_cases.py`'dir (GM-22).
   - Boyut nesnenindir: XY ya da XYZ. XYZ nesnenin her köşesinin gerçek bir Z'si vardır.
   - Karışım sessiz olmaz: çalışma kotu verilir ya da `mixed_dimensions` ile reddedilir. Eski verinin eksik Z'si
     “eksik kot” denetimiyle bulunur, Kot ver'in “yol boyunca doldur” biçimiyle onarılır.

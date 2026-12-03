@@ -81,6 +81,7 @@ pub fn build(rings: &[Ring]) -> Result<Option<Network>, Problem> {
             edges: ring_edges(r),
             points: Some(r.pts.to_vec()),
             cut: None,
+            rise: None,
         })
         .collect();
     let o = origin_of(&abs);

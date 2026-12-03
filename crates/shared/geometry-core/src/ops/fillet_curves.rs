@@ -1,6 +1,6 @@
 //! Analytic circular fillets. Offset loci find all centres; the two picks choose
 //! the nearest admissible contacts. No tessellation or screen tolerance is used.
-use crate::coords::Coords;
+use crate::coords::z_on_segment;
 use crate::entity::Shape;
 use crate::geom::arc::{ON_ARC_EPS, norm_angle, on_arc, sweep};
 use crate::geom::intersect::{circle_circle, line_circle_params};
@@ -113,8 +113,7 @@ fn trimmed(s: &Shape, q: Vec2, pick: Vec2, origin: Vec2) -> Option<Shape> {
                 return None;
             }
             // The new end takes the line's Z along it, carried on past an end (docs/adr/9407 §3).
-            let t = dot(sub(q, a), d) / dot(d, d);
-            let zq = Coords::ends(a, b, za, zb).z_on(0, 1, t);
+            let zq = z_on_segment(a, b, za, zb, q);
             Some(if keep_a {
                 Shape::Line {
                     a: add(a, origin),

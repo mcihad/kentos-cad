@@ -18,23 +18,24 @@ pub fn ring_edges(r: &Ring) -> Vec<Edge> {
     bulge_path_edges(&r.pts, r.bulges.as_deref(), true)
 }
 
-/// The ring running counter-clockwise (`ccw`) or clockwise.
+/// The ring running counter-clockwise (`ccw`) or clockwise, each vertex with its Z.
 pub fn orient_ring(r: &Ring, ccw: bool) -> Ring {
     if (ring_area(r) > 0.0) == ccw {
         return r.clone();
     }
     let rev = reverse_bulge_path(&r.pts, r.bulges.as_deref(), true);
-    if has_bulges(rev.bulges.as_deref()) {
-        Ring {
-            pts: rev.pts.into(),
-            bulges: rev.bulges,
-        }
-    } else {
-        Ring {
-            pts: rev.pts.into(),
-            bulges: None,
-        }
+    let mut pts = r.pts.clone();
+    pts.reverse();
+    Ring {
+        pts,
+        bulges: rev.bulges.filter(|b| has_bulges(Some(b.as_slice()))),
     }
+}
+
+/// A ring's edges' two ends' Zs (docs/adr/9407 §3), one pair per edge as [`ring_edges`] gives them.
+fn ring_rise(r: &Ring) -> impl Iterator<Item = [Option<f64>; 2]> + '_ {
+    let n = r.pts.len();
+    (0..n).map(move |i| [r.pts.z_at(i), r.pts.z_at((i + 1) % n)])
 }
 
 /// Net area: outer ring minus holes (m²).
@@ -50,22 +51,28 @@ pub fn inside_area(a: &Area, p: Vec2) -> bool {
     !a.holes.iter().any(|h| winding(&ring_edges(h), p) != 0.0)
 }
 
-/// Overlay source of areas: outer rings counter-clockwise, holes clockwise.
+/// Overlay source of areas: outer rings counter-clockwise, holes clockwise; their vertices' Zs when a ring has
+/// them.
 pub fn area_source(list: &[Area]) -> Source {
     let mut edges = Vec::new();
     let mut points = Vec::new();
+    let mut rise = Vec::new();
+    let mut has_z = false;
     for a in list {
         let mut rs = vec![orient_ring(&a.outer, true)];
         rs.extend(a.holes.iter().map(|h| orient_ring(h, false)));
         for r in rs {
             edges.extend(ring_edges(&r));
             points.extend_from_slice(&r.pts);
+            has_z |= r.pts.has_z();
+            rise.extend(ring_rise(&r));
         }
     }
     Source {
         edges,
         points: Some(points),
         cut: None,
+        rise: has_z.then_some(rise),
     }
 }
 
@@ -124,6 +131,7 @@ pub fn split_area(a: &Area, cut: &Source) -> Vec<Area> {
         edges: cut.edges.clone(),
         points: cut.points.clone(),
         cut: Some(true),
+        rise: cut.rise.clone(),
     };
     overlay(&[area_source(std::slice::from_ref(a)), cut], Rule::First)
 }

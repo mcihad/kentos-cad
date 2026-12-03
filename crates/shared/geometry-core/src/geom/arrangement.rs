@@ -11,7 +11,7 @@
 
 use std::borrow::Cow;
 
-use crate::coords::Coords;
+use crate::coords::{Coords, between};
 use crate::geom::intersect::{Edge, closest_on_edge, intersect_edges, on_edge_arc, point_at};
 use crate::geometry::Bounds;
 use crate::predicates::{orient2d, orientation};
@@ -49,13 +49,24 @@ pub struct Source {
     pub points: Option<Vec<Vec2>>,
     /// Cut lines take no part in inside tests; a cut inside the result splits it.
     pub cut: Option<bool>,
+    /// Each edge's two ends' Zs, one pair per edge (docs/adr/9407 §3; a missing one none); none for an XY source.
+    /// Not the source's JSON, which holds the plane's (plan/geometri.md GM-26).
+    pub rise: Option<Vec<[Option<f64>; 2]>>,
 }
 
-crate::json_struct!(Source { edges, points, cut });
+crate::json_struct!(Source { edges, points, cut; rise });
 
 impl Source {
     pub fn is_cut(&self) -> bool {
         self.cut == Some(true)
+    }
+
+    /// Edge `k`'s two ends' Zs: none for an XY source or an edge past its Zs.
+    fn rise_at(&self, k: usize) -> [Option<f64>; 2] {
+        self.rise
+            .as_ref()
+            .and_then(|r| r.get(k).copied())
+            .unwrap_or([None, None])
     }
 }
 
@@ -115,6 +126,10 @@ pub struct Vertices {
     /// Exact input coordinates (absolute) for vertices that came from input.
     pub input: Vec<Option<Vec2>>,
     grid: CellGrid<usize>,
+    /// Each vertex's Z (docs/adr/9407 §3) and the source it came from: the first source's edge gives a crossing its
+    /// Z, so the subject's wins; empty while no source has a Z.
+    z: Vec<Option<f64>>,
+    z_from: Vec<usize>,
 }
 
 impl Default for Vertices {
@@ -123,6 +138,8 @@ impl Default for Vertices {
             pos: Vec::new(),
             input: Vec::new(),
             grid: CellGrid::new(2.0 * TOL),
+            z: Vec::new(),
+            z_from: Vec::new(),
         }
     }
 }
@@ -144,6 +161,26 @@ impl Vertices {
         self.input.push(input);
         self.grid.put_in(at, id);
         id
+    }
+
+    /// Vertex `id`'s Z as source `src` has it there: kept unless an earlier source gave one.
+    pub fn give_z(&mut self, id: usize, src: usize, z: Option<f64>) {
+        let Some(z) = z.filter(|z| z.is_finite()) else {
+            return;
+        };
+        if self.z.len() < self.pos.len() {
+            self.z.resize(self.pos.len(), None);
+            self.z_from.resize(self.pos.len(), usize::MAX);
+        }
+        if src < self.z_from[id] {
+            self.z[id] = Some(z);
+            self.z_from[id] = src;
+        }
+    }
+
+    /// Vertex `id`'s Z: none when no source gave it one.
+    pub fn z(&self, id: usize) -> Option<f64> {
+        self.z.get(id).copied().flatten()
     }
 }
 
@@ -199,6 +236,23 @@ pub fn translate_edge(e: &Edge, dx: f64, dy: f64) -> Edge {
 }
 
 /// Full circles become two halves: a piece must run between two distinct points.
+/// [`split_full_circles`] of a source's edges, each half with its Zs: a full circle's halves meet at its middle.
+fn split_full_circles_rising(s: &Source) -> Vec<(Edge, [Option<f64>; 2])> {
+    let mut out = Vec::with_capacity(s.edges.len());
+    for (k, e) in s.edges.iter().enumerate() {
+        let [za, zb] = s.rise_at(k);
+        match *e {
+            Edge::Arc { sweep, .. } if sweep.abs() >= TAU - 1e-9 => {
+                let mid = between(za, zb, 0.5);
+                out.push((sub_edge(e, 0.0, 0.5), [za, mid]));
+                out.push((sub_edge(e, 0.5, 1.0), [mid, zb]));
+            }
+            _ => out.push((*e, [za, zb])),
+        }
+    }
+    out
+}
+
 fn split_full_circles(edges: &[Edge]) -> Vec<Edge> {
     let mut out = Vec::with_capacity(edges.len());
     for e in edges {
@@ -505,6 +559,8 @@ struct Placed {
     e: Edge,
     src: usize,
     bx: Bounds,
+    /// Its ends' Zs (docs/adr/9407 §3): a vertex on it takes its Z along it.
+    rise: [Option<f64>; 2],
 }
 
 /// The circles of the arcs placed so far, on a grid of their centres in cells `2·TOL` wide.
@@ -603,7 +659,7 @@ fn build_with<D: Counts, L: Limits>(
     let mut circles = Circles::default();
     for (src, s) in local.iter().enumerate() {
         let abs_edges = split_full_circles(&abs[src].edges);
-        for (k, e) in split_full_circles(&s.edges).into_iter().enumerate() {
+        for (k, (e, rise)) in split_full_circles_rising(s).into_iter().enumerate() {
             if edge_len(&e) <= TOL {
                 continue;
             }
@@ -612,11 +668,14 @@ fn build_with<D: Counts, L: Limits>(
                 e,
                 src,
                 bx: edge_box(&e),
+                rise,
             });
             // Edge ends are input corners too (a line's end is a real point).
             let ae = abs_edges.get(k).copied().unwrap_or(e);
-            verts.add(point_at(&e, 0.0), Some(point_at(&ae, 0.0)));
-            verts.add(point_at(&e, 1.0), Some(point_at(&ae, 1.0)));
+            let from = verts.add(point_at(&e, 0.0), Some(point_at(&ae, 0.0)));
+            let to = verts.add(point_at(&e, 1.0), Some(point_at(&ae, 1.0)));
+            verts.give_z(from, src, rise[0]);
+            verts.give_z(to, src, rise[1]);
         }
     }
     let mut cuts: Vec<Vec<f64>> = vec![Vec::new(); edges.len()];
@@ -725,9 +784,12 @@ fn build_with<D: Counts, L: Limits>(
                 continue;
             }
             let sub = sub_edge(&e, last, t);
-            last = t;
             let from = verts.add(point_at(&sub, 0.0), None);
             let to = verts.add(point_at(&sub, 1.0), None);
+            // A crossing's Z along the edge, by length or by angle (docs/adr/9407 §3).
+            verts.give_z(from, src, between(placed.rise[0], placed.rise[1], last));
+            verts.give_z(to, src, between(placed.rise[0], placed.rise[1], t));
+            last = t;
             if from == to {
                 continue;
             }

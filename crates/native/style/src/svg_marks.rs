@@ -651,6 +651,7 @@ fn nonzero(rings: &[Vec<Vec2>]) -> Option<Vec<f64>> {
             edges,
             points: None,
             cut: None,
+            rise: None,
         }],
         Rule::Any,
     );

@@ -90,6 +90,7 @@ mod tests {
             edges: bulge_path_edges(&pts, bulges.as_deref(), closed),
             points: Some(pts),
             cut: cut.then_some(true),
+            rise: None,
         }
     }
     #[test]

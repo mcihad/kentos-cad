@@ -364,6 +364,7 @@ fn path_source(pts: &[Vec2]) -> Source {
             .collect(),
         points: Some(pts.to_vec()),
         cut: Some(true),
+        rise: None,
     }
 }
 

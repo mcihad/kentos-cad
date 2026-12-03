@@ -410,6 +410,7 @@ fn source(rings: &[Ring]) -> Source {
         edges,
         points: Some(points),
         cut: None,
+        rise: None,
     }
 }
 
