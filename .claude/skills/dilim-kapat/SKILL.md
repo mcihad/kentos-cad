@@ -12,8 +12,9 @@ olması gerektiğini söyler (ADR 9401 §3.5'te ilk yazım ADR 0560'la çelişti
 
 1. **Biçim.** `cargo fmt --all`. Dosyayı sınırın altında tutmak için satır sıkıştırılmaz; dosya bölünür (ADR 9400 §3).
 2. **Hedefli sınama.** Yalnız dokunulan crate, tek koşu, ağır iş kilidiyle:
-   `scripts/dev/svc.sh heavy cargo test -p <crate> <süzgeç> [<süzgeç> …]`. Birden çok süzgeç tek koşuda verilir; tam
-   takım ve arka arkaya uzun koşular yok.
+   `scripts/dev/svc.sh heavy cargo test -p <crate> -- <süzgeç> [<süzgeç> …]`. Birden çok süzgeç tek koşuda verilir,
+   `--`'dan sonra: cargo `--`'dan önce yalnız bir süzgeç alır, ikincisinde “unexpected argument” deyip hiçbir sınamayı
+   koşmaz. Tam takım ve arka arkaya uzun koşular yok.
    - Bütünleşik sınamalar tek programdadır: `--test all <modül>::`.
    - Masaüstüne dokunan dilim ayrıca şu süzgeçleri koşar: `module_tests ribbon_tests history::text catalog settings
      other_names source_size shell_boundary` (`-p kentos-desktop --lib`); modül paketine dokunan o paketin sınamalarını.
