@@ -920,9 +920,9 @@ Aşama A'nın GM-01 ve GM-02'sinden sonra başlar (`Vec3`, `hypot3`).
 - [~] **GM-23 — İşlemlerin Z kuralı, ikinci dilim; `carry_elevations` kalkar.** Birinci kısım (3 Aralık 2026):
   çekirdeğin Uzat, Uzat-kısalt, Ötele, tutamaç ve Esnet işlemleri. İkinci kısım (3 Aralık 2026): Birleştir ve
   uygulamanın geri yazımı (`edit_geometry` çekirdeğin Z'sini yazar). Üçüncü kısım (3 Aralık 2026): köprü kalktı.
-  Dördüncü kısım (3 Aralık 2026): köprünün gösterdiği, çekirdeğin işlemlerindeki Z kayıpları. Kalan: blok
-  patlatma, Dönüştür, genelleştirme, kenar eşleme ve sahne sorgusundaki Z kayıpları; `carry_elevations`'ın kalkması;
-  süre karşılaştırması.
+  Dördüncü kısım (3 Aralık 2026): köprünün gösterdiği, çekirdeğin işlemlerindeki Z kayıpları. Beşinci kısım (3
+  Aralık 2026): blok patlatma, Dönüştür, genelleştirme ve kenar eşleme. Kalan: sahne sorgusundaki Z kaybı;
+  `carry_elevations`'ın kalkması; süre karşılaştırması.
   - İşlemler: Uzat, Uzat-kısalt, Ötele, Birleştir, tutamaç, Esnet, yazılan koordinat.
   - Değişen yanıtlar ayrı commit'tir ve önce kırmızı sınamayla gelir:
     - Birleştir'de iki ucun farklı Z'si korunur, aralarında düşey kenar olur;
@@ -1046,6 +1046,27 @@ Aşama A'nın GM-01 ve GM-02'sinden sonra başlar (`Vec3`, `hypot3`).
       kaydırmak Z'yi zaten koruyordu.
     - NURBS sınaması (`a_reverse_turns_the_control_and_fit_points_with_their_zs`) eski kodda kırmızıydı.
     - Geometri çekirdeği, etkileşim ve uygulama crate'lerinin sınamaları (3341) yeşil.
+  - **Yapılan (beşinci kısım, blok ve Dönüştür):**
+    - **Eşit olmayan ölçekli blok** (`Blocks::explode`, `place`): yerleştirme düzlemdedir, her köşe Z'sini korur.
+      Vektör oturtma Z'yi kendi listesiyle taşır; `warp_in_space` o listeyi şeklin köşelerine yazar. Köşe kendi
+      Z'sini, yayın yerine geçen köşe yayın Z'sini açıyla alır. Yol kendi boyutunda kalır (XY, düz kot, köşe başına).
+      Genişlikli düz kotlu yol tam yerleşir ve düz kotunu korur. Spline ve NURBS'ün Z'si GM-27'dedir.
+    - **Dönüştür** (`convert`): yoğunlaştırma, halkaların çizgiye ve kapalı çizginin alana çevrilmesi, köşe ekleme.
+      Z'yi ayrı listede verdiği gibi şeklin köşelerine de yazar (`coords_with`). Hiçbir köşesinde Z yoksa yol XY'dir.
+    - **Genelleştirme** (`with_tracks`, alanın izleri): aynı.
+    - **Kenar eşleme** (`edgematch`): yerine konan çizgi ve yol yazıldığı Z'leri taşır. Parça ekle'nin uca eklediği
+      köşe o ucun Z'sini alır. XY yol XY kalır.
+    - Uygulamanın Patlat komutu parçaları `edit_geometry`'yle yazar. Eşit olmayan ölçekli bloğun nesneleri artık
+      Z'lerini korur, önce düzlemde kalıyordu. Dönüştür, genelleştirme ve kenar eşleme Z'yi ayrı listeden yazıyordu;
+      yanıtları değişmedi.
+  - **Sınama (beşinci kısım):**
+    - Dört yeni sınama eski kodda kırmızıydı:
+      - eşit olmayan ölçekli bloğun üç nesnesi: köşe başına Z'li yol, düz kotlu genişlikli yol, çizgi;
+      - Dönüştür ve genelleştirmenin şekilleri;
+      - kenar eşlemenin çizgisi ve yolu.
+    - Kenar eşleme sınaması XY yolun XY kaldığına da bakar. Hazırlanan ilk kod XY yolu bütün köşeleri eksik Z'li
+      döndürüyordu (`read_or_plane`); bozma denemesi sınamanın bunu yakaladığını gösterdi.
+    - Geometri çekirdeğini gören 23 crate'in sınamaları (5686) yeşil.
 - [ ] **GM-24 — Karışık boyut.**
   - Hata: `mixed_dimensions`. Komut girdisi `work` / `drop`; `drop`'un uyarısı `elevation_lost`'tur. Çalışma kotu
     proje ayarıdır (ayar şeması).

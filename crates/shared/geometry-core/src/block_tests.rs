@@ -481,3 +481,76 @@ fn twenty_pdf_paint_looks_survive_recursive_flatten_and_keep_white_knockouts() {
         assert_eq!(blocks.get(ROGAR).unwrap().entities, before);
     }
 }
+
+/// A non-similar insert (docs/adr/0315 §3) places its objects in plan: each vertex keeps its Z, a line's ends theirs,
+/// a path with widths its level (docs/adr/9407 §3).
+#[test]
+fn a_non_similar_insert_s_objects_keep_their_zs() {
+    const KOT: &str = "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d0003";
+    let v = Vec2::new;
+    let path = Shape::Polyline {
+        pts: Coords::each(
+            vec![v(0.0, 0.0), v(4.0, 0.0), v(4.0, 2.0)],
+            vec![10.0, 11.0, 12.5],
+        )
+        .expect("a Z each"),
+        bulges: None,
+        holes: None,
+        parts: None,
+        closed: false,
+        widths: None,
+    };
+    let wide = Shape::Polyline {
+        pts: Coords::level(vec![v(0.0, 0.0), v(2.0, 0.0)], 7.0).expect("a level"),
+        bulges: None,
+        holes: None,
+        parts: None,
+        closed: false,
+        widths: Some(vec![[0.5, 0.5], [0.5, 0.5]]),
+    };
+    let line = Shape::Line {
+        a: v(0.0, 0.0),
+        b: v(1.0, 1.0),
+        za: Some(3.0),
+        zb: Some(4.0),
+    };
+    let b = Blocks::new(vec![Definition {
+        dynamic: None,
+        underlay: None,
+        id: KOT.into(),
+        base: v(0.0, 0.0),
+        entities: vec![Entity::new(path), Entity::new(wide), Entity::new(line)],
+        attributes: Vec::new(),
+    }]);
+    let mut placed = insert(KOT, (100.0, 200.0), 2.0, 0.0, false);
+    if let Shape::Insert { y_scale, .. } = &mut placed {
+        *y_scale = Some(3.0);
+    }
+    let Cut::Pieces(parts) = b.explode(&Entity::new(placed)) else {
+        panic!("pieces");
+    };
+    let zs = |s: &Shape| match s {
+        Shape::Polyline { pts, .. } => pts.zs(),
+        Shape::Line { za, zb, .. } => Some(vec![*za, *zb]),
+        other => panic!("{other:?}"),
+    };
+    assert_eq!(
+        zs(&parts[0].shape),
+        Some(vec![Some(10.0), Some(11.0), Some(12.5)])
+    );
+    assert_eq!(zs(&parts[1].shape), Some(vec![Some(7.0), Some(7.0)]));
+    assert_eq!(zs(&parts[2].shape), Some(vec![Some(3.0), Some(4.0)]));
+    // In plan the affine: x doubled, y tripled, moved to (100, 200); the level held once still.
+    let Shape::Polyline { pts, .. } = &parts[0].shape else {
+        unreachable!()
+    };
+    assert_eq!(
+        pts.xy(),
+        &[v(100.0, 200.0), v(108.0, 200.0), v(108.0, 206.0)]
+    );
+    let Shape::Polyline { pts, widths, .. } = &parts[1].shape else {
+        unreachable!()
+    };
+    assert_eq!(pts.z(), &crate::coords::Z::Level(7.0));
+    assert!(widths.is_some(), "the widths measured again");
+}

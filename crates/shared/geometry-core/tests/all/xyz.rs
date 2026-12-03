@@ -418,3 +418,61 @@ fn every_operation_gives_its_vertices_the_reference_s_zs() {
     }
     assert!(bad.is_empty(), "{}", bad.join("\n"));
 }
+
+/// Dönüştür's and genelleştirme's shapes carry the Zs they report (docs/adr/9407 §2): a path densified, an area's
+/// rings as lines, a line closed into an area, a path's tracks written back.
+#[test]
+fn converted_shapes_carry_the_zs_they_report() {
+    use kentos_geometry_core::ops::convert::Elevations;
+    use kentos_geometry_core::ops::convert::paths::{Density, densify, line_area, rings_as_lines};
+    use kentos_geometry_core::ops::generalize::{tracks_of, with_tracks};
+    let v = Vec2::new;
+    let polyline = |pts: Vec<Vec2>, zs: Vec<f64>, closed: bool| Shape::Polyline {
+        pts: Coords::each(pts, zs).expect("a Z each"),
+        bulges: None,
+        holes: None,
+        parts: None,
+        closed,
+        widths: None,
+    };
+    let carried = |what: &str, r: &Elevations| {
+        let own = match &r.shape {
+            Shape::Polyline { pts, .. } | Shape::Polygon { pts, .. } => pts.zs(),
+            other => panic!("{what}: {other:?}"),
+        };
+        assert!(own.is_some(), "{what}: no Zs");
+        assert_eq!(
+            own.as_ref(),
+            r.zs.as_ref().and_then(|z| z.first()),
+            "{what}"
+        );
+    };
+    let path = polyline(
+        vec![v(0.0, 0.0), v(10.0, 0.0), v(10.0, 10.0)],
+        vec![10.0, 20.0, 30.0],
+        false,
+    );
+    let zs = vec![vec![Some(10.0), Some(20.0), Some(30.0)]];
+    let (dense, added) = densify(&path, Some(&zs), Density::Count(2));
+    // Two new vertices on each of its two edges.
+    assert_eq!(added, 4);
+    carried("densify", &dense);
+    let tracks = tracks_of(&path, Some(&zs));
+    carried("tracks", &with_tracks(&path, &tracks));
+    let square = vec![v(0.0, 0.0), v(10.0, 0.0), v(10.0, 10.0), v(0.0, 10.0)];
+    let four = vec![vec![Some(1.0), Some(2.0), Some(3.0), Some(4.0)]];
+    let closed = polyline(square.clone(), vec![1.0, 2.0, 3.0, 4.0], true);
+    carried(
+        "line_area",
+        &line_area(&closed, Some(&four), true).expect("an area"),
+    );
+    let area = Shape::Polygon {
+        pts: Coords::each(square, vec![1.0, 2.0, 3.0, 4.0]).expect("a Z each"),
+        bulges: None,
+        holes: None,
+        parts: None,
+    };
+    let rings = rings_as_lines(&area, Some(&four));
+    assert_eq!(rings.len(), 1);
+    carried("rings_as_lines", &rings[0].line);
+}

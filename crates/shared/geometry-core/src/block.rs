@@ -46,7 +46,7 @@ use crate::geom::affine::{Affine, apply, compose, translation};
 use crate::geometry::{Bounds, empty_bounds, extend_bounds};
 use crate::ops::curve_cuts::Cut;
 use crate::ops::transform::{TextPolicy, transform_shape, transform_shape_in};
-use crate::ops::warp::{Warp, warp_shape};
+use crate::ops::warp::{Warp, warp_in_space};
 use crate::text::{Font, TextAlign};
 use crate::vec2::Vec2;
 use kentos_num::{PI, atan2, cos, hypot, maximum, minimum, sin};
@@ -1009,25 +1009,28 @@ fn exact_path(e: &Entity, m: &Affine) -> Option<Shape> {
     else {
         return None;
     };
-    let level = match e.rest.iter().find(|(k, _)| k == "zs").map(|(_, v)| v) {
-        None | Some(Json::Null) => true,
-        Some(Json::Arr(zs)) => zs.windows(2).all(|w| w[0] == w[1]),
-        Some(_) => false,
-    };
+    // Its Zs are on its vertices, or among its other fields as the core's JSON reads them (plan/geometri.md GM-26).
+    let written = e.rest.iter().find(|(k, _)| k == "zs").map(|(_, v)| v);
+    let level = pts
+        .zs()
+        .is_none_or(|zs| zs.windows(2).all(|w| w[0] == w[1]))
+        && match written {
+            None | Some(Json::Null) => true,
+            Some(Json::Arr(zs)) => zs.windows(2).all(|w| w[0] == w[1]),
+            Some(_) => false,
+        };
     let arcs = bulges.as_ref().is_some_and(|b| b.iter().any(|b| *b != 0.0));
     let wide = widths
         .as_ref()
         .is_some_and(|w| w.iter().flatten().any(|w| *w != 0.0));
     if arcs {
-        let flat = !e
-            .rest
-            .iter()
-            .any(|(k, v)| k == "zs" && !matches!(v, Json::Null));
+        let flat = !pts.has_z() && matches!(written, None | Some(Json::Null));
         if *closed || wide || !flat {
             return None;
         }
         let (ctrl, weights, knots) =
             crate::geom::affine_path::arcs_as_nurbs(m, pts, bulges.as_deref().unwrap_or(&[]))?;
+        // A flat path's curve: in the plane.
         return Some(Shape::Nurbs {
             degree: 2,
             ctrl: Coords::plane(ctrl),
@@ -1044,8 +1047,11 @@ fn exact_path(e: &Entity, m: &Affine) -> Option<Shape> {
         return None;
     }
     let widths = crate::geom::affine_path::exact_widths(m, pts, widths.as_deref()?, *closed)?;
+    // The placement is in plan: each vertex keeps its Z.
+    let mut placed = pts.clone();
+    placed.map_xy(|p| apply(m, p));
     Some(Shape::Polyline {
-        pts: Coords::plane(pts.iter().map(|p| apply(m, *p)).collect()),
+        pts: placed,
         bulges: bulges.clone(),
         holes: None,
         parts: None,
@@ -1139,7 +1145,8 @@ pub fn uniform(scale: f64, y_scale: Option<f64>) -> bool {
 }
 
 /// A shape placed by `m`: moved, turned and scaled when `m` is a similarity (`similar`), else warped as an affine
-/// (docs/adr/0315 §3): curves the exact ellipse of their image, a path's arcs straight vertices within 0.1 mm.
+/// (docs/adr/0315 §3): curves the exact ellipse of their image, a path's arcs straight vertices within 0.1 mm. The
+/// placement is in plan: each vertex keeps its Z (docs/adr/9407 §3).
 pub fn place(shape: &Shape, m: &Affine, similar: bool) -> Shape {
     place_in(shape, m, similar, Font::DEFAULT)
 }
@@ -1153,7 +1160,7 @@ pub fn place_in(shape: &Shape, m: &Affine, similar: bool, font: Font) -> Shape {
         to: Vec2::new(m[4], m[5]),
         m: [m[0], m[1], m[2], m[3]],
     };
-    let mut placed = match warp_shape(shape, &[], &warp) {
+    let mut placed = match warp_in_space(shape, &warp) {
         Ok(w) => w.shape,
         // An affine has no horizon; the similarity's own way all the same.
         Err(_) => transform_shape_in(shape, m, TextPolicy::Readable, font),

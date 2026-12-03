@@ -7,7 +7,9 @@
   farklı Z'li uçları düşey kenarla tutar; uygulama çekirdeğin verdiği Z'yi yazar, `carry_elevations` yalnız Z'siz
   dönen işlemde kalır (GM-23, ikinci kısım). Köprü kalktı: yerlerden yol kuran dönüşüm yoktur, düzlemde kalan her
   yol bunu açıkça söyler (GM-23, üçüncü kısım). Köşe ortaklığı, Bitişik alan, Sürdür, Biçim değiştir, yaylı
-  kenarda Kenarı kaydır ve NURBS'ün yönünü çevirme Z'yi kendi kuralıyla verir (GM-23, dördüncü kısım). Yön sahibin
+  kenarda Kenarı kaydır ve NURBS'ün yönünü çevirme Z'yi kendi kuralıyla verir (GM-23, dördüncü kısım). Eşit
+  olmayan ölçekli bloğun patlatılan nesneleri Z'lerini korur; Dönüştür, genelleştirme ve kenar eşleme Z'yi şeklin
+  köşelerine yazar (GM-23, beşinci kısım). Yön sahibin
   kararıdır; ayrıntılar bu ADR'nin varsayılanlarıdır. Plan: [plan/geometri.md](../../plan/geometri.md) GM-20 … GM-34.
 - **Değiştirdiği:** [ADR 0142](0142-vertex-elevation.md):
   - §1'in “kotsuz köşe `null`” kuralı;
@@ -120,7 +122,7 @@ da sütunun) boyutu sayar. Eksik Z, Z'li geometride ayrıca işaretlenen ve onar
 
 | Köşe | Z'si |
 |---|---|
-| Kaynaktan olduğu gibi gelen (yönü çevir, patlat, birleştir, sadeleştir, köşe sil, kopya; Sürdür'ün ve Biçim değiştir'in kalan köşeleri) | kendi Z'si. Birleştir uçları düzlemde eşler; eşlenen iki ucun Z'si farklıysa ikisi de kalır ve aralarında düşey bir kenar olur (GM-23'e kadar ilk kaynağınki kazanıyordu) |
+| Kaynaktan olduğu gibi gelen (yönü çevir, patlat (eşit olmayan ölçekli bloğun nesneleri de: yerleştirme düzlemdedir), birleştir, sadeleştir, köşe sil, kopya; Sürdür'ün ve Biçim değiştir'in kalan köşeleri) | kendi Z'si. Birleştir uçları düzlemde eşler; eşlenen iki ucun Z'si farklıysa ikisi de kalır ve aralarında düşey bir kenar olur (GM-23'e kadar ilk kaynağınki kazanıyordu) |
 | Kaynak kenarı üstünde yeni (buda, kır, parçala, köşe ekle, pah, köşe yuvarlamanın uçları, alan işlemlerinin kesişimi, köşe ortaklığının ve Bitişik alan'ın eklediği köşe, Biçim değiştir'in buluşması) | o kenarın uçlarından doğrusal: düz kenarda uzunlukla, yayda açıyla. Kesişim noktası **konu** nesnenin kenarından alınır |
 | Açık yolun uzayan ucu (uzat, uzat-kısalt) | uç kenarın eğimi sürer |
 | Ötele | her yeni köşe, kaynağının yolunda karşılık gelen noktanın Z'si (işlem o noktayı bilir; arama yok) |

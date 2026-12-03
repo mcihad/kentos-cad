@@ -1,7 +1,7 @@
 //! Geometri dönüştürme (docs/adr/0218): the points, paths and areas the
-//! Dönüştürme tools write, one rule for both platforms: the desktop's tools
-//! call the functions with shapes, the web's (`model/ops/convert.ts`) call
-//! the operations in `calls` with whole lists. The independent reference is
+//! Dönüştürme tools write, one rule for every caller: the desktop's tools
+//! call the functions with shapes, the operations in `calls` take whole
+//! lists. The independent reference is
 //! scripts/fixtures/convert_cases.py; for straight-edged areas the interior
 //! point is GEOS's own (shapely's `representative_point`).
 //!
@@ -15,6 +15,7 @@ pub mod paths;
 pub mod points;
 pub mod table;
 
+use crate::coords::Coords;
 use crate::entity::Shape;
 use crate::geom::bulge::{bulge_arc, bulge_at, bulge_of_sweep};
 use crate::geom::intersect::Edge;
@@ -24,9 +25,9 @@ use kentos_num::{cos, sin};
 pub(crate) use calls::OPS;
 
 /// An object's elevations, path by path in `paths`' order, a vertex's
-/// `None` when it has none (the web's `elevatedPaths`: a line's two ends; a
-/// polyline, then its other parts; a polygon's outer ring, its holes, then
-/// each other part's ring and holes).
+/// `None` when it has none (a line's two ends; a polyline, then its other
+/// parts; a polygon's outer ring, its holes, then each other part's ring and
+/// holes).
 pub type Zs = Vec<Vec<Option<f64>>>;
 
 /// A path of an object: its points and bulges, whether it closes, its part
@@ -128,11 +129,20 @@ impl PathOf {
     }
 }
 
-/// A shape with its paths' elevations, none when no vertex has one.
+/// A shape with its paths' elevations, none when no vertex has one. The shape's vertices carry the same Zs
+/// ([`coords_with`], docs/adr/9407 §2).
 #[derive(Clone, Debug, PartialEq)]
 pub struct Elevations {
     pub shape: Shape,
     pub zs: Option<Zs>,
+}
+
+/// A path's places with its elevations `z` (one per vertex): XY when none of them has one.
+pub(crate) fn coords_with(pts: Vec<Vec2>, z: Option<&[Option<f64>]>) -> Coords {
+    match z {
+        Some(z) if z.iter().any(Option::is_some) => Coords::read_or_plane(pts, Some(z)),
+        _ => Coords::plane(pts),
+    }
 }
 
 /// The elevations, kept when a vertex of them has one.

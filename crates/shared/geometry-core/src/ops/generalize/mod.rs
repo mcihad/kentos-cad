@@ -25,9 +25,8 @@ pub mod smooth;
 #[cfg(test)]
 mod tests;
 
-use crate::coords::Coords;
 use crate::entity::Shape;
-use crate::ops::convert::{Elevations, PathOf, Zs, paths};
+use crate::ops::convert::{Elevations, PathOf, Zs, coords_with, paths};
 use crate::vec2::Vec2;
 
 pub(crate) use calls::OPS;
@@ -142,7 +141,7 @@ pub fn places_of(s: &Shape) -> Vec<(u32, u32)> {
 pub fn with_tracks(s: &Shape, tracks: &[Track]) -> Elevations {
     let new = tracks
         .iter()
-        .map(|t| (t.pts.clone(), t.bulges.clone()))
+        .map(|t| (coords_with(t.pts.clone(), Some(&t.zs)), t.bulges.clone()))
         .collect();
     let zs: Zs = tracks.iter().map(|t| t.zs.clone()).collect();
     Elevations {
@@ -159,7 +158,7 @@ pub fn polygon_of(parts: &[(Track, Vec<Track>)]) -> Option<Elevations> {
     let ((outer, holes), rest) = parts.split_first()?;
     let bulged = |t: &Track| t.bulges.iter().any(|&b| b != 0.0).then(|| t.bulges.clone());
     let ring = |t: &Track| Ring {
-        pts: Coords::plane(t.pts.clone()),
+        pts: coords_with(t.pts.clone(), Some(&t.zs)),
         bulges: bulged(t),
     };
     let mut zs: Zs = vec![outer.zs.clone()];
@@ -169,14 +168,14 @@ pub fn polygon_of(parts: &[(Track, Vec<Track>)]) -> Option<Elevations> {
         zs.push(o.zs.clone());
         zs.extend(hs.iter().map(|h| h.zs.clone()));
         others.push(Part {
-            pts: Coords::plane(o.pts.clone()),
+            pts: coords_with(o.pts.clone(), Some(&o.zs)),
             bulges: bulged(o),
             holes: (!hs.is_empty()).then(|| hs.iter().map(ring).collect()),
         });
     }
     Some(Elevations {
         shape: Shape::Polygon {
-            pts: Coords::plane(outer.pts.clone()),
+            pts: coords_with(outer.pts.clone(), Some(&outer.zs)),
             bulges: bulged(outer),
             holes: (!holes.is_empty()).then(|| holes.iter().map(ring).collect()),
             parts: (!others.is_empty()).then_some(others),

@@ -535,6 +535,84 @@ pub fn warp_shape(shape: &Shape, zs: &[Vec<Option<f64>>], warp: &Warp) -> Result
     })
 }
 
+/// A shape's paths in the order [`warp_shape`] carries their elevations: a polyline's vertices then its parts', an
+/// area's ring and its holes, then each part's ring and holes. A polyline's holes are not warped.
+fn paths(shape: &Shape) -> Vec<&Coords> {
+    match shape {
+        Shape::Polyline { pts, parts, .. } => std::iter::once(pts)
+            .chain(parts.iter().flatten().map(|p| &p.pts))
+            .collect(),
+        Shape::Polygon {
+            pts, holes, parts, ..
+        } => {
+            let mut out: Vec<&Coords> = std::iter::once(pts)
+                .chain(holes.iter().flatten().map(|h| &h.pts))
+                .collect();
+            for p in parts.iter().flatten() {
+                out.push(&p.pts);
+                out.extend(p.holes.iter().flatten().map(|h| &h.pts));
+            }
+            out
+        }
+        _ => Vec::new(),
+    }
+}
+
+/// [`paths`], to write.
+fn paths_mut(shape: &mut Shape) -> Vec<&mut Coords> {
+    match shape {
+        Shape::Polyline { pts, parts, .. } => std::iter::once(pts)
+            .chain(parts.iter_mut().flatten().map(|p| &mut p.pts))
+            .collect(),
+        Shape::Polygon {
+            pts, holes, parts, ..
+        } => {
+            let mut out: Vec<&mut Coords> = std::iter::once(pts)
+                .chain(holes.iter_mut().flatten().map(|h| &mut h.pts))
+                .collect();
+            for p in parts.iter_mut().flatten() {
+                out.push(&mut p.pts);
+                out.extend(p.holes.iter_mut().flatten().map(|h| &mut h.pts));
+            }
+            out
+        }
+        _ => Vec::new(),
+    }
+}
+
+/// A shape under `warp` with its own Zs (docs/adr/9407 §3): the warp is in plan, each vertex keeps its Z, a line's
+/// ends theirs, a vertex an arc becomes takes the arc's by angle; a path stays in its dimension (XY, at its level, a Z
+/// per vertex). A spline's and a NURBS curve's Zs are not carried yet (plan/geometri.md GM-27).
+pub fn warp_in_space(shape: &Shape, warp: &Warp) -> Result<Warped, Beyond> {
+    let own: Vec<Vec<Option<f64>>> = match shape {
+        Shape::Line { za, zb, .. } => vec![vec![*za, *zb]],
+        _ => paths(shape)
+            .into_iter()
+            .map(|c| (0..c.len()).map(|i| c.z_at(i)).collect())
+            .collect(),
+    };
+    let mut w = warp_shape(shape, &own, warp)?;
+    let likes: Vec<crate::coords::Z> = paths(shape).into_iter().map(|c| c.z().clone()).collect();
+    let at = |z: &[Option<f64>], i: usize| z.get(i).copied().flatten();
+    match &mut w.shape {
+        Shape::Line { za, zb, .. } => {
+            if let Some(z) = w.zs.first() {
+                (*za, *zb) = (at(z, 0), at(z, 1));
+            }
+        }
+        warped => {
+            for ((c, like), z) in paths_mut(warped).into_iter().zip(&likes).zip(&w.zs) {
+                let mut out = Coords::begin(like, c.len());
+                for (i, &p) in c.iter().enumerate() {
+                    out.push(p, at(z, i));
+                }
+                *c = out;
+            }
+        }
+    }
+    Ok(w)
+}
+
 /// The kinds a transform and a rubber sheet move alike (docs/adr/0156
 /// §4–§5, docs/adr/0158 §3): points, lines, a spline's fit points, an xline
 /// or a ray by their point and J·dir; texts, notes, blocks, dimensions and

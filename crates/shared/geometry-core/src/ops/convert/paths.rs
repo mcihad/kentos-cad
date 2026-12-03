@@ -2,7 +2,7 @@
 //! ekle (docs/adr/0218 §8–§11): paths cut, turned and divided, their
 //! elevations carried by docs/adr/0142's rules.
 
-use super::{Elevations, PathOf, Zs, kept, paths, z_along, z_of};
+use super::{Elevations, PathOf, Zs, coords_with, kept, paths, z_along, z_of};
 use crate::api::json::{FromJson, Json, read_field};
 use crate::coords::Coords;
 use crate::entity::{Part, Shape, entity_area, is_multi_part};
@@ -107,10 +107,11 @@ pub fn rings_as_lines(s: &Shape, zs: Option<&Zs>) -> Vec<RingLine> {
                 });
             let mut ring_zs: Vec<Option<f64>> = (0..n).map(|i| z_of(zs, k, i)).collect();
             ring_zs.push(ring_zs[0]);
+            let pts = coords_with(pts, Some(&ring_zs));
             RingLine {
                 line: Elevations {
                     shape: Shape::Polyline {
-                        pts: Coords::plane(pts),
+                        pts,
                         bulges,
                         holes: None,
                         parts: None,
@@ -177,8 +178,9 @@ pub fn line_area(s: &Shape, zs: Option<&Zs>, close: bool) -> Result<Elevations, 
             }
         })
         .collect();
+    let area_zs: Vec<Option<f64>> = (0..m).map(|i| z_of(zs, 0, i)).collect();
     let area = Shape::Polygon {
-        pts: Coords::plane(pts[..m].to_vec()),
+        pts: coords_with(pts[..m].to_vec(), Some(&area_zs)),
         bulges: ring_bulges.iter().any(|&b| b != 0.0).then_some(ring_bulges),
         holes: None,
         parts: None,
@@ -188,7 +190,7 @@ pub fn line_area(s: &Shape, zs: Option<&Zs>, close: bool) -> Result<Elevations, 
     }
     Ok(Elevations {
         shape: area,
-        zs: kept(vec![(0..m).map(|i| z_of(zs, 0, i)).collect()]),
+        zs: kept(vec![area_zs]),
     })
 }
 
@@ -231,8 +233,8 @@ fn parts_of(len: f64, by: Density) -> u64 {
 /// A line as a two-vertex polyline (what Köşe ekle writes of it).
 fn as_path(s: &Shape) -> Shape {
     match s {
-        Shape::Line { a, b, .. } => Shape::Polyline {
-            pts: Coords::plane(vec![*a, *b]),
+        Shape::Line { a, b, za, zb } => Shape::Polyline {
+            pts: Coords::ends(*a, *b, *za, *zb),
             bulges: None,
             holes: None,
             parts: None,
@@ -300,7 +302,7 @@ pub fn densify(s: &Shape, zs: Option<&Zs>, by: Density) -> (Elevations, u64) {
             bulges.push(0.0);
             z.push(z_of(zs, k, n - 1));
         }
-        new_paths.push((pts, bulges));
+        new_paths.push((coords_with(pts, Some(&z)), bulges));
         new_zs.push(z);
     }
     let shape = rebuild(&s, new_paths);
@@ -319,7 +321,7 @@ fn bulged(b: Vec<f64>) -> Option<Vec<f64>> {
 }
 
 /// `s` with its paths replaced, in `paths`' order.
-pub(crate) fn rebuild(s: &Shape, new: Vec<(Vec<Vec2>, Vec<f64>)>) -> Shape {
+pub(crate) fn rebuild(s: &Shape, new: Vec<(Coords, Vec<f64>)>) -> Shape {
     let mut it = new.into_iter();
     let mut take = move || {
         let (pts, b) = it.next().unwrap_or_default();
@@ -332,13 +334,13 @@ pub(crate) fn rebuild(s: &Shape, new: Vec<(Vec<Vec2>, Vec<f64>)>) -> Shape {
             for _ in parts.iter().flatten() {
                 let (pts, bulges) = take();
                 new_parts.push(Part {
-                    pts: Coords::plane(pts),
+                    pts,
                     bulges,
                     holes: None,
                 });
             }
             Shape::Polyline {
-                pts: Coords::plane(pts),
+                pts,
                 bulges,
                 holes: None,
                 parts: parts.as_ref().map(|_| new_parts),
@@ -351,10 +353,7 @@ pub(crate) fn rebuild(s: &Shape, new: Vec<(Vec<Vec2>, Vec<f64>)>) -> Shape {
             let mut new_holes = Vec::new();
             for _ in holes.iter().flatten() {
                 let (pts, bulges) = take();
-                new_holes.push(Ring {
-                    pts: Coords::plane(pts),
-                    bulges,
-                });
+                new_holes.push(Ring { pts, bulges });
             }
             let mut new_parts = Vec::new();
             for part in parts.iter().flatten() {
@@ -362,19 +361,16 @@ pub(crate) fn rebuild(s: &Shape, new: Vec<(Vec<Vec2>, Vec<f64>)>) -> Shape {
                 let mut part_holes = Vec::new();
                 for _ in part.holes.iter().flatten() {
                     let (pts, bulges) = take();
-                    part_holes.push(Ring {
-                        pts: Coords::plane(pts),
-                        bulges,
-                    });
+                    part_holes.push(Ring { pts, bulges });
                 }
                 new_parts.push(Part {
-                    pts: Coords::plane(pts),
+                    pts,
                     bulges,
                     holes: part.holes.as_ref().map(|_| part_holes),
                 });
             }
             Shape::Polygon {
-                pts: Coords::plane(pts),
+                pts,
                 bulges,
                 holes: holes.as_ref().map(|_| new_holes),
                 parts: parts.as_ref().map(|_| new_parts),

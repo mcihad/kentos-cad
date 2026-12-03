@@ -9,11 +9,11 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use crate::api::Op;
 use crate::api::json::{FromJson, Json, ToJson, field};
-use crate::coords::Coords;
 use crate::entity::{Shape, entity_vertices, is_multi_part};
 use crate::geom::intersect::{Edge, closest_on_edge};
 use crate::geometry::dist;
 use crate::op;
+use crate::ops::convert::coords_with;
 use crate::ops::edges::entity_edges;
 use crate::store::grid::CellGrid;
 use crate::vec2::Vec2;
@@ -599,16 +599,18 @@ fn put(member: &Member, targets: [Option<Vec2>; 2], method: Method) -> Option<Pu
     if pts.windows(2).any(|w| dist(w[0], w[1]) <= SAME) {
         return None;
     }
+    // The shape carries the Zs it is written with (docs/adr/9407 §2): XY when none has one.
+    let z = zs.first().filter(|z| z.len() == pts.len());
     let shape = if matches!(member.shape, Shape::Line { .. }) && pts.len() == 2 {
         Shape::Line {
             a: pts[0],
             b: pts[1],
-            za: None,
-            zb: None,
+            za: z.and_then(|z| z[0]),
+            zb: z.and_then(|z| z[1]),
         }
     } else {
         Shape::Polyline {
-            pts: Coords::plane(pts),
+            pts: coords_with(pts, z.map(Vec::as_slice)),
             bulges: Some(bulges),
             holes: None,
             parts: None,
@@ -972,5 +974,131 @@ mod tests {
             apply(&src, &adj, &found.links, Meet::Border, Method::Move, None),
             Err(ApplyError::NoBorder)
         );
+    }
+
+    /// A line put right carries the Zs it is written with (docs/adr/9407 §2): its end moved in plan, the others its
+    /// own.
+    #[test]
+    fn a_put_line_carries_its_zs() {
+        let m = |a: Vec2, b: Vec2, za: f64, zb: f64| Member {
+            shape: Shape::Line {
+                a,
+                b,
+                za: Some(za),
+                zb: Some(zb),
+            },
+            zs: vec![vec![Some(za), Some(zb)]],
+            key: None,
+        };
+        let src = [m(Vec2::new(0.0, 0.0), Vec2::new(9.9, 0.0), 1.0, 2.0)];
+        let adj = [m(Vec2::new(10.1, 0.0), Vec2::new(20.0, 0.0), 3.0, 4.0)];
+        let s = Settings {
+            distance: 0.5,
+            angle: 30.0,
+            border: None,
+            keyed: false,
+        };
+        let found = links(&src, &adj, &s);
+        let done = apply(&src, &adj, &found.links, Meet::Middle, Method::Move, None).expect("put");
+        let puts: Vec<&Put> = done
+            .sources
+            .iter()
+            .chain(&done.adjacent)
+            .flatten()
+            .collect();
+        assert_eq!(puts.len(), 2);
+        for (shape, zs) in puts {
+            let Shape::Line { za, zb, .. } = shape else {
+                panic!("a line: {shape:?}")
+            };
+            assert_eq!(Some(&vec![*za, *zb]), zs.first());
+            assert!(za.is_some() && zb.is_some());
+        }
+    }
+
+    /// A path put right carries the Zs it is written with, and a vertex Parça ekle adds at an end takes that end's
+    /// (docs/adr/9407 §2); an XY path stays XY, without missing Zs.
+    #[test]
+    fn a_put_path_carries_its_zs_and_an_xy_one_stays_xy() {
+        use crate::coords::{Coords, Z};
+        let m = |pts: [(f64, f64); 3], zs: [Option<f64>; 3]| {
+            let pts: Vec<Vec2> = pts.iter().map(|&(x, y)| Vec2::new(x, y)).collect();
+            let coords = if zs.iter().all(Option::is_none) {
+                Coords::plane(pts)
+            } else {
+                Coords::read(pts, Some(zs.to_vec())).expect("zs")
+            };
+            Member {
+                shape: Shape::Polyline {
+                    pts: coords,
+                    bulges: None,
+                    holes: None,
+                    parts: None,
+                    closed: false,
+                    widths: None,
+                },
+                zs: vec![zs.to_vec()],
+                key: None,
+            }
+        };
+        let s = Settings {
+            distance: 0.5,
+            angle: 30.0,
+            border: None,
+            keyed: false,
+        };
+        let put = |src: Member, adj: Member| {
+            let (src, adj) = ([src], [adj]);
+            let found = links(&src, &adj, &s);
+            let done = apply(
+                &src,
+                &adj,
+                &found.links,
+                Meet::Middle,
+                Method::Segment,
+                None,
+            )
+            .expect("put");
+            let puts: Vec<Put> = done
+                .sources
+                .into_iter()
+                .chain(done.adjacent)
+                .flatten()
+                .collect();
+            assert_eq!(puts.len(), 2);
+            puts
+        };
+        let with_z = put(
+            m(
+                [(0.0, 5.0), (5.0, 0.0), (9.9, 0.0)],
+                [Some(1.0), Some(2.0), Some(3.0)],
+            ),
+            m(
+                [(10.1, 0.0), (15.0, 0.0), (20.0, 5.0)],
+                [Some(4.0), Some(5.0), Some(6.0)],
+            ),
+        );
+        let want = [
+            vec![Some(1.0), Some(2.0), Some(3.0), Some(3.0)],
+            vec![Some(4.0), Some(4.0), Some(5.0), Some(6.0)],
+        ];
+        for ((shape, zs), want) in with_z.iter().zip(&want) {
+            let Shape::Polyline { pts, .. } = shape else {
+                panic!("a path: {shape:?}")
+            };
+            assert_eq!(pts.zs().as_ref(), Some(want), "{pts:?}");
+            assert_eq!(zs.first(), Some(want));
+        }
+        let xy = put(
+            m([(0.0, 5.0), (5.0, 0.0), (9.9, 0.0)], [None; 3]),
+            m([(10.1, 0.0), (15.0, 0.0), (20.0, 5.0)], [None; 3]),
+        );
+        for (shape, _) in &xy {
+            let Shape::Polyline { pts, .. } = shape else {
+                panic!("a path: {shape:?}")
+            };
+            assert_eq!(pts.len(), 4);
+            assert_eq!(pts.z(), &Z::None, "{pts:?}");
+        }
     }
 }
