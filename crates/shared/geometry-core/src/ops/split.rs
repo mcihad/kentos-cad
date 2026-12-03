@@ -177,6 +177,20 @@ fn same_pts(a: &[Vec2], b: &[Vec2]) -> bool {
     a.len() == b.len() && a.iter().zip(b).all(|(p, q)| same_pt(*p, *q))
 }
 
+/// Two Zs the same: both to 1e-9, or neither. A Z and none are two objects (docs/adr/9407 §1).
+fn same_z(a: Option<f64>, b: Option<f64>) -> bool {
+    match (a, b) {
+        (Some(a), Some(b)) => same(a, b),
+        (None, None) => true,
+        _ => false,
+    }
+}
+
+/// Two lists of points the same in plan and in their Zs.
+fn same_coords(a: &Coords, b: &Coords) -> bool {
+    same_pts(a, b) && (0..a.len()).all(|i| same_z(a.z_at(i), b.z_at(i)))
+}
+
 fn same_bulges(a: Option<&[f64]>, b: Option<&[f64]>) -> bool {
     let n = a.map_or(0, <[f64]>::len).max(b.map_or(0, <[f64]>::len));
     (0..n).all(|i| {
@@ -192,7 +206,7 @@ fn same_parts(a: Option<&[Part]>, b: Option<&[Part]>) -> bool {
     let (a, b) = (a.unwrap_or_default(), b.unwrap_or_default());
     a.len() == b.len()
         && a.iter().zip(b).all(|(p, q)| {
-            same_pts(&p.pts, &q.pts)
+            same_coords(&p.pts, &q.pts)
                 && same_bulges(p.bulges.as_deref(), q.bulges.as_deref())
                 && same_rings(p.holes.as_deref(), q.holes.as_deref())
         })
@@ -202,13 +216,14 @@ fn same_rings(a: Option<&[Ring]>, b: Option<&[Ring]>) -> bool {
     let (a, b) = (a.unwrap_or(&[]), b.unwrap_or(&[]));
     a.len() == b.len()
         && a.iter().zip(b).all(|(r, s)| {
-            same_pts(&r.pts, &s.pts) && same_bulges(r.bulges.as_deref(), s.bulges.as_deref())
+            same_coords(&r.pts, &s.pts) && same_bulges(r.bulges.as_deref(), s.bulges.as_deref())
         })
 }
 
 /// The same object drawn twice: the same kind and geometry. A line drawn the
 /// other way round is the same line; a path drawn the other way is not
-/// (its direction is data), nor text with other words.
+/// (its direction is data), nor text with other words. Its Zs too: at another
+/// Z, or with a Z and without, it is another object (docs/adr/9407 §1).
 fn same_shape(a: &Shape, b: &Shape) -> bool {
     match (a, b) {
         (
@@ -226,15 +241,24 @@ fn same_shape(a: &Shape, b: &Shape) -> bool {
                 others.as_ref().unwrap_or(&none),
             );
             same_pt(*p, *q)
-                && z.unwrap_or(0.0) == w.unwrap_or(0.0)
+                && same_z(*z, *w)
                 && mine.len() == theirs.len()
                 && mine
                     .iter()
                     .zip(theirs)
-                    .all(|(a, b)| same_pt(a.p, b.p) && a.z.unwrap_or(0.0) == b.z.unwrap_or(0.0))
+                    .all(|(a, b)| same_pt(a.p, b.p) && same_z(a.z, b.z))
         }
-        (Shape::Line { a, b, .. }, Shape::Line { a: c, b: d, .. }) => {
-            (same_pt(*a, *c) && same_pt(*b, *d)) || (same_pt(*a, *d) && same_pt(*b, *c))
+        (
+            Shape::Line { a, b, za, zb },
+            Shape::Line {
+                a: c,
+                b: d,
+                za: zc,
+                zb: zd,
+            },
+        ) => {
+            (same_pt(*a, *c) && same_pt(*b, *d) && same_z(*za, *zc) && same_z(*zb, *zd))
+                || (same_pt(*a, *d) && same_pt(*b, *c) && same_z(*za, *zd) && same_z(*zb, *zc))
         }
         (
             Shape::Polyline {
@@ -263,12 +287,12 @@ fn same_shape(a: &Shape, b: &Shape) -> bool {
             );
             closed == c2
                 && widths == w2
-                && same_pts(pts, p2)
+                && same_coords(pts, p2)
                 && same_bulges(bulges.as_deref(), b2.as_deref())
                 && same_rings(holes.as_deref(), h2.as_deref())
                 && mine.len() == theirs.len()
                 && mine.iter().zip(theirs).all(|(a, b)| {
-                    same_pts(&a.pts, &b.pts)
+                    same_coords(&a.pts, &b.pts)
                         && same_bulges(a.bulges.as_deref(), b.bulges.as_deref())
                 })
         }
@@ -286,7 +310,7 @@ fn same_shape(a: &Shape, b: &Shape) -> bool {
                 parts: q2,
             },
         ) => {
-            same_pts(pts, p2)
+            same_coords(pts, p2)
                 && same_bulges(bulges.as_deref(), b2.as_deref())
                 && same_rings(holes.as_deref(), h2.as_deref())
                 && same_parts(parts.as_deref(), q2.as_deref())
@@ -306,7 +330,7 @@ fn same_shape(a: &Shape, b: &Shape) -> bool {
             },
         ) => same_pt(*c, *d) && same(*r, *s) && same(*a0, *b0) && same(*a1, *b1) && z == y,
         (Shape::Spline { pts, closed }, Shape::Spline { pts: q, closed: k }) => {
-            closed == k && same_pts(pts, q)
+            closed == k && same_coords(pts, q)
         }
         (
             Shape::Text {
@@ -960,5 +984,56 @@ mod tests {
         );
         let f = cleanup_findings(&[a, b]);
         assert!(f.repeats.is_empty() && f.empty.is_empty() && f.cleaned.is_empty());
+    }
+
+    #[test]
+    fn a_line_a_path_or_a_point_at_another_z_is_no_repeat() {
+        // The same in plan at two Zs, or with a Z and without: two objects (docs/adr/9407 §1). Neither is a repeat.
+        let at = |id: f64, shape: Shape| with_id(id, "a", shape);
+        let line = |za: Option<f64>, zb: Option<f64>| Shape::Line {
+            a: v(0.0, 0.0),
+            b: v(3.0, 0.0),
+            za,
+            zb,
+        };
+        let path = |z: Option<f64>| Shape::Polyline {
+            pts: Coords::level_or_plane(vec![v(0.0, 0.0), v(3.0, 0.0), v(3.0, 4.0)], z),
+            bulges: None,
+            holes: None,
+            parts: None,
+            closed: false,
+            widths: None,
+        };
+        let point = |z: Option<f64>| Shape::Point {
+            p: v(1.0, 2.0),
+            z,
+            parts: None,
+        };
+        for (a, b) in [
+            (line(Some(10.0), Some(10.0)), line(Some(20.0), Some(20.0))),
+            (line(Some(10.0), Some(12.0)), line(None, None)),
+            (path(Some(10.0)), path(Some(20.0))),
+            (path(Some(10.0)), path(None)),
+            (point(Some(0.0)), point(None)),
+        ] {
+            let f = cleanup_findings(&[at(1.0, a.clone()), at(2.0, b.clone())]);
+            assert!(f.repeats.is_empty(), "{a:?} and {b:?}");
+        }
+        // The same line drawn the other way, each Z with its end; the same path at the same Z: repeats.
+        let back = Shape::Line {
+            a: v(3.0, 0.0),
+            b: v(0.0, 0.0),
+            za: Some(12.0),
+            zb: Some(10.0),
+        };
+        for (a, b) in [
+            (line(Some(10.0), Some(12.0)), back),
+            (path(Some(10.0)), path(Some(10.0))),
+        ] {
+            assert_eq!(
+                cleanup_findings(&[at(1.0, a), at(2.0, b)]).repeats,
+                vec![Json::Num(2.0)]
+            );
+        }
     }
 }

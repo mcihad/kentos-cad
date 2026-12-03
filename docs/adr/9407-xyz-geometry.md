@@ -671,6 +671,11 @@ uygulamada (3 Aralık 2026) verildi.
       Z'lerdeki yaylar yol olarak kalır: eşlenen iki ucun ikisi de Z'sini korur, aralarında düşey bir kenar olur (§3).
     - **Çizimi temizle'nin tekrarı aynı düzlemi de ister** (çekirdeğin `cleanupFindings`'i, `ops::split`). Başka Z'deki
       daire, yay ya da yazı tekrar sayılmaz, silinmez.
+      - Aynı işte bir kusur da düzeldi (ayrı commit, önce kırmızı sınamayla). Aynı karşılaştırma çizginin uçlarına, yolun,
+        deliğin ve parçanın köşelerine, spline'a ve noktaya düzlemde bakıyordu. Bu yüzden aynı yerde başka Z'deki
+        çizgi tekrar sayılıyordu. Noktada Z'siz ile Z'si 0 olan da aynı sayılıyordu.
+      - Artık Z'ler de 10⁻⁹ m içinde karşılaştırılır. Z'li nesne ile Z'siz nesne iki ayrı nesnedir.
+      - Uygulamanın komutu (`cad.entities.cleanup`) Z'lere zaten bakıyordu.
     - **Bu okuyucular bilerek düzlemde karşılaştırır.** Tekrar tanıma (`ops::repeats`, CAD-ADV-07) ve Veri karşılaştır
       (`ops::compare`) düzlemdeki deseni arar. Noktanın ve çizginin Z'sine de bugün bakmazlar.
     - **Bunlar Z'siz yazar.** Mimari'nin sembol geometrisi (duvar, kapı, pencere, merdiven, çatı, kiriş, mahal, etiket,
