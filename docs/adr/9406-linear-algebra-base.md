@@ -1,7 +1,7 @@
 # ADR 9406: Tek lineer cebir temeli (`kentos-linalg`)
 
-- **Durum:** kabul edildi (2026-12-02), uygulanıyor (GM-01 … GM-05). Yön sahibin kararıdır; ayrıntılar bu ADR'nin
-  varsayılanlarıdır. Plan: [plan/geometri.md](../../plan/geometri.md) GM-01 … GM-09.
+- **Durum:** kabul edildi (2026-12-02), uygulandı (GM-01 … GM-09, 3 Aralık 2026). Yön sahibin kararıdır;
+  ayrıntılar bu ADR'nin varsayılanlarıdır. Plan: [plan/geometri.md](../../plan/geometri.md) GM-01 … GM-09.
 - **Kural:** CLAUDE.md §14 (tek hesaplama kaynağı, uzunluk `kentos_num::hypot`, platform matematiği yok), §23 (sayısal
   doğruluk), §3 (yeni bağımlılık gerekçe ister), §6.2 (sıcak yol).
 - **İlgili:** [ADR 9403](9403-numeric-base.md) (sayısal temel; `hypot`, adlı toleranslar),
@@ -225,6 +225,12 @@ gerekçesi plandadır. Yerler `--list <sayaç>` ile okunur.
    (mutlak 10⁻⁹). Küçük katsayılı bir pivot öbür satırları büyütür. Birbirine 0,001°'den yakın iki satır bağımsız
    sayılır; tutarsızlarsa en küçük değişim kilometrelere çıkar. GM-05'te bulundu. Kuralı ADR 0770'le okunarak seçilir;
    başvuru üreteci (`arch_bond_cases.py`) de onunla değişir.
+   - **Yapıldı** (3 Aralık 2026). Denklemler bağların sırasıyla Gram çarpanında sayılır (`Definite::RelativeToOwn`,
+     pay `sin² 0,001°`): öncekilerin gerdiği yöne 0,001° içinde olan denklem, ADR 0770 §4'ün paralellik kuralıyla,
+     yeni yön getirmez ve en az değişiklikte 1e-9 m içinde tutmalıdır; tutmazsa o bağ ve izdüşümünün dayandığı bağlar
+     çelişkidir. Yok etme ve mutlak 10⁻⁹ kalktı; en az değişiklik aynı çarpandan çözülür. Pervazı duvarına dik ve
+     0,0006° eğik iki çizgiye bağlı örnekte eski kod duvarı 95 km kaydırıp çözüldü diyordu; şimdi iki bağ çelişki
+     olarak adlandırılır. Başvurunun (`arch_bond_cases.py`, kesirlerle) saklanan 59 durumu aynı.
 
 ## Modüller ve kanallar
 

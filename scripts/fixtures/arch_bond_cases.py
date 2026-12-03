@@ -19,7 +19,9 @@ written here:
   each distance that does not hold now; equal spacing (symmetric) always holds its two ends, its axis follows; a fix whose part an edit moved, lines a
   bond wants parallel that are not, rows left contradicting: refused (`constraint_conflict`), nothing written;
 - the rest is the least change: rows in the bonds' order, shifts in their order (edges and grids first as the bonds
-  name them, then openings), the first row with a coefficient the pivot, x = Rᵀ (R Rᵀ)⁻¹ d;
+  name them, then openings); a row within 0.001° of the span of the rows counted before it (its distance from it at
+  most PARALLEL times its length, as two lines are parallel) adds no equation of its own and must hold at
+  x = Rᵀ (R Rᵀ)⁻¹ d of the counted rows within TIE, or it and the counted rows it leans on contradict;
 - each edge shifted by Kaydır (wall_shift_cases.py's independent rule, joined walls following), in the shifts' order;
   the openings of moved walls read back from their jambs; each grid's two points moved along its left normal; then
   each bonded opening's `at` plus its shift.
@@ -347,50 +349,66 @@ def rows(nvars, rules, parts, values):
     return out
 
 
-def solve(held, eqs):
-    """The least change, or the rules of a contradicting row."""
-    n = len(held)
-    rs = [([0.0 if held[j] else c for j, c in enumerate(co)], rhs, set(fr)) for co, rhs, fr in eqs]
-    pivots = []
-    for col in range(n):
-        if held[col]:
-            continue
-        p = next((i for i, r in enumerate(rs) if abs(r[0][col]) > 1e-9), None)
-        if p is None:
-            continue
-        pv = rs.pop(p)
-        nxt = []
-        for co, rhs, fr in rs:
-            f = co[col] / pv[0][col]
-            if f != 0.0:
-                co = [x - f * y for x, y in zip(co, pv[0])]
-                co[col] = 0.0
-                rhs = rhs - f * pv[1]
-                fr = fr | pv[2]
-            nxt.append((co, rhs, fr))
-        rs = nxt
-        pivots.append(pv)
-    bad = next((r for r in rs if abs(r[1]) > TIE), None)
-    if bad is not None:
-        return None, sorted(bad[2])
-    r = len(pivots)
-    m = [[sum(a * b for a, b in zip(pivots[i][0], pivots[j][0])) for j in range(r)] for i in range(r)]
-    y = [p[1] for p in pivots]
-    # (R Rᵀ) y = d, exactly in fractions: the shifts are rounded once.
-    M = [[Fraction(x) for x in row] for row in m]
-    Y = [Fraction(v) for v in y]
+def exact_solve(m, b):
+    """m·y = b in fractions, m the Gram matrix of independent rows (Gauss–Jordan; exact, so no pivot choice)."""
+    r = len(b)
+    m = [row[:] for row in m]
+    y = list(b)
     for c in range(r):
-        p = next(i for i in range(c, r) if M[i][c] != 0)
-        M[c], M[p] = M[p], M[c]
-        Y[c], Y[p] = Y[p], Y[c]
+        p = next(i for i in range(c, r) if m[i][c] != 0)
+        m[c], m[p] = m[p], m[c]
+        y[c], y[p] = y[p], y[c]
         for i in range(r):
-            if i != c and M[i][c] != 0:
-                f = M[i][c] / M[c][c]
-                M[i] = [a - f * b for a, b in zip(M[i], M[c])]
-                Y[i] -= f * Y[c]
-    sol = [Y[c] / M[c][c] for c in range(r)]
-    x = [float(sum(Fraction(pivots[i][0][j]) * sol[i] for i in range(r))) for j in range(n)]
-    return [0.0 if held[j] or abs(x[j]) <= TIE else x[j] for j in range(n)], None
+            if i != c and m[i][c] != 0:
+                f = m[i][c] / m[c][c]
+                m[i] = [a - f * b for a, b in zip(m[i], m[c])]
+                y[i] -= f * y[c]
+    return [y[c] / m[c][c] for c in range(r)]
+
+
+def solve(held, eqs):
+    """The least change, or the rules of a contradicting row, exactly in fractions.
+
+    The rows count in the rules' order: one whose distance from the span of those counted before it is at most
+    PARALLEL times its own length (within 0.001°, as two lines are parallel) adds no equation of its own. The least
+    change x = Rᵀ (R Rᵀ)⁻¹ d over the counted rows is rounded once. A row not counted, or one left with no coefficient,
+    must hold at x within TIE; the first that does not contradicts, named with the counted rows its projection leans
+    on (their share of it longer than PARALLEL times its length)."""
+    n = len(held)
+    rows = [([Fraction(0) if held[j] else Fraction(c) for j, c in enumerate(co)], Fraction(rhs), set(fr))
+            for co, rhs, fr in eqs]
+    p2 = Fraction(PARALLEL) ** 2
+
+    def dotf(a, b):
+        return sum((x * y for x, y in zip(a, b)), Fraction(0))
+
+    def gram(ks):
+        return [[dotf(rows[a][0], rows[b][0]) for b in ks] for a in ks]
+
+    kept, rest = [], []
+    for i, (co, _, _) in enumerate(rows):
+        own = dotf(co, co)
+        if own == 0:
+            rest.append(i)
+            continue
+        g = [dotf(rows[k][0], co) for k in kept]
+        left = own - dotf(g, exact_solve(gram(kept), g)) if kept else own
+        (kept if left > p2 * own else rest).append(i)
+    m = gram(kept)
+    y = exact_solve(m, [rows[k][1] for k in kept])
+    x = [sum((rows[k][0][j] * y[i] for i, k in enumerate(kept)), Fraction(0)) for j in range(n)]
+    for j in sorted(rest):
+        co, rhs, fr = rows[j]
+        if abs(rhs - dotf(co, x)) > Fraction(TIE):
+            own = dotf(co, co)
+            c = exact_solve(m, [dotf(rows[k][0], co) for k in kept])
+            named = set(fr)
+            for ck, k in zip(c, kept):
+                if ck * ck * dotf(rows[k][0], rows[k][0]) > p2 * own:
+                    named |= rows[k][2]
+            return None, sorted(named)
+    xf = [float(v) for v in x]
+    return [0.0 if held[j] or abs(xf[j]) <= TIE else xf[j] for j in range(n)], None
 
 
 def measured(state, rule):

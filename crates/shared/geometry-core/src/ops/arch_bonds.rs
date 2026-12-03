@@ -17,9 +17,10 @@
 //! bonded to an arc's line.
 //!
 //! The shifts a caller holds (what an edit moved) are nothing. The rest is the least change (smallest `Σx²`) that
-//! meets every equation: rows eliminated in the bonds' order, columns in the shifts' order, the first row with a
-//! coefficient past [`COEF`] the pivot; a row left with no coefficient and a right side past [`TIE`] is a conflict
-//! of the bonds it was made from. `scripts/fixtures/arch_bond_cases.py` writes the same without this code.
+//! meets every equation. The equations count in the bonds' order: one within 0.001° of the span of those counted
+//! before it (its distance from that span at most [`PARALLEL`] times its length, as two lines are parallel) adds none
+//! of its own. It must hold at the least change of the others within [`TIE`], or it and the counted equations it
+//! leans on are a conflict of their bonds. `scripts/fixtures/arch_bond_cases.py` writes the same without this code.
 
 use kentos_linalg::{Definite, GramFactor, SparseRow};
 
@@ -31,8 +32,6 @@ use crate::vec2::sub;
 
 /// A shift this small is no shift, and a right side this small meets its row, metres.
 pub const TIE: f64 = kentos_num::tol::SAME_PLACE.metres();
-/// A coefficient this small is none.
-pub const COEF: f64 = 1e-9;
 /// Two directions this near are parallel: the sine of 0.001° (as Kaydır, docs/adr/0710).
 pub const PARALLEL: f64 = 1.745_329_251_994_33e-5;
 /// A jamb's bond crosses its wall at 30° at least: the cosine between the line's normal and the wall.
@@ -227,12 +226,12 @@ pub enum Outcome {
     Conflict { bonds: Vec<usize>, why: Why },
 }
 
-/// One equation: its coefficients by shift, its right side and the bonds it was made from.
+/// One equation: its coefficients by shift, its right side and the bond it was made from.
 #[derive(Clone, Debug)]
 struct Row {
     coef: Vec<f64>,
     rhs: f64,
-    from: Vec<bool>,
+    bond: usize,
 }
 
 /// The equations of `bonds` over `vars` shifts (docs/adr/0770 §4), or the bond whose parts do not fit.
@@ -242,9 +241,8 @@ fn rows(vars: usize, bonds: &[Bond]) -> Result<Vec<Row>, (usize, Why)> {
         let mut row = Row {
             coef: vec![0.0; vars],
             rhs: 0.0,
-            from: vec![false; bonds.len()],
+            bond: k,
         };
-        row.from[k] = true;
         match *bond {
             Bond::Reference => continue,
             Bond::Parallel { a, b } => {
@@ -311,77 +309,103 @@ fn rows(vars: usize, bonds: &[Bond]) -> Result<Vec<Row>, (usize, Why)> {
 /// Whether `bonds` hold together over `held.len()` shifts, the held ones nothing, without working the shifts out (a
 /// refusal's bonds that free it, docs/adr/0780 §1): none, or the conflict [`solve`] finds.
 pub fn conflict(held: &[bool], bonds: &[Bond]) -> Option<Outcome> {
-    eliminate(held, bonds).err()
+    settle(held, bonds).err()
 }
 
-/// The equations eliminated column by column (the pivot rows), or the conflict.
-fn eliminate(held: &[bool], bonds: &[Bond]) -> Result<Vec<Row>, Outcome> {
+/// The least change meeting the equations of `bonds` and their rank, or the conflict.
+fn settle(held: &[bool], bonds: &[Bond]) -> Result<(Vec<f64>, usize), Outcome> {
     let vars = held.len();
-    let mut rows = match rows(vars, bonds) {
-        Ok(r) => r,
-        Err((k, why)) => {
-            return Err(Outcome::Conflict {
-                bonds: vec![k],
-                why,
-            });
-        }
-    };
-    for r in &mut rows {
-        for (v, h) in held.iter().enumerate() {
-            if *h {
-                r.coef[v] = 0.0;
-            }
-        }
-    }
-    // Eliminate column by column; the first remaining row with a coefficient is the pivot.
-    let mut pivots: Vec<Row> = Vec::new();
-    for col in 0..vars {
-        if held[col] {
-            continue;
-        }
-        let Some(p) = rows.iter().position(|r| r.coef[col].abs() > COEF) else {
-            continue;
-        };
-        let pivot = rows.remove(p);
-        for r in &mut rows {
-            let f = r.coef[col] / pivot.coef[col];
-            if f != 0.0 {
-                for (x, y) in r.coef.iter_mut().zip(&pivot.coef) {
-                    *x -= f * y;
-                }
-                r.rhs -= f * pivot.rhs;
-                for (x, y) in r.from.iter_mut().zip(&pivot.from) {
-                    *x |= *y;
-                }
-                r.coef[col] = 0.0;
-            }
-        }
-        pivots.push(pivot);
-    }
-    if let Some(bad) = rows.iter().find(|r| r.rhs.abs() > TIE) {
-        return Err(Outcome::Conflict {
-            bonds: bad
-                .from
+    let rows = rows(vars, bonds).map_err(|(k, why)| Outcome::Conflict {
+        bonds: vec![k],
+        why,
+    })?;
+    // A held shift is nothing: its column leaves every equation.
+    let sparse: Vec<SparseRow> = rows
+        .iter()
+        .map(|r| {
+            r.coef
                 .iter()
+                .copied()
                 .enumerate()
-                .filter_map(|(k, f)| f.then_some(k))
-                .collect(),
-            why: Why::Inconsistent,
-        });
+                .filter(|&(v, c)| !held[v] && c != 0.0)
+                .collect()
+        })
+        .collect();
+    let rhs: Vec<f64> = rows.iter().map(|r| r.rhs).collect();
+    met(&sparse, &rhs, vars).map_err(|named| Outcome::Conflict {
+        bonds: named.iter().map(|&i| rows[i].bond).collect(),
+        why: Why::Inconsistent,
+    })
+}
+
+/// The least change (smallest `Σx²`) over `vars` shifts meeting the sparse `rows` (right sides `rhs`) and their rank,
+/// or the rows that contradict, ascending. The rows count in order (kentos-linalg's `GramFactor`, the Gram–Schmidt
+/// test in the rows' order, docs/adr/9406): one whose distance from the span of those counted before it is at most
+/// [`PARALLEL`] times its length adds no equation of its own. It, and a row with no coefficient, must hold at the
+/// least change of the counted ones within [`TIE`]; the first that does not is named with the counted rows its
+/// projection leans on.
+fn met(rows: &[SparseRow], rhs: &[f64], vars: usize) -> Result<(Vec<f64>, usize), Vec<usize>> {
+    let factor = GramFactor::new(rows, vars, Definite::RelativeToOwn(PARALLEL * PARALLEL));
+    let d: Vec<f64> = factor.kept().iter().map(|&i| rhs[i]).collect();
+    let x = factor.least_norm(rows, &d, vars);
+    let mut rest: Vec<usize> = factor
+        .dropped()
+        .iter()
+        .chain(factor.zero())
+        .copied()
+        .collect();
+    rest.sort_unstable();
+    for j in rest {
+        let at: f64 = rows[j].iter().map(|&(c, v)| v * x[c]).sum();
+        if (rhs[j] - at).abs() > TIE {
+            return Err(leaning(&factor, rows, j));
+        }
     }
-    Ok(pivots)
+    Ok((x, factor.rank()))
+}
+
+/// Row `j` and the counted rows its projection on their span leans on, ascending: with `c = G⁻¹·g` (`g` its products
+/// with them), row `k` when its share is longer than PARALLEL times row `j`'s length (`c_k²·|r_k|² > PARALLEL²·|r_j|²`).
+fn leaning(factor: &GramFactor, rows: &[SparseRow], j: usize) -> Vec<usize> {
+    let own = |r: &SparseRow| -> f64 { r.iter().map(|&(_, v)| v * v).sum() };
+    let mut dense = Vec::new();
+    for &(c, v) in &rows[j] {
+        if dense.len() <= c {
+            dense.resize(c + 1, 0.0);
+        }
+        dense[c] = v;
+    }
+    let g: Vec<f64> = factor
+        .kept()
+        .iter()
+        .map(|&k| {
+            rows[k]
+                .iter()
+                .map(|&(c, v)| v * dense.get(c).copied().unwrap_or(0.0))
+                .sum()
+        })
+        .collect();
+    let share = factor.solve(&g);
+    let least = PARALLEL * PARALLEL * own(&rows[j]);
+    let mut named: Vec<usize> = factor
+        .kept()
+        .iter()
+        .zip(&share)
+        .filter(|&(&k, &s)| s * s * own(&rows[k]) > least)
+        .map(|(&k, _)| k)
+        .collect();
+    named.push(j);
+    named.sort_unstable();
+    named
 }
 
 /// Solves `bonds` over `held.len()` shifts, the held ones nothing (docs/adr/0770 §4).
 pub fn solve(held: &[bool], bonds: &[Bond]) -> Outcome {
-    let vars = held.len();
-    let pivots = match eliminate(held, bonds) {
-        Ok(p) => p,
+    let (mut shifts, rank) = match settle(held, bonds) {
+        Ok(s) => s,
         Err(conflict) => return conflict,
     };
     let free = held.iter().filter(|h| !**h).count();
-    let rank = pivots.len();
-    let mut shifts = least_change(&pivots, vars);
     for (v, h) in held.iter().enumerate() {
         if *h || shifts[v].abs() <= TIE {
             shifts[v] = 0.0;
@@ -391,27 +415,6 @@ pub fn solve(held: &[bool], bonds: &[Bond]) -> Outcome {
         shifts,
         dof: free.saturating_sub(rank),
     }
-}
-
-/// The least change over the pivot rows: x = Rᵀ·y with (R·Rᵀ)·y = d (they span the equations' rows). R·Rᵀ is factored
-/// row by row in the pivots' order (kentos-linalg's `GramFactor`, docs/adr/9406), each row over the shifts it moves.
-/// A pivot row is solved however short it is; one the earlier ones span to within COEF of its own square (closer than
-/// 0.002°) adds no equation of its own and is left out.
-fn least_change(pivots: &[Row], vars: usize) -> Vec<f64> {
-    let rows: Vec<SparseRow> = pivots
-        .iter()
-        .map(|p| {
-            p.coef
-                .iter()
-                .copied()
-                .enumerate()
-                .filter(|&(_, c)| c != 0.0)
-                .collect()
-        })
-        .collect();
-    let factor = GramFactor::new(&rows, vars, Definite::RelativeToOwn(COEF));
-    let d: Vec<f64> = factor.kept().iter().map(|&i| pivots[i].rhs).collect();
-    factor.least_norm(&rows, &d, vars)
 }
 
 #[cfg(test)]
@@ -534,21 +537,93 @@ mod tests {
         assert_eq!(dof, 1);
     }
 
-    /// A pivot row is solved however short it is. Rows (1, 0) and (0, 10⁻⁵) are independent; their Gram matrix's
-    /// second pivot, 10⁻¹⁰, is under COEF. The old elimination skipped that pivot and left its unknown undivided: its
-    /// shift was 10⁻¹⁰, not 1, and the exact reference (`arch_bond_cases.py`) disagreed. A jamb bonded to two lines
-    /// crossing its wall at slightly different angles makes such a row.
+    /// A row is met however short it is. Rows (1, 0) and (0, 10⁻⁵) are square to each other: the second's distance from
+    /// the first's span is its whole length. An earlier elimination skipped its pivot (10⁻¹⁰, under an absolute 10⁻⁹)
+    /// and left its unknown undivided: its shift was 10⁻¹⁰, not 1, and the exact reference (`arch_bond_cases.py`)
+    /// disagreed. A jamb bonded to two lines crossing its wall at slightly different angles makes such a row.
     #[test]
     fn a_short_independent_row_is_met() {
-        let row = |coef: Vec<f64>, rhs: f64| Row {
-            coef,
-            rhs,
-            from: vec![false],
-        };
-        let x = least_change(&[row(vec![1.0, 0.0], 1.0), row(vec![0.0, 1e-5], 1e-5)], 2);
+        let (x, rank) = met(&[vec![(0, 1.0)], vec![(1, 1e-5)]], &[1.0, 1e-5], 2).expect("met");
         assert!(
             (x[0] - 1.0).abs() < 1e-12 && (x[1] - 1.0).abs() < 1e-12,
             "{x:?}"
         );
+        assert_eq!(rank, 2);
+    }
+
+    /// docs/adr/0770 §4: equations within 0.001° of one another (the parallel rule) are one direction. A jamb on a wall
+    /// running east, bonded to two held lines: one square to the wall, one `e` off square. Over the jamb's and the
+    /// wall's shifts their rows are (−1, 0) and (−cos e, −sin e). At 0.0006° the second adds no direction: with both
+    /// values as measured nothing moves and one freedom is left; with the off line's value 1 m more the two contradict.
+    /// The old elimination took the second row's 10⁻⁵ for a pivot, counted two equations and moved the wall about
+    /// 95 km. At 0.01°, past the rule, the rows are two and the least change moves the wall 1/sin e.
+    #[test]
+    fn equations_within_the_parallel_rule_are_one_direction() {
+        let bonds = |degrees: f64, more: f64| {
+            let e = degrees * kentos_num::PI / 180.0;
+            let jamb = Item::Jamb(Jamb {
+                var: 0,
+                at: Vec2::new(0.0, 0.0),
+                dir: Vec2::new(1.0, 0.0),
+                host: Some(1),
+            });
+            let bond = |l: Line, more: f64| {
+                let value = measure(&Bond::Distance {
+                    a: jamb,
+                    b: Item::Line(l),
+                    value: 0.0,
+                    left: true,
+                })
+                .expect("the line crosses the wall");
+                Bond::Distance {
+                    a: jamb,
+                    b: Item::Line(l),
+                    value: value + more,
+                    left: true,
+                }
+            };
+            let square = line(2, 3.0, 0.0, 0.0, 1.0);
+            let off = line(3, 5.0, 0.0, -kentos_num::sin(e), kentos_num::cos(e));
+            vec![bond(square, 0.0), bond(off, more)]
+        };
+        let held = [false, false, true, true];
+        let refused = Outcome::Conflict {
+            bonds: vec![0, 1],
+            why: Why::Inconsistent,
+        };
+        assert_eq!(solve(&held, &bonds(0.0006, 1.0)), refused);
+        assert_eq!(conflict(&held, &bonds(0.0006, 1.0)), Some(refused.clone()));
+        assert_eq!(
+            solve(&held, &bonds(0.0006, 0.0)),
+            Outcome::Solved {
+                shifts: vec![0.0; 4],
+                dof: 1
+            }
+        );
+        assert_eq!(conflict(&held, &bonds(0.0006, 0.0)), None);
+        let Outcome::Solved { shifts, dof } = solve(&held, &bonds(0.01, 1.0)) else {
+            panic!("past the parallel rule the two rows hold together")
+        };
+        let wall = -1.0 / kentos_num::sin(0.01 * kentos_num::PI / 180.0);
+        // The Gram matrix's condition is about 2/sin²e (7·10⁷): the jamb's nothing and the wall's shift are that far
+        // from exact.
+        assert!(
+            shifts[0].abs() < 1e-6 && ((shifts[1] - wall) / wall).abs() < 1e-7,
+            "{shifts:?}"
+        );
+        assert_eq!(dof, 0);
+        // The rule is 0.001° itself: just inside it the off line adds no direction, just past it one (sin²e 2.5·10⁻¹⁰
+        // and 3.7·10⁻¹⁰ about PARALLEL² 3.0·10⁻¹⁰). Past it the least change is far, 1/sin e, and exact to the Gram
+        // matrix's condition (5·10⁹).
+        assert_eq!(solve(&held, &bonds(0.0009, 1.0)), refused);
+        let Outcome::Solved { shifts, dof } = solve(&held, &bonds(0.0011, 1.0)) else {
+            panic!("past 0.001° the two rows are two directions")
+        };
+        let far = -1.0 / kentos_num::sin(0.0011 * kentos_num::PI / 180.0);
+        assert!(
+            shifts[0].abs() < 1e-4 && ((shifts[1] - far) / far).abs() < 1e-5,
+            "{shifts:?}"
+        );
+        assert_eq!(dof, 0);
     }
 }

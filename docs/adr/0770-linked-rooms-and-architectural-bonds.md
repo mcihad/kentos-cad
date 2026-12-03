@@ -116,8 +116,12 @@ duvarı boyunca yer değiştiren açıklıklar (başlangıç pervazının yazmad
 açıklığın `at`'ının değişmesi tutmaz), kilitli katmandaki nesneler ve eşit aralığın (`symmetric`) iki ucu (ekseni izler;
 en az değişiklik yan duvarı oynatmasın diye). Bir yazmadan sonra (ADR 0337 §1'in yolu, aynı adımda): paralel olması gereken çizgiler 0,001° içinde değilse
 ya da sabit bir çizgiyi yazma oynatmışsa çelişki; sonra kalan bilinmeyenler için `A·x = c` en az değişiklikle (en küçük
-`Σx²`, Gauss yok etme, satır başına 1e-9 m) çözülür. Tutarsız satır kalırsa çelişki: o satırı oluşturan bağlar
-`constraint_conflict` ile adlandırılır (`uids`'te kısıt kimlikleri), hiçbir şey yazılmaz. Çözüm uygulanır: her `|Δ| > 1e-9`
+`Σx²`) çözülür. Denklemler bağların sırasıyla sayılır: öncekilerin gerdiği yöne 0,001° içinde olan denklem (o yöne
+uzaklığı boyunun `sin 0,001°` katını aşmayan; iki çizginin paralelliğinin kuralı) yeni bir denklem getirmez. Öbürlerinin
+en az değişikliğinde 1e-9 m içinde tutmalıdır; tutmazsa çelişki: o denklemin bağı ve izdüşümünün dayandığı bağlar
+`constraint_conflict` ile adlandırılır (`uids`'te kısıt kimlikleri), hiçbir şey yazılmaz (3 Aralık 2026,
+[ADR 9406](9406-linear-algebra-base.md) §5.4; önce Gauss yok etmesi pivotu satır başına mutlak 1e-9 ile seçiyor,
+birbirine 0,001°'den yakın iki denklemi bağımsız sayıp tutarsızlıkta duvarı kilometrelerce kaydırıyordu). Çözüm uygulanır: her `|Δ| > 1e-9`
 için ADR 0710'un Kaydır'ı (kimliklerin sırasıyla; bağlı duvarlar izler), açıklıklar pervazlarından yeni yola okunur, sonra
 `at`'a `δ` eklenir. Kaydır'ın reddi bağın reddidir (`constraint_conflict`, Kaydır'ın sözüyle). Sonra bütün bağlar yeniden
 ölçülür; 1e-6 m'yi aşan kalan varsa çelişki. Bir yazmanın ardından değil de kısıt kümesinin
@@ -160,8 +164,8 @@ Mimari öğeli kısıt `.kcad` şema 137 ister (opt-in; ADR 0265): yazıcı anca
 
 ### 8. Performans
 
-Bağdaştırıcı yalnız bir yazmanın oynattığı nesnelerin bağlı bileşenini çözer; yoğun Gauss yok etme bileşenin boyunda
-(onlarca bilinmeyen). Bütçe: 100 bağlı, 400 duvarlı katta bir kaydırmanın bağ çözümü ve uygulanması ≤ 20 ms (release).
+Bağdaştırıcı yalnız bir yazmanın oynattığı nesnelerin bağlı bileşenini çözer; denklemler seyrek Gram çarpanında
+(`kentos-linalg`) bileşenin boyunda sayılır ve çözülür (onlarca bilinmeyen). Bütçe: 100 bağlı, 400 duvarlı katta bir kaydırmanın bağ çözümü ve uygulanması ≤ 20 ms (release).
 
 ## Sınırlar
 

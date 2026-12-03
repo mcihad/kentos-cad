@@ -10,10 +10,11 @@
   - İşlem, yarattığı köşenin Z'sini kendisi verir; `carry_elevations` kalkar.
   - Sözleşmede nokta `{x, y, z?}`'dir. `.kcad` şeması değişmez; öbür türlerin Z'si `kentos.xyz` uzantısıyla gelir.
 
-- **Tek lineer cebir temeli: `kentos-linalg` (sahibin kararı).** Uygulanıyor (2 Aralık 2026;
+- **Tek lineer cebir temeli: `kentos-linalg` (sahibin kararı).** Yapıldı (3 Aralık 2026;
   [ADR 9406](../adr/9406-linear-algebra-base.md), [plan/geometri.md](../../plan/geometri.md) GM-01 … GM-09): `hypot3`
   (GM-01), crate ve `Vec2`/`Vec3` (GM-02), matrisler ve afin dönüşümler (GM-03), küçük sistemler ve özdeğerler (GM-04),
-  yoğun (GM-05) ve seyrek sistemler (GM-06), yerel yardımcıların bağlanması ve bekçisi (GM-07) yapıldı.
+  yoğun (GM-05) ve seyrek sistemler (GM-06), yerel yardımcıların bağlanması ve bekçisi (GM-07), tek hücre ızgarası
+  (GM-08) ve doğruluk düzeltmeleri (GM-09).
   - `make guard` geometrinin temelden kopyalarını sayar (GM-07): yerel vektör yardımcısı, `Vec<Vec<f64>>` matris,
     kökle yazılan uzunluk. Tabanları yalnız azalır. Temelle birebir aynı 71 yardımcı ona bağlandı (`Vec2::mid`,
     `cross_at`, noktası dizi olan crate'ler için `pt2` ve `pt3`). Kendi eşiğiyle yazılmış birim vektörler adlı kurala
@@ -43,7 +44,9 @@
     Üç noktadan yayın şişkinliği |u||v|'yi (u·v, u × v)'nin uzunluğundan alır: tek kök, dik açıya yakın en kötü
     hata yarıya indi. Elle yazılmış 140 uzunluk kökü `hypot`/`hypot3`'e geçti; kalan tek kök gölgeli kabartmanın
     normalidir (sonucu değiştirmez, süreyi %39 artırırdı). Oynayan saklanan çıktılar okunup kesin değerin en yakın
-    sayısına geçti.
+    sayısına geçti. Mimari bağlarda denklemler bağların sırasıyla sayılır: öncekilerin gerdiği yöne 0,001° içinde
+    olan denklem yeni yön getirmez, tutmazsa çelişkidir. Eski yok etme mutlak 10⁻⁹ pivotla böyle iki denklemi bağımsız
+    sayıp duvarı 95 km kaydırıyordu.
 
 - **İçe aktarma penceresinde yaklaşık alınacak nesneler birincil düğmeyle kabul edilir: rapor sayıyorsa düğme “Kabul et
   ve içe aktar” der, yanındaki satır nesneleri sayar; kabul kutusu kalktı. Pasif düğme nedenini yanında söyler

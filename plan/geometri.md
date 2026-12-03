@@ -583,7 +583,7 @@ Tablolar ADR 9406'nın “Ölçüm” bölümündedir; burada yalnız iş için 
       sınamaları yeşil; clippy bu crate'lerde temiz.
     - **Yolda bulunan:** parsel raporunun kendi `TOUCH`'u `kentos_num::tol::TOUCH`'a bağlandı. Kaba silme, nokta bulutu
       zemini ve yüzey kalitesi dosyalarında başka programların adı temizlendi.
-- [~] **GM-09 — Doğruluk düzeltmeleri** (ADR 9406 §5). Her biri ayrı commit'tir ve önce kırmızı sınamayla gelir:
+- [x] **GM-09 — Doğruluk düzeltmeleri** (ADR 9406 §5; 3 Aralık 2026). Her biri ayrı commit'tir ve önce kırmızı sınamayla gelir:
   1. Simetrik 2×2'nin küçük özdeğeri iptalsiz hesaplanır (B1). Başvuru `fractions` ile kesin değerdir; yassı elips
      ve büyük koordinat durumları vardır.
      - [x] **Ortak temel: `kentos_num::diff_of_products`** (3 Aralık 2026). a·b − c·d'nin doğru yuvarlanmış değeri;
@@ -732,8 +732,26 @@ Tablolar ADR 9406'nın “Ölçüm” bölümündedir; burada yalnız iş için 
        pervazın konak katsayısı verir.
      - Birbirine 0,001°'den (paralelliğin sınırı) yakın iki satır bağımsız sayılır. Örnek: pervaz, tutulmuş iki
        çizgiye bağlı; biri duvarına dik, öbürü ondan 0,0006° eğik. Birinin değeri 1 m artınca en küçük değişim konağı
-       yaklaşık 100 km kaydırır. Eski kod ise ikinci bağı sessizce 1 m bozuyordu.
+       yaklaşık 100 km kaydırır.
      - Kuralı ADR 0770'le okunarak seçilir; başvuru üreteci (`arch_bond_cases.py`) de onunla değişir.
+     - [x] **Denklemler paralellik kuralıyla sayılır** (3 Aralık 2026).
+       - **Kural (ADR 0770 §4 okunarak):** denklemler bağların sırasıyla sayılır. Öncekilerin gerdiği yöne 0,001°
+         içinde olan denklem (o yöne uzaklığı boyunun `sin 0,001°` katını aşmayan; iki çizginin paralelliğinin
+         kuralı) yeni denklem getirmez. Öbürlerinin en az değişikliğinde 10⁻⁹ m içinde tutmalıdır; tutmazsa o bağ ve
+         izdüşümünün dayandığı bağlar çelişkidir. Sayım Gram çarpanının sıradaki sınamasıdır
+         (`Definite::RelativeToOwn(sin² 0,001°)`); en az değişiklik aynı çarpandan çözülür. Yok etme, `COEF` ve
+         ikinci çarpan kalktı.
+       - **Sınama** (önce kırmızı): yukarıdaki örnekte eski kod duvarı 95 492,97 m kaydırıp “çözüldü” diyordu; şimdi
+         iki bağ çelişki olarak adlandırılır. Değerler ölçüldüğü gibiyken hiçbir şey oynamaz, bir serbestlik kalır.
+         Kuralın iki yanı: 0,0009°'de çelişki, 0,0011°'de iki denklem (duvar 1/sin e kayar), 0,01°'de de öyle.
+       - **Bozma denemesi:** pay 10⁻⁹'a çıkınca (≈0,0018°) 0,0011° durumu, tutma denetimi kapatılınca iki sınama
+         kırmızı.
+       - **Başvuru:** `arch_bond_cases.py` aynı kuralı kesirlerle yazar; saklanan 59 durum aynı. Uygulamanın 714
+         bütünleşik sınaması yeşil.
+       - **Süre** (yayın, i5-13500, üçer koşu; önce → sonra): 400 duvar ve 100 bağda kaydırmanın önizlemesi
+         10,4 → 10,4 ms, yazma 20,6 → 20,5 ms, geç çelişkide en kötü ret 12,3–12,9 → 11,6–11,7 ms. Reddedilen
+         önizleme 3,1 → 3,8 ms, tutamaçla reddedilen 2,8 → 3,5 ms: çelişki artık yok etmenin ortasında değil, en az
+         değişiklikten sonra bulunur. Bütçe (ADR 0770 §8, 20 ms) içinde.
 
 ### Aşama B — Geometri motorunda XYZ (ADR 9407)
 
