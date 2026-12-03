@@ -23,7 +23,7 @@ pub fn break_entity(e: &Entity, p1: Vec2, p2: Vec2) -> Cut {
         return Cut::Error(leader_refused("kırılamaz"));
     }
     if let Some(g) = ellipse_of(s) {
-        return break_ellipse(&g, p1, p2);
+        return break_ellipse(&g, p1, p2).in_plane(s.plane_z());
     }
     if let Some(c) = construction_of(s) {
         return break_construction(&c, p1, p2);

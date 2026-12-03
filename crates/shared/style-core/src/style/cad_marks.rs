@@ -275,14 +275,15 @@ impl Route {
             {
                 return Some(Self::polyline(pts, bulges.as_deref(), *closed));
             }
-            Shape::Arc { c, r, a0, a1 } => (*c, *r, *a0, arc::sweep(*a0, *a1)),
-            Shape::Circle { c, r } => (*c, *r, 0., std::f64::consts::TAU),
+            Shape::Arc { c, r, a0, a1, .. } => (*c, *r, *a0, arc::sweep(*a0, *a1)),
+            Shape::Circle { c, r, .. } => (*c, *r, 0., std::f64::consts::TAU),
             Shape::Ellipse {
                 c,
                 major,
                 ratio,
                 t0,
                 t1,
+                ..
             } => {
                 return Some(
                     EllipseRoute::new(EllipseGeom {
@@ -855,6 +856,7 @@ mod tests {
                 ratio,
                 t0: 0.,
                 t1: 0.,
+                z: None,
             };
             let route = Route::of(&shape).unwrap().unwrap();
             m.period = route.total / 1000.;
@@ -922,6 +924,7 @@ mod tests {
         let circle = Route::of(&Shape::Circle {
             c: Vec2::new(0., 0.),
             r: 1.,
+            z: None,
         })
         .unwrap()
         .unwrap();

@@ -45,7 +45,9 @@ fn drawn(b: &Blocks, s: &Shape) -> Vec<String> {
         .filter(|s| !shows_nothing(s))
         .map(|s| match s {
             Shape::Line { a, b, .. } => format!("çizgi {} {}", pt(a), pt(b)),
-            Shape::Arc { c, r: rad, a0, a1 } => {
+            Shape::Arc {
+                c, r: rad, a0, a1, ..
+            } => {
                 format!("yay {} {} {} {}", pt(c), r(rad), r(a0), r(a1))
             }
             other => format!("{other:?}"),

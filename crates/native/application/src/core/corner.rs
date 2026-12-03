@@ -437,6 +437,7 @@ pub fn done(c: &Corner, size: Size, doc: &Document) -> Result<Done, String> {
                                 r: a.r,
                                 a0: a.a0,
                                 a1: a.a1,
+                                z: None,
                             }),
                         ),
                     }
@@ -592,7 +593,7 @@ fn closed_path(
     let mut bs = bulges.clone().unwrap_or_else(|| vec![0.0; n]);
     bs.resize(n, 0.0);
     match piece {
-        Some(Shape::Arc { c, r, a0, a1 }) => {
+        Some(Shape::Arc { c, r, a0, a1, .. }) => {
             // The closing edge runs from the last vertex to the first: counter-clockwise when the arc starts there.
             let start = Vec2::new(c.x + r * cos(a0), c.y + r * sin(a0));
             let last = pts[n - 1];
@@ -760,6 +761,7 @@ pub fn line_corners(doc: &Document, lines: &[Slot], size: Size) -> LineCorners {
                 r: a.r,
                 a0: norm_angle(a.a0),
                 a1: norm_angle(a.a1),
+                z: None,
             }),
             Size::Cut(..) => chamfer_line(&geom, d1, d2).map(|p| Shape::Line {
                 a: p.a,
@@ -799,6 +801,7 @@ pub fn piece(c: &Corner, size: Size, doc: &Document) -> Option<Shape> {
             r: a.r,
             a0: norm_angle(a.a0),
             a1: norm_angle(a.a1),
+            z: None,
         }),
         // The cut's ends take their sides' Zs along them (docs/adr/9407 §3).
         Size::Cut(d1, d2) => chamfer_line(&c.geom, d1, d2).map(|p| Shape::Line {

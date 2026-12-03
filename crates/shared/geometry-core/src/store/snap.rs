@@ -927,6 +927,7 @@ fn shape_snaps(
             ratio,
             t0,
             t1,
+            ..
         } => {
             let g = ellipse_geom(*c, *major, *ratio, *t0, *t1);
             ch.consider(SnapKind::Center, *c, id);
@@ -998,7 +999,7 @@ fn shape_snaps(
                 ch.consider(SnapKind::Quadrant, q, id);
             }
         }
-        Shape::Arc { c, r, a0, a1 } => {
+        Shape::Arc { c, r, a0, a1, .. } => {
             let g = ArcGeom {
                 c: *c,
                 r: *r,
@@ -1474,12 +1475,14 @@ mod tests {
                 0 => Shape::Circle {
                     c,
                     r: rng.range(0.5, 15.0),
+                    z: None,
                 },
                 1 => Shape::Arc {
                     c,
                     r: rng.range(0.5, 15.0),
                     a0: rng.range(0.0, TAU),
                     a1: rng.range(0.0, TAU),
+                    z: None,
                 },
                 2 => {
                     let t0 = if rng.next() < 0.5 {
@@ -1493,6 +1496,7 @@ mod tests {
                         ratio: rng.range(0.2, 1.0),
                         t0,
                         t1: if t0 == 0.0 { 0.0 } else { rng.range(0.0, TAU) },
+                        z: None,
                     }
                 }
                 3 => {
@@ -1545,10 +1549,15 @@ mod tests {
                     )
                 }
                 10 => match rng.below(5) {
-                    0 => Shape::Circle { c, r: f64::NAN },
+                    0 => Shape::Circle {
+                        c,
+                        r: f64::NAN,
+                        z: None,
+                    },
                     1 => Shape::Circle {
                         c: Vec2::new(f64::NAN, c.y),
                         r: 3.0,
+                        z: None,
                     },
                     2 => line(c, Vec2::new(f64::NAN, c.y)),
                     3 => line(c, Vec2::new(f64::INFINITY, c.y)),
@@ -1557,6 +1566,7 @@ mod tests {
                         r: 4.0,
                         a0: f64::NAN,
                         a1: 1.0,
+                        z: None,
                     },
                 },
                 _ => Shape::Polygon {

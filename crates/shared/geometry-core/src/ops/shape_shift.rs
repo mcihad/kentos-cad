@@ -383,6 +383,7 @@ mod tests {
             r,
             a0: 0.3,
             a1: 1.9,
+            z: None,
         };
         let h = hausdorff(&arc(20.0), &arc(20.25)).expect("outlines");
         assert!((h.d - 0.25).abs() < 1e-9, "{h:?}");

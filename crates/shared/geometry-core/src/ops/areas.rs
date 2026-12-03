@@ -54,7 +54,7 @@ pub fn area_of_entity(e: &Shape) -> Option<Area> {
         }),
         // A curve's outline is XY: a circle, an ellipse, a spline and a NURBS curve hold no Z in the contract
         // (plan/geometri.md GM-27).
-        Shape::Circle { c, r } => Some(Area {
+        Shape::Circle { c, r, .. } => Some(Area {
             outer: Ring {
                 pts: Coords::plane(vec![Vec2::new(c.x + r, c.y), Vec2::new(c.x - r, c.y)]),
                 bulges: Some(vec![1.0, 1.0]),
@@ -67,6 +67,7 @@ pub fn area_of_entity(e: &Shape) -> Option<Area> {
             ratio,
             t0,
             t1,
+            ..
         } => {
             let g = ellipse_geom(*c, *major, *ratio, *t0, *t1);
             if !is_full_ellipse(&g) {
@@ -221,7 +222,7 @@ pub fn line_source(entities: &[Entity]) -> Source {
             Shape::Polyline { .. } | Shape::Polygon { .. } => {
                 points.extend(entity_vertices(&e.shape))
             }
-            Shape::Arc { c, r, a0, a1 } => {
+            Shape::Arc { c, r, a0, a1, .. } => {
                 let g = ArcGeom {
                     c: *c,
                     r: *r,

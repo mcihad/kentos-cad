@@ -123,6 +123,7 @@ mod tests {
             file: None,
             clip: None,
             opacity: None,
+            z: None,
         }
     }
 

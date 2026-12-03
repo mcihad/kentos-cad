@@ -56,7 +56,7 @@ pub fn measure(shape: &Shape) -> Option<Measured> {
             radius: None,
             arc: None,
         }),
-        Shape::Arc { c, r, a0, a1 } => {
+        Shape::Arc { c, r, a0, a1, .. } => {
             let mut sweep = a1 - a0;
             while sweep <= 0.0 {
                 sweep += 2.0 * PI;

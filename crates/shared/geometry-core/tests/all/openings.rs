@@ -52,7 +52,7 @@ fn same_piece(name: &str, got: &opening::Mark, want: &Value) {
                 "{name}: çizgi {a:?} {b:?}, başvuru {want}"
             );
         }
-        ("arc", Shape::Arc { c, r, a0, a1 }) => {
+        ("arc", Shape::Arc { c, r, a0, a1, .. }) => {
             assert!(
                 close(*c, pt(&want["c"]))
                     && near(*r, want["r"].as_f64().unwrap())
@@ -61,7 +61,7 @@ fn same_piece(name: &str, got: &opening::Mark, want: &Value) {
                 "{name}: yay {c:?} {r} {a0} {a1}, başvuru {want}"
             );
         }
-        ("circle", Shape::Circle { c, r }) => {
+        ("circle", Shape::Circle { c, r, .. }) => {
             assert!(
                 close(*c, pt(&want["c"])) && near(*r, want["r"].as_f64().unwrap()),
                 "{name}: daire {c:?} {r}, başvuru {want}"

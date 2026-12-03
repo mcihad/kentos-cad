@@ -23,6 +23,18 @@ pub enum Cut {
     Error(String),
 }
 
+impl Cut {
+    /// The pieces put in the level plane at `z`, the cut object's (docs/adr/9407 decision 18): the cuts are in plan.
+    pub fn in_plane(mut self, z: Option<f64>) -> Cut {
+        if let Cut::Pieces(pieces) = &mut self {
+            for piece in pieces {
+                piece.shape.put_in_plane(z);
+            }
+        }
+        self
+    }
+}
+
 impl ToJson for Cut {
     fn write_json(&self, out: &mut String) {
         out.push('{');
@@ -43,6 +55,16 @@ impl ToJson for Cut {
 pub enum Geometry {
     Ok(Entity),
     Error(String),
+}
+
+impl Geometry {
+    /// The geometry put in the level plane at `z`, its source's (docs/adr/9407 decision 18).
+    pub fn in_plane(mut self, z: Option<f64>) -> Geometry {
+        if let Geometry::Ok(e) = &mut self {
+            e.shape.put_in_plane(z);
+        }
+        self
+    }
 }
 
 impl ToJson for Geometry {
@@ -74,6 +96,8 @@ fn arc_of(e: &EllipseGeom, a: f64, b: f64) -> Entity {
         ratio: e.ratio,
         t0: norm_angle(e.t0 + a),
         t1: norm_angle(e.t0 + b),
+        // The cut's caller puts it in its ellipse's plane (`Cut::in_plane`).
+        z: None,
     })
 }
 
@@ -232,6 +256,8 @@ pub fn extend_ellipse(e: &EllipseGeom, pick: Vec2, boundaries: &[Edge]) -> Geome
         } else {
             e.t1
         },
+        // Its caller puts it in its plane (`Geometry::in_plane`).
+        z: None,
     }))
 }
 
@@ -265,8 +291,8 @@ pub fn offset_ellipse(e: &EllipseGeom, d: f64, through: Vec2) -> Geometry {
         pts.push(Vec2::new(p.x + (dp.y / l) * s, p.y - (dp.x / l) * s));
         i += 1.0;
     }
-    // A whole ellipse's parallel stays an area (a closed line is the drawing's other form, docs/adr/0258 §5). An
-    // ellipse's one plane Z is not in the contract yet (plan/geometri.md GM-27): its parallel is in plan.
+    // A whole ellipse's parallel stays an area (a closed line is the drawing's other form, docs/adr/0258 §5). It lies in
+    // its ellipse's plane: the caller gives its vertices that Z (`Geometry::in_plane`, docs/adr/9407 decision 18).
     let pts = Coords::plane(pts);
     Geometry::Ok(Entity::new(if closed {
         Shape::Polygon {
@@ -424,6 +450,7 @@ pub fn ellipse_of(s: &Shape) -> Option<EllipseGeom> {
             ratio,
             t0,
             t1,
+            ..
         } => Some(ellipse_geom(*c, *major, *ratio, *t0, *t1)),
         _ => None,
     }
@@ -466,22 +493,24 @@ pub(crate) static OPS: &[Op] = &[
             &g,
             pick,
             &boundaries
-        ))
+        )
+        .in_plane(e.shape.plane_z()))
     ),
     op!("breakEllipse", |e: Entity, p1: Vec2, p2: Vec2| ellipse_arg(
         &e
     )
-    .map(|g| break_ellipse(&g, p1, p2))),
+    .map(|g| break_ellipse(&g, p1, p2).in_plane(e.shape.plane_z()))),
     op!(
         "extendEllipse",
         |e: Entity, pick: Vec2, boundaries: Vec<Edge>| ellipse_arg(&e).map(|g| extend_ellipse(
             &g,
             pick,
             &boundaries
-        ))
+        )
+        .in_plane(e.shape.plane_z()))
     ),
     op!("offsetEllipse", |e: Entity, d: f64, through: Vec2| {
-        ellipse_arg(&e).map(|g| offset_ellipse(&g, d, through))
+        ellipse_arg(&e).map(|g| offset_ellipse(&g, d, through).in_plane(e.shape.plane_z()))
     }),
     op!(
         "trimConstruction",

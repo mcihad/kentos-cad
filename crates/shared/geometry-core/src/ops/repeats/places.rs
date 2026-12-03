@@ -347,12 +347,14 @@ mod tests {
                         Shape::Circle {
                             c: v(2., 3.),
                             r: 4.,
+                            z: None,
                         },
                         Shape::Arc {
                             c: v(2., 3.),
                             r: 4.,
                             a0: 0.2,
                             a1: 2.3,
+                            z: None,
                         },
                     ] {
                         let a = transform_shape(&original, &m);

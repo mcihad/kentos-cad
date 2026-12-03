@@ -320,7 +320,7 @@ pub fn point(e: &Entity, place: Place) -> Option<Vec2> {
             Shape::Circle { c, .. } | Shape::Arc { c, .. } | Shape::Ellipse { c, .. },
             Place::Center,
         ) => Some(*c),
-        (Shape::Arc { c, r, a0, a1 }, Place::Start | Place::End) => {
+        (Shape::Arc { c, r, a0, a1, .. }, Place::Start | Place::End) => {
             let g = ArcGeom {
                 c: *c,
                 r: *r,
@@ -340,6 +340,7 @@ pub fn point(e: &Entity, place: Place) -> Option<Vec2> {
                 ratio,
                 t0,
                 t1,
+                ..
             },
             Place::Start | Place::End,
         ) => {
@@ -936,10 +937,10 @@ fn along_point(shape: &Shape, part: usize, ring: usize, index: usize, t: f64) ->
     let whole = part == 0 && ring == 0 && index == 0;
     match shape {
         Shape::Line { a, b, .. } => whole.then(|| a.lerp(*b, t)),
-        Shape::Arc { c, r, a0, a1 } => {
+        Shape::Arc { c, r, a0, a1, .. } => {
             whole.then(|| point_on_circle(*c, *r, a0 + t * sweep(*a0, *a1)))
         }
-        Shape::Circle { c, r } => whole.then(|| point_on_circle(*c, *r, t * TAU)),
+        Shape::Circle { c, r, .. } => whole.then(|| point_on_circle(*c, *r, t * TAU)),
         Shape::Nurbs { .. } => {
             let c = crate::geom::nurbs::of(shape)?;
             let (lo, hi) = c.domain();
@@ -951,6 +952,7 @@ fn along_point(shape: &Shape, part: usize, ring: usize, index: usize, t: f64) ->
             ratio,
             t0,
             t1,
+            ..
         } => whole.then(|| {
             let g = EllipseGeom {
                 c: *c,
@@ -1020,8 +1022,8 @@ fn along_at(e: &Entity, at: Vec2) -> Option<Place> {
     };
     match &e.shape {
         Shape::Line { a, b, .. } => t_on_segment(*a, *b, at).map(whole),
-        Shape::Arc { c, r, a0, a1 } => t_on_arc(*c, *r, *a0, sweep(*a0, *a1), at).map(whole),
-        Shape::Circle { c, r } => t_on_arc(*c, *r, 0.0, TAU, at).map(|t| whole(t % 1.0)),
+        Shape::Arc { c, r, a0, a1, .. } => t_on_arc(*c, *r, *a0, sweep(*a0, *a1), at).map(whole),
+        Shape::Circle { c, r, .. } => t_on_arc(*c, *r, 0.0, TAU, at).map(|t| whole(t % 1.0)),
         Shape::Nurbs { .. } => {
             let c = crate::geom::nurbs::of(&e.shape)?;
             let u = c.closest(at);
@@ -1036,6 +1038,7 @@ fn along_at(e: &Entity, at: Vec2) -> Option<Place> {
             ratio,
             t0,
             t1,
+            ..
         } => {
             let g = EllipseGeom {
                 c: *c,
@@ -1402,6 +1405,7 @@ pub fn range_length(e: &Entity, from: Place, to: Place) -> Option<f64> {
             ratio,
             t0: e0,
             t1: e1,
+            ..
         } => {
             let sw = sweep(*e0, *e1);
             if sw >= TAU {

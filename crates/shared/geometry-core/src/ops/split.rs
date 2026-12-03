@@ -291,16 +291,20 @@ fn same_shape(a: &Shape, b: &Shape) -> bool {
                 && same_rings(holes.as_deref(), h2.as_deref())
                 && same_parts(parts.as_deref(), q2.as_deref())
         }
-        (Shape::Circle { c, r }, Shape::Circle { c: d, r: s }) => same_pt(*c, *d) && same(*r, *s),
+        // In the same plane too (docs/adr/9407 decision 18): at another Z it is another object.
+        (Shape::Circle { c, r, z }, Shape::Circle { c: d, r: s, z: y }) => {
+            same_pt(*c, *d) && same(*r, *s) && z == y
+        }
         (
-            Shape::Arc { c, r, a0, a1 },
+            Shape::Arc { c, r, a0, a1, z },
             Shape::Arc {
                 c: d,
                 r: s,
                 a0: b0,
                 a1: b1,
+                z: y,
             },
-        ) => same_pt(*c, *d) && same(*r, *s) && same(*a0, *b0) && same(*a1, *b1),
+        ) => same_pt(*c, *d) && same(*r, *s) && same(*a0, *b0) && same(*a1, *b1) && z == y,
         (Shape::Spline { pts, closed }, Shape::Spline { pts: q, closed: k }) => {
             closed == k && same_pts(pts, q)
         }
@@ -319,6 +323,7 @@ fn same_shape(a: &Shape, b: &Shape) -> bool {
                 flow,
                 face,
                 path,
+                z,
             },
             Shape::Text {
                 p: q,
@@ -334,9 +339,11 @@ fn same_shape(a: &Shape, b: &Shape) -> bool {
                 flow: fl,
                 face: f,
                 path: pa,
+                z: y,
             },
         ) => {
             same_pt(*p, *q)
+                && z == y
                 && text == t
                 && same(*height, *h)
                 && same(*rotation, *r)
@@ -698,6 +705,7 @@ mod tests {
         let circle = Entity::new(Shape::Circle {
             c: v(0.0, 0.0),
             r: 5.0,
+            z: None,
         });
         // One line through the centre crosses it twice.
         let out = split_at_crossings(&[circle.clone(), line(-10.0, 0.0, 10.0, 0.0)]);

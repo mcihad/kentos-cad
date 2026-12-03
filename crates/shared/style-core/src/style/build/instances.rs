@@ -219,8 +219,8 @@ fn chords(r: f64, px_per_m: f64) -> f64 {
 /// The curve's outline in `n` chords a full turn, as the fine one is made (its start, its sense, closed or open).
 fn coarse(s: &Shape, n: f64) -> Option<Geom> {
     let (pts, closed): (Vec<Vec2>, bool) = match s {
-        Shape::Circle { c, r } => (tessellate_circle(*c, *r, n), true),
-        Shape::Arc { c, r, a0, a1 } => (
+        Shape::Circle { c, r, .. } => (tessellate_circle(*c, *r, n), true),
+        Shape::Arc { c, r, a0, a1, .. } => (
             tessellate_arc(
                 &ArcGeom {
                     c: *c,
@@ -238,6 +238,7 @@ fn coarse(s: &Shape, n: f64) -> Option<Geom> {
             ratio,
             t0,
             t1,
+            ..
         } => (
             tessellate_ellipse(&ellipse_geom(*c, *major, *ratio, *t0, *t1), n),
             is_closed_outline(s),
@@ -451,6 +452,7 @@ mod tests {
         let c = Shape::Circle {
             c: Vec2::new(10.0, 0.0),
             r: 2.0,
+            z: None,
         };
         let Some(Geom::Line(paths)) = coarse(&c, 8.0) else {
             panic!("a line");

@@ -183,6 +183,7 @@ pub(crate) fn pieces_at(pts: &[Vec2], spec: &BeamSpec, scale: f64, level: Level)
                 flow: None,
                 face: Default::default(),
                 path: None,
+                z: None,
             }));
         }
     }

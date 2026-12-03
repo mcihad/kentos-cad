@@ -218,7 +218,7 @@ impl Tool for SelectCircle {
         } else {
             Tone::Accent
         };
-        let outline = Outline::of(&Shape::Circle { c, r }, Some(DASH), 1.5, tone);
+        let outline = Outline::of(&Shape::Circle { c, r, z: None }, Some(DASH), 1.5, tone);
         preview
             .areas
             .extend(outline.strokes.first().map(|ring| Area {

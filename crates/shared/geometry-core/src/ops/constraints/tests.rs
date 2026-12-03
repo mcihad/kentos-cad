@@ -210,6 +210,7 @@ fn a_circle_tangent_to_a_line_and_its_radius() {
         Shape::Circle {
             c: Vec2::new(5.0, 3.0),
             r: 2.0,
+            z: None,
         },
     ];
     let rules = vec![
@@ -233,6 +234,7 @@ fn a_circle_tangent_to_a_line_and_its_radius() {
     let Shape::Circle {
         c: centre,
         r: radius,
+        ..
     } = out.shapes[1]
     else {
         panic!()
@@ -253,6 +255,7 @@ fn an_arc_end_joins_a_line() {
             r: 2.0,
             a0: -1.4,
             a1: 1.0,
+            z: None,
         },
     ];
     let rules = vec![
@@ -323,6 +326,7 @@ fn a_missing_part_breaks_its_constraint_only() {
         Shape::Circle {
             c: Vec2::new(0.0, 0.0),
             r: 1.0,
+            z: None,
         },
     ];
     let rules = vec![

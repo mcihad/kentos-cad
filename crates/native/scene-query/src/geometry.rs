@@ -194,6 +194,7 @@ pub fn core_table(t: &TableEntity) -> Shape {
             })
             .map(Box::new),
         face: Box::new(core_face(&t.face)),
+        z: None,
     }
 }
 
@@ -683,6 +684,7 @@ pub fn core_image(i: &ImageFields) -> Shape {
         file: i.file.clone(),
         clip: i.clip.as_deref().map(points),
         opacity: i.opacity,
+        z: None,
     }
 }
 
@@ -699,6 +701,7 @@ pub fn contract_image(shape: Shape) -> Option<ImageFields> {
             file,
             clip,
             opacity,
+            z: _,
         } => Some(ImageFields {
             p: p(at),
             width,
@@ -909,7 +912,11 @@ pub fn shape(entity: &Entity) -> Shape {
             holes: p.holes.as_ref().map(|hs| hs.iter().map(ring).collect()),
             parts: p.parts.as_ref().map(|ps| ps.iter().map(part).collect()),
         },
-        Entity::Circle(c) => Shape::Circle { c: v(&c.c), r: c.r },
+        Entity::Circle(c) => Shape::Circle {
+            c: v(&c.c),
+            r: c.r,
+            z: None,
+        },
         Entity::Leader(l) => Shape::Leader {
             blocks: (!l.blocks.is_empty()).then(|| {
                 l.blocks
@@ -932,6 +939,7 @@ pub fn shape(entity: &Entity) -> Shape {
             arrow: l.arrow.map(|a| a.name().to_owned()),
             arrow_size: l.arrow_size,
             mask: l.mask.then_some(true),
+            z: None,
         },
         Entity::Table(t) => core_table(t),
         Entity::Image(i) => core_image(&i.image),
@@ -958,6 +966,7 @@ pub fn shape(entity: &Entity) -> Shape {
             r: a.r,
             a0: a.a0,
             a1: a.a1,
+            z: None,
         },
         Entity::Ellipse(e) => Shape::Ellipse {
             c: v(&e.c),
@@ -965,6 +974,7 @@ pub fn shape(entity: &Entity) -> Shape {
             ratio: e.ratio,
             t0: e.t0,
             t1: e.t1,
+            z: None,
         },
         Entity::Spline(s) => Shape::Spline {
             pts: Coords::plane(points(&s.pts)),
@@ -1005,6 +1015,7 @@ pub fn shape(entity: &Entity) -> Shape {
             flow: core_layout(t.paragraph.layout.as_deref()),
             face: core_face(&t.face),
             path: t.path.as_deref().map(core_curve),
+            z: None,
         },
         Entity::Dimension(d) => Shape::Dimension {
             a: v(&d.a),
@@ -1032,6 +1043,7 @@ pub fn shape(entity: &Entity) -> Shape {
                 .boundary
                 .as_deref()
                 .and_then(kentos_formats::blocks::core_boundary),
+            z: None,
         },
         // Its attributes too: what its block's attribute texts show (docs/adr/0144 §7).
         Entity::Insert(i) => Shape::Insert {
@@ -1059,6 +1071,7 @@ pub fn shape(entity: &Entity) -> Shape {
                         .collect(),
                 )
             }),
+            z: None,
         },
     }
 }
@@ -1371,14 +1384,15 @@ pub fn edit_geometry(shape: Shape) -> Option<EntityGeometry> {
                 parts: parts_with_z(parts),
             }
         }
-        Shape::Circle { c, r } => EntityGeometry::Circle { c: p(c), r },
-        Shape::Arc { c, r, a0, a1 } => EntityGeometry::Arc { c: p(c), r, a0, a1 },
+        Shape::Circle { c, r, z: _ } => EntityGeometry::Circle { c: p(c), r },
+        Shape::Arc { c, r, a0, a1, z: _ } => EntityGeometry::Arc { c: p(c), r, a0, a1 },
         Shape::Ellipse {
             c,
             major,
             ratio,
             t0,
             t1,
+            z: _,
         } => EntityGeometry::Ellipse {
             c: p(c),
             major: p(major),
@@ -1434,6 +1448,7 @@ pub fn edit_geometry(shape: Shape) -> Option<EntityGeometry> {
             flow,
             face,
             path,
+            z: _,
         } => EntityGeometry::Text {
             annotative: None,
             layout: contract_layout(flow.as_deref()),
@@ -1495,6 +1510,7 @@ pub fn edit_geometry(shape: Shape) -> Option<EntityGeometry> {
             pattern,
             assoc,
             boundary,
+            z: _,
         } => EntityGeometry::Hatch {
             boundary: boundary
                 .as_deref()
@@ -1519,6 +1535,7 @@ pub fn edit_geometry(shape: Shape) -> Option<EntityGeometry> {
             arrow,
             arrow_size,
             mask,
+            z: _,
         } => EntityGeometry::Leader {
             arms: arms.map(|list| list.into_iter().map(|a| back(a.pts)).collect()),
             annotative: None,
@@ -1568,6 +1585,7 @@ pub fn edit_geometry(shape: Shape) -> Option<EntityGeometry> {
             source,
             breaks: _,
             face,
+            z: _,
         } => EntityGeometry::Table {
             styles: None,
             formulas: None,
@@ -1735,6 +1753,7 @@ mod tests {
             pattern: Box::new(HatchPattern::user("dots", 0.0, 1.0)),
             assoc: None,
             boundary: None,
+            z: None,
         };
         assert_eq!(edit_geometry(odd), None);
     }

@@ -40,6 +40,7 @@ fn elliptical_arc(e: &Shape) -> Option<EllipseGeom> {
         ratio,
         t0,
         t1,
+        ..
     } = *e
     else {
         return None;
@@ -270,6 +271,8 @@ fn lengthened(e: &Entity, at_end: bool, new_length: f64) -> Result<Entity, Why> 
             ratio: g.ratio,
             t0,
             t1,
+            // It grows along its ellipse, in its plane (docs/adr/9407 decision 18).
+            z: s.plane_z(),
         }));
     }
     let Some(path) = path else {
@@ -324,7 +327,7 @@ fn lengthened(e: &Entity, at_end: bool, new_length: f64) -> Result<Entity, Why> 
                 }
             }))
         }
-        Shape::Arc { c, r, a0, a1 } => {
+        Shape::Arc { c, r, a0, a1, z } => {
             let sw = ccw_sweep(*a0, *a1) + delta / r;
             if sw >= TAU - 1e-9 {
                 return Err(Why::Closes);
@@ -335,6 +338,7 @@ fn lengthened(e: &Entity, at_end: bool, new_length: f64) -> Result<Entity, Why> 
                     r: *r,
                     a0: *a0,
                     a1: norm_angle(a0 + sw),
+                    z: *z,
                 }
             } else {
                 Shape::Arc {
@@ -342,6 +346,7 @@ fn lengthened(e: &Entity, at_end: bool, new_length: f64) -> Result<Entity, Why> 
                     r: *r,
                     a0: norm_angle(a1 - sw),
                     a1: *a1,
+                    z: *z,
                 }
             }))
         }

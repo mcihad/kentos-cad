@@ -135,9 +135,11 @@ pub fn with_frame(shape: &Shape, frame: &Frame) -> Shape {
             file,
             clip,
             opacity,
+            z,
             ..
         } => {
             let (width, height, rotation) = frame.size_and_turn();
+            // The frame is in plan: the picture stays in its plane (docs/adr/9407 decision 18).
             Shape::Image {
                 p: frame.p,
                 width,
@@ -148,6 +150,7 @@ pub fn with_frame(shape: &Shape, frame: &Frame) -> Shape {
                 file: file.clone(),
                 clip: clip.clone(),
                 opacity: *opacity,
+                z: *z,
             }
         }
         _ => shape.clone(),

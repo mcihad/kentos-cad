@@ -54,7 +54,7 @@ pub fn paths(s: &Shape) -> Vec<PathOf> {
         };
     match s {
         Shape::Line { a, b, .. } => vec![path(&[*a, *b], &None, false, 1, 0)],
-        Shape::Arc { c, r, a0, a1 } => {
+        Shape::Arc { c, r, a0, a1, .. } => {
             let at = |t: f64| Vec2::new(c.x + r * cos(t), c.y + r * sin(t));
             let bulge = Some(vec![bulge_of_sweep(arc_sweep(*a0, *a1)), 0.0]);
             vec![path(&[at(*a0), at(*a1)], &bulge, false, 1, 0)]

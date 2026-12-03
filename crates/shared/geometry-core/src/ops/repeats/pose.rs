@@ -188,6 +188,7 @@ mod tests {
             flow: None,
             face: Default::default(),
             path: None,
+            z: None,
         }
     }
     #[test]
@@ -230,6 +231,7 @@ mod tests {
             places: None,
             params: None,
             clip: None,
+            z: None,
         };
         let mut b = a.clone();
         if let Shape::Insert {

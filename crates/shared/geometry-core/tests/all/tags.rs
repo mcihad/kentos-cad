@@ -38,7 +38,7 @@ fn tags_draw_as_the_reference_says() {
         }
         match (frames.as_slice(), &c["frame"]) {
             ([], Value::Null) => {}
-            ([Shape::Circle { c: m, r }], want) => {
+            ([Shape::Circle { c: m, r, z: None }], want) => {
                 assert_eq!(want["kind"], "circle", "{name}");
                 close(m.x, &want["c"][0], name);
                 close(m.y, &want["c"][1], name);
@@ -70,6 +70,7 @@ fn tags_draw_as_the_reference_says() {
                         ratio,
                         t0,
                         t1,
+                        z: None,
                     },
                 ],
                 want,

@@ -122,6 +122,7 @@ fn reach_of(target: &Shape, pick: Vec2) -> Reach {
             ratio,
             t0,
             t1,
+            ..
         } => {
             let minor = minor_axis(&ellipse_geom(*c, *major, *ratio, *t0, *t1));
             Reach::Area(circle_box(
@@ -457,6 +458,7 @@ impl Store {
             attrs: None,
             places: None,
             clip: None,
+            z: None,
         };
         let mut out = Vec::new();
         for piece in self.blocks().expand(&insert) {

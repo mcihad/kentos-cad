@@ -533,6 +533,7 @@ pub fn is_closed_outline(e: &Shape) -> bool {
             ratio,
             t0,
             t1,
+            ..
         } => is_full_ellipse(&ellipse_geom(*c, *major, *ratio, *t0, *t1)),
         _ => false,
     }

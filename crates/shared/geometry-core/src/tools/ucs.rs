@@ -171,7 +171,7 @@ pub fn object_frame(shape: &Shape, at: Vec2, current: f64) -> Option<(Vec2, f64)
         Shape::Polyline { .. } | Shape::Polygon { .. } | Shape::Hatch { .. } => {
             edge_frame(shape, at)
         }
-        Shape::Arc { c, r, a0, a1 } => {
+        Shape::Arc { c, r, a0, a1, .. } => {
             let end = |a: f64| Vec2::new(c.x + r * cos(a), c.y + r * sin(a));
             Some((
                 *c,

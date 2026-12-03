@@ -200,6 +200,7 @@ pub fn table_ellipse(east: f64, north: f64, a: f64, b: f64, bearing: f64, unit: 
         // A whole ellipse, as the drawing's Elips writes it.
         t0: 0.0,
         t1: 0.0,
+        z: None,
     }
 }
 

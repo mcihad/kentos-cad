@@ -49,13 +49,14 @@ impl Store {
             let e = &it.shape;
             let area = match e {
                 Shape::Polygon { .. } if inside_polygon(e, p) => entity_area(e),
-                Shape::Circle { c, r } if hypot(p.x - c.x, p.y - c.y) <= *r => Some(PI * r * r),
+                Shape::Circle { c, r, .. } if hypot(p.x - c.x, p.y - c.y) <= *r => Some(PI * r * r),
                 Shape::Ellipse {
                     c,
                     major,
                     ratio,
                     t0,
                     t1,
+                    ..
                 } => {
                     let g = ellipse_geom(*c, *major, *ratio, *t0, *t1);
                     (is_full_ellipse(&g) && inside_ellipse(&g, p)).then(|| ellipse_area(&g))
@@ -355,7 +356,7 @@ fn touches_circle(e: &Shape, c: Vec2, r: f64, font: Font) -> bool {
     }
     match e {
         Shape::Polygon { .. } => inside_polygon(e, c),
-        Shape::Circle { c: o, r: ro } => hypot(c.x - o.x, c.y - o.y) <= *ro,
+        Shape::Circle { c: o, r: ro, .. } => hypot(c.x - o.x, c.y - o.y) <= *ro,
         Shape::Hatch { ring, holes, .. } => {
             point_in_polygon(c, ring) && !holes.iter().flatten().any(|h| point_in_polygon(c, h))
         }

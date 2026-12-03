@@ -36,7 +36,7 @@ pub fn entity_vertices(e: &Shape) -> Vec<Vec2> {
                 .collect(),
             _ => pts.to_vec(),
         },
-        Shape::Circle { c, r } => {
+        Shape::Circle { c, r, .. } => {
             vec![
                 *c,
                 Vec2::new(c.x + r, c.y),
@@ -45,7 +45,7 @@ pub fn entity_vertices(e: &Shape) -> Vec<Vec2> {
                 Vec2::new(c.x, c.y - r),
             ]
         }
-        Shape::Arc { c, r, a0, a1 } => {
+        Shape::Arc { c, r, a0, a1, .. } => {
             let g = ArcGeom {
                 c: *c,
                 r: *r,
@@ -60,6 +60,7 @@ pub fn entity_vertices(e: &Shape) -> Vec<Vec2> {
             ratio,
             t0,
             t1,
+            ..
         } => {
             let g = ellipse_geom(*c, *major, *ratio, *t0, *t1);
             let mut out = vec![*c];
@@ -136,8 +137,8 @@ pub fn entity_outline(e: &Shape, segments: f64) -> Vec<Vec2> {
         Shape::Wall { pts, bulges, wall } => crate::geom::wall::body(pts, bulges.as_deref(), wall)
             .map(|(ring, _)| ring)
             .unwrap_or_else(|_| pts.clone()),
-        Shape::Circle { c, r } => tessellate_circle(*c, *r, segments),
-        Shape::Arc { c, r, a0, a1 } => tessellate_arc(
+        Shape::Circle { c, r, .. } => tessellate_circle(*c, *r, segments),
+        Shape::Arc { c, r, a0, a1, .. } => tessellate_arc(
             &ArcGeom {
                 c: *c,
                 r: *r,
@@ -152,6 +153,7 @@ pub fn entity_outline(e: &Shape, segments: f64) -> Vec<Vec2> {
             ratio,
             t0,
             t1,
+            ..
         } => tessellate_ellipse(
             &ellipse_geom(*c, *major, *ratio, *t0, *t1),
             maximum(64.0, segments * 2.0),

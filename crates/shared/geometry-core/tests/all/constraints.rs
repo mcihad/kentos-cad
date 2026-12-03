@@ -47,12 +47,14 @@ fn shape(v: &Value) -> Shape {
         "circle" => Shape::Circle {
             c: pt(&v[0]),
             r: f(&v[1]),
+            z: None,
         },
         "arc" => Shape::Arc {
             c: pt(&v[0]),
             r: f(&v[1]),
             a0: f(&v[2]),
             a1: f(&v[3]),
+            z: None,
         },
         "polyline" | "polygon" => {
             let pts = Coords::plane(
@@ -91,8 +93,8 @@ fn shape_json(s: &Shape) -> Value {
     match s {
         Shape::Point { p: q, .. } => json!({ "point": p(q) }),
         Shape::Line { a, b, .. } => json!({ "line": [p(a), p(b)] }),
-        Shape::Circle { c, r } => json!({ "circle": [p(c), r] }),
-        Shape::Arc { c, r, a0, a1 } => json!({ "arc": [p(c), r, a0, a1] }),
+        Shape::Circle { c, r, .. } => json!({ "circle": [p(c), r] }),
+        Shape::Arc { c, r, a0, a1, .. } => json!({ "arc": [p(c), r, a0, a1] }),
         Shape::Polygon { pts, .. } => {
             json!({ "polygon": { "pts": pts.iter().map(p).collect::<Vec<_>>() } })
         }

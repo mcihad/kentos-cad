@@ -12,7 +12,7 @@ use crate::vec2::Vec2;
 
 /// An area's pole and its distance from the area's edges; none for an object that is no area or has none.
 pub fn pole(s: &Shape, precision: f64) -> Option<(Vec2, f64)> {
-    if let Shape::Circle { c, r } = s {
+    if let Shape::Circle { c, r, .. } = s {
         return (*r > 0.0).then_some((*c, *r));
     }
     let Class::Areas(areas) = class_of(s) else {

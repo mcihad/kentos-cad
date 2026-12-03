@@ -59,7 +59,7 @@ struct Curve {
 
 fn curve(s: &Shape) -> Option<Curve> {
     match s {
-        Shape::Circle { c, r } => {
+        Shape::Circle { c, r, .. } => {
             let (c, r) = (*c, *r);
             Some(Curve {
                 c,
@@ -70,7 +70,7 @@ fn curve(s: &Shape) -> Option<Curve> {
                 t1: std::f64::consts::TAU,
             })
         }
-        Shape::Arc { c, r, a0, a1 } => {
+        Shape::Arc { c, r, a0, a1, .. } => {
             let (c, r) = (*c, *r);
             let a1 = if a1 < a0 {
                 a1 + std::f64::consts::TAU
@@ -92,6 +92,7 @@ fn curve(s: &Shape) -> Option<Curve> {
             ratio,
             t0,
             t1,
+            ..
         } => {
             let (c, mj, ratio) = (*c, *major, *ratio);
             let a = hypot(mj.x, mj.y);
@@ -338,6 +339,7 @@ fn timing() {
         attrs: None,
         places: None,
         clip: None,
+        z: None,
     };
     for (what, sy) in [("eşit ölçek", None), ("x 1,5 y 0,5", Some(0.5))] {
         let t = std::time::Instant::now();

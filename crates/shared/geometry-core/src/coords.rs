@@ -104,6 +104,15 @@ impl Coords {
         Ok(Coords { xy, z: Z::Level(z) })
     }
 
+    /// The vertices of an object in a level plane (a circle's, an arc's: docs/adr/9407 decision 18): at its `z`, or an
+    /// XY path when it has none. A plane's Z is finite where it is read; one that is not makes no Z either.
+    pub fn level_or_plane(xy: Vec<Vec2>, z: Option<f64>) -> Coords {
+        match z.filter(|z| z.is_finite()) {
+            Some(z) => Coords { xy, z: Z::Level(z) },
+            None => Coords::plane(xy),
+        }
+    }
+
     /// An XYZ path, a Z per vertex.
     pub fn each(xy: Vec<Vec2>, zs: Vec<f64>) -> Result<Coords, CoordsError> {
         if zs.len() != xy.len() {

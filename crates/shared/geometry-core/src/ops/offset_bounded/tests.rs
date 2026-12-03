@@ -102,6 +102,7 @@ fn ellipse_parallel_checks_the_normal_not_an_inflated_ellipse() {
         ratio: e.ratio,
         t0: e.t0,
         t1: e.t1,
+        z: None,
     };
     for (at, direction) in [(v(e.c.x + 20., e.c.y + 20.), 1.), (e.c, -1.)] {
         let out = offset(&s, 0.2, at, 1e-4).unwrap();

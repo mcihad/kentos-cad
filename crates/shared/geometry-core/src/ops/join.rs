@@ -37,16 +37,16 @@ fn chain_of(e: &Shape) -> Option<Chain> {
             pts: Coords::ends(*a, *b, *za, *zb),
             bulges: vec![0.0, 0.0],
         }),
-        Shape::Arc { c, r, a0, a1 } => {
+        Shape::Arc { c, r, a0, a1, z } => {
             let g = ArcGeom {
                 c: *c,
                 r: *r,
                 a0: *a0,
                 a1: *a1,
             };
-            // An arc has no Z in the contract (plan/geometri.md GM-27).
+            // Its ends are in its plane (docs/adr/9407 decision 18).
             Some(Chain {
-                pts: Coords::plane(vec![arc_start(&g), arc_end(&g)]),
+                pts: Coords::level_or_plane(vec![arc_start(&g), arc_end(&g)], *z),
                 bulges: vec![bulge_from_arc(&g), 0.0],
             })
         }
@@ -321,24 +321,25 @@ pub fn simplest(joined: &Shape, members: &[Shape], tol: f64) -> Shape {
             }
         }
     }
-    let arcs: Vec<(Vec2, f64)> = members
+    // Arcs of one circle in one plane (docs/adr/9407 decision 18): arcs at other Zs stay a path, its edges up kept.
+    let arcs: Vec<(Vec2, f64, Option<f64>)> = members
         .iter()
         .filter_map(|m| match m {
-            Shape::Arc { c, r, .. } => Some((*c, *r)),
+            Shape::Arc { c, r, z, .. } => Some((*c, *r, *z)),
             _ => None,
         })
         .collect();
     if arcs.len() == members.len()
-        && let Some(&(c, r)) = arcs.first()
-        && arcs
-            .iter()
-            .all(|(c2, r2)| hypot(c2.x - c.x, c2.y - c.y) <= tol && (r2 - r).abs() <= tol)
+        && let Some(&(c, r, z)) = arcs.first()
+        && arcs.iter().all(|(c2, r2, z2)| {
+            hypot(c2.x - c.x, c2.y - c.y) <= tol && (r2 - r).abs() <= tol && *z2 == z
+        })
     {
         match joined {
             Shape::Polygon { bulges, .. } => {
                 let bs: Vec<f64> = bulges.clone().unwrap_or_default();
                 if bs.iter().all(|b| *b > 0.0) || bs.iter().all(|b| *b < 0.0) {
-                    return Shape::Circle { c, r };
+                    return Shape::Circle { c, r, z };
                 }
             }
             Shape::Polyline {
@@ -358,7 +359,7 @@ pub fn simplest(joined: &Shape, members: &[Shape], tol: f64) -> Shape {
                     } else {
                         (angle(e), angle(s))
                     };
-                    return Shape::Arc { c, r, a0, a1 };
+                    return Shape::Arc { c, r, a0, a1, z };
                 }
             }
             _ => {}

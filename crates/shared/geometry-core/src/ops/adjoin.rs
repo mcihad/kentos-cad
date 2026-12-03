@@ -402,6 +402,7 @@ mod tests {
         let circle = Entity::new(Shape::Circle {
             c: Vec2::new(10.0, 5.0),
             r: 3.0,
+            z: None,
         });
         let n = Neighbours::of_entities(&[line, circle]);
         assert_eq!(n.len(), 1);

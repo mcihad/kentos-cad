@@ -141,7 +141,7 @@ pub fn plain_pieces(base: &EntityBase, o: &OpeningFields, view: View) -> Vec<Ent
                     ma: None,
                     mb: None,
                 }),
-                Shape::Arc { c, r, a0, a1 } => Entity::Arc(ArcEntity {
+                Shape::Arc { c, r, a0, a1, z: _ } => Entity::Arc(ArcEntity {
                     base: b,
                     c: back(c),
                     r,
@@ -166,7 +166,7 @@ pub fn plain_pieces(base: &EntityBase, o: &OpeningFields, view: View) -> Vec<Ent
                     widths: None,
                 }),
                 // A revolving door's drum (docs/adr/0777 §1).
-                Shape::Circle { c, r } => Entity::Circle(CircleEntity {
+                Shape::Circle { c, r, z: _ } => Entity::Circle(CircleEntity {
                     base: b,
                     c: back(c),
                     r,

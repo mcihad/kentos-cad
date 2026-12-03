@@ -24,12 +24,12 @@ fn curve(s: &Shape, origin: Vec2) -> Option<Curve> {
         Shape::Line { a, b, .. } if finite(a) && finite(b) && sub(b, a).len() > EPS => {
             Some(Curve::Line(sub(a, origin), sub(b, origin)))
         }
-        Shape::Arc { c, r, a0, a1 }
+        Shape::Arc { c, r, a0, a1, .. }
             if finite(c) && r.is_finite() && r > EPS && a0.is_finite() && a1.is_finite() =>
         {
             Some(Curve::Round(sub(c, origin), r))
         }
-        Shape::Circle { c, r } if finite(c) && r.is_finite() && r > EPS => {
+        Shape::Circle { c, r, .. } if finite(c) && r.is_finite() && r > EPS => {
             Some(Curve::Round(sub(c, origin), r))
         }
         _ => None,
@@ -131,7 +131,8 @@ fn trimmed(s: &Shape, q: Vec2, pick: Vec2, origin: Vec2) -> Option<Shape> {
             })
         }
         Shape::Circle { .. } => Some(s.clone()),
-        Shape::Arc { c, r, a0, a1 } => {
+        // A trimmed arc stays in its plane (docs/adr/9407 decision 18).
+        Shape::Arc { c, r, a0, a1, z } => {
             let c_local = sub(c, origin);
             let theta = norm_angle(atan2(q.y - c_local.y, q.x - c_local.x));
             let sw = sweep(a0, a1);
@@ -165,6 +166,7 @@ fn trimmed(s: &Shape, q: Vec2, pick: Vec2, origin: Vec2) -> Option<Shape> {
                     r,
                     a0,
                     a1: theta,
+                    z,
                 }
             } else {
                 Shape::Arc {
@@ -172,6 +174,7 @@ fn trimmed(s: &Shape, q: Vec2, pick: Vec2, origin: Vec2) -> Option<Shape> {
                     r,
                     a0: theta,
                     a1,
+                    z,
                 }
             })
         }
@@ -279,11 +282,13 @@ pub fn fillet(
                             {
                                 continue;
                             }
+                            // The fillet's own plane is plan/geometri.md GM-27b's.
                             Some(Shape::Arc {
                                 c: add(center, origin),
                                 r: radius,
                                 a0,
                                 a1,
+                                z: None,
                             })
                         };
                         if next1 == *first && next2 == *second && arc.is_none() {
@@ -319,7 +324,7 @@ mod tests {
         assert!((a - b).abs() < 1e-8, "{a} != {b}");
     }
     fn arc_of(s: Option<Shape>) -> (Vec2, f64, f64, f64) {
-        let Some(Shape::Arc { c, r, a0, a1 }) = s else {
+        let Some(Shape::Arc { c, r, a0, a1, .. }) = s else {
             panic!("analytic arc");
         };
         (c, r, a0, a1)
@@ -340,6 +345,7 @@ mod tests {
             r: 2.,
             a0: PI,
             a1: 0.,
+            z: None,
         };
         let made = fillet(&line, p(0., 0.), &arc, p(2., 3.), 1.).unwrap();
         let (c, r, a0, a1) = arc_of(made.arc);
@@ -369,10 +375,12 @@ mod tests {
         let a = Shape::Circle {
             c: p(-3., 0.),
             r: 4.,
+            z: None,
         };
         let b = Shape::Circle {
             c: p(3., 0.),
             r: 4.,
+            z: None,
         };
         for sign in [-1., 1.] {
             let made = fillet(&a, p(-1., sign * 3.5), &b, p(1., sign * 3.5), 1.).unwrap();
@@ -398,12 +406,14 @@ mod tests {
                 r: 4.,
                 a0: 0.,
                 a1: PI,
+                z: None,
             };
             let b = Shape::Arc {
                 c: add(p(3., 0.), shift),
                 r: 4.,
                 a0: 0.,
                 a1: PI,
+                z: None,
             };
             let made = fillet(&a, add(p(-1., 3.5), shift), &b, add(p(1., 3.5), shift), 1.).unwrap();
             let (c, _, _, _) = arc_of(made.arc);
@@ -418,10 +428,12 @@ mod tests {
         let a = Shape::Circle {
             c: p(0., 0.),
             r: 2.,
+            z: None,
         };
         let b = Shape::Circle {
             c: p(20., 0.),
             r: 2.,
+            z: None,
         };
         assert!(fillet(&a, p(2., 0.), &b, p(18., 0.), 1.).is_err());
         assert!(fillet(&a, p(2., 0.), &a, p(-2., 0.), 1.).is_err());
@@ -433,6 +445,7 @@ mod tests {
             r: 4.,
             a0: PI,
             a1: PI + 0.01,
+            z: None,
         };
         assert!(fillet(&a, p(2., 0.), &short, p(-1., 0.), 0.1).is_err());
     }
@@ -449,6 +462,7 @@ mod tests {
             r: 2.,
             a0: PI,
             a1: 0.,
+            z: None,
         };
         let exact = fillet(&line, p(-3., 0.), &arc, p(2., 3.), 1.).unwrap();
         for pick in [p(2.049, 3.007), p(1.99, 3.02), p(2.01, 2.99)] {
@@ -471,6 +485,7 @@ mod tests {
         let circle = Shape::Circle {
             c: p(4., 1.),
             r: 2.,
+            z: None,
         };
         let zero = fillet(&line, p(-5., 0.), &circle, p(2., 1.), 0.).unwrap();
         assert!(zero.arc.is_none());
@@ -497,7 +512,8 @@ mod tests {
                 p(0., 0.),
                 &Shape::Circle {
                     c: p(0., 0.),
-                    r: f64::INFINITY
+                    r: f64::INFINITY,
+                    z: None
                 },
                 p(1., 0.),
                 1.

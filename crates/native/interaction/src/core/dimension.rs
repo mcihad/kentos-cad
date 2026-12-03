@@ -173,6 +173,7 @@ fn arc_strokes(arc: &Edge, between: Option<(Vec2, Vec2)>, width: f32, tone: Tone
             r,
             a0: angle(ends.a),
             a1: angle(ends.b),
+            z: None,
         },
         None,
         width,
@@ -1286,7 +1287,9 @@ impl Tool for Dimension {
             );
         }
         if let Some((c, r)) = self.circle {
-            strokes.extend(Outline::of(&Shape::Circle { c, r }, None, 2.0, Tone::Snap).strokes);
+            strokes.extend(
+                Outline::of(&Shape::Circle { c, r, z: None }, None, 2.0, Tone::Snap).strokes,
+            );
         }
         // Daireden: the arm to the point clicked on the circle, and to the cursor until the second point is given.
         if let Some((c, p1)) = self.angle_circle

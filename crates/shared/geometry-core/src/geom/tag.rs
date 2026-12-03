@@ -307,6 +307,7 @@ pub fn pieces(at: Vec2, spec: &Spec, scale: f64) -> Vec<Piece> {
         Frame::Circle => out.push(piece(Shape::Circle {
             c: at,
             r: radius(spec, scale),
+            z: None,
         })),
         Frame::None => {}
         Frame::Ellipse => {
@@ -322,6 +323,7 @@ pub fn pieces(at: Vec2, spec: &Spec, scale: f64) -> Vec<Piece> {
                 ratio,
                 t0: 0.0,
                 t1: std::f64::consts::TAU,
+                z: None,
             }));
         }
         _ => {
@@ -355,6 +357,7 @@ pub fn pieces(at: Vec2, spec: &Spec, scale: f64) -> Vec<Piece> {
             flow: None,
             face: Default::default(),
             path: None,
+            z: None,
         }));
     }
     if spec.leader

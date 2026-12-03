@@ -385,7 +385,7 @@ pub fn moved_parts(before: &Shape, after: &Shape) -> Option<Vec<Element>> {
 /// The canonical stored circle of a circular constraint part, for picking and drawing-sense inference.
 pub fn circle_of(shape: &Shape, element: &Element) -> Option<(crate::vec2::Vec2, f64)> {
     match (shape, element) {
-        (Shape::Circle { c, r } | Shape::Arc { c, r, .. }, Element::Circle) => Some((*c, *r)),
+        (Shape::Circle { c, r, .. } | Shape::Arc { c, r, .. }, Element::Circle) => Some((*c, *r)),
         (_, Element::ArcEdge { part, ring, index }) => {
             crate::ops::subref::arc_edge_of(shape, *part as usize, *ring as usize, *index as usize)
                 .map(|a| (a.c, a.r))

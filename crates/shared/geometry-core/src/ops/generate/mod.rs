@@ -93,7 +93,11 @@ pub fn bound_shape(b: &Bound) -> Shape {
         Bound::Hull { ring, .. } | Bound::Box { ring, .. } | Bound::Rotated { ring, .. } => {
             area(ring.clone(), Vec::new())
         }
-        Bound::Circle { c, r } => Shape::Circle { c: *c, r: *r },
+        Bound::Circle { c, r } => Shape::Circle {
+            c: *c,
+            r: *r,
+            z: None,
+        },
     }
 }
 

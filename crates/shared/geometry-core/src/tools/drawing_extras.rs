@@ -48,8 +48,8 @@ impl Round {
     /// A circle's or an arc's; none for any other shape or a radius not above zero.
     pub fn of(shape: &Shape) -> Option<Round> {
         let round = match *shape {
-            Shape::Circle { c, r } => Round { c, r, span: None },
-            Shape::Arc { c, r, a0, a1 } => Round {
+            Shape::Circle { c, r, .. } => Round { c, r, span: None },
+            Shape::Arc { c, r, a0, a1, .. } => Round {
                 c,
                 r,
                 span: Some((a0, sweep(a0, a1))),

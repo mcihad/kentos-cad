@@ -35,7 +35,7 @@ fn viewmarks_draw_as_the_reference_says() {
                     let dashdot = p.stroke.line_type.as_deref() == Some("dashdot");
                     assert_eq!(dashdot, w["dashdot"] == true, "{at}: noktalı kesikli");
                 }
-                (Shape::Circle { c: m, r }, "circle") => {
+                (Shape::Circle { c: m, r, z: None }, "circle") => {
                     close(m.x, &w["c"][0], &at);
                     close(m.y, &w["c"][1], &at);
                     close(*r, &w["r"], &at);

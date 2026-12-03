@@ -255,6 +255,7 @@ pub fn centers(
                 Shape::Circle {
                     c: placed.absolute(mean),
                     r: input.k * sd,
+                    z: None,
                 }
             }
             CenterKind::Ellipse => {
@@ -272,6 +273,7 @@ pub fn centers(
                     ratio: e.b / e.a,
                     t0: 0.0,
                     t1: TAU,
+                    z: None,
                 }
             }
         };

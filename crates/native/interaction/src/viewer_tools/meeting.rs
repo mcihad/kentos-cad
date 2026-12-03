@@ -634,7 +634,16 @@ impl IntersectPoint {
             let Some((v, dash)) = value else { continue };
             match self.method {
                 Method::Distances => {
-                    let circle = Outline::of(&Shape::Circle { c: p, r: v }, dash, 1.0, Tone::Snap);
+                    let circle = Outline::of(
+                        &Shape::Circle {
+                            c: p,
+                            r: v,
+                            z: None,
+                        },
+                        dash,
+                        1.0,
+                        Tone::Snap,
+                    );
                     out.strokes.extend(circle.strokes);
                     if let (Some(h), true) = (hover, live) {
                         out.strokes

@@ -171,6 +171,7 @@ pub fn write(cad: &CadShape, item: &Item, height: f64, base: &Value) -> Option<(
         Geometry::Circle { center, radius } => vec![Shape::Circle {
             c: v(*center),
             r: *radius,
+            z: None,
         }],
         Geometry::Arc {
             center,
@@ -184,6 +185,7 @@ pub fn write(cad: &CadShape, item: &Item, height: f64, base: &Value) -> Option<(
                 r: *radius,
                 a0,
                 a1,
+                z: None,
             }]
         }
         Geometry::Ellipse {
@@ -200,6 +202,7 @@ pub fn write(cad: &CadShape, item: &Item, height: f64, base: &Value) -> Option<(
                 ratio: *ratio,
                 t0,
                 t1,
+                z: None,
             }]
         }
         Geometry::Bezier { points, closed } => {
@@ -263,6 +266,7 @@ pub fn write(cad: &CadShape, item: &Item, height: f64, base: &Value) -> Option<(
                                 r: arc.r,
                                 a0,
                                 a1,
+                                z: None,
                             });
                         } else {
                             shapes.push(Shape::Line {

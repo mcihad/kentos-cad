@@ -227,7 +227,7 @@ söylenir. Sözleşmedeki `zs` açıklaması bunu söyler; komut kataloğu ve Py
 
 ## Sonradan verilen kararlar
 
-Sahip soruları bana bıraktı (2 Aralık 2026): “Sen karar ver ve devam et bitene kadar da durma”. 1–3 o gün, 4–17
+Sahip soruları bana bıraktı (2 Aralık 2026): “Sen karar ver ve devam et bitene kadar da durma”. 1–3 o gün, 4–18
 uygulamada (3 Aralık 2026) verildi.
 
 1. **Koordinatın üçüncü ekseni “Z”dir.** Bu kural koordinatı gösteren ve alan her yerde geçerlidir: Koordinat oku,
@@ -653,6 +653,45 @@ uygulamada (3 Aralık 2026) verildi.
       | CBS, Harita, Yol (CAD), Mimari | var | kart dört modülde aynıdır; soran araç ya da pencere hangi modülde açıksa orada biter |
       | MCP, Python, eklenti, yapay zekâ ajanı | yok | kanal soruyu `mixedDimensions`'la kendisi yeniden çağırır; bitecek araç ya da pencere yoktur |
       | Bağlı çizgilerin kuralı | hepsi | çekirdeğin işlemidir (`follow_point`): nokta düzenleyici ve `cad.survey.adjust` her kanalda aynı yazar |
+18. **Daire, yay, elips, yazı, tarama, blok yerleştirme, kılavuz, tablo ve resim kendi düzleminin Z'sini taşır:
+    çekirdek** (GM-27'nin ilk dilimi, §2).
+    - **Gösterim.** Dokuz tür `z: Option<f64>` taşır (`kentos-geometry-core`, `Shape`): nesnenin yattığı yatay düzlemin
+      Z'si. Yoksa nesne XY'dir. Z nesnenindir, noktasının değil. Merkez, yerleştirme noktası, köşeler ve sınır aynı
+      düzlemdedir. Z noktaya yazılsaydı kılavuzun ve taramanın her noktası aynı Z'yi ayrı ayrı taşırdı, değerler
+      birbirinden ayrılabilirdi. Düzlemin Z'sini `Shape::plane_z` verir. Çekirdeğin JSON'u `z`'yi okur ve yazar. Önceden
+      tanımadığı bir alandı, nesnenin öbür alanları arasında olduğu gibi taşınırdı.
+    - **Dönüşümler düzlem Z'sini korur.** Taşı, döndür, aynala, ölçekle, Vektör oturtma, tutamaç ve Esnet için
+      geçerlidir. Ölçek Z'yi ölçeklemez (karar 3).
+    - **Kesilen parça kaynağın düzlemindedir.** Kır, Buda, Uzat, Uzat-kısalt, Ötele ve Patlat'ın parçaları ile köşe
+      yuvarlamanın budadığı yay kaynağın Z'sini alır (`Shape::put_in_plane`, `Cut::in_plane`, `Geometry::in_plane`):
+      - düzlem türü (yay, elips, yazı, tarama) Z'yi kendi `z`'si yapar;
+      - çizgi, nokta, spline ve Z'siz yol onu her köşesinde alır;
+      - Z'si olan parça kendi Z'sini korur.
+    - **Birleştir yayları yalnız aynı düzlemdeyse birleştirir.** Aynı düzlemdeki yaylar tek yay ya da daire olur. Ayrı
+      Z'lerdeki yaylar yol olarak kalır: eşlenen iki ucun ikisi de Z'sini korur, aralarında düşey bir kenar olur (§3).
+    - **Çizimi temizle'nin tekrarı aynı düzlemi de ister** (çekirdeğin `cleanupFindings`'i, `ops::split`). Başka Z'deki
+      daire, yay ya da yazı tekrar sayılmaz, silinmez.
+    - **Bu okuyucular bilerek düzlemde karşılaştırır.** Tekrar tanıma (`ops::repeats`, CAD-ADV-07) ve Veri karşılaştır
+      (`ops::compare`) düzlemdeki deseni arar. Noktanın ve çizginin Z'sine de bugün bakmazlar.
+    - **Bunlar Z'siz yazar.** Mimari'nin sembol geometrisi (duvar, kapı, pencere, merdiven, çatı, kiriş, mahal, etiket,
+      görünüş işareti) Z'sini türetir (§2). Çekirdeğin paketi (`store::pack`) düzlem işlerinindir. Ölçünün ve
+      köşe yuvarlamanın yeni yayının parçaları GM-27'nin ikinci kısmına kalır.
+    - **Bu dilimde sözleşme değişmez.** Köprüler (sahne sorgusu, biçimlerin bloğu, sunucunun CAD izdüşümü) sözleşmeden
+      çekirdeğe `z: None` yazar. Çekirdekten sözleşmeye düzlem Z'sini bırakırlar, çünkü sözleşmede bugün bu alan
+      yoktur ve hiçbir nesne Z'siyle gelmez. Sonraki dilim üçünü birlikte getirir: sözleşmeyi, `.kcad`'ın `kentos.xyz`
+      uzantısını ve köprüleri.
+    - **Sınamalar** (`tests/all/plane_z.rs`). Hepsi TM koordinatında, Z 1043,25 ile koşar:
+      - dokuz türün JSON'u;
+      - dört dönüşüm;
+      - Kır, Buda, Ötele ve Patlat'ın parçaları;
+      - Birleştir'in yayları;
+      - tekrar.
+    - **Modüller ve kanallar.**
+
+      | | Var / yok | Gerekçe |
+      |---|---|---|
+      | CBS, Harita, Yol (CAD), Mimari | var | çekirdeğin işlemleridir, dört modülde aynıdır. Mimari'nin yapı öğeleri Z'yi türetir; düzlem Z'si çizim nesnelerinindir |
+      | MCP, Python, eklenti, yapay zekâ ajanı | var | aynı komutlar çekirdeği çağırır, kanal kendi hesabını yazmaz. Düzlem Z'si tele sözleşmeyle girer (sonraki dilim) |
 
 ## Doğrulama
 

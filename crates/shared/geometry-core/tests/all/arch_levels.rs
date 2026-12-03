@@ -274,6 +274,7 @@ fn furniture_is_its_outline_beyond_1_150() {
     let mut table = vec![piece(Shape::Circle {
         c: Vec2::new(0.0, 0.0),
         r: 0.6,
+        z: None,
     })];
     for (x, y) in [(-1.0, -0.2), (0.6, -0.2), (-0.2, -1.0), (-0.2, 0.6)] {
         table.push(piece(rect(x, y, x + 0.4, y + 0.4)));

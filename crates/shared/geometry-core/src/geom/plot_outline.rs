@@ -93,8 +93,8 @@ pub fn bulges(
 /// None: straight or an architectural object, whose established drawing record is used.
 pub fn outline(shape: &Shape, tol: f64) -> Result<Option<(Vec<Vec2>, bool)>, String> {
     let result = match shape {
-        Shape::Circle { c, r } => (conic(*c, Vec2::new(*r, 0.), 1., 0., TAU, true, tol)?, true),
-        Shape::Arc { c, r, a0, a1 } => {
+        Shape::Circle { c, r, .. } => (conic(*c, Vec2::new(*r, 0.), 1., 0., TAU, true, tol)?, true),
+        Shape::Arc { c, r, a0, a1, .. } => {
             let sweep = crate::geom::arc::sweep(*a0, *a1);
             (
                 conic(*c, Vec2::new(*r, 0.), 1., *a0, sweep, false, tol)?,
@@ -107,6 +107,7 @@ pub fn outline(shape: &Shape, tol: f64) -> Result<Option<(Vec<Vec2>, bool)>, Str
             ratio,
             t0,
             t1,
+            ..
         } => {
             let g = crate::entity::ellipse_geom(*c, *major, *ratio, *t0, *t1);
             let full = crate::geom::ellipse::is_full_ellipse(&g);

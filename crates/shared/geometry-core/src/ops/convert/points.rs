@@ -50,7 +50,7 @@ fn first_vertex(s: &Shape) -> Option<Vec2> {
         Shape::Point { p, .. } => Some(*p),
         Shape::Line { a, .. } => Some(*a),
         Shape::Polyline { pts, .. } | Shape::Polygon { pts, .. } => pts.first().copied(),
-        Shape::Circle { c, r } => Some(Vec2::new(c.x + r, c.y)),
+        Shape::Circle { c, r, .. } => Some(Vec2::new(c.x + r, c.y)),
         Shape::Arc { c, r, a0, .. } => Some(Vec2::new(c.x + r * cos(*a0), c.y + r * sin(*a0))),
         _ => None,
     }
@@ -402,6 +402,7 @@ mod tests {
             r: 1.0,
             a0: 0.0,
             a1: std::f64::consts::PI,
+            z: None,
         };
         let c = centroid(&arc).expect("a centroid");
         assert!(c.x.abs() < 1e-15 && (c.y - 2.0 / std::f64::consts::PI).abs() < 1e-15);

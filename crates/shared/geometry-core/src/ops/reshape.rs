@@ -738,6 +738,7 @@ mod tests {
         let circle = Entity::new(Shape::Circle {
             c: v(0.0, 0.0),
             r: 1.0,
+            z: None,
         });
         assert!(all_corners(&circle, &CornerOp::Radius(1.0)).is_none());
     }
@@ -779,6 +780,7 @@ mod tests {
             r: 1.0,
             a0: 0.0,
             a1: 1.0,
+            z: None,
         });
         assert!(reverse(&arc).is_none(), "arcs always run counter-clockwise");
         let square = polygon(&[(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)]);

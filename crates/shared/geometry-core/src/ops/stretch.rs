@@ -188,6 +188,7 @@ pub fn stretch_entity(e: &Entity, r: &Bounds, dx: f64, dy: f64) -> Option<Entity
             y_scale,
             rotation,
             mirror,
+            z,
             attrs,
             places,
             clip,
@@ -199,6 +200,8 @@ pub fn stretch_entity(e: &Entity, r: &Bounds, dx: f64, dy: f64) -> Option<Entity
             y_scale: *y_scale,
             rotation: *rotation,
             mirror: *mirror,
+            // Esnet moves in plan: a plane's Z stays (docs/adr/9407 §3).
+            z: *z,
             attrs: attrs.clone(),
             places: places.clone(),
             clip: clip.clone(),
@@ -275,6 +278,7 @@ pub fn stretch_entity(e: &Entity, r: &Bounds, dx: f64, dy: f64) -> Option<Entity
             arrow,
             arrow_size,
             mask,
+            z,
         } => (any(pts) || arms.iter().flatten().any(|a| any(&a.pts))).then(|| Shape::Leader {
             arms: arms.as_ref().map(|list| {
                 list.iter()
@@ -291,6 +295,7 @@ pub fn stretch_entity(e: &Entity, r: &Bounds, dx: f64, dy: f64) -> Option<Entity
             arrow: arrow.clone(),
             arrow_size: *arrow_size,
             mask: *mask,
+            z: *z,
         })?,
         Shape::Polygon {
             pts,
@@ -336,6 +341,7 @@ pub fn stretch_entity(e: &Entity, r: &Bounds, dx: f64, dy: f64) -> Option<Entity
             pattern,
             assoc,
             boundary,
+            z,
         } => {
             if !any(ring) && !holes.iter().flatten().any(|h| any(h)) {
                 return None;
@@ -355,6 +361,7 @@ pub fn stretch_entity(e: &Entity, r: &Bounds, dx: f64, dy: f64) -> Option<Entity
                 }),
                 pattern: pattern.clone(),
                 assoc: assoc.clone(),
+                z: *z,
             }
         }
         Shape::Dimension {
@@ -390,9 +397,10 @@ pub fn stretch_entity(e: &Entity, r: &Bounds, dx: f64, dy: f64) -> Option<Entity
                 look: look.clone(),
             })?
         }
-        Shape::Circle { c, r: radius } => inside(*c, r).then(|| Shape::Circle {
+        Shape::Circle { c, r: radius, z } => inside(*c, r).then(|| Shape::Circle {
             c: mv(*c),
             r: *radius,
+            z: *z,
         })?,
         Shape::Ellipse {
             c,
@@ -400,12 +408,14 @@ pub fn stretch_entity(e: &Entity, r: &Bounds, dx: f64, dy: f64) -> Option<Entity
             ratio,
             t0,
             t1,
+            z,
         } => inside(*c, r).then(|| Shape::Ellipse {
             c: mv(*c),
             major: *major,
             ratio: *ratio,
             t0: *t0,
             t1: *t1,
+            z: *z,
         })?,
         Shape::Xline { p, dir } => inside(*p, r).then(|| Shape::Xline {
             p: mv(*p),
@@ -420,6 +430,7 @@ pub fn stretch_entity(e: &Entity, r: &Bounds, dx: f64, dy: f64) -> Option<Entity
             r: radius,
             a0,
             a1,
+            z,
         } => {
             let g = ArcGeom {
                 c: *c,
@@ -450,6 +461,7 @@ pub fn stretch_entity(e: &Entity, r: &Bounds, dx: f64, dy: f64) -> Option<Entity
                 r: g2.r,
                 a0: g2.a0,
                 a1: g2.a1,
+                z: *z,
             }));
         }
     };

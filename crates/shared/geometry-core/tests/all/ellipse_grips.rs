@@ -22,6 +22,7 @@ fn axis_grips_keep_seam_points_across_rotation_swaps_and_world_origins() {
                     ratio: 0.5,
                     t0: 0.6,
                     t1: 0.6 + span,
+                    z: None,
                 });
                 for index in 1..=4 {
                     // Below, at, and above the other radius; both signs of each axis.
@@ -40,6 +41,7 @@ fn axis_grips_keep_seam_points_across_rotation_swaps_and_world_origins() {
                             ratio,
                             t0,
                             t1,
+                            ..
                         } = moved.shape
                         else {
                             panic!()
@@ -79,6 +81,7 @@ fn reaiming_major_axis_keeps_its_seam_and_zero_axis_is_refused() {
         ratio: 0.5,
         t0: 0.6,
         t1: 0.6,
+        z: None,
     });
     for (index, target) in [(1, Vec2::new(5., 4.)), (3, Vec2::new(5., -8.))] {
         let result = move_grip(&old, index, target).unwrap();
@@ -88,6 +91,7 @@ fn reaiming_major_axis_keeps_its_seam_and_zero_axis_is_refused() {
             ratio,
             t0,
             t1,
+            ..
         } = result.shape
         else {
             panic!()

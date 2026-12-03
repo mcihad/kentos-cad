@@ -1104,6 +1104,7 @@ impl Store {
                                 pattern: Box::new(pattern),
                                 assoc: None,
                                 boundary: None,
+                                z: None,
                             },
                             None,
                         ));
@@ -1880,6 +1881,7 @@ fn space_fill(a: &crate::geom::arrangement::Area) -> Shape {
                 })
                 .collect()
         }),
+        z: None,
     }
 }
 

@@ -264,7 +264,7 @@ impl Areas {
                         rings((&p.pts, p.bulges.as_deref()), p.holes.as_ref(), &mut buf);
                     }
                 }
-                Shape::Circle { c, r } => match similar {
+                Shape::Circle { c, r, .. } => match similar {
                     Some((_, side)) => circle_pieces(cell(*c), r / side, None, &mut buf),
                     None => {
                         let first = Vec2::new(c.x + r, c.y);
@@ -633,6 +633,7 @@ mod tests {
             &[Shape::Circle {
                 c: Vec2::new(10.5, 10.5),
                 r: 5.0,
+                z: None,
             }],
         );
         let r = rows(&a, 21);

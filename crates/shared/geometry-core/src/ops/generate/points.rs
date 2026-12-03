@@ -96,7 +96,7 @@ pub fn outline_points(s: &Shape) -> Vec<Vec2> {
                 }
             }
         }
-        Shape::Circle { c, r } => {
+        Shape::Circle { c, r, .. } => {
             out.extend(arc_points(*c, *r, 0.0, TAU, CURVE_TOL));
             extremes(*c, *r, 0.0, TAU, &mut out);
         }

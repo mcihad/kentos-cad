@@ -84,8 +84,8 @@ pub enum Error {
 pub fn supported(shape: &Shape) -> bool {
     match shape {
         Shape::Line { a, b, .. } => finite(*a) && finite(*b) && dist(*a, *b) > 0.0,
-        Shape::Circle { c, r } => finite(*c) && r.is_finite() && *r > 0.0,
-        Shape::Arc { c, r, a0, a1 } => {
+        Shape::Circle { c, r, .. } => finite(*c) && r.is_finite() && *r > 0.0,
+        Shape::Arc { c, r, a0, a1, .. } => {
             finite(*c) && r.is_finite() && *r > 0.0 && a0.is_finite() && a1.is_finite()
         }
         Shape::Polyline { .. } => path::supported(shape),
@@ -151,16 +151,17 @@ fn equal_with(
             (dist(*a, *c) <= tolerance && dist(*b, *d) <= tolerance)
                 || (dist(*a, *d) <= tolerance && dist(*b, *c) <= tolerance)
         }
-        (Shape::Circle { c, r }, Shape::Circle { c: d, r: s }) => {
+        (Shape::Circle { c, r, .. }, Shape::Circle { c: d, r: s, .. }) => {
             dist(*c, *d) <= tolerance && (r - s).abs() <= tolerance
         }
         (
-            Shape::Arc { c, r, a0, a1 },
+            Shape::Arc { c, r, a0, a1, .. },
             Shape::Arc {
                 c: d,
                 r: s,
                 a0: b0,
                 a1: b1,
+                ..
             },
         ) => {
             let (sa, sb) = (sweep(*a0, *a1), sweep(*b0, *b1));
@@ -198,7 +199,7 @@ fn anchor(scene: &[Shape], source: &[usize]) -> (usize, Vec2, Vec2, bool) {
         }
     }
     let i = source[0];
-    let Shape::Circle { c, r } = scene[i] else {
+    let Shape::Circle { c, r, .. } = scene[i] else {
         unreachable!()
     };
     for &j in source {
@@ -220,10 +221,10 @@ fn pairs(scene: &[Shape], source: &Shape, target: usize, circle_pair: bool) -> V
         }
         (Shape::Polyline { .. }, Shape::Polyline { .. }) => path::pairs(&scene[target]),
         (Shape::Line { .. }, Shape::Line { a, b, .. }) => vec![(*a, *b), (*b, *a)],
-        (Shape::Arc { .. }, Shape::Arc { c, r, a0, a1 }) => {
+        (Shape::Arc { .. }, Shape::Arc { c, r, a0, a1, .. }) => {
             vec![(*c, on(*c, *r, *a0)), (*c, on(*c, *r, *a1))]
         }
-        (Shape::Circle { .. }, Shape::Circle { c, r }) if !circle_pair => {
+        (Shape::Circle { .. }, Shape::Circle { c, r, .. }) if !circle_pair => {
             vec![(*c, Vec2::new(c.x + r, c.y))]
         }
         // The caller checks cancellation/budget for each pair. No pair is accepted without the complete collection.
@@ -515,12 +516,14 @@ mod tests {
             Shape::Circle {
                 c: Vec2::new(0.6, 0.3),
                 r: 0.13,
+                z: None,
             },
             Shape::Arc {
                 c: Vec2::new(1.0, 0.5),
                 r: 0.2,
                 a0: 0.2,
                 a1: 1.7,
+                z: None,
             },
         ]
     }
@@ -637,10 +640,12 @@ mod tests {
             Shape::Circle {
                 c: Vec2::new(0.0, 0.0),
                 r: 0.4,
+                z: None,
             },
             Shape::Circle {
                 c: Vec2::new(2.0, 1.0),
                 r: 0.2,
+                z: None,
             },
         ];
         let mut scene = source.clone();
@@ -702,7 +707,8 @@ mod tests {
         let mut scene = vec![
             Shape::Circle {
                 c: Vec2::new(0.0, 0.0),
-                r: 0.4
+                r: 0.4,
+                z: None
             };
             10_000
         ];
@@ -710,6 +716,7 @@ mod tests {
         scene[0] = Shape::Circle {
             c: Vec2::new(0.0, 0.0),
             r: 0.5,
+            z: None,
         };
         let found = find(&scene, &[1], Options::default(), |_, j| j != 2, || false).unwrap();
         assert_eq!(found.matches.len(), 1000);

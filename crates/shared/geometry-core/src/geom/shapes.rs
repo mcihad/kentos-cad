@@ -438,6 +438,7 @@ mod method_tests {
         let circle = Shape::Circle {
             c: Vec2::new(0.0, 0.0),
             r: 5.0,
+            z: None,
         };
         assert!(cloud_around(&circle, 2.0, 64.0).is_some_and(|c| c.pts.len() >= 8));
         let line = Shape::Line {

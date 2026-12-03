@@ -446,6 +446,7 @@ fn area_and_perimeter(s: &Shape) -> Option<(f64, f64)> {
             ratio,
             t0,
             t1,
+            ..
         } => is_full_ellipse(&ellipse_geom(*c, *major, *ratio, *t0, *t1)),
         _ => false,
     };

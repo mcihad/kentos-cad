@@ -17,6 +17,7 @@ fn leader(pts: &[(f64, f64)], rotation: f64) -> Shape {
         arrow: Some("open".into()),
         arrow_size: None,
         mask: Some(true),
+        z: None,
     }
 }
 
@@ -205,6 +206,7 @@ fn it_explodes_into_a_polyline_its_arrowhead_and_its_note() {
         arrow: None,
         arrow_size: None,
         mask: Some(true),
+        z: None,
     };
     let Cut::Pieces(pieces) = explode_entity(&filled, "", Font::DEFAULT) else {
         panic!("a leader explodes");
@@ -239,6 +241,7 @@ fn it_explodes_into_a_polyline_its_arrowhead_and_its_note() {
         arrow: Some("open".into()),
         arrow_size: None,
         mask: None,
+        z: None,
     };
     let Cut::Pieces(pieces) = explode_entity(&open, "", Font::DEFAULT) else {
         panic!("a leader explodes");

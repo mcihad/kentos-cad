@@ -232,7 +232,8 @@ pub fn offset_entity(e: &Shape, distance: f64, through: Vec2) -> Geometry {
                 Geometry::Error("Öteleme sonucu geçerli bir şekil oluşmadı.".into())
             }
         }
-        Shape::Circle { c, r } | Shape::Arc { c, r, .. } => {
+        // The parallel of a circle or an arc lies in its plane (docs/adr/9407 decision 18).
+        Shape::Circle { c, r, z } | Shape::Arc { c, r, z, .. } => {
             let outside = hypot(through.x - c.x, through.y - c.y) > *r;
             let r = r + if outside { distance } else { -distance };
             if r <= 1e-9 {
@@ -246,14 +247,15 @@ pub fn offset_entity(e: &Shape, distance: f64, through: Vec2) -> Geometry {
                     r,
                     a0: *a0,
                     a1: *a1,
+                    z: *z,
                 },
-                _ => Shape::Circle { c: *c, r },
+                _ => Shape::Circle { c: *c, r, z: *z },
             }))
         }
         Shape::Leader { .. } => Geometry::Error(leader_refused("ötelenemez")),
         _ => {
             if let Some(g) = ellipse_of(e) {
-                return offset_ellipse(&g, distance, through);
+                return offset_ellipse(&g, distance, through).in_plane(e.plane_z());
             }
             if let Some(c) = construction_of(e) {
                 return offset_construction(&c, distance, through);

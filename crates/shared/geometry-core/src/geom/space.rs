@@ -390,6 +390,7 @@ fn text(p: Vec2, s: String, height: f64) -> Shape {
         flow: None,
         face: Default::default(),
         path: None,
+        z: None,
     }
 }
 

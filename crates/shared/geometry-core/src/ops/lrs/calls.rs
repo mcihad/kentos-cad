@@ -148,7 +148,7 @@ fn line_points(s: &Shape) -> Option<Vec<Vec2>> {
             .copied()
             .chain(parts.iter().flatten().flat_map(|p| p.pts.iter().copied()))
             .collect(),
-        Shape::Arc { c, r, a0, a1 } => {
+        Shape::Arc { c, r, a0, a1, .. } => {
             let sweep = if a1 >= a0 {
                 a1 - a0
             } else {

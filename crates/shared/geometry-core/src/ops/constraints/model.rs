@@ -183,12 +183,12 @@ impl Model {
                         push(&mut m, v.y, VarKind::North);
                     }
                 }
-                Shape::Circle { c, r } => {
+                Shape::Circle { c, r, .. } => {
                     push(&mut m, c.x, VarKind::East);
                     push(&mut m, c.y, VarKind::North);
                     push(&mut m, *r, VarKind::Length);
                 }
-                Shape::Arc { c, r, a0, a1 } => {
+                Shape::Arc { c, r, a0, a1, .. } => {
                     push(&mut m, c.x, VarKind::East);
                     push(&mut m, c.y, VarKind::North);
                     push(&mut m, *r, VarKind::Length);
@@ -201,6 +201,7 @@ impl Model {
                     ratio,
                     t0,
                     t1,
+                    ..
                 } => {
                     let a = hypot(major.x, major.y);
                     push(&mut m, c.x, VarKind::East);
@@ -525,11 +526,11 @@ pub(super) fn write_back(shape: &mut Shape, slot: &Slot, x: &[f64]) {
             *fit_tolerance = None;
             *tangents = None;
         }
-        Shape::Circle { c, r } => {
+        Shape::Circle { c, r, .. } => {
             *c = Vec2::new(x[s], x[s + 1]);
             *r = x[s + 2];
         }
-        Shape::Arc { c, r, a0, a1 } => {
+        Shape::Arc { c, r, a0, a1, .. } => {
             *c = Vec2::new(x[s], x[s + 1]);
             *r = x[s + 2];
             *a0 = x[s + 3];
@@ -541,6 +542,7 @@ pub(super) fn write_back(shape: &mut Shape, slot: &Slot, x: &[f64]) {
             ratio,
             t0,
             t1,
+            ..
         } => {
             let a = hypot(major.x, major.y);
             let angle = atan2(major.y, major.x);

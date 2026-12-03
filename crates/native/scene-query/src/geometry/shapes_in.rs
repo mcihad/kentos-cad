@@ -82,7 +82,7 @@ pub fn with_shape(entity: &Entity, shape: Shape) -> Option<Entity> {
             let was = e.parts.take();
             e.parts = parts_back(Some(parts), was.as_deref());
         }
-        (Entity::Circle(e), Shape::Circle { c, r }) => {
+        (Entity::Circle(e), Shape::Circle { c, r, .. }) => {
             e.c = p(c);
             e.r = r;
         }
@@ -102,7 +102,7 @@ pub fn with_shape(entity: &Entity, shape: Shape) -> Option<Entity> {
             e.rotation = rotation;
             e.mirror = mirror.unwrap_or(false);
         }
-        (Entity::Arc(e), Shape::Arc { c, r, a0, a1 }) => {
+        (Entity::Arc(e), Shape::Arc { c, r, a0, a1, .. }) => {
             e.c = p(c);
             e.r = r;
             e.a0 = a0;
@@ -116,6 +116,7 @@ pub fn with_shape(entity: &Entity, shape: Shape) -> Option<Entity> {
                 ratio,
                 t0,
                 t1,
+                ..
             },
         ) => {
             e.c = p(c);
@@ -173,6 +174,7 @@ pub fn with_shape(entity: &Entity, shape: Shape) -> Option<Entity> {
                 flow,
                 face: _,
                 path,
+                ..
             },
         ) => {
             // The face is the object's own (docs/adr/0183): the core carries it through unchanged.
@@ -231,6 +233,7 @@ pub fn with_shape(entity: &Entity, shape: Shape) -> Option<Entity> {
                 pattern,
                 assoc,
                 boundary,
+                ..
             },
         ) => {
             // The core carries the pattern's type through; it turns, scales and reflects
@@ -258,6 +261,7 @@ pub fn with_shape(entity: &Entity, shape: Shape) -> Option<Entity> {
                 arrow: _,
                 arrow_size: _,
                 mask,
+                ..
             },
         ) => {
             // The arrowhead is the object's own: the core carries its name and size through unchanged.
@@ -297,6 +301,7 @@ pub fn with_shape(entity: &Entity, shape: Shape) -> Option<Entity> {
                 source: _,
                 breaks,
                 face: _,
+                z: _,
             },
         ) => {
             // Its face and source are the object's own: the core carries them through unchanged; its parts' sizes

@@ -188,6 +188,7 @@ fn block_box(
         y_scale: None,
         rotation: 0.0,
         mirror: None,
+        z: None,
         attrs: None,
         places: None,
         clip: None,

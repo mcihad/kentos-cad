@@ -1117,14 +1117,17 @@ pub(crate) fn finite_shape(s: &Shape) -> bool {
                     .flatten()
                     .all(|q| ring_ok(&q.pts, &q.bulges, &q.holes))
         }
-        Shape::Circle { c, r } => pt(c) && r.is_finite(),
-        Shape::Arc { c, r, a0, a1 } => pt(c) && r.is_finite() && a0.is_finite() && a1.is_finite(),
+        Shape::Circle { c, r, .. } => pt(c) && r.is_finite(),
+        Shape::Arc { c, r, a0, a1, .. } => {
+            pt(c) && r.is_finite() && a0.is_finite() && a1.is_finite()
+        }
         Shape::Ellipse {
             c,
             major,
             ratio,
             t0,
             t1,
+            ..
         } => pt(c) && pt(major) && ratio.is_finite() && t0.is_finite() && t1.is_finite(),
         Shape::Xline { p, dir } | Shape::Ray { p, dir } => pt(p) && pt(dir),
         Shape::Spline { pts: p, .. } => pts(p),

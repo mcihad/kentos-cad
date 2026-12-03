@@ -40,7 +40,7 @@ pub fn trim_entity(target: &Entity, pick: Vec2, boundaries: &[Edge]) -> Cut {
         _ => {}
     }
     if let Some(g) = ellipse_of(s) {
-        return trim_ellipse(&g, pick, boundaries);
+        return trim_ellipse(&g, pick, boundaries).in_plane(s.plane_z());
     }
     if let Some(c) = construction_of(s) {
         return trim_construction(&c, pick, boundaries);
@@ -219,7 +219,7 @@ pub fn extend_entity(target: &Entity, pick: Vec2, boundaries: &[Edge]) -> Geomet
         return Geometry::Error(CLOSED_HAS_NO_END.into());
     }
     if let Some(g) = ellipse_of(s) {
-        return extend_ellipse(&g, pick, boundaries);
+        return extend_ellipse(&g, pick, boundaries).in_plane(s.plane_z());
     }
     match s {
         Shape::Line { .. } | Shape::Polyline { .. } => {
@@ -311,7 +311,7 @@ pub fn extend_entity(target: &Entity, pick: Vec2, boundaries: &[Edge]) -> Geomet
                 widths: None,
             }))
         }
-        Shape::Arc { c, r, a0, a1 } => {
+        Shape::Arc { c, r, a0, a1, z } => {
             let to_start = hypot(pick.x - (c.x + cos(*a0) * r), pick.y - (c.y + sin(*a0) * r));
             let to_end = hypot(pick.x - (c.x + cos(*a1) * r), pick.y - (c.y + sin(*a1) * r));
             let at_end = to_end <= to_start;
@@ -331,6 +331,8 @@ pub fn extend_entity(target: &Entity, pick: Vec2, boundaries: &[Edge]) -> Geomet
                 r: *r,
                 a0: if at_end { *a0 } else { norm_angle(a0 - best) },
                 a1: if at_end { norm_angle(a1 + best) } else { *a1 },
+                // It grows along its circle, in its plane (docs/adr/9407 decision 18).
+                z: *z,
             }))
         }
         _ => Geometry::Error(
@@ -547,6 +549,7 @@ mod tests {
         let circle = Shape::Circle {
             c: Vec2::new(0.0, 0.0),
             r: 5.0,
+            z: None,
         };
         let top = window_point(&circle, &w(-1.0, 4.0, 1.0, 6.0)).expect("the top");
         assert!(top.y > 4.0 && top.x.abs() <= 1.0, "{top:?}");

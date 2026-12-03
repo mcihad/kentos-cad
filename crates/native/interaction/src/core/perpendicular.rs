@@ -254,8 +254,12 @@ impl Perpendicular {
     fn reference_preview(&self, preview: &mut Preview) {
         match self.reference {
             Some(Reference::Arc { c, r }) => {
-                let circle =
-                    Outline::of(&Shape::Circle { c, r }, Some([4.0, 4.0]), 1.0, Tone::Snap);
+                let circle = Outline::of(
+                    &Shape::Circle { c, r, z: None },
+                    Some([4.0, 4.0]),
+                    1.0,
+                    Tone::Snap,
+                );
                 preview.strokes.extend(circle.strokes);
             }
             Some(Reference::Seg { a, b }) => {

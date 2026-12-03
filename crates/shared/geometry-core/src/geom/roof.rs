@@ -720,6 +720,7 @@ fn text(p: Vec2, words: String, height: f64, rotation: f64, align: TextAlign) ->
         flow: None,
         face: Default::default(),
         path: None,
+        z: None,
     }
 }
 
@@ -1101,7 +1102,11 @@ fn part_pieces(pts: &[Vec2], spec: &RoofSpec, h: f64) -> Vec<Piece> {
         // 14.5.3 x: "Yağmur iniş boruları gerçek boyutlarında çizilir ve ölçüleri yazılır").
         if part.kind == PartKind::Downpipe {
             let r = part.width / 2.0;
-            out.push(piece(Shape::Circle { c: part.at, r }));
+            out.push(piece(Shape::Circle {
+                c: part.at,
+                r,
+                z: None,
+            }));
             out.push(piece(text(
                 Vec2::new(part.at.x + r + h * 0.5, part.at.y),
                 format!("Ø{}", kentos_num::round_half_away(part.width * 1000.0)),
@@ -1194,7 +1199,7 @@ mod tests {
         };
         let p = pieces_at(&rect(12.0, 9.0), &s, 100.0, Level::Whole);
         assert!(
-            p.iter().any(|q| matches!(&q.shape, Shape::Circle { c, r }
+            p.iter().any(|q| matches!(&q.shape, Shape::Circle { c, r, ..  }
                 if (c.x - 6.0).abs() < 1e-12 && (c.y + 0.075).abs() < 1e-12 && (r - 0.05).abs() < 1e-12)),
             "its circle"
         );

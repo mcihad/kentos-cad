@@ -2,7 +2,8 @@
 //! (layer ids, texts), read straight into shapes. A JSON array of 80 000 parcels is 26 MB and builds a tree of millions
 //! of small values before a single object is read. Every number is a float64, so ids and coordinates arrive bit for
 //! bit (−0 and NaN included). A line's ends and a path's vertices cross without their Zs: what the pack reads of them
-//! is in plan (a point's `z` crosses).
+//! is in plan (a point's `z` crosses). So do the objects in a level plane, without their plane's Z (docs/adr/9407
+//! decision 18).
 //!
 //! Per object: `id, layer, label, kind`, then the kind's fields:
 //!
@@ -301,6 +302,7 @@ impl Reader<'_> {
                     // Moved attributes are the typed hosts' (docs/adr/0317 §1): the pack has none.
                     places: None,
                     clip: None,
+                    z: None,
                 }
             }
             13 | 16 => {
@@ -337,12 +339,14 @@ impl Reader<'_> {
             4 => Shape::Circle {
                 c: self.pt()?,
                 r: self.num()?,
+                z: None,
             },
             5 => Shape::Arc {
                 c: self.pt()?,
                 r: self.num()?,
                 a0: self.num()?,
                 a1: self.num()?,
+                z: None,
             },
             6 => Shape::Ellipse {
                 c: self.pt()?,
@@ -350,6 +354,7 @@ impl Reader<'_> {
                 ratio: self.num()?,
                 t0: self.num()?,
                 t1: self.num()?,
+                z: None,
             },
             7 => Shape::Xline {
                 p: self.pt()?,
@@ -485,6 +490,7 @@ impl Reader<'_> {
                         oblique: (!oblique.is_nan()).then_some(oblique),
                     },
                     path,
+                    z: None,
                 }
             }
             11 => {
@@ -669,6 +675,7 @@ impl Reader<'_> {
                         tile,
                     }),
                     assoc: assoc.map(Box::new),
+                    z: None,
                 }
             }
             15 | 24 => {
@@ -702,6 +709,7 @@ impl Reader<'_> {
                     arrow,
                     arrow_size: (!size.is_nan()).then_some(size),
                     mask,
+                    z: None,
                 }
             }
             // docs/adr/0204: the affine, the size, bands and samples, the source, the system, the
@@ -861,6 +869,7 @@ impl Reader<'_> {
                     file,
                     clip,
                     opacity: (!opacity.is_nan()).then_some(opacity),
+                    z: None,
                 }
             }
             // docs/adr/0184: the corner, turn and height; the rows' heights and the columns'
@@ -964,6 +973,7 @@ impl Reader<'_> {
                         italic,
                         oblique: (!oblique.is_nan()).then_some(oblique),
                     }),
+                    z: None,
                 }
             }
             _ => {
@@ -1148,14 +1158,15 @@ impl Packer {
                 self.put(&[kind]);
                 self.path(pts, bulges.as_deref(), holes.as_deref());
             }
-            Shape::Circle { c, r } => self.put(&[4.0, c.x, c.y, *r]),
-            Shape::Arc { c, r, a0, a1 } => self.put(&[5.0, c.x, c.y, *r, *a0, *a1]),
+            Shape::Circle { c, r, .. } => self.put(&[4.0, c.x, c.y, *r]),
+            Shape::Arc { c, r, a0, a1, .. } => self.put(&[5.0, c.x, c.y, *r, *a0, *a1]),
             Shape::Ellipse {
                 c,
                 major,
                 ratio,
                 t0,
                 t1,
+                ..
             } => self.put(&[6.0, c.x, c.y, major.x, major.y, *ratio, *t0, *t1]),
             Shape::Xline { p, dir } | Shape::Ray { p, dir } => {
                 let ray = matches!(shape, Shape::Ray { .. });
@@ -1207,6 +1218,7 @@ impl Packer {
                 runs,
                 face,
                 path,
+                ..
             } => {
                 let t = self.string(text);
                 let a = align.map_or(-1.0, |a| {
@@ -1397,6 +1409,7 @@ impl Packer {
                 attrs,
                 places: _,
                 clip: _,
+                z: _,
             } => {
                 let b = self.string(block);
                 let mirrored = flag(mirror.unwrap_or(false));
@@ -1435,6 +1448,7 @@ impl Packer {
                 arrow,
                 arrow_size,
                 mask,
+                ..
             } => {
                 let list = arms.as_deref().unwrap_or_default();
                 let held = blocks.as_ref().map_or(0, Vec::len);
@@ -1593,6 +1607,7 @@ impl Packer {
                 file,
                 clip,
                 opacity,
+                ..
             } => {
                 let a = self.maybe_string(asset.as_deref());
                 let f = self.maybe_string(file.as_deref());
@@ -1630,6 +1645,7 @@ impl Packer {
                 styles,
                 breaks,
                 face,
+                ..
             } => {
                 let styled = styles.as_ref().filter(|s| !s.is_empty());
                 let kind = match (breaks, styled) {

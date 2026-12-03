@@ -366,6 +366,7 @@ fn a_circle_bounds_itself() {
     let c = Shape::Circle {
         c: Vec2::new(487_100.0, 4_420_050.0),
         r: 12.5,
+        z: None,
     };
     let pts = outline_points(&c);
     let Some(Bound::Box { width, height, .. }) = bound(&pts, Kind::Box) else {
@@ -430,6 +431,7 @@ fn a_pole_is_inside_and_a_circles_is_its_centre() {
     let c = Shape::Circle {
         c: Vec2::new(3.0, 4.0),
         r: 2.0,
+        z: None,
     };
     assert_eq!(super::pole::pole(&c, 0.1), Some((Vec2::new(3.0, 4.0), 2.0)));
 }

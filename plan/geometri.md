@@ -1239,10 +1239,31 @@ Aşama A'nın GM-01 ve GM-02'sinden sonra başlar (`Vec3`, `hypot3`).
     - Üreteçlerin kilitli ortamı (`.run/fixtures-py`) bu makinede kurulamadı: kilit GDAL 3.13.3 ister, sistemde
       3.12.2 var. Denetim aynı sürümlerle, yalnız GDAL'ı 3.12.2 olan bir ortamda koştu. Son basamakta ayrılan çıktılar
       (başka sayısal kitaplık) yazılmadı; kilitli ortamda bir kez daha `make fixtures-check` gerekir.
-- [ ] **GM-27 — `.kcad`: `kentos.xyz` uzantısı.**
+- [~] **GM-27 — `.kcad`: `kentos.xyz` uzantısı.**
   - Uzantı öbür türlerin düzlem Z'sini ve spline/NURBS Z'sini taşır.
   - Belirtimin §3.6.1 tablosuna girer. Rust ve Python okuyucuları onu okur; geçerli ve bozuk örnekleri vardır.
   - Şema numarası değişmez (`kcad_frozen.py`). Eski `null`'lu `zs` `Gaps` olarak açılır, kaydedince bayt bayt korunur.
+  - [x] **Çekirdek** (3 Aralık 2026; ADR 9407 karar 18).
+    - Daire, yay, elips, yazı, tarama, blok yerleştirme, kılavuz, tablo ve resim `z: Option<f64>` taşır.
+    - Çekirdeğin JSON'u `z`'yi okur ve yazar. Dönüşümler onu korur.
+    - Kesilen parçalar düzlemde kalır. Birleştir yalnız bir düzlemin yaylarını birleştirir. Çizimi temizle başka
+      Z'deki nesneyi tekrar saymaz.
+    - Sınama `tests/all/plane_z.rs`.
+  - Kalan, birlikte:
+    - sözleşmenin dokuz türü;
+    - spline ve NURBS noktalarının Z'si (`{x, y, z?}`);
+    - `.kcad`'ın uzantısı, belirtimi, Python okuyucusu ve örnekleri;
+    - köprüler (sahne sorgusu, biçimlerin bloğu, sunucunun CAD izdüşümü, çizim motoru);
+    - düzenlemenin Z kuralı (`arch/elevation.rs`, `resolved.rs`): düzlem Z'si ve eğrinin Z'leri yazılır ya da
+      `elevation_lost`;
+    - üretilenler (SDK, katalog, OpenAPI, portal türleri, MCP şemaları).
+  - İkinci kısım (GM-27b):
+    - alan işlemlerinin çevresi (`ops/areas.rs`);
+    - köşe yuvarlamanın yeni yayının düzlemi;
+    - bloğun açılması (yerleştirmenin Z'si) ve eşit olmayan ölçekli blok;
+    - spline ve NURBS'ün Ötele'si ve öbür işlemleri;
+    - bu türlerde Kot ver;
+    - ölçünün patlatılması.
 - [x] **GM-28 — Eksik kot.**
   - Çizim denetimi “eksik kot” bulgusu verir. Z'ye dayanan iş `missing_z` ile reddeder: üçgen model, eşyükselti, hacim,
     3B uzunluk, eğim, XYZ dışa aktarım.

@@ -111,6 +111,7 @@ fn kind_of(s: Shape) -> Option<Kind> {
             ratio,
             t0,
             t1,
+            ..
         } if is_full_ellipse(&ellipse_geom(c, major, ratio, t0, t1)) => {
             Some(Kind::Area(Box::new(s)))
         }

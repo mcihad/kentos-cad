@@ -89,7 +89,7 @@ fn arch_elements_draw_as_the_reference_says() {
                 let circles: Vec<_> = arch::pieces(&shape, scale)
                     .into_iter()
                     .filter_map(|p| match p.shape {
-                        Shape::Circle { c, r } => Some((c, r)),
+                        Shape::Circle { c, r, .. } => Some((c, r)),
                         _ => None,
                     })
                     .collect();
@@ -298,7 +298,7 @@ fn curved_stair(
     }
     // Its centre post (docs/adr/0724 §3): the last piece, a circle at its arc's centre.
     if let Some(w) = e["post"].as_array() {
-        let Some(Shape::Circle { c, r }) = pieces.last().map(|p| &p.shape) else {
+        let Some(Shape::Circle { c, r, .. }) = pieces.last().map(|p| &p.shape) else {
             panic!("{name}: merkez direği çember olmalı");
         };
         close(c.x, w[0].as_f64().unwrap(), name);

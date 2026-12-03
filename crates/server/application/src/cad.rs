@@ -625,6 +625,7 @@ fn core_image(x: &kentos_contracts::ImageEntity) -> kentos_geometry_core::entity
         file: i.file.clone(),
         clip: i.clip.as_ref().map(|c| c.iter().map(core).collect()),
         opacity: i.opacity,
+        z: None,
     }
 }
 

@@ -941,6 +941,7 @@ mod tests {
         let circle = Shape::Circle {
             c: Vec2::new(0.0, 0.0),
             r: 1.0,
+            z: None,
         };
         let maps = path_array_transforms(&circle, 4.0, None, false).expect("maps");
         assert_eq!(maps.len(), 3);
@@ -1011,6 +1012,7 @@ mod tests {
         let circle = Shape::Circle {
             c: Vec2::new(487020.0, 4420010.0),
             r: 2.5,
+            z: None,
         };
         assert_eq!(
             shapes_middle(&[line.clone(), circle], Font::DEFAULT),
@@ -1030,6 +1032,7 @@ mod tests {
             runs: None,
             face: Default::default(),
             path: None,
+            z: None,
         };
         let wide = shapes_middle(std::slice::from_ref(&text), Font::from_id("courier-prime"));
         let narrow = shapes_middle(std::slice::from_ref(&text), Font::DEFAULT);

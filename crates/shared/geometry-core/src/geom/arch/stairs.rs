@@ -710,6 +710,7 @@ pub(super) fn arrow(walk: &Walk, from: f64, to: f64, scale: f64) -> Vec<Shape> {
             Shape::Circle {
                 c: walk.point(from).0,
                 r: DOT_MM * scale / 1000.0,
+                z: None,
             },
         ];
     }
@@ -735,6 +736,7 @@ pub(super) fn arrow(walk: &Walk, from: f64, to: f64, scale: f64) -> Vec<Shape> {
         Shape::Circle {
             c: walk.point(from).0,
             r,
+            z: None,
         },
     ]
 }
@@ -744,7 +746,11 @@ pub(super) fn post_piece(walk: &Walk, spec: &StairSpec, out: &mut Vec<Piece>) {
     if let (Some(d), Some(a)) = (spec.post, walk.arc)
         && d > 0.0
     {
-        out.push(piece(Shape::Circle { c: a.c, r: d / 2.0 }));
+        out.push(piece(Shape::Circle {
+            c: a.c,
+            r: d / 2.0,
+            z: None,
+        }));
     }
 }
 

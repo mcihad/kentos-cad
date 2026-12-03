@@ -255,7 +255,12 @@ impl Sector {
             ),
             None => (dist(c, hover), hover),
         };
-        let circle = Outline::of(&Shape::Circle { c, r }, Some([5.0, 3.0]), 1.0, Tone::Snap);
+        let circle = Outline::of(
+            &Shape::Circle { c, r, z: None },
+            Some([5.0, 3.0]),
+            1.0,
+            Tone::Snap,
+        );
         Preview {
             strokes: circle
                 .strokes

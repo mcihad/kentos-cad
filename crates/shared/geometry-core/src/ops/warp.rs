@@ -505,13 +505,16 @@ pub fn warp_shape(shape: &Shape, zs: &[Vec<Option<f64>>], warp: &Warp) -> Result
                 kept: false,
             }
         }
-        Shape::Circle { c, r } => curve(warp, *c, Vec2::new(*r, 0.0), Vec2::new(0.0, *r), None)?,
-        Shape::Arc { c, r, a0, a1 } => curve(
+        Shape::Circle { c, r, z } => {
+            curve(warp, *c, Vec2::new(*r, 0.0), Vec2::new(0.0, *r), None, *z)?
+        }
+        Shape::Arc { c, r, a0, a1, z } => curve(
             warp,
             *c,
             Vec2::new(*r, 0.0),
             Vec2::new(0.0, *r),
             Some((*a0, *a0 + sweep(*a0, *a1))),
+            *z,
         )?,
         Shape::Ellipse {
             c,
@@ -519,11 +522,12 @@ pub fn warp_shape(shape: &Shape, zs: &[Vec<Option<f64>>], warp: &Warp) -> Result
             ratio,
             t0,
             t1,
+            z,
         } => {
             let n = Vec2::new(-major.y * ratio, major.x * ratio);
             let sw = sweep(*t0, *t1);
             let span = (sw < TAU - 1e-12).then_some((*t0, *t0 + sw));
-            curve(warp, *c, *major, n, span)?
+            curve(warp, *c, *major, n, span, *z)?
         }
         // Every other kind is `common`'s.
         _ => Warped {
@@ -582,7 +586,8 @@ fn paths_mut(shape: &mut Shape) -> Vec<&mut Coords> {
 
 /// A shape under `warp` with its own Zs (docs/adr/9407 §3): the warp is in plan, each vertex keeps its Z, a line's
 /// ends theirs, a vertex an arc becomes takes the arc's by angle; a path stays in its dimension (XY, at its level, a Z
-/// per vertex). A spline's and a NURBS curve's Zs are not carried yet (plan/geometri.md GM-27).
+/// per vertex). An object in a level plane stays in it, a curve that becomes vertices at its Z (decision 18). A
+/// spline's and a NURBS curve's Zs are not carried yet (plan/geometri.md GM-27).
 pub fn warp_in_space(shape: &Shape, warp: &Warp) -> Result<Warped, Beyond> {
     let own: Vec<Vec<Option<f64>>> = match shape {
         Shape::Line { za, zb, .. } => vec![vec![*za, *zb]],
@@ -716,6 +721,7 @@ fn common<M: Map + ?Sized>(
             flow,
             face,
             path,
+            z,
         } => {
             let (height, rotation, width) =
                 text_rule(&m.jac(*p)?, *h0, *rotation_was, *width_factor);
@@ -750,6 +756,7 @@ fn common<M: Map + ?Sized>(
                 flow: flow.as_ref().map(|f| Box::new(f.scaled(height / h0))),
                 face: face.clone(),
                 path,
+                z: *z,
             })
         }
         Shape::Leader {
@@ -762,6 +769,7 @@ fn common<M: Map + ?Sized>(
             arrow,
             arrow_size,
             mask,
+            z,
         } => {
             let last = *pts.last().unwrap_or(&Vec2::new(0.0, 0.0));
             let (height, rotation, _) = text_rule(&m.jac(last)?, *height, *rotation, None);
@@ -794,6 +802,7 @@ fn common<M: Map + ?Sized>(
                 arrow: arrow.clone(),
                 arrow_size: *arrow_size,
                 mask: *mask,
+                z: *z,
             })
         }
         Shape::Insert { p, .. } => {
@@ -887,6 +896,7 @@ fn common<M: Map + ?Sized>(
             pattern,
             assoc,
             boundary,
+            z,
         } => {
             let n = ring.len().max(1) as f64;
             let mean = Vec2::new(
@@ -941,6 +951,7 @@ fn common<M: Map + ?Sized>(
                     })),
                     None => None,
                 },
+                z: *z,
             })
         }
         _ => return Ok(None),
@@ -961,14 +972,15 @@ fn nearest_similarity(j: &Jacobian) -> Affine {
 }
 
 /// A circle, an arc or an ellipse (c + M·cos t + N·sin t; `span` the arc's
-/// parameters, none for a full curve): under an affine warp the exact
-/// ellipse of its image, under a projective one straight vertices.
+/// parameters, none for a full curve) in the plane at `z`: under an affine warp the exact
+/// ellipse of its image, under a projective one straight vertices, each at `z` (docs/adr/9407 decision 18).
 fn curve(
     warp: &Warp,
     c: Vec2,
     m: Vec2,
     n: Vec2,
     span: Option<(f64, f64)>,
+    z: Option<f64>,
 ) -> Result<Warped, Beyond> {
     let point = |t: f64| {
         Vec2::new(
@@ -991,7 +1003,7 @@ fn curve(
         }
         return Ok(Warped {
             shape: Shape::Polyline {
-                pts: Coords::plane(pts),
+                pts: Coords::level_or_plane(pts, z),
                 bulges: None,
                 holes: None,
                 parts: None,
@@ -1022,6 +1034,7 @@ fn curve(
             ratio: image.ratio,
             t0,
             t1,
+            z,
         },
         zs: Vec::new(),
         curves: false,
@@ -1224,14 +1237,14 @@ fn bend_of(shape: &Shape, sheet: &Sheet) -> f64 {
             }
             worst
         }
-        Shape::Circle { c, r } => curve_bend(
+        Shape::Circle { c, r, .. } => curve_bend(
             *c,
             Vec2::new(*r, 0.0),
             Vec2::new(0.0, *r),
             (0.0, TAU),
             sheet,
         ),
-        Shape::Arc { c, r, a0, a1 } => curve_bend(
+        Shape::Arc { c, r, a0, a1, .. } => curve_bend(
             *c,
             Vec2::new(*r, 0.0),
             Vec2::new(0.0, *r),
@@ -1244,6 +1257,7 @@ fn bend_of(shape: &Shape, sheet: &Sheet) -> f64 {
             ratio,
             t0,
             t1,
+            ..
         } => curve_bend(
             *c,
             *major,
@@ -1487,6 +1501,7 @@ mod tests {
             &Shape::Circle {
                 c: Vec2::new(110.0, 200.0),
                 r: 2.0,
+                z: None,
             },
             &[],
             &warp,
@@ -1496,7 +1511,8 @@ mod tests {
             w.shape,
             Shape::Circle {
                 c: Vec2::new(487_000.0, 4_420_010.0),
-                r: 2.0
+                r: 2.0,
+                z: None
             }
         );
     }

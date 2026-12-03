@@ -253,6 +253,7 @@ fn layout(pts: &[Vec2], height: f64, m: &Memory, note: bool) -> Option<LeaderLay
         arrow: m.leader_arrow.map(|a| a.name().to_owned()),
         arrow_size: m.leader_arrow_size,
         mask: None,
+        z: None,
     })
 }
 

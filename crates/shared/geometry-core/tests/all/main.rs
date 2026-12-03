@@ -61,6 +61,7 @@ mod offset_notes;
 mod overlay_cases;
 mod pin_match;
 mod plan_road;
+mod plane_z;
 mod point_calc;
 mod point_editor;
 mod point_in_rings;

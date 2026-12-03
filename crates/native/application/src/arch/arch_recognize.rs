@@ -274,7 +274,7 @@ fn read_shape(s: &Shape, role: Role, source: usize, lines: &mut read::Lines) -> 
                 edges(pts, bulges.as_deref(), true, role, source, lines);
             }
         }
-        Shape::Arc { c, r, a0, a1 } => lines.arcs.push(read::Arc {
+        Shape::Arc { c, r, a0, a1, .. } => lines.arcs.push(read::Arc {
             c: *c,
             r: *r,
             a0: *a0,
@@ -283,7 +283,7 @@ fn read_shape(s: &Shape, role: Role, source: usize, lines: &mut read::Lines) -> 
             source,
         }),
         // A round column: its outline as sixteen sides.
-        Shape::Circle { c, r } if role == Role::Column => {
+        Shape::Circle { c, r, .. } if role == Role::Column => {
             let pts = (0..16)
                 .map(|k| {
                     let t = f64::from(k) * PI / 8.0;
@@ -345,7 +345,7 @@ fn clean(x: f64) -> f64 {
 fn outline_of(s: &Shape) -> Option<Result<(V, f64), Vec<V>>> {
     let straight = |b: &Option<Vec<f64>>| b.as_ref().is_none_or(|b| b.iter().all(|x| *x == 0.0));
     match s {
-        Shape::Circle { c, r } => Some(Ok((*c, *r))),
+        Shape::Circle { c, r, .. } => Some(Ok((*c, *r))),
         Shape::Polyline {
             pts,
             bulges,

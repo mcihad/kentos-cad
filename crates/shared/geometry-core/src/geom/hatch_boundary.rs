@@ -296,6 +296,8 @@ pub fn whole_curve(l: &HatchLoop) -> Option<Shape> {
                 ratio: *ratio,
                 t0: lo,
                 t1: hi,
+                // A boundary's loop is the hatch's, in its plane: drawn and picked in plan.
+                z: None,
             })
         }
         HatchCurve::Nurbs {
@@ -377,6 +379,7 @@ fn source_of(shape: &Shape) -> Option<Source> {
             ratio,
             t0,
             t1,
+            ..
         } => {
             let g = EllipseGeom {
                 c: *c,
@@ -893,6 +896,7 @@ mod tests {
             ratio: 0.5,
             t0: 0.0,
             t1: TAU,
+            z: None,
         }
     }
 

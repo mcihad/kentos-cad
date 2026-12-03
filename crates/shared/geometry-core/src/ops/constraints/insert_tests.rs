@@ -16,6 +16,7 @@ fn insert(p: Vec2, mirror: bool, rotation: f64) -> Shape {
         places: None,
         params: None,
         clip: None,
+        z: None,
     }
 }
 fn point(p: Vec2) -> Shape {

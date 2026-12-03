@@ -111,6 +111,9 @@ impl Attribute {
             runs: None,
             face: Default::default(),
             path: None,
+            // In the definition's coordinates, as its pieces are: the block's place gives none (plan/geometri.md
+            // GM-27b).
+            z: None,
         }
     }
 }
@@ -1183,6 +1186,7 @@ pub fn insert_through(shape: &Shape, m: &Affine) -> Option<Shape> {
         attrs,
         places,
         clip,
+        z,
     } = shape
     else {
         return None;
@@ -1214,6 +1218,8 @@ pub fn insert_through(shape: &Shape, m: &Affine) -> Option<Shape> {
         y_scale: (sy != su).then_some(sy),
         rotation: atan2(u.y, u.x),
         mirror: flip.then_some(true),
+        // `m` is in plan: the insert keeps its plane's Z.
+        z: *z,
         attrs: attrs.clone(),
         places: places.clone(),
         clip: clip.clone(),
@@ -1372,6 +1378,7 @@ fn flat_of(
             attrs,
             places,
             clip: _,
+            z: _,
         } = &e.shape
         {
             flatten(block, sources, done, stack, font);

@@ -113,6 +113,7 @@ impl Placing {
                     flow,
                     face: _,
                     path,
+                    ..
                 } = piece.shape
                 else {
                     return None;
@@ -268,6 +269,7 @@ pub fn core_table(t: &TableEntity) -> Shape {
             })
             .map(Box::new),
         face: Box::new(core_face(&t.face)),
+        z: None,
     }
 }
 
@@ -615,6 +617,7 @@ pub(crate) fn shape(e: &Entity) -> Shape {
         Entity::Circle(c) => Shape::Circle {
             c: core(c.c),
             r: c.r,
+            z: None,
         },
         Entity::Leader(l) => Shape::Leader {
             blocks: (!l.blocks.is_empty())
@@ -634,12 +637,14 @@ pub(crate) fn shape(e: &Entity) -> Shape {
             arrow: l.arrow.map(|a| a.name().to_owned()),
             arrow_size: l.arrow_size,
             mask: l.mask.then_some(true),
+            z: None,
         },
         Entity::Arc(a) => Shape::Arc {
             c: core(a.c),
             r: a.r,
             a0: a.a0,
             a1: a.a1,
+            z: None,
         },
         Entity::Ellipse(e) => Shape::Ellipse {
             c: core(e.c),
@@ -647,6 +652,7 @@ pub(crate) fn shape(e: &Entity) -> Shape {
             ratio: e.ratio,
             t0: e.t0,
             t1: e.t1,
+            z: None,
         },
         Entity::Spline(s) => Shape::Spline {
             pts: Coords::plane(points(&s.pts)),
@@ -685,6 +691,7 @@ pub(crate) fn shape(e: &Entity) -> Shape {
             flow: core_layout(t.paragraph.layout.as_deref()),
             face: core_face(&t.face),
             path: t.path.as_deref().map(core_curve),
+            z: None,
         },
         Entity::Dimension(d) => Shape::Dimension {
             a: core(d.a),
@@ -710,6 +717,7 @@ pub(crate) fn shape(e: &Entity) -> Shape {
             // A block's hatch follows nothing (docs/adr/0186 §6).
             assoc: None,
             boundary: h.boundary.as_deref().and_then(core_boundary),
+            z: None,
         },
         Entity::Table(t) => core_table(t),
         // A picture is no block's piece (docs/adr/0192 §1); its frame for what it covers.
@@ -727,6 +735,7 @@ pub(crate) fn shape(e: &Entity) -> Shape {
                 .as_ref()
                 .map(|c| c.iter().map(|q| core(*q)).collect()),
             opacity: i.image.opacity,
+            z: None,
         },
         // A point cloud is no block's piece either (docs/adr/0207 §3); its plan for what it covers.
         Entity::PointCloud(c) => {
@@ -817,6 +826,7 @@ pub(crate) fn shape(e: &Entity) -> Shape {
                         .collect(),
                 )
             }),
+            z: None,
         },
     }
 }
@@ -921,12 +931,12 @@ fn entity(s: &Shape) -> Option<Entity> {
             }),
             ..path(base, pts, bulges, holes)
         }),
-        Shape::Circle { c, r } => Entity::Circle(CircleEntity {
+        Shape::Circle { c, r, z: _ } => Entity::Circle(CircleEntity {
             base,
             c: back(*c),
             r: *r,
         }),
-        Shape::Arc { c, r, a0, a1 } => Entity::Arc(ArcEntity {
+        Shape::Arc { c, r, a0, a1, z: _ } => Entity::Arc(ArcEntity {
             base,
             c: back(*c),
             r: *r,
@@ -939,6 +949,7 @@ fn entity(s: &Shape) -> Option<Entity> {
             ratio,
             t0,
             t1,
+            z: _,
         } => Entity::Ellipse(EllipseEntity {
             base,
             c: back(*c),
@@ -995,6 +1006,7 @@ fn entity(s: &Shape) -> Option<Entity> {
             arrow,
             arrow_size,
             mask,
+            z: _,
         } => Entity::Leader(LeaderEntity {
             tip: None,
             leader_style: None,
@@ -1031,6 +1043,7 @@ fn entity(s: &Shape) -> Option<Entity> {
             flow,
             face,
             path,
+            z: _,
         } => Entity::Text(TextEntity {
             annotative: None,
             base,

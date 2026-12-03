@@ -41,7 +41,10 @@
   ve ayrı `z` okunur, yazılmaz. Kalıcı özetler ve kimlikler eski biçimde hesaplanır; ortak durumlar değerleri
   değişmeden taşındı (GM-26, ADR 9407 karar 16). Kartın yanıtı soranın işini bitirir: soran araç kendi yazısından
   sonraki gibi sürer ya da biter, soran pencere kapanır; kart açık pencerenin üstündedir. Bağlı çizgiler izler Z'siz
-  nesneye Z getirmez (ADR 9407 karar 17).
+  nesneye Z getirmez (ADR 9407 karar 17). Çekirdekte daire, yay, elips, yazı, tarama, blok yerleştirme, kılavuz,
+  tablo ve resim kendi düzleminin Z'sini taşır (`z`). Dönüşümler onu korur, kesilen parçalar düzlemde kalır.
+  Birleştir yalnız bir düzlemin yaylarını birleştirir, Çizimi temizle başka Z'deki nesneyi tekrar saymaz. Sözleşme ve
+  `.kcad` sonraki dilimdir (GM-27'nin ilk dilimi, ADR 9407 karar 18).
   - Boyut nesnenindir: XY ya da XYZ. XYZ nesnenin her köşesinin gerçek bir Z'si vardır.
   - Karışım sessiz olmaz: çalışma kotu verilir ya da `mixed_dimensions` ile reddedilir. Eski verinin eksik Z'si
     “eksik kot” denetimiyle bulunur, Kot ver'in “yol boyunca doldur” biçimiyle onarılır.

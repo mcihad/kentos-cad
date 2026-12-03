@@ -272,7 +272,7 @@ pub struct Bridge {
 fn free_ends(s: &Shape) -> Vec<Vec2> {
     match s {
         Shape::Line { a, b, .. } => vec![*a, *b],
-        Shape::Arc { c, r, a0, a1 } => {
+        Shape::Arc { c, r, a0, a1, .. } => {
             let g = crate::geom::arc::ArcGeom {
                 c: *c,
                 r: *r,

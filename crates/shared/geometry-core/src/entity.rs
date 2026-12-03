@@ -443,15 +443,19 @@ pub enum Shape {
         /// fields above (docs/adr/0143); `area_parts` takes it part by part.
         parts: Option<Vec<Part>>,
     },
+    /// A circle, an arc and an ellipse lie in a level plane: `z` is its Z, none for an XY one (docs/adr/9407 §2,
+    /// decision 18). So do a text, a hatch, a block's placing, a leader, a table and an image.
     Circle {
         c: Vec2,
         r: f64,
+        z: Option<f64>,
     },
     Arc {
         c: Vec2,
         r: f64,
         a0: f64,
         a1: f64,
+        z: Option<f64>,
     },
     Ellipse {
         c: Vec2,
@@ -459,6 +463,7 @@ pub enum Shape {
         ratio: f64,
         t0: f64,
         t1: f64,
+        z: Option<f64>,
     },
     Xline {
         p: Vec2,
@@ -509,6 +514,8 @@ pub enum Shape {
         face: crate::text::face::Face,
         /// The curve its letters stand on, in its frame (docs/adr/0196); none: straight.
         path: Option<crate::text::along::Curve>,
+        /// Its plane's Z (decision 18 of docs/adr/9407); none: XY.
+        z: Option<f64>,
     },
     Dimension {
         a: Vec2,
@@ -534,6 +541,8 @@ pub enum Shape {
         assoc: Option<Box<HatchAssoc>>,
         /// Its boundary exact, the ring and holes drawn from it (docs/adr/0328 §1).
         boundary: Option<Vec<HatchLoop>>,
+        /// Its plane's Z (decision 18 of docs/adr/9407); none: XY.
+        z: Option<f64>,
     },
     /// A block placed in the drawing (docs/adr/0144): the definition `block`
     /// (its id) moved from its base point to `p`, mirrored in its x axis when
@@ -550,6 +559,8 @@ pub enum Shape {
         rotation: f64,
         /// `Some(true)` when mirrored; never `Some(false)` (a file writes no false).
         mirror: Option<bool>,
+        /// The Z of the plane its block's base point is placed in (decision 18 of docs/adr/9407); none: XY.
+        z: Option<f64>,
         /// Its attributes: what its block's attribute texts show (§7). Not
         /// the geometry's JSON: an entity's `attrs` stay among its other
         /// fields, where they were, and are read into it as well.
@@ -584,6 +595,8 @@ pub enum Shape {
         arms: Option<Vec<crate::geom::leader::Arm>>,
         /// Its content blocks' ids (docs/adr/0326 §2): with some, it has a landing and no note.
         blocks: Option<Vec<String>>,
+        /// Its plane's Z (decision 18 of docs/adr/9407); none: XY.
+        z: Option<f64>,
     },
     /// A table (docs/adr/0184): rows and columns of one-line cells hanging
     /// from `p`, its top left corner, turned `rotation` degrees; its rows'
@@ -611,6 +624,8 @@ pub enum Shape {
         /// Its parts (docs/adr/1030 §7); none: one part.
         breaks: Option<Box<TableBreaks>>,
         face: Box<crate::text::face::Face>,
+        /// Its plane's Z (decision 18 of docs/adr/9407); none: XY.
+        z: Option<f64>,
     },
     /// A picture (docs/adr/0192): its frame from `p`, its lower left corner,
     /// `width` along and `height` up, turned `rotation` radians about `p`,
@@ -627,6 +642,8 @@ pub enum Shape {
         file: Option<String>,
         clip: Option<Vec<Vec2>>,
         opacity: Option<f64>,
+        /// Its plane's Z (decision 18 of docs/adr/9407); none: XY.
+        z: Option<f64>,
     },
     /// A raster (docs/adr/0204 §2): its pixels placed by `affine`
     /// (`[x₀, a, b, y₀, c, d]`, GDAL's order: pixel corner (i, j) at
@@ -737,20 +754,20 @@ pub enum Shape {
 }
 
 crate::json_tagged!(Shape, "kind",
-    Circle => "circle" { c, r },
-    Arc => "arc" { c, r, a0, a1 },
-    Ellipse => "ellipse" { c, major, ratio, t0, t1 },
+    Circle => "circle" { c, r, z },
+    Arc => "arc" { c, r, a0, a1, z },
+    Ellipse => "ellipse" { c, major, ratio, t0, t1, z },
     Xline => "xline" { p, dir },
     Ray => "ray" { p, dir },
     Spline => "spline" { pts, closed },
     // A NURBS curve's tangents are the typed hosts' (docs/adr/0259): the JSON API reads it without them.
     Nurbs => "nurbs" { degree, ctrl, knots, weights, closed, periodic, fit, fit_tolerance => "fitTolerance"; tangents },
-    Text => "text" { p, text, height, rotation, align, width_factor => "widthFactor", mask, box_width => "boxWidth", line_spacing => "lineSpacing", runs, flow => "layout", path & face: crate::text::face::Face },
-    Hatch => "hatch" { ring, holes, pattern, assoc, boundary },
-    Insert => "insert" { block, p, scale, y_scale => "yScale", rotation, mirror; attrs, places, params, clip },
-    Leader => "leader" { pts, text, height, rotation, arrow, arrow_size => "arrowSize", mask, arms, blocks },
-    Table => "table" { p, rotation, height, rows, columns, cells, merges, aligns, header, grid, frame, source, styles, breaks & face: Box<crate::text::face::Face> },
-    Image => "image" { p, width, height, rotation, mirror, asset, file, clip, opacity },
+    Text => "text" { p, text, height, rotation, align, width_factor => "widthFactor", mask, box_width => "boxWidth", line_spacing => "lineSpacing", runs, flow => "layout", path, z & face: crate::text::face::Face },
+    Hatch => "hatch" { ring, holes, pattern, assoc, boundary, z },
+    Insert => "insert" { block, p, scale, y_scale => "yScale", rotation, mirror, z; attrs, places, params, clip },
+    Leader => "leader" { pts, text, height, rotation, arrow, arrow_size => "arrowSize", mask, arms, blocks, z },
+    Table => "table" { p, rotation, height, rows, columns, cells, merges, aligns, header, grid, frame, source, styles, breaks, z & face: Box<crate::text::face::Face> },
+    Image => "image" { p, width, height, rotation, mirror, asset, file, clip, opacity, z },
     Raster => "raster" { affine, width, height, bands, sample, asset, file, url, srid, style, opacity, dataset, tiles },
     PointCloud => "pointcloud" { bounds, count, sources, srid, style, opacity },
     Record => "record" {},
@@ -776,6 +793,79 @@ crate::json_tagged!(Shape, "kind",
         Dimension => "dimension",
     }
 );
+
+impl Shape {
+    /// The Z of the level plane the shape lies in: a circle's, an arc's, an ellipse's, a text's, a hatch's, a block's
+    /// placing's, a leader's, a table's and an image's (docs/adr/9407 decision 18). None for an XY one and for the
+    /// other kinds, whose Zs are their points'.
+    pub fn plane_z(&self) -> Option<f64> {
+        match self {
+            Shape::Circle { z, .. }
+            | Shape::Arc { z, .. }
+            | Shape::Ellipse { z, .. }
+            | Shape::Text { z, .. }
+            | Shape::Hatch { z, .. }
+            | Shape::Insert { z, .. }
+            | Shape::Leader { z, .. }
+            | Shape::Table { z, .. }
+            | Shape::Image { z, .. } => *z,
+            _ => None,
+        }
+    }
+
+    /// The shape put in the level plane at `z`, as a piece of an object in that plane is (a circle's arc, an
+    /// ellipse's parallel, an exploded text's line): a kind that lies in a plane takes it as its own; a line, a
+    /// point, a spline and a path without Zs take it at every vertex. Any other shape, and one that has Zs, stays
+    /// as it is.
+    pub fn put_in_plane(&mut self, z: Option<f64>) {
+        let Some(z) = z.filter(|z| z.is_finite()) else {
+            return;
+        };
+        match self {
+            Shape::Line {
+                za: za @ None,
+                zb: zb @ None,
+                ..
+            } => (*za, *zb) = (Some(z), Some(z)),
+            Shape::Point {
+                z: own @ None,
+                parts: None,
+                ..
+            } => *own = Some(z),
+            Shape::Spline { pts, .. } if !pts.has_z() => {
+                *pts = Coords::level_or_plane(pts.xy().to_vec(), Some(z));
+            }
+            Shape::Circle { z: own, .. }
+            | Shape::Arc { z: own, .. }
+            | Shape::Ellipse { z: own, .. }
+            | Shape::Text { z: own, .. }
+            | Shape::Hatch { z: own, .. }
+            | Shape::Insert { z: own, .. }
+            | Shape::Leader { z: own, .. }
+            | Shape::Table { z: own, .. }
+            | Shape::Image { z: own, .. } => *own = Some(z),
+            Shape::Polyline {
+                pts,
+                holes,
+                parts: None,
+                ..
+            }
+            | Shape::Polygon {
+                pts,
+                holes,
+                parts: None,
+                ..
+            } if !pts.has_z() => {
+                let level = |c: &Coords| Coords::level_or_plane(c.xy().to_vec(), Some(z));
+                *pts = level(pts);
+                for h in holes.iter_mut().flatten().filter(|h| !h.pts.has_z()) {
+                    h.pts = level(&h.pts);
+                }
+            }
+            _ => {}
+        }
+    }
+}
 
 /// An entity: its geometry and every other field, untouched and in order.
 #[derive(Clone, Debug, PartialEq)]
@@ -990,7 +1080,7 @@ pub fn entity_bounds_in(e: &Shape, font: Font) -> Bounds {
         return b;
     }
     match e {
-        Shape::Circle { c, r } => {
+        Shape::Circle { c, r, .. } => {
             extend_bounds(&mut b, *c, *r);
             return b;
         }
@@ -1062,6 +1152,7 @@ pub fn entity_bounds_in(e: &Shape, font: Font) -> Bounds {
             ratio,
             t0,
             t1,
+            ..
         } => {
             for q in tessellate_ellipse(&ellipse_geom(*c, *major, *ratio, *t0, *t1), 256.0) {
                 extend_bounds(&mut b, q, 0.0);
@@ -1141,7 +1232,7 @@ pub fn entity_anchor(e: &Shape) -> Option<Vec2> {
         }
         Shape::Polygon { pts, bulges, .. } => centroid(&polygon_ring(pts, bulges.as_deref())),
         Shape::Circle { c, .. } | Shape::Ellipse { c, .. } => *c,
-        Shape::Arc { c, r, a0, a1 } => arc_mid(&ArcGeom {
+        Shape::Arc { c, r, a0, a1, .. } => arc_mid(&ArcGeom {
             c: *c,
             r: *r,
             a0: *a0,
@@ -1245,7 +1336,7 @@ pub fn entity_length(e: &Shape) -> Option<f64> {
             Some(bulge_path_length(pts, bulges.as_deref(), closed) + holes)
         }
         Shape::Circle { r, .. } => Some(2.0 * PI * r),
-        Shape::Arc { c, r, a0, a1 } => Some(arc_length(&ArcGeom {
+        Shape::Arc { c, r, a0, a1, .. } => Some(arc_length(&ArcGeom {
             c: *c,
             r: *r,
             a0: *a0,
@@ -1257,6 +1348,7 @@ pub fn entity_length(e: &Shape) -> Option<f64> {
             ratio,
             t0,
             t1,
+            ..
         } => Some(ellipse_length(&ellipse_geom(*c, *major, *ratio, *t0, *t1))),
         // The curve itself, not the outline it is drawn with (docs/adr/0149 §3).
         Shape::Spline { pts, closed } => Some(spline_length(pts, *closed)),
@@ -1311,6 +1403,7 @@ pub fn entity_area(e: &Shape) -> Option<f64> {
             ratio,
             t0,
             t1,
+            ..
         } => {
             let g = ellipse_geom(*c, *major, *ratio, *t0, *t1);
             is_full_ellipse(&g).then(|| ellipse_area(&g))

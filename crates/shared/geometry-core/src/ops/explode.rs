@@ -133,10 +133,11 @@ pub fn curve_polyline(e: &Shape, density: Density) -> Option<Result<Shape, Strin
         None,
         crate::ops::path::DivisionEnds::Both,
     );
-    // In plan: a curve's Zs through an operation are plan/geometri.md GM-27's.
+    // A circle's, an arc's and an ellipse's vertices are in its plane (docs/adr/9407 decision 18); a spline's and a
+    // NURBS curve's Zs through an operation are plan/geometri.md GM-27b's.
     let pts: Vec<Vec2> = places.into_iter().map(|p| p.at).collect();
     Some(Ok(Shape::Polyline {
-        pts: Coords::plane(pts),
+        pts: Coords::level_or_plane(pts, e.plane_z()),
         bulges: None,
         holes: None,
         parts: None,
@@ -163,8 +164,13 @@ pub fn explode_entity(e: &Shape, value_text: &str, font: Font) -> Cut {
 }
 
 /// [`explode_entity`] with the density of an exploded curve (docs/adr/0308): absent, a circle, an arc and an
-/// ellipse within [`DEVIATION`], a spline and a NURBS curve along their fine chords.
+/// ellipse within [`DEVIATION`], a spline and a NURBS curve along their fine chords. The pieces of an object in a
+/// level plane lie in it (docs/adr/9407 decision 18).
 pub fn explode_with(e: &Shape, value_text: &str, font: Font, density: Option<Density>) -> Cut {
+    explode_pieces(e, value_text, font, density).in_plane(e.plane_z())
+}
+
+fn explode_pieces(e: &Shape, value_text: &str, font: Font, density: Option<Density>) -> Cut {
     let curve = match e {
         Shape::Circle { .. } | Shape::Arc { .. } | Shape::Ellipse { .. } => {
             Some(density.unwrap_or(Density::Deviation(DEVIATION)))
@@ -203,6 +209,7 @@ pub fn explode_with(e: &Shape, value_text: &str, font: Font, density: Option<Den
                     pattern: Box::new(HatchPattern::user("solid", 0.0, *height)),
                     assoc: None,
                     boundary: None,
+                    z: None,
                 }));
             }
             for c in &laid.cells {
@@ -226,6 +233,7 @@ pub fn explode_with(e: &Shape, value_text: &str, font: Font, density: Option<Den
                     runs: None,
                     face: *f,
                     path: None,
+                    z: None,
                 }));
             }
             if pieces.is_empty() {
@@ -351,6 +359,7 @@ pub fn explode_with(e: &Shape, value_text: &str, font: Font, density: Option<Den
                     r,
                     a0: norm_angle(a0),
                     a1: norm_angle(a0 + sweep),
+                    z: None,
                 }));
             }
             // Its filled arrowheads and dots, solid hatches as a leader's (docs/adr/0183 §3).
@@ -361,6 +370,7 @@ pub fn explode_with(e: &Shape, value_text: &str, font: Font, density: Option<Den
                     pattern: Box::new(HatchPattern::user("solid", 0.0, *height)),
                     assoc: None,
                     boundary: None,
+                    z: None,
                 }));
             }
             let text = match text {
@@ -388,6 +398,7 @@ pub fn explode_with(e: &Shape, value_text: &str, font: Font, density: Option<Den
                     ..Default::default()
                 },
                 path: None,
+                z: None,
             }));
             Cut::Pieces(pieces)
         }
@@ -478,6 +489,7 @@ pub fn explode_with(e: &Shape, value_text: &str, font: Font, density: Option<Den
                     pattern: Box::new(HatchPattern::user("solid", 0.0, *height)),
                     assoc: None,
                     boundary: None,
+                    z: None,
                 }));
             }
             if let (Some(text), Some(p)) = (text, l.note_point) {
@@ -495,6 +507,7 @@ pub fn explode_with(e: &Shape, value_text: &str, font: Font, density: Option<Den
                     runs: None,
                     face: Default::default(),
                     path: None,
+                    z: None,
                 }));
             }
             Cut::Pieces(pieces)
@@ -514,8 +527,9 @@ pub fn explode_with(e: &Shape, value_text: &str, font: Font, density: Option<Den
 }
 
 /// Lines and counter-clockwise arcs, one per segment of a bulged path. A
-/// line keeps its two vertices' Zs (docs/adr/9407 §3); an arc holds none in
-/// the contract (plan/geometri.md GM-27).
+/// line keeps its two vertices' Zs (docs/adr/9407 §3); an arc lies in a level
+/// plane, so it takes its two vertices' Z when they have the same one, and
+/// none otherwise (decision 18).
 fn segment_pieces(pts: &Coords, bulges: Option<&[f64]>, closed: bool) -> Vec<Entity> {
     let n = pts.len();
     let count = if closed { n } else { n.saturating_sub(1) };
@@ -546,6 +560,10 @@ fn segment_pieces(pts: &Coords, bulges: Option<&[f64]>, closed: bool) -> Vec<Ent
                     r: arc.r,
                     a0: norm_angle(a0),
                     a1: norm_angle(a1),
+                    z: match (pts.z_at(i), pts.z_at(j)) {
+                        (Some(za), Some(zb)) if za == zb => Some(za),
+                        _ => None,
+                    },
                 }));
             }
         }
@@ -581,6 +599,7 @@ mod tests {
         let circle = Shape::Circle {
             c: Vec2::new(0.0, 0.0),
             r: 10.0,
+            z: None,
         };
         assert_eq!(count(&circle, Density::Count(24)), (24, true));
         assert_eq!(count(&circle, Density::Count(1)), (3, true));

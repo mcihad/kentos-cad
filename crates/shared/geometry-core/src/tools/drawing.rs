@@ -84,7 +84,7 @@ pub fn end_tangent(e: &Shape) -> Option<EndTangent> {
                 dir: Vec2::new((b.x - a.x) / l, (b.y - a.y) / l),
             })
         }
-        Shape::Arc { c, r, a0, a1 } => Some(EndTangent {
+        Shape::Arc { c, r, a0, a1, .. } => Some(EndTangent {
             p: arc_end(&ArcGeom {
                 c: *c,
                 r: *r,

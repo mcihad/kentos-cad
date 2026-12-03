@@ -859,7 +859,13 @@ fn along(a: Vec2, b: Vec2, centre: Option<Vec2>) -> Shape {
     } else {
         (ab, aa)
     };
-    Shape::Arc { c, r, a0, a1 }
+    Shape::Arc {
+        c,
+        r,
+        a0,
+        a1,
+        z: None,
+    }
 }
 
 /// The points `near` and `far` from the face along each jamb (the start's, then the end's), the face `right` or left.
@@ -1360,6 +1366,7 @@ pub fn symbol_parts(place: &[Vec2], spec: &Spec) -> Vec<(Part, Shape)> {
                                     r: l.len,
                                     a0,
                                     a1,
+                                    z: None,
                                 },
                             ));
                         }
@@ -1586,13 +1593,14 @@ fn revolving(p: &Parts, spec: &Spec) -> Vec<Shape> {
     let pi = kentos_num::PI;
     let a = atan2(p.f.along.y, p.f.along.x);
     let half = pi / n;
-    let mut out = vec![Shape::Circle { c, r }];
+    let mut out = vec![Shape::Circle { c, r, z: None }];
     for base in [a, a + pi] {
         out.push(Shape::Arc {
             c,
             r: r + DRUM_WALL,
             a0: base - half,
             a1: base + half,
+            z: None,
         });
     }
     for k in 0..spec.leaves.clamp(3, 4) {

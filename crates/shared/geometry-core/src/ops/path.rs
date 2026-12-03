@@ -149,6 +149,7 @@ pub fn path_of(e: &Shape) -> Option<Path> {
             ratio,
             t0,
             t1,
+            ..
         } => is_full_ellipse(&ellipse_geom(c, major, ratio, t0, t1)),
         _ => false,
     };
@@ -264,7 +265,7 @@ pub fn cuts_on(path: &Path, boundaries: &[Edge]) -> Vec<f64> {
 /// pieces of lines stay lines, of arcs and circles arcs, of polylines
 /// polylines with their arc segments cut exactly. Each vertex has its Z
 /// (docs/adr/9407 §3): a vertex of the source its own, a cut its edge's
-/// along it.
+/// along it; an arc's piece is in its plane (decision 18).
 pub fn sub_path(path: &Path, s0: f64, s1: f64, source: &Shape) -> Entity {
     if let (Shape::Arc { .. } | Shape::Circle { .. }, Some(Edge::Arc { c, r, a0, .. })) =
         (source, path.edges.first())
@@ -275,6 +276,7 @@ pub fn sub_path(path: &Path, s0: f64, s1: f64, source: &Shape) -> Entity {
             r: *r,
             a0: norm_angle(a0 + s0 / r),
             a1: norm_angle(a0 + s1 / r),
+            z: source.plane_z(),
         });
     }
     let l = path.length;
@@ -397,6 +399,7 @@ pub fn division_points(e: &Shape, opts: &Division, from_end: bool) -> Vec<Vec2> 
             ratio,
             t0,
             t1,
+            ..
         } => {
             let g = ellipse_geom(c, major, ratio, t0, t1);
             params
@@ -447,6 +450,7 @@ pub fn division_places(
             ratio,
             t0,
             t1,
+            ..
         } => Some(ellipse_geom(c, major, ratio, t0, t1)),
         _ => None,
     };

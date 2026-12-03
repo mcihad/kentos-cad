@@ -214,7 +214,7 @@ fn parts(e: &Shape, font: Font) -> (Vec<Edge>, Vec<Vec2>) {
 fn holds_polygon(e: &Shape, at: Vec2, font: Font) -> bool {
     match e {
         Shape::Polygon { .. } => inside_polygon(e, at),
-        Shape::Circle { c, r } => hypot(at.x - c.x, at.y - c.y) <= *r,
+        Shape::Circle { c, r, .. } => hypot(at.x - c.x, at.y - c.y) <= *r,
         Shape::Hatch { ring, holes, .. } => {
             point_in_polygon(at, ring) && !holes.iter().flatten().any(|h| point_in_polygon(at, h))
         }

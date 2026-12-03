@@ -224,13 +224,14 @@ impl Store {
                 Shape::Polygon { .. } if inside_polygon(e, p) => {
                     Some(entity_area(e).unwrap_or(0.0))
                 }
-                Shape::Circle { c, r } if hypot(p.x - c.x, p.y - c.y) < *r => Some(PI * r * r),
+                Shape::Circle { c, r, .. } if hypot(p.x - c.x, p.y - c.y) < *r => Some(PI * r * r),
                 Shape::Ellipse {
                     c,
                     major,
                     ratio,
                     t0,
                     t1,
+                    ..
                 } => {
                     let g = ellipse_geom(*c, *major, *ratio, *t0, *t1);
                     (is_full_ellipse(&g) && inside_ellipse(&g, p)).then(|| ellipse_area(&g))
@@ -354,6 +355,7 @@ impl Store {
                     ratio,
                     t0,
                     t1,
+                    ..
                 } => {
                     let g = ellipse_geom(*c, *major, *ratio, *t0, *t1);
                     is_full_ellipse(&g).then(|| tessellate_ellipse(&g, 256.0))

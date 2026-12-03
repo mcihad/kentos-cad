@@ -357,6 +357,7 @@ impl Store {
                                         pattern: Box::new(pattern.clone()),
                                         assoc: None,
                                         boundary: None,
+                                        z: None,
                                     },
                                     None,
                                 ));

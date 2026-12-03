@@ -385,12 +385,14 @@ impl Canvas {
                 }
                 self.area(&rings, c);
             }
-            Shape::Circle { c: o, r } => {
+            Shape::Circle { c: o, r, .. } => {
                 let mut ring = self.arc(*o, *r, 0.0, 2.0 * PI);
                 ring.pop();
                 self.area(&[ring], c);
             }
-            Shape::Arc { c: o, r, a0, a1 } => {
+            Shape::Arc {
+                c: o, r, a0, a1, ..
+            } => {
                 let mut sweep = a1 - a0;
                 while sweep <= 0.0 {
                     sweep += 2.0 * PI;
@@ -404,6 +406,7 @@ impl Canvas {
                 ratio,
                 t0,
                 t1,
+                ..
             } => {
                 let g = crate::entity::ellipse_geom(*o, *major, *ratio, *t0, *t1);
                 let pts = ellipse_outline(&g);

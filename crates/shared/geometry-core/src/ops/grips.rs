@@ -32,6 +32,7 @@ pub fn ellipse_axis_after_grip(shape: &Shape, index: u8, at: Vec2) -> Option<u8>
         ratio,
         t0,
         t1,
+        ..
     } = shape
     else {
         return None;
@@ -70,6 +71,7 @@ pub fn ellipse_axis_point(shape: &Shape, index: u8) -> Option<Vec2> {
         ratio,
         t0,
         t1,
+        ..
     } = shape
     else {
         return None;
@@ -149,14 +151,14 @@ pub fn entity_grips(e: &Shape) -> Vec<Vec2> {
             }
             out
         }
-        Shape::Circle { c, r } => vec![
+        Shape::Circle { c, r, .. } => vec![
             *c,
             Vec2::new(c.x + r, c.y),
             Vec2::new(c.x, c.y + r),
             Vec2::new(c.x - r, c.y),
             Vec2::new(c.x, c.y - r),
         ],
-        Shape::Arc { c, r, a0, a1 } => {
+        Shape::Arc { c, r, a0, a1, .. } => {
             let g = ArcGeom {
                 c: *c,
                 r: *r,
@@ -171,6 +173,7 @@ pub fn entity_grips(e: &Shape) -> Vec<Vec2> {
             ratio,
             t0,
             t1,
+            ..
         } => {
             let g = ellipse_geom(*c, *major, *ratio, *t0, *t1);
             if !is_full_ellipse(&g) {
@@ -383,6 +386,7 @@ pub fn move_grip(e: &Entity, index: usize, p: Vec2) -> Option<Entity> {
             places,
             params,
             clip,
+            z,
             ..
         } => Shape::Insert {
             params: params.clone(),
@@ -392,6 +396,8 @@ pub fn move_grip(e: &Entity, index: usize, p: Vec2) -> Option<Entity> {
             y_scale: *y_scale,
             rotation: *rotation,
             mirror: *mirror,
+            // A grip moves in plan: the object keeps its plane's Z (docs/adr/9407 §3).
+            z: *z,
             attrs: attrs.clone(),
             places: places.clone(),
             clip: clip.clone(),
@@ -409,6 +415,7 @@ pub fn move_grip(e: &Entity, index: usize, p: Vec2) -> Option<Entity> {
             flow,
             face,
             path,
+            z,
             ..
         } => Shape::Text {
             p,
@@ -425,6 +432,7 @@ pub fn move_grip(e: &Entity, index: usize, p: Vec2) -> Option<Entity> {
             face: face.clone(),
             // Its curve is in its frame: it goes with its point (docs/adr/0196 §1).
             path: path.clone(),
+            z: *z,
         },
         // Its corner moves it; a column's end on its top line sets the column's width (docs/adr/0184 §2).
         Shape::Table { .. } => crate::geom::table::table_geom(&e.shape)?.moved_grip(index, p)?,
@@ -519,6 +527,7 @@ pub fn move_grip(e: &Entity, index: usize, p: Vec2) -> Option<Entity> {
             arrow,
             arrow_size,
             mask,
+            z,
         } => {
             // An arm's vertex (after the first arm's vertices and mid grips).
             let first = pts.len() + pts.len().saturating_sub(1);
@@ -545,6 +554,7 @@ pub fn move_grip(e: &Entity, index: usize, p: Vec2) -> Option<Entity> {
                         arrow: arrow.clone(),
                         arrow_size: *arrow_size,
                         mask: *mask,
+                        z: *z,
                     },
                     rest: e.rest.clone(),
                 });
@@ -569,6 +579,7 @@ pub fn move_grip(e: &Entity, index: usize, p: Vec2) -> Option<Entity> {
                 arrow: arrow.clone(),
                 arrow_size: *arrow_size,
                 mask: *mask,
+                z: *z,
             }
         }
         // The end moves in plan; both ends keep their Zs.
@@ -665,18 +676,18 @@ pub fn move_grip(e: &Entity, index: usize, p: Vec2) -> Option<Entity> {
                 rebuild(moved_vertex(pts, index, p), bulges.clone(), holes.clone())
             }
         }
-        Shape::Circle { c, r } => {
+        Shape::Circle { c, r, z } => {
             if index == 0 {
-                Shape::Circle { c: p, r: *r }
+                Shape::Circle { c: p, r: *r, z: *z }
             } else {
                 let r = hypot(p.x - c.x, p.y - c.y);
                 if !(r > 1e-9) {
                     return None;
                 }
-                Shape::Circle { c: *c, r }
+                Shape::Circle { c: *c, r, z: *z }
             }
         }
-        Shape::Arc { c, r, a0, a1 } => {
+        Shape::Arc { c, r, a0, a1, z } => {
             if index == 3 {
                 return Some(transform_entity(e, &translation(p.x - c.x, p.y - c.y)));
             }
@@ -697,6 +708,7 @@ pub fn move_grip(e: &Entity, index: usize, p: Vec2) -> Option<Entity> {
                 r: g.r,
                 a0: g.a0,
                 a1: g.a1,
+                z: *z,
             }
         }
         Shape::Ellipse {
@@ -705,6 +717,7 @@ pub fn move_grip(e: &Entity, index: usize, p: Vec2) -> Option<Entity> {
             ratio,
             t0,
             t1,
+            z,
         } => {
             if index == 0 {
                 return Some(transform_entity(e, &translation(p.x - c.x, p.y - c.y)));
@@ -720,6 +733,7 @@ pub fn move_grip(e: &Entity, index: usize, p: Vec2) -> Option<Entity> {
                         ratio: *ratio,
                         t0: t,
                         t1: *t1,
+                        z: *z,
                     }
                 } else {
                     Shape::Ellipse {
@@ -728,6 +742,7 @@ pub fn move_grip(e: &Entity, index: usize, p: Vec2) -> Option<Entity> {
                         ratio: *ratio,
                         t0: *t0,
                         t1: t,
+                        z: *z,
                     }
                 }));
             }
@@ -762,6 +777,7 @@ pub fn move_grip(e: &Entity, index: usize, p: Vec2) -> Option<Entity> {
                 ratio: g.ratio,
                 t0: t0 - shift,
                 t1: t1 - shift,
+                z: *z,
             }
         }
         Shape::Xline { p: base, dir } | Shape::Ray { p: base, dir } => {
@@ -810,6 +826,7 @@ pub fn move_grip(e: &Entity, index: usize, p: Vec2) -> Option<Entity> {
             pattern,
             assoc,
             boundary: Some(b),
+            z,
             ..
         } if !b.is_empty() && b[0].pts.len() > 1 => {
             let moved = crate::geom::hatch_boundary::moved_point(b, index, p)?;
@@ -821,6 +838,7 @@ pub fn move_grip(e: &Entity, index: usize, p: Vec2) -> Option<Entity> {
                 pattern: pattern.clone(),
                 assoc: assoc.clone(),
                 boundary: Some(moved),
+                z: *z,
             }
         }
         // A grip moves a drawn ring's vertex: the exact boundary no longer holds.
@@ -829,6 +847,7 @@ pub fn move_grip(e: &Entity, index: usize, p: Vec2) -> Option<Entity> {
             holes,
             pattern,
             assoc,
+            z,
             ..
         } => Shape::Hatch {
             boundary: None,
@@ -836,6 +855,7 @@ pub fn move_grip(e: &Entity, index: usize, p: Vec2) -> Option<Entity> {
             holes: holes.clone(),
             pattern: pattern.clone(),
             assoc: assoc.clone(),
+            z: *z,
         },
         Shape::Dimension {
             a,

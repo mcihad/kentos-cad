@@ -290,11 +290,11 @@ fn defs(shape: &Shape) -> Defs {
                 }
             }
         }
-        Shape::Circle { c, r } => {
+        Shape::Circle { c, r, .. } => {
             comps.push(Comp::Fixed(vec![*c]));
             lengths.push(*r);
         }
-        Shape::Arc { c, r, a0, a1 } => {
+        Shape::Arc { c, r, a0, a1, .. } => {
             let at = |a: f64| Vec2::new(c.x + r * cos(a), c.y + r * sin(a));
             comps.push(Comp::Fixed(vec![*c, at(*a0), at(*a1)]));
             lengths.push(*r);
@@ -305,6 +305,7 @@ fn defs(shape: &Shape) -> Defs {
             ratio,
             t0,
             t1,
+            ..
         } => {
             comps.push(Comp::Fixed(vec![
                 *c,

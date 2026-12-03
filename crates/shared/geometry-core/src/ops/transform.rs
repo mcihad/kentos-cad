@@ -233,11 +233,13 @@ pub fn transform_shape_in(shape: &Shape, m: &Affine, policy: TextPolicy, font: F
                 parts,
             }
         }
-        Shape::Circle { c, r } => Shape::Circle {
+        // A plane's Z stays: the affine is in plan, and a scale does not scale Z (docs/adr/9407 §7, decision 3).
+        Shape::Circle { c, r, z } => Shape::Circle {
             c: apply(m, *c),
             r: r * s,
+            z: *z,
         },
-        Shape::Arc { c, r, a0, a1 } => {
+        Shape::Arc { c, r, a0, a1, z } => {
             let g = ArcGeom {
                 c: *c,
                 r: *r,
@@ -254,6 +256,7 @@ pub fn transform_shape_in(shape: &Shape, m: &Affine, policy: TextPolicy, font: F
                     r: r * s,
                     a0: angle_of(c, end),
                     a1: angle_of(c, start),
+                    z: *z,
                 }
             } else {
                 Shape::Arc {
@@ -261,6 +264,7 @@ pub fn transform_shape_in(shape: &Shape, m: &Affine, policy: TextPolicy, font: F
                     r: r * s,
                     a0: angle_of(c, start),
                     a1: angle_of(c, end),
+                    z: *z,
                 }
             }
         }
@@ -270,6 +274,7 @@ pub fn transform_shape_in(shape: &Shape, m: &Affine, policy: TextPolicy, font: F
             ratio,
             t0,
             t1,
+            z,
         } => {
             let new_major = apply_linear(m, *major);
             // A reflection runs the parameter the other way: t → −t keeps the arc counter-clockwise.
@@ -280,6 +285,7 @@ pub fn transform_shape_in(shape: &Shape, m: &Affine, policy: TextPolicy, font: F
                     ratio: *ratio,
                     t0: *t0,
                     t1: *t1,
+                    z: *z,
                 }
             } else {
                 Shape::Ellipse {
@@ -288,6 +294,7 @@ pub fn transform_shape_in(shape: &Shape, m: &Affine, policy: TextPolicy, font: F
                     ratio: *ratio,
                     t0: norm_angle(-t1),
                     t1: norm_angle(-t0),
+                    z: *z,
                 }
             }
         }
@@ -428,6 +435,7 @@ pub fn transform_shape_in(shape: &Shape, m: &Affine, policy: TextPolicy, font: F
             pattern,
             assoc,
             boundary,
+            z,
         } => {
             let pattern = match pattern.kind.as_str() {
                 // A pattern or a gradient turns with `m`, grows with its length scale and
@@ -475,6 +483,7 @@ pub fn transform_shape_in(shape: &Shape, m: &Affine, policy: TextPolicy, font: F
                         ..(**a).clone()
                     })
                 }),
+                z: *z,
             }
         }
         // A block's similarity composed with `m` (docs/adr/0144 §3): the
@@ -489,6 +498,7 @@ pub fn transform_shape_in(shape: &Shape, m: &Affine, policy: TextPolicy, font: F
             y_scale,
             rotation,
             mirror,
+            z,
             attrs,
             places,
             clip,
@@ -509,6 +519,7 @@ pub fn transform_shape_in(shape: &Shape, m: &Affine, policy: TextPolicy, font: F
                     theta + rotation
                 }),
                 mirror: mirrored.then_some(true),
+                z: *z,
                 attrs: attrs.clone(),
                 places: places.clone(),
                 clip: clip.clone(),
@@ -530,6 +541,7 @@ pub fn transform_shape_in(shape: &Shape, m: &Affine, policy: TextPolicy, font: F
             flow,
             face,
             path: None,
+            z,
         } => {
             let (rotation, align, _) = text_frame(*rotation, *align, m, policy);
             Shape::Text {
@@ -546,6 +558,7 @@ pub fn transform_shape_in(shape: &Shape, m: &Affine, policy: TextPolicy, font: F
                 flow: flow.as_ref().map(|f| Box::new(f.scaled(s))),
                 face: face.clone(),
                 path: None,
+                z: *z,
             }
         }
         // Along a curve: its frame moves and turns, its curve scales; mirrored,
@@ -564,6 +577,7 @@ pub fn transform_shape_in(shape: &Shape, m: &Affine, policy: TextPolicy, font: F
             flow,
             face,
             path: Some(curve),
+            z,
         } => {
             let placed = crate::text::along::transformed(
                 *p,
@@ -587,6 +601,7 @@ pub fn transform_shape_in(shape: &Shape, m: &Affine, policy: TextPolicy, font: F
                 flow: flow.as_ref().map(|f| Box::new(f.scaled(s))),
                 face: face.clone(),
                 path: Some(placed.curve),
+                z: *z,
             }
         }
         // Its vertices move; its note turns as a text does (docs/adr/0146 §4).
@@ -600,6 +615,7 @@ pub fn transform_shape_in(shape: &Shape, m: &Affine, policy: TextPolicy, font: F
             arrow,
             arrow_size,
             mask,
+            z,
         } => Shape::Leader {
             arms: arms.as_ref().map(|list| {
                 list.iter()
@@ -616,6 +632,7 @@ pub fn transform_shape_in(shape: &Shape, m: &Affine, policy: TextPolicy, font: F
             arrow: arrow.clone(),
             arrow_size: *arrow_size,
             mask: *mask,
+            z: *z,
         },
         // Its corner moves and its sizes scale; it turns as a text does: mirrored, its
         // top right corner's image is its new top left, its rows still read left to right
@@ -636,6 +653,7 @@ pub fn transform_shape_in(shape: &Shape, m: &Affine, policy: TextPolicy, font: F
             styles,
             breaks,
             face,
+            z,
         } => {
             // Mirrored, the table's new top left is the image of its top right when its baseline turns back,
             // of its bottom left when its up does (docs/adr/0292): its rows still read left to right, top down.
@@ -672,6 +690,7 @@ pub fn transform_shape_in(shape: &Shape, m: &Affine, policy: TextPolicy, font: F
                     })
                 }),
                 face: face.clone(),
+                z: *z,
             }
         }
         // A cloud's place is its files': the commands refuse to move it (docs/adr/0207 §3).

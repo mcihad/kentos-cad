@@ -207,6 +207,7 @@ fn curve_foot(e: &Shape, p: Vec2) -> Option<(Vec2, Vec2)> {
             ratio,
             t0,
             t1,
+            ..
         } => {
             let g = ellipse_geom(*c, *major, *ratio, *t0, *t1);
             let t = closest_param(&g, p);

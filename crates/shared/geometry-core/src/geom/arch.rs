@@ -585,6 +585,7 @@ fn text(p: Vec2, s: String, height: f64, align: TextAlign) -> Shape {
         flow: None,
         face: Default::default(),
         path: None,
+        z: None,
     }
 }
 
@@ -749,7 +750,7 @@ pub fn grid_pieces(
     let r = spec.bubble_size.unwrap_or(BUBBLE_MM) * scale / 2000.0;
     let mut bubble = |end: Vec2, t: Vec2| {
         let c = Vec2::new(end.x + t.x * r, end.y + t.y * r);
-        out.push(piece(Shape::Circle { c, r }));
+        out.push(piece(Shape::Circle { c, r, z: None }));
         out.push(piece(text(
             c,
             spec.label.clone(),
@@ -961,7 +962,14 @@ fn column_pieces_at(
     let r = spec.width / 2.0;
     let centre = column_center(at, spec);
     let (ring, outline) = if spec.round {
-        (circle_ring(centre, r), Shape::Circle { c: centre, r })
+        (
+            circle_ring(centre, r),
+            Shape::Circle {
+                c: centre,
+                r,
+                z: None,
+            },
+        )
     } else {
         let c = column_corners(at, spec);
         (c.clone(), polygon(c))
@@ -1010,6 +1018,7 @@ fn column_pieces_at(
             pattern: Box::new(pattern),
             assoc: None,
             boundary: None,
+            z: None,
         });
         hatch.color = color;
         if lines {
@@ -1024,6 +1033,7 @@ fn column_pieces_at(
             pattern: Box::new(pattern),
             assoc: None,
             boundary: None,
+            z: None,
         });
         // The pattern's lines narrow (ISO 128-23: hatching is the narrow line).
         hatch.stroke.weight_scale = Some(0.5);
@@ -1035,6 +1045,7 @@ fn column_pieces_at(
             pattern: Box::new(HatchPattern::user("solid", 0.0, 1.0)),
             assoc: None,
             boundary: None,
+            z: None,
         }));
     }
     match joined {
@@ -1197,6 +1208,7 @@ pub fn outline(shape: &Shape) -> Option<Shape> {
                 Shape::Circle {
                     c: column_center(*at, column),
                     r: column.width / 2.0,
+                    z: None,
                 }
             } else {
                 polygon(column_corners(*at, column))
@@ -1218,7 +1230,9 @@ pub fn outline(shape: &Shape) -> Option<Shape> {
         },
         // A view mark's points: its bubbles are sized on paper (docs/adr/0345 §1); a detail's circle is in the world.
         Shape::ViewMark { points, mark } => match (mark.form, mark.radius, points.first()) {
-            (crate::geom::viewmark::Form::Detail, Some(r), Some(&c)) => Shape::Circle { c, r },
+            (crate::geom::viewmark::Form::Detail, Some(r), Some(&c)) => {
+                Shape::Circle { c, r, z: None }
+            }
             (_, _, Some(&p)) if points.len() == 1 => Shape::Point {
                 p,
                 z: None,

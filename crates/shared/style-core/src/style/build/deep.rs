@@ -28,13 +28,13 @@ use kentos_geometry_core::coords::Coords;
 pub(super) fn curve(s: &Shape, d: &Deep) -> Option<Vec<Geom>> {
     let (b, tol) = (&d.bounds, d.tolerance);
     match *s {
-        Shape::Circle { c, r } => {
+        Shape::Circle { c, r, .. } => {
             let mut ring = arc_in_box(c, r, 0.0, TAU, b, tol);
             // A ring: its first point not repeated.
             ring.pop();
             Some(vec![Geom::Line(vec![(ring, true)])])
         }
-        Shape::Arc { c, r, a0, a1 } => Some(vec![Geom::Line(vec![(
+        Shape::Arc { c, r, a0, a1, .. } => Some(vec![Geom::Line(vec![(
             arc_in_box(c, r, a0, sweep(a0, a1), b, tol),
             false,
         )])]),
@@ -44,6 +44,7 @@ pub(super) fn curve(s: &Shape, d: &Deep) -> Option<Vec<Geom>> {
             ratio,
             t0,
             t1,
+            ..
         } => {
             let e = ellipse_geom(c, major, ratio, t0, t1);
             let full = is_full_ellipse(&e);
@@ -312,7 +313,7 @@ mod tests {
             bounds: BOX,
             tolerance: 1e-4,
         };
-        let Some(parts) = curve(&Shape::Circle { c, r }, &d) else {
+        let Some(parts) = curve(&Shape::Circle { c, r, z: None }, &d) else {
             panic!("a circle's own geometry");
         };
         let [Geom::Line(paths)] = parts.as_slice() else {
@@ -329,6 +330,7 @@ mod tests {
                 r: 10.0,
                 a0: 0.0,
                 a1: TAU / 4.0,
+                z: None,
             },
             &d,
         );
@@ -365,6 +367,7 @@ mod tests {
             ratio: 0.25,
             t0: 0.0,
             t1: TAU,
+            z: None,
         };
         let parts = curve(&e, &d);
         let Some([Geom::Line(paths)]) = parts.as_deref() else {
@@ -439,7 +442,7 @@ mod tests {
     #[test]
     fn the_screen_s_curves_are_round_to_its_tolerance_everywhere() {
         let (c, r, tol) = (Vec2::new(10.0, -3.0), 22.0, 5e-4);
-        let Some(parts) = curve(&Shape::Circle { c, r }, &everywhere(tol)) else {
+        let Some(parts) = curve(&Shape::Circle { c, r, z: None }, &everywhere(tol)) else {
             panic!("a circle");
         };
         let [Geom::Line(paths)] = parts.as_slice() else {

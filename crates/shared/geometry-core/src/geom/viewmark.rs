@@ -171,6 +171,7 @@ fn words(p: Vec2, text: &str, h: f64) -> Piece {
         flow: None,
         face: Default::default(),
         path: None,
+        z: None,
     })
 }
 
@@ -209,7 +210,7 @@ pub fn detail_bubble(points: &[Vec2], spec: &Spec) -> Option<Vec2> {
 fn bubble(out: &mut Vec<Piece>, c: Vec2, spec: &Spec, scale: f64, u: Option<Vec2>) {
     let h = height(spec, scale);
     let r = bubble_radius(spec, scale);
-    out.push(piece(Shape::Circle { c, r }));
+    out.push(piece(Shape::Circle { c, r, z: None }));
     out.push(line(Vec2::new(c.x - r, c.y), Vec2::new(c.x + r, c.y)));
     if !spec.top.is_empty() {
         out.push(words(Vec2::new(c.x, c.y + 0.75 * h), &spec.top, h));
@@ -285,7 +286,7 @@ pub fn pieces(points: &[Vec2], spec: &Spec, scale: f64) -> Vec<Piece> {
             else {
                 return out;
             };
-            let mut ring = piece(Shape::Circle { c, r: rr });
+            let mut ring = piece(Shape::Circle { c, r: rr, z: None });
             ring.stroke.line_type = Some("dashed".into());
             out.push(ring);
             if let Some(u) = (b - c).try_unit(NO_LENGTH) {

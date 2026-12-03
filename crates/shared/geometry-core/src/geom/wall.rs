@@ -883,6 +883,7 @@ pub fn pieces_of(d: &Drawn, pts: &[Vec2], spec: &Spec, view: View) -> Vec<Piece>
             pattern: Box::new(pattern),
             assoc: None,
             boundary: None,
+            z: None,
         };
     if view.detail == Detail::Schematic {
         if let Some(fill) = &spec.fill {

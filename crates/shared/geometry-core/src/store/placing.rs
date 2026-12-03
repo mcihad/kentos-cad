@@ -253,7 +253,7 @@ fn area_rings(s: &Shape) -> Vec<Vec<Vec2>> {
             rings.extend(polygon_holes(&part));
             rings
         }
-        Shape::Circle { c, r } => vec![tessellate_circle(*c, *r, 64.0)],
+        Shape::Circle { c, r, .. } => vec![tessellate_circle(*c, *r, 64.0)],
         Shape::Hatch { ring, holes, .. } => {
             let mut rings = vec![ring.clone()];
             rings.extend(holes.iter().flatten().cloned());

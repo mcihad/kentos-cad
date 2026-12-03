@@ -32,6 +32,7 @@ pub fn entity_edges_in(e: &Shape, area: &Bounds) -> Vec<Edge> {
             ratio,
             t0,
             t1,
+            ..
         } => ellipse_edges_in(&ellipse_geom(*c, *major, *ratio, *t0, *t1), area),
         _ => entity_edges(e),
     }
@@ -137,8 +138,8 @@ pub fn entity_edges(e: &Shape) -> Vec<Edge> {
             .and_then(|d| layout_dimension(&d))
             .map(|l| l.pick)
             .unwrap_or_default(),
-        Shape::Circle { c, r } => vec![full_circle(*c, *r)],
-        Shape::Arc { c, r, a0, a1 } => vec![Edge::Arc {
+        Shape::Circle { c, r, .. } => vec![full_circle(*c, *r)],
+        Shape::Arc { c, r, a0, a1, .. } => vec![Edge::Arc {
             c: *c,
             r: *r,
             a0: *a0,
@@ -151,6 +152,7 @@ pub fn entity_edges(e: &Shape) -> Vec<Edge> {
             ratio,
             t0,
             t1,
+            ..
         } => {
             let g = ellipse_geom(*c, *major, *ratio, *t0, *t1);
             path_edges(&ellipse_outline(&g), is_full_ellipse(&g))
@@ -250,6 +252,7 @@ mod tests {
         let circle = Shape::Circle {
             c: Vec2::new(5.0, 5.0),
             r: 2.0,
+            z: None,
         };
         assert!(matches!(
             nearest_edge(&circle, Vec2::new(0.0, 0.0)),

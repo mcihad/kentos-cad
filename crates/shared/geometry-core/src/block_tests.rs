@@ -112,6 +112,7 @@ fn insert(block: &str, p: (f64, f64), scale: f64, rotation: f64, mirror: bool) -
         attrs: None,
         places: None,
         clip: None,
+        z: None,
     }
 }
 
@@ -193,6 +194,7 @@ fn a_mirrored_door_keeps_its_number_readable() {
         attrs: Some(attrs.clone()),
         places: None,
         clip: None,
+        z: None,
     };
     let texts = |pieces: &[Piece]| -> Vec<(f64, f64, f64, Option<TextAlign>, String)> {
         pieces

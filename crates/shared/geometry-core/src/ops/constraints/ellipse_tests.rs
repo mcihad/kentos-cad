@@ -14,6 +14,7 @@ fn ellipse(c: Vec2, a: f64, b: f64, angle: f64, t0: f64, t1: f64) -> Shape {
         ratio: b / a,
         t0,
         t1,
+        z: None,
     }
 }
 fn point(p: Vec2) -> Shape {
@@ -30,6 +31,7 @@ fn at(s: &Shape, t: f64) -> Vec2 {
         ratio,
         t0,
         t1,
+        ..
     } = s
     else {
         panic!("ellipse")
@@ -293,6 +295,7 @@ fn ellipse_center_ray_turns_a_quarter_without_collapsing_axes() {
                 ratio,
                 t0,
                 t1,
+                ..
             } = out.shapes[0]
             else {
                 panic!()
@@ -488,6 +491,7 @@ fn stored_world_endpoint_coincidence_survives_local_origin_rounding_but_a_real_g
         ratio: 0.5328000117676391,
         t0: 0.2785762202467755,
         t1: 1.6667796983056156,
+        z: None,
     };
     let p = at(&e, 1.6667796983056156);
     let constraints = [c(Rule::Coincident {
@@ -548,6 +552,7 @@ fn a_real_mouse_drag_endpoint_uses_the_independently_rounded_map_coordinate() {
         ratio: 0.5328630330147123,
         t0: 0.27910843737677354,
         t1: 1.6670507904458485,
+        z: None,
     };
     let expected = Vec2::new(486999.61320742796, 4420002.10790213);
     assert_eq!(at(&e, 1.6670507904458485), expected);

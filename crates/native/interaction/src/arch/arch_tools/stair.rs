@@ -635,6 +635,7 @@ impl FlightTool {
                 let circle = kentos_geometry_core::entity::Shape::Circle {
                     c: kentos_geometry_core::vec2::Vec2::new(c.x, c.y),
                     r: radius,
+                    z: None,
                 };
                 self.drawn
                     .strokes

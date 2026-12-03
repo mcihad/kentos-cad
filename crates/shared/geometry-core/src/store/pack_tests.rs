@@ -310,6 +310,7 @@ fn an_insert_carries_its_attributes_texts() {
         ])),
         places: None,
         clip: None,
+        z: None,
     };
     let without = Shape::Insert {
         params: None,
@@ -322,6 +323,7 @@ fn an_insert_carries_its_attributes_texts() {
         attrs: None,
         places: None,
         clip: None,
+        z: None,
     };
     let mut w = Packer::default();
     w.object(1.0, "altyapi", false, &with);

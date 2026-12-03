@@ -61,6 +61,7 @@ pub fn definition_box_in(
         attrs: None,
         places: None,
         clip: None,
+        z: None,
     };
     let mut out: Option<[f64; 4]> = None;
     for piece in blocks.expand(&insert) {

@@ -143,6 +143,8 @@ pub struct TableGeom<'a> {
     pub source: Option<&'a crate::api::json::Json>,
     pub styles: &'a [crate::entity::CellLook],
     pub breaks: Option<&'a TableBreaks>,
+    /// Its plane's Z, which the layout does not read and a moved grip keeps (docs/adr/9407 decision 18).
+    pub z: Option<f64>,
 }
 
 /// A table shape's fields; none for any other shape.
@@ -164,6 +166,7 @@ pub fn table_geom(s: &Shape) -> Option<TableGeom<'_>> {
             styles,
             breaks,
             face,
+            z,
         } => Some(TableGeom {
             p: *p,
             rotation: *rotation,
@@ -180,6 +183,7 @@ pub fn table_geom(s: &Shape) -> Option<TableGeom<'_>> {
             source: source.as_deref(),
             styles: styles.as_deref().unwrap_or(&[]),
             breaks: breaks.as_deref(),
+            z: *z,
         }),
         _ => None,
     }
@@ -479,6 +483,7 @@ impl TableGeom<'_> {
             styles: (!self.styles.is_empty()).then(|| self.styles.to_vec()),
             breaks: self.breaks.copied().map(Box::new),
             face: Box::new(self.face.clone()),
+            z: self.z,
         })
     }
 

@@ -275,7 +275,13 @@ fn objects(c: &Construction) -> Result<(Vec<EntityGeometry>, Option<CreateOperat
                     (Some(a0), Some(a1)) => {
                         let a0 = number(a0, "Yayın başlangıç açısı", &at(&format!("{name}.a0")))?;
                         let a1 = number(a1, "Yayın bitiş açısı", &at(&format!("{name}.a1")))?;
-                        let shape = kentos_geometry_core::entity::Shape::Arc { c, r: rad, a0, a1 };
+                        let shape = kentos_geometry_core::entity::Shape::Arc {
+                            c,
+                            r: rad,
+                            a0,
+                            a1,
+                            z: None,
+                        };
                         return Round::of(&shape).ok_or_else(|| {
                             refuse(
                                 codes::INVALID_DISTANCE,

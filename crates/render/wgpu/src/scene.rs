@@ -1556,7 +1556,11 @@ fn shape(entity: &Entity) -> Shape {
                     .collect()
             }),
         },
-        Entity::Circle(c) => Shape::Circle { c: v(&c.c), r: c.r },
+        Entity::Circle(c) => Shape::Circle {
+            c: v(&c.c),
+            r: c.r,
+            z: None,
+        },
         // Its lines are what the scene draws (docs/adr/0184 §2); its words are labels.
         // A picture (docs/adr/0192): its frame, its source, clip and opacity.
         Entity::Image(i) => Shape::Image {
@@ -1569,6 +1573,7 @@ fn shape(entity: &Entity) -> Shape {
             file: i.image.file.clone(),
             clip: i.image.clip.as_deref().map(points),
             opacity: i.image.opacity,
+            z: None,
         },
         // A raster (docs/adr/0204): its frame, the raster pass's paint.
         Entity::Raster(r) => {
@@ -1681,6 +1686,7 @@ fn shape(entity: &Entity) -> Shape {
                 })
                 .map(Box::new),
             face: Box::new(text_face(&t.face)),
+            z: None,
         },
         Entity::Leader(l) => Shape::Leader {
             // Its content blocks are drawn as the inserts they are; only whether it has some counts here.
@@ -1700,12 +1706,14 @@ fn shape(entity: &Entity) -> Shape {
             arrow: l.arrow.map(|a| a.name().to_owned()),
             arrow_size: l.arrow_size,
             mask: l.mask.then_some(true),
+            z: None,
         },
         Entity::Arc(a) => Shape::Arc {
             c: v(&a.c),
             r: a.r,
             a0: a.a0,
             a1: a.a1,
+            z: None,
         },
         Entity::Ellipse(e) => Shape::Ellipse {
             c: v(&e.c),
@@ -1713,6 +1721,7 @@ fn shape(entity: &Entity) -> Shape {
             ratio: e.ratio,
             t0: e.t0,
             t1: e.t1,
+            z: None,
         },
         Entity::Spline(s) => Shape::Spline {
             pts: Coords::plane(points(&s.pts)),
@@ -1762,6 +1771,7 @@ fn shape(entity: &Entity) -> Shape {
                     pts: c.pts.iter().map(v).collect(),
                     bulges: c.bulges.clone(),
                 }),
+            z: None,
         },
         Entity::Dimension(d) => Shape::Dimension {
             a: v(&d.a),
@@ -1787,6 +1797,7 @@ fn shape(entity: &Entity) -> Shape {
             assoc: None,
             // The scene draws the ring the boundary drew (docs/adr/0328 §1).
             boundary: None,
+            z: None,
         },
         // The scene draws no text: an attribute's value does not matter here.
         Entity::Insert(i) => Shape::Insert {
@@ -1826,6 +1837,7 @@ fn shape(entity: &Entity) -> Shape {
                     plot_frame: c.frame == kentos_contracts::ClipFrame::Plot,
                 })
             }),
+            z: None,
         },
     }
 }

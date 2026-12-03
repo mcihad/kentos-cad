@@ -25,7 +25,7 @@ fn ring(c: Vec2, r: f64, n: usize) -> Vec<Vec2> {
 #[test]
 fn a_circle_vertex_is_at_r_theta_not_at_the_chords_sum() {
     let c = p(487_000., 4_420_000.);
-    let shape = Shape::Circle { c, r: 2. };
+    let shape = Shape::Circle { c, r: 2., z: None };
     let path = ring(c, 2., 8);
     let d = distances(&route(&shape), &path).unwrap();
     for (k, d) in d.iter().enumerate() {
@@ -40,6 +40,7 @@ fn every_chord_carries_the_same_half_dash_and_the_seam_joins_ink() {
     let shape = Shape::Circle {
         c: p(0., 0.),
         r: 1.,
+        z: None,
     };
     let path = ring(p(0., 0.), 1., 8);
     let r = route(&shape);
@@ -133,6 +134,7 @@ fn an_ellipse_quarter_is_a_quarter_of_its_length() {
         ratio: 0.3,
         t0: 0.,
         t1: 0.,
+        z: None,
     };
     let r = route(&shape);
     let e = kentos_geometry_core::geom::ellipse::EllipseGeom {
@@ -181,6 +183,7 @@ fn dots_sit_at_their_distances_and_other_carriers_fall_back() {
     let shape = Shape::Circle {
         c: p(0., 0.),
         r: 1.,
+        z: None,
     };
     let path = ring(p(0., 0.), 1., 8);
     let r = route(&shape);

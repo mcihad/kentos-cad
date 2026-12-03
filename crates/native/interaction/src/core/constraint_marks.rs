@@ -131,7 +131,7 @@ fn part(
         | CadElement::ColumnSide { .. } => None,
         CadElement::Circle => {
             let (c, r) = match shape {
-                Shape::Circle { c, r } | Shape::Arc { c, r, .. } => (c, r),
+                Shape::Circle { c, r, .. } | Shape::Arc { c, r, .. } => (c, r),
                 _ => return None,
             };
             let edges = entity_edges(&shape).iter().map(chords).collect();

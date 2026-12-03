@@ -185,6 +185,7 @@ fn objects() -> Vec<Shape> {
         Shape::Circle {
             c: v(240.0, 55.0),
             r: 12.5,
+            z: None,
         },
         Shape::Point {
             p: v(150.5, -30.25),
@@ -196,6 +197,7 @@ fn objects() -> Vec<Shape> {
             r: 20.0,
             a0: 0.3,
             a1: 2.4,
+            z: None,
         },
         // A cell's corner touching a line exactly.
         Shape::Line {
