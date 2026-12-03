@@ -1371,6 +1371,9 @@ mod leader_rules;
 #[path = "entity/blocks.rs"]
 mod blocks;
 pub use blocks::*;
+// Vertices with Zs and vertices without in one object (docs/adr/9407 §4, §6): `Entity::mixes_z`, `without_z`.
+#[path = "entity/mixed_z.rs"]
+mod mixed_z;
 pub use leader_rules::{
     MAX_LEADER_ARMS, MAX_LEADER_ARROW, MIN_LEADER_ARROW, leader_arrow_holds, leader_problem,
 };

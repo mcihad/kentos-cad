@@ -594,7 +594,7 @@ fn fill_of(doc: &Document, ids: &[String]) -> Result<Prepared, Stop> {
     let list = objects(doc, ids)?;
     let missing: Vec<_> = takers(&list)?
         .into_iter()
-        .filter(|(_, e)| crate::mixed_dimensions::mixes(e))
+        .filter(|(_, e)| e.mixes_z())
         .collect();
     if missing.is_empty() {
         return Err(refuse(

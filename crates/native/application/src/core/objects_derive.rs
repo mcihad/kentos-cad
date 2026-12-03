@@ -391,7 +391,7 @@ fn polygonize_of(
         let Some(mut geometry) = edit_geometry(polygon_of_area(&r.area).shape) else {
             continue;
         };
-        if crate::mixed_dimensions::geometry_mixes(&geometry) {
+        if geometry.mixes_z() {
             mixing.geometry(&mut geometry, None, input.mixed_dimensions, level);
         }
         out.objects.push(NewObject {

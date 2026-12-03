@@ -232,14 +232,16 @@ pub(super) fn check_resolved(doc: &Document, input: &EntitiesEdit) -> Result<Che
     // other objects into the first. Patlat's pieces of a block are its definition's objects as they are: none is asked.
     let level = doc.settings().working_elevation();
     let mut mixing = crate::mixed_dimensions::Mixing::default();
-    let joined_mixed = input.changes.iter().zip(&found).any(|(change, (_, e))| {
-        matches!(change, EntityEdit::Remove { .. }) && crate::mixed_dimensions::mixes(e)
-    });
+    let joined_mixed = input
+        .changes
+        .iter()
+        .zip(&found)
+        .any(|(change, (_, e))| matches!(change, EntityEdit::Remove { .. }) && e.mixes_z());
     let mut settle = |mut entity: Entity, from: &Entity, uid: &str| -> Entity {
         if !joined_mixed
             && !matches!(from, Entity::Insert(_))
-            && crate::mixed_dimensions::mixes(&entity)
-            && !crate::mixed_dimensions::mixes(from)
+            && entity.mixes_z()
+            && !from.mixes_z()
         {
             mixing.object(
                 &mut entity,

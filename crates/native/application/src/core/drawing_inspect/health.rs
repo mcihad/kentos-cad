@@ -47,10 +47,10 @@ const NEAR: f64 = 1e-9;
 
 impl Health {
     pub(super) fn collect(&mut self, e: &Entity, uid: Uuid) {
-        if crate::mixed_dimensions::mixes(e) {
+        if e.mixes_z() {
             self.missing.push(Missing {
                 uid,
-                points: crate::mixed_dimensions::without_z(e),
+                points: e.without_z(),
                 point: matches!(e, Entity::Point(_)),
             });
         }

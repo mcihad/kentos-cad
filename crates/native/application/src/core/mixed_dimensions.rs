@@ -4,157 +4,16 @@
 //! `needs_input`) and writes nothing. An object that already mixed before the edit (data written before the rule,
 //! §6) is not asked about again; the drawing's check lists it.
 //!
-//! Only the kinds with Zs in the contract are counted: a point (and a multi-point's parts), a line's two ends, a
-//! polyline's and an area's paths (their parts and holes too). The others have none yet (GM-27).
+//! Whether an object mixes is the contract's one rule (`Entity::mixes_z`, `EntityGeometry::mixes_z`), which the
+//! drawing check and Kot ver's Yol boyunca doldur ask too.
 
 use kentos_commands::{
     AreaPart, CommandError, CommandWarning, Entity, EntityGeometry, MixedDimensions, PathEntity,
-    PointPart, RingGeometry, Vec2,
+    PointPart, RingGeometry,
 };
 
 use crate::checks::Stop;
 use crate::codes;
-
-/// What a run of vertices holds: whether one has a Z, whether one has none.
-#[derive(Default)]
-struct Tally {
-    with: bool,
-    without: bool,
-}
-
-impl Tally {
-    fn one(&mut self, z: Option<f64>) {
-        if z.is_some() {
-            self.with = true;
-        } else {
-            self.without = true;
-        }
-    }
-
-    /// A path's Zs: none written is a path without, one written for each vertex (the geometry's checks hold that).
-    fn path(&mut self, zs: &Option<Vec<Option<f64>>>, n: usize) {
-        match zs {
-            None => self.without |= n > 0,
-            Some(zs) => zs.iter().for_each(|z| self.one(*z)),
-        }
-    }
-
-    fn rings(&mut self, holes: &Option<Vec<RingGeometry>>) {
-        for h in holes.iter().flatten() {
-            self.path(&h.zs, h.pts.len());
-        }
-    }
-
-    fn parts(&mut self, parts: &Option<Vec<AreaPart>>) {
-        for q in parts.iter().flatten() {
-            self.path(&q.zs, q.pts.len());
-            self.rings(&q.holes);
-        }
-    }
-
-    fn points(&mut self, z: Option<f64>, parts: &Option<Vec<PointPart>>) {
-        self.one(z);
-        for q in parts.iter().flatten() {
-            self.one(q.z);
-        }
-    }
-
-    fn mixed(&self) -> bool {
-        self.with && self.without
-    }
-}
-
-/// Whether the object has vertices with Zs and vertices without (nothing is allocated).
-pub fn mixes(e: &Entity) -> bool {
-    let mut t = Tally::default();
-    match e {
-        Entity::Point(p) => t.points(p.z, &p.parts),
-        Entity::Line(l) => {
-            t.one(l.za);
-            t.one(l.zb);
-        }
-        Entity::Polyline(p) | Entity::Polygon(p) => {
-            t.path(&p.zs, p.pts.len());
-            t.rings(&p.holes);
-            t.parts(&p.parts);
-        }
-        _ => {}
-    }
-    t.mixed()
-}
-
-/// Whether a geometry to be written has vertices with Zs and vertices without (nothing is allocated).
-pub fn geometry_mixes(g: &EntityGeometry) -> bool {
-    let mut t = Tally::default();
-    match g {
-        EntityGeometry::Point { z, parts, .. } => t.points(*z, parts),
-        EntityGeometry::Line { zs, .. } => t.path(zs, 2),
-        EntityGeometry::Polyline { pts, zs, parts, .. } => {
-            t.path(zs, pts.len());
-            t.parts(parts);
-        }
-        EntityGeometry::Polygon {
-            pts,
-            zs,
-            holes,
-            parts,
-            ..
-        } => {
-            t.path(zs, pts.len());
-            t.rings(holes);
-            t.parts(parts);
-        }
-        _ => {}
-    }
-    t.mixed()
-}
-
-/// The object's vertices without a Z, in its paths' order (the drawing check's `missing_z`, docs/adr/9407 decision
-/// 14): a point, then its other points; a line's two ends; a path, its holes, then each part's path and holes.
-pub fn without_z(e: &Entity) -> Vec<Vec2> {
-    fn run(out: &mut Vec<Vec2>, pts: &[Vec2], zs: &Option<Vec<Option<f64>>>) {
-        match zs {
-            None => out.extend_from_slice(pts),
-            Some(zs) => out.extend(
-                pts.iter()
-                    .zip(zs)
-                    .filter(|(_, z)| z.is_none())
-                    .map(|(p, _)| *p),
-            ),
-        }
-    }
-    let mut out = Vec::new();
-    match e {
-        Entity::Point(p) => {
-            out.extend(p.z.is_none().then_some(p.p));
-            out.extend(
-                p.parts
-                    .iter()
-                    .flatten()
-                    .filter(|q| q.z.is_none())
-                    .map(|q| q.p),
-            );
-        }
-        Entity::Line(l) => {
-            out.extend(l.za.is_none().then_some(l.a));
-            out.extend(l.zb.is_none().then_some(l.b));
-        }
-        Entity::Polyline(p) | Entity::Polygon(p) => {
-            run(&mut out, &p.pts, &p.zs);
-            for h in p.holes.iter().flatten() {
-                run(&mut out, &h.pts, &h.zs);
-            }
-            for q in p.parts.iter().flatten() {
-                run(&mut out, &q.pts, &q.zs);
-                for h in q.holes.iter().flatten() {
-                    run(&mut out, &h.pts, &h.zs);
-                }
-            }
-        }
-        _ => {}
-    }
-    out
-}
 
 /// A path's Zs as the choice settles them: each vertex without one at `level`, or none at all.
 fn settle_path(zs: &mut Option<Vec<Option<f64>>>, n: usize, how: MixedDimensions, level: f64) {
@@ -353,19 +212,7 @@ mod tests {
     }
 
     #[test]
-    fn a_path_mixes_only_with_both() {
-        assert!(!geometry_mixes(&polyline(None)));
-        assert!(!geometry_mixes(&polyline(Some(vec![Some(1.0); 3]))));
-        assert!(!geometry_mixes(&polyline(Some(vec![None; 3]))));
-        assert!(geometry_mixes(&polyline(Some(vec![
-            Some(1.0),
-            None,
-            Some(3.0)
-        ]))));
-    }
-
-    #[test]
-    fn a_part_without_zs_beside_a_path_with_them_mixes() {
+    fn work_gives_a_part_without_zs_the_level_and_the_path_no_longer_mixes() {
         let mut g = polyline(Some(vec![Some(1.0); 3]));
         if let EntityGeometry::Polyline { parts, .. } = &mut g {
             *parts = Some(vec![AreaPart {
@@ -376,7 +223,7 @@ mod tests {
                 ms: None,
             }]);
         }
-        assert!(geometry_mixes(&g));
+        assert!(g.mixes_z());
         settle_geometry(&mut g, MixedDimensions::Work, 7.5);
         let EntityGeometry::Polyline { zs, parts, .. } = &g else {
             unreachable!()
@@ -386,7 +233,7 @@ mod tests {
             parts.as_ref().and_then(|p| p[0].zs.clone()),
             Some(vec![Some(7.5), Some(7.5)])
         );
-        assert!(!geometry_mixes(&g));
+        assert!(!g.mixes_z());
     }
 
     #[test]
