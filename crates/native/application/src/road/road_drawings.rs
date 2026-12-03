@@ -66,7 +66,7 @@ fn network_stamp(doc: &Document, id: &str) -> Option<String> {
     let objects: Vec<Value> = doc
         .entities()
         .filter(|e| layers.contains(e.base().layer_id.as_str()))
-        .map(|e| beside(e))
+        .map(beside)
         .collect();
     Some(stamp(
         &serde_json::json!({ "network": def, "objects": objects }),
