@@ -57,6 +57,22 @@ pub fn z_on_segment(a: Vec2, b: Vec2, za: Option<f64>, zb: Option<f64>, p: Vec2)
     between(za, zb, ((p.x - a.x) * dx + (p.y - a.y) * dy) / dd)
 }
 
+/// The Z of a vertex put at place `p` in the straight edge `a` → `b`: on the edge (a micrometre,
+/// [`kentos_num::tol::TOUCH`]) the edge's there ([`z_on_segment`]); off it none. A place off the edge is the user's, as a
+/// drawn point is, and a Z given it would be made up (docs/adr/0160 §4, 9407 decisions 8 and 10).
+pub fn z_put_on_segment(
+    a: Vec2,
+    b: Vec2,
+    za: Option<f64>,
+    zb: Option<f64>,
+    p: Vec2,
+) -> Option<f64> {
+    if crate::geometry::dist_to_segment(p, a, b) > kentos_num::tol::TOUCH.metres() {
+        return None;
+    }
+    z_on_segment(a, b, za, zb, p)
+}
+
 /// Why vertices and Zs do not make a path.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CoordsError {

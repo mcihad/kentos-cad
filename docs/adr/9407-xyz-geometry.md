@@ -9,7 +9,8 @@
   yol bunu açıkça söyler (GM-23, üçüncü kısım). Köşe ortaklığı, Bitişik alan, Sürdür, Biçim değiştir, yaylı
   kenarda Kenarı kaydır ve NURBS'ün yönünü çevirme Z'yi kendi kuralıyla verir (GM-23, dördüncü kısım). Eşit
   olmayan ölçekli bloğun patlatılan nesneleri Z'lerini korur; Dönüştür, genelleştirme ve kenar eşleme Z'yi şeklin
-  köşelerine yazar (GM-23, beşinci kısım). Yön sahibin
+  köşelerine yazar (GM-23, beşinci kısım). Orta tutamacın ve köşe ortaklığının yeni köşesi kenarın üstündeyse
+  kenarın Z'sini alır, dışındaysa Z'siz kalır (karar 8, ADR 0160 §4'e göre düzeltildi). Yön sahibin
   kararıdır; ayrıntılar bu ADR'nin varsayılanlarıdır. Plan: [plan/geometri.md](../../plan/geometri.md) GM-20 … GM-34.
 - **Değiştirdiği:** [ADR 0142](0142-vertex-elevation.md):
   - §1'in “kotsuz köşe `null`” kuralı;
@@ -126,7 +127,7 @@ da sütunun) boyutu sayar. Eksik Z, Z'li geometride ayrıca işaretlenen ve onar
 | Kaynak kenarı üstünde yeni (buda, kır, parçala, köşe ekle, pah, köşe yuvarlamanın uçları, alan işlemlerinin kesişimi, köşe ortaklığının ve Bitişik alan'ın eklediği köşe, Biçim değiştir'in buluşması) | o kenarın uçlarından doğrusal: düz kenarda uzunlukla, yayda açıyla. Kesişim noktası **konu** nesnenin kenarından alınır |
 | Açık yolun uzayan ucu (uzat, uzat-kısalt) | uç kenarın eğimi sürer |
 | Ötele | her yeni köşe, kaynağının yolunda karşılık gelen noktanın Z'si (işlem o noktayı bilir; arama yok) |
-| Tutamaç, Esnet, yazılan koordinat | kullanıcının verdiği XYZ. Z'yi yazmayan düzlem tutamacı köşenin Z'sini korur; köşe ortaklığının taşıdığı köşe ve Kenarı kaydır'ın iki köşesi de düzlemde taşınır, Z'sini korur |
+| Tutamaç, Esnet, yazılan koordinat | kullanıcının verdiği XYZ. Z'yi yazmayan düzlem tutamacı köşenin Z'sini korur; orta tutamacın yeni köşesi kenarın üstündeyse kenarın oradaki Z'sini alır, dışındaysa Z'siz kalır (karar 8); köşe ortaklığının taşıdığı köşe ve Kenarı kaydır'ın iki köşesi de düzlemde taşınır, Z'sini korur |
 | Çizilen nokta (Sürdür'ün ve Biçim değiştir'in taslağı) | yok: Z'li yolda eksik Z'li köşe olur. Çizimin Z'si GM-25'in, karışımın kararı GM-24'ün (karar 10) |
 
 Bugünkü ortak durumlar (kural 1–5) yeşil kalır. Sonucun değiştiği yerler tek tek yazılır; ör. aynı sıradaki köşeye
@@ -237,8 +238,14 @@ uygulamada (3 Aralık 2026) verildi.
    yapılır: gönye ve pahın iki ucu o köşenin Z'sini alır, açık yolun uçları uçlarınkini. Dönüşün içinde iki paralelin
    kesiştiği köşe de köşenin Z'sini alır. Kaynağın o yere en yakın noktası bir kenarın üstündedir, köşede değil; en
    yakın nokta kuralı (bugünkü `carry_elevations`) orada kenarın Z'sini verirdi. Arama yoktur, işlem köşeyi bilir.
-8. **Orta tutamacın yeni köşesi kenarın yarısındaki Z'yi alır** (GM-23). Köşe kenarın ortasında yaratılır, sonra
-   kullanıcının yerine taşınır; düzlem tutamacı Z yazmaz. Bir ucu Z'siz kenarın ortası Z'siz kalır (eksik kot).
+8. **Orta tutamacın yeni köşesi bırakıldığı yerdedir** (GM-23, [ADR 0160](0160-topological-editing.md) §4). Yer
+   kenarın üstündeyse (1 µm) köşe kenarın oradaki Z'sini alır, uzunlukla doğrusal. Kenarın dışındaysa Z'siz kalır:
+   çizilen nokta gibi yolun üstünde değildir, verilen Z uydurma olurdu (karar 10, §6). Düz kotlu yolda da böyledir. Bir
+   ucu Z'siz kenarda köşe Z'siz kalır. Köşe ortaklığı komşuya aynı köşeyi aynı kuralla ekler; iki nesne aynı köşede
+   aynı Z'yi taşır. Yaylı kenarın orta tutamacı köşe eklemez, yayı o yerden geçirir.
+   - İlk yazım yeni köşeye kenarın yarısındaki Z'yi veriyordu, köşe sonra düzlemde taşınıyordu.
+   - Bu kural ADR 0160 §4'le ve `topology-edit` iziyle (adım 12–13) çelişiyordu. Kenarın üstüne bırakılan köşe yolu
+     kotta kırıyordu. Kenarın dışındaki köşeye Z uyduruluyordu.
 9. **Birleştir yalnız uzayda düz zinciri çizgiye indirir** (GM-23). Zincirin her köşesinin Z'si iki ucun Z'si
    arasında düzlemdeki yerine göre doğrusal olmalıdır (1 µm). Düzlemde düz ama kotta kırılan zincir çoklu çizgi
    kalır; çizgiye inse ortadaki kot kaybolurdu. Z'si eksik köşesi olan zincir de yol kalır: eksik Z uydurulmaz.

@@ -3,11 +3,12 @@
 //! vertices take the changes' points, edges their bulges, so both platforms
 //! give the same bits. The independent reference is
 //! `scripts/fixtures/topology_edit_cases.py`. A neighbour's vertices keep their Zs: a moved one its own (the move is
-//! in plan), one added on a straight edge the edge's there, linearly (docs/adr/9407 §3).
+//! in plan), one added on a straight edge the edge's there, linearly, and one put off the edge none, as on the edited
+//! object (docs/adr/0160 §4, 9407 §3).
 
 use crate::api::Op;
 use crate::api::json::{FromJson, Json, ToJson, field, read_field};
-use crate::coords::{Coords, z_on_segment};
+use crate::coords::{Coords, z_put_on_segment};
 use crate::entity::{Part, Shape};
 use crate::geom::arrangement::Ring;
 use crate::geometry::dist;
@@ -465,9 +466,9 @@ pub fn apply(neighbours: &[Neighbour], changes: &[Change], points: bool) -> Answ
                             let (u, w) = (path.pts[e], path.pts[(e + 1) % len]);
                             let on = (same(u, a) && same(w, b)) || (same(u, b) && same(w, a));
                             if on && path.bulges[e].abs() <= STRAIGHT {
-                                // The edge's Z where `p` lies on it, linearly.
+                                // The edge's Z where `p` lies on it, linearly; none off it.
                                 let (zu, zw) = (path.pts.z_at(e), path.pts.z_at((e + 1) % len));
-                                path.pts.insert(e + 1, p, z_on_segment(u, w, zu, zw, p));
+                                path.pts.insert(e + 1, p, z_put_on_segment(u, w, zu, zw, p));
                                 path.bulges.splice(e..=e, [0.0, 0.0]);
                                 changed = true;
                             }

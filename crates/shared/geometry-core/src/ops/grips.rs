@@ -1,10 +1,10 @@
 //! Grip points and what moving one means. The
 //! order is stable: `move_grip` reads the index the way `entity_grips` lists it.
-//! A grip moves in plan: its vertex keeps its Z, and a vertex an edge's middle makes takes the edge's Z there
-//! (docs/adr/9407 §3).
+//! A grip moves in plan: its vertex keeps its Z. The vertex a straight edge's middle makes is where the grip is let
+//! go: on the edge it takes the edge's Z there, off it none (docs/adr/0160 §4, 9407 §3 and decision 8).
 
 use crate::api::Op;
-use crate::coords::Coords;
+use crate::coords::{Coords, z_put_on_segment};
 use crate::entity::{
     Entity, Shape, area_parts, dimension_geom, ellipse_geom, is_multi_part, locate_part,
     replace_part,
@@ -647,9 +647,11 @@ pub fn move_grip(e: &Entity, index: usize, p: Vec2) -> Option<Entity> {
                         .collect();
                     rebuild(pts.clone(), Some(bs), holes.clone())
                 } else {
-                    // The new vertex is the edge's middle moved in plan: the edge's Z halfway along.
+                    // The new vertex is where the grip is let go: on the edge at the edge's Z there, off it without
+                    // one (docs/adr/0160 §4, 9407 decision 8).
                     let mut new_pts = pts.clone();
-                    new_pts.insert(seg + 1, p, pts.z_on(seg, (seg + 1) % n, 0.5));
+                    let z = z_put_on_segment(a, b, pts.z_at(seg), pts.z_at((seg + 1) % n), p);
+                    new_pts.insert(seg + 1, p, z);
                     let new_bulges = bulges.as_ref().map(|b| {
                         let cut = (seg + 1).min(b.len());
                         let mut out = b[..cut].to_vec();

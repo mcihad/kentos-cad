@@ -21,12 +21,13 @@ across an arc, a split by a line, XY areas: a crossing takes the Z of the first 
 its own), Uzat and Uzat-kısalt (a line at either end, a path's straight end and its arc end, an XY line, a level
 path, a path shortened to two vertices), Ötele (a line, a path, a bevel and a mitre, a level path, an arc path, an
 area), Birleştir (ends at one Z, ends at two, one straight line in space and one bent in Z, a ring closing at another
-Z, ends within the tolerance, XY lines), tutamaç (a line's end, a path's vertex, an edge's middle, an area's closing
-edge's middle, a vertex with a missing Z, an XY path, a level one), Esnet (a line's end, a path's vertices, an area's,
-a level path), köşe ortaklığı (a moved vertex, one added on an area's edge, a line's, beside a missing Z and on a level
-path, one removed, an XY path), Bitişik alan (corners on both areas' edges, one on an arc), Sürdür (from the last end,
-a line from its first, an XY line), Biçim değiştir on a path (two meetings, one, an XY path), Kenarı kaydır (a
-straight edge and an arc), and the same far out on TM coordinates
+Z, ends within the tolerance, XY lines), tutamaç (a line's end, a path's vertex, an edge's middle let go off the
+edge and on it, an area's closing edge's middle, a vertex with a missing Z, an XY path, a level one off its edge and on
+it), Esnet (a line's end, a path's vertices, an area's, a level path), köşe ortaklığı (a moved vertex, one added on an
+area's edge, a line's, beside a missing Z, on a level path and off the edge, one removed, an XY path), Bitişik alan
+(corners on both areas' edges, one on an arc), Sürdür (from the last end, a line from its first, an XY line), Biçim
+değiştir on a path (two meetings, one, an XY path), Kenarı kaydır (a straight edge and an arc), and the same far out
+on TM coordinates
 (4,4·10⁶ m), a quarter turn, a difference, Uzat, Ötele, Birleştir, a grip, Esnet, köşe ortaklığı and Bitişik alan
 among them.
 
@@ -381,26 +382,32 @@ def cases() -> list[dict]:
     case("join-xy-lines", line(flat_a, flat_b), join(line(flat_b, p(10, 10))),
          [piece("polyline", kept(*flat_a), kept(*flat_b), kept(F(10), F(10), None))])
 
-    # ── Tutamaç, a plane grip: the vertex moves in plan and keeps its Z; an edge's middle, dragged, is a new vertex at
-    # the edge's Z halfway along. A path's grips are its vertices, then its edges' middles ──
+    # ── Tutamaç, a plane grip: the vertex moves in plan and keeps its Z; an edge's middle, dragged, is a new vertex
+    # where it is let go: on the edge at the edge's Z there, off it without one, as a drawn point (docs/adr/0160 §4,
+    # 9407 decision 8). A path's grips are its vertices, then its edges' middles ──
     case("grip-a-line-end", line(*up), {"kind": "grip", "index": 1, "to": [12, 3]},
          [piece("line", kept(*up[0]), kept(F(12), F(3), up[1][2]))])
     case("grip-a-path-vertex", path("polyline", [a, b, c]), {"kind": "grip", "index": 1, "to": [11, 1]},
          [piece("polyline", kept(*a), kept(F(11), F(1), b[2]), kept(*c))])
     case("grip-an-edge-middle", path("polyline", [a, b, c]), {"kind": "grip", "index": 4, "to": [12, 5]},
-         [piece("polyline", kept(*a), kept(*b), made(F(12), F(5), along(b[2], c[2], F(1, 2)), F(0)), kept(*c))])
+         [piece("polyline", kept(*a), kept(*b), made(F(12), F(5), None, None), kept(*c))])
+    case("grip-an-edge-middle-on-the-edge", path("polyline", [a, b, c]), {"kind": "grip", "index": 4, "to": [10, 4]},
+         [piece("polyline", kept(*a), kept(*b), on_segment(b, c, F(2, 5)), kept(*c))])
     # A ring of four: its closing edge, from its last vertex to its first, is edge 3, its middle grip 4 + 3.
     case("grip-a-closing-edge-middle", path("polygon", ring), {"kind": "grip", "index": 7, "to": [-2, 5]},
          [piece("polygon", *(kept(*v) for v in ring),
-                made(F(-2), F(5), along(ring[3][2], ring[0][2], F(1, 2)), F(0)))])
+                made(F(-2), F(5), None, None))])
     case("grip-a-vertex-with-a-missing-z", path("polyline", [a, gap, c]), {"kind": "grip", "index": 1, "to": [10, 1]},
          [piece("polyline", kept(*a), kept(F(10), F(1), None), kept(*c))])
     case("grip-beside-a-missing-z", path("polyline", [a, gap, c]), {"kind": "grip", "index": 3, "to": [5, -2]},
          [piece("polyline", kept(*a), made(F(5), F(-2), None, None), kept(*gap), kept(*c))])
     case("grip-an-xy-path", path("polyline", [flat_a, flat_b, p(10, 10)]), {"kind": "grip", "index": 1, "to": [11, 1]},
          [piece("polyline", kept(*flat_a), kept(F(11), F(1), None), kept(F(10), F(10), None))])
+    # Off a level path's edge too: the level is its vertices', and the place is not on it.
     case("grip-a-level-path", path("polyline", lv, level=True), {"kind": "grip", "index": 3, "to": [5, -2]},
-         [piece("polyline", kept(*lv[0]), made(F(5), F(-2), F(1255, 10), F(0)), kept(*lv[1]), kept(*lv[2]))])
+         [piece("polyline", kept(*lv[0]), made(F(5), F(-2), None, None), kept(*lv[1]), kept(*lv[2]))])
+    case("grip-a-level-path-on-the-edge", path("polyline", lv, level=True), {"kind": "grip", "index": 3, "to": [3, 0]},
+         [piece("polyline", kept(*lv[0]), on_segment(lv[0], lv[1], F(3, 10)), kept(*lv[1]), kept(*lv[2]))])
 
     # ── Esnet: the vertices in the window move in plan, each with its Z; the others stay ──
     case("stretch-a-line-end", line(*up), {"kind": "stretch", "window": [[9, -1], [11, 1]], "by": [2, 3]},
@@ -445,6 +452,9 @@ def cases() -> list[dict]:
          [piece("polyline", kept(*a), on_segment(a, gap, F(1, 2)), kept(*gap), kept(*c))])
     case("topology-insert-on-a-level-path", path("polyline", lv, level=True), topology(add(lv[0], lv[1], (4, 0))),
          [piece("polyline", kept(*lv[0]), on_segment(lv[0], lv[1], F(2, 5)), kept(*lv[1]), kept(*lv[2]))])
+    # A neighbour's vertex put off its edge has no Z, as the edited object's (docs/adr/0160 §4).
+    case("topology-insert-off-the-edge", path("polyline", [a, b, c]), topology(add(b, c, (12, 5))),
+         [piece("polyline", kept(*a), kept(*b), made(F(12), F(5), None, None), kept(*c))])
     case("topology-xy", path("polyline", [flat_a, flat_b, p(10, 10)]), topology(add(flat_a, flat_b, (4, 0))),
          [piece("polyline", kept(*flat_a), kept(F(4), F(0), None), kept(*flat_b), kept(F(10), F(10), None))])
 
@@ -514,10 +524,12 @@ def cases() -> list[dict]:
     case("far-offset", line(fa, fb), {"kind": "offset", "distance": 1, "through": xy(far(5, 1))},
          [piece("line", kept(fa[0], fa[1] + 1, fa[2]), kept(fb[0], fb[1] + 1, fb[2]))])
     case("far-join", line(fa, fb), join(line(fb, fc)), [piece("polyline", kept(*fa), kept(*fb), kept(*fc))])
-    # The middle of the edge fb → fc, dragged 1 m east: Z halfway.
-    case("far-grip", path("polyline", [fa, fb, fc]), {"kind": "grip", "index": 4, "to": xy(far(F(45, 4), F(41, 8)))},
-         [piece("polyline", kept(*fa), kept(*fb),
-                made(EAST + F(45, 4), NORTH + F(41, 8), along(fb[2], fc[2], F(1, 2)), F(0)), kept(*fc))])
+    # The middle of the edge fb → fc let go 1 m south, on the edge: its Z there; 1 m east, off it: none.
+    case("far-grip", path("polyline", [fa, fb, fc]), {"kind": "grip", "index": 4, "to": xy(far(F(41, 4), F(33, 8)))},
+         [piece("polyline", kept(*fa), kept(*fb), on_segment(fb, fc, F(2, 5)), kept(*fc))])
+    case("far-grip-off-the-edge", path("polyline", [fa, fb, fc]),
+         {"kind": "grip", "index": 4, "to": xy(far(F(45, 4), F(41, 8)))},
+         [piece("polyline", kept(*fa), kept(*fb), made(EAST + F(45, 4), NORTH + F(41, 8), None, None), kept(*fc))])
     case("far-stretch", line(fa, fb), {"kind": "stretch", "window": [xy(far(10, -1)), xy(far(11, 1))], "by": [1, 2]},
          [piece("line", kept(*fa), kept(fb[0] + 1, fb[1] + 2, fb[2]))])
     far_ring = [far(0, 0, 1001), far(10, 0, 1002), far(10, 10, 1003), far(0, 10, 1004)]

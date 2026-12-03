@@ -938,8 +938,8 @@ Aşama A'nın GM-01 ve GM-02'sinden sonra başlar (`Vec3`, `hypot3`).
       yol ve alan aynı kuralla ötelenir; çizginin kopyası uçlarının Z'sini korur. Kirişleriyle ötelenen spline ve
       NURBS XY'dir (GM-27).
     - **Tutamaç:** köşe tutamacı yeri yazar, Z'yi korur (`moved_vertex`); çizginin ucu `za`'sını ve `zb`'sini korur.
-      Düz kenarın orta tutamacının yeni köşesi kenarın yarısındaki Z'yi alır; bir ucu Z'siz kenarın ortası Z'siz
-      kalır.
+      Düz kenarın orta tutamacının yeni köşesi bırakıldığı yerdedir: kenarın üstündeyse kenarın oradaki Z'sini
+      alır, dışındaysa Z'siz kalır; bir ucu Z'siz kenarda da Z'siz kalır (aşağıda düzeltme, karar 8).
     - **Esnet:** taşınan köşe yerini değiştirir, Z'sini korur (`moved`): yol, parça, delik, spline'ın kontrol ve
       uydurma noktaları. Çizgi `za`'sını ve `zb`'sini korur.
     - Uygulama bu işlemleri ikinci kısma kadar `carry_elevations`'la yazar: komutların yanıtı değişmedi.
@@ -1018,7 +1018,8 @@ Aşama A'nın GM-01 ve GM-02'sinden sonra başlar (`Vec3`, `hypot3`).
     - `make guard` yeşil. “the web” anan satırların tabanı 1844'ten 1835'e indi.
   - **Yapılan (dördüncü kısım, çekirdeğin işlemleri):**
     - **Köşe ortaklığı** (`topology_edit`): komşunun taşınan köşesi kendi Z'sini korur, taşıma düzlemdedir. Düz
-      kenara eklenen köşe kenarın orada doğrusal Z'sini alır. Silinen köşe öbürlerine dokunmaz. Çizgi iki köşeli yol
+      kenarın üstüne eklenen köşe kenarın orada doğrusal Z'sini alır, dışına konan Z'siz kalır. Silinen köşe öbürlerine
+      dokunmaz. Çizgi iki köşeli yol
       olarak düzenlenir, `za`'sı ve `zb`'si korunur.
     - **Bitişik alan'ın köşeleri** (`adjoin::junctions`): komşunun ya da yeni alanın kenarına eklenen köşe kenarın
       orada Z'sini alır: düz kenarda uzunlukla, yayda açıyla.
@@ -1067,6 +1068,24 @@ Aşama A'nın GM-01 ve GM-02'sinden sonra başlar (`Vec3`, `hypot3`).
     - Kenar eşleme sınaması XY yolun XY kaldığına da bakar. Hazırlanan ilk kod XY yolu bütün köşeleri eksik Z'li
       döndürüyordu (`read_or_plane`); bozma denemesi sınamanın bunu yakaladığını gösterdi.
     - Geometri çekirdeğini gören 23 crate'in sınamaları (5686) yeşil.
+  - **Düzeltme (karar 8, orta tutamaç):**
+    - Birinci kısım orta tutamacın yeni köşesine kenarın yarısındaki Z'yi verdi. Dördüncü kısımda köşe ortaklığı
+      komşunun köşesine kenarın izdüşümdeki Z'sini verdi, köşe kenarın dışında olsa da.
+    - Kabul edilmiş kural başkaydı (ADR 0160 §4): kenarın üstündeki köşe kenarın oradaki Z'sini alır, dışındaki
+      Z'siz kalır; düzenlenen nesne ile komşusu aynı köşede aynı Z'yi taşır. İlk yazım kenarın üstüne bırakılan
+      köşeyle yolu kotta kırıyor, kenarın dışındaki köşeye Z uyduruyordu (ADR 9407 §6, karar 10).
+    - Altıncı kısmın doğrulamasında `topology-edit` izi üç varyantta yakaladı. Adım 12'de düzenlenen parsel 101,5,
+      komşusu 101,2 taşıyordu. Adım 13'te kenarın dışına sürüklenen köşeye ikisinde de Z verildi.
+    - Kural tek yerdedir: `coords::z_put_on_segment` (1 µm, `TOUCH`). Tutamaç ve köşe ortaklığı onu çağırır. Yaylı
+      kenarın orta tutamacı köşe eklemez, yayı o yerden geçirir.
+  - **Sınama (düzeltme):**
+    - Bağımsız başvuru 102 durum. Dört durum değişti: orta tutamaç kenarın dışında, alanın kapanış kenarında, düz
+      kotlu yolda ve büyük koordinatta. Dört durum yeni: orta tutamaç kenarın üstünde, düz kotlu yolda kenarın
+      üstünde, büyük koordinatta kenarın dışında; köşe ortaklığında kenarın dışına konan köşe.
+    - Değişenlerin dördü ve yenilerin üçü eski kodda kırmızıydı. Düz kotlu yolun kenarın üstündeki durumu kapsamadır,
+      eski kod da düz kotu veriyordu.
+    - Yeşil: çekirdek, sahne sorgusu, uygulama ve etkileşim (3364); masaüstü (2702; iki menü sınaması yük altında
+      kararsız, tek başına yeşil); modül paketleri ve programlar (648, `topology-edit` izi dahil).
 - [ ] **GM-24 — Karışık boyut.**
   - Hata: `mixed_dimensions`. Komut girdisi `work` / `drop`; `drop`'un uyarısı `elevation_lost`'tur. Çalışma kotu
     proje ayarıdır (ayar şeması).
