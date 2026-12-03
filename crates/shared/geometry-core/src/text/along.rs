@@ -14,7 +14,7 @@ use crate::geom::affine::{Affine, apply, apply_linear, is_reflection, length_sca
 use crate::geom::bulge::{bulge_arc, bulge_of_sweep};
 use crate::geom::intersect::{Edge, closest_on_edge, point_at};
 use crate::ops::edges::edge_length;
-use crate::ops::path::{Path, path_of, point_at_s, tangent_at_s};
+use crate::ops::path::{Path, Rise, path_of, point_at_s, tangent_at_s};
 use crate::store::labels::{LABEL_LINE, LABEL_PARAGRAPH_MASK, LABEL_PIECE_LINE};
 use crate::text::paragraph::Run;
 use crate::text::{Font, TextAlign};
@@ -590,11 +590,13 @@ fn path_from(edges: Vec<Edge>, closed: bool) -> Option<Path> {
         cum.push(s);
         s += edge_length(e);
     }
+    // A text's path is laid in plan.
     Some(Path {
         edges,
         cum,
         length: s,
         closed,
+        rise: Rise::None,
     })
 }
 

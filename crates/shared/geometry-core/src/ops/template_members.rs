@@ -104,7 +104,9 @@ fn offset_signed(shape: &Shape, d: f64) -> Result<Shape, String> {
                 && has_bulges(Some(bs))
             {
                 return match offset_bulge_path(pts, bs, d, closed) {
-                    OffsetResult::Path { pts, bulges } => Ok(path_like(shape, pts, Some(bulges))),
+                    OffsetResult::Path { pts, bulges } => {
+                        Ok(path_like(shape, pts.into(), Some(bulges)))
+                    }
                     OffsetResult::Error { error } => Err(error),
                 };
             }
@@ -112,7 +114,7 @@ fn offset_signed(shape: &Shape, d: f64) -> Result<Shape, String> {
             if out.len() < if closed { 3 } else { 2 } {
                 return Err(none());
             }
-            Ok(path_like(shape, out, None))
+            Ok(path_like(shape, out.into(), None))
         }
         _ => Err(none()),
     }

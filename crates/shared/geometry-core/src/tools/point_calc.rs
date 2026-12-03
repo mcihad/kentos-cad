@@ -111,6 +111,7 @@ fn turned(path: &Path) -> Path {
         cum,
         length: path.length,
         closed: path.closed,
+        rise: path.rise.reversed(),
     }
 }
 

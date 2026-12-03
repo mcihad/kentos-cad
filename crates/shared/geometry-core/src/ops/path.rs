@@ -4,9 +4,10 @@
 
 use crate::api::Op;
 use crate::api::json::{FromJson, Json, read_field};
+use crate::coords::{Coords, Z, between};
 use crate::entity::{Entity, Shape, ellipse_geom, is_multi_part};
 use crate::geom::arc::norm_angle;
-use crate::geom::bulge::{bulge_of_sweep, clean_bulge_path};
+use crate::geom::bulge::{bulge_of_sweep, clean_bulge_coords};
 use crate::geom::ellipse::{
     EllipseGeom, closest_param, ellipse_derivative, ellipse_length, ellipse_point, ellipse_sweep,
     is_full_ellipse,
@@ -24,14 +25,93 @@ pub struct Path {
     pub cum: Vec<f64>,
     pub length: f64,
     pub closed: bool,
+    /// The Zs along it, as its object has them (docs/adr/9407 §3). Not the path's JSON, which holds the plane's
+    /// (plan/geometri.md GM-26).
+    pub rise: Rise,
 }
 
 crate::json_struct!(Path {
     edges,
     cum,
     length,
-    closed
+    closed;
+    rise
 });
+
+/// The Zs along a path: none (an XY object), one level, or each edge's two ends' (a missing one none).
+#[derive(Clone, Debug, Default, PartialEq)]
+pub enum Rise {
+    #[default]
+    None,
+    Level(f64),
+    Ends(Vec<[Option<f64>; 2]>),
+}
+
+impl Rise {
+    /// The Z at fraction `t` of edge `i` (docs/adr/9407 §3): linear along it, an end's own at its end.
+    pub fn z_on(&self, i: usize, t: f64) -> Option<f64> {
+        match self {
+            Rise::None => None,
+            Rise::Level(z) => Some(*z),
+            Rise::Ends(ends) => {
+                let [a, b] = *ends.get(i)?;
+                between(a, b, t)
+            }
+        }
+    }
+
+    /// The Zs of the path run the other way: its edges in the other order, each one's ends swapped.
+    pub fn reversed(&self) -> Rise {
+        match self {
+            Rise::Ends(ends) => Rise::Ends(ends.iter().rev().map(|[a, b]| [*b, *a]).collect()),
+            other => other.clone(),
+        }
+    }
+
+    /// The Z column a piece of the path is built in.
+    fn column(&self) -> Z {
+        match self {
+            Rise::None => Z::None,
+            Rise::Level(z) => Z::Level(*z),
+            Rise::Ends(_) => Z::Each(Vec::new()),
+        }
+    }
+}
+
+/// The Zs along an object's edges, in [`entity_edges`]' order: a line's two ends; a polyline's vertices; an area's
+/// ring, then each hole's. None for the other kinds: an arc, a circle and an ellipse hold no Z in the contract, nor
+/// do a spline's and a NURBS curve's points (plan/geometri.md GM-27).
+fn rise_of(e: &Shape) -> Rise {
+    match e {
+        Shape::Line { za, zb, .. } if za.is_some() || zb.is_some() => Rise::Ends(vec![[*za, *zb]]),
+        Shape::Polyline { pts, closed, .. } => rings_rise(&[(pts, *closed)]),
+        Shape::Polygon { pts, holes, .. } => {
+            let mut rings = vec![(pts, true)];
+            rings.extend(holes.iter().flatten().map(|h| (&h.pts, true)));
+            rings_rise(&rings)
+        }
+        _ => Rise::None,
+    }
+}
+
+fn rings_rise(rings: &[(&Coords, bool)]) -> Rise {
+    if rings.iter().all(|(c, _)| !c.has_z()) {
+        return Rise::None;
+    }
+    if let Some((first, _)) = rings.first()
+        && let Z::Level(level) = first.z()
+        && rings.iter().all(|(c, _)| c.z() == &Z::Level(*level))
+    {
+        return Rise::Level(*level);
+    }
+    let mut ends = Vec::new();
+    for (c, closed) in rings {
+        let n = c.len();
+        let count = if *closed { n } else { n.saturating_sub(1) };
+        ends.extend((0..count).map(|i| [c.z_at(i), c.z_at((i + 1) % n)]));
+    }
+    Rise::Ends(ends)
+}
 
 pub fn path_of(e: &Shape) -> Option<Path> {
     // A multi-part area is no one path: its rings do not run on into each other (docs/adr/0143).
@@ -63,11 +143,18 @@ pub fn path_of(e: &Shape) -> Option<Path> {
         } => is_full_ellipse(&ellipse_geom(c, major, ratio, t0, t1)),
         _ => false,
     };
+    let rise = rise_of(e);
+    // The Zs are the edges' when they are as many (an area's rings, a polyline's vertices); else none.
+    let rise = match &rise {
+        Rise::Ends(ends) if ends.len() != edges.len() => Rise::None,
+        _ => rise,
+    };
     Some(Path {
         edges,
         cum,
         length: s,
         closed,
+        rise,
     })
 }
 
@@ -95,6 +182,17 @@ pub fn point_at_s(path: &Path, s: f64) -> Vec2 {
     let i = edge_index_at(path, q);
     let len = given_or(edge_length(&path.edges[i]), 1.0);
     point_at(&path.edges[i], minimum(1.0, (q - path.cum[i]) / len))
+}
+
+/// The Z at arc length s (docs/adr/9407 §3): along its edge, from the edge's ends; none on an XY path.
+pub fn z_at_s(path: &Path, s: f64) -> Option<f64> {
+    if path.rise == Rise::None {
+        return None;
+    }
+    let q = norm_s(path, s);
+    let i = edge_index_at(path, q);
+    let len = given_or(edge_length(&path.edges[i]), 1.0);
+    path.rise.z_on(i, ((q - path.cum[i]) / len).clamp(0.0, 1.0))
 }
 
 /// Unit travel direction at s.
@@ -155,7 +253,9 @@ pub fn cuts_on(path: &Path, boundaries: &[Edge]) -> Vec<f64> {
 
 /// Geometry of the sub-path from s0 to s1 (s1 may exceed L on closed paths):
 /// pieces of lines stay lines, of arcs and circles arcs, of polylines
-/// polylines with their arc segments cut exactly.
+/// polylines with their arc segments cut exactly. Each vertex has its Z
+/// (docs/adr/9407 §3): a vertex of the source its own, a cut its edge's
+/// along it.
 pub fn sub_path(path: &Path, s0: f64, s1: f64, source: &Shape) -> Entity {
     if let (Shape::Arc { .. } | Shape::Circle { .. }, Some(Edge::Arc { c, r, a0, .. })) =
         (source, path.edges.first())
@@ -169,7 +269,8 @@ pub fn sub_path(path: &Path, s0: f64, s1: f64, source: &Shape) -> Entity {
         });
     }
     let l = path.length;
-    let mut pts = vec![point_at_s(path, s0)];
+    let mut pts = Coords::begin(&path.rise.column(), path.edges.len() + 2);
+    pts.push(point_at_s(path, s0), z_at_s(path, s0));
     let mut bulges = Vec::new();
     let rounds = if path.closed { 2 } else { 1 };
     for round in 0..rounds {
@@ -187,7 +288,12 @@ pub fn sub_path(path: &Path, s0: f64, s1: f64, source: &Shape) -> Entity {
                 Edge::Arc { sweep, .. } => bulge_of_sweep(sweep * (t1 - t0)),
                 Edge::Seg { .. } => 0.0,
             });
-            pts.push(point_at(ed, minimum(1.0, t1)));
+            // A piece running through the edge's end keeps that vertex's own Z.
+            let through = s1 >= g0 + len;
+            let z = path
+                .rise
+                .z_on(i, if through { 1.0 } else { minimum(1.0, t1) });
+            pts.push(point_at(ed, minimum(1.0, t1)), z);
         }
     }
     bulges.push(0.0);
@@ -196,17 +302,18 @@ pub fn sub_path(path: &Path, s0: f64, s1: f64, source: &Shape) -> Entity {
     let wide =
         matches!(source,Shape::Polyline {widths:Some(w),..} if w.iter().flatten().any(|v|*v!=0.));
     if matches!(source, Shape::Line { .. }) || (pts.len() == 2 && bulges[0] == 0.0 && !wide) {
+        let last = pts.len() - 1;
         return Entity::new(Shape::Line {
             a: pts[0],
-            b: pts[pts.len() - 1],
-            za: None,
-            zb: None,
+            b: pts[last],
+            za: pts.z_at(0),
+            zb: pts.z_at(last),
         });
     }
-    let clean = clean_bulge_path(&pts, Some(&bulges), false, 1e-9);
+    let (pts, bulges) = clean_bulge_coords(&pts, Some(&bulges), false, 1e-9);
     Entity::new(Shape::Polyline {
-        pts: clean.pts.into(),
-        bulges: clean.bulges,
+        pts,
+        bulges,
         holes: None,
         parts: None,
         closed: false,

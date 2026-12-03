@@ -3,9 +3,10 @@
 
 use crate::api::Op;
 use crate::api::json::{FromJson, Json, Nullable, ToJson, field, read_field};
+use crate::coords::Coords;
 use crate::entity::{Entity, Shape, area_parts, locate_part, outer_count, replace_part};
 use crate::geom::arc::{ArcGeom, norm_angle, sweep};
-use crate::geom::bulge::{BulgePath, bulge_at, clean_bulge_path};
+use crate::geom::bulge::{bulge_at, clean_bulge_coords};
 use crate::geom::intersect::line_line;
 use crate::op;
 use crate::ops::curve_cuts::Geometry;
@@ -197,9 +198,18 @@ impl FromJson for CornerOp {
     }
 }
 
+/// A path with its corner rounded or cut: its vertices with their Zs, and its bulges.
+#[derive(Clone, Debug, PartialEq)]
+pub struct CornerPath {
+    pub pts: Coords,
+    pub bulges: Option<Vec<f64>>,
+}
+
+crate::json_struct!(CornerPath { pts, bulges });
+
 /// The path with its corner rounded or cut, or why not.
 pub enum CornerResult {
-    Path(BulgePath),
+    Path(CornerPath),
     Error(String),
 }
 
@@ -219,8 +229,10 @@ impl ToJson for CornerResult {
 
 /// Rounds or chamfers the corner at vertex `index`; both neighbouring
 /// segments must be straight. Err where the TypeScript reads past the path.
+/// The cut's two ends take their edges' Zs along them, the other vertices
+/// keep theirs (docs/adr/9407 §3).
 pub fn corner_of_path(
-    pts: &[Vec2],
+    pts: &Coords,
     bulges: Option<&[f64]>,
     closed: bool,
     index: usize,
@@ -280,20 +292,21 @@ pub fn corner_of_path(
     }
     let t1 = Vec2::new(v.x + u1.x * d1, v.y + u1.y * d1);
     let t2 = Vec2::new(v.x + u2.x * d2, v.y + u2.y * d2);
-    let mut out_p: Vec<Vec2> = pts[..index].to_vec();
-    out_p.push(t1);
-    out_p.push(t2);
-    out_p.extend_from_slice(&pts[index + 1..]);
+    // t1 lies d1 from the corner towards the previous vertex, t2 d2 towards the next.
+    let (z1, z2) = (
+        pts.z_on(index, i_prev, d1 / lp),
+        pts.z_on(index, i_next, d2 / ln),
+    );
+    let mut out_p = pts.clone();
+    out_p.remove(index);
+    out_p.insert(index, t2, z2);
+    out_p.insert(index, t1, z1);
     let src: Vec<f64> = (0..n).map(|i| bulge_at(bulges, i)).collect();
     let mut out_b: Vec<f64> = src[..index].to_vec();
     out_b.push(bulge);
     out_b.extend_from_slice(&src[index..]);
-    Ok(CornerResult::Path(clean_bulge_path(
-        &out_p,
-        Some(&out_b),
-        closed,
-        1e-9,
-    )))
+    let (pts, bulges) = clean_bulge_coords(&out_p, Some(&out_b), closed, 1e-9);
+    Ok(CornerResult::Path(CornerPath { pts, bulges }))
 }
 
 /// Rounds or cuts the corner at outer vertex `index` of a path (the corner
@@ -325,13 +338,13 @@ pub fn corner_in_path(e: &Shape, index: usize, op: &CornerOp) -> Result<Geometry
     };
     let part = match holes {
         Some(holes) => Shape::Polygon {
-            pts: path.pts.into(),
+            pts: path.pts,
             bulges: path.bulges,
             holes,
             parts: None,
         },
         None => Shape::Polyline {
-            pts: path.pts.into(),
+            pts: path.pts,
             bulges: path.bulges,
             holes: None,
             parts: None,
@@ -353,8 +366,8 @@ pub fn corner_in_path(e: &Shape, index: usize, op: &CornerOp) -> Result<Geometry
 /// ones still to do keep their indices. The first corner that cannot be done
 /// answers with its reason, and nothing of the others is kept.
 pub fn corners_of_ring(ring: &[Vec2], op: &CornerOp) -> Result<CornerResult, String> {
-    let mut path = BulgePath {
-        pts: ring.to_vec(),
+    let mut path = CornerPath {
+        pts: Coords::plane(ring.to_vec()),
         bulges: None,
     };
     for index in (0..ring.len()).rev() {
@@ -387,7 +400,8 @@ pub(crate) static OPS: &[Op] = &[
                          closed: bool,
                          index: usize,
                          op: CornerOp| {
-        corner_of_path(&pts, bulges.as_deref(), closed, index, &op)
+        // The call's JSON holds the plane's places (plan/geometri.md GM-26).
+        corner_of_path(&Coords::plane(pts), bulges.as_deref(), closed, index, &op)
     }),
     op!("cornerInPath", |e: Entity, index: usize, op: CornerOp| {
         corner_in_path(&e.shape, index, &op)

@@ -1,7 +1,9 @@
 //! A path's vertices and their Z column (docs/adr/9407 §2, plan/geometri.md GM-20): the invariants, the reader's
-//! missing Zs, the contract's form and the memory a million vertices take.
+//! missing Zs, the contract's form, the Zs an operation gives the vertices it keeps and makes (§3, GM-22) and the
+//! memory a million vertices take.
 
-use kentos_geometry_core::coords::{Coords, CoordsError, Z};
+use kentos_geometry_core::coords::{Coords, CoordsError, Z, along, between};
+use kentos_geometry_core::geom::bulge::clean_bulge_coords;
 use kentos_geometry_core::vec2::Vec2;
 use kentos_linalg::Vec3;
 
@@ -199,6 +201,165 @@ fn an_edit_in_plan_keeps_each_vertex_s_z() {
     assert_eq!(
         (level.xy(), level.z()),
         (&[Vec2::new(10.0, 10.0)][..], &Z::Level(5.0))
+    );
+}
+
+/// docs/adr/9407 §3: a vertex made on an edge takes its Z along it, exactly an end's own at the end (1040.25 to 0.1
+/// by the sum would end a bit off 0.1); past an end the grade carries on. §6: between an end whose Z is missing and the
+/// other none is made up, but each end keeps its own.
+#[test]
+fn an_edge_s_z_is_linear_and_its_ends_exact() {
+    assert_eq!(along(1.0, 3.0, 0.25), 1.5);
+    assert_eq!(along(1040.25, 0.1, 1.0).to_bits(), 0.1f64.to_bits());
+    assert_eq!(along(-0.0, 5.0, 0.0).to_bits(), (-0.0f64).to_bits());
+    assert_eq!(along(2.0, 4.0, 1.5), 5.0);
+    assert_eq!(along(2.0, 4.0, -0.5), 1.0);
+    assert_eq!(between(Some(2.0), None, 0.0), Some(2.0));
+    assert_eq!(between(None, Some(4.0), 1.0), Some(4.0));
+    assert_eq!(between(Some(2.0), None, 0.5), None);
+    assert_eq!(between(Some(2.0), Some(4.0), 0.5), Some(3.0));
+
+    let each = Coords::each(square(), vec![1.0, 2.0, 3.0, 4.0]).expect("XYZ");
+    assert_eq!(each.z_on(0, 1, 0.25), Some(1.25));
+    assert_eq!(each.z_on(3, 0, 0.5), Some(2.5), "a ring's closing edge");
+    let gaps =
+        Coords::read(square(), Some(vec![Some(1.0), None, Some(3.0), Some(4.0)])).expect("gaps");
+    assert_eq!(
+        (
+            gaps.z_on(0, 1, 0.0),
+            gaps.z_on(0, 1, 0.5),
+            gaps.z_on(1, 2, 1.0)
+        ),
+        (Some(1.0), None, Some(3.0))
+    );
+    let level = Coords::level(square(), 7.5).expect("level");
+    assert_eq!(level.z_on(2, 3, 0.3), Some(7.5));
+    assert_eq!(Coords::plane(square()).z_on(0, 1, 0.5), None);
+}
+
+/// docs/adr/9407 §3: a vertex put in takes the Z it is given. An XY path stays XY, a level one at its level while the
+/// vertex is at it; a vertex without a Z in an XYZ path misses it (a Z that is not finite is missing).
+#[test]
+fn a_vertex_put_in_keeps_the_path_s_dimension() {
+    let p = Vec2::new(5.0, 0.0);
+    let mut plane = Coords::plane(square());
+    plane.insert(1, p, Some(3.0));
+    assert_eq!((plane.len(), plane.xy()[1], plane.z()), (5, p, &Z::None));
+
+    let mut level = Coords::level(square(), 5.0).expect("level");
+    level.insert(1, p, Some(5.0));
+    assert_eq!((level.len(), level.z()), (5, &Z::Level(5.0)));
+    level.insert(1, p, Some(7.0));
+    assert_eq!(level.z(), &Z::Each(vec![5.0, 7.0, 5.0, 5.0, 5.0, 5.0]));
+    let mut level = Coords::level(square(), 5.0).expect("level");
+    level.push(p, None);
+    assert_eq!(
+        level.z(),
+        &Z::Gaps(vec![Some(5.0), Some(5.0), Some(5.0), Some(5.0), None])
+    );
+
+    let mut each = Coords::each(square(), vec![1.0, 2.0, 3.0, 4.0]).expect("XYZ");
+    each.insert(2, p, Some(2.5));
+    assert_eq!(each.z(), &Z::Each(vec![1.0, 2.0, 2.5, 3.0, 4.0]));
+    each.insert(0, p, Some(f64::NAN));
+    assert_eq!(
+        each.z(),
+        &Z::Gaps(vec![
+            None,
+            Some(1.0),
+            Some(2.0),
+            Some(2.5),
+            Some(3.0),
+            Some(4.0)
+        ])
+    );
+    each.insert(6, p, Some(9.0));
+    assert_eq!(
+        (each.len(), each.missing(), each.z_at(6)),
+        (7, 1, Some(9.0))
+    );
+}
+
+/// docs/adr/9407 §2 and §6: a vertex taken out takes its Z; a path left with no missing Z is `Each`, and one thinned
+/// keeps its kept vertices' Zs in their order.
+#[test]
+fn a_vertex_taken_out_takes_its_z() {
+    let mut gaps =
+        Coords::read(square(), Some(vec![Some(1.0), None, Some(3.0), Some(4.0)])).expect("gaps");
+    assert_eq!(gaps.remove(1), Vec2::new(10.0, 0.0));
+    assert_eq!(gaps.z(), &Z::Each(vec![1.0, 3.0, 4.0]));
+    let mut each = Coords::each(square(), vec![1.0, 2.0, 3.0, 4.0]).expect("XYZ");
+    each.remove(3);
+    assert_eq!(each.z(), &Z::Each(vec![1.0, 2.0, 3.0]));
+    let mut level = Coords::level(square(), 2.0).expect("level");
+    level.remove(0);
+    assert_eq!((level.len(), level.z()), (3, &Z::Level(2.0)));
+
+    let gaps = Coords::read(square(), Some(vec![None, Some(2.0), None, Some(4.0)])).expect("gaps");
+    let thin = gaps.pick(&[3, 1]);
+    assert_eq!(
+        (thin.xy(), thin.z()),
+        (
+            &[Vec2::new(0.0, 10.0), Vec2::new(10.0, 0.0)][..],
+            &Z::Each(vec![4.0, 2.0])
+        )
+    );
+    assert_eq!(gaps.pick(&[0, 1]).z(), &Z::Gaps(vec![None, Some(2.0)]));
+    assert_eq!(
+        Coords::level(square(), 2.0).expect("level").pick(&[2]).z(),
+        &Z::Level(2.0)
+    );
+}
+
+/// An operation builds its path in its source's dimension: XY, at the level, or a Z per vertex (one made without a Z
+/// marks it missing). A line's ends are XY when neither has a Z.
+#[test]
+fn a_path_is_built_in_its_source_s_dimension() {
+    let (a, b) = (Vec2::new(0.0, 0.0), Vec2::new(4.0, 3.0));
+    let mut xy = Coords::begin(&Z::None, 2);
+    xy.push(a, Some(1.0));
+    xy.push(b, None);
+    assert_eq!((xy.len(), xy.z()), (2, &Z::None));
+    let mut level = Coords::begin(&Z::Level(2.0), 2);
+    level.push(a, Some(2.0));
+    level.push(b, Some(2.0));
+    assert_eq!(level.z(), &Z::Level(2.0));
+    let mut each = Coords::begin(&Z::Gaps(vec![None, Some(1.0)]), 3);
+    each.push(a, Some(1.0));
+    each.push(b, Some(2.0));
+    assert_eq!(each.z(), &Z::Each(vec![1.0, 2.0]));
+    each.push(a, None);
+    assert_eq!(each.z(), &Z::Gaps(vec![Some(1.0), Some(2.0), None]));
+
+    assert_eq!(Coords::ends(a, b, None, None), Coords::plane(vec![a, b]));
+    assert_eq!(
+        Coords::ends(a, b, Some(1.0), None).z(),
+        &Z::Gaps(vec![Some(1.0), None])
+    );
+    assert_eq!(
+        Coords::ends(a, b, Some(1.0), Some(2.0)).z(),
+        &Z::Each(vec![1.0, 2.0])
+    );
+}
+
+/// docs/adr/9407 §3: a path cleaned of vertices within the tolerance of the one before keeps the first of each run,
+/// with its Z; a closed path's last one at its first goes.
+#[test]
+fn a_cleaned_path_keeps_the_z_of_each_vertex_it_keeps() {
+    let xy = vec![
+        Vec2::new(0.0, 0.0),
+        Vec2::new(1e-12, 0.0),
+        Vec2::new(10.0, 0.0),
+        Vec2::new(10.0, 10.0),
+        Vec2::new(0.0, 1e-12),
+    ];
+    let pts = Coords::each(xy, vec![1.0, 9.0, 2.0, 3.0, 8.0]).expect("XYZ");
+    let (open, _) = clean_bulge_coords(&pts, None, false, 1e-9);
+    assert_eq!(open.z(), &Z::Each(vec![1.0, 2.0, 3.0, 8.0]));
+    let (ring, _) = clean_bulge_coords(&pts, None, true, 1e-9);
+    assert_eq!(
+        (ring.xy()[0], ring.z()),
+        (Vec2::new(0.0, 0.0), &Z::Each(vec![1.0, 2.0, 3.0]))
     );
 }
 

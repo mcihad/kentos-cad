@@ -10,13 +10,13 @@
 use crate::api::Op;
 use crate::api::json::{ToJson, field};
 use crate::geom::arrangement::{Area, Ring};
-use crate::geom::bulge::{BulgePath, bulge_at};
+use crate::geom::bulge::bulge_at;
 use crate::geom::offset::offset_path;
 use crate::geom::parallel::{clean_axis, corridor_area};
 use crate::geom::region::union_areas;
 use crate::geometry::{dist, signed_area};
 use crate::op;
-use crate::ops::fillet::CornerOp;
+use crate::ops::fillet::{CornerOp, CornerPath};
 use crate::ops::reshape::{corners_of_path_where, turns_inward};
 use crate::vec2::Vec2;
 
@@ -151,15 +151,8 @@ fn round_ring(ring: &Ring, area_left: bool, radius: f64) -> (Ring, usize, usize)
         corners_of_path_where(&ring.pts, bulges, true, &CornerOp::Radius(radius), |i| {
             turns_inward(&ring.pts, bulges, i, area_left)
         });
-    let BulgePath { pts, bulges } = path;
-    (
-        Ring {
-            pts: pts.into(),
-            bulges,
-        },
-        done,
-        skipped,
-    )
+    let CornerPath { pts, bulges } = path;
+    (Ring { pts, bulges }, done, skipped)
 }
 
 /// The area's inner corners (its outer ring's and its holes') rounded with

@@ -14,6 +14,7 @@ use kentos_commands::{
     EntitiesVertexed, EntityEdit, SubPlace, VertexAction,
 };
 use kentos_domain::{Document, Uuid};
+use kentos_geometry_core::coords::Coords;
 use kentos_geometry_core::entity::{Shape, area_parts, replace_part};
 use kentos_geometry_core::geom::bulge::{
     bulge_at, bulge_of_radius, bulge_ring_area, bulge_via, is_arc_bulge, segment_mid,
@@ -149,7 +150,7 @@ fn refuse(code: &str, message: String, path: &str) -> Stop {
 }
 
 /// A path's vertices, its bulges and whether it is closed.
-type PathOf<'a> = (&'a [Vec2], Option<&'a [f64]>, bool);
+type PathOf<'a> = (&'a Coords, Option<&'a [f64]>, bool);
 
 /// A path's vertices and bulges, and whether it is closed.
 fn path_of(s: &Shape) -> Option<PathOf<'_>> {
@@ -631,10 +632,11 @@ fn geometry(g: Result<Geometry, String>) -> Result<Shape, Stop> {
     }
 }
 
-/// The path with edge `segment` bent to `bulge`; its bulges kept only while one is an arc; of `like`'s kind.
+/// The path with edge `segment` bent to `bulge`; its bulges kept only while one is an arc; of `like`'s kind. Its
+/// vertices stay, with their Zs.
 fn with_bulge(
     like: &Shape,
-    pts: &[Vec2],
+    pts: &Coords,
     bulges: Option<&[f64]>,
     segment: usize,
     bulge: f64,
@@ -649,7 +651,7 @@ fn with_bulge(
         })
         .collect();
     let bulges = all.iter().any(|&b| is_arc_bulge(b)).then_some(all);
-    path_like(like, pts.to_vec(), bulges)
+    path_like(like, pts.clone(), bulges)
 }
 
 /// An area's holes kept on its edited ring.

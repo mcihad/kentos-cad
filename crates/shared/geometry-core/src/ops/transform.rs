@@ -1,12 +1,13 @@
 //! A similarity transform (move, rotate, uniform scale, mirror) applied to
-//! any entity. The result keeps the id and
-//! every other field. Under a reflection a text's way is the policy's
+//! any entity, in plan: each vertex keeps its Z, and a scale scales none
+//! (docs/adr/9407 §7). The result keeps the id and every other field. Under a reflection a text's way is the policy's
 //! (docs/adr/0292, the DXF's MIRRTEXT): readable (the default, MIRRTEXT = 0)
 //! takes the text to its mirrored place reading upright, its alignment
 //! turned so that it fills that place; mirrored turns it with the drawing.
 //! A text's words and a block's attribute values never change.
 
 use crate::api::Op;
+use crate::coords::Coords;
 use crate::entity::{Entity, HatchAssoc, Part, PointPart, Shape, ellipse_geom};
 use crate::geom::affine::{Affine, apply, apply_linear, is_reflection, length_scale, translation};
 use crate::geom::arc::{ArcGeom, arc_end, arc_start, norm_angle};
@@ -96,13 +97,20 @@ fn angle_of(c: Vec2, p: Vec2) -> f64 {
     norm_angle(atan2(p.y - c.y, p.x - c.x))
 }
 
-/// A ring's vertices transformed; a reflection turns every arc segment the other way.
+/// Vertices moved in plan by `m`, each keeping its Z (docs/adr/9407 §7: Taşı, döndür, aynala; Ölçekle scales no Z).
+fn moved(pts: &Coords, m: &Affine) -> Coords {
+    let mut out = pts.clone();
+    out.map_xy(|p| apply(m, p));
+    out
+}
+
+/// A ring's vertices transformed, each keeping its Z; a reflection turns every arc segment the other way.
 fn transform_ring(
-    pts: &[Vec2],
+    pts: &Coords,
     bulges: &Option<Vec<f64>>,
     m: &Affine,
-) -> (Vec<Vec2>, Option<Vec<f64>>) {
-    let pts = pts.iter().map(|&p| apply(m, p)).collect();
+) -> (Coords, Option<Vec<f64>>) {
+    let pts = moved(pts, m);
     let bulges = bulges.as_ref().map(|b| {
         if is_reflection(m) {
             b.iter().map(|&x| -x).collect()
@@ -119,10 +127,7 @@ fn transform_holes(holes: &Option<Vec<Ring>>, m: &Affine) -> Option<Vec<Ring>> {
         hs.iter()
             .map(|h| {
                 let (pts, bulges) = transform_ring(&h.pts, &h.bulges, m);
-                Ring {
-                    pts: pts.into(),
-                    bulges,
-                }
+                Ring { pts, bulges }
             })
             .collect()
     })
@@ -158,11 +163,11 @@ pub fn transform_shape_in(shape: &Shape, m: &Affine, policy: TextPolicy, font: F
                     .collect()
             }),
         },
-        Shape::Line { a, b, .. } => Shape::Line {
+        Shape::Line { a, b, za, zb } => Shape::Line {
             a: apply(m, *a),
             b: apply(m, *b),
-            za: None,
-            zb: None,
+            za: *za,
+            zb: *zb,
         },
         Shape::Polyline {
             pts,
@@ -180,7 +185,7 @@ pub fn transform_shape_in(shape: &Shape, m: &Affine, policy: TextPolicy, font: F
                     .map(|p| {
                         let (pts, bulges) = transform_ring(&p.pts, &p.bulges, m);
                         Part {
-                            pts: pts.into(),
+                            pts,
                             bulges,
                             holes: None,
                         }
@@ -188,7 +193,7 @@ pub fn transform_shape_in(shape: &Shape, m: &Affine, policy: TextPolicy, font: F
                     .collect()
             });
             Shape::Polyline {
-                pts: pts.into(),
+                pts,
                 bulges,
                 holes: holes.clone(),
                 parts,
@@ -214,7 +219,7 @@ pub fn transform_shape_in(shape: &Shape, m: &Affine, policy: TextPolicy, font: F
                     .map(|p| {
                         let (pts, bulges) = transform_ring(&p.pts, &p.bulges, m);
                         Part {
-                            pts: pts.into(),
+                            pts,
                             bulges,
                             holes: transform_holes(&p.holes, m),
                         }
@@ -222,7 +227,7 @@ pub fn transform_shape_in(shape: &Shape, m: &Affine, policy: TextPolicy, font: F
                     .collect()
             });
             Shape::Polygon {
-                pts: pts.into(),
+                pts,
                 bulges,
                 holes,
                 parts,
@@ -297,7 +302,7 @@ pub fn transform_shape_in(shape: &Shape, m: &Affine, policy: TextPolicy, font: F
             }
         }
         Shape::Spline { pts, closed } => Shape::Spline {
-            pts: pts.iter().map(|&p| apply(m, p)).collect(),
+            pts: moved(pts, m),
             closed: *closed,
         },
         // A NURBS curve is affine-invariant: its control points, fit points and tangents mapped,
@@ -314,14 +319,12 @@ pub fn transform_shape_in(shape: &Shape, m: &Affine, policy: TextPolicy, font: F
             tangents,
         } => Shape::Nurbs {
             degree: *degree,
-            ctrl: ctrl.iter().map(|&p| apply(m, p)).collect(),
+            ctrl: moved(ctrl, m),
             knots: knots.clone(),
             weights: weights.clone(),
             closed: *closed,
             periodic: *periodic,
-            fit: fit
-                .as_ref()
-                .map(|f| f.iter().map(|&p| apply(m, p)).collect()),
+            fit: fit.as_ref().map(|f| moved(f, m)),
             fit_tolerance: fit_tolerance.map(|t| t * s),
             tangents: tangents.map(|ts| {
                 ts.map(|t| {

@@ -6,12 +6,13 @@
 
 use crate::api::Op;
 use crate::api::json::{ToJson, field};
+use crate::coords::Coords;
 use crate::entity::{Entity, Shape, area_parts, is_multi_part, join_parts};
 use crate::geom::arrangement::Ring;
-use crate::geom::bulge::{BulgePath, bulge_at, clean_bulge_path, is_arc_bulge, reverse_bulge_path};
+use crate::geom::bulge::{bulge_at, clean_bulge_coords, is_arc_bulge, reverse_bulge_path};
 use crate::geometry::dist_to_segment;
 use crate::op;
-use crate::ops::fillet::{CornerOp, CornerResult, corner_of_path};
+use crate::ops::fillet::{CornerOp, CornerPath, CornerResult, corner_of_path};
 use crate::vec2::Vec2;
 use kentos_num::tol::NO_LENGTH;
 use kentos_num::{PI, acos, atan, hypot, maximum, minimum, tan};
@@ -107,11 +108,11 @@ fn vertex(pts: &[Vec2], bulges: Option<&[f64]>, closed: bool, i: usize, op: &Cor
 /// then, so the result does not depend on where the path starts), or when
 /// an arc edge meets it. Straight runs and smooth joins are not corners.
 pub fn all_corners_of_path(
-    pts: &[Vec2],
+    pts: &Coords,
     bulges: Option<&[f64]>,
     closed: bool,
     op: &CornerOp,
-) -> (BulgePath, usize, usize) {
+) -> (CornerPath, usize, usize) {
     corners_of_path_where(pts, bulges, closed, op, |_| true)
 }
 
@@ -139,12 +140,12 @@ pub fn turns_inward(pts: &[Vec2], bulges: Option<&[f64]>, i: usize, area_left: b
 /// the others are no corners, and the counts are of the kept ones only
 /// (Kavşak temizle's inner corners, docs/adr/0198 §3).
 pub fn corners_of_path_where(
-    pts: &[Vec2],
+    pts: &Coords,
     bulges: Option<&[f64]>,
     closed: bool,
     op: &CornerOp,
     keep: impl Fn(usize) -> bool,
-) -> (BulgePath, usize, usize) {
+) -> (CornerPath, usize, usize) {
     let n = pts.len();
     let vertices: Vec<Vertex> = (0..n)
         .map(|i| {
@@ -193,8 +194,8 @@ pub fn corners_of_path_where(
         .filter(|v| !matches!(v, Vertex::Plain))
         .count();
     // The last first: a corner done leaves the indices before it where they were.
-    let mut path = BulgePath {
-        pts: pts.to_vec(),
+    let mut path = CornerPath {
+        pts: pts.clone(),
         bulges: bulges.map(<[f64]>::to_vec),
     };
     let mut done = 0;
@@ -251,7 +252,7 @@ pub fn all_corners(e: &Entity, op: &CornerOp) -> Option<Reshaped> {
             let (p, done, skipped) = all_corners_of_path(pts, bulges.as_deref(), *closed, op);
             (
                 Shape::Polyline {
-                    pts: p.pts.into(),
+                    pts: p.pts,
                     bulges: p.bulges,
                     holes: holes.clone(),
                     parts: None,
@@ -273,7 +274,7 @@ pub fn all_corners(e: &Entity, op: &CornerOp) -> Option<Reshaped> {
                         done += d;
                         skipped += s;
                         Ring {
-                            pts: hp.pts.into(),
+                            pts: hp.pts,
                             bulges: hp.bulges,
                         }
                     })
@@ -281,7 +282,7 @@ pub fn all_corners(e: &Entity, op: &CornerOp) -> Option<Reshaped> {
             });
             (
                 Shape::Polygon {
-                    pts: p.pts.into(),
+                    pts: p.pts,
                     bulges: p.bulges,
                     holes,
                     parts: None,
@@ -302,9 +303,10 @@ pub fn all_corners(e: &Entity, op: &CornerOp) -> Option<Reshaped> {
 
 /// Yönü çevir: the object drawn the other way round, the same outline. Lines
 /// swap their ends, polylines and splines run backwards with their arcs
-/// turning the other way, an area's ring and each hole run backwards. `None`
-/// for kinds without a direction of their own here: arcs and ellipses always
-/// run counter-clockwise, circles, points, text, dimensions and hatches.
+/// turning the other way, an area's ring and each hole run backwards; each
+/// vertex keeps its Z (docs/adr/9407 §3). `None` for kinds without a
+/// direction of their own here: arcs and ellipses always run
+/// counter-clockwise, circles, points, text, dimensions and hatches.
 pub fn reverse(e: &Entity) -> Option<Entity> {
     // A multi-part area or polyline: every part runs the other way (docs/adr/0143, 0174).
     if is_multi_part(&e.shape) {
@@ -315,11 +317,11 @@ pub fn reverse(e: &Entity) -> Option<Entity> {
         return Some(e.with(join_parts(&shapes?)?));
     }
     let shape = match &e.shape {
-        Shape::Line { a, b, .. } => Shape::Line {
+        Shape::Line { a, b, za, zb } => Shape::Line {
             a: *b,
             b: *a,
-            za: None,
-            zb: None,
+            za: *zb,
+            zb: *za,
         },
         // A closed polyline turns as an area's ring (docs/adr/0258 §1).
         Shape::Polyline {
@@ -331,7 +333,7 @@ pub fn reverse(e: &Entity) -> Option<Entity> {
         } => {
             let r = reverse_bulge_path(pts, bulges.as_deref(), *closed);
             Shape::Polyline {
-                pts: r.pts.into(),
+                pts: backwards(pts),
                 bulges: bulges.as_ref().and(r.bulges),
                 holes: holes.clone(),
                 parts: None,
@@ -345,14 +347,14 @@ pub fn reverse(e: &Entity) -> Option<Entity> {
             let r = reverse_bulge_path(pts, bulges.as_deref(), true);
             Shape::Polygon {
                 parts: None,
-                pts: r.pts.into(),
+                pts: backwards(pts),
                 bulges: bulges.as_ref().and(r.bulges),
                 holes: holes.as_ref().map(|hs| {
                     hs.iter()
                         .map(|h| {
                             let r = reverse_bulge_path(&h.pts, h.bulges.as_deref(), true);
                             Ring {
-                                pts: r.pts.into(),
+                                pts: backwards(&h.pts),
                                 bulges: h.bulges.as_ref().and(r.bulges),
                             }
                         })
@@ -361,13 +363,20 @@ pub fn reverse(e: &Entity) -> Option<Entity> {
             }
         }
         Shape::Spline { pts, closed } => Shape::Spline {
-            pts: pts.iter().rev().copied().collect(),
+            pts: backwards(pts),
             closed: *closed,
         },
         Shape::Nurbs { .. } => crate::ops::nurbs_cuts::reversed(&e.shape)?,
         _ => return None,
     };
     Some(e.with(shape))
+}
+
+/// A path's vertices in the other order, each with its Z (`reverse_bulge_path` turns its bulges).
+fn backwards(pts: &Coords) -> Coords {
+    let mut out = pts.clone();
+    out.reverse();
+    out
 }
 
 /// Douglas–Peucker over the straight run `from`..=`to` (indices into
@@ -399,19 +408,19 @@ fn thin(pts: &[Vec2], from: usize, to: usize, tol: f64, keep: &mut [bool], worst
     }
 }
 
-/// One path thinned: the vertices kept, their bulges, how many went and
-/// the largest distance of one that went.
+/// One path thinned: the vertices kept with their Zs, their bulges, how
+/// many went and the largest distance of one that went.
 fn simplify_path(
-    pts: &[Vec2],
+    pts: &Coords,
     bulges: Option<&[f64]>,
     closed: bool,
     tol: f64,
-) -> (BulgePath, usize, f64) {
+) -> (CornerPath, usize, f64) {
     let n = pts.len();
     let unchanged = || {
         (
-            BulgePath {
-                pts: pts.to_vec(),
+            CornerPath {
+                pts: pts.clone(),
                 bulges: bulges.map(<[f64]>::to_vec),
             },
             0,
@@ -481,7 +490,7 @@ fn simplify_path(
     if removed == 0 {
         return unchanged();
     }
-    let out_p: Vec<Vec2> = (0..n).filter(|&i| keep[i]).map(|i| pts[i]).collect();
+    let out_p = pts.pick(&(0..n).filter(|&i| keep[i]).collect::<Vec<_>>());
     // A kept vertex keeps its bulge only when its edge still reaches the same next vertex.
     let out_b: Option<Vec<f64>> = bulges.map(|_| {
         (0..n)
@@ -496,8 +505,8 @@ fn simplify_path(
             })
             .collect()
     });
-    let clean = clean_bulge_path(&out_p, out_b.as_deref(), closed, 0.0);
-    (clean, removed, worst)
+    let (pts, bulges) = clean_bulge_coords(&out_p, out_b.as_deref(), closed, 0.0);
+    (CornerPath { pts, bulges }, removed, worst)
 }
 
 /// Sadeleştir on an object: a polyline, or an area with its holes; each
@@ -534,7 +543,7 @@ pub fn simplify(e: &Entity, tol: f64) -> Option<Reshaped> {
             let (p, removed, dev) = simplify_path(pts, bulges.as_deref(), *closed, tol);
             (
                 Shape::Polyline {
-                    pts: p.pts.into(),
+                    pts: p.pts,
                     bulges: p.bulges,
                     holes: holes.clone(),
                     parts: None,
@@ -556,7 +565,7 @@ pub fn simplify(e: &Entity, tol: f64) -> Option<Reshaped> {
                         removed += r;
                         dev = maximum(dev, d);
                         Ring {
-                            pts: hp.pts.into(),
+                            pts: hp.pts,
                             bulges: hp.bulges,
                         }
                     })
@@ -564,7 +573,7 @@ pub fn simplify(e: &Entity, tol: f64) -> Option<Reshaped> {
             });
             (
                 Shape::Polygon {
-                    pts: p.pts.into(),
+                    pts: p.pts,
                     bulges: p.bulges,
                     holes,
                     parts: None,

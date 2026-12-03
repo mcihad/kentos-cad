@@ -566,9 +566,10 @@ macro_rules! json_name {
 /// A struct read from and written as a JSON object:
 /// `json_struct!(Vec2 { x, y })`, `json_struct!(Bounds { min_x => "minX", … })`.
 /// `json_struct!(out Layout { … })` only writes (results holding borrowed text).
+/// Fields after a `;` are not the struct's JSON (`Path { edges, …; rise }`): read as their default, not written.
 #[macro_export]
 macro_rules! json_struct {
-    (out $t:ident { $($f:ident $(=> $n:literal)?),* $(,)? $(& $($flat:ident : $ft:ty),+)? }) => {
+    (out $t:ident { $($f:ident $(=> $n:literal)?),* $(,)? $(; $($skip:ident),+)? $(& $($flat:ident : $ft:ty),+)? }) => {
         impl $crate::api::json::ToJson for $t {
             fn write_json(&self, out: &mut String) {
                 out.push('{');
@@ -579,7 +580,7 @@ macro_rules! json_struct {
             }
         }
     };
-    ($t:ident { $($f:ident $(=> $n:literal)?),* $(,)? $(& $($flat:ident : $ft:ty),+)? }) => {
+    ($t:ident { $($f:ident $(=> $n:literal)?),* $(,)? $(; $($skip:ident),+)? $(& $($flat:ident : $ft:ty),+)? }) => {
         $crate::json_struct!(out $t { $($f $(=> $n)?),* $(& $($flat : $ft),+)? });
         impl $crate::api::json::FromJson for $t {
             fn from_json(v: &$crate::api::json::Json) -> Result<$t, String> {
@@ -588,6 +589,7 @@ macro_rules! json_struct {
                 }
                 Ok($t {
                     $($f: $crate::api::json::read_field(v, $crate::json_name!($f $(, $n)?))?,)*
+                    $($($skip: Default::default(),)+)?
                     $($($flat: <$ft as $crate::api::json::Flat>::read_flat(v)?,)+)?
                 })
             }

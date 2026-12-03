@@ -3,6 +3,7 @@
 //! angle, positive counter-clockwise; 0 is a straight segment.
 
 use crate::api::Op;
+use crate::coords::Coords;
 use crate::geom::arc::{DEFAULT_STEP, circle_through, norm_angle};
 use crate::geom::intersect::Edge;
 use crate::geometry::{path_length, signed_area};
@@ -286,10 +287,37 @@ pub fn reverse_bulge_path(pts: &[Vec2], bulges: Option<&[f64]>, closed: bool) ->
 /// Drops zero-length segments, keeping the surviving segment's bulge;
 /// bulges only when one is an arc.
 pub fn clean_bulge_path(pts: &[Vec2], bulges: Option<&[f64]>, closed: bool, tol: f64) -> BulgePath {
-    let mut out_p: Vec<Vec2> = Vec::new();
+    let (kept, bulges) = clean_bulge_kept(pts, bulges, closed, tol);
+    BulgePath {
+        pts: kept.iter().map(|&i| pts[i]).collect(),
+        bulges,
+    }
+}
+
+/// A path's vertices cleaned as [`clean_bulge_path`] cleans them, each kept one with its Z (docs/adr/9407 §3), and
+/// their bulges.
+pub fn clean_bulge_coords(
+    pts: &Coords,
+    bulges: Option<&[f64]>,
+    closed: bool,
+    tol: f64,
+) -> (Coords, Option<Vec<f64>>) {
+    let (kept, bulges) = clean_bulge_kept(pts, bulges, closed, tol);
+    (pts.pick(&kept), bulges)
+}
+
+/// [`clean_bulge_path`]'s choice: the vertices it keeps (the first of each run within `tol` of one another), in
+/// order, and their bulges.
+fn clean_bulge_kept(
+    pts: &[Vec2],
+    bulges: Option<&[f64]>,
+    closed: bool,
+    tol: f64,
+) -> (Vec<usize>, Option<Vec<f64>>) {
+    let mut kept: Vec<usize> = Vec::new();
     let mut out_b: Vec<f64> = Vec::new();
     for (i, &p) in pts.iter().enumerate() {
-        if let Some(&last) = out_p.last()
+        if let Some(&last) = kept.last().map(|&k| &pts[k])
             && hypot(p.x - last.x, p.y - last.y) <= tol
         {
             if let Some(b) = out_b.last_mut() {
@@ -297,31 +325,22 @@ pub fn clean_bulge_path(pts: &[Vec2], bulges: Option<&[f64]>, closed: bool, tol:
             }
             continue;
         }
-        out_p.push(p);
+        kept.push(i);
         out_b.push(bulge_at(bulges, i));
     }
-    if closed && out_p.len() > 1 {
-        let f = out_p[0];
-        let l = out_p[out_p.len() - 1];
+    if closed && kept.len() > 1 {
+        let f = pts[kept[0]];
+        let l = pts[kept[kept.len() - 1]];
         if hypot(f.x - l.x, f.y - l.y) <= tol {
-            out_p.pop();
+            kept.pop();
             out_b.pop();
         }
     }
     if !closed && let Some(b) = out_b.last_mut() {
         *b = 0.0;
     }
-    if has_bulges(Some(&out_b)) {
-        BulgePath {
-            pts: out_p,
-            bulges: Some(out_b),
-        }
-    } else {
-        BulgePath {
-            pts: out_p,
-            bulges: None,
-        }
-    }
+    let bulges = has_bulges(Some(&out_b)).then_some(out_b);
+    (kept, bulges)
 }
 
 type Bulges = Option<Vec<f64>>;

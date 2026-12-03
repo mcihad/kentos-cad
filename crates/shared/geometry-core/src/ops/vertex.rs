@@ -3,11 +3,12 @@
 //! one circle into one (docs/adr/5000).
 
 use crate::api::Op;
+use crate::coords::Coords;
 use crate::entity::{
     Entity, Shape, area_parts, is_multi_part, locate_part, outer_count, replace_part,
 };
 use crate::geom::bulge::{
-    bulge_arc, bulge_at, bulge_of_sweep, bulge_path_edges, clean_bulge_path, is_arc_bulge,
+    bulge_arc, bulge_at, bulge_of_sweep, bulge_path_edges, clean_bulge_coords, is_arc_bulge,
 };
 use crate::geom::intersect::{Edge, closest_on_edge};
 use crate::op;
@@ -126,15 +127,18 @@ pub fn insert_vertex(e: &Shape, seg: usize, p: Vec2) -> Result<Geometry, String>
         );
     }
     let (pts, bulges, closed) = match e {
-        Shape::Line { a, b, .. } => {
+        Shape::Line { a, b, za, zb } => {
             let q = closest_on_edge(&Edge::Seg { a: *a, b: *b }, p);
             if q.t <= 1e-9 || q.t >= 1.0 - 1e-9 {
                 return Ok(Geometry::Error(
                     "Köşe çizginin iç kısmına eklenmeli.".into(),
                 ));
             }
+            // The new vertex takes the line's Z along it (docs/adr/9407 §3).
+            let mut pts = Coords::ends(*a, *b, *za, *zb);
+            pts.insert(1, q.p, pts.z_on(0, 1, q.t));
             return Ok(Geometry::Ok(Entity::new(Shape::Polyline {
-                pts: vec![*a, q.p, *b].into(),
+                pts,
                 bulges: None,
                 holes: None,
                 parts: None,
@@ -176,9 +180,9 @@ pub fn insert_vertex(e: &Shape, seg: usize, p: Vec2) -> Result<Geometry, String>
         ));
     }
     let cut = (seg + 1).min(n);
-    let mut out_p = pts[..cut].to_vec();
-    out_p.push(q.p);
-    out_p.extend_from_slice(&pts[cut..]);
+    // The new vertex takes its edge's Z along it: by length, or by angle on an arc (docs/adr/9407 §3).
+    let mut out_p = pts.clone();
+    out_p.insert(cut, q.p, pts.z_on(seg, (seg + 1) % n, q.t));
     let mut out_b: Vec<f64> = (0..n).map(|i| bulge_at(bulges, i)).collect();
     // Splitting an arc at parameter t: both halves keep the circle.
     let halves = match arc {
@@ -189,12 +193,8 @@ pub fn insert_vertex(e: &Shape, seg: usize, p: Vec2) -> Result<Geometry, String>
         None => [0.0, 0.0],
     };
     splice(&mut out_b, seg, &halves);
-    let clean = clean_bulge_path(&out_p, Some(&out_b), closed, 1e-9);
-    Ok(Geometry::Ok(Entity::new(path_like(
-        e,
-        clean.pts,
-        clean.bulges,
-    ))))
+    let (pts, bulges) = clean_bulge_coords(&out_p, Some(&out_b), closed, 1e-9);
+    Ok(Geometry::Ok(Entity::new(path_like(e, pts, bulges))))
 }
 
 /// Removes vertex `index`; its two segments merge into one straight segment.
@@ -284,12 +284,12 @@ pub fn remove_vertex_joining(e: &Shape, index: usize, join: Option<f64>) -> (Geo
         };
         return (Geometry::Error(why), ArcJoin::Straight);
     }
-    let out_p: Vec<Vec2> = pts
-        .iter()
-        .enumerate()
-        .filter(|&(i, _)| i != index)
-        .map(|(_, &p)| p)
-        .collect();
+    // The others keep their Zs (docs/adr/9407 §3). An index past the path takes no vertex out, as the reference's
+    // calls answer it (the edge before it is still straightened below).
+    let mut out_p = pts.clone();
+    if index < n {
+        out_p.remove(index);
+    }
     let mut out_b: Vec<f64> = (0..n).map(|i| bulge_at(bulges, i)).collect();
     let mut how = ArcJoin::Straight;
     if !closed && index == 0 {
@@ -318,11 +318,8 @@ pub fn remove_vertex_joining(e: &Shape, index: usize, join: Option<f64>) -> (Geo
             out_b.remove(index);
         }
     }
-    let clean = clean_bulge_path(&out_p, Some(&out_b), closed, 1e-9);
-    (
-        Geometry::Ok(Entity::new(path_like(e, clean.pts, clean.bulges))),
-        how,
-    )
+    let (pts, bulges) = clean_bulge_coords(&out_p, Some(&out_b), closed, 1e-9);
+    (Geometry::Ok(Entity::new(path_like(e, pts, bulges))), how)
 }
 
 pub(crate) static OPS: &[Op] = &[

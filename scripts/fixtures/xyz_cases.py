@@ -1,0 +1,289 @@
+#!/usr/bin/env python3
+"""The Zs an operation gives the vertices it keeps and makes (docs/adr/9407 §3), without KentOS code.
+
+Each case is an object with its vertices' Zs, an operation and what it gives: its pieces, each piece's kind and its
+vertices in order, each `[x, y, z, slope]`. A vertex the operation keeps from the object has its own Z: its slope is
+null and the Z must be the same number. A vertex it makes on an edge takes the edge's Z linearly along it, by length
+on a straight edge and by angle on an arc; a vertex past an open end carries the end edge's grade on. Its slope is the
+edge's rise over its length in plan: a vertex the operation finds a little off the exact place moves along the edge in
+space, and the harness allows its Z that slope times how far off it is, and 10⁻⁹ m (`SAME_PLACE`) more. An edge with an
+end without a Z (old data's missing Z, §6) gives none; an XY object stays XY.
+
+Exact arithmetic: places, fractions along the edges and Zs are fractions; a place on an arc needs √2, taken from the
+integers' square root to 200 bits. A slope bounds a tolerance; it is not a reference value.
+
+Cases (plan/geometri.md GM-22): Yönü çevir, Taşı, aynala, Ölçekle, köşe ekle (on a straight edge and an arc), köşe
+sil, Sadeleştir, Patlat, Kır (at a point, between two points, round a ring, on an arc, with a missing Z, an XY object,
+a level one, across edges whose lengths are not exact), Buda, Parçala (equal parts, a length), Pah and köşe yuvarla at
+a path's corner, köşe yuvarla between two lines, and the same far out on TM coordinates (4,4·10⁶ m), a quarter turn
+among them.
+
+  python3 scripts/fixtures/xyz_cases.py          # writes fixtures/geometry/v1/xyz/operations.json
+  python3 scripts/fixtures/xyz_cases.py --check  # fails when the file differs
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import sys
+from fractions import Fraction as F
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+OUT = ROOT / "fixtures/geometry/v1/xyz/operations.json"
+
+# TM coordinates: a place 512 km east (false easting included) and 4 412 km north.
+EAST, NORTH = F(512000), F(4412000)
+
+
+def sqrt(x: F, bits: int = 200) -> F:
+    """√x to `bits` bits (floor), from the integers' square root."""
+    scale = 1 << bits
+    return F(math.isqrt(int(x * scale * scale)), scale)
+
+
+def num(x: F | None) -> float | None:
+    return None if x is None else float(x)
+
+
+def along(za: F | None, zb: F | None, t: F) -> F | None:
+    """The Z at fraction t of an edge from za to zb: none when an end has none."""
+    if za is None or zb is None:
+        return None
+    return za + (zb - za) * t
+
+
+def kept(x: F, y: F, z: F | None) -> list:
+    """A vertex the operation keeps: its own Z, the same number."""
+    return [float(x), float(y), num(z), None]
+
+
+def made(x: F, y: F, z: F | None, slope: F | None) -> list:
+    """A vertex the operation makes, with the slope of the edge it lies on."""
+    return [float(x), float(y), num(z), None if z is None else float(abs(slope))]
+
+
+def on_segment(a, b, t: F) -> list:
+    """The vertex at fraction t of the straight edge a → b, both (x, y, z)."""
+    (xa, ya, za), (xb, yb, zb) = a, b
+    length = sqrt((xb - xa) ** 2 + (yb - ya) ** 2)
+    z = along(za, zb, t)
+    slope = None if z is None else (zb - za) / length
+    return made(xa + (xb - xa) * t, ya + (yb - ya) * t, z, slope)
+
+
+def piece(kind: str, *vertices: list) -> dict:
+    return {"kind": kind, "vertices": list(vertices)}
+
+
+def line(a, b) -> dict:
+    """A line's shape: its two ends and their Zs."""
+    return {"kind": "line", "a": [float(a[0]), float(a[1])], "b": [float(b[0]), float(b[1])],
+            "za": num(a[2]), "zb": num(b[2])}
+
+
+def path(kind: str, pts, bulges=None, closed=False, level=False) -> dict:
+    """A polyline's or an area's shape: its vertices, their Zs (none when none has one) and its bulges. `level`: its
+    vertices are at one Z, held once (a contour's, a drawing plane's), not one per vertex."""
+    zs = [num(p[2]) for p in pts]
+    out = {"kind": kind, "pts": [[float(p[0]), float(p[1])] for p in pts]}
+    if level:
+        out["level"] = zs[0]
+    else:
+        out["zs"] = None if all(z is None for z in zs) else zs
+    if bulges is not None:
+        out["bulges"] = bulges
+    if kind == "polyline":
+        out["closed"] = closed
+    return out
+
+
+def p(x, y, z=None):
+    return (F(x), F(y), None if z is None else F(z))
+
+
+def far(x, y, z=None):
+    """A place far out on TM coordinates."""
+    return (EAST + F(x), NORTH + F(y), None if z is None else F(z))
+
+
+def xy(v) -> list:
+    return [float(v[0]), float(v[1])]
+
+
+def moved(m, v):
+    """Vertex v under the plane's affine m = [a, b, c, d, e, f] (x′ = a·x + c·y + e, y′ = b·x + d·y + f): its Z
+    stays."""
+    a, b, c, d, e, f = (F(k) for k in m)
+    return (a * v[0] + c * v[1] + e, b * v[0] + d * v[1] + f, v[2])
+
+
+def affine(m) -> list:
+    return [float(k) for k in m]
+
+
+def cases() -> list[dict]:
+    out = []
+
+    def case(id_: str, shape: dict, op: dict, pieces: list[dict]) -> None:
+        out.append({"id": id_, "shape": shape, "op": op, "pieces": pieces})
+
+    # ── Yönü çevir: every vertex keeps its Z, in the other order ──
+    a, b, c = p(0, 0, 10), p(10, 0, 20), p(10, 10, F(41, 2))
+    case("reverse-line", line(a, b), {"kind": "reverse"},
+         [piece("line", kept(*b), kept(*a))])
+    case("reverse-polyline", path("polyline", [a, b, c]), {"kind": "reverse"},
+         [piece("polyline", kept(*c), kept(*b), kept(*a))])
+    gap = p(10, 0)
+    case("reverse-missing-z", path("polyline", [a, gap, c]), {"kind": "reverse"},
+         [piece("polyline", kept(*c), kept(*gap), kept(*a))])
+    ring = [p(0, 0, 1), p(10, 0, 2), p(10, 10, 3), p(0, 10, 4)]
+    case("reverse-area", path("polygon", ring), {"kind": "reverse"},
+         [piece("polygon", *(kept(*v) for v in reversed(ring)))])
+
+    # ── Taşı, aynala, Ölçekle (and a copy, the same move): in plan, every vertex keeps its Z; Ölçekle scales none ──
+    shift, mirror, double = [1, 0, 0, 1, 100, -50], [-1, 0, 0, 1, 20, 0], [2, 0, 0, 2, 0, 0]
+    case("move-a-polyline", path("polyline", [a, b, c]), {"kind": "transform", "m": affine(shift)},
+         [piece("polyline", *(kept(*moved(shift, v)) for v in (a, b, c)))])
+    case("mirror-an-area", path("polygon", ring), {"kind": "transform", "m": affine(mirror)},
+         [piece("polygon", *(kept(*moved(mirror, v)) for v in ring))])
+    case("scale-a-line", line(a, b), {"kind": "transform", "m": affine(double)},
+         [piece("line", kept(*moved(double, a)), kept(*moved(double, b)))])
+
+    # ── Köşe ekle: on a straight edge by length, on an arc by angle ──
+    case("insert-on-a-line", line(a, b), {"kind": "insert", "edge": 0, "at": [2.5, 0]},
+         [piece("polyline", kept(*a), on_segment(a, b, F(1, 4)), kept(*b))])
+    case("insert-on-a-polyline", path("polyline", [a, b, c]), {"kind": "insert", "edge": 1, "at": [10, 7.5]},
+         [piece("polyline", kept(*a), kept(*b), on_segment(b, c, F(3, 4)), kept(*c))])
+    # A half circle from (0,0) to (10,0), bulge 1: centre (5,0), radius 5, counter-clockwise from π through 3π/2
+    # (5,−5) to 2π. Its vertex at a quarter of the sweep is at 5π/4: (5 − 5√2/2, −5√2/2), Z a quarter of the way.
+    h = sqrt(F(2)) / 2
+    s0, s1 = p(0, 0, 0), p(10, 0, 8)
+    quarter = (5 - 5 * h, -5 * h)
+    arc_slope = F(8) / (5 * F(314159265358979323846, 10**20))  # rise over 5π; bounds a tolerance only
+    case("insert-on-an-arc", path("polyline", [s0, s1], bulges=[1.0, 0.0]),
+         {"kind": "insert", "edge": 0, "at": [float(quarter[0]), float(quarter[1])]},
+         [piece("polyline", kept(*s0), made(quarter[0], quarter[1], F(2), arc_slope), kept(*s1))])
+
+    # ── Köşe sil: the others keep theirs ──
+    d = p(5, 5, 7)
+    case("remove-a-vertex", path("polyline", [a, d, b]), {"kind": "remove", "index": 1},
+         [piece("polyline", kept(*a), kept(*b))])
+
+    # ── Sadeleştir: the vertices kept keep their Zs ──
+    run = [p(0, 0, 0), p(1, 0, 5), p(2, 0, 1), p(3, 4, 2), p(4, 0, 3), p(5, 0, 9), p(6, 0, 4)]
+    case("simplify", path("polyline", run), {"kind": "simplify", "tolerance": 0.01},
+         [piece("polyline", kept(*run[0]), kept(*run[2]), kept(*run[3]), kept(*run[4]), kept(*run[6]))])
+
+    # ── Patlat: each straight edge a line with its ends' Zs; an arc has no Z ──
+    e1, e2, e3 = p(0, 0, 1), p(10, 0, 2), p(20, 0, 3)
+    case("explode", path("polyline", [e1, e2, e3, p(20, 10, 4)], bulges=[0.0, 0.0, 1.0, 0.0]),
+         {"kind": "explode"},
+         [piece("line", kept(*e1), kept(*e2)), piece("line", kept(*e2), kept(*e3)), piece("arc")])
+
+    # ── Kır ──
+    case("break-a-line-at-a-point", line(a, b), {"kind": "break", "p1": [2.5, 0], "p2": [2.5, 0]},
+         [piece("line", kept(*a), on_segment(a, b, F(1, 4))),
+          piece("line", on_segment(a, b, F(1, 4)), kept(*b))])
+    case("break-a-polyline-between-two-points", path("polyline", [a, b, c]),
+         {"kind": "break", "p1": [5, 0], "p2": [10, 2]},
+         [piece("line", kept(*a), on_segment(a, b, F(1, 2))),
+          piece("line", on_segment(b, c, F(1, 5)), kept(*c))])
+    # A counter-clockwise ring: the part from p1 to p2 counter-clockwise goes; the rest runs from p2 round to p1.
+    case("break-a-ring", path("polygon", ring), {"kind": "break", "p1": [5, 0], "p2": [10, 5]},
+         [piece("polyline", on_segment(ring[1], ring[2], F(1, 2)), kept(*ring[2]), kept(*ring[3]), kept(*ring[0]),
+                on_segment(ring[0], ring[1], F(1, 2)))])
+    mid, s2 = (F(5), F(-5)), p(20, 0, 10)
+    case("break-on-an-arc", path("polyline", [s0, s1, s2], bulges=[1.0, 0.0, 0.0]),
+         {"kind": "break", "p1": [5, -5], "p2": [5, -5]},
+         [piece("polyline", kept(*s0), made(mid[0], mid[1], F(4), arc_slope)),
+          piece("polyline", made(mid[0], mid[1], F(4), arc_slope), kept(*s1), kept(*s2))])
+    case("break-by-a-missing-z", path("polyline", [a, gap, c]), {"kind": "break", "p1": [5, 0], "p2": [5, 0]},
+         [piece("line", kept(*a), on_segment(a, gap, F(1, 2))),
+          piece("polyline", on_segment(a, gap, F(1, 2)), kept(*gap), kept(*c))])
+    flat_a, flat_b = p(0, 0), p(10, 0)
+    cut = p(4, 0)
+    case("break-an-xy-line", line(flat_a, flat_b), {"kind": "break", "p1": [4, 0], "p2": [4, 0]},
+         [piece("line", kept(*flat_a), kept(*cut)), piece("line", kept(*cut), kept(*flat_b))])
+    lv = [p(0, 0, F(1255, 10)), p(10, 0, F(1255, 10)), p(10, 10, F(1255, 10))]
+    level = made(F(10), F(3), F(1255, 10), F(0))
+    case("break-a-level-polyline", path("polyline", lv, level=True), {"kind": "break", "p1": [10, 3], "p2": [10, 3]},
+         [piece("polyline", kept(*lv[0]), kept(*lv[1]), level), piece("line", level, kept(*lv[2]))])
+    # Edges whose lengths are not exact: the running length to the end of the third edge, less its start, is 1 − 2⁻⁵³
+    # of the edge's length (√10 after √2 + √5), and a piece running through the vertex still keeps the vertex's Z.
+    uneven = [p(0, 0, F(1, 2)), p(1, 1, F(15, 100)), p(3, 2, F(35, 100)), p(4, 5, F(28, 10)), p(7, 6, F(325, 100))]
+    across = on_segment(uneven[3], uneven[4], F(1, 2))
+    case("break-across-uneven-edges", path("polyline", uneven),
+         {"kind": "break", "p1": [5.5, 5.5], "p2": [5.5, 5.5]},
+         [piece("polyline", *(kept(*v) for v in uneven[:4]), across), piece("line", across, kept(*uneven[4]))])
+
+    # ── Buda: the cut where the boundary crosses, the picked part gone ──
+    case("trim", path("polyline", [a, b, c]),
+         {"kind": "trim", "pick": [1, 0], "boundary": [[4, -5], [4, 5]]},
+         [piece("polyline", on_segment(a, b, F(2, 5)), kept(*b), kept(*c))])
+
+    # ── Parçala ──
+    t3 = (p(0, 0, 0), p(9, 0, 3))
+    case("split-in-equal-parts", line(*t3), {"kind": "split", "parts": 3},
+         [piece("line", kept(*t3[0]), on_segment(*t3, F(1, 3))),
+          piece("line", on_segment(*t3, F(1, 3)), on_segment(*t3, F(2, 3))),
+          piece("line", on_segment(*t3, F(2, 3)), kept(*t3[1]))])
+    case("split-by-a-length", path("polyline", [a, b, c]), {"kind": "split", "length": 12},
+         [piece("polyline", kept(*a), kept(*b), on_segment(b, c, F(1, 5))),
+          piece("line", on_segment(b, c, F(1, 5)), kept(*c))])
+
+    # ── Pah and köşe yuvarla at a path's corner: the ends where the cut meets each edge ──
+    case("chamfer-a-corner", path("polyline", [a, b, c]), {"kind": "chamfer", "index": 1, "d1": 2, "d2": 3},
+         [piece("polyline", kept(*a), on_segment(b, a, F(1, 5)), on_segment(b, c, F(3, 10)), kept(*c))])
+    case("fillet-a-corner", path("polyline", [a, b, c]), {"kind": "fillet", "index": 1, "radius": 2},
+         [piece("polyline", kept(*a), on_segment(b, a, F(1, 5)), on_segment(b, c, F(1, 5)), kept(*c))])
+
+    # ── Köşe yuvarla between two lines: each line's new end along it, the arc without a Z ──
+    l1, l2 = (p(0, 0, 0), p(11, 0, 11)), (p(12, 1, 1), p(12, 10, 10))
+    case("fillet-two-lines", line(*l1),
+         {"kind": "fillet-lines", "pick1": [2, 0], "second": line(*l2), "pick2": [12, 8], "radius": 2},
+         [piece("line", kept(*l1[0]), on_segment(*l1, F(10, 11))),
+          piece("line", on_segment(*l2, F(1, 9)), kept(*l2[1])),
+          piece("arc")])
+
+    # ── Far out on TM coordinates ──
+    fa, fb, fc = far(F(1, 4), F(1, 8), F(10005, 10)), far(F(41, 4), F(1, 8), F(10105, 10)), far(F(41, 4), F(81, 8), 1012)
+    case("far-break", line(fa, fb), {"kind": "break", "p1": xy(far(F(11, 4), F(1, 8))), "p2": xy(far(F(11, 4), F(1, 8)))},
+         [piece("line", kept(*fa), on_segment(fa, fb, F(1, 4))),
+          piece("line", on_segment(fa, fb, F(1, 4)), kept(*fb))])
+    case("far-insert", path("polyline", [fa, fb, fc]), {"kind": "insert", "edge": 1, "at": xy(far(F(41, 4), F(41, 8)))},
+         [piece("polyline", kept(*fa), kept(*fb), on_segment(fb, fc, F(1, 2)), kept(*fc))])
+    case("far-chamfer", path("polyline", [fa, fb, fc]), {"kind": "chamfer", "index": 1, "d1": 1, "d2": 1},
+         [piece("polyline", kept(*fa), on_segment(fb, fa, F(1, 10)), on_segment(fb, fc, F(1, 10)), kept(*fc))])
+    # A quarter turn about the place (EAST, NORTH): x′ = −y + (E + N), y′ = x + (N − E).
+    turn = [0, 1, -1, 0, EAST + NORTH, NORTH - EAST]
+    case("far-rotate", path("polyline", [fa, fb, fc]), {"kind": "transform", "m": affine(turn)},
+         [piece("polyline", *(kept(*moved(turn, v)) for v in (fa, fb, fc)))])
+    return out
+
+
+def document() -> str:
+    data = {
+        "about": "The Zs an operation gives the vertices it keeps and makes (docs/adr/9407 §3); "
+                 "scripts/fixtures/xyz_cases.py, exact fractions, no KentOS code.",
+        "cases": cases(),
+    }
+    return json.dumps(data, indent=1, ensure_ascii=False) + "\n"
+
+
+def main() -> int:
+    text = document()
+    if "--check" in sys.argv:
+        if not OUT.exists() or OUT.read_text() != text:
+            print(f"{OUT.relative_to(ROOT)} differs; run scripts/fixtures/xyz_cases.py", file=sys.stderr)
+            return 1
+        return 0
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT.write_text(text)
+    print(f"{OUT.relative_to(ROOT)}: {len(json.loads(text)['cases'])} cases")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

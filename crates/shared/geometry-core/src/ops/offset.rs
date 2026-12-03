@@ -6,6 +6,7 @@
 //! and where it crosses itself; [`collapses`] tells a radius collapsing.
 
 use crate::api::Op;
+use crate::coords::Coords;
 use crate::entity::{
     Entity, Shape, area_parts, inside_polygon, is_closed_path, is_multi_part, join_parts,
     leader_refused,
@@ -29,11 +30,11 @@ use kentos_num::{hypot, minimum};
 
 /// A path of `like`'s kind: an area's ring, or a polyline open or closed as `like` is
 /// (docs/adr/0258 §1).
-pub fn path_like(like: &Shape, pts: Vec<Vec2>, bulges: Option<Vec<f64>>) -> Shape {
+pub fn path_like(like: &Shape, pts: Coords, bulges: Option<Vec<f64>>) -> Shape {
     match like {
         Shape::Polygon { .. } => path_shape(true, pts, bulges),
         _ => Shape::Polyline {
-            pts: pts.into(),
+            pts,
             bulges,
             holes: None,
             parts: None,
@@ -43,17 +44,17 @@ pub fn path_like(like: &Shape, pts: Vec<Vec2>, bulges: Option<Vec<f64>>) -> Shap
     }
 }
 
-pub(crate) fn path_shape(closed: bool, pts: Vec<Vec2>, bulges: Option<Vec<f64>>) -> Shape {
+pub(crate) fn path_shape(closed: bool, pts: Coords, bulges: Option<Vec<f64>>) -> Shape {
     if closed {
         Shape::Polygon {
-            pts: pts.into(),
+            pts,
             bulges,
             holes: None,
             parts: None,
         }
     } else {
         Shape::Polyline {
-            pts: pts.into(),
+            pts,
             bulges,
             holes: None,
             parts: None,
@@ -139,7 +140,7 @@ fn offset_path_parts(e: &Shape, distance: f64, through: Vec2) -> Geometry {
         };
         let shape = match bulges.as_deref() {
             Some(bs) if has_bulges(Some(bs)) => match offset_bulge_path(pts, bs, d, false) {
-                OffsetResult::Path { pts, bulges } => path_shape(false, pts, Some(bulges)),
+                OffsetResult::Path { pts, bulges } => path_shape(false, pts.into(), Some(bulges)),
                 OffsetResult::Error { error } => return Geometry::Error(error),
             },
             _ => {
@@ -147,7 +148,7 @@ fn offset_path_parts(e: &Shape, distance: f64, through: Vec2) -> Geometry {
                 if out.len() < 2 {
                     return Geometry::Error("Öteleme sonucu geçerli bir şekil oluşmadı.".into());
                 }
-                path_shape(false, out, None)
+                path_shape(false, out.into(), None)
             }
         };
         shapes.push(shape);
@@ -199,7 +200,7 @@ pub fn offset_entity(e: &Shape, distance: f64, through: Vec2) -> Geometry {
                 let d = f64::from(bulged_side(e, through)) * distance;
                 return match offset_bulge_path(pts, bs, d, closed) {
                     OffsetResult::Path { pts, bulges } => {
-                        Geometry::Ok(Entity::new(path_like(e, pts, Some(bulges))))
+                        Geometry::Ok(Entity::new(path_like(e, pts.into(), Some(bulges))))
                     }
                     OffsetResult::Error { error } => Geometry::Error(error),
                 };
@@ -211,7 +212,7 @@ pub fn offset_entity(e: &Shape, distance: f64, through: Vec2) -> Geometry {
                 return Geometry::Error(REGION_CLOSES.into());
             }
             if out.len() >= if closed { 3 } else { 2 } {
-                Geometry::Ok(Entity::new(path_like(e, out, None)))
+                Geometry::Ok(Entity::new(path_like(e, out.into(), None)))
             } else {
                 Geometry::Error("Öteleme sonucu geçerli bir şekil oluşmadı.".into())
             }

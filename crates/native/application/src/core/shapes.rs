@@ -162,7 +162,8 @@ fn rectangle_ring_in(input: &RectangleCreate) -> Result<Ring, Stop> {
         Some(RectangleCorners::Chamfer { distance }) => CornerOp::Chamfer(*distance, *distance),
     };
     match corners_of_ring(&ring, &op) {
-        Ok(CornerResult::Path(path)) => Ok((path.pts, path.bulges)),
+        // A drawn rectangle is XY: its ring's places.
+        Ok(CornerResult::Path(path)) => Ok((path.pts.into_parts().0, path.bulges)),
         Ok(CornerResult::Error(why)) | Err(why) => Err(Stop::failed(error(
             codes::INVALID_CORNERS,
             format!("{why} Daha küçük bir yarıçap ya da pah verin."),

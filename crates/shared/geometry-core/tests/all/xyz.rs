@@ -1,0 +1,249 @@
+//! The Zs an operation gives the vertices it keeps and makes (docs/adr/9407 §3) against the independent reference in
+//! `fixtures/geometry/v1/xyz/operations.json` (`scripts/fixtures/xyz_cases.py`: exact fractions, no KentOS code):
+//! Yönü çevir, Taşı, aynala, Ölçekle, köşe ekle and sil, Sadeleştir, Patlat, Kır, Buda, Parçala, Pah and köşe
+//! yuvarla, an object with a missing Z, an XY one, a level one, and the same far out on TM coordinates.
+//!
+//! A vertex the operation keeps has its own Z, the same number. A vertex it makes lies on its edge in space: its Z is
+//! the reference's within 10⁻⁹ m (`SAME_PLACE`) and the edge's slope times how far the vertex is from the reference's
+//! place in plan (an intersection found within a few units in the last place moves along the edge).
+
+use kentos_geometry_core::Vec2;
+use kentos_geometry_core::coords::Coords;
+use kentos_geometry_core::entity::{Entity, Shape};
+use kentos_geometry_core::geom::intersect::Edge;
+use kentos_geometry_core::ops::breaking::break_entity;
+use kentos_geometry_core::ops::curve_cuts::{Cut, Geometry};
+use kentos_geometry_core::ops::explode::explode_entity;
+use kentos_geometry_core::ops::fillet::{CornerOp, corner_in_path};
+use kentos_geometry_core::ops::fillet_curves::fillet;
+use kentos_geometry_core::ops::reshape::{reverse, simplify};
+use kentos_geometry_core::ops::split::{split_by_length, split_equal};
+use kentos_geometry_core::ops::transform::transform_shape;
+use kentos_geometry_core::ops::trim::trim_entity;
+use kentos_geometry_core::ops::vertex::{insert_vertex, remove_vertex};
+use kentos_geometry_core::text::Font;
+use kentos_num::hypot;
+use kentos_num::tol::{SAME_PLACE, TOUCH};
+use serde_json::Value;
+
+fn pt(v: &Value) -> Vec2 {
+    Vec2::new(v[0].as_f64().expect("east"), v[1].as_f64().expect("north"))
+}
+
+fn number(v: &Value, name: &str) -> f64 {
+    v[name].as_f64().unwrap_or_else(|| panic!("{name}"))
+}
+
+/// The case's object: a line with its ends' Zs, a polyline or an area with its vertices' (one level, held once).
+fn shape_of(v: &Value) -> Shape {
+    if v["kind"] == "line" {
+        return Shape::Line {
+            a: pt(&v["a"]),
+            b: pt(&v["b"]),
+            za: v["za"].as_f64(),
+            zb: v["zb"].as_f64(),
+        };
+    }
+    let xy: Vec<Vec2> = v["pts"].as_array().expect("pts").iter().map(pt).collect();
+    let pts = match v["level"].as_f64() {
+        Some(z) => Coords::level(xy, z).expect("a level"),
+        None => {
+            let zs = v["zs"]
+                .as_array()
+                .map(|zs| zs.iter().map(Value::as_f64).collect());
+            Coords::read(xy, zs).expect("one Z per vertex")
+        }
+    };
+    let bulges = v["bulges"]
+        .as_array()
+        .map(|b| b.iter().map(|b| b.as_f64().expect("a bulge")).collect());
+    if v["kind"] == "polygon" {
+        Shape::Polygon {
+            pts,
+            bulges,
+            holes: None,
+            parts: None,
+        }
+    } else {
+        Shape::Polyline {
+            pts,
+            bulges,
+            holes: None,
+            parts: None,
+            closed: v["closed"].as_bool().unwrap_or(false),
+            widths: None,
+        }
+    }
+}
+
+fn pieces(cut: Cut) -> Result<Vec<Shape>, String> {
+    match cut {
+        Cut::Pieces(p) => Ok(p.into_iter().map(|e| e.shape).collect()),
+        Cut::Error(why) => Err(why),
+    }
+}
+
+fn one(g: Geometry) -> Result<Vec<Shape>, String> {
+    match g {
+        Geometry::Ok(e) => Ok(vec![e.shape]),
+        Geometry::Error(why) => Err(why),
+    }
+}
+
+/// The case's operation on its object: the pieces it gives.
+fn run(op: &Value, shape: Shape) -> Result<Vec<Shape>, String> {
+    let e = Entity::new(shape.clone());
+    let at = |name: &str| pt(&op[name]);
+    let index = |name: &str| op[name].as_u64().expect("an index") as usize;
+    match op["kind"].as_str().expect("an operation") {
+        "reverse" => Ok(vec![reverse(&e).ok_or("no direction")?.shape]),
+        "transform" => {
+            let m: Vec<f64> = op["m"]
+                .as_array()
+                .expect("an affine")
+                .iter()
+                .map(|k| k.as_f64().expect("a number"))
+                .collect();
+            let m: [f64; 6] = m.try_into().expect("six numbers");
+            Ok(vec![transform_shape(&shape, &m)])
+        }
+        "insert" => one(insert_vertex(&shape, index("edge"), at("at"))?),
+        "remove" => one(remove_vertex(&shape, index("index"))),
+        "simplify" => Ok(vec![
+            simplify(&e, number(op, "tolerance"))
+                .ok_or("not simplified")?
+                .entity
+                .shape,
+        ]),
+        "explode" => pieces(explode_entity(&shape, "", Font::DEFAULT)),
+        "break" => pieces(break_entity(&e, at("p1"), at("p2"))),
+        "trim" => {
+            let b = &op["boundary"];
+            let edge = Edge::Seg {
+                a: pt(&b[0]),
+                b: pt(&b[1]),
+            };
+            pieces(trim_entity(&e, at("pick"), &[edge]))
+        }
+        "split" => {
+            let got = match op["parts"].as_f64() {
+                Some(n) => split_equal(&e, n),
+                None => split_by_length(&e, number(op, "length"), false),
+            };
+            Ok(got
+                .ok_or("not split")?
+                .into_iter()
+                .map(|e| e.shape)
+                .collect())
+        }
+        "chamfer" => one(corner_in_path(
+            &shape,
+            index("index"),
+            &CornerOp::Chamfer(number(op, "d1"), number(op, "d2")),
+        )?),
+        "fillet" => one(corner_in_path(
+            &shape,
+            index("index"),
+            &CornerOp::Radius(number(op, "radius")),
+        )?),
+        "fillet-lines" => {
+            let done = fillet(
+                &shape,
+                at("pick1"),
+                &shape_of(&op["second"]),
+                at("pick2"),
+                number(op, "radius"),
+            )?;
+            Ok([Some(done.first), Some(done.second), done.arc]
+                .into_iter()
+                .flatten()
+                .collect())
+        }
+        other => panic!("an operation the harness does not know: {other}"),
+    }
+}
+
+/// A piece's kind and its vertices with their Zs (an arc has none).
+fn vertices(s: &Shape) -> (&'static str, Vec<(Vec2, Option<f64>)>) {
+    match s {
+        Shape::Line { a, b, za, zb } => ("line", vec![(*a, *za), (*b, *zb)]),
+        Shape::Polyline { pts, .. } => ("polyline", pts.with_z().collect()),
+        Shape::Polygon { pts, .. } => ("polygon", pts.with_z().collect()),
+        Shape::Arc { .. } => ("arc", Vec::new()),
+        _ => ("another kind", Vec::new()),
+    }
+}
+
+/// What is wrong with a vertex against the reference's `[x, y, z, slope]`, if anything.
+fn wrong(got: (Vec2, Option<f64>), want: &Value) -> Option<String> {
+    let place = pt(want);
+    let off = hypot(got.0.x - place.x, got.0.y - place.y);
+    if off.is_nan() || off > TOUCH.metres() {
+        return Some(format!(
+            "({}, {}) is {off} m from ({}, {})",
+            got.0.x, got.0.y, place.x, place.y
+        ));
+    }
+    let z = want[2].as_f64();
+    match (got.1, z, want[3].as_f64()) {
+        // Kept: its own Z, the same number; none stays none.
+        (got, z, None) if got.map(f64::to_bits) == z.map(f64::to_bits) => None,
+        (Some(got), Some(z), Some(slope))
+            if (got - z).abs() <= SAME_PLACE.metres() + slope * off =>
+        {
+            None
+        }
+        (got, z, _) => Some(format!("Z {got:?}, the reference's {z:?}")),
+    }
+}
+
+#[test]
+fn every_operation_gives_its_vertices_the_reference_s_zs() {
+    let path = format!(
+        "{}/../../../fixtures/geometry/v1/xyz/operations.json",
+        env!("CARGO_MANIFEST_DIR")
+    );
+    let file: Value =
+        serde_json::from_str(&std::fs::read_to_string(path).expect("the cases")).expect("JSON");
+    let cases = file["cases"].as_array().expect("cases");
+    assert!(cases.len() >= 20, "{} cases", cases.len());
+    let mut bad = Vec::new();
+    for c in cases {
+        let id = c["id"].as_str().expect("an id");
+        let got = match run(&c["op"], shape_of(&c["shape"])) {
+            Ok(got) => got,
+            Err(why) => {
+                bad.push(format!("{id}: refused: {why}"));
+                continue;
+            }
+        };
+        let want = c["pieces"].as_array().expect("pieces");
+        if got.len() != want.len() {
+            bad.push(format!(
+                "{id}: {} pieces, the reference's {}",
+                got.len(),
+                want.len()
+            ));
+            continue;
+        }
+        for (k, (g, w)) in got.iter().zip(want).enumerate() {
+            let (kind, vs) = vertices(g);
+            let wv = w["vertices"].as_array().expect("vertices");
+            if kind != w["kind"] || vs.len() != wv.len() {
+                bad.push(format!(
+                    "{id} piece {k}: {kind} of {} vertices, the reference's {} of {}",
+                    vs.len(),
+                    w["kind"],
+                    wv.len()
+                ));
+                continue;
+            }
+            for (i, (v, want)) in vs.into_iter().zip(wv).enumerate() {
+                if let Some(why) = wrong(v, want) {
+                    bad.push(format!("{id} piece {k} vertex {i}: {why}"));
+                }
+            }
+        }
+    }
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
+}

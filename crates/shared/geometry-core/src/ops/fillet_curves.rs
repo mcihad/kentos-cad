@@ -1,5 +1,6 @@
 //! Analytic circular fillets. Offset loci find all centres; the two picks choose
 //! the nearest admissible contacts. No tessellation or screen tolerance is used.
+use crate::coords::Coords;
 use crate::entity::Shape;
 use crate::geom::arc::{ON_ARC_EPS, norm_angle, on_arc, sweep};
 use crate::geom::intersect::{circle_circle, line_circle_params};
@@ -98,7 +99,7 @@ fn contacts(curve: Curve, center: Vec2, radius: f64) -> Vec<Vec2> {
 /// Arc contacts outside its finite span are refused, rather than silently extended.
 fn trimmed(s: &Shape, q: Vec2, pick: Vec2, origin: Vec2) -> Option<Shape> {
     match *s {
-        Shape::Line { a, b, .. } => {
+        Shape::Line { a, b, za, zb } => {
             let (a, b) = (sub(a, origin), sub(b, origin));
             let d = sub(b, a);
             let along = dot(sub(pick, q), d);
@@ -111,19 +112,22 @@ fn trimmed(s: &Shape, q: Vec2, pick: Vec2, origin: Vec2) -> Option<Shape> {
             if sub(kept, q).len() <= EPS {
                 return None;
             }
+            // The new end takes the line's Z along it, carried on past an end (docs/adr/9407 §3).
+            let t = dot(sub(q, a), d) / dot(d, d);
+            let zq = Coords::ends(a, b, za, zb).z_on(0, 1, t);
             Some(if keep_a {
                 Shape::Line {
                     a: add(a, origin),
                     b: add(q, origin),
-                    za: None,
-                    zb: None,
+                    za,
+                    zb: zq,
                 }
             } else {
                 Shape::Line {
                     a: add(q, origin),
                     b: add(b, origin),
-                    za: None,
-                    zb: None,
+                    za: zq,
+                    zb,
                 }
             })
         }

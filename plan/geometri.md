@@ -830,13 +830,53 @@ Aşama A'nın GM-01 ve GM-02'sinden sonra başlar (`Vec3`, `hypot3`).
     yığındaki köşe başına 16 baytı değişmedi (GM-20).
   - **Bulunan:** GM-09'un paylaşılan crate'ler dilimi nokta bulutu dönüşümünün kaymasını `hypot3`'e taşımıştı. İşlem
     araçlarının durumları o dilimde koşulmamıştı; ayrı commit'le düzeltildi (GM-09, saklanan farklar).
-- [ ] **GM-22 — İşlemlerin Z kuralı, birinci dilim** (ADR 9407 §3).
+- [~] **GM-22 — İşlemlerin Z kuralı, birinci dilim** (ADR 9407 §3). Çekirdeğin işlemleri yapıldı (3 Aralık 2026);
+  alan işlemleri ve iki nesne arasındaki köşe kaldı.
   - İşlemler: yönü çevir, patlat, sadeleştir, köşe sil, kopya, buda, kır, parçala, köşe ekle, pah, köşe yuvarlama,
     alan işlemleri.
   - Z, köşeyi yaratan işlemde parametreden gelir: kenar boyunca doğrusal, yayda açıyla. Kesişimde konu nesnenin
     kenarı kullanılır.
   - Kabul: ADR 0142'nin kural 1 ve kural 3 ortak durumları yeşil kalır; `fixtures/geometry/v1/xyz/`'in bağımsız
     başvurusu (`scripts/fixtures/xyz_cases.py`).
+  - **Yapılan:**
+    - `Coords`'un işlem araçları: `insert`, `push`, `remove`, `pick`, `begin`, `ends`. Kenar üstündeki Z `z_on`'dur
+      (`between`, `along`): uçta ucun kendi Z'si, tam o sayı; aradaki yer doğrusal; uçtan öte eğim sürer. Bir ucunun
+      Z'si eksik kenarın arası Z'siz kalır, iki uç kendi Z'sini korur. Eksiği kalmayan yol `Each` olur. XY yol XY,
+      düz kotlu yol aynı kotta kalır.
+    - Yol (`ops::path::Path`) kenarlarının uç Z'lerini `rise`'ta taşır. `sub_path` parçanın köşelerine Z verir:
+      kesim yeri kenar boyunca doğrusal; kaynağın köşesinden geçen parça o köşenin kendi Z'sini alır. Koşan uzunluktan
+      kenarın başı çıkınca kenarın boyu tam çıkmayabilir (√2 + √5'ten sonra √10'da 1 − 2⁻⁵³); kural bu yüzden
+      kesirle değil “geçti mi” sorusuyla verilir. Buda, kır ve parçala bu yoldan gider.
+    - Kaynaktan gelen köşe Z'sini korur:
+      - yönü çevir (çizginin uçları Z'leriyle yer değiştirir), sadeleştir, köşe sil;
+      - patlat: düz kenar uçlarının Z'siyle çizgi olur; yayın düzlem Z'si GM-27'ye kalır;
+      - taşı, döndür, aynala ve ölçekle (`transform_shape`): kopya ve dizi de bu dönüşümdür. Ölçekle Z'yi ölçeklemez
+        (ADR 9407 §7, sonradan verilen karar 3).
+      - `clean_bulge_coords` tuttuğu köşenin Z'sini korur (dizinin ilki kalır).
+    - Yeni köşe Z'sini kenarından alır: köşe ekle (düz kenarda uzunlukla, yayda açıyla), yolun köşesinde pah ve köşe
+      yuvarlamanın iki ucu, iki çizgi arasında köşe yuvarlamanın kısalan uçları (`fillet_curves`).
+    - Uygulamanın köşe komutu (`cad.entities.vertex`) kenarı yay ya da düz yaparken köşelerin Z'sini korur.
+    - Uygulama geri yazımda GM-23'e kadar `carry_elevations` kullanır (`edit_geometry` `zs` yazmaz): komutların
+      yanıtı değişmedi.
+  - **Sınama:**
+    - Bağımsız başvuru: 31 durum (`--test all xyz::`). Kaynak köşenin Z'si bit bit aynıdır. Yeni köşenin Z'si
+      başvurununkinden en çok `SAME_PLACE` artı kenarın eğimi çarpı düzlemdeki sapma kadar ayrılır.
+    - Durumlar: yönü çevir (çizgi, yol, eksik kot, alan), taşı, aynala, ölçekle, köşe ekle (çizgi, yol, yay), köşe
+      sil, sadeleştir, patlat, kır (noktada, iki nokta arası, halka, yay, eksik kot, XY, düz kot, boyu tam olmayan
+      kenarlar), buda, parçala (eşit, uzunluk), pah ve köşe yuvarlama, iki çizgi arasında köşe yuvarlama. Büyük
+      koordinatta (TM, 4,4·10⁶ m) kır, köşe ekle, pah ve çeyrek dönüş.
+    - Beş yeni birim sınaması (`coords::`): kenarın Z'si ve uçlarının tamlığı, köşe ekleme, çıkarma ve seçme, yolu
+      kaynağın boyutunda kurma, temizlenen yolun Z'leri.
+    - Bozma denemesi:
+      - pahta iki kenar yer değiştirince altı köşe kırmızı;
+      - `sub_path`'in “geçti mi” kuralı kalkınca boyu tam olmayan kenardaki köşe kırmızı. İlk 26 durum bunu
+        yakalamıyordu, durum eklendi.
+  - **Bulunan:** çağrı tablosunun (`tests/calls.rs`) köşe silme durumu yolun dışındaki bir sırayı sorar. Eski süzgeç
+    hiçbir köşeyi silmiyordu; ilk yazımda `Coords::remove` çöktü. Davranış korundu.
+  - **Kalan (ikinci kısım):**
+    - alan işlemleri: kesişimin Z'si konu nesnenin kenarından;
+    - iki nesne arasındaki pah ve köşe yuvarlama (uygulamanın `corner.rs`'i: iki çizgi, aynı yolun iki ucu, Tüm
+      köşeler) ve pahın kesim çizgisinin uçları.
 - [ ] **GM-23 — İşlemlerin Z kuralı, ikinci dilim; `carry_elevations` kalkar.**
   - İşlemler: Uzat, Uzat-kısalt, Ötele, Birleştir, tutamaç, Esnet, yazılan koordinat.
   - Değişen yanıtlar ayrı commit'tir ve önce kırmızı sınamayla gelir:

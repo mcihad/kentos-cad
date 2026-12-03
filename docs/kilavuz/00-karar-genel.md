@@ -6,7 +6,9 @@
   [ADR 9407](../adr/9407-xyz-geometry.md), [plan/geometri.md](../../plan/geometri.md) GM-20 … GM-34): köşelerin tek
   türü `Coords` (yer ve Z sütunu: yok, düz kot, köşe başına, eksik) ve başarım tabanı yapıldı (GM-20). Çekirdeğin
   yolları, alanları, halkaları, parçaları, spline'ı ve NURBS'ü `Coords` taşır; nokta ve çizgi Z'yi kendi alanlarında
-  tutar. Sözleşme sınırda `Coords::read_or_plane`'le okunur (GM-21).
+  tutar. Sözleşme sınırda `Coords::read_or_plane`'le okunur (GM-21). Çekirdeğin işlemleri köşeye Z'sini kendisi
+  verir: tutulan köşe kendi Z'sini, kenarda yaratılan doğrusal Z'yi alır; taşı, döndür, aynala, ölçekle Z'yi korur.
+  Bağımsız başvuru `scripts/fixtures/xyz_cases.py`'dir (GM-22, birinci kısım).
   - Boyut nesnenindir: XY ya da XYZ. XYZ nesnenin her köşesinin gerçek bir Z'si vardır.
   - Karışım sessiz olmaz: çalışma kotu verilir ya da `mixed_dimensions` ile reddedilir. Eski verinin eksik Z'si
     “eksik kot” denetimiyle bulunur, Kot ver'in “yol boyunca doldur” biçimiyle onarılır.

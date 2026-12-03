@@ -8,6 +8,7 @@
 //! to the app), and is used only when the dimension has no text of its own.
 
 use crate::api::Op;
+use crate::coords::Coords;
 use crate::entity::{Entity, HatchPattern, Shape, dimension_geom};
 use crate::geom::arc::norm_angle;
 use crate::geom::bulge::{bulge_arc, bulge_at};
@@ -509,19 +510,26 @@ pub fn explode_with(e: &Shape, value_text: &str, font: Font, density: Option<Den
     }
 }
 
-/// Lines and counter-clockwise arcs, one per segment of a bulged path.
-fn segment_pieces(pts: &[Vec2], bulges: Option<&[f64]>, closed: bool) -> Vec<Entity> {
+/// Lines and counter-clockwise arcs, one per segment of a bulged path. A
+/// line keeps its two vertices' Zs (docs/adr/9407 §3); an arc holds none in
+/// the contract (plan/geometri.md GM-27).
+fn segment_pieces(pts: &Coords, bulges: Option<&[f64]>, closed: bool) -> Vec<Entity> {
     let n = pts.len();
     let count = if closed { n } else { n.saturating_sub(1) };
     let mut pieces = Vec::new();
     for i in 0..count {
-        let a = pts[i];
-        let b = pts[(i + 1) % n];
+        let j = (i + 1) % n;
+        let (a, b) = (pts[i], pts[j]);
         if hypot(b.x - a.x, b.y - a.y) < 1e-12 {
             continue;
         }
         match bulge_arc(a, b, bulge_at(bulges, i)) {
-            None => pieces.push(line(a, b)),
+            None => pieces.push(Entity::new(Shape::Line {
+                a,
+                b,
+                za: pts.z_at(i),
+                zb: pts.z_at(j),
+            })),
             Some(arc) => {
                 // Arc entities are counter-clockwise; a clockwise segment swaps its ends.
                 let end = arc.a0 + arc.sweep;
