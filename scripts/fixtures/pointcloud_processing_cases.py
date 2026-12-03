@@ -23,6 +23,7 @@ from types import SimpleNamespace
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts/fixtures"))
 import pointcloud_ops_cases as ref  # noqa: E402  (laspy with LASzip; runs itself with .run/pyref when it must)
+from numeric_hypot3 import reference as hypot3  # noqa: E402
 
 import numpy as np  # noqa: E402
 
@@ -649,7 +650,8 @@ def euler(yaw, pitch, roll, center, translation):
 def shift(m, c):
     q = apply(m, c)
     dx, dy, dz = q[0] - c[0], q[1] - c[1], q[2] - c[2]
-    return math.sqrt(dx * dx + dy * dy + dz * dz)
+    # The length correctly rounded (docs/adr/9406 §5.3): the rounded squares' root is one unit off in the last place.
+    return hypot3(dx, dy, dz)
 
 
 def half_scales(c):

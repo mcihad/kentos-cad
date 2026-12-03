@@ -1754,7 +1754,7 @@
     "summary": "71.212 nokta taşındı; bulutun ortası 0,148 m kaydı, dönüklük 0,1237°; “koy-donusmus.laz” yazıldı.",
     "outputs": {
      "count": 71212,
-     "shift": 0.14751610085275502,
+     "shift": 0.147516100852755,
      "angle": 0.1236879321223688
     },
     "log": [
@@ -2770,7 +2770,7 @@
     "summary": "71.212 nokta taşındı; bulutun ortası 0,148 m kaydı, dönüklük 0,1237°; “koy-donusmus.laz” yazıldı.",
     "outputs": {
      "count": 71212,
-     "shift": 0.14751610085275502,
+     "shift": 0.147516100852755,
      "angle": 0.1236879321223688
     },
     "log": [

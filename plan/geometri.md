@@ -695,7 +695,7 @@ Tablolar ADR 9406'nın “Ölçüm” bölümündedir; burada yalnız iş için 
        - **Kalan kök (1):** gölgeli kabartmanın normali (`formats/src/raster/style.rs`). Sonuç bayta yuvarlanan bir
          gölgedir; `hypot3` karonun süresini %39 artırıyordu (1,72 → 2,39 ms) ve hiçbir baytı değiştirmiyordu.
          Gerekçesiyle kalır.
-       - **Saklanan farklar (2):**
+       - **Saklanan farklar (3):**
          - Kontrol noktası dosyasının artığı: √(0,004² + 0,002²)'nin kesin değeri 0,0044721359549995794859…'dur. Yeni
            sonuç (0,00447213595499958) ondan 0,32 sayı, eskisi 0,68 sayı uzaktaydı. Üreteç (`gcp_file_cases.py`)
            uzunluğu doğru yuvarlanmış başvurudan alır; iki yazımda bu tek sayı değişti.
@@ -705,6 +705,12 @@ Tablolar ADR 9406'nın “Ölçüm” bölümündedir; burada yalnız iş için 
            yuvarlanmış uzaklıklardan toplar. Eski üreteç saklanan dosyayı bu makinede bayt bayt üretti; yenisinin
            farkı yalnız bu 6 uzaklık ve onlardan gelen üç uydurmanın hata toplamı ile birinin menzili (son basamak;
            sınama bunları 10⁻⁶ ve 10⁻⁹ payla karşılaştırır).
+         - Nokta bulutuna Dönüşüm uygula'nın “ortanın kayması” (`shift`; Tarama kaydı'nın tarifi ve konumu nesnede
+           tutulan bulut, iki durum). Kesin değer 0,147516100852754998…'dir: `hypot3`'ün sonucu (0,147516100852755)
+           ondan 0,36 sayı, eski kök (0,14751610085275502) 0,64 sayı uzaktaydı. Bu dilimde işlem araçlarının durum
+           sınaması koşulmamıştı; GM-21'in sınamasında kırmızı çıktı ve ayrı commit'le düzeltildi. Üreteç
+           (`pointcloud_processing_cases.py`) uzunluğu doğru yuvarlanmış başvurudan (`numeric_hypot3`) alır; eski
+           üreteç saklanan dosyayı bu makinede bayt bayt üretti, yenisinin farkı yalnız bu iki sayı.
        - **Başka program adları:** dokunulan dosyaların yorumları yeniden yazıldı; kontrol noktası örneği
          `qgis.points` → `plain.points` oldu (dosyanın sekiz sütunu).
        - **Kanıt:** dokunulan crate'lerin bütün sınamaları yeşil; clippy temiz.

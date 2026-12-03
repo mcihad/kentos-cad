@@ -219,8 +219,9 @@ gerekçesi plandadır. Yerler `--list <sayaç>` ile okunur.
      uygulama, programlar ve sunucu. Bekçi karesi `powi`'yle yazılan kökleri de sayar (141 → 1). Kalan tek kök
      gölgeli kabartmanın normalidir: bayta yuvarlanan gölgede sonucu değiştirmez, karonun süresini %39 artırırdı.
      Noktası dizi olan crate'ler için `pt3::len` ve `pt3::dist` eklendi. Saklanan farklar okundu: NURBS teğetinin
-     birim vektörü, kontrol noktası artığı ve beş GNSS bazı kesin değerin en yakın sayısına geçti; variogramın altı
-     kutusunun ortalaması doğru yuvarlanmış uzaklıkların toplamıdır. Üreteçleri doğru yuvarlanmış başvuruya bağlandı.
+     birim vektörü, kontrol noktası artığı, beş GNSS bazı ve nokta bulutu dönüşümünün kayması kesin değerin en yakın
+     sayısına geçti; variogramın altı kutusunun ortalaması doğru yuvarlanmış uzaklıkların toplamıdır. Üreteçleri doğru
+     yuvarlanmış başvuruya bağlandı.
 4. Mimari bağların yok etmesi (`arch_bonds.rs`, ADR 0770 §4) pivot için büyüklüğe bakmadan ilk uygun satırı seçer
    (mutlak 10⁻⁹). Küçük katsayılı bir pivot öbür satırları büyütür. Birbirine 0,001°'den yakın iki satır bağımsız
    sayılır; tutarsızlarsa en küçük değişim kilometrelere çıkar. GM-05'te bulundu. Kuralı ADR 0770'le okunarak seçilir;
