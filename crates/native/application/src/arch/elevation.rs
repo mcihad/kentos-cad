@@ -7,6 +7,7 @@
 use kentos_commands::{AreaPart, Entity, EntityGeometry, RingGeometry, Vec2 as Point};
 use kentos_geometry_core::Vec2;
 use kentos_geometry_core::ops::elevation::{Carry, Elevated, ON};
+use kentos_geometry_core::ops::elevation_fill::fill_along;
 
 use crate::geometry::{edit_geometry, shape};
 
@@ -322,37 +323,73 @@ impl Change {
 /// `z` for a point. Every elevation is explicit, so the command writes them
 /// as they are. `None` for a kind without elevations.
 pub fn geometry_with(e: &Entity, change: Change) -> Option<EntityGeometry> {
-    let mut geometry = edit_geometry(shape(e))?;
     let mut next = 0;
-    let mut run = |zs: Vec<Option<f64>>| -> Vec<Option<f64>> {
-        zs.into_iter()
-            .map(|z| {
-                let out = change.apply(z, next);
-                next += 1;
-                out
-            })
-            .collect()
-    };
+    rewritten(
+        e,
+        |path| {
+            path.zs
+                .into_iter()
+                .map(|z| {
+                    let out = change.apply(z, next);
+                    next += 1;
+                    out
+                })
+                .collect()
+        },
+        |z, k| change.apply(z, k),
+    )
+}
+
+/// Yol boyunca doldur on one object (docs/adr/9407 §6, decision 13): its own geometry with each path's missing Zs
+/// filled ([`fill_along`]), how many vertices took one and how many are still without. A multi-point's points make
+/// no path: the ones without are left. `None` for a kind without elevations.
+pub fn filled(e: &Entity) -> Option<(EntityGeometry, usize, usize)> {
+    let (took, left) = (std::cell::Cell::new(0), std::cell::Cell::new(0));
+    let geometry = rewritten(
+        e,
+        |path| {
+            let f = fill_along(&path);
+            took.set(took.get() + f.filled);
+            left.set(left.get() + f.left);
+            f.zs
+        },
+        |z, _| {
+            left.set(left.get() + usize::from(z.is_none()));
+            z
+        },
+    )?;
+    Some((geometry, took.get(), left.get()))
+}
+
+/// The object's own geometry with each path's Zs as `each` gives them, in [`paths`]' order (a line; a polyline, then
+/// each other part; an area's ring, its holes, then each other part's ring and holes), and each point's as `point`
+/// gives it (its Z, its place in the object: the point, then each other point, docs/adr/0174). Every elevation is
+/// explicit. `None` for a kind without elevations.
+fn rewritten(
+    e: &Entity,
+    mut each: impl FnMut(Elevated) -> Vec<Option<f64>>,
+    mut point: impl FnMut(Option<f64>, usize) -> Option<f64>,
+) -> Option<EntityGeometry> {
+    let mut geometry = edit_geometry(shape(e))?;
+    let mut lines = paths(e).into_iter();
+    let mut next = || lines.next().map(&mut each);
     match (&mut geometry, e) {
         (EntityGeometry::Point { z, parts, .. }, Entity::Point(p)) => {
-            *z = change.apply(p.z, 0);
-            // Every point of a multi-point object, in turn (docs/adr/0174).
+            *z = point(p.z, 0);
             for (k, (part, was)) in parts
                 .iter_mut()
                 .flatten()
                 .zip(p.parts.iter().flatten())
                 .enumerate()
             {
-                part.z = change.apply(was.z, k + 1);
+                part.z = point(was.z, k + 1);
             }
         }
-        (EntityGeometry::Line { zs, .. }, Entity::Line(l)) => *zs = Some(run(vec![l.za, l.zb])),
+        (EntityGeometry::Line { zs, .. }, Entity::Line(_)) => *zs = next(),
         (EntityGeometry::Polyline { zs, parts, .. }, Entity::Polyline(_)) => {
-            // `paths`' order: the polyline, then each other part (docs/adr/0174).
-            let mut lines = paths(e).into_iter();
-            *zs = lines.next().map(|p| run(p.zs));
+            *zs = next();
             for part in parts.iter_mut().flatten() {
-                part.zs = lines.next().map(|p| run(p.zs));
+                part.zs = next();
             }
         }
         (
@@ -361,16 +398,14 @@ pub fn geometry_with(e: &Entity, change: Change) -> Option<EntityGeometry> {
             },
             Entity::Polygon(_),
         ) => {
-            // `paths`' order: the ring, its holes, then each other part's ring and holes.
-            let mut rings = paths(e).into_iter();
-            *zs = rings.next().map(|p| run(p.zs));
+            *zs = next();
             for hole in holes.iter_mut().flatten() {
-                hole.zs = rings.next().map(|p| run(p.zs));
+                hole.zs = next();
             }
             for part in parts.iter_mut().flatten() {
-                part.zs = rings.next().map(|p| run(p.zs));
+                part.zs = next();
                 for hole in part.holes.iter_mut().flatten() {
-                    hole.zs = rings.next().map(|p| run(p.zs));
+                    hole.zs = next();
                 }
             }
         }

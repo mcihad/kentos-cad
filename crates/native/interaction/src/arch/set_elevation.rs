@@ -12,6 +12,10 @@
 //!   - Kotu kaldır (S) writes at once: every vertex without an elevation (not 0),
 //!     a point without `z`. With objects picked and not yet confirmed, they
 //!     are the ones.
+//!   - Yol boyunca doldur (D) writes at once too: an object with missing Zs
+//!     (vertices with Zs and vertices without) has them filled along its
+//!     paths from the ones it has (docs/adr/9407 §6, decision 13); what no
+//!     rule reaches is said by the command.
 //! - After a write the tool is back at picking with nothing selected. Esc
 //!   steps back one step: from the number to the picking (the selection
 //!   stays), from picking out of the tool.
@@ -23,7 +27,8 @@
 //! its own message. Objects that take no elevation are counted and said.
 //!
 //! Artır is kept for the run, not in [`crate::tool::Memory`]: the ribbon's
-//! methods (Sabit, Artır, Kotu kaldır) each start the tool the way they say.
+//! methods (Sabit, Artır, Kotu kaldır, Yol boyunca doldur) each start the tool
+//! the way they say.
 
 use kentos_commands::{ShapeElevation, ShapeWork};
 use kentos_domain::Slot;
@@ -51,6 +56,8 @@ pub const NOTHING_TO_RAISE: &str =
     "Seçili nesnelerin hiçbir köşesinde kot yok; fark eklenecek bir şey bulunamadı.";
 /// What is said by Kotu kaldır before any object is picked.
 pub const PICK_FIRST: &str = "Önce kotu silinecek nesneleri seçin.";
+/// What is said by Yol boyunca doldur before any object is picked.
+pub const PICK_TO_FILL: &str = "Önce eksik kotu doldurulacak nesneleri seçin.";
 
 /// What a write does.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -61,6 +68,8 @@ enum Give {
     Raise(f64),
     /// Kotu kaldır: none, not 0.
     Clear,
+    /// Yol boyunca doldur: the missing Zs from the ones each path has.
+    Fill,
 }
 
 /// A difference as the messages say it: with its sign, the minus a real one (U+2212).
@@ -90,11 +99,12 @@ impl SetElevation {
         Modify::with(Self::default())
     }
 
-    /// The chips both steps offer: Artır, a toggle, and Kotu kaldır.
+    /// The chips both steps offer: Artır, a toggle, Kotu kaldır and Yol boyunca doldur.
     fn chips(&self, prompt: Prompt) -> Prompt {
         prompt
             .toggle("Artır", "A", self.raise)
             .option("Kotu kaldır", "S")
+            .option("Yol boyunca doldur", "D")
     }
 
     /// The selected objects that still exist.
@@ -149,19 +159,25 @@ impl SetElevation {
             Give::Set(z) => ShapeElevation::Set { z },
             Give::Raise(by) => ShapeElevation::Raise { by },
             Give::Clear => ShapeElevation::Clear,
+            Give::Fill => ShapeElevation::Fill,
         };
         let work = ShapeWork::Elevation {
             ids: chosen.iter().map(|&slot| edge::uid(doc, slot)).collect(),
             elevation,
         };
-        if points::write_shape(work, cx).is_none() {
+        let Some(done) = points::write_shape(work, cx) else {
             return;
-        }
+        };
         let n = chosen.len();
         let text = match give {
             Give::Raise(by) => format!("Kotlar {} değişti: {n} nesne.", signed(by, &cx.format())),
             Give::Clear => format!("Kot kaldırıldı (kot yok, 0 değil): {n} nesne."),
             Give::Set(_) => format!("Kot verildi: {n} nesne."),
+            // The command fills only the objects with missing Zs: its own counts.
+            Give::Fill => format!(
+                "Eksik kotlar yol boyunca dolduruldu: {} köşe, {} nesne.",
+                done.count, done.objects
+            ),
         };
         cx.say(Level::Info, text);
         if all.len() > takers.len() {
@@ -221,20 +237,23 @@ impl Stages for SetElevation {
         Some(self.chips(Prompt::new(LABEL, "kot verilecek nesneleri seçin")))
     }
 
-    /// While picking: A turns Artır over, S resets what is picked; a number
-    /// means nothing before the objects are chosen.
+    /// While picking: A turns Artır over, S resets what is picked and D fills
+    /// its missing Zs; a number means nothing before the objects are chosen.
     fn picking_input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
-        match upper_tr(trim_white(text)).as_str() {
-            "A" => self.raise = !self.raise,
-            "S" => {
-                if cx.selection.is_empty() {
-                    cx.say(Level::Warn, PICK_FIRST);
-                } else {
-                    cx.selection.set_hover(None);
-                    self.write(Give::Clear, cx);
-                }
+        let (give, first) = match upper_tr(trim_white(text)).as_str() {
+            "A" => {
+                self.raise = !self.raise;
+                return true;
             }
+            "S" => (Give::Clear, PICK_FIRST),
+            "D" => (Give::Fill, PICK_TO_FILL),
             _ => return false,
+        };
+        if cx.selection.is_empty() {
+            cx.say(Level::Warn, first);
+        } else {
+            cx.selection.set_hover(None);
+            self.write(give, cx);
         }
         true
     }
@@ -266,6 +285,7 @@ impl Stages for SetElevation {
         match upper_tr(trim_white(text)).as_str() {
             "A" => self.raise = !self.raise,
             "S" => self.write(Give::Clear, cx),
+            "D" => self.write(Give::Fill, cx),
             _ => {
                 let n = plain_length(text, cx)?;
                 self.write(
@@ -292,8 +312,8 @@ impl Stages for SetElevation {
         true
     }
 
-    /// Enter (or a right click) at the number does what Esc does: the web's
-    /// tools step back before they are left.
+    /// Enter (or a right click) at the number does what Esc does: the tool
+    /// steps back before it is left.
     fn confirm(&mut self, _cx: &mut Context<'_>) -> Flow {
         self.back = true;
         Flow::Stay

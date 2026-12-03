@@ -1,10 +1,9 @@
 //! Kot ver through the session, over the native document (docs/adr/0142):
-//! the steps and the chips, the three ways (Sabit, Artır, Sıfırla), the words
-//! it says, one undo step named “Kot ver”, what it leaves out, and the locked
-//! layer. The drawing is the traces' `edits.kcad` (a locked layer `kilitli`)
-//! with the objects each test adds north of y = 22 m. The web's tool says the
-//! same words. Expected values
-//! are worked out by hand.
+//! the steps and the chips, the four ways (Sabit, Artır, Sıfırla, Yol boyunca
+//! doldur), the words it says, one undo step named “Kot ver”, what it leaves
+//! out, and the locked layer. The drawing is the traces' `edits.kcad` (a
+//! locked layer `kilitli`) with the objects each test adds north of y = 22 m.
+//! Expected values are worked out by hand.
 
 use crate::common;
 
@@ -108,7 +107,7 @@ fn point(b: &mut Bench, at: [f64; 2], z: Option<f64>) -> Slot {
     )
 }
 
-/// The objects of the web's scene.
+/// The objects the tests pick from.
 struct Scene {
     line: Slot,
     path: Slot,
@@ -181,8 +180,10 @@ fn said(b: &Bench, before: usize) -> Vec<String> {
         .collect()
 }
 
-const PICKING: &str = "Kot ver: kot verilecek nesneleri seçin [Artır (A) / Kotu kaldır (S)]";
-const NUMBER: &str = "Kot ver: kotu yazın (m) [Artır (A) / Kotu kaldır (S)]";
+const PICKING: &str =
+    "Kot ver: kot verilecek nesneleri seçin [Artır (A) / Kotu kaldır (S) / Yol boyunca doldur (D)]";
+const NUMBER: &str =
+    "Kot ver: kotu yazın (m) [Artır (A) / Kotu kaldır (S) / Yol boyunca doldur (D)]";
 const NONE_TAKES: &str = "Seçimde kot alan nesne yok; çizgi, çoklu çizgi, alan ya da nokta seçin.";
 
 // ── The steps ───────────────────────────────────────────────────────────────
@@ -193,13 +194,13 @@ fn it_asks_for_the_objects_first_and_then_for_the_elevation_with_both_chips_at_b
     let s = scene(&mut b);
     b.start("setElevation");
     assert_eq!(prompt(&b), PICKING);
-    assert_eq!(b.options(), ["A", "S"]);
+    assert_eq!(b.options(), ["A", "S", "D"]);
     // A click picks, a confirm ends the picking.
     b.click(1.0, 22.0);
     assert_eq!(b.selected(), [s.line.0]);
     b.confirm();
     assert_eq!(prompt(&b), NUMBER);
-    assert_eq!(b.options(), ["A", "S"]);
+    assert_eq!(b.options(), ["A", "S", "D"]);
     // Nothing is written by picking.
     assert_eq!(line_z(&b, s.line), (Some(10.0), Some(20.0)));
 }
@@ -234,7 +235,7 @@ fn artir_is_a_toggle_and_the_number_asked_for_becomes_a_difference() {
     assert!(b.type_text("a"));
     assert_eq!(
         prompt(&b),
-        "Kot ver: eklenecek farkı yazın (m) [Artır (A): açık / Kotu kaldır (S)]"
+        "Kot ver: eklenecek farkı yazın (m) [Artır (A): açık / Kotu kaldır (S) / Yol boyunca doldur (D)]"
     );
     assert!(b.type_text("A"));
     assert_eq!(prompt(&b), NUMBER);
@@ -248,13 +249,13 @@ fn artir_set_while_picking_is_still_on_at_the_next_step() {
     assert!(b.type_text("A"));
     assert_eq!(
         prompt(&b),
-        "Kot ver: kot verilecek nesneleri seçin [Artır (A): açık / Kotu kaldır (S)]"
+        "Kot ver: kot verilecek nesneleri seçin [Artır (A): açık / Kotu kaldır (S) / Yol boyunca doldur (D)]"
     );
     select(&mut b, &[s.line]);
     b.confirm();
     assert_eq!(
         prompt(&b),
-        "Kot ver: eklenecek farkı yazın (m) [Artır (A): açık / Kotu kaldır (S)]"
+        "Kot ver: eklenecek farkı yazın (m) [Artır (A): açık / Kotu kaldır (S) / Yol boyunca doldur (D)]"
     );
 }
 
@@ -580,6 +581,88 @@ fn the_ribbons_sifirla_with_a_selection_resets_that_selection() {
     assert!(b.type_text("S"));
     assert_eq!(line_z(&b, s.line), (None, None));
     assert_eq!(point_z(&b, s.spot), None);
+}
+
+// ── Yol boyunca doldur ──────────────────────────────────────────────────────
+
+#[test]
+fn yol_boyunca_doldur_fills_only_the_missing_zs_in_one_step_named_kot_ver() {
+    let mut b = bench();
+    let s = scene(&mut b);
+    // 10 m and 19 m at its ends, the middle vertex 5 m of the 9 along: 10 + 9 × 5/9.
+    let gap = polyline(&mut b, 50.0, zs(&[Some(10.0), None, Some(19.0)]));
+    // The line has all its Zs, the bare path and the point none: nothing is missing there.
+    select(&mut b, &[s.line, s.bare, s.spotless, gap]);
+    b.start("setElevation");
+    assert_eq!(prompt(&b), NUMBER);
+    let before = b.log.len();
+    assert!(b.type_text("D"));
+    assert_eq!(path_z(&b, gap), zs(&[Some(10.0), Some(15.0), Some(19.0)]));
+    assert_eq!(line_z(&b, s.line), (Some(10.0), Some(20.0)));
+    assert_eq!(path_z(&b, s.bare), None);
+    assert_eq!(point_z(&b, s.spotless), None);
+    assert_eq!(
+        said(&b, before),
+        ["info: Eksik kotlar yol boyunca dolduruldu: 1 köşe, 1 nesne."]
+    );
+    // Back at the first step with nothing selected; one step, named Kot ver.
+    assert!(b.selected().is_empty());
+    assert_eq!(prompt(&b), PICKING);
+    assert_eq!(b.doc.undo().as_deref(), Some("Kot ver"));
+    assert_eq!(path_z(&b, gap), zs(&[Some(10.0), None, Some(19.0)]));
+}
+
+#[test]
+fn yol_boyunca_doldur_says_in_the_commands_words_what_it_could_not_fill() {
+    let mut b = bench();
+    // An open path with one Z: no rule reaches its other vertices.
+    let one = polyline(&mut b, 50.0, zs(&[None, Some(5.0), None]));
+    let gap = polyline(&mut b, 55.0, zs(&[Some(10.0), None, Some(19.0)]));
+    let uid = b.doc.uid(one).expect("a uid").to_string();
+    b.start("setElevation");
+    // D at the picking step acts on the objects picked so far.
+    select(&mut b, &[one]);
+    let rev = b.doc.revision();
+    assert!(b.type_text("d"));
+    assert_eq!(
+        b.last_text(),
+        Some(
+            "Seçili nesnelerin eksik köşeleri yol boyunca doldurulamıyor: yollarında değer alınacak Z'li köşe yok. Kotu Sabit ile verin."
+        )
+    );
+    assert_eq!(b.last_level(), Some(Level::Warn));
+    assert_eq!(b.doc.revision(), rev);
+    assert_eq!(b.selected(), [one.0], "the selection is kept");
+    // With one that fills: it is written, the other is said by its id.
+    select(&mut b, &[one, gap]);
+    let before = b.log.len();
+    assert!(b.type_text("D"));
+    assert_eq!(path_z(&b, gap), zs(&[Some(10.0), Some(15.0), Some(19.0)]));
+    assert_eq!(path_z(&b, one), zs(&[None, Some(5.0), None]));
+    assert_eq!(
+        said(&b, before),
+        [
+            format!(
+                "warn: “{uid}” nesnesinin 2 köşesi doldurulamadı: yolunda değer alınacak Z'li köşe yok; kotunu Sabit ile verin."
+            ),
+            "info: Eksik kotlar yol boyunca dolduruldu: 1 köşe, 1 nesne.".into()
+        ]
+    );
+}
+
+#[test]
+fn yol_boyunca_doldur_at_the_picking_step_with_nothing_picked_asks_for_objects() {
+    let mut b = bench();
+    let _ = scene(&mut b);
+    b.start("setElevation");
+    let rev = b.doc.revision();
+    assert!(b.type_text("D"));
+    assert_eq!(
+        b.last_text(),
+        Some("Önce eksik kotu doldurulacak nesneleri seçin.")
+    );
+    assert_eq!(b.last_level(), Some(Level::Warn));
+    assert_eq!(b.doc.revision(), rev);
 }
 
 // ── What is left out ────────────────────────────────────────────────────────

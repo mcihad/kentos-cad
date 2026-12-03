@@ -14,7 +14,8 @@ use crate::entity::Vec2;
 pub const CAD_SHAPES_EDIT: &str = "cad.shapes.edit";
 pub const CAD_SHAPES_EDIT_VERSION: u32 = 1;
 
-/// Kot ver's elevation: one value for every vertex, a change to the ones there, or none.
+/// Kot ver's elevation: one value for every vertex, a change to the ones there, none, or the missing ones filled
+/// along the path.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(tag = "mode", rename_all = "camelCase")]
@@ -31,6 +32,12 @@ pub enum ShapeElevation {
     },
     /// Sıfırla: the elevations gone.
     Clear,
+    /// Yol boyunca doldur (docs/adr/9407 §6, decision 13): an object's missing Zs (vertices with Zs and vertices
+    /// without in it) filled along each of its paths by plan length, an arc's along its curve. A vertex between two
+    /// with Zs takes the straight-line value between them (a closed path wraps round its start); one past the end of
+    /// an open path follows the grade of the nearest edge with both Zs and a plan length. What no rule reaches stays
+    /// without and is said (`elevation_unfilled`); when nothing is filled, nothing is written (`nothing_to_fill`).
+    Fill,
 }
 
 /// How Parçala cuts.

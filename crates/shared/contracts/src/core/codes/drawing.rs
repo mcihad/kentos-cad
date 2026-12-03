@@ -196,6 +196,12 @@ codes! {
     /// is XY or XYZ. Asked, not refused: `mixedDimensions` says what to do (`work`: the project's working elevation for
     /// the vertices without; `drop`: written without Zs).
     MIXED_DIMENSIONS = "mixed_dimensions", NeedsInput, false, "Z'li ve Z'siz köşeler bir nesnede birleşiyor: Z'siz köşelere çalışma kotu verilsin mi (work), nesne Z'siz mi yazılsın (drop)? mixedDimensions ile seçin.";
+    /// Yol boyunca doldur (Kot ver) on objects none of which has missing Zs, or whose missing Zs no rule reaches
+    /// (docs/adr/9407 §6, decision 13): nothing is written.
+    NOTHING_TO_FILL = "nothing_to_fill", Failed, false, "Doldurulacak eksik kot yok ya da eksik köşelerin hiçbiri yol boyunca doldurulamıyor.";
+    /// A warning: Yol boyunca doldur left vertices of an object without a Z: a path without any, an open path with
+    /// one, a multi-point's points (docs/adr/9407 §6, decision 13).
+    ELEVATION_UNFILLED = "elevation_unfilled", Warning, false, "Bazı eksik köşeler yol boyunca doldurulamadı: yollarında değer alınacak Z'li köşe yok.";
     /// Elevations written with a geometry that are not one for each vertex (docs/adr/0142).
     INVALID_ELEVATIONS = "invalid_elevations", Failed, false, "Geometriyle yazılan kotlar her köşeye bir tane değil.";
     /// A warning: an edit could not carry the measures (M) of a route's

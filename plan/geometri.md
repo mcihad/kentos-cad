@@ -1174,7 +1174,7 @@ Aşama A'nın GM-01 ve GM-02'sinden sonra başlar (`Vec3`, `hypot3`).
       Önce kaynağın her köşesinde yere göre aranıyordu (taşıma, O(V·S)).
     - Alım ve eşyükseltinin farkı ölçümün oynaması içindedir: Z'yi `Coords` taşır, yol başına ek bir iş yoktur.
     - Bellek değişmedi. Sütun sürecindir, önceki işlerin ayırdığını da tutar (GM-20).
-- [x] **GM-24 — Karışık boyut.**
+- [x] **GM-24 — Karışık boyut** (3 Aralık 2026).
   - Hata: `mixed_dimensions`. Komut girdisi `work` / `drop`; `drop`'un uyarısı `elevation_lost`'tur. Çalışma kotu
     proje ayarıdır (ayar şeması).
   - Birleştiren komutlar seçimi pencerede sorar. Python, MCP, eklenti ve ajan aynı girdiyi yazar.
@@ -1211,11 +1211,19 @@ Aşama A'nın GM-01 ve GM-02'sinden sonra başlar (`Vec3`, `hypot3`).
   - Uzantı öbür türlerin düzlem Z'sini ve spline/NURBS Z'sini taşır.
   - Belirtimin §3.6.1 tablosuna girer. Rust ve Python okuyucuları onu okur; geçerli ve bozuk örnekleri vardır.
   - Şema numarası değişmez (`kcad_frozen.py`). Eski `null`'lu `zs` `Gaps` olarak açılır, kaydedince bayt bayt korunur.
-- [ ] **GM-28 — Eksik kot.**
+- [~] **GM-28 — Eksik kot.**
   - Çizim denetimi “eksik kot” bulgusu verir. Z'ye dayanan iş `missing_z` ile reddeder: üçgen model, eşyükselti, hacim,
     3B uzunluk, eğim, XYZ dışa aktarım.
   - Kot ver'e “yol boyunca doldur” biçimi eklenir (`cad.entities.edit`, `elevation`); doldurulamayan köşe raporlanır.
   - Kabul: §9.2 bütünlüğü (katalog, şerit, işlem düzeyi, ≥20 ortak durum, kanallar).
+  - [x] **Yol boyunca doldur** (3 Aralık 2026; ADR 9407 karar 13).
+    - `cad.shapes.edit`'in `elevation` işi `{"mode": "fill"}` alır; yazımı `cad.entities.edit`'in `elevation`'ıdır,
+      tek geri alma adımı “Kot ver”. Hesap `kentos_geometry_core::ops::elevation_fill::fill_along`'dadır.
+    - Kodlar: `nothing_to_fill` (ret), `elevation_unfilled` (uyarı). Kot ver'in istemi ve şeridin listesi “Yol boyunca
+      doldur (D)”; simgesi `setElevationFill`.
+    - Ortak durumlar `elevation_fill_cases.py`'nin 24 durumu (`cad.shapes.edit.fill.json`, mpmath ile).
+  - [ ] Çizim denetiminin “eksik kot” bulgusu ve onarım düğmesi.
+  - [ ] `missing_z` retleri.
 - [ ] **GM-29 — Değişim biçimleri.**
   - DXF: LWPOLYLINE'ın 38'i `Level`'dır, 3B POLYLINE `Each`'tir; sıfır kuralı sürer.
   - Öbürleri: Shapefile Z, GeoJSON (iki ve üç sayılı karışık dizi `Gaps`'tir), NCZ, LandXML (Y X Z sırası), GeoPackage,

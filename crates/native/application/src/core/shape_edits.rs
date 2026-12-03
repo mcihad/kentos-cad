@@ -533,6 +533,19 @@ fn simplify_of(doc: &Document, ids: &[String], tolerance: f64) -> Result<Prepare
     Ok(p)
 }
 
+/// The selected objects that take an elevation; a selection without one is refused.
+fn takers<'a, 'd>(list: &'a [(String, &'d Entity)]) -> Result<Vec<&'a (String, &'d Entity)>, Stop> {
+    let takers: Vec<_> = list.iter().filter(|(_, e)| takes(e)).collect();
+    if takers.is_empty() {
+        return Err(refuse(
+            codes::NOT_A_PATH,
+            "Seçimde kot alan nesne yok; çizgi, çoklu çizgi, alan ya da nokta seçin.",
+            "work.ids",
+        ));
+    }
+    Ok(takers)
+}
+
 fn elevation_of(doc: &Document, ids: &[String], z: ShapeElevation) -> Result<Prepared, Stop> {
     let change = match z {
         ShapeElevation::Set { z } => {
@@ -544,16 +557,10 @@ fn elevation_of(doc: &Document, ids: &[String], z: ShapeElevation) -> Result<Pre
             Change::Raise(by)
         }
         ShapeElevation::Clear => Change::Set(None),
+        ShapeElevation::Fill => return fill_of(doc, ids),
     };
     let list = objects(doc, ids)?;
-    let takers: Vec<&(String, &Entity)> = list.iter().filter(|(_, e)| takes(e)).collect();
-    if takers.is_empty() {
-        return Err(refuse(
-            codes::NOT_A_PATH,
-            "Seçimde kot alan nesne yok; çizgi, çoklu çizgi, alan ya da nokta seçin.",
-            "work.ids",
-        ));
-    }
+    let takers = takers(&list)?;
     let chosen: Vec<&&(String, &Entity)> = match change {
         Change::Raise(_) => takers.iter().filter(|(_, e)| has_any(e)).collect(),
         _ => takers.iter().collect(),
@@ -576,6 +583,64 @@ fn elevation_of(doc: &Document, ids: &[String], z: ShapeElevation) -> Result<Pre
         .collect();
     let mut p = Prepared::new(EditOperation::Elevation, changes);
     p.skipped = list.len() - chosen.len();
+    Ok(p)
+}
+
+/// Yol boyunca doldur (docs/adr/9407 §6, decision 13): each selected object with missing Zs (vertices with Zs and
+/// vertices without) has them filled along its paths. An object whose missing Zs no rule reaches is said with its
+/// count; when none could be filled, nothing is written. `count` is the vertices filled, `skipped` the objects left
+/// as they were.
+fn fill_of(doc: &Document, ids: &[String]) -> Result<Prepared, Stop> {
+    let list = objects(doc, ids)?;
+    let missing: Vec<_> = takers(&list)?
+        .into_iter()
+        .filter(|(_, e)| crate::mixed_dimensions::mixes(e))
+        .collect();
+    if missing.is_empty() {
+        return Err(refuse(
+            codes::NOTHING_TO_FILL,
+            "Seçili nesnelerde eksik kot yok: hiçbirinde Z'li ve Z'siz köşe bir arada değil.",
+            "work.ids",
+        ));
+    }
+    let (mut changes, mut warnings, mut count) = (Vec::new(), Vec::new(), 0);
+    for (uid, e) in missing {
+        let Some((geometry, took, left)) = crate::elevation::filled(e) else {
+            continue;
+        };
+        if left > 0 {
+            let (what, why) = match e {
+                Entity::Point(_) => ("noktası", "noktalar bir yol oluşturmaz"),
+                _ => ("köşesi", "yolunda değer alınacak Z'li köşe yok"),
+            };
+            let at = ids.iter().position(|id| id == uid).unwrap_or(0);
+            warnings.push(CommandWarning {
+                code: codes::ELEVATION_UNFILLED.into(),
+                message: format!(
+                    "“{uid}” nesnesinin {left} {what} doldurulamadı: {why}; kotunu Sabit ile verin."
+                ),
+                path: Some(format!("work.ids[{at}]")),
+            });
+        }
+        if took > 0 {
+            count += took;
+            changes.push(EntityEdit::Update {
+                uid: uid.clone(),
+                geometry,
+            });
+        }
+    }
+    if changes.is_empty() {
+        return Err(refuse(
+            codes::NOTHING_TO_FILL,
+            "Seçili nesnelerin eksik köşeleri yol boyunca doldurulamıyor: yollarında değer alınacak Z'li köşe yok. Kotu Sabit ile verin.",
+            "work.ids",
+        ));
+    }
+    let mut p = Prepared::new(EditOperation::Elevation, changes);
+    p.skipped = list.len() - p.objects;
+    p.count = count;
+    p.warnings = warnings;
     Ok(p)
 }
 

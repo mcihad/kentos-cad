@@ -14109,6 +14109,21 @@
    "desktop": "implemented"
   },
   {
+   "id": "tool.setElevation#Kotu kaldır",
+   "kind": "method",
+   "title": "Kot ver: Kotu kaldır",
+   "level": "semantic",
+   "via": [
+    "cad.shapes.edit"
+   ],
+   "operation": null,
+   "python": "kentos.cad.shapes.edit",
+   "mcp": "cad.shapes.edit",
+   "note": null,
+   "scope": "shared",
+   "desktop": "implemented"
+  },
+  {
    "id": "tool.setElevation#Sabit",
    "kind": "method",
    "title": "Kot ver: Sabit",
@@ -14124,9 +14139,9 @@
    "desktop": "implemented"
   },
   {
-   "id": "tool.setElevation#Sıfırla",
+   "id": "tool.setElevation#Yol boyunca doldur",
    "kind": "method",
-   "title": "Kot ver: Sıfırla",
+   "title": "Kot ver: Yol boyunca doldur",
    "level": "semantic",
    "via": [
     "cad.shapes.edit"

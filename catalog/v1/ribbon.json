@@ -6335,6 +6335,15 @@
          "group": "Kot ver"
         },
         {
+         "command": "tool.setElevation",
+         "option": "D",
+         "title": "Kot ver",
+         "label": "Yol boyunca doldur",
+         "description": "Eksik kotları nesnenin yolu boyunca Z'li köşelerinden doldurur",
+         "icon": "setElevationFill",
+         "group": "Kot ver"
+        },
+        {
          "title": "Kot ver",
          "command": "tool.grade",
          "label": "Eğimle kot",
@@ -6712,6 +6721,15 @@
          "group": "Kot ver"
         },
         {
+         "command": "tool.setElevation",
+         "option": "D",
+         "title": "Kot ver",
+         "label": "Yol boyunca doldur",
+         "description": "Eksik kotları nesnenin yolu boyunca Z'li köşelerinden doldurur",
+         "icon": "setElevationFill",
+         "group": "Kot ver"
+        },
+        {
          "title": "Kot ver",
          "command": "tool.grade",
          "label": "Eğimle kot",
@@ -7084,6 +7102,15 @@
          "label": "Kotu kaldır",
          "description": "Köşelerin kotunu siler: kot yok, 0 değil",
          "icon": "setElevationReset",
+         "group": "Kot ver"
+        },
+        {
+         "command": "tool.setElevation",
+         "option": "D",
+         "title": "Kot ver",
+         "label": "Yol boyunca doldur",
+         "description": "Eksik kotları nesnenin yolu boyunca Z'li köşelerinden doldurur",
+         "icon": "setElevationFill",
          "group": "Kot ver"
         },
         {

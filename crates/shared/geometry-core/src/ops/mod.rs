@@ -30,6 +30,7 @@ pub mod edge_shift_arcs;
 pub mod edgematch;
 pub mod edges;
 pub mod elevation;
+pub mod elevation_fill;
 pub mod explode;
 pub mod feature_table;
 pub mod fillet;

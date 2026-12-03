@@ -1437,6 +1437,7 @@ __all__ = [
     "FileTableSource",
     "FileUnit",
     "FileUnitName",
+    "FillShapeElevation",
     "FilletRectangleCorners",
     "FinishGrid",
     "FinishSurface",

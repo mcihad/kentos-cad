@@ -13312,13 +13312,15 @@ class SelectRegion(_Union):
 
 
 class ShapeElevation(_Union):
-    """Kot ver's elevation: one value for every vertex, a change to the ones there, or none.
+    """Kot ver's elevation: one value for every vertex, a change to the ones there, none, or the missing ones filled
+    along the path.
 
     One of:
 
     - :class:`SetShapeElevation` (``mode: set``)
     - :class:`RaiseShapeElevation` (``mode: raise``)
     - :class:`ClearShapeElevation` (``mode: clear``)
+    - :class:`FillShapeElevation` (``mode: fill``)
     """
     __slots__ = ()
     TAG: ClassVar[str] = "mode"
@@ -147054,6 +147056,25 @@ class ClearShapeElevation(ShapeElevation):
 
 
 @dataclass(kw_only=True, slots=True)
+class FillShapeElevation(ShapeElevation):
+    """Yol boyunca doldur (docs/adr/9407 §6, decision 13): an object's missing Zs (vertices with Zs and vertices
+    without in it) filled along each of its paths by plan length, an arc's along its curve. A vertex between two
+    with Zs takes the straight-line value between them (a closed path wraps round its start); one past the end of
+    an open path follows the grade of the nearest edge with both Zs and a plan length. What no rule reaches stays
+    without and is said (`elevation_unfilled`); when nothing is filled, nothing is written (`nothing_to_fill`).
+    """
+    TAG_VALUE: ClassVar[str] = "fill"
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {"mode": "fill"}
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> FillShapeElevation:
+        return cls()
+
+
+@dataclass(kw_only=True, slots=True)
 class ReshapeShapeWork(ShapeWork):
     """Biçim değiştir: an area cut or grown, or a path's stretch redrawn, by the straight line through `line`'s
     points; a line becomes a polyline in its place.
@@ -151657,7 +151678,7 @@ _SECTION_STATIONS: dict[str, type[SectionStations]] = {"range": RangeSectionStat
 _SELECT_REGION: dict[str, type[SelectRegion]] = {"properties": PropertiesSelectRegion, "window": WindowSelectRegion, "crossing": CrossingSelectRegion, "fence": FenceSelectRegion, "polygon": PolygonSelectRegion, "circle": CircleSelectRegion, "containing": ContainingSelectRegion, "point": PointSelectRegion, "all": AllSelectRegion, "objects": ObjectsSelectRegion, "invert": InvertSelectRegion, "similar": SimilarSelectRegion}
 
 
-_SHAPE_ELEVATION: dict[str, type[ShapeElevation]] = {"set": SetShapeElevation, "raise": RaiseShapeElevation, "clear": ClearShapeElevation}
+_SHAPE_ELEVATION: dict[str, type[ShapeElevation]] = {"set": SetShapeElevation, "raise": RaiseShapeElevation, "clear": ClearShapeElevation, "fill": FillShapeElevation}
 
 
 _SHAPE_WORK: dict[str, type[ShapeWork]] = {"reshape": ReshapeShapeWork, "continue": ContinueShapeWork, "edgeShift": EdgeShiftShapeWork, "simplify": SimplifyShapeWork, "elevation": ElevationShapeWork, "readable": ReadableShapeWork, "split": SplitShapeWork}
@@ -153115,6 +153136,7 @@ __all__ = [
     "FileTableSource",
     "FileUnit",
     "FileUnitName",
+    "FillShapeElevation",
     "FilletRectangleCorners",
     "FinishGrid",
     "FinishSurface",

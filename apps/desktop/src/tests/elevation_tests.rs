@@ -80,7 +80,7 @@ fn the_ribbons_command_starts_kot_ver_and_the_log_names_it() {
     assert_eq!(last_said(&app), "Kot ver");
     assert_eq!(
         prompt(&app),
-        "Kot ver: kot verilecek nesneleri seçin [Artır (A) / Kotu kaldır (S)]"
+        "Kot ver: kot verilecek nesneleri seçin [Artır (A) / Kotu kaldır (S) / Yol boyunca doldur (D)]"
     );
 }
 
@@ -102,7 +102,7 @@ fn a_typed_number_gives_the_selection_its_elevation_in_one_named_undo_step() {
     run(&mut app, "tool.setElevation");
     assert_eq!(
         prompt(&app),
-        "Kot ver: kotu yazın (m) [Artır (A) / Kotu kaldır (S)]"
+        "Kot ver: kotu yazın (m) [Artır (A) / Kotu kaldır (S) / Yol boyunca doldur (D)]"
     );
     typed(&mut app, "100.5");
     let n = app.log.len();
@@ -120,7 +120,7 @@ fn a_typed_number_gives_the_selection_its_elevation_in_one_named_undo_step() {
     assert!(app.selection.is_empty());
     assert_eq!(
         prompt(&app),
-        "Kot ver: kot verilecek nesneleri seçin [Artır (A) / Kotu kaldır (S)]"
+        "Kot ver: kot verilecek nesneleri seçin [Artır (A) / Kotu kaldır (S) / Yol boyunca doldur (D)]"
     );
     // One undo step, by the tool's name.
     run(&mut app, "edit.undo");
@@ -141,7 +141,7 @@ fn the_chips_are_options_of_the_prompt_artir_a_toggle_and_sifirla_at_once() {
     chip(&mut app, "A");
     assert_eq!(
         prompt(&app),
-        "Kot ver: eklenecek farkı yazın (m) [Artır (A): açık / Kotu kaldır (S)]"
+        "Kot ver: eklenecek farkı yazın (m) [Artır (A): açık / Kotu kaldır (S) / Yol boyunca doldur (D)]"
     );
     typed(&mut app, "-1.5");
     assert_eq!(last_said(&app), "Kotlar −1.500 m değişti: 2 nesne.");
@@ -175,7 +175,7 @@ fn the_ribbons_methods_start_it_the_way_they_say() {
     });
     assert_eq!(
         prompt(&app),
-        "Kot ver: eklenecek farkı yazın (m) [Artır (A): açık / Kotu kaldır (S)]"
+        "Kot ver: eklenecek farkı yazın (m) [Artır (A): açık / Kotu kaldır (S) / Yol boyunca doldur (D)]"
     );
     // Sabit is the button itself: a fresh run, Artır off.
     run(&mut app, "tool.cancel");
@@ -183,7 +183,7 @@ fn the_ribbons_methods_start_it_the_way_they_say() {
     run(&mut app, "tool.setElevation");
     assert_eq!(
         prompt(&app),
-        "Kot ver: kotu yazın (m) [Artır (A) / Kotu kaldır (S)]"
+        "Kot ver: kotu yazın (m) [Artır (A) / Kotu kaldır (S) / Yol boyunca doldur (D)]"
     );
     // Sıfırla with a selection resets it.
     run(&mut app, "tool.cancel");
@@ -197,6 +197,39 @@ fn the_ribbons_methods_start_it_the_way_they_say() {
     assert_eq!(last_said(&app), "Kot kaldırıldı (kot yok, 0 değil): 2 nesne.");
     assert_eq!(path_z(&app, FOOTPATH), None);
     assert_eq!(line_z(&app, ROAD), (None, None));
+}
+
+/// Yol boyunca doldur from the ribbon's list (docs/adr/9407 §6, decision 13): the footpath's two missing Zs are filled
+/// along it, the kerb with all its Zs is left; one undo step.
+#[test]
+fn the_ribbons_yol_boyunca_doldur_fills_the_missing_zs_along_the_path() {
+    let mut app = app_after_picking();
+    app.selection.set([FOOTPATH, KERB]);
+    let _ = app.update(Message::RunMethod {
+        id: "tool.setElevation",
+        option: "D",
+        label: "Yol boyunca doldur",
+    });
+    assert_eq!(
+        last_said(&app),
+        "Eksik kotlar yol boyunca dolduruldu: 2 köşe, 1 nesne."
+    );
+    let z = path_z(&app, FOOTPATH).expect("its Zs");
+    // By hand, at 40 digits: 100 + 2.5 × 10 / (10 + √116) and 102.5 + 1.5 × 10 / (10 + √104).
+    let (z1, z3) = (z[1].expect("filled"), z[3].expect("filled"));
+    assert!((z1 - 101.203_640_022_295).abs() < 1e-9, "{z1}");
+    assert!((z3 - 103.242_646_351_946).abs() < 1e-9, "{z3}");
+    assert_eq!((z[0], z[2], z[4]), (Some(100.0), Some(102.5), Some(104.0)));
+    assert_eq!(
+        path_z(&app, KERB),
+        Some(vec![Some(98.5), Some(101.25), Some(104.0), Some(105.25)])
+    );
+    run(&mut app, "edit.undo");
+    assert_eq!(last_said(&app), "Geri alındı: Kot ver");
+    assert_eq!(
+        path_z(&app, FOOTPATH),
+        Some(vec![Some(100.0), None, Some(102.5), None, Some(104.0)])
+    );
 }
 
 #[test]

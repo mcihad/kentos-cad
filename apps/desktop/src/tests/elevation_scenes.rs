@@ -133,6 +133,15 @@ pub(crate) fn scenes() -> Vec<Scene> {
             typed(app, "2.5");
             hover(app, [30.0, 40.0]);
         }),
+        // Yol boyunca doldur: the footpath's missing Zs filled, the kerb with all its Zs left.
+        ("kot-ver-doldur", |app| {
+            open(app, elevation_ground());
+            select(app, &[FOOTPATH, KERB]);
+            run(app, "tool.setElevation");
+            forget(app);
+            typed(app, "d");
+            hover(app, [30.0, 40.0]);
+        }),
         ("kot-ver-secim", |app| {
             open(app, elevation_ground());
             run(app, "tool.setElevation");

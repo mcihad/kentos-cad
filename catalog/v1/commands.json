@@ -103547,6 +103547,7 @@
           "invalid_tolerance",
           "nothing_to_simplify",
           "no_elevation",
+          "nothing_to_fill",
           "degenerate_shape",
           "too_few_objects",
           "no_intersection",
@@ -103564,7 +103565,8 @@
         "warnings": [
           "neighbour_locked",
           "neighbour_invalid",
-          "elevation_lost"
+          "elevation_lost",
+          "elevation_unfilled"
         ]
       },
       "examples": [
@@ -116862,6 +116864,18 @@
       "kind": "needsInput",
       "retryable": false,
       "meaning": "Z'li ve Z'siz köşeler bir nesnede birleşiyor: Z'siz köşelere çalışma kotu verilsin mi (work), nesne Z'siz mi yazılsın (drop)? mixedDimensions ile seçin."
+    },
+    {
+      "code": "nothing_to_fill",
+      "kind": "failed",
+      "retryable": false,
+      "meaning": "Doldurulacak eksik kot yok ya da eksik köşelerin hiçbiri yol boyunca doldurulamıyor."
+    },
+    {
+      "code": "elevation_unfilled",
+      "kind": "warning",
+      "retryable": false,
+      "meaning": "Bazı eksik köşeler yol boyunca doldurulamadı: yollarında değer alınacak Z'li köşe yok."
     },
     {
       "code": "invalid_elevations",
@@ -216968,7 +216982,7 @@
       "type": "object"
     },
     "ShapeElevation": {
-      "description": "Kot ver's elevation: one value for every vertex, a change to the ones there, or none.",
+      "description": "Kot ver's elevation: one value for every vertex, a change to the ones there, none, or the missing ones filled\nalong the path.",
       "oneOf": [
         {
           "description": "Sabit: every vertex at `z`.",
@@ -217013,6 +217027,19 @@
           "properties": {
             "mode": {
               "const": "clear",
+              "type": "string"
+            }
+          },
+          "required": [
+            "mode"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Yol boyunca doldur (docs/adr/9407 §6, decision 13): an object's missing Zs (vertices with Zs and vertices\nwithout in it) filled along each of its paths by plan length, an arc's along its curve. A vertex between two\nwith Zs takes the straight-line value between them (a closed path wraps round its start); one past the end of\nan open path follows the grade of the nearest edge with both Zs and a plan length. What no rule reaches stays\nwithout and is said (`elevation_unfilled`); when nothing is filled, nothing is written (`nothing_to_fill`).",
+          "properties": {
+            "mode": {
+              "const": "fill",
               "type": "string"
             }
           },

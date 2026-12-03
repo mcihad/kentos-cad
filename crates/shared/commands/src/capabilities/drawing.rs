@@ -158,6 +158,8 @@ pub(super) const ENTRIES: &[Entry] = &[
                 "invalid_tolerance",
                 "nothing_to_simplify",
                 "no_elevation",
+                // Kot ver's Yol boyunca doldur (docs/adr/9407 §6, decision 13).
+                "nothing_to_fill",
                 "degenerate_shape",
                 "too_few_objects",
                 "no_intersection",
@@ -174,7 +176,12 @@ pub(super) const ENTRIES: &[Entry] = &[
             MIXED,
             REVISION,
         ],
-        warnings: &["neighbour_locked", "neighbour_invalid", "elevation_lost"],
+        warnings: &[
+            "neighbour_locked",
+            "neighbour_invalid",
+            "elevation_lost",
+            "elevation_unfilled",
+        ],
         targets: none,
     },
     // Yatay ağ and Kot ağı dengelemesi (docs/adr/0203 §8, 0622 §9).

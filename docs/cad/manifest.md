@@ -17,21 +17,21 @@ Satırlar arayüzün komutları, araçları ve araçların yöntemleridir; tamam
 
 | Düzey | cad | shared | none | gis | Toplam |
 |---|---|---|---|---|---|
-| semantic | 299 | 257 | 49 | 52 | 657 |
+| semantic | 299 | 258 | 49 | 52 | 658 |
 | geometry | 1 | 5 | 1 | 2 | 9 |
 | processing | 0 | 132 | 25 | 2 | 159 |
 | none | 0 | 16 | 3 | 2 | 21 |
 | query | 12 | 32 | 2 | 9 | 55 |
 | session | 24 | 81 | 60 | 11 | 176 |
 | host | 6 | 25 | 14 | 1 | 46 |
-| **toplam** | 342 | 548 | 154 | 79 | 1123 |
+| **toplam** | 342 | 549 | 154 | 79 | 1124 |
 
 Kapsam: `cad` yalnız CAD şeridinde, `gis` yalnız CBS şeridinde, `shared` ikisinde, `none` hiçbir şeritte (kısayol, menü,
 komut satırı).
 
 ## CAD tarafı: Python ve AI'ın arayüz gibi yapamadıkları
 
-CBS'ye özgü olmayan 1044 satırdan 40'i: geometry 7, none 19, processing 3, query 11.
+CBS'ye özgü olmayan 1045 satırdan 40'i: geometry 7, none 19, processing 3, query 11.
 
 ### Sonucu çağıran hesaplar (geometry) — 7
 

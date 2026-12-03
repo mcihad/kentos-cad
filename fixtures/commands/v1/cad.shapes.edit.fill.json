@@ -1,0 +1,3181 @@
+{
+  "format": "kentos.command-cases",
+  "version": 1,
+  "command": "cad.shapes.edit",
+  "commandVersion": 1,
+  "title": "Kot ver: yol boyunca doldur",
+  "note": "Written by scripts/fixtures/elevation_fill_cases.py from the rules of docs/adr/9407 §6 (decision 13); do not edit by hand.",
+  "setup": {
+    "format": "kentos.document",
+    "version": 1,
+    "name": "Ürün komutu",
+    "settings": {
+      "srid": 5256,
+      "lengthDecimals": 3,
+      "areaDecimals": 2,
+      "areaUnit": "m2",
+      "angleUnit": "grad",
+      "plotScale": 1000,
+      "workspace": "gis",
+      "drawingFont": "barlow"
+    },
+    "origin": {
+      "x": 487000,
+      "y": 4420000
+    },
+    "layers": [
+      {
+        "id": "yapi",
+        "name": "Yapı",
+        "type": "layer",
+        "visible": true,
+        "locked": false,
+        "expanded": true,
+        "style": {
+          "color": "ink",
+          "lineType": "continuous",
+          "lineWeight": 0.25
+        },
+        "children": []
+      },
+      {
+        "id": "kilitli",
+        "name": "Kilitli katman",
+        "type": "layer",
+        "visible": true,
+        "locked": true,
+        "expanded": true,
+        "style": {
+          "color": "ink",
+          "lineType": "continuous",
+          "lineWeight": 0.25
+        },
+        "children": []
+      },
+      {
+        "id": "gizli",
+        "name": "Gizli katman",
+        "type": "layer",
+        "visible": false,
+        "locked": false,
+        "expanded": true,
+        "style": {
+          "color": "ink",
+          "lineType": "continuous",
+          "lineWeight": 0.25
+        },
+        "children": []
+      },
+      {
+        "id": "pafta",
+        "name": "Pafta",
+        "type": "group",
+        "visible": true,
+        "locked": false,
+        "expanded": true,
+        "style": {
+          "color": "ink",
+          "lineType": "continuous",
+          "lineWeight": 0.25
+        },
+        "children": [
+          {
+            "id": "sinir",
+            "name": "Sınır",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "arsiv",
+        "name": "Arşiv",
+        "type": "group",
+        "visible": true,
+        "locked": true,
+        "expanded": true,
+        "style": {
+          "color": "ink",
+          "lineType": "continuous",
+          "lineWeight": 0.25
+        },
+        "children": [
+          {
+            "id": "eski",
+            "name": "Eski",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "taslak",
+        "name": "Taslak",
+        "type": "group",
+        "visible": false,
+        "locked": false,
+        "expanded": true,
+        "style": {
+          "color": "ink",
+          "lineType": "continuous",
+          "lineWeight": 0.25
+        },
+        "children": [
+          {
+            "id": "notlar",
+            "name": "Notlar",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          }
+        ]
+      }
+    ],
+    "activeLayer": "yapi",
+    "styles": {
+      "items": [],
+      "categories": []
+    },
+    "entities": [
+      {
+        "kind": "polyline",
+        "id": 1,
+        "layerId": "yapi",
+        "attrs": {},
+        "pts": [
+          {
+            "x": 487000,
+            "y": 4420000
+          },
+          {
+            "x": 487002,
+            "y": 4420000
+          },
+          {
+            "x": 487004,
+            "y": 4420000
+          }
+        ],
+        "zs": [
+          10,
+          null,
+          20
+        ]
+      },
+      {
+        "kind": "polyline",
+        "id": 2,
+        "layerId": "yapi",
+        "attrs": {},
+        "pts": [
+          {
+            "x": 487000,
+            "y": 4420010
+          },
+          {
+            "x": 487003,
+            "y": 4420010
+          },
+          {
+            "x": 487004,
+            "y": 4420010
+          }
+        ],
+        "zs": [
+          8,
+          null,
+          16
+        ]
+      },
+      {
+        "kind": "polyline",
+        "id": 3,
+        "layerId": "yapi",
+        "attrs": {},
+        "pts": [
+          {
+            "x": 487000,
+            "y": 4420020
+          },
+          {
+            "x": 487001,
+            "y": 4420020
+          },
+          {
+            "x": 487002,
+            "y": 4420020
+          },
+          {
+            "x": 487004,
+            "y": 4420020
+          },
+          {
+            "x": 487008,
+            "y": 4420020
+          }
+        ],
+        "zs": [
+          0,
+          null,
+          null,
+          null,
+          16
+        ]
+      },
+      {
+        "kind": "polyline",
+        "id": 4,
+        "layerId": "yapi",
+        "attrs": {},
+        "pts": [
+          {
+            "x": 487000,
+            "y": 4420030
+          },
+          {
+            "x": 487002,
+            "y": 4420030
+          },
+          {
+            "x": 487004,
+            "y": 4420030
+          },
+          {
+            "x": 487006,
+            "y": 4420030
+          },
+          {
+            "x": 487008,
+            "y": 4420030
+          }
+        ],
+        "zs": [
+          10,
+          null,
+          14,
+          null,
+          6
+        ]
+      },
+      {
+        "kind": "polyline",
+        "id": 5,
+        "layerId": "yapi",
+        "attrs": {},
+        "pts": [
+          {
+            "x": 487000,
+            "y": 4420040
+          },
+          {
+            "x": 487004,
+            "y": 4420040
+          },
+          {
+            "x": 487006,
+            "y": 4420040
+          },
+          {
+            "x": 487008,
+            "y": 4420040
+          }
+        ],
+        "zs": [
+          10,
+          20,
+          null,
+          null
+        ]
+      },
+      {
+        "kind": "polyline",
+        "id": 6,
+        "layerId": "yapi",
+        "attrs": {},
+        "pts": [
+          {
+            "x": 487000,
+            "y": 4420050
+          },
+          {
+            "x": 487002,
+            "y": 4420050
+          },
+          {
+            "x": 487004,
+            "y": 4420050
+          },
+          {
+            "x": 487008,
+            "y": 4420050
+          }
+        ],
+        "zs": [
+          null,
+          null,
+          12,
+          4
+        ]
+      },
+      {
+        "kind": "polyline",
+        "id": 7,
+        "layerId": "yapi",
+        "attrs": {},
+        "pts": [
+          {
+            "x": 487000,
+            "y": 4420060
+          },
+          {
+            "x": 487001,
+            "y": 4420060
+          },
+          {
+            "x": 487003,
+            "y": 4420060
+          },
+          {
+            "x": 487005,
+            "y": 4420060
+          },
+          {
+            "x": 487006,
+            "y": 4420060
+          }
+        ],
+        "zs": [
+          null,
+          4,
+          null,
+          8,
+          null
+        ]
+      },
+      {
+        "kind": "polyline",
+        "id": 8,
+        "layerId": "yapi",
+        "attrs": {},
+        "pts": [
+          {
+            "x": 487000,
+            "y": 4420070
+          },
+          {
+            "x": 487002,
+            "y": 4420070
+          },
+          {
+            "x": 487002,
+            "y": 4420076
+          },
+          {
+            "x": 487000,
+            "y": 4420076
+          }
+        ],
+        "zs": [
+          null,
+          10,
+          null,
+          18
+        ],
+        "closed": true
+      },
+      {
+        "kind": "polygon",
+        "id": 9,
+        "layerId": "yapi",
+        "attrs": {},
+        "pts": [
+          {
+            "x": 487000,
+            "y": 4420080
+          },
+          {
+            "x": 487002,
+            "y": 4420080
+          },
+          {
+            "x": 487002,
+            "y": 4420082
+          },
+          {
+            "x": 487000,
+            "y": 4420082
+          }
+        ],
+        "zs": [
+          null,
+          7,
+          null,
+          null
+        ]
+      },
+      {
+        "kind": "polygon",
+        "id": 10,
+        "layerId": "yapi",
+        "attrs": {},
+        "pts": [
+          {
+            "x": 487000,
+            "y": 4420090
+          },
+          {
+            "x": 487008,
+            "y": 4420090
+          },
+          {
+            "x": 487008,
+            "y": 4420098
+          },
+          {
+            "x": 487000,
+            "y": 4420098
+          }
+        ],
+        "zs": [
+          0,
+          null,
+          16,
+          null
+        ],
+        "holes": [
+          {
+            "pts": [
+              {
+                "x": 487002,
+                "y": 4420092
+              },
+              {
+                "x": 487004,
+                "y": 4420092
+              },
+              {
+                "x": 487004,
+                "y": 4420094
+              },
+              {
+                "x": 487002,
+                "y": 4420094
+              }
+            ],
+            "zs": [
+              3,
+              null,
+              5,
+              null
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "polygon",
+        "id": 11,
+        "layerId": "yapi",
+        "attrs": {},
+        "pts": [
+          {
+            "x": 487010,
+            "y": 4420090
+          },
+          {
+            "x": 487018,
+            "y": 4420090
+          },
+          {
+            "x": 487018,
+            "y": 4420098
+          },
+          {
+            "x": 487010,
+            "y": 4420098
+          }
+        ],
+        "zs": [
+          1,
+          null,
+          3,
+          null
+        ],
+        "holes": [
+          {
+            "pts": [
+              {
+                "x": 487012,
+                "y": 4420092
+              },
+              {
+                "x": 487014,
+                "y": 4420092
+              },
+              {
+                "x": 487014,
+                "y": 4420094
+              },
+              {
+                "x": 487012,
+                "y": 4420094
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "polyline",
+        "id": 12,
+        "layerId": "yapi",
+        "attrs": {},
+        "pts": [
+          {
+            "x": 487000,
+            "y": 4420100
+          },
+          {
+            "x": 487002,
+            "y": 4420100
+          },
+          {
+            "x": 487004,
+            "y": 4420100
+          }
+        ],
+        "zs": [
+          null,
+          5,
+          null
+        ]
+      },
+      {
+        "kind": "line",
+        "id": 13,
+        "layerId": "yapi",
+        "attrs": {},
+        "a": {
+          "x": 487000,
+          "y": 4420110
+        },
+        "b": {
+          "x": 487004,
+          "y": 4420110
+        },
+        "za": 10
+      },
+      {
+        "kind": "point",
+        "id": 14,
+        "layerId": "yapi",
+        "attrs": {},
+        "p": {
+          "x": 487000,
+          "y": 4420120
+        },
+        "z": 3,
+        "parts": [
+          {
+            "p": {
+              "x": 487002,
+              "y": 4420120
+            }
+          }
+        ]
+      },
+      {
+        "kind": "polyline",
+        "id": 15,
+        "layerId": "yapi",
+        "attrs": {},
+        "pts": [
+          {
+            "x": 487000,
+            "y": 4420130
+          },
+          {
+            "x": 487002,
+            "y": 4420130
+          }
+        ],
+        "zs": [
+          1,
+          2
+        ]
+      },
+      {
+        "kind": "polyline",
+        "id": 16,
+        "layerId": "yapi",
+        "attrs": {},
+        "pts": [
+          {
+            "x": 487000,
+            "y": 4420140
+          },
+          {
+            "x": 487002,
+            "y": 4420140
+          }
+        ]
+      },
+      {
+        "kind": "polyline",
+        "id": 17,
+        "layerId": "yapi",
+        "attrs": {},
+        "pts": [
+          {
+            "x": 487000,
+            "y": 4420150
+          },
+          {
+            "x": 487004,
+            "y": 4420150
+          },
+          {
+            "x": 487008,
+            "y": 4420150
+          }
+        ],
+        "bulges": [
+          1,
+          0
+        ],
+        "zs": [
+          0,
+          null,
+          10
+        ]
+      },
+      {
+        "kind": "polyline",
+        "id": 18,
+        "layerId": "yapi",
+        "attrs": {},
+        "pts": [
+          {
+            "x": 487000,
+            "y": 4420160
+          },
+          {
+            "x": 487002,
+            "y": 4420160
+          },
+          {
+            "x": 487004,
+            "y": 4420160
+          }
+        ],
+        "zs": [
+          0,
+          null,
+          4
+        ],
+        "parts": [
+          {
+            "pts": [
+              {
+                "x": 487000,
+                "y": 4420162
+              },
+              {
+                "x": 487004,
+                "y": 4420162
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "polyline",
+        "id": 19,
+        "layerId": "yapi",
+        "attrs": {},
+        "pts": [
+          {
+            "x": 487000,
+            "y": 4420170
+          },
+          {
+            "x": 487004,
+            "y": 4420170
+          },
+          {
+            "x": 487004,
+            "y": 4420170
+          },
+          {
+            "x": 487006,
+            "y": 4420170
+          }
+        ],
+        "zs": [
+          0,
+          8,
+          9,
+          null
+        ]
+      },
+      {
+        "kind": "polyline",
+        "id": 20,
+        "layerId": "kilitli",
+        "attrs": {},
+        "pts": [
+          {
+            "x": 487000,
+            "y": 4420180
+          },
+          {
+            "x": 487002,
+            "y": 4420180
+          },
+          {
+            "x": 487004,
+            "y": 4420180
+          }
+        ],
+        "zs": [
+          1,
+          null,
+          3
+        ]
+      },
+      {
+        "kind": "text",
+        "id": 21,
+        "layerId": "yapi",
+        "attrs": {},
+        "p": {
+          "x": 487000,
+          "y": 4420190
+        },
+        "text": "Kot",
+        "height": 1.25,
+        "rotation": 0
+      },
+      {
+        "kind": "polygon",
+        "id": 23,
+        "layerId": "yapi",
+        "attrs": {},
+        "pts": [
+          {
+            "x": 487020,
+            "y": 4420000
+          },
+          {
+            "x": 487022,
+            "y": 4420000
+          },
+          {
+            "x": 487022,
+            "y": 4420002
+          },
+          {
+            "x": 487020,
+            "y": 4420002
+          }
+        ],
+        "zs": [
+          0,
+          null,
+          4,
+          null
+        ],
+        "parts": [
+          {
+            "pts": [
+              {
+                "x": 487024,
+                "y": 4420000
+              },
+              {
+                "x": 487026,
+                "y": 4420000
+              },
+              {
+                "x": 487026,
+                "y": 4420002
+              },
+              {
+                "x": 487024,
+                "y": 4420002
+              }
+            ],
+            "zs": [
+              null,
+              6,
+              null,
+              10
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "Yol boyunca doldur: açık yolun ara köşesi iki yanındaki Z'li köşeden",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "work": {
+              "kind": "elevation",
+              "ids": [
+                "$uidOf:1"
+              ],
+              "elevation": {
+                "mode": "fill"
+              }
+            }
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "changed": [
+                "$uidOf:1"
+              ],
+              "before": 0,
+              "after": 0,
+              "objects": 1,
+              "skipped": 0,
+              "count": 1,
+              "distance": 0,
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              23
+            ],
+            "canUndo": true,
+            "dirty": true,
+            "fields": {
+              "1": {
+                "zs": [
+                  10,
+                  15,
+                  20
+                ]
+              }
+            }
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Kot ver",
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              23
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        },
+        {
+          "op": "redo",
+          "returns": "Kot ver",
+          "expect": {
+            "fields": {
+              "1": {
+                "zs": [
+                  10,
+                  15,
+                  20
+                ]
+              }
+            },
+            "canRedo": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Yol boyunca doldur: ara köşe yol uzunluğuyla, köşe sayısıyla değil",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "work": {
+              "kind": "elevation",
+              "ids": [
+                "$uidOf:2"
+              ],
+              "elevation": {
+                "mode": "fill"
+              }
+            }
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "changed": [
+                "$uidOf:2"
+              ],
+              "before": 0,
+              "after": 0,
+              "objects": 1,
+              "skipped": 0,
+              "count": 1,
+              "distance": 0,
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              23
+            ],
+            "canUndo": true,
+            "dirty": true,
+            "fields": {
+              "2": {
+                "zs": [
+                  8,
+                  14,
+                  16
+                ]
+              }
+            }
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Kot ver",
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              23
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Yol boyunca doldur: bir boşlukta birkaç köşe",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "work": {
+              "kind": "elevation",
+              "ids": [
+                "$uidOf:3"
+              ],
+              "elevation": {
+                "mode": "fill"
+              }
+            }
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "changed": [
+                "$uidOf:3"
+              ],
+              "before": 0,
+              "after": 0,
+              "objects": 1,
+              "skipped": 0,
+              "count": 3,
+              "distance": 0,
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              23
+            ],
+            "canUndo": true,
+            "dirty": true,
+            "fields": {
+              "3": {
+                "zs": [
+                  0,
+                  2,
+                  4,
+                  8,
+                  16
+                ]
+              }
+            }
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Kot ver",
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              23
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Yol boyunca doldur: iki ayrı boşluk, her biri kendi iki yanından",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "work": {
+              "kind": "elevation",
+              "ids": [
+                "$uidOf:4"
+              ],
+              "elevation": {
+                "mode": "fill"
+              }
+            }
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "changed": [
+                "$uidOf:4"
+              ],
+              "before": 0,
+              "after": 0,
+              "objects": 1,
+              "skipped": 0,
+              "count": 2,
+              "distance": 0,
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              23
+            ],
+            "canUndo": true,
+            "dirty": true,
+            "fields": {
+              "4": {
+                "zs": [
+                  10,
+                  12,
+                  14,
+                  10,
+                  6
+                ]
+              }
+            }
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Kot ver",
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              23
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Yol boyunca doldur: sondaki eksik köşeler son kenarın eğimiyle uzar",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "work": {
+              "kind": "elevation",
+              "ids": [
+                "$uidOf:5"
+              ],
+              "elevation": {
+                "mode": "fill"
+              }
+            }
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "changed": [
+                "$uidOf:5"
+              ],
+              "before": 0,
+              "after": 0,
+              "objects": 1,
+              "skipped": 0,
+              "count": 2,
+              "distance": 0,
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              23
+            ],
+            "canUndo": true,
+            "dirty": true,
+            "fields": {
+              "5": {
+                "zs": [
+                  10,
+                  20,
+                  25,
+                  30
+                ]
+              }
+            }
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Kot ver",
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              23
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Yol boyunca doldur: baştaki eksik köşeler ilk kenarın eğimiyle uzar",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "work": {
+              "kind": "elevation",
+              "ids": [
+                "$uidOf:6"
+              ],
+              "elevation": {
+                "mode": "fill"
+              }
+            }
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "changed": [
+                "$uidOf:6"
+              ],
+              "before": 0,
+              "after": 0,
+              "objects": 1,
+              "skipped": 0,
+              "count": 2,
+              "distance": 0,
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              23
+            ],
+            "canUndo": true,
+            "dirty": true,
+            "fields": {
+              "6": {
+                "zs": [
+                  20,
+                  16,
+                  12,
+                  4
+                ]
+              }
+            }
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Kot ver",
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              23
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Yol boyunca doldur: iki uç ve ara aynı yolda",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "work": {
+              "kind": "elevation",
+              "ids": [
+                "$uidOf:7"
+              ],
+              "elevation": {
+                "mode": "fill"
+              }
+            }
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "changed": [
+                "$uidOf:7"
+              ],
+              "before": 0,
+              "after": 0,
+              "objects": 1,
+              "skipped": 0,
+              "count": 3,
+              "distance": 0,
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              23
+            ],
+            "canUndo": true,
+            "dirty": true,
+            "fields": {
+              "7": {
+                "zs": [
+                  3,
+                  4,
+                  6,
+                  8,
+                  9
+                ]
+              }
+            }
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Kot ver",
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              23
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Yol boyunca doldur: kapalı yolda boşluk başı aşar",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "work": {
+              "kind": "elevation",
+              "ids": [
+                "$uidOf:8"
+              ],
+              "elevation": {
+                "mode": "fill"
+              }
+            }
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "changed": [
+                "$uidOf:8"
+              ],
+              "before": 0,
+              "after": 0,
+              "objects": 1,
+              "skipped": 0,
+              "count": 2,
+              "distance": 0,
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              23
+            ],
+            "canUndo": true,
+            "dirty": true,
+            "fields": {
+              "8": {
+                "zs": [
+                  12,
+                  10,
+                  16,
+                  18
+                ]
+              }
+            }
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Kot ver",
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              23
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Yol boyunca doldur: kapalı halkada tek Z'li köşe, halka onun kotunu alır",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "work": {
+              "kind": "elevation",
+              "ids": [
+                "$uidOf:9"
+              ],
+              "elevation": {
+                "mode": "fill"
+              }
+            }
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "changed": [
+                "$uidOf:9"
+              ],
+              "before": 0,
+              "after": 0,
+              "objects": 1,
+              "skipped": 0,
+              "count": 3,
+              "distance": 0,
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              23
+            ],
+            "canUndo": true,
+            "dirty": true,
+            "fields": {
+              "9": {
+                "zs": [
+                  7,
+                  7,
+                  7,
+                  7
+                ]
+              }
+            }
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Kot ver",
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              23
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Yol boyunca doldur: delikli alanın dış halkası ve deliği kendi yollarında",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "work": {
+              "kind": "elevation",
+              "ids": [
+                "$uidOf:10"
+              ],
+              "elevation": {
+                "mode": "fill"
+              }
+            }
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "changed": [
+                "$uidOf:10"
+              ],
+              "before": 0,
+              "after": 0,
+              "objects": 1,
+              "skipped": 0,
+              "count": 4,
+              "distance": 0,
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              23
+            ],
+            "canUndo": true,
+            "dirty": true,
+            "fields": {
+              "10": {
+                "zs": [
+                  0,
+                  8,
+                  16,
+                  8
+                ],
+                "holes": [
+                  {
+                    "pts": [
+                      {
+                        "x": 487002,
+                        "y": 4420092
+                      },
+                      {
+                        "x": 487004,
+                        "y": 4420092
+                      },
+                      {
+                        "x": 487004,
+                        "y": 4420094
+                      },
+                      {
+                        "x": 487002,
+                        "y": 4420094
+                      }
+                    ],
+                    "zs": [
+                      3,
+                      4,
+                      5,
+                      4
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Kot ver",
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              23
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Yol boyunca doldur: Z'siz delik doldurulamaz ve söylenir, dış halka dolar",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "work": {
+              "kind": "elevation",
+              "ids": [
+                "$uidOf:11"
+              ],
+              "elevation": {
+                "mode": "fill"
+              }
+            }
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "changed": [
+                "$uidOf:11"
+              ],
+              "before": 0,
+              "after": 0,
+              "objects": 1,
+              "skipped": 0,
+              "count": 2,
+              "distance": 0,
+              "revision": "$current"
+            },
+            "warnings": [
+              {
+                "code": "elevation_unfilled",
+                "path": "work.ids[0]",
+                "message": "“$uidOf:11” nesnesinin 4 köşesi doldurulamadı: yolunda değer alınacak Z'li köşe yok; kotunu Sabit ile verin."
+              }
+            ]
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              23
+            ],
+            "canUndo": true,
+            "dirty": true,
+            "fields": {
+              "11": {
+                "zs": [
+                  1,
+                  2,
+                  3,
+                  2
+                ],
+                "holes": [
+                  {
+                    "pts": [
+                      {
+                        "x": 487012,
+                        "y": 4420092
+                      },
+                      {
+                        "x": 487014,
+                        "y": 4420092
+                      },
+                      {
+                        "x": 487014,
+                        "y": 4420094
+                      },
+                      {
+                        "x": 487012,
+                        "y": 4420094
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Kot ver",
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              23
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Yol boyunca doldur: tek Z'li açık yol doldurulamaz, hiçbir şey yazılmaz",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "work": {
+              "kind": "elevation",
+              "ids": [
+                "$uidOf:12"
+              ],
+              "elevation": {
+                "mode": "fill"
+              }
+            }
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "nothing_to_fill",
+              "message": "Seçili nesnelerin eksik köşeleri yol boyunca doldurulamıyor: yollarında değer alınacak Z'li köşe yok. Kotu Sabit ile verin.",
+              "path": "work.ids"
+            }
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              23
+            ],
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Yol boyunca doldur: tek ucu Z'li çizgi doldurulamaz",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "work": {
+              "kind": "elevation",
+              "ids": [
+                "$uidOf:13"
+              ],
+              "elevation": {
+                "mode": "fill"
+              }
+            }
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "nothing_to_fill",
+              "message": "Seçili nesnelerin eksik köşeleri yol boyunca doldurulamıyor: yollarında değer alınacak Z'li köşe yok. Kotu Sabit ile verin.",
+              "path": "work.ids"
+            }
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              23
+            ],
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Yol boyunca doldur: çoklu noktanın Z'siz noktası doldurulamaz",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "work": {
+              "kind": "elevation",
+              "ids": [
+                "$uidOf:14"
+              ],
+              "elevation": {
+                "mode": "fill"
+              }
+            }
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "nothing_to_fill",
+              "message": "Seçili nesnelerin eksik köşeleri yol boyunca doldurulamıyor: yollarında değer alınacak Z'li köşe yok. Kotu Sabit ile verin.",
+              "path": "work.ids"
+            }
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              23
+            ],
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Yol boyunca doldur: tam Z'li ve düzlemdeki nesnenin eksik kotu yok",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "work": {
+              "kind": "elevation",
+              "ids": [
+                "$uidOf:15",
+                "$uidOf:16"
+              ],
+              "elevation": {
+                "mode": "fill"
+              }
+            }
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "nothing_to_fill",
+              "message": "Seçili nesnelerde eksik kot yok: hiçbirinde Z'li ve Z'siz köşe bir arada değil.",
+              "path": "work.ids"
+            }
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              23
+            ],
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Yol boyunca doldur: karışık seçim, dolan yazılır, dolmayan söylenir, öbürleri atlanır",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "work": {
+              "kind": "elevation",
+              "ids": [
+                "$uidOf:1",
+                "$uidOf:12",
+                "$uidOf:14",
+                "$uidOf:15",
+                "$uidOf:16",
+                "$uidOf:21"
+              ],
+              "elevation": {
+                "mode": "fill"
+              }
+            }
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "changed": [
+                "$uidOf:1"
+              ],
+              "before": 0,
+              "after": 0,
+              "objects": 1,
+              "skipped": 5,
+              "count": 1,
+              "distance": 0,
+              "revision": "$current"
+            },
+            "warnings": [
+              {
+                "code": "elevation_unfilled",
+                "path": "work.ids[1]",
+                "message": "“$uidOf:12” nesnesinin 2 köşesi doldurulamadı: yolunda değer alınacak Z'li köşe yok; kotunu Sabit ile verin."
+              },
+              {
+                "code": "elevation_unfilled",
+                "path": "work.ids[2]",
+                "message": "“$uidOf:14” nesnesinin 1 noktası doldurulamadı: noktalar bir yol oluşturmaz; kotunu Sabit ile verin."
+              }
+            ]
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              23
+            ],
+            "canUndo": true,
+            "dirty": true,
+            "fields": {
+              "1": {
+                "zs": [
+                  10,
+                  15,
+                  20
+                ]
+              }
+            }
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Kot ver",
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              23
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Yol boyunca doldur: yaylı kenarda uzunluk yay boyuncadır",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "work": {
+              "kind": "elevation",
+              "ids": [
+                "$uidOf:17"
+              ],
+              "elevation": {
+                "mode": "fill"
+              }
+            }
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "changed": [
+                "$uidOf:17"
+              ],
+              "before": 0,
+              "after": 0,
+              "objects": 1,
+              "skipped": 0,
+              "count": 1,
+              "distance": 0,
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              23
+            ],
+            "canUndo": true,
+            "dirty": true,
+            "fields": {
+              "17": {
+                "zs": [
+                  0.0,
+                  6.110154703516573,
+                  10.0
+                ]
+              }
+            }
+          },
+          "within": 1e-09
+        },
+        {
+          "op": "undo",
+          "returns": "Kot ver",
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              23
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Yol boyunca doldur: çok parçalı yolun Z'siz parçası söylenir",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "work": {
+              "kind": "elevation",
+              "ids": [
+                "$uidOf:18"
+              ],
+              "elevation": {
+                "mode": "fill"
+              }
+            }
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "changed": [
+                "$uidOf:18"
+              ],
+              "before": 0,
+              "after": 0,
+              "objects": 1,
+              "skipped": 0,
+              "count": 1,
+              "distance": 0,
+              "revision": "$current"
+            },
+            "warnings": [
+              {
+                "code": "elevation_unfilled",
+                "path": "work.ids[0]",
+                "message": "“$uidOf:18” nesnesinin 2 köşesi doldurulamadı: yolunda değer alınacak Z'li köşe yok; kotunu Sabit ile verin."
+              }
+            ]
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              23
+            ],
+            "canUndo": true,
+            "dirty": true,
+            "fields": {
+              "18": {
+                "zs": [
+                  0,
+                  2,
+                  4
+                ],
+                "parts": [
+                  {
+                    "pts": [
+                      {
+                        "x": 487000,
+                        "y": 4420162
+                      },
+                      {
+                        "x": 487004,
+                        "y": 4420162
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Kot ver",
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              23
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Yol boyunca doldur: sıfır boylu kenarın eğimi olmaz, uç bir önceki kenarla uzar",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "work": {
+              "kind": "elevation",
+              "ids": [
+                "$uidOf:19"
+              ],
+              "elevation": {
+                "mode": "fill"
+              }
+            }
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "changed": [
+                "$uidOf:19"
+              ],
+              "before": 0,
+              "after": 0,
+              "objects": 1,
+              "skipped": 0,
+              "count": 1,
+              "distance": 0,
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              23
+            ],
+            "canUndo": true,
+            "dirty": true,
+            "fields": {
+              "19": {
+                "zs": [
+                  0,
+                  8,
+                  9,
+                  13
+                ]
+              }
+            }
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Kot ver",
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              23
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Yol boyunca doldur: çok parçalı alanın her halkası kendi yolunda",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "work": {
+              "kind": "elevation",
+              "ids": [
+                "$uidOf:23"
+              ],
+              "elevation": {
+                "mode": "fill"
+              }
+            }
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "changed": [
+                "$uidOf:23"
+              ],
+              "before": 0,
+              "after": 0,
+              "objects": 1,
+              "skipped": 0,
+              "count": 4,
+              "distance": 0,
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              23
+            ],
+            "canUndo": true,
+            "dirty": true,
+            "fields": {
+              "23": {
+                "zs": [
+                  0,
+                  2,
+                  4,
+                  2
+                ],
+                "parts": [
+                  {
+                    "pts": [
+                      {
+                        "x": 487024,
+                        "y": 4420000
+                      },
+                      {
+                        "x": 487026,
+                        "y": 4420000
+                      },
+                      {
+                        "x": 487026,
+                        "y": 4420002
+                      },
+                      {
+                        "x": 487024,
+                        "y": 4420002
+                      }
+                    ],
+                    "zs": [
+                      8,
+                      6,
+                      8,
+                      10
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Kot ver",
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              23
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Yol boyunca doldur: kilitli katmandaki nesne yazılmaz",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "work": {
+              "kind": "elevation",
+              "ids": [
+                "$uidOf:20"
+              ],
+              "elevation": {
+                "mode": "fill"
+              }
+            }
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "layer_locked",
+              "message": "“Kilitli katman” katmanı kilitli; üzerindeki nesne düzenlenemez. Kilidi Katmanlar panelinden açın.",
+              "path": "work"
+            }
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              23
+            ],
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Yol boyunca doldur: kot alan nesne yok",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "work": {
+              "kind": "elevation",
+              "ids": [
+                "$uidOf:21"
+              ],
+              "elevation": {
+                "mode": "fill"
+              }
+            }
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "not_a_path",
+              "message": "Seçimde kot alan nesne yok; çizgi, çoklu çizgi, alan ya da nokta seçin.",
+              "path": "work.ids"
+            }
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              23
+            ],
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Yol boyunca doldur: plan yazmaz",
+      "steps": [
+        {
+          "op": "plan",
+          "input": {
+            "work": {
+              "kind": "elevation",
+              "ids": [
+                "$uidOf:4"
+              ],
+              "elevation": {
+                "mode": "fill"
+              }
+            }
+          },
+          "result": {
+            "status": "completed",
+            "output": "$any",
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              23
+            ],
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Yol boyunca doldur: doldurulan kotlar dosyayla gelir",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "work": {
+              "kind": "elevation",
+              "ids": [
+                "$uidOf:10"
+              ],
+              "elevation": {
+                "mode": "fill"
+              }
+            }
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "changed": [
+                "$uidOf:10"
+              ],
+              "before": 0,
+              "after": 0,
+              "objects": 1,
+              "skipped": 0,
+              "count": 4,
+              "distance": 0,
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "fields": {
+              "10": {
+                "zs": [
+                  0,
+                  8,
+                  16,
+                  8
+                ],
+                "holes": [
+                  {
+                    "pts": [
+                      {
+                        "x": 487002,
+                        "y": 4420092
+                      },
+                      {
+                        "x": 487004,
+                        "y": 4420092
+                      },
+                      {
+                        "x": 487004,
+                        "y": 4420094
+                      },
+                      {
+                        "x": 487002,
+                        "y": 4420094
+                      }
+                    ],
+                    "zs": [
+                      3,
+                      4,
+                      5,
+                      4
+                    ]
+                  }
+                ]
+              }
+            },
+            "dirty": true
+          }
+        },
+        {
+          "op": "reopen"
+        },
+        {
+          "op": "execute",
+          "input": {
+            "work": {
+              "kind": "elevation",
+              "ids": [
+                "$uidOf:10"
+              ],
+              "elevation": {
+                "mode": "fill"
+              }
+            }
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "nothing_to_fill",
+              "message": "Seçili nesnelerde eksik kot yok: hiçbirinde Z'li ve Z'siz köşe bir arada değil.",
+              "path": "work.ids"
+            }
+          },
+          "expect": {
+            "fields": {
+              "10": {
+                "zs": [
+                  0,
+                  8,
+                  16,
+                  8
+                ],
+                "holes": [
+                  {
+                    "pts": [
+                      {
+                        "x": 487002,
+                        "y": 4420092
+                      },
+                      {
+                        "x": 487004,
+                        "y": 4420092
+                      },
+                      {
+                        "x": 487004,
+                        "y": 4420094
+                      },
+                      {
+                        "x": 487002,
+                        "y": 4420094
+                      }
+                    ],
+                    "zs": [
+                      3,
+                      4,
+                      5,
+                      4
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

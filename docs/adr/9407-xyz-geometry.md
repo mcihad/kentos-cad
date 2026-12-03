@@ -224,7 +224,7 @@ söylenir. Sözleşmedeki `zs` açıklaması bunu söyler; komut kataloğu ve Py
 
 ## Sonradan verilen kararlar
 
-Sahip soruları bana bıraktı (2 Aralık 2026): “Sen karar ver ve devam et bitene kadar da durma”. 1–3 o gün, 4–12
+Sahip soruları bana bıraktı (2 Aralık 2026): “Sen karar ver ve devam et bitene kadar da durma”. 1–3 o gün, 4–13
 uygulamada (3 Aralık 2026) verildi.
 
 1. **Koordinatın üçüncü ekseni “Z”dir.** Bu kural koordinatı gösteren ve alan her yerde geçerlidir: Koordinat oku,
@@ -365,6 +365,62 @@ uygulamada (3 Aralık 2026) verildi.
         `mixed_notice_tests.rs`'te, dört modülün programı
         `kentos-cad`'in `mixed_notice_tests.rs`'inde (soru, düğmelere tıklama, geri alma); resimler
         `.run/gui-evidence/gm24/`.
+13. **Yol boyunca doldur, Kot ver'in dördüncü biçimidir** (GM-28, §6).
+    - **Kural.** Eksik kotlu nesnenin (Z'li ve Z'siz köşe bir arada) her yolu kendi içinde doldurulur. Ayrı yollar:
+      yolun kendisi, parçası, halkası, deliği ve parçanın deliği. Uzunluk düzlemde ve yol boyuncadır; yaylı kenarda
+      yay boyunca.
+      - İki Z'li köşenin arasındaki köşe, onların doğrusundan yol uzunluğuyla değer alır; köşe sayısı sayılmaz.
+        Kapalı yolda boşluk başı aşar. Tek Z'li halkanın her köşesi o Z'yi alır: o köşe öbürlerinin iki yanındadır.
+      - Açık yolun son Z'li köşesinden sonraki köşe, Z'li köşeler dizisinin içindeki en yakın kenarın eğimiyle uzar.
+        O kenarın iki ucu Z'li olmalı ve boyu olmalıdır. Sıfır boylu kenarın eğimi yoktur, ondan önceki kenar alınır.
+        İlk Z'li köşeden önceki köşeler de aynı kuralla, öbür yöne uzar.
+      - Kuralın ulaşmadığı köşe Z'siz kalır ve söylenir:
+        - Z'siz yol (delik ya da parça);
+        - tek Z'li açık yol;
+        - aynı yerdeki iki Z'li köşenin arası (paylaşılacak uzunluk yoktur);
+        - çoklu noktanın noktaları (yol oluşturmazlar).
+    - **Komut.** `cad.shapes.edit`, `work.kind` `elevation`, `elevation` `{"mode": "fill"}`.
+      - Yalnız eksik kotlu nesne doldurulur. Tam Z'li nesne ve Z'siz nesne atlanır (`skipped`); `count` doldurulan
+        köşe sayısıdır.
+      - Yazım `cad.entities.edit`'in `elevation` işlemidir, tek geri alma adımı “Kot ver”. Kilitli katmanı o reddeder,
+        kendi iletisiyle.
+      - Hesap tek yerdedir: `kentos_geometry_core::ops::elevation_fill::fill_along`. Uygulama yalnız nesnenin
+        yollarını dolaşır (`elevation::filled`).
+      - Doldurulan nesne yine karışıksa (bir deliği Z'siz kaldıysa) karar 12 sormaz: nesne zaten karışıktı.
+    - **Kodlar.**
+
+      | Kod | Tür | Ne zaman |
+      |---|---|---|
+      | `nothing_to_fill` | ret | seçimde eksik kotlu nesne yok ya da hiçbir eksik köşe doldurulamıyor; hiçbir şey yazılmaz (yolu `work.ids`) |
+      | `elevation_unfilled` | uyarı | bir nesnenin bazı köşeleri doldurulamadı; ileti nesnenin kimliğini ve köşe sayısını söyler (yolu `work.ids[i]`) |
+      | `not_a_path` | ret | seçimde kot alan nesne yok |
+
+    - **Arayüz.** Kot ver'in isteminde ve şeridin listesinde “Yol boyunca doldur (D)” vardır; simgesi
+      `setElevationFill`. Kotu kaldır gibi hemen yazar; seçim yoksa önce nesneleri ister. İleti doldurulan köşeleri ve
+      nesneleri sayar: “Eksik kotlar yol boyunca dolduruldu: 2 köşe, 1 nesne.”
+    - **Modüller ve kanallar.**
+
+      | | Var / yok | Gerekçe |
+      |---|---|---|
+      | CBS | var | Kot ver dört modülün komut kümesindedir; çizim ve açıklama nesnelerinin eski verisi burada da açılır |
+      | Harita | var | ADR 0142'nin kısmi kotlu ölçme çizgileri ve parsel köşeleri burada doğdu |
+      | Yol (CAD) | var | arazi ve kırık çizgilerin eksik kotu üçgen modelden önce onarılır |
+      | Mimari | var | çizim nesneleri Kot ver'i taşır; yapı öğelerinin Z'si türetilir, eksik kalmaz |
+      | MCP | var | `cad.shapes.edit` aynı girdiyle |
+      | Python | var | `ShapeElevation`'ın `fill` biçimi (katalogdan üretilir) |
+      | Eklenti | var | eklenti API'si aynı komutu çağırır |
+      | Yapay zekâ ajanı | var | araçları komutu sarar; aynı doğrulama ve sonuç |
+
+    - **Ortak durumlar.** `scripts/fixtures/elevation_fill_cases.py`, KentOS kodu olmadan (`fractions` ve 50 basamaklı
+      `mpmath`), `cad.shapes.edit.fill.json`'a 24 durum yazar:
+      - ara köşe; değerin köşe sayısıyla değil uzunlukla alınması; birkaç köşelik boşluk; iki ayrı boşluk;
+      - iki uç; kapalı yolda başı aşan boşluk; tek Z'li halka;
+      - delikli alan, Z'siz delik, çok parçalı yol ve alan;
+      - yaylı kenar (1e-9 içinde); sıfır boylu kenar;
+      - karışık seçim, kilitli katman, plan ve dosyayla yeniden açma.
+
+      Masaüstü: şeridin “Yol boyunca doldur”'u `elevation_tests.rs`'te, aracın kendi sınamaları `elevating.rs`'te;
+      resim `kot-ver-doldur`.
 
 ## Doğrulama
 
