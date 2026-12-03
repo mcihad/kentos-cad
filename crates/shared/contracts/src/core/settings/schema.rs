@@ -871,6 +871,14 @@ fn settings() -> Vec<SettingDescriptor> {
                 "Pafta ölçeği",
                 "Çizim ölçeğindeki sembollerin ve yazıların basılı boyunu belirler (1:1000 → 1000).",
             ),
+        // Any finite number, as `cad.settings.set` takes it (docs/adr/9407 §4).
+        number("project.workingElevation", 0)
+            .scope(SettingScope::Project)
+            .hosts(&[Desktop])
+            .text(
+                "Çalışma kotu",
+                "Z'li ve Z'siz köşeler bir nesnede birleşince, istenirse Z'siz köşelerin aldığı kot (çizimin biriminde).",
+            ),
         choice(
             "project.workspace",
             "gis",

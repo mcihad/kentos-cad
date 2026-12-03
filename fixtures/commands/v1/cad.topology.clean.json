@@ -2050,12 +2050,40 @@
    ]
   },
   {
-   "name": "uygula: tek geri alma adımı; B'nin başı A'nın ucunda",
+   "name": "uygula: Z'li uca kenetlenen Z'siz çizgiler sorulur, hiçbir şey yazılmaz",
    "steps": [
     {
      "op": "execute",
      "input": {
       "tolerance": 0.05
+     },
+     "result": {
+      "status": "needs_input",
+      "error": {
+       "code": "mixed_dimensions",
+       "message": "2 nesnede Z'li ve Z'siz köşeler birleşiyor; sonuç sessizce seçilmez. Z'siz köşelere projenin çalışma kotunu (0) vermek için mixedDimensions: \"work\", nesneyi Z'siz yazmak için \"drop\" verin.",
+       "path": "mixedDimensions",
+       "uids": [
+        "0192f5c0-1262-7000-8000-000000000002",
+        "0192f5c0-1262-7000-8000-000000000008"
+       ]
+      }
+     },
+     "expect": {
+      "revision": "same",
+      "canUndo": false
+     }
+    }
+   ]
+  },
+  {
+   "name": "uygula (work): tek geri alma adımı; B'nin başı A'nın ucunda ve kotunda, öbür uçlar çalışma kotunda",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "tolerance": 0.05,
+      "mixedDimensions": "work"
      },
      "result": {
       "status": "completed",
@@ -2227,10 +2255,16 @@
       "canUndo": true,
       "fields": {
        "2": {
+        "za": 101.0,
+        "zb": 0.0,
         "a": {
          "x": 487010.0,
          "y": 4420000.0
         }
+       },
+       "8": {
+        "za": 0.0,
+        "zb": 101.25
        }
       }
      }
@@ -2244,7 +2278,9 @@
         "a": {
          "x": 487010.03,
          "y": 4420000.01
-        }
+        },
+        "za": null,
+        "zb": null
        }
       }
      }
@@ -2292,7 +2328,7 @@
    ]
   },
   {
-   "name": "uygula: kabul eşiği 0,05 m, geçer",
+   "name": "uygula (drop): kabul eşiği 0,05 m, geçer; kenetlenen çizgiler Z'siz yazılır, söylenir",
    "setup": {
     "format": "kentos.document",
     "version": 2,
@@ -2647,7 +2683,8 @@
     {
      "op": "execute",
      "input": {
-      "tolerance": 0.05
+      "tolerance": 0.05,
+      "mixedDimensions": "drop"
      },
      "result": {
       "status": "completed",
@@ -2812,12 +2849,28 @@
        "beyond": 0,
        "revision": "$current"
       },
-      "warnings": []
+      "warnings": [
+       {
+        "code": "elevation_lost",
+        "path": "mixedDimensions",
+        "message": "2 nesne Z'siz yazıldı: Z'li ve Z'siz köşeleri birleşiyordu (mixedDimensions: drop)."
+       }
+      ]
      },
      "within": 1e-09,
      "expect": {
       "revision": "changed",
-      "canUndo": true
+      "canUndo": true,
+      "fields": {
+       "2": {
+        "za": null,
+        "zb": null
+       },
+       "8": {
+        "za": null,
+        "zb": null
+       }
+      }
      }
     }
    ]

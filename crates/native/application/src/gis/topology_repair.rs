@@ -336,6 +336,7 @@ fn write_execute(
     let edit = EntitiesEdit {
         operation: EditOperation::TopologyFix,
         changes: edits,
+        mixed_dimensions: input.mixed_dimensions,
         expected_revision: None,
     };
     match crate::edit::write_in(cx, edit) {

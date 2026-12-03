@@ -51,8 +51,9 @@ pub(super) const ENTRIES: &[Entry] = &[
                 "layer_locked",
                 "repair_beyond_acceptance",
             ],
+            MIXED,
         ],
-        warnings: &[],
+        warnings: &["elevation_lost"],
         targets: none,
     },
     // Adres verisini denetle (docs/adr/0579).
@@ -705,6 +706,8 @@ pub(super) const ENTRIES: &[Entry] = &[
                 "invalid_tool_layers",
                 "invalid_pens",
                 "heights_need_system",
+                // Çalışma kotu (docs/adr/9407 §4).
+                "not_finite",
             ],
             REVISION,
         ],

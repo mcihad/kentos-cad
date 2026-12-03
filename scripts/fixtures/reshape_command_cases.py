@@ -28,6 +28,9 @@ definitions (docs/adr/0047, 0057, 0160, 0161, 0254), without KentOS code:
 - Böl: parts n on an open object put a point at each k/n of its length (k = 1 … n−1), on a closed one at k = 0 …
   n−1; a step puts one every step from the start while short of the end; from the end, measured back from it.
 
+Birleştir's cases of a line with Zs joined to one without (docs/adr/9407 §4) are mixed_dimensions_cases.py's, each on
+its drawing.
+
 The geometry is computed in exact fractions over a drawing whose every value is a double exactly.
 `--check` rebuilds the files in memory and compares them with the ones on disk.
 """
@@ -38,6 +41,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True  # no __pycache__ in the tree
 from affine_reference import assert_no_negative_zero  # noqa: E402  (beside this file)
+import mixed_dimensions_cases as mixed  # noqa: E402  (vertices with Zs and without joined: docs/adr/9407 §4)
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "fixtures/commands/v1"
@@ -870,7 +874,8 @@ def join_cases():
     out.append(conflict_case({"uids": [UID(17), UID(18)]}, {"op": "execute", "input": {"uids": [UID(28), UID(29), UID(30)]},
                              "result": completed({"changed": [UID(28)], "created": [], "removed": ["$uid:u29", "$uid:u30"], "revision": "$current"})},
                              before=[{"op": "captureUid", "id": 29, "as": "u29"}, {"op": "captureUid", "id": 30, "as": "u30"}]))
-    return out
+    # A line with Zs joined to one without (docs/adr/9407 §4), on mixed_dimensions_cases.py's drawing.
+    return out + mixed.join_cases()
 
 
 # ── Böl ───────────────────────────────────────────────────────────────────────────────────────────────────────────

@@ -11,6 +11,8 @@ from typing import TYPE_CHECKING, Any  # noqa: F401
 from ._runtime import CommandNote, LocalCommand, Outcome, UNSET, Unset, _opt  # noqa: F401
 from .protocol import Expected  # noqa: F401
 from .types import (  # noqa: F401
+    MixedDimensions,
+    MixedDimensionsName,
     TopologyCheck,
     TopologyChecked,
     TopologyClean,
@@ -231,6 +233,7 @@ class _TopologyClean(LocalCommand[TopologyClean, TopologyCleaned, TopologyCleane
         ends: bool | None | Unset = UNSET,
         expected_revision: str | None | Unset = UNSET,
         extend: bool | None | Unset = UNSET,
+        mixed_dimensions: MixedDimensions | MixedDimensionsName | None | Unset = UNSET,
         trim: bool | None | Unset = UNSET,
         uids: Sequence[str] | None | Unset = UNSET,
         vertices: bool | None | Unset = UNSET,
@@ -257,6 +260,9 @@ class _TopologyClean(LocalCommand[TopologyClean, TopologyCleaned, TopologyCleane
             ends:
             expected_revision:
             extend:
+            mixed_dimensions: An object without Zs whose vertex joins one with a Z takes that Z (docs/adr/0148 §2), so its vertices mix
+                (docs/adr/9407 §4): its vertices without one take the project's working elevation (`work`), or it is written
+                without Zs (`drop`). Absent: refused (`mixed_dimensions`), nothing written.
             trim:
             uids:
             vertices:
@@ -277,6 +283,7 @@ class _TopologyClean(LocalCommand[TopologyClean, TopologyCleaned, TopologyCleane
             ends=ends,
             expected_revision=expected_revision,
             extend=extend,
+            mixed_dimensions=mixed_dimensions,
             trim=trim,
             uids=_opt(uids, lambda x: list(x)),
             vertices=vertices,
@@ -291,6 +298,7 @@ class _TopologyClean(LocalCommand[TopologyClean, TopologyCleaned, TopologyCleane
         ends: bool | None | Unset = UNSET,
         expected_revision: str | None | Unset = UNSET,
         extend: bool | None | Unset = UNSET,
+        mixed_dimensions: MixedDimensions | MixedDimensionsName | None | Unset = UNSET,
         trim: bool | None | Unset = UNSET,
         uids: Sequence[str] | None | Unset = UNSET,
         vertices: bool | None | Unset = UNSET,
@@ -303,6 +311,7 @@ class _TopologyClean(LocalCommand[TopologyClean, TopologyCleaned, TopologyCleane
             ends=ends,
             expected_revision=expected_revision,
             extend=extend,
+            mixed_dimensions=mixed_dimensions,
             trim=trim,
             uids=_opt(uids, lambda x: list(x)),
             vertices=vertices,
@@ -317,6 +326,7 @@ class _TopologyClean(LocalCommand[TopologyClean, TopologyCleaned, TopologyCleane
         ends: bool | None | Unset = UNSET,
         expected_revision: str | None | Unset = UNSET,
         extend: bool | None | Unset = UNSET,
+        mixed_dimensions: MixedDimensions | MixedDimensionsName | None | Unset = UNSET,
         trim: bool | None | Unset = UNSET,
         uids: Sequence[str] | None | Unset = UNSET,
         vertices: bool | None | Unset = UNSET,
@@ -329,6 +339,7 @@ class _TopologyClean(LocalCommand[TopologyClean, TopologyCleaned, TopologyCleane
             ends=ends,
             expected_revision=expected_revision,
             extend=extend,
+            mixed_dimensions=mixed_dimensions,
             trim=trim,
             uids=_opt(uids, lambda x: list(x)),
             vertices=vertices,
@@ -343,6 +354,7 @@ class _TopologyClean(LocalCommand[TopologyClean, TopologyCleaned, TopologyCleane
         ends: bool | None | Unset = UNSET,
         expected_revision: str | None | Unset = UNSET,
         extend: bool | None | Unset = UNSET,
+        mixed_dimensions: MixedDimensions | MixedDimensionsName | None | Unset = UNSET,
         trim: bool | None | Unset = UNSET,
         uids: Sequence[str] | None | Unset = UNSET,
         vertices: bool | None | Unset = UNSET,
@@ -360,6 +372,7 @@ class _TopologyClean(LocalCommand[TopologyClean, TopologyCleaned, TopologyCleane
             ends=ends,
             expected_revision=expected_revision,
             extend=extend,
+            mixed_dimensions=mixed_dimensions,
             trim=trim,
             uids=_opt(uids, lambda x: list(x)),
             vertices=vertices,
@@ -563,6 +576,7 @@ class _TopologyRepair(LocalCommand[TopologyRepair, TopologyRepaired, TopologyRep
         *,
         steps: Sequence[TopologyRepairStep],
         expected_revision: str | None | Unset = UNSET,
+        mixed_dimensions: MixedDimensions | MixedDimensionsName | None | Unset = UNSET,
         request_id: str | None = None,
         expected: Expected | None = None,
     ) -> TopologyRepaired:
@@ -589,6 +603,9 @@ class _TopologyRepair(LocalCommand[TopologyRepair, TopologyRepaired, TopologyRep
             doc: The drawing it works on.
             steps:
             expected_revision:
+            mixed_dimensions: A fix that joins vertices with Zs and vertices without in one object (an area with Zs merged with a gap or a
+                part without, docs/adr/9407 §4): its vertices without one take the project's working elevation (`work`), or it
+                is written without Zs (`drop`). Absent: refused (`mixed_dimensions`), nothing written.
             request_id: Names this write: sent again with the same call it is answered as
                 before and applied once (docs/adr/0253 §6).
             expected: What must still hold (:class:`Expected`: the revision, stamps, a plan's
@@ -604,6 +621,7 @@ class _TopologyRepair(LocalCommand[TopologyRepair, TopologyRepaired, TopologyRep
         return self.execute_input(doc, TopologyRepair(
             steps=list(steps),
             expected_revision=expected_revision,
+            mixed_dimensions=mixed_dimensions,
         ), request_id=request_id, expected=expected)
 
     def plan(
@@ -613,6 +631,7 @@ class _TopologyRepair(LocalCommand[TopologyRepair, TopologyRepaired, TopologyRep
         *,
         steps: Sequence[TopologyRepairStep],
         expected_revision: str | None | Unset = UNSET,
+        mixed_dimensions: MixedDimensions | MixedDimensionsName | None | Unset = UNSET,
     ) -> TopologyRepaired:
         """What it would write, with nothing written; the plan's ``revision``, given as
         ``expected_revision``, writes exactly this plan or nothing.
@@ -620,6 +639,7 @@ class _TopologyRepair(LocalCommand[TopologyRepair, TopologyRepaired, TopologyRep
         return self.plan_input(doc, TopologyRepair(
             steps=list(steps),
             expected_revision=expected_revision,
+            mixed_dimensions=mixed_dimensions,
         ))
 
     def validate(
@@ -629,6 +649,7 @@ class _TopologyRepair(LocalCommand[TopologyRepair, TopologyRepaired, TopologyRep
         *,
         steps: Sequence[TopologyRepairStep],
         expected_revision: str | None | Unset = UNSET,
+        mixed_dimensions: MixedDimensions | MixedDimensionsName | None | Unset = UNSET,
     ) -> list[CommandNote]:
         """Checks the input against the drawing, writing nothing; its warnings.
         A refusal raises as for the call.
@@ -636,6 +657,7 @@ class _TopologyRepair(LocalCommand[TopologyRepair, TopologyRepaired, TopologyRep
         return self.validate_input(doc, TopologyRepair(
             steps=list(steps),
             expected_revision=expected_revision,
+            mixed_dimensions=mixed_dimensions,
         ))
 
     def answer(
@@ -645,6 +667,7 @@ class _TopologyRepair(LocalCommand[TopologyRepair, TopologyRepaired, TopologyRep
         *,
         steps: Sequence[TopologyRepairStep],
         expected_revision: str | None | Unset = UNSET,
+        mixed_dimensions: MixedDimensions | MixedDimensionsName | None | Unset = UNSET,
         op: str = "execute",
         request_id: str | None = None,
         expected: Expected | None = None,
@@ -657,6 +680,7 @@ class _TopologyRepair(LocalCommand[TopologyRepair, TopologyRepaired, TopologyRep
         return self.answer_input(doc, TopologyRepair(
             steps=list(steps),
             expected_revision=expected_revision,
+            mixed_dimensions=mixed_dimensions,
         ), op=op, request_id=request_id, expected=expected)
 
 

@@ -60,6 +60,7 @@ pub mod layout_plan;
 pub(crate) mod locks;
 pub(crate) mod log_plan;
 pub(crate) mod message_log;
+pub mod mixed_notice;
 pub(crate) mod modes;
 pub(crate) mod module_names;
 pub mod module_parts;

@@ -112,6 +112,8 @@ from .types import (  # noqa: F401
     LineTypeName,
     MatchProperty,
     MatchPropertyName,
+    MixedDimensions,
+    MixedDimensionsName,
     NewObject,
     OffsetApproximation,
     OffsetBy,
@@ -2050,6 +2052,7 @@ class _EntitiesEdit(LocalCommand[EntitiesEdit, EntitiesEdited, EntitiesEditPlan]
         operation: EditOperation | EditOperationName,
         changes: Sequence[EntityEdit],
         expected_revision: str | None | Unset = UNSET,
+        mixed_dimensions: MixedDimensions | MixedDimensionsName | None | Unset = UNSET,
         request_id: str | None = None,
         expected: Expected | None = None,
     ) -> EntitiesEdited:
@@ -2097,6 +2100,9 @@ class _EntitiesEdit(LocalCommand[EntitiesEdit, EntitiesEdited, EntitiesEditPlan]
             expected_revision: The document revision the input was prepared against, as decimal text
                 (from a plan, or the document). When given and the document is no
                 longer at it, nothing is written and the answer is `conflict`.
+            mixed_dimensions: What to do when an object written would have vertices with Zs and vertices without (docs/adr/9407 §4): its
+                vertices without one take the project's working elevation, or it is written without Zs. Absent: such a write
+                is refused (`mixed_dimensions`) and nothing is written.
             request_id: Names this write: sent again with the same call it is answered as
                 before and applied once (docs/adr/0253 §6).
             expected: What must still hold (:class:`Expected`: the revision, stamps, a plan's
@@ -2113,6 +2119,7 @@ class _EntitiesEdit(LocalCommand[EntitiesEdit, EntitiesEdited, EntitiesEditPlan]
             operation=operation,
             changes=list(changes),
             expected_revision=expected_revision,
+            mixed_dimensions=mixed_dimensions,
         ), request_id=request_id, expected=expected)
 
     def plan(
@@ -2123,6 +2130,7 @@ class _EntitiesEdit(LocalCommand[EntitiesEdit, EntitiesEdited, EntitiesEditPlan]
         operation: EditOperation | EditOperationName,
         changes: Sequence[EntityEdit],
         expected_revision: str | None | Unset = UNSET,
+        mixed_dimensions: MixedDimensions | MixedDimensionsName | None | Unset = UNSET,
     ) -> EntitiesEditPlan:
         """What it would write, with nothing written; the plan's ``revision``, given as
         ``expected_revision``, writes exactly this plan or nothing.
@@ -2131,6 +2139,7 @@ class _EntitiesEdit(LocalCommand[EntitiesEdit, EntitiesEdited, EntitiesEditPlan]
             operation=operation,
             changes=list(changes),
             expected_revision=expected_revision,
+            mixed_dimensions=mixed_dimensions,
         ))
 
     def validate(
@@ -2141,6 +2150,7 @@ class _EntitiesEdit(LocalCommand[EntitiesEdit, EntitiesEdited, EntitiesEditPlan]
         operation: EditOperation | EditOperationName,
         changes: Sequence[EntityEdit],
         expected_revision: str | None | Unset = UNSET,
+        mixed_dimensions: MixedDimensions | MixedDimensionsName | None | Unset = UNSET,
     ) -> list[CommandNote]:
         """Checks the input against the drawing, writing nothing; its warnings.
         A refusal raises as for the call.
@@ -2149,6 +2159,7 @@ class _EntitiesEdit(LocalCommand[EntitiesEdit, EntitiesEdited, EntitiesEditPlan]
             operation=operation,
             changes=list(changes),
             expected_revision=expected_revision,
+            mixed_dimensions=mixed_dimensions,
         ))
 
     def answer(
@@ -2159,6 +2170,7 @@ class _EntitiesEdit(LocalCommand[EntitiesEdit, EntitiesEdited, EntitiesEditPlan]
         operation: EditOperation | EditOperationName,
         changes: Sequence[EntityEdit],
         expected_revision: str | None | Unset = UNSET,
+        mixed_dimensions: MixedDimensions | MixedDimensionsName | None | Unset = UNSET,
         op: str = "execute",
         request_id: str | None = None,
         expected: Expected | None = None,
@@ -2172,6 +2184,7 @@ class _EntitiesEdit(LocalCommand[EntitiesEdit, EntitiesEdited, EntitiesEditPlan]
             operation=operation,
             changes=list(changes),
             expected_revision=expected_revision,
+            mixed_dimensions=mixed_dimensions,
         ), op=op, request_id=request_id, expected=expected)
 
 
@@ -3398,6 +3411,7 @@ class _EntitiesJoin(LocalCommand[EntitiesJoin, EntitiesEdited, EntitiesEditPlan]
         uids: Sequence[str],
         chain: TrimBoundaries | None | Unset = UNSET,
         expected_revision: str | None | Unset = UNSET,
+        mixed_dimensions: MixedDimensions | MixedDimensionsName | None | Unset = UNSET,
         tolerance: float | None | Unset = UNSET,
         request_id: str | None = None,
         expected: Expected | None = None,
@@ -3427,6 +3441,9 @@ class _EntitiesJoin(LocalCommand[EntitiesJoin, EntitiesEdited, EntitiesEditPlan]
             expected_revision: The document revision the input was prepared against, as decimal
                 text. When given and the document is no longer at it, nothing is
                 written and the answer is `conflict`.
+            mixed_dimensions: A chain of objects with Zs and objects without (docs/adr/9407 §4): its vertices without one take the project's
+                working elevation (`work`), or the joined object is written without Zs (`drop`). Absent: refused
+                (`mixed_dimensions`), nothing written.
             tolerance: How far apart two ends may be and still meet, metres; absent: 0.001. Unit: length.
             request_id: Names this write: sent again with the same call it is answered as
                 before and applied once (docs/adr/0253 §6).
@@ -3444,6 +3461,7 @@ class _EntitiesJoin(LocalCommand[EntitiesJoin, EntitiesEdited, EntitiesEditPlan]
             uids=list(uids),
             chain=chain,
             expected_revision=expected_revision,
+            mixed_dimensions=mixed_dimensions,
             tolerance=tolerance,
         ), request_id=request_id, expected=expected)
 
@@ -3455,6 +3473,7 @@ class _EntitiesJoin(LocalCommand[EntitiesJoin, EntitiesEdited, EntitiesEditPlan]
         uids: Sequence[str],
         chain: TrimBoundaries | None | Unset = UNSET,
         expected_revision: str | None | Unset = UNSET,
+        mixed_dimensions: MixedDimensions | MixedDimensionsName | None | Unset = UNSET,
         tolerance: float | None | Unset = UNSET,
     ) -> EntitiesEditPlan:
         """What it would write, with nothing written; the plan's ``revision``, given as
@@ -3464,6 +3483,7 @@ class _EntitiesJoin(LocalCommand[EntitiesJoin, EntitiesEdited, EntitiesEditPlan]
             uids=list(uids),
             chain=chain,
             expected_revision=expected_revision,
+            mixed_dimensions=mixed_dimensions,
             tolerance=tolerance,
         ))
 
@@ -3475,6 +3495,7 @@ class _EntitiesJoin(LocalCommand[EntitiesJoin, EntitiesEdited, EntitiesEditPlan]
         uids: Sequence[str],
         chain: TrimBoundaries | None | Unset = UNSET,
         expected_revision: str | None | Unset = UNSET,
+        mixed_dimensions: MixedDimensions | MixedDimensionsName | None | Unset = UNSET,
         tolerance: float | None | Unset = UNSET,
     ) -> list[CommandNote]:
         """Checks the input against the drawing, writing nothing; its warnings.
@@ -3484,6 +3505,7 @@ class _EntitiesJoin(LocalCommand[EntitiesJoin, EntitiesEdited, EntitiesEditPlan]
             uids=list(uids),
             chain=chain,
             expected_revision=expected_revision,
+            mixed_dimensions=mixed_dimensions,
             tolerance=tolerance,
         ))
 
@@ -3495,6 +3517,7 @@ class _EntitiesJoin(LocalCommand[EntitiesJoin, EntitiesEdited, EntitiesEditPlan]
         uids: Sequence[str],
         chain: TrimBoundaries | None | Unset = UNSET,
         expected_revision: str | None | Unset = UNSET,
+        mixed_dimensions: MixedDimensions | MixedDimensionsName | None | Unset = UNSET,
         tolerance: float | None | Unset = UNSET,
         op: str = "execute",
         request_id: str | None = None,
@@ -3509,6 +3532,7 @@ class _EntitiesJoin(LocalCommand[EntitiesJoin, EntitiesEdited, EntitiesEditPlan]
             uids=list(uids),
             chain=chain,
             expected_revision=expected_revision,
+            mixed_dimensions=mixed_dimensions,
             tolerance=tolerance,
         ), op=op, request_id=request_id, expected=expected)
 

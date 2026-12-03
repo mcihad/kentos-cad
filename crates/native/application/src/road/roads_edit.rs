@@ -393,6 +393,7 @@ fn edit_input(operation: EditOperation, changes: &[EntityEdit], input: &RoadsEdi
     EntitiesEdit {
         operation,
         changes: changes.to_vec(),
+        mixed_dimensions: input.mixed_dimensions,
         expected_revision: input.expected_revision.clone(),
     }
 }

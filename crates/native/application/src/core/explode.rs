@@ -348,6 +348,7 @@ fn check(doc: &Document, store: Option<&Store>, input: &EntitiesExplode) -> Resu
         change: EntitiesEdit {
             operation: EditOperation::Explode,
             changes,
+            mixed_dimensions: None,
             expected_revision: None,
         },
         warnings,

@@ -619,6 +619,7 @@ impl App {
             Message::Scene3d(event) => return self.scene3d_event(event),
 
             Message::BondNotice(event) => return self.bond_notice_event(event),
+            Message::MixedNotice(event) => return self.mixed_notice_event(event),
 
             Message::Navigation(event) => self.navigation_event(event),
             Message::TextFile(file) => self.text_file_given(file),

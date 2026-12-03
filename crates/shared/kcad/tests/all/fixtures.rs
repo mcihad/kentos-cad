@@ -6,7 +6,7 @@
 //! - every file sniffs as expected, and a broken one is refused with its code;
 //! - a valid file reads to its drawing (`*.json`, the contract's JSON form),
 //!   every float64 bit for bit, and the writer gives back the same bytes;
-//! - the web app's v1 sample, migrated here (derived ids, project id, source
+//! - the v1 sample (fixtures/document/v1), migrated here (derived ids, project id, source
 //!   record; docs/adr/0014), is `migrated.kcad` byte for byte.
 
 use kentos_kcad::contracts::{DocumentSnapshotV1, DocumentSnapshotV2, migrate_v1};
@@ -69,11 +69,11 @@ fn every_fixture_reads_as_expected_json_says() {
             }
         }
     }
-    assert_eq!((valid, broken), (302, cases.len() - 302));
+    assert_eq!((valid, broken), (303, cases.len() - 303));
 }
 
 #[test]
-fn the_web_apps_v1_sample_migrates_to_the_reference_bytes() {
+fn the_v1_sample_migrates_to_the_reference_bytes() {
     let text = std::fs::read_to_string(format!("{DIR}../../document/v1/sample.json"))
         .expect("the v1 sample");
     let v2 = migrate_v1(DocumentSnapshotV1::from_json(&text).expect("reads")).expect("migrates");

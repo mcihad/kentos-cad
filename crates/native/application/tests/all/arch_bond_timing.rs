@@ -253,6 +253,7 @@ fn measure(floors: usize, total: usize) {
                 uid: uid.to_owned(),
                 geometry: EntityGeometry::Wall(*fields),
             }],
+            mixed_dimensions: None,
             expected_revision: None,
         }
     };

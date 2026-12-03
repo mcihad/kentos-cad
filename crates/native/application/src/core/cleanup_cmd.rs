@@ -570,6 +570,7 @@ fn check(doc: &Document, input: &EntitiesCleanup) -> Result<Checked, Stop> {
         change: EntitiesEdit {
             operation: EditOperation::Cleanup,
             changes,
+            mixed_dimensions: None,
             expected_revision: None,
         },
         report: plan.report,

@@ -10,7 +10,10 @@ case's verdict follows from the column's Z and M flags as gpkg_geometry_columns 
 with KentOS code) and the rule of the ADR, in its order:
 
 - elevations where the column takes none (z = 0): refused, "Z almaz";
-- some vertices with an elevation and some without: refused, whatever the column;
+- some vertices with an elevation and some without: refused, whatever the column (only data written before
+  docs/adr/9407 §4 holds such an object: an edit that would leave one asks first, `mixed_dimensions`, and with
+  `mixedDimensions` gives the missing ones the working elevation, 0 here, or takes them all; the cases write what that
+  leaves);
 - no elevation where the column takes them always (z = 1): refused;
 - the same three for measures (M);
 - else the write goes through.
@@ -152,11 +155,33 @@ def linked(table, tmp):
     ]
 
 
-def reshape(table, zs, ms):
-    return bs.step({"operation": "elevation",
-                    "changes": [{"kind": "update", "uid": uid_of(table), "geometry": geometry(table, zs, ms)}]},
-                   {"status": "completed", "output": ANY, "warnings": ANY}, {"revision": "changed"},
-                   command="cad.entities.edit")
+def mixes(zs):
+    """Some vertices with an elevation and some without (docs/adr/9407 §4); a table's row never mixes them."""
+    return zs is not None and any(v is not None for v in zs) and any(v is None for v in zs)
+
+
+def settled(zs, how):
+    """The elevations as the choice leaves them: the missing ones at the working elevation (0, the setup gives none)
+    or none at all."""
+    return None if how == "drop" else [0.0 if v is None else v for v in zs]
+
+
+def reshape(table, zs, ms, how=None, same=False):
+    """Kot ver on the table's object. Elevations it would leave mixed ask the caller and change nothing, unless `how`
+    chooses (docs/adr/9407 §4). `same`: the choice leaves the object as it was, which is no edit and no step
+    (docs/adr/0020)."""
+    inp = {"operation": "elevation",
+           "changes": [{"kind": "update", "uid": uid_of(table), "geometry": geometry(table, zs, ms)}]}
+    if how is not None:
+        inp["mixedDimensions"] = how
+    if mixes(zs) and how is None:
+        message = ("1 nesnede Z'li ve Z'siz köşeler birleşiyor; sonuç sessizce seçilmez. Z'siz köşelere projenin "
+                   "çalışma kotunu (0) vermek için mixedDimensions: \"work\", nesneyi Z'siz yazmak için \"drop\" "
+                   "verin.")
+        error = {"code": "mixed_dimensions", "message": message, "path": "mixedDimensions", "uids": [uid_of(table)]}
+        return bs.step(inp, {"status": "needs_input", "error": error}, command="cad.entities.edit")
+    return bs.step(inp, {"status": "completed", "output": ANY, "warnings": ANY},
+                   {"revision": "same" if same else "changed"}, command="cad.entities.edit")
 
 
 def rename(table):
@@ -197,23 +222,31 @@ def cases():
     line_part = [0.0, None, 15.0]
     # duz: a 2D polygon column (z = 0, m = 0).
     c("2B sütuna kotlu nesne yazılmaz", "duz", reshape("duz", full, None), write("duz", full, None))
-    c("2B sütuna kısmen kotlu nesne de yazılmaz: kotları vardır", "duz", reshape("duz", part, None), write("duz", part, None))
+    c("2B sütun: kısmen kot verilecekse düzenleme sorar, nesne değişmez", "duz", reshape("duz", part, None))
+    c("2B sütuna çalışma kotuyla tamamlanan kısmi kot da yazılmaz: kotları vardır", "duz",
+      reshape("duz", part, None, "work"), write("duz", settled(part, "work"), None))
+    # drop leaves the 2D column's object as it was (no Zs): no step; its new attribute is written without Zs.
+    c("2B sütun: kısmi kotu atılan nesne olduğu gibi kalır, özniteliği değişince Z'siz yazılır", "duz",
+      reshape("duz", part, None, "drop", same=True), rename("duz"), write("duz", settled(part, "drop"), None))
     c("2B sütunda yalnız öznitelik değişince yazılır", "duz", rename("duz"), write("duz", None, None))
     c("plan da kotlu nesneyi 2B sütuna yazmaz", "duz", reshape("duz", full, None), write("duz", full, None, op="plan"))
     # kotlu: a Z column (z = 1).
     zs, _ = row("kotlu")
     c("Z'li sütuna kotları silinmiş nesne yazılmaz", "kotlu", reshape("kotlu", none4, None),
       write("kotlu", none4, None))
-    c("Z'li sütuna kısmen kotlu nesne yazılmaz", "kotlu", reshape("kotlu", part, None), write("kotlu", part, None))
+    c("Z'li sütuna kısmi kotu atılan nesne yazılmaz", "kotlu", reshape("kotlu", part, None, "drop"),
+      write("kotlu", settled(part, "drop"), None))
+    c("Z'li sütuna çalışma kotuyla tamamlanan kısmi kot yazılır", "kotlu", reshape("kotlu", part, None, "work"),
+      write("kotlu", settled(part, "work"), None))
     c("Z'li sütuna bütün köşeleri kotlu nesne yazılır", "kotlu", reshape("kotlu", full, None), write("kotlu", full, None))
     c("Z'li sütunda yalnız öznitelik değişince kotlarıyla yazılır", "kotlu", rename("kotlu"), write("kotlu", zs, None))
-    c("Z'li sütun: önce reddedilen kısmi kot düzeltilince yazılır", "kotlu",
-      reshape("kotlu", part, None), write("kotlu", part, None),
+    c("Z'li sütun: önce reddedilen kotsuz nesne düzeltilince yazılır", "kotlu",
+      reshape("kotlu", part, None, "drop"), write("kotlu", settled(part, "drop"), None),
       reshape("kotlu", full, None), write("kotlu", full, None))
     # serbest: Z and M optional (z = 2, m = 2).
     c("isteğe bağlı sütuna kotlu nesne yazılır", "serbest", reshape("serbest", full, None), write("serbest", full, None))
-    c("isteğe bağlı sütuna da kısmen kotlu nesne yazılmaz", "serbest", reshape("serbest", part, None),
-      write("serbest", part, None))
+    c("isteğe bağlı sütuna çalışma kotuyla tamamlanan kısmi kot yazılır", "serbest",
+      reshape("serbest", part, None, "work"), write("serbest", settled(part, "work"), None))
     c("isteğe bağlı sütunda kotsuz nesne yazılır", "serbest", rename("serbest"), write("serbest", None, None))
     c("isteğe bağlı çizgi sütununa ölçülü (M) çizgi yazılır", "serbestcizgi", reshape("serbestcizgi", None, line_ms),
       write("serbestcizgi", None, line_ms))

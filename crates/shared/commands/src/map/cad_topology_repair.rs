@@ -36,12 +36,18 @@ pub struct TopologyRepairStep {
 /// purpose), `fix_unavailable` (`steps[i].fix`: the finding does not offer the fix, the fix has no answer, or it would
 /// change a row outside a bound part), `layer_locked` (`steps[i]`: an object it changes is on a locked layer); last
 /// `repair_beyond_acceptance` (`steps[i]`, the step that moved a source vertex farthest past the quality profile's
-/// acceptance threshold). A job asked to stop answers `cancelled` and writes nothing.
+/// acceptance threshold); the write then `mixed_dimensions` (status `needs_input`, at `mixedDimensions`). A job asked
+/// to stop answers `cancelled` and writes nothing.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct TopologyRepair {
     pub steps: Vec<TopologyRepairStep>,
+    /// A fix that joins vertices with Zs and vertices without in one object (an area with Zs merged with a gap or a
+    /// part without, docs/adr/9407 §4): its vertices without one take the project's working elevation (`work`), or it
+    /// is written without Zs (`drop`). Absent: refused (`mixed_dimensions`), nothing written.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mixed_dimensions: Option<crate::MixedDimensions>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(regex(pattern = REVISION_TEXT)))]
     pub expected_revision: Option<String>,

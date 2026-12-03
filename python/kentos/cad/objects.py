@@ -13,6 +13,8 @@ from .protocol import Expected  # noqa: F401
 from .types import (  # noqa: F401
     DeriveWork,
     EntitiesCreatePlan,
+    MixedDimensions,
+    MixedDimensionsName,
     ObjectsDerive,
     ObjectsDerived,
 )
@@ -50,6 +52,7 @@ class _ObjectsDerive(LocalCommand[ObjectsDerive, ObjectsDerived, EntitiesCreateP
         color: str | None | Unset = UNSET,
         expected_revision: str | None | Unset = UNSET,
         line_weight: float | None | Unset = UNSET,
+        mixed_dimensions: MixedDimensions | MixedDimensionsName | None | Unset = UNSET,
         request_id: str | None = None,
         expected: Expected | None = None,
     ) -> ObjectsDerived:
@@ -69,6 +72,9 @@ class _ObjectsDerive(LocalCommand[ObjectsDerive, ObjectsDerived, EntitiesCreateP
             color:
             expected_revision:
             line_weight: Unit: paper-mm.
+            mixed_dimensions: Toplu alan's regions bounded by lines with Zs and lines without (docs/adr/9407 §4): their vertices without one
+                take the project's working elevation (`work`), or the region is written without Zs (`drop`). Absent: refused
+                (`mixed_dimensions`), nothing written.
             request_id: Names this write: sent again with the same call it is answered as
                 before and applied once (docs/adr/0253 §6).
             expected: What must still hold (:class:`Expected`: the revision, stamps, a plan's
@@ -87,6 +93,7 @@ class _ObjectsDerive(LocalCommand[ObjectsDerive, ObjectsDerived, EntitiesCreateP
             color=color,
             expected_revision=expected_revision,
             line_weight=line_weight,
+            mixed_dimensions=mixed_dimensions,
         ), request_id=request_id, expected=expected)
 
     def plan(
@@ -99,6 +106,7 @@ class _ObjectsDerive(LocalCommand[ObjectsDerive, ObjectsDerived, EntitiesCreateP
         color: str | None | Unset = UNSET,
         expected_revision: str | None | Unset = UNSET,
         line_weight: float | None | Unset = UNSET,
+        mixed_dimensions: MixedDimensions | MixedDimensionsName | None | Unset = UNSET,
     ) -> EntitiesCreatePlan:
         """What it would write, with nothing written; the plan's ``revision``, given as
         ``expected_revision``, writes exactly this plan or nothing.
@@ -109,6 +117,7 @@ class _ObjectsDerive(LocalCommand[ObjectsDerive, ObjectsDerived, EntitiesCreateP
             color=color,
             expected_revision=expected_revision,
             line_weight=line_weight,
+            mixed_dimensions=mixed_dimensions,
         ))
 
     def validate(
@@ -121,6 +130,7 @@ class _ObjectsDerive(LocalCommand[ObjectsDerive, ObjectsDerived, EntitiesCreateP
         color: str | None | Unset = UNSET,
         expected_revision: str | None | Unset = UNSET,
         line_weight: float | None | Unset = UNSET,
+        mixed_dimensions: MixedDimensions | MixedDimensionsName | None | Unset = UNSET,
     ) -> list[CommandNote]:
         """Checks the input against the drawing, writing nothing; its warnings.
         A refusal raises as for the call.
@@ -131,6 +141,7 @@ class _ObjectsDerive(LocalCommand[ObjectsDerive, ObjectsDerived, EntitiesCreateP
             color=color,
             expected_revision=expected_revision,
             line_weight=line_weight,
+            mixed_dimensions=mixed_dimensions,
         ))
 
     def answer(
@@ -143,6 +154,7 @@ class _ObjectsDerive(LocalCommand[ObjectsDerive, ObjectsDerived, EntitiesCreateP
         color: str | None | Unset = UNSET,
         expected_revision: str | None | Unset = UNSET,
         line_weight: float | None | Unset = UNSET,
+        mixed_dimensions: MixedDimensions | MixedDimensionsName | None | Unset = UNSET,
         op: str = "execute",
         request_id: str | None = None,
         expected: Expected | None = None,
@@ -158,6 +170,7 @@ class _ObjectsDerive(LocalCommand[ObjectsDerive, ObjectsDerived, EntitiesCreateP
             color=color,
             expected_revision=expected_revision,
             line_weight=line_weight,
+            mixed_dimensions=mixed_dimensions,
         ), op=op, request_id=request_id, expected=expected)
 
 

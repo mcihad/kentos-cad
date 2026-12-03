@@ -124,6 +124,7 @@ pub(crate) fn write(
     let input = EntitiesEdit {
         operation,
         changes,
+        mixed_dimensions: None,
         expected_revision: None,
     };
     let result = edit::execute(&mut ExecutionContext::new(cx.doc), input);

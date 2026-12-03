@@ -491,6 +491,24 @@ def cases():
                                {"settings": {"survey": None}, "revision": "changed"})]})
     out.append(refused("kırılma katsayısı 1'den büyük", {"refraction": 1.5}, "invalid_refraction",
                        "Kırılma katsayısı k −1 ile 1 arasında olmalı; 1.5 verildi.", "refraction"))
+    # docs/adr/9407 §4: the working elevation (Çalışma kotu) a vertex without a Z takes when a command joins it with
+    # vertices that have one and is told to (`mixedDimensions: work`); any finite number, 0 the default (not written).
+    # No object changes.
+    out.append({"name": "Çalışma kotu (ADR 9407 §4): projeye yazılır, nesne değişmez; 0 öntanımlıdır, kaldırır",
+                "steps": [step("execute", {"workingElevation": 1203.75}, done(["workingElevation"]),
+                               {**FLAGS, "settings": {"workingElevation": 1203.75},
+                                "entities": {str(e["id"]): e for e in ENTITIES}}),
+                          step("execute", {"workingElevation": 0}, done(["workingElevation"]),
+                               {"settings": {"workingElevation": None}, "revision": "changed"})]})
+    out.append({"name": "Çalışma kotu sıfırın altında da olur",
+                "steps": [step("execute", {"workingElevation": -3.5}, done(["workingElevation"]),
+                               {**FLAGS, "settings": {"workingElevation": -3.5}})]})
+    for name, value in (("çalışma kotu NaN", "NaN"), ("çalışma kotu sonsuz", "-Infinity")):
+        bad = refused(name, {"workingElevation": 0}, "not_finite",
+                      "Çalışma kotu sonlu bir sayı değil (NaN ya da sonsuz). Sonlu bir kot verin; 0 ayarı kaldırır.",
+                      "workingElevation")
+        bad["steps"][0]["nonFinite"] = {"workingElevation": value}
+        out.append(bad)
     # Usage review UR-003: the layer each annotation tool draws on, whole; an empty list takes them away; each tool once,
     # each layer one the drawing has.
     tools = [{"tool": "text", "layer": "yazi"}, {"tool": "hatch", "layer": "kilitli"}]
@@ -803,7 +821,7 @@ def build():
         "command": "cad.settings.set",
         "commandVersion": 1,
         "title": "Proje ayarları",
-        "note": "Written by scripts/fixtures/settings_set_command_cases.py from the contract's rules and docs/adr/0165, 0167, 0168, 0205, 0248 §5, 0339 §3, 0720, 0801, 8094, 8098; do not edit by hand.",
+        "note": "Written by scripts/fixtures/settings_set_command_cases.py from the contract's rules and docs/adr/0165, 0167, 0168, 0205, 0248 §5, 0339 §3, 0720, 0801, 8094, 8098, 9407 §4; do not edit by hand.",
         "setup": setup(),
         "cases": cases()+room_choice_cases(),
     }

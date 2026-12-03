@@ -82,6 +82,9 @@ pub const MAX_PLOT_SCALE: f64 = 1_000_000.0;
 ///   holding its old weight as their own and the layers drawn at it take the new one, in one undo step “Kalem
 ///   kalınlıkları” (the weights before the change decide, so two pens may swap); an object on a locked layer keeps
 ///   its weight and is counted.
+/// - `workingElevation`: the project's working elevation (Çalışma kotu, docs/adr/9407 §4), in the drawing's unit, any
+///   finite number: the Z a vertex without one takes when a command joins it with vertices that have one and is told
+///   to (`mixedDimensions: work`). 0 is the default and takes it away. No object changes.
 /// - `standardDocs`: the entire ordered list of versioned drawing-standard
 ///   documents retained by the project; an empty list removes all bindings.
 ///   An ordered, byte-identical subset may remove unsupported existing
@@ -96,7 +99,7 @@ pub const MAX_PLOT_SCALE: f64 = 1_000_000.0;
 /// (`srid`, then `secondSrid`: not 0 and not in the registry), `invalid_arch`
 /// (two levels of one id or name, a level's elevation or height, an `activeLevel` the levels lack, an active level or
 /// view without levels), `invalid_heights`, `invalid_epoch`, `invalid_refraction`, `invalid_tool_layers` (a tool twice,
-/// a layer the drawing has not or a group), `invalid_pens` (`pens_problem`); then
+/// a layer the drawing has not or a group), `invalid_pens` (`pens_problem`), `not_finite` (`workingElevation`); then
 /// `invalid_revision`, `revision_conflict` (status `conflict`);
 /// `project_type_locked` (an existing project type changed),
 /// `cad_work_needs_cad` (a work for a project that is not a CAD project), `cad_work_locked` (an existing work
@@ -184,6 +187,10 @@ pub struct SettingsSet {
     /// The project's named pens (docs/adr/9369), whole; empty: none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pens: Option<Vec<crate::Pen>>,
+    /// The project's working elevation (docs/adr/9407 §4), in the drawing's unit; 0 takes it away.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "elevation")))]
+    pub working_elevation: Option<f64>,
     /// The document revision the input was prepared against, as decimal text.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(regex(pattern = REVISION_TEXT)))]

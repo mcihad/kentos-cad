@@ -4242,7 +4242,7 @@
       "cost": "instant",
       "input": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "description": "Input of `cad.entities.edit` v1: changes to objects named by their\npersistent ids, written as one undo step named after `operation`. The\nmodify tools give the objects they picked and the geometry the shared\ncore computed (TODOS.md CMD-07); the command reads no selection, layer or\nview.\n\nThe changes are made in their order, against the document as it was\nbefore them: an `add` may come from an object the same edit replaces or\ndeletes. An object is changed (`update`, `replace`, `remove`) by one\nchange at most.\n\nAn object on a locked layer (by itself or a group above it) is not\nchanged, and nothing is made from it: when one is named, nothing is\nwritten and the answer is `layer_locked`. The pieces of a split object\nbelong together, so an edit is written whole or not at all.\n\nRefusals (`CommandError.code`), checked in this order: `no_changes`,\n`invalid_uid` (each change's id in order), then each change in order: its\ngeometry's `too_few_points` (a polyline), `too_few_corners` (a closed\narea's ring or hole with fewer than 3 corners, or 2 whose two edges are\nboth straight, a bulge absent or 0; a hatch's ring or hole with fewer\nthan 3), `empty_text` (a text whose text is empty or only white space,\nUnicode's `White_Space`), `invalid_elevations`, `not_finite`,\n`invalid_radius`, `invalid_scale` (an insert's), and an `add`'s own\n`invalid_line_weight`;\nthen `invalid_revision`, `revision_conflict` (status `conflict`),\n`entity_not_found` (each id in order), `repeated_entity` (an object\nchanged twice), `layer_locked`; an `add`'s own layer: `layer_not_found`,\n`not_a_layer`, `layer_locked`; `unknown_block` (each insert's block, in\norder); on the desktop also `slots_exhausted`.",
+        "description": "Input of `cad.entities.edit` v1: changes to objects named by their\npersistent ids, written as one undo step named after `operation`. The\nmodify tools give the objects they picked and the geometry the shared\ncore computed (TODOS.md CMD-07); the command reads no selection, layer or\nview.\n\nThe changes are made in their order, against the document as it was\nbefore them: an `add` may come from an object the same edit replaces or\ndeletes. An object is changed (`update`, `replace`, `remove`) by one\nchange at most.\n\nAn object on a locked layer (by itself or a group above it) is not\nchanged, and nothing is made from it: when one is named, nothing is\nwritten and the answer is `layer_locked`. The pieces of a split object\nbelong together, so an edit is written whole or not at all.\n\nRefusals (`CommandError.code`), checked in this order: `no_changes`,\n`invalid_uid` (each change's id in order), then each change in order: its\ngeometry's `too_few_points` (a polyline), `too_few_corners` (a closed\narea's ring or hole with fewer than 3 corners, or 2 whose two edges are\nboth straight, a bulge absent or 0; a hatch's ring or hole with fewer\nthan 3), `empty_text` (a text whose text is empty or only white space,\nUnicode's `White_Space`), `invalid_elevations`, `not_finite`,\n`invalid_radius`, `invalid_scale` (an insert's), and an `add`'s own\n`invalid_line_weight`;\nthen `invalid_revision`, `revision_conflict` (status `conflict`),\n`entity_not_found` (each id in order), `repeated_entity` (an object\nchanged twice), `layer_locked`; an `add`'s own layer: `layer_not_found`,\n`not_a_layer`, `layer_locked`; `unknown_block` (each insert's block, in\norder); `mixed_dimensions` (status `needs_input`, at `mixedDimensions`, last: an object written would have\nvertices with Zs and vertices without, what it is made of had not, and `mixedDimensions` does not say what to do;\nthe ids of the objects they come from in `uids`); on the desktop also `slots_exhausted`.",
         "properties": {
           "changes": {
             "description": "What changes, at least one.",
@@ -4258,6 +4258,17 @@
               "string",
               "null"
             ]
+          },
+          "mixedDimensions": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/MixedDimensions"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What to do when an object written would have vertices with Zs and vertices without (docs/adr/9407 §4): its\nvertices without one take the project's working elevation, or it is written without Zs. Absent: such a write\nis refused (`mixed_dimensions`) and nothing is written."
           },
           "operation": {
             "$ref": "#/$defs/EditOperation",
@@ -4389,6 +4400,7 @@
           "unknown_block",
           "invalid_line_weight",
           "slots_exhausted",
+          "mixed_dimensions",
           "layer_not_found",
           "not_a_layer",
           "layer_locked",
@@ -36283,7 +36295,7 @@
       "cost": "instant",
       "input": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "description": "Input of `cad.entities.join` v1: the lines, arcs and open polylines of\n`uids` meeting end to end within `tolerance` become one object each\nchain (a chain that closes, a closed area), in the place and with the\npersistent id and the data of its first object; the others go. One undo\nstep “Birleştir”. Those on a locked layer are left out with a\n`locked_skipped` warning at `uids[i]`.\n\nJoin (docs/adr/0296): a chain of lines on one straight line\nis that line; a chain of arcs of one circle is one arc, or the circle\nwhen it closes; any other chain a polyline. The joined object keeps all\nits first object carried; the others' elevations, measures and widths go\nwith their vertices, their attributes and label do not: a key whose value\ndiffers is said (`data_conflict`). An object of `uids` that joins nothing\nis said with why (`not_joined`). An associative dimension's point on a\njoined object follows the joined one.\n\nZincir (`chain`, docs/adr/0161 §2): `uids` is one object, the seed; the\nobjects joined end to end with it among `chain`'s objects (lines, arcs,\nopen polylines) are joined with it, up to a free end, a junction, a\nlocked object (a `chain_stopped` warning) or the start again. The seed\nkeeps its place, its id and its data.\n\nRefusals (`CommandError.code`), checked in this order: `no_entities`\n(no id; with `chain` more than one), `invalid_uid` (at `uids[i]`), then\n`chain`'s ids, `invalid_distance` (`tolerance` not over 0 or not\nfinite), `not_finite` (`chain`'s rectangle), `invalid_revision`,\n`revision_conflict` (status `conflict`), `entity_not_found`,\n`not_joinable` (a seed that is not a line, an arc or an open polyline),\n`layer_locked` (the seed), `nothing_to_join` (no chain of two),\n`join_failed` (the core's words); on the desktop also `slots_exhausted`.",
+        "description": "Input of `cad.entities.join` v1: the lines, arcs and open polylines of\n`uids` meeting end to end within `tolerance` become one object each\nchain (a chain that closes, a closed area), in the place and with the\npersistent id and the data of its first object; the others go. One undo\nstep “Birleştir”. Those on a locked layer are left out with a\n`locked_skipped` warning at `uids[i]`.\n\nJoin (docs/adr/0296): a chain of lines on one straight line\nis that line; a chain of arcs of one circle is one arc, or the circle\nwhen it closes; any other chain a polyline. The joined object keeps all\nits first object carried; the others' elevations, measures and widths go\nwith their vertices, their attributes and label do not: a key whose value\ndiffers is said (`data_conflict`). An object of `uids` that joins nothing\nis said with why (`not_joined`). An associative dimension's point on a\njoined object follows the joined one.\n\nZincir (`chain`, docs/adr/0161 §2): `uids` is one object, the seed; the\nobjects joined end to end with it among `chain`'s objects (lines, arcs,\nopen polylines) are joined with it, up to a free end, a junction, a\nlocked object (a `chain_stopped` warning) or the start again. The seed\nkeeps its place, its id and its data.\n\nRefusals (`CommandError.code`), checked in this order: `no_entities`\n(no id; with `chain` more than one), `invalid_uid` (at `uids[i]`), then\n`chain`'s ids, `invalid_distance` (`tolerance` not over 0 or not\nfinite), `not_finite` (`chain`'s rectangle), `invalid_revision`,\n`revision_conflict` (status `conflict`), `entity_not_found`,\n`not_joinable` (a seed that is not a line, an arc or an open polyline),\n`layer_locked` (the seed), `nothing_to_join` (no chain of two),\n`join_failed` (the core's words), `mixed_dimensions` (status `needs_input`, at `mixedDimensions`: a chain joins\nobjects with Zs and objects without, docs/adr/9407 §4); on the desktop also `slots_exhausted`.",
         "properties": {
           "chain": {
             "anyOf": [
@@ -36303,6 +36315,17 @@
               "string",
               "null"
             ]
+          },
+          "mixedDimensions": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/MixedDimensions"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A chain of objects with Zs and objects without (docs/adr/9407 §4): its vertices without one take the project's\nworking elevation (`work`), or the joined object is written without Zs (`drop`). Absent: refused\n(`mixed_dimensions`), nothing written."
           },
           "tolerance": {
             "description": "How far apart two ends may be and still meet, metres; absent: 0.001.",
@@ -36440,6 +36463,7 @@
           "layer_locked",
           "nothing_to_join",
           "join_failed",
+          "mixed_dimensions",
           "invalid_revision",
           "revision_conflict"
         ],
@@ -36448,6 +36472,7 @@
           "chain_stopped",
           "not_joined",
           "data_conflict",
+          "elevation_lost",
           "hatch_association_lost"
         ]
       },
@@ -71459,7 +71484,7 @@
       "input": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
-        "description": "Input of `cad.topology.clean` v1: what to correct (`uids`; none: every line, polyline, arc and area on a visible,\nunlocked layer), the tolerance (metres, finite, at least 0.000001), the four works (Uçlar `ends` on, Köşeler\n`vertices` off, Uzat `extend` on, Buda `trim` on when not given). The other objects on visible layers are supports:\nnever moved. A given object that cannot be corrected (on a locked or hidden layer, or of a kind the clean-up does\nnot correct) is counted in `skipped`, as the tool says it.\n\nRefusals, in this order: `invalid_input` (`tolerance`), `invalid_revision`, `revision_conflict`, `invalid_uid` and\n`entity_not_found` (`uids[i]`); the write (and `validate`) last `clean_beyond_acceptance` (`tolerance`: a move past\nthe quality profile's acceptance threshold). One undo step “Topolojik temizlik”; nothing to correct writes nothing.",
+        "description": "Input of `cad.topology.clean` v1: what to correct (`uids`; none: every line, polyline, arc and area on a visible,\nunlocked layer), the tolerance (metres, finite, at least 0.000001), the four works (Uçlar `ends` on, Köşeler\n`vertices` off, Uzat `extend` on, Buda `trim` on when not given). The other objects on visible layers are supports:\nnever moved. A given object that cannot be corrected (on a locked or hidden layer, or of a kind the clean-up does\nnot correct) is counted in `skipped`, as the tool says it.\n\nRefusals, in this order: `invalid_input` (`tolerance`), `invalid_revision`, `revision_conflict`, `invalid_uid` and\n`entity_not_found` (`uids[i]`); the write (and `validate`) last `clean_beyond_acceptance` (`tolerance`: a move past\nthe quality profile's acceptance threshold); the write then `mixed_dimensions` (status `needs_input`, at\n`mixedDimensions`). One undo step “Topolojik temizlik”; nothing to correct writes nothing.",
         "properties": {
           "ends": {
             "type": [
@@ -71479,6 +71504,17 @@
               "boolean",
               "null"
             ]
+          },
+          "mixedDimensions": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/MixedDimensions"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "An object without Zs whose vertex joins one with a Z takes that Z (docs/adr/0148 §2), so its vertices mix\n(docs/adr/9407 §4): its vertices without one take the project's working elevation (`work`), or it is written\nwithout Zs (`drop`). Absent: refused (`mixed_dimensions`), nothing written."
           },
           "tolerance": {
             "format": "double",
@@ -71706,7 +71742,11 @@
           "invalid_input",
           "invalid_uid",
           "entity_not_found",
-          "clean_beyond_acceptance"
+          "clean_beyond_acceptance",
+          "mixed_dimensions"
+        ],
+        "warnings": [
+          "elevation_lost"
         ]
       },
       "examples": [
@@ -78553,7 +78593,7 @@
       "cost": "interactive",
       "input": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "description": "Input of `cad.topology.repair` v1: the recipe's steps, 1–1000, in the order they are applied; all or nothing, one\nundo step “Topoloji düzelt”.\n\nRefusals, in this order: `invalid_input` (no step, more than 1000), the revision (`invalid_revision`,\n`revision_conflict`), then step by step: `finding_not_found` (`steps[i].key`: the drawing as the steps before left\nit has no finding of that key), `repair_refused_exception` (`steps[i].key`: the finding is an exception, left on\npurpose), `fix_unavailable` (`steps[i].fix`: the finding does not offer the fix, the fix has no answer, or it would\nchange a row outside a bound part), `layer_locked` (`steps[i]`: an object it changes is on a locked layer); last\n`repair_beyond_acceptance` (`steps[i]`, the step that moved a source vertex farthest past the quality profile's\nacceptance threshold). A job asked to stop answers `cancelled` and writes nothing.",
+        "description": "Input of `cad.topology.repair` v1: the recipe's steps, 1–1000, in the order they are applied; all or nothing, one\nundo step “Topoloji düzelt”.\n\nRefusals, in this order: `invalid_input` (no step, more than 1000), the revision (`invalid_revision`,\n`revision_conflict`), then step by step: `finding_not_found` (`steps[i].key`: the drawing as the steps before left\nit has no finding of that key), `repair_refused_exception` (`steps[i].key`: the finding is an exception, left on\npurpose), `fix_unavailable` (`steps[i].fix`: the finding does not offer the fix, the fix has no answer, or it would\nchange a row outside a bound part), `layer_locked` (`steps[i]`: an object it changes is on a locked layer); last\n`repair_beyond_acceptance` (`steps[i]`, the step that moved a source vertex farthest past the quality profile's\nacceptance threshold); the write then `mixed_dimensions` (status `needs_input`, at `mixedDimensions`). A job asked\nto stop answers `cancelled` and writes nothing.",
         "properties": {
           "expectedRevision": {
             "pattern": "^(0|[1-9][0-9]*)$",
@@ -78561,6 +78601,17 @@
               "string",
               "null"
             ]
+          },
+          "mixedDimensions": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/MixedDimensions"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A fix that joins vertices with Zs and vertices without in one object (an area with Zs merged with a gap or a\npart without, docs/adr/9407 §4): its vertices without one take the project's working elevation (`work`), or it\nis written without Zs (`drop`). Absent: refused (`mixed_dimensions`), nothing written."
           },
           "steps": {
             "items": {
@@ -78738,7 +78789,11 @@
           "repair_refused_exception",
           "fix_unavailable",
           "layer_locked",
-          "repair_beyond_acceptance"
+          "repair_beyond_acceptance",
+          "mixed_dimensions"
+        ],
+        "warnings": [
+          "elevation_lost"
         ]
       },
       "examples": [
@@ -88837,7 +88892,7 @@
       "input": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
-        "description": "Input of `cad.settings.set` v1: the keys given change, the others stay.\nUnknown keys are refused by the schema (a user's or a device's setting,\na theme, a key of another command): they are not the project's.\n\n- `name`: the drawing's name, trimmed;\n- `projectType`: `cad` or `gis` (`plan3d` and `disaster` cannot be chosen\n  yet); a project without a type chooses once; an existing type cannot change (ADR 0622);\n- `cadWork`: what a CAD project is drawn for (docs/adr/0801), `architecture`, `map` or `detail`: its KentOS\n  program and its ribbon. Only a CAD project has one (with `projectType: cad` a project without a type takes\n  both); a CAD project without a work chooses once, an existing work cannot change;\n- `srid`: the project's coordinate system, an EPSG code of the registry,\n  or 0 for a local project without one; it is assigned, the coordinates\n  stay as they are (CLAUDE.md §5). It takes the place of a defined system\n  (docs/adr/0168 §1); a system makes the drawing unit metres;\n- `secondSrid`: the second system (docs/adr/0167 §1), an EPSG code of the\n  registry other than the project's own, or 0 for none; it takes the\n  place of a defined second system;\n- `drawingUnit`: a local project's unit (docs/adr/0165 §2), mm, cm, m,\n  in or ft (docs/adr/0262 §1);\n- `lengthStyle`: `decimal`, or in an inch or foot drawing\n  `architectural`, `engineering`, `fractional` (docs/adr/0262 §2); a\n  metric unit takes the style back to decimal;\n- `lengthDecimals`, `areaDecimals`: 0 to 4;\n- `areaUnit`, `angleUnit`;\n- `plotScale`: a whole denominator from 1 to 1 000 000; the texts,\n  leaders, dimensions and tables at the old general height take the new\n  one, the scale and they in one undo step “Çizim ölçeği” (one undo gives\n  both back; docs/adr/0205 §3); none following, the scale is a setting;\n- `drawingFont`: the drawing's typeface;\n- `arch`: the project's levels and the detail its walls are drawn at\n  (docs/adr/0339 §3), whole: the given settings take the place of the\n  old ones, an empty object takes them away; with them `activeLevel` (a level's id, null for Katsız) and\n  `levelView` (`active`, `below`; `all` is no setting), the level and view the drawing opens with\n  (docs/adr/0720 §1); `cutHeight` (metres above each level's floor, 0.3–3; absent 1.10) the height its plans\n  are cut at (docs/adr/8012); `lineGroups` (`byScale`: TS 88-23's line group of the plan's scale; `own` or\n  absent: every object its own pen) how its lines are weighted (docs/adr/8013); `planNotes` the parcel's plan notes\n  the regulation's rules read over the municipality's and the national one (docs/adr/8084: `key`\n  `groundStoreyHeight` or `storeyHeight`, `value` metres over 0 and at most 20; docs/adr/8098: `buildingHeight`\n  metres over 0 and at most 1000, `storeys` a whole number from 1 to 200; docs/adr/8158: `plinthMost`,\n  `plinthLeast` the subasman's metres over ±0.00, −10 to 10, the least not above the most; docs/adr/8160:\n  `ridgeMost` metres over 0 and at most 20, `roofSlopeMost` per cent over 0 and at most 200, `eavesMost` metres 0 to\n  5; docs/adr/8162: `projectionMost` metres 0 to 5, `basementsMost` a whole number 0 to 20; `source` where the note\n  stands, one note a key); `zone` the parcel's area's use in the plan the storey heights are read by (docs/adr/8085:\n  `residential`, `residentialShops`, `mixed`, `commercial`, `other`); `structure` the building's structural system\n  (docs/adr/8094: `system` `reinforcedConcrete`, `steel`, `masonry`, `cutStoneMasonry`, `timber`, `composite`;\n  `traditional` only with `cutStoneMasonry`);\n- `heights`: what the drawing's elevations are (docs/adr/0519 §1), whole: `ellipsoidal`, or `orthometric` with\n  the vertical system (`verticalSrid`, one KentOS knows) and the geoid model (`geoid`: name, SHA-256 of its\n  file); `{\"kind\": \"unknown\"}` takes them away. Assigned: no elevation changes;\n- `coordinateEpoch`: the coordinates' epoch, a decimal year from 1900 to 2100; 0 takes it away.\n- `refraction`: the refraction coefficient k of trigonometric heights, within [−1, 1] (docs/adr/4900).\n- `toolLayers`: the layer each annotation tool (dimension, text, hatch) draws on, whole; an empty list takes them\n  away and the tools draw on the active layer (usage review UR-003).\n- `pens`: the project's named pens (Kalem kalınlıkları, docs/adr/9369), whole, at most 64: a name (unique whatever\n  the case, 1 to 64 characters, no white space around) and a weight on paper (0 to 100 mm, no other pen's); an\n  empty list takes them away. A pen kept by its name with another weight takes the drawing with it: the objects\n  holding its old weight as their own and the layers drawn at it take the new one, in one undo step “Kalem\n  kalınlıkları” (the weights before the change decide, so two pens may swap); an object on a locked layer keeps\n  its weight and is counted.\n- `standardDocs`: the entire ordered list of versioned drawing-standard\n  documents retained by the project; an empty list removes all bindings.\n  An ordered, byte-identical subset may remove unsupported existing\n  documents for recovery; new or changed documents are validated.\n  This changes the association only and does not apply the standards.\n\nSettings are an edit of the project, no undo step (docs/adr/0049).\n\nRefusals (`CommandError.code`), checked in this order: `nothing_to_set`\n(no key), `empty_name`, `invalid_project_type`, `invalid_decimals`\n(`lengthDecimals`, then `areaDecimals`), `invalid_scale`, `unknown_srid`\n(`srid`, then `secondSrid`: not 0 and not in the registry), `invalid_arch`\n(two levels of one id or name, a level's elevation or height, an `activeLevel` the levels lack, an active level or\nview without levels), `invalid_heights`, `invalid_epoch`, `invalid_refraction`, `invalid_tool_layers` (a tool twice,\na layer the drawing has not or a group), `invalid_pens` (`pens_problem`); then\n`invalid_revision`, `revision_conflict` (status `conflict`);\n`project_type_locked` (an existing project type changed),\n`cad_work_needs_cad` (a work for a project that is not a CAD project), `cad_work_locked` (an existing work\nchanged),\n`second_needs_system` (a second system for a project without one),\n`second_is_own` (the second system the project's own), `unit_needs_local`\n(a unit other than metres for a project with a system),\n`style_needs_imperial` (a feet-and-inches style for a metric unit),\n`level_in_use` (a level taken away that a wall, room, room separator, column, grid, stair or ramp names, or a\nsheet's map shows: said by its name with how many of each, the objects' `uids` given; docs/adr/0720 §3),\n`heights_need_system` (ellipsoidal heights or an epoch for a project without a system).",
+        "description": "Input of `cad.settings.set` v1: the keys given change, the others stay.\nUnknown keys are refused by the schema (a user's or a device's setting,\na theme, a key of another command): they are not the project's.\n\n- `name`: the drawing's name, trimmed;\n- `projectType`: `cad` or `gis` (`plan3d` and `disaster` cannot be chosen\n  yet); a project without a type chooses once; an existing type cannot change (ADR 0622);\n- `cadWork`: what a CAD project is drawn for (docs/adr/0801), `architecture`, `map` or `detail`: its KentOS\n  program and its ribbon. Only a CAD project has one (with `projectType: cad` a project without a type takes\n  both); a CAD project without a work chooses once, an existing work cannot change;\n- `srid`: the project's coordinate system, an EPSG code of the registry,\n  or 0 for a local project without one; it is assigned, the coordinates\n  stay as they are (CLAUDE.md §5). It takes the place of a defined system\n  (docs/adr/0168 §1); a system makes the drawing unit metres;\n- `secondSrid`: the second system (docs/adr/0167 §1), an EPSG code of the\n  registry other than the project's own, or 0 for none; it takes the\n  place of a defined second system;\n- `drawingUnit`: a local project's unit (docs/adr/0165 §2), mm, cm, m,\n  in or ft (docs/adr/0262 §1);\n- `lengthStyle`: `decimal`, or in an inch or foot drawing\n  `architectural`, `engineering`, `fractional` (docs/adr/0262 §2); a\n  metric unit takes the style back to decimal;\n- `lengthDecimals`, `areaDecimals`: 0 to 4;\n- `areaUnit`, `angleUnit`;\n- `plotScale`: a whole denominator from 1 to 1 000 000; the texts,\n  leaders, dimensions and tables at the old general height take the new\n  one, the scale and they in one undo step “Çizim ölçeği” (one undo gives\n  both back; docs/adr/0205 §3); none following, the scale is a setting;\n- `drawingFont`: the drawing's typeface;\n- `arch`: the project's levels and the detail its walls are drawn at\n  (docs/adr/0339 §3), whole: the given settings take the place of the\n  old ones, an empty object takes them away; with them `activeLevel` (a level's id, null for Katsız) and\n  `levelView` (`active`, `below`; `all` is no setting), the level and view the drawing opens with\n  (docs/adr/0720 §1); `cutHeight` (metres above each level's floor, 0.3–3; absent 1.10) the height its plans\n  are cut at (docs/adr/8012); `lineGroups` (`byScale`: TS 88-23's line group of the plan's scale; `own` or\n  absent: every object its own pen) how its lines are weighted (docs/adr/8013); `planNotes` the parcel's plan notes\n  the regulation's rules read over the municipality's and the national one (docs/adr/8084: `key`\n  `groundStoreyHeight` or `storeyHeight`, `value` metres over 0 and at most 20; docs/adr/8098: `buildingHeight`\n  metres over 0 and at most 1000, `storeys` a whole number from 1 to 200; docs/adr/8158: `plinthMost`,\n  `plinthLeast` the subasman's metres over ±0.00, −10 to 10, the least not above the most; docs/adr/8160:\n  `ridgeMost` metres over 0 and at most 20, `roofSlopeMost` per cent over 0 and at most 200, `eavesMost` metres 0 to\n  5; docs/adr/8162: `projectionMost` metres 0 to 5, `basementsMost` a whole number 0 to 20; `source` where the note\n  stands, one note a key); `zone` the parcel's area's use in the plan the storey heights are read by (docs/adr/8085:\n  `residential`, `residentialShops`, `mixed`, `commercial`, `other`); `structure` the building's structural system\n  (docs/adr/8094: `system` `reinforcedConcrete`, `steel`, `masonry`, `cutStoneMasonry`, `timber`, `composite`;\n  `traditional` only with `cutStoneMasonry`);\n- `heights`: what the drawing's elevations are (docs/adr/0519 §1), whole: `ellipsoidal`, or `orthometric` with\n  the vertical system (`verticalSrid`, one KentOS knows) and the geoid model (`geoid`: name, SHA-256 of its\n  file); `{\"kind\": \"unknown\"}` takes them away. Assigned: no elevation changes;\n- `coordinateEpoch`: the coordinates' epoch, a decimal year from 1900 to 2100; 0 takes it away.\n- `refraction`: the refraction coefficient k of trigonometric heights, within [−1, 1] (docs/adr/4900).\n- `toolLayers`: the layer each annotation tool (dimension, text, hatch) draws on, whole; an empty list takes them\n  away and the tools draw on the active layer (usage review UR-003).\n- `pens`: the project's named pens (Kalem kalınlıkları, docs/adr/9369), whole, at most 64: a name (unique whatever\n  the case, 1 to 64 characters, no white space around) and a weight on paper (0 to 100 mm, no other pen's); an\n  empty list takes them away. A pen kept by its name with another weight takes the drawing with it: the objects\n  holding its old weight as their own and the layers drawn at it take the new one, in one undo step “Kalem\n  kalınlıkları” (the weights before the change decide, so two pens may swap); an object on a locked layer keeps\n  its weight and is counted.\n- `workingElevation`: the project's working elevation (Çalışma kotu, docs/adr/9407 §4), in the drawing's unit, any\n  finite number: the Z a vertex without one takes when a command joins it with vertices that have one and is told\n  to (`mixedDimensions: work`). 0 is the default and takes it away. No object changes.\n- `standardDocs`: the entire ordered list of versioned drawing-standard\n  documents retained by the project; an empty list removes all bindings.\n  An ordered, byte-identical subset may remove unsupported existing\n  documents for recovery; new or changed documents are validated.\n  This changes the association only and does not apply the standards.\n\nSettings are an edit of the project, no undo step (docs/adr/0049).\n\nRefusals (`CommandError.code`), checked in this order: `nothing_to_set`\n(no key), `empty_name`, `invalid_project_type`, `invalid_decimals`\n(`lengthDecimals`, then `areaDecimals`), `invalid_scale`, `unknown_srid`\n(`srid`, then `secondSrid`: not 0 and not in the registry), `invalid_arch`\n(two levels of one id or name, a level's elevation or height, an `activeLevel` the levels lack, an active level or\nview without levels), `invalid_heights`, `invalid_epoch`, `invalid_refraction`, `invalid_tool_layers` (a tool twice,\na layer the drawing has not or a group), `invalid_pens` (`pens_problem`), `not_finite` (`workingElevation`); then\n`invalid_revision`, `revision_conflict` (status `conflict`);\n`project_type_locked` (an existing project type changed),\n`cad_work_needs_cad` (a work for a project that is not a CAD project), `cad_work_locked` (an existing work\nchanged),\n`second_needs_system` (a second system for a project without one),\n`second_is_own` (the second system the project's own), `unit_needs_local`\n(a unit other than metres for a project with a system),\n`style_needs_imperial` (a feet-and-inches style for a metric unit),\n`level_in_use` (a level taken away that a wall, room, room separator, column, grid, stair or ramp names, or a\nsheet's map shows: said by its name with how many of each, the objects' `uids` given; docs/adr/0720 §3),\n`heights_need_system` (ellipsoidal heights or an epoch for a project without a system).",
         "properties": {
           "angleUnit": {
             "anyOf": [
@@ -89064,6 +89119,15 @@
               "array",
               "null"
             ]
+          },
+          "workingElevation": {
+            "description": "The project's working elevation (docs/adr/9407 §4), in the drawing's unit; 0 takes it away.",
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ],
+            "x-unit": "elevation"
           }
         },
         "title": "SettingsSet",
@@ -103302,7 +103366,7 @@
       "input": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
-        "description": "`cad.shapes.edit`'s input.\n\nRefusals, in this order: `not_finite`, `invalid_uid`, `entity_not_found`, then the edit's own (`wrong_kind`,\n`no_crossing`, `invalid_distance`, `nothing_to_do` …), then `cad.entities.edit`'s (`layer_locked` …).",
+        "description": "`cad.shapes.edit`'s input.\n\nRefusals, in this order: `not_finite`, `invalid_uid`, `entity_not_found`, then the edit's own (`wrong_kind`,\n`no_crossing`, `invalid_distance`, `nothing_to_do` …), then `cad.entities.edit`'s (`layer_locked` …,\n`mixed_dimensions`: status `needs_input`, at `mixedDimensions`).",
         "properties": {
           "expectedRevision": {
             "pattern": "^(0|[1-9][0-9]*)$",
@@ -103310,6 +103374,17 @@
               "string",
               "null"
             ]
+          },
+          "mixedDimensions": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/MixedDimensions"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Points drawn without Zs into a path with them (Biçim değiştir, Sürdür; docs/adr/9407 §4): they take the\nproject's working elevation (`work`), or the path is written without Zs (`drop`). Absent: refused\n(`mixed_dimensions`), nothing written."
           },
           "work": {
             "$ref": "#/$defs/ShapeWork"
@@ -103481,12 +103556,14 @@
           "shared_boundary_locked",
           "invalid_constraint",
           "constraint_governed",
+          "mixed_dimensions",
           "invalid_revision",
           "revision_conflict"
         ],
         "warnings": [
           "neighbour_locked",
-          "neighbour_invalid"
+          "neighbour_invalid",
+          "elevation_lost"
         ]
       },
       "examples": [
@@ -104423,7 +104500,7 @@
       "input": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
-        "description": "`cad.roads.edit`'s input.\n\nRefusals, in this order: `not_finite`, `invalid_uid`, `entity_not_found`, then the work's own (`too_few_points`,\n`invalid_distance`, `invalid_radius`, `not_an_area`, `not_a_path`, `multi_part`, `degenerate_shape`,\n`invalid_input` …), then `cad.entities.create`'s and `cad.entities.edit`'s (`layer_locked` …).",
+        "description": "`cad.roads.edit`'s input.\n\nRefusals, in this order: `not_finite`, `invalid_uid`, `entity_not_found`, then the work's own (`too_few_points`,\n`invalid_distance`, `invalid_radius`, `not_an_area`, `not_a_path`, `multi_part`, `degenerate_shape`,\n`invalid_input` …), then `cad.entities.create`'s and `cad.entities.edit`'s (`layer_locked` …, `mixed_dimensions`:\nstatus `needs_input`, at `mixedDimensions`).",
         "properties": {
           "color": {
             "type": [
@@ -104444,6 +104521,17 @@
               "string",
               "null"
             ]
+          },
+          "mixedDimensions": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/MixedDimensions"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Refüj kapat's lines, one with Zs and one without (docs/adr/9407 §4): the median's vertices without one take the\nproject's working elevation (`work`), or the median is written without Zs (`drop`). Absent: refused\n(`mixed_dimensions`), nothing written."
           },
           "work": {
             "$ref": "#/$defs/RoadWork"
@@ -104560,6 +104648,7 @@
           "not_a_path",
           "multi_part",
           "degenerate_shape",
+          "mixed_dimensions",
           "layer_not_found",
           "not_a_layer",
           "layer_locked",
@@ -104569,7 +104658,8 @@
           "attribute_required"
         ],
         "warnings": [
-          "layer_hidden"
+          "layer_hidden",
+          "elevation_lost"
         ]
       },
       "examples": [
@@ -104634,7 +104724,7 @@
       "input": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
-        "description": "`cad.objects.derive`'s input: the work, the layer and the look of what it writes.\n\nRefusals, in this order: `not_finite`, `invalid_uid`, `entity_not_found`, then the work's own (`not_a_path`,\n`invalid_distance`, `no_route`, `not_joined`, `nothing_derived` …), then `cad.entities.create`'s.",
+        "description": "`cad.objects.derive`'s input: the work, the layer and the look of what it writes.\n\nRefusals, in this order: `not_finite`, `invalid_uid`, `entity_not_found`, then the work's own (`not_a_path`,\n`invalid_distance`, `no_route`, `not_joined`, `nothing_derived` …), `mixed_dimensions` (status `needs_input`, at\n`mixedDimensions`), then `cad.entities.create`'s.",
         "properties": {
           "color": {
             "type": [
@@ -104661,6 +104751,17 @@
               "null"
             ],
             "x-unit": "paper-mm"
+          },
+          "mixedDimensions": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/MixedDimensions"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Toplu alan's regions bounded by lines with Zs and lines without (docs/adr/9407 §4): their vertices without one\ntake the project's working elevation (`work`), or the region is written without Zs (`drop`). Absent: refused\n(`mixed_dimensions`), nothing written."
           },
           "work": {
             "$ref": "#/$defs/DeriveWork"
@@ -104782,6 +104883,7 @@
           "not_open",
           "no_route",
           "invalid_line_weight",
+          "mixed_dimensions",
           "layer_not_found",
           "not_a_layer",
           "layer_locked",
@@ -104791,7 +104893,8 @@
           "attribute_required"
         ],
         "warnings": [
-          "layer_hidden"
+          "layer_hidden",
+          "elevation_lost"
         ]
       },
       "examples": [
@@ -105067,7 +105170,7 @@
       "input": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
-        "description": "`cad.areas.edit`'s input.\n\nRefusals, in this order: `not_finite`, `entity_not_found`, `too_few_objects` (fewer areas than the operation needs),\n`not_an_area` (an object that encloses no area where one must), `no_overlap` (nothing in common, nothing cut),\n`degenerate_shape` (a cut line or a ring of too few points), `no_hole` (no hole at the point), `invalid_hole` (the\nring not inside the area), then `cad.entities.edit`'s (`layer_locked` …).",
+        "description": "`cad.areas.edit`'s input.\n\nRefusals, in this order: `not_finite`, `entity_not_found`, `too_few_objects` (fewer areas than the operation needs),\n`not_an_area` (an object that encloses no area where one must), `no_overlap` (nothing in common, nothing cut),\n`degenerate_shape` (a cut line or a ring of too few points), `no_hole` (no hole at the point), `invalid_hole` (the\nring not inside the area), then `cad.entities.edit`'s (`layer_locked` …, `mixed_dimensions`: status `needs_input`,\nat `mixedDimensions`).",
         "properties": {
           "expectedRevision": {
             "pattern": "^(0|[1-9][0-9]*)$",
@@ -105075,6 +105178,17 @@
               "string",
               "null"
             ]
+          },
+          "mixedDimensions": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/MixedDimensions"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Areas with Zs joined with areas without (docs/adr/9407 §4): the result's vertices without one take the\nproject's working elevation (`work`), or the result is written without Zs (`drop`). Absent: refused\n(`mixed_dimensions`), nothing written."
           },
           "work": {
             "$ref": "#/$defs/AreaWork"
@@ -105229,8 +105343,12 @@
           "mixed_kinds",
           "not_multi_part",
           "layer_locked",
+          "mixed_dimensions",
           "invalid_revision",
           "revision_conflict"
+        ],
+        "warnings": [
+          "elevation_lost"
         ]
       },
       "examples": [
@@ -116736,7 +116854,13 @@
       "code": "elevation_lost",
       "kind": "warning",
       "retryable": false,
-      "meaning": "Düzenleme bazı köşelerin kotunu yazdığına taşıyamadı."
+      "meaning": "Bazı nesneler Z'siz yazıldı: düzenleme köşelerin Z'sini yazdığına taşıyamadı ya da Z'li ve Z'siz köşeleri birleşen nesne Z'siz istendi."
+    },
+    {
+      "code": "mixed_dimensions",
+      "kind": "needsInput",
+      "retryable": false,
+      "meaning": "Z'li ve Z'siz köşeler bir nesnede birleşiyor: Z'siz köşelere çalışma kotu verilsin mi (work), nesne Z'siz mi yazılsın (drop)? mixedDimensions ile seçin."
     },
     {
       "code": "invalid_elevations",
@@ -178074,6 +178198,21 @@
         }
       ]
     },
+    "MixedDimensions": {
+      "description": "What a command does with an object it would write of vertices with Zs and vertices without (docs/adr/9407 §4,\ndecision 12): an object is XY or XYZ. Such an object comes of joining XY objects with XYZ ones (Birleştir, the\narea operations, Parçaları birleştir, Toplu alan, Refüj kapat) or of points drawn into an XYZ path (Sürdür, Biçim\ndeğiştir, a grip let go off its edge). An object made of one that already mixed them (old data's missing Zs,\ndocs/adr/9407 §6: the object it comes from, or one the edit takes away into it) is not asked about, nor a block's\nexploded pieces (its definition's objects as they are).",
+      "oneOf": [
+        {
+          "const": "work",
+          "description": "Every vertex without a Z takes the project's working elevation (`workingElevation`; absent: 0).",
+          "type": "string"
+        },
+        {
+          "const": "drop",
+          "description": "The object is written without Zs (XY), with an `elevation_lost` warning counting it.",
+          "type": "string"
+        }
+      ]
+    },
     "ModelUnderlay": {
       "additionalProperties": false,
       "description": "One underlay model.",
@@ -204880,6 +205019,15 @@
             "$ref": "#/$defs/WallStyleDef"
           },
           "type": "array"
+        },
+        "workingElevation": {
+          "description": "The project's working elevation (Çalışma kotu, docs/adr/9407 §4): the Z a vertex without one takes when a\ncommand joins it with vertices that have one and is told to (`mixedDimensions: work`); absent: 0. In the\ndrawing's unit (the `.kcad` extension `kentos.working-elevation`).",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ],
+          "x-unit": "elevation"
         },
         "workspace": {
           "anyOf": [

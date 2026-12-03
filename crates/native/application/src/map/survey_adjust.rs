@@ -551,6 +551,7 @@ fn writes(doc: &Document, input: &SurveyAdjust, a: &Adjusted) -> Result<Writes, 
             EditOperation::NetworkAdjust
         },
         changes,
+        mixed_dimensions: None,
         expected_revision: None,
     });
     Ok(Writes { edit, create })

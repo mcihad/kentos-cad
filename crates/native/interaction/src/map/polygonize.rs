@@ -382,6 +382,7 @@ impl Polygonize {
             },
             color: cx.draft.color_text(),
             line_weight: cx.draft.line_weight,
+            mixed_dimensions: None,
             expected_revision: None,
         };
         let result = kentos_native_application::objects_derive::execute(

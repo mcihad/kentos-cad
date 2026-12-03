@@ -275,6 +275,7 @@ impl App {
         self.snap_once = None;
         self.hover_card = None;
         self.bonds_refused = None;
+        self.mixed.asked = None;
         self.panning = false;
         self.pan_recorded = false;
         self.scale_field = None;

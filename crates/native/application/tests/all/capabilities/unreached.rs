@@ -1714,6 +1714,16 @@ pub(super) const UNREACHED: &[(&str, &str, &str)] = &[
         "constraint_governed",
         "ilişkili dizinin öğesi olan alana Bu uzaklığı koru bağ koymaz (ADR 2580, 0338 §2); ilişkili dizi kuran durum Paralel kaydır dosyasında yok, aynı ret cad.constraints.edit'in durumlarında sınanır",
     ),
+    (
+        "cad.topology.repair",
+        "mixed_dimensions",
+        "Karışım, Z'li alanla Z'siz alanın çakışmasını onaran ya da Z'li çok halkalı alanın tek halkasını düzlemde yeniden yazan adımda çıkar (geometri çekirdeğinin topology_rules::fixes'i); topology_rules_cases.py başvurusunun bulguları Z'siz alanlarla kuruludur, Z'li bir kurulumu ve anahtarı yok. Yazım cad.entities.edit'in aynı denetiminden geçer ve girdinin mixedDimensions'ını ona verir; soru, work ve drop o komutun ve cad.topology.clean'in durumlarında sınanır (ADR 9407 karar 12).",
+    ),
+    (
+        "cad.topology.repair",
+        "elevation_lost",
+        "Z'li nesneye uygulanan düzeltme ortak durumlarda yok (kurulumun alanları Z'sizdir); düzeltmenin düzlemde yazdığı halkanın kaybı da drop'un uyarısı da cad.entities.edit'in aynı yazımından gelir ve onun durumlarında sınanır (ADR 9407 karar 11 ve 12).",
+    ),
 ];
 
 pub(super) fn why_unreached(command: &str, code: &str) -> Option<&'static str> {

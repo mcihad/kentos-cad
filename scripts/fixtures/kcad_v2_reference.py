@@ -387,6 +387,9 @@ def settings(s):
                 "toolLayers": (opaque, False),
                 # The extension `kentos.pens` (ADR 9369): the project's named pens, as their JSON; the header names it.
                 "pens": (opaque, False),
+                # The extension `kentos.working-elevation` (ADR 9407 §4): the project's working elevation; the header
+                # names it.
+                "workingElevation": (finite, False),
                 # Schema 101 (docs/adr/0598 §1): what the split and merged objects came from, as their JSON.
                 "lineage": (opaque, False),
                 # Schema 72 (docs/adr/0430): the project's value lists, as their JSON.
@@ -6767,6 +6770,16 @@ def build():
         broken_penned = copy.deepcopy(penned)
         change(broken_penned["settings"]["pens"])
         out[f"broken/pens-{name}.kcad"] = container(document(broken_penned), extensions=("kentos.pens",))
+    # The extension `kentos.working-elevation` (ADR 9407 §4): the project's working elevation, the header naming
+    # `kentos.working-elevation`; without the name `workingElevation` is an unknown field.
+    working = copy.deepcopy(minimal)
+    working["name"] = "Çalışma kotu"
+    working["settings"]["workingElevation"] = 1203.75
+    out["working-elevation.json"] = json_text(working).encode("utf-8")
+    working_data = document(working)
+    assert working_data.count(b"\x70workingElevation") == 1
+    out["working-elevation.kcad"] = container(working_data, extensions=("kentos.working-elevation",))
+    out["broken/working-elevation-without-extension.kcad"] = container(working_data)
     # The extension `kentos.symbol-places` (ADR 9377): points placed with their own symbol size and turn, one in a block
     # definition too, the header naming `kentos.symbol-places`; without the name `symbolPlace` is an unknown field, and
     # one on a line, one on a point without a symbol, a size of 0, an unknown unit and an angle of 0 written are refused.
@@ -8612,7 +8625,8 @@ def bits(v):
 def extensions_of(content):
     """The required extensions a drawing's header names (spec §3.6.1): `kentos.pens` when it names a pen (ADR 9369),
     `kentos.symbol-places` when a point has its own symbol size (ADR 9377), `kentos.symbol-of` when a drawing's point
-    reads another object (ADR 9378), `kentos.hatch-backgrounds` when a hatch has a background (ADR 9382)."""
+    reads another object (ADR 9378), `kentos.hatch-backgrounds` when a hatch has a background (ADR 9382),
+    `kentos.working-elevation` when the project names its working elevation (ADR 9407 §4)."""
     objects = list(content["entities"]) + [e for b in content.get("blocks", []) for e in b.get("entities", [])]
     return ((("kentos.pens",) if content["settings"].get("pens") else ())
             + (("kentos.symbol-places",) if any("symbolPlace" in e for e in objects) else ())
@@ -8623,7 +8637,8 @@ def extensions_of(content):
             + (("kentos.hatch-pattern-categories",)
                if any("category" in d for d in content["settings"].get("hatchPatterns", [])) else ())
             + (("kentos.annotative-inserts",) if any(e["kind"] == "insert" and "annotative" in e for e in objects)
-               else ()))
+               else ())
+            + (("kentos.working-elevation",) if "workingElevation" in content["settings"] else ()))
 
 
 def normalized(content):

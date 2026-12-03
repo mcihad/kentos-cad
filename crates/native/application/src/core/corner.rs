@@ -1260,6 +1260,7 @@ fn check(doc: &Document, r: &Request<'_>) -> Result<Checked, Stop> {
         edit: EntitiesEdit {
             operation,
             changes,
+            mixed_dimensions: None,
             expected_revision: None,
         },
         done: done_n,

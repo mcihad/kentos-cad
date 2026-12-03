@@ -16,7 +16,8 @@ is written here by hand (a cross of two streets, a T), then rounded by the refer
   rounded with the kerb radius for Taşıt yolu and the block radius otherwise; the first area of a kind takes the
   joined one, the others go; one step “Kavşak temizle”.
 - Refüj kapat: the first line becomes the median's area, the second goes; one step “Refüj kapat”. Each vertex of
-  the area is a kerb's, with its Z (docs/adr/9407 §3).
+  the area is a kerb's, with its Z (docs/adr/9407 §3); a kerb with Zs and one without ask (§4, `mixed_dimensions`),
+  `work` gives the one without the working elevation.
 """
 import json
 import sys
@@ -116,17 +117,18 @@ def out(changed=(), created=(), removed=(), count=0, skipped=0):
             "count": count, "skipped": skipped, "revision": "$current"}
 
 
-def done(name, work, output, undo, ids, shapes=None, fields=None, layer=None):
+def done(name, work, output, undo, ids, shapes=None, fields=None, layer=None, extra=None, warnings=()):
     inp = {"work": work}
     if layer:
         inp["layerId"] = layer
+    inp.update(extra or {})
     expect = {"ids": ids, "canUndo": True, "dirty": True}
     if shapes:
         expect["shapes"] = shapes
     if fields:
         expect["fields"] = fields
     step = {"op": "execute", "input": inp, "within": WITHIN,
-            "result": {"status": "completed", "output": output, "warnings": []}, "expect": expect}
+            "result": {"status": "completed", "output": output, "warnings": list(warnings)}, "expect": expect}
     back = {"op": "undo", "returns": undo, "expect": {"ids": IDS, "canUndo": False, "canRedo": True}}
     gone = sorted({int(u[len("$uid:gone"):]) for u in output["removed"]})
     captures = [{"op": "captureUid", "id": i, "as": f"gone{i}"} for i in gone]
@@ -312,10 +314,41 @@ def median_z_case(name, a, b):
                 fields={str(a): {"kind": "polygon", "zs": [num(z_of[p]) for p in pts]}})
 
 
+def median_mixed_cases(a, b):
+    """A kerb with Zs and one without (docs/adr/9407 §4): the median would have vertices with Zs and vertices without,
+    the command asks (the first kerb's id, nothing written); `work` gives the second's the working elevation (0, the
+    setup gives none); `drop` writes the median without Zs and says so."""
+    work = {"kind": "median", "first": U(a), "second": U(b), "round": False}
+    message = ("1 nesnede Z'li ve Z'siz köşeler birleşiyor; sonuç sessizce seçilmez. Z'siz köşelere projenin çalışma "
+               "kotunu (0) vermek için mixedDimensions: \"work\", nesneyi Z'siz yazmak için \"drop\" verin.")
+    asked = {"name": "Refüj kapat: Z'li kenarla Z'siz kenar sorulur, hiçbir şey yazılmaz", "steps": [
+        {"op": "execute", "input": {"work": work},
+         "result": {"status": "needs_input", "error": {"code": "mixed_dimensions", "message": message,
+                                                        "path": "mixedDimensions", "uids": [U(a)]}},
+         "expect": UNCHANGED}]}
+    z_of = {(p["x"], p["y"]): z for p, z in zip(BY[a]["pts"], BY[a]["zs"])}
+    pts_a = [(p["x"], p["y"]) for p in BY[a]["pts"]]
+    pts_b = [(p["x"], p["y"]) for p in BY[b]["pts"]]
+    pts, _ = road_ref.close_median(pts_a, None, pts_b, None, False)
+    worked = done("Refüj kapat (work): Z'siz kenarın köşeleri çalışma kotunu alır", work,
+                  out(changed=[a], removed=[b], count=1), "Refüj kapat", [i for i in IDS if i != b],
+                  shapes={str(a): summary([pts])},
+                  fields={str(a): {"kind": "polygon", "zs": [num(z_of.get(p, 0)) for p in pts]}},
+                  extra={"mixedDimensions": "work"})
+    lost = {"code": "elevation_lost", "path": "mixedDimensions",
+            "message": "1 nesne Z'siz yazıldı: Z'li ve Z'siz köşeleri birleşiyordu (mixedDimensions: drop)."}
+    dropped = done("Refüj kapat (drop): alan Z'siz yazılır ve söylenir", work,
+                   out(changed=[a], removed=[b], count=1), "Refüj kapat", [i for i in IDS if i != b],
+                   shapes={str(a): summary([pts])}, fields={str(a): {"kind": "polygon", "zs": None}},
+                   extra={"mixedDimensions": "drop"}, warnings=[lost])
+    return [asked, worked, dropped]
+
+
 def median_cases():
     return [
         median_case("Refüj kapat: ters yönlü kenar çevrilir, uçlar yarım daire", 9, 10),
         median_z_case("Refüj kapat: kenarların köşeleri kotlarıyla alanın köşeleri olur", 16, 17),
+        *median_mixed_cases(16, 10),
         median_case("Refüj kapat: düz uçlar", 9, 10, rnd=False),
         median_case("Refüj kapat: kırık kenarlar", 11, 12),
         refused("Refüj kapat: alan kenar olamaz", {"kind": "median", "first": U(1), "second": U(10)}, "not_a_path",

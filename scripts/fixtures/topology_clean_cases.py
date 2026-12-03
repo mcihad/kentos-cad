@@ -10,6 +10,10 @@ this script adds the report by hand: each move's distance (hypot of from − to)
 kept bit for bit, its moves, their farthest and total, its area (shoelace; the areas here are straight) or length
 (a straight edge its chord, an arc edge r·θ with θ = 4·atan|b|, r = chord / (2·sin(θ/2))) before and after, the change
 of the areas' sum, and the moves past the quality profile's acceptance threshold.
+
+A vertex snapped to one with a Z takes it (docs/adr/0148): an object without Zs would then have vertices with Zs and
+vertices without, and the write asks (docs/adr/9407 §4, `mixed_dimensions`, nothing written) unless the input chooses:
+`work` gives its other vertices the working elevation (0 here), `drop` writes it without Zs and says how many.
 """
 
 import copy
@@ -140,7 +144,9 @@ def same_path(a, b):
     return norm(a) == norm(b)
 
 
-def report(profile=None, uids=None, tolerance=0.05, works=None, ents=None):
+def cleaned(uids=None, tolerance=0.05, works=None, ents=None):
+    """The clean-up of the objects that take part: them as it takes them, their entities, its result, how many of the
+    ones given were skipped, and the ids it corrects."""
     ents = ents if ents is not None else ENTS
     works = dict({"ends": True, "vertices": False, "extend": True, "trim": True}, **(works or {}))
     is_open = lambda e: e["kind"] in CORRECTED and LAYERS[e["layerId"]] == (False, True)  # noqa: E731
@@ -164,6 +170,28 @@ def report(profile=None, uids=None, tolerance=0.05, works=None, ents=None):
             objects.append(o)
             taken.append(e)
     r = clean(copy.deepcopy(objects), tolerance, works)
+    return objects, taken, r, skipped, targets
+
+
+def mixed(zs):
+    return any(z is None for z in zs) and any(z is not None for z in zs)
+
+
+def mixing(**kw):
+    """The objects the clean-up would leave with vertices with Zs and vertices without, which had not mixed them
+    (docs/adr/9407 §4), by id: their Zs after."""
+    objects, taken, r, _, _ = cleaned(**kw)
+    out = {}
+    for ch in r["changed"]:
+        before = [z for q in objects[ch["object"]]["paths"] for z in q["zs"]]
+        after = [z for q in ch["paths"] for z in q["zs"]]
+        if mixed(after) and not mixed(before):
+            out[taken[ch["object"]]["id"]] = after
+    return out
+
+
+def report(profile=None, uids=None, tolerance=0.05, works=None, ents=None):
+    objects, taken, r, skipped, targets = cleaned(uids, tolerance, works, ents)
     moves = [{"uid": uid(taken[c["object"]]["id"]), "kind": c["kind"], "from": c["from"], "to": c["to"],
               "distance": math.hypot(c["from"]["x"] - c["to"]["x"], c["from"]["y"] - c["to"]["y"])}
              for c in r["changes"]]
@@ -225,9 +253,12 @@ def beyond_text(out, profile):
             "Hiçbir şey yazılmadı: toleransı kabul eşiğine indirin ya da o köşeleri ölçüyle düzeltin.")
 
 
-def refused(name, input_, code, message, path_, op="execute", profile=None, status="failed"):
-    case = {"name": name, "steps": [{"op": op, "input": input_, "result": {"status": status, "error": {
-        "code": code, "message": message, "path": path_}}, "expect": SAME}]}
+def refused(name, input_, code, message, path_, op="execute", profile=None, status="failed", uids=None):
+    error = {"code": code, "message": message, "path": path_}
+    if uids:
+        error["uids"] = uids
+    case = {"name": name, "steps": [{"op": op, "input": input_, "result": {"status": status, "error": error},
+                                     "expect": SAME}]}
     if profile:
         case["setup"] = setup(profile)
     return case
@@ -250,18 +281,36 @@ def cases():
     out.append(planned("plan: kabul eşiği 0,05 m, aşan yok", profile=PROFILE))
     out.append(planned("doğrulama: ilk değerlerle geçer", op="validate"))
     ex = report()
-    out.append({"name": "uygula: tek geri alma adımı; B'nin başı A'nın ucunda", "steps": [
-        {"op": "execute", "input": input_of(), "result": {"status": "completed", "output": ex, "warnings": []},
-         "within": 1e-9, "expect": {"revision": "changed", "canUndo": True, "fields": {"2": {"a": b_after}}}},
-        {"op": "undo", "returns": "Topolojik temizlik", "expect": {"fields": {"2": {"a": ENTS[1]["a"]}}}}]})
+    # B's start and E's end take the Zs of A's end and of the point (docs/adr/0148); their other ends have none.
+    asked = mixing()
+    assert sorted(asked) == [2, 8]
+    out.append(refused("uygula: Z'li uca kenetlenen Z'siz çizgiler sorulur, hiçbir şey yazılmaz", input_of(),
+                       "mixed_dimensions",
+                       f"{len(asked)} nesnede Z'li ve Z'siz köşeler birleşiyor; sonuç sessizce seçilmez. Z'siz köşelere "
+                       "projenin çalışma kotunu (0) vermek için mixedDimensions: \"work\", nesneyi Z'siz yazmak için "
+                       "\"drop\" verin.", "mixedDimensions", status="needs_input", uids=[uid(i) for i in sorted(asked)]))
+    worked = {str(i): dict(zip(("za", "zb"), (0.0 if z is None else z for z in zs))) for i, zs in asked.items()}
+    worked["2"]["a"] = b_after
+    out.append({"name": "uygula (work): tek geri alma adımı; B'nin başı A'nın ucunda ve kotunda, öbür uçlar çalışma "
+                        "kotunda", "steps": [
+        {"op": "execute", "input": dict(input_of(), mixedDimensions="work"),
+         "result": {"status": "completed", "output": ex, "warnings": []},
+         "within": 1e-9, "expect": {"revision": "changed", "canUndo": True, "fields": worked}},
+        {"op": "undo", "returns": "Topolojik temizlik", "expect": {"fields": {"2": {"a": ENTS[1]["a"], "za": None,
+                                                                                       "zb": None}}}}]})
     nothing = report(tolerance=0.001)
     out.append({"name": "uygula: düzeltilecek bir şey yoksa hiçbir şey yazılmaz", "steps": [
         {"op": "execute", "input": input_of(tolerance=0.001),
          "result": {"status": "completed", "output": nothing, "warnings": []}, "within": 1e-9, "expect": SAME}]})
     ok_profile = report(profile=PROFILE)
-    out.append({"name": "uygula: kabul eşiği 0,05 m, geçer", "setup": setup(PROFILE), "steps": [
-        {"op": "execute", "input": input_of(), "result": {"status": "completed", "output": ok_profile, "warnings": []},
-         "within": 1e-9, "expect": {"revision": "changed", "canUndo": True}}]})
+    dropped = {"code": "elevation_lost", "path": "mixedDimensions",
+               "message": f"{len(asked)} nesne Z'siz yazıldı: Z'li ve Z'siz köşeleri birleşiyordu (mixedDimensions: drop)."}
+    out.append({"name": "uygula (drop): kabul eşiği 0,05 m, geçer; kenetlenen çizgiler Z'siz yazılır, söylenir",
+                "setup": setup(PROFILE), "steps": [
+        {"op": "execute", "input": dict(input_of(), mixedDimensions="drop"),
+         "result": {"status": "completed", "output": ok_profile, "warnings": [dropped]},
+         "within": 1e-9, "expect": {"revision": "changed", "canUndo": True,
+                                    "fields": {str(i): {"za": None, "zb": None} for i in asked}}}]})
     out.append(refused("uygula: kabul eşiği 0,03 m, aşan taşınma bütün temizliği reddeder", input_of(),
                        "clean_beyond_acceptance", beyond_text(report(profile=strict), strict), "tolerance",
                        profile=strict))

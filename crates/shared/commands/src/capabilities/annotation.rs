@@ -182,6 +182,7 @@ pub(super) const ENTRIES: &[Entry] = &[
                 "nothing_to_join",
                 "join_failed",
             ],
+            MIXED,
             REVISION,
         ],
         warnings: &[
@@ -189,6 +190,7 @@ pub(super) const ENTRIES: &[Entry] = &[
             "chain_stopped",
             "not_joined",
             "data_conflict",
+            "elevation_lost",
         ],
         targets: || {
             vec![

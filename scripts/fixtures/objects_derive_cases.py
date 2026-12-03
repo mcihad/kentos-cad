@@ -14,12 +14,17 @@ Writes fixtures/commands/v1/cad.objects.derive.json, without KentOS code, from t
   objects that do not join are refused;
 - Toplu alan (docs/adr/0151): a region the line work closes is an area; its one label (a point's label, a text) its
   attribute; none or many leave it empty and are counted; a region an area already is is not written again.
+
+Toplu alan's cases of a region closed by lines with Zs and without (docs/adr/9407 §4) are mixed_dimensions_cases.py's,
+each on its drawing.
 """
 import json
 import sys
 from pathlib import Path
 
 sys.dont_write_bytecode = True
+import mixed_dimensions_cases as mixed  # noqa: E402  (a region of lines with Zs and without: docs/adr/9407 §4)
+
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "fixtures/commands/v1"
 POLYGON = json.loads((OUT / "cad.polygon.create.json").read_text(encoding="utf-8"))
@@ -253,7 +258,7 @@ def general_cases():
 
 
 def build():
-    cases = vertex_cases() + centerline_cases() + polygonize_cases() + general_cases()
+    cases = vertex_cases() + centerline_cases() + polygonize_cases() + general_cases() + mixed.derive_cases()
     return {"format": "kentos.command-cases", "version": 1, "command": "cad.objects.derive", "commandVersion": 1,
             "title": "Nesneden türet",
             "note": "Written by scripts/fixtures/objects_derive_cases.py from the derivations' rules (docs/adr/0622 §9, "

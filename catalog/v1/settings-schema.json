@@ -1841,6 +1841,21 @@
       "apply": "live"
     },
     {
+      "key": "project.workingElevation",
+      "type": "number",
+      "default": 0,
+      "scope": "project",
+      "hosts": [
+        "desktop"
+      ],
+      "version": 1,
+      "group": "project",
+      "title": "Çalışma kotu",
+      "description": "Z'li ve Z'siz köşeler bir nesnede birleşince, istenirse Z'siz köşelerin aldığı kot (çizimin biriminde).",
+      "sensitive": false,
+      "apply": "live"
+    },
+    {
       "key": "project.workspace",
       "type": "enum",
       "default": "gis",

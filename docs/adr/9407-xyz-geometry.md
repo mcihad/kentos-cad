@@ -15,7 +15,8 @@
   çekirdekten alır (GM-23, yedinci kısım). Parçaları birleştir'in kapalı yoldan gelen parçası Z'sini korur
   (GM-23, düzeltme). Düzenlemeden sonra Z yapıştırılmaz: Z'siz gelen geometri düzlemde yazılır, yalnız köşeleri
   taşıyan düzenleme köşenin Z'sini yerinde tutar; `carry_elevations` kalktı, ölçü (M) kendi kuralıyla taşınır (GM-23,
-  karar 11). Büyük düzenleme GM-20'nin tabanından yüz kat hızlıdır, alım ve eşyükselti aynıdır (GM-23, süre). Yön
+  karar 11). Büyük düzenleme GM-20'nin tabanından yüz kat hızlıdır, alım ve eşyükselti aynıdır (GM-23, süre).
+  Z'li ve Z'siz köşe bir nesnede birleşirken komut sorar, çalışma kotu proje ayarıdır (GM-24, karar 12). Yön
   sahibin kararıdır; ayrıntılar bu ADR'nin varsayılanlarıdır. Plan: [plan/geometri.md](../../plan/geometri.md) GM-20 … GM-34.
 - **Değiştirdiği:** [ADR 0142](0142-vertex-elevation.md):
   - §1'in “kotsuz köşe `null`” kuralı;
@@ -223,7 +224,7 @@ söylenir. Sözleşmedeki `zs` açıklaması bunu söyler; komut kataloğu ve Py
 
 ## Sonradan verilen kararlar
 
-Sahip soruları bana bıraktı (2 Aralık 2026): “Sen karar ver ve devam et bitene kadar da durma”. 1–3 o gün, 4–10
+Sahip soruları bana bıraktı (2 Aralık 2026): “Sen karar ver ve devam et bitene kadar da durma”. 1–3 o gün, 4–12
 uygulamada (3 Aralık 2026) verildi.
 
 1. **Koordinatın üçüncü ekseni “Z”dir.** Bu kural koordinatı gösteren ve alan her yerde geçerlidir: Koordinat oku,
@@ -276,6 +277,94 @@ uygulamada (3 Aralık 2026) verildi.
     - Z'yi düzenlemeye bırakan üreticiler onu kendisi yazar: Refüj kapat'ın halkası kenarların köşelerinin Z'siyle,
       Parçaları birleştir'in kapalı yoldan parçası köşelerinin Z'siyle.
     - Geometrinin Z'si yazılmış sayılır: kendisinin, bir deliğinin, bir parçasının ya da parçanın deliğinin.
+12. **Z'li ve Z'siz köşe bir nesnede birleşirken komut sorar** (GM-24, §4).
+    - **Kural.** Komutun yazacağı nesnede Z'li ve Z'siz köşe birlikteyse komut sessizce karar vermez. Sayılanlar:
+      noktanın ve parçalarının Z'si, çizginin iki ucu, yolun köşeleri, parçalarınınki ve deliklerininki. Öbür
+      türlerin Z'si GM-27'yle gelir.
+      - Girdinin `mixedDimensions`'ı seçer. `work` Z'siz köşelere projenin çalışma kotunu verir. `drop` nesneyi
+        Z'siz yazar; `elevation_lost` uyarısı (yolu `mixedDimensions`) kaç nesne olduğunu söyler.
+      - Seçim yoksa komut sorar ve hiçbir şey yazılmaz: `mixed_dimensions`, durum `needs_input`, yolu
+        `mixedDimensions`. Hata, karışan nesnelerin geldiği nesnelerin kimliklerini birer kez taşır (yeni bölgenin
+        kaynağı yoktur). İletisi nesne sayısını ve çalışma kotunu söyler.
+      - Doğrulama ve plan da aynı soruyu sorar. Karışmayan yazım seçimi kullanmaz.
+    - **Sorulmayan.**
+      - Zaten karışık nesneden yapılan nesne sorulmaz: düzenlenen nesne ya da düzenlemenin götürdüğü nesne (birleştirmenin
+        öbürleri) karışıksa. Bu §6'nın eski verisidir; çizim denetimi ve Kot ver onu onarır (GM-28). Seçim verilse de
+        ona dokunulmaz, soru yoktu.
+      - Blok patlatmanın parçaları sorulmaz: tanımın nesneleri olduğu gibidir. Yerleştirmenin Z'si GM-27'yle gelince
+        Z'li yerleştirmeyle Z'siz tanım nesnesinin karışımı orada yeniden karar ister.
+    - **Nerede.** Denetim tek yerdedir: `cad.entities.edit`'in yazımı (`edit/resolved.rs`, ortak kural
+      `mixed_dimensions.rs`). Birleştiren her komut oradan geçer ve girdisinin `mixedDimensions`'ını ona verir:
+      - `cad.entities.edit`: Kot ver, tutamaç, Kır, Parçaları birleştir;
+      - `cad.entities.join` (Birleştir), `cad.areas.edit` (alan işlemleri, Parçaları birleştir);
+      - `cad.shapes.edit` (Sürdür, Biçim değiştir), `cad.roads.edit` (Refüj kapat);
+      - `cad.topology.clean` (Topolojik temizlik) ve `cad.topology.repair` (Topoloji onarımı).
+
+      Toplu alan (`cad.objects.derive`) yeni bölgeyi yarattığı için aynı ortak kuralı kendi türetmesinde çağırır.
+    - **Topoloji.** Topolojik temizlikte kenetlenen köşe temsilcisinin Z'sini alır (ADR 0148). Z'siz nesnenin ucu Z'li
+      uca kenetlenirse nesne karışır ve uygula sorar. Plan sormaz: rapor bir şey yazmaz.
+    - **`cad.entities.create` değişmez.** Girdi çağıranın açık verisidir; eski veriyi okuyan alımlar (§6) onu kullanır.
+      Karışık nokta listesinin reddi GM-26'nın sözleşmesiyle gelir.
+    - **Çalışma kotu** bir proje ayarıdır: `workingElevation` (`cad.settings.set`; ayar şeması
+      `project.workingElevation`). Sonlu her sayı olur, öntanımı 0'dır ve yazılmaz; 0 vermek ayarı kaldırır, sonlu
+      olmayan `not_finite`'tir. Hiçbir nesne değişmez.
+      - `.kcad`'de `kentos.working-elevation` adlı zorunlu uzantıyla gelir (belirtim §3.6.1). Rust ve Python
+        okuyucuları onu okur; geçerli ve bozuk örnekleri `fixtures/kcad/v2`'dedir.
+    - **Arayüz.** Komut sorunca çizimin üstünde kart açılır (`shell/mixed_notice.rs`): “Çalışma kotunu ver (… m)”
+      (kot çizimin uzunluk biçimiyle, birimiyle), “Z'siz yaz”, Kapat. Kart, soruyu kim sorduysa (araç, panel, komut satırı) çizimin reddedilen çağrılarından
+      açılır. Düğme reddedilen çağrıyı aynı girdiyle ve seçimle kayıt üzerinden yeniden çalıştırır: tek geri alma
+      adımı. Sorudan sonra çizime yazılırsa ya da başka çizime geçilirse kart kalkar: soru çizimin o hâlineydi.
+      - Proje ayarları › Genel'in Kot grubunda “Çalışma kotu” satırı vardır (`settings/working_elevation.rs`), dört
+        modülde. Kaydet onu `cad.settings.set` ile yazar; ayar projenin düzenlemesidir, geri alma adımı değildir
+        (ADR 0248 §5). Öbür ayarların kaydı onu korur; Genel'in Varsayılana döndür'ü onu kaldırır.
+      - Alan çizimin birimindedir (yerel mm, cm, inç, ayak projesinde o; kot metre saklanır, ADR 0165 §2) ve öbür
+        birimler yazılabilir (`2 m + 5 cm`). Altı basamak tutar: yazılan kot, çizimin gösterim basamağına yuvarlanmaz
+        (ilk çekimde alan 1203.75'i 1203.8 gösteriyor, yazılanı da öyle yuvarlıyordu).
+    - **Kodlar.**
+
+      | Kod | Tür | Ne zaman |
+      |---|---|---|
+      | `mixed_dimensions` | `needs_input` | Z'li ve Z'siz köşe bir nesnede birleşecek, seçim yok; yolu `mixedDimensions` |
+      | `elevation_lost` | uyarı | `drop` ile Z'siz yazılan nesneler (yolu `mixedDimensions`); karar 11'in kaybı da bu koddur (yolu `changes`) |
+      | `not_finite` | ret | sonlu olmayan çalışma kotu (yolu `workingElevation`) |
+
+    - **Modüller ve kanallar.**
+
+      | | Var / yok | Gerekçe |
+      |---|---|---|
+      | CBS | var | çizim ve açıklama nesneleri aynı komutlarla düzenlenir; katman verisinin Z'si sürücüden gelir |
+      | Harita | var | kotlu parsel köşeleri, Z'li ölçme çizgileri; Topolojik temizlik ve onarım burada |
+      | Yol (CAD) | var | Z'li ve Z'siz kenarla Refüj kapat; kırık çizgilerin birleştirilmesi |
+      | Mimari | var | çizim nesneleri aynı komutlarla birleşir; yapı öğelerinin Z'si türetilir, karışmaz |
+      | MCP | var | aynı komutlar; `needs_input` yanıtı hatayla döner, çağıran `mixedDimensions`'la yeniden çağırır |
+      | Python | var | `NeedsInput` istisnası; türlerde `mixed_dimensions` alanı (katalogdan üretilir) |
+      | Eklenti | var | eklenti API'si aynı komutları aynı girdiyle çağırır |
+      | Yapay zekâ ajanı | var | araçları komutları sarar; soru kullanıcıya iletilir, seçim girdiye yazılır |
+
+      Kanallar hesap yazmaz: soruyu, seçimi ve sonucu aynı komut verir.
+    - **Ortak durumlar.** Bağımsız üreteçler, KentOS kodu olmadan:
+      - `scripts/fixtures/mixed_dimensions_cases.py`, 33 durum, kurulumun çalışma kotu 12,5. Düzenlemenin 24 durumu
+        kendi dosyasındadır (`cad.entities.edit.mixed.json`): Kot ver, tutamaç, Kır, Delik ekle, Parçaları birleştir
+        ve Patlat; soru, `work`, `drop`, eski verinin ve bloğun istisnası, karışmayan yazımda seçim; çalışma kotu
+        verilmemiş (0), sıfırın altında ve dosyayla yeniden açılmış.
+      - Birleştir'in, alan Parçaları birleştir'in ve Toplu alan'ın üçer durumu (soru, `work`, `drop`) o komutların
+        dosyalarına, kendi kurulumlarıyla girer (`reshape_command_cases.py`, `areas_edit_cases.py`,
+        `objects_derive_cases.py` onları ekler): her komut dosyası en az 20 durum taşır.
+      - Kuralla değişen eski durumlar aynı amaçla yeniden kuruldu:
+        - Kot ver'in tek ucu ve iki noktanın birleşmesi (`edit_command_cases.py`), ölçü izleme
+          (`dimension_follow_cases.py`), soy kaydı (`lineage_cases.py`);
+        - Sürdür'ün soru, `work` ve `drop`'u (`shape_edits_cases.py`), Refüj kapat'ın soru, `work` ve `drop`'u
+          (`roads_edit_cases.py`);
+        - Topolojik temizliğin soru, `work` ve `drop`'u (`topology_clean_cases.py`);
+        - bağlı tabloya kısmi kotun seçimle yazılması (`source_dims_cases.py`; kısmi kot artık yalnız eski veriden
+          gelir) ve ayarın dört durumu (`settings_set_command_cases.py`).
+      - Topoloji onarımının sorusu ve uyarısı bir ortak durumla kurulmadı. Karışım, Z'li alanla Z'siz alanın
+        çakışmasını onaran ya da Z'li çok halkalı alanın tek halkasını düzlemde yeniden yazan adımda çıkar; başvurunun
+        bulguları Z'siz alanlarla kuruludur. Yazımı aynı denetimden geçer; neden `capabilities/unreached.rs`'tedir.
+      - Masaüstü: kartın kuralları ve ayarın satırı (tıklanıp tuşlarla yazılan kot, metre ve mm çiziminde)
+        `mixed_notice_tests.rs`'te, dört modülün programı
+        `kentos-cad`'in `mixed_notice_tests.rs`'inde (soru, düğmelere tıklama, geri alma); resimler
+        `.run/gui-evidence/gm24/`.
 
 ## Doğrulama
 

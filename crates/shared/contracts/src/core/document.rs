@@ -395,6 +395,12 @@ pub struct ProjectSettings {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "year")))]
     pub coordinate_epoch: Option<f64>,
+    /// The project's working elevation (Çalışma kotu, docs/adr/9407 §4): the Z a vertex without one takes when a
+    /// command joins it with vertices that have one and is told to (`mixedDimensions: work`); absent: 0. In the
+    /// drawing's unit (the `.kcad` extension `kentos.working-elevation`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "elevation")))]
+    pub working_elevation: Option<f64>,
     /// A road project's own settings (plan/road.md Y2.2): its terrain surfaces' definitions; absent: none. Only a CAD
     /// project drawn for a road has them (`.kcad` schema 158); a map project's terrain surfaces are kept here too,
     /// nothing else of a road (`.kcad` schema 195, docs/adr/1520).
@@ -437,6 +443,11 @@ pub struct ProjectSettings {
 /// The refraction coefficient of trigonometric heights when a project names
 /// none (docs/adr/0169 §3; the owner's choice, 4 October 2026).
 pub const REFRACTION: f64 = 0.13;
+
+/// What is wrong with a working elevation (docs/adr/9407 §4), or none: any finite number is one.
+pub fn working_elevation_problem(z: f64) -> Option<&'static str> {
+    (!z.is_finite()).then_some("çalışma kotu sonlu bir sayı olmalı")
+}
 
 /// The project's survey constants and tolerances (docs/adr/0169 §3): the
 /// refraction coefficient k of trigonometric heights, and the greatest
@@ -758,6 +769,12 @@ impl ProjectSettings {
     /// How the data layers' edit sessions go together (docs/adr/9104 §2): the project's, else each layer alone.
     pub fn edit_grouping(&self) -> crate::EditGrouping {
         self.edit_grouping.unwrap_or_default()
+    }
+
+    /// The Z a vertex without one takes when a command is told to give it the working elevation (docs/adr/9407 §4):
+    /// the project's, else 0.
+    pub fn working_elevation(&self) -> f64 {
+        self.working_elevation.unwrap_or(0.0)
     }
 
     /// The refraction coefficient k of trigonometric heights: the project's,

@@ -12,6 +12,8 @@ from ._runtime import CommandNote, LocalCommand, Outcome, UNSET, Unset, _opt  # 
 from .protocol import Expected  # noqa: F401
 from .types import (  # noqa: F401
     EntitiesEditPlan,
+    MixedDimensions,
+    MixedDimensionsName,
     ShapeWork,
     ShapesEdit,
     ShapesEdited,
@@ -59,6 +61,7 @@ class _ShapesEdit(LocalCommand[ShapesEdit, ShapesEdited, EntitiesEditPlan]):
         *,
         work: ShapeWork,
         expected_revision: str | None | Unset = UNSET,
+        mixed_dimensions: MixedDimensions | MixedDimensionsName | None | Unset = UNSET,
         request_id: str | None = None,
         expected: Expected | None = None,
     ) -> ShapesEdited:
@@ -87,6 +90,9 @@ class _ShapesEdit(LocalCommand[ShapesEdit, ShapesEdited, EntitiesEditPlan]):
             doc: The drawing it works on.
             work:
             expected_revision:
+            mixed_dimensions: Points drawn without Zs into a path with them (Biçim değiştir, Sürdür; docs/adr/9407 §4): they take the
+                project's working elevation (`work`), or the path is written without Zs (`drop`). Absent: refused
+                (`mixed_dimensions`), nothing written.
             request_id: Names this write: sent again with the same call it is answered as
                 before and applied once (docs/adr/0253 §6).
             expected: What must still hold (:class:`Expected`: the revision, stamps, a plan's
@@ -102,6 +108,7 @@ class _ShapesEdit(LocalCommand[ShapesEdit, ShapesEdited, EntitiesEditPlan]):
         return self.execute_input(doc, ShapesEdit(
             work=work,
             expected_revision=expected_revision,
+            mixed_dimensions=mixed_dimensions,
         ), request_id=request_id, expected=expected)
 
     def plan(
@@ -111,6 +118,7 @@ class _ShapesEdit(LocalCommand[ShapesEdit, ShapesEdited, EntitiesEditPlan]):
         *,
         work: ShapeWork,
         expected_revision: str | None | Unset = UNSET,
+        mixed_dimensions: MixedDimensions | MixedDimensionsName | None | Unset = UNSET,
     ) -> EntitiesEditPlan:
         """What it would write, with nothing written; the plan's ``revision``, given as
         ``expected_revision``, writes exactly this plan or nothing.
@@ -118,6 +126,7 @@ class _ShapesEdit(LocalCommand[ShapesEdit, ShapesEdited, EntitiesEditPlan]):
         return self.plan_input(doc, ShapesEdit(
             work=work,
             expected_revision=expected_revision,
+            mixed_dimensions=mixed_dimensions,
         ))
 
     def validate(
@@ -127,6 +136,7 @@ class _ShapesEdit(LocalCommand[ShapesEdit, ShapesEdited, EntitiesEditPlan]):
         *,
         work: ShapeWork,
         expected_revision: str | None | Unset = UNSET,
+        mixed_dimensions: MixedDimensions | MixedDimensionsName | None | Unset = UNSET,
     ) -> list[CommandNote]:
         """Checks the input against the drawing, writing nothing; its warnings.
         A refusal raises as for the call.
@@ -134,6 +144,7 @@ class _ShapesEdit(LocalCommand[ShapesEdit, ShapesEdited, EntitiesEditPlan]):
         return self.validate_input(doc, ShapesEdit(
             work=work,
             expected_revision=expected_revision,
+            mixed_dimensions=mixed_dimensions,
         ))
 
     def answer(
@@ -143,6 +154,7 @@ class _ShapesEdit(LocalCommand[ShapesEdit, ShapesEdited, EntitiesEditPlan]):
         *,
         work: ShapeWork,
         expected_revision: str | None | Unset = UNSET,
+        mixed_dimensions: MixedDimensions | MixedDimensionsName | None | Unset = UNSET,
         op: str = "execute",
         request_id: str | None = None,
         expected: Expected | None = None,
@@ -155,6 +167,7 @@ class _ShapesEdit(LocalCommand[ShapesEdit, ShapesEdited, EntitiesEditPlan]):
         return self.answer_input(doc, ShapesEdit(
             work=work,
             expected_revision=expected_revision,
+            mixed_dimensions=mixed_dimensions,
         ), op=op, request_id=request_id, expected=expected)
 
 

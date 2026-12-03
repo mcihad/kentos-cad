@@ -32,6 +32,8 @@ use crate::exchange::words;
 pub(crate) mod pens;
 #[path = "settings/units.rs"]
 mod units;
+#[path = "settings/working_elevation.rs"]
+mod working_elevation;
 use units::units;
 
 /// The window's sections, as the web's navigation lists them.
@@ -277,6 +279,8 @@ pub enum Event {
     Variable(usize, super::variables::Edit),
     /// Kalem kalınlıkları' rows (docs/adr/9369).
     Pen(pens::Edit),
+    /// Çalışma kotu typed (docs/adr/9407 §4): the elevation a vertex without a Z takes when the answer says so.
+    WorkingElevation(f64),
     /// Değişken ekle: a new row, the keyboard to its name.
     AddVariable,
     /// Mimari: a level's row changed, Kat ekle, the walls' detail (docs/adr/0339 §3).
@@ -662,6 +666,7 @@ impl App {
             }
             // The draft takes the rows that hold (docs/adr/0214 §4).
             Event::Pen(edit) => pens::edit(&mut s.pens, edit),
+            Event::WorkingElevation(z) => working_elevation::typed(d, z),
             Event::Variable(i, edit) => {
                 super::variables::edit(&mut s.variables, i, edit);
                 d.variables = variable_form::read(&s.variables).variables;
@@ -1016,6 +1021,14 @@ impl App {
                 | kentos_commands::CommandResult::Cancelled => {}
             }
         }
+        // Çalışma kotu through `cad.settings.set` too (docs/adr/9407 §4).
+        let (Some(Window::Settings(s)), Some(doc)) = (&self.project, &mut self.document) else {
+            return;
+        };
+        if let Err(why) = working_elevation::save(&mut doc.model, s.settings.working_elevation) {
+            self.warn(why);
+            return;
+        }
         let (Some(Window::Settings(s)), Some(doc)) = (&self.project, &mut self.document) else {
             return;
         };
@@ -1028,8 +1041,9 @@ impl App {
         doc.model.set_name(&name);
         let mut settings = s.settings.clone();
         settings.arch = doc.model.settings().arch.clone();
-        // The pens as the command left them (above).
+        // The pens and the working elevation as the command left them (above).
         settings.pens = doc.model.settings().pens.clone();
+        settings.working_elevation = doc.model.settings().working_elevation;
         // Kotlar ve epok go through `cad.settings.set` after the system (docs/adr/0519 §5): they rest on it.
         settings.heights = doc.model.settings().heights.clone();
         settings.coordinate_epoch = doc.model.settings().coordinate_epoch;
@@ -1428,6 +1442,8 @@ impl App {
                     kentos_ui::widget::Switch::new(s.settings.auto_select(), |on| event(Event::AutoSelect(on))),
                 ),
             ))
+            // Çalışma kotu (working_elevation.rs, docs/adr/9407 §4).
+            .push(working_elevation::view(s))
             // Veri katmanlarının düzenlenmesi (data_edits.rs, docs/adr/9104 §2).
             .push(group("Veri katmanlarının düzenlenmesi", {
                 const GROUPINGS: [kentos_commands::EditGrouping; 3] = [
@@ -1778,6 +1794,7 @@ fn reset_section(section: Section, d: &mut ProjectSettings) {
             d.workspace = read("project.workspace");
             d.drawing_font = read("project.drawingFont");
             d.auto_select = None;
+            d.working_elevation = None;
         }
         Section::Units => {
             d.annotation = None;

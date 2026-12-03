@@ -181,7 +181,7 @@
    ]
   },
   {
-   "name": "2B sütuna kısmen kotlu nesne de yazılmaz: kotları vardır",
+   "name": "2B sütun: kısmen kot verilecekse düzenleme sorar, nesne değişmez",
    "steps": [
     {
      "op": "copyFile",
@@ -246,6 +246,90 @@
       ]
      },
      "result": {
+      "status": "needs_input",
+      "error": {
+       "code": "mixed_dimensions",
+       "message": "1 nesnede Z'li ve Z'siz köşeler birleşiyor; sonuç sessizce seçilmez. Z'siz köşelere projenin çalışma kotunu (0) vermek için mixedDimensions: \"work\", nesneyi Z'siz yazmak için \"drop\" verin.",
+       "path": "mixedDimensions",
+       "uids": [
+        "fadb3504-9a2f-503c-bc7f-1d3523636285"
+       ]
+      }
+     },
+     "expect": {
+      "revision": "same"
+     },
+     "command": "cad.entities.edit"
+    }
+   ]
+  },
+  {
+   "name": "2B sütuna çalışma kotuyla tamamlanan kısmi kot da yazılmaz: kotları vardır",
+   "steps": [
+    {
+     "op": "copyFile",
+     "from": "$fixture:geopackage/v1/boyut.gpkg",
+     "to": "$tmp:boyut-3.gpkg"
+    },
+    {
+     "op": "execute",
+     "input": {
+      "edit": {
+       "kind": "link",
+       "path": "$tmp:boyut-3.gpkg",
+       "table": "duz"
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": "$any",
+      "warnings": "$any"
+     },
+     "expect": {
+      "revision": "changed"
+     },
+     "command": "cad.sources.edit"
+    },
+    {
+     "op": "execute",
+     "input": {
+      "operation": "elevation",
+      "changes": [
+       {
+        "kind": "update",
+        "uid": "fadb3504-9a2f-503c-bc7f-1d3523636285",
+        "geometry": {
+         "kind": "polygon",
+         "pts": [
+          {
+           "x": 487000.0,
+           "y": 4420000.0
+          },
+          {
+           "x": 487010.0,
+           "y": 4420000.0
+          },
+          {
+           "x": 487010.0,
+           "y": 4420010.0
+          },
+          {
+           "x": 487000.0,
+           "y": 4420010.0
+          }
+         ],
+         "zs": [
+          100.0,
+          null,
+          100.0,
+          100.0
+         ]
+        }
+       }
+      ],
+      "mixedDimensions": "work"
+     },
+     "result": {
       "status": "completed",
       "output": "$any",
       "warnings": "$any"
@@ -276,19 +360,139 @@
    ]
   },
   {
-   "name": "2B sütunda yalnız öznitelik değişince yazılır",
+   "name": "2B sütun: kısmi kotu atılan nesne olduğu gibi kalır, özniteliği değişince Z'siz yazılır",
    "steps": [
     {
      "op": "copyFile",
      "from": "$fixture:geopackage/v1/boyut.gpkg",
-     "to": "$tmp:boyut-3.gpkg"
+     "to": "$tmp:boyut-4.gpkg"
     },
     {
      "op": "execute",
      "input": {
       "edit": {
        "kind": "link",
-       "path": "$tmp:boyut-3.gpkg",
+       "path": "$tmp:boyut-4.gpkg",
+       "table": "duz"
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": "$any",
+      "warnings": "$any"
+     },
+     "expect": {
+      "revision": "changed"
+     },
+     "command": "cad.sources.edit"
+    },
+    {
+     "op": "execute",
+     "input": {
+      "operation": "elevation",
+      "changes": [
+       {
+        "kind": "update",
+        "uid": "fadb3504-9a2f-503c-bc7f-1d3523636285",
+        "geometry": {
+         "kind": "polygon",
+         "pts": [
+          {
+           "x": 487000.0,
+           "y": 4420000.0
+          },
+          {
+           "x": 487010.0,
+           "y": 4420000.0
+          },
+          {
+           "x": 487010.0,
+           "y": 4420010.0
+          },
+          {
+           "x": 487000.0,
+           "y": 4420010.0
+          }
+         ],
+         "zs": [
+          100.0,
+          null,
+          100.0,
+          100.0
+         ]
+        }
+       }
+      ],
+      "mixedDimensions": "drop"
+     },
+     "result": {
+      "status": "completed",
+      "output": "$any",
+      "warnings": "$any"
+     },
+     "expect": {
+      "revision": "same"
+     },
+     "command": "cad.entities.edit"
+    },
+    {
+     "op": "execute",
+     "input": {
+      "uids": [
+       "fadb3504-9a2f-503c-bc7f-1d3523636285"
+      ],
+      "attrs": {
+       "ad": "yeni"
+      },
+      "operation": "attributes"
+     },
+     "result": {
+      "status": "completed",
+      "output": "$any",
+      "warnings": "$any"
+     },
+     "expect": {
+      "revision": "changed"
+     },
+     "command": "cad.entities.set"
+    },
+    {
+     "op": "execute",
+     "input": {
+      "layer": "import-duz",
+      "direction": "write"
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "added": 0,
+       "modified": 1,
+       "removed": 0,
+       "source": "$any",
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "revision": "changed"
+     }
+    }
+   ]
+  },
+  {
+   "name": "2B sütunda yalnız öznitelik değişince yazılır",
+   "steps": [
+    {
+     "op": "copyFile",
+     "from": "$fixture:geopackage/v1/boyut.gpkg",
+     "to": "$tmp:boyut-5.gpkg"
+    },
+    {
+     "op": "execute",
+     "input": {
+      "edit": {
+       "kind": "link",
+       "path": "$tmp:boyut-5.gpkg",
        "table": "duz"
       }
      },
@@ -352,14 +556,14 @@
     {
      "op": "copyFile",
      "from": "$fixture:geopackage/v1/boyut.gpkg",
-     "to": "$tmp:boyut-4.gpkg"
+     "to": "$tmp:boyut-6.gpkg"
     },
     {
      "op": "execute",
      "input": {
       "edit": {
        "kind": "link",
-       "path": "$tmp:boyut-4.gpkg",
+       "path": "$tmp:boyut-6.gpkg",
        "table": "duz"
       }
      },
@@ -447,14 +651,14 @@
     {
      "op": "copyFile",
      "from": "$fixture:geopackage/v1/boyut.gpkg",
-     "to": "$tmp:boyut-5.gpkg"
+     "to": "$tmp:boyut-7.gpkg"
     },
     {
      "op": "execute",
      "input": {
       "edit": {
        "kind": "link",
-       "path": "$tmp:boyut-5.gpkg",
+       "path": "$tmp:boyut-7.gpkg",
        "table": "kotlu"
       }
      },
@@ -537,19 +741,19 @@
    ]
   },
   {
-   "name": "Z'li sütuna kısmen kotlu nesne yazılmaz",
+   "name": "Z'li sütuna kısmi kotu atılan nesne yazılmaz",
    "steps": [
     {
      "op": "copyFile",
      "from": "$fixture:geopackage/v1/boyut.gpkg",
-     "to": "$tmp:boyut-6.gpkg"
+     "to": "$tmp:boyut-8.gpkg"
     },
     {
      "op": "execute",
      "input": {
       "edit": {
        "kind": "link",
-       "path": "$tmp:boyut-6.gpkg",
+       "path": "$tmp:boyut-8.gpkg",
        "table": "kotlu"
       }
      },
@@ -599,7 +803,8 @@
          ]
         }
        }
-      ]
+      ],
+      "mixedDimensions": "drop"
      },
      "result": {
       "status": "completed",
@@ -621,7 +826,7 @@
       "status": "failed",
       "error": {
        "code": "geometry_mismatch",
-       "message": "2e24da28-2a51-58ff-b652-4e86822f1b31 kimlikli nesne tabloya yazılamaz: bazı köşelerin kotu var, bazılarının yok; tabloya ya her köşe kotuyla ya hiçbiri kotsuz yazılır (Kot ver).",
+       "message": "2e24da28-2a51-58ff-b652-4e86822f1b31 kimlikli nesne tabloya yazılamaz: nesnenin kotu yok, tablonun geometri sütunu her köşede Z ister; köşelere kot verin (Kot ver).",
        "path": "layer"
       }
      },
@@ -632,19 +837,118 @@
    ]
   },
   {
-   "name": "Z'li sütuna bütün köşeleri kotlu nesne yazılır",
+   "name": "Z'li sütuna çalışma kotuyla tamamlanan kısmi kot yazılır",
    "steps": [
     {
      "op": "copyFile",
      "from": "$fixture:geopackage/v1/boyut.gpkg",
-     "to": "$tmp:boyut-7.gpkg"
+     "to": "$tmp:boyut-9.gpkg"
     },
     {
      "op": "execute",
      "input": {
       "edit": {
        "kind": "link",
-       "path": "$tmp:boyut-7.gpkg",
+       "path": "$tmp:boyut-9.gpkg",
+       "table": "kotlu"
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": "$any",
+      "warnings": "$any"
+     },
+     "expect": {
+      "revision": "changed"
+     },
+     "command": "cad.sources.edit"
+    },
+    {
+     "op": "execute",
+     "input": {
+      "operation": "elevation",
+      "changes": [
+       {
+        "kind": "update",
+        "uid": "2e24da28-2a51-58ff-b652-4e86822f1b31",
+        "geometry": {
+         "kind": "polygon",
+         "pts": [
+          {
+           "x": 487000.0,
+           "y": 4420000.0
+          },
+          {
+           "x": 487010.0,
+           "y": 4420000.0
+          },
+          {
+           "x": 487010.0,
+           "y": 4420010.0
+          },
+          {
+           "x": 487000.0,
+           "y": 4420010.0
+          }
+         ],
+         "zs": [
+          100.0,
+          null,
+          100.0,
+          100.0
+         ]
+        }
+       }
+      ],
+      "mixedDimensions": "work"
+     },
+     "result": {
+      "status": "completed",
+      "output": "$any",
+      "warnings": "$any"
+     },
+     "expect": {
+      "revision": "changed"
+     },
+     "command": "cad.entities.edit"
+    },
+    {
+     "op": "execute",
+     "input": {
+      "layer": "import-kotlu",
+      "direction": "write"
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "added": 0,
+       "modified": 1,
+       "removed": 0,
+       "source": "$any",
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "revision": "changed"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Z'li sütuna bütün köşeleri kotlu nesne yazılır",
+   "steps": [
+    {
+     "op": "copyFile",
+     "from": "$fixture:geopackage/v1/boyut.gpkg",
+     "to": "$tmp:boyut-10.gpkg"
+    },
+    {
+     "op": "execute",
+     "input": {
+      "edit": {
+       "kind": "link",
+       "path": "$tmp:boyut-10.gpkg",
        "table": "kotlu"
       }
      },
@@ -735,14 +1039,14 @@
     {
      "op": "copyFile",
      "from": "$fixture:geopackage/v1/boyut.gpkg",
-     "to": "$tmp:boyut-8.gpkg"
+     "to": "$tmp:boyut-11.gpkg"
     },
     {
      "op": "execute",
      "input": {
       "edit": {
        "kind": "link",
-       "path": "$tmp:boyut-8.gpkg",
+       "path": "$tmp:boyut-11.gpkg",
        "table": "kotlu"
       }
      },
@@ -801,19 +1105,19 @@
    ]
   },
   {
-   "name": "Z'li sütun: önce reddedilen kısmi kot düzeltilince yazılır",
+   "name": "Z'li sütun: önce reddedilen kotsuz nesne düzeltilince yazılır",
    "steps": [
     {
      "op": "copyFile",
      "from": "$fixture:geopackage/v1/boyut.gpkg",
-     "to": "$tmp:boyut-9.gpkg"
+     "to": "$tmp:boyut-12.gpkg"
     },
     {
      "op": "execute",
      "input": {
       "edit": {
        "kind": "link",
-       "path": "$tmp:boyut-9.gpkg",
+       "path": "$tmp:boyut-12.gpkg",
        "table": "kotlu"
       }
      },
@@ -863,7 +1167,8 @@
          ]
         }
        }
-      ]
+      ],
+      "mixedDimensions": "drop"
      },
      "result": {
       "status": "completed",
@@ -885,7 +1190,7 @@
       "status": "failed",
       "error": {
        "code": "geometry_mismatch",
-       "message": "2e24da28-2a51-58ff-b652-4e86822f1b31 kimlikli nesne tabloya yazılamaz: bazı köşelerin kotu var, bazılarının yok; tabloya ya her köşe kotuyla ya hiçbiri kotsuz yazılır (Kot ver).",
+       "message": "2e24da28-2a51-58ff-b652-4e86822f1b31 kimlikli nesne tabloya yazılamaz: nesnenin kotu yok, tablonun geometri sütunu her köşede Z ister; köşelere kot verin (Kot ver).",
        "path": "layer"
       }
      },
@@ -970,14 +1275,14 @@
     {
      "op": "copyFile",
      "from": "$fixture:geopackage/v1/boyut.gpkg",
-     "to": "$tmp:boyut-10.gpkg"
+     "to": "$tmp:boyut-13.gpkg"
     },
     {
      "op": "execute",
      "input": {
       "edit": {
        "kind": "link",
-       "path": "$tmp:boyut-10.gpkg",
+       "path": "$tmp:boyut-13.gpkg",
        "table": "serbest"
       }
      },
@@ -1063,19 +1368,19 @@
    ]
   },
   {
-   "name": "isteğe bağlı sütuna da kısmen kotlu nesne yazılmaz",
+   "name": "isteğe bağlı sütuna çalışma kotuyla tamamlanan kısmi kot yazılır",
    "steps": [
     {
      "op": "copyFile",
      "from": "$fixture:geopackage/v1/boyut.gpkg",
-     "to": "$tmp:boyut-11.gpkg"
+     "to": "$tmp:boyut-14.gpkg"
     },
     {
      "op": "execute",
      "input": {
       "edit": {
        "kind": "link",
-       "path": "$tmp:boyut-11.gpkg",
+       "path": "$tmp:boyut-14.gpkg",
        "table": "serbest"
       }
      },
@@ -1125,7 +1430,8 @@
          ]
         }
        }
-      ]
+      ],
+      "mixedDimensions": "work"
      },
      "result": {
       "status": "completed",
@@ -1144,15 +1450,18 @@
       "direction": "write"
      },
      "result": {
-      "status": "failed",
-      "error": {
-       "code": "geometry_mismatch",
-       "message": "0c43a757-b14f-568e-9a07-314911f4b04a kimlikli nesne tabloya yazılamaz: bazı köşelerin kotu var, bazılarının yok; tabloya ya her köşe kotuyla ya hiçbiri kotsuz yazılır (Kot ver).",
-       "path": "layer"
-      }
+      "status": "completed",
+      "output": {
+       "added": 0,
+       "modified": 1,
+       "removed": 0,
+       "source": "$any",
+       "revision": "$current"
+      },
+      "warnings": []
      },
      "expect": {
-      "revision": "same"
+      "revision": "changed"
      }
     }
    ]
@@ -1163,14 +1472,14 @@
     {
      "op": "copyFile",
      "from": "$fixture:geopackage/v1/boyut.gpkg",
-     "to": "$tmp:boyut-12.gpkg"
+     "to": "$tmp:boyut-15.gpkg"
     },
     {
      "op": "execute",
      "input": {
       "edit": {
        "kind": "link",
-       "path": "$tmp:boyut-12.gpkg",
+       "path": "$tmp:boyut-15.gpkg",
        "table": "serbest"
       }
      },
@@ -1234,14 +1543,14 @@
     {
      "op": "copyFile",
      "from": "$fixture:geopackage/v1/boyut.gpkg",
-     "to": "$tmp:boyut-13.gpkg"
+     "to": "$tmp:boyut-16.gpkg"
     },
     {
      "op": "execute",
      "input": {
       "edit": {
        "kind": "link",
-       "path": "$tmp:boyut-13.gpkg",
+       "path": "$tmp:boyut-16.gpkg",
        "table": "serbestcizgi"
       }
      },
@@ -1327,14 +1636,14 @@
     {
      "op": "copyFile",
      "from": "$fixture:geopackage/v1/boyut.gpkg",
-     "to": "$tmp:boyut-14.gpkg"
+     "to": "$tmp:boyut-17.gpkg"
     },
     {
      "op": "execute",
      "input": {
       "edit": {
        "kind": "link",
-       "path": "$tmp:boyut-14.gpkg",
+       "path": "$tmp:boyut-17.gpkg",
        "table": "serbestcizgi"
       }
      },
@@ -1417,14 +1726,14 @@
     {
      "op": "copyFile",
      "from": "$fixture:geopackage/v1/boyut.gpkg",
-     "to": "$tmp:boyut-15.gpkg"
+     "to": "$tmp:boyut-18.gpkg"
     },
     {
      "op": "execute",
      "input": {
       "edit": {
        "kind": "link",
-       "path": "$tmp:boyut-15.gpkg",
+       "path": "$tmp:boyut-18.gpkg",
        "table": "olculu"
       }
      },
@@ -1507,14 +1816,14 @@
     {
      "op": "copyFile",
      "from": "$fixture:geopackage/v1/boyut.gpkg",
-     "to": "$tmp:boyut-16.gpkg"
+     "to": "$tmp:boyut-19.gpkg"
     },
     {
      "op": "execute",
      "input": {
       "edit": {
        "kind": "link",
-       "path": "$tmp:boyut-16.gpkg",
+       "path": "$tmp:boyut-19.gpkg",
        "table": "olculu"
       }
      },
@@ -1597,14 +1906,14 @@
     {
      "op": "copyFile",
      "from": "$fixture:geopackage/v1/boyut.gpkg",
-     "to": "$tmp:boyut-17.gpkg"
+     "to": "$tmp:boyut-20.gpkg"
     },
     {
      "op": "execute",
      "input": {
       "edit": {
        "kind": "link",
-       "path": "$tmp:boyut-17.gpkg",
+       "path": "$tmp:boyut-20.gpkg",
        "table": "olculu"
       }
      },
@@ -1690,14 +1999,14 @@
     {
      "op": "copyFile",
      "from": "$fixture:geopackage/v1/boyut.gpkg",
-     "to": "$tmp:boyut-18.gpkg"
+     "to": "$tmp:boyut-21.gpkg"
     },
     {
      "op": "execute",
      "input": {
       "edit": {
        "kind": "link",
-       "path": "$tmp:boyut-18.gpkg",
+       "path": "$tmp:boyut-21.gpkg",
        "table": "olculu"
       }
      },
@@ -1785,14 +2094,14 @@
     {
      "op": "copyFile",
      "from": "$fixture:geopackage/v1/boyut.gpkg",
-     "to": "$tmp:boyut-19.gpkg"
+     "to": "$tmp:boyut-22.gpkg"
     },
     {
      "op": "execute",
      "input": {
       "edit": {
        "kind": "link",
-       "path": "$tmp:boyut-19.gpkg",
+       "path": "$tmp:boyut-22.gpkg",
        "table": "olculu"
       }
      },
@@ -1856,14 +2165,14 @@
     {
      "op": "copyFile",
      "from": "$fixture:geopackage/v1/boyut.gpkg",
-     "to": "$tmp:boyut-20.gpkg"
+     "to": "$tmp:boyut-23.gpkg"
     },
     {
      "op": "execute",
      "input": {
       "edit": {
        "kind": "link",
-       "path": "$tmp:boyut-20.gpkg",
+       "path": "$tmp:boyut-23.gpkg",
        "table": "cizgi"
       }
      },
@@ -1946,14 +2255,14 @@
     {
      "op": "copyFile",
      "from": "$fixture:geopackage/v1/boyut.gpkg",
-     "to": "$tmp:boyut-21.gpkg"
+     "to": "$tmp:boyut-24.gpkg"
     },
     {
      "op": "execute",
      "input": {
       "edit": {
        "kind": "link",
-       "path": "$tmp:boyut-21.gpkg",
+       "path": "$tmp:boyut-24.gpkg",
        "table": "cizgi"
       }
      },
@@ -2036,14 +2345,14 @@
     {
      "op": "copyFile",
      "from": "$fixture:geopackage/v1/boyut.gpkg",
-     "to": "$tmp:boyut-22.gpkg"
+     "to": "$tmp:boyut-25.gpkg"
     },
     {
      "op": "execute",
      "input": {
       "edit": {
        "kind": "link",
-       "path": "$tmp:boyut-22.gpkg",
+       "path": "$tmp:boyut-25.gpkg",
        "table": "cizgi"
       }
      },

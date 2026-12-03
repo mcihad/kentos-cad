@@ -327,6 +327,8 @@ pub enum Message {
     Scene3d(crate::scene3d_window::Event),
     /// The card of a write the bonds refused (bond_notice.rs, docs/adr/0790 §2).
     BondNotice(crate::bond_notice::Event),
+    /// The card of a call that would join vertices with Zs and vertices without (mixed_notice.rs, docs/adr/9407 §4).
+    MixedNotice(crate::mixed_notice::Event),
     /// Genel bakış and Büyüteç over the drawing (navigation_cards.rs).
     Navigation(crate::navigation_cards::Event),
     /// The map services' credits and windows (services/app.rs, docs/adr/0208).
@@ -665,6 +667,9 @@ pub struct App {
     pub(crate) overlap_layers: Vec<String>,
     /// The last write the bonds refused (docs/adr/0790 §2): its card over the drawing offers the way through.
     pub(crate) bonds_refused: Option<kentos_commands::CommandError>,
+    /// The last call that asked about vertices with Zs and vertices without in one object (docs/adr/9407 §4): its card
+    /// over the drawing gives the answers.
+    pub(crate) mixed: crate::mixed_notice::MixedNotice,
     /// The last measurement of Mesafe ölç, Alan hesapla, Açı ölç and Koordinat oku, shown in its box while its tool runs
     /// (measure_box.rs, docs/adr/9328).
     pub(crate) measured: Option<kentos_interaction::measured::Measurement>,

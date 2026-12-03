@@ -24,6 +24,11 @@
   yedinci kısım). Düzenlemeden sonra Z yapıştırılmaz: Z'siz geometri düzlemde yazılır, köşeleri taşıyan düzenleme
   köşenin Z'sini yerinde tutar; `carry_elevations` kalktı (GM-23, sekizinci kısım; ADR 9407 karar 11). Büyük
   düzenleme (10 000 köşe) 677 ms'den 6,8 ms'ye indi; alım ve eşyükselti GM-20'nin tabanıyla aynı (GM-23, süre).
+  Z'li ve Z'siz köşe bir nesnede birleşecekse komut sessizce karar vermez: `mixedDimensions` yoksa sorar
+  (`mixed_dimensions`, `needs_input`) ve hiçbir şey yazmaz. `work` Z'siz köşelere projenin çalışma kotunu verir,
+  `drop` nesneyi Z'siz yazar ve söyler. Eski verinin karışık nesnesi ve blok patlatmanın parçaları sorulmaz. Çalışma
+  kotu `workingElevation` proje ayarıdır, `.kcad`'de `kentos.working-elevation` uzantısıyla gelir. Masaüstünde soru
+  çizimin üstünde karttır; Proje ayarları › Genel'de Çalışma kotu satırı vardır (GM-24, ADR 9407 karar 12).
   - Boyut nesnenindir: XY ya da XYZ. XYZ nesnenin her köşesinin gerçek bir Z'si vardır.
   - Karışım sessiz olmaz: çalışma kotu verilir ya da `mixed_dimensions` ile reddedilir. Eski verinin eksik Z'si
     “eksik kot” denetimiyle bulunur, Kot ver'in “yol boyunca doldur” biçimiyle onarılır.

@@ -405,6 +405,7 @@ impl Point {
                             parts: others.clone(),
                         },
                     }],
+                    mixed_dimensions: None,
                     expected_revision: None,
                 };
                 refusal(edit::execute(&mut ExecutionContext::new(doc), input))?;

@@ -39,6 +39,7 @@ pub(super) fn settings(r: &mut Reader<'_>, has: Features) -> Result<ProjectSetti
     let mut length_style = None;
     let mut xref_paths = Vec::new();
     let (mut heights, mut coordinate_epoch) = (None, None);
+    let mut working_elevation = None;
     let (mut text_styles, mut dimension_styles) = (Vec::new(), Vec::new());
     let mut leader_styles = Vec::new();
     let mut wall_styles = Vec::new();
@@ -483,6 +484,15 @@ pub(super) fn settings(r: &mut Reader<'_>, has: Features) -> Result<ProjectSetti
                 }
                 coordinate_epoch = Some(e);
             }
+            // The extension `kentos.working-elevation` (docs/adr/9407 §4): the project's working elevation.
+            "workingElevation" if has.working_elevation => {
+                let at = r.position();
+                let z = r.float()?;
+                if let Some(why) = kentos_contracts::working_elevation_problem(z) {
+                    return Err(r.fail_at(Code::BadValue, at, why));
+                }
+                working_elevation = Some(z);
+            }
             "xrefPaths" if has.xref_paths => {
                 let at = r.position();
                 let paths = list(r, |r, _| text(r))?;
@@ -758,6 +768,7 @@ pub(super) fn settings(r: &mut Reader<'_>, has: Features) -> Result<ProjectSetti
         source_bases,
         heights,
         coordinate_epoch,
+        working_elevation,
         line_type_scale,
         line_types,
         hatch_patterns,

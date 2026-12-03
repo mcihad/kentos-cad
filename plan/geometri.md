@@ -1174,11 +1174,28 @@ Aşama A'nın GM-01 ve GM-02'sinden sonra başlar (`Vec3`, `hypot3`).
       Önce kaynağın her köşesinde yere göre aranıyordu (taşıma, O(V·S)).
     - Alım ve eşyükseltinin farkı ölçümün oynaması içindedir: Z'yi `Coords` taşır, yol başına ek bir iş yoktur.
     - Bellek değişmedi. Sütun sürecindir, önceki işlerin ayırdığını da tutar (GM-20).
-- [ ] **GM-24 — Karışık boyut.**
+- [x] **GM-24 — Karışık boyut.**
   - Hata: `mixed_dimensions`. Komut girdisi `work` / `drop`; `drop`'un uyarısı `elevation_lost`'tur. Çalışma kotu
     proje ayarıdır (ayar şeması).
   - Birleştiren komutlar seçimi pencerede sorar. Python, MCP, eklenti ve ajan aynı girdiyi yazar.
   - Kabul: §9.2 bütünlüğü; kod tablosu; dört modülün matris sınaması.
+  - Yapıldı (ADR 9407 karar 12):
+    - Denetim tek yerdedir: `cad.entities.edit`'in yazımı (`edit/resolved.rs`, `mixed_dimensions.rs`). Sekiz komut
+      `mixedDimensions`'ı ona verir; Toplu alan aynı kuralı kendi türetmesinde çağırır. Eski verinin karışık nesnesi ve
+      blok patlatmanın parçaları sorulmaz.
+    - Çalışma kotu `workingElevation`'dır (`cad.settings.set`, ayar şeması `project.workingElevation`); `.kcad`'de
+      `kentos.working-elevation` uzantısıyla gelir (belirtim §3.6.1, Rust ve Python okuyucuları, geçerli ve bozuk
+      örnek).
+    - Masaüstünde soru çizimin üstünde karttır (`shell/mixed_notice.rs`); Proje ayarları › Genel'in Kot grubunda
+      Çalışma kotu satırı vardır. Alan çizimin birimindedir ve yazılanı yuvarlamaz.
+    - Ortak durumlar `mixed_dimensions_cases.py`'nin 33 durumu ve kuralla değişen eski durumlardır. Dört modülün
+      programı `kentos-cad`'in `mixed_notice_tests.rs`'inde sınanır.
+  - Kalan:
+    - `cad.entities.create` karışık girdiyi GM-26'nın sözleşmesine kadar sormaz.
+    - Topoloji onarımının sorusu bir ortak durumla kurulmadı: başvurunun bulguları Z'siz alanlarla kuruludur
+      (`unreached.rs`).
+    - Toplu alan'ın `work` durumu her köşenin kendi Z'sini sınamaz: kurulumun Z'li yolu çalışma kotundadır.
+    - Kartın izleme oynatıcısında adımı yok.
 - [ ] **GM-25 — Yeni nesnenin boyutu.**
   - CBS'de katmanın boyutundan gelir (GeoPackage z bayrağı, PostGIS türü).
   - Harita ve Yol'da çizim aracında “Z ile çiz” seçilir; kenetin Z'si köşeye geçer.

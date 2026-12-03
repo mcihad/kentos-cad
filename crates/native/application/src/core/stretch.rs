@@ -469,6 +469,7 @@ fn check(doc: &Document, store: Option<&Store>, input: &EntitiesStretch) -> Resu
         edit: Some(EntitiesEdit {
             operation: EditOperation::Stretch,
             changes,
+            mixed_dimensions: None,
             expected_revision: None,
         }),
         stretched,

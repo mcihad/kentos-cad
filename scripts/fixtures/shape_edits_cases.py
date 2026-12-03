@@ -10,8 +10,9 @@ so the reference needs no rounding:
 - Biçim değiştir (docs/adr/0173 §2–§3): an area's cells with the cells the sketch closes against its boundary added
   (it goes out and comes back) or taken (it goes in and comes back), its corners the cell corners; a line's stretch
   between the sketch's first and last meetings replaced by the sketch, the line a polyline in its place;
-- Sürdür (§4): the path's points with the drawn ones after its end (or before its start), its own elevations kept
-  and the new vertices' none;
+- Sürdür (§4): the path's points with the drawn ones after its end (or before its start), its own elevations kept;
+  a path with Zs given vertices without asks (docs/adr/9407 §4: `mixed_dimensions`, nothing written): `work` gives
+  the new ones the project's working elevation (0 here), `drop` writes the path without Zs and says so;
 - Paralel kaydır (docs/adr/0191): the edge nearest the point moved along its normal (an area's outward, a polyline's
   right of its walking direction), its neighbours' lines met; a target area's distance the one that gives it; with
   Topolojik düzenleme (docs/adr/0160, 1960) the shown objects with a corner at a moved corner take the same place (a
@@ -111,8 +112,8 @@ def out(changed=(), before=0, after=0, objects=1, skipped=0, count=0, distance=0
     return o
 
 
-def done(name, work, output, undo, shapes=None, fields=None, warnings=(), within=None):
-    step = {"op": "execute", "input": edit(work),
+def done(name, work, output, undo, shapes=None, fields=None, warnings=(), within=None, extra=None):
+    step = {"op": "execute", "input": {**edit(work), **(extra or {})},
             "result": {"status": "completed", "output": output, "warnings": list(warnings)},
             "expect": {"ids": IDS, "canUndo": True, "dirty": True}}
     if shapes:
@@ -133,6 +134,23 @@ def refused(name, work, code, message, path, non_finite=None, extra=None):
     step["result"] = {"status": "failed", "error": {"code": code, "message": message, "path": path}}
     step["expect"] = UNCHANGED
     return {"name": name, "steps": [step]}
+
+
+def asked(name, work, uids, count=1, level="0"):
+    """A write that would join vertices with Zs and vertices without in an object (docs/adr/9407 §4): the caller is
+    asked (`needs_input`, the objects named), nothing is written."""
+    message = (f"{count} nesnede Z'li ve Z'siz köşeler birleşiyor; sonuç sessizce seçilmez. Z'siz köşelere projenin "
+               f"çalışma kotunu ({level}) vermek için mixedDimensions: \"work\", nesneyi Z'siz yazmak için \"drop\" "
+               "verin.")
+    error = {"code": "mixed_dimensions", "message": message, "path": "mixedDimensions", "uids": [U(i) for i in uids]}
+    step = {"op": "execute", "input": edit(work), "result": {"status": "needs_input", "error": error},
+            "expect": UNCHANGED}
+    return {"name": name, "steps": [step]}
+
+
+# `drop`'s word (docs/adr/9407 §4): how many objects were written without Zs.
+DROPPED = {"code": "elevation_lost", "path": "mixedDimensions",
+           "message": "1 nesne Z'siz yazıldı: Z'li ve Z'siz köşeleri birleşiyordu (mixedDimensions: drop)."}
 
 
 def length(pts):
@@ -196,10 +214,18 @@ def continue_cases():
              {"kind": "continue", "id": U(10), "fromStart": True, "pts": [W((20, 25)), W((15, 25))]},
              out(changed=[10], before=10, after=20, count=2), "Sürdür",
              fields={"10": {"pts": [W(p) for p in [(15, 25), (20, 25), (20, 20), (30, 20)]]}}),
-        done("Sürdür: kotlu çizginin köşeleri kotunu korur, yeniler kotsuz",
+        asked("Sürdür: kotlu çizgiye kotsuz köşe eklenecekse sorulur, hiçbir şey yazılmaz",
+              {"kind": "continue", "id": U(2), "pts": [W((35, 0))]}, uids=[2]),
+        done("Sürdür: work: çizginin köşeleri kotunu korur, yeni köşe çalışma kotunu alır",
              {"kind": "continue", "id": U(2), "pts": [W((35, 0))]},
              out(changed=[2], before=10, after=15, count=1), "Sürdür",
-             fields={"2": {"pts": [W(p) for p in [(20, 0), (30, 0), (35, 0)]], "zs": [1, 2, None]}}),
+             fields={"2": {"pts": [W(p) for p in [(20, 0), (30, 0), (35, 0)]], "zs": [1, 2, 0]}},
+             extra={"mixedDimensions": "work"}),
+        done("Sürdür: drop: çizgi kotsuz yazılır ve söylenir",
+             {"kind": "continue", "id": U(2), "pts": [W((35, 0))]},
+             out(changed=[2], before=10, after=15, count=1), "Sürdür",
+             fields={"2": {"pts": [W(p) for p in [(20, 0), (30, 0), (35, 0)]], "zs": None}},
+             warnings=[DROPPED], extra={"mixedDimensions": "drop"}),
         done("Sürdür: çoklu çizgiye sıfır bükümle",
              {"kind": "continue", "id": U(3), "pts": [W((40, 10))], "bulges": [0]},
              out(changed=[3], before=20, after=30, count=1), "Sürdür",

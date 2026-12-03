@@ -68,6 +68,7 @@ pub fn follow_annotation_change(doc: &mut Document, change: &ScaleChange) -> Fol
     let input = EntitiesEdit {
         operation: EditOperation::AnnotationScale,
         changes,
+        mixed_dimensions: None,
         expected_revision: None,
     };
     match edit::execute(&mut ExecutionContext::new(doc), input) {

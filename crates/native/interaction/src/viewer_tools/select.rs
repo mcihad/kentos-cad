@@ -1363,6 +1363,7 @@ fn grip_input(
         EntitiesEdit {
             operation: EditOperation::Grip,
             changes,
+            mixed_dimensions: None,
             expected_revision: None,
         },
         follow,

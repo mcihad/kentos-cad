@@ -142,6 +142,8 @@ pub mod line_types_edit;
 pub mod lineage;
 pub mod marks;
 pub mod match_props;
+/// Vertices with Zs and vertices without in one object: the input's choice or a refusal (docs/adr/9407 §4).
+pub mod mixed_dimensions;
 pub mod navigator;
 pub mod nurbs;
 pub mod objects_derive;

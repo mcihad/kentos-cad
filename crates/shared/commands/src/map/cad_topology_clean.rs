@@ -23,7 +23,8 @@ pub const CAD_TOPOLOGY_CLEAN_VERSION: u32 = 1;
 ///
 /// Refusals, in this order: `invalid_input` (`tolerance`), `invalid_revision`, `revision_conflict`, `invalid_uid` and
 /// `entity_not_found` (`uids[i]`); the write (and `validate`) last `clean_beyond_acceptance` (`tolerance`: a move past
-/// the quality profile's acceptance threshold). One undo step “Topolojik temizlik”; nothing to correct writes nothing.
+/// the quality profile's acceptance threshold); the write then `mixed_dimensions` (status `needs_input`, at
+/// `mixedDimensions`). One undo step “Topolojik temizlik”; nothing to correct writes nothing.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -40,6 +41,11 @@ pub struct TopologyClean {
     pub extend: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub trim: Option<bool>,
+    /// An object without Zs whose vertex joins one with a Z takes that Z (docs/adr/0148 §2), so its vertices mix
+    /// (docs/adr/9407 §4): its vertices without one take the project's working elevation (`work`), or it is written
+    /// without Zs (`drop`). Absent: refused (`mixed_dimensions`), nothing written.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mixed_dimensions: Option<crate::MixedDimensions>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(regex(pattern = REVISION_TEXT)))]
     pub expected_revision: Option<String>,

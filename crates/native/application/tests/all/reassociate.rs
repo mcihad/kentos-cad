@@ -263,6 +263,7 @@ fn an_edit_without_references_keeps_them_and_a_moved_point_goes_free() {
                 uid: doc.uid(dim).unwrap().to_string(),
                 geometry: edit_geometry(shape(&e)).unwrap(),
             }],
+            mixed_dimensions: None,
             expected_revision: None,
         };
         assert!(matches!(

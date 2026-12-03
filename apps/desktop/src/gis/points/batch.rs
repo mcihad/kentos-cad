@@ -662,6 +662,7 @@ fn run_dedupe(doc: &mut Document, slots: &[Slot], op: &Op, follow: bool) -> Outc
             let input = EntitiesEdit {
                 operation: EditOperation::Properties,
                 changes,
+                mixed_dimensions: None,
                 expected_revision: None,
             };
             if let Some(e) = refusal(edit::execute(&mut ExecutionContext::new(doc), input)) {

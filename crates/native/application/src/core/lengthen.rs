@@ -246,6 +246,7 @@ fn check(doc: &Document, input: &EntitiesLengthen) -> Result<Checked, Stop> {
                 uid: input.uid.clone(),
                 geometry,
             }],
+            mixed_dimensions: None,
             expected_revision: None,
         },
         Vec::new(),

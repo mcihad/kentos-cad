@@ -3328,6 +3328,305 @@
       ]
     },
     {
+      "name": "Refüj kapat: Z'li kenarla Z'siz kenar sorulur, hiçbir şey yazılmaz",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "work": {
+              "kind": "median",
+              "first": "$uidOf:16",
+              "second": "$uidOf:10",
+              "round": false
+            }
+          },
+          "result": {
+            "status": "needs_input",
+            "error": {
+              "code": "mixed_dimensions",
+              "message": "1 nesnede Z'li ve Z'siz köşeler birleşiyor; sonuç sessizce seçilmez. Z'siz köşelere projenin çalışma kotunu (0) vermek için mixedDimensions: \"work\", nesneyi Z'siz yazmak için \"drop\" verin.",
+              "path": "mixedDimensions",
+              "uids": [
+                "$uidOf:16"
+              ]
+            }
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17
+            ],
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Refüj kapat (work): Z'siz kenarın köşeleri çalışma kotunu alır",
+      "steps": [
+        {
+          "op": "captureUid",
+          "id": 10,
+          "as": "gone10"
+        },
+        {
+          "op": "execute",
+          "input": {
+            "work": {
+              "kind": "median",
+              "first": "$uidOf:16",
+              "second": "$uidOf:10",
+              "round": false
+            },
+            "mixedDimensions": "work"
+          },
+          "within": 1e-09,
+          "result": {
+            "status": "completed",
+            "output": {
+              "changed": [
+                "$uidOf:16"
+              ],
+              "created": [],
+              "removed": [
+                "$uid:gone10"
+              ],
+              "count": 1,
+              "skipped": 0,
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17
+            ],
+            "canUndo": true,
+            "dirty": true,
+            "shapes": {
+              "16": {
+                "corners": [
+                  [
+                    0,
+                    104
+                  ],
+                  [
+                    0,
+                    220
+                  ],
+                  [
+                    30,
+                    104
+                  ],
+                  [
+                    30,
+                    220
+                  ]
+                ],
+                "area": 3480.0,
+                "parts": 1,
+                "holes": 0
+              }
+            },
+            "fields": {
+              "16": {
+                "kind": "polygon",
+                "zs": [
+                  0,
+                  0,
+                  11.5,
+                  10
+                ]
+              }
+            }
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Refüj kapat",
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Refüj kapat (drop): alan Z'siz yazılır ve söylenir",
+      "steps": [
+        {
+          "op": "captureUid",
+          "id": 10,
+          "as": "gone10"
+        },
+        {
+          "op": "execute",
+          "input": {
+            "work": {
+              "kind": "median",
+              "first": "$uidOf:16",
+              "second": "$uidOf:10",
+              "round": false
+            },
+            "mixedDimensions": "drop"
+          },
+          "within": 1e-09,
+          "result": {
+            "status": "completed",
+            "output": {
+              "changed": [
+                "$uidOf:16"
+              ],
+              "created": [],
+              "removed": [
+                "$uid:gone10"
+              ],
+              "count": 1,
+              "skipped": 0,
+              "revision": "$current"
+            },
+            "warnings": [
+              {
+                "code": "elevation_lost",
+                "path": "mixedDimensions",
+                "message": "1 nesne Z'siz yazıldı: Z'li ve Z'siz köşeleri birleşiyordu (mixedDimensions: drop)."
+              }
+            ]
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17
+            ],
+            "canUndo": true,
+            "dirty": true,
+            "shapes": {
+              "16": {
+                "corners": [
+                  [
+                    0,
+                    104
+                  ],
+                  [
+                    0,
+                    220
+                  ],
+                  [
+                    30,
+                    104
+                  ],
+                  [
+                    30,
+                    220
+                  ]
+                ],
+                "area": 3480.0,
+                "parts": 1,
+                "holes": 0
+              }
+            },
+            "fields": {
+              "16": {
+                "kind": "polygon",
+                "zs": null
+              }
+            }
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Refüj kapat",
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
       "name": "Refüj kapat: düz uçlar",
       "steps": [
         {

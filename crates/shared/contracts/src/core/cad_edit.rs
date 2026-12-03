@@ -779,7 +779,9 @@ impl EntityEdit {
 /// `entity_not_found` (each id in order), `repeated_entity` (an object
 /// changed twice), `layer_locked`; an `add`'s own layer: `layer_not_found`,
 /// `not_a_layer`, `layer_locked`; `unknown_block` (each insert's block, in
-/// order); on the desktop also `slots_exhausted`.
+/// order); `mixed_dimensions` (status `needs_input`, at `mixedDimensions`, last: an object written would have
+/// vertices with Zs and vertices without, what it is made of had not, and `mixedDimensions` does not say what to do;
+/// the ids of the objects they come from in `uids`); on the desktop also `slots_exhausted`.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
@@ -793,12 +795,33 @@ pub struct EntitiesEdit {
     pub operation: EditOperation,
     /// What changes, at least one.
     pub changes: Vec<EntityEdit>,
+    /// What to do when an object written would have vertices with Zs and vertices without (docs/adr/9407 §4): its
+    /// vertices without one take the project's working elevation, or it is written without Zs. Absent: such a write
+    /// is refused (`mixed_dimensions`) and nothing is written.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mixed_dimensions: Option<MixedDimensions>,
     /// The document revision the input was prepared against, as decimal text
     /// (from a plan, or the document). When given and the document is no
     /// longer at it, nothing is written and the answer is `conflict`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(regex(pattern = REVISION_TEXT)))]
     pub expected_revision: Option<String>,
+}
+
+/// What a command does with an object it would write of vertices with Zs and vertices without (docs/adr/9407 §4,
+/// decision 12): an object is XY or XYZ. Such an object comes of joining XY objects with XYZ ones (Birleştir, the
+/// area operations, Parçaları birleştir, Toplu alan, Refüj kapat) or of points drawn into an XYZ path (Sürdür, Biçim
+/// değiştir, a grip let go off its edge). An object made of one that already mixed them (old data's missing Zs,
+/// docs/adr/9407 §6: the object it comes from, or one the edit takes away into it) is not asked about, nor a block's
+/// exploded pieces (its definition's objects as they are).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "camelCase")]
+pub enum MixedDimensions {
+    /// Every vertex without a Z takes the project's working elevation (`workingElevation`; absent: 0).
+    Work,
+    /// The object is written without Zs (XY), with an `elevation_lost` warning counting it.
+    Drop,
 }
 
 /// Output of `cad.entities.edit` v1: what changed, what was made and what went.

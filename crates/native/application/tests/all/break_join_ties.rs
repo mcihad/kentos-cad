@@ -121,6 +121,7 @@ fn a_joined_member_takes_its_linked_text_the_kept_one_keeps_its_own() {
         uids: vec![uid(&doc, 2), uid(&doc, 3)],
         tolerance: None,
         chain: None,
+        mixed_dimensions: None,
         expected_revision: None,
     };
     completed(entities_join::execute(

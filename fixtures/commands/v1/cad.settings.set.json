@@ -4,7 +4,7 @@
   "command": "cad.settings.set",
   "commandVersion": 1,
   "title": "Proje ayarları",
-  "note": "Written by scripts/fixtures/settings_set_command_cases.py from the contract's rules and docs/adr/0165, 0167, 0168, 0205, 0248 §5, 0339 §3, 0720, 0801, 8094, 8098; do not edit by hand.",
+  "note": "Written by scripts/fixtures/settings_set_command_cases.py from the contract's rules and docs/adr/0165, 0167, 0168, 0205, 0248 §5, 0339 §3, 0720, 0801, 8094, 8098, 9407 §4; do not edit by hand.",
   "setup": {
     "format": "kentos.document",
     "version": 1,
@@ -12142,6 +12142,237 @@
               "secondSrid": 4326,
               "plotScale": 1000
             }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Çalışma kotu (ADR 9407 §4): projeye yazılır, nesne değişmez; 0 öntanımlıdır, kaldırır",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "workingElevation": 1203.75
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "changed": [
+                "workingElevation"
+              ],
+              "followed": 0,
+              "locked": 0,
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "dirty": true,
+            "revision": "changed",
+            "canUndo": false,
+            "settings": {
+              "workingElevation": 1203.75
+            },
+            "entities": {
+              "1": {
+                "kind": "text",
+                "id": 1,
+                "layerId": "yazi",
+                "attrs": {},
+                "p": {
+                  "x": 500000,
+                  "y": 4400000
+                },
+                "text": "T1",
+                "height": 2.5,
+                "rotation": 0
+              },
+              "2": {
+                "kind": "text",
+                "id": 2,
+                "layerId": "yazi",
+                "attrs": {},
+                "p": {
+                  "x": 500010,
+                  "y": 4400000
+                },
+                "text": "T2",
+                "height": 7.0,
+                "rotation": 0
+              },
+              "3": {
+                "kind": "text",
+                "id": 3,
+                "layerId": "kilitli",
+                "attrs": {},
+                "p": {
+                  "x": 500020,
+                  "y": 4400000
+                },
+                "text": "T3",
+                "height": 2.5,
+                "rotation": 0
+              },
+              "4": {
+                "kind": "line",
+                "id": 4,
+                "layerId": "yazi",
+                "attrs": {},
+                "a": {
+                  "x": 500000,
+                  "y": 4400010
+                },
+                "b": {
+                  "x": 500050,
+                  "y": 4400010
+                }
+              }
+            }
+          }
+        },
+        {
+          "op": "execute",
+          "input": {
+            "workingElevation": 0
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "changed": [
+                "workingElevation"
+              ],
+              "followed": 0,
+              "locked": 0,
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "settings": {
+              "workingElevation": null
+            },
+            "revision": "changed"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Çalışma kotu sıfırın altında da olur",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "workingElevation": -3.5
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "changed": [
+                "workingElevation"
+              ],
+              "followed": 0,
+              "locked": 0,
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "dirty": true,
+            "revision": "changed",
+            "canUndo": false,
+            "settings": {
+              "workingElevation": -3.5
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "çalışma kotu NaN",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "workingElevation": 0
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "not_finite",
+              "message": "Çalışma kotu sonlu bir sayı değil (NaN ya da sonsuz). Sonlu bir kot verin; 0 ayarı kaldırır.",
+              "path": "workingElevation"
+            }
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "canUndo": false,
+            "canRedo": false,
+            "dirty": false,
+            "revision": "same",
+            "settings": {
+              "srid": 5256,
+              "secondSrid": 4326,
+              "plotScale": 1000
+            }
+          },
+          "nonFinite": {
+            "workingElevation": "NaN"
+          }
+        }
+      ]
+    },
+    {
+      "name": "çalışma kotu sonsuz",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "workingElevation": 0
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "not_finite",
+              "message": "Çalışma kotu sonlu bir sayı değil (NaN ya da sonsuz). Sonlu bir kot verin; 0 ayarı kaldırır.",
+              "path": "workingElevation"
+            }
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "canUndo": false,
+            "canRedo": false,
+            "dirty": false,
+            "revision": "same",
+            "settings": {
+              "srid": 5256,
+              "secondSrid": 4326,
+              "plotScale": 1000
+            }
+          },
+          "nonFinite": {
+            "workingElevation": "-Infinity"
           }
         }
       ]

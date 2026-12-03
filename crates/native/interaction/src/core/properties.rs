@@ -625,6 +625,7 @@ pub fn set_geometry(doc: &mut Document, slot: Slot, entity: &Entity) -> Vec<Stri
             uid: uid.to_string(),
             geometry,
         }],
+        mixed_dimensions: None,
         expected_revision: None,
     };
     said(edit::execute(&mut ExecutionContext::new(doc), input))
@@ -656,6 +657,7 @@ pub fn set_elevations(doc: &mut Document, slots: &[Slot], change: Change) -> Vec
     let input = EntitiesEdit {
         operation: EditOperation::Elevation,
         changes,
+        mixed_dimensions: None,
         expected_revision: None,
     };
     said(edit::execute(&mut ExecutionContext::new(doc), input))
@@ -680,6 +682,7 @@ pub fn set_geometries(doc: &mut Document, changes: &[(Slot, Entity)]) -> Vec<Str
     let input = EntitiesEdit {
         operation: EditOperation::Properties,
         changes,
+        mixed_dimensions: None,
         expected_revision: None,
     };
     said(edit::execute(&mut ExecutionContext::new(doc), input))
@@ -715,6 +718,7 @@ pub fn apply_table_style(doc: &mut Document, slots: &[Slot], id: Option<&str>) -
     let input = EntitiesEdit {
         operation: EditOperation::Properties,
         changes,
+        mixed_dimensions: None,
         expected_revision: None,
     };
     said(edit::execute(&mut ExecutionContext::new(doc), input))
@@ -755,6 +759,7 @@ pub fn replace_texts(doc: &mut Document, words: &[(Slot, String)]) -> Vec<String
     let input = EntitiesEdit {
         operation: EditOperation::ReplaceText,
         changes,
+        mixed_dimensions: None,
         expected_revision: None,
     };
     said(edit::execute(&mut ExecutionContext::new(doc), input))
@@ -941,6 +946,7 @@ fn write_properties(doc: &mut Document, changes: Vec<EntityEdit>) -> Vec<String>
     let input = EntitiesEdit {
         operation: EditOperation::Properties,
         changes,
+        mixed_dimensions: None,
         expected_revision: None,
     };
     said(edit::execute(&mut ExecutionContext::new(doc), input))

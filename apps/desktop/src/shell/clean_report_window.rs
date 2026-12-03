@@ -128,6 +128,7 @@ impl App {
             vertices: Some(s.works[1]),
             extend: Some(s.works[2]),
             trim: Some(s.works[3]),
+            mixed_dimensions: None,
             expected_revision: None,
         }
     }

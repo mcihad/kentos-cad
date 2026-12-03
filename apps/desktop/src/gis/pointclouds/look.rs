@@ -416,6 +416,7 @@ impl App {
                 uid: uid.to_string(),
                 geometry: EntityGeometry::PointCloud(fields),
             }],
+            mixed_dimensions: None,
             expected_revision: None,
         };
         match edit::execute(&mut ExecutionContext::new(&mut doc.model), input) {

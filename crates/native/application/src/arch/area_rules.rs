@@ -274,6 +274,7 @@ pub(crate) fn write_neighbours(
     let input = EntitiesEdit {
         operation: EditOperation::VertexAdd,
         changes: edits,
+        mixed_dimensions: None,
         expected_revision: None,
     };
     match crate::edit::write_in(cx, input) {

@@ -62,8 +62,11 @@ HATCH_TILES_EXTENSION = "kentos.hatch-tiles"
 PATTERN_CATEGORIES_EXTENSION = "kentos.hatch-pattern-categories"
 # `kentos.annotative-inserts` (ADR 9385): an insert's scales, `annotative`.
 ANNOTATIVE_INSERTS_EXTENSION = "kentos.annotative-inserts"
+# `kentos.working-elevation` (ADR 9407 §4): the project's working elevation, `settings.workingElevation`.
+WORKING_ELEVATION_EXTENSION = "kentos.working-elevation"
 KNOWN_EXTENSIONS = (PENS_EXTENSION, SYMBOL_PLACES_EXTENSION, SYMBOL_OF_EXTENSION, HATCH_BACKGROUNDS_EXTENSION,
-                    ANNOTATIVE_INSERTS_EXTENSION, HATCH_TILES_EXTENSION, PATTERN_CATEGORIES_EXTENSION)
+                    ANNOTATIVE_INSERTS_EXTENSION, HATCH_TILES_EXTENSION, PATTERN_CATEGORIES_EXTENSION,
+                    WORKING_ELEVATION_EXTENSION)
 # A placed symbol's largest size: paper mm, ground metres (ADR 9377).
 MAX_SYMBOL_PAPER_MM = 1000.0
 MAX_SYMBOL_WORLD_M = 100000.0
@@ -3530,6 +3533,7 @@ class _Schema:
         self.hatch_tiles = HATCH_TILES_EXTENSION in extensions
         self.pattern_categories = PATTERN_CATEGORIES_EXTENSION in extensions
         self.annotative_inserts = ANNOTATIVE_INSERTS_EXTENSION in extensions
+        self.working_elevation = WORKING_ELEVATION_EXTENSION in extensions
         self.uids = []
         self.seen = set()
         # What the payload's schema lets an object hold: its own line weight (schema 3 and up), vertex elevations
@@ -4904,6 +4908,9 @@ class _Schema:
                 **({"monitoringReviews": (self.monitoring_reviews_, False)} if self.monitoring_reviews else {}),
                 **({"toolLayers": (self.tool_layers_, False)} if self.tool_layers else {}),
                 **({"pens": (self.pens_, False)} if self.pens else {}),
+                # The extension `kentos.working-elevation` (ADR 9407 §4): any finite float64 (the CBOR reading refuses
+                # the others).
+                **({"workingElevation": (self.float, False)} if self.working_elevation else {}),
             }
         )(v)
         # A map's work structure is a map project's (docs/adr/1200 §2).

@@ -142,6 +142,7 @@ fn drawing(n: usize) -> DocumentSnapshotV2 {
             review_notes: Vec::new(),
             heights: None,
             coordinate_epoch: None,
+            working_elevation: None,
             road: None,
             map_work: None,
             map_survey: None,

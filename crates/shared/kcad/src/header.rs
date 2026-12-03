@@ -19,6 +19,7 @@ pub const EXTENSIONS: &[&str] = &[
     ANNOTATIVE_INSERTS,
     HATCH_TILES,
     PATTERN_CATEGORIES,
+    WORKING_ELEVATION,
 ];
 
 /// `kentos.pens` (docs/adr/9369): the project's named pens, `settings.pens`. Written only when the project names a pen;
@@ -53,6 +54,11 @@ pub const HATCH_TILES: &str = "kentos.hatch-tiles";
 /// `kentos.hatch-pattern-categories` (docs/adr/9389): a project pattern's category, `category` on
 /// `settings.hatchPatterns`. Written only when a pattern has one; without it in the list `category` is an unknown field.
 pub const PATTERN_CATEGORIES: &str = "kentos.hatch-pattern-categories";
+
+/// `kentos.working-elevation` (docs/adr/9407 §4): the project's working elevation (Çalışma kotu),
+/// `settings.workingElevation`. Written only when the project names one; without it in the list `workingElevation` is
+/// an unknown field.
+pub const WORKING_ELEVATION: &str = "kentos.working-elevation";
 
 /// `\x89KCAD\r\n\x1a\n` (§3.1).
 pub const MAGIC: [u8; 9] = [0x89, b'K', b'C', b'A', b'D', 0x0d, 0x0a, 0x1a, 0x0a];

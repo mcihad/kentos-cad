@@ -100,7 +100,8 @@ pub struct EntitiesBreak {
 /// `revision_conflict` (status `conflict`), `entity_not_found`,
 /// `not_joinable` (a seed that is not a line, an arc or an open polyline),
 /// `layer_locked` (the seed), `nothing_to_join` (no chain of two),
-/// `join_failed` (the core's words); on the desktop also `slots_exhausted`.
+/// `join_failed` (the core's words), `mixed_dimensions` (status `needs_input`, at `mixedDimensions`: a chain joins
+/// objects with Zs and objects without, docs/adr/9407 §4); on the desktop also `slots_exhausted`.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
@@ -115,6 +116,11 @@ pub struct EntitiesJoin {
     /// Zincir: the objects the seed's chain walks over; absent: the objects of `uids`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub chain: Option<TrimBoundaries>,
+    /// A chain of objects with Zs and objects without (docs/adr/9407 §4): its vertices without one take the project's
+    /// working elevation (`work`), or the joined object is written without Zs (`drop`). Absent: refused
+    /// (`mixed_dimensions`), nothing written.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mixed_dimensions: Option<crate::MixedDimensions>,
     /// The document revision the input was prepared against, as decimal
     /// text. When given and the document is no longer at it, nothing is
     /// written and the answer is `conflict`.

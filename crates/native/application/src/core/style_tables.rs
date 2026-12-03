@@ -88,6 +88,7 @@ fn follow(doc: &mut Document, operation: EditOperation, updates: Vec<(Slot, Enti
     let input = EntitiesEdit {
         operation,
         changes,
+        mixed_dimensions: None,
         expected_revision: None,
     };
     match edit::execute(&mut ExecutionContext::new(doc), input) {

@@ -189,9 +189,13 @@ codes! {
     INVALID_PATH = "invalid_path", Failed, false, "Yol çizgi, yay, daire ya da çoklu çizgi değil ya da uzunluğu yok; ya da yazının eğrisi kurallarına uymuyor.";
 
     // ── Elevations and measures ─────────────────────────────────────────
-    /// A warning: an edit could not carry the elevations of an object's
-    /// vertices to what it wrote (docs/adr/0142).
-    ELEVATION_LOST = "elevation_lost", Warning, false, "Düzenleme bazı köşelerin kotunu yazdığına taşıyamadı.";
+    /// A warning: an edit could not carry the elevations of an object's vertices to what it wrote (docs/adr/0142), or
+    /// wrote an object of vertices with Zs and without in plan as `mixedDimensions: drop` asked (docs/adr/9407 §4).
+    ELEVATION_LOST = "elevation_lost", Warning, false, "Bazı nesneler Z'siz yazıldı: düzenleme köşelerin Z'sini yazdığına taşıyamadı ya da Z'li ve Z'siz köşeleri birleşen nesne Z'siz istendi.";
+    /// An object written would have vertices with Zs and vertices without (docs/adr/9407 §4, decision 12): an object
+    /// is XY or XYZ. Asked, not refused: `mixedDimensions` says what to do (`work`: the project's working elevation for
+    /// the vertices without; `drop`: written without Zs).
+    MIXED_DIMENSIONS = "mixed_dimensions", NeedsInput, false, "Z'li ve Z'siz köşeler bir nesnede birleşiyor: Z'siz köşelere çalışma kotu verilsin mi (work), nesne Z'siz mi yazılsın (drop)? mixedDimensions ile seçin.";
     /// Elevations written with a geometry that are not one for each vertex (docs/adr/0142).
     INVALID_ELEVATIONS = "invalid_elevations", Failed, false, "Geometriyle yazılan kotlar her köşeye bir tane değil.";
     /// A warning: an edit could not carry the measures (M) of a route's

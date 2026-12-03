@@ -289,6 +289,8 @@ impl App {
                         .extend(self.xref_notice_view())
                         // A write the bonds refused, with its way through (bond_notice.rs, docs/adr/0790 §2).
                         .extend(self.bond_notice_view())
+                        // A call that asked about vertices with Zs and vertices without (mixed_notice.rs, docs/adr/9407 §4).
+                        .extend(self.mixed_notice_view())
                         // Sıradakini seç's chip beside the click (selection_chip.rs, docs/adr/0187 §1).
                         .extend(self.selection_chip().map(still))
                         .extend(self.scene_browse_strip())

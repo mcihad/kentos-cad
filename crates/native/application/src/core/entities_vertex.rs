@@ -490,6 +490,7 @@ fn check(doc: &Document, store: Option<&Store>, input: &EntitiesVertex) -> Resul
         edit: Some(EntitiesEdit {
             operation: operation(input.action),
             changes,
+            mixed_dimensions: None,
             expected_revision: input.expected_revision.clone(),
         }),
         warnings,

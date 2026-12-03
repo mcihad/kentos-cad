@@ -210,7 +210,8 @@ fn check_input(doc: &Document, input: &SettingsSet) -> Result<(), Stop> {
         || input.coordinate_epoch.is_some()
         || input.refraction.is_some()
         || input.tool_layers.is_some()
-        || input.pens.is_some();
+        || input.pens.is_some()
+        || input.working_elevation.is_some();
     if !given {
         return Err(Stop::failed(error(
             codes::NOTHING_TO_SET,
@@ -384,6 +385,15 @@ fn check_input(doc: &Document, input: &SettingsSet) -> Result<(), Stop> {
             "pens",
         ));
     }
+    // docs/adr/9407 §4: any finite number.
+    if let Some(z) = input.working_elevation {
+        checks::finite(
+            z,
+            "Çalışma kotu",
+            "Sonlu bir kot verin; 0 ayarı kaldırır.",
+            "workingElevation",
+        )?;
+    }
     Ok(())
 }
 
@@ -551,6 +561,10 @@ fn next_settings(doc: &Document, input: &SettingsSet) -> Result<ProjectSettings,
     // docs/adr/9369: the pens, whole; the drawing follows them in `write`.
     if let Some(list) = &input.pens {
         s.pens = list.clone();
+    }
+    // docs/adr/9407 §4: the working elevation; 0 is the default and is not written.
+    if let Some(z) = input.working_elevation {
+        s.working_elevation = (z != 0.0).then_some(z);
     }
     if !s.has_system() {
         let ellipsoidal = s
@@ -826,6 +840,10 @@ fn write(doc: &mut Document, input: &SettingsSet, next: ProjectSettings) -> Sett
     );
     key(before.tool_layers != after.tool_layers, "toolLayers");
     key(before.pens != after.pens, "pens");
+    key(
+        before.working_elevation != after.working_elevation,
+        "workingElevation",
+    );
     SettingsChanged {
         changed,
         followed: count(followed.written),

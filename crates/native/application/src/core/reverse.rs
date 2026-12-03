@@ -76,6 +76,7 @@ fn check(doc: &Document, input: &EntitiesReverse) -> Result<Checked, Stop> {
         EntitiesEdit {
             operation: EditOperation::Reverse,
             changes,
+            mixed_dimensions: None,
             expected_revision: None,
         },
         warnings,

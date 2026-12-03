@@ -762,6 +762,7 @@ fn edit_input(p: &Prepared, input: &ShapesEdit) -> EntitiesEdit {
     EntitiesEdit {
         operation: p.operation,
         changes: p.changes.clone(),
+        mixed_dimensions: input.mixed_dimensions,
         expected_revision: input.expected_revision.clone(),
     }
 }

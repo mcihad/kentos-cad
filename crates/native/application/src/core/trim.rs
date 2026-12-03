@@ -521,6 +521,7 @@ fn check(
         edit: EntitiesEdit {
             operation: act.operation(),
             changes,
+            mixed_dimensions: None,
             expected_revision: None,
         },
         warnings,

@@ -1214,7 +1214,7 @@
       ]
     },
     {
-      "name": "Kot ver, çizgi: iki ucun kotu zs ile yazılır, nesnede za ve zb olur; yalnız biri verilirse öbürü yazılmaz",
+      "name": "Kot ver, çizgi: iki ucun kotu zs ile yazılır, nesnede za ve zb olur",
       "setup": {
         "format": "kentos.document",
         "version": 1,
@@ -1235,7 +1235,7 @@
         "styles": {"items": [], "categories": []}
       },
       "steps": [
-        {"op": "execute", "input": {"operation": "elevation", "changes": [{"kind": "update", "uid": "$uidOf:1", "geometry": {"kind": "line", "a": {"x": 487000, "y": 4420050}, "b": {"x": 487020, "y": 4420050}, "zs": [5, null]}}]}, "result": {"status": "completed", "output": {"changed": ["$uidOf:1"], "created": [], "removed": [], "revision": "$current"}, "warnings": []}, "expect": {"entities": {"1": {"id": 1, "layerId": "yapi", "attrs": {}, "kind": "line", "a": {"x": 487000, "y": 4420050}, "b": {"x": 487020, "y": 4420050}, "za": 5}}, "revision": "changed"}}
+        {"op": "execute", "input": {"operation": "elevation", "changes": [{"kind": "update", "uid": "$uidOf:1", "geometry": {"kind": "line", "a": {"x": 487000, "y": 4420050}, "b": {"x": 487020, "y": 4420050}, "zs": [5, 6]}}]}, "result": {"status": "completed", "output": {"changed": ["$uidOf:1"], "created": [], "removed": [], "revision": "$current"}, "warnings": []}, "expect": {"entities": {"1": {"id": 1, "layerId": "yapi", "attrs": {}, "kind": "line", "a": {"x": 487000, "y": 4420050}, "b": {"x": 487020, "y": 4420050}, "za": 5, "zb": 6}}, "revision": "changed"}}
       ]
     },
     {
@@ -1690,15 +1690,15 @@
         "activeLayer": "yapi",
         "entities": [
           {"kind": "point", "id": 1, "layerId": "yapi", "attrs": {"Kod": "K"}, "label": "N1", "p": {"x": 487000, "y": 4420120}, "z": 50},
-          {"kind": "point", "id": 2, "layerId": "yapi", "attrs": {"Kod": "K"}, "label": "N2", "p": {"x": 487005, "y": 4420120}}
+          {"kind": "point", "id": 2, "layerId": "yapi", "attrs": {"Kod": "K"}, "label": "N2", "p": {"x": 487005, "y": 4420120}, "z": 51}
         ],
         "styles": {"items": [], "categories": []}
       },
       "steps": [
         {"op": "captureUid", "id": 1, "as": "nokta"},
         {"op": "captureUid", "id": 2, "as": "diger"},
-        {"op": "execute", "input": {"operation": "partsJoin", "changes": [{"kind": "update", "uid": "$uidOf:1", "geometry": {"kind": "point", "p": {"x": 487000, "y": 4420120}, "z": 50, "parts": [{"p": {"x": 487005, "y": 4420120}}]}}, {"kind": "remove", "uid": "$uidOf:2"}]}, "result": {"status": "completed", "output": {"changed": ["$uidOf:1"], "created": [], "removed": ["$uid:diger"], "revision": "$current"}, "warnings": []}, "expect": {"ids": [1], "entities": {"1": {"id": 1, "layerId": "yapi", "attrs": {"Kod": "K"}, "label": "N1", "kind": "point", "p": {"x": 487000, "y": 4420120}, "z": 50, "parts": [{"p": {"x": 487005, "y": 4420120}}]}}, "uids": {"1": "nokta"}, "revision": "changed"}},
-        {"op": "undo", "returns": "Parçaları birleştir", "expect": {"ids": [1, 2], "entities": {"1": {"kind": "point", "id": 1, "layerId": "yapi", "attrs": {"Kod": "K"}, "label": "N1", "p": {"x": 487000, "y": 4420120}, "z": 50}, "2": {"kind": "point", "id": 2, "layerId": "yapi", "attrs": {"Kod": "K"}, "label": "N2", "p": {"x": 487005, "y": 4420120}}}, "uids": {"1": "nokta", "2": "diger"}, "canUndo": false}}
+        {"op": "execute", "input": {"operation": "partsJoin", "changes": [{"kind": "update", "uid": "$uidOf:1", "geometry": {"kind": "point", "p": {"x": 487000, "y": 4420120}, "z": 50, "parts": [{"p": {"x": 487005, "y": 4420120}, "z": 51}]}}, {"kind": "remove", "uid": "$uidOf:2"}]}, "result": {"status": "completed", "output": {"changed": ["$uidOf:1"], "created": [], "removed": ["$uid:diger"], "revision": "$current"}, "warnings": []}, "expect": {"ids": [1], "entities": {"1": {"id": 1, "layerId": "yapi", "attrs": {"Kod": "K"}, "label": "N1", "kind": "point", "p": {"x": 487000, "y": 4420120}, "z": 50, "parts": [{"p": {"x": 487005, "y": 4420120}, "z": 51}]}}, "uids": {"1": "nokta"}, "revision": "changed"}},
+        {"op": "undo", "returns": "Parçaları birleştir", "expect": {"ids": [1, 2], "entities": {"1": {"kind": "point", "id": 1, "layerId": "yapi", "attrs": {"Kod": "K"}, "label": "N1", "p": {"x": 487000, "y": 4420120}, "z": 50}, "2": {"kind": "point", "id": 2, "layerId": "yapi", "attrs": {"Kod": "K"}, "label": "N2", "p": {"x": 487005, "y": 4420120}, "z": 51}}, "uids": {"1": "nokta", "2": "diger"}, "canUndo": false}}
       ]
     },
     {

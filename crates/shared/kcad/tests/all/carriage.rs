@@ -153,6 +153,7 @@ fn settings_fields(s: &ProjectSettings) -> Vec<&'static str> {
         review_notes: _,
         heights: _,
         coordinate_epoch: _,
+        working_elevation: _,
         road: _,
         map_work: _,
         map_survey: _,

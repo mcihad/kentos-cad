@@ -53,13 +53,19 @@ pub enum DeriveWork {
 /// `cad.objects.derive`'s input: the work, the layer and the look of what it writes.
 ///
 /// Refusals, in this order: `not_finite`, `invalid_uid`, `entity_not_found`, then the work's own (`not_a_path`,
-/// `invalid_distance`, `no_route`, `not_joined`, `nothing_derived` …), then `cad.entities.create`'s.
+/// `invalid_distance`, `no_route`, `not_joined`, `nothing_derived` …), `mixed_dimensions` (status `needs_input`, at
+/// `mixedDimensions`), then `cad.entities.create`'s.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ObjectsDerive {
     pub layer_id: String,
     pub work: DeriveWork,
+    /// Toplu alan's regions bounded by lines with Zs and lines without (docs/adr/9407 §4): their vertices without one
+    /// take the project's working elevation (`work`), or the region is written without Zs (`drop`). Absent: refused
+    /// (`mixed_dimensions`), nothing written.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mixed_dimensions: Option<crate::MixedDimensions>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub color: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]

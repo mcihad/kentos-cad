@@ -112,6 +112,7 @@ impl VertexPoints {
             },
             color: cx.draft.color_text(),
             line_weight: None,
+            mixed_dimensions: None,
             expected_revision: None,
         };
         let result = objects_derive::execute(&mut ExecutionContext::new(cx.doc), input);

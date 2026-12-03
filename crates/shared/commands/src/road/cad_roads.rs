@@ -80,12 +80,18 @@ fn yes() -> bool {
 ///
 /// Refusals, in this order: `not_finite`, `invalid_uid`, `entity_not_found`, then the work's own (`too_few_points`,
 /// `invalid_distance`, `invalid_radius`, `not_an_area`, `not_a_path`, `multi_part`, `degenerate_shape`,
-/// `invalid_input` …), then `cad.entities.create`'s and `cad.entities.edit`'s (`layer_locked` …).
+/// `invalid_input` …), then `cad.entities.create`'s and `cad.entities.edit`'s (`layer_locked` …, `mixed_dimensions`:
+/// status `needs_input`, at `mixedDimensions`).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct RoadsEdit {
     pub work: RoadWork,
+    /// Refüj kapat's lines, one with Zs and one without (docs/adr/9407 §4): the median's vertices without one take the
+    /// project's working elevation (`work`), or the median is written without Zs (`drop`). Absent: refused
+    /// (`mixed_dimensions`), nothing written.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mixed_dimensions: Option<crate::MixedDimensions>,
     /// Plan yolu's layer.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub layer_id: Option<String>,

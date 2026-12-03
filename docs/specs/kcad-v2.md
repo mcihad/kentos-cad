@@ -119,6 +119,7 @@ ya da bir eklentinin yeni verisi kendi **modül sürümünü** yükseltir (§6.1
 | `kentos.annotative-inserts` | blok yerleştirmesinin ölçekleri, nesnenin `annotative`'i ([ADR 9385](../adr/9385-annotative-block-inserts.md)) | KentOS, 1 Aralık 2026 |
 | `kentos.hatch-tiles` | karolu desenin çizimi, taramanın deseninin ve projenin deseninin `tile`'ı ([ADR 9388](../adr/9388-svg-and-raster-tile-hatch-patterns.md)) | KentOS, 1 Aralık 2026 |
 | `kentos.hatch-pattern-categories` | projenin deseninin kategorisi, `category` ([ADR 9389](../adr/9389-hatch-pattern-categories-and-personal-library.md)) | KentOS, 1 Aralık 2026 |
+| `kentos.working-elevation` | projenin çalışma kotu, `settings.workingElevation` ([ADR 9407](../adr/9407-xyz-geometry.md) §4) | KentOS, 3 Aralık 2026 |
 
 **`kentos.pens`:** ayarların `pens`'i projenin kalem kalınlıklarıdır: 1 ile 64 arası kalem, her biri `name` (1–64
 karakter, başında ve sonunda boşluk yok; harf büyüklüğü dışında, Türkçe I ile, tek) ve `weight` (kâğıtta mm,
@@ -176,6 +177,13 @@ bir yoldur (`Arazi/Sulak alan`): parçaları boş değil, başında ve sonunda b
 listeye yalnız bir desenin kategorisi varken yazar. Ad listede değilken `category` bilinmeyen alandır
 (`broken/hatch-pattern-categories-without-extension.kcad`); boş parça `bad_value` (`-empty-part`). Örnek
 `hatch-pattern-categories.kcad`.
+
+**`kentos.working-elevation`:** ayarların `workingElevation`'ı projenin çalışma kotudur: bir komut Z'li ve Z'siz
+köşeleri bir nesnede birleştirirken `work` seçilirse Z'siz köşelerin aldığı kot, çizimin biriminde. Değer sonlu bir
+float64'tür; yokken 0'dır (`cad.settings.set` 0'ı ayarı kaldırarak yazar). Ayarlarda 16 harfli tek anahtardır:
+`secondCustomCrs`'ten sonra, `monitoringReviews`'tan önce. Yazıcı adı listeye yalnız proje çalışma kotunu adlandırırken yazar. Ad listede
+değilken `workingElevation` bilinmeyen alandır (`broken/working-elevation-without-extension.kcad`). Örnek
+`working-elevation.kcad`.
 
 `scripts/dev/kcad_frozen.py` (`make guard`) Rust kodlayıcısında ya da bağımsız okuyucuda 257'den yeni bir şema
 sabitini reddeder.

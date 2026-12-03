@@ -119,7 +119,7 @@ fn find(snapshot: &mut Snapshot, app: &App, caption: &str) -> (Vec<Rectangle>, V
 }
 
 /// The text field on `caption`'s row, right of it.
-fn field_beside(snapshot: &mut Snapshot, app: &App, caption: &str) -> Point {
+pub(crate) fn field_beside(snapshot: &mut Snapshot, app: &App, caption: &str) -> Point {
     let (inputs, texts) = find(snapshot, app, caption);
     let label = *texts.first().unwrap_or_else(|| panic!("“{caption}” is shown"));
     let middle = label.center_y();

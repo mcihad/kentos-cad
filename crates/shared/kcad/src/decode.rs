@@ -369,6 +369,10 @@ fn body(
         .extensions
         .iter()
         .any(|n| n == crate::header::HATCH_BACKGROUNDS);
+    has.working_elevation = r
+        .extensions
+        .iter()
+        .any(|n| n == crate::header::WORKING_ELEVATION);
     has.gis = gis;
     let body_at = r.position();
     let mut name = None;

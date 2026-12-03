@@ -277,6 +277,8 @@
     {"file": "broken/pens-empty.kcad", "sniff": "kcad", "error": "bad_value"},
     {"file": "broken/pens-name-twice.kcad", "sniff": "kcad", "error": "bad_value"},
     {"file": "broken/pens-weight-twice.kcad", "sniff": "kcad", "error": "bad_value"},
+    {"file": "working-elevation.kcad", "sniff": "kcad", "content": "working-elevation.json"},
+    {"file": "broken/working-elevation-without-extension.kcad", "sniff": "kcad", "error": "unknown_field"},
     {"file": "symbol-places.kcad", "sniff": "kcad", "content": "symbol-places.json"},
     {"file": "broken/symbol-places-without-extension.kcad", "sniff": "kcad", "error": "unknown_field"},
     {"file": "broken/symbol-places-on-a-line.kcad", "sniff": "kcad", "error": "bad_value"},

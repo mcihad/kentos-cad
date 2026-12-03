@@ -226,6 +226,30 @@ pub(super) fn check_resolved(doc: &Document, input: &EntitiesEdit) -> Result<Che
             }
         }
     };
+    // An object written with vertices with Zs and vertices without is settled as the input chooses, or the edit asks
+    // (docs/adr/9407 §4). Not when what it is made of mixed them already (data written before the rule, §6: the
+    // drawing's check and Kot ver settle it): the object it comes from, or one the edit takes away, as a join takes its
+    // other objects into the first. Patlat's pieces of a block are its definition's objects as they are: none is asked.
+    let level = doc.settings().working_elevation();
+    let mut mixing = crate::mixed_dimensions::Mixing::default();
+    let joined_mixed = input.changes.iter().zip(&found).any(|(change, (_, e))| {
+        matches!(change, EntityEdit::Remove { .. }) && crate::mixed_dimensions::mixes(e)
+    });
+    let mut settle = |mut entity: Entity, from: &Entity, uid: &str| -> Entity {
+        if !joined_mixed
+            && !matches!(from, Entity::Insert(_))
+            && crate::mixed_dimensions::mixes(&entity)
+            && !crate::mixed_dimensions::mixes(from)
+        {
+            mixing.object(
+                &mut entity,
+                Some(uid.to_owned()),
+                input.mixed_dimensions,
+                level,
+            );
+        }
+        entity
+    };
     // Kır's pieces and Birleştir's joined object keep their look and symbol too (docs/adr/0296).
     let whole = matches!(
         input.operation,
@@ -346,7 +370,7 @@ pub(super) fn check_resolved(doc: &Document, input: &EntitiesEdit) -> Result<Che
                 checked.changed.push(Changed {
                     slot,
                     uid: uid.clone(),
-                    entity: elevate(next, entity, geometry),
+                    entity: settle(elevate(next, entity, geometry), entity, uid),
                 });
             }
             EntityEdit::Replace {
@@ -356,13 +380,17 @@ pub(super) fn check_resolved(doc: &Document, input: &EntitiesEdit) -> Result<Che
             } => checked.changed.push(Changed {
                 slot,
                 uid: uid.clone(),
-                entity: elevate(
-                    entity_of(
+                entity: settle(
+                    elevate(
+                        entity_of(
+                            geometry,
+                            inherited(base, slot.0, keep_data.unwrap_or(false), whole),
+                        ),
+                        entity,
                         geometry,
-                        inherited(base, slot.0, keep_data.unwrap_or(false), whole),
                     ),
                     entity,
-                    geometry,
+                    uid,
                 ),
             }),
             EntityEdit::Add {
@@ -392,9 +420,8 @@ pub(super) fn check_resolved(doc: &Document, input: &EntitiesEdit) -> Result<Che
                 if let Some(label) = label {
                     own.label = Some(label.clone());
                 }
-                checked
-                    .created
-                    .push(elevate(entity_of(geometry, own), entity, geometry));
+                let made = elevate(entity_of(geometry, own), entity, geometry);
+                checked.created.push(settle(made, entity, named(change).0));
             }
             EntityEdit::Remove { uid } => checked.removed.push((slot, uid.clone())),
             EntityEdit::EllipseAxis { .. } => {
@@ -453,6 +480,9 @@ pub(super) fn check_resolved(doc: &Document, input: &EntitiesEdit) -> Result<Che
             }
         }
     }
+    // Last: every other refusal is the input's own fault, this one only the user can answer.
+    mixing.refusal(level)?;
+    checked.warnings.extend(mixing.warning());
     Ok(checked)
 }
 

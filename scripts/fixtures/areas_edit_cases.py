@@ -20,7 +20,8 @@ metres, so the reference works on the unit cells of the plane, without KentOS co
   ayır the object as its first part.
 
 The runner compares an area's shape whatever corner its rings start from (`shapes`). The messages, codes and paths
-are the ADR's.
+are the ADR's. Parçaları birleştir's cases of an area with Zs joined to one without (docs/adr/9407 §4) are
+mixed_dimensions_cases.py's, each on its drawing.
 """
 import json
 import sys
@@ -31,6 +32,7 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "fixtures/commands/v1"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import area_rules_cases as cellwork  # noqa: E402  (cells, corners, groups, holes: no KentOS code)
+import mixed_dimensions_cases as mixed  # noqa: E402  (an area with Zs joined to one without: docs/adr/9407 §4)
 
 POLYGON = json.loads((OUT / "cad.polygon.create.json").read_text(encoding="utf-8"))
 X, Y = 487000, 4420000
@@ -428,7 +430,7 @@ def bad_revision_case():
 
 def build():
     cases = union_cases() + intersect_cases() + subtract_cases() + split_cases() + split_written() + convert_cases() \
-        + hole_cases() + parts_cases() + [plan_case(), revision_case(), bad_revision_case()]
+        + hole_cases() + parts_cases() + [plan_case(), revision_case(), bad_revision_case()] + mixed.areas_cases()
     return {"format": "kentos.command-cases", "version": 1, "command": "cad.areas.edit", "commandVersion": 1,
             "title": "Alan işlemleri",
             "note": "Written by scripts/fixtures/areas_edit_cases.py from the area operations' definitions on unit cells "

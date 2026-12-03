@@ -72,8 +72,8 @@ use names::{
 /// `kentos.symbol-of` when a point's symbol reads another object (docs/adr/9378), `kentos.hatch-backgrounds` when a
 /// hatch has a background (docs/adr/9382), `kentos.hatch-tiles` when a hatch or a project pattern is a tile pattern
 /// (docs/adr/9388), `kentos.hatch-pattern-categories` when a project pattern has a category (docs/adr/9389),
-/// `kentos.annotative-inserts` when an insert has scales (docs/adr/9385); none otherwise, so every
-/// other drawing's bytes are as before.
+/// `kentos.annotative-inserts` when an insert has scales (docs/adr/9385), `kentos.working-elevation` when the project
+/// names its working elevation (docs/adr/9407 §4); none otherwise, so every other drawing's bytes are as before.
 pub(crate) fn extensions(doc: &DocumentSnapshotV2, objects: Objs<'_>) -> Vec<&'static str> {
     let mut out = Vec::new();
     if !doc.settings.pens.is_empty() {
@@ -121,6 +121,9 @@ pub(crate) fn extensions(doc: &DocumentSnapshotV2, objects: Objs<'_>) -> Vec<&'s
         || doc.blocks.iter().any(|b| b.entities.iter().any(scaled))
     {
         out.push(crate::header::ANNOTATIVE_INSERTS);
+    }
+    if doc.settings.working_elevation.is_some() {
+        out.push(crate::header::WORKING_ELEVATION);
     }
     out
 }
@@ -667,6 +670,7 @@ impl<'d> Encoder<'d> {
             + usize::from(!s.xref_paths.is_empty())
             + usize::from(s.heights.is_some())
             + usize::from(s.coordinate_epoch.is_some())
+            + usize::from(s.working_elevation.is_some())
             + usize::from(s.drawing_font.is_some())
             + usize::from(s.drawing_unit.is_some())
             + usize::from(s.length_style.is_some())
@@ -1276,6 +1280,17 @@ impl<'d> Encoder<'d> {
                     ));
                 }
                 e.crs_definition(d)
+            })?;
+        }
+        // The extension `kentos.working-elevation` (docs/adr/9407 §4): the project's working elevation (16 letters:
+        // after the 15, before the 17); the header names the extension when it is written (`extensions`).
+        if let Some(z) = s.working_elevation {
+            self.key("workingElevation");
+            self.at(Seg::Name("workingElevation"), |e| {
+                if let Some(why) = kentos_contracts::working_elevation_problem(z) {
+                    return Err(e.fail(Code::BadValue, why));
+                }
+                e.float(z)
             })?;
         }
         // Schema 253 (docs/adr/5220): the monitoring reviews the project keeps, as their JSON (17 letters: before

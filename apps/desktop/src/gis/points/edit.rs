@@ -298,6 +298,7 @@ pub fn write_cell(
         let input = EntitiesEdit {
             operation,
             changes,
+            mixed_dimensions: None,
             expected_revision: None,
         };
         refusal(edit::execute(&mut ExecutionContext::new(doc), input)).map(|e| {

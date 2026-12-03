@@ -70,6 +70,14 @@ pub(crate) fn words(stop: Stop) -> String {
 impl<T> From<Stop> for CommandResult<T> {
     fn from(stop: Stop) -> Self {
         match stop {
+            // A refusal only the user can answer comes back as the code table says (`mixed_dimensions`, docs/adr/9407
+            // §4): `needs_input`, its path naming what to give.
+            Stop::Failed(error)
+                if codes::info(&error.code)
+                    .is_some_and(|c| c.kind == codes::CodeKind::NeedsInput) =>
+            {
+                CommandResult::NeedsInput { error: *error }
+            }
             Stop::Failed(error) => CommandResult::Failed { error: *error },
             Stop::Conflict(error) => CommandResult::Conflict { error: *error },
             Stop::Cancelled => CommandResult::Cancelled,

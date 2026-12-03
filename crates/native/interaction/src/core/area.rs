@@ -169,6 +169,7 @@ fn slots(uids: &[String], doc: &Document) -> Vec<Slot> {
 pub(crate) fn write_work(work: AreaWork, cx: &mut Context<'_>) -> Option<AreasEdited> {
     let input = AreasEdit {
         work,
+        mixed_dimensions: None,
         expected_revision: None,
     };
     let result = areas::execute(&mut ExecutionContext::new(cx.doc), input);

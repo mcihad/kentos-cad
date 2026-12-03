@@ -325,6 +325,7 @@ impl ObjectAction {
                 min: wire(Vec2::new(view.min_x, view.min_y)),
                 max: wire(Vec2::new(view.max_x, view.max_y)),
             }),
+            mixed_dimensions: None,
             expected_revision: None,
         };
         Self::write_join(input, cx)
@@ -342,6 +343,7 @@ impl ObjectAction {
             uids,
             tolerance: Some(cx.memory.join_tolerance.max(1e-9)),
             chain: None,
+            mixed_dimensions: None,
             expected_revision: None,
         };
         Self::write_join(input, cx);

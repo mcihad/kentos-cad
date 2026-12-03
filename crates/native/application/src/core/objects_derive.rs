@@ -75,6 +75,8 @@ struct Found {
     existing: usize,
     next: Option<String>,
     method: Option<String>,
+    /// Toplu alan's regions written without Zs as the input chose (docs/adr/9407 §4).
+    dropped: Option<kentos_commands::CommandWarning>,
 }
 
 impl Found {
@@ -87,6 +89,7 @@ impl Found {
             existing: 0,
             next: None,
             method: None,
+            dropped: None,
         }
     }
 }
@@ -363,6 +366,10 @@ fn polygonize_of(
     let core: Vec<CoreEntity> = work.iter().map(|e| CoreEntity::new(shape(e))).collect();
     let result = polygonize(&core, &found_labels, islands);
     let mut out = Found::new(CreateOperation::Polygonize);
+    // A region bounded by lines with Zs and lines without is settled as the input chooses, or the work asks
+    // (docs/adr/9407 §4).
+    let level = doc.settings().working_elevation();
+    let mut mixing = crate::mixed_dimensions::Mixing::default();
     for r in &result.regions {
         if r.existing.is_some() {
             out.existing += 1;
@@ -381,9 +388,12 @@ fn polygonize_of(
         };
         // The region's Zs are the line work's: a corner where lines end their Z, a crossing the first line's edge's
         // there (docs/adr/9407 §3).
-        let Some(geometry) = edit_geometry(polygon_of_area(&r.area).shape) else {
+        let Some(mut geometry) = edit_geometry(polygon_of_area(&r.area).shape) else {
             continue;
         };
+        if crate::mixed_dimensions::geometry_mixes(&geometry) {
+            mixing.geometry(&mut geometry, None, input.mixed_dimensions, level);
+        }
         out.objects.push(NewObject {
             attrs: value.map(|v| BTreeMap::from([(attribute.to_owned(), v)])),
             ..object(geometry, input)
@@ -396,6 +406,8 @@ fn polygonize_of(
             "work.lines",
         ));
     }
+    mixing.refusal(level)?;
+    out.dropped = mixing.warning();
     Ok(out)
 }
 
@@ -459,7 +471,10 @@ fn ours<T>(result: CommandResult<T>) -> CommandResult<T> {
 /// The work's checks and `cad.entities.create`'s.
 pub fn validate(cx: &ExecutionContext<'_>, input: &ObjectsDerive) -> CommandResult<()> {
     match find(cx.doc, input) {
-        Ok(found) => ours(create::validate(cx, &create_input(&found, input))),
+        Ok(found) => with(
+            ours(create::validate(cx, &create_input(&found, input))),
+            found.dropped,
+        ),
         Err(stop) => stop.into(),
     }
 }
@@ -467,8 +482,28 @@ pub fn validate(cx: &ExecutionContext<'_>, input: &ObjectsDerive) -> CommandResu
 /// The objects as they would be written.
 pub fn plan(cx: &ExecutionContext<'_>, input: &ObjectsDerive) -> CommandResult<EntitiesCreatePlan> {
     match find(cx.doc, input) {
-        Ok(found) => ours(create::plan(cx, &create_input(&found, input))),
+        Ok(found) => with(
+            ours(create::plan(cx, &create_input(&found, input))),
+            found.dropped,
+        ),
         Err(stop) => stop.into(),
+    }
+}
+
+/// A completed answer with the work's own warning after the write's.
+fn with<T>(
+    result: CommandResult<T>,
+    warning: Option<kentos_commands::CommandWarning>,
+) -> CommandResult<T> {
+    match result {
+        CommandResult::Completed {
+            output,
+            mut warnings,
+        } => {
+            warnings.extend(warning);
+            CommandResult::Completed { output, warnings }
+        }
+        other => other,
     }
 }
 
@@ -505,7 +540,11 @@ fn write_execute(
         Err(stop) => return stop.into(),
     };
     match ours(create::write_in(cx, create_input(&found, &input))) {
-        CommandResult::Completed { output, warnings } => {
+        CommandResult::Completed {
+            output,
+            mut warnings,
+        } => {
+            warnings.extend(found.dropped);
             let count = |n: usize| u32::try_from(n).unwrap_or(u32::MAX);
             CommandResult::Completed {
                 output: ObjectsDerived {

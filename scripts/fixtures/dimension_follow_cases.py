@@ -330,14 +330,14 @@ def mark_cases():
         run("cad.entities.delete", {"uids": [UID(15)]},
             {str(NEXT): dimension(NEXT, mid(first[0], second[0]), mid(first[1], second[1]), HEIGHT, kind="centerLine",
                                   look=MARK_LOOK, refs={**pair, "b": {**pair["b"], "uid": "$uid:kenar", "broken": "object_gone"}})})]})
-    # A level at the line 12's start, its elevation given: the vertex given one, the level takes it; the line moved, it
-    # goes with it and keeps it.
+    # A level at the line 12's start, its elevations given (both ends: a line with one Z and one without would ask,
+    # docs/adr/9407 §4): the vertex given one, the level takes it; the line moved, it goes with it and keeps it.
     start = {"uid": UID(12), "place": {"kind": "start"}}
     z_line = lambda zs: {"operation": "elevation", "changes": [{"kind": "update", "uid": UID(12), "geometry": {  # noqa: E731
         "kind": "line", "a": P(*first[0]), "b": P(*first[1]), "zs": zs}}]}
     out.append({"name": "Kot: köşeye kot verilince işaret köşenin kotunu alır; çizgi taşınınca onunla gider", "steps": [
         make({"kind": "elevation", "a": place(12, "start"), "z": 5}, (X - 2, Y + 33)),
-        run("cad.entities.edit", z_line([7.5, None]),
+        run("cad.entities.edit", z_line([7.5, 8]),
             {str(NEXT): dimension(NEXT, first[0], (X - 2, Y + 33), 0, kind="elevation", za=7.5, refs={"a": start})}),
         run("cad.entities.transform", move([12], 1, 2),
             {str(NEXT): dimension(NEXT, (first[0][0] + 1, first[0][1] + 2), (X - 2, Y + 33), 0, kind="elevation", za=7.5,

@@ -151,6 +151,7 @@ impl App {
         let input = EntitiesEdit {
             operation: EditOperation::Edgematch,
             changes: form.changes.clone(),
+            mixed_dimensions: None,
             expected_revision: None,
         };
         let model = &mut doc.model;

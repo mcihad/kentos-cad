@@ -7,7 +7,7 @@ Writes fixtures/commands/v1/cad.entities.edit.json. The checks, their order,
 codes, paths and messages are written here by hand from the ADR, and so is
 what each change makes of an object (`updated`, `inherited` below: the
 contract's rules, not an implementation's output). The geometry is given in
-the input; the web's and the desktop's handlers must write it as given.
+the input; the command's handler must write it as given.
 
 `--check` rebuilds the file in memory and compares it with the one on disk.
 """
@@ -1141,7 +1141,8 @@ cases.append({
 # ends): the command writes them as they are. A geometry without them is in plan. When the edit moves an object's own
 # vertices (a grip, Esnet, Öznitelikler) or Ötele's copy has one for each of its source's, each vertex keeps the Z of
 # the one in its place; any other edit writes the object without Zs and says so (`elevation_lost`): no Z is pasted on
-# after the fact. Worked here by hand.
+# after the fact. An object written with vertices with Zs and vertices without asks the caller unless what it is made
+# of mixed them already (docs/adr/9407 §4): those cases are mixed_dimensions_cases.py's. Worked here by hand.
 
 Z_ENTITIES = [
     {"kind": "line", "id": 1, "layerId": "yapi", "attrs": {}, "a": P(487000, 4420050), "b": P(487020, 4420050), "za": 10, "zb": 20},
@@ -1313,11 +1314,11 @@ cases.append({
 })
 
 cases.append({
-    "name": "Kot ver, çizgi: iki ucun kotu zs ile yazılır, nesnede za ve zb olur; yalnız biri verilirse öbürü yazılmaz",
+    "name": "Kot ver, çizgi: iki ucun kotu zs ile yazılır, nesnede za ve zb olur",
     "setup": Z_SETUP,
     "steps": [
-        {"op": "execute", "input": {"operation": "elevation", "changes": [{"kind": "update", "uid": uid(1), "geometry": {**line(487000, 4420050, 487020, 4420050), "zs": [5, None]}}]}, "result": done(changed=[uid(1)]),
-         "expect": {"entities": {"1": z_updated(1, line(487000, 4420050, 487020, 4420050), za=5)}, "revision": "changed"}},
+        {"op": "execute", "input": {"operation": "elevation", "changes": [{"kind": "update", "uid": uid(1), "geometry": {**line(487000, 4420050, 487020, 4420050), "zs": [5, 6]}}]}, "result": done(changed=[uid(1)]),
+         "expect": {"entities": {"1": z_updated(1, line(487000, 4420050, 487020, 4420050), za=5, zb=6)}, "revision": "changed"}},
     ],
 })
 
@@ -1683,8 +1684,8 @@ cases.append({
 })
 
 N_ONE = {"kind": "point", "id": 1, "layerId": "yapi", "attrs": {"Kod": "K"}, "label": "N1", "p": P(487000, 4420120), "z": 50}
-N_TWO = {"kind": "point", "id": 2, "layerId": "yapi", "attrs": {"Kod": "K"}, "label": "N2", "p": P(487005, 4420120)}
-N_JOINED = {"kind": "point", "p": N_ONE["p"], "z": 50, "parts": [{"p": N_TWO["p"]}]}
+N_TWO = {"kind": "point", "id": 2, "layerId": "yapi", "attrs": {"Kod": "K"}, "label": "N2", "p": P(487005, 4420120), "z": 51}
+N_JOINED = {"kind": "point", "p": N_ONE["p"], "z": 50, "parts": [{"p": N_TWO["p"], "z": 51}]}
 cases.append({
     "name": "Parçaları birleştir: iki nokta ilkinin yerinde tek, çok noktalı nesne olur; her nokta kendi kotuyla; öbürü silinir; tek adım",
     "setup": {**SETUP, "entities": [N_ONE, N_TWO]},

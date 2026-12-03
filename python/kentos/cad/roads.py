@@ -12,6 +12,8 @@ from ._runtime import CommandNote, LocalCommand, Outcome, UNSET, Unset, _opt  # 
 from .protocol import Expected  # noqa: F401
 from .types import (  # noqa: F401
     EntitiesEditPlan,
+    MixedDimensions,
+    MixedDimensionsName,
     RoadWork,
     RoadsEdit,
     RoadsEdited,
@@ -50,6 +52,7 @@ class _RoadsEdit(LocalCommand[RoadsEdit, RoadsEdited, EntitiesEditPlan]):
         color: str | None | Unset = UNSET,
         expected_revision: str | None | Unset = UNSET,
         layer_id: str | None | Unset = UNSET,
+        mixed_dimensions: MixedDimensions | MixedDimensionsName | None | Unset = UNSET,
         request_id: str | None = None,
         expected: Expected | None = None,
     ) -> RoadsEdited:
@@ -69,6 +72,9 @@ class _RoadsEdit(LocalCommand[RoadsEdit, RoadsEdited, EntitiesEditPlan]):
             color:
             expected_revision:
             layer_id: Plan yolu's layer.
+            mixed_dimensions: Refüj kapat's lines, one with Zs and one without (docs/adr/9407 §4): the median's vertices without one take the
+                project's working elevation (`work`), or the median is written without Zs (`drop`). Absent: refused
+                (`mixed_dimensions`), nothing written.
             request_id: Names this write: sent again with the same call it is answered as
                 before and applied once (docs/adr/0253 §6).
             expected: What must still hold (:class:`Expected`: the revision, stamps, a plan's
@@ -86,6 +92,7 @@ class _RoadsEdit(LocalCommand[RoadsEdit, RoadsEdited, EntitiesEditPlan]):
             color=color,
             expected_revision=expected_revision,
             layer_id=layer_id,
+            mixed_dimensions=mixed_dimensions,
         ), request_id=request_id, expected=expected)
 
     def plan(
@@ -97,6 +104,7 @@ class _RoadsEdit(LocalCommand[RoadsEdit, RoadsEdited, EntitiesEditPlan]):
         color: str | None | Unset = UNSET,
         expected_revision: str | None | Unset = UNSET,
         layer_id: str | None | Unset = UNSET,
+        mixed_dimensions: MixedDimensions | MixedDimensionsName | None | Unset = UNSET,
     ) -> EntitiesEditPlan:
         """What it would write, with nothing written; the plan's ``revision``, given as
         ``expected_revision``, writes exactly this plan or nothing.
@@ -106,6 +114,7 @@ class _RoadsEdit(LocalCommand[RoadsEdit, RoadsEdited, EntitiesEditPlan]):
             color=color,
             expected_revision=expected_revision,
             layer_id=layer_id,
+            mixed_dimensions=mixed_dimensions,
         ))
 
     def validate(
@@ -117,6 +126,7 @@ class _RoadsEdit(LocalCommand[RoadsEdit, RoadsEdited, EntitiesEditPlan]):
         color: str | None | Unset = UNSET,
         expected_revision: str | None | Unset = UNSET,
         layer_id: str | None | Unset = UNSET,
+        mixed_dimensions: MixedDimensions | MixedDimensionsName | None | Unset = UNSET,
     ) -> list[CommandNote]:
         """Checks the input against the drawing, writing nothing; its warnings.
         A refusal raises as for the call.
@@ -126,6 +136,7 @@ class _RoadsEdit(LocalCommand[RoadsEdit, RoadsEdited, EntitiesEditPlan]):
             color=color,
             expected_revision=expected_revision,
             layer_id=layer_id,
+            mixed_dimensions=mixed_dimensions,
         ))
 
     def answer(
@@ -137,6 +148,7 @@ class _RoadsEdit(LocalCommand[RoadsEdit, RoadsEdited, EntitiesEditPlan]):
         color: str | None | Unset = UNSET,
         expected_revision: str | None | Unset = UNSET,
         layer_id: str | None | Unset = UNSET,
+        mixed_dimensions: MixedDimensions | MixedDimensionsName | None | Unset = UNSET,
         op: str = "execute",
         request_id: str | None = None,
         expected: Expected | None = None,
@@ -151,6 +163,7 @@ class _RoadsEdit(LocalCommand[RoadsEdit, RoadsEdited, EntitiesEditPlan]):
             color=color,
             expected_revision=expected_revision,
             layer_id=layer_id,
+            mixed_dimensions=mixed_dimensions,
         ), op=op, request_id=request_id, expected=expected)
 
 

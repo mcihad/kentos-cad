@@ -219,6 +219,7 @@ fn edit_input(change: EntityEdit, input: &PointCloudsPlace) -> EntitiesEdit {
     EntitiesEdit {
         operation: EditOperation::PointCloudPlace,
         changes: vec![change],
+        mixed_dimensions: None,
         expected_revision: input.expected_revision.clone(),
     }
 }

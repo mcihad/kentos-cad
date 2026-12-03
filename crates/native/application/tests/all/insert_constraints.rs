@@ -172,6 +172,7 @@ fn same_definition_geometry_updates_preserve_local_instance_data_without_transfe
     let input = EntitiesEdit {
         operation: EditOperation::Grip,
         changes: vec![EntityEdit::Update { uid, geometry }],
+        mixed_dimensions: None,
         expected_revision: None,
     };
     done(edit::plan(&ExecutionContext::new(&mut d), &input));
@@ -201,6 +202,7 @@ fn same_definition_geometry_updates_preserve_local_instance_data_without_transfe
                 uid,
                 geometry: changed,
             }],
+            mixed_dimensions: None,
             expected_revision: None,
         },
     ));

@@ -488,6 +488,7 @@ fn check(doc: &Document, input: &EntitiesOffset) -> Result<Checked, Stop> {
         edit: EntitiesEdit {
             operation: EditOperation::Offset,
             changes: adds,
+            mixed_dimensions: None,
             expected_revision: input.expected_revision.clone(),
         },
         warnings,

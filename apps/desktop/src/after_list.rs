@@ -102,6 +102,8 @@ pub(crate) static AFTER: &[Hook] = &[
     // The rows round a bound layer's part, the obstacles of its labels at the part's edge (band_ghosts.rs).
     hook!(follow_bands),
     hook!(follow_history),
+    // A call that asked about vertices with Zs and vertices without opens its card (mixed_notice.rs, docs/adr/9407 §4).
+    hook!(follow_mixed),
     // The drawing's new calls join Komut geçmişi before the log is followed (history/).
     hook!(follow_log, |app, _pass| app.follow_log(Instant::now())).after(&["follow_history"]),
     // The operations and selections as code in the Python console when asked (python/echo.rs).

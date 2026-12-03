@@ -885,6 +885,7 @@ impl App {
         let input = EntitiesEdit {
             operation: EditOperation::TopologyFix,
             changes: edits,
+            mixed_dimensions: None,
             expected_revision: None,
         };
         match edit::execute(&mut ExecutionContext::new(&mut doc.model), input) {

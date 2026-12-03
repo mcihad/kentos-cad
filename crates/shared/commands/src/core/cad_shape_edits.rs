@@ -146,12 +146,18 @@ pub enum ShapeWork {
 /// `cad.shapes.edit`'s input.
 ///
 /// Refusals, in this order: `not_finite`, `invalid_uid`, `entity_not_found`, then the edit's own (`wrong_kind`,
-/// `no_crossing`, `invalid_distance`, `nothing_to_do` …), then `cad.entities.edit`'s (`layer_locked` …).
+/// `no_crossing`, `invalid_distance`, `nothing_to_do` …), then `cad.entities.edit`'s (`layer_locked` …,
+/// `mixed_dimensions`: status `needs_input`, at `mixedDimensions`).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ShapesEdit {
     pub work: ShapeWork,
+    /// Points drawn without Zs into a path with them (Biçim değiştir, Sürdür; docs/adr/9407 §4): they take the
+    /// project's working elevation (`work`), or the path is written without Zs (`drop`). Absent: refused
+    /// (`mixed_dimensions`), nothing written.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mixed_dimensions: Option<crate::MixedDimensions>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(regex(pattern = REVISION_TEXT)))]
     pub expected_revision: Option<String>,

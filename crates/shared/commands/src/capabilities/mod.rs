@@ -96,10 +96,12 @@ pub const PROTOCOL_CODES: &[&str] = &[
     "drawing_not_rebuilt",
 ];
 
-/// The revision's two, every writing command's.
 /// A new object's attributes by its layer's fields (TODOS.md FORM-O, ADR 0199 §2).
 const ATTRS: &[&str] = &["invalid_attribute", "attribute_required"];
+/// The revision's two, every writing command's.
 const REVISION: &[&str] = &["invalid_revision", "revision_conflict"];
+/// Vertices with Zs and vertices without joined in one object, no choice given (docs/adr/9407 §4): the command asks.
+const MIXED: &[&str] = &["mixed_dimensions"];
 /// A new object's layer.
 const LAYER: &[&str] = &["layer_not_found", "not_a_layer", "layer_locked"];
 /// Objects named by persistent id.

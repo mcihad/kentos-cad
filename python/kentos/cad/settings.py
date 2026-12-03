@@ -132,6 +132,7 @@ class _SettingsSet(LocalCommand[SettingsSet, SettingsChanged, SettingsChanged]):
         srid: int | None | Unset = UNSET,
         standard_docs: Sequence[ProjectStandardDocument] | None | Unset = UNSET,
         tool_layers: Sequence[ToolLayer] | None | Unset = UNSET,
+        working_elevation: float | None | Unset = UNSET,
         request_id: str | None = None,
         expected: Expected | None = None,
     ) -> SettingsChanged:
@@ -223,6 +224,7 @@ class _SettingsSet(LocalCommand[SettingsSet, SettingsChanged, SettingsChanged]):
             standard_docs: Replace the project's ordered drawing-standard documents. Missing keeps
                 the current list; an empty list removes it.
             tool_layers: The layer each annotation tool draws on (usage review UR-003), whole; empty: the active layer for all.
+            working_elevation: The project's working elevation (docs/adr/9407 §4), in the drawing's unit; 0 takes it away. Unit: elevation.
             request_id: Names this write: sent again with the same call it is answered as
                 before and applied once (docs/adr/0253 §6).
             expected: What must still hold (:class:`Expected`: the revision, stamps, a plan's
@@ -260,6 +262,7 @@ class _SettingsSet(LocalCommand[SettingsSet, SettingsChanged, SettingsChanged]):
             srid=srid,
             standard_docs=_opt(standard_docs, lambda x: list(x)),
             tool_layers=_opt(tool_layers, lambda x: list(x)),
+            working_elevation=working_elevation,
         ), request_id=request_id, expected=expected)
 
     def plan(
@@ -291,6 +294,7 @@ class _SettingsSet(LocalCommand[SettingsSet, SettingsChanged, SettingsChanged]):
         srid: int | None | Unset = UNSET,
         standard_docs: Sequence[ProjectStandardDocument] | None | Unset = UNSET,
         tool_layers: Sequence[ToolLayer] | None | Unset = UNSET,
+        working_elevation: float | None | Unset = UNSET,
     ) -> SettingsChanged:
         """What it would write, with nothing written; the plan's ``revision``, given as
         ``expected_revision``, writes exactly this plan or nothing.
@@ -320,6 +324,7 @@ class _SettingsSet(LocalCommand[SettingsSet, SettingsChanged, SettingsChanged]):
             srid=srid,
             standard_docs=_opt(standard_docs, lambda x: list(x)),
             tool_layers=_opt(tool_layers, lambda x: list(x)),
+            working_elevation=working_elevation,
         ))
 
     def validate(
@@ -351,6 +356,7 @@ class _SettingsSet(LocalCommand[SettingsSet, SettingsChanged, SettingsChanged]):
         srid: int | None | Unset = UNSET,
         standard_docs: Sequence[ProjectStandardDocument] | None | Unset = UNSET,
         tool_layers: Sequence[ToolLayer] | None | Unset = UNSET,
+        working_elevation: float | None | Unset = UNSET,
     ) -> list[CommandNote]:
         """Checks the input against the drawing, writing nothing; its warnings.
         A refusal raises as for the call.
@@ -380,6 +386,7 @@ class _SettingsSet(LocalCommand[SettingsSet, SettingsChanged, SettingsChanged]):
             srid=srid,
             standard_docs=_opt(standard_docs, lambda x: list(x)),
             tool_layers=_opt(tool_layers, lambda x: list(x)),
+            working_elevation=working_elevation,
         ))
 
     def answer(
@@ -411,6 +418,7 @@ class _SettingsSet(LocalCommand[SettingsSet, SettingsChanged, SettingsChanged]):
         srid: int | None | Unset = UNSET,
         standard_docs: Sequence[ProjectStandardDocument] | None | Unset = UNSET,
         tool_layers: Sequence[ToolLayer] | None | Unset = UNSET,
+        working_elevation: float | None | Unset = UNSET,
         op: str = "execute",
         request_id: str | None = None,
         expected: Expected | None = None,
@@ -445,6 +453,7 @@ class _SettingsSet(LocalCommand[SettingsSet, SettingsChanged, SettingsChanged]):
             srid=srid,
             standard_docs=_opt(standard_docs, lambda x: list(x)),
             tool_layers=_opt(tool_layers, lambda x: list(x)),
+            working_elevation=working_elevation,
         ), op=op, request_id=request_id, expected=expected)
 
 

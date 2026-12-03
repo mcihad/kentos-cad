@@ -162,6 +162,7 @@ impl App {
         }
         let input = TopologyRepair {
             steps,
+            mixed_dimensions: None,
             expected_revision: None,
         };
         let Some(doc) = self.document.as_mut() else {

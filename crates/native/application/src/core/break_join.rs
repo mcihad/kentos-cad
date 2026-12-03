@@ -313,6 +313,7 @@ fn check_break(doc: &Document, input: &EntitiesBreak) -> Result<Checked, Stop> {
                 EntitiesEdit {
                     operation: EditOperation::Break,
                     changes: piece_changes(doc, slot, &shapes),
+                    mixed_dimensions: None,
                     expected_revision: None,
                 },
                 Vec::new(),
@@ -625,6 +626,7 @@ fn check_join(
         EntitiesEdit {
             operation: EditOperation::Join,
             changes,
+            mixed_dimensions: input.mixed_dimensions,
             expected_revision: None,
         },
         warnings,

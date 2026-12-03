@@ -406,6 +406,7 @@ fn written(
         let input = EntitiesEdit {
             operation,
             changes,
+            mixed_dimensions: None,
             expected_revision: None,
         };
         refusal(edit::execute(&mut ExecutionContext::new(doc), input)).map(|e| e.message)
@@ -563,6 +564,7 @@ fn write_measure(doc: &mut Document, slot: Slot, e: &Entity, at: At, m: Option<f
         let input = EntitiesEdit {
             operation: EditOperation::Properties,
             changes: vec![change],
+            mixed_dimensions: None,
             expected_revision: None,
         };
         refusal(edit::execute(&mut ExecutionContext::new(doc), input)).map(|e| e.message)

@@ -586,8 +586,9 @@ pub(super) const ENTRIES: &[Entry] = &[
                 "entity_not_found",
                 "clean_beyond_acceptance",
             ],
+            MIXED,
         ],
-        warnings: &[],
+        warnings: &["elevation_lost"],
         targets: none,
     },
     // GNSS baz ağı dengelemesi (plan/map-cad.md MAP-05, docs/adr/1380).

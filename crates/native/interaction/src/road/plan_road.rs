@@ -236,6 +236,7 @@ impl PlanRoad {
             },
             layer_id: Some(cx.doc.layers().active().to_owned()),
             color: cx.draft.color_text(),
+            mixed_dimensions: None,
             expected_revision: None,
         };
         let f = cx.format();
@@ -592,6 +593,7 @@ impl RoadJunctions {
             },
             layer_id: None,
             color: None,
+            mixed_dimensions: None,
             expected_revision: None,
         };
         let lines = self.finding();
@@ -933,6 +935,7 @@ impl Tool for MedianClose {
             },
             layer_id: None,
             color: None,
+            mixed_dimensions: None,
             expected_revision: None,
         };
         if write_roads(input, cx).is_some() {

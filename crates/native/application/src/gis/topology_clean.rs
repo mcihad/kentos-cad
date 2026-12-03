@@ -533,6 +533,7 @@ fn write(cx: &mut ExecutionContext<'_>, input: TopologyClean) -> CommandResult<T
     let edit = EntitiesEdit {
         operation: EditOperation::Topology,
         changes: edits,
+        mixed_dimensions: input.mixed_dimensions,
         expected_revision: None,
     };
     match crate::edit::write_in(cx, edit) {

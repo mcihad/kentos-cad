@@ -4825,6 +4825,25 @@ MirrorTextName = Literal["readable", "mirrored"]
 """The names of :class:`MirrorText`, for a plain string."""
 
 
+class MixedDimensions(_StrEnum):
+    """What a command does with an object it would write of vertices with Zs and vertices without (docs/adr/9407 §4,
+    decision 12): an object is XY or XYZ. Such an object comes of joining XY objects with XYZ ones (Birleştir, the
+    area operations, Parçaları birleştir, Toplu alan, Refüj kapat) or of points drawn into an XYZ path (Sürdür, Biçim
+    değiştir, a grip let go off its edge). An object made of one that already mixed them (old data's missing Zs,
+    docs/adr/9407 §6: the object it comes from, or one the edit takes away into it) is not asked about, nor a block's
+    exploded pieces (its definition's objects as they are).
+
+    - ``work``: Every vertex without a Z takes the project's working elevation (`workingElevation`; absent: 0).
+    - ``drop``: The object is written without Zs (XY), with an `elevation_lost` warning counting it.
+    """
+    WORK = "work"
+    DROP = "drop"
+
+
+MixedDimensionsName = Literal["work", "drop"]
+"""The names of :class:`MixedDimensions`, for a plain string."""
+
+
 class ModuleBreak(_StrEnum):
     """Why an instance's link broke: its module's definition was removed; its objects stay as they last were."""
     SOURCE_GONE = "sourceGone"
@@ -19023,16 +19042,24 @@ class AreasEdit(_Model):
     Refusals, in this order: `not_finite`, `entity_not_found`, `too_few_objects` (fewer areas than the operation needs),
     `not_an_area` (an object that encloses no area where one must), `no_overlap` (nothing in common, nothing cut),
     `degenerate_shape` (a cut line or a ring of too few points), `no_hole` (no hole at the point), `invalid_hole` (the
-    ring not inside the area), then `cad.entities.edit`'s (`layer_locked` …).
+    ring not inside the area), then `cad.entities.edit`'s (`layer_locked` …, `mixed_dimensions`: status `needs_input`,
+    at `mixedDimensions`).
+    Attributes:
+        mixed_dimensions: Areas with Zs joined with areas without (docs/adr/9407 §4): the result's vertices without one take the
+            project's working elevation (`work`), or the result is written without Zs (`drop`). Absent: refused
+            (`mixed_dimensions`), nothing written.
     """
     work: AreaWork
     expected_revision: str | None | Unset = UNSET
+    mixed_dimensions: MixedDimensions | MixedDimensionsName | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
         out["work"] = self.work.to_json()
         if self.expected_revision is not UNSET:
             out["expectedRevision"] = self.expected_revision
+        if self.mixed_dimensions is not UNSET:
+            out["mixedDimensions"] = None if self.mixed_dimensions is None else _enum_out(self.mixed_dimensions)
         return out
 
     @classmethod
@@ -19040,6 +19067,7 @@ class AreasEdit(_Model):
         return cls(
             work=AreaWork.from_json(data["work"]),
             expected_revision=data.get("expectedRevision", UNSET),
+            mixed_dimensions=UNSET if "mixedDimensions" not in data else None if data["mixedDimensions"] is None else _enum_in(MixedDimensions, data["mixedDimensions"]),
         )
 
 
@@ -38873,7 +38901,9 @@ class EntitiesEdit(_Model):
     `entity_not_found` (each id in order), `repeated_entity` (an object
     changed twice), `layer_locked`; an `add`'s own layer: `layer_not_found`,
     `not_a_layer`, `layer_locked`; `unknown_block` (each insert's block, in
-    order); on the desktop also `slots_exhausted`.
+    order); `mixed_dimensions` (status `needs_input`, at `mixedDimensions`, last: an object written would have
+    vertices with Zs and vertices without, what it is made of had not, and `mixedDimensions` does not say what to do;
+    the ids of the objects they come from in `uids`); on the desktop also `slots_exhausted`.
     Attributes:
         operation: The modify tool the edit comes from; it names the undo step: Ötele,
             Buda, Uzat, Köşe yuvarla, Pah, Kır, Birleştir, Patlat, Uzat-kısalt,
@@ -38885,10 +38915,14 @@ class EntitiesEdit(_Model):
         expected_revision: The document revision the input was prepared against, as decimal text
             (from a plan, or the document). When given and the document is no
             longer at it, nothing is written and the answer is `conflict`.
+        mixed_dimensions: What to do when an object written would have vertices with Zs and vertices without (docs/adr/9407 §4): its
+            vertices without one take the project's working elevation, or it is written without Zs. Absent: such a write
+            is refused (`mixed_dimensions`) and nothing is written.
     """
     operation: EditOperation | EditOperationName
     changes: list[EntityEdit]
     expected_revision: str | None | Unset = UNSET
+    mixed_dimensions: MixedDimensions | MixedDimensionsName | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
@@ -38896,6 +38930,8 @@ class EntitiesEdit(_Model):
         out["changes"] = [e0.to_json() for e0 in self.changes]
         if self.expected_revision is not UNSET:
             out["expectedRevision"] = self.expected_revision
+        if self.mixed_dimensions is not UNSET:
+            out["mixedDimensions"] = None if self.mixed_dimensions is None else _enum_out(self.mixed_dimensions)
         return out
 
     @classmethod
@@ -38904,6 +38940,7 @@ class EntitiesEdit(_Model):
             operation=_enum_in(EditOperation, data["operation"]),
             changes=[EntityEdit.from_json(e0) for e0 in data["changes"]],
             expected_revision=data.get("expectedRevision", UNSET),
+            mixed_dimensions=UNSET if "mixedDimensions" not in data else None if data["mixedDimensions"] is None else _enum_in(MixedDimensions, data["mixedDimensions"]),
         )
 
 
@@ -39454,18 +39491,23 @@ class EntitiesJoin(_Model):
     `revision_conflict` (status `conflict`), `entity_not_found`,
     `not_joinable` (a seed that is not a line, an arc or an open polyline),
     `layer_locked` (the seed), `nothing_to_join` (no chain of two),
-    `join_failed` (the core's words); on the desktop also `slots_exhausted`.
+    `join_failed` (the core's words), `mixed_dimensions` (status `needs_input`, at `mixedDimensions`: a chain joins
+    objects with Zs and objects without, docs/adr/9407 §4); on the desktop also `slots_exhausted`.
     Attributes:
         uids: The objects to join; with `chain`, the seed alone.
         chain: Zincir: the objects the seed's chain walks over; absent: the objects of `uids`.
         expected_revision: The document revision the input was prepared against, as decimal
             text. When given and the document is no longer at it, nothing is
             written and the answer is `conflict`.
+        mixed_dimensions: A chain of objects with Zs and objects without (docs/adr/9407 §4): its vertices without one take the project's
+            working elevation (`work`), or the joined object is written without Zs (`drop`). Absent: refused
+            (`mixed_dimensions`), nothing written.
         tolerance: How far apart two ends may be and still meet, metres; absent: 0.001. Unit: length.
     """
     uids: list[str]
     chain: TrimBoundaries | None | Unset = UNSET
     expected_revision: str | None | Unset = UNSET
+    mixed_dimensions: MixedDimensions | MixedDimensionsName | None | Unset = UNSET
     tolerance: float | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
@@ -39475,6 +39517,8 @@ class EntitiesJoin(_Model):
             out["chain"] = None if self.chain is None else self.chain.to_json()
         if self.expected_revision is not UNSET:
             out["expectedRevision"] = self.expected_revision
+        if self.mixed_dimensions is not UNSET:
+            out["mixedDimensions"] = None if self.mixed_dimensions is None else _enum_out(self.mixed_dimensions)
         if self.tolerance is not UNSET:
             out["tolerance"] = None if self.tolerance is None else float(self.tolerance)
         return out
@@ -39485,6 +39529,7 @@ class EntitiesJoin(_Model):
             uids=list(data["uids"]),
             chain=UNSET if "chain" not in data else None if data["chain"] is None else TrimBoundaries.from_json(data["chain"]),
             expected_revision=data.get("expectedRevision", UNSET),
+            mixed_dimensions=UNSET if "mixedDimensions" not in data else None if data["mixedDimensions"] is None else _enum_in(MixedDimensions, data["mixedDimensions"]),
             tolerance=UNSET if "tolerance" not in data else None if data["tolerance"] is None else float(data["tolerance"]),
         )
 
@@ -69822,15 +69867,20 @@ class ObjectsDerive(_Model):
     """`cad.objects.derive`'s input: the work, the layer and the look of what it writes.
 
     Refusals, in this order: `not_finite`, `invalid_uid`, `entity_not_found`, then the work's own (`not_a_path`,
-    `invalid_distance`, `no_route`, `not_joined`, `nothing_derived` …), then `cad.entities.create`'s.
+    `invalid_distance`, `no_route`, `not_joined`, `nothing_derived` …), `mixed_dimensions` (status `needs_input`, at
+    `mixedDimensions`), then `cad.entities.create`'s.
     Attributes:
         line_weight: Unit: paper-mm.
+        mixed_dimensions: Toplu alan's regions bounded by lines with Zs and lines without (docs/adr/9407 §4): their vertices without one
+            take the project's working elevation (`work`), or the region is written without Zs (`drop`). Absent: refused
+            (`mixed_dimensions`), nothing written.
     """
     layer_id: str
     work: DeriveWork
     color: str | None | Unset = UNSET
     expected_revision: str | None | Unset = UNSET
     line_weight: float | None | Unset = UNSET
+    mixed_dimensions: MixedDimensions | MixedDimensionsName | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
@@ -69842,6 +69892,8 @@ class ObjectsDerive(_Model):
             out["expectedRevision"] = self.expected_revision
         if self.line_weight is not UNSET:
             out["lineWeight"] = None if self.line_weight is None else float(self.line_weight)
+        if self.mixed_dimensions is not UNSET:
+            out["mixedDimensions"] = None if self.mixed_dimensions is None else _enum_out(self.mixed_dimensions)
         return out
 
     @classmethod
@@ -69852,6 +69904,7 @@ class ObjectsDerive(_Model):
             color=data.get("color", UNSET),
             expected_revision=data.get("expectedRevision", UNSET),
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
+            mixed_dimensions=UNSET if "mixedDimensions" not in data else None if data["mixedDimensions"] is None else _enum_in(MixedDimensions, data["mixedDimensions"]),
         )
 
 
@@ -88233,6 +88286,9 @@ class ProjectSettings(_Model):
         variables: The project's own `@` variables (docs/adr/0214 §2.3), in the settings window's order.
         view_templates: The project's view templates, in the order they were kept (docs/adr/0783 §2).
         wall_styles: The project's named wall styles (docs/adr/0339 §2), in the order they were made.
+        working_elevation: The project's working elevation (Çalışma kotu, docs/adr/9407 §4): the Z a vertex without one takes when a
+            command joins it with vertices that have one and is told to (`mixedDimensions: work`); absent: 0. In the
+            drawing's unit (the `.kcad` extension `kentos.working-elevation`). Unit: elevation.
         workspace: The project's type; none while it is not asked (files written before
             types). The former Hibrit mode reads as written and means the same
             (see [`ProjectSettings::project_type`]).
@@ -88302,6 +88358,7 @@ class ProjectSettings(_Model):
     variables: list[ProjectVariable] | Unset = UNSET
     view_templates: list[ViewTemplate] | Unset = UNSET
     wall_styles: list[WallStyleDef] | Unset = UNSET
+    working_elevation: float | None | Unset = UNSET
     workspace: Workspace | WorkspaceName | None | Unset = UNSET
     xref_paths: list[str] | Unset = UNSET
     zoning_plan: ZoningPlanData | None | Unset = UNSET
@@ -88424,6 +88481,8 @@ class ProjectSettings(_Model):
             out["viewTemplates"] = [e0.to_json() for e0 in self.view_templates]
         if self.wall_styles is not UNSET:
             out["wallStyles"] = [e0.to_json() for e0 in self.wall_styles]
+        if self.working_elevation is not UNSET:
+            out["workingElevation"] = None if self.working_elevation is None else float(self.working_elevation)
         if self.workspace is not UNSET:
             out["workspace"] = None if self.workspace is None else _enum_out(self.workspace)
         if self.xref_paths is not UNSET:
@@ -88496,6 +88555,7 @@ class ProjectSettings(_Model):
             variables=[ProjectVariable.from_json(e0) for e0 in data["variables"]] if "variables" in data else UNSET,
             view_templates=[ViewTemplate.from_json(e0) for e0 in data["viewTemplates"]] if "viewTemplates" in data else UNSET,
             wall_styles=[WallStyleDef.from_json(e0) for e0 in data["wallStyles"]] if "wallStyles" in data else UNSET,
+            working_elevation=UNSET if "workingElevation" not in data else None if data["workingElevation"] is None else float(data["workingElevation"]),
             workspace=UNSET if "workspace" not in data else None if data["workspace"] is None else _enum_in(Workspace, data["workspace"]),
             xref_paths=list(data["xrefPaths"]) if "xrefPaths" in data else UNSET,
             zoning_plan=UNSET if "zoningPlan" not in data else None if data["zoningPlan"] is None else ZoningPlanData.from_json(data["zoningPlan"]),
@@ -97542,14 +97602,19 @@ class RoadsEdit(_Model):
 
     Refusals, in this order: `not_finite`, `invalid_uid`, `entity_not_found`, then the work's own (`too_few_points`,
     `invalid_distance`, `invalid_radius`, `not_an_area`, `not_a_path`, `multi_part`, `degenerate_shape`,
-    `invalid_input` …), then `cad.entities.create`'s and `cad.entities.edit`'s (`layer_locked` …).
+    `invalid_input` …), then `cad.entities.create`'s and `cad.entities.edit`'s (`layer_locked` …, `mixed_dimensions`:
+    status `needs_input`, at `mixedDimensions`).
     Attributes:
         layer_id: Plan yolu's layer.
+        mixed_dimensions: Refüj kapat's lines, one with Zs and one without (docs/adr/9407 §4): the median's vertices without one take the
+            project's working elevation (`work`), or the median is written without Zs (`drop`). Absent: refused
+            (`mixed_dimensions`), nothing written.
     """
     work: RoadWork
     color: str | None | Unset = UNSET
     expected_revision: str | None | Unset = UNSET
     layer_id: str | None | Unset = UNSET
+    mixed_dimensions: MixedDimensions | MixedDimensionsName | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
@@ -97560,6 +97625,8 @@ class RoadsEdit(_Model):
             out["expectedRevision"] = self.expected_revision
         if self.layer_id is not UNSET:
             out["layerId"] = self.layer_id
+        if self.mixed_dimensions is not UNSET:
+            out["mixedDimensions"] = None if self.mixed_dimensions is None else _enum_out(self.mixed_dimensions)
         return out
 
     @classmethod
@@ -97569,6 +97636,7 @@ class RoadsEdit(_Model):
             color=data.get("color", UNSET),
             expected_revision=data.get("expectedRevision", UNSET),
             layer_id=data.get("layerId", UNSET),
+            mixed_dimensions=UNSET if "mixedDimensions" not in data else None if data["mixedDimensions"] is None else _enum_in(MixedDimensions, data["mixedDimensions"]),
         )
 
 
@@ -101362,6 +101430,9 @@ class SettingsSet(_Model):
       holding its old weight as their own and the layers drawn at it take the new one, in one undo step “Kalem
       kalınlıkları” (the weights before the change decide, so two pens may swap); an object on a locked layer keeps
       its weight and is counted.
+    - `workingElevation`: the project's working elevation (Çalışma kotu, docs/adr/9407 §4), in the drawing's unit, any
+      finite number: the Z a vertex without one takes when a command joins it with vertices that have one and is told
+      to (`mixedDimensions: work`). 0 is the default and takes it away. No object changes.
     - `standardDocs`: the entire ordered list of versioned drawing-standard
       documents retained by the project; an empty list removes all bindings.
       An ordered, byte-identical subset may remove unsupported existing
@@ -101376,7 +101447,7 @@ class SettingsSet(_Model):
     (`srid`, then `secondSrid`: not 0 and not in the registry), `invalid_arch`
     (two levels of one id or name, a level's elevation or height, an `activeLevel` the levels lack, an active level or
     view without levels), `invalid_heights`, `invalid_epoch`, `invalid_refraction`, `invalid_tool_layers` (a tool twice,
-    a layer the drawing has not or a group), `invalid_pens` (`pens_problem`); then
+    a layer the drawing has not or a group), `invalid_pens` (`pens_problem`), `not_finite` (`workingElevation`); then
     `invalid_revision`, `revision_conflict` (status `conflict`);
     `project_type_locked` (an existing project type changed),
     `cad_work_needs_cad` (a work for a project that is not a CAD project), `cad_work_locked` (an existing work
@@ -101414,6 +101485,7 @@ class SettingsSet(_Model):
         standard_docs: Replace the project's ordered drawing-standard documents. Missing keeps
             the current list; an empty list removes it.
         tool_layers: The layer each annotation tool draws on (usage review UR-003), whole; empty: the active layer for all.
+        working_elevation: The project's working elevation (docs/adr/9407 §4), in the drawing's unit; 0 takes it away. Unit: elevation.
     """
     angle_unit: AngleUnit | AngleUnitName | None | Unset = UNSET
     arch: ArchSettings | None | Unset = UNSET
@@ -101439,6 +101511,7 @@ class SettingsSet(_Model):
     srid: int | None | Unset = UNSET
     standard_docs: list[ProjectStandardDocument] | None | Unset = UNSET
     tool_layers: list[ToolLayer] | None | Unset = UNSET
+    working_elevation: float | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
@@ -101490,6 +101563,8 @@ class SettingsSet(_Model):
             out["standardDocs"] = None if self.standard_docs is None else [e0.to_json() for e0 in self.standard_docs]
         if self.tool_layers is not UNSET:
             out["toolLayers"] = None if self.tool_layers is None else [e0.to_json() for e0 in self.tool_layers]
+        if self.working_elevation is not UNSET:
+            out["workingElevation"] = None if self.working_elevation is None else float(self.working_elevation)
         return out
 
     @classmethod
@@ -101519,6 +101594,7 @@ class SettingsSet(_Model):
             srid=data.get("srid", UNSET),
             standard_docs=UNSET if "standardDocs" not in data else None if data["standardDocs"] is None else [ProjectStandardDocument.from_json(e0) for e0 in data["standardDocs"]],
             tool_layers=UNSET if "toolLayers" not in data else None if data["toolLayers"] is None else [ToolLayer.from_json(e0) for e0 in data["toolLayers"]],
+            working_elevation=UNSET if "workingElevation" not in data else None if data["workingElevation"] is None else float(data["workingElevation"]),
         )
 
 
@@ -101660,16 +101736,24 @@ class ShapesEdit(_Model):
     """`cad.shapes.edit`'s input.
 
     Refusals, in this order: `not_finite`, `invalid_uid`, `entity_not_found`, then the edit's own (`wrong_kind`,
-    `no_crossing`, `invalid_distance`, `nothing_to_do` …), then `cad.entities.edit`'s (`layer_locked` …).
+    `no_crossing`, `invalid_distance`, `nothing_to_do` …), then `cad.entities.edit`'s (`layer_locked` …,
+    `mixed_dimensions`: status `needs_input`, at `mixedDimensions`).
+    Attributes:
+        mixed_dimensions: Points drawn without Zs into a path with them (Biçim değiştir, Sürdür; docs/adr/9407 §4): they take the
+            project's working elevation (`work`), or the path is written without Zs (`drop`). Absent: refused
+            (`mixed_dimensions`), nothing written.
     """
     work: ShapeWork
     expected_revision: str | None | Unset = UNSET
+    mixed_dimensions: MixedDimensions | MixedDimensionsName | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
         out["work"] = self.work.to_json()
         if self.expected_revision is not UNSET:
             out["expectedRevision"] = self.expected_revision
+        if self.mixed_dimensions is not UNSET:
+            out["mixedDimensions"] = None if self.mixed_dimensions is None else _enum_out(self.mixed_dimensions)
         return out
 
     @classmethod
@@ -101677,6 +101761,7 @@ class ShapesEdit(_Model):
         return cls(
             work=ShapeWork.from_json(data["work"]),
             expected_revision=data.get("expectedRevision", UNSET),
+            mixed_dimensions=UNSET if "mixedDimensions" not in data else None if data["mixedDimensions"] is None else _enum_in(MixedDimensions, data["mixedDimensions"]),
         )
 
 
@@ -120969,14 +121054,19 @@ class TopologyClean(_Model):
 
     Refusals, in this order: `invalid_input` (`tolerance`), `invalid_revision`, `revision_conflict`, `invalid_uid` and
     `entity_not_found` (`uids[i]`); the write (and `validate`) last `clean_beyond_acceptance` (`tolerance`: a move past
-    the quality profile's acceptance threshold). One undo step “Topolojik temizlik”; nothing to correct writes nothing.
+    the quality profile's acceptance threshold); the write then `mixed_dimensions` (status `needs_input`, at
+    `mixedDimensions`). One undo step “Topolojik temizlik”; nothing to correct writes nothing.
     Attributes:
         tolerance: Unit: length.
+        mixed_dimensions: An object without Zs whose vertex joins one with a Z takes that Z (docs/adr/0148 §2), so its vertices mix
+            (docs/adr/9407 §4): its vertices without one take the project's working elevation (`work`), or it is written
+            without Zs (`drop`). Absent: refused (`mixed_dimensions`), nothing written.
     """
     tolerance: float
     ends: bool | None | Unset = UNSET
     expected_revision: str | None | Unset = UNSET
     extend: bool | None | Unset = UNSET
+    mixed_dimensions: MixedDimensions | MixedDimensionsName | None | Unset = UNSET
     trim: bool | None | Unset = UNSET
     uids: list[str] | None | Unset = UNSET
     vertices: bool | None | Unset = UNSET
@@ -120990,6 +121080,8 @@ class TopologyClean(_Model):
             out["expectedRevision"] = self.expected_revision
         if self.extend is not UNSET:
             out["extend"] = self.extend
+        if self.mixed_dimensions is not UNSET:
+            out["mixedDimensions"] = None if self.mixed_dimensions is None else _enum_out(self.mixed_dimensions)
         if self.trim is not UNSET:
             out["trim"] = self.trim
         if self.uids is not UNSET:
@@ -121005,6 +121097,7 @@ class TopologyClean(_Model):
             ends=data.get("ends", UNSET),
             expected_revision=data.get("expectedRevision", UNSET),
             extend=data.get("extend", UNSET),
+            mixed_dimensions=UNSET if "mixedDimensions" not in data else None if data["mixedDimensions"] is None else _enum_in(MixedDimensions, data["mixedDimensions"]),
             trim=data.get("trim", UNSET),
             uids=UNSET if "uids" not in data else None if data["uids"] is None else list(data["uids"]),
             vertices=data.get("vertices", UNSET),
@@ -121602,16 +121695,24 @@ class TopologyRepair(_Model):
     purpose), `fix_unavailable` (`steps[i].fix`: the finding does not offer the fix, the fix has no answer, or it would
     change a row outside a bound part), `layer_locked` (`steps[i]`: an object it changes is on a locked layer); last
     `repair_beyond_acceptance` (`steps[i]`, the step that moved a source vertex farthest past the quality profile's
-    acceptance threshold). A job asked to stop answers `cancelled` and writes nothing.
+    acceptance threshold); the write then `mixed_dimensions` (status `needs_input`, at `mixedDimensions`). A job asked
+    to stop answers `cancelled` and writes nothing.
+    Attributes:
+        mixed_dimensions: A fix that joins vertices with Zs and vertices without in one object (an area with Zs merged with a gap or a
+            part without, docs/adr/9407 §4): its vertices without one take the project's working elevation (`work`), or it
+            is written without Zs (`drop`). Absent: refused (`mixed_dimensions`), nothing written.
     """
     steps: list[TopologyRepairStep]
     expected_revision: str | None | Unset = UNSET
+    mixed_dimensions: MixedDimensions | MixedDimensionsName | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
         out["steps"] = [e0.to_json() for e0 in self.steps]
         if self.expected_revision is not UNSET:
             out["expectedRevision"] = self.expected_revision
+        if self.mixed_dimensions is not UNSET:
+            out["mixedDimensions"] = None if self.mixed_dimensions is None else _enum_out(self.mixed_dimensions)
         return out
 
     @classmethod
@@ -121619,6 +121720,7 @@ class TopologyRepair(_Model):
         return cls(
             steps=[TopologyRepairStep.from_json(e0) for e0 in data["steps"]],
             expected_revision=data.get("expectedRevision", UNSET),
+            mixed_dimensions=UNSET if "mixedDimensions" not in data else None if data["mixedDimensions"] is None else _enum_in(MixedDimensions, data["mixedDimensions"]),
         )
 
 
@@ -153857,6 +153959,8 @@ __all__ = [
     "MirrorText",
     "MirrorTextName",
     "MirrorTransform",
+    "MixedDimensions",
+    "MixedDimensionsName",
     "ModeConstraintEdit",
     "ModelLayerPaperPlotTarget",
     "ModelUnderlay",

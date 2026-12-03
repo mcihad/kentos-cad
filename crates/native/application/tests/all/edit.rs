@@ -48,6 +48,7 @@ fn trim(doc: &Document) -> EntitiesEdit {
             },
             EntityEdit::add(target, line(487012.0, 4420000.0, 487020.0, 4420000.0), None),
         ],
+        mixed_dimensions: None,
         expected_revision: None,
     }
 }
@@ -101,6 +102,7 @@ fn inside_a_transaction_the_edits_join_it() {
                             a1: 2.0,
                         },
                     }],
+                    mixed_dimensions: None,
                     expected_revision: None,
                 },
             );
@@ -138,6 +140,7 @@ fn the_geometry_is_written_as_given() {
                 uid: target,
                 geometry: given,
             }],
+            mixed_dimensions: None,
             expected_revision: None,
         },
     );

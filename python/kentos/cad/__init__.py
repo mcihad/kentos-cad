@@ -2292,6 +2292,8 @@ __all__ = [
     "MirrorText",
     "MirrorTextName",
     "MirrorTransform",
+    "MixedDimensions",
+    "MixedDimensionsName",
     "ModeConstraintEdit",
     "ModelLayerPaperPlotTarget",
     "ModelUnderlay",

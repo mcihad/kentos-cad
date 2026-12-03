@@ -147,6 +147,7 @@ fn edit_input(change: EntityEdit, input: &ImagesClip) -> EntitiesEdit {
     EntitiesEdit {
         operation: EditOperation::ImageClip,
         changes: vec![change],
+        mixed_dimensions: None,
         expected_revision: input.expected_revision.clone(),
     }
 }

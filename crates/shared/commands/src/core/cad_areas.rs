@@ -92,12 +92,18 @@ pub enum AreaWork {
 /// Refusals, in this order: `not_finite`, `entity_not_found`, `too_few_objects` (fewer areas than the operation needs),
 /// `not_an_area` (an object that encloses no area where one must), `no_overlap` (nothing in common, nothing cut),
 /// `degenerate_shape` (a cut line or a ring of too few points), `no_hole` (no hole at the point), `invalid_hole` (the
-/// ring not inside the area), then `cad.entities.edit`'s (`layer_locked` …).
+/// ring not inside the area), then `cad.entities.edit`'s (`layer_locked` …, `mixed_dimensions`: status `needs_input`,
+/// at `mixedDimensions`).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct AreasEdit {
     pub work: AreaWork,
+    /// Areas with Zs joined with areas without (docs/adr/9407 §4): the result's vertices without one take the
+    /// project's working elevation (`work`), or the result is written without Zs (`drop`). Absent: refused
+    /// (`mixed_dimensions`), nothing written.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mixed_dimensions: Option<crate::MixedDimensions>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(regex(pattern = REVISION_TEXT)))]
     pub expected_revision: Option<String>,

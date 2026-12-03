@@ -2049,7 +2049,7 @@
       ]
     },
     {
-      "name": "Sürdür: kotlu çizginin köşeleri kotunu korur, yeniler kotsuz",
+      "name": "Sürdür: kotlu çizgiye kotsuz köşe eklenecekse sorulur, hiçbir şey yazılmaz",
       "steps": [
         {
           "op": "execute",
@@ -2064,6 +2064,78 @@
                 }
               ]
             }
+          },
+          "result": {
+            "status": "needs_input",
+            "error": {
+              "code": "mixed_dimensions",
+              "message": "1 nesnede Z'li ve Z'siz köşeler birleşiyor; sonuç sessizce seçilmez. Z'siz köşelere projenin çalışma kotunu (0) vermek için mixedDimensions: \"work\", nesneyi Z'siz yazmak için \"drop\" verin.",
+              "path": "mixedDimensions",
+              "uids": [
+                "$uidOf:2"
+              ]
+            }
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              101,
+              102,
+              103,
+              104,
+              105,
+              106,
+              107,
+              108,
+              109,
+              110,
+              111,
+              112,
+              113,
+              114,
+              115
+            ],
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sürdür: work: çizginin köşeleri kotunu korur, yeni köşe çalışma kotunu alır",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "work": {
+              "kind": "continue",
+              "id": "$uidOf:2",
+              "pts": [
+                {
+                  "x": 487035,
+                  "y": 4420000
+                }
+              ]
+            },
+            "mixedDimensions": "work"
           },
           "result": {
             "status": "completed",
@@ -2139,8 +2211,154 @@
                 "zs": [
                   1,
                   2,
-                  null
+                  0
                 ]
+              }
+            }
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Sürdür",
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              101,
+              102,
+              103,
+              104,
+              105,
+              106,
+              107,
+              108,
+              109,
+              110,
+              111,
+              112,
+              113,
+              114,
+              115
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sürdür: drop: çizgi kotsuz yazılır ve söylenir",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "work": {
+              "kind": "continue",
+              "id": "$uidOf:2",
+              "pts": [
+                {
+                  "x": 487035,
+                  "y": 4420000
+                }
+              ]
+            },
+            "mixedDimensions": "drop"
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "changed": [
+                "$uidOf:2"
+              ],
+              "before": 10,
+              "after": 15,
+              "objects": 1,
+              "skipped": 0,
+              "count": 1,
+              "distance": 0,
+              "revision": "$current"
+            },
+            "warnings": [
+              {
+                "code": "elevation_lost",
+                "path": "mixedDimensions",
+                "message": "1 nesne Z'siz yazıldı: Z'li ve Z'siz köşeleri birleşiyordu (mixedDimensions: drop)."
+              }
+            ]
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              101,
+              102,
+              103,
+              104,
+              105,
+              106,
+              107,
+              108,
+              109,
+              110,
+              111,
+              112,
+              113,
+              114,
+              115
+            ],
+            "canUndo": true,
+            "dirty": true,
+            "fields": {
+              "2": {
+                "pts": [
+                  {
+                    "x": 487020,
+                    "y": 4420000
+                  },
+                  {
+                    "x": 487030,
+                    "y": 4420000
+                  },
+                  {
+                    "x": 487035,
+                    "y": 4420000
+                  }
+                ],
+                "zs": null
               }
             }
           }

@@ -389,6 +389,7 @@ pub(crate) fn write_shape(
     use kentos_native_application::{ExecutionContext, shape_edits};
     let input = kentos_commands::ShapesEdit {
         work,
+        mixed_dimensions: None,
         expected_revision: None,
     };
     let result = shape_edits::execute(&mut ExecutionContext::new(cx.doc), input);
