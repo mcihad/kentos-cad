@@ -33,3 +33,15 @@ pub fn dot(a: [f64; 3], b: [f64; 3]) -> f64 {
 pub fn cross(a: [f64; 3], b: [f64; 3]) -> [f64; 3] {
     Vec3::from(a).cross(Vec3::from(b)).into()
 }
+
+/// The length, correctly rounded.
+#[inline]
+pub fn len(a: [f64; 3]) -> f64 {
+    Vec3::from(a).len()
+}
+
+/// The distance between two points, correctly rounded.
+#[inline]
+pub fn dist(a: [f64; 3], b: [f64; 3]) -> f64 {
+    Vec3::from(a).dist(Vec3::from(b))
+}

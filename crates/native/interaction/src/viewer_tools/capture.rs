@@ -56,7 +56,7 @@ pub struct Capture {
 /// they are one point): its corners counter-clockwise.
 pub fn template_rectangle(middle: Vec2, towards: Vec2, width: f64, length: f64) -> Vec<Vec2> {
     let (dx, dy) = (towards.x - middle.x, towards.y - middle.y);
-    let d = (dx * dx + dy * dy).sqrt();
+    let d = kentos_num::hypot(dx, dy);
     let (ux, uy) = if d > 1e-9 {
         (dx / d, dy / d)
     } else {
@@ -72,7 +72,7 @@ pub fn template_rectangle(middle: Vec2, towards: Vec2, width: f64, length: f64) 
 /// A rectangle drawn whole: `a` and `b` one side's ends, `c` how far across.
 fn three_point_rectangle(a: Vec2, b: Vec2, c: Vec2) -> Vec<Vec2> {
     let (dx, dy) = (b.x - a.x, b.y - a.y);
-    let d = (dx * dx + dy * dy).sqrt();
+    let d = kentos_num::hypot(dx, dy);
     if d <= 1e-9 {
         return vec![a, b, c];
     }
@@ -129,7 +129,7 @@ impl Capture {
             }
             Kind::Circle => pts.first().map(|&c| Shape::Circle {
                 center: c,
-                radius: (kentos_num::powi(p.x - c.x, 2) + kentos_num::powi(p.y - c.y, 2)).sqrt(),
+                radius: kentos_num::hypot(p.x - c.x, p.y - c.y),
             }),
             Kind::Line | Kind::Polygon => None,
         }

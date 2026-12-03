@@ -473,7 +473,8 @@ impl Job {
                 z_factor,
             } => {
                 let [a, b, c, d] = frame.axes(info.height / 2);
-                if (a * b + c * d).abs() > 1e-9 * (a * a + c * c).sqrt() * (b * b + d * d).sqrt() {
+                if (a * b + c * d).abs() > 1e-9 * kentos_num::hypot(a, c) * kentos_num::hypot(b, d)
+                {
                     return Err("Eğrilik dik pikselli raster ister; bu rasterin pikselleri eğik (afinin eksenleri dik değil).".into());
                 }
                 (

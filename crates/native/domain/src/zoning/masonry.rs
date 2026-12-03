@@ -152,7 +152,7 @@ fn carried(pts: &[Vec2], bulges: Option<&[f64]>, by: f64) -> Vec<Vec2> {
     };
     let unit = |a: Vec2, b: Vec2| {
         let d = Vec2::new(b.x - a.x, b.y - a.y);
-        let l = (d.x * d.x + d.y * d.y).sqrt();
+        let l = kentos_num::hypot(d.x, d.y);
         (l > 1e-12).then(|| Vec2::new(d.x / l, d.y / l))
     };
     if straight(0)
@@ -170,8 +170,7 @@ fn carried(pts: &[Vec2], bulges: Option<&[f64]>, by: f64) -> Vec<Vec2> {
 
 /// The point halfway along a polyline.
 fn middle(pts: &[Vec2]) -> Option<Vec2> {
-    let len =
-        |a: Vec2, b: Vec2| (kentos_num::powi(b.x - a.x, 2) + kentos_num::powi(b.y - a.y, 2)).sqrt();
+    let len = |a: Vec2, b: Vec2| kentos_num::hypot(b.x - a.x, b.y - a.y);
     let total: f64 = pts.windows(2).map(|w| len(w[0], w[1])).sum();
     let mut left = total / 2.0;
     for w in pts.windows(2) {

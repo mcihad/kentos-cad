@@ -1,6 +1,6 @@
 //! Control points to and from a file (docs/adr/0518 §4) against fixtures/raster/v1/gcp/cases.json
-//! (scripts/fixtures/gcp_file_cases.py: Python's `csv`, no KentOS code): QGIS's `.points` and KentOS's own read, a set
-//! of points written.
+//! (scripts/fixtures/gcp_file_cases.py: Python's `csv`, no KentOS code): the eight-column `.points` and KentOS's own
+//! read, a set of points written.
 
 use std::path::PathBuf;
 

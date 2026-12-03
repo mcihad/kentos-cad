@@ -650,7 +650,7 @@ impl<'f, 'a> Run<'f, 'a> {
             &mul(&origin, &gs.ctm),
         );
         let p = [trm[4], trm[5]];
-        let height = (trm[2] * trm[2] + trm[3] * trm[3]).sqrt();
+        let height = kentos_num::hypot(trm[2], trm[3]);
         let angle = crate::math::atan2(trm[1], trm[0]);
         if !(height > 0.0 && height.is_finite()) {
             return;
@@ -802,7 +802,7 @@ pub fn flatten_cubic(c: [[f64; 2]; 4], tol: f64, out: &mut Vec<[f64; 2]>) {
     let [p0, p1, p2, p3] = c;
     let d = |p: [f64; 2]| {
         let (dx, dy) = (p3[0] - p0[0], p3[1] - p0[1]);
-        let len = (dx * dx + dy * dy).sqrt();
+        let len = kentos_num::hypot(dx, dy);
         if len < 1e-12 {
             crate::math::hypot(p[0] - p0[0], p[1] - p0[1])
         } else {

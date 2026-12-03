@@ -139,7 +139,7 @@ fn dist_to_segment(p: [f64; 2], a: [f64; 2], b: [f64; 2]) -> f64 {
         0.0
     };
     let (x, y) = (a[0] + t * dx - p[0], a[1] + t * dy - p[1]);
-    (x * x + y * y).sqrt()
+    kentos_num::hypot(x, y)
 }
 
 /// Whether `p` is on the item: inside its turned frame (grown by `tol`), or near a line item's path.
@@ -316,7 +316,7 @@ pub fn hit_test(book: &SheetBook, sheet_id: &str, query: &HitQuery) -> Result<Hi
                     .filter(|(h, _)| *h != HandleHit::Rotate || q.rotate_offset > 0)
                     .map(|(h, hp)| {
                         let (dx, dy) = (hp[0] - p[0], hp[1] - p[1]);
-                        (h, (dx * dx + dy * dy).sqrt())
+                        (h, kentos_num::hypot(dx, dy))
                     })
                     .filter(|(_, d)| *d <= tol)
                     .min_by(|a, b| a.1.total_cmp(&b.1));

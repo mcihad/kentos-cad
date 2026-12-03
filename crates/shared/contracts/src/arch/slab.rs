@@ -51,9 +51,7 @@ pub struct SlabSlope {
 impl SlabSlope {
     /// Its arrow's length in plan, metres.
     pub fn run(&self) -> f64 {
-        (kentos_num::powi(self.to.x - self.from.x, 2)
-            + kentos_num::powi(self.to.y - self.from.y, 2))
-        .sqrt()
+        kentos_num::hypot(self.to.x - self.from.x, self.to.y - self.from.y)
     }
 
     /// Its grade, rise over run (0 for an arrow of no length).

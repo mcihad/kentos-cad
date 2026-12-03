@@ -154,7 +154,7 @@ impl Tf {
 /// extrusion direction, as unit x and y axes and the normal (all in world
 /// coordinates). None for a zero or non-finite direction.
 pub fn ocs_axes(n: [f64; 3]) -> Option<([f64; 3], [f64; 3], [f64; 3])> {
-    let l = (n[0] * n[0] + n[1] * n[1] + n[2] * n[2]).sqrt();
+    let l = kentos_num::hypot3(n[0], n[1], n[2]);
     if !(l > 0.0) || !l.is_finite() {
         return None;
     }
@@ -167,14 +167,14 @@ pub fn ocs_axes(n: [f64; 3]) -> Option<([f64; 3], [f64; 3], [f64; 3])> {
         // Wz × N
         [-n[1], n[0], 0.0]
     };
-    let la = (ax[0] * ax[0] + ax[1] * ax[1] + ax[2] * ax[2]).sqrt();
+    let la = kentos_num::hypot3(ax[0], ax[1], ax[2]);
     let ax = [ax[0] / la, ax[1] / la, ax[2] / la];
     let ay = [
         n[1] * ax[2] - n[2] * ax[1],
         n[2] * ax[0] - n[0] * ax[2],
         n[0] * ax[1] - n[1] * ax[0],
     ];
-    let ly = (ay[0] * ay[0] + ay[1] * ay[1] + ay[2] * ay[2]).sqrt();
+    let ly = kentos_num::hypot3(ay[0], ay[1], ay[2]);
     Some((ax, [ay[0] / ly, ay[1] / ly, ay[2] / ly], n))
 }
 

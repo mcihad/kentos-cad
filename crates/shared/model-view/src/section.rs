@@ -287,7 +287,7 @@ pub fn shown(p: [f64; 4], ex: &Exaggeration) -> [f64; 4] {
     let k = ex.factor;
     let c = p[2] / k;
     let d = p[3] + p[2] * ex.datum - c * ex.datum;
-    let len = (p[0] * p[0] + p[1] * p[1] + c * c).sqrt();
+    let len = kentos_num::hypot3(p[0], p[1], c);
     if len == 0.0 || !len.is_finite() {
         return p;
     }

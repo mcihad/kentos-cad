@@ -8,7 +8,7 @@
 //! body not closed where it is cut have no cap.
 
 use kentos_geometry_core::geometry::point_in_ring;
-use kentos_linalg::pt3::{cross, dot, sub};
+use kentos_linalg::pt3::{cross, dot, len, sub};
 use std::collections::HashMap;
 use std::sync::Arc;
 
@@ -166,7 +166,7 @@ fn basis(p: [f64; 4], near: [f64; 3]) -> ([f64; 3], [f64; 3], [f64; 3]) {
     };
     let u = {
         let c = cross(helper, n);
-        let l = dot(c, c).sqrt();
+        let l = len(c);
         [c[0] / l, c[1] / l, c[2] / l]
     };
     (u, cross(n, u), near)

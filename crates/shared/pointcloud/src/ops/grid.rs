@@ -112,7 +112,7 @@ impl Grid {
         } else {
             0.0
         };
-        (gx * gx + gy * gy).sqrt()
+        kentos_num::hypot(gx, gy)
     }
 }
 

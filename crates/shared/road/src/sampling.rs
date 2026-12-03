@@ -8,8 +8,8 @@
 //!
 //! - **Beforehand, the profile:** on a vertical curve whose second derivative is at most `k` in size the straight join
 //!   over a horizontal step `h` strays at most `k·h²/8` (the interpolation error of a line; exact on a parabola,
-//!   whose `k` is constant), so steps of `√(8t/k)` keep it within `t` (OpenRoads's "Densify Vertical", Civil 3D's
-//!   profile curve increment). [`vertical_step`].
+//!   whose `k` is constant), so steps of `√(8t/k)` keep it within `t` (a profile's curve increment).
+//!   [`vertical_step`].
 //! - **Afterwards, everything:** the section in the middle of each interval is built and its coded points compared
 //!   with the straight join of the ends' ([`stray`]): the plan distance to the chord and the height off it. Over a
 //!   tolerance the interval is halved, down to the least step ([`refine`]). A section whose points differ in kind
@@ -79,7 +79,7 @@ pub fn stray(a: &Coded, middle: &Coded, b: &Coded) -> Stray {
             0.0
         };
         let (cx, cy, cz) = (pa[0] + t * dx, pa[1] + t * dy, pa[2] + t * (pb[2] - pa[2]));
-        let plan = (kentos_num::powi(p[0] - cx, 2) + kentos_num::powi(p[1] - cy, 2)).sqrt();
+        let plan = kentos_num::hypot(p[0] - cx, p[1] - cy);
         let height = (p[2] - cz).abs();
         if plan > out.plan {
             out.plan = plan;

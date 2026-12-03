@@ -1,23 +1,24 @@
 #!/usr/bin/env python3
-"""Control points to and from a file (docs/adr/0518 §4): QGIS's georeferencer's `.points`, read here with Python's
+"""Control points to and from a file (docs/adr/0518 §4): the georeferencing `.points` file, read here with Python's
 `csv` module, no KentOS code.
 
     python3 scripts/fixtures/gcp_file_cases.py           # writes fixtures/raster/v1/gcp/cases.json
     python3 scripts/fixtures/gcp_file_cases.py --check   # writes nothing; compares
 
-- `qgis.points` as QGIS 3 writes it: a `#CRS:` line, the header `mapX,mapY,sourceX,sourceY,enable,dX,dY,residual`, the
+- `plain.points`, the file's eight columns alone: a `#CRS:` line, the header `mapX,mapY,sourceX,sourceY,enable,dX,dY,residual`, the
   source's y the negative row; `enable` 0 a point left out;
 - `kentos.points` as KentOS writes it: two columns more, `role` (control, check, off) and `name`;
 - the written text of a set of points (`write`): the header, then per point the target, the pixel with its row negated,
-  enable (1 for a control point), the residual's parts and length, the role and the name; numbers in Python's `repr`
-  (the shortest text that reads back), 0 for a zero.
+  enable (1 for a control point), the residual's parts and length (correctly rounded, `numeric_hypot.reference`), the
+  role and the name; numbers in Python's `repr` (the shortest text that reads back), 0 for a zero.
 """
 import csv
 import io
 import json
-import math
 import sys
 from pathlib import Path
+
+from numeric_hypot import reference as hypot
 
 ROOT = Path(__file__).resolve().parents[2]
 DIR = ROOT / "fixtures" / "raster" / "v1" / "gcp"
@@ -56,7 +57,7 @@ def num(v):
 
 
 def write(points, residuals, crs=None):
-    # The targets' system as QGIS writes it, a `#CRS:` line first, the definition on one line (docs/adr/0594 §2).
+    # The targets' system, a `#CRS:` line first, the definition on one line (docs/adr/0594 §2).
     out = [f"#CRS: {' '.join(crs.split())}"] if crs else []
     out.append("mapX,mapY,sourceX,sourceY,enable,dX,dY,residual,role,name")
     for p, r in zip(points, residuals):
@@ -65,7 +66,7 @@ def write(points, residuals, crs=None):
         control = int(not p.get("check") and not p.get("off"))
         name = "".join(ch for ch in p.get("name", "") if ch != "," and ch.isprintable())
         out.append(",".join([num(p["target"][0]), num(p["target"][1]), num(p["pixel"][0]), num(-p["pixel"][1]),
-                             str(control), num(dx), num(dy), num(math.sqrt(dx * dx + dy * dy)), role, name]))
+                             str(control), num(dx), num(dy), num(hypot(dx, dy)), role, name]))
     return "\n".join(out) + "\n"
 
 
@@ -84,7 +85,7 @@ def build():
     return {
         "format": "kentos.gcp-file-cases",
         "version": 1,
-        "reads": [{"file": name, **read(DIR / name)} for name in ("qgis.points", "kentos.points")],
+        "reads": [{"file": name, **read(DIR / name)} for name in ("plain.points", "kentos.points")],
         "writes": [{"points": WRITE_POINTS, "residuals": WRITE_RESIDUALS, "text": write(WRITE_POINTS, WRITE_RESIDUALS)},
                    {"points": WRITE_POINTS, "residuals": WRITE_RESIDUALS, "crs": WRITE_CRS,
                     "text": write(WRITE_POINTS, WRITE_RESIDUALS, WRITE_CRS)}],

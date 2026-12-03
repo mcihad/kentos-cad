@@ -33,8 +33,8 @@ pub fn snap(s: &Surface, cells: &[f64], (x, y): (f64, f64), r: f64) -> Option<(u
     // The cells within reach: the cell-space box of the metric ball, a cell more each way.
     let [a, b, c, d] = axes;
     let det = a * d - b * c;
-    let reach_u = r * (d * d + b * b).sqrt() / det.abs() + 1.0;
-    let reach_v = r * (c * c + a * a).sqrt() / det.abs() + 1.0;
+    let reach_u = r * kentos_num::hypot(d, b) / det.abs() + 1.0;
+    let reach_v = r * kentos_num::hypot(c, a) / det.abs() + 1.0;
     let (i_lo, i_hi) = ((u - reach_u).floor(), (u + reach_u).floor());
     let (j_lo, j_hi) = ((v - reach_v).floor(), (v + reach_v).floor());
     let clamp = |x: f64, n: u32| x.max(0.0).min(f64::from(n) - 1.0) as usize;

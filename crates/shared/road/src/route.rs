@@ -152,7 +152,7 @@ pub fn least_cost(
         .iter()
         .map(|&(di, dj)| {
             let (dx, dy) = (f64::from(di) * grid.cell, f64::from(dj) * grid.cell);
-            (dx * dx + dy * dy).sqrt()
+            kentos_num::hypot(dx, dy)
         })
         .collect();
     let mut open = BinaryHeap::new();
@@ -223,13 +223,13 @@ pub fn simplified(line: &[[f64; 3]], tolerance: f64) -> Vec<[f64; 3]> {
     while let Some((i, j)) = stack.pop() {
         let (a, b) = (line[i], line[j]);
         let (dx, dy) = (b[0] - a[0], b[1] - a[1]);
-        let span = (dx * dx + dy * dy).sqrt();
+        let span = kentos_num::hypot(dx, dy);
         let (mut far, mut at) = (0.0, 0);
         for (k, p) in line.iter().enumerate().take(j).skip(i + 1) {
             let d = if span > 0.0 {
                 ((p[0] - a[0]) * dy - (p[1] - a[1]) * dx).abs() / span
             } else {
-                (kentos_num::powi(p[0] - a[0], 2) + kentos_num::powi(p[1] - a[1], 2)).sqrt()
+                kentos_num::hypot(p[0] - a[0], p[1] - a[1])
             };
             if d > far {
                 far = d;

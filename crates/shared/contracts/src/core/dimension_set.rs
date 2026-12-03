@@ -313,7 +313,7 @@ pub fn dimension_sets_problem(sets: &[DimensionSet]) -> Option<(usize, String)> 
             let d = span.direction;
             if !d.x.is_finite()
                 || !d.y.is_finite()
-                || ((d.x * d.x + d.y * d.y).sqrt() - 1.0).abs() > 1e-9
+                || (kentos_num::hypot(d.x, d.y) - 1.0).abs() > 1e-9
             {
                 return fail("Ölçü dizisinin doğrultusu birim vektör olmalı.");
             }

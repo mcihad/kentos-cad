@@ -138,9 +138,7 @@ impl RailingFields {
 
     /// The length of its line, metres, round to its first point when closed.
     pub fn length(&self) -> f64 {
-        let d = |a: &Vec2, b: &Vec2| {
-            (kentos_num::powi(b.x - a.x, 2) + kentos_num::powi(b.y - a.y, 2)).sqrt()
-        };
+        let d = |a: &Vec2, b: &Vec2| kentos_num::hypot(b.x - a.x, b.y - a.y);
         let open: f64 = self.pts.windows(2).map(|p| d(&p[0], &p[1])).sum();
         match (self.closed, self.pts.first(), self.pts.last()) {
             (true, Some(a), Some(b)) => open + d(b, a),

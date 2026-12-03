@@ -33,7 +33,7 @@ impl Kernel {
     }
 }
 
-/// The weighted Silverman radius (ArcGIS's default, §10): none when it is 0 or the weights sum to 0.
+/// The weighted Silverman radius (the usual default, §10): none when it is 0 or the weights sum to 0.
 pub fn silverman(p: &Weighted) -> Option<f64> {
     let total: f64 = p.w.iter().sum();
     if !(total > 0.0) {
@@ -189,7 +189,7 @@ pub fn inside(e: &Edge, q: Vec2, r: f64) -> f64 {
             sweep,
         } => {
             let (dx, dy) = (q.x - c.x, q.y - c.y);
-            let dc = (dx * dx + dy * dy).sqrt();
+            let dc = kentos_num::hypot(dx, dy);
             if !(ra > 0.0) || dc >= ra + r {
                 return 0.0;
             }

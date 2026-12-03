@@ -1,12 +1,12 @@
 //! A surface's analysis (plan/road.md Y18.1, docs/adr/0916 §1; ROAD-TIN-16): the plan and the 3D area in ranges of
-//! elevation, slope and aspect (Civil 3D's Elevations, Slopes and Directions analyses, OpenRoads' slope and aspect of a
-//! triangle), the surface's roughness and how far a raster DEM sampled from it would put its slope.
+//! elevation, slope and aspect (a surface's elevation, slope and direction analyses; a triangle's slope and aspect),
+//! the surface's roughness and how far a raster DEM sampled from it would put its slope.
 //!
 //! - **Elevation:** a triangle is a plane, so the part of it between two levels is the triangle clipped by the two
 //!   planes z = lo and z = hi: its plan area exactly; its 3D area the plan area times √(1 + |∇z|²).
 //! - **Slope and aspect:** constant on a triangle: the whole triangle goes to its range. Slope in percent (rise over
-//!   run × 100); aspect the azimuth it falls towards, degrees clockwise from north (OpenRoads' Analyze Point); a flat
-//!   triangle has none and is counted apart.
+//!   run × 100); aspect the azimuth it falls towards, degrees clockwise from north; a flat triangle has none and is
+//!   counted apart.
 //! - **Ranges:** the breaks, increasing; a value v is in [bᵢ, bᵢ₊₁), the last range closed; below the first or above
 //!   the last is outside. KentOS gives no breaks: they are the user's.
 //! - **Roughness:** the vector ruggedness measure (Sappington et al., 2007) on the triangles: at a corner,
@@ -256,7 +256,7 @@ impl Surface {
                 u[2] * v[0] - u[0] * v[2],
                 u[0] * v[1] - u[1] * v[0],
             ];
-            let len = (n[0] * n[0] + n[1] * n[1] + n[2] * n[2]).sqrt();
+            let len = kentos_num::hypot3(n[0], n[1], n[2]);
             if len == 0.0 {
                 continue;
             }
@@ -281,7 +281,7 @@ impl Surface {
                 continue;
             }
             let s = sum[i];
-            let r = (1.0 - (s[0] * s[0] + s[1] * s[1] + s[2] * s[2]).sqrt() / w).max(0.0);
+            let r = (1.0 - kentos_num::hypot3(s[0], s[1], s[2]) / w).max(0.0);
             count += 1;
             total += r;
             let at = [self.vertices[i][0], self.vertices[i][1]];

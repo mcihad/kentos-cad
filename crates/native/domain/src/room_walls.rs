@@ -231,7 +231,7 @@ fn sub(a: Vec2, b: Vec2) -> Vec2 {
 }
 
 fn len(v: Vec2) -> f64 {
-    (v.x * v.x + v.y * v.y).sqrt()
+    kentos_num::hypot(v.x, v.y)
 }
 
 fn unit(v: Vec2) -> Vec2 {

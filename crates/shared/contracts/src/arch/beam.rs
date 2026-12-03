@@ -175,7 +175,7 @@ impl BeamFields {
     pub fn length(&self) -> f64 {
         let plan = self.plan_length();
         match self.rise {
-            Some(r) => (plan * plan + r * r).sqrt(),
+            Some(r) => kentos_num::hypot(plan, r),
             None => plan,
         }
     }
@@ -184,9 +184,7 @@ impl BeamFields {
     pub fn plan_length(&self) -> f64 {
         self.pts
             .windows(2)
-            .map(|p| {
-                (kentos_num::powi(p[1].x - p[0].x, 2) + kentos_num::powi(p[1].y - p[0].y, 2)).sqrt()
-            })
+            .map(|p| kentos_num::hypot(p[1].x - p[0].x, p[1].y - p[0].y))
             .sum()
     }
 

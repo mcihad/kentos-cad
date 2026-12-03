@@ -1746,7 +1746,7 @@ fn same_coordinate(a: &Coord, b: &Coord) -> bool {
 /// `_distance`, in three dimensions as the reference measures it.
 fn distance(a: &Coord, b: &Coord) -> f64 {
     let (dx, dy, dz) = (a.x - b.x, a.y - b.y, a.z - b.z);
-    (dx * dx + dy * dy + dz * dz).sqrt()
+    kentos_num::hypot3(dx, dy, dz)
 }
 
 /// `_is_nearly_closed`: the last point within a fifth of the shorter end edge
@@ -1813,8 +1813,8 @@ fn simplify_collinear_ring(points: &[Coord], count: usize) -> Option<[Coord; 4]>
     let removable = |i: usize, prev: &[usize], next: &[usize]| {
         let (p, c, n) = (&points[prev[i]], &points[i], &points[next[i]]);
         let (ax, ay, bx, by) = (c.x - p.x, c.y - p.y, n.x - c.x, n.y - c.y);
-        let a_len = (ax * ax + ay * ay).sqrt();
-        let b_len = (bx * bx + by * by).sqrt();
+        let a_len = kentos_num::hypot(ax, ay);
+        let b_len = kentos_num::hypot(bx, by);
         if a_len < 0.001 || b_len < 0.001 {
             return true;
         }
@@ -1869,7 +1869,7 @@ fn box_metrics(c: &[Coord]) -> Option<(f64, f64, f64)> {
         [u[3].x - u[2].x, u[3].y - u[2].y],
         [u[0].x - u[3].x, u[0].y - u[3].y],
     ];
-    let lengths = e.map(|v| (v[0] * v[0] + v[1] * v[1]).sqrt());
+    let lengths = e.map(|v| kentos_num::hypot(v[0], v[1]));
     if lengths.iter().any(|&l| l < 0.001) {
         return None;
     }

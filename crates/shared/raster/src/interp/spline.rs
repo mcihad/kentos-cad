@@ -198,7 +198,7 @@ pub fn fit(basis: &Basis, pts: &[(f64, f64)], z: &[f64], tmp: &mut Vec<f64>) -> 
         // Symmetric: each pair once.
         for j in i + 1..m {
             let (dx, dy) = (pts[i].0 - pts[j].0, pts[i].1 - pts[j].1);
-            let v = basis.r((dx * dx + dy * dy).sqrt());
+            let v = basis.r(kentos_num::hypot(dx, dy));
             a[i * n + j] = v;
             a[j * n + i] = v;
         }
@@ -227,7 +227,7 @@ impl Fit {
         let mut s = 0.0;
         for (l, p) in self.lambda.iter().zip(pts) {
             let (dx, dy) = (x - p.0, y - p.1);
-            s += l * basis.r((dx * dx + dy * dy).sqrt());
+            s += l * basis.r(kentos_num::hypot(dx, dy));
         }
         let row = [1.0, x, y];
         for (c, v) in self.trend.iter().zip(row) {

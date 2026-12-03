@@ -60,7 +60,7 @@ fn mark(pts: &[[f64; 2]], eps: f64, keep: &mut [bool], a: usize, b: usize) {
         let [x0, y0] = pts[a];
         let [x1, y1] = pts[b];
         let (dx, dy) = (x1 - x0, y1 - y0);
-        let len = (dx * dx + dy * dy).sqrt();
+        let len = kentos_num::hypot(dx, dy);
         let mut best = -1.0;
         let mut at = a;
         for (i, &[x, y]) in pts.iter().enumerate().take(b).skip(a + 1) {

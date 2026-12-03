@@ -113,7 +113,7 @@ impl<'l> Emitter<'l> {
             }));
         }
         // The minor axis is the normal × major (both in world coordinates); only their plan views count.
-        let l = (ext[0] * ext[0] + ext[1] * ext[1] + ext[2] * ext[2]).sqrt();
+        let l = kentos_num::hypot3(ext[0], ext[1], ext[2]);
         if !(l > 0.0) {
             return self.skip(&e.name, BAD_EXTRUSION, e.line);
         }
@@ -504,7 +504,7 @@ impl<'l> Emitter<'l> {
                 let tangent = |t: Option<P3>| {
                     t.and_then(|t| {
                         let d = xy(ctx.full.vector(t));
-                        let l = (d.x * d.x + d.y * d.y).sqrt();
+                        let l = kentos_num::hypot(d.x, d.y);
                         (l > 0.0).then(|| v(d.x / l, d.y / l))
                     })
                 };

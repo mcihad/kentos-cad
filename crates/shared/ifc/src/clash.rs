@@ -7,7 +7,7 @@
 //! A mesh is a view of a body (CLAUDE.md §23.3): what this finds is a body passing into another as the meshes show it;
 //! its size is the boxes' overlap, never a measured volume.
 
-use kentos_linalg::pt3::{cross, dot, sub};
+use kentos_linalg::pt3::{cross, dot, len, sub};
 
 /// One body: its owner (the caller's index), its corners and triangles.
 #[derive(Clone, Copy, Debug)]
@@ -63,7 +63,7 @@ fn overlap(a: &[f64; 6], b: &[f64; 6], tolerance: f64) -> Option<[f64; 6]> {
 }
 
 fn unit(v: [f64; 3]) -> Option<[f64; 3]> {
-    let r = dot(v, v).sqrt();
+    let r = len(v);
     (r > 0.0 && r.is_finite()).then(|| [v[0] / r, v[1] / r, v[2] / r])
 }
 

@@ -743,7 +743,7 @@ fn hatch(st: &Style, dashes: &[f64], p: [f64; 2], k: f64, kw: f64) -> f64 {
 /// `gradientFs` (docs/adr/0186 §3): the first colour mixed toward the second.
 fn gradient(st: &Style, p: [f64; 2]) -> V4 {
     let mut t = if st.flags[1] == 2 {
-        let d = (kentos_num::powi(p[0] - st.b[0], 2) + kentos_num::powi(p[1] - st.b[1], 2)).sqrt();
+        let d = kentos_num::hypot(p[0] - st.b[0], p[1] - st.b[1]);
         1.0 - clamp01(d / st.b[2].max(1e-9))
     } else {
         let u =

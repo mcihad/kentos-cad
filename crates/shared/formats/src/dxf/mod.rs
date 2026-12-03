@@ -73,7 +73,7 @@ const VISITS_PER_OBJECT: u64 = 8;
 
 /// The z component of a normalised extrusion (±1 for the common planes).
 pub(crate) fn extrusion_z(n: P3) -> f64 {
-    let l = (n[0] * n[0] + n[1] * n[1] + n[2] * n[2]).sqrt();
+    let l = kentos_num::hypot3(n[0], n[1], n[2]);
     if l > 0.0 { n[2] / l } else { 1.0 }
 }
 

@@ -687,6 +687,27 @@ Tablolar ADR 9406'nın “Ölçüm” bölümündedir; burada yalnız iş için 
          vektör kesin olanın en yakın sayısıdır. Üreteç (`transform_kinds_cases.py`) boyu doğru yuvarlanmış
          başvurudan alır; durum dosyasında yalnız bu iki sayı değişti.
        - **Kanıt:** geometry-core'un bütün sınamaları ve uygulamanın bütün ortak komut durumları yeşil; clippy temiz.
+     - [x] **Paylaşılan crate'ler** (3 Aralık 2026). 71 kök `hypot`/`hypot3`'e geçti, 15'inin karesi `powi`'yle
+       yazılmıştı: alan modeli, sözleşmeler, etkileşim, raster, yol, nokta bulutu, NCZ, biçimler, pafta, model
+       görünümü, IFC, 3B sahne, stil.
+       - **Temele eklenen:** noktası dizi olan crate'ler için `pt3::len` ve `pt3::dist` (doğru yuvarlanmış). 3B sahnenin
+         `length`'i onlara bağlandı (33 → 32 yardımcı); model görünümünün ve IFC çakışmasının kökleri de.
+       - **Kalan kök (1):** gölgeli kabartmanın normali (`formats/src/raster/style.rs`). Sonuç bayta yuvarlanan bir
+         gölgedir; `hypot3` karonun süresini %39 artırıyordu (1,72 → 2,39 ms) ve hiçbir baytı değiştirmiyordu.
+         Gerekçesiyle kalır.
+       - **Saklanan farklar (2):**
+         - Kontrol noktası dosyasının artığı: √(0,004² + 0,002²)'nin kesin değeri 0,0044721359549995794859…'dur. Yeni
+           sonuç (0,00447213595499958) ondan 0,32 sayı, eskisi 0,68 sayı uzaktaydı. Üreteç (`gcp_file_cases.py`)
+           uzunluğu doğru yuvarlanmış başvurudan alır; iki yazımda bu tek sayı değişti.
+         - Variogramın kutuları: dört uydurmanın 49 kutusundan 6'sının ortalama uzaklığı son basamakta oynadı. Her
+           çiftin uzaklığı artık doğru yuvarlanır (780 çiftin 131'inde, 7 140 çiftin 1 148'inde 1 sayı); kutunun
+           ortalaması onların sıradaki toplamıdır. Üreteç (`interpolation_cases.py`) kutuları aynı sırayla doğru
+           yuvarlanmış uzaklıklardan toplar. Eski üreteç saklanan dosyayı bu makinede bayt bayt üretti; yenisinin
+           farkı yalnız bu 6 uzaklık ve onlardan gelen üç uydurmanın hata toplamı ile birinin menzili (son basamak;
+           sınama bunları 10⁻⁶ ve 10⁻⁹ payla karşılaştırır).
+       - **Başka program adları:** dokunulan dosyaların yorumları yeniden yazıldı; kontrol noktası örneği
+         `qgis.points` → `plain.points` oldu (dosyanın sekiz sütunu).
+       - **Kanıt:** dokunulan crate'lerin bütün sınamaları yeşil; clippy temiz.
   4. Mimari bağların yok etmesi (`arch_bonds.rs`, ADR 0770 §4) pivot için büyüklüğe bakmadan ilk uygun satırı seçer
      (mutlak 10⁻⁹). GM-05'te bulundu.
      - Küçük katsayılı bir pivot öbür satırları büyütür. Böyle katsayıyı, duvarına neredeyse dik bir çizgiye bağlı

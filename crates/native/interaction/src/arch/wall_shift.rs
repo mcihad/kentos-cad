@@ -100,7 +100,7 @@ fn nearest_edge(e: &Entity, p: Vec2, reach: f64) -> Option<Found> {
                     t += std::f64::consts::TAU;
                 }
                 let d = if t <= arc.sweep.abs() {
-                    ((vx * vx + vy * vy).sqrt() - arc.r).abs()
+                    (kentos_num::hypot(vx, vy) - arc.r).abs()
                 } else {
                     kentos_num::hypot(p.x - a.x, p.y - a.y)
                         .min(kentos_num::hypot(p.x - b.x, p.y - b.y))

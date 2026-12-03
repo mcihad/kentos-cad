@@ -208,7 +208,7 @@ pub fn volume_and_area(b: &Body) -> (f64, f64) {
             u[2] * w[0] - u[0] * w[2],
             u[0] * w[1] - u[1] * w[0],
         ];
-        a += (n[0] * n[0] + n[1] * n[1] + n[2] * n[2]).sqrt() / 2.0;
+        a += kentos_num::hypot3(n[0], n[1], n[2]) / 2.0;
     }
     (v.abs(), a)
 }

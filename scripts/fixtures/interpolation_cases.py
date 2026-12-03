@@ -33,6 +33,8 @@ import numpy as np
 import matplotlib.tri as mtri
 from osgeo import gdal, ogr
 
+from numeric_hypot import reference as hypot
+
 gdal.UseExceptions()
 mpmath.mp.dps = 40
 
@@ -388,18 +390,19 @@ def kriging_at(pts, q, g, k, radius, skip=None, cache=None):
 
 
 def bins_of(xy, vs, lags):
+    """The bins in float64, as the code sums them; every distance the correctly rounded √(dx² + dy²)."""
     n = len(xy)
     step = max(1, -(-n // 4000))
     idx = list(range(0, n, step))
     b = bounds([xy[i] for i in idx])
-    diag = math.sqrt((b[2] - b[0]) * (b[2] - b[0]) + (b[3] - b[1]) * (b[3] - b[1]))
+    diag = hypot(b[2] - b[0], b[3] - b[1])
     most = diag / 2.0
     w = most / lags
     count, sh, sg = [0.0] * lags, [0.0] * lags, [0.0] * lags
     for a, i in enumerate(idx):
         for j in idx[a + 1:]:
             dx, dy = xy[i][0] - xy[j][0], xy[i][1] - xy[j][1]
-            h = math.sqrt(dx * dx + dy * dy)
+            h = hypot(dx, dy)
             if h > most or h == 0.0:
                 continue
             k = min(int(math.floor(h / w)), lags - 1)

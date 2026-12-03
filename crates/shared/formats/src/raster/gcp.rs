@@ -1,8 +1,7 @@
-//! Control points to and from a file (docs/adr/0518 §4): QGIS's georeferencer's `.points` (GDAL's GCPs' columns, a
-//! comma-separated text): `mapX,mapY,sourceX,sourceY,enable,dX,dY,residual`, the source's y the negative row (pixel
+//! Control points to and from a file (docs/adr/0518 §4): the georeferencing `.points` file (a comma-separated text): `mapX,mapY,sourceX,sourceY,enable,dX,dY,residual`, the source's y the negative row (pixel
 //! corners, the upper left corner 0, 0), an optional `#CRS: …` line first. KentOS writes two columns more, `role`
-//! (`control`, `check`, `off`) and `name`, which QGIS leaves alone; read back, `role` decides, else `enable` (1 a control
-//! point, 0 left out). Columns are found by their header's names; a file without a header is taken in QGIS's order.
+//! (`control`, `check`, `off`) and `name`, which a reader of the eight columns leaves alone; read back, `role` decides, else `enable` (1 a control
+//! point, 0 left out). Columns are found by their header's names; a file without a header is taken in the eight columns' order.
 
 use kentos_contracts::GeorefPoint;
 
@@ -19,7 +18,7 @@ pub struct Read {
     pub crs: Option<String>,
 }
 
-/// The fields of a line, split at commas (no quoting: QGIS writes none).
+/// The fields of a line, split at commas (the file has no quoting).
 fn fields(line: &str) -> Vec<&str> {
     line.split(',').map(str::trim).collect()
 }
@@ -122,7 +121,7 @@ fn text(v: f64) -> String {
 }
 
 /// The points as a `.points` file, with each point's residual (the transformed pixel less its target) when known; the
-/// targets' system, when given, a `#CRS:` line first as QGIS writes it, the definition on one line (docs/adr/0594 §2).
+/// targets' system, when given, a `#CRS:` line first, the definition on one line (docs/adr/0594 §2).
 pub fn write(points: &[GeorefPoint], residuals: &[Option<[f64; 2]>], crs: Option<&str>) -> String {
     let mut out = String::new();
     if let Some(crs) = crs.filter(|c| !c.trim().is_empty()) {
@@ -163,7 +162,7 @@ pub fn write(points: &[GeorefPoint], residuals: &[Option<[f64; 2]>], crs: Option
             text(dx),
             text(dy),
             // √(dx² + dy²) as written, the same bits on every platform.
-            text((dx * dx + dy * dy).sqrt()),
+            text(kentos_num::hypot(dx, dy)),
         ));
     }
     out

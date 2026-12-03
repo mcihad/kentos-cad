@@ -305,9 +305,7 @@ impl StationLabels {
         {
             let n = p.pts.len().min(ms.len());
             let seg = |i: usize| {
-                (kentos_num::powi(p.pts[i + 1].x - p.pts[i].x, 2)
-                    + kentos_num::powi(p.pts[i + 1].y - p.pts[i].y, 2))
-                .sqrt()
+                kentos_num::hypot(p.pts[i + 1].x - p.pts[i].x, p.pts[i + 1].y - p.pts[i].y)
             };
             let first = ms[..n].iter().position(Option::is_some);
             let last = ms[..n].iter().rposition(Option::is_some);

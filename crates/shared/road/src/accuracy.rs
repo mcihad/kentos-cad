@@ -208,6 +208,6 @@ pub fn accuracy(differences: &[f64], survey: Option<f64>) -> Option<Accuracy> {
         skewness,
         kurtosis,
         far,
-        combined: survey.map(|s| (rmse * rmse + s * s).sqrt()),
+        combined: survey.map(|s| kentos_num::hypot(rmse, s)),
     })
 }

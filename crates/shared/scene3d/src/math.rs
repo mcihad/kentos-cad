@@ -4,11 +4,7 @@
 
 pub type V3 = [f64; 3];
 
-pub use kentos_linalg::pt3::{add, cross, dot, scale, sub};
-
-pub fn length(a: V3) -> f64 {
-    dot(a, a).sqrt()
-}
+pub use kentos_linalg::pt3::{add, cross, dot, len as length, scale, sub};
 
 /// `a` of length one; the zero vector stays zero.
 pub fn normalize(a: V3) -> V3 {

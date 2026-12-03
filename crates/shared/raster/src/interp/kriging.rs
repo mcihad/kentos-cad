@@ -105,7 +105,7 @@ pub fn bins(xy: &[Vec2], v: &[f64], lags: usize) -> Bins {
         for (a, &i) in idx.iter().enumerate() {
             for &j in &idx[a + 1..] {
                 let (dx, dy) = (xy[i].x - xy[j].x, xy[i].y - xy[j].y);
-                let h = (dx * dx + dy * dy).sqrt();
+                let h = kentos_num::hypot(dx, dy);
                 if h > most || h == 0.0 {
                     continue;
                 }
@@ -182,7 +182,7 @@ pub fn fit(xy: &[Vec2], v: &[f64], model: Model, lags: usize) -> Result<Variogra
     let step = n.div_ceil(FIT_POINTS).max(1);
     let bounds = crate::points::bounds_of((0..n).step_by(step).map(|i| xy[i])).unwrap_or([0.0; 4]);
     let (bw, bh) = (bounds[2] - bounds[0], bounds[3] - bounds[1]);
-    let diag = (bw * bw + bh * bh).sqrt();
+    let diag = kentos_num::hypot(bw, bh);
     let most = diag / 2.0;
     let w = most / lags.max(1) as f64;
     let (lo, hi) = (kentos_num::ln(w / 2.0), kentos_num::ln(2.0 * most));
@@ -241,7 +241,7 @@ pub fn system(g: &Variogram, pts: &[Vec2]) -> Option<Lu> {
         for j in 0..m {
             if i != j {
                 let (dx, dy) = (pts[i].x - pts[j].x, pts[i].y - pts[j].y);
-                a[i * n + j] = g.at((dx * dx + dy * dy).sqrt());
+                a[i * n + j] = g.at(kentos_num::hypot(dx, dy));
             }
         }
         a[i * n + m] = 1.0;
@@ -264,7 +264,7 @@ pub fn predict(
     b.clear();
     for p in pts {
         let (dx, dy) = (p.x - q.x, p.y - q.y);
-        b.push(g.at((dx * dx + dy * dy).sqrt()));
+        b.push(g.at(kentos_num::hypot(dx, dy)));
     }
     b.push(1.0);
     let gamma0: Vec<f64> = b[..m].to_vec();

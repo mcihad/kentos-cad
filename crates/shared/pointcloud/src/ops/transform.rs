@@ -94,7 +94,7 @@ impl Affine {
                 "Eksenin, açının, merkezin ve ötelemenin bütün sayıları sonlu olmalı.",
             ));
         }
-        let n = (axis[0] * axis[0] + axis[1] * axis[1] + axis[2] * axis[2]).sqrt();
+        let n = kentos_num::hypot3(axis[0], axis[1], axis[2]);
         if !(n > 0.0) {
             return Err(PcError::new(
                 "Dönme ekseninin uzunluğu sıfır olamaz; ekseni üç sayıyla yazın (Z için 0 0 1).",
@@ -314,7 +314,7 @@ impl Affine {
     pub fn angle(&self) -> f64 {
         let m = &self.m;
         let (ax, ay, az) = (m[9] - m[6], m[2] - m[8], m[4] - m[1]);
-        let s = (ax * ax + ay * ay + az * az).sqrt();
+        let s = kentos_num::hypot3(ax, ay, az);
         kentos_num::atan2(s, m[0] + m[5] + m[10] - 1.0) * (180.0 / std::f64::consts::PI)
     }
 
@@ -322,7 +322,7 @@ impl Affine {
     pub fn shift(&self, c: [f64; 3]) -> f64 {
         let q = self.apply(c);
         let (dx, dy, dz) = (q[0] - c[0], q[1] - c[1], q[2] - c[2]);
-        (dx * dx + dy * dy + dz * dz).sqrt()
+        kentos_num::hypot3(dx, dy, dz)
     }
 
     /// Whether every point of the box `min`–`max`, moved, stays on the grid `scale`, `offset` (32-bit whole

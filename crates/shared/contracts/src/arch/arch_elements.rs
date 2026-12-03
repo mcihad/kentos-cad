@@ -840,7 +840,7 @@ impl StairFields {
             return None;
         }
         let (dx, dy) = (self.pts[1].x - self.pts[0].x, self.pts[1].y - self.pts[0].y);
-        Some((dx * dx + dy * dy).sqrt() * (1.0 + b * b) / (4.0 * b.abs()))
+        Some(kentos_num::hypot(dx, dy) * (1.0 + b * b) / (4.0 * b.abs()))
     }
 
     /// What is wrong with a centre post (docs/adr/0724 §3): only on a curved stair, its diameter above 0 and its radius
@@ -892,7 +892,7 @@ impl StairFields {
             );
         }
         let (dx, dy) = (self.pts[1].x - self.pts[0].x, self.pts[1].y - self.pts[0].y);
-        let chord = (dx * dx + dy * dy).sqrt();
+        let chord = kentos_num::hypot(dx, dy);
         let r = chord * (1.0 + b[0] * b[0]) / (4.0 * b[0].abs());
         if self.width.is_finite() && r - self.width / 2.0 <= 1e-9 {
             return bad(&format!(

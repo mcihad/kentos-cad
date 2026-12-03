@@ -43,12 +43,12 @@ pub fn grid_of(source: &Grid, cell: f64) -> Result<(Grid, f64, f64), String> {
     let la = if c == 0.0 {
         a.abs()
     } else {
-        (a * a + c * c).sqrt()
+        kentos_num::hypot(a, c)
     };
     let lb = if b == 0.0 {
         d.abs()
     } else {
-        (b * b + d * d).sqrt()
+        kentos_num::hypot(b, d)
     };
     let (ru, rv) = (cell / la, cell / lb);
     let w = (f64::from(source.width) / ru - 1e-9).ceil().max(1.0);

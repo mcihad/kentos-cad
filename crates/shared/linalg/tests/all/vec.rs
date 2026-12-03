@@ -148,9 +148,16 @@ fn space(op: &str, a: Vec3, b: Option<Vec3>, s: &Value) -> Got {
             three(a.cross(b()))
         }
         "lerp" => three(a.lerp(b(), number(s))),
-        "len" => Got::One(a.len()),
+        "len" => {
+            assert!(same_bit(pt3::len(pa), a.len()));
+            Got::One(a.len())
+        }
         "len2" => Got::One(a.len2()),
-        "dist" => Got::One(a.dist(b())),
+        "dist" => {
+            let d = a.dist(b());
+            assert!(same_bit(pt3::dist(pa, pb()), d));
+            Got::One(d)
+        }
         "dist2" => Got::One(a.dist2(b())),
         "unit" => match a.try_unit(tolerance(s.as_str().expect("tolerance name"))) {
             Some(u) => three(u),

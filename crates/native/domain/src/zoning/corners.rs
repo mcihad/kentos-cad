@@ -61,7 +61,7 @@ fn middle(areas: &[Area]) -> Option<(Vec2, f64)> {
         }
     }
     b[0].is_finite().then(|| {
-        let diag = (kentos_num::powi(b[2] - b[0], 2) + kentos_num::powi(b[3] - b[1], 2)).sqrt();
+        let diag = kentos_num::hypot(b[2] - b[0], b[3] - b[1]);
         (Vec2::new((b[0] + b[2]) / 2.0, (b[1] + b[3]) / 2.0), diag)
     })
 }
@@ -77,7 +77,7 @@ pub(super) fn split(
     let (c, diag) = middle(both)?;
     let (p, q) = (nearest(first, c)?, nearest(second, c)?);
     let (dx, dy) = (q.x - p.x, q.y - p.y);
-    let len = (dx * dx + dy * dy).sqrt();
+    let len = kentos_num::hypot(dx, dy);
     if len < 1e-9 {
         return None;
     }

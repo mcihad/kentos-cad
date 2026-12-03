@@ -178,7 +178,7 @@ pub(crate) fn line(it: &Item, l: &LineItem, pen: &mut Pen) {
     let w = f64::from(l.stroke.width.max(100));
     for (kind, tip, from) in ends {
         let (dx, dy) = (tip[0] - from[0], tip[1] - from[1]);
-        let len = (dx * dx + dy * dy).sqrt();
+        let len = kentos_num::hypot(dx, dy);
         if len <= 0.0 {
             continue;
         }

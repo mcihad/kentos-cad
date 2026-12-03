@@ -88,7 +88,7 @@ impl Grid {
     /// The cell's size along its rows (the first axis's length).
     pub fn cell(&self) -> f64 {
         let [_, a, _, _, c, _] = self.affine;
-        (a * a + c * c).sqrt()
+        kentos_num::hypot(a, c)
     }
 }
 

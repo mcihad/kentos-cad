@@ -120,7 +120,7 @@ fn arc_pieces(a: Vec2, b: Vec2, bulge: f64, out: &mut Vec<Piece>) {
     }
     let k = (1.0 - bulge * bulge) / (4.0 * bulge);
     let c = Vec2::new((a.x + b.x) / 2.0 - dy * k, (a.y + b.y) / 2.0 + dx * k);
-    let r = (dx * dx + dy * dy).sqrt() * (1.0 + bulge * bulge) / (4.0 * bulge.abs());
+    let r = kentos_num::hypot(dx, dy) * (1.0 + bulge * bulge) / (4.0 * bulge.abs());
     // Counter-clockwise from s to e.
     let (s, e) = if bulge > 0.0 { (a, b) } else { (b, a) };
     let sweep = 4.0 * kentos_num::atan(bulge.abs());

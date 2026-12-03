@@ -440,10 +440,7 @@ impl Ground {
             for cx in lo[0]..=hi[0] {
                 for &i in &grid.cells[cy * grid.nx + cx] {
                     let q = closest_on_triangle(p, &self.tris[i as usize]);
-                    let d = (kentos_num::powi(q[0] - p[0], 2)
-                        + kentos_num::powi(q[1] - p[1], 2)
-                        + kentos_num::powi(q[2] - p[2], 2))
-                    .sqrt();
+                    let d = kentos_num::hypot3(q[0] - p[0], q[1] - p[1], q[2] - p[2]);
                     if best.is_none_or(|b| d < b.1) {
                         best = Some((q, d));
                     }
@@ -617,7 +614,7 @@ impl Ground {
     }
 }
 
-/// The difference of two surfaces (docs/adr/0916 §3; Civil 3D's TIN volume surface): the volumes, the least and the
+/// The difference of two surfaces (docs/adr/0916 §3; a TIN volume surface): the volumes, the least and the
 /// largest `d = z_comparison − z_base` and where, and the plan area of `d` in ranges `[bᵢ, bᵢ₊₁)` (the last closed).
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Difference {

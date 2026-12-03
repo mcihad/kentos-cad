@@ -5,7 +5,7 @@
 //! as alpha; premultiplied, 258 × 258 (the tile and a pixel of its
 //! neighbours round it).
 //!
-//! The shaded relief is gdaldem hillshade's default (Horn's gradient, the
+//! The shaded relief is the usual one (Horn's gradient, the
 //! light's azimuth from north clockwise and its altitude, the z factor):
 //! 1 + 254 · cos of the angle between the light and the surface's normal,
 //! 1 when the surface turns away; a neighbour that is nodata takes the
@@ -151,7 +151,7 @@ fn channel(v: f64, bounds: Option<(f64, f64)>) -> u8 {
     }
 }
 
-/// gdaldem hillshade's light, worked out once.
+/// The light, worked out once.
 struct Light {
     sin_alt_254: f64,
     cos_az_254: f64,
