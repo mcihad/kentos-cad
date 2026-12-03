@@ -1,12 +1,13 @@
-"""The shared cases of Kot ver's Yol boyunca doldur (cad.shapes.edit, `elevation` `{"mode": "fill"}`; docs/adr/9407
-§6, decision 13).
+"""The shared cases of missing Zs (docs/adr/9407 §6): Kot ver's Yol boyunca doldur (cad.shapes.edit, `elevation`
+`{"mode": "fill"}`; decision 13) and the drawing check's `missing_z` finding (cad.drawing.inspect, health; decision
+14).
 
-    uv run --no-project --with mpmath python3 scripts/fixtures/elevation_fill_cases.py           # writes the file
+    uv run --no-project --with mpmath python3 scripts/fixtures/elevation_fill_cases.py           # writes the files
     uv run --no-project --with mpmath python3 scripts/fixtures/elevation_fill_cases.py --check   # compares
 
-Writes fixtures/commands/v1/cad.shapes.edit.fill.json, without KentOS code. An object with missing Zs (vertices with
-Zs and vertices without, data written before docs/adr/9407) has them filled along each of its paths, by the plan
-length along the path (an arc's along its curve):
+Writes fixtures/commands/v1/cad.shapes.edit.fill.json and cad.drawing.inspect.missing.json, without KentOS code, on
+one drawing. An object with missing Zs (vertices with Zs and vertices without, data written before docs/adr/9407)
+has them filled along each of its paths, by the plan length along the path (an arc's along its curve):
 
 - a vertex between two with Zs takes the straight-line value between them; a closed path wraps round its start, and
   a ring with one vertex with a Z takes that Z all round (the vertex is on both sides);
@@ -17,6 +18,11 @@ length along the path (an arc's along its curve):
 
 The lengths are whole metres whose shares are halves and quarters, so each value is exact in binary and the core
 reaches it whatever the order of its sums; the arc's case is reached within 1e-9 of the 50-digit value.
+
+The drawing check's health group lists each examined object with missing Zs, after its other findings, in the
+drawing's order: a warning `missing_z` with the vertices without a Z (a multi-point's points without) in the object's
+paths' order. The drawing is made so that no other health finding is there: every straight edge lies on an axis, the
+one line's ends meet nothing, the objects lie together (none stray) and there are no blocks.
 """
 import json
 import sys
@@ -29,6 +35,7 @@ sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "fixtures/commands/v1"
 FILE = OUT / "cad.shapes.edit.fill.json"
+INSPECT = OUT / "cad.drawing.inspect.missing.json"
 POLYGON = json.loads((OUT / "cad.polygon.create.json").read_text(encoding="utf-8"))
 X, Y = 487000, 4420000
 mpmath.mp.dps = 50
@@ -100,6 +107,8 @@ ENTITIES = [
     path(20, [(0, 180), (2, 180), (4, 180)], [1, None, 3], layer="kilitli"),
     {"kind": "text", "id": 21, "layerId": "yapi", "attrs": {}, "p": W((0, 190)), "text": "Kot", "height": 1.25,
      "rotation": 0},
+    # On a hidden layer: the drawing check sees it only with includeHidden.
+    path(22, [(0, 200), (2, 200), (4, 200)], [3, None, 5], layer="gizli"),
     area(23, RING_23, [0, None, 4, None], parts=[{"pts": [W(p) for p in PART_23], "zs": [None, 6, None, 10]}]),
 ]
 SETUP = {**{k: v for k, v in POLYGON["setup"].items() if k != "entities"}, "entities": ENTITIES}
@@ -336,6 +345,149 @@ def cases():
     ]
 
 
+# ── The drawing check: missing Zs ─────────────────────────────────────────────────────────────────────────────────
+
+HIDDEN = {layer["id"] for layer in SETUP["layers"] if not layer["visible"]}
+REPAIR = "Kot ver › Yol boyunca doldur ile doldurun; doldurulamayan köşeye kotu Sabit ile verin."
+POINTS_REPAIR = "Noktalar yol oluşturmaz: çoklu noktayı Patlat ile ayırıp Z'siz noktalara kotu Kot ver › Sabit ile verin."
+
+
+def vertices(e):
+    """Object e's vertices with their Zs in its paths' order: a point, then its other points; a line's two ends; a
+    path, then its parts; an area's ring, its holes, then each other part's ring and holes."""
+    def run(r):
+        return list(zip(r["pts"], r.get("zs") or [None] * len(r["pts"])))
+
+    kind = e["kind"]
+    if kind == "point":
+        return [(e["p"], e.get("z"))] + [(p["p"], p.get("z")) for p in e.get("parts", [])]
+    if kind == "line":
+        return [(e["a"], e.get("za")), (e["b"], e.get("zb"))]
+    if kind == "polyline":
+        return run(e) + [v for p in e.get("parts", []) for v in run(p)]
+    if kind == "polygon":
+        out = run(e) + [v for h in e.get("holes", []) for v in run(h)]
+        for p in e.get("parts", []):
+            out += run(p) + [v for h in p.get("holes", []) for v in run(h)]
+        return out
+    return []
+
+
+def missing(e):
+    """Object e's `missing_z` finding: none when all its vertices have Zs or none has."""
+    vs = vertices(e)
+    without = [p for p, z in vs if z is None]
+    if not without or len(without) == len(vs):
+        return None
+    n = len(without)
+    if e["kind"] == "point":
+        words, repair = f"Çoklu noktanın {n} noktasının kotu eksik: Z'li ve Z'siz nokta bir arada.", POINTS_REPAIR
+    else:
+        words, repair = f"Nesnenin {n} köşesinin kotu eksik: Z'li ve Z'siz köşe bir arada.", REPAIR
+    return {"group": "health", "severity": "warning", "code": "missing_z", "uids": [U(e["id"])], "points": without,
+            "message": words, "repair": repair}
+
+
+def quiet():
+    """The drawing holds no other health finding: one line, every straight edge on an axis, the objects together."""
+    assert [e["id"] for e in ENTITIES if e["kind"] == "line"] == [13]
+    for e in ENTITIES:
+        rings = [e] + e.get("holes", []) + e.get("parts", []) if "pts" in e else []
+        for r in rings:
+            pts = [(p["x"], p["y"]) for p in r["pts"]]
+            closed = e["kind"] == "polygon" or (r is e and e.get("closed", False))
+            bulges = r.get("bulges") or []
+            for i in range(len(pts) if closed else len(pts) - 1):
+                (ax, ay), (bx, by) = pts[i], pts[(i + 1) % len(pts)]
+                assert (i < len(bulges) and bulges[i]) or ax == bx or ay == by, (e["id"], i)
+    assert "blocks" not in SETUP
+
+
+def looked_at(scope=None, hidden=False):
+    """The objects the check examines: the drawing's or the scope's, a hidden layer's only when asked."""
+    return [e for e in ENTITIES if (scope is None or e["id"] in scope) and (hidden or e["layerId"] not in HIDDEN)]
+
+
+def inspect(scope=None, hidden=False, limit=None, checks=("health",)):
+    i = {"checks": list(checks)}
+    if scope is not None:
+        i["uids"] = [U(s) for s in scope]
+    if hidden:
+        i["includeHidden"] = True
+    if limit is not None:
+        i["limit"] = limit
+    return i
+
+
+TRUNCATED = {"code": "inspection_truncated",
+             "message": "Denetim sınırına ulaşıldı; sonuç kısmi. Kapsamı daraltıp yeniden denetleyin.", "path": "uids"}
+
+
+def answer(findings, examined, truncated=False):
+    return {"status": "completed", "output": {"findings": findings, "hatches": [], "unsupported": [],
+                                               "examined": examined, "comparisons": "$any", "truncated": truncated,
+                                               "revision": "$current"}, "warnings": [TRUNCATED] if truncated else []}
+
+
+def checked(scope=None, hidden=False, limit=None):
+    objects = looked_at(scope, hidden)
+    found = [f for f in map(missing, objects) if f]
+    if limit is not None and len(found) > limit:
+        return answer(found[:limit], len(objects), truncated=True)
+    return answer(found, len(objects))
+
+
+QUIET = {"revision": "same", "canUndo": False}
+
+
+def inspect_cases():
+    quiet()
+    out_ = []
+
+    def case(name, scope=None, hidden=False, limit=None, op="execute"):
+        out_.append({"name": name, "steps": [{"op": op, "input": inspect(scope, hidden, limit),
+                                               "result": checked(scope, hidden, limit), "expect": QUIET}]})
+
+    def after_fill(name, i, warnings=()):
+        fields, n, _ = filled(i)
+        found = missing({**BY_ID[i], **fields})
+        out_.append({"name": name, "steps": [
+            {"op": "execute", "command": "cad.shapes.edit", "input": work([i]),
+             "result": {"status": "completed", "output": out([i], n), "warnings": list(warnings)},
+             "expect": {"dirty": True}},
+            {"op": "execute", "input": inspect([i]), "result": answer([found] if found else [], 1),
+             "expect": {"revision": "same"}}]})
+
+    case("Eksik kot: bütün çizimde, nesne sırasıyla; gizli katmandaki yok")
+    case("Eksik kot: gizli katmanlar dahil", hidden=True)
+    case("Eksik kot: plan aynı cevabı yazmadan verir", op="plan")
+    case("Eksik kot: ilk iki bulgu, sonuç kısmi", limit=2)
+    out_.append({"name": "Eksik kot: sağlık istenmezse bulgu yok", "steps": [
+        {"op": "execute", "input": inspect(checks=("hatches",)), "result": answer([], len(looked_at())),
+         "expect": QUIET}]})
+    case("Eksik kot: açık yolun ara köşesi", [1])
+    case("Eksik kot: bir boşlukta birkaç köşe", [3])
+    case("Eksik kot: açık yolun iki ucu", [6])
+    case("Eksik kot: kapalı yol", [8])
+    case("Eksik kot: tek Z'li halka", [9])
+    case("Eksik kot: delikli alan, halka ve delik sırasıyla", [10])
+    case("Eksik kot: Z'siz delik", [11])
+    case("Eksik kot: tek Z'li açık yol da eksik kotludur", [12])
+    case("Eksik kot: tek ucu Z'li çizgi", [13])
+    case("Eksik kot: çoklu noktanın Z'siz noktası", [14])
+    case("Eksik kot: tam Z'li, düzlemdeki nesne ve yazı eksik kotlu değil", [15, 16, 21])
+    case("Eksik kot: yaylı yol", [17])
+    case("Eksik kot: çok parçalı yolun Z'siz parçası", [18])
+    case("Eksik kot: kilitli katmandaki nesne de bildirilir", [20])
+    case("Eksik kot: çok parçalı alan", [23])
+    case("Eksik kot: gizli katmandaki nesne istenmeden denetlenmez", [22])
+    case("Eksik kot: gizli katmandaki nesne includeHidden ile bulunur", [22], hidden=True)
+    after_fill("Eksik kot: yol boyunca doldurulan nesnenin bulgusu kalkar", 10)
+    after_fill("Eksik kot: kısmen doldurulan nesnede doldurulamayan köşeler kalır", 11,
+               warnings=[unfilled(11, 0, 4)])
+    return out_
+
+
 def build():
     return {"format": "kentos.command-cases", "version": 1, "command": "cad.shapes.edit", "commandVersion": 1,
             "title": "Kot ver: yol boyunca doldur",
@@ -344,16 +496,27 @@ def build():
             "setup": SETUP, "cases": cases()}
 
 
+def build_inspect():
+    return {"format": "kentos.command-cases", "version": 1, "command": "cad.drawing.inspect", "commandVersion": 1,
+            "title": "Çizim denetimi: eksik kot",
+            "note": "Written by scripts/fixtures/elevation_fill_cases.py from the rules of docs/adr/9407 §6 (decision "
+                    "14); do not edit by hand.",
+            "setup": SETUP, "cases": inspect_cases()}
+
+
 def main():
-    text = json.dumps(build(), ensure_ascii=False, indent=2) + "\n"
-    if "--check" in sys.argv:
-        if not FILE.exists() or FILE.read_text(encoding="utf-8") != text:
-            print("cad.shapes.edit.fill durumları güncel değil; betiği --check'siz çalıştırın.")
-            sys.exit(1)
-        print(f"cad.shapes.edit.fill durumları güncel: {len(build()['cases'])} durum.")
-        return
-    FILE.write_text(text, encoding="utf-8")
-    print(f"yazıldı: {FILE.relative_to(ROOT)} ({len(build()['cases'])} durum)")
+    check = "--check" in sys.argv
+    for path, doc in ((FILE, build()), (INSPECT, build_inspect())):
+        text = json.dumps(doc, ensure_ascii=False, indent=2) + "\n"
+        name = path.name.removesuffix(".json")
+        if check:
+            if not path.exists() or path.read_text(encoding="utf-8") != text:
+                print(f"{name} durumları güncel değil; betiği --check'siz çalıştırın.")
+                sys.exit(1)
+            print(f"{name} durumları güncel: {len(doc['cases'])} durum.")
+            continue
+        path.write_text(text, encoding="utf-8")
+        print(f"yazıldı: {path.relative_to(ROOT)} ({len(doc['cases'])} durum)")
 
 
 if __name__ == "__main__":

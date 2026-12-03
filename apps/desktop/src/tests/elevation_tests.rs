@@ -232,6 +232,116 @@ fn the_ribbons_yol_boyunca_doldur_fills_the_missing_zs_along_the_path() {
     );
 }
 
+/// Geometri denetimi's Eksik kot (docs/adr/9407 §6, decision 14): the footpath's two vertices without Zs are the
+/// drawing's one health finding, ringed without a line between them; the finding's button fills them along the path
+/// as one Kot ver step and the check, run again, finds nothing.
+#[test]
+fn the_drawing_checks_eksik_kot_is_filled_by_its_button() {
+    use crate::cad_inspection::Event as C;
+    let check = |app: &mut App, e: C| {
+        let task = app.update(Message::Cad(crate::cad::Event::CadInspection(e)));
+        crate::files_testing::drive(app, task);
+    };
+    let mut app = app_after_picking();
+    crate::files_testing::make_cad(&mut app);
+    let task = app.update(Message::Run("cad.inspect"));
+    crate::files_testing::drive(&mut app, task);
+    for e in [
+        C::Boundaries(false),
+        C::Hatches(false),
+        C::Annotations(false),
+        C::Health(true),
+        C::Run,
+    ] {
+        check(&mut app, e);
+    }
+    let Entity::Polyline(path) = entity(&app, FOOTPATH).clone() else {
+        panic!("the footpath")
+    };
+    let findings = &app.cad.cad_inspection.result().expect("checked").findings;
+    assert_eq!(findings.len(), 1, "{findings:?}");
+    assert_eq!(findings[0].code, "missing_z");
+    assert_eq!(findings[0].points, [path.pts[1], path.pts[3]]);
+    assert_eq!(
+        findings[0].message,
+        "Nesnenin 2 köşesinin kotu eksik: Z'li ve Z'siz köşe bir arada."
+    );
+    check(&mut app, C::Show(0));
+    let preview = app.cad_inspection_preview().expect("the finding in the drawing");
+    assert_eq!(preview.markers.len(), 2);
+    assert!(preview.strokes.is_empty(), "no line between the two vertices");
+    assert_eq!(
+        preview.tag.map(|t| t.lines),
+        Some(vec!["Eksik kot".to_owned()])
+    );
+    let mark = app.log.len();
+    check(&mut app, C::Repair);
+    assert!(
+        said(&app, mark).contains(
+            &"Eksik kotlar yol boyunca dolduruldu: 2 köşe. Geri almak için Geri al.".to_owned()
+        ),
+        "{:?}",
+        said(&app, mark)
+    );
+    let z = path_z(&app, FOOTPATH).expect("its Zs");
+    assert!(z.iter().all(Option::is_some), "{z:?}");
+    let again = app.cad.cad_inspection.result().expect("checked again");
+    assert!(again.findings.is_empty(), "{:?}", again.findings);
+    run(&mut app, "edit.undo");
+    assert_eq!(last_said(&app), "Geri alındı: Kot ver");
+    assert_eq!(
+        path_z(&app, FOOTPATH),
+        Some(vec![Some(100.0), None, Some(102.5), None, Some(104.0)])
+    );
+}
+
+/// A multi-point's points make no path: its Eksik kot says how to give their Zs, and the button does not fill.
+#[test]
+fn a_multi_points_eksik_kot_has_no_fill() {
+    use crate::cad_inspection::Event as C;
+    let check = |app: &mut App, e: C| {
+        let task = app.update(Message::Cad(crate::cad::Event::CadInspection(e)));
+        crate::files_testing::drive(app, task);
+    };
+    let mut app = app();
+    let mut objects = elevation_ground();
+    objects.push(
+        "parsel",
+        serde_json::json!({"kind": "point", "p": {"x": 60.0, "y": 24.0}, "z": 99.0,
+            "parts": [{"p": {"x": 64.0, "y": 24.0}}]}),
+    );
+    open(&mut app, objects);
+    crate::files_testing::make_cad(&mut app);
+    let task = app.update(Message::Run("cad.inspect"));
+    crate::files_testing::drive(&mut app, task);
+    for e in [
+        C::Boundaries(false),
+        C::Hatches(false),
+        C::Annotations(false),
+        C::Health(true),
+        C::Run,
+    ] {
+        check(&mut app, e);
+    }
+    let findings = &app.cad.cad_inspection.result().expect("checked").findings;
+    let at = findings
+        .iter()
+        .position(|f| f.message.starts_with("Çoklu noktanın"))
+        .expect("the multi-point's finding");
+    assert_eq!(
+        findings[at].repair,
+        "Noktalar yol oluşturmaz: çoklu noktayı Patlat ile ayırıp Z'siz noktalara kotu Kot ver › Sabit ile verin."
+    );
+    check(&mut app, C::Show(at));
+    let revision = app.document.as_ref().expect("open").model.revision().to_string();
+    check(&mut app, C::Repair);
+    assert_eq!(
+        app.document.as_ref().expect("open").model.revision().to_string(),
+        revision,
+        "nothing written"
+    );
+}
+
 #[test]
 fn esc_steps_back_from_the_number_to_the_picking_and_then_leaves() {
     let mut app = app_after_picking();

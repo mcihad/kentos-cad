@@ -3329,9 +3329,10 @@
       "level": "semantic",
       "via": [
         "cad.drawing.inspect",
-        "cad.drawing.repair"
+        "cad.drawing.repair",
+        "cad.shapes.edit"
       ],
-      "note": "Yazısız CAD sınır/tarama/sağlık denetimi; kaynak UUID ve dünya noktaları ortak sorgudan gelir. T birleşimi onarımı ayrı cad.drawing.repair komutudur (ADR 1005)."
+      "note": "Yazısız CAD sınır/tarama/sağlık denetimi; kaynak UUID ve dünya noktaları ortak sorgudan gelir. T birleşimi onarımı ayrı cad.drawing.repair komutudur (ADR 1005); eksik kotun Yol boyunca doldur'u Kot ver'in cad.shapes.edit komutudur (ADR 9407 karar 14)."
     },
     "terrain.surfaces": {
       "level": "semantic",

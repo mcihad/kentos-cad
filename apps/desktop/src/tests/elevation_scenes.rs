@@ -107,8 +107,29 @@ fn geojson_window(app: &mut App) {
     crate::files_testing::drive(app, task);
 }
 
+/// Geometri denetimi with its health check alone over the ground (docs/adr/9407 decision 14): the footpath's
+/// Eksik kot chosen, its two vertices without Zs ringed.
+fn missing_check(app: &mut App) {
+    use crate::cad_inspection::Event as C;
+    open(app, elevation_ground());
+    crate::files_testing::make_cad(app);
+    let task = app.update(Message::Run("cad.inspect"));
+    crate::files_testing::drive(app, task);
+    for e in [
+        C::Boundaries(false),
+        C::Hatches(false),
+        C::Annotations(false),
+        C::Health(true),
+        C::Run,
+        C::Show(0),
+    ] {
+        let task = app.update(Message::Cad(crate::cad::Event::CadInspection(e)));
+        crate::files_testing::drive(app, task);
+    }
+}
+
 /// Kot ver at its steps and after its write, Öznitelikler's rows, the grip's tag, Koordinat oku,
-/// the rollover card and the GeoJSON window.
+/// the rollover card, the GeoJSON window and the drawing check's Eksik kot.
 pub(crate) fn scenes() -> Vec<Scene> {
     vec![
         ("kot-ver-adim2", |app| {
@@ -202,5 +223,14 @@ pub(crate) fn scenes() -> Vec<Scene> {
             rest(app, [52.0, 10.0]);
         }),
         ("geojson-kotlu", geojson_window),
+        ("kot-denetim-bulgu", missing_check),
+        // Its button: the missing Zs filled along the path, the check run again.
+        ("kot-denetim-onarildi", |app| {
+            missing_check(app);
+            let task = app.update(Message::Cad(crate::cad::Event::CadInspection(
+                crate::cad_inspection::Event::Repair,
+            )));
+            crate::files_testing::drive(app, task);
+        }),
     ]
 }

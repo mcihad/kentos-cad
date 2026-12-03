@@ -498,6 +498,9 @@ impl App {
                 if f.code == "angle_deviation" || f.code == "block_definition_duplicate" {
                     return self.repair_other(&f);
                 }
+                if self.fillable(&f) {
+                    return self.fill_missing_z(&f);
+                }
                 if f.group == InspectionGroup::Hatches {
                     self.memory.hatch_edit_mode = 2;
                     self.memory.hatch_assoc = true;
@@ -681,6 +684,8 @@ impl App {
                             "Eksene döndür"
                         } else if finding.code == "block_definition_duplicate" {
                             "Tek tanımda birleştir"
+                        } else if self.fillable(finding) {
+                            "Yol boyunca doldur"
                         } else if finding.group == InspectionGroup::Health {
                             "Elle inceleyin"
                         } else if finding.group == InspectionGroup::Hatches {
@@ -709,6 +714,7 @@ impl App {
                                         finding.code.as_str(),
                                         "angle_deviation" | "block_definition_duplicate"
                                     )
+                                    || self.fillable(finding)
                                     || (finding.group != InspectionGroup::Health
                                         && finding.group != InspectionGroup::Boundaries))
                                 && finding.code != "dimension_override"
@@ -756,7 +762,8 @@ impl App {
                 tone,
             })
             .collect();
-        let strokes = if points.len() == 2 {
+        // A pair is joined by a dashed line (an end and its edge); an object's vertices without Zs are rings alone.
+        let strokes = if points.len() == 2 && f.code != "missing_z" {
             vec![Stroke::dashed(points.clone(), false, [5., 4.]).tone(tone)]
         } else {
             Vec::new()
@@ -782,6 +789,7 @@ fn finding_title(code: &str) -> &'static str {
         "angle_deviation" => return "Küçük açı sapması",
         "stray_object" => return "Uzakta başıboş nesne",
         "block_definition_duplicate" => return "Aynı içerikli blok tanımları",
+        "missing_z" => return "Eksik kot",
         _ => {}
     }
     if let Some(leaf) = code.strip_prefix("block_") {
@@ -938,6 +946,52 @@ impl App {
                 "Onarıldı.".to_owned()
             };
             self.say(kentos_interaction::Level::Success, words);
+            return self.cad_inspection_event(Event::Run);
+        }
+        Task::none()
+    }
+
+    /// A `missing_z` finding Yol boyunca doldur repairs: its object makes paths (a multi-point's points do not, the
+    /// finding says how to give theirs).
+    fn fillable(&self, f: &kentos_commands::InspectionFinding) -> bool {
+        f.code == "missing_z"
+            && f.uids
+                .first()
+                .and_then(|u| Uuid::parse_str(u).ok())
+                .and_then(|u| {
+                    let doc = &self.document.as_ref()?.model;
+                    doc.get(doc.slot_of(u)?)
+                })
+                .is_some_and(|e| !matches!(e, kentos_commands::Entity::Point(_)))
+    }
+
+    /// Eksik kot's Yol boyunca doldur (docs/adr/9407 decision 14): Kot ver's fill (`cad.shapes.edit`) on the finding's
+    /// object, one undo step “Kot ver”; the vertices it could not fill are said in the command's words, and the check
+    /// runs again.
+    fn fill_missing_z(&mut self, f: &kentos_commands::InspectionFinding) -> Task<Message> {
+        let Some(doc) = self.document.as_mut() else {
+            return Task::none();
+        };
+        let input = kentos_commands::ShapesEdit {
+            work: kentos_commands::ShapeWork::Elevation {
+                ids: f.uids.clone(),
+                elevation: kentos_commands::ShapeElevation::Fill,
+            },
+            mixed_dimensions: None,
+            expected_revision: Some(doc.model.revision().to_string()),
+        };
+        let result = kentos_native_application::shape_edits::execute(
+            &mut kentos_native_application::ExecutionContext::new(&mut doc.model),
+            input,
+        );
+        if let Some(done) = self.answered(result) {
+            self.say(
+                kentos_interaction::Level::Success,
+                format!(
+                    "Eksik kotlar yol boyunca dolduruldu: {} köşe. Geri almak için Geri al.",
+                    done.count
+                ),
+            );
             return self.cad_inspection_event(Event::Run);
         }
         Task::none()

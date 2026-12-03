@@ -9,7 +9,7 @@
 
 use kentos_commands::{
     AreaPart, CommandError, CommandWarning, Entity, EntityGeometry, MixedDimensions, PathEntity,
-    PointPart, RingGeometry,
+    PointPart, RingGeometry, Vec2,
 };
 
 use crate::checks::Stop;
@@ -107,6 +107,53 @@ pub fn geometry_mixes(g: &EntityGeometry) -> bool {
         _ => {}
     }
     t.mixed()
+}
+
+/// The object's vertices without a Z, in its paths' order (the drawing check's `missing_z`, docs/adr/9407 decision
+/// 14): a point, then its other points; a line's two ends; a path, its holes, then each part's path and holes.
+pub fn without_z(e: &Entity) -> Vec<Vec2> {
+    fn run(out: &mut Vec<Vec2>, pts: &[Vec2], zs: &Option<Vec<Option<f64>>>) {
+        match zs {
+            None => out.extend_from_slice(pts),
+            Some(zs) => out.extend(
+                pts.iter()
+                    .zip(zs)
+                    .filter(|(_, z)| z.is_none())
+                    .map(|(p, _)| *p),
+            ),
+        }
+    }
+    let mut out = Vec::new();
+    match e {
+        Entity::Point(p) => {
+            out.extend(p.z.is_none().then_some(p.p));
+            out.extend(
+                p.parts
+                    .iter()
+                    .flatten()
+                    .filter(|q| q.z.is_none())
+                    .map(|q| q.p),
+            );
+        }
+        Entity::Line(l) => {
+            out.extend(l.za.is_none().then_some(l.a));
+            out.extend(l.zb.is_none().then_some(l.b));
+        }
+        Entity::Polyline(p) | Entity::Polygon(p) => {
+            run(&mut out, &p.pts, &p.zs);
+            for h in p.holes.iter().flatten() {
+                run(&mut out, &h.pts, &h.zs);
+            }
+            for q in p.parts.iter().flatten() {
+                run(&mut out, &q.pts, &q.zs);
+                for h in q.holes.iter().flatten() {
+                    run(&mut out, &h.pts, &h.zs);
+                }
+            }
+        }
+        _ => {}
+    }
+    out
 }
 
 /// A path's Zs as the choice settles them: each vertex without one at `level`, or none at all.

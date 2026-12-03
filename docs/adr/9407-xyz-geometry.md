@@ -224,7 +224,7 @@ söylenir. Sözleşmedeki `zs` açıklaması bunu söyler; komut kataloğu ve Py
 
 ## Sonradan verilen kararlar
 
-Sahip soruları bana bıraktı (2 Aralık 2026): “Sen karar ver ve devam et bitene kadar da durma”. 1–3 o gün, 4–13
+Sahip soruları bana bıraktı (2 Aralık 2026): “Sen karar ver ve devam et bitene kadar da durma”. 1–3 o gün, 4–14
 uygulamada (3 Aralık 2026) verildi.
 
 1. **Koordinatın üçüncü ekseni “Z”dir.** Bu kural koordinatı gösteren ve alan her yerde geçerlidir: Koordinat oku,
@@ -421,6 +421,45 @@ uygulamada (3 Aralık 2026) verildi.
 
       Masaüstü: şeridin “Yol boyunca doldur”'u `elevation_tests.rs`'te, aracın kendi sınamaları `elevating.rs`'te;
       resim `kot-ver-doldur`.
+14. **Çizim denetimi eksik kotu listeler** (GM-28, §6).
+    - **Bulgu.** `cad.drawing.inspect`'in sağlık grubu ([ADR 1005](1005-drawing-health-candidates-and-junction-repair.md) §1) eksik kotlu her
+      nesneyi (Z'li ve Z'siz köşe bir arada) bir uyarıyla verir.
+      - Kodu `missing_z`, önemi uyarı. Nesnenin kimliğini ve Z'siz köşelerini taşır: yolların sırasıyla, çoklu
+        noktanın Z'siz noktaları.
+      - İleti sayıyı söyler: “Nesnenin 4 köşesinin kotu eksik: Z'li ve Z'siz köşe bir arada.”
+      - Onarım Kot ver › Yol boyunca doldur'dur, doldurulamayan köşeye Sabit.
+      - Çoklu nokta yol oluşturmaz. Onun onarımı noktaları Patlat ile ayırıp Z'siz olanlara Sabit vermektir. Sabit çoklu
+        noktanın bütün noktalarına tek kot yazar, Z'li noktaların kotunu ezerdi.
+    - **Sıra.** Bulgular sağlığın öbür bulgularından sonra, çizimin sırasıyla gelir; `limit` onları da sayar. Kilitli
+      katmandaki nesne de bildirilir. Gizli katmandaki nesne yalnız `includeHidden` ile denetlenir.
+    - **Ne zaman.** Sağlık adıyla istenir; öntanımlı denetimler değişmez (ADR 1005 §1). Açılışta sağlık denetimi açıksa
+      ([ADR 1009](1009-health-check-on-opening.md)) eski dosyanın eksik kotu açılırken bulunur.
+    - **Masaüstü.** Geometri denetimi'nde bulgunun başlığı “Eksik kot”tur.
+      - Düğmesi “Yol boyunca doldur”dur. Komutu (`cad.shapes.edit`, `fill`) bulgunun nesnesiyle çalıştırır, sonucu
+        söyler ve denetimi yeniler. Geri al'da adımın adı “Kot ver”dir.
+      - Çoklu noktanın bulgusunda düğme kapalıdır (“Elle inceleyin”); bulgunun metni yolu söyler.
+      - Çizimde Z'siz köşeler halkayla işaretlenir; iki köşe arasına, T birleşimindeki gibi, çizgi çekilmez.
+      - Arayüz kataloğunda (`operations.json`) `cad.inspect`'in komutlarına `cad.shapes.edit` eklendi.
+      - Sınamaları `elevation_tests.rs`'tedir: bulgu, halkalar, düğme, yeniden denetim ve geri al; çoklu noktanın
+        düğmesinin yazmadığı. Resimler `kot-denetim-bulgu` ve `kot-denetim-onarildi`.
+    - **Modüller ve kanallar.**
+
+      | | Var / yok | Gerekçe |
+      |---|---|---|
+      | CBS | yok | Geometri denetimi CAD programlarınındır (CBS'nin profili); katman verisinin boyutu sürücüden gelir |
+      | Harita | var | Geometri denetimi ve açılıştaki sağlık denetimi; kısmi kotlu ölçme verisi burada doğdu |
+      | Yol (CAD) | var | arazi ve kırık çizgilerin eksik kotu üçgen modelden önce bulunur |
+      | Mimari | var | çizim nesnelerinin eski verisi; yapı öğelerinin Z'si türetilir, bulgu vermez |
+      | MCP | var | `cad.drawing.inspect`, `checks: ["health"]` |
+      | Python | var | aynı komut; bulgunun kodu `missing_z` |
+      | Eklenti | var | eklenti API'si aynı komutu çağırır |
+      | Yapay zekâ ajanı | var | araçları komutu sarar; onarım Kot ver'in komutudur |
+
+    - **Ortak durumlar.** `elevation_fill_cases.py` aynı çizimle `cad.drawing.inspect.missing.json`'a 24 durum yazar:
+      bütün çizim, gizli katman, plan, `limit`, sağlık istenmeyen denetim; nesne nesne her tür (açık ve kapalı yol,
+      tek Z'li halka, delik, parça, yay, çizgi, çoklu nokta, kilitli ve gizli katman); Yol boyunca doldur'dan sonra
+      bulgunun kalkması ve doldurulamayan köşelerin kalması. Çizim, sağlığın öbür bulgusu çıkmayacak biçimde kuruludur
+      (eksene oturan kenarlar, tek çizgi, birbirine yakın nesneler, blok yok); üreteç bunu denetler.
 
 ## Doğrulama
 

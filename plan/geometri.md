@@ -1222,7 +1222,12 @@ Aşama A'nın GM-01 ve GM-02'sinden sonra başlar (`Vec3`, `hypot3`).
     - Kodlar: `nothing_to_fill` (ret), `elevation_unfilled` (uyarı). Kot ver'in istemi ve şeridin listesi “Yol boyunca
       doldur (D)”; simgesi `setElevationFill`.
     - Ortak durumlar `elevation_fill_cases.py`'nin 24 durumu (`cad.shapes.edit.fill.json`, mpmath ile).
-  - [ ] Çizim denetiminin “eksik kot” bulgusu ve onarım düğmesi.
+  - [x] **Çizim denetiminin “eksik kot” bulgusu** (3 Aralık 2026; ADR 9407 karar 14).
+    - `cad.drawing.inspect`'in sağlığı eksik kotlu her nesneyi `missing_z` uyarısıyla, Z'siz köşeleriyle verir;
+      öbür sağlık bulgularından sonra, çizimin sırasıyla.
+    - Geometri denetimi'nde başlığı “Eksik kot”, düğmesi “Yol boyunca doldur” (Kot ver'in komutu, tek adım). Çoklu
+      noktanın düğmesi kapalıdır: onarımı Patlat, sonra Sabit.
+    - Ortak durumlar `elevation_fill_cases.py`'nin 24 durumu (`cad.drawing.inspect.missing.json`).
   - [ ] `missing_z` retleri.
 - [ ] **GM-29 — Değişim biçimleri.**
   - DXF: LWPOLYLINE'ın 38'i `Level`'dır, 3B POLYLINE `Each`'tir; sıfır kuralı sürer.

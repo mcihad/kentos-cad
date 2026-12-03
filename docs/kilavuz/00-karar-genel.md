@@ -32,6 +32,9 @@
   Kot ver'in dördüncü biçimi “Yol boyunca doldur”dur (D): eksik kotlu nesnenin her yolu kendi Z'li köşelerinden,
   düzlemde yol uzunluğuyla doldurulur; açık yolun uçları en yakın kenarın eğimiyle uzar. Doldurulamayan köşe
   `elevation_unfilled` ile söylenir, hiçbiri dolmuyorsa `nothing_to_fill` reddeder (GM-28, ADR 9407 karar 13).
+  Çizim denetiminin sağlığı eksik kotlu nesneyi `missing_z` uyarısıyla, Z'siz köşeleriyle listeler; Geometri
+  denetimi'nde bulgunun düğmesi Yol boyunca doldur'dur. Çoklu noktanın düğmesi kapalıdır, onarımı Patlat ve Sabit'tir
+  (GM-28, ADR 9407 karar 14).
   - Boyut nesnenindir: XY ya da XYZ. XYZ nesnenin her köşesinin gerçek bir Z'si vardır.
   - Karışım sessiz olmaz: çalışma kotu verilir ya da `mixed_dimensions` ile reddedilir. Eski verinin eksik Z'si
     “eksik kot” denetimiyle bulunur, Kot ver'in “yol boyunca doldur” biçimiyle onarılır.

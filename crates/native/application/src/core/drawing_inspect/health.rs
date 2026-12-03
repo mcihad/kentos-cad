@@ -7,8 +7,24 @@
 //!   percentile centres than ten times that box's diagonal (at least 1 m).
 //! - `block_definition_duplicate`: block definitions of the same content (parts, base and attributes) under
 //!   different names.
+//! - `missing_z` (docs/adr/9407 §6, decision 14): an object with vertices with Zs and vertices without (data written
+//!   before the rule), with its vertices without in its paths' order. Kot ver's Yol boyunca doldur repairs it; a
+//!   multi-point's points make no path: Patlat parts them, then Sabit gives each its Z.
 
 use super::*;
+
+const REPAIR: &str =
+    "Kot ver › Yol boyunca doldur ile doldurun; doldurulamayan köşeye kotu Sabit ile verin.";
+const POINTS_REPAIR: &str = "Noktalar yol oluşturmaz: çoklu noktayı Patlat ile ayırıp Z'siz noktalara kotu Kot ver › Sabit ile verin.";
+
+/// An examined object with missing Zs.
+struct Missing {
+    uid: Uuid,
+    /// Its vertices without a Z, in its paths' order.
+    points: Vec<Vec2>,
+    /// A multi-point: its points make no path.
+    point: bool,
+}
 
 /// A straight edge of an object.
 pub(super) struct Straight {
@@ -24,12 +40,20 @@ pub(super) struct Straight {
 pub(super) struct Health {
     straights: Vec<Straight>,
     centres: Vec<(Uuid, Vec2)>,
+    missing: Vec<Missing>,
 }
 
 const NEAR: f64 = 1e-9;
 
 impl Health {
     pub(super) fn collect(&mut self, e: &Entity, uid: Uuid) {
+        if crate::mixed_dimensions::mixes(e) {
+            self.missing.push(Missing {
+                uid,
+                points: crate::mixed_dimensions::without_z(e),
+                point: matches!(e, Entity::Point(_)),
+            });
+        }
         let mut pts: Vec<Vec2> = Vec::new();
         match e {
             Entity::Line(l) => {
@@ -317,6 +341,36 @@ pub(super) fn inspect(
                 Vec::new(),
                 format!("Aynı içerikli blok tanımları: {}.", names.join(", ")),
                 "Yerleştirmeleri tek tanıma bağlayıp öbürlerini kullanılmayan tanım olarak temizleyin.",
+                None,
+            ),
+            limit,
+        );
+    }
+    // Missing Zs.
+    let mut missing: Vec<&Missing> = h.missing.iter().collect();
+    missing.sort_by_key(|m| place(&m.uid));
+    for m in missing {
+        let n = m.points.len();
+        let (message, repair) = if m.point {
+            (
+                format!("Çoklu noktanın {n} noktasının kotu eksik: Z'li ve Z'siz nokta bir arada."),
+                POINTS_REPAIR,
+            )
+        } else {
+            (
+                format!("Nesnenin {n} köşesinin kotu eksik: Z'li ve Z'siz köşe bir arada."),
+                REPAIR,
+            )
+        };
+        push(
+            out,
+            finding(
+                "missing_z",
+                InspectionSeverity::Warning,
+                vec![m.uid.to_string()],
+                m.points.clone(),
+                message,
+                repair,
                 None,
             ),
             limit,
