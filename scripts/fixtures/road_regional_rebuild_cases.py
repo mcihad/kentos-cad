@@ -118,7 +118,7 @@ class State:
         """The surface's contour lines now (road_terrain_command_cases.py's surface and lines)."""
         tc.ALL_ENTITIES = [(k, l, g) for _, k, l, g in self.sources]
         tc.ALL_UIDS = [U(n) for n, _, _, _ in self.sources]
-        tc.PAD_LAYERS = LAYERS
+        tc.PAD_LAYERS = tc.MISSING_LAYERS = LAYERS
         g, left = tc.gather(surface)
         assert not left, left
         s = tc.build(g)
