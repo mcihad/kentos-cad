@@ -922,7 +922,8 @@ Aşama A'nın GM-01 ve GM-02'sinden sonra başlar (`Vec3`, `hypot3`).
   uygulamanın geri yazımı (`edit_geometry` çekirdeğin Z'sini yazar). Üçüncü kısım (3 Aralık 2026): köprü kalktı.
   Dördüncü kısım (3 Aralık 2026): köprünün gösterdiği, çekirdeğin işlemlerindeki Z kayıpları. Beşinci kısım (3
   Aralık 2026): blok patlatma, Dönüştür, genelleştirme ve kenar eşleme. Altıncı kısım (3 Aralık 2026): sahne
-  sorgusu çekirdeğin Z'sini yazar. Kalan: `carry_elevations`'ın kalkması; süre karşılaştırması.
+  sorgusu çekirdeğin Z'sini yazar. Yedinci kısım (3 Aralık 2026): Çizginin parçası, rotalar ve Toplu alan Z'yi
+  çekirdekten alır. Kalan: `carry_elevations`'ın kalkması; süre karşılaştırması.
   - İşlemler: Uzat, Uzat-kısalt, Ötele, Birleştir, tutamaç, Esnet, yazılan koordinat.
   - Değişen yanıtlar ayrı commit'tir ve önce kırmızı sınamayla gelir:
     - Birleştir'de iki ucun farklı Z'si korunur, aralarında düşey kenar olur;
@@ -1105,6 +1106,25 @@ Aşama A'nın GM-01 ve GM-02'sinden sonra başlar (`Vec3`, `hypot3`).
     - Geometri çekirdeğini gören 23 crate'in sınamaları (5688) yeşil. Düzeltmenin doğrulaması (çekirdek, sahne
       sorgusu, uygulama ve etkileşim 3364; masaüstü 2702; modül paketleri ve programlar 648) bu kısmın dosyalarıyla
       koştu.
+  - **Yapılan (yedinci kısım, dönüşümler):**
+    - **Çizginin parçası** (`substring`): parçanın köşeleri Z'yi kesimden alır (`sub_path`). Kaynağın köşesi kendi
+      Z'sini, kesim kenarın oradaki Z'sini alır. Ayrı verilen Z listesi önce şeklin köşelerine yazılır (`with_zs`);
+      sonradan taşıma yoktur.
+    - **Rota** (`lrs`): rotanın parçası `Coords` taşır (`RoutePart.pts`). Rotayı kalibre et'in koyduğu köşe kenarın
+      oradaki Z'sini alır (`split_at`, `Step::z`), rotanın köşeleri kendi Z'lerini korur. Ölçüyle uzatılan parçanın
+      uçları da Z'yi kenardan alır (`stretch`). Rota oluştur'un parçaları ve rotaları düzlemdedir (GM-30).
+    - **Toplu alan** (`polygonize`): bölgenin köşesi çizgilerin ucundaysa onların Z'sini alır. İki çizginin
+      kesiştiği yerde çizim sırasındaki ilk çizginin kenarının Z'sini alır (çekirdeğin yüzleri). Uygulamadaki sonradan
+      taşıma (`with_elevations`) kalktı.
+    - Sahne sorgusu rotayı nesnenin Z'leriyle kurar (`route`). İşlem aracı kalibre edilen rotanın Z'sini çekirdekten
+      yazar (`zs_of`).
+    - Yanıtlar değişmedi: çekirdeğin verdiği Z, eski taşımanın bu işlemlerde verdiğiyle aynıdır. Uygulamanın ve
+      işlem araçlarının ortak durumları değişmeden geçer.
+  - **Sınama (yedinci kısım):**
+    - Bağımsız başvuru 108 durum; altısı yeni: Toplu alan (kesişen çizgiler, XY çizgiler), Çizginin parçası
+      (köşeden geçen ve tek kenarda), Rotayı kalibre et, Sürdür'de uç kenarın uzantısına çizilen nokta.
+    - Yeşil: çekirdek, sahne sorgusu, uygulama, işlem araçları ve etkileşim (3504); masaüstü (2702); modül paketleri
+      ve programlar (648).
 - [ ] **GM-24 — Karışık boyut.**
   - Hata: `mixed_dimensions`. Komut girdisi `work` / `drop`; `drop`'un uyarısı `elevation_lost`'tur. Çalışma kotu
     proje ayarıdır (ayar şeması).

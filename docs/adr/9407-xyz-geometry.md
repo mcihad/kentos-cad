@@ -11,7 +11,8 @@
   olmayan ölçekli bloğun patlatılan nesneleri Z'lerini korur; Dönüştür, genelleştirme ve kenar eşleme Z'yi şeklin
   köşelerine yazar (GM-23, beşinci kısım). Orta tutamacın ve köşe ortaklığının yeni köşesi kenarın üstündeyse
   kenarın Z'sini alır, dışındaysa Z'siz kalır (karar 8, ADR 0160 §4'e göre düzeltildi). Sahne sorgusu
-  çekirdeğin verdiği Z'yi nesneye yazar (GM-23, altıncı kısım). Yön sahibin
+  çekirdeğin verdiği Z'yi nesneye yazar (GM-23, altıncı kısım). Çizginin parçası, rotalar ve Toplu alan Z'yi
+  çekirdekten alır (GM-23, yedinci kısım). Yön sahibin
   kararıdır; ayrıntılar bu ADR'nin varsayılanlarıdır. Plan: [plan/geometri.md](../../plan/geometri.md) GM-20 … GM-34.
 - **Değiştirdiği:** [ADR 0142](0142-vertex-elevation.md):
   - §1'in “kotsuz köşe `null`” kuralı;

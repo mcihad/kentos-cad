@@ -91,7 +91,7 @@ pub fn polyline_of(parts: &[RoutePart], layer_id: &str, attrs: BTreeMap<String, 
         .split_first()
         .map_or((None, &[][..]), |(f, r)| (Some(f), r));
     let empty = RoutePart {
-        pts: Vec::new(),
+        pts: Default::default(),
         bulges: None,
         ms: Vec::new(),
     };

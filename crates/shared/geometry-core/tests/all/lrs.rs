@@ -6,6 +6,7 @@
 
 use kentos_geometry_core::Vec2;
 use kentos_geometry_core::api::run_named;
+use kentos_geometry_core::coords::Coords;
 use kentos_geometry_core::ops::lrs::{Route, RouteIndex, RoutePart};
 use kentos_num::{maximum, minimum};
 use serde_json::{Value, json};
@@ -201,7 +202,7 @@ fn the_index_finds_what_walking_every_route_finds() {
             }
             Route {
                 parts: vec![RoutePart {
-                    pts,
+                    pts: Coords::plane(pts),
                     bulges: Some(bulges),
                     ms,
                 }],
@@ -243,12 +244,12 @@ fn the_index_finds_what_walking_every_route_finds() {
 
 /// The timing's routes (docs/adr/0224 §4): 1 000 routes of 1 km, 50 m
 /// apart, each of 100 edges zigzagging 2 m, every tenth an arc, M 0 to
-/// 1 000 by tens. The web's `scripts/perf/lrs.test.ts` makes the same.
+/// 1 000 by tens.
 fn timing_routes() -> Vec<Route> {
     (0..1000)
         .map(|r| {
             let y0 = r as f64 * 50.0;
-            let pts = (0..=100)
+            let pts: Vec<Vec2> = (0..=100)
                 .map(|i| Vec2::new(i as f64 * 10.0, y0 + if i % 2 == 1 { 2.0 } else { 0.0 }))
                 .collect();
             let bulges = (0..100)
@@ -257,7 +258,7 @@ fn timing_routes() -> Vec<Route> {
             let ms = (0..=100).map(|i| Some(i as f64 * 10.0)).collect();
             Route {
                 parts: vec![RoutePart {
-                    pts,
+                    pts: Coords::plane(pts),
                     bulges: Some(bulges),
                     ms,
                 }],

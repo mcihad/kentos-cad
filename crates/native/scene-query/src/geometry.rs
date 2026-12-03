@@ -1068,27 +1068,30 @@ pub fn shape(entity: &Entity) -> Shape {
 /// measure none; none of another kind. Km yaz and the Doğrusal referans
 /// tools read routes through here.
 pub fn route(entity: &Entity) -> Option<Route> {
-    let part =
-        |pts: &[Point], bulges: &Option<Vec<f64>>, ms: &Option<Vec<Option<f64>>>| RoutePart {
-            pts: points(pts),
-            bulges: bulges.clone(),
-            ms: ms.clone().unwrap_or_else(|| vec![None; pts.len()]),
-        };
+    // Each part with its vertices' Zs, read as the object's shape reads them (docs/adr/9407 §2).
+    let part = |pts: &[Point],
+                zs: &Option<Vec<Option<f64>>>,
+                bulges: &Option<Vec<f64>>,
+                ms: &Option<Vec<Option<f64>>>| RoutePart {
+        pts: Coords::read_or_plane(points(pts), zs.as_deref()),
+        bulges: bulges.clone(),
+        ms: ms.clone().unwrap_or_else(|| vec![None; pts.len()]),
+    };
     match entity {
         Entity::Line(l) => Some(Route {
             parts: vec![RoutePart {
-                pts: vec![v(&l.a), v(&l.b)],
+                pts: Coords::ends(v(&l.a), v(&l.b), l.za, l.zb),
                 bulges: None,
                 ms: vec![l.ma, l.mb],
             }],
         }),
         Entity::Polyline(p) => Some(Route {
-            parts: std::iter::once(part(&p.pts, &p.bulges, &p.ms))
+            parts: std::iter::once(part(&p.pts, &p.zs, &p.bulges, &p.ms))
                 .chain(
                     p.parts
                         .iter()
                         .flatten()
-                        .map(|r| part(&r.pts, &r.bulges, &r.ms)),
+                        .map(|r| part(&r.pts, &r.zs, &r.bulges, &r.ms)),
                 )
                 .collect(),
         }),

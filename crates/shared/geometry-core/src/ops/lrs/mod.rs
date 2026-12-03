@@ -7,9 +7,13 @@
 //! smaller, against the drawing. An offset or a distance is positive to the
 //! right of the measure direction (Km yaz's way; a tool may turn it).
 //!
+//! A vertex holds its Z with its place (docs/adr/9407 §2); a vertex an
+//! operation makes on an edge takes the edge's Z there, as it takes its M.
+//!
 //! The independent reference is `scripts/fixtures/lrs_cases.py`
 //! (`fixtures/lrs/v1/cases.json`).
 
+use crate::coords::{Coords, between};
 use crate::geom::bulge::bulge_arc;
 use crate::geom::intersect::{Edge, closest_on_edge, point_at as edge_point};
 use crate::geom::offset::{OffsetResult, offset_bulge_path};
@@ -42,11 +46,11 @@ macro_rules! words {
 /// calibration point falls on, a piece's touching end.
 pub const ON: f64 = kentos_num::tol::TOUCH.metres();
 
-/// A part of a route: its vertices, its arcs' bulges and each vertex's
-/// measure, none where it has none.
+/// A part of a route: its vertices with their Zs, its arcs' bulges and each
+/// vertex's measure, none where it has none.
 #[derive(Clone, Debug, PartialEq)]
 pub struct RoutePart {
-    pub pts: Vec<Vec2>,
+    pub pts: Coords,
     pub bulges: Option<Vec<f64>>,
     pub ms: Vec<Option<f64>>,
 }
@@ -90,12 +94,14 @@ crate::json_tagged!(Fault, "fault",
     NoMeasure => "noMeasure" {},
 );
 
-/// An edge of a route with its ends and their measures.
+/// An edge of a route with its ends, their Zs and their measures.
 #[derive(Clone, Copy, Debug)]
 struct Step {
     edge: Edge,
     a: Vec2,
     b: Vec2,
+    za: Option<f64>,
+    zb: Option<f64>,
     ma: Option<f64>,
     mb: Option<f64>,
     len: f64,
@@ -126,6 +132,12 @@ impl Step {
                 Vec2::new(-sin(ang) * s, cos(ang) * s)
             }
         }
+    }
+
+    /// The Z at `t` (docs/adr/9407 §3): an end's own at its end, else linear along the edge (by length on a straight
+    /// edge, by angle on an arc), none unless both ends have one.
+    fn z(&self, t: f64) -> Option<f64> {
+        between(self.za, self.zb, t)
     }
 
     fn m(&self, t: f64) -> Option<f64> {
@@ -177,6 +189,8 @@ fn steps(part: &RoutePart) -> Vec<Step> {
                 edge,
                 a,
                 b,
+                za: part.pts.z_at(i),
+                zb: part.pts.z_at(i + 1),
                 ma: m(i),
                 mb: m(i + 1),
                 len,
@@ -396,10 +410,10 @@ impl Walk {
     }
 
     /// The route's places with a measure between `from` and `to`: each
-    /// edge's piece, touching pieces one path, with their measures; offset
-    /// (+ right of the measure direction) as the core offsets a path; the
-    /// pieces run from `from` to `to`: in walked order when that is the
-    /// measure direction's, else reversed.
+    /// edge's piece, touching pieces one path, with their Zs and measures;
+    /// offset (+ right of the measure direction) as the core offsets a path,
+    /// each vertex keeping its Z; the pieces run from `from` to `to`: in
+    /// walked order when that is the measure direction's, else reversed.
     pub fn stretch(&self, from: f64, to: f64, offset: f64) -> Result<Vec<RoutePart>, Fault> {
         if from == to {
             return Err(Fault::Same);
@@ -437,13 +451,13 @@ impl Walk {
             match open {
                 Some(q) if t0 == 0.0 => {
                     let q = &mut parts[q];
-                    q.pts.push(p1);
+                    q.pts.push(p1, s.z(t1));
                     q.bulges.get_or_insert_with(Vec::new).push(bulge);
                     q.ms.push(m1);
                 }
                 _ => {
                     parts.push(RoutePart {
-                        pts: vec![p0, p1],
+                        pts: Coords::ends(p0, p1, s.z(t0), s.z(t1)),
                         bulges: Some(vec![bulge]),
                         ms: vec![m0, m1],
                     });
@@ -462,7 +476,8 @@ impl Walk {
                 let bulges = q.bulges.clone().unwrap_or_default();
                 match offset_bulge_path(&q.pts, &bulges, -offset * self.dir, false) {
                     OffsetResult::Path { pts, bulges } if pts.len() == q.pts.len() => {
-                        q.pts = pts;
+                        // Each vertex is its counterpart's, moved in plan (docs/adr/9407 §3).
+                        q.pts.xy_mut().copy_from_slice(&pts);
                         q.bulges = Some(bulges);
                     }
                     _ => return Err(Fault::Offset),

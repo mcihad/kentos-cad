@@ -106,7 +106,7 @@ Netcad bunu Topoloji › Otomatik Alan Kapat ve Obje Aktar ile yapar. ArcGIS Pro
 3. **Araç ve arayüz:** iki platformda araç, şerit, takma adlar, önizleme, ortak iz (`fixtures/interaction/v1/polygonize.json`), testler ve resimler.
 
    *(1 Ekim: tamam.)*
-   - **Araç:** web `tools/polygonizeTool.ts`, masaüstü `kentos_interaction::polygonize`. Çizgi işi ve etiketler çekirdeğe çizim sırasıyla gider; yazının yeri kutusunun (`textBox` / `TextPlace::outline`) dört köşesinin ortalaması. Kotlar `carryElevations` ile; alanlar `cad.entities.create`'e (`polygonize`) etkin katmanla, geçerli renk ve kalınlıkla, tek etiketlinin değeri özniteliğiyle.
+   - **Araç:** web `tools/polygonizeTool.ts`, masaüstü `kentos_interaction::polygonize`. Çizgi işi ve etiketler çekirdeğe çizim sırasıyla gider; yazının yeri kutusunun (`textBox` / `TextPlace::outline`) dört köşesinin ortalaması. Kotlar `carryElevations` ile (3 Aralık 2026'dan beri çekirdeğin yüzlerinden, ADR 9407 §3); alanlar `cad.entities.create`'e (`polygonize`) etkin katmanla, geçerli renk ve kalınlıkla, tek etiketlinin değeri özniteliğiyle.
    - **Çizgi işi** çekirdekte de dar tutuldu: çizgi, çoklu çizgi, yay, daire, elips, eğri ve alan (yardımcı çizgi, ışın, kılavuz ve blok bölge kapatmaz).
    - **Bellek:** Adalar ve öznitelik adı oturum boyunca (web'de statik alanlar, masaüstünde `Memory`; ad en çok 60 harf).
    - **Şerit:** Değiştir › Oluştur ve çevir, İçine tıklayarak alan'ın yanında, kendi simgesiyle (düzensiz parsel ağı, iki bölmesi dolgulu, numaraları noktayla).

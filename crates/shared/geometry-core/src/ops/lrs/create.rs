@@ -1,8 +1,10 @@
 //! Rota oluştur (docs/adr/0224 §4): the routes made of pieces by their
 //! route id, their measures from their length, a field each or a from and to
-//! each.
+//! each. The pieces are in plan and so are the routes: a new layer's
+//! dimension is decided with the data tools' (plan/geometri.md GM-30).
 
 use super::{ON, RoutePart, dist, steps};
+use crate::coords::Coords;
 use crate::vec2::Vec2;
 use kentos_num::{maximum, minimum};
 use std::collections::HashMap;
@@ -126,7 +128,7 @@ impl Path {
     /// The length walked to each vertex.
     fn walked(&self) -> Vec<f64> {
         let part = RoutePart {
-            pts: self.pts.clone(),
+            pts: Coords::plane(self.pts.clone()),
             bulges: Some(self.bulges.clone()),
             ms: Vec::new(),
         };
@@ -332,7 +334,7 @@ fn chained(
         }
         last_end = pts.last().copied();
         parts.push(RoutePart {
-            pts,
+            pts: Coords::plane(pts),
             bulges: bulges.iter().any(|&b| b != 0.0).then_some(bulges),
             ms,
         });
@@ -360,14 +362,16 @@ fn two_fields(pieces: &[Piece], group: &[usize]) -> Vec<RoutePart> {
             .last_mut()
             .filter(|q| dist(q.pts[q.pts.len() - 1], path.pts[0]) <= ON);
         if let Some(q) = last {
-            q.pts.extend_from_slice(&path.pts[1..]);
+            for p in &path.pts[1..] {
+                q.pts.push(*p, None);
+            }
             q.bulges
                 .get_or_insert_with(Vec::new)
                 .extend_from_slice(&path.bulges);
             q.ms.extend_from_slice(&ms[1..]);
         } else {
             parts.push(RoutePart {
-                pts: path.pts,
+                pts: Coords::plane(path.pts),
                 bulges: Some(path.bulges),
                 ms,
             });

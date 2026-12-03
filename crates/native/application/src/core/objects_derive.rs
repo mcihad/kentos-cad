@@ -14,14 +14,13 @@ use kentos_geometry_core::api::json::Json;
 use kentos_geometry_core::entity::{Entity as CoreEntity, Shape, TextPlace};
 use kentos_geometry_core::ops::areas::polygon_of_area;
 use kentos_geometry_core::ops::centerline::{self as axis, Method};
-use kentos_geometry_core::ops::elevation::{Carry, Elevated, carry_elevations};
 use kentos_geometry_core::ops::join::join_entities;
 use kentos_geometry_core::ops::polygonize::{PolyLabel, polygonize};
 use kentos_geometry_core::ops::vertex_points::vertex_points;
 use kentos_geometry_core::vec2::Vec2;
 
 use crate::checks::{self, Stop, error, is_uid_text};
-use crate::elevation::{elevated, paths};
+use crate::elevation::paths;
 use crate::geometry::{drawing_font, edit_geometry, shape};
 use crate::{ExecutionContext, codes, create};
 
@@ -322,27 +321,6 @@ pub fn label_at(e: &Entity, doc: &Document) -> Option<Vec2> {
     }
 }
 
-/// An area's elevations carried from the line work along it (docs/adr/0142).
-fn with_elevations(g: &mut EntityGeometry, sources: &[Elevated]) {
-    let zs = |pts: &[Wire]| {
-        let pts: Vec<Vec2> = pts.iter().map(|p| Vec2::new(p.x, p.y)).collect();
-        let out = carry_elevations(&pts, true, None, sources, Carry::Along);
-        out.iter().any(Option::is_some).then_some(out)
-    };
-    if let EntityGeometry::Polygon {
-        pts,
-        holes,
-        zs: own,
-        ..
-    } = g
-    {
-        *own = zs(pts);
-        for h in holes.iter_mut().flatten() {
-            h.zs = zs(&h.pts);
-        }
-    }
-}
-
 fn polygonize_of(
     doc: &Document,
     lines: &[String],
@@ -384,8 +362,6 @@ fn polygonize_of(
     }
     let core: Vec<CoreEntity> = work.iter().map(|e| CoreEntity::new(shape(e))).collect();
     let result = polygonize(&core, &found_labels, islands);
-    let sources: Vec<Elevated> = work.iter().flat_map(|e| paths(e)).collect();
-    let carry = elevated(&sources);
     let mut out = Found::new(CreateOperation::Polygonize);
     for r in &result.regions {
         if r.existing.is_some() {
@@ -403,12 +379,11 @@ fn polygonize_of(
                 None
             }
         };
-        let Some(mut geometry) = edit_geometry(polygon_of_area(&r.area).shape) else {
+        // The region's Zs are the line work's: a corner where lines end their Z, a crossing the first line's edge's
+        // there (docs/adr/9407 §3).
+        let Some(geometry) = edit_geometry(polygon_of_area(&r.area).shape) else {
             continue;
         };
-        if carry {
-            with_elevations(&mut geometry, &sources);
-        }
         out.objects.push(NewObject {
             attrs: value.map(|v| BTreeMap::from([(attribute.to_owned(), v)])),
             ..object(geometry, input)

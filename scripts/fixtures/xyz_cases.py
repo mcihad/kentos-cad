@@ -25,9 +25,10 @@ Z, ends within the tolerance, XY lines), tutamaç (a line's end, a path's vertex
 edge and on it, an area's closing edge's middle, a vertex with a missing Z, an XY path, a level one off its edge and on
 it), Esnet (a line's end, a path's vertices, an area's, a level path), köşe ortaklığı (a moved vertex, one added on an
 area's edge, a line's, beside a missing Z, on a level path and off the edge, one removed, an XY path), Bitişik alan
-(corners on both areas' edges, one on an arc), Sürdür (from the last end, a line from its first, an XY line), Biçim
-değiştir on a path (two meetings, one, an XY path), Kenarı kaydır (a straight edge and an arc), and the same far out
-on TM coordinates
+(corners on both areas' edges, one on an arc), Sürdür (from the last end, a line from its first, an XY line, a
+drawn point on the end edge's extension), Biçim değiştir on a path (two meetings, one, an XY path), Kenarı kaydır (a
+straight edge and an arc), Toplu alan (lines crossing in their middles, XY line work), Çizginin parçası (across a
+vertex, on one edge), Rotayı kalibre et (vertices put where the marks fall), and the same far out on TM coordinates
 (4,4·10⁶ m), a quarter turn, a difference, Uzat, Ötele, Birleştir, a grip, Esnet, köşe ortaklığı and Bitişik alan
 among them.
 
@@ -508,6 +509,35 @@ def cases() -> list[dict]:
     case("edge-shift-an-arc", path("polygon", sector, bulges=[0.0, math.sqrt(2) - 1, 0.0]),
          {"kind": "edge-shift", "ring": 0, "edge": 1, "distance": 2},
          [piece("polygon", kept(*sector[0]), kept(F(12), F(0), sector[1][2]), kept(F(0), F(12), sector[2][2]))])
+
+    # A drawn point on the straight extension of the end edge has no Z either: it is the drawing's, not the edge's
+    # (decision 10).
+    case("continue-onto-the-extension", path("polyline", [a, b, c]),
+         {"kind": "continue", "fromFirst": False, "drawn": [xy(c), [10, 20]]},
+         [piece("polyline", kept(*a), kept(*b), kept(*c), kept(F(10), F(20), None))])
+
+    # ── Toplu alan: a region's corner where lines end keeps their Z; where two lines cross in their middles it takes
+    # the Z of the first line's edge in the drawing's order; XY line work closes an XY area ──
+    g0, g1 = p(0, 0, 10), p(12, 0, 22)
+    g2, g3, g4 = p(10, -2, 8), p(10, 10, 20), p(0, 10, 30)
+    case("polygonize-line-work", line(g0, g1),
+         {"kind": "polygonize", "others": [line(g2, g3), line(g3, g4), line(g4, g0)]},
+         [area(kept(*g0), on_segment(g0, g1, F(5, 6)), kept(*g3), kept(*g4))])
+    q0, q1, q2, q3 = p(0, 0), p(10, 0), p(10, 10), p(0, 10)
+    case("polygonize-xy-line-work", line(q0, q1),
+         {"kind": "polygonize", "others": [line(q1, q2), line(q2, q3), line(q3, q0)]},
+         [area(kept(*q0), kept(*q1), kept(*q2), kept(*q3))])
+
+    # ── Çizginin parçası: a cut takes its edge's Z there, a vertex inside keeps its own; a piece on one straight edge
+    # is a line ──
+    case("substring-across-a-vertex", path("polyline", [a, b, c]), {"kind": "substring", "from": 5, "to": 15},
+         [piece("polyline", on_segment(a, b, F(1, 2)), kept(*b), on_segment(b, c, F(1, 2)))])
+    case("substring-on-one-edge", path("polyline", [a, b, c]), {"kind": "substring", "from": 12, "to": 18},
+         [piece("line", on_segment(b, c, F(1, 5)), on_segment(b, c, F(4, 5)))])
+
+    # ── Rotayı kalibre et: a vertex put where a mark falls takes its edge's Z there; the route's own keep theirs ──
+    case("calibrate-a-route", path("polyline", [a, b, c]), {"kind": "calibrate", "marks": [[5, 0, 0], [10, 5, 100]]},
+         [piece("polyline", kept(*a), on_segment(a, b, F(1, 2)), kept(*b), on_segment(b, c, F(1, 2)), kept(*c))])
 
     # ── Far out on TM coordinates ──
     fa, fb, fc = far(F(1, 4), F(1, 8), F(10005, 10)), far(F(41, 4), F(1, 8), F(10105, 10)), far(F(41, 4), F(81, 8), 1012)

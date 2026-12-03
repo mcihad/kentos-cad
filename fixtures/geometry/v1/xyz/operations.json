@@ -6066,6 +6066,445 @@
    ]
   },
   {
+   "id": "continue-onto-the-extension",
+   "shape": {
+    "kind": "polyline",
+    "pts": [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      10.0,
+      0.0
+     ],
+     [
+      10.0,
+      10.0
+     ]
+    ],
+    "zs": [
+     10.0,
+     20.0,
+     20.5
+    ],
+    "closed": false
+   },
+   "op": {
+    "kind": "continue",
+    "fromFirst": false,
+    "drawn": [
+     [
+      10.0,
+      10.0
+     ],
+     [
+      10,
+      20
+     ]
+    ]
+   },
+   "pieces": [
+    {
+     "kind": "polyline",
+     "vertices": [
+      [
+       0.0,
+       0.0,
+       10.0,
+       null
+      ],
+      [
+       10.0,
+       0.0,
+       20.0,
+       null
+      ],
+      [
+       10.0,
+       10.0,
+       20.5,
+       null
+      ],
+      [
+       10.0,
+       20.0,
+       null,
+       null
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "polygonize-line-work",
+   "shape": {
+    "kind": "line",
+    "a": [
+     0.0,
+     0.0
+    ],
+    "b": [
+     12.0,
+     0.0
+    ],
+    "za": 10.0,
+    "zb": 22.0
+   },
+   "op": {
+    "kind": "polygonize",
+    "others": [
+     {
+      "kind": "line",
+      "a": [
+       10.0,
+       -2.0
+      ],
+      "b": [
+       10.0,
+       10.0
+      ],
+      "za": 8.0,
+      "zb": 20.0
+     },
+     {
+      "kind": "line",
+      "a": [
+       10.0,
+       10.0
+      ],
+      "b": [
+       0.0,
+       10.0
+      ],
+      "za": 20.0,
+      "zb": 30.0
+     },
+     {
+      "kind": "line",
+      "a": [
+       0.0,
+       10.0
+      ],
+      "b": [
+       0.0,
+       0.0
+      ],
+      "za": 30.0,
+      "zb": 10.0
+     }
+    ]
+   },
+   "pieces": [
+    {
+     "kind": "polygon",
+     "vertices": [
+      [
+       0.0,
+       0.0,
+       10.0,
+       null
+      ],
+      [
+       10.0,
+       0.0,
+       20.0,
+       1.0
+      ],
+      [
+       10.0,
+       10.0,
+       20.0,
+       null
+      ],
+      [
+       0.0,
+       10.0,
+       30.0,
+       null
+      ]
+     ],
+     "cyclic": true
+    }
+   ]
+  },
+  {
+   "id": "polygonize-xy-line-work",
+   "shape": {
+    "kind": "line",
+    "a": [
+     0.0,
+     0.0
+    ],
+    "b": [
+     10.0,
+     0.0
+    ],
+    "za": null,
+    "zb": null
+   },
+   "op": {
+    "kind": "polygonize",
+    "others": [
+     {
+      "kind": "line",
+      "a": [
+       10.0,
+       0.0
+      ],
+      "b": [
+       10.0,
+       10.0
+      ],
+      "za": null,
+      "zb": null
+     },
+     {
+      "kind": "line",
+      "a": [
+       10.0,
+       10.0
+      ],
+      "b": [
+       0.0,
+       10.0
+      ],
+      "za": null,
+      "zb": null
+     },
+     {
+      "kind": "line",
+      "a": [
+       0.0,
+       10.0
+      ],
+      "b": [
+       0.0,
+       0.0
+      ],
+      "za": null,
+      "zb": null
+     }
+    ]
+   },
+   "pieces": [
+    {
+     "kind": "polygon",
+     "vertices": [
+      [
+       0.0,
+       0.0,
+       null,
+       null
+      ],
+      [
+       10.0,
+       0.0,
+       null,
+       null
+      ],
+      [
+       10.0,
+       10.0,
+       null,
+       null
+      ],
+      [
+       0.0,
+       10.0,
+       null,
+       null
+      ]
+     ],
+     "cyclic": true
+    }
+   ]
+  },
+  {
+   "id": "substring-across-a-vertex",
+   "shape": {
+    "kind": "polyline",
+    "pts": [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      10.0,
+      0.0
+     ],
+     [
+      10.0,
+      10.0
+     ]
+    ],
+    "zs": [
+     10.0,
+     20.0,
+     20.5
+    ],
+    "closed": false
+   },
+   "op": {
+    "kind": "substring",
+    "from": 5,
+    "to": 15
+   },
+   "pieces": [
+    {
+     "kind": "polyline",
+     "vertices": [
+      [
+       5.0,
+       0.0,
+       15.0,
+       1.0
+      ],
+      [
+       10.0,
+       0.0,
+       20.0,
+       null
+      ],
+      [
+       10.0,
+       5.0,
+       20.25,
+       0.05
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "substring-on-one-edge",
+   "shape": {
+    "kind": "polyline",
+    "pts": [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      10.0,
+      0.0
+     ],
+     [
+      10.0,
+      10.0
+     ]
+    ],
+    "zs": [
+     10.0,
+     20.0,
+     20.5
+    ],
+    "closed": false
+   },
+   "op": {
+    "kind": "substring",
+    "from": 12,
+    "to": 18
+   },
+   "pieces": [
+    {
+     "kind": "line",
+     "vertices": [
+      [
+       10.0,
+       2.0,
+       20.1,
+       0.05
+      ],
+      [
+       10.0,
+       8.0,
+       20.4,
+       0.05
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "calibrate-a-route",
+   "shape": {
+    "kind": "polyline",
+    "pts": [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      10.0,
+      0.0
+     ],
+     [
+      10.0,
+      10.0
+     ]
+    ],
+    "zs": [
+     10.0,
+     20.0,
+     20.5
+    ],
+    "closed": false
+   },
+   "op": {
+    "kind": "calibrate",
+    "marks": [
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      10,
+      5,
+      100
+     ]
+    ]
+   },
+   "pieces": [
+    {
+     "kind": "polyline",
+     "vertices": [
+      [
+       0.0,
+       0.0,
+       10.0,
+       null
+      ],
+      [
+       5.0,
+       0.0,
+       15.0,
+       1.0
+      ],
+      [
+       10.0,
+       0.0,
+       20.0,
+       null
+      ],
+      [
+       10.0,
+       5.0,
+       20.25,
+       0.05
+      ],
+      [
+       10.0,
+       10.0,
+       20.5,
+       null
+      ]
+     ]
+    }
+   ]
+  },
+  {
    "id": "far-break",
    "shape": {
     "kind": "line",

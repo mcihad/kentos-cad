@@ -2,8 +2,8 @@
 //! `fixtures/geometry/v1/xyz/operations.json` (`scripts/fixtures/xyz_cases.py`: exact fractions, no KentOS code):
 //! Yönü çevir, Taşı, aynala, Ölçekle, köşe ekle and sil, Sadeleştir, Patlat, Kır, Buda, Parçala, Pah and köşe
 //! yuvarla, the area operations, Uzat, Uzat-kısalt, Ötele, Birleştir, tutamaç and Esnet, köşe ortaklığı, Bitişik
-//! alan, Sürdür, Biçim değiştir and Kenarı kaydır, an object with a missing Z, an XY one, a level one, and the same far
-//! out on TM coordinates.
+//! alan, Sürdür, Biçim değiştir and Kenarı kaydır, Toplu alan, Çizginin parçası and Rotayı kalibre et, an object with
+//! a missing Z, an XY one, a level one, and the same far out on TM coordinates.
 //!
 //! A vertex the operation keeps has its own Z, the same number. A vertex it makes lies on its edge in space: its Z is
 //! the reference's within 10⁻⁹ m (`SAME_PLACE`) and the edge's slope times how far the vertex is from the reference's
@@ -24,6 +24,7 @@ use kentos_geometry_core::ops::areas::{
 };
 use kentos_geometry_core::ops::breaking::break_entity;
 use kentos_geometry_core::ops::continuation::continue_path;
+use kentos_geometry_core::ops::convert::paths::substring;
 use kentos_geometry_core::ops::curve_cuts::{Cut, Geometry};
 use kentos_geometry_core::ops::edge_shift::shifted;
 use kentos_geometry_core::ops::explode::explode_entity;
@@ -32,7 +33,9 @@ use kentos_geometry_core::ops::fillet_curves::fillet;
 use kentos_geometry_core::ops::grips::move_grip;
 use kentos_geometry_core::ops::join::{join_entities, simplest};
 use kentos_geometry_core::ops::lengthen::{Change, lengthen};
+use kentos_geometry_core::ops::lrs::{CalibrateRules, Mark, Route, RoutePart, calibrate};
 use kentos_geometry_core::ops::offset::offset_entity;
+use kentos_geometry_core::ops::polygonize::polygonize;
 use kentos_geometry_core::ops::reshape::{reverse, simplify};
 use kentos_geometry_core::ops::reshape_by::reshape;
 use kentos_geometry_core::ops::split::{split_by_length, split_equal};
@@ -318,6 +321,71 @@ fn run(op: &Value, shape: Shape) -> Result<Vec<Shape>, String> {
             index("edge"),
             number(op, "distance"),
         )?]),
+        // Toplu alan: the object and the others the line work, each region an area.
+        "polygonize" => {
+            let others = op["others"]
+                .as_array()
+                .expect("others")
+                .iter()
+                .map(shape_of);
+            let lines: Vec<Entity> = std::iter::once(shape.clone())
+                .chain(others)
+                .map(Entity::new)
+                .collect();
+            Ok(polygonize(&lines, &[], false)
+                .regions
+                .iter()
+                .map(|r| polygon_of_area(&r.area).shape)
+                .collect())
+        }
+        // Çizginin parçası: the object from `from` to `to` along it.
+        "substring" => Ok(vec![
+            substring(&shape, None, number(op, "from"), number(op, "to"))
+                .ok_or("no piece")?
+                .shape,
+        ]),
+        // Rotayı kalibre et: the object one part of a route without measures, vertices put where the marks fall.
+        "calibrate" => {
+            let Shape::Polyline { pts, .. } = &shape else {
+                return Err("not a path".into());
+            };
+            let route = Route {
+                parts: vec![RoutePart {
+                    pts: pts.clone(),
+                    bulges: None,
+                    ms: vec![None; pts.len()],
+                }],
+            };
+            let marks: Vec<Mark> = op["marks"]
+                .as_array()
+                .expect("marks")
+                .iter()
+                .map(|m| Mark {
+                    p: pt(m),
+                    m: m[2].as_f64().expect("a measure"),
+                })
+                .collect();
+            let rules = CalibrateRules {
+                radius: 1.0,
+                before: Some(true),
+                after: Some(true),
+                ignore_gaps: Some(true),
+                split: Some(true),
+            };
+            let done = calibrate(&route, &marks, &rules).map_err(|(why, _)| format!("{why:?}"))?;
+            Ok(done
+                .parts
+                .into_iter()
+                .map(|q| Shape::Polyline {
+                    pts: q.pts,
+                    bulges: q.bulges,
+                    holes: None,
+                    parts: None,
+                    closed: false,
+                    widths: None,
+                })
+                .collect())
+        }
         other => panic!("an operation the harness does not know: {other}"),
     }
 }

@@ -1,8 +1,8 @@
 //! Çizginin parçası, Alanları çizgiye çevir, Çizgileri alana çevir and Köşe
-//! ekle (docs/adr/0218 §8–§11): paths cut, turned and divided, their
-//! elevations carried by docs/adr/0142's rules.
+//! ekle (docs/adr/0218 §8–§11): paths cut, turned and divided, each vertex
+//! with the Z the cut, the turn or the division gives it (docs/adr/9407 §3).
 
-use super::{Elevations, PathOf, Zs, coords_with, kept, paths, z_along, z_of};
+use super::{Elevations, Zs, coords_with, kept, paths, z_along, z_of};
 use crate::api::json::{FromJson, Json, read_field};
 use crate::coords::Coords;
 use crate::entity::{Part, Shape, entity_area, is_multi_part};
@@ -10,29 +10,38 @@ use crate::geom::arrangement::Ring;
 use crate::geom::bulge::bulge_of_sweep;
 use crate::geom::intersect::Edge;
 use crate::ops::edges::edge_length;
-use crate::ops::elevation::{Carry, Elevated, carry_elevations};
 use crate::ops::path::{path_of, sub_path};
 use crate::vec2::Vec2;
 use kentos_num::{cos, hypot, sin};
 
 // ── Çizginin parçası ─────────────────────────────────────────────────
 
-/// A path with its elevations, as the elevation rules take it.
-fn elevated(p: &PathOf, zs: Option<&Zs>, k: usize) -> Elevated {
-    Elevated {
-        pts: p.pts.clone(),
-        bulges: p.bulges.clone(),
-        closed: p.closed,
-        zs: (0..p.pts.len()).map(|i| z_of(zs, k, i)).collect(),
+/// `s` with its path's elevations `zs` on its vertices (docs/adr/9407 §2): a line's two ends, a polyline's vertices;
+/// as it is when none are given, and an arc has none.
+fn with_zs(s: &Shape, zs: Option<&Zs>) -> Shape {
+    let mut out = s.clone();
+    if zs.is_none() {
+        return out;
     }
+    let z = |i: usize| z_of(zs, 0, i);
+    match &mut out {
+        Shape::Line { za, zb, .. } => (*za, *zb) = (z(0), z(1)),
+        Shape::Polyline { pts, .. } => {
+            let own: Vec<Option<f64>> = (0..pts.len()).map(z).collect();
+            *pts = coords_with(pts.to_vec(), Some(&own));
+        }
+        _ => {}
+    }
+    out
 }
 
 /// Çizginin parçası (§8): the part of a line, a polyline or an arc from `s0`
 /// to `s1` along it, both taken into [0, length] (docs/adr/0140's exact
 /// piece: straight edges straight, arcs arcs; a line's a line, an arc's an
 /// arc, a piece on one straight edge a line); `None` when `s0` is not less
-/// than `s1` or the object has more than one part. Its vertices'
-/// elevations: on a source vertex its own, along a source edge linearly.
+/// than `s1` or the object has more than one part. Its vertices' Zs are the
+/// cut's (`sub_path`, docs/adr/9407 §3): a vertex of the source its own, a
+/// cut its edge's along it.
 pub fn substring(s: &Shape, zs: Option<&Zs>, s0: f64, s1: f64) -> Option<Elevations> {
     if !matches!(
         s,
@@ -41,28 +50,18 @@ pub fn substring(s: &Shape, zs: Option<&Zs>, s0: f64, s1: f64) -> Option<Elevati
     {
         return None;
     }
+    let s = &with_zs(s, zs);
     let path = path_of(s)?;
     let (s0, s1) = (s0.clamp(0.0, path.length), s1.clamp(0.0, path.length));
     if !(s0 < s1) {
         return None;
     }
     let piece = sub_path(&path, s0, s1, s).shape;
-    let source = paths(s).into_iter().next()?;
-    let has = zs.is_some_and(|z| z.iter().flatten().any(Option::is_some));
-    let piece_zs = has.then(|| {
-        let pts: Vec<Vec2> = match &piece {
-            Shape::Line { a, b, .. } => vec![*a, *b],
-            Shape::Polyline { pts, .. } => pts.to_vec(),
-            _ => Vec::new(),
-        };
-        vec![carry_elevations(
-            &pts,
-            false,
-            None,
-            &[elevated(&source, zs, 0)],
-            Carry::Along,
-        )]
-    });
+    let piece_zs = match &piece {
+        Shape::Line { za, zb, .. } => Some(vec![vec![*za, *zb]]),
+        Shape::Polyline { pts, .. } => pts.zs().map(|z| vec![z]),
+        _ => None,
+    };
     Some(Elevations {
         shape: piece,
         zs: piece_zs.and_then(kept),
@@ -406,7 +405,19 @@ mod tests {
         };
         assert_eq!(pts.xy(), [v(5.0, 0.0), v(10.0, 0.0), v(10.0, 5.0)]);
         assert_eq!(got.zs, Some(vec![vec![Some(5.0), Some(10.0), Some(15.0)]]));
+        // The piece's vertices carry them too (docs/adr/9407 §2).
+        assert_eq!(pts.zs(), Some(vec![Some(5.0), Some(10.0), Some(15.0)]));
         assert_eq!(substring(&s, None, 15.0, 5.0), None);
+        // On one edge it is a line, its ends the edge's Zs there; an XY path's piece is XY.
+        let one = substring(&s, Some(&zs), 12.5, 17.5).expect("a piece");
+        assert!(
+            matches!(one.shape, Shape::Line { za: Some(za), zb: Some(zb), .. } if za == 12.5 && zb == 17.5),
+            "{:?}",
+            one.shape
+        );
+        let flat = substring(&s, None, 5.0, 15.0).expect("a piece");
+        assert_eq!(flat.zs, None);
+        assert!(matches!(&flat.shape, Shape::Polyline { pts, .. } if !pts.has_z()));
     }
 
     #[test]

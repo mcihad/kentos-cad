@@ -5,12 +5,10 @@ use std::collections::BTreeMap;
 use kentos_commands::{Entity, LineEntity, Vec2 as Point};
 use kentos_domain::Slot;
 use kentos_geometry_core::Vec2;
-use kentos_geometry_core::ops::elevation::{Carry, carry_elevations};
 use kentos_geometry_core::ops::lrs::{
     CalibrateRules, CreateRules, Mark, Method, Piece, PieceFault, Priority, RoutePart, calibrate,
     create, summary,
 };
-use kentos_native_application::elevation;
 use kentos_num::{TAU, cos, sin, tan};
 use serde_json::{Value, json};
 
@@ -314,19 +312,16 @@ pub fn calibrate_routes() -> Tool {
     }
 }
 
-/// A polyline's elevations carried to a calibrated route's vertices (a new
-/// one linear along its edge), path by path; none when it has none.
-fn carried(e: &Entity, parts: &[RoutePart]) -> Option<Vec<Vec<Option<f64>>>> {
-    let before = elevation::paths(e);
-    if !elevation::elevated(&before) {
-        return None;
-    }
-    Some(
-        parts
-            .iter()
-            .map(|q| carry_elevations(&q.pts, false, None, &before, Carry::Along))
-            .collect(),
-    )
+/// A calibrated route's Zs, path by path, as calibrating gives them (docs/adr/9407 §3): a vertex of the route its own,
+/// a new one its edge's there; none when no vertex has one.
+fn zs_of(parts: &[RoutePart]) -> Option<Vec<Vec<Option<f64>>>> {
+    let zs: Vec<Vec<Option<f64>>> = parts
+        .iter()
+        .map(|q| q.pts.zs().unwrap_or_else(|| vec![None; q.pts.len()]))
+        .collect();
+    zs.iter()
+        .any(|z| z.iter().any(Option::is_some))
+        .then_some(zs)
 }
 
 fn run_calibrate(
@@ -404,7 +399,7 @@ fn run_calibrate(
             id: Slot(e.base().id),
             attrs: None,
             label: None,
-            zs: carried(e, &parts),
+            zs: zs_of(&parts),
             geometry: Some(Box::new(geometry)),
             layer: None,
         });

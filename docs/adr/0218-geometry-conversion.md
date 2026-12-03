@@ -173,7 +173,7 @@ işin değerlerini ödünç alır.
 
 - **Çekirdek:** `ops::convert` dört dosyada: ortaklar ve nesnenin yolları kotlarının sırasıyla (`mod.rs`: `paths`, `Zs`, `Elevations`),
   `points` (`centroid`, `interior_point`: GEOS'un tarama doğrusu yaylarıyla; `vertex_points`, `Which`), `paths` (`substring` ADR 0140'ın
-  `sub_path`'iyle ve ADR 0142'nin `carry_elevations`'ıyla, `rings_as_lines`, `line_area`, `densify`, `densify_added`), `table` (`radians`,
+  `sub_path`'iyle ve ADR 0142'nin `carry_elevations`'ıyla (3 Aralık 2026'dan beri Z `sub_path`'ten gelir, ADR 9407 §3), `rings_as_lines`, `line_area`, `densify`, `densify_added`), `table` (`radians`,
   `bearing_line`, `table_ellipse`, satır okuyucuları `bearing_rows`, `xy_rows`, `ellipse_rows` ve `RowFault`); web için toplu çağrılar
   `calls.rs` (`convertPoints`, `convertVertices`, `convertSubstring`, `convertRings`, `convertLineAreas`, `convertDensifyCount`,
   `convertDensify`, `convertBearingRows`, `convertXyRows`, `convertEllipseRows`).

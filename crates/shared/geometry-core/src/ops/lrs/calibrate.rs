@@ -2,6 +2,7 @@
 //! points with known measures along it.
 
 use super::{Fault, ON, Route, RoutePart, Walk, dist, steps};
+use crate::coords::Coords;
 use crate::vec2::Vec2;
 
 /// Calibrate's rules.
@@ -43,7 +44,8 @@ pub struct Calibrated {
 crate::json_struct!(Calibrated { parts, used });
 
 /// The route with a vertex put at each place (part, edge, t) not within
-/// [`ON`] of a vertex; a new vertex's measure is the edge's there.
+/// [`ON`] of a vertex; a new vertex's Z and measure are the edge's there
+/// (docs/adr/9407 §3), a vertex of the route keeps its own.
 fn split_at(route: &Route, places: &[(usize, usize, f64)]) -> Route {
     let mut sorted = places.to_vec();
     sorted.sort_by(|a, b| a.0.cmp(&b.0).then(a.1.cmp(&b.1)).then(a.2.total_cmp(&b.2)));
@@ -53,7 +55,8 @@ fn split_at(route: &Route, places: &[(usize, usize, f64)]) -> Route {
         .enumerate()
         .map(|(k, part)| {
             let all = steps(part);
-            let mut pts = vec![part.pts[0]];
+            let mut pts = Coords::begin(part.pts.z(), part.pts.len() + sorted.len());
+            pts.push(part.pts[0], part.pts.z_at(0));
             let mut bulges = Vec::new();
             let mut ms = vec![part.ms.first().copied().flatten()];
             for (i, s) in all.iter().enumerate() {
@@ -72,7 +75,7 @@ fn split_at(route: &Route, places: &[(usize, usize, f64)]) -> Route {
                 ts.push(1.0);
                 for w in ts.windows(2) {
                     let (a, b) = (w[0], w[1]);
-                    pts.push(s.at(b));
+                    pts.push(s.at(b), s.z(b));
                     bulges.push(s.piece_bulge(a, b));
                     ms.push(if b == 1.0 {
                         part.ms.get(i + 1).copied().flatten()
