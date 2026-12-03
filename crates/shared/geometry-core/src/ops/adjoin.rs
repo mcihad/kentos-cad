@@ -200,15 +200,17 @@ impl ToJson for Joined {
 /// A path (one bulge per edge) with each point of `extra` that lies on one
 /// of its edges, within 1 µm and farther than that from the edge's ends,
 /// added in its place along the edge: the point as given, an arc split on
-/// its circle. The path, and how many points were added.
+/// its circle, with the edge's Z there (by length on a straight edge, by angle on an arc, docs/adr/9407 §3). The
+/// path, and how many points were added.
 fn with_corners(path: &Path, extra: &[Vec2]) -> (Path, usize) {
     let n = path.pts.len();
     let edges = bulge_path_edges(&path.pts, Some(&path.bulges), path.closed);
-    let mut pts = Vec::with_capacity(n);
+    let mut pts = Coords::begin(path.pts.z(), n);
     let mut bulges = Vec::with_capacity(path.bulges.len());
     let mut added = 0;
     for (j, edge) in edges.iter().enumerate() {
-        let (a, b) = (path.pts[j], path.pts[(j + 1) % n]);
+        let k = (j + 1) % n;
+        let (a, b) = (path.pts[j], path.pts[k]);
         let mut on: Vec<(f64, Vec2)> = extra
             .iter()
             .filter_map(|&p| {
@@ -219,14 +221,15 @@ fn with_corners(path: &Path, extra: &[Vec2]) -> (Path, usize) {
         on.sort_by(|x, y| x.0.total_cmp(&y.0));
         // Corners within 1 µm of each other are one.
         on.dedup_by(|later, kept| dist(later.1, kept.1) <= SAME);
-        pts.push(a);
+        pts.push(a, path.pts.z_at(j));
         let bulge = path.bulges.get(j).copied().unwrap_or(0.0);
+        // `t` is the point's fraction along the edge: of its length on a straight one, of its sweep on an arc.
         match *edge {
             _ if on.is_empty() => bulges.push(bulge),
             Edge::Seg { .. } => {
-                for &(_, p) in &on {
+                for &(t, p) in &on {
                     bulges.push(0.0);
-                    pts.push(p);
+                    pts.push(p, path.pts.z_on(j, k, t));
                 }
                 bulges.push(0.0);
             }
@@ -234,7 +237,7 @@ fn with_corners(path: &Path, extra: &[Vec2]) -> (Path, usize) {
                 let mut from = 0.0;
                 for &(t, p) in &on {
                     bulges.push(bulge_of_sweep(sweep * (t - from)));
-                    pts.push(p);
+                    pts.push(p, path.pts.z_on(j, k, t));
                     from = t;
                 }
                 bulges.push(bulge_of_sweep(sweep * (1.0 - from)));
@@ -245,7 +248,7 @@ fn with_corners(path: &Path, extra: &[Vec2]) -> (Path, usize) {
     if !path.closed
         && let Some(&last) = path.pts.last()
     {
-        pts.push(last);
+        pts.push(last, path.pts.z_at(n - 1));
     }
     let path = Path {
         pts,
@@ -259,14 +262,14 @@ fn with_corners(path: &Path, extra: &[Vec2]) -> (Path, usize) {
 /// without bulges stays without when its new edges are straight.
 fn ring_with(ring: &Ring, extra: &[Vec2]) -> (Ring, usize) {
     let path = Path {
-        pts: ring.pts.to_vec(),
+        pts: ring.pts.clone(),
         bulges: padded(&ring.bulges, ring.pts.len()),
         closed: true,
     };
     let (path, added) = with_corners(&path, extra);
     let straight = ring.bulges.is_none() && path.bulges.iter().all(|&b| b == 0.0);
     let ring = Ring {
-        pts: Coords::plane(path.pts),
+        pts: path.pts,
         bulges: (!straight).then_some(path.bulges),
     };
     (ring, added)
@@ -277,9 +280,8 @@ fn ring_with(ring: &Ring, extra: &[Vec2]) -> (Ring, usize) {
 /// neighbour, a neighbour's corner on the new area's edge to the new area;
 /// with `points`, a point on its edge too (Topoloji's Noktalar da). Only
 /// the new area's own corners are given; a locked neighbour is counted and
-/// left as it is, though the new area takes its corners. The neighbours'
-/// elevations are their command's (`cad.entities.edit` carries them along
-/// the edge, docs/adr/0142).
+/// left as it is, though the new area takes its corners. A corner added to a
+/// path takes the Z of the path's edge there (docs/adr/9407 §3).
 pub fn junctions(areas: &[Area], neighbours: &[Neighbour], points: bool) -> Joined {
     let corners: Vec<Vec2> = areas
         .iter()

@@ -6,7 +6,8 @@
   Uzat-kısalt, Ötele, tutamaç ve Esnet işlemleri de Z'yi kendi kuralıyla verir (GM-23, birinci kısım). Birleştir
   farklı Z'li uçları düşey kenarla tutar; uygulama çekirdeğin verdiği Z'yi yazar, `carry_elevations` yalnız Z'siz
   dönen işlemde kalır (GM-23, ikinci kısım). Köprü kalktı: yerlerden yol kuran dönüşüm yoktur, düzlemde kalan her
-  yol bunu açıkça söyler (GM-23, üçüncü kısım). Yön sahibin
+  yol bunu açıkça söyler (GM-23, üçüncü kısım). Köşe ortaklığı, Bitişik alan, Sürdür, Biçim değiştir, yaylı
+  kenarda Kenarı kaydır ve NURBS'ün yönünü çevirme Z'yi kendi kuralıyla verir (GM-23, dördüncü kısım). Yön sahibin
   kararıdır; ayrıntılar bu ADR'nin varsayılanlarıdır. Plan: [plan/geometri.md](../../plan/geometri.md) GM-20 … GM-34.
 - **Değiştirdiği:** [ADR 0142](0142-vertex-elevation.md):
   - §1'in “kotsuz köşe `null`” kuralı;
@@ -119,11 +120,12 @@ da sütunun) boyutu sayar. Eksik Z, Z'li geometride ayrıca işaretlenen ve onar
 
 | Köşe | Z'si |
 |---|---|
-| Kaynaktan olduğu gibi gelen (yönü çevir, patlat, birleştir, sadeleştir, köşe sil, kopya) | kendi Z'si. Birleştir uçları düzlemde eşler; eşlenen iki ucun Z'si farklıysa ikisi de kalır ve aralarında düşey bir kenar olur (GM-23'e kadar ilk kaynağınki kazanıyordu) |
-| Kaynak kenarı üstünde yeni (buda, kır, parçala, köşe ekle, pah, köşe yuvarlamanın uçları, alan işlemlerinin kesişimi) | o kenarın uçlarından doğrusal: düz kenarda uzunlukla, yayda açıyla. Kesişim noktası **konu** nesnenin kenarından alınır |
+| Kaynaktan olduğu gibi gelen (yönü çevir, patlat, birleştir, sadeleştir, köşe sil, kopya; Sürdür'ün ve Biçim değiştir'in kalan köşeleri) | kendi Z'si. Birleştir uçları düzlemde eşler; eşlenen iki ucun Z'si farklıysa ikisi de kalır ve aralarında düşey bir kenar olur (GM-23'e kadar ilk kaynağınki kazanıyordu) |
+| Kaynak kenarı üstünde yeni (buda, kır, parçala, köşe ekle, pah, köşe yuvarlamanın uçları, alan işlemlerinin kesişimi, köşe ortaklığının ve Bitişik alan'ın eklediği köşe, Biçim değiştir'in buluşması) | o kenarın uçlarından doğrusal: düz kenarda uzunlukla, yayda açıyla. Kesişim noktası **konu** nesnenin kenarından alınır |
 | Açık yolun uzayan ucu (uzat, uzat-kısalt) | uç kenarın eğimi sürer |
 | Ötele | her yeni köşe, kaynağının yolunda karşılık gelen noktanın Z'si (işlem o noktayı bilir; arama yok) |
-| Tutamaç, Esnet, yazılan koordinat | kullanıcının verdiği XYZ. Z'yi yazmayan düzlem tutamacı köşenin Z'sini korur |
+| Tutamaç, Esnet, yazılan koordinat | kullanıcının verdiği XYZ. Z'yi yazmayan düzlem tutamacı köşenin Z'sini korur; köşe ortaklığının taşıdığı köşe ve Kenarı kaydır'ın iki köşesi de düzlemde taşınır, Z'sini korur |
+| Çizilen nokta (Sürdür'ün ve Biçim değiştir'in taslağı) | yok: Z'li yolda eksik Z'li köşe olur. Çizimin Z'si GM-25'in, karışımın kararı GM-24'ün (karar 10) |
 
 Bugünkü ortak durumlar (kural 1–5) yeşil kalır. Sonucun değiştiği yerler tek tek yazılır; ör. aynı sıradaki köşeye
 güvenen kural 2'nin yerini köşenin kendisi alır.
@@ -209,7 +211,7 @@ Kanallar hesap yazmaz. Doğrulama, yetki, önizleme ve sonuç arayüzle aynıdı
 
 ## Sonradan verilen kararlar
 
-Sahip soruları bana bıraktı (2 Aralık 2026): “Sen karar ver ve devam et bitene kadar da durma”. 1–3 o gün, 4–9
+Sahip soruları bana bıraktı (2 Aralık 2026): “Sen karar ver ve devam et bitene kadar da durma”. 1–3 o gün, 4–10
 uygulamada (3 Aralık 2026) verildi.
 
 1. **Koordinatın üçüncü ekseni “Z”dir.** Bu kural koordinatı gösteren ve alan her yerde geçerlidir: Koordinat oku,
@@ -238,6 +240,10 @@ uygulamada (3 Aralık 2026) verildi.
 9. **Birleştir yalnız uzayda düz zinciri çizgiye indirir** (GM-23). Zincirin her köşesinin Z'si iki ucun Z'si
    arasında düzlemdeki yerine göre doğrusal olmalıdır (1 µm). Düzlemde düz ama kotta kırılan zincir çoklu çizgi
    kalır; çizgiye inse ortadaki kot kaybolurdu. Z'si eksik köşesi olan zincir de yol kalır: eksik Z uydurulmaz.
+10. **Çizilen noktanın Z'si yoktur** (GM-23). Sürdür'ün ve Biçim değiştir'in taslağı düzlemde çizilir. Noktası Z'li
+    yolda eksik Z'li köşe olur (`Gaps`). Ona komşu köşeden ya da kenardan Z verilmez: çizilen nokta yolun üstünde
+    değildir, verilen Z uydurma olurdu (§6). Çizimin Z'si (yakalanan noktanın Z'si, çalışma kotu) GM-25'te gelir,
+    karışımın sorusu GM-24'te.
 
 ## Doğrulama
 

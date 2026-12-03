@@ -2,11 +2,12 @@
 //! it, so that shared corners and edges stay shared. Nothing is computed:
 //! vertices take the changes' points, edges their bulges, so both platforms
 //! give the same bits. The independent reference is
-//! `scripts/fixtures/topology_edit_cases.py`.
+//! `scripts/fixtures/topology_edit_cases.py`. A neighbour's vertices keep their Zs: a moved one its own (the move is
+//! in plan), one added on a straight edge the edge's there, linearly (docs/adr/9407 §3).
 
 use crate::api::Op;
 use crate::api::json::{FromJson, Json, ToJson, field, read_field};
-use crate::coords::Coords;
+use crate::coords::{Coords, z_on_segment};
 use crate::entity::{Part, Shape};
 use crate::geom::arrangement::Ring;
 use crate::geometry::dist;
@@ -106,9 +107,9 @@ impl ToJson for Answer {
 }
 
 /// A path of a neighbour: a line's two ends, a polyline, or one of an
-/// area's rings and holes.
+/// area's rings and holes, each vertex with its Z.
 pub(crate) struct Path {
-    pub(crate) pts: Vec<Vec2>,
+    pub(crate) pts: Coords,
     pub(crate) bulges: Vec<f64>,
     pub(crate) closed: bool,
 }
@@ -132,9 +133,9 @@ pub(crate) fn padded(bulges: &Option<Vec<f64>>, n: usize) -> Vec<f64> {
 /// holes, then each further part's ring and holes.
 pub(crate) fn paths_of(shape: &Shape) -> Option<(Vec<Path>, Plan)> {
     match shape {
-        Shape::Line { a, b, .. } => Some((
+        Shape::Line { a, b, za, zb } => Some((
             vec![Path {
-                pts: vec![*a, *b],
+                pts: Coords::ends(*a, *b, *za, *zb),
                 bulges: vec![0.0],
                 closed: false,
             }],
@@ -150,15 +151,15 @@ pub(crate) fn paths_of(shape: &Shape) -> Option<(Vec<Path>, Plan)> {
             closed,
             ..
         } => {
-            let path = |pts: &[Vec2], bulges: &Option<Vec<f64>>| Path {
-                pts: pts.to_vec(),
+            let path = |pts: &Coords, bulges: &Option<Vec<f64>>| Path {
+                pts: pts.clone(),
                 bulges: padded(bulges, pts.len().saturating_sub(1)),
                 closed: false,
             };
             // A closed line's first path is a ring, its closing edge's bulge with it (docs/adr/0258 §1).
             let first = if *closed {
                 Path {
-                    pts: pts.to_vec(),
+                    pts: pts.clone(),
                     bulges: padded(bulges, pts.len()),
                     closed: true,
                 }
@@ -178,16 +179,16 @@ pub(crate) fn paths_of(shape: &Shape) -> Option<(Vec<Path>, Plan)> {
         } => {
             let mut out = Vec::new();
             let mut plan = Vec::new();
-            let mut ring = |pts: &[Vec2], bulges: &Option<Vec<f64>>, holes: &Option<Vec<Ring>>| {
+            let mut ring = |pts: &Coords, bulges: &Option<Vec<f64>>, holes: &Option<Vec<Ring>>| {
                 out.push(Path {
-                    pts: pts.to_vec(),
+                    pts: pts.clone(),
                     bulges: padded(bulges, pts.len()),
                     closed: true,
                 });
                 let holes = holes.as_deref().unwrap_or_default();
                 for h in holes {
                     out.push(Path {
-                        pts: h.pts.to_vec(),
+                        pts: h.pts.clone(),
                         bulges: padded(&h.bulges, h.pts.len()),
                         closed: true,
                     });
@@ -213,7 +214,7 @@ pub(crate) fn shape_of(paths: Vec<Path>, plan: Plan) -> Shape {
                 bulges,
                 closed,
             } = paths.next().unwrap_or(Path {
-                pts: Vec::new(),
+                pts: Coords::default(),
                 bulges: Vec::new(),
                 closed: false,
             });
@@ -221,21 +222,21 @@ pub(crate) fn shape_of(paths: Vec<Path>, plan: Plan) -> Shape {
                 Plan::Line if pts.len() == 2 && bulges.iter().all(|&b| b == 0.0) => Shape::Line {
                     a: pts[0],
                     b: pts[1],
-                    za: None,
-                    zb: None,
+                    za: pts.z_at(0),
+                    zb: pts.z_at(1),
                 },
                 Plan::Polyline(holes, n) => {
                     let parts: Vec<Part> = paths
                         .by_ref()
                         .take(n)
                         .map(|q| Part {
-                            pts: Coords::plane(q.pts),
+                            pts: q.pts,
                             bulges: Some(q.bulges),
                             holes: None,
                         })
                         .collect();
                     Shape::Polyline {
-                        pts: Coords::plane(pts),
+                        pts,
                         bulges: Some(bulges),
                         holes,
                         parts: (n > 0).then_some(parts),
@@ -244,7 +245,7 @@ pub(crate) fn shape_of(paths: Vec<Path>, plan: Plan) -> Shape {
                     }
                 }
                 _ => Shape::Polyline {
-                    pts: Coords::plane(pts),
+                    pts,
                     bulges: Some(bulges),
                     holes: None,
                     parts: None,
@@ -260,7 +261,7 @@ pub(crate) fn shape_of(paths: Vec<Path>, plan: Plan) -> Shape {
                 let holes: Vec<Ring> = (0..count)
                     .filter_map(|_| paths.next())
                     .map(|h| Ring {
-                        pts: Coords::plane(h.pts),
+                        pts: h.pts,
                         bulges: Some(h.bulges),
                     })
                     .collect();
@@ -271,7 +272,7 @@ pub(crate) fn shape_of(paths: Vec<Path>, plan: Plan) -> Shape {
             let mut rings = rings.into_iter();
             let Some((first, holes)) = rings.next() else {
                 return Shape::Polygon {
-                    pts: Coords::plane(Vec::new()),
+                    pts: Coords::default(),
                     bulges: None,
                     holes: None,
                     parts: None,
@@ -279,13 +280,13 @@ pub(crate) fn shape_of(paths: Vec<Path>, plan: Plan) -> Shape {
             };
             let parts: Vec<Part> = rings
                 .map(|(r, h)| Part {
-                    pts: Coords::plane(r.pts),
+                    pts: r.pts,
                     bulges: Some(r.bulges),
                     holes: h,
                 })
                 .collect();
             Shape::Polygon {
-                pts: Coords::plane(first.pts),
+                pts: first.pts,
                 bulges: Some(first.bulges),
                 holes,
                 parts: (!parts.is_empty()).then_some(parts),
@@ -440,11 +441,11 @@ pub fn apply(neighbours: &[Neighbour], changes: &[Change], points: bool) -> Answ
             continue;
         };
         let (mut changed, mut bad) = (false, false);
-        // The moves together, against the places as they were.
+        // The moves together, against the places as they were; a moved vertex keeps its Z (the move is in plan).
         for path in &mut paths {
-            for v in &mut path.pts {
-                if let Some(&(_, to)) = moves.iter().find(|(at, _)| same(*v, *at)) {
-                    *v = to;
+            for k in 0..path.pts.len() {
+                if let Some(&(_, to)) = moves.iter().find(|(at, _)| same(path.pts[k], *at)) {
+                    path.pts.set(k, to);
                     changed = true;
                 }
             }
@@ -464,7 +465,9 @@ pub fn apply(neighbours: &[Neighbour], changes: &[Change], points: bool) -> Answ
                             let (u, w) = (path.pts[e], path.pts[(e + 1) % len]);
                             let on = (same(u, a) && same(w, b)) || (same(u, b) && same(w, a));
                             if on && path.bulges[e].abs() <= STRAIGHT {
-                                path.pts.insert(e + 1, p);
+                                // The edge's Z where `p` lies on it, linearly.
+                                let (zu, zw) = (path.pts.z_at(e), path.pts.z_at((e + 1) % len));
+                                path.pts.insert(e + 1, p, z_on_segment(u, w, zu, zw, p));
                                 path.bulges.splice(e..=e, [0.0, 0.0]);
                                 changed = true;
                             }

@@ -91,7 +91,7 @@ fn with_rings(shape: &Shape, mut rings: Vec<Ring>) -> Shape {
         Shape::Polygon { holes, parts, .. } => {
             let rest = rings.split_off(1.min(rings.len()));
             let outer = rings.pop().unwrap_or(Ring {
-                pts: Coords::plane(Vec::new()),
+                pts: Coords::default(),
                 bulges: None,
             });
             Shape::Polygon {
@@ -108,7 +108,7 @@ fn with_rings(shape: &Shape, mut rings: Vec<Ring>) -> Shape {
             ..
         } => {
             let path = rings.into_iter().next().unwrap_or(Ring {
-                pts: Coords::plane(Vec::new()),
+                pts: Coords::default(),
                 bulges: None,
             });
             Shape::Polyline {
@@ -311,8 +311,14 @@ fn arc_shift(rings: &Rings, ring: usize, edge: usize, d: f64) -> Result<Ring, &'
         normal,
         d,
     )?;
+    // The two vertices slide in plan and keep their Zs, as on a straight edge (docs/adr/9407 §3); the ring keeps
+    // its vertex count.
+    let mut pts = r.pts.clone();
+    for (v, p) in pts.xy_mut().iter_mut().zip(&m.pts) {
+        *v = *p;
+    }
     Ok(Ring {
-        pts: Coords::plane(m.pts),
+        pts,
         bulges: Some(m.bulges),
     })
 }

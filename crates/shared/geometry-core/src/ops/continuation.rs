@@ -2,13 +2,14 @@
 //! drawn path. The drawn path starts at that end. From the last end its
 //! points follow the object's; from the first they go before them turned
 //! (their order and their arcs' sides reversed), so the object keeps its
-//! direction. A line becomes a polyline. The independent reference is
-//! `scripts/fixtures/reshape_cases.py`.
+//! direction. A line becomes a polyline. The object's vertices keep their Zs; a drawn point is in plan, without one
+//! (its Z is the drawing's, plan/geometri.md GM-25), so a path with Zs misses it there (docs/adr/9407 §3). The
+//! independent reference is `scripts/fixtures/reshape_cases.py`.
 
 use crate::api::Op;
 use crate::coords::Coords;
 use crate::entity::{Entity, Shape};
-use crate::geom::bulge::{bulge_at, clean_bulge_path, segment_tangent};
+use crate::geom::bulge::{bulge_at, clean_bulge_coords, segment_tangent};
 use crate::op;
 use crate::vec2::Vec2;
 use kentos_num::hypot;
@@ -34,10 +35,10 @@ crate::json_struct!(Ends {
     out_last => "outLast"
 });
 
-/// A line's or an open polyline's vertices and one bulge per vertex.
-fn path_of(e: &Shape) -> Option<(Vec<Vec2>, Vec<f64>)> {
+/// A line's or an open polyline's vertices, each with its Z, and one bulge per vertex.
+fn path_of(e: &Shape) -> Option<(Coords, Vec<f64>)> {
     match e {
-        Shape::Line { a, b, .. } => Some((vec![*a, *b], vec![0.0, 0.0])),
+        Shape::Line { a, b, za, zb } => Some((Coords::ends(*a, *b, *za, *zb), vec![0.0, 0.0])),
         // One part: a multi-part polyline is not continued (docs/adr/0174 §3); a closed one has
         // no free end (docs/adr/0258 §1).
         Shape::Polyline {
@@ -51,7 +52,7 @@ fn path_of(e: &Shape) -> Option<(Vec<Vec2>, Vec<f64>)> {
             let b = (0..pts.len())
                 .map(|i| bulge_at(bulges.as_deref(), i))
                 .collect();
-            Some((pts.to_vec(), b))
+            Some((pts.clone(), b))
         }
         _ => None,
     }
@@ -89,9 +90,14 @@ pub fn continue_path(e: &Shape, from_first: bool, drawn: &[Vec2], bulges: &[f64]
     let (all, all_b) = if from_first {
         // The drawn path turned: its last point first; segment i runs from
         // drawn[k − i] to drawn[k − i − 1], drawn segment k − 1 − i turned.
-        let mut all: Vec<Vec2> = drawn[1..].iter().rev().copied().collect();
+        let mut all = Coords::begin(pts.z(), k + n0);
+        for &p in drawn[1..].iter().rev() {
+            all.push(p, None);
+        }
         let mut all_b: Vec<f64> = (0..k).map(|i| -seg(k - 1 - i)).collect();
-        all.extend(pts);
+        for (p, z) in pts.with_z() {
+            all.push(p, z);
+        }
         all_b.extend(b);
         (all, all_b)
     } else {
@@ -100,15 +106,17 @@ pub fn continue_path(e: &Shape, from_first: bool, drawn: &[Vec2], bulges: &[f64]
         let mut all = pts;
         let mut all_b = b;
         all_b[n - 1] = seg(0);
-        all.extend_from_slice(&drawn[1..]);
+        for &p in &drawn[1..] {
+            all.push(p, None);
+        }
         all_b.extend((1..k).map(seg));
         all_b.push(0.0);
         (all, all_b)
     };
-    let clean = clean_bulge_path(&all, Some(&all_b), false, SAME);
-    (clean.pts.len() > n0).then_some(Shape::Polyline {
-        pts: Coords::plane(clean.pts),
-        bulges: clean.bulges,
+    let (pts, bulges) = clean_bulge_coords(&all, Some(&all_b), false, SAME);
+    (pts.len() > n0).then_some(Shape::Polyline {
+        pts,
+        bulges,
         holes: None,
         parts: None,
         closed: false,

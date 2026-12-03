@@ -1,15 +1,16 @@
 //! The Zs an operation gives the vertices it keeps and makes (docs/adr/9407 §3) against the independent reference in
 //! `fixtures/geometry/v1/xyz/operations.json` (`scripts/fixtures/xyz_cases.py`: exact fractions, no KentOS code):
 //! Yönü çevir, Taşı, aynala, Ölçekle, köşe ekle and sil, Sadeleştir, Patlat, Kır, Buda, Parçala, Pah and köşe
-//! yuvarla, the area operations, Uzat, Uzat-kısalt, Ötele, Birleştir, tutamaç and Esnet, an object with a missing Z,
-//! an XY one, a level one, and the same far out on TM coordinates.
+//! yuvarla, the area operations, Uzat, Uzat-kısalt, Ötele, Birleştir, tutamaç and Esnet, köşe ortaklığı, Bitişik
+//! alan, Sürdür, Biçim değiştir and Kenarı kaydır, an object with a missing Z, an XY one, a level one, and the same far
+//! out on TM coordinates.
 //!
 //! A vertex the operation keeps has its own Z, the same number. A vertex it makes lies on its edge in space: its Z is
 //! the reference's within 10⁻⁹ m (`SAME_PLACE`) and the edge's slope times how far the vertex is from the reference's
 //! place in plan (an intersection found within a few units in the last place moves along the edge).
 
 use kentos_geometry_core::Vec2;
-use kentos_geometry_core::api::json::Json;
+use kentos_geometry_core::api::json::{FromJson, Json};
 use kentos_geometry_core::coords::Coords;
 use kentos_geometry_core::entity::{Entity, Shape};
 use kentos_geometry_core::geom::intersect::Edge;
@@ -17,11 +18,14 @@ use kentos_geometry_core::geom::region::{
     intersect_areas, split_area, subtract_areas, union_areas,
 };
 use kentos_geometry_core::geometry::Bounds;
+use kentos_geometry_core::ops::adjoin::junctions;
 use kentos_geometry_core::ops::areas::{
     area_of_entity, areas_of_entity, line_source, polygon_of_area,
 };
 use kentos_geometry_core::ops::breaking::break_entity;
+use kentos_geometry_core::ops::continuation::continue_path;
 use kentos_geometry_core::ops::curve_cuts::{Cut, Geometry};
+use kentos_geometry_core::ops::edge_shift::shifted;
 use kentos_geometry_core::ops::explode::explode_entity;
 use kentos_geometry_core::ops::fillet::{CornerOp, corner_in_path};
 use kentos_geometry_core::ops::fillet_curves::fillet;
@@ -30,8 +34,10 @@ use kentos_geometry_core::ops::join::{join_entities, simplest};
 use kentos_geometry_core::ops::lengthen::{Change, lengthen};
 use kentos_geometry_core::ops::offset::offset_entity;
 use kentos_geometry_core::ops::reshape::{reverse, simplify};
+use kentos_geometry_core::ops::reshape_by::reshape;
 use kentos_geometry_core::ops::split::{split_by_length, split_equal};
 use kentos_geometry_core::ops::stretch::stretch_entity;
+use kentos_geometry_core::ops::topology_edit::{self, Neighbour};
 use kentos_geometry_core::ops::transform::transform_shape;
 use kentos_geometry_core::ops::trim::{extend_entity, trim_entity};
 use kentos_geometry_core::ops::vertex::{insert_vertex, remove_vertex};
@@ -253,6 +259,65 @@ fn run(op: &Value, shape: Shape) -> Result<Vec<Shape>, String> {
                     .shape,
             ])
         }
+        // Köşe ortaklığı: the object a neighbour of an edited one, put right with the edit's changes.
+        "topology" => {
+            let changes: Vec<topology_edit::Change> =
+                FromJson::from_json(&Json::parse(&op["changes"].to_string())?)?;
+            let neighbour = Neighbour {
+                shape,
+                locked: false,
+            };
+            Ok(topology_edit::apply(&[neighbour], &changes, false)
+                .edited
+                .into_iter()
+                .map(|(_, s)| s)
+                .collect())
+        }
+        // Bitişik alan with Topoloji: the object the new area's neighbour; the neighbour given the new area's
+        // corners on its edges, then the new area's parts given the neighbour's on theirs.
+        "adjoin" => {
+            let areas = areas_of_entity(&shape_of(&op["area"]));
+            let neighbour = Neighbour {
+                shape,
+                locked: false,
+            };
+            let joined = junctions(&areas, &[neighbour], false);
+            let mut out: Vec<Shape> = joined.edited.into_iter().map(|(_, s)| s).collect();
+            out.extend(joined.areas.iter().map(|a| polygon_of_area(a).shape));
+            Ok(out)
+        }
+        // Sürdür: the object continued from an end by a drawn path, its first point the end.
+        "continue" => {
+            let drawn: Vec<Vec2> = op["drawn"]
+                .as_array()
+                .expect("drawn")
+                .iter()
+                .map(pt)
+                .collect();
+            let from_first = op["fromFirst"].as_bool().expect("which end");
+            Ok(vec![
+                continue_path(&shape, from_first, &drawn, &[]).ok_or("not continued")?,
+            ])
+        }
+        // Biçim değiştir: the object reshaped by a sketched line, drawn in plan.
+        "reshape" => {
+            let sketch: Vec<Vec2> = op["sketch"]
+                .as_array()
+                .expect("a sketch")
+                .iter()
+                .map(pt)
+                .collect();
+            Ok(vec![
+                reshape(&shape, &sketch).map_err(|why| format!("{why:?}"))?,
+            ])
+        }
+        // Kenarı kaydır: an edge of a ring moved along its normal, away from the inside.
+        "edge-shift" => Ok(vec![shifted(
+            &shape,
+            index("ring"),
+            index("edge"),
+            number(op, "distance"),
+        )?]),
         other => panic!("an operation the harness does not know: {other}"),
     }
 }

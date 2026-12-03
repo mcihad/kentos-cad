@@ -920,7 +920,9 @@ Aşama A'nın GM-01 ve GM-02'sinden sonra başlar (`Vec3`, `hypot3`).
 - [~] **GM-23 — İşlemlerin Z kuralı, ikinci dilim; `carry_elevations` kalkar.** Birinci kısım (3 Aralık 2026):
   çekirdeğin Uzat, Uzat-kısalt, Ötele, tutamaç ve Esnet işlemleri. İkinci kısım (3 Aralık 2026): Birleştir ve
   uygulamanın geri yazımı (`edit_geometry` çekirdeğin Z'sini yazar). Üçüncü kısım (3 Aralık 2026): köprü kalktı.
-  Kalan: köprünün gösterdiği Z kayıplarının düzeltilmesi; `carry_elevations`'ın kalkması; süre karşılaştırması.
+  Dördüncü kısım (3 Aralık 2026): köprünün gösterdiği, çekirdeğin işlemlerindeki Z kayıpları. Kalan: blok
+  patlatma, Dönüştür, genelleştirme, kenar eşleme ve sahne sorgusundaki Z kayıpları; `carry_elevations`'ın kalkması;
+  süre karşılaştırması.
   - İşlemler: Uzat, Uzat-kısalt, Ötele, Birleştir, tutamaç, Esnet, yazılan koordinat.
   - Değişen yanıtlar ayrı commit'tir ve önce kırmızı sınamayla gelir:
     - Birleştir'de iki ucun farklı Z'si korunur, aralarında düşey kenar olur;
@@ -1014,6 +1016,36 @@ Aşama A'nın GM-01 ve GM-02'sinden sonra başlar (`Vec3`, `hypot3`).
       (648) yeşil. Masaüstünün bilinen kararsız sınaması (`long_menu_tests::typing_into_a_long_panel_narrows_it`)
       takımda kırmızı, tek başına yeşil.
     - `make guard` yeşil. “the web” anan satırların tabanı 1844'ten 1835'e indi.
+  - **Yapılan (dördüncü kısım, çekirdeğin işlemleri):**
+    - **Köşe ortaklığı** (`topology_edit`): komşunun taşınan köşesi kendi Z'sini korur, taşıma düzlemdedir. Düz
+      kenara eklenen köşe kenarın orada doğrusal Z'sini alır. Silinen köşe öbürlerine dokunmaz. Çizgi iki köşeli yol
+      olarak düzenlenir, `za`'sı ve `zb`'si korunur.
+    - **Bitişik alan'ın köşeleri** (`adjoin::junctions`): komşunun ya da yeni alanın kenarına eklenen köşe kenarın
+      orada Z'sini alır: düz kenarda uzunlukla, yayda açıyla.
+    - **Sürdür** (`continue_path`): nesnenin köşeleri Z'lerini korur. Çizilen noktalar düzlemdedir, Z'leri yoktur;
+      Z'li yolda eksik Z'li köşe olurlar (`Gaps`). Çizimin Z'si GM-25'in, karışımın kararı GM-24'ündür.
+    - **Biçim değiştir** (`reshape_by`, yol): kalan köşe kendi Z'sini, buluşma noktası kenarın orada Z'sini alır
+      (düz kenarda uzunlukla, yayda açıyla). Taslağın noktaları Sürdür'dekiler gibi Z'sizdir. Alanın Z'si bölge
+      işlemlerinindir (GM-22).
+    - **Kenarı kaydır, yaylı kenar** (`edge_shift`): iki köşe düzlemde kayar, Z'lerini korur; düz kenardaki gibi.
+    - **NURBS'ün yönünü çevirme** (`nurbs_cuts::reversed`): kontrol ve uydurma noktaları Z'leriyle ters sıraya girer.
+    - Uygulama bu işlemlerin sonucunu `edit_geometry`'yle yazar: Biçim değiştir, Sürdür ve Kenarı kaydır
+      `shape_edits`'te, köşe ortaklığı `topology_follow`'da, Bitişik alan'ın komşuları `area_rules`'ta. Bu yazım
+      ikinci kısımdan beri çekirdeğin Z'sini taşır, `carry_elevations` onu ezmez. Ortak durumların hepsi yeşil kaldı.
+      Yanıt yalnız eski taşımanın kuralı işleminkinden ayrıldığı iki yerde değişir; ikisini kapsayan durum yoktu:
+      - kaynağın köşesine, kenarına ya da ucunun uzantısına düşen çizilmiş nokta eskiden oradaki Z'yi alıyordu,
+        şimdi Z'sizdir (ADR 9407 karar 10);
+      - başka bir nesnenin köşesine taşınan ortak köşe eskiden o köşenin Z'sini alıyordu, şimdi kendi Z'sini korur.
+  - **Sınama (dördüncü kısım):**
+    - Bağımsız başvuru 98 durum, 19'u yeni:
+      - köşe ortaklığı 7: taşıma, alanda ve çizgide ekleme, silme, Z'si eksik köşenin yanına ekleme, düz kotlu yol,
+        XY yol;
+      - Bitişik alan 2 (düz kenar, yay), Sürdür 3, Biçim değiştir 3, Kenarı kaydır 2 (düz kenar, yay);
+      - büyük koordinatta köşe ortaklığı ve Bitişik alan.
+    - Yeni durumların 15'i eski kodda kırmızıydı, Z düşüyordu. Öbür dördü kapsamadır: XY yol XY kalır, düz kenarı
+      kaydırmak Z'yi zaten koruyordu.
+    - NURBS sınaması (`a_reverse_turns_the_control_and_fit_points_with_their_zs`) eski kodda kırmızıydı.
+    - Geometri çekirdeği, etkileşim ve uygulama crate'lerinin sınamaları (3341) yeşil.
 - [ ] **GM-24 — Karışık boyut.**
   - Hata: `mixed_dimensions`. Komut girdisi `work` / `drop`; `drop`'un uyarısı `elevation_lost`'tur. Çalışma kotu
     proje ayarıdır (ayar şeması).

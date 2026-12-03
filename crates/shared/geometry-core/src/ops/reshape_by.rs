@@ -8,6 +8,9 @@
 //!   and last meeting, along the sketch, takes the sketch's stretch between
 //!   them; one meeting redraws the path's shorter side by the sketch's
 //!   longer side. An arc the meeting cuts stays on its circle.
+//! - Zs (docs/adr/9407 §3): a vertex kept keeps its own; a meeting on an edge takes the edge's there, by length on a
+//!   straight edge and by angle on an arc; the sketch is drawn in plan, its points without one (its Z is the
+//!   drawing's, plan/geometri.md GM-25). An area's are the region operations' (`split_area`, `union_areas`).
 //!
 //! The independent reference is `scripts/fixtures/reshape_cases.py`.
 
@@ -17,7 +20,7 @@ use crate::coords::Coords;
 use crate::entity::{Entity, Shape, area_parts, replace_part};
 use crate::geom::arrangement::{Area, Ring, Source};
 use crate::geom::bulge::{
-    bulge_at, bulge_of_sweep, bulge_path_edges, bulge_path_length, clean_bulge_path, is_arc_bulge,
+    bulge_at, bulge_of_sweep, bulge_path_edges, bulge_path_length, clean_bulge_coords, is_arc_bulge,
 };
 use crate::geom::intersect::{Edge, closest_on_edge, intersect_edges};
 use crate::geom::region::{
@@ -70,7 +73,9 @@ pub fn reshape(e: &Shape, sketch: &[Vec2]) -> Result<Shape, ReshapeRefusal> {
     }
     match e {
         Shape::Polygon { .. } => reshape_area(e, sketch),
-        Shape::Line { a, b, .. } => reshape_path(&[*a, *b], &[0.0, 0.0], sketch),
+        Shape::Line { a, b, za, zb } => {
+            reshape_path(&Coords::ends(*a, *b, *za, *zb), &[0.0, 0.0], sketch)
+        }
         Shape::Polyline { .. } if crate::entity::is_multi_part(e) => Err(ReshapeRefusal::MultiPart),
         // A closed polyline is reshaped as an area's ring and stays a closed line (docs/adr/0258 §1).
         Shape::Polyline {
@@ -250,10 +255,10 @@ struct Meeting {
 /// The path cut at `l` (edge index plus fraction) through `p`: its head
 /// (start to the cut) and its tail (the cut to the end), each its points
 /// and bulges (as many as its points, the last 0). A cut on a vertex is that
-/// vertex; an arc cut stays on its circle.
-type Run = (Vec<Vec2>, Vec<f64>);
+/// vertex; an arc cut stays on its circle. The cut takes the edge's Z there.
+type Run = (Coords, Vec<f64>);
 
-fn cut_path(pts: &[Vec2], b: &[f64], l: f64, p: Vec2) -> (Run, Run) {
+fn cut_path(pts: &Coords, b: &[f64], l: f64, p: Vec2) -> (Run, Run) {
     let edges = pts.len() - 1;
     let whole = l.floor();
     let mut i = if whole < 0.0 { 0 } else { whole as usize };
@@ -269,11 +274,12 @@ fn cut_path(pts: &[Vec2], b: &[f64], l: f64, p: Vec2) -> (Run, Run) {
     } else {
         None
     };
+    let n = pts.len();
     if let Some(v) = at_vertex {
         let mut hb = b[..v].to_vec();
         hb.push(0.0);
-        let head = (pts[..=v].to_vec(), hb);
-        let tail = (pts[v..].to_vec(), b[v..].to_vec());
+        let head = (pts.pick(&(0..=v).collect::<Vec<_>>()), hb);
+        let tail = (pts.pick(&(v..n).collect::<Vec<_>>()), b[v..].to_vec());
         return (head, tail);
     }
     let (b1, b2) = if is_arc_bulge(b[i]) {
@@ -282,12 +288,17 @@ fn cut_path(pts: &[Vec2], b: &[f64], l: f64, p: Vec2) -> (Run, Run) {
     } else {
         (0.0, 0.0)
     };
-    let mut hp = pts[..=i].to_vec();
-    hp.push(p);
+    // `t` is the fraction along the edge: of its length, of an arc's sweep.
+    let z = pts.z_on(i, i + 1, t);
+    let mut hp = pts.pick(&(0..=i).collect::<Vec<_>>());
+    hp.push(p, z);
     let mut hb = b[..i].to_vec();
     hb.extend([b1, 0.0]);
-    let mut tp = vec![p];
-    tp.extend_from_slice(&pts[i + 1..]);
+    let mut tp = Coords::begin(pts.z(), n - i);
+    tp.push(p, z);
+    for k in i + 1..n {
+        tp.push(pts[k], pts.z_at(k));
+    }
     let mut tb = vec![b2];
     tb.extend_from_slice(&b[i + 1..]);
     ((hp, hb), (tp, tb))
@@ -321,7 +332,7 @@ fn sketch_from(sketch: &[Vec2], s: f64, p: Vec2, forward: bool) -> Vec<Vec2> {
     out
 }
 
-fn reshape_path(pts: &[Vec2], b: &[f64], sketch: &[Vec2]) -> Result<Shape, ReshapeRefusal> {
+fn reshape_path(pts: &Coords, b: &[f64], sketch: &[Vec2]) -> Result<Shape, ReshapeRefusal> {
     let path_edges = bulge_path_edges(pts, Some(b), false);
     let sketch_edges = segments(sketch);
     let mut found: Vec<Meeting> = Vec::new();
@@ -389,17 +400,20 @@ fn reshape_path(pts: &[Vec2], b: &[f64], sketch: &[Vec2]) -> Result<Shape, Resha
         let mut out_p = hp;
         hb.pop();
         hb.push(0.0);
+        // The sketch's points are drawn in plan: without a Z.
         for q in mid {
-            out_p.push(q);
+            out_p.push(q, None);
             hb.push(0.0);
         }
-        out_p.extend(tp);
+        for (q, z) in tp.with_z() {
+            out_p.push(q, z);
+        }
         hb.extend(tb);
         (out_p, hb)
     } else {
         let ((hp, mut hb), (tp, tb)) = cut_path(pts, b, first.l, first.p);
-        let head_len = bulge_path_length(&hp, Some(&hb), false);
-        let tail_len = bulge_path_length(&tp, Some(&tb), false);
+        let head_len = bulge_path_length(hp.xy(), Some(&hb), false);
+        let tail_len = bulge_path_length(tp.xy(), Some(&tb), false);
         let before = sketch_from(sketch, first.s, first.p, false);
         let after = sketch_from(sketch, first.s, first.p, true);
         let outward = if polyline_length(&before) > polyline_length(&after) {
@@ -408,30 +422,35 @@ fn reshape_path(pts: &[Vec2], b: &[f64], sketch: &[Vec2]) -> Result<Shape, Resha
             after
         };
         if tail_len > head_len {
-            // The head goes: the sketch runs into the tail.
-            let mut out_p: Vec<Vec2> = outward.iter().rev().copied().collect();
-            let mut out_b = vec![0.0; out_p.len() - 1];
-            out_p.extend(tp.into_iter().skip(1));
+            // The head goes: the sketch runs into the tail, the meeting with the tail's Z there.
+            let mut out_p = Coords::begin(tp.z(), outward.len() + tp.len());
+            for &q in outward.iter().skip(1).rev() {
+                out_p.push(q, None);
+            }
+            for (q, z) in tp.with_z() {
+                out_p.push(q, z);
+            }
+            let mut out_b = vec![0.0; outward.len() - 1];
             out_b.extend(tb);
             (out_p, out_b)
         } else {
             let mut out_p = hp;
             hb.pop();
             for q in outward.into_iter().skip(1) {
-                out_p.push(q);
+                out_p.push(q, None);
                 hb.push(0.0);
             }
             hb.push(0.0);
             (out_p, hb)
         }
     };
-    let clean = clean_bulge_path(&out_p, Some(&out_b), false, 1e-9);
-    if clean.pts.len() < 2 {
+    let (pts, bulges) = clean_bulge_coords(&out_p, Some(&out_b), false, 1e-9);
+    if pts.len() < 2 {
         return Err(ReshapeRefusal::NoCrossing);
     }
     Ok(Shape::Polyline {
-        pts: Coords::plane(clean.pts),
-        bulges: clean.bulges,
+        pts,
+        bulges,
         holes: None,
         parts: None,
         closed: false,
@@ -439,7 +458,7 @@ fn reshape_path(pts: &[Vec2], b: &[f64], sketch: &[Vec2]) -> Result<Shape, Resha
     })
 }
 
-/// A reshape's answer for the web: the object, or why not.
+/// A reshape's answer for the operations' callers: the object, or why not.
 pub struct Answer(pub Result<Entity, ReshapeRefusal>);
 
 impl ToJson for Answer {

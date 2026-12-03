@@ -227,6 +227,7 @@ pub fn reversed(s: &Shape) -> Option<Shape> {
     let c = of(s)?;
     let r = c.reversed();
     let Shape::Nurbs {
+        ctrl,
         closed,
         periodic,
         fit,
@@ -237,16 +238,21 @@ pub fn reversed(s: &Shape) -> Option<Shape> {
     else {
         return None;
     };
+    // Its control and fit points in the other order, each with its Z (docs/adr/9407 §3); the reversed curve's
+    // control points are its own turned round.
+    let turned = |c: &Coords| {
+        let mut c = c.clone();
+        c.reverse();
+        c
+    };
     Some(Shape::Nurbs {
         degree: r.degree,
-        ctrl: Coords::plane(r.ctrl),
+        ctrl: turned(ctrl),
         knots: r.knots,
         weights: r.weights,
         closed: *closed,
         periodic: *periodic,
-        fit: fit
-            .as_ref()
-            .map(|f| Coords::plane(f.iter().rev().copied().collect())),
+        fit: fit.as_ref().map(turned),
         fit_tolerance: *fit_tolerance,
         tangents: tangents.map(|[a, b]| {
             let neg = |t: Option<Vec2>| t.map(|t| Vec2::new(-t.x, -t.y));
@@ -316,5 +322,51 @@ mod tests {
         let c = of(&r).unwrap();
         let (lo, _) = c.domain();
         assert_eq!(c.point(lo), Vec2::new(8.0, 0.0));
+    }
+
+    /// Yönü çevir keeps each point's Z (docs/adr/9407 §3): the control and fit points in the other order, a missing Z
+    /// still missing.
+    #[test]
+    fn a_reverse_turns_the_control_and_fit_points_with_their_zs() {
+        let v = Vec2::new;
+        let Shape::Nurbs { knots, .. } = s_curve().shape else {
+            panic!("a curve")
+        };
+        let curve = Shape::Nurbs {
+            degree: 3,
+            ctrl: Coords::each(
+                vec![v(0.0, 0.0), v(2.0, 4.0), v(6.0, -4.0), v(8.0, 0.0)],
+                vec![1.0, 2.0, 3.0, 4.0],
+            )
+            .expect("a Z each"),
+            knots,
+            weights: None,
+            closed: false,
+            periodic: false,
+            fit: Some(
+                Coords::read(
+                    vec![v(0.0, 0.0), v(4.0, 0.0), v(8.0, 0.0)],
+                    Some(vec![Some(10.0), None, Some(30.0)]),
+                )
+                .expect("a Z each"),
+            ),
+            fit_tolerance: None,
+            tangents: None,
+        };
+        let Some(Shape::Nurbs { ctrl, fit, .. }) = reversed(&curve) else {
+            panic!("reversed")
+        };
+        assert_eq!(
+            ctrl.xy(),
+            &[v(8.0, 0.0), v(6.0, -4.0), v(2.0, 4.0), v(0.0, 0.0)]
+        );
+        assert_eq!(
+            ctrl.zs(),
+            Some(vec![Some(4.0), Some(3.0), Some(2.0), Some(1.0)])
+        );
+        assert_eq!(
+            fit.and_then(|f| f.zs()),
+            Some(vec![Some(30.0), None, Some(10.0)])
+        );
     }
 }

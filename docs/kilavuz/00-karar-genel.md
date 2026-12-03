@@ -15,6 +15,8 @@
   de kalır, aralarında düşey kenar olur; zincir yalnız uzayda düzse çizgi olur. Uygulama çekirdeğin verdiği Z'yi
   yazar; `carry_elevations` yalnız Z'siz dönen işlemde kalır (GM-23, ikinci kısım). Köprü kalktı: düzlemde kalan
   her yol bunu açıkça söyler (`Coords::plane`); derleyici Z'yi düşüren yerleri gösterdi (GM-23, üçüncü kısım).
+  Köşe ortaklığı, Bitişik alan, Sürdür, Biçim değiştir, yaylı kenarda Kenarı kaydır ve NURBS'ün yönünü çevirme Z'yi
+  kendi kuralıyla verir; çizilen noktanın Z'si yoktur (GM-23, dördüncü kısım).
   - Boyut nesnenindir: XY ya da XYZ. XYZ nesnenin her köşesinin gerçek bir Z'si vardır.
   - Karışım sessiz olmaz: çalışma kotu verilir ya da `mixed_dimensions` ile reddedilir. Eski verinin eksik Z'si
     “eksik kot” denetimiyle bulunur, Kot ver'in “yol boyunca doldur” biçimiyle onarılır.
