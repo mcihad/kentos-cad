@@ -2,8 +2,9 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Program genelinin kararları: modül ve istemci ayrımı, kabuk ve arayüz kiti, kurulum, eklentiler, kataloglar, bakım ve kaldırılanlar. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
-- **Geometri motorunda XYZ; kot alanın kavramıdır, motorun değil (sahibin kararı).** Uygulama bekliyor (2 Aralık 2026;
-  [ADR 9407](../adr/9407-xyz-geometry.md), [plan/geometri.md](../../plan/geometri.md) GM-20 … GM-34).
+- **Geometri motorunda XYZ; kot alanın kavramıdır, motorun değil (sahibin kararı).** Uygulanıyor (3 Aralık 2026;
+  [ADR 9407](../adr/9407-xyz-geometry.md), [plan/geometri.md](../../plan/geometri.md) GM-20 … GM-34): köşelerin tek
+  türü `Coords` (yer ve Z sütunu: yok, düz kot, köşe başına, eksik) ve başarım tabanı yapıldı (GM-20).
   - Boyut nesnenindir: XY ya da XYZ. XYZ nesnenin her köşesinin gerçek bir Z'si vardır.
   - Karışım sessiz olmaz: çalışma kotu verilir ya da `mixed_dimensions` ile reddedilir. Eski verinin eksik Z'si
     “eksik kot” denetimiyle bulunur, Kot ver'in “yol boyunca doldur” biçimiyle onarılır.

@@ -757,11 +757,32 @@ Tablolar ADR 9406'nın “Ölçüm” bölümündedir; burada yalnız iş için 
 
 Aşama A'nın GM-01 ve GM-02'sinden sonra başlar (`Vec3`, `hypot3`).
 
-- [ ] **GM-20 — `Coords` türü.**
+- [x] **GM-20 — `Coords` türü** (3 Aralık 2026).
   - Gösterim: `xy: Vec<Vec2>` ve Z sütunu (`None`, `Level`, `Each`, `Gaps`); `xy()` kopyasız okunur.
   - Değişmezler: `Each`'in boyu köşe sayısıdır; her Z sonludur; `Gaps`'i yalnız okuyucu kurar.
   - Kabul: birim sınamaları; bellek ölçümü (1 milyon köşe: bugünkü `Vec<Vec2>` + `Vec<Option<f64>>` ile).
   - Başarım tabanı bu maddede ölçülür: 1 milyon köşeli CBS katmanını açma, 100 bin köşeli eşyükselti, büyük düzenleme.
+  - **Yapılan:** `geometry-core::coords`. Kurucular değişmezleri denetler: `plane`, `level`, `each` (sayısı ya da
+    sonluluğu tutmayan Z `CoordsError::Count` / `NotFinite`). `read` okuyucunundur: Z'siz XY, hepsi Z'li `Each`;
+    eksik ya da sonlu olmayan Z'li köşe `Gaps`'te eksik kalır, uydurulmaz. `zs()` sözleşmenin biçimidir (iki yönde
+    aynı bitler), `map_xy` düzlemde taşır ve Z'yi korur, `reverse` her Z'yi köşesiyle çevirir. `with_z` köşeyi
+    Z'siyle okur (dilimin `iter`'i yalnız yeri okur).
+  - **Sınama:** yedi birim sınaması (`geometry-core` `--test all coords::`): iki boyut, değişmezler, okuyucunun eksik
+    kotu, sözleşmenin `zs`'i, kopyasız okuma, taşıma ve çevirme, bellek. Bozma denemesi: `reverse` eksik kotları
+    çevirmeyince kırmızı.
+  - **Bellek** (1 milyon köşe): bugün yer ve kot 32 MB; `Each` 24 MB, `Level` 16 MB ve bir sayı, XY 16 MB. Yolun
+    kendisi 56 bayttır (bugünkü `Vec<Vec2>` 24); `Shape`'e girince türün boyu GM-21'de ölçülür.
+  - **Başarım tabanı** (yayın, i5-13500, `f0a9b5798` + GM-09 4; `xyz_timing`, uygulamanın `--test all`'ında, elle
+    koşar: `cargo test --release -p kentos-native-application --test all xyz_timing -- --ignored --nocapture`):
+
+    | İş | Köşe | En iyi | Ortanca | RSS / tepe |
+    |---|---|---|---|---|
+    | CBS katmanı: 10 000 alan × 100 Z'li köşe, GeoJSON alımı (`file.import.geojson`) | 1 000 000 | 178,4 ms | 188,1 ms | 145 / 194 MB |
+    | Eşyükselti: 150 × 150 noktalı tepe, 0,25 m (`road.terrains.contours`) | 221 842 | 460,8 ms | 466,6 ms | 430 / 430 MB |
+    | Büyük düzenleme: 10 000 köşeli 3B çoklu çizginin Ötele kopyası (`cad.entities.edit`, kot taşıma O(V·S)) | 10 000 | 677,3 ms | 681,6 ms | 434 / 434 MB |
+
+    Bellek sütunu sürecindir ve önceki işlerin ayırdığını da tutar; karşılaştırma aynı sırayla koşulan aynı ölçümle
+    yapılır (GM-23).
 - [ ] **GM-21 — Çekirdeğin nesneleri `Coords` taşır.**
   - Nokta, çizgi, çoklu çizgi, alan, halka ve parçalar `Coords` taşır.
   - Ölçünün iki ucu `Coords`'tur. Spline ve NURBS noktaları `Coords`'tur. Öbür türler düzlem Z'si taşır

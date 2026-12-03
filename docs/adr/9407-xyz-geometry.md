@@ -1,7 +1,7 @@
 # ADR 9407: Geometri motorunda XYZ: kot alanın kavramıdır, motorun değil
 
-- **Durum:** kabul edildi (2026-12-02), uygulama bekliyor. Yön sahibin kararıdır; ayrıntılar bu ADR'nin
-  varsayılanlarıdır. Plan: [plan/geometri.md](../../plan/geometri.md) GM-20 … GM-34.
+- **Durum:** kabul edildi (2026-12-02), uygulanıyor: `Coords` türü ve başarım tabanı (GM-20, 3 Aralık 2026). Yön
+  sahibin kararıdır; ayrıntılar bu ADR'nin varsayılanlarıdır. Plan: [plan/geometri.md](../../plan/geometri.md) GM-20 … GM-34.
 - **Değiştirdiği:** [ADR 0142](0142-vertex-elevation.md):
   - §1'in “kotsuz köşe `null`” kuralı;
   - §4'ün “çekirdeğin geometrisi kotsuz gelir, işleyici kotu sonradan verir” düzeni (`carry_elevations`);

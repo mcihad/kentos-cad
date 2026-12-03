@@ -12,6 +12,7 @@ mod charts;
 mod column_joins;
 mod column_shift;
 mod constraints;
+mod coords;
 mod crs;
 mod crs_custom;
 mod crs_ground;

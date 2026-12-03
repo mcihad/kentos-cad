@@ -287,3 +287,7 @@ mod layers_columns;
 mod relation_keys;
 // A tool's table written with its columns' kinds (docs/adr/9136).
 mod processing_typed_tables;
+// The XYZ work's baseline (docs/adr/9407, plan/geometri.md GM-20): a GIS layer, contours and a large edit, timed on
+// purpose in release.
+#[cfg(all(feature = "mod-gis", feature = "mod-road"))]
+mod xyz_timing;
