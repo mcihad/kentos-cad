@@ -144,14 +144,8 @@ pub(super) fn check_resolved(doc: &Document, input: &EntitiesEdit) -> Result<Che
         warnings: Vec::new(),
         lineage: Vec::new(),
     };
-    // The elevations of the objects the edit names, for what it writes
-    // (docs/adr/0142); nothing to carry when none has one.
-    let sources: Vec<Elevated> = found
-        .iter()
-        .flat_map(|(_, e)| elevation::paths(e))
-        .filter(|p| elevation::elevated(std::slice::from_ref(p)))
-        .collect();
-    // The routes' measures alike, by the same rules (docs/adr/0224 §2).
+    // The routes' measures of the objects the edit names, for what it writes (docs/adr/0224 §2); nothing to carry
+    // when none has one. Zs are not carried: the geometry has them (docs/adr/9407 §3).
     let measured: Vec<Elevated> = found
         .iter()
         .flat_map(|(_, e)| elevation::measure_paths(e))
@@ -169,8 +163,9 @@ pub(super) fn check_resolved(doc: &Document, input: &EntitiesEdit) -> Result<Che
     };
     // The object keeps its own vertices, moved (a grip, Esnet, a typed
     // coordinate), or Ötele's copy has one for each of its source's: a
-    // vertex takes the elevation of the one in its place. Any other edit
-    // cuts or reshapes, and its vertices take theirs by where they lie.
+    // vertex takes the Z and the measure of the one in its place. Any other
+    // edit cuts or reshapes: its measures are carried by where its vertices
+    // lie, its Zs are the geometry's.
     let by_place = matches!(
         input.operation,
         EditOperation::Grip
@@ -182,25 +177,23 @@ pub(super) fn check_resolved(doc: &Document, input: &EntitiesEdit) -> Result<Che
     let (mut lost, mut lost_m) = (0, 0);
     // The polylines whose widths an edit could not carry, each once (Patlat's pieces are one's).
     let mut lost_w = std::collections::BTreeSet::new();
-    // Deliği doldur's area takes its hole's elevations, if it has any: its
-    // area keeps its own (docs/adr/0173 §5).
+    // Deliği doldur's area takes its hole's Zs, if it has any, from the core: its area keeps its own
+    // (docs/adr/0173 §5), and a hole without them loses none.
     let keeps = input.operation == EditOperation::HoleFill;
     // Kenar genişliği writes the widths it gives, none among them (docs/adr/0288).
     let edge_width = input.operation == EditOperation::EdgeWidth;
-    // Elevations written with the geometry are written as they are (Kot ver,
-    // Öznitelikler, a script): `entity_of` already holds them. Measures alike
-    // (docs/adr/0224 §2).
+    // Zs written with the geometry are written as they are (an operation's, Kot ver, Öznitelikler, a script):
+    // `entity_of` already holds them. A geometry without them is in plan (docs/adr/9407 decision 11): an edit that
+    // moved the object's own vertices keeps each one's Z, any other writes it without and says so. No Z is pasted
+    // on afterwards. Measures written with it are written as they are too (docs/adr/0224 §2).
     let mut separator_error = None;
     let mut elevate = |mut entity: Entity, from: &Entity, geometry: &EntityGeometry| -> Entity {
-        if !written(geometry) && !sources.is_empty() {
-            let before = elevation::paths(from);
-            let same = if by_place { before.as_slice() } else { &[] };
-            if !elevation::carry(&mut entity, &sources, same, how)
-                && elevation::elevated(&before)
-                && !keeps
-            {
-                lost += 1;
-            }
+        if !written(geometry)
+            && elevation::elevated(&elevation::paths(from))
+            && !(by_place && elevation::keep(&mut entity, from))
+            && !keeps
+        {
+            lost += 1;
         }
         if !written_m(geometry) && !measured.is_empty() {
             let before = elevation::measure_paths(from);

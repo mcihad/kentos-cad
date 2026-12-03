@@ -923,7 +923,7 @@ Aşama A'nın GM-01 ve GM-02'sinden sonra başlar (`Vec3`, `hypot3`).
   Dördüncü kısım (3 Aralık 2026): köprünün gösterdiği, çekirdeğin işlemlerindeki Z kayıpları. Beşinci kısım (3
   Aralık 2026): blok patlatma, Dönüştür, genelleştirme ve kenar eşleme. Altıncı kısım (3 Aralık 2026): sahne
   sorgusu çekirdeğin Z'sini yazar. Yedinci kısım (3 Aralık 2026): Çizginin parçası, rotalar ve Toplu alan Z'yi
-  çekirdekten alır. Kalan: `carry_elevations`'ın kalkması; süre karşılaştırması.
+  çekirdekten alır. Sekizinci kısım (3 Aralık 2026): `carry_elevations` kalktı. Kalan: süre karşılaştırması.
   - İşlemler: Uzat, Uzat-kısalt, Ötele, Birleştir, tutamaç, Esnet, yazılan koordinat.
   - Değişen yanıtlar ayrı commit'tir ve önce kırmızı sınamayla gelir:
     - Birleştir'de iki ucun farklı Z'si korunur, aralarında düşey kenar olur;
@@ -1130,6 +1130,37 @@ Aşama A'nın GM-01 ve GM-02'sinden sonra başlar (`Vec3`, `hypot3`).
       Z'si varsa geometri yazılmış sayıldığından taşıma da yapılmıyordu, parça düzlemde kalıyordu.
     - Parça artık köşelerinin Z'sini taşır: çekirdeğin halkasındaki Z (`polygon_of_area`).
     - Sınama: `xyz_writes` (uygulama, `cad.areas.edit`) eski kodda kırmızıydı; uygulamanın sınamaları (996) yeşil.
+  - **Yapılan (sekizinci kısım, taşıma kalkar):**
+    - `cad.entities.edit` Z'siz gelen geometriyi düzlemde yazar (ADR 9407 karar 11). Köşeleri taşıyan düzenleme
+      köşenin Z'sini yerinde tutar (`elevation::keep`): yol yol nesnedeki yerine göre, köşe köşe sırayla. Köşe sayısı
+      değişen yol Z'siz kalır; kaldırılan parça ya da delik Z'sini götürür. Öbür düzenleme nesneyi Z'siz yazar,
+      `elevation_lost` ile söyler.
+    - Çekirdeğin `carry_elevations`'ı ölçünün işidir: adı `carry_measures` oldu, `carryElevations` işlemi kalktı.
+      Uygulamanın `elevation::carry`'si kalktı. `carry_elevations` sayısı 0.
+    - Refüj kapat'ın halkası kenarların köşelerinin Z'sini taşır (`median_ring`, `Coords`). Z'li kenarla XY kenar
+      birlikteyse XY kenarın köşeleri eksik Z'lidir (GM-24 sorar).
+    - Yazılmış Z'ye deliklerin ve parçaların delikleri de sayılır (`written`).
+    - Sözleşmede `zs`'in açıklaması yeni kuralı söyler; komut kataloğu ve Python türleri yeniden üretildi.
+    - Z'yi taşımaya bırakan üreticiler denetlendi. Refüj kapat ve Parçaları birleştir (ayrı düzeltme) Z'yi kendisi
+      yazar. Öznitelikler'in kapatma ve genişlik düzenlemesi köşe sayısını değiştirmez, Z'yi `keep` tutar. Çizimi
+      temizle'nin çizgi birleştirmesi yalnız Z'siz ve ölçüsüz çizgileri birleştirir. Elle Z'siz kurulan öbür
+      geometriler yeni nesnedir.
+  - **Sınama (sekizinci kısım):**
+    - Ortak durumların üç yenisi eski kodda kırmızıydı, eski kodla koşulan 245 durumdan yalnız onlar. Z'si
+      yazılmayan Kır parçaları düzlemde yazılır ve uyarılır; köşe sayısı değişen, Z'si yazılmayan tutamaç da öyle.
+    - Üçüncüsü yalnız parçanın deliğine Z yazılan alandır: taşıma deliğin yazılan Z'sini eziyordu. Geometri bütün
+      nesnedir, yazıldığı gibi yazılır.
+    - Kır, Uzat, Köşe ekle, Yönü çevir ve Patlat'ın ortak durumları işlemin verdiği Z'yi yazar. Tutamaç ve Ötele'nin
+      durumları Z'siz gönderir, köşeler Z'lerini yerinde tutar.
+    - Çok parçalı alanın parçasız tutamacı (ortak durum) kalan halkanın Z'sini uyarısız korur. İlk yazımda `keep` yol
+      sayısı değişince hiçbir yola Z vermiyordu; ortak durum bunu yakaladı, eşleştirme yapıya göre oldu.
+    - Soy kaydı durumları yeniden üretildi. İkinci kısmın Kır ve Birleştir'e eklediği Z durumları o gün soy kaydına
+      üretilmemişti; şimdi girdi.
+    - Refüj kapat'ın kotlu kenarlı ortak durumu eski kodda da yeşildi (kapsama): eski taşıma da kenarların Z'sini
+      veriyordu. Çekirdekteki `median_ring` sınaması halkanın Z'sini sabitler. İkisi, taşıma kalkınca üreticinin Z
+      yazdığını korur.
+    - Yeşil: çekirdek, sahne sorgusu, uygulama, işlem araçları, etkileşim, kcad ve komutlar (3844); sözleşmeler
+      (403); masaüstü (2702); modül paketleri ve programlar (648).
 - [ ] **GM-24 — Karışık boyut.**
   - Hata: `mixed_dimensions`. Komut girdisi `work` / `drop`; `drop`'un uyarısı `elevation_lost`'tur. Çalışma kotu
     proje ayarıdır (ayar şeması).

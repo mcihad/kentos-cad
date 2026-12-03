@@ -27,8 +27,9 @@
 use std::collections::HashSet;
 
 use kentos_commands::{
-    CommandError, CommandResult, CommandWarning, EditOperation, EntitiesEdit, EntitiesEditPlan,
-    EntitiesEdited, Entity, EntityBase, EntityEdit, EntityGeometry, HatchAssoc, RingGeometry, Vec2,
+    AreaPart, CommandError, CommandResult, CommandWarning, EditOperation, EntitiesEdit,
+    EntitiesEditPlan, EntitiesEdited, Entity, EntityBase, EntityEdit, EntityGeometry, HatchAssoc,
+    RingGeometry, Vec2,
 };
 use kentos_domain::{Document, Slot, Uuid};
 use kentos_geometry_core::ops::elevation::{Carry, Elevated};
@@ -972,18 +973,24 @@ pub(crate) fn check_blocks<'a>(
     Ok(())
 }
 
-/// Whether the geometry carries its elevations (docs/adr/0142): a
-/// multi-part area's when its own or a part's list is given (docs/adr/0143).
+/// Whether the geometry carries its Zs (docs/adr/0142, 9407 decision 11): its own list, a hole's, a part's or a
+/// part's hole's (docs/adr/0143, 0174). A geometry that carries them is written as it is.
 fn written(g: &EntityGeometry) -> bool {
+    let holes = |h: &Option<Vec<RingGeometry>>| h.iter().flatten().any(|r| r.zs.is_some());
+    let parts = |p: &Option<Vec<AreaPart>>| {
+        p.iter()
+            .flatten()
+            .any(|p| p.zs.is_some() || holes(&p.holes))
+    };
     match g {
         EntityGeometry::Line { zs, .. } => zs.is_some(),
-        // A multi-part polyline's when its own or a part's list is given (docs/adr/0174).
-        EntityGeometry::Polyline { zs, parts, .. } => {
-            zs.is_some() || parts.iter().flatten().any(|p| p.zs.is_some())
-        }
-        EntityGeometry::Polygon { zs, parts, .. } => {
-            zs.is_some() || parts.iter().flatten().any(|p| p.zs.is_some())
-        }
+        EntityGeometry::Polyline { zs, parts: p, .. } => zs.is_some() || parts(p),
+        EntityGeometry::Polygon {
+            zs,
+            holes: h,
+            parts: p,
+            ..
+        } => zs.is_some() || holes(h) || parts(p),
         _ => false,
     }
 }

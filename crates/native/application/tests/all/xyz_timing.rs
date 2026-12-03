@@ -5,9 +5,9 @@
 //!   (`file.import.geojson`: read, the Zs split off as `zs`, written);
 //! - **100 000 vertices of contours:** `road.terrains.contours` on a terrain of 150 × 150 points (built, crossed,
 //!   written as 3D polylines whose vertices all hold their level);
-//! - **a large edit:** Ötele's copy of a 3D polyline of 10 000 vertices written (`cad.entities.edit`): each new
-//!   vertex is looked for on every source vertex first, then takes the Z of the vertex in its place (docs/adr/0142
-//!   §4's rules 1 and 2, `carry_elevations`: O(V·S)).
+//! - **a large edit:** Ötele's copy of a 3D polyline of 10 000 vertices written (`cad.entities.edit`) without its
+//!   Zs: each vertex takes the Z of the one in its place in the order (`elevation::keep`, docs/adr/9407 decision 11:
+//!   O(V)). Until GM-23 each was first looked for by place on every source vertex (the carry by place: O(V·S)).
 //!
 //! Each is timed as the best and median of its runs; the process's resident memory (`/proc/self/status`, Linux) is
 //! read after each, its peak reset before (`/proc/self/clear_refs`).
@@ -226,7 +226,7 @@ fn edit_large(n: u32) {
         },
         3,
     );
-    report("büyük düzenleme (Ötele, kot taşıma)", t, n as usize);
+    report("büyük düzenleme (Ötele, yerinde kot)", t, n as usize);
 }
 
 #[test]

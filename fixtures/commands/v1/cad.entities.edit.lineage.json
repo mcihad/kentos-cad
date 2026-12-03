@@ -2462,7 +2462,290 @@
    ]
   },
   {
-   "name": "Soy kaydı: Kot, Kır: iki parçanın yeni uçları kotu kenar boyunca doğrusal alır (10–20 m kenarın 8. metresi 14, 12. metresi 16); tek adımda geri alınır",
+   "name": "Soy kaydı: Kot, Kır: iki parçanın yeni uçları işlemin verdiği kotla yazılır (10–20 m kenarın 8. metresi 14, 12. metresi 16); tek adımda geri alınır",
+   "setup": {
+    "format": "kentos.document",
+    "version": 1,
+    "name": "Ürün komutu",
+    "settings": {
+     "srid": 5256,
+     "lengthDecimals": 3,
+     "areaDecimals": 2,
+     "areaUnit": "m2",
+     "angleUnit": "grad",
+     "plotScale": 1000,
+     "workspace": "gis",
+     "drawingFont": "barlow"
+    },
+    "origin": {
+     "x": 487000,
+     "y": 4420000
+    },
+    "layers": [
+     {
+      "id": "yapi",
+      "name": "Yapı",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     },
+     {
+      "id": "kilitli",
+      "name": "Kilitli katman",
+      "type": "layer",
+      "visible": true,
+      "locked": true,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     },
+     {
+      "id": "gizli",
+      "name": "Gizli katman",
+      "type": "layer",
+      "visible": false,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     },
+     {
+      "id": "arsiv",
+      "name": "Arşiv",
+      "type": "group",
+      "visible": true,
+      "locked": true,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": [
+       {
+        "id": "eski",
+        "name": "Eski",
+        "type": "layer",
+        "visible": true,
+        "locked": false,
+        "expanded": true,
+        "style": {
+         "color": "ink",
+         "lineType": "continuous",
+         "lineWeight": 0.25
+        },
+        "children": []
+       }
+      ]
+     }
+    ],
+    "activeLayer": "yapi",
+    "entities": [
+     {
+      "kind": "line",
+      "id": 1,
+      "layerId": "yapi",
+      "attrs": {},
+      "a": {
+       "x": 487000,
+       "y": 4420050
+      },
+      "b": {
+       "x": 487020,
+       "y": 4420050
+      },
+      "za": 10,
+      "zb": 20
+     },
+     {
+      "kind": "polyline",
+      "id": 2,
+      "layerId": "yapi",
+      "attrs": {},
+      "pts": [
+       {
+        "x": 487000,
+        "y": 4420060
+       },
+       {
+        "x": 487010,
+        "y": 4420060
+       },
+       {
+        "x": 487010,
+        "y": 4420070
+       }
+      ],
+      "zs": [
+       1,
+       2,
+       null
+      ]
+     }
+    ],
+    "styles": {
+     "items": [],
+     "categories": []
+    }
+   },
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "operation": "break",
+      "changes": [
+       {
+        "kind": "replace",
+        "uid": "$uidOf:1",
+        "geometry": {
+         "kind": "line",
+         "a": {
+          "x": 487000,
+          "y": 4420050
+         },
+         "b": {
+          "x": 487008,
+          "y": 4420050
+         },
+         "zs": [
+          10,
+          14
+         ]
+        }
+       },
+       {
+        "kind": "add",
+        "from": "$uidOf:1",
+        "geometry": {
+         "kind": "line",
+         "a": {
+          "x": 487012,
+          "y": 4420050
+         },
+         "b": {
+          "x": 487020,
+          "y": 4420050
+         },
+         "zs": [
+          16,
+          20
+         ]
+        }
+       }
+      ]
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "changed": [
+        "$uidOf:1"
+       ],
+       "created": [
+        "$uidOf:3"
+       ],
+       "removed": [],
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "ids": [
+       1,
+       2,
+       3
+      ],
+      "entities": {
+       "1": {
+        "kind": "line",
+        "a": {
+         "x": 487000,
+         "y": 4420050
+        },
+        "b": {
+         "x": 487008,
+         "y": 4420050
+        },
+        "id": 1,
+        "layerId": "yapi",
+        "attrs": {},
+        "za": 10,
+        "zb": 14
+       },
+       "3": {
+        "kind": "line",
+        "a": {
+         "x": 487012,
+         "y": 4420050
+        },
+        "b": {
+         "x": 487020,
+         "y": 4420050
+        },
+        "id": 3,
+        "layerId": "yapi",
+        "attrs": {},
+        "za": 16,
+        "zb": 20
+       }
+      },
+      "canUndo": true,
+      "revision": "changed",
+      "settings": {
+       "lineage": null
+      }
+     }
+    },
+    {
+     "op": "undo",
+     "returns": "Kır",
+     "expect": {
+      "ids": [
+       1,
+       2
+      ],
+      "entities": {
+       "1": {
+        "kind": "line",
+        "id": 1,
+        "layerId": "yapi",
+        "attrs": {},
+        "a": {
+         "x": 487000,
+         "y": 4420050
+        },
+        "b": {
+         "x": 487020,
+         "y": 4420050
+        },
+        "za": 10,
+        "zb": 20
+       }
+      },
+      "canUndo": false,
+      "settings": {
+       "lineage": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Soy kaydı: Kot, Kır: kotu yazılmayan parçalar düzlemde yazılır ve uyarılır; sonradan kot verilmez",
    "setup": {
     "format": "kentos.document",
     "version": 1,
@@ -2653,7 +2936,13 @@
        "removed": [],
        "revision": "$current"
       },
-      "warnings": []
+      "warnings": [
+       {
+        "code": "elevation_lost",
+        "message": "2 nesnenin kotu bu işlemde korunmadı.",
+        "path": "changes"
+       }
+      ]
      },
      "expect": {
       "ids": [
@@ -2674,9 +2963,7 @@
         },
         "id": 1,
         "layerId": "yapi",
-        "attrs": {},
-        "za": 10,
-        "zb": 14
+        "attrs": {}
        },
        "3": {
         "kind": "line",
@@ -2690,45 +2977,10 @@
         },
         "id": 3,
         "layerId": "yapi",
-        "attrs": {},
-        "za": 16,
-        "zb": 20
+        "attrs": {}
        }
       },
-      "canUndo": true,
       "revision": "changed",
-      "settings": {
-       "lineage": null
-      }
-     }
-    },
-    {
-     "op": "undo",
-     "returns": "Kır",
-     "expect": {
-      "ids": [
-       1,
-       2
-      ],
-      "entities": {
-       "1": {
-        "kind": "line",
-        "id": 1,
-        "layerId": "yapi",
-        "attrs": {},
-        "a": {
-         "x": 487000,
-         "y": 4420050
-        },
-        "b": {
-         "x": 487020,
-         "y": 4420050
-        },
-        "za": 10,
-        "zb": 20
-       }
-      },
-      "canUndo": false,
       "settings": {
        "lineage": null
       }

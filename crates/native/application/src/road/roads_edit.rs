@@ -12,6 +12,8 @@ use kentos_commands::{
     Vec2 as Wire,
 };
 use kentos_domain::{Document, Uuid};
+use kentos_geometry_core::coords::Coords;
+use kentos_geometry_core::entity::Shape;
 use kentos_geometry_core::geom::arrangement::Area;
 use kentos_geometry_core::geom::parallel::clean_axis;
 use kentos_geometry_core::ops::areas::areas_of_entity;
@@ -268,21 +270,18 @@ fn junctions_of(doc: &Document, ids: &[String], block: f64, kerb: f64) -> Result
     })
 }
 
-/// A kerb's path: a line's or a one-part polyline's points and bends.
-fn kerb_of(e: &Entity, path: &str) -> Result<(Vec<Vec2>, Option<Vec<f64>>), Stop> {
-    match e {
-        Entity::Line(l) => Ok((vec![Vec2::new(l.a.x, l.a.y), Vec2::new(l.b.x, l.b.y)], None)),
-        Entity::Polyline(p) if p.parts.as_ref().is_some_and(|parts| !parts.is_empty()) => {
+/// A kerb's path: a line's or a one-part polyline's vertices with their Zs, and its bends.
+fn kerb_of(e: &Entity, path: &str) -> Result<(Coords, Option<Vec<f64>>), Stop> {
+    match (e, shape(e)) {
+        (Entity::Line(_), Shape::Line { a, b, za, zb }) => Ok((Coords::ends(a, b, za, zb), None)),
+        (Entity::Polyline(p), _) if p.parts.as_ref().is_some_and(|parts| !parts.is_empty()) => {
             Err(refuse(
                 codes::MULTI_PART,
                 "Çok parçalı çizgi refüjün kenarı olamaz; parçalarına ayırın.",
                 path,
             ))
         }
-        Entity::Polyline(p) => Ok((
-            p.pts.iter().map(|q| Vec2::new(q.x, q.y)).collect(),
-            p.bulges.clone(),
-        )),
+        (Entity::Polyline(_), Shape::Polyline { pts, bulges, .. }) => Ok((pts, bulges)),
         _ => Err(refuse(
             codes::NOT_A_PATH,
             "Refüjün kenarı çizgi ya da çoklu çizgi olmalı.",
@@ -303,25 +302,28 @@ fn median_of(doc: &Document, first: &str, second: &str, round: bool) -> Result<P
             "work.second",
         ));
     }
-    let ring = median_ring(&pa, ba.as_deref(), &pb, bb.as_deref(), round).ok_or_else(|| {
+    // The ring's vertices are the kerbs', each with its Z (docs/adr/9407 §3).
+    let closed = || {
         refuse(
             codes::DEGENERATE_SHAPE,
             "Bu iki çizgi refüj olarak kapatılamaz.",
             "work",
         )
-    })?;
+    };
+    let ring = median_ring(&pa, ba.as_deref(), &pb, bb.as_deref(), round).ok_or_else(closed)?;
+    let geometry = edit_geometry(Shape::Polygon {
+        pts: ring.pts,
+        bulges: ring.bulges,
+        holes: None,
+        parts: None,
+    })
+    .ok_or_else(closed)?;
     Ok(Prepared::Edit {
         operation: EditOperation::MedianClose,
         changes: vec![
             EntityEdit::Replace {
                 uid: first.to_owned(),
-                geometry: EntityGeometry::Polygon {
-                    pts: ring.pts.iter().map(|p| Wire { x: p.x, y: p.y }).collect(),
-                    bulges: ring.bulges,
-                    holes: None,
-                    zs: None,
-                    parts: None,
-                },
+                geometry,
                 keep_data: Some(true),
             },
             EntityEdit::Remove {

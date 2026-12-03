@@ -45,7 +45,8 @@ iki olay tablosu çakıştırılmalıdır.
 
 ### 2. Düzenlemelerde ve dönüşümlerde M
 
-- Düzenlemeler M'yi kotun kurallarıyla taşır: çekirdeğin `ops::elevation::carry_elevations`'ı `zs`'in yerinde `ms` ile çalışır. Kır'da
+- Düzenlemeler M'yi kotun kurallarıyla taşır: çekirdeğin `ops::elevation::carry_elevations`'ı `zs`'in yerinde `ms` ile çalışır
+  (3 Aralık 2026'dan beri adı `carry_measures`; Z artık taşınmaz, ADR 9407 karar 11). Kır'da
   yeni uçlar kenar boyunca doğrusal, Uzat'ta uzayan uç kenarın artışını sürdürür, Köşe ekle'de yeni köşe kenarının iki ucu arasında,
   tutamaçla taşınan köşe kendi ölçüsünü korur, Yönü çevir'de ölçüler köşeleriyle döner (rota azalan olur).
 - Ölçünün taşınamadığı sonuç (alana çevirme, ölçüsü olmayan türe dönüşme) yazılır ve uyarılır: `measure_lost`. Köşe sayısı kadar

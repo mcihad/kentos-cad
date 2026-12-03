@@ -135005,8 +135005,8 @@ class LineEntityGeometry(EntityGeometry):
         b: Unit: length.
         ms: The ends' measures (M) as written (docs/adr/0224 §2), as `zs`;
             absent: each takes one from the objects the edit names. Unit: measure.
-        zs: The vertices' elevations as written (docs/adr/0142): its two ends, `null` for one without; all `null`: none. Absent:
-            each vertex takes one from the objects the edit names. Unit: elevation.
+        zs: The ends' elevations (Z) as written (docs/adr/0142): `null` for one without; all `null`: none. Absent: the
+            line is in plan, but an edit that moves an object's own ends keeps each one's (docs/adr/9407 decision 11). Unit: elevation.
     """
     TAG_VALUE: ClassVar[str] = "line"
     a: Vec2
@@ -135055,10 +135055,10 @@ class PolylineEntityGeometry(EntityGeometry):
             end for each vertex's edge, in the drawing's length (the last
             `[0, 0]` on an open line); all 0: none. Absent: each edge takes
             its widths from the objects the edit names, where it runs along
-            one of their edges, as elevations do. One part only. Unit: length.
-        zs: The vertices' elevations as written (docs/adr/0142): as many as
-            the vertices, `null` for one without; all `null`: none. Absent:
-            each vertex takes one from the objects the edit names. Unit: elevation.
+            one of their edges, as measures do. One part only. Unit: length.
+        zs: The vertices' elevations (Z) as written (docs/adr/0142): as many as the vertices, `null` for one without;
+            all `null`: none; a part's come with it (`AreaPart.zs`). Absent everywhere: the path is in plan, but an edit
+            that moves an object's own vertices keeps each one's (docs/adr/9407 decision 11). Unit: elevation.
     """
     TAG_VALUE: ClassVar[str] = "polyline"
     pts: list[Vec2]
@@ -135109,9 +135109,10 @@ class PolygonEntityGeometry(EntityGeometry):
             holes and elevations (docs/adr/0143). The geometry is the whole
             area: absent, it has one part, so an edit of a multi-part area
             writes every part.
-        zs: The vertices' elevations as written (docs/adr/0142): as many as
-            the vertices, `null` for one without; all `null`: none. The holes' come with them (`RingGeometry.zs`). Absent:
-            each vertex takes one from the objects the edit names. Unit: elevation.
+        zs: The vertices' elevations (Z) as written (docs/adr/0142): as many as the vertices, `null` for one without;
+            all `null`: none. The holes' and parts' come with them (`RingGeometry.zs`, `AreaPart.zs`). Absent
+            everywhere: the area is in plan, but an edit that moves an object's own vertices keeps each one's
+            (docs/adr/9407 decision 11). Unit: elevation.
     """
     TAG_VALUE: ClassVar[str] = "polygon"
     pts: list[Vec2]

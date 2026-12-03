@@ -366,7 +366,7 @@ fn the_readers_errors_name_their_places() {
 }
 
 #[test]
-fn the_typed_columns_carry_elevations_a_missing_one_as_nan() {
+fn the_typed_columns_hold_the_zs_a_missing_one_as_nan() {
     let doc = content("elevations.json");
     let (head, cols) = kentos_kcad::split(doc.clone()).expect("splits");
     // The fixture has two vertices without an elevation: one in a polyline, one in a hole.

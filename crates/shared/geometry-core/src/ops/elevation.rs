@@ -1,21 +1,22 @@
-//! Elevations carried to an edit's new vertices (docs/adr/0142). An edit's
-//! geometry comes from the core without elevations; each vertex of the
-//! result takes one from the objects the edit started from, by the first of
-//! these rules that reaches it:
+//! A route's measures (M) carried to an edit's new vertices (docs/adr/0224 §2), and a path's length in space. The
+//! measures are not Zs: the operations give the Zs of the vertices they keep and make themselves (docs/adr/9407 §3),
+//! and nothing carries a Z by place. An edit's geometry comes without measures; each vertex of the result takes one
+//! from the objects the edit started from, by the first of these rules that reaches it (docs/adr/0142 §4, kept for
+//! the measures, docs/adr/9407 decision 2):
 //!
-//! 1. on a source vertex (within [`ON`]): that vertex's elevation;
+//! 1. on a source vertex (within [`ON`]): that vertex's measure;
 //! 2. `same`, given for an edit that moves an object's own vertices (a grip,
 //!    Esnet, a typed coordinate) and for Ötele's copy, with as many vertices:
-//!    the elevation of the vertex in the same place of its order;
+//!    the measure of the vertex in the same place of its order;
 //! 3. on a source edge: the edge's, linearly along it (a cut, a new corner,
 //!    a fillet's or a chamfer's end), by length on a straight edge and by
 //!    angle on an arc;
 //! 4. an open result's end on the straight extension of a source's end edge:
 //!    that edge's grade carried on (Uzat, Uzat-kısalt);
-//! 5. for Ötele, the elevation at the closest point of the sources.
+//! 5. for Ötele, the measure at the closest point of the sources.
 //!
 //! A vertex no rule reaches has none (`None`, not 0), and so has one whose
-//! edge has an end without an elevation.
+//! edge has an end without a measure.
 
 use crate::api::Op;
 use crate::geom::bulge::bulge_arc;
@@ -27,8 +28,8 @@ use kentos_num::hypot;
 /// How near a vertex must be to lie on a source vertex or edge (m).
 pub const ON: f64 = kentos_num::tol::TOUCH.metres();
 
-/// A path of an object before the edit, with its elevations: a line (two
-/// vertices), a polyline, a polygon's outer ring or one of its holes.
+/// A path of an object before the edit, with a value for each vertex (its measure, or its Z where a path's Zs are
+/// read): a line (two vertices), a polyline, a polygon's outer ring or one of its holes.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Elevated {
     pub pts: Vec<Vec2>,
@@ -51,10 +52,10 @@ pub enum Carry {
     Offset,
 }
 
-/// An edge of a source with its ends' elevations.
+/// An edge of a source with its ends' measures.
 type Rise = (Edge, Option<f64>, Option<f64>);
 
-/// A source's edges, each with its ends' elevations.
+/// A source's edges, each with its ends' measures.
 fn edges(s: &Elevated) -> Vec<Rise> {
     let n = s.pts.len();
     let count = if s.closed { n } else { n.saturating_sub(1) };
@@ -116,10 +117,10 @@ fn extended(p: Vec2, s: &Elevated) -> Option<f64> {
     None
 }
 
-/// Elevations for the vertices `pts` of an edit's result (`closed`: a ring),
+/// Measures for the vertices `pts` of an edit's result (`closed`: a ring),
 /// carried from `sources` by the module's rules; `same` is the object itself
 /// before the edit, when the result replaces it.
-pub fn carry_elevations(
+pub fn carry_measures(
     pts: &[Vec2],
     closed: bool,
     same: Option<&Elevated>,
@@ -185,7 +186,7 @@ pub fn carry_elevations(
 
 /// A path's length in space (docs/adr/0142): each edge's plan length (an
 /// arc's along its curve) with the rise between its ends, `√(plan² + rise²)`;
-/// `None` unless every vertex has an elevation. The plan length stays the
+/// `None` unless every vertex has a Z. The plan length stays the
 /// measure of record (areas, perimeters, dimensions); this one is shown beside it.
 pub fn length_3d(
     pts: &[Vec2],
@@ -215,30 +216,12 @@ pub fn length_3d(
     Some(sum)
 }
 
-pub(crate) static OPS: &[Op] = &[
-    op!(
-        "carryElevations",
-        |pts: Vec<Vec2>,
-         closed: bool,
-         same: Option<Elevated>,
-         sources: Vec<Elevated>,
-         offset: bool| {
-            carry_elevations(
-                &pts,
-                closed,
-                same.as_ref(),
-                &sources,
-                if offset { Carry::Offset } else { Carry::Along },
-            )
-        }
-    ),
-    op!("length3d", |pts: Vec<Vec2>,
-                     bulges: Option<Vec<f64>>,
-                     closed: bool,
-                     zs: Vec<Option<f64>>| {
+pub(crate) static OPS: &[Op] = &[op!(
+    "length3d",
+    |pts: Vec<Vec2>, bulges: Option<Vec<f64>>, closed: bool, zs: Vec<Option<f64>>| {
         length_3d(&pts, bulges.as_deref(), closed, &zs)
-    }),
-];
+    }
+)];
 
 #[cfg(test)]
 mod tests {
@@ -258,10 +241,10 @@ mod tests {
     }
 
     #[test]
-    fn a_cut_on_an_edge_takes_its_elevation_linearly() {
+    fn a_cut_on_an_edge_takes_its_measure_linearly() {
         // (0,0,10)–(10,0,20): the middle is 15, a quarter 12.5, the ends their own.
         let s = [line(v(0.0, 0.0), v(10.0, 0.0), Some(10.0), Some(20.0))];
-        let got = carry_elevations(
+        let got = carry_measures(
             &[v(0.0, 0.0), v(5.0, 0.0), v(2.5, 0.0), v(10.0, 0.0)],
             false,
             None,
@@ -271,24 +254,24 @@ mod tests {
         assert_eq!(got, [Some(10.0), Some(15.0), Some(12.5), Some(20.0)]);
         // Off the line: none, unless it is Ötele's copy.
         assert_eq!(
-            carry_elevations(&[v(5.0, 1.0)], false, None, &s, Carry::Along),
+            carry_measures(&[v(5.0, 1.0)], false, None, &s, Carry::Along),
             [None]
         );
         assert_eq!(
-            carry_elevations(&[v(5.0, 1.0)], false, None, &s, Carry::Offset),
+            carry_measures(&[v(5.0, 1.0)], false, None, &s, Carry::Offset),
             [Some(15.0)]
         );
     }
 
     #[test]
-    fn an_edge_with_an_end_without_elevation_gives_none() {
+    fn an_edge_with_an_end_without_a_measure_gives_none() {
         let s = [line(v(0.0, 0.0), v(10.0, 0.0), Some(10.0), None)];
-        let got = carry_elevations(&[v(0.0, 0.0), v(5.0, 0.0)], false, None, &s, Carry::Along);
+        let got = carry_measures(&[v(0.0, 0.0), v(5.0, 0.0)], false, None, &s, Carry::Along);
         assert_eq!(got, [Some(10.0), None]);
     }
 
     #[test]
-    fn an_arc_edge_shares_its_elevation_by_angle() {
+    fn an_arc_edge_shares_its_measure_by_angle() {
         // A half circle from (0,0) to (10,0) (bulge 1): its middle is at a
         // quarter of a turn, half of its sweep.
         let s = [Elevated {
@@ -303,7 +286,7 @@ mod tests {
             arc.c.x + kentos_num::cos(mid) * arc.r,
             arc.c.y + kentos_num::sin(mid) * arc.r,
         );
-        let got = carry_elevations(&[m], false, None, &s, Carry::Along);
+        let got = carry_measures(&[m], false, None, &s, Carry::Along);
         let z = got[0].unwrap();
         assert!((z - 5.0).abs() < 1e-9, "{z}");
     }
@@ -313,12 +296,12 @@ mod tests {
         // Grade 1 in 10 from (0,0,0) to (10,0,1): extended to x = 15 it is 1.5,
         // and before its start, at x = −5, −0.5.
         let s = [line(v(0.0, 0.0), v(10.0, 0.0), Some(0.0), Some(1.0))];
-        let got = carry_elevations(&[v(0.0, 0.0), v(15.0, 0.0)], false, None, &s, Carry::Along);
+        let got = carry_measures(&[v(0.0, 0.0), v(15.0, 0.0)], false, None, &s, Carry::Along);
         assert_eq!(got, [Some(0.0), Some(1.5)]);
-        let got = carry_elevations(&[v(-5.0, 0.0), v(10.0, 0.0)], false, None, &s, Carry::Along);
+        let got = carry_measures(&[v(-5.0, 0.0), v(10.0, 0.0)], false, None, &s, Carry::Along);
         assert_eq!(got, [Some(-0.5), Some(1.0)]);
         // Only an end: a middle vertex out on the extension is not reached.
-        let got = carry_elevations(
+        let got = carry_measures(
             &[v(0.0, 0.0), v(15.0, 0.0), v(15.0, 5.0)],
             false,
             None,
@@ -338,7 +321,7 @@ mod tests {
             zs: vec![Some(1.0), Some(2.0), Some(3.0)],
         };
         let after = [v(0.0, 0.0), v(5.0, 7.0), v(10.0, 0.0)];
-        let got = carry_elevations(
+        let got = carry_measures(
             &after,
             false,
             Some(&before),
@@ -348,7 +331,7 @@ mod tests {
         assert_eq!(got, [Some(1.0), Some(2.0), Some(3.0)]);
         // Reversed, the vertices find their own by place in the plane, not by order.
         let reversed = [v(10.0, 0.0), v(5.0, 0.0), v(0.0, 0.0)];
-        let got = carry_elevations(
+        let got = carry_measures(
             &reversed,
             false,
             Some(&before),
@@ -369,7 +352,7 @@ mod tests {
             length_3d(&pts, None, true, &zs),
             Some(60.0 + hypot(40.0, 40.0))
         );
-        // A vertex without an elevation: no length in space.
+        // A vertex without a Z: no length in space.
         assert_eq!(
             length_3d(&pts, None, false, &[Some(0.0), None, Some(1.0)]),
             None
@@ -397,7 +380,7 @@ mod tests {
             closed: true,
             zs: vec![Some(0.0), Some(10.0), Some(20.0), Some(30.0)],
         }];
-        let got = carry_elevations(&[v(0.0, 5.0)], true, None, &s, Carry::Along);
+        let got = carry_measures(&[v(0.0, 5.0)], true, None, &s, Carry::Along);
         assert_eq!(got, [Some(15.0)]);
     }
 }

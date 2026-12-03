@@ -1155,6 +1155,1151 @@
    ]
   },
   {
+   "name": "Soy kaydı: Kot: tek kotta buluşan uçlar tek köşe olur, her köşe kendi kotunu korur",
+   "setup": {
+    "format": "kentos.document",
+    "version": 1,
+    "name": "Biçim komutları",
+    "settings": {
+     "srid": 5256,
+     "lengthDecimals": 3,
+     "areaDecimals": 2,
+     "areaUnit": "m2",
+     "angleUnit": "grad",
+     "plotScale": 500
+    },
+    "origin": {
+     "x": 487000,
+     "y": 4420000
+    },
+    "layers": [
+     {
+      "id": "yapi",
+      "name": "Yapı",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     },
+     {
+      "id": "nokta",
+      "name": "Nokta",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     },
+     {
+      "id": "kilitli",
+      "name": "Kilitli",
+      "type": "layer",
+      "visible": true,
+      "locked": true,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     },
+     {
+      "id": "gizli",
+      "name": "Gizli",
+      "type": "layer",
+      "visible": false,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     },
+     {
+      "id": "grup",
+      "name": "Grup",
+      "type": "group",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": [
+       {
+        "id": "alt",
+        "name": "Alt",
+        "type": "layer",
+        "visible": true,
+        "locked": false,
+        "expanded": true,
+        "style": {
+         "color": "ink",
+         "lineType": "continuous",
+         "lineWeight": 0.25
+        },
+        "children": []
+       }
+      ]
+     }
+    ],
+    "activeLayer": "yapi",
+    "entities": [
+     {
+      "kind": "line",
+      "id": 1,
+      "layerId": "yapi",
+      "attrs": {},
+      "a": {
+       "x": 487000,
+       "y": 4420000
+      },
+      "b": {
+       "x": 487010,
+       "y": 4420000
+      },
+      "za": 10,
+      "zb": 20
+     },
+     {
+      "kind": "line",
+      "id": 2,
+      "layerId": "yapi",
+      "attrs": {},
+      "a": {
+       "x": 487010,
+       "y": 4420000
+      },
+      "b": {
+       "x": 487010,
+       "y": 4420010
+      },
+      "za": 20,
+      "zb": 30
+     }
+    ],
+    "styles": {
+     "items": [],
+     "categories": []
+    }
+   },
+   "steps": [
+    {
+     "op": "captureUid",
+     "id": 2,
+     "as": "u2"
+    },
+    {
+     "op": "execute",
+     "input": {
+      "uids": [
+       "$uidOf:1",
+       "$uidOf:2"
+      ]
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "changed": [
+        "$uidOf:1"
+       ],
+       "created": [],
+       "removed": [
+        "$uid:u2"
+       ],
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "ids": [
+       1
+      ],
+      "entities": {
+       "1": {
+        "kind": "polyline",
+        "id": 1,
+        "layerId": "yapi",
+        "attrs": {},
+        "pts": [
+         {
+          "x": 487000,
+          "y": 4420000
+         },
+         {
+          "x": 487010,
+          "y": 4420000
+         },
+         {
+          "x": 487010,
+          "y": 4420010
+         }
+        ],
+        "zs": [
+         10,
+         20,
+         30
+        ]
+       }
+      },
+      "revision": "changed",
+      "canUndo": true,
+      "canRedo": false,
+      "dirty": true,
+      "settings": {
+       "lineage": [
+        {
+         "child": "$uidOf:1",
+         "parents": [
+          "$uid:u2"
+         ],
+         "operation": "merge",
+         "step": "Birleştir"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Soy kaydı: Kot: iki kotta buluşan uçların ikisi de kalır, aralarında düşey bir kenar olur",
+   "setup": {
+    "format": "kentos.document",
+    "version": 1,
+    "name": "Biçim komutları",
+    "settings": {
+     "srid": 5256,
+     "lengthDecimals": 3,
+     "areaDecimals": 2,
+     "areaUnit": "m2",
+     "angleUnit": "grad",
+     "plotScale": 500
+    },
+    "origin": {
+     "x": 487000,
+     "y": 4420000
+    },
+    "layers": [
+     {
+      "id": "yapi",
+      "name": "Yapı",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     },
+     {
+      "id": "nokta",
+      "name": "Nokta",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     },
+     {
+      "id": "kilitli",
+      "name": "Kilitli",
+      "type": "layer",
+      "visible": true,
+      "locked": true,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     },
+     {
+      "id": "gizli",
+      "name": "Gizli",
+      "type": "layer",
+      "visible": false,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     },
+     {
+      "id": "grup",
+      "name": "Grup",
+      "type": "group",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": [
+       {
+        "id": "alt",
+        "name": "Alt",
+        "type": "layer",
+        "visible": true,
+        "locked": false,
+        "expanded": true,
+        "style": {
+         "color": "ink",
+         "lineType": "continuous",
+         "lineWeight": 0.25
+        },
+        "children": []
+       }
+      ]
+     }
+    ],
+    "activeLayer": "yapi",
+    "entities": [
+     {
+      "kind": "line",
+      "id": 1,
+      "layerId": "yapi",
+      "attrs": {},
+      "a": {
+       "x": 487000,
+       "y": 4420000
+      },
+      "b": {
+       "x": 487010,
+       "y": 4420000
+      },
+      "za": 10,
+      "zb": 20
+     },
+     {
+      "kind": "line",
+      "id": 2,
+      "layerId": "yapi",
+      "attrs": {},
+      "a": {
+       "x": 487010,
+       "y": 4420000
+      },
+      "b": {
+       "x": 487010,
+       "y": 4420010
+      },
+      "za": 25,
+      "zb": 30
+     }
+    ],
+    "styles": {
+     "items": [],
+     "categories": []
+    }
+   },
+   "steps": [
+    {
+     "op": "captureUid",
+     "id": 2,
+     "as": "u2"
+    },
+    {
+     "op": "execute",
+     "input": {
+      "uids": [
+       "$uidOf:1",
+       "$uidOf:2"
+      ]
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "changed": [
+        "$uidOf:1"
+       ],
+       "created": [],
+       "removed": [
+        "$uid:u2"
+       ],
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "ids": [
+       1
+      ],
+      "entities": {
+       "1": {
+        "kind": "polyline",
+        "id": 1,
+        "layerId": "yapi",
+        "attrs": {},
+        "pts": [
+         {
+          "x": 487000,
+          "y": 4420000
+         },
+         {
+          "x": 487010,
+          "y": 4420000
+         },
+         {
+          "x": 487010,
+          "y": 4420000
+         },
+         {
+          "x": 487010,
+          "y": 4420010
+         }
+        ],
+        "zs": [
+         10,
+         20,
+         25,
+         30
+        ]
+       }
+      },
+      "revision": "changed",
+      "canUndo": true,
+      "canRedo": false,
+      "dirty": true,
+      "settings": {
+       "lineage": [
+        {
+         "child": "$uidOf:1",
+         "parents": [
+          "$uid:u2"
+         ],
+         "operation": "merge",
+         "step": "Birleştir"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Soy kaydı: Kot: uzayda düz giden çizgiler tek çizgi olur",
+   "setup": {
+    "format": "kentos.document",
+    "version": 1,
+    "name": "Biçim komutları",
+    "settings": {
+     "srid": 5256,
+     "lengthDecimals": 3,
+     "areaDecimals": 2,
+     "areaUnit": "m2",
+     "angleUnit": "grad",
+     "plotScale": 500
+    },
+    "origin": {
+     "x": 487000,
+     "y": 4420000
+    },
+    "layers": [
+     {
+      "id": "yapi",
+      "name": "Yapı",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     },
+     {
+      "id": "nokta",
+      "name": "Nokta",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     },
+     {
+      "id": "kilitli",
+      "name": "Kilitli",
+      "type": "layer",
+      "visible": true,
+      "locked": true,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     },
+     {
+      "id": "gizli",
+      "name": "Gizli",
+      "type": "layer",
+      "visible": false,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     },
+     {
+      "id": "grup",
+      "name": "Grup",
+      "type": "group",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": [
+       {
+        "id": "alt",
+        "name": "Alt",
+        "type": "layer",
+        "visible": true,
+        "locked": false,
+        "expanded": true,
+        "style": {
+         "color": "ink",
+         "lineType": "continuous",
+         "lineWeight": 0.25
+        },
+        "children": []
+       }
+      ]
+     }
+    ],
+    "activeLayer": "yapi",
+    "entities": [
+     {
+      "kind": "line",
+      "id": 1,
+      "layerId": "yapi",
+      "attrs": {},
+      "a": {
+       "x": 487000,
+       "y": 4420000
+      },
+      "b": {
+       "x": 487010,
+       "y": 4420000
+      },
+      "za": 0,
+      "zb": 5
+     },
+     {
+      "kind": "line",
+      "id": 2,
+      "layerId": "yapi",
+      "attrs": {},
+      "a": {
+       "x": 487010,
+       "y": 4420000
+      },
+      "b": {
+       "x": 487020,
+       "y": 4420000
+      },
+      "za": 5,
+      "zb": 10
+     }
+    ],
+    "styles": {
+     "items": [],
+     "categories": []
+    }
+   },
+   "steps": [
+    {
+     "op": "captureUid",
+     "id": 2,
+     "as": "u2"
+    },
+    {
+     "op": "execute",
+     "input": {
+      "uids": [
+       "$uidOf:1",
+       "$uidOf:2"
+      ]
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "changed": [
+        "$uidOf:1"
+       ],
+       "created": [],
+       "removed": [
+        "$uid:u2"
+       ],
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "ids": [
+       1
+      ],
+      "entities": {
+       "1": {
+        "kind": "line",
+        "id": 1,
+        "layerId": "yapi",
+        "attrs": {},
+        "a": {
+         "x": 487000,
+         "y": 4420000
+        },
+        "b": {
+         "x": 487020,
+         "y": 4420000
+        },
+        "za": 0,
+        "zb": 10
+       }
+      },
+      "revision": "changed",
+      "canUndo": true,
+      "canRedo": false,
+      "dirty": true,
+      "settings": {
+       "lineage": [
+        {
+         "child": "$uidOf:1",
+         "parents": [
+          "$uid:u2"
+         ],
+         "operation": "merge",
+         "step": "Birleştir"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Soy kaydı: Kot: düzlemde düz ama kotta kırılan çizgiler çoklu çizgi kalır, ortadaki kot korunur",
+   "setup": {
+    "format": "kentos.document",
+    "version": 1,
+    "name": "Biçim komutları",
+    "settings": {
+     "srid": 5256,
+     "lengthDecimals": 3,
+     "areaDecimals": 2,
+     "areaUnit": "m2",
+     "angleUnit": "grad",
+     "plotScale": 500
+    },
+    "origin": {
+     "x": 487000,
+     "y": 4420000
+    },
+    "layers": [
+     {
+      "id": "yapi",
+      "name": "Yapı",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     },
+     {
+      "id": "nokta",
+      "name": "Nokta",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     },
+     {
+      "id": "kilitli",
+      "name": "Kilitli",
+      "type": "layer",
+      "visible": true,
+      "locked": true,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     },
+     {
+      "id": "gizli",
+      "name": "Gizli",
+      "type": "layer",
+      "visible": false,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     },
+     {
+      "id": "grup",
+      "name": "Grup",
+      "type": "group",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": [
+       {
+        "id": "alt",
+        "name": "Alt",
+        "type": "layer",
+        "visible": true,
+        "locked": false,
+        "expanded": true,
+        "style": {
+         "color": "ink",
+         "lineType": "continuous",
+         "lineWeight": 0.25
+        },
+        "children": []
+       }
+      ]
+     }
+    ],
+    "activeLayer": "yapi",
+    "entities": [
+     {
+      "kind": "line",
+      "id": 1,
+      "layerId": "yapi",
+      "attrs": {},
+      "a": {
+       "x": 487000,
+       "y": 4420000
+      },
+      "b": {
+       "x": 487010,
+       "y": 4420000
+      },
+      "za": 0,
+      "zb": 5
+     },
+     {
+      "kind": "line",
+      "id": 2,
+      "layerId": "yapi",
+      "attrs": {},
+      "a": {
+       "x": 487010,
+       "y": 4420000
+      },
+      "b": {
+       "x": 487020,
+       "y": 4420000
+      },
+      "za": 5,
+      "zb": 20
+     }
+    ],
+    "styles": {
+     "items": [],
+     "categories": []
+    }
+   },
+   "steps": [
+    {
+     "op": "captureUid",
+     "id": 2,
+     "as": "u2"
+    },
+    {
+     "op": "execute",
+     "input": {
+      "uids": [
+       "$uidOf:1",
+       "$uidOf:2"
+      ]
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "changed": [
+        "$uidOf:1"
+       ],
+       "created": [],
+       "removed": [
+        "$uid:u2"
+       ],
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "ids": [
+       1
+      ],
+      "entities": {
+       "1": {
+        "kind": "polyline",
+        "id": 1,
+        "layerId": "yapi",
+        "attrs": {},
+        "pts": [
+         {
+          "x": 487000,
+          "y": 4420000
+         },
+         {
+          "x": 487010,
+          "y": 4420000
+         },
+         {
+          "x": 487020,
+          "y": 4420000
+         }
+        ],
+        "zs": [
+         0,
+         5,
+         20
+        ]
+       }
+      },
+      "revision": "changed",
+      "canUndo": true,
+      "canRedo": false,
+      "dirty": true,
+      "settings": {
+       "lineage": [
+        {
+         "child": "$uidOf:1",
+         "parents": [
+          "$uid:u2"
+         ],
+         "operation": "merge",
+         "step": "Birleştir"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Soy kaydı: Kot: başka kotta kapanan halka son köşesini ilk köşenin yerinde tutar",
+   "setup": {
+    "format": "kentos.document",
+    "version": 1,
+    "name": "Biçim komutları",
+    "settings": {
+     "srid": 5256,
+     "lengthDecimals": 3,
+     "areaDecimals": 2,
+     "areaUnit": "m2",
+     "angleUnit": "grad",
+     "plotScale": 500
+    },
+    "origin": {
+     "x": 487000,
+     "y": 4420000
+    },
+    "layers": [
+     {
+      "id": "yapi",
+      "name": "Yapı",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     },
+     {
+      "id": "nokta",
+      "name": "Nokta",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     },
+     {
+      "id": "kilitli",
+      "name": "Kilitli",
+      "type": "layer",
+      "visible": true,
+      "locked": true,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     },
+     {
+      "id": "gizli",
+      "name": "Gizli",
+      "type": "layer",
+      "visible": false,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     },
+     {
+      "id": "grup",
+      "name": "Grup",
+      "type": "group",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": [
+       {
+        "id": "alt",
+        "name": "Alt",
+        "type": "layer",
+        "visible": true,
+        "locked": false,
+        "expanded": true,
+        "style": {
+         "color": "ink",
+         "lineType": "continuous",
+         "lineWeight": 0.25
+        },
+        "children": []
+       }
+      ]
+     }
+    ],
+    "activeLayer": "yapi",
+    "entities": [
+     {
+      "kind": "line",
+      "id": 1,
+      "layerId": "yapi",
+      "attrs": {},
+      "a": {
+       "x": 487000,
+       "y": 4420000
+      },
+      "b": {
+       "x": 487010,
+       "y": 4420000
+      },
+      "za": 1,
+      "zb": 2
+     },
+     {
+      "kind": "line",
+      "id": 2,
+      "layerId": "yapi",
+      "attrs": {},
+      "a": {
+       "x": 487010,
+       "y": 4420000
+      },
+      "b": {
+       "x": 487000,
+       "y": 4420010
+      },
+      "za": 2,
+      "zb": 3
+     },
+     {
+      "kind": "line",
+      "id": 3,
+      "layerId": "yapi",
+      "attrs": {},
+      "a": {
+       "x": 487000,
+       "y": 4420010
+      },
+      "b": {
+       "x": 487000,
+       "y": 4420000
+      },
+      "za": 3,
+      "zb": 4
+     }
+    ],
+    "styles": {
+     "items": [],
+     "categories": []
+    }
+   },
+   "steps": [
+    {
+     "op": "captureUid",
+     "id": 2,
+     "as": "u2"
+    },
+    {
+     "op": "captureUid",
+     "id": 3,
+     "as": "u3"
+    },
+    {
+     "op": "execute",
+     "input": {
+      "uids": [
+       "$uidOf:1",
+       "$uidOf:2",
+       "$uidOf:3"
+      ]
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "changed": [
+        "$uidOf:1"
+       ],
+       "created": [],
+       "removed": [
+        "$uid:u2",
+        "$uid:u3"
+       ],
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "ids": [
+       1
+      ],
+      "entities": {
+       "1": {
+        "kind": "polygon",
+        "id": 1,
+        "layerId": "yapi",
+        "attrs": {},
+        "pts": [
+         {
+          "x": 487000,
+          "y": 4420000
+         },
+         {
+          "x": 487010,
+          "y": 4420000
+         },
+         {
+          "x": 487000,
+          "y": 4420010
+         },
+         {
+          "x": 487000,
+          "y": 4420000
+         }
+        ],
+        "zs": [
+         1,
+         2,
+         3,
+         4
+        ]
+       }
+      },
+      "revision": "changed",
+      "canUndo": true,
+      "canRedo": false,
+      "dirty": true,
+      "settings": {
+       "lineage": [
+        {
+         "child": "$uidOf:1",
+         "parents": [
+          "$uid:u2",
+          "$uid:u3"
+         ],
+         "operation": "merge",
+         "step": "Birleştir"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
    "name": "Soy kaydı: Kimlik yok",
    "steps": [
     {

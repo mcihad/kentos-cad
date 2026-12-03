@@ -17,6 +17,7 @@ use crate::geom::parallel::{clean_axis, corridor_area};
 use crate::geom::region::union_areas;
 use crate::geometry::{dist, signed_area};
 use crate::op;
+use crate::ops::convert::coords_with;
 use crate::ops::fillet::{CornerOp, CornerPath};
 use crate::ops::reshape::{corners_of_path_where, turns_inward};
 use crate::vec2::Vec2;
@@ -56,7 +57,13 @@ pub fn road_parts(axis: &[Vec2], width: f64, kerb: f64, median: f64) -> Option<R
         let left = offset_path(&pts, median / 2.0, false);
         let right = offset_path(&pts, -median / 2.0, false);
         Some(Area {
-            outer: median_ring(&left, None, &right, None, true)?,
+            outer: median_ring(
+                &Coords::plane(left),
+                None,
+                &Coords::plane(right),
+                None,
+                true,
+            )?,
             holes: Vec::new(),
         })
     } else {
@@ -73,11 +80,13 @@ pub fn road_parts(axis: &[Vec2], width: f64, kerb: f64, median: f64) -> Option<R
 /// is nearer the first's end than its end is, else backwards; the ring the
 /// first's points then the second's, counter-clockwise by its vertices; the
 /// two edges joining their ends half circles (`round`) or straight. None for
-/// a line of fewer than two points.
+/// a line of fewer than two points. Each vertex keeps its Z (docs/adr/9407
+/// §3): the ring is XY when neither line has one, and a vertex of an XY line
+/// beside a line with Zs has none (GM-24 asks which).
 pub fn median_ring(
-    first: &[Vec2],
+    first: &Coords,
     first_bulges: Option<&[f64]>,
-    second: &[Vec2],
+    second: &Coords,
     second_bulges: Option<&[f64]>,
     round: bool,
 ) -> Option<Ring> {
@@ -86,16 +95,15 @@ pub fn median_ring(
         return None;
     }
     let mut bulges: Vec<f64> = (0..n1 - 1).map(|i| bulge_at(first_bulges, i)).collect();
-    let mut tail = second.to_vec();
+    let mut tail: Vec<(Vec2, Option<f64>)> = second.with_z().collect();
     let mut tail_bulges: Vec<f64> = (0..n2 - 1).map(|i| bulge_at(second_bulges, i)).collect();
     let end = first[n1 - 1];
-    if dist(tail[0], end) >= dist(tail[n2 - 1], end) {
+    if dist(tail[0].0, end) >= dist(tail[n2 - 1].0, end) {
         tail.reverse();
         tail_bulges.reverse();
         tail_bulges.iter_mut().for_each(|b| *b = -*b + 0.0);
     }
-    let mut pts = first.to_vec();
-    pts.extend(tail);
+    let (mut pts, mut zs): (Vec<Vec2>, Vec<Option<f64>>) = first.with_z().chain(tail).unzip();
     bulges.push(0.0);
     bulges.extend(tail_bulges);
     bulges.push(0.0);
@@ -105,6 +113,7 @@ pub fn median_ring(
     caps[m - 1] = true;
     if signed_area(&pts) < 0.0 {
         pts.reverse();
+        zs.reverse();
         // Edge k of the reversed ring is edge m − 2 − k of the ring, run backwards.
         bulges = (0..m).map(|k| -bulges[(2 * m - 2 - k) % m] + 0.0).collect();
         caps = (0..m).map(|k| caps[(2 * m - 2 - k) % m]).collect();
@@ -118,7 +127,7 @@ pub fn median_ring(
     }
     let arcs = bulges.iter().any(|b| *b != 0.0);
     Some(Ring {
-        pts: Coords::plane(pts),
+        pts: coords_with(pts, Some(&zs)),
         bulges: arcs.then_some(bulges),
     })
 }
@@ -270,6 +279,45 @@ mod tests {
         assert!(road_parts(&axis, 10.0, 3.0, 4.0).is_none());
         let parts = road_parts(&axis, 10.0, 3.0, 2.0).expect("a road");
         assert!(parts.carriageway.is_some() && parts.median.is_some());
+    }
+
+    #[test]
+    fn a_median_s_vertices_keep_their_zs() {
+        // The first kerb east at 10 and 11 m, the second running back west at 12 and 13 m: the ring is the first's
+        // vertices then the second's as it is, counter-clockwise, each with its own Z.
+        let first = Coords::ends(v(0.0, 0.0), v(10.0, 0.0), Some(10.0), Some(11.0));
+        let second = Coords::ends(v(10.0, 2.0), v(0.0, 2.0), Some(12.0), Some(13.0));
+        let ring = median_ring(&first, None, &second, None, false).expect("a median");
+        assert_eq!(
+            ring.pts.with_z().collect::<Vec<_>>(),
+            [
+                (v(0.0, 0.0), Some(10.0)),
+                (v(10.0, 0.0), Some(11.0)),
+                (v(10.0, 2.0), Some(12.0)),
+                (v(0.0, 2.0), Some(13.0)),
+            ]
+        );
+        // The first kerb west, so the ring runs back: the Zs go with their vertices.
+        let first = Coords::ends(v(10.0, 2.0), v(0.0, 2.0), Some(12.0), Some(13.0));
+        let second = Coords::ends(v(0.0, 0.0), v(10.0, 0.0), Some(10.0), Some(11.0));
+        let ring = median_ring(&first, None, &second, None, false).expect("a median");
+        let got: Vec<_> = ring.pts.with_z().collect();
+        assert_eq!(got.len(), 4);
+        assert!(
+            got.contains(&(v(0.0, 0.0), Some(10.0))) && got.contains(&(v(0.0, 2.0), Some(13.0)))
+        );
+        assert!(signed_area(&ring.pts) > 0.0);
+        // An XY kerb beside one with Zs: its vertices have none; two XY kerbs: an XY ring.
+        let east = Coords::ends(v(0.0, 0.0), v(10.0, 0.0), Some(10.0), Some(11.0));
+        let xy = Coords::plane(vec![v(10.0, 2.0), v(0.0, 2.0)]);
+        let ring = median_ring(&east, None, &xy, None, false).expect("a median");
+        assert_eq!(
+            ring.pts.zs(),
+            Some(vec![Some(10.0), Some(11.0), None, None])
+        );
+        let plane = Coords::plane(vec![v(0.0, 0.0), v(10.0, 0.0)]);
+        let ring = median_ring(&plane, None, &xy, None, false).expect("a median");
+        assert!(!ring.pts.has_z());
     }
 
     #[test]

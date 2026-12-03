@@ -1,11 +1,12 @@
-//! Elevations of what `cad.entities.edit` writes (docs/adr/0142). The core's geometry comes without them, so each
-//! vertex of a changed or new object takes one from the objects the edit names, by the shared core's rules
-//! (`kentos_geometry_core::ops::elevation`). A route's measures (M) are carried by the same rules (docs/adr/0224 §2).
-//! It passes the shared cases.
+//! The Zs and the measures of what `cad.entities.edit` writes. The core's operations give the Zs of the vertices they
+//! keep and make, and the geometry carries them: written as they are (docs/adr/9407 §3). A geometry without them is in
+//! plan; when the edit moved an object's own vertices, each keeps its Z ([`keep`], docs/adr/9407 decision 11). A
+//! route's measures (M) are carried from the objects the edit names by the core's rules for them
+//! (`kentos_geometry_core::ops::elevation`, docs/adr/0224 §2). It passes the shared cases.
 
 use kentos_commands::{AreaPart, Entity, EntityGeometry, RingGeometry, Vec2 as Point};
 use kentos_geometry_core::Vec2;
-use kentos_geometry_core::ops::elevation::{Carry, Elevated, ON, carry_elevations};
+use kentos_geometry_core::ops::elevation::{Carry, Elevated, ON};
 
 use crate::geometry::{edit_geometry, shape};
 
@@ -97,8 +98,9 @@ pub fn measure_paths(e: &Entity) -> Vec<Elevated> {
 }
 
 /// `entity` with the measures its vertices take from `sources` and from
-/// `same`, as [`carry`] does for elevations (docs/adr/0224 §2). Whether any
-/// vertex got one: an area or another kind gets none.
+/// `same`, the paths of the object it replaces, by the core's rules
+/// (docs/adr/0224 §2). Whether any vertex got one: an area or another kind
+/// gets none.
 pub fn carry_measures(
     entity: &mut Entity,
     sources: &[Elevated],
@@ -107,7 +109,13 @@ pub fn carry_measures(
 ) -> bool {
     let run = |pts: &[Point], k: usize| -> Option<Vec<Option<f64>>> {
         let pts: Vec<Vec2> = pts.iter().map(v).collect();
-        let ms = carry_elevations(&pts, false, same.get(k), sources, how);
+        let ms = kentos_geometry_core::ops::elevation::carry_measures(
+            &pts,
+            false,
+            same.get(k),
+            sources,
+            how,
+        );
         ms.iter().any(Option::is_some).then_some(ms)
     };
     match entity {
@@ -192,56 +200,56 @@ pub fn elevated(paths: &[Elevated]) -> bool {
     paths.iter().any(|p| p.zs.iter().any(Option::is_some))
 }
 
-/// `entity` with the elevations its vertices take from `sources` and from
-/// `same`, the paths of the object it replaces (in [`paths`]' order).
-/// Whether any vertex got one: an object of a kind without elevations (an
-/// arc, a circle …) gets none.
-pub fn carry(entity: &mut Entity, sources: &[Elevated], same: &[Elevated], how: Carry) -> bool {
-    let run = |pts: &[Point], closed: bool, k: usize| -> Option<Vec<Option<f64>>> {
-        let pts: Vec<Vec2> = pts.iter().map(v).collect();
-        let zs = carry_elevations(&pts, closed, same.get(k), sources, how);
-        zs.iter().any(Option::is_some).then_some(zs)
-    };
-    match entity {
-        Entity::Line(l) => {
-            let zs = run(&[l.a, l.b], false, 0);
-            (l.za, l.zb) = zs.map_or((None, None), |z| (z[0], z[1]));
-            l.za.is_some() || l.zb.is_some()
-        }
-        Entity::Polyline(p) => {
-            p.zs = run(&p.pts, p.closed, 0);
-            let mut any = p.zs.is_some();
-            // Every other part, in `paths`' order (docs/adr/0174).
-            for (k, part) in p.parts.iter_mut().flatten().enumerate() {
-                part.zs = run(&part.pts, false, k + 1);
-                any |= part.zs.is_some();
-            }
-            any
-        }
+/// Where each of [`paths`]' paths sits in its object, in their order: its part (0: the object's own path or ring) and,
+/// for a hole, which of the part's holes (docs/adr/0143, 0174).
+fn places(e: &Entity) -> Vec<(usize, Option<usize>)> {
+    let holes = |h: &Option<Vec<RingGeometry>>| h.as_ref().map_or(0, Vec::len);
+    match e {
+        Entity::Line(_) => vec![(0, None)],
+        Entity::Polyline(p) => (0..=p.parts.as_ref().map_or(0, Vec::len))
+            .map(|k| (k, None))
+            .collect(),
         Entity::Polygon(p) => {
-            p.zs = run(&p.pts, true, 0);
-            let mut any = p.zs.is_some();
-            let mut k = 1;
-            for h in p.holes.iter_mut().flatten() {
-                h.zs = run(&h.pts, true, k);
-                any |= h.zs.is_some();
-                k += 1;
+            let mut out = vec![(0, None)];
+            out.extend((0..holes(&p.holes)).map(|h| (0, Some(h))));
+            for (k, part) in p.parts.iter().flatten().enumerate() {
+                out.push((k + 1, None));
+                out.extend((0..holes(&part.holes)).map(|h| (k + 1, Some(h))));
             }
-            // Every other part, in `paths`' order (docs/adr/0143).
-            for part in p.parts.iter_mut().flatten() {
-                part.zs = run(&part.pts, true, k);
-                any |= part.zs.is_some();
-                k += 1;
-                for h in part.holes.iter_mut().flatten() {
-                    h.zs = run(&h.pts, true, k);
-                    any |= h.zs.is_some();
-                    k += 1;
-                }
-            }
-            any
+            out
         }
-        _ => false,
+        _ => Vec::new(),
     }
+}
+
+/// `entity`, written in plan by an edit that moved its own vertices (a grip, Esnet, Öznitelikler's coordinates, Ötele's
+/// copy, Kenarı kaydır), given back the Zs `from` had before the edit: path by path where each sits in the object (its
+/// own path or ring, a hole, a part, a part's hole) and vertex by vertex in their order (docs/adr/9407 decision 11). A
+/// vertex keeps its Z, the move is in plan; no Z is sought by place. A path whose vertices are not as many as they were
+/// takes none; a path the edit took away (a part, a hole) takes its Zs with it. Whether every path that stayed kept
+/// its Zs; an object left without a path (a circle) kept none.
+pub fn keep(entity: &mut Entity, from: &Entity) -> bool {
+    let at = places(entity);
+    if at.is_empty() {
+        return !elevated(&paths(from));
+    }
+    let before: std::collections::BTreeMap<(usize, Option<usize>), Elevated> =
+        places(from).into_iter().zip(paths(from)).collect();
+    let mut all = true;
+    let zs: Vec<Vec<Option<f64>>> = at
+        .iter()
+        .zip(paths(entity))
+        .map(|(place, now)| match before.get(place) {
+            Some(b) if b.zs.len() == now.pts.len() => b.zs.clone(),
+            Some(b) => {
+                all &= !b.zs.iter().any(Option::is_some);
+                Vec::new()
+            }
+            None => Vec::new(),
+        })
+        .collect();
+    assign(entity, &zs);
+    all
 }
 
 // ── Kot ver (docs/adr/0142, 0622 §9): what a write does to the vertices' elevations ──

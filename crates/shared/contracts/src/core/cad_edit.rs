@@ -219,8 +219,8 @@ pub enum EntityGeometry {
         a: Vec2,
         #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
         b: Vec2,
-        /// The vertices' elevations as written (docs/adr/0142): its two ends, `null` for one without; all `null`: none. Absent:
-        /// each vertex takes one from the objects the edit names.
+        /// The ends' elevations (Z) as written (docs/adr/0142): `null` for one without; all `null`: none. Absent: the
+        /// line is in plan, but an edit that moves an object's own ends keeps each one's (docs/adr/9407 decision 11).
         #[serde(default, skip_serializing_if = "Option::is_none")]
         #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "elevation")))]
         zs: Option<Vec<Option<f64>>>,
@@ -238,9 +238,9 @@ pub enum EntityGeometry {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "1")))]
         bulges: Option<Vec<f64>>,
-        /// The vertices' elevations as written (docs/adr/0142): as many as
-        /// the vertices, `null` for one without; all `null`: none. Absent:
-        /// each vertex takes one from the objects the edit names.
+        /// The vertices' elevations (Z) as written (docs/adr/0142): as many as the vertices, `null` for one without;
+        /// all `null`: none; a part's come with it (`AreaPart.zs`). Absent everywhere: the path is in plan, but an edit
+        /// that moves an object's own vertices keeps each one's (docs/adr/9407 decision 11).
         #[serde(default, skip_serializing_if = "Option::is_none")]
         #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "elevation")))]
         zs: Option<Vec<Option<f64>>>,
@@ -265,7 +265,7 @@ pub enum EntityGeometry {
         /// end for each vertex's edge, in the drawing's length (the last
         /// `[0, 0]` on an open line); all 0: none. Absent: each edge takes
         /// its widths from the objects the edit names, where it runs along
-        /// one of their edges, as elevations do. One part only.
+        /// one of their edges, as measures do. One part only.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
         widths: Option<Vec<[f64; 2]>>,
@@ -279,9 +279,10 @@ pub enum EntityGeometry {
         bulges: Option<Vec<f64>>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         holes: Option<Vec<RingGeometry>>,
-        /// The vertices' elevations as written (docs/adr/0142): as many as
-        /// the vertices, `null` for one without; all `null`: none. The holes' come with them (`RingGeometry.zs`). Absent:
-        /// each vertex takes one from the objects the edit names.
+        /// The vertices' elevations (Z) as written (docs/adr/0142): as many as the vertices, `null` for one without;
+        /// all `null`: none. The holes' and parts' come with them (`RingGeometry.zs`, `AreaPart.zs`). Absent
+        /// everywhere: the area is in plan, but an edit that moves an object's own vertices keeps each one's
+        /// (docs/adr/9407 decision 11).
         #[serde(default, skip_serializing_if = "Option::is_none")]
         #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "elevation")))]
         zs: Option<Vec<Option<f64>>>,

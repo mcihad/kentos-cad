@@ -517,6 +517,46 @@
           "x": 0,
           "y": 200
         }
+      },
+      {
+        "kind": "polyline",
+        "id": 16,
+        "layerId": "yapi",
+        "attrs": {},
+        "pts": [
+          {
+            "x": 0,
+            "y": 220
+          },
+          {
+            "x": 30,
+            "y": 220
+          }
+        ],
+        "zs": [
+          10,
+          11.5
+        ]
+      },
+      {
+        "kind": "polyline",
+        "id": 17,
+        "layerId": "yapi",
+        "attrs": {},
+        "pts": [
+          {
+            "x": 30,
+            "y": 224
+          },
+          {
+            "x": 0,
+            "y": 224
+          }
+        ],
+        "zs": [
+          12,
+          13.25
+        ]
       }
     ]
   },
@@ -550,7 +590,7 @@
             "output": {
               "changed": [],
               "created": [
-                "$uidOf:16"
+                "$uidOf:18"
               ],
               "removed": [],
               "count": 1,
@@ -576,12 +616,14 @@
               13,
               14,
               15,
-              16
+              16,
+              17,
+              18
             ],
             "canUndo": true,
             "dirty": true,
             "shapes": {
-              "16": {
+              "18": {
                 "corners": [
                   [
                     0.0,
@@ -606,7 +648,7 @@
               }
             },
             "fields": {
-              "16": {
+              "18": {
                 "kind": "polygon",
                 "layerId": "yapi",
                 "attrs": {
@@ -636,7 +678,9 @@
               12,
               13,
               14,
-              15
+              15,
+              16,
+              17
             ],
             "canUndo": false,
             "canRedo": true
@@ -678,8 +722,8 @@
             "output": {
               "changed": [],
               "created": [
-                "$uidOf:16",
-                "$uidOf:17"
+                "$uidOf:18",
+                "$uidOf:19"
               ],
               "removed": [],
               "count": 2,
@@ -706,12 +750,14 @@
               14,
               15,
               16,
-              17
+              17,
+              18,
+              19
             ],
             "canUndo": true,
             "dirty": true,
             "shapes": {
-              "16": {
+              "18": {
                 "corners": [
                   [
                     -1.8190171877724972,
@@ -742,7 +788,7 @@
                 "parts": 1,
                 "holes": 0
               },
-              "17": {
+              "19": {
                 "corners": [
                   [
                     -1.0914103126634984,
@@ -775,7 +821,7 @@
               }
             },
             "fields": {
-              "16": {
+              "18": {
                 "kind": "polygon",
                 "layerId": "yapi",
                 "attrs": {
@@ -783,7 +829,7 @@
                   "Genişlik": "15"
                 }
               },
-              "17": {
+              "19": {
                 "kind": "polygon",
                 "layerId": "yapi",
                 "attrs": {
@@ -813,7 +859,9 @@
               12,
               13,
               14,
-              15
+              15,
+              16,
+              17
             ],
             "canUndo": false,
             "canRedo": true
@@ -856,9 +904,9 @@
             "output": {
               "changed": [],
               "created": [
-                "$uidOf:16",
-                "$uidOf:17",
-                "$uidOf:18"
+                "$uidOf:18",
+                "$uidOf:19",
+                "$uidOf:20"
               ],
               "removed": [],
               "count": 3,
@@ -886,12 +934,14 @@
               15,
               16,
               17,
-              18
+              18,
+              19,
+              20
             ],
             "canUndo": true,
             "dirty": true,
             "shapes": {
-              "16": {
+              "18": {
                 "corners": [
                   [
                     0.0,
@@ -922,7 +972,7 @@
                 "parts": 1,
                 "holes": 0
               },
-              "17": {
+              "19": {
                 "corners": [
                   [
                     0.0,
@@ -953,7 +1003,7 @@
                 "parts": 1,
                 "holes": 0
               },
-              "18": {
+              "20": {
                 "corners": [
                   [
                     0.0,
@@ -986,7 +1036,7 @@
               }
             },
             "fields": {
-              "16": {
+              "18": {
                 "kind": "polygon",
                 "layerId": "yapi",
                 "attrs": {
@@ -994,7 +1044,7 @@
                   "Genişlik": "30"
                 }
               },
-              "17": {
+              "19": {
                 "kind": "polygon",
                 "layerId": "yapi",
                 "attrs": {
@@ -1002,7 +1052,7 @@
                   "Genişlik": "22"
                 }
               },
-              "18": {
+              "20": {
                 "kind": "polygon",
                 "layerId": "yapi",
                 "attrs": {
@@ -1032,7 +1082,9 @@
               12,
               13,
               14,
-              15
+              15,
+              16,
+              17
             ],
             "canUndo": false,
             "canRedo": true
@@ -1070,8 +1122,8 @@
             "output": {
               "changed": [],
               "created": [
-                "$uidOf:16",
-                "$uidOf:17"
+                "$uidOf:18",
+                "$uidOf:19"
               ],
               "removed": [],
               "count": 2,
@@ -1098,12 +1150,14 @@
               14,
               15,
               16,
-              17
+              17,
+              18,
+              19
             ],
             "canUndo": true,
             "dirty": true,
             "shapes": {
-              "16": {
+              "18": {
                 "corners": [
                   [
                     0.0,
@@ -1128,7 +1182,7 @@
               }
             },
             "fields": {
-              "16": {
+              "18": {
                 "kind": "polygon",
                 "layerId": "yapi",
                 "attrs": {
@@ -1136,7 +1190,7 @@
                   "Genişlik": "5"
                 }
               },
-              "17": {
+              "19": {
                 "kind": "polyline",
                 "pts": [
                   {
@@ -1174,7 +1228,9 @@
               12,
               13,
               14,
-              15
+              15,
+              16,
+              17
             ],
             "canUndo": false,
             "canRedo": true
@@ -1215,7 +1271,7 @@
             "output": {
               "changed": [],
               "created": [
-                "$uidOf:16"
+                "$uidOf:18"
               ],
               "removed": [],
               "count": 1,
@@ -1241,12 +1297,14 @@
               13,
               14,
               15,
-              16
+              16,
+              17,
+              18
             ],
             "canUndo": true,
             "dirty": true,
             "shapes": {
-              "16": {
+              "18": {
                 "corners": [
                   [
                     0.0,
@@ -1279,7 +1337,7 @@
               }
             },
             "fields": {
-              "16": {
+              "18": {
                 "kind": "polygon",
                 "layerId": "yapi",
                 "attrs": {
@@ -1309,7 +1367,9 @@
               12,
               13,
               14,
-              15
+              15,
+              16,
+              17
             ],
             "canUndo": false,
             "canRedo": true
@@ -1360,7 +1420,9 @@
               12,
               13,
               14,
-              15
+              15,
+              16,
+              17
             ],
             "dirty": false,
             "revision": "same"
@@ -1415,7 +1477,9 @@
               12,
               13,
               14,
-              15
+              15,
+              16,
+              17
             ],
             "dirty": false,
             "revision": "same"
@@ -1471,7 +1535,9 @@
               12,
               13,
               14,
-              15
+              15,
+              16,
+              17
             ],
             "dirty": false,
             "revision": "same"
@@ -1528,7 +1594,9 @@
               12,
               13,
               14,
-              15
+              15,
+              16,
+              17
             ],
             "dirty": false,
             "revision": "same"
@@ -1584,7 +1652,9 @@
               12,
               13,
               14,
-              15
+              15,
+              16,
+              17
             ],
             "dirty": false,
             "revision": "same"
@@ -1638,7 +1708,9 @@
               12,
               13,
               14,
-              15
+              15,
+              16,
+              17
             ],
             "dirty": false,
             "revision": "same"
@@ -1693,7 +1765,9 @@
               12,
               13,
               14,
-              15
+              15,
+              16,
+              17
             ],
             "dirty": false,
             "revision": "same"
@@ -1748,7 +1822,9 @@
               12,
               13,
               14,
-              15
+              15,
+              16,
+              17
             ],
             "dirty": false,
             "revision": "same"
@@ -1803,7 +1879,9 @@
               12,
               13,
               14,
-              15
+              15,
+              16,
+              17
             ],
             "dirty": false,
             "revision": "same"
@@ -1840,7 +1918,7 @@
             "output": {
               "changed": [],
               "created": [
-                "$uidOf:16"
+                "$uidOf:18"
               ],
               "removed": [],
               "count": 1,
@@ -1872,12 +1950,14 @@
               13,
               14,
               15,
-              16
+              16,
+              17,
+              18
             ],
             "canUndo": true,
             "dirty": true,
             "shapes": {
-              "16": {
+              "18": {
                 "corners": [
                   [
                     0.0,
@@ -1902,7 +1982,7 @@
               }
             },
             "fields": {
-              "16": {
+              "18": {
                 "kind": "polygon",
                 "layerId": "gizli",
                 "attrs": {
@@ -1932,7 +2012,9 @@
               12,
               13,
               14,
-              15
+              15,
+              16,
+              17
             ],
             "canUndo": false,
             "canRedo": true
@@ -1988,7 +2070,9 @@
               12,
               13,
               14,
-              15
+              15,
+              16,
+              17
             ],
             "dirty": false,
             "revision": "same"
@@ -2046,7 +2130,9 @@
               12,
               13,
               14,
-              15
+              15,
+              16,
+              17
             ],
             "dirty": false,
             "revision": "same"
@@ -2107,7 +2193,9 @@
               12,
               13,
               14,
-              15
+              15,
+              16,
+              17
             ],
             "canUndo": true,
             "dirty": true,
@@ -2205,7 +2293,9 @@
               12,
               13,
               14,
-              15
+              15,
+              16,
+              17
             ],
             "canUndo": false,
             "canRedo": true
@@ -2274,7 +2364,9 @@
               12,
               13,
               14,
-              15
+              15,
+              16,
+              17
             ],
             "canUndo": true,
             "dirty": true,
@@ -2443,7 +2535,9 @@
               12,
               13,
               14,
-              15
+              15,
+              16,
+              17
             ],
             "canUndo": false,
             "canRedo": true
@@ -2504,7 +2598,9 @@
               12,
               13,
               14,
-              15
+              15,
+              16,
+              17
             ],
             "canUndo": true,
             "dirty": true,
@@ -2578,7 +2674,9 @@
               12,
               13,
               14,
-              15
+              15,
+              16,
+              17
             ],
             "canUndo": false,
             "canRedo": true
@@ -2632,7 +2730,9 @@
               12,
               13,
               14,
-              15
+              15,
+              16,
+              17
             ],
             "canUndo": true,
             "dirty": true,
@@ -2714,7 +2814,9 @@
               12,
               13,
               14,
-              15
+              15,
+              16,
+              17
             ],
             "canUndo": false,
             "canRedo": true
@@ -2776,7 +2878,9 @@
               12,
               13,
               14,
-              15
+              15,
+              16,
+              17
             ],
             "canUndo": true,
             "dirty": true,
@@ -2874,7 +2978,9 @@
               12,
               13,
               14,
-              15
+              15,
+              16,
+              17
             ],
             "canUndo": false,
             "canRedo": true
@@ -2922,7 +3028,9 @@
               12,
               13,
               14,
-              15
+              15,
+              16,
+              17
             ],
             "dirty": false,
             "revision": "same"
@@ -2970,7 +3078,9 @@
               12,
               13,
               14,
-              15
+              15,
+              16,
+              17
             ],
             "dirty": false,
             "revision": "same"
@@ -3027,7 +3137,9 @@
               12,
               13,
               14,
-              15
+              15,
+              16,
+              17
             ],
             "canUndo": true,
             "dirty": true,
@@ -3082,7 +3194,132 @@
               12,
               13,
               14,
-              15
+              15,
+              16,
+              17
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Refüj kapat: kenarların köşeleri kotlarıyla alanın köşeleri olur",
+      "steps": [
+        {
+          "op": "captureUid",
+          "id": 17,
+          "as": "gone17"
+        },
+        {
+          "op": "execute",
+          "input": {
+            "work": {
+              "kind": "median",
+              "first": "$uidOf:16",
+              "second": "$uidOf:17",
+              "round": false
+            }
+          },
+          "within": 1e-09,
+          "result": {
+            "status": "completed",
+            "output": {
+              "changed": [
+                "$uidOf:16"
+              ],
+              "created": [],
+              "removed": [
+                "$uid:gone17"
+              ],
+              "count": 1,
+              "skipped": 0,
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16
+            ],
+            "canUndo": true,
+            "dirty": true,
+            "shapes": {
+              "16": {
+                "corners": [
+                  [
+                    0,
+                    220
+                  ],
+                  [
+                    0,
+                    224
+                  ],
+                  [
+                    30,
+                    220
+                  ],
+                  [
+                    30,
+                    224
+                  ]
+                ],
+                "area": 120.0,
+                "parts": 1,
+                "holes": 0
+              }
+            },
+            "fields": {
+              "16": {
+                "kind": "polygon",
+                "zs": [
+                  10,
+                  11.5,
+                  12,
+                  13.25
+                ]
+              }
+            }
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Refüj kapat",
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17
             ],
             "canUndo": false,
             "canRedo": true
@@ -3140,7 +3377,9 @@
               12,
               13,
               14,
-              15
+              15,
+              16,
+              17
             ],
             "canUndo": true,
             "dirty": true,
@@ -3195,7 +3434,9 @@
               12,
               13,
               14,
-              15
+              15,
+              16,
+              17
             ],
             "canUndo": false,
             "canRedo": true
@@ -3252,7 +3493,9 @@
               11,
               13,
               14,
-              15
+              15,
+              16,
+              17
             ],
             "canUndo": true,
             "dirty": true,
@@ -3315,7 +3558,9 @@
               12,
               13,
               14,
-              15
+              15,
+              16,
+              17
             ],
             "canUndo": false,
             "canRedo": true
@@ -3359,7 +3604,9 @@
               12,
               13,
               14,
-              15
+              15,
+              16,
+              17
             ],
             "dirty": false,
             "revision": "same"
@@ -3403,7 +3650,9 @@
               12,
               13,
               14,
-              15
+              15,
+              16,
+              17
             ],
             "dirty": false,
             "revision": "same"
@@ -3447,7 +3696,9 @@
               12,
               13,
               14,
-              15
+              15,
+              16,
+              17
             ],
             "dirty": false,
             "revision": "same"
@@ -3491,7 +3742,9 @@
               12,
               13,
               14,
-              15
+              15,
+              16,
+              17
             ],
             "dirty": false,
             "revision": "same"
@@ -3535,7 +3788,9 @@
               12,
               13,
               14,
-              15
+              15,
+              16,
+              17
             ],
             "dirty": false,
             "revision": "same"
@@ -3582,7 +3837,9 @@
               12,
               13,
               14,
-              15
+              15,
+              16,
+              17
             ],
             "dirty": false,
             "revision": "same"
@@ -3623,7 +3880,9 @@
               12,
               13,
               14,
-              15
+              15,
+              16,
+              17
             ],
             "dirty": false,
             "revision": "same"

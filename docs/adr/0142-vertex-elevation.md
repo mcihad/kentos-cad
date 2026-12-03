@@ -87,7 +87,9 @@ Sahibin kararı (29 Eylül): `.kcad` şemasını değiştiren işler kendi özel
 ### 4. Hesap ve düzenleme
 
 - **Dönüşümler:** taşı, kopyala, döndür, ölçekle, aynala, dizi ve hizala yalnız düzlemde çalışır; kot köşeleriyle, deliklerinki de, olduğu gibi gider (`with_shape`, web'de `withGeometry`). Ölçekle de kotu ölçeklemez: belge 2.5B'dir (TODOS.md `NUM-09`).
-- **Düzenlemenin yazdığı köşelerin kotu** (`cad.entities.edit`). Çekirdeğin geometrisi kotsuz gelir. İşleyici (iki platformda aynı) her köşeye kotu, komutun adını verdiği nesnelerden, ortak çekirdeğin kuralıyla verir (`ops::elevation::carry_elevations`). İlk uyan kural geçerlidir:
+- **Düzenlemenin yazdığı köşelerin kotu** (`cad.entities.edit`). *(3 Aralık 2026: [ADR 9407](9407-xyz-geometry.md) karar 11
+  bu düzeni kaldırdı. İşlem köşelerin Z'sini kendisi verir; Z'siz geometri düzlemde yazılır, yalnız köşeleri taşıyan
+  düzenleme köşenin Z'sini yerinde tutar. Aşağıdaki beş kural ölçü (M) için sürer: `carry_measures`.)* Çekirdeğin geometrisi kotsuz gelir. İşleyici (iki platformda aynı) her köşeye kotu, komutun adını verdiği nesnelerden, ortak çekirdeğin kuralıyla verir (`ops::elevation::carry_elevations`). İlk uyan kural geçerlidir:
   1. Bir kaynak köşesiyle çakışan köşe (1 µm) onun kotunu alır: Yönü çevir, Patlat, Birleştir, Sadeleştir, köşe silme.
   2. Köşeyi kendisi taşıyan işlemde (tutamaç, Esnet, Öznitelikler'e yazılan koordinat) ve Ötele'nin kopyasında, köşe sayısı aynıysa, aynı sıradaki köşenin kotu geçer.
   3. Bir kaynak kenarının üstündeki köşe (1 µm), kenarın iki ucunun kotundan kenar boyunca doğrusal kot alır: düz kenarda uzunlukla, yayda açıyla. Buda, Kır, Parçala, Köşe ekle, Köşe yuvarla ve Pah'ın uçları, alan işlemlerinin kesişimleri böyledir. Kenarın bir ucu kotsuzsa yeni köşe de kotsuzdur.

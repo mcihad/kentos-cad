@@ -15,7 +15,8 @@ is written here by hand (a cross of two streets, a T), then rounded by the refer
 - Kavşak temizle: the given areas but Refüj and Yol ekseni, joined kind by kind (Tür), each kind's inner corners
   rounded with the kerb radius for Taşıt yolu and the block radius otherwise; the first area of a kind takes the
   joined one, the others go; one step “Kavşak temizle”.
-- Refüj kapat: the first line becomes the median's area, the second goes; one step “Refüj kapat”.
+- Refüj kapat: the first line becomes the median's area, the second goes; one step “Refüj kapat”. Each vertex of
+  the area is a kerb's, with its Z (docs/adr/9407 §3).
 """
 import json
 import sys
@@ -44,10 +45,12 @@ def area(id_, ring, kind, holes=None, layer="yapi"):
     return e
 
 
-def line(id_, pts, layer="yapi", bulges=None):
+def line(id_, pts, layer="yapi", bulges=None, zs=None):
     e = {"kind": "polyline", "id": id_, "layerId": layer, "attrs": {}, "pts": [P(*p) for p in pts]}
     if bulges:
         e["bulges"] = bulges
+    if zs:
+        e["zs"] = zs
     return e
 
 
@@ -78,6 +81,9 @@ ENTITIES = [
      "parts": [{"pts": [P(0, 145), P(10, 145)]}]},
     line(14, [(0, 160), (10, 160)], layer="kilitli"),
     {"kind": "point", "id": 15, "layerId": "yapi", "attrs": {}, "p": P(0, 200)},
+    # Two kerbs with Zs, the second running back.
+    line(16, [(0, 220), (30, 220)], zs=[10, 11.5]),
+    line(17, [(30, 224), (0, 224)], zs=[12, 13.25]),
 ]
 SETUP = {**{k: v for k, v in POLYGON["setup"].items() if k != "entities"}, "entities": ENTITIES}
 IDS = [e["id"] for e in ENTITIES]
@@ -294,9 +300,22 @@ def median_case(name, a, b, rnd=True):
                 shapes={str(a): summary([pts])}, fields={str(a): {"kind": "polygon"}})
 
 
+def median_z_case(name, a, b):
+    """Each vertex of the median is a kerb's, with its Z (docs/adr/9407 §3), in the reference's order."""
+    z_of = {(p["x"], p["y"]): z for e in (BY[a], BY[b]) for p, z in zip(e["pts"], e["zs"])}
+    pts_a = [(p["x"], p["y"]) for p in BY[a]["pts"]]
+    pts_b = [(p["x"], p["y"]) for p in BY[b]["pts"]]
+    pts, _ = road_ref.close_median(pts_a, None, pts_b, None, False)
+    work = {"kind": "median", "first": U(a), "second": U(b), "round": False}
+    return done(name, work, out(changed=[a], removed=[b], count=1), "Refüj kapat", [i for i in IDS if i != b],
+                shapes={str(a): summary([pts])},
+                fields={str(a): {"kind": "polygon", "zs": [num(z_of[p]) for p in pts]}})
+
+
 def median_cases():
     return [
         median_case("Refüj kapat: ters yönlü kenar çevrilir, uçlar yarım daire", 9, 10),
+        median_z_case("Refüj kapat: kenarların köşeleri kotlarıyla alanın köşeleri olur", 16, 17),
         median_case("Refüj kapat: düz uçlar", 9, 10, rnd=False),
         median_case("Refüj kapat: kırık kenarlar", 11, 12),
         refused("Refüj kapat: alan kenar olamaz", {"kind": "median", "first": U(1), "second": U(10)}, "not_a_path",

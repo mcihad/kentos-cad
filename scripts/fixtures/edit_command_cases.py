@@ -1136,11 +1136,12 @@ cases.append({
     ],
 })
 
-# ── Elevations (docs/adr/0142) ─────────────────────────────────────────
-# The geometry comes without elevations; each vertex of what the edit writes takes one from the objects it
-# names: on a source vertex its elevation; for a moving edit (grip, Esnet, Öznitelikler) and Ötele's copy the
-# one in its place; on a source edge the edge's, linearly along it; an open result's end on a source's
-# straight extension its grade carried on; Ötele the closest point's. Worked here by hand.
+# ── Elevations (docs/adr/0142, 9407 §3) ───────────────────────────────
+# Each operation gives the Zs of the vertices it keeps and makes, and its geometry carries them (`zs`, a line's two
+# ends): the command writes them as they are. A geometry without them is in plan. When the edit moves an object's own
+# vertices (a grip, Esnet, Öznitelikler) or Ötele's copy has one for each of its source's, each vertex keeps the Z of
+# the one in its place; any other edit writes the object without Zs and says so (`elevation_lost`): no Z is pasted on
+# after the fact. Worked here by hand.
 
 Z_ENTITIES = [
     {"kind": "line", "id": 1, "layerId": "yapi", "attrs": {}, "a": P(487000, 4420050), "b": P(487020, 4420050), "za": 10, "zb": 20},
@@ -1176,10 +1177,10 @@ def z_updated(i, geometry, **fields):
 Z_PATH = [P(487000, 4420060), P(487010, 4420060), P(487010, 4420070)]
 
 cases.append({
-    "name": "Kot, Kır: iki parçanın yeni uçları kotu kenar boyunca doğrusal alır (10–20 m kenarın 8. metresi 14, 12. metresi 16); tek adımda geri alınır",
+    "name": "Kot, Kır: iki parçanın yeni uçları işlemin verdiği kotla yazılır (10–20 m kenarın 8. metresi 14, 12. metresi 16); tek adımda geri alınır",
     "setup": Z_SETUP,
     "steps": [
-        {"op": "execute", "input": {"operation": "break", "changes": [{"kind": "replace", "uid": uid(1), "geometry": line(487000, 4420050, 487008, 4420050)}, {"kind": "add", "from": uid(1), "geometry": line(487012, 4420050, 487020, 4420050)}]},
+        {"op": "execute", "input": {"operation": "break", "changes": [{"kind": "replace", "uid": uid(1), "geometry": {**line(487000, 4420050, 487008, 4420050), "zs": [10, 14]}}, {"kind": "add", "from": uid(1), "geometry": {**line(487012, 4420050, 487020, 4420050), "zs": [16, 20]}}]},
          "result": done(changed=[uid(1)], created=[uid(3)]),
          "expect": {"ids": Z_IDS + [3], "entities": {"1": z_line(487000, 4420050, 487008, 4420050, 1, 10, 14), "3": z_line(487012, 4420050, 487020, 4420050, 3, 16, 20)}, "canUndo": True, "revision": "changed"}},
         {"op": "undo", "returns": "Kır", "expect": {"ids": Z_IDS, "entities": {"1": ZE(1)}, "canUndo": False}},
@@ -1187,10 +1188,10 @@ cases.append({
 })
 
 cases.append({
-    "name": "Kot, Uzat: uzayan uç kenarın eğimini sürdürür (metrede 0,5; 30. metre 25)",
+    "name": "Kot, Uzat: uzayan uç kenarın eğimini sürdürür (metrede 0,5; 30. metre 25), işlemin verdiği gibi yazılır",
     "setup": Z_SETUP,
     "steps": [
-        {"op": "execute", "input": {"operation": "extend", "changes": [{"kind": "update", "uid": uid(1), "geometry": line(487000, 4420050, 487030, 4420050)}]}, "result": done(changed=[uid(1)]),
+        {"op": "execute", "input": {"operation": "extend", "changes": [{"kind": "update", "uid": uid(1), "geometry": {**line(487000, 4420050, 487030, 4420050), "zs": [10, 25]}}]}, "result": done(changed=[uid(1)]),
          "expect": {"entities": {"1": z_updated(1, line(487000, 4420050, 487030, 4420050), za=10, zb=25)}, "revision": "changed"}},
     ],
 })
@@ -1200,14 +1201,14 @@ cases.append({
     "name": "Kot, Köşe ekle: yeni köşe kenarının iki ucu arasında (1 ile 2 arası 1,5); kotsuz köşe kotsuz kalır (null, 0 değil)",
     "setup": Z_SETUP,
     "steps": [
-        {"op": "execute", "input": {"operation": "vertexAdd", "changes": [{"kind": "update", "uid": uid(2), "geometry": added}]}, "result": done(changed=[uid(2)]),
+        {"op": "execute", "input": {"operation": "vertexAdd", "changes": [{"kind": "update", "uid": uid(2), "geometry": {**added, "zs": [1, 1.5, 2, None]}}]}, "result": done(changed=[uid(2)]),
          "expect": {"entities": {"2": z_updated(2, added, zs=[1, 1.5, 2, None])}, "revision": "changed"}},
     ],
 })
 
 moved = {"kind": "polyline", "pts": [P(487000, 4420060), P(487012, 4420058), P(487010, 4420070)]}
 cases.append({
-    "name": "Kot, tutamaç: taşınan köşe kendi kotunu korur",
+    "name": "Kot, tutamaç: kotu yazılmayan düzlem tutamacında her köşe kendi kotunu korur",
     "setup": Z_SETUP,
     "steps": [
         {"op": "execute", "input": {"operation": "grip", "changes": [{"kind": "update", "uid": uid(2), "geometry": moved}]}, "result": done(changed=[uid(2)]),
@@ -1220,14 +1221,14 @@ cases.append({
     "name": "Kot, Yönü çevir: kotlar köşeleriyle döner",
     "setup": Z_SETUP,
     "steps": [
-        {"op": "execute", "input": {"operation": "reverse", "changes": [{"kind": "update", "uid": uid(2), "geometry": turned}]}, "result": done(changed=[uid(2)]),
+        {"op": "execute", "input": {"operation": "reverse", "changes": [{"kind": "update", "uid": uid(2), "geometry": {**turned, "zs": [None, 2, 1]}}]}, "result": done(changed=[uid(2)]),
          "expect": {"entities": {"2": z_updated(2, turned, zs=[None, 2, 1])}, "revision": "changed"}},
     ],
 })
 
 copy = {"kind": "polyline", "pts": [P(487000, 4420061), P(487009, 4420061), P(487009, 4420070)]}
 cases.append({
-    "name": "Kot, Ötele: kopyanın her köşesi kaynaktaki karşılığının kotunu alır",
+    "name": "Kot, Ötele: kotu yazılmayan kopyanın her köşesi kaynakta aynı sıradaki köşenin kotunu alır",
     "setup": Z_SETUP,
     "steps": [
         {"op": "execute", "input": {"operation": "offset", "changes": [{"kind": "add", "from": uid(2), "geometry": copy}]}, "result": done(created=[uid(3)]),
@@ -1240,7 +1241,7 @@ cases.append({
     "setup": Z_SETUP,
     "steps": [
         {"op": "captureUid", "id": 2, "as": "yol"},
-        {"op": "execute", "input": {"operation": "explode", "changes": [{"kind": "remove", "uid": uid(2)}, {"kind": "add", "from": uid(2), "geometry": line(487000, 4420060, 487010, 4420060)}, {"kind": "add", "from": uid(2), "geometry": line(487010, 4420060, 487010, 4420070)}]},
+        {"op": "execute", "input": {"operation": "explode", "changes": [{"kind": "remove", "uid": uid(2)}, {"kind": "add", "from": uid(2), "geometry": {**line(487000, 4420060, 487010, 4420060), "zs": [1, 2]}}, {"kind": "add", "from": uid(2), "geometry": {**line(487010, 4420060, 487010, 4420070), "zs": [2, None]}}]},
          "result": done(created=[uid(3), uid(4)], removed=["$uid:yol"]),
          "expect": {"ids": [1, 3, 4], "entities": {"3": z_line(487000, 4420060, 487010, 4420060, 3, 1, 2), "4": z_line(487010, 4420060, 487010, 4420070, 4, 2)}, "revision": "changed"}},
     ],
@@ -1254,6 +1255,27 @@ cases.append({
         {"op": "execute", "input": {"operation": "arcEdge", "changes": [{"kind": "update", "uid": uid(1), "geometry": bowed}]},
          "result": {**done(changed=[uid(1)]), "warnings": [{"code": "elevation_lost", "message": "1 nesnenin kotu bu işlemde korunmadı.", "path": "changes"}]},
          "expect": {"entities": {"1": z_updated(1, bowed)}, "revision": "changed"}},
+    ],
+})
+
+cases.append({
+    "name": "Kot, Kır: kotu yazılmayan parçalar düzlemde yazılır ve uyarılır; sonradan kot verilmez",
+    "setup": Z_SETUP,
+    "steps": [
+        {"op": "execute", "input": {"operation": "break", "changes": [{"kind": "replace", "uid": uid(1), "geometry": line(487000, 4420050, 487008, 4420050)}, {"kind": "add", "from": uid(1), "geometry": line(487012, 4420050, 487020, 4420050)}]},
+         "result": {**done(changed=[uid(1)], created=[uid(3)]), "warnings": [{"code": "elevation_lost", "message": "2 nesnenin kotu bu işlemde korunmadı.", "path": "changes"}]},
+         "expect": {"ids": Z_IDS + [3], "entities": {"1": z_line(487000, 4420050, 487008, 4420050, 1), "3": z_line(487012, 4420050, 487020, 4420050, 3)}, "revision": "changed"}},
+    ],
+})
+
+grown = {"kind": "polyline", "pts": [P(487000, 4420060), P(487010, 4420060), P(487012, 4420065), P(487010, 4420070)]}
+cases.append({
+    "name": "Kot, tutamaç: köşe sayısı değişen ve kotu yazılmayan yol düzlemde yazılır ve uyarılır",
+    "setup": Z_SETUP,
+    "steps": [
+        {"op": "execute", "input": {"operation": "grip", "changes": [{"kind": "update", "uid": uid(2), "geometry": grown}]},
+         "result": {**done(changed=[uid(2)]), "warnings": [{"code": "elevation_lost", "message": "1 nesnenin kotu bu işlemde korunmadı.", "path": "changes"}]},
+         "expect": {"entities": {"2": z_updated(2, grown)}, "revision": "changed"}},
     ],
 })
 
@@ -1560,6 +1582,18 @@ cases.append({
         {"op": "undo", "returns": "Kot ver", "expect": {"entities": {"1": PA()}, "canUndo": False}},
         {"op": "execute", "input": {"operation": "elevation", "changes": [{"kind": "update", "uid": uid(1), "geometry": {"kind": "polygon", "pts": P_FIRST, "parts": [{"pts": P_SECOND, "zs": [1, 2]}]}}]},
          "result": failed("invalid_elevations", ELEVATIONS_MESSAGE.format(4, 2), "changes[0].geometry.parts[0].zs"), "expect": {"ids": P_IDS, "canRedo": True, "revision": "same"}},
+    ],
+})
+
+P_HOLE_Z = {**P_HOLE, "zs": [9, 9, 9, None]}
+cases.append({
+    "name": "Kot, Öznitelikler: yalnız parçanın deliğine kot yazılan alan yazıldığı gibi yazılır; geometri bütün nesnedir, kotu yazılmayan halkalar düzlemdedir",
+    "setup": P_SETUP,
+    "steps": [
+        {"op": "execute", "input": {"operation": "properties", "changes": [{"kind": "update", "uid": uid(1), "geometry": {"kind": "polygon", "pts": P_FIRST, "parts": [{"pts": P_SECOND, "holes": [P_HOLE_Z]}]}}]},
+         "result": done(changed=[uid(1)]),
+         "expect": {"entities": {"1": p_updated({"kind": "polygon", "pts": P_FIRST, "parts": [{"pts": P_SECOND, "holes": [P_HOLE_Z]}]})}, "revision": "changed"}},
+        {"op": "undo", "returns": "Değiştir", "expect": {"entities": {"1": PA()}, "canUndo": False}},
     ],
 })
 

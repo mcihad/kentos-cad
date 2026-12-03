@@ -13,7 +13,9 @@
   kenarın Z'sini alır, dışındaysa Z'siz kalır (karar 8, ADR 0160 §4'e göre düzeltildi). Sahne sorgusu
   çekirdeğin verdiği Z'yi nesneye yazar (GM-23, altıncı kısım). Çizginin parçası, rotalar ve Toplu alan Z'yi
   çekirdekten alır (GM-23, yedinci kısım). Parçaları birleştir'in kapalı yoldan gelen parçası Z'sini korur
-  (GM-23, düzeltme). Yön sahibin
+  (GM-23, düzeltme). Düzenlemeden sonra Z yapıştırılmaz: Z'siz gelen geometri düzlemde yazılır, yalnız köşeleri
+  taşıyan düzenleme köşenin Z'sini yerinde tutar; `carry_elevations` kalktı, ölçü (M) kendi kuralıyla taşınır (GM-23,
+  karar 11). Yön sahibin
   kararıdır; ayrıntılar bu ADR'nin varsayılanlarıdır. Plan: [plan/geometri.md](../../plan/geometri.md) GM-20 … GM-34.
 - **Değiştirdiği:** [ADR 0142](0142-vertex-elevation.md):
   - §1'in “kotsuz köşe `null`” kuralı;
@@ -205,6 +207,10 @@ güvenen kural 2'nin yerini köşenin kendisi alır.
 
 Kanallar hesap yazmaz. Doğrulama, yetki, önizleme ve sonuç arayüzle aynıdır (CLAUDE.md “Çalışırken” 3).
 
+Karar 11 (Z'siz geometri düzlemdedir) dört modülde ve dört kanalda aynıdır: hepsi aynı `cad.entities.edit`'i çağırır.
+Python'un, MCP'nin, eklentinin ve ajanın Z'siz gönderdiği geometri de düzlemde yazılır ve `elevation_lost` ile
+söylenir. Sözleşmedeki `zs` açıklaması bunu söyler; komut kataloğu ve Python türleri ondan üretilir.
+
 ## Sonuçlar
 
 - Çizim ve veri her yerde XYZ taşır. “Kot” arayüzün ve alanın sözcüğü olarak kalır.
@@ -256,6 +262,20 @@ uygulamada (3 Aralık 2026) verildi.
     yolda eksik Z'li köşe olur (`Gaps`). Ona komşu köşeden ya da kenardan Z verilmez: çizilen nokta yolun üstünde
     değildir, verilen Z uydurma olurdu (§6). Çizimin Z'si (yakalanan noktanın Z'si, çalışma kotu) GM-25'te gelir,
     karışımın sorusu GM-24'te.
+11. **Z'siz geometri düzlemdedir; sonradan Z yapıştırılmaz** (GM-23).
+    - Komut, işlemin verdiği Z'yi geometriyle yazar.
+    - Z'siz gelen geometri düzlemdedir. Nesnenin kendi köşelerini taşıyan düzenleme köşenin Z'sini yerinde tutar
+      (`elevation::keep`). Bu düzenlemeler tutamaç, Esnet, Öznitelikler'in koordinatı, Ötele'nin kopyası ve Kenarı
+      kaydır'dır; taşıma düzlemdedir.
+    - Eşleştirme yol yol, yolun nesnedeki yerine göredir: kendi yolu ya da halkası, delik, parça, parçanın deliği.
+      Yolun içinde köşe köşe, sırayla gider. Köşe sayısı değişen yol Z'siz kalır. Düzenlemenin kaldırdığı parça ya da
+      delik Z'sini kendisiyle götürür, kayıp sayılmaz. Yolu kalmayan nesne (çember) Z'sini kaybetmiştir.
+    - Öbür düzenleme nesneyi Z'siz yazar ve `elevation_lost` ile söyler. Köşe sayısı değişen yol da öyle yazılır.
+    - Yere göre arama yoktur: `carry_elevations` kalktı.
+    - Ölçü (M) Z değildir, ADR 0224 §2'nin beş kuralıyla taşınmaya devam eder (`carry_measures`, karar 2).
+    - Z'yi düzenlemeye bırakan üreticiler onu kendisi yazar: Refüj kapat'ın halkası kenarların köşelerinin Z'siyle,
+      Parçaları birleştir'in kapalı yoldan parçası köşelerinin Z'siyle.
+    - Geometrinin Z'si yazılmış sayılır: kendisinin, bir deliğinin, bir parçasının ya da parçanın deliğinin.
 
 ## Doğrulama
 
