@@ -3,6 +3,7 @@
 //! arc length; cuts are the s values where boundaries cross it.
 
 use crate::api::Op;
+use crate::coords::Coords;
 use crate::entity::{
     CLOSED_HAS_NO_END, CONSTRUCTION_REACH, Entity, MULTI_PART_REFUSED, Shape, is_multi_part,
     leader_refused,
@@ -203,7 +204,8 @@ pub fn window_points(s: &Shape, w: &Bounds) -> Vec<Vec2> {
 /// π/2: the angle whose sine is 1 (an arc's crossings with a horizontal side).
 const PI_2: f64 = std::f64::consts::FRAC_PI_2;
 
-/// Extends the end of `target` nearest to `pick` to the first boundary it meets.
+/// Extends the end of `target` nearest to `pick` to the first boundary it meets. The end takes its end edge's Z
+/// carried on past it (docs/adr/9407 §3): along a straight edge by length, round an arc by angle.
 pub fn extend_entity(target: &Entity, pick: Vec2, boundaries: &[Edge]) -> Geometry {
     let s = &target.shape;
     if let Shape::Leader { .. } = s {
@@ -222,9 +224,9 @@ pub fn extend_entity(target: &Entity, pick: Vec2, boundaries: &[Edge]) -> Geomet
     match s {
         Shape::Line { .. } | Shape::Polyline { .. } => {
             let (mut pts, mut bulges) = match s {
-                Shape::Line { a, b, .. } => (vec![*a, *b], None),
-                Shape::Polyline { pts, bulges, .. } => (pts.to_vec(), bulges.clone()),
-                _ => (Vec::new(), None),
+                Shape::Line { a, b, za, zb } => (Coords::ends(*a, *b, *za, *zb), None),
+                Shape::Polyline { pts, bulges, .. } => (pts.clone(), bulges.clone()),
+                _ => (Coords::default(), None),
             };
             let n = pts.len();
             // A path needs an end segment to grow.
@@ -255,17 +257,15 @@ pub fn extend_entity(target: &Entity, pick: Vec2, boundaries: &[Edge]) -> Geomet
                     arc.c.y + sin(tip_angle) * arc.r,
                 );
                 let sw = arc.sweep + if ccw { delta } else { -delta };
-                if at_end {
-                    pts[n - 1] = tip;
-                } else {
-                    pts[0] = tip;
-                }
+                // The tip's Z: the end edge's at the tip's angle as a fraction of the edge's sweep, past its end.
+                let z = pts.z_on(seg, seg + 1, (tip_angle - arc.a0) / arc.sweep);
+                pts.put(if at_end { n - 1 } else { 0 }, tip, z);
                 let mut b = bulges.take().unwrap_or_default();
                 if seg < b.len() {
                     b[seg] = bulge_of_sweep(sw);
                 }
                 return Geometry::Ok(Entity::new(Shape::Polyline {
-                    pts: pts.into(),
+                    pts,
                     bulges: Some(b),
                     holes: None,
                     parts: None,
@@ -290,21 +290,20 @@ pub fn extend_entity(target: &Entity, pick: Vec2, boundaries: &[Edge]) -> Geomet
                 return Geometry::Error("Bu doğrultuda ulaşılacak bir sınır yok.".into());
             }
             let np = Vec2::new(tip.x + dir.x * best, tip.y + dir.y * best);
-            if at_end {
-                pts[n - 1] = np;
-            } else {
-                pts[0] = np;
-            }
+            // Its Z: the end edge's grade carried on, `best` past the edge's `len`.
+            let (i, j) = if at_end { (n - 2, n - 1) } else { (1, 0) };
+            let z = pts.z_on(i, j, 1.0 + best / len);
+            pts.put(j, np, z);
             if matches!(s, Shape::Line { .. }) {
                 return Geometry::Ok(Entity::new(Shape::Line {
                     a: pts[0],
                     b: pts[1],
-                    za: None,
-                    zb: None,
+                    za: pts.z_at(0),
+                    zb: pts.z_at(1),
                 }));
             }
             Geometry::Ok(Entity::new(Shape::Polyline {
-                pts: pts.into(),
+                pts,
                 bulges,
                 holes: None,
                 parts: None,

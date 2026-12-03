@@ -2,7 +2,8 @@
 
 - **Durum:** kabul edildi (2026-12-02), uygulanıyor (3 Aralık 2026): `Coords` türü ve başarım tabanı (GM-20),
   çekirdeğin nesneleri `Coords` taşır (GM-21). İşlemler tuttukları ve yarattıkları köşelere Z verir (GM-22). Buna
-  alan işlemleri (kesişimin Z'si konu nesnenin kenarından) ve iki nesne arasındaki köşe dahildir. Yön sahibin
+  alan işlemleri (kesişimin Z'si konu nesnenin kenarından) ve iki nesne arasındaki köşe dahildir. Çekirdeğin Uzat,
+  Uzat-kısalt, Ötele, tutamaç ve Esnet işlemleri de Z'yi kendi kuralıyla verir (GM-23, birinci kısım). Yön sahibin
   kararıdır; ayrıntılar bu ADR'nin varsayılanlarıdır. Plan: [plan/geometri.md](../../plan/geometri.md) GM-20 … GM-34.
 - **Değiştirdiği:** [ADR 0142](0142-vertex-elevation.md):
   - §1'in “kotsuz köşe `null`” kuralı;
@@ -205,7 +206,7 @@ Kanallar hesap yazmaz. Doğrulama, yetki, önizleme ve sonuç arayüzle aynıdı
 
 ## Sonradan verilen kararlar
 
-Sahip soruları bana bıraktı (2 Aralık 2026): “Sen karar ver ve devam et bitene kadar da durma”. 1–3 o gün, 4–6
+Sahip soruları bana bıraktı (2 Aralık 2026): “Sen karar ver ve devam et bitene kadar da durma”. 1–3 o gün, 4–8
 uygulamada (3 Aralık 2026) verildi.
 
 1. **Koordinatın üçüncü ekseni “Z”dir.** Bu kural koordinatı gösteren ve alan her yerde geçerlidir: Koordinat oku,
@@ -225,6 +226,12 @@ uygulamada (3 Aralık 2026) verildi.
 6. **Sözleşmenin `zs`'i sınırda bir kez okunur** (`Coords::read_or_plane`). Z sayısı köşe sayısını tutmayan yol
    XY'dir; `zs` yazıldığı yerde denetlenir. Kural tek yerdedir; biçimler, sahne sorgusu ve çizici onu çağırır.
    Çekirdeğin JSON'u GM-26'ya kadar yalnız yerleri okur.
+7. **Ötele'nin karşılık gelen noktası kaynağın köşesidir** (GM-23). Kopyanın her köşesi kaynağın bir köşesinde
+   yapılır: gönye ve pahın iki ucu o köşenin Z'sini alır, açık yolun uçları uçlarınkini. Dönüşün içinde iki paralelin
+   kesiştiği köşe de köşenin Z'sini alır. Kaynağın o yere en yakın noktası bir kenarın üstündedir, köşede değil; en
+   yakın nokta kuralı (bugünkü `carry_elevations`) orada kenarın Z'sini verirdi. Arama yoktur, işlem köşeyi bilir.
+8. **Orta tutamacın yeni köşesi kenarın yarısındaki Z'yi alır** (GM-23). Köşe kenarın ortasında yaratılır, sonra
+   kullanıcının yerine taşınır; düzlem tutamacı Z yazmaz. Bir ucu Z'siz kenarın ortası Z'siz kalır (eksik kot).
 
 ## Doğrulama
 

@@ -4,9 +4,13 @@
 //! continues the end segment along its direction or on its own circle, an
 //! elliptical arc on its own ellipse (docs/adr/0298). [`lengthen`] gives the
 //! new length by the command's methods: a difference, a percentage, a total,
-//! an arc's included angle changed or given, or toward a point.
+//! an arc's included angle changed or given, or toward a point. The moving end
+//! takes its end edge's Z (docs/adr/9407 §3): where a shortened path is cut,
+//! linearly along the edge; past the end, the edge's grade carried on, by length
+//! on a straight edge and by angle on an arc.
 
 use crate::api::Op;
+use crate::coords::{Coords, between};
 use crate::entity::{Entity, MULTI_PART_REFUSED, Shape, entity_geometry, is_multi_part};
 use crate::geom::arc::{norm_angle, sweep as ccw_sweep};
 use crate::geom::bulge::{bulge_arc, bulge_at, bulge_of_sweep};
@@ -281,10 +285,13 @@ fn lengthened(e: &Entity, at_end: bool, new_length: f64) -> Result<Entity, Why> 
         } else {
             sub_path(&path, l - new_length, l, s)
         };
-        // A short polyline stays a polyline.
-        if let (Shape::Polyline { .. }, Shape::Line { a, b, .. }) = (s, &g.shape) {
+        // A short polyline stays a polyline, in its own dimension: XY, at its level, or a Z per vertex.
+        if let (Shape::Polyline { pts: src, .. }, Shape::Line { a, b, za, zb }) = (s, &g.shape) {
+            let mut pts = Coords::begin(src.z(), 2);
+            pts.push(*a, *za);
+            pts.push(*b, *zb);
             return Ok(Entity::new(Shape::Polyline {
-                pts: vec![*a, *b].into(),
+                pts,
                 bulges: None,
                 holes: None,
                 parts: None,
@@ -296,23 +303,24 @@ fn lengthened(e: &Entity, at_end: bool, new_length: f64) -> Result<Entity, Why> 
     }
     let delta = new_length - l;
     match s {
-        Shape::Line { a, b, .. } => {
+        Shape::Line { a, b, za, zb } => {
             let (from, to) = if at_end { (*a, *b) } else { (*b, *a) };
             let k = new_length / l;
             let end = Vec2::new(from.x + (to.x - from.x) * k, from.y + (to.y - from.y) * k);
+            // The moving end k of the way from the kept one: the line's grade carried on.
             Ok(Entity::new(if at_end {
                 Shape::Line {
                     a: *a,
                     b: end,
-                    za: None,
-                    zb: None,
+                    za: *za,
+                    zb: between(*za, *zb, k),
                 }
             } else {
                 Shape::Line {
                     a: end,
                     b: *b,
-                    za: None,
-                    zb: None,
+                    za: between(*zb, *za, k),
+                    zb: *zb,
                 }
             }))
         }
@@ -349,13 +357,10 @@ fn lengthened(e: &Entity, at_end: bool, new_length: f64) -> Result<Entity, Why> 
             }
             let mut pts = src.clone();
             let mut bulges: Vec<f64> = (0..n).map(|i| bulge_at(src_bulges.as_deref(), i)).collect();
-            // The end segment, walked away from the rest of the path.
+            // The end segment, walked away from the rest of the path: from the vertex that stays to the one that moves.
             let seg = if at_end { n - 2 } else { 0 };
-            let (fixed, moving) = if at_end {
-                (pts[n - 2], pts[n - 1])
-            } else {
-                (pts[1], pts[0])
-            };
+            let (stays, moves) = if at_end { (n - 2, n - 1) } else { (1, 0) };
+            let (fixed, moving) = (pts[stays], pts[moves]);
             match bulge_arc(pts[seg], pts[seg + 1], bulges[seg]) {
                 None => {
                     let len = hypot(moving.x - fixed.x, moving.y - fixed.y);
@@ -364,7 +369,8 @@ fn lengthened(e: &Entity, at_end: bool, new_length: f64) -> Result<Entity, Why> 
                         fixed.x + (moving.x - fixed.x) * k,
                         fixed.y + (moving.y - fixed.y) * k,
                     );
-                    pts.set(if at_end { n - 1 } else { 0 }, end);
+                    let z = pts.z_on(stays, moves, k);
+                    pts.put(moves, end, z);
                 }
                 Some(arc) => {
                     // Grow the arc on its circle: the sweep gains delta / r in its own direction.
@@ -382,11 +388,15 @@ fn lengthened(e: &Entity, at_end: bool, new_length: f64) -> Result<Entity, Why> 
                         arc.c.x + cos(a0 + sw) * arc.r,
                         arc.c.y + sin(a0 + sw) * arc.r,
                     );
-                    if at_end {
-                        pts.set(n - 1, end);
+                    // The moving end's angle as a fraction of the edge's sweep from its start: past 1 at the end,
+                    // below 0 at the start.
+                    let t = if at_end {
+                        sw / arc.sweep
                     } else {
-                        pts.set(0, start);
-                    }
+                        1.0 - sw / arc.sweep
+                    };
+                    let z = pts.z_on(seg, seg + 1, t);
+                    pts.put(moves, if at_end { end } else { start }, z);
                     bulges[seg] = bulge_of_sweep(sw);
                 }
             }

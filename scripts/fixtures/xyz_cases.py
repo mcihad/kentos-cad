@@ -13,12 +13,16 @@ gives none; an XY object stays XY.
 Exact arithmetic: places, fractions along the edges and Zs are fractions; a place on an arc needs √2, taken from the
 integers' square root to 200 bits. A slope bounds a tolerance; it is not a reference value.
 
-Cases (plan/geometri.md GM-22): Yönü çevir, Taşı, aynala, Ölçekle, köşe ekle (on a straight edge and an arc), köşe
-sil, Sadeleştir, Patlat, Kır (at a point, between two points, round a ring, on an arc, with a missing Z, an XY object,
-a level one, across edges whose lengths are not exact), Buda, Parçala (equal parts, a length), Pah and köşe yuvarla at
-a path's corner, köşe yuvarla between two lines, the area operations (union, difference and intersection, across an
-arc, a split by a line, XY areas: a crossing takes the Z of the first area's edge, a vertex of either area its own),
-and the same far out on TM coordinates (4,4·10⁶ m), a quarter turn and a difference among them.
+Cases (plan/geometri.md GM-22, GM-23): Yönü çevir, Taşı, aynala, Ölçekle, köşe ekle (on a straight edge and an
+arc), köşe sil, Sadeleştir, Patlat, Kır (at a point, between two points, round a ring, on an arc, with a missing Z, an
+XY object, a level one, across edges whose lengths are not exact), Buda, Parçala (equal parts, a length), Pah and köşe
+yuvarla at a path's corner, köşe yuvarla between two lines, the area operations (union, difference and intersection,
+across an arc, a split by a line, XY areas: a crossing takes the Z of the first area's edge, a vertex of either area
+its own), Uzat and Uzat-kısalt (a line at either end, a path's straight end and its arc end, an XY line, a level
+path, a path shortened to two vertices), Ötele (a line, a path, a bevel and a mitre, a level path, an arc path, an
+area), tutamaç (a line's end, a path's vertex, an edge's middle, an area's closing edge's middle, a vertex with a
+missing Z, an XY path, a level one), Esnet (a line's end, a path's vertices, an area's, a level path), and the same far
+out on TM coordinates (4,4·10⁶ m), a quarter turn, a difference, Uzat, Ötele, a grip and Esnet among them.
 
   python3 scripts/fixtures/xyz_cases.py          # writes fixtures/geometry/v1/xyz/operations.json
   python3 scripts/fixtures/xyz_cases.py --check  # fails when the file differs
@@ -283,6 +287,100 @@ def cases() -> list[dict]:
           piece("line", on_segment(*l2, F(1, 9)), kept(*l2[1])),
           piece("arc")])
 
+    # ── Uzat and Uzat-kısalt: the end that moves past the object's end carries its end edge's grade on, by length on
+    # a straight edge and by angle on an arc; where Uzat-kısalt shortens, the cut is on the edge ──
+    up = (p(0, 0, 10), p(10, 0, 20))
+    case("extend-a-line", line(*up), {"kind": "extend", "pick": [9, 0], "boundary": [[14, -5], [14, 5]]},
+         [piece("line", kept(*up[0]), on_segment(*up, F(7, 5)))])
+    case("extend-a-line-back", line(*up), {"kind": "extend", "pick": [1, 0], "boundary": [[-3, -5], [-3, 5]]},
+         [piece("line", on_segment(*up, F(-3, 10)), kept(*up[1]))])
+    case("extend-a-polyline", path("polyline", [a, b, c]),
+         {"kind": "extend", "pick": [10, 9], "boundary": [[5, 12], [15, 12]]},
+         [piece("polyline", kept(*a), kept(*b), on_segment(b, c, F(6, 5)))])
+    # The half circle from (0,0) round (5,−5) to (10,0) goes on round its circle to x = 5: (5, 5), at 3/2 of its
+    # sweep, its Z 3/2 of the way.
+    case("extend-an-arc-end", path("polyline", [s0, s1], bulges=[1.0, 0.0]),
+         {"kind": "extend", "pick": [9.9, 0.5], "boundary": [[5, 0.1], [5, 10]]},
+         [piece("polyline", kept(*s0), made(F(5), F(5), F(12), arc_slope))])
+    case("extend-an-xy-line", line(flat_a, flat_b), {"kind": "extend", "pick": [9, 0], "boundary": [[14, -5], [14, 5]]},
+         [piece("line", kept(*flat_a), made(F(14), F(0), None, None))])
+    case("extend-a-level-polyline", path("polyline", lv, level=True),
+         {"kind": "extend", "pick": [10, 9], "boundary": [[5, 12], [15, 12]]},
+         [piece("polyline", kept(*lv[0]), kept(*lv[1]), made(F(10), F(12), F(1255, 10), F(0)))])
+    case("lengthen-a-line", line(*up), {"kind": "lengthen", "atEnd": True, "delta": 4},
+         [piece("line", kept(*up[0]), on_segment(*up, F(7, 5)))])
+    case("lengthen-a-line-at-its-start", line(*up), {"kind": "lengthen", "atEnd": False, "delta": 3},
+         [piece("line", on_segment(*up, F(-3, 10)), kept(*up[1]))])
+    case("lengthen-a-polyline", path("polyline", [a, b, c]), {"kind": "lengthen", "atEnd": True, "delta": 2},
+         [piece("polyline", kept(*a), kept(*b), on_segment(b, c, F(6, 5)))])
+    # Round the arc's circle by a quarter turn's length, 5π/2 (an input, as the user would type it): to (5, 5).
+    case("lengthen-an-arc-end", path("polyline", [s0, s1], bulges=[1.0, 0.0]),
+         {"kind": "lengthen", "atEnd": True, "delta": 5 * math.pi / 2},
+         [piece("polyline", kept(*s0), made(F(5), F(5), F(12), arc_slope))])
+    # Shortened to 5 m: cut in the first edge's middle, a polyline of two vertices still.
+    case("shorten-to-two-vertices", path("polyline", [a, b, c]), {"kind": "lengthen", "atEnd": True, "total": 5},
+         [piece("polyline", kept(*a), on_segment(a, b, F(1, 2)))])
+
+    # ── Ötele: each vertex of the copy takes its counterpart's Z, the source vertex it is made at: a mitre's and both
+    # ends of a bevel the corner's, an open path's ends its ends' ──
+    case("offset-a-line", line(*up), {"kind": "offset", "distance": 2, "through": [5, 1]},
+         [piece("line", kept(F(0), F(2), up[0][2]), kept(F(10), F(2), up[1][2]))])
+    case("offset-a-polyline", path("polyline", [a, b, c]), {"kind": "offset", "distance": 1, "through": [5, 1]},
+         [piece("polyline", kept(F(0), F(1), a[2]), kept(F(9), F(1), b[2]), kept(F(9), F(10), c[2]))])
+    # A hairpin bend, then a right angle, offset 1 m to the right: the bend's mitre would reach 20 m out, so it is
+    # bevelled, both ends of the bevel at the bend's Z; the right angle's mitre at its corner's Z. Edge 1→2 runs along
+    # (−10, 1), its copy 1/√101 · (1, 10) off it.
+    hair = [p(0, 0, 0), p(10, 0, 10), p(0, 1, 20), p(0, 11, 30)]
+    r101 = sqrt(F(101))
+    case("offset-a-bevel-and-a-mitre", path("polyline", hair),
+         {"kind": "offset", "distance": 1, "through": [5, -1]},
+         [piece("polyline", kept(F(0), F(-1), hair[0][2]), kept(F(10), F(-1), hair[1][2]),
+                kept(10 + 1 / r101, 10 / r101, hair[1][2]), kept(F(1), F(9, 10) + r101 / 10, hair[2][2]),
+                kept(F(1), F(11), hair[3][2]))])
+    case("offset-a-level-polyline", path("polyline", lv, level=True),
+         {"kind": "offset", "distance": 1, "through": [5, 1]},
+         [piece("polyline", kept(F(0), F(1), lv[0][2]), kept(F(9), F(1), lv[1][2]), kept(F(9), F(10), lv[2][2]))])
+    # The half circle's copy 1 m outside it: its arc 6 m round the same centre, its ends at its ends' Zs.
+    case("offset-an-arc-path", path("polyline", [s0, s1], bulges=[1.0, 0.0]),
+         {"kind": "offset", "distance": 1, "through": [5, -7]},
+         [piece("polyline", kept(F(-1), F(0), s0[2]), kept(F(11), F(0), s1[2]))])
+    case("offset-an-area", path("polygon", ring), {"kind": "offset", "distance": 1, "through": [5, 5]},
+         [piece("polygon", kept(F(1), F(1), ring[0][2]), kept(F(9), F(1), ring[1][2]), kept(F(9), F(9), ring[2][2]),
+                kept(F(1), F(9), ring[3][2]))])
+
+    # ── Tutamaç, a plane grip: the vertex moves in plan and keeps its Z; an edge's middle, dragged, is a new vertex at
+    # the edge's Z halfway along. A path's grips are its vertices, then its edges' middles ──
+    case("grip-a-line-end", line(*up), {"kind": "grip", "index": 1, "to": [12, 3]},
+         [piece("line", kept(*up[0]), kept(F(12), F(3), up[1][2]))])
+    case("grip-a-path-vertex", path("polyline", [a, b, c]), {"kind": "grip", "index": 1, "to": [11, 1]},
+         [piece("polyline", kept(*a), kept(F(11), F(1), b[2]), kept(*c))])
+    case("grip-an-edge-middle", path("polyline", [a, b, c]), {"kind": "grip", "index": 4, "to": [12, 5]},
+         [piece("polyline", kept(*a), kept(*b), made(F(12), F(5), along(b[2], c[2], F(1, 2)), F(0)), kept(*c))])
+    # A ring of four: its closing edge, from its last vertex to its first, is edge 3, its middle grip 4 + 3.
+    case("grip-a-closing-edge-middle", path("polygon", ring), {"kind": "grip", "index": 7, "to": [-2, 5]},
+         [piece("polygon", *(kept(*v) for v in ring),
+                made(F(-2), F(5), along(ring[3][2], ring[0][2], F(1, 2)), F(0)))])
+    case("grip-a-vertex-with-a-missing-z", path("polyline", [a, gap, c]), {"kind": "grip", "index": 1, "to": [10, 1]},
+         [piece("polyline", kept(*a), kept(F(10), F(1), None), kept(*c))])
+    case("grip-beside-a-missing-z", path("polyline", [a, gap, c]), {"kind": "grip", "index": 3, "to": [5, -2]},
+         [piece("polyline", kept(*a), made(F(5), F(-2), None, None), kept(*gap), kept(*c))])
+    case("grip-an-xy-path", path("polyline", [flat_a, flat_b, p(10, 10)]), {"kind": "grip", "index": 1, "to": [11, 1]},
+         [piece("polyline", kept(*flat_a), kept(F(11), F(1), None), kept(F(10), F(10), None))])
+    case("grip-a-level-path", path("polyline", lv, level=True), {"kind": "grip", "index": 3, "to": [5, -2]},
+         [piece("polyline", kept(*lv[0]), made(F(5), F(-2), F(1255, 10), F(0)), kept(*lv[1]), kept(*lv[2]))])
+
+    # ── Esnet: the vertices in the window move in plan, each with its Z; the others stay ──
+    case("stretch-a-line-end", line(*up), {"kind": "stretch", "window": [[9, -1], [11, 1]], "by": [2, 3]},
+         [piece("line", kept(*up[0]), kept(F(12), F(3), up[1][2]))])
+    case("stretch-a-path", path("polyline", [a, b, c]), {"kind": "stretch", "window": [[9, -1], [11, 11]], "by": [1, 1]},
+         [piece("polyline", kept(*a), kept(F(11), F(1), b[2]), kept(F(11), F(11), c[2]))])
+    case("stretch-an-area", path("polygon", ring), {"kind": "stretch", "window": [[9, -1], [11, 11]], "by": [5, 0]},
+         [piece("polygon", kept(*ring[0]), kept(F(15), F(0), ring[1][2]), kept(F(15), F(10), ring[2][2]),
+                kept(*ring[3]))])
+    case("stretch-a-level-path", path("polyline", lv, level=True),
+         {"kind": "stretch", "window": [[-1, -1], [1, 1]], "by": [-2, 0]},
+         [piece("polyline", kept(F(-2), F(0), lv[0][2]), kept(*lv[1]), kept(*lv[2]))])
+
     # ── Far out on TM coordinates ──
     fa, fb, fc = far(F(1, 4), F(1, 8), F(10005, 10)), far(F(41, 4), F(1, 8), F(10105, 10)), far(F(41, 4), F(81, 8), 1012)
     case("far-break", line(fa, fb), {"kind": "break", "p1": xy(far(F(11, 4), F(1, 8))), "p2": xy(far(F(11, 4), F(1, 8)))},
@@ -292,6 +390,17 @@ def cases() -> list[dict]:
          [piece("polyline", kept(*fa), kept(*fb), on_segment(fb, fc, F(1, 2)), kept(*fc))])
     case("far-chamfer", path("polyline", [fa, fb, fc]), {"kind": "chamfer", "index": 1, "d1": 1, "d2": 1},
          [piece("polyline", kept(*fa), on_segment(fb, fa, F(1, 10)), on_segment(fb, fc, F(1, 10)), kept(*fc))])
+    case("far-extend", line(fa, fb),
+         {"kind": "extend", "pick": xy(far(10, F(1, 8))), "boundary": [xy(far(F(61, 4), -5)), xy(far(F(61, 4), 5))]},
+         [piece("line", kept(*fa), on_segment(fa, fb, F(3, 2)))])
+    case("far-offset", line(fa, fb), {"kind": "offset", "distance": 1, "through": xy(far(5, 1))},
+         [piece("line", kept(fa[0], fa[1] + 1, fa[2]), kept(fb[0], fb[1] + 1, fb[2]))])
+    # The middle of the edge fb → fc, dragged 1 m east: Z halfway.
+    case("far-grip", path("polyline", [fa, fb, fc]), {"kind": "grip", "index": 4, "to": xy(far(F(45, 4), F(41, 8)))},
+         [piece("polyline", kept(*fa), kept(*fb),
+                made(EAST + F(45, 4), NORTH + F(41, 8), along(fb[2], fc[2], F(1, 2)), F(0)), kept(*fc))])
+    case("far-stretch", line(fa, fb), {"kind": "stretch", "window": [xy(far(10, -1)), xy(far(11, 1))], "by": [1, 2]},
+         [piece("line", kept(*fa), kept(fb[0] + 1, fb[1] + 2, fb[2]))])
     far_ring = [far(0, 0, 1001), far(10, 0, 1002), far(10, 10, 1003), far(0, 10, 1004)]
     far_other = [far(5, 5, 1010), far(15, 5, 1020), far(15, 15, 1030), far(5, 15, 1040)]
     case("far-subtract", path("polygon", far_ring), {"kind": "subtract", "with": path("polygon", far_other)},

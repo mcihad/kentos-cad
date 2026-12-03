@@ -1,8 +1,8 @@
 //! The Zs an operation gives the vertices it keeps and makes (docs/adr/9407 §3) against the independent reference in
 //! `fixtures/geometry/v1/xyz/operations.json` (`scripts/fixtures/xyz_cases.py`: exact fractions, no KentOS code):
 //! Yönü çevir, Taşı, aynala, Ölçekle, köşe ekle and sil, Sadeleştir, Patlat, Kır, Buda, Parçala, Pah and köşe
-//! yuvarla, the area operations, an object with a missing Z, an XY one, a level one, and the same far out on TM
-//! coordinates.
+//! yuvarla, the area operations, Uzat, Uzat-kısalt, Ötele, tutamaç and Esnet, an object with a missing Z, an XY one,
+//! a level one, and the same far out on TM coordinates.
 //!
 //! A vertex the operation keeps has its own Z, the same number. A vertex it makes lies on its edge in space: its Z is
 //! the reference's within 10⁻⁹ m (`SAME_PLACE`) and the edge's slope times how far the vertex is from the reference's
@@ -15,6 +15,7 @@ use kentos_geometry_core::geom::intersect::Edge;
 use kentos_geometry_core::geom::region::{
     intersect_areas, split_area, subtract_areas, union_areas,
 };
+use kentos_geometry_core::geometry::Bounds;
 use kentos_geometry_core::ops::areas::{
     area_of_entity, areas_of_entity, line_source, polygon_of_area,
 };
@@ -23,10 +24,14 @@ use kentos_geometry_core::ops::curve_cuts::{Cut, Geometry};
 use kentos_geometry_core::ops::explode::explode_entity;
 use kentos_geometry_core::ops::fillet::{CornerOp, corner_in_path};
 use kentos_geometry_core::ops::fillet_curves::fillet;
+use kentos_geometry_core::ops::grips::move_grip;
+use kentos_geometry_core::ops::lengthen::{Change, lengthen};
+use kentos_geometry_core::ops::offset::offset_entity;
 use kentos_geometry_core::ops::reshape::{reverse, simplify};
 use kentos_geometry_core::ops::split::{split_by_length, split_equal};
+use kentos_geometry_core::ops::stretch::stretch_entity;
 use kentos_geometry_core::ops::transform::transform_shape;
-use kentos_geometry_core::ops::trim::trim_entity;
+use kentos_geometry_core::ops::trim::{extend_entity, trim_entity};
 use kentos_geometry_core::ops::vertex::{insert_vertex, remove_vertex};
 use kentos_geometry_core::text::Font;
 use kentos_num::hypot;
@@ -124,6 +129,7 @@ fn run(op: &Value, shape: Shape) -> Result<Vec<Shape>, String> {
             Ok(areas(split_area(&a, &cut)))
         }
         "reverse" => Ok(vec![reverse(&e).ok_or("no direction")?.shape]),
+        "offset" => one(offset_entity(&shape, number(op, "distance"), at("through"))),
         "transform" => {
             let m: Vec<f64> = op["m"]
                 .as_array()
@@ -144,13 +150,27 @@ fn run(op: &Value, shape: Shape) -> Result<Vec<Shape>, String> {
         ]),
         "explode" => pieces(explode_entity(&shape, "", Font::DEFAULT)),
         "break" => pieces(break_entity(&e, at("p1"), at("p2"))),
-        "trim" => {
+        "trim" | "extend" => {
             let b = &op["boundary"];
             let edge = Edge::Seg {
                 a: pt(&b[0]),
                 b: pt(&b[1]),
             };
+            if op["kind"] == "extend" {
+                return one(extend_entity(&e, at("pick"), &[edge]));
+            }
             pieces(trim_entity(&e, at("pick"), &[edge]))
+        }
+        "lengthen" => {
+            let change = match op["total"].as_f64() {
+                Some(total) => Change::Total(total),
+                None => Change::Delta(number(op, "delta")),
+            };
+            let at_end = op["atEnd"].as_bool().expect("which end");
+            match lengthen(&e, at_end, change) {
+                Ok(done) => Ok(vec![done.entity.shape]),
+                Err(why) => Err(why.message().into()),
+            }
         }
         "split" => {
             let got = match op["parts"].as_f64() {
@@ -185,6 +205,27 @@ fn run(op: &Value, shape: Shape) -> Result<Vec<Shape>, String> {
                 .into_iter()
                 .flatten()
                 .collect())
+        }
+        // A plane grip: the vertices, then the edges' middles.
+        "grip" => Ok(vec![
+            move_grip(&e, index("index"), at("to"))
+                .ok_or("no such grip")?
+                .shape,
+        ]),
+        "stretch" => {
+            let (lo, hi) = (pt(&op["window"][0]), pt(&op["window"][1]));
+            let window = Bounds {
+                min_x: lo.x,
+                min_y: lo.y,
+                max_x: hi.x,
+                max_y: hi.y,
+            };
+            let by = at("by");
+            Ok(vec![
+                stretch_entity(&e, &window, by.x, by.y)
+                    .ok_or("nothing in the window")?
+                    .shape,
+            ])
         }
         other => panic!("an operation the harness does not know: {other}"),
     }

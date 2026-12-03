@@ -1,9 +1,10 @@
 //! Stretch, "Esnet": vertices inside the
 //! crossing window move by (dx, dy), the rest stay; None when none of the
 //! entity's vertices lies in the window (an arc's are its ends: one moving
-//! keeps its chord height, docs/adr/0297 §1).
+//! keeps its chord height, docs/adr/0297 §1). A vertex moves in plan and keeps its Z (docs/adr/9407 §3).
 
 use crate::api::Op;
+use crate::coords::Coords;
 use crate::entity::{Entity, Part, Shape, entity_geometry};
 use crate::geom::arc::{ArcGeom, arc_end, arc_mid, arc_start, arc_through};
 use crate::geom::arrangement::Ring;
@@ -14,6 +15,13 @@ use kentos_num::hypot;
 
 fn inside(p: Vec2, r: &Bounds) -> bool {
     p.x >= r.min_x && p.x <= r.max_x && p.y >= r.min_y && p.y <= r.max_y
+}
+
+/// `pts` with `mv` moving their places, every vertex's Z kept.
+fn moved(pts: &Coords, mv: impl Fn(Vec2) -> Vec2) -> Coords {
+    let mut out = pts.clone();
+    out.map_xy(mv);
+    out
 }
 
 /// The middle of the arc from `s2` to `f2` whose chord height and side are those of the arc from `s` through `m` to
@@ -165,11 +173,11 @@ pub fn stretch_entity(e: &Entity, r: &Bounds, dx: f64, dy: f64) -> Option<Entity
             }
             moved
         })?,
-        Shape::Line { a, b, .. } => any(&[*a, *b]).then(|| Shape::Line {
+        Shape::Line { a, b, za, zb } => any(&[*a, *b]).then(|| Shape::Line {
             a: mv(*a),
             b: mv(*b),
-            za: None,
-            zb: None,
+            za: *za,
+            zb: *zb,
         })?,
         // A block moves whole when its insertion point is in the window (docs/adr/0144).
         Shape::Insert {
@@ -206,13 +214,13 @@ pub fn stretch_entity(e: &Entity, r: &Bounds, dx: f64, dy: f64) -> Option<Entity
             widths,
         } => {
             (any(pts) || parts.iter().flatten().any(|q| any(&q.pts))).then(|| Shape::Polyline {
-                pts: pts.iter().map(|&p| mv(p)).collect(),
+                pts: moved(pts, mv),
                 bulges: bulges.clone(),
                 holes: holes.clone(),
                 parts: parts.as_ref().map(|ps| {
                     ps.iter()
                         .map(|q| Part {
-                            pts: q.pts.iter().map(|&p| mv(p)).collect(),
+                            pts: moved(&q.pts, mv),
                             bulges: q.bulges.clone(),
                             holes: None,
                         })
@@ -223,7 +231,7 @@ pub fn stretch_entity(e: &Entity, r: &Bounds, dx: f64, dy: f64) -> Option<Entity
             })?
         }
         Shape::Spline { pts, closed } => any(pts).then(|| Shape::Spline {
-            pts: pts.iter().map(|&p| mv(p)).collect(),
+            pts: moved(pts, mv),
             closed: *closed,
         })?,
         // Its control points in the window move (docs/adr/0259 §2).
@@ -242,13 +250,13 @@ pub fn stretch_entity(e: &Entity, r: &Bounds, dx: f64, dy: f64) -> Option<Entity
             let all = ctrl.iter().all(|&p| inside(p, r));
             Shape::Nurbs {
                 degree: *degree,
-                ctrl: ctrl.iter().map(|&p| mv(p)).collect(),
+                ctrl: moved(ctrl, mv),
                 knots: knots.clone(),
                 weights: weights.clone(),
                 closed: *closed,
                 periodic: *periodic,
                 fit: if all {
-                    fit.as_ref().map(|f| f.iter().map(|&p| mv(p)).collect())
+                    fit.as_ref().map(|f| moved(f, mv))
                 } else {
                     None
                 },
@@ -301,20 +309,20 @@ pub fn stretch_entity(e: &Entity, r: &Bounds, dx: f64, dy: f64) -> Option<Entity
                 holes.as_ref().map(|hs| {
                     hs.iter()
                         .map(|h| Ring {
-                            pts: h.pts.iter().map(|&p| mv(p)).collect(),
+                            pts: moved(&h.pts, mv),
                             bulges: h.bulges.clone(),
                         })
                         .collect()
                 })
             };
             Shape::Polygon {
-                pts: pts.iter().map(|&p| mv(p)).collect(),
+                pts: moved(pts, mv),
                 bulges: bulges.clone(),
                 holes: moved_holes(holes),
                 parts: parts.as_ref().map(|ps| {
                     ps.iter()
                         .map(|p| Part {
-                            pts: p.pts.iter().map(|&q| mv(q)).collect(),
+                            pts: moved(&p.pts, mv),
                             bulges: p.bulges.clone(),
                             holes: moved_holes(&p.holes),
                         })
@@ -436,7 +444,7 @@ pub fn stretch_entity(e: &Entity, r: &Bounds, dx: f64, dy: f64) -> Option<Entity
                 with_height(s, m, f, mv(s), mv(f))?
             };
             let g2 = arc_through(mv(s), mid, mv(f))?;
-            // A new arc object: the TypeScript builds `{ kind: 'arc', ...g2 }`.
+            // A new arc object.
             return Some(Entity::new(Shape::Arc {
                 c: g2.c,
                 r: g2.r,

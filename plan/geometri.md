@@ -917,13 +917,44 @@ Aşama A'nın GM-01 ve GM-02'sinden sonra başlar (`Vec3`, `hypot3`).
     - Geometri çekirdeğini gören 23 crate'in sınamaları (5680), masaüstü (2698), modül paketleri ve programlar (648)
       yeşil. Masaüstünün takımında bilinen kararsız sınama (`long_menu_tests::typing_into_a_long_panel_narrows_it`)
       kırmızı çıktı, tek başına yeşil.
-- [ ] **GM-23 — İşlemlerin Z kuralı, ikinci dilim; `carry_elevations` kalkar.**
+- [~] **GM-23 — İşlemlerin Z kuralı, ikinci dilim; `carry_elevations` kalkar.** Birinci kısım yapıldı (3 Aralık
+  2026): çekirdeğin Uzat, Uzat-kısalt, Ötele, tutamaç ve Esnet işlemleri. Kalan: Birleştir; uygulamanın geri yazımı
+  (`edit_geometry` çekirdeğin Z'sini yazar); köprünün kalkması; `carry_elevations`'ın kalkması; süre karşılaştırması.
   - İşlemler: Uzat, Uzat-kısalt, Ötele, Birleştir, tutamaç, Esnet, yazılan koordinat.
   - Değişen yanıtlar ayrı commit'tir ve önce kırmızı sınamayla gelir:
     - Birleştir'de iki ucun farklı Z'si korunur, aralarında düşey kenar olur;
     - kural 2'nin yerini köşenin kendisi alır;
     - Ötele'de en yakın nokta yerine karşılık gelen nokta kullanılır.
   - Kabul: `carry_elevations` sayısı 0; GM-20'nin tabanıyla süre karşılaştırması.
+  - **Yapılan (birinci kısım, çekirdek):**
+    - **Uzat** (`extend_entity`) ve **Uzat-kısalt** (`lengthen`): uzayan uç, uç kenarın eğimini sürdürür; düz kenarda
+      uzunlukla, yayda açıyla (`z_on`, `between`). Kısalan yol kesildiği yerde kenar boyunca doğrusal Z alır. İki
+      köşeye inen yol kendi boyutunda (XY, düz kot, köşe başına) yol kalır. Öbür köşeler kendi Z'sini korur.
+    - **Ötele:** kopyanın her köşesi kaynağın bir köşesinde yapılır (`offset_path_from`, `offset_bulge_from`). O köşe
+      karşılığıdır, kopyanın köşesi onun Z'sini alır: gönyenin ve pahın iki ucunun köşesi, açık yolun uçları. Yaylı
+      yol ve alan aynı kuralla ötelenir; çizginin kopyası uçlarının Z'sini korur. Kirişleriyle ötelenen spline ve
+      NURBS XY'dir (GM-27).
+    - **Tutamaç:** köşe tutamacı yeri yazar, Z'yi korur (`moved_vertex`); çizginin ucu `za`'sını ve `zb`'sini korur.
+      Düz kenarın orta tutamacının yeni köşesi kenarın yarısındaki Z'yi alır; bir ucu Z'siz kenarın ortası Z'siz
+      kalır.
+    - **Esnet:** taşınan köşe yerini değiştirir, Z'sini korur (`moved`): yol, parça, delik, spline'ın kontrol ve
+      uydurma noktaları. Çizgi `za`'sını ve `zb`'sini korur.
+    - Uygulama bu işlemleri ikinci kısma kadar `carry_elevations`'la yazar: komutların yanıtı değişmedi.
+  - **Sınama (birinci kısım):**
+    - Bağımsız başvuru 71 durum, 33'ü yeni:
+      - uzat: çizginin iki ucu, yol, yay ucu, XY çizgi, düz kotlu yol;
+      - uzat-kısalt: çizginin iki ucu, yol, yay ucu, iki köşeye kısalan yol;
+      - ötele: çizgi, yol, pah ve gönye, düz kotlu yol, yaylı yol, alan;
+      - tutamaç: çizginin ucu, yolun köşesi, kenar ortası, kapanan kenarın ortası, Z'si eksik köşe, Z'si eksik köşenin
+        yanı, XY yol, düz kotlu yol;
+      - esnet: çizginin ucu, yol, alan, düz kotlu yol;
+      - büyük koordinatta (TM, 4,4·10⁶ m) uzat, ötele, tutamaç ve esnet.
+    - Yeni sınama eski kodda kırmızıydı: uzat, ötele, tutamaç ve esnet Z'yi düşürüyordu (XY yol, Z'siz çizgi).
+      Uzat-kısalt yolun uzayan ucunda eski Z'yi tutuyordu (eğimin sürdüğü 20,6 yerine 20,5).
+    - Bozma denemesi: her kural ayrı ayrı bozulunca kendi durumları kırmızı.
+    - Geometri çekirdeğini gören 23 crate'in sınamaları (5680), masaüstü (2698), modül paketleri ve programlar (648)
+      yeşil. Masaüstünün bilinen kararsız sınaması (`long_menu_tests::typing_into_a_long_panel_narrows_it`) takımda
+      kırmızı, tek başına yeşil.
 - [ ] **GM-24 — Karışık boyut.**
   - Hata: `mixed_dimensions`. Komut girdisi `work` / `drop`; `drop`'un uyarısı `elevation_lost`'tur. Çalışma kotu
     proje ayarıdır (ayar şeması).

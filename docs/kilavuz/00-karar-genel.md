@@ -9,7 +9,10 @@
   tutar. Sözleşme sınırda `Coords::read_or_plane`'le okunur (GM-21). Çekirdeğin işlemleri köşeye Z'sini kendisi
   verir: tutulan köşe kendi Z'sini, kenarda yaratılan doğrusal Z'yi alır; taşı, döndür, aynala, ölçekle Z'yi korur.
   Alan işlemlerinde kesişim Z'sini konu nesnenin kenarından alır. İki nesne arasındaki köşede uçlar ve kesim
-  kenarlarının Z'sini alır. Bağımsız başvuru `scripts/fixtures/xyz_cases.py`'dir (GM-22).
+  kenarlarının Z'sini alır. Bağımsız başvuru `scripts/fixtures/xyz_cases.py`'dir (GM-22). Uzat ve Uzat-kısalt uç
+  kenarın eğimini sürdürür; Ötele'nin köşesi kaynağın karşılık gelen köşesinin Z'sini alır, en yakın noktanınkini
+  değil; tutamaç ve Esnet köşenin Z'sini korur (GM-23, birinci kısım; uygulama ikinci kısma kadar
+  `carry_elevations`'la yazar).
   - Boyut nesnenindir: XY ya da XYZ. XYZ nesnenin her köşesinin gerçek bir Z'si vardır.
   - Karışım sessiz olmaz: çalışma kotu verilir ya da `mixed_dimensions` ile reddedilir. Eski verinin eksik Z'si
     “eksik kot” denetimiyle bulunur, Kot ver'in “yol boyunca doldur” biçimiyle onarılır.

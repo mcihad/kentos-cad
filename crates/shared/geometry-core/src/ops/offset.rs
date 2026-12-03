@@ -4,6 +4,10 @@
 //! it, to the other side; a fit-point or NURBS curve is offset by its chords
 //! (docs/adr/0293). [`offset_noted`] also says whether the copy is approximate
 //! and where it crosses itself; [`collapses`] tells a radius collapsing.
+//! Each vertex of a path's copy takes the Z of its counterpart, the source
+//! vertex it is made at (docs/adr/9407 §3): a mitre's and both ends of a bevel
+//! the corner's, an open path's ends its ends'. A fit-point or NURBS curve's
+//! copy by its chords is XY, as the curve is (plan/geometri.md GM-27).
 
 use crate::api::Op;
 use crate::coords::Coords;
@@ -17,7 +21,7 @@ use crate::geom::curve_outline::{CURVE_TOL, spline_outline};
 use crate::geom::ellipse::major_length;
 use crate::geom::intersect::intersect_edges;
 use crate::geom::intersect::{Edge, closest_on_edge};
-use crate::geom::offset::{OffsetResult, offset_bulge_path, offset_path, side_of};
+use crate::geom::offset::{offset_bulge_from, offset_path, offset_path_from, side_of};
 use crate::geom::region::{subtract_areas, union_areas};
 use crate::geometry::point_in_polygon;
 use crate::op;
@@ -27,6 +31,14 @@ use crate::ops::curve_cuts::{
 use crate::ops::edges::entity_edges;
 use crate::vec2::Vec2;
 use kentos_num::{hypot, minimum};
+
+/// The copy's vertices at `places`, each with the Z of its counterpart in `src`, the source vertex it is made at
+/// (`from`).
+fn copied(src: &Coords, places: Vec<Vec2>, from: &[usize]) -> Coords {
+    let mut out = src.pick(from);
+    out.xy_mut().copy_from_slice(&places);
+    out
+}
 
 /// A path of `like`'s kind: an area's ring, or a polyline open or closed as `like` is
 /// (docs/adr/0258 §1).
@@ -83,20 +95,20 @@ fn offset_parts(e: &Shape, distance: f64, through: Vec2) -> Geometry {
         let ccw = bulge_ring_area(pts, bulges.as_deref()) > 0.0;
         let d = if inward == ccw { distance } else { -distance };
         let ring = match bulges.as_deref() {
-            Some(bs) if has_bulges(Some(bs)) => match offset_bulge_path(pts, bs, d, true) {
-                OffsetResult::Path { pts, bulges } => Ring {
-                    pts: pts.into(),
-                    bulges: Some(bulges),
+            Some(bs) if has_bulges(Some(bs)) => match offset_bulge_from(pts, bs, d, true) {
+                Ok(copy) => Ring {
+                    pts: copied(pts, copy.pts, &copy.from),
+                    bulges: Some(copy.bulges),
                 },
-                OffsetResult::Error { .. } => continue,
+                Err(_) => continue,
             },
             _ => {
-                let out = offset_path(pts, d, true);
+                let (out, from) = offset_path_from(pts, d, true);
                 if out.len() < 3 {
                     continue;
                 }
                 Ring {
-                    pts: out.into(),
+                    pts: copied(pts, out, &from),
                     bulges: None,
                 }
             }
@@ -139,16 +151,16 @@ fn offset_path_parts(e: &Shape, distance: f64, through: Vec2) -> Geometry {
             continue;
         };
         let shape = match bulges.as_deref() {
-            Some(bs) if has_bulges(Some(bs)) => match offset_bulge_path(pts, bs, d, false) {
-                OffsetResult::Path { pts, bulges } => path_shape(false, pts.into(), Some(bulges)),
-                OffsetResult::Error { error } => return Geometry::Error(error),
+            Some(bs) if has_bulges(Some(bs)) => match offset_bulge_from(pts, bs, d, false) {
+                Ok(copy) => path_shape(false, copied(pts, copy.pts, &copy.from), Some(copy.bulges)),
+                Err(error) => return Geometry::Error(error),
             },
             _ => {
-                let out = offset_path(pts, d, false);
+                let (out, from) = offset_path_from(pts, d, false);
                 if out.len() < 2 {
                     return Geometry::Error("Öteleme sonucu geçerli bir şekil oluşmadı.".into());
                 }
-                path_shape(false, out.into(), None)
+                path_shape(false, copied(pts, out, &from), None)
             }
         };
         shapes.push(shape);
@@ -173,15 +185,16 @@ pub fn offset_entity(e: &Shape, distance: f64, through: Vec2) -> Geometry {
         return offset_parts(e, distance, through);
     }
     match e {
-        Shape::Line { a, b, .. } => {
+        // Each end keeps its own Z: it is its copy's counterpart.
+        Shape::Line { a, b, za, zb } => {
             let side = side_of(&[*a, *b], false, through);
             let pts = offset_path(&[*a, *b], f64::from(side) * distance, false);
             match pts[..] {
                 [a, b] => Geometry::Ok(Entity::new(Shape::Line {
                     a,
                     b,
-                    za: None,
-                    zb: None,
+                    za: *za,
+                    zb: *zb,
                 })),
                 _ => Geometry::Error("Öteleme sonucu geçerli bir şekil oluşmadı.".into()),
             }
@@ -198,21 +211,23 @@ pub fn offset_entity(e: &Shape, distance: f64, through: Vec2) -> Geometry {
                 && has_bulges(Some(bs))
             {
                 let d = f64::from(bulged_side(e, through)) * distance;
-                return match offset_bulge_path(pts, bs, d, closed) {
-                    OffsetResult::Path { pts, bulges } => {
-                        Geometry::Ok(Entity::new(path_like(e, pts.into(), Some(bulges))))
-                    }
-                    OffsetResult::Error { error } => Geometry::Error(error),
+                return match offset_bulge_from(pts, bs, d, closed) {
+                    Ok(copy) => Geometry::Ok(Entity::new(path_like(
+                        e,
+                        copied(pts, copy.pts, &copy.from),
+                        Some(copy.bulges),
+                    ))),
+                    Err(error) => Geometry::Error(error),
                 };
             }
             let side = side_of(pts, closed, through);
-            let out = offset_path(pts, f64::from(side) * distance, closed);
+            let (out, from) = offset_path_from(pts, f64::from(side) * distance, closed);
             // A ring offset inward past its width turns over: it closes up (docs/adr/0293).
             if closed && out.len() >= 3 && turned_over(pts, None, &out, None) {
                 return Geometry::Error(REGION_CLOSES.into());
             }
             if out.len() >= if closed { 3 } else { 2 } {
-                Geometry::Ok(Entity::new(path_like(e, out.into(), None)))
+                Geometry::Ok(Entity::new(path_like(e, copied(pts, out, &from), None)))
             } else {
                 Geometry::Error("Öteleme sonucu geçerli bir şekil oluşmadı.".into())
             }
@@ -358,7 +373,7 @@ fn offset_chords(chords: &[Vec2], closed: bool, distance: f64, through: Vec2) ->
         return Geometry::Error("Öteleme sonucu geçerli bir şekil oluşmadı.".into());
     }
     Geometry::Ok(Entity::new(Shape::Polyline {
-        pts: out.into(),
+        pts: Coords::plane(out),
         bulges: None,
         holes: None,
         parts: None,
@@ -399,17 +414,17 @@ fn turned_over(before: &[Vec2], bb: Option<&[f64]>, after: &[Vec2], ab: Option<&
 
 fn offset_ring_raw(r: &Ring, d: f64) -> Option<Ring> {
     match r.bulges.as_deref() {
-        Some(bs) if has_bulges(Some(bs)) => match offset_bulge_path(&r.pts, bs, d, true) {
-            OffsetResult::Path { pts, bulges } => Some(Ring {
-                pts: pts.into(),
-                bulges: Some(bulges),
-            }),
-            OffsetResult::Error { .. } => None,
-        },
+        Some(bs) if has_bulges(Some(bs)) => {
+            let copy = offset_bulge_from(&r.pts, bs, d, true).ok()?;
+            Some(Ring {
+                pts: copied(&r.pts, copy.pts, &copy.from),
+                bulges: Some(copy.bulges),
+            })
+        }
         _ => {
-            let pts = offset_path(&r.pts, d, true);
-            (pts.len() >= 3).then_some(Ring {
-                pts: pts.into(),
+            let (pts, from) = offset_path_from(&r.pts, d, true);
+            (pts.len() >= 3).then(|| Ring {
+                pts: copied(&r.pts, pts, &from),
                 bulges: None,
             })
         }

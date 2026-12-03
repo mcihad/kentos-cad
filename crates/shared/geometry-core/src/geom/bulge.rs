@@ -308,7 +308,7 @@ pub fn clean_bulge_coords(
 
 /// [`clean_bulge_path`]'s choice: the vertices it keeps (the first of each run within `tol` of one another), in
 /// order, and their bulges.
-fn clean_bulge_kept(
+pub(crate) fn clean_bulge_kept(
     pts: &[Vec2],
     bulges: Option<&[f64]>,
     closed: bool,

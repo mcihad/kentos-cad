@@ -1,9 +1,12 @@
 //! Path offsets: mitred corners with a bevel
 //! past the limit; bulged paths grow or shrink their arcs about the centre.
+//! Each vertex of a copy is made at a vertex of its source (`…_from`): the
+//! corner its mitre or bevel is at, an open path's end at its end. That is its
+//! counterpart, whose Z it takes (docs/adr/9407 §3, Ötele).
 
 use crate::api::Op;
 use crate::geom::arc::norm_angle;
-use crate::geom::bulge::{bulge_arc, bulge_of_sweep, clean_bulge_path};
+use crate::geom::bulge::{bulge_arc, bulge_of_sweep, clean_bulge_kept};
 use crate::geom::intersect::{circle_circle, line_circle_params, line_line};
 use crate::op;
 use crate::vec2::Vec2;
@@ -12,23 +15,47 @@ use kentos_num::{atan2, given_or, hypot, maximum, minimum};
 /// Beyond this multiple of the offset distance a corner is bevelled, not mitred.
 const MITER_LIMIT: f64 = 4.0;
 
+/// An edge offset: its ends, and the source vertices `i` and `j` they are offset from.
 #[derive(Clone, Copy)]
 struct Seg {
     a: Vec2,
     b: Vec2,
+    i: usize,
+    j: usize,
 }
 
 /// Offsets a polyline by `d` (positive = left of travel); mitred corners, sharp ones bevelled.
 pub fn offset_path(pts: &[Vec2], d: f64, closed: bool) -> Vec<Vec2> {
+    let mut out = Vec::new();
+    offset_walk(pts, d, closed, &mut |p, _| out.push(p));
+    out
+}
+
+/// [`offset_path`] and, for each vertex of the copy, the source vertex it is made at.
+pub fn offset_path_from(pts: &[Vec2], d: f64, closed: bool) -> (Vec<Vec2>, Vec<usize>) {
+    let (mut out, mut from) = (Vec::new(), Vec::new());
+    offset_walk(pts, d, closed, &mut |p, k| {
+        out.push(p);
+        from.push(k);
+    });
+    (out, from)
+}
+
+/// The copy's vertices in order, each with the source vertex it is made at: a mitre and both ends of a bevel at the
+/// corner's, an open path's ends at its ends.
+fn offset_walk(pts: &[Vec2], d: f64, closed: bool, emit: &mut dyn FnMut(Vec2, usize)) {
     let n = pts.len();
     if n < 2 {
-        return pts.to_vec();
+        for (k, p) in pts.iter().enumerate() {
+            emit(*p, k);
+        }
+        return;
     }
     let seg_count = if closed { n } else { n - 1 };
     let mut segs: Vec<Seg> = Vec::new();
     for i in 0..seg_count {
-        let a = pts[i];
-        let b = pts[(i + 1) % n];
+        let j = (i + 1) % n;
+        let (a, b) = (pts[i], pts[j]);
         let dx = b.x - a.x;
         let dy = b.y - a.y;
         let l = hypot(dx, dy);
@@ -40,38 +67,38 @@ pub fn offset_path(pts: &[Vec2], d: f64, closed: bool) -> Vec<Vec2> {
         segs.push(Seg {
             a: Vec2::new(a.x + nx, a.y + ny),
             b: Vec2::new(b.x + nx, b.y + ny),
+            i,
+            j,
         });
     }
     if segs.is_empty() {
-        return Vec::new();
+        return;
     }
-    let mut out = Vec::new();
-    let join = |s1: Seg, s2: Seg, corner: Vec2, out: &mut Vec<Vec2>| match line_line(
+    let join = |s1: Seg, s2: Seg, corner: Vec2, emit: &mut dyn FnMut(Vec2, usize)| match line_line(
         s1.a, s1.b, s2.a, s2.b,
     ) {
-        None => out.push(s2.a), // collinear
+        None => emit(s2.a, s2.i), // collinear
         Some(h) => {
             if hypot(h.p.x - corner.x, h.p.y - corner.y) > MITER_LIMIT * d.abs() {
-                out.push(s1.b);
-                out.push(s2.a);
+                emit(s1.b, s1.j);
+                emit(s2.a, s2.i);
             } else {
-                out.push(h.p);
+                emit(h.p, s2.i);
             }
         }
     };
     let m = segs.len();
     if closed {
         for i in 0..m {
-            join(segs[(i + m - 1) % m], segs[i], pts[i], &mut out);
+            join(segs[(i + m - 1) % m], segs[i], pts[i], &mut *emit);
         }
     } else {
-        out.push(segs[0].a);
+        emit(segs[0].a, segs[0].i);
         for i in 1..m {
-            join(segs[i - 1], segs[i], pts[i], &mut out);
+            join(segs[i - 1], segs[i], pts[i], &mut *emit);
         }
-        out.push(segs[m - 1].b);
+        emit(segs[m - 1].b, segs[m - 1].j);
     }
-    out
 }
 
 /// Which side of a path a point lies on: +1 left, −1 right (the nearest segment decides).
@@ -116,6 +143,9 @@ struct Piece {
     b: Vec2,
     /// Arc pieces keep their circle and turning direction; endpoints may move at joins.
     arc: Option<PieceArc>,
+    /// The source vertices its ends are made at.
+    i: usize,
+    j: usize,
 }
 
 /// A bulged path, or why it could not be offset.
@@ -143,6 +173,29 @@ impl crate::api::json::ToJson for OffsetResult {
 
 /// Offsets a path with arc segments by `d` (positive = left of travel).
 pub fn offset_bulge_path(pts: &[Vec2], bulges: &[f64], d: f64, closed: bool) -> OffsetResult {
+    match offset_bulge_from(pts, bulges, d, closed) {
+        Ok(copy) => OffsetResult::Path {
+            pts: copy.pts,
+            bulges: copy.bulges,
+        },
+        Err(error) => OffsetResult::Error { error },
+    }
+}
+
+/// A bulged path's copy: its vertices, their bulges and, for each vertex, the source vertex it is made at.
+pub struct BulgeCopy {
+    pub pts: Vec<Vec2>,
+    pub bulges: Vec<f64>,
+    pub from: Vec<usize>,
+}
+
+/// [`offset_bulge_path`] and, for each vertex of the copy, the source vertex it is made at.
+pub fn offset_bulge_from(
+    pts: &[Vec2],
+    bulges: &[f64],
+    d: f64,
+    closed: bool,
+) -> Result<BulgeCopy, String> {
     let n = pts.len();
     let count = if closed { n } else { n.saturating_sub(1) };
     let mut pieces: Vec<Piece> = Vec::new();
@@ -155,9 +208,7 @@ pub fn offset_bulge_path(pts: &[Vec2], bulges: &[f64], d: f64, closed: bool) -> 
             // Left of a counter-clockwise arc is its centre side.
             let r = arc.r + if ccw { -d } else { d };
             if r <= 1e-9 {
-                return OffsetResult::Error {
-                    error: "Öteleme mesafesi bir yay parçasının yarıçapından büyük.".into(),
-                };
+                return Err("Öteleme mesafesi bir yay parçasının yarıçapından büyük.".into());
             }
             let k = r / arc.r;
             let scale =
@@ -166,6 +217,8 @@ pub fn offset_bulge_path(pts: &[Vec2], bulges: &[f64], d: f64, closed: bool) -> 
                 a: scale(a),
                 b: scale(b),
                 arc: Some(PieceArc { c: arc.c, r, ccw }),
+                i,
+                j: (i + 1) % n,
             });
         } else {
             let dx = b.x - a.x;
@@ -180,14 +233,14 @@ pub fn offset_bulge_path(pts: &[Vec2], bulges: &[f64], d: f64, closed: bool) -> 
                 a: Vec2::new(a.x + nx, a.y + ny),
                 b: Vec2::new(b.x + nx, b.y + ny),
                 arc: None,
+                i,
+                j: (i + 1) % n,
             });
         }
         corners.push(b);
     }
     if pieces.is_empty() {
-        return OffsetResult::Error {
-            error: "Öteleme sonucu geçerli bir şekil oluşmadı.".into(),
-        };
+        return Err("Öteleme sonucu geçerli bir şekil oluşmadı.".into());
     }
 
     // Joins: piece k ends where piece k+1 starts (corner = the source vertex between them).
@@ -214,6 +267,7 @@ pub fn offset_bulge_path(pts: &[Vec2], bulges: &[f64], d: f64, closed: bool) -> 
     }
 
     let mut out_p = vec![pieces[0].a];
+    let mut from = vec![pieces[0].i];
     let mut out_b: Vec<f64> = Vec::new();
     for (k, p) in pieces.iter().enumerate() {
         out_b.push(match p.arc {
@@ -221,22 +275,27 @@ pub fn offset_bulge_path(pts: &[Vec2], bulges: &[f64], d: f64, closed: bool) -> 
             None => 0.0,
         });
         out_p.push(p.b);
+        from.push(p.j);
         if bevels[k] && (closed || k < m - 1) {
+            let next = pieces[(k + 1) % m];
             out_b.push(0.0);
-            out_p.push(pieces[(k + 1) % m].a);
+            out_p.push(next.a);
+            from.push(next.i);
         }
     }
     if closed {
         out_p.pop(); // the ring closes on its first point
+        from.pop();
     } else {
         out_b.push(0.0);
     }
-    let clean = clean_bulge_path(&out_p, Some(&out_b), closed, 1e-9);
-    let len = clean.pts.len();
-    OffsetResult::Path {
-        pts: clean.pts,
-        bulges: clean.bulges.unwrap_or_else(|| vec![0.0; len]),
-    }
+    let (kept, bulges) = clean_bulge_kept(&out_p, Some(&out_b), closed, 1e-9);
+    let len = kept.len();
+    Ok(BulgeCopy {
+        pts: kept.iter().map(|&k| out_p[k]).collect(),
+        bulges: bulges.unwrap_or_else(|| vec![0.0; len]),
+        from: kept.iter().map(|&k| from[k]).collect(),
+    })
 }
 
 fn arc_bulge(p: &Piece, arc: PieceArc) -> f64 {

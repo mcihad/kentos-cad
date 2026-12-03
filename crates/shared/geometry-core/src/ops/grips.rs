@@ -1,7 +1,10 @@
 //! Grip points and what moving one means. The
 //! order is stable: `move_grip` reads the index the way `entity_grips` lists it.
+//! A grip moves in plan: its vertex keeps its Z, and a vertex an edge's middle makes takes the edge's Z there
+//! (docs/adr/9407 §3).
 
 use crate::api::Op;
+use crate::coords::Coords;
 use crate::entity::{
     Entity, Shape, area_parts, dimension_geom, ellipse_geom, is_multi_part, locate_part,
     replace_part,
@@ -311,6 +314,16 @@ fn replace_at(pts: &[Vec2], index: usize, p: Vec2) -> Vec<Vec2> {
         .collect()
 }
 
+/// `pts` with vertex `index` moved in plan to `p`, its Z kept (docs/adr/9407 §3: a plane grip); an index past the end
+/// moves none.
+fn moved_vertex(pts: &Coords, index: usize, p: Vec2) -> Coords {
+    let mut out = pts.clone();
+    if index < out.len() {
+        out.set(index, p);
+    }
+    out
+}
+
 /// The part of a multi-part area that grip `index` belongs to, and the
 /// grip's index within that part as `entity_grips` lists it there; `(0,
 /// index)` for any other shape (docs/adr/0143).
@@ -558,20 +571,21 @@ pub fn move_grip(e: &Entity, index: usize, p: Vec2) -> Option<Entity> {
                 mask: *mask,
             }
         }
-        Shape::Line { a, b, .. } => {
+        // The end moves in plan; both ends keep their Zs.
+        Shape::Line { a, b, za, zb } => {
             if index == 0 {
                 Shape::Line {
                     a: p,
                     b: *b,
-                    za: None,
-                    zb: None,
+                    za: *za,
+                    zb: *zb,
                 }
             } else {
                 Shape::Line {
                     a: *a,
                     b: p,
-                    za: None,
-                    zb: None,
+                    za: *za,
+                    zb: *zb,
                 }
             }
         }
@@ -581,24 +595,23 @@ pub fn move_grip(e: &Entity, index: usize, p: Vec2) -> Option<Entity> {
         | Shape::Polygon {
             pts, bulges, holes, ..
         } => {
-            let rebuild = |pts: Vec<Vec2>, bulges: Option<Vec<f64>>, holes: Option<Vec<Ring>>| {
-                match e.shape {
+            let rebuild =
+                |pts: Coords, bulges: Option<Vec<f64>>, holes: Option<Vec<Ring>>| match e.shape {
                     Shape::Polygon { .. } => Shape::Polygon {
-                        pts: pts.into(),
+                        pts,
                         bulges,
                         holes,
                         parts: None,
                     },
                     _ => Shape::Polyline {
-                        pts: pts.into(),
+                        pts,
                         bulges,
                         holes,
                         parts: None,
                         closed: matches!(e.shape, Shape::Polyline { closed: true, .. }),
                         widths: None,
                     },
-                }
-            };
+                };
             if let Some(hole) = hole_grip(&e.shape, index) {
                 let hs = holes
                     .iter()
@@ -607,7 +620,7 @@ pub fn move_grip(e: &Entity, index: usize, p: Vec2) -> Option<Entity> {
                     .map(|(k, h)| {
                         if k == hole.hole {
                             Ring {
-                                pts: replace_at(&h.pts, hole.vertex, p).into(),
+                                pts: moved_vertex(&h.pts, hole.vertex, p),
                                 bulges: h.bulges.clone(),
                             }
                         } else {
@@ -615,7 +628,7 @@ pub fn move_grip(e: &Entity, index: usize, p: Vec2) -> Option<Entity> {
                         }
                     })
                     .collect();
-                rebuild(pts.to_vec(), bulges.clone(), Some(hs))
+                rebuild(pts.clone(), bulges.clone(), Some(hs))
             } else if let Some(seg) = mid_grip_segment(&e.shape, index) {
                 let n = pts.len();
                 let a = pts[seg];
@@ -632,11 +645,11 @@ pub fn move_grip(e: &Entity, index: usize, p: Vec2) -> Option<Entity> {
                             }
                         })
                         .collect();
-                    rebuild(pts.to_vec(), Some(bs), holes.clone())
+                    rebuild(pts.clone(), Some(bs), holes.clone())
                 } else {
-                    let mut new_pts = pts[..seg + 1].to_vec();
-                    new_pts.push(p);
-                    new_pts.extend_from_slice(&pts[seg + 1..]);
+                    // The new vertex is the edge's middle moved in plan: the edge's Z halfway along.
+                    let mut new_pts = pts.clone();
+                    new_pts.insert(seg + 1, p, pts.z_on(seg, (seg + 1) % n, 0.5));
                     let new_bulges = bulges.as_ref().map(|b| {
                         let cut = (seg + 1).min(b.len());
                         let mut out = b[..cut].to_vec();
@@ -647,7 +660,7 @@ pub fn move_grip(e: &Entity, index: usize, p: Vec2) -> Option<Entity> {
                     rebuild(new_pts, new_bulges, holes.clone())
                 }
             } else {
-                rebuild(replace_at(pts, index, p), bulges.clone(), holes.clone())
+                rebuild(moved_vertex(pts, index, p), bulges.clone(), holes.clone())
             }
         }
         Shape::Circle { c, r } => {
@@ -767,7 +780,7 @@ pub fn move_grip(e: &Entity, index: usize, p: Vec2) -> Option<Entity> {
             }
         }
         Shape::Spline { pts, closed } => Shape::Spline {
-            pts: replace_at(pts, index, p).into(),
+            pts: moved_vertex(pts, index, p),
             closed: *closed,
         },
         // A control point moved: the curve follows it; its fit points no longer describe it (docs/adr/0259 §2).
@@ -781,7 +794,7 @@ pub fn move_grip(e: &Entity, index: usize, p: Vec2) -> Option<Entity> {
             ..
         } => Shape::Nurbs {
             degree: *degree,
-            ctrl: replace_at(ctrl, index, p).into(),
+            ctrl: moved_vertex(ctrl, index, p),
             knots: knots.clone(),
             weights: weights.clone(),
             closed: *closed,
