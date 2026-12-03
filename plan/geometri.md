@@ -1196,7 +1196,16 @@ Aşama A'nın GM-01 ve GM-02'sinden sonra başlar (`Vec3`, `hypot3`).
     - Topoloji onarımının sorusu bir ortak durumla kurulmadı: başvurunun bulguları Z'siz alanlarla kuruludur
       (`unreached.rs`).
     - Toplu alan'ın `work` durumu her köşenin kendi Z'sini sınamaz: kurulumun Z'li yolu çalışma kotundadır.
-    - Kartın izleme oynatıcısında adımı yok.
+  - [x] **Ardı: soran, kendi yazısından sonraki gibi sürer** (3 Aralık 2026; ADR 9407 karar 17).
+    - Kart, soruyu kimin sorduğunu tutar. Aracın olayında sorulduysa yanıt yazınca araç `Tool::answered`'ı alır:
+      öntanımlı olarak biter, yol aracı (Biçim değiştir, Sürdür, Bitişik alan) baştan başlar. Seçimle hemen yazan
+      araç (Parçaları birleştir) soruda zaten biter, seçim kalır. Pencerenin düğmesiyle sorulduysa pencere kapanır.
+      Kapat hiçbir şeye dokunmaz.
+    - `work` ne verdiğini söyler; pencere açıkken kart pencerenin üstündedir (önceden karartmanın altında kalıyordu).
+    - Bağlı çizgiler izler, Z'siz nesneye Z getirmez (nokta düzenleyici, toplu düzenleme, Kot ağı): Z'siz parselin tek
+      köşesine Z vermek her Z düzenlemesinde kartı açardı.
+    - İzleme oynatıcısında kartın adımı var (`mixedNotice`); `continue`, `reshape`, `topology` ve `usage-line-parts`
+      izleri soruyu ve yanıtı oynatır.
 - [ ] **GM-25 — Yeni nesnenin boyutu.**
   - CBS'de katmanın boyutundan gelir (GeoPackage z bayrağı, PostGIS türü).
   - Harita ve Yol'da çizim aracında “Z ile çiz” seçilir; kenetin Z'si köşeye geçer.

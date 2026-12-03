@@ -319,9 +319,11 @@ pub fn duplicate_points(points: &[DupPoint], by: DupBy, keep: Keep) -> Duplicate
 
 /// The paths of a line, polyline or area (in `elevation::paths`' order) with
 /// every vertex within 1 µm of `from` moved to `to`, and when `set_z` those
-/// vertices given the elevation `z` (none: they lose theirs). The bulges stay
-/// (a grip's rule, docs/adr/0068). None when no vertex is there or nothing
-/// would change (docs/adr/0153 §3).
+/// vertices given the elevation `z` (none: they lose theirs). Only an object
+/// with elevations takes the point's: one without any is in the plane and
+/// stays there, its vertices following the point's place alone (docs/adr/9407
+/// decision 17). The bulges stay (a grip's rule, docs/adr/0068). None when no
+/// vertex is there or nothing would change (docs/adr/0153 §3).
 pub fn follow_point(
     paths: &[Elevated],
     from: Vec2,
@@ -329,15 +331,16 @@ pub fn follow_point(
     set_z: bool,
     z: Option<f64>,
 ) -> Option<Vec<Elevated>> {
+    let elevated = set_z && paths.iter().any(|p| p.zs.iter().any(Option::is_some));
     let mut out = paths.to_vec();
     for path in &mut out {
-        if set_z && path.zs.len() < path.pts.len() {
+        if elevated && path.zs.len() < path.pts.len() {
             path.zs.resize(path.pts.len(), None);
         }
         for (k, p) in path.pts.iter_mut().enumerate() {
             if hypot(p.x - from.x, p.y - from.y) <= ON {
                 *p = to;
-                if set_z {
+                if elevated {
                     path.zs[k] = z;
                 }
             }

@@ -1389,6 +1389,24 @@ impl Session {
         self.follow_locks(cx);
     }
 
+    /// The card's answer wrote what the running tool's write asked (docs/adr/9407 decision 17): the tool goes on as
+    /// after its own write, or ends as its confirm would.
+    pub fn answered(&mut self, cx: &mut Context<'_>) {
+        if self
+            .tool
+            .as_mut()
+            .is_some_and(|t| t.answered(cx) == Flow::Exit)
+        {
+            if self.parents.is_empty() {
+                self.tool = None;
+            } else {
+                self.unnest(None, cx);
+                self.settle(cx);
+            }
+        }
+        self.follow_locks(cx);
+    }
+
     /// Ctrl+Z while a tool runs: its newest step goes first. False when it
     /// had none (or no tool runs): the drawing is undone then (ADR 0018).
     pub fn undo_step(&mut self, cx: &mut Context<'_>) -> bool {

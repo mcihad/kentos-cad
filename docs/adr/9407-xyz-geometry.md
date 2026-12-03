@@ -227,7 +227,7 @@ söylenir. Sözleşmedeki `zs` açıklaması bunu söyler; komut kataloğu ve Py
 
 ## Sonradan verilen kararlar
 
-Sahip soruları bana bıraktı (2 Aralık 2026): “Sen karar ver ve devam et bitene kadar da durma”. 1–3 o gün, 4–16
+Sahip soruları bana bıraktı (2 Aralık 2026): “Sen karar ver ve devam et bitene kadar da durma”. 1–3 o gün, 4–17
 uygulamada (3 Aralık 2026) verildi.
 
 1. **Koordinatın üçüncü ekseni “Z”dir.** Bu kural koordinatı gösteren ve alan her yerde geçerlidir: Koordinat oku,
@@ -610,6 +610,50 @@ uygulamada (3 Aralık 2026) verildi.
       eski alanlar ve karışık listenin reddi. Önceden yalnız `zs`'yi okur, noktadaki `z`'yi sessizce bırakırdı.
     - **Uyumluluk.** Eski KentOS sürümleri noktanın `z`'sini tanımaz, okurken bırakır. Masaüstü, sunucu ve SDK birlikte
       güncellenir. `.kcad` v2 etkilenmez.
+17. **Kartın yanıtı soranın işini bitirir; Z'siz nesne bağlı noktanın Z'sini almaz** (GM-24'ün ardı, karar 12).
+    Karar 12'nin sorusu araçların, pencerelerin ve nokta düzenleyicinin akışına bağlanınca üç boşluk görüldü:
+    - **Soran, kendi yazısından sonraki gibi sürer.** Kart çağrıyı kayıt üzerinden yeniden çalıştırınca soran araç
+      yazının olduğunu bilmiyordu: Biçim değiştir'in hattı ve Topolojik temizliğin açık hâli kalıyor, Enter yazıyı
+      ikinci kez deniyordu. Artık soruyu kimin sorduğu tutulur (`shell/mixed_notice.rs`):
+      - Aracın olayında sorulduysa (`with_tool`, aynı çalıştırma: `Session::runs`) yanıt yazınca araç
+        `Tool::answered`'ı alır. Öntanımlı olarak araç biter, kendi yazısından sonra bittiği gibi (Topolojik
+        temizlik). Seçimle hemen yazan araç (Parçaları birleştir, Birleşim) soruda zaten bitmiştir: taslağı yoktur,
+        seçim Kapat için kalır. Yol aracı (Biçim değiştir, Sürdür, Bitişik alan) kendi yazısından sonraki gibi baştan
+        başlar: biçimi değişen nesne bir sonraki hat için seçili kalır, Sürdür yeniden nesne seçtirir.
+      - Açık pencerenin düğmesiyle sorulduysa (örneğin Taşınma raporu) yanıt yazınca pencere kapanır.
+      - Panelden, komut satırından, Python'dan ya da MCP'den sorulduysa bitecek bir şey yoktur.
+      - Kapat hiçbir şey yazmaz; aracın taslağı ve pencere düzeltilmek üzere kalır.
+    - **`work` ne verdiğini söyler.** “Biçim değiştir: Z'siz köşeler çalışma kotunu (0.000 m) aldı.” Adımın adı geri
+      alma adımınınkidir, kot çizimin uzunluk biçimiyledir. `drop`'un uyarısı ne yaptığını zaten söyler.
+    - **Pencere açıkken kart pencerenin üstündedir.** Kart çizim alanındaydı; kalıcı pencerenin karartılmış arkasının
+      altında kalıyordu. Ona basmak pencereyi kapatıyordu, kartın düğmesine ikinci basış gerekiyordu. Pencere açıkken
+      kart pencerenin üstünde, pencerenin en üstünde ortalanır ve basış kartta kalır (`opaque`).
+    - **Bağlı çizgiler izler, Z'siz nesneye Z getirmez.** Nokta düzenleyicinin (hücre ve toplu düzenleme) ve Ağ
+      dengelemesinin Kot ağının bağlı çizgileri noktanın Z'sini alır ([ADR 0153](0153-point-editor.md) §3). Z'siz
+      parselin tek köşesine Z vermek nesneyi karıştırır ve her Z düzenlemesinde kartı açardı; `work` öbür köşelere
+      çalışma kotunu verirdi, o da düzlemdeki parselde anlamsızdır. Artık Z yalnız Z'si olan nesneye gelir. Z'siz nesne
+      düzlemdedir (karar 11), köşesi noktanın yalnız yerini izler (`ops::point_editor::follow_point`). Z'li nesnede Z
+      kaldırılırsa nesne karışır ve karar 12'nin sorusu sorulur.
+      - Ortak durumlar: `point_editor_cases.py`'nin “kotsuz yol kot alır”ı “kotsuz yol düzlemde kalır” oldu.
+        “Kotsuz yol yerini izler, düzlemde kalır” ve “kotlu yolun kotsuz köşesi kot alır” eklendi, her biri TM
+        koordinatlarında da.
+      - `point_edit_cases.py`'de kilitli katmandaki çizgi Z'siz olduğundan Z düzenlemesi artık onu değiştirmez; durum
+        “bağlı çizgi kilitli katmanda ama düzlemde: kot yazılır, çizgi düzlemde kalır” oldu. Kilidin Z'de de
+        reddettiğini, kilitli katmana eklenen Z'li çizgi (12) ve noktası (11) sınar.
+      - `survey_adjust_command_cases.py` aynı kuralı yazar; durumları değişmedi (Kot ağının çizgisi Z'lidir).
+    - **Sınamalar.** İzler: `reshape` (cep, `work`, araç parseli tutar), `topology` (iki uç Z'li noktaya, `work`, araç
+      kapanır), `usage-line-parts` (Z'li çizgi ile Z'siz çoklu çizgi: araç soruda biter, seçim kalır; `work`), `continue` (`work`,
+      `drop`). Masaüstü: Taşınma raporu (pencere kapanır), Kot ver'in tek ucu, orta tutamaç, `work`'ün iletisi ve
+      pencerenin üstündeki kart (`mixed_notice_tests.rs`; resim `03-pencere-ustunde`). Etkileşim: Toplu alan'ın
+      çerçevesi Z'li, ara çizgileri Z'siz parselleri soru ve `work`.
+    - **Modüller ve kanallar.**
+
+      | | Var / yok | Gerekçe |
+      |---|---|---|
+      | CBS, Harita, Yol (CAD), Mimari | var | kart dört modülde aynıdır; soran araç ya da pencere hangi modülde açıksa orada biter |
+      | MCP, Python, eklenti, yapay zekâ ajanı | yok | kanal soruyu `mixedDimensions`'la kendisi yeniden çağırır; bitecek araç ya da pencere yoktur |
+      | Bağlı çizgilerin kuralı | hepsi | çekirdeğin işlemidir (`follow_point`): nokta düzenleyici ve `cad.survey.adjust` her kanalda aynı yazar |
+
 ## Doğrulama
 
 - **Bağımsız başvuru:** `scripts/fixtures/xyz_cases.py` yalnız Python'un `fractions`'ını kullanır ve

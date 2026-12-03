@@ -15,7 +15,8 @@ command's contract:
 - only the new points are written: Yatay ağ moves every drawing point of the name to its adjusted place with the
   vertices of lines, polylines and areas on it (their heights kept), and adds the others on `layerId` as named
   points (label and `Ad` the name, `Tür` “Ağ noktası”); Kot ağı gives every drawing point of the name its height, the
-  vertices on it the same, a `Z (m)` it has the height in three decimals, and says the names it has not;
+  vertices on it the same when their line has heights (one without any stays in the plane, docs/adr/9407
+  decision 17), a `Z (m)` it has the height in three decimals, and says the names it has not;
 - one undo step named after the window; nothing to write writes nothing;
 - the refusals in the contract's order, the adjustment's in the reference's words.
 
@@ -164,14 +165,16 @@ def level_work(case, by_name=False):
 
 
 def follow(entity, frm, to, z=None, set_z=False):
-    """A line's vertices on `frm` moved to `to` (the point editor's rule), their heights kept or given."""
+    """A line's vertices on `frm` moved to `to` (the point editor's rule), their heights kept or given: given only when
+    the line has any, one without any staying in the plane."""
     pts = [dict(p) for p in entity["pts"]]
     zs = list(entity.get("zs") or [None] * len(pts))
+    elevated = set_z and any(v is not None for v in zs)
     hit = False
     for i, p in enumerate(pts):
         if p["x"] == frm["x"] and p["y"] == frm["y"]:
             pts[i] = pt(to["x"], to["y"])
-            if set_z:
+            if elevated:
                 zs[i] = z
             hit = True
     return hit, pts, zs

@@ -1,7 +1,8 @@
 //! Z through the grips (docs/adr/9407 §3 and decision 8, docs/adr/0160 §4) in a CAD project, with the real mouse on
 //! the drawing area and a typed point: a path with a Z on each vertex, selected. A grip moves in plan; a vertex keeps
-//! its Z. The vertex an edge's middle grip adds is where it is let go: on the edge at the edge's Z there, off it
-//! without one, as a drawn point.
+//! its Z. The vertex an edge's middle grip adds is where it is let go: on the edge at the edge's Z there; off it it
+//! has none of its own, as a drawn point, and the path's others have theirs, so the command asks (docs/adr/9407
+//! decision 12) and the card's answer writes it.
 //!
 //! Test code only.
 
@@ -76,11 +77,17 @@ fn path(app: &App) -> (Vec<[f64; 2]>, Option<Vec<Option<f64>>>) {
 }
 
 #[test]
-fn an_edge_s_middle_grip_let_go_off_the_edge_adds_a_vertex_without_a_z() {
+fn an_edge_s_middle_grip_let_go_off_the_edge_asks_about_the_new_vertex_s_z() {
     let mut app = app();
-    // The second edge's middle (10, 5) dragged 2 m east: a vertex there, off the edge, without a Z; the others keep
-    // theirs.
+    // The second edge's middle (10, 5) dragged 2 m east: a vertex there, off the edge, has no Z of its own while the
+    // others have theirs. The command asks and writes nothing (docs/adr/9407 decision 12).
     drag(&mut app, [10.0, 5.0], [12.0, 5.0]);
+    assert_eq!(path(&app).0.len(), 3, "nothing written");
+    assert!(app.mixed.asked.is_some(), "the card asks");
+    // Çalışma kotunu ver: the new vertex takes the project's working elevation (0); the others keep theirs.
+    let _ = app.update(Message::MixedNotice(crate::mixed_notice::Event::Answer(
+        kentos_commands::MixedDimensions::Work,
+    )));
     let (pts, zs) = path(&app);
     assert_eq!(pts.len(), 4, "{pts:?}");
     assert!(
@@ -89,7 +96,7 @@ fn an_edge_s_middle_grip_let_go_off_the_edge_adds_a_vertex_without_a_z() {
     );
     assert_eq!(
         zs,
-        Some(vec![Some(10.0), Some(20.0), None, Some(30.0)]),
+        Some(vec![Some(10.0), Some(20.0), Some(0.0), Some(30.0)]),
         "{pts:?}"
     );
     // One undo step takes it back with its Zs.

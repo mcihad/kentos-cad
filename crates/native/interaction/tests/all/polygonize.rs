@@ -310,6 +310,10 @@ fn with_no_line_work_says_so_and_leaves() {
     assert_eq!(b.session.tool_id(), "select");
 }
 
+/// The corners take their elevations from the line work: on a frame vertex its elevation, on a frame edge the
+/// edge's. Where the cross lines (without Zs) meet there is none, so a parcel would join corners with Zs and corners
+/// without: the command asks and writes nothing (docs/adr/9407 decision 12). Asked again with `work`, as the card
+/// does, those corners take the project's working elevation.
 #[test]
 fn carries_the_corners_elevations_from_the_line_work() {
     let mut b = bench();
@@ -324,7 +328,24 @@ fn carries_the_corners_elevations_from_the_line_work() {
         ]),
     );
     b.start("polygonize");
+    let before = b.doc.to_snapshot_v2();
     b.confirm();
+    assert_eq!(b.doc.to_snapshot_v2(), before, "nothing written");
+    let asked = b.doc.refused_calls().last().expect("the question").clone();
+    assert_eq!(
+        asked.error.as_ref().map(|e| e.code.as_str()),
+        Some(kentos_commands::codes::MIXED_DIMENSIONS)
+    );
+    let mut input = asked.input.clone();
+    input["mixedDimensions"] = serde_json::json!("work");
+    let answer = kentos_native_application::registry::run(
+        &mut kentos_native_application::ExecutionContext::new(&mut b.doc),
+        &asked.command,
+        kentos_commands::CallOp::Execute,
+        input,
+    )
+    .expect("runs");
+    assert_eq!(answer["status"], "completed", "{answer}");
     let made = areas(&b);
     let first = holding(&made, [10.0, 7.0]).expect("the first parcel");
     let z = |x: f64, y: f64| {
@@ -335,11 +356,10 @@ fn carries_the_corners_elevations_from_the_line_work() {
             .expect("a corner");
         first.zs.as_ref().expect("elevations")[i]
     };
-    // On a frame vertex its elevation; on a frame edge the edge's; where the cross lines meet, none.
     assert_eq!(z(0.0, 0.0), Some(10.0));
     assert!((z(20.0, 0.0).unwrap() - 10.5).abs() < 1e-12);
     assert!((z(0.0, 15.0).unwrap() - 11.5).abs() < 1e-12);
-    assert_eq!(z(20.0, 15.0), None);
+    assert_eq!(z(20.0, 15.0), Some(0.0), "the working elevation");
 }
 
 #[test]

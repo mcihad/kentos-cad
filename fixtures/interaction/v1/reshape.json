@@ -41,8 +41,13 @@
     { "key": "Enter" },
     {
       "key": "Enter",
-      "note": "Aynı parsel seçili kalır: sınırdan sınıra dışarıdan dolanan hat cebi ekler.",
-      "expect": { "entities": 5, "logged": ["Alan 850.00 m² oldu (+100.00 m²)."], "objects": [{ "id": 1, "kind": "polygon", "holes": 0 }] }
+      "note": "Aynı parsel seçili kalır: sınırdan sınıra dışarıdan dolanan hat cebi ekler. Cebin dış köşelerinin Z'si yok, parselinkilerin var: komut sorar, hiçbir şey yazılmaz (ADR 9407 karar 12).",
+      "expect": { "entities": 5, "mixedNotice": true, "logged": ["1 nesnede Z'li ve Z'siz köşeler birleşiyor; sonuç sessizce seçilmez. Z'siz köşelere projenin çalışma kotunu (0) vermek için mixedDimensions: \"work\", nesneyi Z'siz yazmak için \"drop\" verin."], "objects": [{ "id": 1, "kind": "polygon", "points": [[-40, -10], [-10, -10], [-10, 15], [-40, 15]], "holes": 0 }] }
+    },
+    {
+      "mixedNotice": "Çalışma kotunu ver (0.000 m)",
+      "note": "Kart cebi yazar: sınırdaki köşeler kotunu kenardan, dıştakiler projenin çalışma kotunu (0) alır. Araç kendi yazısından sonraki gibi sürer, parsel bir sonraki hat için seçili kalır (karar 17).",
+      "expect": { "mixedNotice": false, "tool": "reshape", "points": 0, "prompt": "Biçim değiştir: hattın ilk noktasını belirtin [Geri (G)]", "entities": 5, "log": "success", "logged": ["Biçim değiştir: Z'siz köşeler çalışma kotunu (0.000 m) aldı."], "objects": [{ "id": 1, "kind": "polygon", "points": [[-40, -10], [-10, -10], [-10, 0], [0, 0], [0, 10], [-10, 10], [-10, 15], [-40, 15]], "zs": [10.0, 11.0, 11.333333333333334, 0.0, 0.0, 11.666666666666668, 11.833333333333334, 12.5], "holes": 0 }] }
     },
     { "key": "G", "note": "Geri: ilk noktadan önce parseli bırakır.", "expect": { "prompt": "Biçim değiştir: biçimi değişecek alanı ya da çizgiyi seçin" } },
     { "click": [-35, -25], "note": "Delikli 52.", "expect": { "prompt": "Biçim değiştir: hattın ilk noktasını belirtin [Geri (G)]" } },

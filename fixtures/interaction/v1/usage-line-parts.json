@@ -2,7 +2,7 @@
   "format": "kentos.interaction-trace",
   "version": 1,
   "id": "usage-line-parts",
-  "title": "Kullanım: çok parçalı çizgi ve nokta; bir çizgi ve bir çoklu çizgi Parçaları birleştir ile tek, iki parçalı çoklu çizgi olur (Öznitelikler'de Parça sayısı, kartta Parça, Koordinat listesinde Parça 1 ve 2); üç nokta tek, çok noktalı nesne olur (Nokta sayısı ve kotları); Parçalara ayır onları geri ayırır",
+  "title": "Kullanım: çok parçalı çizgi ve nokta; kotlu bir çizgi ve kotsuz bir çoklu çizgi Parçaları birleştir ile tek, iki parçalı çoklu çizgi olur (kart sorar, çalışma kotu verilir) (Öznitelikler'de Parça sayısı, kartta Parça, Koordinat listesinde Parça 1 ve 2); üç nokta tek, çok noktalı nesne olur (Nokta sayısı ve kotları); Parçalara ayır onları geri ayırır",
   "source": "Kullanım senaryosu (kentos-cad kullan, apps/web/scripts/e2e/use.mjs), ADR 0174",
   "covers": [
     "UX-01",
@@ -59,15 +59,32 @@
     },
     {
       "key": "Enter",
-      "note": "Tek, iki parçalı çoklu çizgi: çizginin yeri, kimliği ve verisi; ötekisi silinir.",
+      "note": "Kotlu çizgiyle kotsuz çoklu çizgi tek nesnede birleşecek: komut sorar, hiçbir şey yazılmaz (ADR 9407 karar 12). Araç seçimle hemen yazar ve biter, sorulduğunda da: taslağı yoktur, seçim kalır (karar 17).",
       "expect": {
+        "tool": "select",
+        "selected": [
+          1,
+          2
+        ],
+        "mixedNotice": true,
+        "entities": 6,
+        "logged": [
+          "1 nesnede Z'li ve Z'siz köşeler birleşiyor; sonuç sessizce seçilmez. Z'siz köşelere projenin çalışma kotunu (0) vermek için mixedDimensions: \"work\", nesneyi Z'siz yazmak için \"drop\" verin."
+        ]
+      }
+    },
+    {
+      "mixedNotice": "Çalışma kotunu ver (0.000 m)",
+      "note": "Tek, iki parçalı çoklu çizgi: çizginin yeri, kimliği ve verisi; ötekisi silinir. Kart yazar: çoklu çizginin köşeleri projenin çalışma kotunu (0) alır; silinen çizgi seçimden çıkar, birleşen çizgi seçili kalır.",
+      "expect": {
+        "mixedNotice": false,
         "tool": "select",
         "entities": 5,
         "selected": [
           1
         ],
         "logged": [
-          "2 çizgi tek çoklu çizgide birleşti: 2 parça, toplam 27.810 m."
+          "Parçaları birleştir: Z'siz köşeler çalışma kotunu (0.000 m) aldı."
         ]
       }
     },

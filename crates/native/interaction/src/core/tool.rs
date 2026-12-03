@@ -1795,6 +1795,11 @@ pub trait Tool {
     /// The document changed without a pointer event (Undo/Redo, script or
     /// another editor). Refresh transient decorations without writing it.
     fn document_changed(&mut self, _cx: &Context<'_>) {}
+    /// The card's answer wrote what this tool's write asked (docs/adr/9407 decision 17): it goes on as after its own
+    /// write. It ends unless it says otherwise.
+    fn answered(&mut self, _cx: &mut Context<'_>) -> Flow {
+        Flow::Exit
+    }
 
     /// İşlemler › Geçmiş's Yeniden aç on a run this tool recorded with [`ViewChange::Ran`] (docs/adr/9334): its settings
     /// and inputs given back; false when the tool records no runs.

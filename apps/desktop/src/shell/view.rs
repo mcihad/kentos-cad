@@ -178,6 +178,8 @@ impl App {
         );
         if let Some(dialog) = self.dialog {
             layers.push(self.dialog_view(dialog));
+            // A call that asked about vertices with Zs and vertices without, over the window (mixed_notice.rs).
+            layers.extend(self.mixed_notice_over_window());
         }
         // A Yapay zekâ ajanı window over Uygulama ayarları (assistant/settings.rs).
         layers.extend(self.agent_window());

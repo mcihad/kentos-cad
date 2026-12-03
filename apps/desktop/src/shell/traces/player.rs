@@ -503,6 +503,8 @@ pub struct Observation {
     pub bonds_in_way: Vec<String>,
     /// The refusal's card: its way through, `""` with none (docs/adr/0790 §2).
     pub bond_notice: Option<String>,
+    /// The card of a call that joins vertices with Zs and vertices without is open (docs/adr/9407 decision 12).
+    pub mixed_notice: bool,
 }
 
 /// Bilgi's card as a step sees it: the object's id, the title, the rows (“ad: değer”), the text, the
@@ -824,6 +826,23 @@ impl<'a> Player<'a> {
                 _ => return Err(format!("yoldaki bağların kartında “{words}” düğmesi yok")),
             };
             return self.apply(Message::BondNotice(event));
+        }
+        // The card of a call that joins vertices with Zs and vertices without, a button by its words (docs/adr/9407
+        // decision 12).
+        if let Some(words) = &step.mixed_notice {
+            if self.app.mixed.asked.is_none() {
+                return Err("karışık Z kartı açık değil".to_owned());
+            }
+            use kentos_commands::MixedDimensions;
+            let event = match words.as_str() {
+                "Kapat" => crate::mixed_notice::Event::Close,
+                "Z'siz yaz" => crate::mixed_notice::Event::Answer(MixedDimensions::Drop),
+                _ if self.app.mixed_work_words().as_deref() == Some(words.as_str()) => {
+                    crate::mixed_notice::Event::Answer(MixedDimensions::Work)
+                }
+                _ => return Err(format!("karışık Z kartında “{words}” düğmesi yok")),
+            };
+            return self.apply(Message::MixedNotice(event));
         }
         if let Some(key) = &step.key {
             // Yazı's field over the drawing: Enter keeps what is typed (its text box's submit).
@@ -1578,6 +1597,7 @@ impl<'a> Player<'a> {
                     .map(|(_, said)| said)
                     .unwrap_or_default()
             }),
+            mixed_notice: app.mixed.asked.is_some(),
         }
     }
 }

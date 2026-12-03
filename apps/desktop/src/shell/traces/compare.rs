@@ -447,6 +447,14 @@ pub fn compare(expect: &Expect, got: &Observation, trace: &Trace) -> Vec<String>
             format!("{want:?}"),
         );
     }
+    if let Some(want) = expect.mixed_notice {
+        check(
+            "mixedNotice",
+            got.mixed_notice == want,
+            got.mixed_notice.to_string(),
+            want.to_string(),
+        );
+    }
     // The active layer and the current colour and weight (docs/adr/0176 §3), exact.
     if let Some(want) = &expect.active_layer {
         check(

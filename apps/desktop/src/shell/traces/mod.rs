@@ -222,6 +222,7 @@ mod tests {
             magnifier: None,
             timebar: None,
             bond_notice: None,
+            mixed_notice: None,
             paragraph: None,
             chart_press: None,
             expect: None,

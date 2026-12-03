@@ -235,7 +235,9 @@ fn a_point_keeps_its_row_as_it_was() {
     assert!(!row_editable(&app, "Geometri", "Z (kot)"));
 }
 
-/// A number sets the end, an empty text clears it: through Kot ver, one step each.
+/// A number sets the end: through Kot ver, one step each. An empty text clears it, and a line with one end's Z and not
+/// the other's asks (docs/adr/9407 decision 12): the card's Çalışma kotunu ver gives that end the working elevation, a
+/// step of Kot ver too.
 #[test]
 fn a_line_s_cells_set_or_clear_one_end_in_a_step_named_kot_ver() {
     let mut app = objects();
@@ -258,8 +260,20 @@ fn a_line_s_cells_set_or_clear_one_end_in_a_step_named_kot_ver() {
     let Entity::Line(l) = entity(&app, line) else {
         panic!("a line");
     };
-    assert_eq!((l.za, l.zb), (None, Some(112.5)));
-    assert_eq!(value(&app, "Geometri", "Kot (başlangıç)"), "kot yok");
+    assert_eq!(
+        (l.za, l.zb),
+        (Some(100.0), Some(112.5)),
+        "asked, nothing written"
+    );
+    assert!(app.mixed.asked.is_some(), "the card asks");
+    let _ = app.update(Message::MixedNotice(crate::mixed_notice::Event::Answer(
+        kentos_commands::MixedDimensions::Work,
+    )));
+    let Entity::Line(l) = entity(&app, line) else {
+        panic!("a line");
+    };
+    assert_eq!((l.za, l.zb), (Some(0.0), Some(112.5)));
+    assert_eq!(value(&app, "Geometri", "Kot (başlangıç)"), "0.000 m");
     // 0 is an elevation, and a negative one too; a trailing m is read as the unit.
     event(
         &mut app,

@@ -62,7 +62,9 @@ Ad, Y, X, Z ve Kod düzenlenir; Sıra ve Katman düzenlenmez (katmanı Katmana t
 - **Kilitli katman:** noktanın katmanı kilitliyse komutun reddi söylenir; hiçbir şey yazılmaz.
 - **Bağlı çizgiler izler** (tablonun araç çubuğunda kutu; açık; oturum boyunca):
   - Nokta taşınınca, eski yerinde (1 µm) köşesi olan çizgi, çoklu çizgi ve alanların o köşeleri de taşınır.
-  - Z değişince o köşeler noktanın yeni kotunu alır; kot kaldırılırsa onlarınki de kalkar.
+  - Z değişince o köşeler noktanın yeni kotunu alır; kot kaldırılırsa onlarınki de kalkar. Bu yalnız Z'si olan
+    nesnede olur: Z'siz nesne düzlemdedir, köşesi noktanın yalnız yerini izler ([ADR 9407](9407-xyz-geometry.md)
+    karar 17).
   - Hepsi noktanın adımındadır (aynı komutun değişiklikleri). Yaylı kenarın bükümü korunur (tutamacın kuralı, ADR 0068).
   - Bağlı çizgilerden biri kilitli katmandaysa düzenleme bütünüyle reddedilir (`cad.entities.edit`'in kuralı). İleti nedeni ve çaresini söyler: “Bağlı çizgilerden biri kilitli katmanda; katmanın kilidini açın ya da Bağlı çizgiler izler'i kapatın.”
 - **Aynı ad:** başka bir noktanın adı verilirse yazılır, ama uyarılır: ““101” adında başka bir nokta da var.” (`#ad` ikisini ayırt edemez, ADR 0152 §4.)

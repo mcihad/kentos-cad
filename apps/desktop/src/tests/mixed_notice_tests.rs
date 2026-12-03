@@ -1,8 +1,10 @@
 //! Vertices with Zs and vertices without in one object (docs/adr/9407 §4, decision 12), in the window: the card over
 //! the drawing follows the drawing's refused calls; Kapat, a write since the question and another drawing take it away.
-//! Proje ayarları › Genel's Çalışma kotu is written through `cad.settings.set`, and a save of the other settings keeps
-//! it. Each module's program is `kentos-cad`'s test (tests/programs/mixed_notice_tests.rs). `screens` draws the card
-//! and the row into `.run/gui-evidence/gm24/`.
+//! `work` says what it gave, and a window open on the drawing has the card over it (decision 17; what asked going on
+//! as after its own write is the traces' and the windows' tests). Proje ayarları › Genel's Çalışma kotu is written
+//! through `cad.settings.set`, and a save of the other settings keeps it. Each module's program is `kentos-cad`'s test
+//! (tests/programs/mixed_notice_tests.rs). `screens` draws the card, the card over a window and the row into
+//! `.run/gui-evidence/gm24/`.
 
 use iced::Size;
 use iced::keyboard::key;
@@ -122,6 +124,28 @@ fn the_card_follows_the_question_and_kapat_a_write_since_or_another_drawing_take
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+/// `work` says what it gave. A window open on the drawing has the card over it: under the window's dimmed back a press
+/// on the card would close the window (docs/adr/9407 decision 17). A question that was not the window's leaves the
+/// window open when it is answered.
+#[test]
+fn work_says_what_it_gave_and_the_card_is_over_a_window() {
+    let (mut app, uid) = drawn();
+    ask(&mut app, &uid);
+    settle(&mut app, Message::MixedNotice(Event::Answer(kentos_commands::MixedDimensions::Work)));
+    let said = crate::files_testing::last_said(&app);
+    assert!(said.contains("Kot ver: Z'siz köşeler çalışma kotunu (0.000 m) aldı."), "{said}");
+    settle(&mut app, Message::Run("edit.undo"));
+    ask(&mut app, &uid);
+    settle(&mut app, Message::Run("file.settings"));
+    assert!(app.dialog.is_some(), "Proje ayarları");
+    assert!(app.mixed_notice_view().is_none(), "not under the window");
+    assert!(app.mixed_notice_over_window().is_some(), "over it");
+    assert!(shows(&app, TITLE));
+    settle(&mut app, Message::MixedNotice(Event::Answer(kentos_commands::MixedDimensions::Work)));
+    assert!(app.dialog.is_some(), "the question was not the window's");
+    assert_eq!(zs(&app, &uid), (Some(0.0), Some(20.0)));
+}
+
 #[test]
 fn the_answers_run_the_call_again_in_one_undo_step() {
     let (mut app, uid) = drawn();
@@ -230,7 +254,8 @@ fn the_working_elevation_is_typed_and_shown_in_the_drawings_unit_to_its_last_dig
 /// A picture's name and what is done before it is taken (the drawn line's id given).
 type Shot = (&'static str, fn(&mut App, &str));
 
-/// The card over the drawing and Proje ayarları › Genel's row, light and dark, for a person to look at:
+/// The card over the drawing, Proje ayarları › Genel's row and the card over that window, light and dark, for a person
+/// to look at:
 ///
 /// ```text
 /// cargo test -p kentos-desktop --lib mixed_notice_tests::screens -- --ignored --nocapture
@@ -246,13 +271,17 @@ fn screens() {
         drive(app, task);
     };
     for (theme, size) in [("light", SIZE), ("dark", Size::new(1100.0, 760.0))] {
-        let shots: [Shot; 2] = [
+        let shots: [Shot; 3] = [
             ("01-kart", |app, uid| {
                 let _ = ask(app, uid);
             }),
             ("02-ayar", |app, _| {
                 let _ = app.update(Message::Run("file.settings"));
                 let _ = app.update(settings_message(SettingsEvent::WorkingElevation(1203.75)));
+            }),
+            ("03-pencere-ustunde", |app, uid| {
+                let _ = ask(app, uid);
+                let _ = app.update(Message::Run("file.settings"));
             }),
         ];
         for (name, prepare) in shots {

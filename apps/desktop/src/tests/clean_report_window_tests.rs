@@ -58,6 +58,15 @@ fn the_whole_drawing_reports_its_moves_and_writes_one_step() {
     assert!((r.max_moved - 0.04).abs() < 1e-9 && r.acceptance.is_none());
     let before = start_of_b(&app);
     let _ = app.update(crate::clean_report_window::msg(R::Apply));
+    // A line without Zs joins a point with one: the command asks and writes nothing, the window stays under the card
+    // (docs/adr/9407 decision 12).
+    assert!(app.mixed.asked.is_some(), "the card asks");
+    assert!(app.shows(&crate::clean_report_window::WINDOW));
+    assert_eq!(start_of_b(&app), before);
+    // The card's answer writes what the window asked: the window closes as after its own write (decision 17).
+    let _ = app.update(Message::MixedNotice(crate::mixed_notice::Event::Answer(
+        kentos_commands::MixedDimensions::Work,
+    )));
     assert_eq!(app.dialog, None);
     assert_eq!(start_of_b(&app), (487010.0, 4420000.0), "B's start on A's end");
     let _ = app.update(Message::Run("edit.undo"));

@@ -1181,6 +1181,13 @@ impl Tool for Path {
         Flow::Stay
     }
 
+    /// The card wrote what Biçim değiştir, Sürdür or Bitişik alan asked: they start over as after their own write,
+    /// the reshaped object kept for the next line, Sürdür picking one again (docs/adr/9407 decision 17).
+    fn answered(&mut self, _cx: &mut Context<'_>) -> Flow {
+        self.reset();
+        Flow::Stay
+    }
+
     /// İçine tıkla clicks inside a region, not on a point: nothing to snap to.
     fn snaps(&self) -> bool {
         !self.inside_mode()

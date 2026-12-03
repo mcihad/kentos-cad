@@ -165,6 +165,9 @@ pub struct Step {
     /// The bonds' refusal card over the drawing (docs/adr/0790 §2): its button by its words (“Bu iki bağı kaldır”,
     /// “Bağı kaldır: d1”) or `Kapat`.
     pub(super) bond_notice: Option<String>,
+    /// The card of a call that would join vertices with Zs and vertices without in one object (docs/adr/9407
+    /// decision 12): its button by its words (“Çalışma kotunu ver (0.000 m)”, “Z'siz yaz”) or `Kapat`.
+    pub(super) mixed_notice: Option<String>,
     /// The paragraph editor (docs/adr/0182 §4): its text typed, letters
     /// chosen and formatted, then kept or dropped.
     pub(super) paragraph: Option<ParagraphStep>,
@@ -327,6 +330,9 @@ pub struct Expect {
     /// offers none, `null` when no card is open.
     #[serde(default, deserialize_with = "present")]
     pub(super) bond_notice: Option<Option<String>>,
+    /// Whether the card of a call that joins vertices with Zs and vertices without is over the drawing (docs/adr/9407
+    /// decision 12).
+    pub(super) mixed_notice: Option<bool>,
 }
 
 /// A named view as a step expects it.

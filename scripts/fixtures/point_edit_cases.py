@@ -26,7 +26,9 @@ The rules:
 3. A cell of a point on a locked layer is refused with the command's words.
 4. With `follow`, the line work with a vertex within 1e-6 m of the point's
    place before the edit follows it: those vertices move with the point, or
-   take its new elevation (none when it loses its own). When any such object
+   take its new elevation (none when it loses its own) when their object has
+   an elevation; an object without any stays in the plane (docs/adr/9407
+   decision 17). When any such object
    is on a locked layer (and the point is not), nothing is written and that
    is said: the point's own lock is said first, as the command checks its
    changes in order, the point's first.
@@ -132,13 +134,14 @@ def follow(o, frm, to, set_z, z):
     ps = paths(o)
     hit = False
     out = []
+    elevated = set_z and any(v is not None for _, zs in ps for v in zs)
     for pts, zs in ps:
         pts, zs = [dict(p) for p in pts], list(zs)
         for k, p in enumerate(pts):
             if near(p, frm):
                 hit = True
                 pts[k] = dict(to)
-                if set_z:
+                if elevated:
                     zs[k] = z
         out.append((pts, zs))
     if not hit or out == [([dict(p) for p in pts], list(zs)) for pts, zs in ps]:
@@ -295,6 +298,8 @@ def drawing():
         pt(8, "104", 30, 5),
         {"kind": "line", "id": 9, "layerId": "kilitli", "attrs": {}, "a": P(30, 5), "b": P(40, 5)},
         {"kind": "line", "id": 10, "layerId": "cizim", "attrs": {}, "a": P(10, 0.000002), "b": P(15, 0)},
+        pt(11, "401", 40, 10),
+        {"kind": "line", "id": 12, "layerId": "kilitli", "attrs": {}, "a": P(40, 10), "b": P(50, 10), "za": 3.0, "zb": 4.0},
     ]
 
 
@@ -323,7 +328,8 @@ def cases():
         ("kilitli nokta, bağlı çizgisi de kilitli: noktanınki söylenir", 6, "east", "21", True),
         ("bağlı çizgi kilitli katmanda: yazılmaz", 8, "east", "31", True),
         ("bağlı çizgi kilitli ama izlemez", 8, "east", "31", False),
-        ("bağlı çizgi kilitli katmanda: kot da yazılmaz", 8, "z", "5", True),
+        ("bağlı çizgi kilitli katmanda ama düzlemde: kot yazılır, çizgi düzlemde kalır", 8, "z", "5", True),
+        ("Z'li bağlı çizgi kilitli katmanda: kot da yazılmaz", 11, "z", "5", True),
     ]
     out = []
     objs = drawing()

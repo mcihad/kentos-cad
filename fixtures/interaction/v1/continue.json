@@ -29,8 +29,13 @@
     { "key": "Enter", "expect": { "points": 3 } },
     {
       "key": "Enter",
-      "note": "Yazılır: yol aynı nesnedir, köşeleri uca eklenir; eski köşeler kotlarını korur, yeniler kotsuz.",
-      "expect": { "points": 0, "entities": 4, "logged": ["Sürdürüldü: 2 köşe eklendi; uzunluk 74.928 m oldu (+24.976 m)."], "objects": [{ "id": 1, "kind": "polyline", "points": [[-40, -10], [-20, -10], [0, 10], [10, 20], [20, 20]], "bulges": [0, 0.3, -0.3, 0, 0], "zs": [100.0, 101.0, 102.0, null, null], "attrs": { "Ad": "Yol 1" } }] }
+      "note": "Yeni köşelerin Z'si yok, yolunkilerin var: komut sorar, hiçbir şey yazılmaz (ADR 9407 karar 12).",
+      "expect": { "points": 0, "entities": 4, "logged": ["1 nesnede Z'li ve Z'siz köşeler birleşiyor; sonuç sessizce seçilmez. Z'siz köşelere projenin çalışma kotunu (0) vermek için mixedDimensions: \"work\", nesneyi Z'siz yazmak için \"drop\" verin."], "mixedNotice": true, "objects": [{ "id": 1, "kind": "polyline", "points": [[-40, -10], [-20, -10], [0, 10]] }] }
+    },
+    {
+      "mixedNotice": "Çalışma kotunu ver (0.000 m)",
+      "note": "Yazılır: yol aynı nesnedir, köşeleri uca eklenir; eski köşeler Z'lerini korur, yeniler projenin çalışma kotunu (0) alır.",
+      "expect": { "mixedNotice": false, "entities": 4, "objects": [{ "id": 1, "kind": "polyline", "points": [[-40, -10], [-20, -10], [0, 10], [10, 20], [20, 20]], "bulges": [0, 0.3, -0.3, 0, 0], "zs": [100.0, 101.0, 102.0, 0.0, 0.0], "attrs": { "Ad": "Yol 1" } }] }
     },
     { "shot": "surdur-yazildi" },
     { "click": [12, -20], "note": "Hattın baş ucuna yakın: sürdürme baştan başlar.", "expect": { "points": 1 } },
@@ -38,8 +43,13 @@
     { "key": "Enter", "expect": { "points": 2 } },
     {
       "key": "Enter",
-      "note": "Çizgi çoklu çizgi olur; yeni köşe başa, sıra korunur; etiketi ve öznitelikleri kalır.",
-      "expect": { "entities": 4, "logged": ["Sürdürüldü: 1 köşe eklendi; uzunluk 30.000 m oldu (+10.000 m)."], "objects": [{ "id": 2, "kind": "polyline", "points": [[10, -30], [10, -20], [30, -20]], "zs": [null, 50.0, 51.0], "label": "Hat", "attrs": { "Ad": "Hat" } }] }
+      "note": "Yeni köşenin Z'si yok, hattın uçlarınınki var: komut sorar.",
+      "expect": { "entities": 4, "logged": ["1 nesnede Z'li ve Z'siz köşeler birleşiyor; sonuç sessizce seçilmez. Z'siz köşelere projenin çalışma kotunu (0) vermek için mixedDimensions: \"work\", nesneyi Z'siz yazmak için \"drop\" verin."], "mixedNotice": true, "objects": [{ "id": 2, "kind": "line", "points": [[10, -20], [30, -20]] }] }
+    },
+    {
+      "mixedNotice": "Çalışma kotunu ver (0.000 m)",
+      "note": "Çizgi çoklu çizgi olur; yeni köşe başa, sıra korunur, çalışma kotunu alır; etiketi ve öznitelikleri kalır.",
+      "expect": { "mixedNotice": false, "entities": 4, "objects": [{ "id": 2, "kind": "polyline", "points": [[10, -30], [10, -20], [30, -20]], "zs": [0.0, 50.0, 51.0], "label": "Hat", "attrs": { "Ad": "Hat" } }] }
     },
     { "key": "Ctrl+Z", "note": "Tek adımda geri: yine çizgi.", "expect": { "objects": [{ "id": 2, "kind": "line", "points": [[10, -20], [30, -20]] }] } },
     { "click": [-38, -10], "note": "Yolun baş ucu.", "expect": { "points": 1 } },
@@ -59,7 +69,12 @@
     { "key": "Enter", "expect": { "points": 2 } },
     {
       "key": "Enter",
-      "expect": { "logged": ["Sürdürüldü: 1 köşe eklendi; uzunluk 25.000 m oldu (+5.000 m)."], "objects": [{ "id": 2, "kind": "polyline", "points": [[5, -20], [10, -20], [30, -20]], "zs": [null, 50.0, 51.0] }] }
+      "expect": { "logged": ["1 nesnede Z'li ve Z'siz köşeler birleşiyor; sonuç sessizce seçilmez. Z'siz köşelere projenin çalışma kotunu (0) vermek için mixedDimensions: \"work\", nesneyi Z'siz yazmak için \"drop\" verin."], "mixedNotice": true }
+    },
+    {
+      "mixedNotice": "Z'siz yaz",
+      "note": "Z'siz yaz: hat Z'siz çoklu çizgi olur.",
+      "expect": { "mixedNotice": false, "objects": [{ "id": 2, "kind": "polyline", "points": [[5, -20], [10, -20], [30, -20]], "zs": [null, null, null] }] }
     },
     { "key": "Esc" }
   ]

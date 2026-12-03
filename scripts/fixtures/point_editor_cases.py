@@ -30,7 +30,9 @@ Groups of two or more keep their first, their last, or their first at the
 members' mean place and the mean of the elevations they have.
 
 Follow: every vertex within 1e-6 m of `from` goes to `to`; with setZ it
-takes the elevation `z` (null: none); null when nothing changes.
+takes the elevation `z` (null: none) when its object (the paths given) has an
+elevation, while an object without any stays in the plane (docs/adr/9407
+decision 17); null when nothing changes.
 """
 
 import argparse
@@ -200,15 +202,16 @@ def duplicates(points, by, tolerance, keep):
 
 def follow(paths, frm, to, set_z, z):
     out = []
+    elevated = set_z and any(v is not None for path in paths for v in path["zs"])
     for path in paths:
         pts = [dict(p) for p in path["pts"]]
         zs = list(path["zs"])
-        if set_z and len(zs) < len(pts):
+        if elevated and len(zs) < len(pts):
             zs += [None] * (len(pts) - len(zs))
         for k, p in enumerate(pts):
             if math.hypot(p["x"] - frm["x"], p["y"] - frm["y"]) <= ON:
                 pts[k] = dict(to)
-                if set_z:
+                if elevated:
                     zs[k] = z
         out.append({**path, "pts": pts, "zs": zs})
     return None if out == paths else out
@@ -375,7 +378,9 @@ def follow_cases():
     ]
     hand.append(("alan: dış halka, delik ve parça", area, P(20, 15), P(21, 16), True, 102.25))
     hand.append(("alan: delikteki köşe", area, P(10, 10), P(11, 11), False, None))
-    hand.append(("kotsuz yol kot alır", [path([(0, 0), (1, 1)], [])], P(1, 1), P(1, 1), True, 7.0))
+    hand.append(("kotsuz yol düzlemde kalır", [path([(0, 0), (1, 1)], [])], P(1, 1), P(1, 1), True, 7.0))
+    hand.append(("kotsuz yol yerini izler, düzlemde kalır", [path([(0, 0), (1, 1)])], P(1, 1), P(2, 1), True, 7.0))
+    hand.append(("kotlu yolun kotsuz köşesi kot alır", [path([(0, 0), (1, 1), (2, 0)], [100.0, None, 101.0])], P(1, 1), P(1, 1), True, 7.0))
     cases = []
     for name, paths, frm, to, set_z, z in hand:
         cases.append((name, paths, frm, to, set_z, z))

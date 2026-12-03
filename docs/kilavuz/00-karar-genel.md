@@ -39,7 +39,9 @@
   eksik kotta gösterilmez (GM-28, ADR 9407 karar 15). Sözleşmede noktalar Z'lerini taşır (`{x, y, z?}`): her nokta
   listesi tek birimdir, karışık liste ve iki kez verilen kot `invalid_input` ile reddedilir. Eski `zs`, `za`, `zb`
   ve ayrı `z` okunur, yazılmaz. Kalıcı özetler ve kimlikler eski biçimde hesaplanır; ortak durumlar değerleri
-  değişmeden taşındı (GM-26, ADR 9407 karar 16).
+  değişmeden taşındı (GM-26, ADR 9407 karar 16). Kartın yanıtı soranın işini bitirir: soran araç kendi yazısından
+  sonraki gibi sürer ya da biter, soran pencere kapanır; kart açık pencerenin üstündedir. Bağlı çizgiler izler Z'siz
+  nesneye Z getirmez (ADR 9407 karar 17).
   - Boyut nesnenindir: XY ya da XYZ. XYZ nesnenin her köşesinin gerçek bir Z'si vardır.
   - Karışım sessiz olmaz: çalışma kotu verilir ya da `mixed_dimensions` ile reddedilir. Eski verinin eksik Z'si
     “eksik kot” denetimiyle bulunur, Kot ver'in “yol boyunca doldur” biçimiyle onarılır.

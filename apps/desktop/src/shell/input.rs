@@ -321,6 +321,8 @@ impl App {
             .then(|| doc.model.begin_group(kentos_domain::labels::ADD));
         let from = doc.model.next_slot();
         let tool = self.session.tool_id();
+        // A question the tool's writes ask is the tool's: the card's answer ends it (mixed_notice.rs).
+        let refused = crate::mixed_notice::last_refused(&doc.model);
         let mut log = Vec::new();
         let mut changes = Vec::new();
         let view = PaperCameraView {
@@ -353,6 +355,10 @@ impl App {
                 measured: &mut self.measured,
             },
         );
+        if self.session.is_running() {
+            self.mixed
+                .note_tool(&doc.model, refused, self.session.runs());
+        }
         // A drawing tool's one new object on a layer with a form: its form opens (docs/adr/0403 §4).
         if crate::forms::DRAWING_TOOLS.contains(&tool) {
             let made: Vec<Slot> = (from..doc.model.next_slot())

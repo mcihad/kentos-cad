@@ -33094,7 +33094,7 @@
    ]
   },
   {
-   "name": "kotsuz yol kot alır",
+   "name": "kotsuz yol düzlemde kalır",
    "paths": [
     {
      "pts": [
@@ -33122,7 +33122,42 @@
    },
    "setZ": true,
    "z": 7.0,
-   "expected": [
+   "expected": null
+  },
+  {
+   "name": "kotsuz yol düzlemde kalır, TM koordinatlarında",
+   "paths": [
+    {
+     "pts": [
+      {
+       "x": 487000.0,
+       "y": 4420000.0
+      },
+      {
+       "x": 487001.0,
+       "y": 4420001.0
+      }
+     ],
+     "bulges": null,
+     "closed": false,
+     "zs": []
+    }
+   ],
+   "from": {
+    "x": 487001.0,
+    "y": 4420001.0
+   },
+   "to": {
+    "x": 487001.0,
+    "y": 4420001.0
+   },
+   "setZ": true,
+   "z": 7.0,
+   "expected": null
+  },
+  {
+   "name": "kotsuz yol yerini izler, düzlemde kalır",
+   "paths": [
     {
      "pts": [
       {
@@ -33138,13 +33173,43 @@
      "closed": false,
      "zs": [
       null,
-      7.0
+      null
+     ]
+    }
+   ],
+   "from": {
+    "x": 1,
+    "y": 1
+   },
+   "to": {
+    "x": 2,
+    "y": 1
+   },
+   "setZ": true,
+   "z": 7.0,
+   "expected": [
+    {
+     "pts": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 2,
+       "y": 1
+      }
+     ],
+     "bulges": null,
+     "closed": false,
+     "zs": [
+      null,
+      null
      ]
     }
    ]
   },
   {
-   "name": "kotsuz yol kot alır, TM koordinatlarında",
+   "name": "kotsuz yol yerini izler, düzlemde kalır, TM koordinatlarında",
    "paths": [
     {
      "pts": [
@@ -33159,7 +33224,131 @@
      ],
      "bulges": null,
      "closed": false,
-     "zs": []
+     "zs": [
+      null,
+      null
+     ]
+    }
+   ],
+   "from": {
+    "x": 487001.0,
+    "y": 4420001.0
+   },
+   "to": {
+    "x": 487002.0,
+    "y": 4420001.0
+   },
+   "setZ": true,
+   "z": 7.0,
+   "expected": [
+    {
+     "pts": [
+      {
+       "x": 487000.0,
+       "y": 4420000.0
+      },
+      {
+       "x": 487002.0,
+       "y": 4420001.0
+      }
+     ],
+     "bulges": null,
+     "closed": false,
+     "zs": [
+      null,
+      null
+     ]
+    }
+   ]
+  },
+  {
+   "name": "kotlu yolun kotsuz köşesi kot alır",
+   "paths": [
+    {
+     "pts": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 1,
+       "y": 1
+      },
+      {
+       "x": 2,
+       "y": 0
+      }
+     ],
+     "bulges": null,
+     "closed": false,
+     "zs": [
+      100.0,
+      null,
+      101.0
+     ]
+    }
+   ],
+   "from": {
+    "x": 1,
+    "y": 1
+   },
+   "to": {
+    "x": 1,
+    "y": 1
+   },
+   "setZ": true,
+   "z": 7.0,
+   "expected": [
+    {
+     "pts": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 1,
+       "y": 1
+      },
+      {
+       "x": 2,
+       "y": 0
+      }
+     ],
+     "bulges": null,
+     "closed": false,
+     "zs": [
+      100.0,
+      7.0,
+      101.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "kotlu yolun kotsuz köşesi kot alır, TM koordinatlarında",
+   "paths": [
+    {
+     "pts": [
+      {
+       "x": 487000.0,
+       "y": 4420000.0
+      },
+      {
+       "x": 487001.0,
+       "y": 4420001.0
+      },
+      {
+       "x": 487002.0,
+       "y": 4420000.0
+      }
+     ],
+     "bulges": null,
+     "closed": false,
+     "zs": [
+      100.0,
+      null,
+      101.0
+     ]
     }
    ],
    "from": {
@@ -33182,13 +33371,18 @@
       {
        "x": 487001.0,
        "y": 4420001.0
+      },
+      {
+       "x": 487002.0,
+       "y": 4420000.0
       }
      ],
      "bulges": null,
      "closed": false,
      "zs": [
-      null,
-      7.0
+      100.0,
+      7.0,
+      101.0
      ]
     }
    ]
