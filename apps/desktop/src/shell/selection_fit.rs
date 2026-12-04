@@ -44,7 +44,7 @@ const PICKY: [(&str, fn(&Entity) -> bool, &str); 2] = [
     (
         "tool.setElevation",
         kentos_native_application::elevation::takes,
-        "çizgi, çoklu çizgi, alan ya da nokta",
+        "çizgi, alan, nokta, eğri, daire, yazı ya da blok",
     ),
 ];
 

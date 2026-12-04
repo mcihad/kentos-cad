@@ -22,7 +22,8 @@ so the reference needs no rounding:
   other way), its area at 50 digits from the stored values;
 - Sadeleştir: a vertex on the straight line of its neighbours dropped, its deviation 0;
 - Kot ver (docs/adr/0142): Sabit every vertex, Artır only the vertices that have one, Sıfırla none; a point, a line,
-  a polyline and an area take them;
+  a polyline and an area take them at their vertices, a text and a circle at their plane (docs/adr/9407 decision 20;
+  the other kinds' cases are elevation_kinds_cases.py's);
 - Okunur yap (docs/adr/0145 §6): a text whose rotation is above 90° and at most 270° turned half round about its
   box's middle: its point moves w·(1 − 2a) along and h·(0.92 − 2b) up its old baseline (a, b the alignment's shares),
   for a middle-centred text h·(0.92 − 1) up only.
@@ -388,22 +389,24 @@ def simplify_cases():
 
 def elevation_cases():
     return [
-        done("Kot ver, Sabit: alan ve nokta, yazı atlanır",
+        done("Kot ver, Sabit: alan, nokta ve yazının düzlemi",
              {"kind": "elevation", "ids": [U(1), U(5), U(6)], "elevation": {"mode": "set", "z": 100}},
-             out(changed=[1, 5], objects=2, skipped=1), "Kot ver",
-             fields={"1": {"zs": [100, 100, 100, 100]}, "5": {"z": 100}}),
+             out(changed=[1, 5, 6], objects=3), "Kot ver",
+             fields={"1": {"zs": [100, 100, 100, 100]}, "5": {"z": 100}, "6": {"kind": "text", "z": 100}}),
         done("Kot ver, Artır: yalnız kotu olan köşeler",
              {"kind": "elevation", "ids": [U(2), U(1)], "elevation": {"mode": "raise", "by": 1.5}},
              out(changed=[2], objects=1, skipped=1), "Kot ver", fields={"2": {"za": 2.5, "zb": 3.5}}),
         done("Kot ver, Sıfırla",
              {"kind": "elevation", "ids": [U(2), U(5)], "elevation": {"mode": "clear"}},
              out(changed=[2, 5], objects=2), "Kot ver", fields={"2": {"za": None, "zb": None}, "5": {"z": None}}),
-        refused("Kot ver, Artır: kotlu köşe yok",
+        refused("Kot ver, Artır: kotu olan nesne yok",
                 {"kind": "elevation", "ids": [U(1)], "elevation": {"mode": "raise", "by": 1}}, "no_elevation",
-                "Seçili nesnelerin hiçbir köşesinde kot yok; fark eklenecek bir şey bulunamadı.", "work.ids"),
-        refused("Kot ver: kot alan nesne yok",
-                {"kind": "elevation", "ids": [U(6), U(9)], "elevation": {"mode": "set", "z": 1}}, "not_a_path",
-                "Seçimde kot alan nesne yok; çizgi, çoklu çizgi, alan ya da nokta seçin.", "work.ids"),
+                "Seçili nesnelerin hiçbirinde kot yok; fark eklenecek bir şey bulunamadı. Önce Sabit ile kot verin.",
+                "work.ids"),
+        done("Kot ver, Sabit: yazının ve dairenin düzlemi",
+             {"kind": "elevation", "ids": [U(6), U(9)], "elevation": {"mode": "set", "z": 1}},
+             out(changed=[6, 9], objects=2), "Kot ver",
+             fields={"6": {"kind": "text", "z": 1}, "9": {"kind": "circle", "z": 1}}),
         refused("Kot ver: kot sonlu değil",
                 {"kind": "elevation", "ids": [U(1)], "elevation": {"mode": "set", "z": 1}}, "not_finite",
                 "Kot sonlu bir sayı değil (NaN ya da sonsuz). Sonlu bir sayı verin.", "work.elevation.z",

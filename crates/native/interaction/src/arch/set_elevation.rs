@@ -1,21 +1,25 @@
 //! Kot ver (`tool.setElevation`, docs/adr/0142): gives the vertices of the selected lines, polylines, areas (their
-//! holes too) and points their elevations, in metres. The steps and the words are the same.
+//! holes too) and points, a spline's points, a NURBS curve's control and fit points and the plane of a circle, an arc,
+//! an ellipse, a text, a hatch, a block's insert, a leader, a table or an image their elevations, in metres
+//! (docs/adr/9407 decision 20). The steps and the words are the same.
 //!
 //! - Objects are picked before or after ([`crate::modify`]): a selection made
 //!   before the tool started skips the step. Enter or a right click ends the
 //!   picking.
 //! - Then a number typed writes it, in one of three ways:
-//!   - Sabit: every vertex gets that value, and a point its `z`;
+//!   - Sabit: every vertex gets that value, a point its `z` and a kind in a
+//!     plane its plane;
 //!   - Artır (A), a toggle: every vertex that has an elevation gets it plus
 //!     the difference typed; one without stays without, a point with a `z`
-//!     is raised;
+//!     and a plane with one are raised;
 //!   - Kotu kaldır (S) writes at once: every vertex without an elevation (not 0),
 //!     a point without `z`. With objects picked and not yet confirmed, they
 //!     are the ones.
 //!   - Yol boyunca doldur (D) writes at once too: an object with missing Zs
 //!     (vertices with Zs and vertices without) has them filled along its
 //!     paths from the ones it has (docs/adr/9407 §6, decision 13); what no
-//!     rule reaches is said by the command.
+//!     rule reaches is said by the command (a curve's points wait for its Zs
+//!     along it, decision 20).
 //! - After a write the tool is back at picking with nothing selected. Esc
 //!   steps back one step: from the number to the picking (the selection
 //!   stays), from picking out of the tool.
@@ -48,12 +52,9 @@ use crate::tool::{Context, Flow};
 pub const ID: &str = "setElevation";
 pub const LABEL: &str = "Kot ver";
 
-/// What is said when nothing selected can hold an elevation.
-pub const NONE_TAKES: &str =
-    "Seçimde kot alan nesne yok; çizgi, çoklu çizgi, alan ya da nokta seçin.";
-/// What is said when Artır has no elevation to raise.
-pub const NOTHING_TO_RAISE: &str =
-    "Seçili nesnelerin hiçbir köşesinde kot yok; fark eklenecek bir şey bulunamadı.";
+/// What is said when nothing selected can hold an elevation, and when Artır has no elevation to raise: the command's
+/// own refusals.
+pub use kentos_native_application::elevation::{NONE_TAKES, NOTHING_TO_RAISE};
 /// What is said by Kotu kaldır before any object is picked.
 pub const PICK_FIRST: &str = "Önce kotu silinecek nesneleri seçin.";
 /// What is said by Yol boyunca doldur before any object is picked.
@@ -184,8 +185,9 @@ impl SetElevation {
             cx.say(
                 Level::Warn,
                 format!(
-                    "{} nesne kot almaz (yalnız çizgi, çoklu çizgi, alan ve nokta).",
-                    all.len() - takers.len()
+                    "{} nesne kot almaz ({}).",
+                    all.len() - takers.len(),
+                    elevation::TAKE_NONE
                 ),
             );
         }

@@ -7469,6 +7469,9 @@
        "command": "tool.matchProperties",
        "size": "small"
       }
+     ],
+     "overflow": [
+      "tool.setElevation"
      ]
     },
     {
@@ -7730,6 +7733,9 @@
        "command": "tool.matchProperties",
        "size": "small"
       }
+     ],
+     "overflow": [
+      "tool.setElevation"
      ]
     },
     {
@@ -7847,6 +7853,9 @@
        "command": "tool.matchProperties",
        "size": "small"
       }
+     ],
+     "overflow": [
+      "tool.setElevation"
      ]
     },
     {
@@ -7938,6 +7947,9 @@
        "command": "tool.matchProperties",
        "size": "small"
       }
+     ],
+     "overflow": [
+      "tool.setElevation"
      ]
     },
     {
@@ -8059,6 +8071,9 @@
        "command": "tool.matchProperties",
        "size": "small"
       }
+     ],
+     "overflow": [
+      "tool.setElevation"
      ]
     },
     {
@@ -8162,6 +8177,9 @@
        "command": "tool.matchProperties",
        "size": "small"
       }
+     ],
+     "overflow": [
+      "tool.setElevation"
      ]
     },
     {

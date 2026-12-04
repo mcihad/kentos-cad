@@ -15,7 +15,7 @@ use crate::app::{App, Message};
 use crate::files_testing::make_cad;
 use crate::tools_scenes::{Objects, open};
 
-/// A circle (1), a full ellipse (2), a half ellipse (3), a closed area (4) and a point (5).
+/// A circle (1), a full ellipse (2), a half ellipse (3), a closed area (4), a point (5) and a dimension (6).
 fn drawing() -> App {
     let (mut app, _) = App::boot(None);
     let mut o = Objects::new();
@@ -24,6 +24,7 @@ fn drawing() -> App {
     o.ellipse("cizim", [20.0, 0.0], [3.0, 0.0], 0.5, 0.0, PI);
     o.path("parsel", &[[30.0, 0.0], [34.0, 0.0], [34.0, 3.0], [30.0, 3.0]], true);
     o.point("cizim", [40.0, 0.0], None);
+    o.dimension("cizim", None, [[50.0, 0.0], [54.0, 0.0]], None, 1.0, serde_json::json!({}));
     open(&mut app, o);
     make_cad(&mut app);
     app
@@ -59,9 +60,9 @@ fn a_tool_that_takes_none_of_the_selection_is_off_and_says_why() {
     let mut app = drawing();
     for ids in [&[1][..], &[2], &[1, 2]] {
         select(&mut app, ids);
-        for tool in ["tool.vertex", "tool.setElevation"] {
-            assert!(!app.available(tool), "{tool} on {ids:?}");
-        }
+        assert!(!app.available("tool.vertex"), "tool.vertex on {ids:?}");
+        // A circle and an ellipse take an elevation at their plane (docs/adr/9407 decision 20).
+        assert!(app.available("tool.setElevation"), "tool.setElevation on {ids:?}");
         assert!(app.available("tool.areaUnion"), "an area tool takes circles");
     }
     select(&mut app, &[1]);
@@ -69,13 +70,14 @@ fn a_tool_that_takes_none_of_the_selection_is_off_and_says_why() {
         app.why_disabled("tool.vertex").as_deref(),
         Some("Köşe ekle/sil seçili daire için çalışmaz; çizgi, çoklu çizgi ya da kapalı alan seçin.")
     );
-    select(&mut app, &[1, 2]);
+    select(&mut app, &[6]);
+    assert!(!app.available("tool.setElevation"), "a dimension's Zs are its own values");
     assert_eq!(
         app.why_disabled("tool.setElevation").as_deref(),
-        Some("Kot ver seçili daire, elips için çalışmaz; çizgi, çoklu çizgi, alan ya da nokta seçin.")
+        Some("Kot ver seçili ölçü için çalışmaz; çizgi, alan, nokta, eğri, daire, yazı ya da blok seçin.")
     );
     // Something that takes it, alone or beside a circle; nothing selected: the tool picks its own.
-    for ids in [&[4][..], &[1, 4], &[]] {
+    for ids in [&[4][..], &[1, 4], &[4, 6], &[]] {
         select(&mut app, ids);
         assert!(app.available("tool.vertex"), "{ids:?}");
         assert!(app.available("tool.setElevation"), "{ids:?}");

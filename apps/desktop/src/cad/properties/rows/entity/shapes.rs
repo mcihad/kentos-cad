@@ -224,6 +224,10 @@ pub(super) fn insert(kit: &Kit) -> Vec<Row> {
         Row::text("Blok", name).editor(edit(blocks)),
         len("Konum Y", i.p.x).editor(number(Field::InsertX(slot))),
         len("Konum X", i.p.y).editor(number(Field::InsertY(slot))),
+    ]);
+    // Its plane's Z after its place: its pieces' base (docs/adr/9407 decisions 19 and 20).
+    geo.extend(kit.plane_elevation());
+    geo.extend([
         // One factor, or its own y factor beside the x one (docs/adr/0315 §3).
         Row::figure(
             if i.y_scale.is_some() {
@@ -334,6 +338,10 @@ pub(super) fn image(kit: &Kit) -> Vec<Row> {
         Row::text("Kaynak", source).editor(embed),
         len("Konum Y", i.p.x).editor(number(Field::ImageX(slot))),
         len("Konum X", i.p.y).editor(number(Field::ImageY(slot))),
+    ]);
+    // Its plane's Z after its place (docs/adr/9407 decision 20).
+    geo.extend(kit.plane_elevation());
+    geo.extend([
         metres("Genişlik", i.width).editor(number(Field::ImageWidth(slot))),
         metres("Yükseklik", i.height).editor(number(Field::ImageHeight(slot))),
         Row::figure("Dönüş", degrees(i.rotation))

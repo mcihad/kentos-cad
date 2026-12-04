@@ -7002,7 +7002,7 @@
       "id": "tool.setElevation",
       "title": "Kot ver",
       "icon": "setElevation",
-      "description": "Seçili çizgi, çoklu çizgi, alan ve noktaların köşelerine kot verir: hepsine aynı değer, var olana fark ya da kotu silme.",
+      "description": "Seçili nesnelere kot verir: çizginin, çoklu çizginin, alanın, noktanın ve eğrinin köşelerine; daire, yay, elips, yazı, tarama, blok, kılavuz, tablo ve resmin düzlemine. Hepsine aynı değer, var olana fark, kotu silme ya da eksik kotu yol boyunca doldurma.",
       "aliases": [
         "KOTVER",
         "KTV",

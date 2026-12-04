@@ -1273,10 +1273,16 @@ Aşama A'nın GM-01 ve GM-02'sinden sonra başlar (`Vec3`, `hypot3`).
       - Blok Patlat'ın parçaları yerleştirmenin Z'sindedir, eşit olmayan ölçekte de. Z'li parçanın Z'sine
         yerleştirmeninki eklenir.
       - Tara'nın taraması, bölgenin sınırı tek düzlemdeyse o düzlemdedir.
-    - [ ] Bu türlerde Kot ver: düzlemdeki türler, spline'ın noktaları, NURBS'ün denetim ve uydurma noktaları.
-    - [ ] Spline ve NURBS boyunca Z: Böl'ün eğri üstündeki yerleri (bugün `elevation_lost`), kapalı eğrinin alanı,
-      Ötele ve öbür işlemler; eğri düzenlemenin eğriyi yeniden kuran işleri (uydurma noktası ekle, taşı, sil; kapat,
-      aç; düğüm).
+    - [x] **Bu türlerde Kot ver** (4 Aralık 2026; ADR 9407 karar 20).
+      - Dokuz düzlem türü düzleminde, spline noktalarında, NURBS denetim ve uydurma noktalarında Sabit, Artır ve Kotu
+        kaldır'ı alır. Kotu kaldır `elevation_lost` demez. Ölçü, yardımcı çizgi, ışın, raster, nokta bulutu, yapı öğesi
+        ve kayıt kot almaz; ret ve araç onları sayar.
+      - Öznitelikler'in Kot satırı bu türlerde de var; tutamaç, Koordinat oku ve kot ölçüsü Z'lerini okur. Yazının,
+        kılavuzun, taramanın, bloğun, tablonun ve resmin sekmesinde Kot ver Düzenle'nin köşesindedir.
+      - Ortak durumlar `elevation_kinds_cases.py`'nin 24 durumu (`cad.shapes.edit.kinds.json`).
+    - [ ] Spline ve NURBS boyunca Z: Böl'ün eğri üstündeki yerleri (bugün `elevation_lost`), Kot ver'in Yol boyunca
+      doldur'u eğride (bugün `elevation_unfilled`), kapalı eğrinin alanı, Ötele ve öbür işlemler; eğri düzenlemenin
+      eğriyi yeniden kuran işleri (uydurma noktası ekle, taşı, sil; kapat, aç; düğüm).
     - [ ] Ölçünün patlatılması.
 - [x] **GM-28 — Eksik kot.**
   - Çizim denetimi “eksik kot” bulgusu verir. Z'ye dayanan iş `missing_z` ile reddeder: üçgen model, eşyükselti, hacim,

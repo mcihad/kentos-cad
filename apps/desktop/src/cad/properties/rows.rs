@@ -131,9 +131,9 @@ pub enum Editor {
     },
     /// A text cell: the committed text goes to the field.
     Text(Field),
-    /// A number cell; the field reads the number as the web does.
+    /// A number cell: its field reads the number typed.
     Number(Field),
-    /// A drop-down: what it shows (a colour value for the swatch, or a web
+    /// A drop-down: what it shows (a colour value for the swatch, or an
     /// icon's name before it) and its choices.
     Select {
         text: String,
@@ -206,7 +206,7 @@ pub(super) fn survey_identity_section(
 /// One entry of a drop-down.
 #[derive(Clone)]
 pub enum Choice {
-    /// One of a group; a colour value for its swatch, or a web icon's name
+    /// One of a group; a colour value for its swatch, or an icon's name
     /// (a text's alignment); not enabled when locked.
     Pick {
         label: String,
@@ -227,7 +227,7 @@ pub enum Choice {
         icon: Icon,
         id: &'static str,
     },
-    /// An item that sends its message, with a web icon's name; none: not enabled.
+    /// An item that sends its message, with an icon's name; none: not enabled.
     Action {
         label: &'static str,
         icon: &'static str,
@@ -363,6 +363,17 @@ impl Kit<'_> {
     /// Lengths in the project's unit: a local project's millimetres (docs/adr/0165 §2).
     pub(super) fn metres(&self, label: &'static str, value: f64) -> Row {
         self.len(label, value).unit(self.f.length_unit_label())
+    }
+
+    /// A kind in a plane's or a curve's Kot row (docs/adr/9407 decision 20): its plane's Z, or its points' together,
+    /// written as Kot ver writes it; `kot yok` without one.
+    pub(super) fn plane_elevation(&self) -> Vec<Row> {
+        entity::elevation_row(
+            "Kot",
+            Elevations::of_object(self.e),
+            &self.f,
+            self.number(Field::Elevation(self.slot, Spot::All)),
+        )
     }
 
     /// An area: one row in m² (or a local project's unit squared), or m² and the project's unit.
@@ -541,7 +552,7 @@ pub(crate) fn kind_lower(title: &str) -> String {
         .collect()
 }
 
-/// `+n.toFixed(places)`: a number rounded as the web shows it.
+/// A number rounded to `places` decimals as the panel shows it ([`kentos_interaction::fixed`]), read back.
 fn fixed_number(n: f64, places: usize) -> f64 {
     kentos_interaction::fixed(n, places)
         .parse::<f64>()

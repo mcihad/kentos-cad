@@ -163,9 +163,9 @@ pub(super) fn many_sections(
         })));
     }
     let f = Format::of(doc.settings());
-    // The vertices' elevations of the lines, polylines, areas and points (docs/adr/0142), all
-    // together as one list, as the web's row takes them: the value when every vertex has the
-    // same, `kot yok` when none has one, else Çeşitli. What takes no elevation is left out.
+    // The elevations of every object that takes one (docs/adr/0142; a curve's points and a kind in a plane its
+    // plane's, docs/adr/9407 decision 20), all together as one list: the value when every one has the same, `kot
+    // yok` when none has one, else Çeşitli. What takes no elevation is left out.
     let takers: Vec<Slot> = objects
         .iter()
         .filter(|e| elevation::takes(e) && open.contains(&e.base().id))

@@ -83,8 +83,8 @@ codes! {
     EDGE_SHIFT_REFUSED = "edge_shift_refused", Failed, false, "Kenar bu biçimde kaydırılamaz: düz olmalı, komşusuna paralel olmamalı ve onu aşmamalı.";
     /// A tolerance that drops no vertex of any object (Sadeleştir).
     NOTHING_TO_SIMPLIFY = "nothing_to_simplify", Failed, false, "Bu toleransla atılacak köşe yok.";
-    /// Artır on objects without an elevation at any vertex (Kot ver).
-    NO_ELEVATION = "no_elevation", Failed, false, "Nesnelerin hiçbir köşesinde kot yok; fark eklenecek bir şey yok.";
+    /// Artır on objects without an elevation at any vertex or plane (Kot ver).
+    NO_ELEVATION = "no_elevation", Failed, false, "Nesnelerin hiçbirinde kot yok; fark eklenecek bir şey yok.";
     /// A derivation that finds nothing to write: every vertex already has a point, every region is an area already.
     NOTHING_DERIVED = "nothing_derived", Failed, false, "Yazılacak nesne bulunamadı; hiçbir şey değişmedi.";
     /// A side of objects that do not join end to end into one path (Orta hat).

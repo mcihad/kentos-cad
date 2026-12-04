@@ -850,10 +850,13 @@ def pr(i): return "processing.run." + i
 SEL = P("Seçim", "select", [S("view.zoomSelection"), S("edit.deselect"), S("edit.invertSelection")],
     overflow=["tool.selectSimilar", "edit.previousSelection", "file.saveSelection"])
 
-# A selection's edits: Taşı large, six small (usage review G30-44: full columns), the six by the objects' kind.
+# A selection's edits: Taşı large, six small (usage review G30-44: full columns), the six by the objects' kind;
+# `overflow` the group's seldom used ones.
 EDITS = ["tool.copy", "tool.rotate", "tool.scale", "tool.mirror", "tool.erase", "tool.matchProperties"]
-def edit_panel(smalls=EDITS):
-    return P("Düzenle", "move", [L("tool.move")] + [S(i) for i in smalls])
+def edit_panel(smalls=EDITS, overflow=()):
+    return P("Düzenle", "move", [L("tool.move")] + [S(i) for i in smalls], overflow=overflow)
+# A kind in a plane takes Kot ver at its plane (docs/adr/9407 decision 20): seldom, in its tab's Düzenle corner.
+PLANE_EDITS = edit_panel(overflow=["tool.setElevation"])
 
 # Harita işi: a map's work taken from its source and released (a CAD map's selection).
 MAP_WORK = P("Harita işi", "workSource", [L("map.workSource"), L("map.workRelease")], works=MAP, modes=IN_CAD)
@@ -994,7 +997,7 @@ CONTEXTUAL = [
     ]},
     {"id": "ctx.text", "label": "Yazı", "kinds": ["text"], "panels": [
         SEL,
-        edit_panel(),
+        PLANE_EDITS,
         # The project's text styles are CAD's (docs/adr/0183, 0802): a CBS text takes its layer's look, and keeps the
         # fonts' list. Eğri boyunca among the text's own tools (G30-44: no group of one button).
         P("Yazı", "text", [L("text.findReplace"), S("tool.readable"), S("text.combine"), S("text.split"),
@@ -1018,33 +1021,33 @@ CONTEXTUAL = [
     ]},
     {"id": "ctx.leader", "label": "Kılavuz", "kinds": ["leader"], "modes": ["cad"], "panels": [
         SEL,
-        edit_panel(),
+        PLANE_EDITS,
         P("Kılavuz", "leader", [S("leader.addArm"), S("leader.removeArm"), S("leader.align"), S("leader.collect"),
             S("leader.blocks"), S("leader.styles")]),
         P("Ölçek", "annotationMake", [S("annotation.make"), S("annotation.unmake"), S("tool.annotativePlace")]),
     ]},
     {"id": "ctx.hatch", "label": "Tarama", "kinds": ["hatch"], "modes": ["cad"], "panels": [
         SEL,
-        edit_panel(),
+        PLANE_EDITS,
         P("Tarama", "hatch", [L("tool.hatchEdit"), S("cad.inspect"), S("edit.hatchesToBack"), S("hatchPatterns.manage")]),
     ]},
     # Blocks are CAD's (docs/adr/0802: “blok GIS içinde olmasa da olur”): a CBS selection of inserts takes Seçim.
     {"id": "ctx.block", "label": "Blok", "kinds": ["insert"], "modes": ["cad"], "panels": [
         SEL,
-        edit_panel(),
+        PLANE_EDITS,
         P("Blok", "blockInsert", [L("block.edit"), L("block.panel"), S("tool.explode"), S("block.attributes"),
             S("block.sync"), S("block.freeze"), S("block.card"), S("tool.xclip")]),
         P("Çizim sırası", "bringToFront", [L("edit.bringToFront"), L("edit.sendToBack")]),
     ]},
     {"id": "ctx.table", "label": "Tablo", "kinds": ["table"], "modes": ["cad"], "panels": [
         SEL,
-        edit_panel(),
+        PLANE_EDITS,
         P("Tablo", "table", [L("table.edit"), S("table.update"), S("table.link"), S("table.export"),
             S("table.extract"), S("table.blockSchedule"), S("style.tableStyles")]),
     ]},
     {"id": "ctx.image", "label": "Resim", "kinds": ["image"], "modes": ["cad"], "panels": [
         SEL,
-        edit_panel(),
+        PLANE_EDITS,
         P("Resim", "imageInsert", [L("tool.imageClip"), L("edit.sendToBack"), L("edit.bringToFront")]),
     ]},
     # A raster's look, its fitting and analysis are a map's (docs/adr/0802): KentOS Mimari adds no raster. A map keeps

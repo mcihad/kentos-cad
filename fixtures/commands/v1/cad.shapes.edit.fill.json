@@ -2948,7 +2948,7 @@
       ]
     },
     {
-      "name": "Yol boyunca doldur: kot alan nesne yok",
+      "name": "Yol boyunca doldur: yazının düzleminde eksik kot olmaz",
       "steps": [
         {
           "op": "execute",
@@ -2966,8 +2966,8 @@
           "result": {
             "status": "failed",
             "error": {
-              "code": "not_a_path",
-              "message": "Seçimde kot alan nesne yok; çizgi, çoklu çizgi, alan ya da nokta seçin.",
+              "code": "nothing_to_fill",
+              "message": "Seçili nesnelerde eksik kot yok: hiçbirinde Z'li ve Z'siz köşe bir arada değil.",
               "path": "work.ids"
             }
           },

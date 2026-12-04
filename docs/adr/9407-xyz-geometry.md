@@ -715,7 +715,7 @@ uygulamada (3 Aralık 2026) verildi.
           koyar.
       - **Karışım ve eksik kot.** `Entity::mixes_z` spline'ın noktalarını, NURBS'ün denetim noktalarını ve Z'si verilmiş
         uydurma noktalarını sayar. Çizim denetiminin `missing_z` bulgusu bu yüzden eksik kotlu spline'ı ve NURBS'ü de
-        listeler. Kot ver'in bu türlerde çalışması GM-27b'dedir.
+        listeler. Kot ver bu türlerde karar 20'yle çalışır.
       - **`.kcad`.** Zorunlu uzantı `kentos.xyz` (belirtim §3.6.1): dokuz türün `z`'si, spline'ın `zs`'i, NURBS'ün `zs`'i
         ve `fitZs`'i.
         - Yazıcı adı yalnız bir nesne bu alanlardan birini yazarken başlığa koyar. Z'siz çizim uzantısız kalır, eski
@@ -803,6 +803,76 @@ uygulamada (3 Aralık 2026) verildi.
         yerleştirmenin düzlemindedir, sorulmaz.
     - **Tara.** Bölgenin sınırının bütün köşeleri (dış halka ve delikler) aynı Z'deyse tarama o düzlemdedir, değilse
       Z'sizdir. Tarama dolgudur, eğik düzlemi yoktur; uyarı verilmez.
+    - **Modüller ve kanallar.**
+
+      | | Var / yok | Gerekçe |
+      |---|---|---|
+      | Mimari, Harita, Yol (CAD) | var | Böl, Ölç, alan işlemleri, köşe yuvarlama, Patlat ve Tara üç modülde aynı çekirdeği çağırır |
+      | CBS | var, Tara yok | Böl, Ölç, alan işlemleri, köşe yuvarlama ve Patlat aynıdır. CBS'de Tara yoktur: alanı katmanın sembolü doldurur |
+      | MCP, Python, eklenti, yapay zekâ ajanı | var | aynı komutlar aynı çekirdeği çağırır; Z'yi kanal hesaplamaz |
+20. **Kot ver düzlemdeki türlere ve eğrilere** (GM-27b'nin ikinci kısmı, 4 Aralık 2026; karar 13, 18, 19).
+    - **Kot alan türler** (`elevation::takes`).
+      - Nokta, çizgi, çoklu çizgi ve alan köşelerinde.
+      - Spline noktalarında; NURBS denetim ve uydurma noktalarında.
+      - Dokuz düzlem türü (daire, yay, elips, yazı, tarama, blok yerleştirme, kılavuz, tablo, resim) düzleminde.
+      - Kot almayanlar: ölçü (Z'leri kendi değeridir: eğim ve kot işareti), yardımcı çizgi, ışın, raster, nokta
+        bulutu, Mimari'nin yapı öğeleri (Z'leri kattan gelir) ve kayıt. Seçimde yalnız bunlar varsa komut `not_a_path`
+        ile reddeder. İleti kot almayanları ve seçilecekleri sayar (`NONE_TAKES`). Araç onları ayrı satırda sayar.
+    - **Biçimler.**
+      - Sabit: düzlemin Z'si o değer olur. Eğrinin her noktası, NURBS'ün uydurma noktaları da, o değeri alır. 0 bir
+        Z'dir, Z'sizlik değil.
+      - Artır: Z'si olan düzlem ve nokta farkı alır, Z'siz olan Z'siz kalır. Hiçbirinde Z yoksa `no_elevation`: ileti
+        artık “köşe” demez ve çözümü söyler (“Önce Sabit ile kot verin.”, `NOTHING_TO_RAISE`).
+      - Kotu kaldır: düzlemin ve eğrinin bütün Z'leri kalkar.
+      - Yol boyunca doldur: düzlem türünde eksik kot olmaz. Eğrinin eksik Z'si eğri boyunca doldurulacak; bu, eğri
+        boyunca Z'nin tanımıyla gelir (GM-27b'nin üçüncü kısmı). O güne kadar eksik kotlu eğri `elevation_unfilled`
+        ile söylenir. NURBS'ün uydurma noktaları yalnız Z'leri varken sayılır, çizim denetimi gibi (`without_z`).
+        Doldurulacak yalnız eğri varsa `nothing_to_fill` reddeder; ileti nedenini ve Sabit'i söyler.
+    - **Yazım.** `cad.shapes.edit`'in `elevation` işi `cad.entities.edit`'in `elevation` işlemiyle yazar, tek adım “Kot
+      ver”. Bu işlemin geometrisi nesnenin bütün Z'leridir. Düzlem türünün Z'siz geometrisi de olduğu gibi yazılır:
+      Kotu kaldır'da korunmayan kot yoktur, `elevation_lost` denmez (`resolved.rs`). Karar 11'in kuralı Z'siz
+      gönderilen öbür geometriler içindir.
+    - **Okuma ve arayüz.**
+      - Öznitelikler'in Kot satırı bu türlerde de vardır: tek nesnede düzlem türünün merkezinden ya da konumundan
+        sonra, eğride nokta sayısından sonra; birden çok nesnede ortak satır. Hücreye yazılan değer Sabit'tir, boş
+        hücre Kotu kaldır.
+      - Tutamacın etiketi düzlem türünde düzlemin Z'sini, eğride noktanın Z'sini söyler.
+      - Koordinat oku ve kot ölçüsü düzlem türünün üstündeki yerde düzlemin Z'sini, eğrinin noktasında onun Z'sini
+        okur. Blok yerleştirmede yalnız taban noktasında okur: parçaların kendi Z'leri yerleştirmeninkiyle yükselir
+        (karar 19).
+      - Şerit: daire ve elips (Alan sekmesi) ile eğriler (Çizgi sekmesi) Kot ver'i zaten taşıyordu. Yazının, kılavuzun,
+        taramanın, bloğun, tablonun ve resmin sekmesinde Kot ver Düzenle grubunun köşesindedir: bu türlerde seyrek
+        kullanılır. Yalnız kot almayan nesneler seçiliyken Kot ver kapalıdır, nedeni “…çizgi, alan, nokta, eğri,
+        daire, yazı ya da blok seçin.”
+    - **Ortak durumlar.** `scripts/fixtures/elevation_kinds_cases.py`, KentOS kodu olmadan,
+      `cad.shapes.edit.kinds.json`'a 24 durum yazar:
+      - dokuz düzlem türü ve iki eğri türü üç biçimle; 0 Z;
+      - kot almayanların sayılması ve reddi; kilitli katman; sonsuz kot;
+      - eğrinin doldurulmayan kotu (NURBS'ün Z'siz uydurma noktaları sayılmaz); plan;
+      - dosyayla gidiş-dönüş (`.kcad`).
+      - `shape_edits_cases.py`'nin yazı ve daire durumları ile `elevation_fill_cases.py`'nin yazı durumu yeni kurala
+        geçti. Üreticilerin ortak teli (`xyz_wire.py`) düzlem türünün beklenen `z`'sini noktaya taşımaz.
+    - **Sınamalar.**
+      - Araç katmanı: `elevation.rs`'in birim sınamaları (daire kot alır, yardımcı çizgi almaz; Z düzlem türünün her
+        yerinde, eğrinin noktasında, bloğun yalnız taban noktasında okunur) ve `tests/all/elevating.rs` (dairenin
+        düzlemi ve spline'ın noktaları Sabit, Artır ve Kotu kaldır'la; kot almayanın ayrı satırda sayılması; yalnız kot
+        almayan seçiliyken ret).
+      - Masaüstü: Öznitelikler'in Kot satırı ve birden çok nesnenin ortak satırı (`properties/tests/elevations.rs`);
+        şeridin Kot ver'i daire ve elipste açık, yalnız ölçü seçiliyken kapalı ve nedeni (`selection_fit_tests.rs`);
+        aracın kot almayanları sayması (`elevation_tests.rs`).
+      - Her yeni sınamanın yakaladığı denendi. Korunan kod yedi yerde birer kez bozuldu, her seferinde sınama
+        kırmızıya döndü:
+        - yazımın olduğu gibi geçmesi (ortak durumlar ve araç);
+        - eğrinin kalan noktalarının sayımı ile NURBS'ün uydurma noktaları (ortak durumlar);
+        - bloğun yalnız taban noktasında okunması ve panelin ortak sayımı (birim sınamaları, panel);
+        - kot alan türler (birim sınamaları, şerit) ve Kot satırı (panel).
+    - **Modüller ve kanallar.**
+
+      | | Var / yok | Gerekçe |
+      |---|---|---|
+      | Mimari, Harita, Yol (CAD) | var | şeritte, Öznitelikler'in Kot satırında ve komut satırında (`KOTVER`) aynı komut |
+      | CBS | var | çizim nesneleri (yazı; alınmış DXF'in dairesi, bloğu…) aynı Kot ver'i alır. Veri katmanının Z'si düzenleme oturumunundur |
+      | MCP, Python, eklenti, yapay zekâ ajanı | var | `cad.shapes.edit`'in `elevation` işi; doğrulama, ret ve uyarılar aynıdır. Kanal Z hesaplamaz |
 
 ## Doğrulama
 

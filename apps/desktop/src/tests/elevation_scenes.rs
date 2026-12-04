@@ -19,8 +19,9 @@ use crate::tools_screens::Scene;
 
 /// A road axis 40 m long rising 9 m (41 m in space), a kerb with an elevation
 /// on every vertex, a footpath measured at only some of its corners, a parcel
-/// with a hole and every corner at its height, two survey points and a circle
-/// that takes no elevation. Slots 1 to 7 in that order.
+/// with a hole and every corner at its height, two survey points and a
+/// dimension, which takes no elevation (its Zs are its own values). Slots 1 to
+/// 7 in that order.
 pub(crate) fn elevation_ground() -> Objects {
     let mut o = Objects::new();
     o.line_z("yol", [2.0, 8.0], [42.0, 8.0], [Some(100.0), Some(109.0)]);
@@ -56,7 +57,25 @@ pub(crate) fn elevation_ground() -> Objects {
     );
     o.point("parsel", [48.0, 24.0], Some(101.3));
     o.point("parsel", [52.0, 24.0], None);
-    o.circle("cizim", [58.0, 30.0], 4.0);
+    o.dimension("cizim", None, [[54.0, 30.0], [62.0, 30.0]], None, 2.0, serde_json::json!({}));
+    o
+}
+
+/// The ground with a circle at its plane's Z, a spline measured at only some of its points and a text without a Z
+/// (docs/adr/9407 decision 20): slots 8 to 10.
+pub(crate) fn plane_ground() -> Objects {
+    let mut o = elevation_ground();
+    let circle = o.circle("cizim", [80.0, 10.0], 4.0);
+    o.fields(circle, serde_json::json!({ "z": 104.5 }));
+    let pts: Vec<serde_json::Value> = [[76.0, 22.0], [82.0, 30.0], [88.0, 22.0]]
+        .into_iter()
+        .map(crate::tools_scenes::xy)
+        .collect();
+    o.push(
+        "cizim",
+        serde_json::json!({ "kind": "spline", "pts": pts, "closed": false, "zs": [103.0, null, 105.5] }),
+    );
+    o.text("cizim", [76.0, 2.0], "Kot 104.50", 1.5, 0.0);
     o
 }
 
@@ -66,7 +85,10 @@ pub(crate) const FOOTPATH: Slot = Slot(3);
 pub(crate) const PARCEL: Slot = Slot(4);
 pub(crate) const SPOT: Slot = Slot(5);
 pub(crate) const BARE_SPOT: Slot = Slot(6);
-pub(crate) const CIRCLE: Slot = Slot(7);
+pub(crate) const MEASURE: Slot = Slot(7);
+pub(crate) const LEVEL_CIRCLE: Slot = Slot(8);
+pub(crate) const CURVE: Slot = Slot(9);
+pub(crate) const PLAIN_TEXT: Slot = Slot(10);
 
 /// Objects selected, as a click and a window would leave them; the geometry store follows the
 /// drawing, so that their grips are there to rest on.
@@ -147,7 +169,7 @@ pub(crate) fn scenes() -> Vec<Scene> {
         }),
         ("kot-ver-sonuc", |app| {
             open(app, elevation_ground());
-            select(app, &[ROAD, KERB, FOOTPATH, CIRCLE]);
+            select(app, &[ROAD, KERB, FOOTPATH, MEASURE]);
             run(app, "tool.setElevation");
             forget(app);
             typed(app, "a");
@@ -189,6 +211,25 @@ pub(crate) fn scenes() -> Vec<Scene> {
             open(app, elevation_ground());
             select(app, &[PARCEL]);
             panel_room(app);
+        }),
+        // A kind in a plane's Kot and a curve's (docs/adr/9407 decision 20).
+        ("oznitelikler-daire-kot", |app| {
+            open(app, plane_ground());
+            select(app, &[LEVEL_CIRCLE]);
+            panel_room(app);
+        }),
+        ("oznitelikler-egri-kot", |app| {
+            open(app, plane_ground());
+            select(app, &[CURVE]);
+            panel_room(app);
+        }),
+        ("kot-ver-daire-egri", |app| {
+            open(app, plane_ground());
+            select(app, &[LEVEL_CIRCLE, CURVE, MEASURE]);
+            run(app, "tool.setElevation");
+            forget(app);
+            typed(app, "106.25");
+            hover(app, [30.0, 40.0]);
         }),
         ("oznitelikler-coklu-kot", |app| {
             open(app, elevation_ground());
@@ -233,4 +274,18 @@ pub(crate) fn scenes() -> Vec<Scene> {
             crate::files_testing::drive(app, task);
         }),
     ]
+}
+
+/// A text's tab with its Düzenle corner open: Kot ver among its seldom used tools (docs/adr/9407 decision 20).
+pub(crate) fn pointed() -> Vec<crate::tools_screens::Pointed> {
+    vec![(
+        "kot-ver-yazi-duzenle",
+        |app| {
+            open(app, plane_ground());
+            crate::files_testing::make_cad(app);
+            select(app, &[PLAIN_TEXT]);
+            let _ = app.update(Message::RibbonTab("ctx.text"));
+        },
+        |s, app| crate::tools_screens::open_more(s, app, "Düzenle"),
+    )]
 }

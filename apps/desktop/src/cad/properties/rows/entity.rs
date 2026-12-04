@@ -32,7 +32,7 @@ pub(super) fn v(p: kentos_commands::Vec2) -> Vec2 {
     Vec2::new(p.x, p.y)
 }
 
-/// Degrees from radians with four decimals (the web's `(rad * 180 / π).toFixed(4)`).
+/// Degrees from radians with four decimals.
 pub(super) fn degrees(rad: f64) -> String {
     fixed((rad * 180.0) / std::f64::consts::PI, 4)
 }
@@ -356,18 +356,20 @@ pub(super) fn entity_sections(doc: &Document, e: &Entity, shown: Shown) -> Vec<S
             geo.push(bearing(v(l.a), v(l.b)));
         }
         Entity::Polyline(_) | Entity::Polygon(_) => geo.extend(shapes::polyline(&kit, shown)),
+        // A kind in a plane: its plane's Z after its place (docs/adr/9407 decision 20).
         Entity::Circle(c) => {
             geo.extend([
                 len("Merkez Y", c.c.x).editor(number(Field::Geometry(slot, Coord::CenterEast))),
                 len("Merkez X", c.c.y).editor(number(Field::Geometry(slot, Coord::CenterNorth))),
-                metres("Yarıçap", c.r).editor(number(Field::Geometry(slot, Coord::Radius))),
             ]);
+            geo.extend(kit.plane_elevation());
+            geo.push(metres("Yarıçap", c.r).editor(number(Field::Geometry(slot, Coord::Radius))));
             geo.extend(area(area_of.unwrap_or(0.0)));
         }
         Entity::Arc(a) => {
+            geo.extend([len("Merkez Y", a.c.x), len("Merkez X", a.c.y)]);
+            geo.extend(kit.plane_elevation());
             geo.extend([
-                len("Merkez Y", a.c.x),
-                len("Merkez X", a.c.y),
                 metres("Yarıçap", a.r),
                 Row::figure("Başlangıç açısı", degrees(a.a0)).unit("°"),
                 Row::figure("Bitiş açısı", degrees(a.a1)).unit("°"),
@@ -377,9 +379,9 @@ pub(super) fn entity_sections(doc: &Document, e: &Entity, shown: Shown) -> Vec<S
         }
         Entity::Ellipse(el) => {
             let a = kentos_num::hypot(el.major.x, el.major.y);
+            geo.extend([len("Merkez Y", el.c.x), len("Merkez X", el.c.y)]);
+            geo.extend(kit.plane_elevation());
             geo.extend([
-                len("Merkez Y", el.c.x),
-                len("Merkez X", el.c.y),
                 metres("Büyük yarı eksen", a),
                 metres("Küçük yarı eksen", a * el.ratio),
                 Row::figure(
@@ -424,9 +426,11 @@ pub(super) fn entity_sections(doc: &Document, e: &Entity, shown: Shown) -> Vec<S
                 bearing(p, Vec2::new(p.x + x.dir.x, p.y + x.dir.y)),
             ]);
         }
+        // Its points' Zs together after their count (docs/adr/9407 decision 20).
         Entity::Spline(s) => {
+            geo.push(Row::figure("Nokta sayısı", s.pts.len().to_string()));
+            geo.extend(kit.plane_elevation());
             geo.extend([
-                Row::figure("Nokta sayısı", s.pts.len().to_string()),
                 Row::text("Kapalı", if s.closed { "Evet" } else { "Hayır" }),
                 metres("Uzunluk", length_of.unwrap_or(0.0)),
             ]);
@@ -469,6 +473,7 @@ pub(super) fn entity_sections(doc: &Document, e: &Entity, shown: Shown) -> Vec<S
             if let Some(fit) = &n.fit {
                 geo.push(Row::figure("Geçiş noktası", fit.len().to_string()));
             }
+            geo.extend(kit.plane_elevation());
             geo.extend([
                 Row::text(
                     "Ağırlıklı",
@@ -494,14 +499,18 @@ pub(super) fn entity_sections(doc: &Document, e: &Entity, shown: Shown) -> Vec<S
                 doc.model.settings().plot_scale,
                 &f,
             ));
+            geo.extend(kit.plane_elevation());
             geo.extend(scale_rows(&[e], &ids, locked));
             geo.extend(area(area_of.unwrap_or(0.0)));
         }
-        Entity::Text(_) => geo.extend(notes::text(&kit)),
+        Entity::Text(_) => {
+            geo.extend(notes::text(&kit));
+            geo.extend(kit.plane_elevation());
+        }
         // Its style, size, turn and source (docs/adr/0184 §6); its cells are its editor's (a double click).
         Entity::Table(_) => geo.extend(notes::table(&kit)),
         // The block, its place, scale, turn and mirroring, through
-        // `cad.entities.edit`'s properties (docs/adr/0144 §6), as the web's.
+        // `cad.entities.edit`'s properties (docs/adr/0144 §6).
         Entity::Insert(_) => geo.extend(shapes::insert(&kit)),
         // A picture's source, place, size, turn, see-through share, clip and mirror (docs/adr/0192 §4).
         Entity::Image(_) => geo.extend(shapes::image(&kit)),
@@ -517,6 +526,7 @@ pub(super) fn entity_sections(doc: &Document, e: &Entity, shown: Shown) -> Vec<S
             // Its style, arms, tips and content blocks (docs/adr/0326).
             geo.extend(multileader_rows(&doc.model, &[l], &ids, locked));
             geo.extend(scale_rows(&[e], &ids, locked));
+            geo.extend(kit.plane_elevation());
             geo.push(Row::figure("Köşe sayısı", l.pts.len().to_string()));
             geo.push(metres("Uzunluk", length_of.unwrap_or(0.0)));
         }

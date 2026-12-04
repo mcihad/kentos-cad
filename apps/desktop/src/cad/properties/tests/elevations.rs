@@ -1,5 +1,5 @@
-//! Öznitelikler's tests: elevations (Kot, docs/adr/0142) of lines, polylines, areas and points, alone
-//! and several together, and their pictures.
+//! Öznitelikler's tests: elevations (Kot, docs/adr/0142) of lines, polylines, areas and points, a kind in a plane's
+//! and a curve's (docs/adr/9407 decision 20), alone and several together, and their pictures.
 
 use super::*;
 
@@ -374,6 +374,65 @@ fn a_polyline_or_area_cell_sets_every_vertex_holes_included_or_clears_them_all()
     assert_eq!(undo_label(&mut app).as_deref(), Some("Kot ver"));
 }
 
+/// A kind in a plane shows its plane's Z in one Kot row, a curve its points' (docs/adr/9407 decision 20); the cell
+/// writes it, empty takes it away, each a step named Kot ver.
+#[test]
+fn a_kind_in_a_plane_and_a_curve_show_one_kot_row_and_take_a_typed_one() {
+    let mut app = objects();
+    let circle = add(
+        &mut app,
+        Entity::Circle(kentos_commands::CircleEntity {
+            base: base("cizim"),
+            c: wire(0.0, 70.0),
+            r: 2.0,
+            z: Some(2.5),
+        }),
+    );
+    let spline = add(
+        &mut app,
+        Entity::Spline(kentos_commands::SplineEntity {
+            base: base("cizim"),
+            pts: vec![wire(10.0, 70.0), wire(11.0, 71.0), wire(12.0, 70.0)],
+            closed: false,
+            zs: Some(vec![Some(1.0), None, Some(3.0)]),
+        }),
+    );
+    select(&mut app, &[circle]);
+    assert_eq!(value(&app, "Geometri", "Kot"), "2.500 m");
+    assert!(row_editable(&app, "Geometri", "Kot"));
+    event(
+        &mut app,
+        Event::Commit(Field::Elevation(Slot(circle), Spot::All), "7".into()),
+    );
+    assert_eq!(entity(&app, circle).plane_z(), Some(7.0));
+    assert_eq!(value(&app, "Geometri", "Kot"), "7.000 m");
+    event(
+        &mut app,
+        Event::Commit(Field::Elevation(Slot(circle), Spot::All), String::new()),
+    );
+    assert_eq!(entity(&app, circle).plane_z(), None, "none, not 0");
+    assert_eq!(value(&app, "Geometri", "Kot"), "kot yok");
+    // A spline's points: the range of those that have one, and the note.
+    select(&mut app, &[spline]);
+    assert_eq!(value(&app, "Geometri", "Kot"), "1.000–3.000 m");
+    assert_eq!(
+        note_after(&app, "Geometri", "Kot").as_deref(),
+        Some("(bazı köşeler kotsuz)")
+    );
+    event(
+        &mut app,
+        Event::Commit(Field::Elevation(Slot(spline), Spot::All), "4.25".into()),
+    );
+    let Entity::Spline(s) = entity(&app, spline) else {
+        panic!("a spline");
+    };
+    assert_eq!(s.zs, some(&[4.25; 3]));
+    assert_eq!(value(&app, "Geometri", "Kot"), "4.250 m");
+    for _ in 0..3 {
+        assert_eq!(undo_label(&mut app).as_deref(), Some("Kot ver"));
+    }
+}
+
 #[test]
 fn an_object_on_a_locked_layer_names_its_elevations_without_a_cell_to_edit() {
     let mut app = objects();
@@ -443,23 +502,40 @@ fn several_objects_show_their_elevation_only_when_every_vertex_has_the_same() {
     let bare2 = path_z(&mut app, None);
     select(&mut app, &[bare, bare2]);
     assert_eq!(value(&app, "Ortak özellikler", "Kot"), "kot yok");
-    // Objects that take no elevation add nothing, and with only them there is no row.
-    let circle = |app: &mut App, x: f64| {
+    // Objects that take no elevation add nothing, and with only them there is no row: construction lines.
+    let xline = |app: &mut App, x: f64| {
+        add(
+            app,
+            Entity::Xline(kentos_commands::ConstructionEntity {
+                base: base("cizim"),
+                p: wire(x, 70.0),
+                dir: Wire { x: 1.0, y: 0.0 },
+            }),
+        )
+    };
+    let (x1, x2) = (xline(&mut app, 0.0), xline(&mut app, 5.0));
+    select(&mut app, &[x1, x2]);
+    assert!(!has_row(&app, "Ortak özellikler", "Kot"));
+    select(&mut app, &[a, b, x1]);
+    assert_eq!(value(&app, "Ortak özellikler", "Kot"), "5.000 m");
+    // A circle's plane takes one (docs/adr/9407 decision 20): at the same Z it is the one value, without one it is
+    // one more without.
+    let circle = |app: &mut App, z: Option<f64>| {
         add(
             app,
             Entity::Circle(kentos_commands::CircleEntity {
                 base: base("cizim"),
-                c: wire(x, 70.0),
+                c: wire(0.0, 75.0),
                 r: 1.0,
-                z: None,
+                z,
             }),
         )
     };
-    let (c1, c2) = (circle(&mut app, 0.0), circle(&mut app, 5.0));
-    select(&mut app, &[c1, c2]);
-    assert!(!has_row(&app, "Ortak özellikler", "Kot"));
-    select(&mut app, &[a, b, c1]);
+    let (level, bare_circle) = (circle(&mut app, Some(5.0)), circle(&mut app, None));
+    select(&mut app, &[a, b, level]);
     assert_eq!(value(&app, "Ortak özellikler", "Kot"), "5.000 m");
+    select(&mut app, &[a, bare_circle]);
+    assert_eq!(value(&app, "Ortak özellikler", "Kot"), "Çeşitli");
     // The drawing's own line 2 and point 5 have none.
     select(&mut app, &[5, 2]);
     assert_eq!(value(&app, "Ortak özellikler", "Kot"), "kot yok");

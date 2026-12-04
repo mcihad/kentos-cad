@@ -185,10 +185,13 @@ pub(super) fn check_resolved(doc: &Document, input: &EntitiesEdit) -> Result<Che
     // Zs written with the geometry are written as they are (an operation's, Kot ver, Öznitelikler, a script):
     // `entity_of` already holds them. A geometry without them is in plan (docs/adr/9407 decision 11): an edit that
     // moved the object's own vertices keeps each one's Z, any other writes it without and says so. No Z is pasted
-    // on afterwards. Measures written with it are written as they are too (docs/adr/0224 §2).
+    // on afterwards. Measures written with it are written as they are too (docs/adr/0224 §2). Kot ver's geometry
+    // is its Zs, all of them, a kind in a plane's none too: Kotu kaldır loses nothing (decision 20).
+    let given = input.operation == EditOperation::Elevation;
     let mut separator_error = None;
     let mut elevate = |mut entity: Entity, from: &Entity, geometry: &EntityGeometry| -> Entity {
-        if !written(geometry)
+        if !given
+            && !written(geometry)
             && elevation::holds_z(from)
             && !(by_place && elevation::keep(&mut entity, from))
             && !keeps

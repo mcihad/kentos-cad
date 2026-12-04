@@ -10,7 +10,9 @@ use kentos_interaction::Level;
 
 use crate::app::{App, Message};
 use crate::catalog::{Standing, catalog};
-use crate::elevation_scenes::{BARE_SPOT, CIRCLE, FOOTPATH, KERB, ROAD, SPOT, elevation_ground};
+use crate::elevation_scenes::{
+    BARE_SPOT, FOOTPATH, KERB, MEASURE, ROAD, SPOT, elevation_ground,
+};
 use crate::files_testing::{app_with_drawing as sample, last_said};
 use crate::tools_scenes::{open, run, typed};
 use crate::viewport::Event;
@@ -97,8 +99,8 @@ fn its_names_in_the_command_line_start_it() {
 fn a_typed_number_gives_the_selection_its_elevation_in_one_named_undo_step() {
     let mut app = app();
     open(&mut app, elevation_ground());
-    // The kerb, a survey point without an elevation, and the circle that takes none.
-    app.selection.set([KERB, BARE_SPOT, CIRCLE]);
+    // The kerb, a survey point without an elevation, and the dimension, which takes none.
+    app.selection.set([KERB, BARE_SPOT, MEASURE]);
     run(&mut app, "tool.setElevation");
     assert_eq!(
         prompt(&app),
@@ -110,7 +112,7 @@ fn a_typed_number_gives_the_selection_its_elevation_in_one_named_undo_step() {
         said(&app, n - 2),
         [
             "Kot verildi: 2 nesne.",
-            "1 nesne kot almaz (yalnız çizgi, çoklu çizgi, alan ve nokta)."
+            "1 nesne kot almaz (ölçü, yardımcı çizgi, ışın, raster, nokta bulutu, yapı öğesi ya da kayıt)."
         ]
     );
     assert_eq!(app.log.last().map(|l| l.level), Some(Level::Warn));

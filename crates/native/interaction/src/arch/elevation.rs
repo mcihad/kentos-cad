@@ -3,7 +3,9 @@
 //!
 //! A vertex without an elevation is `None`, not 0. A point's is its `z`, a
 //! line's its two ends, a polyline's one for each vertex, an area's the outer
-//! ring's and then each hole's, in that order.
+//! ring's and then each hole's, in that order; a spline's its points', a
+//! NURBS curve's its control points' and then its fit points' (when they have
+//! Zs); a kind in a plane's its plane's one (docs/adr/9407 decision 20).
 //!
 //! Nothing is computed here beyond sums of what the shared core answers: the
 //! length in space is the core's ([`length_3d`]), and Artır's arithmetic is a
@@ -16,7 +18,7 @@ use kentos_geometry_core::ops::grips::{grip_part, hole_grip};
 use kentos_geometry_core::tools::point_text::{is_white, parse_number, trim_white};
 use kentos_native_application::elevation::paths;
 pub use kentos_native_application::elevation::{
-    Change, elevation_at, geometry_with, has_any, takes,
+    Change, TAKE_NONE, elevation_at, geometry_with, has_any, takes,
 };
 use kentos_native_application::geometry::shape;
 
@@ -33,13 +35,22 @@ pub fn is_path(e: &Entity) -> bool {
 
 /// Every vertex's elevation, in the order above; empty for a kind without any.
 pub fn vertex_elevations(e: &Entity) -> Vec<Option<f64>> {
-    // Every point of a multi-point object (docs/adr/0174).
-    if let Entity::Point(p) = e {
-        return std::iter::once(p.z)
+    let list =
+        |zs: &Option<Vec<Option<f64>>>, n: usize| zs.clone().unwrap_or_else(|| vec![None; n]);
+    match e {
+        // Every point of a multi-point object (docs/adr/0174).
+        Entity::Point(p) => std::iter::once(p.z)
             .chain(p.parts.iter().flatten().map(|q| q.z))
-            .collect();
+            .collect(),
+        Entity::Spline(s) => list(&s.zs, s.pts.len()),
+        Entity::Nurbs(n) => {
+            let mut out = list(&n.zs, n.ctrl.len());
+            out.extend(n.fit_zs.iter().flatten().copied());
+            out
+        }
+        _ if e.in_a_plane() => vec![e.plane_z()],
+        _ => paths(e).into_iter().flat_map(|p| p.zs).collect(),
     }
-    paths(e).into_iter().flat_map(|p| p.zs).collect()
 }
 
 /// What a list of elevations comes to, as the Kot rows say it.
@@ -130,6 +141,13 @@ impl Tally {
                     }
                 }
             }
+            Entity::Spline(s) => self.ring(&s.zs, s.pts.len()),
+            // The control points, and the fit points when they have Zs: without, they are kept with the curve.
+            Entity::Nurbs(n) => {
+                self.ring(&n.zs, n.ctrl.len());
+                n.fit_zs.iter().flatten().for_each(|z| self.add(*z));
+            }
+            _ if e.in_a_plane() => self.add(e.plane_z()),
             _ => {}
         }
     }
@@ -218,10 +236,9 @@ impl Summary {
     }
 }
 
-/// What was typed into a Kot cell (docs/adr/0142), as the web's
-/// `parseElevation` reads it: a number, a decimal comma allowed and a trailing
-/// “m”, is `Some(Some(z))`; nothing (or an “m” alone) is `Some(None)`, the
-/// elevation cleared; anything else is `None`, not taken.
+/// What was typed into a Kot cell (docs/adr/0142): a number, a decimal comma
+/// allowed and a trailing “m”, is `Some(Some(z))`; nothing (or an “m” alone)
+/// is `Some(None)`, the elevation cleared; anything else is `None`, not taken.
 pub fn parse_typed(text: &str) -> Option<Option<f64>> {
     parse_typed_in(text, "m")
 }
@@ -264,7 +281,9 @@ pub fn space_length(e: &Entity) -> Option<(&'static str, f64)> {
 /// vertex, and a vertex may have none. `index` counts as the core lists the
 /// grips (`entity_grips`): a path's vertices, then one mid grip for each
 /// edge, then the vertices of each hole; a multi-part area's and polyline's
-/// part after part (docs/adr/0143, 0174); a multi-point object's points.
+/// part after part (docs/adr/0143, 0174); a multi-point object's points; a
+/// spline's points; a NURBS curve's control points. Every grip of a kind in a
+/// plane stands in it (docs/adr/9407 decision 20).
 pub fn grip_elevation(e: &Entity, index: usize) -> Option<f64> {
     if let Entity::Polygon(p) | Entity::Polyline(p) = e
         && p.parts.as_ref().is_some_and(|ps| !ps.is_empty())
@@ -321,7 +340,9 @@ pub fn grip_elevation(e: &Entity, index: usize) -> Option<f64> {
                 .copied()
                 .flatten()
         }
-        _ => None,
+        Entity::Spline(s) => s.zs.as_ref()?.get(index).copied().flatten(),
+        Entity::Nurbs(n) => n.zs.as_ref()?.get(index).copied().flatten(),
+        _ => e.plane_z(),
     }
 }
 
@@ -615,15 +636,25 @@ mod tests {
                 parts: None
             }
         );
-        // A circle takes none.
+        // A circle takes one at its plane (docs/adr/9407 decision 20); a construction line takes none.
         let circle = Entity::Circle(kentos_commands::CircleEntity {
             base: base(),
             c: pt(0.0, 0.0),
             r: 1.0,
             z: None,
         });
-        assert!(geometry_with(&circle, Change::Set(Some(1.0))).is_none());
-        assert!(!takes(&circle));
+        assert!(takes(&circle));
+        assert_eq!(
+            geometry_with(&circle, Change::Set(Some(1.0))).and_then(|g| g.plane_z()),
+            Some(1.0)
+        );
+        let xline = Entity::Xline(kentos_commands::ConstructionEntity {
+            base: base(),
+            p: pt(0.0, 0.0),
+            dir: pt(1.0, 0.0),
+        });
+        assert!(geometry_with(&xline, Change::Set(Some(1.0))).is_none());
+        assert!(!takes(&xline));
     }
 
     #[test]
@@ -680,15 +711,14 @@ mod tests {
             z: Some(5.0),
             parts: None,
         });
-        let circle = Entity::Circle(kentos_commands::CircleEntity {
+        let xline = Entity::Xline(kentos_commands::ConstructionEntity {
             base: base(),
-            c: pt(0.0, 0.0),
-            r: 1.0,
-            z: None,
+            p: pt(0.0, 0.0),
+            dir: pt(1.0, 0.0),
         });
-        // The one value, though three objects say it: and a circle has no vertex.
+        // The one value, though three objects say it: and a construction line takes none.
         assert_eq!(
-            Summary::of_objects([&a, &b, &spot, &circle]),
+            Summary::of_objects([&a, &b, &spot, &xline]),
             Summary::Value(5.0)
         );
         // Two objects with the same range are not the one value: the list has a range.
@@ -703,10 +733,78 @@ mod tests {
         });
         assert_eq!(Summary::of_objects([&a, &bare]), Summary::Partial(5.0, 5.0));
         assert_eq!(Summary::of_objects([&polyline(None), &bare]), Summary::None);
-        assert_eq!(Summary::of_objects([&circle]), Summary::None);
+        assert_eq!(Summary::of_objects([&xline]), Summary::None);
     }
 
-    /// The web's `parseElevation`: a number, a decimal comma and a trailing m allowed; nothing clears.
+    /// A kind in a plane says its plane's Z, a curve its points' (docs/adr/9407 decision 20): one value among the
+    /// others, or one without among them.
+    #[test]
+    fn a_plane_and_a_curves_points_come_into_the_list() {
+        let circle = |z: Option<f64>| {
+            Entity::Circle(kentos_commands::CircleEntity {
+                base: base(),
+                c: pt(0.0, 0.0),
+                r: 1.0,
+                z,
+            })
+        };
+        let spline = |zs: Option<Vec<Option<f64>>>| {
+            Entity::Spline(kentos_commands::SplineEntity {
+                base: base(),
+                pts: vec![pt(0.0, 0.0), pt(1.0, 1.0), pt(2.0, 0.0)],
+                closed: false,
+                zs,
+            })
+        };
+        let a = polyline(some(&[5.0; 3]));
+        assert_eq!(Summary::of_object(&circle(Some(5.0))), Summary::Value(5.0));
+        assert_eq!(vertex_elevations(&circle(Some(5.0))), vec![Some(5.0)]);
+        assert_eq!(
+            Summary::of_objects([&a, &circle(Some(5.0))]),
+            Summary::Value(5.0)
+        );
+        assert_eq!(
+            Summary::of_objects([&a, &circle(None)]),
+            Summary::Partial(5.0, 5.0)
+        );
+        let graded = spline(Some(vec![Some(1.0), Some(2.0), None]));
+        assert_eq!(Summary::of_object(&graded), Summary::Partial(1.0, 2.0));
+        assert_eq!(vertex_elevations(&graded), vec![Some(1.0), Some(2.0), None]);
+        assert_eq!(vertex_elevations(&spline(None)), vec![None; 3]);
+        // Every grip of a circle stands in its plane; a spline's grip on its point.
+        assert_eq!(grip_elevation(&circle(Some(5.0)), 3), Some(5.0));
+        assert_eq!(grip_elevation(&graded, 1), Some(2.0));
+        // Sabit leaves a circle at its value as it is; Artır leaves one without as it is.
+        assert!(leaves(&circle(Some(5.0)), Change::Set(Some(5.0))));
+        assert!(!leaves(&circle(Some(5.0)), Change::Set(Some(6.0))));
+        assert!(leaves(&circle(None), Change::Raise(1.0)));
+        // Read at a place: a circle's plane anywhere on it, a spline's point at its place, a block's insert only at
+        // its base point (its pieces' own Zs are raised by it, decisions 19 and 20).
+        assert_eq!(
+            elevation_at(&circle(Some(5.0)), Vec2::new(1.0, 0.0)),
+            Some(5.0)
+        );
+        assert_eq!(elevation_at(&graded, Vec2::new(1.0, 1.0)), Some(2.0));
+        assert_eq!(
+            elevation_at(&graded, Vec2::new(2.0, 0.0)),
+            None,
+            "a point without one"
+        );
+        let insert: Entity = serde_json::from_value(serde_json::json!({
+            "kind": "insert", "id": 1, "layerId": "cizim", "attrs": {},
+            "block": "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d5101", "p": {"x": 3.0, "y": 4.0}, "scale": 1.0,
+            "rotation": 0.0, "z": 7.0
+        }))
+        .expect("an insert");
+        assert_eq!(elevation_at(&insert, Vec2::new(3.0, 4.0)), Some(7.0));
+        assert_eq!(
+            elevation_at(&insert, Vec2::new(5.0, 4.0)),
+            None,
+            "a piece's place"
+        );
+    }
+
+    /// A typed Kot: a number, a decimal comma and a trailing m allowed; nothing clears.
     #[test]
     fn a_typed_kot_is_a_number_nothing_or_not_taken() {
         assert_eq!(parse_typed("100.5"), Some(Some(100.5)));

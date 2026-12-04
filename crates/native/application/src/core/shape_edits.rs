@@ -533,13 +533,16 @@ fn simplify_of(doc: &Document, ids: &[String], tolerance: f64) -> Result<Prepare
     Ok(p)
 }
 
+/// Why a curve's missing Zs are not filled yet (docs/adr/9407 decision 20): Böl says the same of its places.
+const CURVE_UNFILLED: &str = "eğrinin noktalarının kotu eğri boyunca henüz taşınmıyor";
+
 /// The selected objects that take an elevation; a selection without one is refused.
 fn takers<'a, 'd>(list: &'a [(String, &'d Entity)]) -> Result<Vec<&'a (String, &'d Entity)>, Stop> {
     let takers: Vec<_> = list.iter().filter(|(_, e)| takes(e)).collect();
     if takers.is_empty() {
         return Err(refuse(
             codes::NOT_A_PATH,
-            "Seçimde kot alan nesne yok; çizgi, çoklu çizgi, alan ya da nokta seçin.",
+            crate::elevation::NONE_TAKES,
             "work.ids",
         ));
     }
@@ -568,7 +571,7 @@ fn elevation_of(doc: &Document, ids: &[String], z: ShapeElevation) -> Result<Pre
     if chosen.is_empty() {
         return Err(refuse(
             codes::NO_ELEVATION,
-            "Seçili nesnelerin hiçbir köşesinde kot yok; fark eklenecek bir şey bulunamadı.",
+            crate::elevation::NOTHING_TO_RAISE,
             "work.ids",
         ));
     }
@@ -588,8 +591,10 @@ fn elevation_of(doc: &Document, ids: &[String], z: ShapeElevation) -> Result<Pre
 
 /// Yol boyunca doldur (docs/adr/9407 §6, decision 13): each selected object with missing Zs (vertices with Zs and
 /// vertices without) has them filled along its paths. An object whose missing Zs no rule reaches is said with its
-/// count; when none could be filled, nothing is written. `count` is the vertices filled, `skipped` the objects left
-/// as they were.
+/// count; when none could be filled, nothing is written. A curve's missing Zs wait for its Zs along it ([`filled`],
+/// decision 20). `count` is the vertices filled, `skipped` the objects left as they were.
+///
+/// [`filled`]: crate::elevation::filled
 fn fill_of(doc: &Document, ids: &[String]) -> Result<Prepared, Stop> {
     let list = objects(doc, ids)?;
     let missing: Vec<_> = takers(&list)?
@@ -604,19 +609,26 @@ fn fill_of(doc: &Document, ids: &[String]) -> Result<Prepared, Stop> {
         ));
     }
     let (mut changes, mut warnings, mut count) = (Vec::new(), Vec::new(), 0);
+    let mut only_curves = true;
     for (uid, e) in missing {
         let Some((geometry, took, left)) = crate::elevation::filled(e) else {
             continue;
         };
+        only_curves &= matches!(e, Entity::Spline(_) | Entity::Nurbs(_));
         if left > 0 {
             // Sabit writes one Z to every vertex, the real ones too: it is the repair only when one Z suits the
             // object. A path's vertex takes its own in Koordinat listesi, which every module has; a multi-point's
-            // points are parted first.
+            // points are parted first. A curve's are filled along it when its Zs are carried along it (decision 20).
             let (what, why, repair) = match e {
                 Entity::Point(_) => (
                     "noktası",
                     "noktalar bir yol oluşturmaz",
                     "çoklu noktayı Patlat ile ayırıp Z'siz noktalara kotu Sabit ile verin",
+                ),
+                Entity::Spline(_) | Entity::Nurbs(_) => (
+                    "noktası",
+                    CURVE_UNFILLED,
+                    "eğriye tek kot uygunsa Sabit ile verin",
                 ),
                 _ => (
                     "köşesi",
@@ -640,6 +652,15 @@ fn fill_of(doc: &Document, ids: &[String]) -> Result<Prepared, Stop> {
                 geometry,
             });
         }
+    }
+    if changes.is_empty() && only_curves {
+        return Err(refuse(
+            codes::NOTHING_TO_FILL,
+            format!(
+                "Seçili eğrilerin eksik kotları doldurulamıyor: {CURVE_UNFILLED}. Eğriye tek kot uygunsa Sabit ile verin."
+            ),
+            "work.ids",
+        ));
     }
     if changes.is_empty() {
         return Err(refuse(

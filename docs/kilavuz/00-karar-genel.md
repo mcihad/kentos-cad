@@ -55,6 +55,10 @@
   Daire ve elipsin alanı düzlemindedir. Köşe yayı, iki kenarın yayın uçlarındaki Z'si bir nanometre içinde aynıysa o
   düzlemdedir, değilse Z'siz kalır ve `elevation_lost` der. Patlat bloğun parçalarını yerleştirmenin düzlemine koyar;
   Tara'nın taraması, sınırı tek düzlemdeyse o düzlemdedir (GM-27b'nin ilk kısmı, 4 Aralık 2026; ADR 9407 karar 19).
+  Kot ver dokuz düzlem türünü düzleminde, spline'ı noktalarında, NURBS'ü denetim ve uydurma noktalarında alır;
+  Kotu kaldır `elevation_lost` demez. Ölçü, yardımcı çizgi, ışın, raster, nokta bulutu, yapı öğesi ve kayıt kot
+  almaz. Öznitelikler'in Kot satırı bu türlerde de var; eğride Yol boyunca doldur, eğri boyunca Z'yle gelecek
+  (GM-27b'nin ikinci kısmı, 4 Aralık 2026; ADR 9407 karar 20).
   - Boyut nesnenindir: XY ya da XYZ. XYZ nesnenin her köşesinin gerçek bir Z'si vardır.
   - Karışım sessiz olmaz: çalışma kotu verilir ya da `mixed_dimensions` ile reddedilir. Eski verinin eksik Z'si
     “eksik kot” denetimiyle bulunur, Kot ver'in “yol boyunca doldur” biçimiyle onarılır.

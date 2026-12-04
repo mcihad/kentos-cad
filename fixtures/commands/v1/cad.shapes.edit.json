@@ -5116,7 +5116,7 @@
       ]
     },
     {
-      "name": "Kot ver, Sabit: alan ve nokta, yazı atlanır",
+      "name": "Kot ver, Sabit: alan, nokta ve yazının düzlemi",
       "steps": [
         {
           "op": "execute",
@@ -5139,12 +5139,13 @@
             "output": {
               "changed": [
                 "$uidOf:1",
-                "$uidOf:5"
+                "$uidOf:5",
+                "$uidOf:6"
               ],
               "before": 0,
               "after": 0,
-              "objects": 2,
-              "skipped": 1,
+              "objects": 3,
+              "skipped": 0,
               "count": 0,
               "distance": 0,
               "revision": "$current"
@@ -5201,6 +5202,10 @@
               },
               "5": {
                 "p.z": 100
+              },
+              "6": {
+                "kind": "text",
+                "z": 100
               }
             }
           }
@@ -5509,7 +5514,7 @@
       ]
     },
     {
-      "name": "Kot ver, Artır: kotlu köşe yok",
+      "name": "Kot ver, Artır: kotu olan nesne yok",
       "steps": [
         {
           "op": "execute",
@@ -5529,7 +5534,7 @@
             "status": "failed",
             "error": {
               "code": "no_elevation",
-              "message": "Seçili nesnelerin hiçbir köşesinde kot yok; fark eklenecek bir şey bulunamadı.",
+              "message": "Seçili nesnelerin hiçbirinde kot yok; fark eklenecek bir şey bulunamadı. Önce Sabit ile kot verin.",
               "path": "work.ids"
             }
           },
@@ -5577,7 +5582,7 @@
       ]
     },
     {
-      "name": "Kot ver: kot alan nesne yok",
+      "name": "Kot ver, Sabit: yazının ve dairenin düzlemi",
       "steps": [
         {
           "op": "execute",
@@ -5595,12 +5600,21 @@
             }
           },
           "result": {
-            "status": "failed",
-            "error": {
-              "code": "not_a_path",
-              "message": "Seçimde kot alan nesne yok; çizgi, çoklu çizgi, alan ya da nokta seçin.",
-              "path": "work.ids"
-            }
+            "status": "completed",
+            "output": {
+              "changed": [
+                "$uidOf:6",
+                "$uidOf:9"
+              ],
+              "before": 0,
+              "after": 0,
+              "objects": 2,
+              "skipped": 0,
+              "count": 0,
+              "distance": 0,
+              "revision": "$current"
+            },
+            "warnings": []
           },
           "expect": {
             "ids": [
@@ -5639,8 +5653,62 @@
               114,
               115
             ],
-            "dirty": false,
-            "revision": "same"
+            "canUndo": true,
+            "dirty": true,
+            "fields": {
+              "6": {
+                "kind": "text",
+                "z": 1
+              },
+              "9": {
+                "kind": "circle",
+                "z": 1
+              }
+            }
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Kot ver",
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              101,
+              102,
+              103,
+              104,
+              105,
+              106,
+              107,
+              108,
+              109,
+              110,
+              111,
+              112,
+              113,
+              114,
+              115
+            ],
+            "canUndo": false,
+            "canRedo": true
           }
         }
       ]

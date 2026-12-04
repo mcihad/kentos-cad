@@ -24,11 +24,14 @@ are left as they are:
 A case's expected fields of an object (`expect.fields`, by slot; docs/adr/0257 §3) name only what the case checks. A
 point named with its Z takes its Z; a Z named without its point is named by its point, `p.z`, `a.z`, `b.z`, or `pts.z`
 for a path's (the runners read a point's Z, null without one, and a path's Zs, one per vertex, null when no vertex has
-one)."""
+one). A kind in a plane (a circle, an arc, an ellipse, a text, a hatch, a block's insert, a leader, a table, an image;
+decision 18) has one `z`, its plane's, beside its places: expected fields that name such a `kind` keep their `z`."""
 
 import re
 
 KINDS = ("point", "line", "polyline", "polygon", "dimension", "spline", "nurbs")
+# The kinds in a plane (docs/adr/9407 decision 18): their `z` is the plane's, not a point's.
+PLANE_KINDS = ("circle", "arc", "ellipse", "text", "hatch", "insert", "leader", "table", "image")
 # A curve's lists of points and their Zs' old fields beside them (docs/adr/9407 decision 18).
 CURVES = {"spline": (("pts", "zs"),), "nurbs": (("ctrl", "zs"), ("fit", "fitZs"))}
 OLD_Z = re.compile(r"\.(zs|za|zb|z)(\[\d+\])?$")
@@ -165,7 +168,7 @@ def _named(f):
                         out[end] = _with_z(out[end], z)
                 elif end not in out and named[end]:
                     out[f"{end}.z"] = z
-        if "z" in out:
+        if "z" in out and out.get("kind") not in PLANE_KINDS:
             z = out.pop("z")
             if isinstance(out.get("p"), dict):
                 if z is not None:
@@ -327,6 +330,9 @@ if __name__ == "__main__":
                                       "8": {"pts": [{"x": 0, "y": 0, "z": 2.0}]}, "9": {"pts.z": [None, 3.0]},
                                       "10": {"p": {"x": 1, "y": 2, "z": 5.0}, "attrs": {}},
                                       "11": {"kind": "polyline", "a": None, "b.z": None}}}, wire(named)
+    # A kind in a plane's Z is its plane's: kept beside its places.
+    plane = {"fields": {"6": {"kind": "text", "z": 100}, "9": {"kind": "circle", "z": None, "c": {"x": 1, "y": 2}}}}
+    assert wire(plane) == plane, wire(plane)
     # A spline's points and a NURBS curve's control and fit points, each list its own (decision 18).
     spline = {"kind": "spline", "pts": [{"x": 0, "y": 0}, {"x": 1, "y": 1}, {"x": 2, "y": 0}], "closed": False,
               "zs": [1.0, None, 3.0]}

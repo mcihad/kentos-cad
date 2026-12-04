@@ -103350,7 +103350,7 @@
       "id": "cad.shapes.edit",
       "version": 1,
       "title": "Biçim işlemleri",
-      "summary": "Nesnelerin biçimini kalıcı kimlikleriyle değiştirir; geometriyi komut ortak çekirdekle hesaplar: Biçim değiştir (reshape: alanı ya da çizgiyi çizilen hatla keser ya da büyütür; çizgi çoklu çizgi olur), Sürdür (continue: çizgiyi ya da çoklu çizgiyi ucundan ya da başından noktalarla ve bükümlerle uzatır, köşeler kotlarını korur), Paralel kaydır (edgeShift: at'a en yakın düz kenarı distance kadar ya da area m²'lik alana ulaşana dek kaydırır; alanda dışarı, çoklu çizgide yürüme yönünün sağı artı; topology ile ortak köşeleri ve kenarları paylaşan görünen nesneler aynı adımda birlikte kayar, komşu parsel edinilen alanı verir, neighbours her komşunun önceki ve sonraki boyunu söyler; kilitli komşu ayrılır ve neighbour_locked ile söylenir ya da stopOnLocked ile shared_boundary_locked reddi gelir; reference ile distance kenarın referans kenarın doğrusuna uzaklığıdır, kenar ve referans 0,001° içinde paralel olmalı; keep (Bu uzaklığı koru) uzaklığı aynı adımda kalıcı bağ olarak yazar, referans değişince kenar izler, bonds yeni bağların kimlikleri), Sadeleştir (simplify: toleranstaki köşeleri atar), Kot ver (elevation: Sabit, Artır, Sıfırla) ve Okunur yap (readable: baş aşağı okunan yazıları yarım tur döndürür) ve Parçala (split: çizgi, açık çoklu çizgi, yay ve daireyi kesişimlerinden, eşit parçalara ya da uzunluktan ayrı nesnelere böler; ilk parça nesnenin yerini ve kimliğini korur, yeniler created'da). Cevap ölçüleri (önce ve sonra alan ya da uzunluk, eklenen ya da atılan köşe, kaydırma, parça) verir. Tek geri alma adımı, aracın adıyla.",
+      "summary": "Nesnelerin biçimini kalıcı kimlikleriyle değiştirir; geometriyi komut ortak çekirdekle hesaplar: Biçim değiştir (reshape: alanı ya da çizgiyi çizilen hatla keser ya da büyütür; çizgi çoklu çizgi olur), Sürdür (continue: çizgiyi ya da çoklu çizgiyi ucundan ya da başından noktalarla ve bükümlerle uzatır, köşeler kotlarını korur), Paralel kaydır (edgeShift: at'a en yakın düz kenarı distance kadar ya da area m²'lik alana ulaşana dek kaydırır; alanda dışarı, çoklu çizgide yürüme yönünün sağı artı; topology ile ortak köşeleri ve kenarları paylaşan görünen nesneler aynı adımda birlikte kayar, komşu parsel edinilen alanı verir, neighbours her komşunun önceki ve sonraki boyunu söyler; kilitli komşu ayrılır ve neighbour_locked ile söylenir ya da stopOnLocked ile shared_boundary_locked reddi gelir; reference ile distance kenarın referans kenarın doğrusuna uzaklığıdır, kenar ve referans 0,001° içinde paralel olmalı; keep (Bu uzaklığı koru) uzaklığı aynı adımda kalıcı bağ olarak yazar, referans değişince kenar izler, bonds yeni bağların kimlikleri), Sadeleştir (simplify: toleranstaki köşeleri atar), Kot ver (elevation: Sabit, Artır, Sıfırla ve Yol boyunca doldur; noktanın, çizginin, yolun, alanın, spline'ın ve NURBS'ün köşelerine, düzlemdeki türün (daire, yay, elips, yazı, tarama, blok, kılavuz, tablo, resim) düzlemine; eğrinin eksik kotu eğri boyunca Z gelene dek doldurulmaz) ve Okunur yap (readable: baş aşağı okunan yazıları yarım tur döndürür) ve Parçala (split: çizgi, açık çoklu çizgi, yay ve daireyi kesişimlerinden, eşit parçalara ya da uzunluktan ayrı nesnelere böler; ilk parça nesnenin yerini ve kimliğini korur, yeniler created'da). Cevap ölçüleri (önce ve sonra alan ya da uzunluk, eklenen ya da atılan köşe, kaydırma, parça) verir. Tek geri alma adımı, aracın adıyla.",
       "aliases": [
         "bicim-islemleri",
         "shapes"
@@ -116476,7 +116476,7 @@
       "code": "no_elevation",
       "kind": "failed",
       "retryable": false,
-      "meaning": "Nesnelerin hiçbir köşesinde kot yok; fark eklenecek bir şey yok."
+      "meaning": "Nesnelerin hiçbirinde kot yok; fark eklenecek bir şey yok."
     },
     {
       "code": "nothing_derived",
@@ -217005,10 +217005,10 @@
       "type": "object"
     },
     "ShapeElevation": {
-      "description": "Kot ver's elevation: one value for every vertex, a change to the ones there, none, or the missing ones filled\nalong the path.",
+      "description": "Kot ver's elevation: one value for every vertex, a change to the ones there, none, or the missing ones filled\nalong the path. A kind in a plane's one Z is its every vertex's (docs/adr/9407 decision 20).",
       "oneOf": [
         {
-          "description": "Sabit: every vertex at `z`.",
+          "description": "Sabit: every vertex at `z`: a curve's every point (a NURBS curve's fit points too), a kind in a plane's plane.",
           "properties": {
             "mode": {
               "const": "set",
@@ -217046,7 +217046,7 @@
           "type": "object"
         },
         {
-          "description": "Sıfırla: the elevations gone.",
+          "description": "Sıfırla: the elevations gone, a kind in a plane's too.",
           "properties": {
             "mode": {
               "const": "clear",
@@ -217059,7 +217059,7 @@
           "type": "object"
         },
         {
-          "description": "Yol boyunca doldur (docs/adr/9407 §6, decision 13): an object's missing Zs (vertices with Zs and vertices\nwithout in it) filled along each of its paths by plan length, an arc's along its curve. A vertex between two\nwith Zs takes the straight-line value between them (a closed path wraps round its start); one past the end of\nan open path follows the grade of the nearest edge with both Zs and a plan length. What no rule reaches stays\nwithout and is said (`elevation_unfilled`); when nothing is filled, nothing is written (`nothing_to_fill`).",
+          "description": "Yol boyunca doldur (docs/adr/9407 §6, decision 13): an object's missing Zs (vertices with Zs and vertices\nwithout in it) filled along each of its paths by plan length, an arc's along its curve. A vertex between two\nwith Zs takes the straight-line value between them (a closed path wraps round its start); one past the end of\nan open path follows the grade of the nearest edge with both Zs and a plan length. What no rule reaches stays\nwithout and is said (`elevation_unfilled`); when nothing is filled, nothing is written (`nothing_to_fill`). A\nkind in a plane has none missing; a spline's and a NURBS curve's points are filled along the curve when its Zs\nare carried along it, until then said as unfilled (decision 20).",
           "properties": {
             "mode": {
               "const": "fill",
@@ -217250,7 +217250,7 @@
           "type": "object"
         },
         {
-          "description": "Kot ver: the objects' vertices given elevations (lines, polylines, areas and points take them).",
+          "description": "Kot ver: the objects' vertices given elevations: points, lines, polylines, areas, splines and NURBS curves at\ntheir vertices, a circle, an arc, an ellipse, a text, a hatch, a block's insert, a leader, a table and an image\nat their plane (docs/adr/9407 decision 20). A dimension, a construction line, a ray, a raster, a point cloud, a\nbuilding element and a record take none.",
           "properties": {
             "elevation": {
               "$ref": "#/$defs/ShapeElevation"

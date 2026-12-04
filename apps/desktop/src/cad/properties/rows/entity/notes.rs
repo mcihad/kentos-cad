@@ -277,6 +277,8 @@ pub(super) fn table(kit: &Kit) -> Vec<Row> {
         len("Konum Y", t.p.x),
         len("Konum X", t.p.y),
     ]);
+    // Its plane's Z after its place (docs/adr/9407 decision 20).
+    geo.extend(kit.plane_elevation());
     // A schedule's settings and file (docs/adr/0733 §5, §7).
     if let (Some(TableSource::Schedule { of, .. }), Some(uid)) = (&t.source, doc.model.uid(slot)) {
         let uid = uid.to_string();

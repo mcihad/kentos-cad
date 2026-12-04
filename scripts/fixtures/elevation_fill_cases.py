@@ -335,8 +335,8 @@ def cases():
         refused("Yol boyunca doldur: kilitli katmandaki nesne yazılmaz", [20], "layer_locked",
                 "“Kilitli katman” katmanı kilitli; üzerindeki nesne düzenlenemez. Kilidi Katmanlar panelinden açın.",
                 path="work"),
-        refused("Yol boyunca doldur: kot alan nesne yok", [21], "not_a_path",
-                "Seçimde kot alan nesne yok; çizgi, çoklu çizgi, alan ya da nokta seçin."),
+        # A text takes a Z at its plane (docs/adr/9407 decision 20): one Z, never missing.
+        refused("Yol boyunca doldur: yazının düzleminde eksik kot olmaz", [21], "nothing_to_fill", NONE_MISSING),
         {"name": "Yol boyunca doldur: plan yazmaz", "steps": [
             {"op": "plan", "input": work([4]),
              "result": {"status": "completed", "output": "$any", "warnings": []}, "expect": UNCHANGED}]},

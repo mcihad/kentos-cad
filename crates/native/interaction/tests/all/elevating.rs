@@ -9,8 +9,8 @@ use crate::common;
 
 use common::{Bench, E, N};
 use kentos_commands::{
-    CircleEntity, Entity, EntityBase, LineEntity, PathEntity, PointEntity, RingGeometry,
-    TextEntity, Vec2,
+    CircleEntity, ConstructionEntity, Entity, EntityBase, LineEntity, PathEntity, PointEntity,
+    RingGeometry, TextEntity, Vec2,
 };
 use kentos_domain::Slot;
 use kentos_interaction::Level;
@@ -184,7 +184,18 @@ const PICKING: &str =
     "Kot ver: kot verilecek nesneleri seçin [Artır (A) / Kotu kaldır (S) / Yol boyunca doldur (D)]";
 const NUMBER: &str =
     "Kot ver: kotu yazın (m) [Artır (A) / Kotu kaldır (S) / Yol boyunca doldur (D)]";
-const NONE_TAKES: &str = "Seçimde kot alan nesne yok; çizgi, çoklu çizgi, alan ya da nokta seçin.";
+const NONE_TAKES: &str = "Seçimde kot alan nesne yok: ölçü, yardımcı çizgi, ışın, raster, nokta bulutu, yapı öğesi ve kayıt kot almaz. Çizgi, alan, nokta, eğri, daire, yazı ya da blok seçin.";
+/// A construction line: it takes no elevation.
+fn xline(b: &mut Bench) -> Slot {
+    add(
+        b,
+        Entity::Xline(ConstructionEntity {
+            base: base("cizim"),
+            p: pt(50.0, 50.0),
+            dir: Vec2 { x: 0.6, y: 0.8 },
+        }),
+    )
+}
 
 // ── The steps ───────────────────────────────────────────────────────────────
 
@@ -511,7 +522,9 @@ fn artir_with_no_elevation_anywhere_says_so_writes_nothing_and_stays_at_the_numb
     assert!(b.type_text("2"));
     assert_eq!(
         b.last_text(),
-        Some("Seçili nesnelerin hiçbir köşesinde kot yok; fark eklenecek bir şey bulunamadı.")
+        Some(
+            "Seçili nesnelerin hiçbirinde kot yok; fark eklenecek bir şey bulunamadı. Önce Sabit ile kot verin."
+        )
     );
     assert_eq!(b.last_level(), Some(Level::Warn));
     assert_eq!(b.doc.revision(), rev);
@@ -671,6 +684,7 @@ fn yol_boyunca_doldur_at_the_picking_step_with_nothing_picked_asks_for_objects()
 fn what_takes_no_elevation_is_counted_on_a_line_of_its_own_after_the_result() {
     let mut b = bench();
     let s = scene(&mut b);
+    // A circle and a text take one at their plane (docs/adr/9407 decision 20); a construction line takes none.
     let circle = add(
         &mut b,
         Entity::Circle(CircleEntity {
@@ -700,42 +714,38 @@ fn what_takes_no_elevation_is_counted_on_a_line_of_its_own_after_the_result() {
             z: None,
         }),
     );
-    let before_circle = b.doc.get(circle).cloned();
-    select(&mut b, &[s.line, circle, text]);
+    let xline = xline(&mut b);
+    let before_xline = b.doc.get(xline).cloned();
+    select(&mut b, &[s.line, circle, text, xline]);
     b.start("setElevation");
     let before = b.log.len();
     assert!(b.type_text("100"));
     assert_eq!(
         said(&b, before),
         [
-            "info: Kot verildi: 1 nesne.",
-            "warn: 2 nesne kot almaz (yalnız çizgi, çoklu çizgi, alan ve nokta)."
+            "info: Kot verildi: 3 nesne.",
+            "warn: 1 nesne kot almaz (ölçü, yardımcı çizgi, ışın, raster, nokta bulutu, yapı öğesi ya da kayıt)."
         ]
     );
-    assert_eq!(b.doc.get(circle).cloned(), before_circle);
+    assert_eq!(line_z(&b, s.line), (Some(100.0), Some(100.0)));
+    assert_eq!(b.doc.get(circle).and_then(Entity::plane_z), Some(100.0));
+    assert_eq!(b.doc.get(text).and_then(Entity::plane_z), Some(100.0));
+    assert_eq!(b.doc.get(xline).cloned(), before_xline);
 }
 
 #[test]
 fn nothing_that_takes_an_elevation_is_said_at_the_start_and_picking_goes_on() {
     let mut b = bench();
-    let circle = add(
-        &mut b,
-        Entity::Circle(CircleEntity {
-            base: base("cizim"),
-            c: pt(50.0, 50.0),
-            r: 5.0,
-            z: None,
-        }),
-    );
-    select(&mut b, &[circle]);
+    let xline = xline(&mut b);
+    select(&mut b, &[xline]);
     let rev = b.doc.revision();
     b.start("setElevation");
     assert_eq!(b.last_text(), Some(NONE_TAKES));
     assert_eq!(b.last_level(), Some(Level::Warn));
     assert_eq!(prompt(&b), PICKING);
-    assert_eq!(b.selected(), [circle.0], "the selection is left as it was");
+    assert_eq!(b.selected(), [xline.0], "the selection is left as it was");
     // A number is not understood before objects are chosen; Sıfırla with the
-    // circle picked finds nothing to write.
+    // construction line picked finds nothing to write.
     assert!(b.type_text("S"));
     assert_eq!(b.last_text(), Some(NONE_TAKES));
     assert_eq!(b.doc.revision(), rev);
@@ -744,20 +754,63 @@ fn nothing_that_takes_an_elevation_is_said_at_the_start_and_picking_goes_on() {
 #[test]
 fn the_same_words_when_the_selection_is_confirmed_with_nothing_that_takes_one() {
     let mut b = bench();
+    let xline = xline(&mut b);
+    b.start("setElevation");
+    select(&mut b, &[xline]);
+    b.confirm();
+    assert_eq!(b.last_text(), Some(NONE_TAKES));
+    assert_eq!(prompt(&b), PICKING);
+}
+
+#[test]
+fn a_circles_plane_and_a_splines_points_take_sabit_artir_and_kotu_kaldir() {
+    let mut b = bench();
     let circle = add(
         &mut b,
         Entity::Circle(CircleEntity {
             base: base("cizim"),
             c: pt(50.0, 50.0),
             r: 5.0,
-            z: None,
+            z: Some(2.0),
         }),
     );
+    let spline = add(
+        &mut b,
+        Entity::Spline(kentos_commands::SplineEntity {
+            base: base("cizim"),
+            pts: vec![pt(60.0, 50.0), pt(61.0, 51.0), pt(62.0, 50.0)],
+            closed: false,
+            zs: Some(vec![Some(1.0), None, Some(3.0)]),
+        }),
+    );
+    let zs = |b: &Bench| match b.doc.get(spline) {
+        Some(Entity::Spline(s)) => s.zs.clone(),
+        _ => None,
+    };
+    // Artır: the circle's plane and the spline's points with a Z; the one without stays without.
+    select(&mut b, &[circle, spline]);
     b.start("setElevation");
-    select(&mut b, &[circle]);
-    b.confirm();
-    assert_eq!(b.last_text(), Some(NONE_TAKES));
-    assert_eq!(prompt(&b), PICKING);
+    assert!(b.type_text("A"));
+    assert!(b.type_text("0.5"));
+    assert_eq!(b.doc.get(circle).and_then(Entity::plane_z), Some(2.5));
+    assert_eq!(zs(&b), Some(vec![Some(1.5), None, Some(3.5)]));
+    // Sabit: every point, the one without too.
+    select(&mut b, &[circle, spline]);
+    b.start("setElevation");
+    assert!(b.type_text("7"));
+    assert_eq!(b.doc.get(circle).and_then(Entity::plane_z), Some(7.0));
+    assert_eq!(zs(&b), Some(vec![Some(7.0); 3]));
+    // Kotu kaldır: none, not 0, and nothing said lost.
+    select(&mut b, &[circle, spline]);
+    b.start("setElevation");
+    let before = b.log.len();
+    assert!(b.type_text("S"));
+    assert_eq!(b.doc.get(circle).and_then(Entity::plane_z), None);
+    assert_eq!(zs(&b), None);
+    assert_eq!(
+        said(&b, before),
+        ["info: Kot kaldırıldı (kot yok, 0 değil): 2 nesne."]
+    );
 }
 
 // ── The locked layer ────────────────────────────────────────────────────────

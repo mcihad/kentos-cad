@@ -166,6 +166,7 @@ fn pointed_scenes() -> Vec<Pointed> {
     all.extend(crate::symbols_scenes::pointed());
     all.extend(crate::casework_scenes::pointed());
     all.extend(crate::block_library_scenes::pointed());
+    all.extend(crate::elevation_scenes::pointed());
     let menus: Vec<Pointed> = vec![
         (
             "katman-menu-katman",

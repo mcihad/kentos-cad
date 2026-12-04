@@ -13319,7 +13319,7 @@ class SelectRegion(_Union):
 
 class ShapeElevation(_Union):
     """Kot ver's elevation: one value for every vertex, a change to the ones there, none, or the missing ones filled
-    along the path.
+    along the path. A kind in a plane's one Z is its every vertex's (docs/adr/9407 decision 20).
 
     One of:
 
@@ -147071,7 +147071,7 @@ class SimilarSelectRegion(SelectRegion):
 
 @dataclass(kw_only=True, slots=True)
 class SetShapeElevation(ShapeElevation):
-    """Sabit: every vertex at `z`.
+    """Sabit: every vertex at `z`: a curve's every point (a NURBS curve's fit points too), a kind in a plane's plane.
     Attributes:
         z: Unit: length.
     """
@@ -147113,7 +147113,7 @@ class RaiseShapeElevation(ShapeElevation):
 
 @dataclass(kw_only=True, slots=True)
 class ClearShapeElevation(ShapeElevation):
-    """Sıfırla: the elevations gone."""
+    """Sıfırla: the elevations gone, a kind in a plane's too."""
     TAG_VALUE: ClassVar[str] = "clear"
 
     def to_json(self) -> dict[str, Any]:
@@ -147131,7 +147131,9 @@ class FillShapeElevation(ShapeElevation):
     without in it) filled along each of its paths by plan length, an arc's along its curve. A vertex between two
     with Zs takes the straight-line value between them (a closed path wraps round its start); one past the end of
     an open path follows the grade of the nearest edge with both Zs and a plan length. What no rule reaches stays
-    without and is said (`elevation_unfilled`); when nothing is filled, nothing is written (`nothing_to_fill`).
+    without and is said (`elevation_unfilled`); when nothing is filled, nothing is written (`nothing_to_fill`). A
+    kind in a plane has none missing; a spline's and a NURBS curve's points are filled along the curve when its Zs
+    are carried along it, until then said as unfilled (decision 20).
     """
     TAG_VALUE: ClassVar[str] = "fill"
 
@@ -147278,7 +147280,11 @@ class SimplifyShapeWork(ShapeWork):
 
 @dataclass(kw_only=True, slots=True)
 class ElevationShapeWork(ShapeWork):
-    """Kot ver: the objects' vertices given elevations (lines, polylines, areas and points take them)."""
+    """Kot ver: the objects' vertices given elevations: points, lines, polylines, areas, splines and NURBS curves at
+    their vertices, a circle, an arc, an ellipse, a text, a hatch, a block's insert, a leader, a table and an image
+    at their plane (docs/adr/9407 decision 20). A dimension, a construction line, a ray, a raster, a point cloud, a
+    building element and a record take none.
+    """
     TAG_VALUE: ClassVar[str] = "elevation"
     ids: list[str]
     elevation: ShapeElevation

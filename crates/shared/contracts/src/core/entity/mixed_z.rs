@@ -201,6 +201,23 @@ pub fn zs_problem(zs: Option<&[Option<f64>]>, points: usize, what: &str) -> Opti
 // ── A kind in a plane (docs/adr/9407 decision 18) ──
 
 impl Entity {
+    /// Whether its kind lies in one level plane: a circle, an arc, an ellipse, a text, a hatch, a block placing, a
+    /// leader, a table or an image (docs/adr/9407 decision 18), with a Z or without.
+    pub fn in_a_plane(&self) -> bool {
+        matches!(
+            self,
+            Entity::Circle(_)
+                | Entity::Arc(_)
+                | Entity::Ellipse(_)
+                | Entity::Text(_)
+                | Entity::Hatch(_)
+                | Entity::Insert(_)
+                | Entity::Leader(_)
+                | Entity::Table(_)
+                | Entity::Image(_)
+        )
+    }
+
     /// Its plane's Z: a circle's, an arc's, an ellipse's, a text's, a hatch's, a block placing's, a leader's, a
     /// table's or an image's (docs/adr/9407 decision 18); none for an XY one and for the other kinds.
     pub fn plane_z(&self) -> Option<f64> {
@@ -248,6 +265,22 @@ impl EntityGeometry {
             | EntityGeometry::Leader { z, .. }
             | EntityGeometry::Table { z, .. } => *z,
             EntityGeometry::Image(image) => image.z,
+            _ => None,
+        }
+    }
+
+    /// Its plane's Z to write, a kind in a plane's as [`Entity::plane_z_mut`]; none for the other kinds.
+    pub fn plane_z_mut(&mut self) -> Option<&mut Option<f64>> {
+        match self {
+            EntityGeometry::Circle { z, .. }
+            | EntityGeometry::Arc { z, .. }
+            | EntityGeometry::Ellipse { z, .. }
+            | EntityGeometry::Text { z, .. }
+            | EntityGeometry::Hatch { z, .. }
+            | EntityGeometry::Insert { z, .. }
+            | EntityGeometry::Leader { z, .. }
+            | EntityGeometry::Table { z, .. } => Some(z),
+            EntityGeometry::Image(image) => Some(&mut image.z),
             _ => None,
         }
     }

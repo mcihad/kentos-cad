@@ -295,20 +295,37 @@ pub fn keep(entity: &mut Entity, from: &Entity) -> bool {
 
 // ── Kot ver (docs/adr/0142, 0622 §9): what a write does to the vertices' elevations ──
 
-/// Whether an object's kind takes elevations: a point (its `z`), a line, a
-/// polyline and an area. The others are left out of Kot ver.
+/// The kinds that take no elevation ([`takes`]), as a count's note names them.
+pub const TAKE_NONE: &str =
+    "ölçü, yardımcı çizgi, ışın, raster, nokta bulutu, yapı öğesi ya da kayıt";
+
+/// What is said when nothing selected takes an elevation ([`takes`]): the command's refusal and the tool's word.
+pub const NONE_TAKES: &str = "Seçimde kot alan nesne yok: ölçü, yardımcı çizgi, ışın, raster, nokta bulutu, yapı öğesi ve kayıt kot almaz. Çizgi, alan, nokta, eğri, daire, yazı ya da blok seçin.";
+
+/// What is said when Artır finds no Z to raise, at a vertex or a plane: the command's refusal and the tool's word.
+pub const NOTHING_TO_RAISE: &str = "Seçili nesnelerin hiçbirinde kot yok; fark eklenecek bir şey bulunamadı. Önce Sabit ile kot verin.";
+
+/// Whether an object's kind takes elevations (Kot ver, Öznitelikler's Kot): a point (its `z`), a line, a polyline and
+/// an area at their vertices; a spline at its points and a NURBS curve at its control and fit points; a kind in a
+/// plane at its plane (docs/adr/9407 decision 20). A dimension (its Zs are its own values), a construction line, a
+/// ray, a raster, a point cloud, a building element (its Zs come from its storey) and a record take none.
 pub fn takes(e: &Entity) -> bool {
     matches!(
         e,
-        Entity::Point(_) | Entity::Line(_) | Entity::Polyline(_) | Entity::Polygon(_)
-    )
+        Entity::Point(_)
+            | Entity::Line(_)
+            | Entity::Polyline(_)
+            | Entity::Polygon(_)
+            | Entity::Spline(_)
+            | Entity::Nurbs(_)
+    ) || e.in_a_plane()
 }
 
 fn any(zs: &Option<Vec<Option<f64>>>) -> bool {
     zs.iter().flatten().any(Option::is_some)
 }
 
-/// Whether any vertex has an elevation (nothing is allocated).
+/// Whether any vertex has an elevation, a curve's point or a kind in a plane its plane (nothing is allocated).
 pub fn has_any(e: &Entity) -> bool {
     match e {
         // Every point and every part too (docs/adr/0174).
@@ -327,7 +344,8 @@ pub fn has_any(e: &Entity) -> bool {
                     .flatten()
                     .any(|q| any(&q.zs) || holes(&q.holes))
         }
-        _ => false,
+        Entity::Spline(_) | Entity::Nurbs(_) => curve_zs(e),
+        _ => e.plane_z().is_some(),
     }
 }
 
@@ -360,8 +378,10 @@ impl Change {
 /// The object's own geometry with each vertex's elevation as `change` says,
 /// as `cad.entities.edit` takes it in the operation `elevation`: `zs` for a
 /// line (its two ends), a polyline and an area (each hole's in its own `zs`),
-/// `z` for a point. Every elevation is explicit, so the command writes them
-/// as they are. `None` for a kind without elevations.
+/// a spline's points and a NURBS curve's control points (its fit points' in
+/// `fitZs`), `z` for a point and a kind in a plane. Every elevation is
+/// explicit, so the command writes them as they are. `None` for a kind
+/// without elevations.
 pub fn geometry_with(e: &Entity, change: Change) -> Option<EntityGeometry> {
     let mut next = 0;
     rewritten(
@@ -382,12 +402,17 @@ pub fn geometry_with(e: &Entity, change: Change) -> Option<EntityGeometry> {
 
 /// Yol boyunca doldur on one object (docs/adr/9407 §6, decision 13): its own geometry with each path's missing Zs
 /// filled ([`fill_along`]), how many vertices took one and how many are still without. A multi-point's points make
-/// no path: the ones without are left. `None` for a kind without elevations.
+/// no path: the ones without are left. A curve's points are filled along the curve when its Zs are carried along it
+/// (plan/geometri.md GM-27b): until then they are left too (decision 20). `None` for a kind without elevations.
 pub fn filled(e: &Entity) -> Option<(EntityGeometry, usize, usize)> {
     let (took, left) = (std::cell::Cell::new(0), std::cell::Cell::new(0));
+    let curve = matches!(e, Entity::Spline(_) | Entity::Nurbs(_));
     let geometry = rewritten(
         e,
         |path| {
+            if curve {
+                return path.zs;
+            }
             let f = fill_along(&path);
             took.set(took.get() + f.filled);
             left.set(left.get() + f.left);
@@ -398,13 +423,21 @@ pub fn filled(e: &Entity) -> Option<(EntityGeometry, usize, usize)> {
             z
         },
     )?;
-    Some((geometry, took.get(), left.get()))
+    // A curve's points left are its points without a Z as the drawing check counts them: a NURBS curve's fit points
+    // only when they have Zs (`without_z`).
+    let left = if curve {
+        e.without_z().len()
+    } else {
+        left.get()
+    };
+    Some((geometry, took.get(), left))
 }
 
 /// The object's own geometry with each path's Zs as `each` gives them, in [`paths`]' order (a line; a polyline, then
-/// each other part; an area's ring, its holes, then each other part's ring and holes), and each point's as `point`
-/// gives it (its Z, its place in the object: the point, then each other point, docs/adr/0174). Every elevation is
-/// explicit. `None` for a kind without elevations.
+/// each other part; an area's ring, its holes, then each other part's ring and holes; a spline's points; a NURBS
+/// curve's control points, then its fit points), and each point's as `point` gives it (its Z, its place in the
+/// object: the point, then each other point, docs/adr/0174; a kind in a plane's one Z). Every elevation is explicit.
+/// `None` for a kind without elevations.
 fn rewritten(
     e: &Entity,
     mut each: impl FnMut(Elevated) -> Vec<Option<f64>>,
@@ -449,15 +482,35 @@ fn rewritten(
                 }
             }
         }
+        // A curve's points as a path through them (docs/adr/9407 decision 20); a NURBS curve's fit points after its
+        // control points, when it has them.
+        (EntityGeometry::Spline { zs, .. }, Entity::Spline(s)) => {
+            *zs = Some(each(path(&s.pts, &None, s.closed, &s.zs)));
+        }
+        (EntityGeometry::Nurbs { zs, fit_zs, .. }, Entity::Nurbs(n)) => {
+            *zs = Some(each(path(&n.ctrl, &None, n.closed, &n.zs)));
+            if let Some(fit) = &n.fit {
+                *fit_zs = Some(each(path(fit, &None, n.closed, &n.fit_zs)));
+            }
+        }
+        (g, _) if e.in_a_plane() => *g.plane_z_mut()? = point(e.plane_z(), 0),
         _ => return None,
     }
     Some(geometry)
 }
 
-/// The elevation of the object's vertex at `at`, or none: no vertex there,
-/// or it has none. A line's end counts, and a point is a vertex.
+/// The object's Z at `at` (a snap's place on it): a vertex's there (a line's end, a point, a path's vertex, a spline's
+/// point, a NURBS curve's control or fit point), or a kind in a plane's anywhere on it, a block's insert only at its
+/// base point (its pieces' own Zs are raised by it, docs/adr/9407 decisions 19 and 20). None: no vertex there, or it
+/// has none.
 pub fn elevation_at(e: &Entity, at: Vec2) -> Option<f64> {
     let near = |q: &kentos_commands::Vec2| (q.x - at.x).abs() <= ON && (q.y - at.y).abs() <= ON;
+    let listed = |pts: &[Point], zs: &Option<Vec<Option<f64>>>| {
+        pts.iter()
+            .zip(zs.iter().flatten())
+            .find(|(q, z)| z.is_some() && near(q))
+            .and_then(|(_, z)| *z)
+    };
     match e {
         // Any point of a multi-point object (docs/adr/0174).
         Entity::Point(p) => p.z.filter(|_| near(&p.p)).or_else(|| {
@@ -483,7 +536,11 @@ pub fn elevation_at(e: &Entity, at: Vec2) -> Option<f64> {
                 .find(|(q, z)| z.is_some() && (q.x - at.x).abs() <= ON && (q.y - at.y).abs() <= ON)
                 .and_then(|(_, z)| *z)
         }),
-        _ => None,
+        Entity::Spline(s) => listed(&s.pts, &s.zs),
+        Entity::Nurbs(n) => listed(&n.ctrl, &n.zs)
+            .or_else(|| listed(n.fit.as_deref().unwrap_or_default(), &n.fit_zs)),
+        Entity::Insert(i) => i.z.filter(|_| near(&i.p)),
+        _ => e.plane_z(),
     }
 }
 
