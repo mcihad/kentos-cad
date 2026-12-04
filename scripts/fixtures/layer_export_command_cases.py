@@ -2,7 +2,9 @@
 
 Every expectation is worked out here from the contract's rules (crates/shared/commands/src/gis/cad_layers_export.rs):
 which objects or rows are written (the selection, the box, the condition), the fields chosen, renamed and given their
-labels, the geometry made one kind (an area's outline for a line), multi-part, with Z; the table read back through
+labels, the geometry made one kind (an area's outline for a line), multi-part, with Z (docs/adr/9407 decision 28: the
+layer's own without `z`, each object its own when some have Zs, asked of a Shapefile and a PostGIS table, a line missing
+a Z left out of a table with Z); the table read back through
 `cad.layers.rows` once the written table is added to the map; a CSV's and a GeoJSON's text read back whole; a
 Shapefile's `.cpg` and `.prj`; the refusals and their order. No KentOS code is used.
 
@@ -34,6 +36,19 @@ def _rows_of_the_table():
 
 
 TABLE = _rows_of_the_table()
+
+
+def _kot_tables():
+    spec = importlib.util.spec_from_file_location("session_cases", ROOT / "scripts/fixtures/layer_session_command_cases.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.KOT_TABLES
+
+
+# The Z GeoPackage scripts/fixtures/layer_session_command_cases.py writes: `serbest`'s column takes Z as each row has
+# it (z = 2), its first row with Zs and its second without (docs/adr/9407 decision 28).
+KOT_ADDRESS = "$fixture:data/v1/oturum-kot.gpkg"
+SERBEST = _kot_tables()["serbest"][1]
 STYLE = {"color": "ink", "lineType": "continuous", "lineWeight": 0.25}
 
 # The point layer's objects: use, area, state code.
@@ -57,7 +72,34 @@ def entities():
     out.append({"kind": "point", "id": 20, "layerId": "karisik", "attrs": {"ad": "A"}, "p": {"x": 600100.0, "y": 4410100.0}})
     out.append({"kind": "text", "id": 21, "layerId": "karisik", "attrs": {"ad": "B"}, "p": {"x": 600110.0, "y": 4410100.0},
                 "text": "Yazı", "height": 2.5, "rotation": 0})
+    # Zs (docs/adr/9407 decision 28): points all with Zs, points with and without, lines one of which misses a Z.
+    for lid, oid, ad, x, y, z in KOT_POINTS:
+        p = {"x": x, "y": y}
+        if z is not None:
+            p["z"] = z
+        out.append({"kind": "point", "id": oid, "layerId": lid, "attrs": {"ad": ad}, "p": p})
+    for oid, ad, points in KOT_LINES:
+        if all(z is None for _, _, z in points):
+            pts = [{"x": x, "y": y} for x, y, _ in points]
+        else:
+            pts = [{"x": x, "y": y, "z": z} for x, y, z in points]
+        out.append({"kind": "polyline", "id": oid, "layerId": "eksik", "attrs": {"ad": ad}, "pts": pts})
     return out
+
+
+# Points with Zs: their layer, id, name, x, y, Z (none: without).
+KOT_POINTS = [
+    ("kotlu", 30, "K1", 600200.0, 4410200.0, 1043.25),
+    ("kotlu", 31, "K2", 600210.0, 4410200.0, 1043.5),
+    ("karma", 40, "Z1", 600300.0, 4410300.0, 1044.0),
+    ("karma", 41, "D1", 600310.0, 4410300.0, None),
+]
+# Lines: id, name, vertices (x, y, Z); the first misses its middle Z (eksik kot).
+KOT_LINES = [
+    (50, "Eksik", [(600400.0, 4410400.0, 1043.0), (600410.0, 4410400.0, None), (600420.0, 4410400.0, 1045.0)]),
+    (51, "Düz", [(600400.0, 4410410.0, None), (600420.0, 4410410.0, None)]),
+    (52, "Kotlu", [(600400.0, 4410420.0, 1043.0), (600420.0, 4410420.0, 1044.0)]),
+]
 
 
 TABLE_FIELDS = [{"name": "ada", "kind": "integer"}, {"name": "parsel", "kind": "integer"},
@@ -91,6 +133,13 @@ SETUP = {
         {"id": "grup", "name": "Grup", "type": "group", "visible": True, "locked": False, "expanded": True,
          "style": STYLE, "children": []},
         layer("altlik", "OpenStreetMap", service={"kind": "xyz", "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png", "maxZoom": 19}),
+        layer("kotlu", "Kotlu", geometry="point", fields=[{"name": "ad", "kind": "text"}]),
+        layer("karma", "Karma", geometry="point", fields=[{"name": "ad", "kind": "text"}]),
+        layer("eksik", "Eksik", geometry="line", fields=[{"name": "ad", "kind": "text"}]),
+        layer("serbest", "Serbest", geometry="area",
+              data={"driver": "gpkg", "address": KOT_ADDRESS, "table": "serbest", "key": "fid",
+                    "geometry": {"column": "geom", "typeName": "POLYGON", "srid": 5256, "z": True}},
+              fields=[{"name": "ad", "kind": "text"}]),
     ],
     "activeLayer": "noktalar",
     "entities": entities(),
@@ -193,6 +242,10 @@ def table_rows(rows, fields, geometry=None, kind="POLYGON", z=False):
             row["wkt"] = polygon_wkt(r, kind, z)
         out.append(row)
     return out
+
+
+def needs_input(code, message, path):
+    return {"status": "needs_input", "error": {"code": code, "message": message, "path": path}}
 
 
 ALL = [(f, f) for f in ["ada", "parsel", "mahalle", "alan", "kullanim"]]
@@ -409,11 +462,153 @@ def cases():
         export({"layer": "noktalar", "format": "csv", "path": tmp("var.csv"), "fields": [{"name": "kullanim"}],
                 "geometry": "none"}, refused("target_exists", "$any", "existing")),
     ]))
+    out += z_cases(tmp)
     # The CSV case without a key list passed `keys: None` to keep the input simple: drop it.
     for c in out:
         for s in c["steps"]:
             if isinstance(s.get("input"), dict) and s["input"].get("keys", 0) is None:
                 del s["input"]["keys"]
+    return out
+
+
+# ── Z (docs/adr/9407 decision 28) ─────────────────────────────────────────────────────────────────────────
+
+GAPS = ("bazı köşelerin kotu var, bazılarının yok (eksik kot); tabloya ya her köşe kotuyla ya hiçbiri kotsuz yazılır: "
+        "eksik kotları doldurun (Kot ver › Yol boyunca doldur)")
+
+
+def mixed(what, target):
+    """The question of a target holding rows of one kind (a Shapefile, a PostGIS table)."""
+    return (f"{what}; {target} ya hep Z'li ya hep Z'siz satır tutar. Z boyutunu seçin (z): yazılsın (Z'siz nesneler 0 "
+            "alır) ya da yazılmasın.")
+
+
+def zz(z, how):
+    """A vertex's Z as written: `own` as it is, `zero` 0 where none, `None` none."""
+    if how == "own":
+        return z
+    if how == "zero":
+        return 0.0 if z is None else z
+    return None
+
+
+def point_wkt(x, y, z):
+    return f"POINT ({num(x)} {num(y)})" if z is None else f"POINT Z ({num(x)} {num(y)} {num(z)})"
+
+
+def line_wkt(points, how):
+    zs = [zz(z, how) for _, _, z in points]
+    if all(z is None for z in zs):
+        return "LINESTRING (" + ", ".join(f"{num(x)} {num(y)}" for x, y, _ in points) + ")"
+    return "LINESTRING Z (" + ", ".join(f"{num(x)} {num(y)} {num(z)}" for (x, y, _), z in zip(points, zs)) + ")"
+
+
+def ring_wkt(ring, zs):
+    closed = ring + [ring[0]]
+    if zs is None:
+        return "POLYGON ((" + ", ".join(f"{num(x)} {num(y)}" for x, y in closed) + "))"
+    return "POLYGON Z ((" + ", ".join(f"{num(x)} {num(y)} {num(z)}" for (x, y), z in zip(closed, zs + [zs[0]])) + "))"
+
+
+def z_cases(tmp):
+    out = []
+    kotlu = [p for p in KOT_POINTS if p[0] == "kotlu"]
+    karma = [p for p in KOT_POINTS if p[0] == "karma"]
+
+    def point_rows(points, how="own"):
+        return [{"key": i + 1, "attrs": {"ad": ad}, "wkt": point_wkt(x, y, zz(z, how))}
+                for i, (_, _, ad, x, y, z) in enumerate(points)]
+
+    # `z` not given: the layer's own. Every object with Zs: written with them.
+    out.append(case("Z: çizim katmanının kotlu noktaları Z'leriyle yazılır (z verilmeden)", [
+        export({"layer": "kotlu", "format": "gpkg", "path": tmp("kotlu.gpkg"), "addToMap": True},
+               exported("gpkg", [tmp("kotlu.gpkg")], "kotlu", 2, ["ad"], "POINT Z", 5256, "layer-1")),
+        rows_step("layer-1", ["ad"], point_rows(kotlu), geometry=True),
+    ]))
+    # Some with Zs and some without: each its own in a GeoPackage (its Z optional), the type naming no Z.
+    out.append(case("Z: Z'li ve Z'siz noktalar GeoPackage'a her biri kendi Z'siyle (z verilmeden)", [
+        export({"layer": "karma", "format": "gpkg", "path": tmp("karma.gpkg"), "addToMap": True},
+               exported("gpkg", [tmp("karma.gpkg")], "karma", 2, ["ad"], "POINT", 5256, "layer-1")),
+        rows_step("layer-1", ["ad"], point_rows(karma), geometry=True),
+    ]))
+    # A Shapefile and a PostGIS table hold rows of one kind: asked before anything is written or reached.
+    for fmt, target, where in [("shapefile", "Shapefile", {"path": tmp("karma.shp")}),
+                               ("postgis", "PostGIS tablosu", {"address": "postgresql://kentos@127.0.0.1:1/yok"})]:
+        out.append(case(f"Z: Z'li ve Z'siz noktalar {target} için sorulur, hiçbir şey yazılmaz (mixed_elevations)", [
+            export({"layer": "karma", "format": fmt, **where},
+                   needs_input("mixed_elevations", mixed("Katmanın 1 nesnesi Z'li, 1 nesnesi Z'siz", target), "z")),
+        ]))
+    # Answered.
+    shp = lambda name: [tmp(f"{name}.{e}") for e in ("shp", "shx", "dbf", "prj", "cpg")]
+    for z, type_name in [(True, "POINT Z"), (False, "POINT")]:
+        name = f"karma-{str(z).lower()}"
+        out.append(case(f"Z: Shapefile'a z: {str(z).lower()} ile yazılır", [
+            export({"layer": "karma", "format": "shapefile", "path": tmp(f"{name}.shp"), "z": z},
+                   exported("shapefile", shp(name), None, 2, ["ad"], type_name, 5256)),
+        ]))
+    # What each answer writes, read back from a CSV's WKT.
+    for title, extra, how, type_name in [
+        ("her nesne kendi Z'siyle (z verilmeden)", {}, "own", "POINT"),
+        ("Z yazılır, Z'siz nesneye 0 (z: true)", {"z": True}, "zero", "POINT Z"),
+        ("Z yazılmaz (z: false)", {"z": False}, None, "POINT"),
+    ]:
+        name = f"karma-{how}.csv"
+        lines = "".join(f"{ad},{point_wkt(x, y, zz(z, how))}\r\n" for _, _, ad, x, y, z in karma)
+        out.append(case(f"Z: CSV, Z'li ve Z'siz noktalar; {title}", [
+            export({"layer": "karma", "format": "csv", "path": tmp(name), **extra},
+                   exported("csv", [tmp(name)], None, 2, ["ad"], type_name, None)),
+            read_file(tmp(name), "ad,wkt\r\n" + lines),
+        ]))
+    # X and Y columns: a `z` column beside them when Z is written, empty for a point without.
+    lines = "".join(f"{ad},{num(x)},{num(y)},{'' if z is None else num(z)}\r\n" for _, _, ad, x, y, z in karma)
+    out.append(case("Z: CSV'nin X ve Y sütunlarının yanında Z sütunu; Z'siz noktada boş", [
+        export({"layer": "karma", "format": "csv", "path": tmp("karma-xy.csv"), "options": {"xy": True}},
+               exported("csv", [tmp("karma-xy.csv")], None, 2, ["ad"], "POINT", None)),
+        read_file(tmp("karma-xy.csv"), "ad,x,y,z\r\n" + lines),
+    ]))
+    # GeoJSON: a position of three numbers with Z, of two without.
+    features = [{"type": "Feature", "properties": {"ad": ad},
+                 "geometry": {"type": "Point", "coordinates": [x, y] + ([] if z is None else [z])},
+                 "kentos": {"layer": "Karma"}} for _, _, ad, x, y, z in karma]
+    out.append(case("Z: GeoJSON, her nokta kendi Z'siyle", [
+        export({"layer": "karma", "format": "geojson", "path": tmp("karma.geojson"),
+                "options": {"projectCoordinates": True}},
+               exported("geojson", [tmp("karma.geojson")], None, 2, ["ad"], "POINT", 5256)),
+        read_file(tmp("karma.geojson"), {"type": "FeatureCollection", "name": "Karma", "crs": "$any",
+                                         "features": features}, "json"),
+    ]))
+    # A line missing a Z is not given made-up ones in a table with Z: left out, counted and said.
+    said = [{"code": "export_skipped", "message": f"1 nesne yazılamadı; ilki: {GAPS}."}]
+    kept = [(ad, points) for _, ad, points in KOT_LINES if ad != "Eksik"]
+    for title, extra, how, type_name, name in [
+        ("z: true; Z'siz çizgiye 0", {"z": True}, "zero", "LINESTRING Z", "eksik-z"),
+        ("z verilmeden; öbürleri kendi Z'siyle", {}, "own", "LINESTRING", "eksik"),
+    ]:
+        out.append(case(f"Z: eksik kotlu çizgi Z'li tabloya yazılmaz, sayılıp söylenir ({title})", [
+            export({"layer": "eksik", "format": "gpkg", "path": tmp(f"{name}.gpkg"), "addToMap": True, **extra},
+                   exported("gpkg", [tmp(f"{name}.gpkg")], "eksik", 2, ["ad"], type_name, 5256, "layer-1", said)),
+            rows_step("layer-1", ["ad"], [{"key": i + 1, "attrs": {"ad": ad}, "wkt": line_wkt(points, how)}
+                                          for i, (ad, points) in enumerate(kept)], geometry=True),
+        ]))
+    # Without Z the line missing one is written as the others, without.
+    out.append(case("Z: z: false ile eksik kotlu çizgi de Z'siz yazılır", [
+        export({"layer": "eksik", "format": "gpkg", "path": tmp("eksik-yok.gpkg"), "z": False, "addToMap": True},
+               exported("gpkg", [tmp("eksik-yok.gpkg")], "eksik", 3, ["ad"], "LINESTRING", 5256, "layer-1")),
+        rows_step("layer-1", ["ad"], [{"key": i + 1, "attrs": {"ad": ad}, "wkt": line_wkt(points, None)}
+                                      for i, (_, ad, points) in enumerate(KOT_LINES)], geometry=True),
+    ]))
+    # A data layer whose column takes Z as each row has it: each row its own in a GeoPackage; asked of a Shapefile.
+    out.append(case("Z: veri katmanının Z'si isteğe bağlı satırları GeoPackage'a her biri kendi Z'siyle", [
+        export({"layer": "serbest", "format": "gpkg", "path": tmp("serbest.gpkg"), "addToMap": True},
+               exported("gpkg", [tmp("serbest.gpkg")], "serbest", 2, ["ad"], "POLYGON", 5256, "layer-1")),
+        rows_step("layer-1", ["ad"], [{"key": fid, "attrs": {"ad": ad}, "wkt": ring_wkt(ring, zs)}
+                                      for fid, ad, ring, zs in SERBEST], geometry=True),
+    ]))
+    out.append(case("Z: veri katmanının Z'si isteğe bağlı satırları Shapefile için sorulur (mixed_elevations)", [
+        export({"layer": "serbest", "format": "shapefile", "path": tmp("serbest.shp")},
+               needs_input("mixed_elevations",
+                           mixed("“serbest” tablosunun satırları Z'li de Z'siz de olabilir", "Shapefile"), "z")),
+    ]))
     return out
 
 
@@ -543,10 +738,11 @@ def document():
         "version": 1,
         "command": "cad.layers.export",
         "commandVersion": 1,
-        "title": "Katmanı dışa aktar: GeoPackage, GeoJSON, CSV, Shapefile, KML; seçim, kutu, süzgeç, alanlar, geometri (ADR 9106)",
+        "title": "Katmanı dışa aktar: GeoPackage, GeoJSON, CSV, Shapefile, KML; seçim, kutu, süzgeç, alanlar, geometri, Z (ADR 9106, ADR 9407)",
         "note": "ADR 9106. Beklentiler sözleşmenin kurallarıyla burada hesaplanır; GeoPackage'a yazılan tablo haritaya "
                 "eklenip cad.layers.rows ile, CSV ve GeoJSON dosyası metin olarak geri okunur. Veri katmanı satirlar.gpkg'ı "
-                "okur (scripts/fixtures/layer_rows_command_cases.py yazar).",
+                "okur (scripts/fixtures/layer_rows_command_cases.py yazar); Z'si isteğe bağlı tablo oturum-kot.gpkg'dadır "
+                "(scripts/fixtures/layer_session_command_cases.py yazar). Z: ADR 9407 karar 28.",
         "setup": SETUP,
         "cases": cases(),
     }

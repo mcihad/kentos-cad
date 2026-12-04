@@ -67,6 +67,9 @@ codes! {
     TARGET_EXISTS = "target_exists", Failed, false, "Yazılacak dosya ya da tablo var; üstüne yazmak, katmanı değiştirmek ya da eklemek seçilmedi.";
     /// Objects an export could not write as asked, counted.
     EXPORT_SKIPPED = "export_skipped", Warning, false, "Bazı nesneler istenen geometriyle ya da alanlarla yazılamadı; sayıları ve ilkinin nedeni söylenir.";
+    /// An export without `z` whose rows would be some with Zs and some without, to a target that holds one kind (a
+    /// Shapefile, a PostGIS table; docs/adr/9407 decision 28): asked, nothing written. `z` says which.
+    MIXED_ELEVATIONS = "mixed_elevations", NeedsInput, false, "Yazılacak nesnelerin bazısı Z'li, bazısı Z'siz; Shapefile ve PostGIS tablosu ya hep Z'li ya hep Z'siz satır tutar. Z boyutunu seçin (z): yazılsın (Z'siz nesneler 0 alır) ya da yazılmasın.";
     /// A field an append left out: the table does not have it.
     FIELD_LEFT_OUT = "field_left_out", Warning, false, "Eklenen tabloda bu alan yok; değerleri yazılmadı.";
     /// `take` or `delete` of `cad.layers.session` naming more than one layer (docs/adr/9103 §3).

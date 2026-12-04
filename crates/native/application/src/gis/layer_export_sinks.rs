@@ -418,6 +418,8 @@ struct Csv {
     part: PathBuf,
     separator: char,
     xy: bool,
+    /// Points written with their Z as a third column (`xy` and Z written, docs/adr/9407 decision 28).
+    z: bool,
     geometry: bool,
     encoding: ExportEncoding,
     fields: Vec<String>,
@@ -437,6 +439,7 @@ impl Csv {
             part,
             separator: o.separator.and_then(|s| s.chars().next()).unwrap_or(','),
             xy: o.xy == Some(true),
+            z: plan.schema.geometry.as_ref().is_some_and(|g| g.z.allowed()),
             geometry: plan.schema.geometry.is_some(),
             encoding: plan.input.encoding.unwrap_or_default(),
             fields: plan.schema.fields.iter().map(|f| f.name.clone()).collect(),
@@ -445,6 +448,9 @@ impl Csv {
         if csv.geometry {
             if csv.xy {
                 head.extend(["x".to_owned(), "y".to_owned()]);
+                if csv.z {
+                    head.push("z".to_owned());
+                }
             } else {
                 head.push("wkt".to_owned());
             }
@@ -521,8 +527,16 @@ impl Sink for Csv {
                 match (&r.geometry, self.xy) {
                     (Some(kentos_data::Geometry::Point(Some(p))), true) => {
                         cells.extend([format!("{}", p.x), format!("{}", p.y)]);
+                        if self.z {
+                            cells.push(p.z.map(|z| format!("{z}")).unwrap_or_default());
+                        }
                     }
-                    (_, true) => cells.extend([String::new(), String::new()]),
+                    (_, true) => {
+                        cells.extend([String::new(), String::new()]);
+                        if self.z {
+                            cells.push(String::new());
+                        }
+                    }
                     (Some(g), false) => cells.push(kentos_data::wkt::write_wkt(g)),
                     (None, false) => cells.push(String::new()),
                 }

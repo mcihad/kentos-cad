@@ -122,7 +122,8 @@ pub struct ExportOptions {
     /// CSV: the separator, one character; none: `,`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub separator: Option<String>,
-    /// CSV: the geometry as `x` and `y` columns (points only) instead of a `wkt` column.
+    /// CSV: the geometry as `x` and `y` columns (points only) instead of a `wkt` column; a `z` column too when Z is
+    /// written (a point without one: empty).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub xy: Option<bool>,
     /// GeoJSON: the coordinates in the system written (`srid`, or the layer's) with the old `crs` member, not moved
@@ -146,10 +147,13 @@ pub struct ExportOptions {
 /// `path`, PostGIS without `address`), `invalid_option` (a choice the format does not have: the message says which),
 /// `invalid_name` (a table or field name that is empty or longer than the format takes), `layer_not_found`,
 /// `not_a_layer` (a group), `service_layer`, `field_not_found` (in `fields`), `invalid_expression` (`filter`),
-/// `unknown_srid` (a system this project cannot write), `target_exists` (the file or table is there and `existing` is `refuse`), `source_unreachable` (the
-/// layer's source or the target could not be read or written; the message says why), `nothing_to_export` (no object or
-/// row was kept). Warnings: `export_skipped` (objects that could not be written as the geometry asked, counted),
-/// `field_left_out` (`append` to a table without the field).
+/// `unknown_srid` (a system this project cannot write), `mixed_elevations` (status `needs_input`: no `z`, some objects
+/// with Zs and some without, or a data layer's column whose Z each row has or not, written to a Shapefile or a PostGIS
+/// table, which holds one kind; `z` says which), `target_exists` (the file or table is there and `existing` is
+/// `refuse`), `source_unreachable` (the layer's source or the target could not be read or written; the message says
+/// why), `nothing_to_export` (no object or row was kept). Warnings: `export_skipped` (objects that could not be written
+/// as the geometry asked, or with missing Zs into a table with Z, counted), `field_left_out` (`append` to a table without
+/// the field).
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -199,7 +203,10 @@ pub struct LayersExport {
     /// Every geometry written as a multi-part one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub multi: Option<bool>,
-    /// With Z (an object without its elevation 0); none: as the layer has it.
+    /// Z (docs/adr/9407 decision 28): `true` written (an object without Zs 0, one with missing Zs left out), `false`
+    /// not written; none: as the layer has it, a data layer's column's, a drawing layer's objects' (none with Zs:
+    /// without; every one: with; some: each object its own, which a Shapefile or a PostGIS table cannot hold:
+    /// `mixed_elevations`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub z: Option<bool>,
     /// With M; none: as the layer has it.
@@ -234,7 +241,8 @@ pub struct LayersExported {
     pub written: u64,
     /// The fields as written, in order.
     pub fields: Vec<String>,
-    /// The geometry written: its type name (`MULTIPOLYGON`, `POINT Z` …); none: no geometry.
+    /// The geometry written: its type name (`MULTIPOLYGON`, `POINT Z` …), Z named when every row has it (rows each with
+    /// their own Z name none); none: no geometry.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub geometry: Option<String>,
     /// The system written, an EPSG code; none: none written (a CSV, a local project).

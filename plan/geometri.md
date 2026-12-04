@@ -1363,6 +1363,17 @@ Aşama A'nın GM-01 ve GM-02'sinden sonra başlar (`Vec3`, `hypot3`).
     uydurmaz, atmaz: sütuna uymayan nesneyi onaran Kot ver biçimiyle reddeder, nesne bekler. Önce Z isteyen sütuna 0
     yazılıyor, Z almayana ve isteğe bağlı sütuna giden Z'ler düşüyordu. Ortak durumlar 38'den 44'e; PostGIS'te
     sürücünün ve uygulamanın sınaması gerçek veritabanında. M önceki gibi (ADR 0224'ün alanında ayrı açık).
+  - [x] **Dışa aktarım ve kaynağa taşıma** (4 Aralık 2026; ADR 9407 karar 28, düzeltme). `z` verilmezse Z
+    katmanınkidir: çizim katmanında nesnelerinki (bazısı Z'liyse her satır kendi Z'siyle). Shapefile ve PostGIS
+    tablosu karışık katman için sorar (`mixed_elevations`); taşıma onu ve eksik kotlu nesneyi reddeder
+    (`unwritable_objects`, Kot ver'le onarılır). `z: true` eksik kotlu nesneye Z uydurmaz; CSV'nin X ve Y sütunlarına
+    `z` eklenir. Önce bütün Z'ler düşüyordu. Ortak durumlar 72'den 92'ye, 14'ü düzeltmeden önce kırmızı. Masaüstünde
+    Z boyutu üç seçenekli.
+  - [ ] **Yazı tablosu** Z'yi taşımaz: taşınan yazıların tablosu ve veri katmanının yazıları (ADR 9114) Z'siz.
+  - [ ] **Var olan tabloya ekleme** (`existing: append`, ADR 9339) satırların Z'sini tablonun sütununa göre değil,
+    katmanınkine göre yazar (`layer_export_sinks.rs`: ekleme dışa aktarımın kendi şemasıyla yazar). Z almayan sütuna
+    Z'li, Z isteyene Z'siz satır gidebilir. Sütunun Z'si esas alınmalı, uymayan nesne sorulmalı ya da reddedilmeli;
+    PostGIS'te ve GeoPackage'ta ne olduğu sınanacak.
   - [x] **Çizime çevirme** Z'yi taşır: alınan satırın Z'leri nesnenin noktalarındadır, kaydedince geri yazılır
     (ortak durumlar, PostGIS kabulü). Sözleşmenin Rust türü yolun Z'sini `zs` sütununda tutar; GM-26 tel biçimini
     `Coord` yaptı, türü değil. Çekirdeğe `Coords` olarak geçer, kayıp yoktur.

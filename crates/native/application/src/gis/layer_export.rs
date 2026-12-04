@@ -17,7 +17,8 @@ use kentos_commands::{
     LayerFieldKind, LayerFilter, LayersExport, LayersExported,
 };
 use kentos_data::{
-    Cancel, Condition, Feature, Field, FieldKind, GeometryField, NewFeature, Request, Schema,
+    Cancel, Condition, Feature, Field, FieldKind, GeometryField, NewFeature, Presence, Request,
+    Schema,
 };
 use kentos_domain::Document;
 
@@ -72,6 +73,9 @@ pub(crate) struct Plan<'d> {
     /// A drawing layer's texts left to a table of their own (`cad.layers.migrate`, docs/adr/9114 §2): neither written
     /// nor counted as left out.
     pub texts_apart: bool,
+    /// The layer is moved into the table (`cad.layers.migrate`, which has no `z`): what the export would ask
+    /// (`mixed_elevations`) is refused, with how to put the objects right.
+    pub moving: bool,
 }
 
 /// The table name a layer's name makes: its letters and digits, others `_`, Turkish letters kept as their bare ones.
@@ -435,7 +439,8 @@ pub(crate) fn planned<'d>(doc: &'d Document, input: &'d LayersExport) -> Result<
                 .and_then(|o| o.geometry_column.clone())
                 .unwrap_or_else(|| "geom".to_owned()),
             type_name: type_name.to_owned(),
-            z: kentos_data::Presence::of(input.z.unwrap_or_else(|| has.is_some_and(|g| g.z))),
+            // Without `z` the layer's own, made exact by the run (`written_z`): its column's, its objects'.
+            z: Presence::of(input.z.unwrap_or_else(|| has.is_some_and(|g| g.z))),
             m: input.m.unwrap_or_else(|| has.is_some_and(|g| g.m)),
             srid: srid.and_then(|s| i32::try_from(s).ok()),
         }
@@ -459,6 +464,7 @@ pub(crate) fn planned<'d>(doc: &'d Document, input: &'d LayersExport) -> Result<
         filter,
         all_objects: false,
         texts_apart: false,
+        moving: false,
     })
 }
 
@@ -552,7 +558,9 @@ fn feed(
             }
             Err(why) => {
                 run.skipped += 1;
-                run.first_skip.get_or_insert(why);
+                // Said inside a sentence of its own (`export_skipped`, the move's refusal): without its full stop.
+                run.first_skip
+                    .get_or_insert_with(|| why.trim_end_matches('.').to_owned());
             }
         }
     }
@@ -752,15 +760,99 @@ fn data_rows(
     Ok(())
 }
 
+/// The Z of what is written (docs/adr/9407 decision 28), put in the plan's geometry: `z` as asked; without it the
+/// layer's own: a data layer's column's, a drawing layer's objects' (none with Zs: without; every one: with; some: each
+/// its own). Each its own is asked of a target that holds rows of one kind (a Shapefile, a PostGIS table) and refused
+/// to a move, whose objects are put right in the drawing.
+fn written_z(plan: &mut Plan<'_>, objects: Option<&[Entity]>) -> Result<(), Stop> {
+    if plan.schema.geometry.is_none() {
+        return Ok(());
+    }
+    let (z, what) = match (plan.input.z, objects, &plan.node.data) {
+        (Some(z), ..) => (Presence::of(z), String::new()),
+        (None, Some(list), _) => {
+            let (mut with, mut without) = (0u64, 0u64);
+            for e in list {
+                if let Ok(Some((g, _))) = geometry_of(e) {
+                    if g.dims_of_all()[0].0 {
+                        with += 1;
+                    } else {
+                        without += 1;
+                    }
+                }
+            }
+            let z = match (with > 0, without > 0) {
+                (true, true) => Presence::Optional,
+                (true, false) => Presence::Mandatory,
+                (false, _) => Presence::Prohibited,
+            };
+            (
+                z,
+                format!("Katmanın {with} nesnesi Z'li, {without} nesnesi Z'siz"),
+            )
+        }
+        (None, None, Some(data)) => {
+            let source = kentos_data::registry()
+                .source(&data.address)
+                .map_err(unreachable)?;
+            let schema = source.schema(&data.table).map_err(unreachable)?;
+            (
+                schema.geometry.map_or(Presence::Prohibited, |g| g.z),
+                format!(
+                    "“{}” tablosunun satırları Z'li de Z'siz de olabilir",
+                    data.table
+                ),
+            )
+        }
+        (None, None, None) => return Ok(()),
+    };
+    let one_kind = match plan.input.format {
+        ExportFormat::Shapefile => Some("Shapefile"),
+        ExportFormat::Postgis => Some("PostGIS tablosu"),
+        _ => None,
+    };
+    if let (Presence::Optional, Some(target)) = (z, one_kind) {
+        return Err(if plan.moving {
+            fail(
+                codes::UNWRITABLE_OBJECTS,
+                format!(
+                    "{what}; {target} ya hep Z'li ya hep Z'siz satır tutar, hiçbir şey yazılmadı. Z'siz nesnelere kot verin (Kot ver › Sabit) ya da öbürlerinin kotunu kaldırın (Kot ver › Kotu kaldır); bir GeoPackage'a her nesne kendi Z'siyle taşınır."
+                ),
+                "layer",
+            )
+        } else {
+            fail(
+                codes::MIXED_ELEVATIONS,
+                format!(
+                    "{what}; {target} ya hep Z'li ya hep Z'siz satır tutar. Z boyutunu seçin (z): yazılsın (Z'siz nesneler 0 alır) ya da yazılmasın."
+                ),
+                "z",
+            )
+        });
+    }
+    if let Some(g) = plan.schema.geometry.as_mut() {
+        g.z = z;
+    }
+    Ok(())
+}
+
 /// Reads what the export keeps and writes it (`write`: false, a plan: nothing is written), saying how far it is after
 /// each part. A stop or a failure takes back what it wrote: the transaction is rolled back, a file it made removed.
+/// The plan's Z is made the one written first (`written_z`).
 pub(crate) fn run(
     doc: &Document,
-    plan: &Plan<'_>,
+    plan: &mut Plan<'_>,
     write: bool,
     stopped: &dyn Fn() -> bool,
     progress: &dyn Fn(ExportProgress),
 ) -> Result<(Run, Vec<String>), Stop> {
+    // A drawing layer's objects, read once: what its Z is made of and what is written.
+    let objects = match plan.node.data {
+        None => Some(drawing_objects(doc, plan)?),
+        Some(_) => None,
+    };
+    written_z(plan, objects.as_deref())?;
+    let plan = &*plan;
     let system = TableSystem::of(plan.settings, plan.srid).map_err(unreachable)?;
     let curves = false;
     let rows = Rows::new(&plan.schema, curves, system.as_ref());
@@ -782,25 +874,24 @@ pub(crate) fn run(
             Ok(())
         })
     } else {
-        drawing_objects(doc, plan).and_then(|objects| {
-            let total = objects.len() as u64;
-            let mut read = 0u64;
-            for part in objects.chunks(CHUNK) {
-                if stopped() {
-                    return Err(Stop::failed(error(
-                        codes::CANCELLED,
-                        "İş durduruldu; hiçbir şey yazılmadı.".into(),
-                        None,
-                    )));
-                }
-                feed(plan, &rows, part, sink.as_mut(), &mut run)?;
-                read += part.len() as u64;
-                progress(ExportProgress {
-                    read,
-                    total: Some(total),
-                    written: run.written,
-                });
+        let objects = objects.unwrap_or_default();
+        let total = objects.len() as u64;
+        let mut read = 0u64;
+        objects.chunks(CHUNK).try_for_each(|part| {
+            if stopped() {
+                return Err(Stop::failed(error(
+                    codes::CANCELLED,
+                    "İş durduruldu; hiçbir şey yazılmadı.".into(),
+                    None,
+                )));
             }
+            feed(plan, &rows, part, sink.as_mut(), &mut run)?;
+            read += part.len() as u64;
+            progress(ExportProgress {
+                read,
+                total: Some(total),
+                written: run.written,
+            });
             Ok(())
         })
     };
@@ -836,7 +927,8 @@ fn exported(
     revision: String,
 ) -> LayersExported {
     let geometry = plan.schema.geometry.as_ref().map(|g| {
-        let dims = match (g.z.allowed(), g.m) {
+        // A type has Z when every row has it: rows each with their own Z (an optional Z) name none.
+        let dims = match (g.z == Presence::Mandatory, g.m) {
             (true, true) => " ZM",
             (true, false) => " Z",
             (false, true) => " M",
@@ -917,8 +1009,8 @@ pub fn written(
     ),
     String,
 > {
-    let plan = planned(doc, input).map_err(message)?;
-    let (run, files) = run(doc, &plan, true, stopped, progress).map_err(message)?;
+    let mut plan = planned(doc, input).map_err(message)?;
+    let (run, files) = run(doc, &mut plan, true, stopped, progress).map_err(message)?;
     let add = (input.add_to_map == Some(true))
         .then(|| crate::layer_export_sinks::data_layer_of(&plan))
         .flatten()
@@ -948,11 +1040,11 @@ pub fn validate(cx: &ExecutionContext<'_>, input: &LayersExport) -> CommandResul
 
 /// What execute would write: every row made, nothing written.
 pub fn plan(cx: &ExecutionContext<'_>, input: &LayersExport) -> CommandResult<LayersExported> {
-    let plan = match planned(cx.doc, input) {
+    let mut plan = match planned(cx.doc, input) {
         Ok(p) => p,
         Err(stop) => return stop.into(),
     };
-    match run(cx.doc, &plan, false, &|| false, &|_| {}) {
+    match run(cx.doc, &mut plan, false, &|| false, &|_| {}) {
         Ok((run, files)) => CommandResult::Completed {
             output: exported(&plan, &run, files, None, cx.doc.revision().to_string()),
             warnings: warnings_of(&run),
@@ -981,13 +1073,13 @@ fn write_execute(
     input: LayersExport,
 ) -> CommandResult<LayersExported> {
     let (run, files, add) = {
-        let plan = match planned(cx.doc, &input) {
+        let mut plan = match planned(cx.doc, &input) {
             Ok(p) => p,
             Err(stop) => return stop.into(),
         };
         // The protocol's plan runs this on a reading copy: nothing written then (docs/adr/0532 §4).
         let write = !cx.dry();
-        let (run, files) = match run(cx.doc, &plan, write, &|| false, &|_| {}) {
+        let (run, files) = match run(cx.doc, &mut plan, write, &|| false, &|_| {}) {
             Ok(r) => r,
             Err(stop) => return stop.into(),
         };

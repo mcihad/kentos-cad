@@ -58,11 +58,15 @@ kurulu programın ekranları `.run/gui-evidence/veri/qgis/08`, `11`, `12`):
 - **Alanlar:** `fields` sırayla seçilenlerdir. `to` yazılan ad; `labels` listeli değerin kodu yerine görünen adı.
 - **Geometri:**
   - `geometry` (`auto` katmanınki, `point`, `line`, `area`, `none` geometrisiz tablo);
-  - `multi`, `z` (kotsuz nesne 0), `m`;
+  - `multi`, `z`, `m`;
+  - `z` verilmezse Z katmanınkidir: veri katmanında sütununki, çizim katmanında nesnelerinki (bazısı Z'liyse her satır
+    kendi Z'siyle). Shapefile ve PostGIS tablosu ya hep Z'li ya hep Z'siz satır tutar; karışık katman bunlara `z`
+    verilmeden yazılmaz (`mixed_elevations`). `z: true` Z'siz nesneye 0 verir, eksik kotlu nesneyi yazmaz
+    (`export_skipped`); `z: false` Z yazmaz (ADR 9407 karar 28);
   - `srid`: yazılan sistem; verilmezse veri katmanının sistemi, çizim katmanında projeninki.
 - **Biçime özel (`options`):**
   - GeoPackage ve PostGIS: tablonun açıklaması, anahtar ve geometri sütununun adı, mekânsal dizin;
-  - CSV: ayırıcı, noktada X ve Y sütunları (WKT yerine);
+  - CSV: ayırıcı, noktada X ve Y sütunları (WKT yerine; Z yazılınca `z` sütunu da);
   - GeoJSON: proje koordinatları (eski `crs` üyesiyle).
 
   `encoding`: Shapefile ve CSV için UTF-8 ya da Windows-1254.
@@ -77,7 +81,8 @@ kurulu programın ekranları `.run/gui-evidence/veri/qgis/08`, `11`, `12`):
   eklenen katman.
 - **Uyarı ve retler:**
   - uyarılar: `export_skipped` (yazılamayan nesneler sayılır, ilkinin nedeniyle), `field_left_out`;
-  - retler: `no_target`, `invalid_option`, `target_exists`, `nothing_to_export`, `cancelled`.
+  - retler: `no_target`, `invalid_option`, `target_exists`, `nothing_to_export`, `cancelled`; girdi ister:
+    `mixed_elevations`.
 
   `plan` her satırı yapar, hiçbir şey yazmaz.
 
@@ -178,4 +183,3 @@ kurulu programın ekranları `.run/gui-evidence/veri/qgis/08`, `11`, `12`):
 - PostGIS hedefi kayıtlı bir bağlantı ister (PostGIS'e bağlan). ~~Kapsam yalnız görünümdür.~~ Kapandı (ADR 9112 §2):
   kutu yazılır, görünümden ya da katmandan alınır, haritada çizilir. ~~Sistem EPSG koduyla verilir.~~ Kapandı (ADR 9112
   §3): aranabilir liste. ~~KML'ye sembol yazma yok.~~ Kapandı (ADR 9112 §4): katmanın stili, rengi ya da sembolsüz.
-- Web (ADR 0228).

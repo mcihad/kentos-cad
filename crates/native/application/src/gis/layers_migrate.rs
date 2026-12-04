@@ -166,6 +166,7 @@ fn plan_of<'d>(
     let mut plan = crate::layer_export::planned(doc, export).map_err(as_migration)?;
     plan.all_objects = true;
     plan.texts_apart = true;
+    plan.moving = true;
     Ok(plan)
 }
 
@@ -188,7 +189,7 @@ fn counted<'d>(
 ) -> Result<Counted<'d>, Stop> {
     checked(doc, input)?;
     let id = input.layer.trim();
-    let plan = plan_of(doc, export)?;
+    let mut plan = plan_of(doc, export)?;
     let table = crate::layer_export_sinks::table_of(&plan).unwrap_or_default();
     let list = texts::of(doc, id);
     let only_texts = !list.is_empty() && !texts::others(doc, id);
@@ -223,19 +224,21 @@ fn counted<'d>(
             texts_table,
         });
     }
-    let (run, _) = crate::layer_export::run(doc, &plan, false, &|| false, &|_| {})?;
+    let (run, _) = crate::layer_export::run(doc, &mut plan, false, &|| false, &|_| {})?;
     if run.skipped > 0 {
-        let first = first_left(doc, id)
-            .or_else(|| run.first_skip.clone())
-            .unwrap_or_default();
-        return Err(fail(
-            codes::UNWRITABLE_OBJECTS,
-            format!(
-                "Katmanın {} nesnesi bir tabloya yazılamaz ({first}); katman taşınırsa kaybolurdu, hiçbir şey yazılmadı. Onları başka bir katmana alıp yeniden deneyin.",
-                run.skipped
+        let n = run.skipped;
+        // What no table holds is named by its kind. Any other object the export left out (missing Zs, a geometry the
+        // table's type cannot take) by the export's reason, a sentence of its own that says how to put it right.
+        let message = match first_left(doc, id) {
+            Some(first) => format!(
+                "Katmanın {n} nesnesi bir tabloya yazılamaz ({first}); katman taşınırsa kaybolurdu, hiçbir şey yazılmadı. Onları başka bir katmana alıp yeniden deneyin."
             ),
-            "layer",
-        ));
+            None => format!(
+                "Katmanın {n} nesnesi bir tabloya yazılamaz; katman taşınırsa kaybolurdu, hiçbir şey yazılmadı. İlkinin nedeni: {}. Onları onarın ya da başka bir katmana alıp yeniden deneyin.",
+                run.first_skip.as_deref().unwrap_or_default()
+            ),
+        };
+        return Err(fail(codes::UNWRITABLE_OBJECTS, message, "layer"));
     }
     Ok(Counted {
         table,
@@ -407,15 +410,20 @@ fn write_execute(
             None => None,
             Some(_) => {
                 // The table written (none on the protocol's reading copy: docs/adr/0532 §4) and the data layer it makes.
-                let plan = match plan_of(cx.doc, &export) {
+                let mut plan = match plan_of(cx.doc, &export) {
                     Ok(p) => p,
                     Err(stop) => return stop.into(),
                 };
-                let (run, _) =
-                    match crate::layer_export::run(cx.doc, &plan, !cx.dry(), &|| false, &|_| {}) {
-                        Ok(r) => r,
-                        Err(stop) => return stop.into(),
-                    };
+                let (run, _) = match crate::layer_export::run(
+                    cx.doc,
+                    &mut plan,
+                    !cx.dry(),
+                    &|| false,
+                    &|_| {},
+                ) {
+                    Ok(r) => r,
+                    Err(stop) => return stop.into(),
+                };
                 let Some((data, fields, _)) = crate::layer_export_sinks::data_layer_of(&plan)
                 else {
                     return fail(

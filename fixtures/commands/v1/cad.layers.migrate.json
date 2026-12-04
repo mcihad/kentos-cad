@@ -3,7 +3,7 @@
  "version": 1,
  "command": "cad.layers.migrate",
  "commandVersion": 1,
- "title": "Katmanı kaynağa taşı: nokta, çizgi, alan katmanı bir GeoPackage tablosuna; süzgeçli katman; yazılar kendi tablolarına; retler (ADR 9107 §8, ADR 9114 §2)",
+ "title": "Katmanı kaynağa taşı: nokta, çizgi, alan katmanı bir GeoPackage tablosuna; süzgeçli katman; yazılar kendi tablolarına; Z'ler; retler (ADR 9107 §8, ADR 9114 §2, ADR 9407)",
  "note": "ADR 9107 §8, ADR 9321. Beklentiler sözleşmenin kurallarıyla burada hesaplanır; taşınan katmanın tablosu cad.layers.rows ile okunur; katmanın kimliğiyle yerinde kaldığı ikinci bir taşımanın reddiyle, onu anan ağın değişmemesiyle ve geri almayla görülür.",
  "setup": {
   "format": "kentos.document",
@@ -289,6 +289,69 @@
     },
     "children": [],
     "geometry": "point"
+   },
+   {
+    "id": "kotlu_direkler",
+    "name": "Kotlu direkler",
+    "type": "layer",
+    "visible": true,
+    "locked": false,
+    "expanded": true,
+    "style": {
+     "color": "ink",
+     "lineType": "continuous",
+     "lineWeight": 0.25
+    },
+    "children": [],
+    "geometry": "point",
+    "fields": [
+     {
+      "name": "no",
+      "kind": "integer"
+     }
+    ]
+   },
+   {
+    "id": "karma_direkler",
+    "name": "Karma direkler",
+    "type": "layer",
+    "visible": true,
+    "locked": false,
+    "expanded": true,
+    "style": {
+     "color": "ink",
+     "lineType": "continuous",
+     "lineWeight": 0.25
+    },
+    "children": [],
+    "geometry": "point",
+    "fields": [
+     {
+      "name": "no",
+      "kind": "integer"
+     }
+    ]
+   },
+   {
+    "id": "eksik_hatlar",
+    "name": "Eksik hatlar",
+    "type": "layer",
+    "visible": true,
+    "locked": false,
+    "expanded": true,
+    "style": {
+     "color": "ink",
+     "lineType": "continuous",
+     "lineWeight": 0.25
+    },
+    "children": [],
+    "geometry": "line",
+    "fields": [
+     {
+      "name": "no",
+      "kind": "integer"
+     }
+    ]
    },
    {
     "id": "bagli",
@@ -812,6 +875,100 @@
     "height": 2,
     "rotation": 0,
     "mask": true
+   },
+   {
+    "kind": "point",
+    "id": 29,
+    "layerId": "kotlu_direkler",
+    "attrs": {
+     "no": "1"
+    },
+    "p": {
+     "x": 600000.0,
+     "y": 4410000.0,
+     "z": 1043.25
+    }
+   },
+   {
+    "kind": "point",
+    "id": 30,
+    "layerId": "kotlu_direkler",
+    "attrs": {
+     "no": "2"
+    },
+    "p": {
+     "x": 600010.0,
+     "y": 4410005.0,
+     "z": 1043.5
+    }
+   },
+   {
+    "kind": "point",
+    "id": 31,
+    "layerId": "karma_direkler",
+    "attrs": {
+     "no": "1"
+    },
+    "p": {
+     "x": 600000.0,
+     "y": 4410000.0,
+     "z": 1044.0
+    }
+   },
+   {
+    "kind": "point",
+    "id": 32,
+    "layerId": "karma_direkler",
+    "attrs": {
+     "no": "2"
+    },
+    "p": {
+     "x": 600010.0,
+     "y": 4410005.0
+    }
+   },
+   {
+    "kind": "polyline",
+    "id": 33,
+    "layerId": "eksik_hatlar",
+    "attrs": {
+     "no": "1"
+    },
+    "pts": [
+     {
+      "x": 600000.0,
+      "y": 4410000.0,
+      "z": 1043.0
+     },
+     {
+      "x": 600010.0,
+      "y": 4410000.0,
+      "z": null
+     },
+     {
+      "x": 600020.0,
+      "y": 4410000.0,
+      "z": 1045.0
+     }
+    ]
+   },
+   {
+    "kind": "polyline",
+    "id": 34,
+    "layerId": "eksik_hatlar",
+    "attrs": {
+     "no": "2"
+    },
+    "pts": [
+     {
+      "x": 600000.0,
+      "y": 4410010.0
+     },
+     {
+      "x": 600020.0,
+      "y": 4410010.0
+     }
+    ]
    }
   ],
   "styles": {
@@ -965,7 +1122,13 @@
        25,
        26,
        27,
-       28
+       28,
+       29,
+       30,
+       31,
+       32,
+       33,
+       34
       ],
       "revision": "changed"
      }
@@ -1193,7 +1356,13 @@
        25,
        26,
        27,
-       28
+       28,
+       29,
+       30,
+       31,
+       32,
+       33,
+       34
       ],
       "settings": {
        "sources": [
@@ -2415,6 +2584,153 @@
       "error": {
        "code": "unwritable_objects",
        "message": "Katmanın 1 nesnesi bir tabloya yazılamaz (ölçü bir geometri sütununa yazılmaz); katman taşınırsa kaybolurdu, hiçbir şey yazılmadı. Onları başka bir katmana alıp yeniden deneyin.",
+       "path": "layer"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Z: kotlu noktalar Z'leriyle taşınır",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "kotlu_direkler",
+      "target": "gpkg",
+      "path": "$tmp:tasi/kotlu.gpkg"
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "layer": "kotlu_direkler",
+       "table": "kotlu_direkler",
+       "address": "$tmp:tasi/kotlu.gpkg",
+       "written": 2,
+       "geometry": "POINT",
+       "revision": "$current"
+      },
+      "warnings": []
+     }
+    },
+    {
+     "op": "execute",
+     "command": "cad.layers.rows",
+     "input": {
+      "layer": "kotlu_direkler",
+      "count": true,
+      "limit": 1000,
+      "geometry": true
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "fields": [
+        "no"
+       ],
+       "rows": [
+        {
+         "key": 1,
+         "attrs": {
+          "no": "1"
+         },
+         "wkt": "POINT Z (600000 4410000 1043.25)"
+        },
+        {
+         "key": 2,
+         "attrs": {
+          "no": "2"
+         },
+         "wkt": "POINT Z (600010 4410005 1043.5)"
+        }
+       ],
+       "offset": 0,
+       "total": 2,
+       "checked": "source"
+      },
+      "warnings": []
+     }
+    }
+   ]
+  },
+  {
+   "name": "Z: Z'li ve Z'siz noktalar GeoPackage'a her biri kendi Z'siyle taşınır",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "karma_direkler",
+      "target": "gpkg",
+      "path": "$tmp:tasi/karma.gpkg"
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "layer": "karma_direkler",
+       "table": "karma_direkler",
+       "address": "$tmp:tasi/karma.gpkg",
+       "written": 2,
+       "geometry": "POINT",
+       "revision": "$current"
+      },
+      "warnings": []
+     }
+    },
+    {
+     "op": "execute",
+     "command": "cad.layers.rows",
+     "input": {
+      "layer": "karma_direkler",
+      "count": true,
+      "limit": 1000,
+      "geometry": true
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "fields": [
+        "no"
+       ],
+       "rows": [
+        {
+         "key": 1,
+         "attrs": {
+          "no": "1"
+         },
+         "wkt": "POINT Z (600000 4410000 1044)"
+        },
+        {
+         "key": 2,
+         "attrs": {
+          "no": "2"
+         },
+         "wkt": "POINT (600010 4410005)"
+        }
+       ],
+       "offset": 0,
+       "total": 2,
+       "checked": "source"
+      },
+      "warnings": []
+     }
+    }
+   ]
+  },
+  {
+   "name": "Ret: eksik kotlu çizgiye kot uydurulmaz, taşınırsa kaybolurdu",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "eksik_hatlar",
+      "target": "gpkg",
+      "path": "$tmp:tasi/eksik.gpkg"
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "unwritable_objects",
+       "message": "Katmanın 1 nesnesi bir tabloya yazılamaz; katman taşınırsa kaybolurdu, hiçbir şey yazılmadı. İlkinin nedeni: bazı köşelerin kotu var, bazılarının yok (eksik kot); tabloya ya her köşe kotuyla ya hiçbiri kotsuz yazılır: eksik kotları doldurun (Kot ver › Yol boyunca doldur). Onları onarın ya da başka bir katmana alıp yeniden deneyin.",
        "path": "layer"
       }
      }

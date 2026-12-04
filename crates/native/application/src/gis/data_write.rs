@@ -24,7 +24,7 @@ use kentos_commands::{
 };
 use kentos_data::{
     Cancel, Capabilities, Change, Condition, Coord, Curve, DataError, Family, Feature, Geometry,
-    GeometryField, NewFeature, Request, Schema, Value,
+    GeometryField, NewFeature, Presence, Request, Schema, Value,
 };
 use kentos_domain::{DataChanges, DataWritten, Document, Uuid};
 
@@ -757,8 +757,9 @@ pub(crate) struct Rows<'a> {
     system: Option<&'a TableSystem>,
     /// A layer of texts' mapping: its texts written as rows (docs/adr/9114 §4).
     text: Option<&'a DataText>,
-    /// Z as an export asked for it (docs/adr/9106): a missing one 0, an extra one dropped. Else as the object has it,
-    /// refused where the column cannot hold it (a save, docs/adr/9407 decision 28).
+    /// Z as an export asked for it (docs/adr/9106, docs/adr/9407 decision 28): an object without Zs 0 in a column with
+    /// Z, Zs dropped in one without, each object's own in one whose Z is optional; an object with missing Zs left out of
+    /// a column with Z. Else as the object has it, refused where the column cannot hold it (a save).
     fill_z: bool,
 }
 
@@ -850,9 +851,11 @@ impl Rows<'_> {
             Ok(None) => return Ok(None),
             Err(word) => return Err(format!("{word} bir tablo satırı olamaz")),
         };
-        if !self.fill_z
-            && let Some(why) = crate::geopackage::z_problem(&g, column.z.flag())
-        {
+        // A save refuses what the column cannot hold; an export writes Z as asked, but an object with missing Zs is not
+        // given made-up ones.
+        let [(any_z, all_z), _] = g.dims_of_all();
+        let refused = !self.fill_z || (any_z && !all_z && column.z.allowed());
+        if refused && let Some(why) = crate::geopackage::z_problem(&g, column.z.flag()) {
             return Err(format!("{why}."));
         }
         let g = as_family(g, column.family())?;
@@ -938,17 +941,18 @@ fn as_family(g: Geometry, family: Family) -> Result<Geometry, String> {
     }
 }
 
-/// `g` with every position given M as the column has it: a missing one 0, an extra one dropped; Z too when `fill_z`
-/// (an export's, as asked), else as `g` has it (a save's, checked against the column before).
+/// `g` with every position given M as the column has it: a missing one 0, an extra one dropped. Z when `fill_z` (an
+/// export's, as asked): a missing one 0 in a column with Z, dropped in one without, as `g` has it in one whose Z is
+/// optional; else as `g` has it (a save's, checked against the column before).
 fn with_dims(g: Geometry, column: &GeometryField, fill_z: bool) -> Geometry {
-    let (z, m) = (column.z.allowed(), column.m);
+    let m = column.m;
     let fix = |c: &Coord| Coord {
         x: c.x,
         y: c.y,
-        z: if fill_z {
-            z.then(|| c.z.unwrap_or(0.0))
-        } else {
-            c.z
+        z: match (column.z, fill_z) {
+            (Presence::Mandatory, true) => Some(c.z.unwrap_or(0.0)),
+            (Presence::Prohibited, true) => None,
+            _ => c.z,
         },
         m: m.then(|| c.m.unwrap_or(0.0)),
     };

@@ -186,6 +186,8 @@ pub(super) const ENTRIES: &[Entry] = &[
             &[
                 "invalid_expression",
                 "unknown_srid",
+                // docs/adr/9407 decision 28: rows with Zs and without, to a target that holds one kind; asked.
+                "mixed_elevations",
                 "target_exists",
                 "source_unreachable",
                 "nothing_to_export",

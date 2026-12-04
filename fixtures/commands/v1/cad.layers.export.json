@@ -3,8 +3,8 @@
  "version": 1,
  "command": "cad.layers.export",
  "commandVersion": 1,
- "title": "Katmanı dışa aktar: GeoPackage, GeoJSON, CSV, Shapefile, KML; seçim, kutu, süzgeç, alanlar, geometri (ADR 9106)",
- "note": "ADR 9106. Beklentiler sözleşmenin kurallarıyla burada hesaplanır; GeoPackage'a yazılan tablo haritaya eklenip cad.layers.rows ile, CSV ve GeoJSON dosyası metin olarak geri okunur. Veri katmanı satirlar.gpkg'ı okur (scripts/fixtures/layer_rows_command_cases.py yazar).",
+ "title": "Katmanı dışa aktar: GeoPackage, GeoJSON, CSV, Shapefile, KML; seçim, kutu, süzgeç, alanlar, geometri, Z (ADR 9106, ADR 9407)",
+ "note": "ADR 9106. Beklentiler sözleşmenin kurallarıyla burada hesaplanır; GeoPackage'a yazılan tablo haritaya eklenip cad.layers.rows ile, CSV ve GeoJSON dosyası metin olarak geri okunur. Veri katmanı satirlar.gpkg'ı okur (scripts/fixtures/layer_rows_command_cases.py yazar); Z'si isteğe bağlı tablo oturum-kot.gpkg'dadır (scripts/fixtures/layer_session_command_cases.py yazar). Z: ADR 9407 karar 28.",
  "setup": {
   "format": "kentos.document",
   "version": 1,
@@ -163,6 +163,102 @@
      "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
      "maxZoom": 19
     }
+   },
+   {
+    "id": "kotlu",
+    "name": "Kotlu",
+    "type": "layer",
+    "visible": true,
+    "locked": false,
+    "expanded": true,
+    "style": {
+     "color": "ink",
+     "lineType": "continuous",
+     "lineWeight": 0.25
+    },
+    "children": [],
+    "geometry": "point",
+    "fields": [
+     {
+      "name": "ad",
+      "kind": "text"
+     }
+    ]
+   },
+   {
+    "id": "karma",
+    "name": "Karma",
+    "type": "layer",
+    "visible": true,
+    "locked": false,
+    "expanded": true,
+    "style": {
+     "color": "ink",
+     "lineType": "continuous",
+     "lineWeight": 0.25
+    },
+    "children": [],
+    "geometry": "point",
+    "fields": [
+     {
+      "name": "ad",
+      "kind": "text"
+     }
+    ]
+   },
+   {
+    "id": "eksik",
+    "name": "Eksik",
+    "type": "layer",
+    "visible": true,
+    "locked": false,
+    "expanded": true,
+    "style": {
+     "color": "ink",
+     "lineType": "continuous",
+     "lineWeight": 0.25
+    },
+    "children": [],
+    "geometry": "line",
+    "fields": [
+     {
+      "name": "ad",
+      "kind": "text"
+     }
+    ]
+   },
+   {
+    "id": "serbest",
+    "name": "Serbest",
+    "type": "layer",
+    "visible": true,
+    "locked": false,
+    "expanded": true,
+    "style": {
+     "color": "ink",
+     "lineType": "continuous",
+     "lineWeight": 0.25
+    },
+    "children": [],
+    "geometry": "area",
+    "data": {
+     "driver": "gpkg",
+     "address": "$fixture:data/v1/oturum-kot.gpkg",
+     "table": "serbest",
+     "key": "fid",
+     "geometry": {
+      "column": "geom",
+      "typeName": "POLYGON",
+      "srid": 5256,
+      "z": true
+     }
+    },
+    "fields": [
+     {
+      "name": "ad",
+      "kind": "text"
+     }
+    ]
    }
   ],
   "activeLayer": "noktalar",
@@ -262,6 +358,120 @@
     "text": "Yazı",
     "height": 2.5,
     "rotation": 0
+   },
+   {
+    "kind": "point",
+    "id": 30,
+    "layerId": "kotlu",
+    "attrs": {
+     "ad": "K1"
+    },
+    "p": {
+     "x": 600200.0,
+     "y": 4410200.0,
+     "z": 1043.25
+    }
+   },
+   {
+    "kind": "point",
+    "id": 31,
+    "layerId": "kotlu",
+    "attrs": {
+     "ad": "K2"
+    },
+    "p": {
+     "x": 600210.0,
+     "y": 4410200.0,
+     "z": 1043.5
+    }
+   },
+   {
+    "kind": "point",
+    "id": 40,
+    "layerId": "karma",
+    "attrs": {
+     "ad": "Z1"
+    },
+    "p": {
+     "x": 600300.0,
+     "y": 4410300.0,
+     "z": 1044.0
+    }
+   },
+   {
+    "kind": "point",
+    "id": 41,
+    "layerId": "karma",
+    "attrs": {
+     "ad": "D1"
+    },
+    "p": {
+     "x": 600310.0,
+     "y": 4410300.0
+    }
+   },
+   {
+    "kind": "polyline",
+    "id": 50,
+    "layerId": "eksik",
+    "attrs": {
+     "ad": "Eksik"
+    },
+    "pts": [
+     {
+      "x": 600400.0,
+      "y": 4410400.0,
+      "z": 1043.0
+     },
+     {
+      "x": 600410.0,
+      "y": 4410400.0,
+      "z": null
+     },
+     {
+      "x": 600420.0,
+      "y": 4410400.0,
+      "z": 1045.0
+     }
+    ]
+   },
+   {
+    "kind": "polyline",
+    "id": 51,
+    "layerId": "eksik",
+    "attrs": {
+     "ad": "Düz"
+    },
+    "pts": [
+     {
+      "x": 600400.0,
+      "y": 4410410.0
+     },
+     {
+      "x": 600420.0,
+      "y": 4410410.0
+     }
+    ]
+   },
+   {
+    "kind": "polyline",
+    "id": 52,
+    "layerId": "eksik",
+    "attrs": {
+     "ad": "Kotlu"
+    },
+    "pts": [
+     {
+      "x": 600400.0,
+      "y": 4410420.0,
+      "z": 1043.0
+     },
+     {
+      "x": 600420.0,
+      "y": 4410420.0,
+      "z": 1044.0
+     }
+    ]
    }
   ],
   "styles": {
@@ -2123,6 +2333,102 @@
        "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
        "maxZoom": 19
       }
+     },
+     {
+      "id": "kotlu",
+      "name": "Kotlu",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": [],
+      "geometry": "point",
+      "fields": [
+       {
+        "name": "ad",
+        "kind": "text"
+       }
+      ]
+     },
+     {
+      "id": "karma",
+      "name": "Karma",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": [],
+      "geometry": "point",
+      "fields": [
+       {
+        "name": "ad",
+        "kind": "text"
+       }
+      ]
+     },
+     {
+      "id": "eksik",
+      "name": "Eksik",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": [],
+      "geometry": "line",
+      "fields": [
+       {
+        "name": "ad",
+        "kind": "text"
+       }
+      ]
+     },
+     {
+      "id": "serbest",
+      "name": "Serbest",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": [],
+      "geometry": "area",
+      "data": {
+       "driver": "gpkg",
+       "address": "$fixture:data/v1/oturum-kot.gpkg",
+       "table": "serbest",
+       "key": "fid",
+       "geometry": {
+        "column": "geom",
+        "typeName": "POLYGON",
+        "srid": 5256,
+        "z": true
+       }
+      },
+      "fields": [
+       {
+        "name": "ad",
+        "kind": "text"
+       }
+      ]
      }
     ],
     "activeLayer": "noktalar",
@@ -2222,6 +2528,120 @@
       "text": "Yazı",
       "height": 2.5,
       "rotation": 0
+     },
+     {
+      "kind": "point",
+      "id": 30,
+      "layerId": "kotlu",
+      "attrs": {
+       "ad": "K1"
+      },
+      "p": {
+       "x": 600200.0,
+       "y": 4410200.0,
+       "z": 1043.25
+      }
+     },
+     {
+      "kind": "point",
+      "id": 31,
+      "layerId": "kotlu",
+      "attrs": {
+       "ad": "K2"
+      },
+      "p": {
+       "x": 600210.0,
+       "y": 4410200.0,
+       "z": 1043.5
+      }
+     },
+     {
+      "kind": "point",
+      "id": 40,
+      "layerId": "karma",
+      "attrs": {
+       "ad": "Z1"
+      },
+      "p": {
+       "x": 600300.0,
+       "y": 4410300.0,
+       "z": 1044.0
+      }
+     },
+     {
+      "kind": "point",
+      "id": 41,
+      "layerId": "karma",
+      "attrs": {
+       "ad": "D1"
+      },
+      "p": {
+       "x": 600310.0,
+       "y": 4410300.0
+      }
+     },
+     {
+      "kind": "polyline",
+      "id": 50,
+      "layerId": "eksik",
+      "attrs": {
+       "ad": "Eksik"
+      },
+      "pts": [
+       {
+        "x": 600400.0,
+        "y": 4410400.0,
+        "z": 1043.0
+       },
+       {
+        "x": 600410.0,
+        "y": 4410400.0,
+        "z": null
+       },
+       {
+        "x": 600420.0,
+        "y": 4410400.0,
+        "z": 1045.0
+       }
+      ]
+     },
+     {
+      "kind": "polyline",
+      "id": 51,
+      "layerId": "eksik",
+      "attrs": {
+       "ad": "Düz"
+      },
+      "pts": [
+       {
+        "x": 600400.0,
+        "y": 4410410.0
+       },
+       {
+        "x": 600420.0,
+        "y": 4410410.0
+       }
+      ]
+     },
+     {
+      "kind": "polyline",
+      "id": 52,
+      "layerId": "eksik",
+      "attrs": {
+       "ad": "Kotlu"
+      },
+      "pts": [
+       {
+        "x": 600400.0,
+        "y": 4410420.0,
+        "z": 1043.0
+       },
+       {
+        "x": 600420.0,
+        "y": 4410420.0,
+        "z": 1044.0
+       }
+      ]
      }
     ],
     "styles": {
@@ -2553,6 +2973,102 @@
        "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
        "maxZoom": 19
       }
+     },
+     {
+      "id": "kotlu",
+      "name": "Kotlu",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": [],
+      "geometry": "point",
+      "fields": [
+       {
+        "name": "ad",
+        "kind": "text"
+       }
+      ]
+     },
+     {
+      "id": "karma",
+      "name": "Karma",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": [],
+      "geometry": "point",
+      "fields": [
+       {
+        "name": "ad",
+        "kind": "text"
+       }
+      ]
+     },
+     {
+      "id": "eksik",
+      "name": "Eksik",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": [],
+      "geometry": "line",
+      "fields": [
+       {
+        "name": "ad",
+        "kind": "text"
+       }
+      ]
+     },
+     {
+      "id": "serbest",
+      "name": "Serbest",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": [],
+      "geometry": "area",
+      "data": {
+       "driver": "gpkg",
+       "address": "$fixture:data/v1/oturum-kot.gpkg",
+       "table": "serbest",
+       "key": "fid",
+       "geometry": {
+        "column": "geom",
+        "typeName": "POLYGON",
+        "srid": 5256,
+        "z": true
+       }
+      },
+      "fields": [
+       {
+        "name": "ad",
+        "kind": "text"
+       }
+      ]
      }
     ],
     "activeLayer": "noktalar",
@@ -2652,6 +3168,120 @@
       "text": "Yazı",
       "height": 2.5,
       "rotation": 0
+     },
+     {
+      "kind": "point",
+      "id": 30,
+      "layerId": "kotlu",
+      "attrs": {
+       "ad": "K1"
+      },
+      "p": {
+       "x": 600200.0,
+       "y": 4410200.0,
+       "z": 1043.25
+      }
+     },
+     {
+      "kind": "point",
+      "id": 31,
+      "layerId": "kotlu",
+      "attrs": {
+       "ad": "K2"
+      },
+      "p": {
+       "x": 600210.0,
+       "y": 4410200.0,
+       "z": 1043.5
+      }
+     },
+     {
+      "kind": "point",
+      "id": 40,
+      "layerId": "karma",
+      "attrs": {
+       "ad": "Z1"
+      },
+      "p": {
+       "x": 600300.0,
+       "y": 4410300.0,
+       "z": 1044.0
+      }
+     },
+     {
+      "kind": "point",
+      "id": 41,
+      "layerId": "karma",
+      "attrs": {
+       "ad": "D1"
+      },
+      "p": {
+       "x": 600310.0,
+       "y": 4410300.0
+      }
+     },
+     {
+      "kind": "polyline",
+      "id": 50,
+      "layerId": "eksik",
+      "attrs": {
+       "ad": "Eksik"
+      },
+      "pts": [
+       {
+        "x": 600400.0,
+        "y": 4410400.0,
+        "z": 1043.0
+       },
+       {
+        "x": 600410.0,
+        "y": 4410400.0,
+        "z": null
+       },
+       {
+        "x": 600420.0,
+        "y": 4410400.0,
+        "z": 1045.0
+       }
+      ]
+     },
+     {
+      "kind": "polyline",
+      "id": 51,
+      "layerId": "eksik",
+      "attrs": {
+       "ad": "Düz"
+      },
+      "pts": [
+       {
+        "x": 600400.0,
+        "y": 4410410.0
+       },
+       {
+        "x": 600420.0,
+        "y": 4410410.0
+       }
+      ]
+     },
+     {
+      "kind": "polyline",
+      "id": 52,
+      "layerId": "eksik",
+      "attrs": {
+       "ad": "Kotlu"
+      },
+      "pts": [
+       {
+        "x": 600400.0,
+        "y": 4410420.0,
+        "z": 1043.0
+       },
+       {
+        "x": 600420.0,
+        "y": 4410420.0,
+        "z": 1044.0
+       }
+      ]
      }
     ],
     "styles": {
@@ -3167,6 +3797,807 @@
        "code": "target_exists",
        "message": "$any",
        "path": "existing"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Z: çizim katmanının kotlu noktaları Z'leriyle yazılır (z verilmeden)",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "kotlu",
+      "format": "gpkg",
+      "path": "$tmp:disa/kotlu.gpkg",
+      "addToMap": true
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "format": "gpkg",
+       "files": [
+        "$tmp:disa/kotlu.gpkg"
+       ],
+       "table": "kotlu",
+       "written": 2,
+       "fields": [
+        "ad"
+       ],
+       "geometry": "POINT Z",
+       "srid": 5256,
+       "layer": "layer-1",
+       "revision": "$current"
+      },
+      "warnings": []
+     }
+    },
+    {
+     "op": "execute",
+     "command": "cad.layers.rows",
+     "input": {
+      "layer": "layer-1",
+      "count": true,
+      "limit": 1000,
+      "geometry": true
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "fields": [
+        "ad"
+       ],
+       "rows": [
+        {
+         "key": 1,
+         "attrs": {
+          "ad": "K1"
+         },
+         "wkt": "POINT Z (600200 4410200 1043.25)"
+        },
+        {
+         "key": 2,
+         "attrs": {
+          "ad": "K2"
+         },
+         "wkt": "POINT Z (600210 4410200 1043.5)"
+        }
+       ],
+       "offset": 0,
+       "total": 2,
+       "checked": "source"
+      },
+      "warnings": []
+     }
+    }
+   ]
+  },
+  {
+   "name": "Z: Z'li ve Z'siz noktalar GeoPackage'a her biri kendi Z'siyle (z verilmeden)",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "karma",
+      "format": "gpkg",
+      "path": "$tmp:disa/karma.gpkg",
+      "addToMap": true
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "format": "gpkg",
+       "files": [
+        "$tmp:disa/karma.gpkg"
+       ],
+       "table": "karma",
+       "written": 2,
+       "fields": [
+        "ad"
+       ],
+       "geometry": "POINT",
+       "srid": 5256,
+       "layer": "layer-1",
+       "revision": "$current"
+      },
+      "warnings": []
+     }
+    },
+    {
+     "op": "execute",
+     "command": "cad.layers.rows",
+     "input": {
+      "layer": "layer-1",
+      "count": true,
+      "limit": 1000,
+      "geometry": true
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "fields": [
+        "ad"
+       ],
+       "rows": [
+        {
+         "key": 1,
+         "attrs": {
+          "ad": "Z1"
+         },
+         "wkt": "POINT Z (600300 4410300 1044)"
+        },
+        {
+         "key": 2,
+         "attrs": {
+          "ad": "D1"
+         },
+         "wkt": "POINT (600310 4410300)"
+        }
+       ],
+       "offset": 0,
+       "total": 2,
+       "checked": "source"
+      },
+      "warnings": []
+     }
+    }
+   ]
+  },
+  {
+   "name": "Z: Z'li ve Z'siz noktalar Shapefile için sorulur, hiçbir şey yazılmaz (mixed_elevations)",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "karma",
+      "format": "shapefile",
+      "path": "$tmp:disa/karma.shp"
+     },
+     "result": {
+      "status": "needs_input",
+      "error": {
+       "code": "mixed_elevations",
+       "message": "Katmanın 1 nesnesi Z'li, 1 nesnesi Z'siz; Shapefile ya hep Z'li ya hep Z'siz satır tutar. Z boyutunu seçin (z): yazılsın (Z'siz nesneler 0 alır) ya da yazılmasın.",
+       "path": "z"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Z: Z'li ve Z'siz noktalar PostGIS tablosu için sorulur, hiçbir şey yazılmaz (mixed_elevations)",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "karma",
+      "format": "postgis",
+      "address": "postgresql://kentos@127.0.0.1:1/yok"
+     },
+     "result": {
+      "status": "needs_input",
+      "error": {
+       "code": "mixed_elevations",
+       "message": "Katmanın 1 nesnesi Z'li, 1 nesnesi Z'siz; PostGIS tablosu ya hep Z'li ya hep Z'siz satır tutar. Z boyutunu seçin (z): yazılsın (Z'siz nesneler 0 alır) ya da yazılmasın.",
+       "path": "z"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Z: Shapefile'a z: true ile yazılır",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "karma",
+      "format": "shapefile",
+      "path": "$tmp:disa/karma-true.shp",
+      "z": true
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "format": "shapefile",
+       "files": [
+        "$tmp:disa/karma-true.shp",
+        "$tmp:disa/karma-true.shx",
+        "$tmp:disa/karma-true.dbf",
+        "$tmp:disa/karma-true.prj",
+        "$tmp:disa/karma-true.cpg"
+       ],
+       "written": 2,
+       "fields": [
+        "ad"
+       ],
+       "geometry": "POINT Z",
+       "srid": 5256,
+       "revision": "$current"
+      },
+      "warnings": []
+     }
+    }
+   ]
+  },
+  {
+   "name": "Z: Shapefile'a z: false ile yazılır",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "karma",
+      "format": "shapefile",
+      "path": "$tmp:disa/karma-false.shp",
+      "z": false
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "format": "shapefile",
+       "files": [
+        "$tmp:disa/karma-false.shp",
+        "$tmp:disa/karma-false.shx",
+        "$tmp:disa/karma-false.dbf",
+        "$tmp:disa/karma-false.prj",
+        "$tmp:disa/karma-false.cpg"
+       ],
+       "written": 2,
+       "fields": [
+        "ad"
+       ],
+       "geometry": "POINT",
+       "srid": 5256,
+       "revision": "$current"
+      },
+      "warnings": []
+     }
+    }
+   ]
+  },
+  {
+   "name": "Z: CSV, Z'li ve Z'siz noktalar; her nesne kendi Z'siyle (z verilmeden)",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "karma",
+      "format": "csv",
+      "path": "$tmp:disa/karma-own.csv"
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "format": "csv",
+       "files": [
+        "$tmp:disa/karma-own.csv"
+       ],
+       "written": 2,
+       "fields": [
+        "ad"
+       ],
+       "geometry": "POINT",
+       "revision": "$current"
+      },
+      "warnings": []
+     }
+    },
+    {
+     "op": "readFile",
+     "from": "$tmp:disa/karma-own.csv",
+     "as": "text",
+     "returns": "ad,wkt\r\nZ1,POINT Z (600300 4410300 1044)\r\nD1,POINT (600310 4410300)\r\n"
+    }
+   ]
+  },
+  {
+   "name": "Z: CSV, Z'li ve Z'siz noktalar; Z yazılır, Z'siz nesneye 0 (z: true)",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "karma",
+      "format": "csv",
+      "path": "$tmp:disa/karma-zero.csv",
+      "z": true
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "format": "csv",
+       "files": [
+        "$tmp:disa/karma-zero.csv"
+       ],
+       "written": 2,
+       "fields": [
+        "ad"
+       ],
+       "geometry": "POINT Z",
+       "revision": "$current"
+      },
+      "warnings": []
+     }
+    },
+    {
+     "op": "readFile",
+     "from": "$tmp:disa/karma-zero.csv",
+     "as": "text",
+     "returns": "ad,wkt\r\nZ1,POINT Z (600300 4410300 1044)\r\nD1,POINT Z (600310 4410300 0)\r\n"
+    }
+   ]
+  },
+  {
+   "name": "Z: CSV, Z'li ve Z'siz noktalar; Z yazılmaz (z: false)",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "karma",
+      "format": "csv",
+      "path": "$tmp:disa/karma-None.csv",
+      "z": false
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "format": "csv",
+       "files": [
+        "$tmp:disa/karma-None.csv"
+       ],
+       "written": 2,
+       "fields": [
+        "ad"
+       ],
+       "geometry": "POINT",
+       "revision": "$current"
+      },
+      "warnings": []
+     }
+    },
+    {
+     "op": "readFile",
+     "from": "$tmp:disa/karma-None.csv",
+     "as": "text",
+     "returns": "ad,wkt\r\nZ1,POINT (600300 4410300)\r\nD1,POINT (600310 4410300)\r\n"
+    }
+   ]
+  },
+  {
+   "name": "Z: CSV'nin X ve Y sütunlarının yanında Z sütunu; Z'siz noktada boş",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "karma",
+      "format": "csv",
+      "path": "$tmp:disa/karma-xy.csv",
+      "options": {
+       "xy": true
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "format": "csv",
+       "files": [
+        "$tmp:disa/karma-xy.csv"
+       ],
+       "written": 2,
+       "fields": [
+        "ad"
+       ],
+       "geometry": "POINT",
+       "revision": "$current"
+      },
+      "warnings": []
+     }
+    },
+    {
+     "op": "readFile",
+     "from": "$tmp:disa/karma-xy.csv",
+     "as": "text",
+     "returns": "ad,x,y,z\r\nZ1,600300,4410300,1044\r\nD1,600310,4410300,\r\n"
+    }
+   ]
+  },
+  {
+   "name": "Z: GeoJSON, her nokta kendi Z'siyle",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "karma",
+      "format": "geojson",
+      "path": "$tmp:disa/karma.geojson",
+      "options": {
+       "projectCoordinates": true
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "format": "geojson",
+       "files": [
+        "$tmp:disa/karma.geojson"
+       ],
+       "written": 2,
+       "fields": [
+        "ad"
+       ],
+       "geometry": "POINT",
+       "srid": 5256,
+       "revision": "$current"
+      },
+      "warnings": []
+     }
+    },
+    {
+     "op": "readFile",
+     "from": "$tmp:disa/karma.geojson",
+     "as": "json",
+     "returns": {
+      "type": "FeatureCollection",
+      "name": "Karma",
+      "crs": "$any",
+      "features": [
+       {
+        "type": "Feature",
+        "properties": {
+         "ad": "Z1"
+        },
+        "geometry": {
+         "type": "Point",
+         "coordinates": [
+          600300.0,
+          4410300.0,
+          1044.0
+         ]
+        },
+        "kentos": {
+         "layer": "Karma"
+        }
+       },
+       {
+        "type": "Feature",
+        "properties": {
+         "ad": "D1"
+        },
+        "geometry": {
+         "type": "Point",
+         "coordinates": [
+          600310.0,
+          4410300.0
+         ]
+        },
+        "kentos": {
+         "layer": "Karma"
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Z: eksik kotlu çizgi Z'li tabloya yazılmaz, sayılıp söylenir (z: true; Z'siz çizgiye 0)",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "eksik",
+      "format": "gpkg",
+      "path": "$tmp:disa/eksik-z.gpkg",
+      "addToMap": true,
+      "z": true
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "format": "gpkg",
+       "files": [
+        "$tmp:disa/eksik-z.gpkg"
+       ],
+       "table": "eksik",
+       "written": 2,
+       "fields": [
+        "ad"
+       ],
+       "geometry": "LINESTRING Z",
+       "srid": 5256,
+       "layer": "layer-1",
+       "revision": "$current"
+      },
+      "warnings": [
+       {
+        "code": "export_skipped",
+        "message": "1 nesne yazılamadı; ilki: bazı köşelerin kotu var, bazılarının yok (eksik kot); tabloya ya her köşe kotuyla ya hiçbiri kotsuz yazılır: eksik kotları doldurun (Kot ver › Yol boyunca doldur)."
+       }
+      ]
+     }
+    },
+    {
+     "op": "execute",
+     "command": "cad.layers.rows",
+     "input": {
+      "layer": "layer-1",
+      "count": true,
+      "limit": 1000,
+      "geometry": true
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "fields": [
+        "ad"
+       ],
+       "rows": [
+        {
+         "key": 1,
+         "attrs": {
+          "ad": "Düz"
+         },
+         "wkt": "LINESTRING Z (600400 4410410 0, 600420 4410410 0)"
+        },
+        {
+         "key": 2,
+         "attrs": {
+          "ad": "Kotlu"
+         },
+         "wkt": "LINESTRING Z (600400 4410420 1043, 600420 4410420 1044)"
+        }
+       ],
+       "offset": 0,
+       "total": 2,
+       "checked": "source"
+      },
+      "warnings": []
+     }
+    }
+   ]
+  },
+  {
+   "name": "Z: eksik kotlu çizgi Z'li tabloya yazılmaz, sayılıp söylenir (z verilmeden; öbürleri kendi Z'siyle)",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "eksik",
+      "format": "gpkg",
+      "path": "$tmp:disa/eksik.gpkg",
+      "addToMap": true
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "format": "gpkg",
+       "files": [
+        "$tmp:disa/eksik.gpkg"
+       ],
+       "table": "eksik",
+       "written": 2,
+       "fields": [
+        "ad"
+       ],
+       "geometry": "LINESTRING",
+       "srid": 5256,
+       "layer": "layer-1",
+       "revision": "$current"
+      },
+      "warnings": [
+       {
+        "code": "export_skipped",
+        "message": "1 nesne yazılamadı; ilki: bazı köşelerin kotu var, bazılarının yok (eksik kot); tabloya ya her köşe kotuyla ya hiçbiri kotsuz yazılır: eksik kotları doldurun (Kot ver › Yol boyunca doldur)."
+       }
+      ]
+     }
+    },
+    {
+     "op": "execute",
+     "command": "cad.layers.rows",
+     "input": {
+      "layer": "layer-1",
+      "count": true,
+      "limit": 1000,
+      "geometry": true
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "fields": [
+        "ad"
+       ],
+       "rows": [
+        {
+         "key": 1,
+         "attrs": {
+          "ad": "Düz"
+         },
+         "wkt": "LINESTRING (600400 4410410, 600420 4410410)"
+        },
+        {
+         "key": 2,
+         "attrs": {
+          "ad": "Kotlu"
+         },
+         "wkt": "LINESTRING Z (600400 4410420 1043, 600420 4410420 1044)"
+        }
+       ],
+       "offset": 0,
+       "total": 2,
+       "checked": "source"
+      },
+      "warnings": []
+     }
+    }
+   ]
+  },
+  {
+   "name": "Z: z: false ile eksik kotlu çizgi de Z'siz yazılır",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "eksik",
+      "format": "gpkg",
+      "path": "$tmp:disa/eksik-yok.gpkg",
+      "z": false,
+      "addToMap": true
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "format": "gpkg",
+       "files": [
+        "$tmp:disa/eksik-yok.gpkg"
+       ],
+       "table": "eksik",
+       "written": 3,
+       "fields": [
+        "ad"
+       ],
+       "geometry": "LINESTRING",
+       "srid": 5256,
+       "layer": "layer-1",
+       "revision": "$current"
+      },
+      "warnings": []
+     }
+    },
+    {
+     "op": "execute",
+     "command": "cad.layers.rows",
+     "input": {
+      "layer": "layer-1",
+      "count": true,
+      "limit": 1000,
+      "geometry": true
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "fields": [
+        "ad"
+       ],
+       "rows": [
+        {
+         "key": 1,
+         "attrs": {
+          "ad": "Eksik"
+         },
+         "wkt": "LINESTRING (600400 4410400, 600410 4410400, 600420 4410400)"
+        },
+        {
+         "key": 2,
+         "attrs": {
+          "ad": "Düz"
+         },
+         "wkt": "LINESTRING (600400 4410410, 600420 4410410)"
+        },
+        {
+         "key": 3,
+         "attrs": {
+          "ad": "Kotlu"
+         },
+         "wkt": "LINESTRING (600400 4410420, 600420 4410420)"
+        }
+       ],
+       "offset": 0,
+       "total": 3,
+       "checked": "source"
+      },
+      "warnings": []
+     }
+    }
+   ]
+  },
+  {
+   "name": "Z: veri katmanının Z'si isteğe bağlı satırları GeoPackage'a her biri kendi Z'siyle",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "serbest",
+      "format": "gpkg",
+      "path": "$tmp:disa/serbest.gpkg",
+      "addToMap": true
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "format": "gpkg",
+       "files": [
+        "$tmp:disa/serbest.gpkg"
+       ],
+       "table": "serbest",
+       "written": 2,
+       "fields": [
+        "ad"
+       ],
+       "geometry": "POLYGON",
+       "srid": 5256,
+       "layer": "layer-1",
+       "revision": "$current"
+      },
+      "warnings": []
+     }
+    },
+    {
+     "op": "execute",
+     "command": "cad.layers.rows",
+     "input": {
+      "layer": "layer-1",
+      "count": true,
+      "limit": 1000,
+      "geometry": true
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "fields": [
+        "ad"
+       ],
+       "rows": [
+        {
+         "key": 1,
+         "attrs": {
+          "ad": "Kotlu"
+         },
+         "wkt": "POLYGON Z ((600000 4410040 1043.25, 600020 4410040 1043.5, 600020 4410060 1044, 600000 4410060 1043.75, 600000 4410040 1043.25))"
+        },
+        {
+         "key": 2,
+         "attrs": {
+          "ad": "Kotsuz"
+         },
+         "wkt": "POLYGON ((600040 4410040, 600060 4410040, 600060 4410060, 600040 4410060, 600040 4410040))"
+        }
+       ],
+       "offset": 0,
+       "total": 2,
+       "checked": "source"
+      },
+      "warnings": []
+     }
+    }
+   ]
+  },
+  {
+   "name": "Z: veri katmanının Z'si isteğe bağlı satırları Shapefile için sorulur (mixed_elevations)",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "serbest",
+      "format": "shapefile",
+      "path": "$tmp:disa/serbest.shp"
+     },
+     "result": {
+      "status": "needs_input",
+      "error": {
+       "code": "mixed_elevations",
+       "message": "“serbest” tablosunun satırları Z'li de Z'siz de olabilir; Shapefile ya hep Z'li ya hep Z'siz satır tutar. Z boyutunu seçin (z): yazılsın (Z'siz nesneler 0 alır) ya da yazılmasın.",
+       "path": "z"
       }
      }
     }

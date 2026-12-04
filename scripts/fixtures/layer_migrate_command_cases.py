@@ -8,7 +8,8 @@ too), the layer kept under its own id reading the table afterwards (docs/adr/932
 as a data layer, a network naming it still names it, undo brings its objects back), the refusals and their order.
 A layer's texts go into a table of their own beside its table (`<table>_yazilar`; a layer of texts only: its table):
 a point and `metin`, `yukseklik` (metres), `aci` (degrees), `hiza` (Yazı's names) and `genislik`, read back as a text
-data layer's rows; a text's details a table has no column for (here its mask) are said as `text_details_left`.
+data layer's rows; a text's details a table has no column for (here its mask) are said as `text_details_left`. The
+objects keep their Zs (docs/adr/9407 decision 28): each its own, a line missing a Z refused.
 No KentOS code is used. The desktop (crates/native/application/tests/all/fixtures) and Python
 (python/tests/test_command_cases.py) run them.
 
@@ -88,7 +89,30 @@ def entities():
     eid += 1
     out.append({"kind": "text", "id": eid, "layerId": "zeminli", "attrs": {}, "p": p(1, 1), "text": "Zeminli",
                 "height": 2, "rotation": 0, "mask": True})
+    eid += 1
+    # Zs (docs/adr/9407 decision 28): points all with Zs, points with and without, a line missing a Z beside one
+    # without.
+    for lid, no, x, y, z in Z_POINTS:
+        at = p(x, y)
+        if z is not None:
+            at["z"] = z
+        out.append({"kind": "point", "id": eid, "layerId": lid, "attrs": {"no": str(no)}, "p": at})
+        eid += 1
+    for no, points in Z_LINES:
+        if all(z is None for _, _, z in points):
+            pts = [p(x, y) for x, y, _ in points]
+        else:
+            pts = [dict(p(x, y), z=z) for x, y, z in points]
+        out.append({"kind": "polyline", "id": eid, "layerId": "eksik_hatlar", "attrs": {"no": str(no)}, "pts": pts})
+        eid += 1
     return out
+
+
+# Points with Zs: their layer, number, x and y from the origin, Z (none: without).
+Z_POINTS = [("kotlu_direkler", 1, 0, 0, 1043.25), ("kotlu_direkler", 2, 10, 5, 1043.5),
+            ("karma_direkler", 1, 0, 0, 1044.0), ("karma_direkler", 2, 10, 5, None)]
+# Lines: number, vertices (x, y, Z); the first misses its middle Z (eksik kot).
+Z_LINES = [(1, [(0, 0, 1043.0), (10, 0, None), (20, 0, 1045.0)]), (2, [(0, 10, None), (20, 10, None)])]
 
 
 # A network whose edges are Hatlar: its reference stays when the layer moves into a table (docs/adr/9321).
@@ -124,6 +148,9 @@ SETUP = {
         layer("olculu", "Ölçülü", geometry="point"),
         layer("zeminli", "Zeminli", geometry="point"),
         layer("bos", "Boş", geometry="point"),
+        layer("kotlu_direkler", "Kotlu direkler", geometry="point", fields=[{"name": "no", "kind": "integer"}]),
+        layer("karma_direkler", "Karma direkler", geometry="point", fields=[{"name": "no", "kind": "integer"}]),
+        layer("eksik_hatlar", "Eksik hatlar", geometry="line", fields=[{"name": "no", "kind": "integer"}]),
         layer("bagli", "Bağlı", geometry="point", fields=FIELDS),
         layer("veri", "Parseller", geometry="area",
               data={"driver": "gpkg", "address": "$fixture:data/v1/satirlar.gpkg", "table": "parseller", "key": "fid",
@@ -209,6 +236,22 @@ def line_rows():
 def area_rows():
     return [{"key": i + 1, "attrs": {"no": str(i + 1), "durum": "Konut"}, "wkt": f"POLYGON (({coords(pts + [pts[0]])}))"}
             for i, pts in enumerate(AREAS)]
+
+
+def z_rows(layer_id):
+    """A layer's points as their table gives them back: each with its own Z."""
+    out = []
+    for lid, no, x, y, z in Z_POINTS:
+        if lid != layer_id:
+            continue
+        at = f"{num(X0 + x)} {num(Y0 + y)}"
+        wkt = f"POINT ({at})" if z is None else f"POINT Z ({at} {num(z)})"
+        out.append({"key": len(out) + 1, "attrs": {"no": str(no)}, "wkt": wkt})
+    return out
+
+
+GAPS = ("bazı köşelerin kotu var, bazılarının yok (eksik kot); tabloya ya her köşe kotuyla ya hiçbiri kotsuz yazılır: "
+        "eksik kotları doldurun (Kot ver › Yol boyunca doldur)")
 
 
 def reads(layer_id, name, table, file):
@@ -349,6 +392,19 @@ def cases():
             "unwritable_objects",
             "Katmanın 1 nesnesi bir tabloya yazılamaz (ölçü bir geometri sütununa yazılmaz); katman taşınırsa "
             "kaybolurdu, hiçbir şey yazılmadı. Onları başka bir katmana alıp yeniden deneyin.", "layer"))]),
+        # docs/adr/9407 decision 28: the objects keep their Zs.
+        case("Z: kotlu noktalar Z'leriyle taşınır", [
+            step(gpkg("kotlu_direkler", "kotlu.gpkg"),
+                 migrated("kotlu_direkler", tmp("kotlu.gpkg"), 2, "POINT", "kotlu_direkler")),
+            rows_step("kotlu_direkler", z_rows("kotlu_direkler"), ("no",))]),
+        case("Z: Z'li ve Z'siz noktalar GeoPackage'a her biri kendi Z'siyle taşınır", [
+            step(gpkg("karma_direkler", "karma.gpkg"),
+                 migrated("karma_direkler", tmp("karma.gpkg"), 2, "POINT", "karma_direkler")),
+            rows_step("karma_direkler", z_rows("karma_direkler"), ("no",))]),
+        case("Ret: eksik kotlu çizgiye kot uydurulmaz, taşınırsa kaybolurdu", [step(gpkg("eksik_hatlar", "eksik.gpkg"), refused(
+            "unwritable_objects",
+            "Katmanın 1 nesnesi bir tabloya yazılamaz; katman taşınırsa kaybolurdu, hiçbir şey yazılmadı. "
+            f"İlkinin nedeni: {GAPS}. Onları onarın ya da başka bir katmana alıp yeniden deneyin.", "layer"))]),
     ]
 
 
@@ -359,7 +415,7 @@ def document():
         "command": "cad.layers.migrate",
         "commandVersion": 1,
         "title": "Katmanı kaynağa taşı: nokta, çizgi, alan katmanı bir GeoPackage tablosuna; süzgeçli katman; yazılar "
-                 "kendi tablolarına; retler (ADR 9107 §8, ADR 9114 §2)",
+                 "kendi tablolarına; Z'ler; retler (ADR 9107 §8, ADR 9114 §2, ADR 9407)",
         "note": "ADR 9107 §8, ADR 9321. Beklentiler sözleşmenin kurallarıyla burada hesaplanır; taşınan katmanın tablosu "
                 "cad.layers.rows ile okunur; katmanın kimliğiyle yerinde kaldığı ikinci bir taşımanın reddiyle, onu "
                 "anan ağın değişmemesiyle ve geri almayla görülür.",

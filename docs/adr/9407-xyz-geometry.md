@@ -1430,6 +1430,60 @@ uygulamada (3 Aralık 2026) verildi.
       | MCP, yapay zekâ ajanı | var | `cad.layers.session` aynı kaydı çağırır |
       | Python | var | aynı komut |
       | eklenti | var | aynı komut, `run` ile ve `document.write` izniyle |
+    - **Dışa aktarım ve kaynağa taşıma** (ayrı commit, düzeltme; ADR 9106, ADR 9321). Kusurlar:
+      - `z` verilmeyen dışa aktarım çizim katmanında Z'yi yasak sayıyordu, çünkü katmanın sütunu yoktur. Z'li
+        nesnelerin bütün Z'leri GeoPackage'a, Shapefile'a, PostGIS'e, GeoJSON'a ve CSV'ye giderken düşüyordu.
+      - Kaynağa taşıma (`cad.layers.migrate`, `z`'si yoktur) aynı yoldan geçiyordu. Taşınan katmanın Z'leri
+        kayboluyordu; katman artık tablosunu okuduğu için geri dönüşü de yoktu.
+      - Z'si isteğe bağlı veri katmanından (GeoPackage bayrak 2) yazılan Z'siz satıra 0 veriliyordu.
+      - `z: true` eksik kotlu nesnenin eksik köşelerine 0 uyduruyordu.
+      - CSV'nin X ve Y sütunlarıyla yazılan noktası Z'yi hiç yazmıyordu.
+
+      Karar:
+      - **`z` verilmezse Z katmanınkidir.** Veri katmanında sütununki. Çizim katmanında nesnelerinki: hiçbiri Z'li
+        değilse Z'siz, hepsi Z'liyse Z'li, bazısı Z'liyse her satır kendi Z'siyle (GeoPackage bayrak 2; GeoJSON ve CSV
+        satır satır).
+      - **Tek türlü hedef sorar.** Shapefile ve PostGIS tablosu ya hep Z'li ya hep Z'siz satır tutar. Karışık katman
+        bunlara `z` verilmeden yazılmaz. `mixed_elevations` (girdi ister, `path: z`) nesnelerin sayısını ve seçimi
+        söyler; masaüstünde pencerenin alt çubuğunda görünür.
+      - **`z: true`** Z'siz nesneye 0 verir; sözleşmede yazılıdır. Eksik kotlu nesneye Z uydurmaz: nesne yazılmaz,
+        sayılır (`export_skipped`, ilkinin nedeni ve onu onaran Kot ver biçimiyle). `z: false` Z yazmaz.
+      - **Taşıma sormaz, reddeder.** Taşınan katmanın nesneleri çizimden kalkar, `z` seçimi de yoktur. Tek türlü hedefe
+        karışık katman ve her hedefe eksik kotlu nesne `unwritable_objects` ile reddedilir; hiçbir şey yazılmaz. Karışık
+        katmanın sözü onaran Kot ver biçimini (Sabit, Kotu kaldır) ve her nesnenin kendi Z'siyle taşındığı GeoPackage'ı
+        söyler. Eksik kotlu nesnede ilkinin nedeni kendi cümlesidir (Kot ver › Yol boyunca doldur). Taşımanın çıktısı
+        türü önceki gibi yalnız adıyla söyler (`POINT`); Z'yi tablonun sütunu ve katmanın okuduğu geometri söyler.
+      - **Çıktının geometri adı** Z'yi her satır taşıyınca anar (`POINT Z`). Satırların her biri kendi Z'sindeyse
+        anmaz.
+      - **CSV:** X ve Y sütunlarıyla yazılan noktada Z yazılınca `z` sütunu da yazılır; Z'siz satırda boştur.
+      - **Masaüstü:** Farklı kaydet penceresinin Geometri bölümündeki “Z boyutunu yaz” anahtarı üç seçenekli
+        “Z boyutu” oldu: Katmanınki, Yaz (Z'siz nesneye 0), Yazma.
+
+      Sınama:
+      - **Ortak durumlar:** `cad.layers.export` 38'den 55'e, `cad.layers.migrate` 34'ten 37'ye
+        (`scripts/fixtures/layer_export_command_cases.py`, `layer_migrate_command_cases.py`). Veri katmanının durumları
+        karar 28'in `oturum-kot.gpkg`'sini okur. 92 durumdan 14'ü düzeltmeden önce kırmızıydı.
+      - **Masaüstü** (`layer_export_tests`): seçim komutun girdisine gider (`z` yalnız seçilince); karışık katman
+        Shapefile için sorulur, söz alt çubukta görünür; Yaz `POINT Z`, Yazma `POINT` yazar. Resimler
+        `.run/gui-evidence/kullanim-9407/disa-aktar-z-*.png`.
+      - **PostGIS** (`tests/all/export_zs.rs`, geçici PostGIS 18 / 3.6 kabında): Z'li noktalar Z isteyen tabloya
+        Z'leriyle yazılır ve taşınır, taşınan katman tablosunu Z'li okur. Karışık katman sorulur, tablo yapılmaz;
+        `z: true` Z'siz noktaya 0, `z: false` Z'siz tablo yazar. Karışık katmanın taşınması reddedilir, nesneleri
+        çizimde kalır.
+      - **Bilerek bozmalar:** taşımanın ret dalı dışa aktarımın sorusuna çevrilince PostGIS sınaması taşımanın
+        adımında kırmızıya döndü (`mixed_elevations` geldi); pencerenin seçimi komuta gitmeyince masaüstü sınaması
+        kırmızıya döndü.
+
+      Modüller ve kanallar (dışa aktarım, taşıma):
+
+      | | Var / yok | Gerekçe |
+      |---|---|---|
+      | CBS | var | Dışa aktar ▸ Farklı kaydet… ve Veri kaynağına taşı… CBS'nin katman menüsündedir |
+      | Harita, Yol | var / yok | Dışa aktar katman menüsündedir; kaynağa taşıma yoktur, CAD projesinin her şeyi proje dosyasındadır (§25 kural 5) |
+      | Mimari | yok | katman menüsünde ikisi de yoktur |
+      | MCP, yapay zekâ ajanı | var | `cad.layers.export` ve `cad.layers.migrate` aynı planı ve yazmayı çağırır |
+      | Python | var | aynı komutlar (`kentos.cad.layers`); kanal Z hesaplamaz |
+      | eklenti | var | aynı komutlar, `run` ile ve `document.write` izniyle (ADR 9321) |
 
 ## Doğrulama
 

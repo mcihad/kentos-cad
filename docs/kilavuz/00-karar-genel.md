@@ -93,6 +93,11 @@
   28). Veri katmanının kaydı Z uydurmaz, atmaz: sütunun Z'si üç durumdur (GeoPackage bayrağı 0, 1, 2; PostGIS'in
   tipi, tipsiz `geometry` isteğe bağlı) ve sütuna uymayan nesne onaran Kot ver biçimiyle reddedilir; önce Z isteyen
   sütuna 0 yazılıyor, öbürlerinde Z düşüyordu (GM-30'un ikinci düzeltmesi, 4 Aralık 2026; ADR 9407 karar 28).
+  Dışa aktarım ve kaynağa taşıma çizim katmanının Z'lerini yazar: `z` verilmezse Z katmanınkidir (bazı nesneler
+  Z'liyse her satır kendi Z'siyle); Shapefile ve PostGIS tablosu karışık katman için `mixed_elevations` ile sorar,
+  taşıma onu ve eksik kotlu nesneyi Kot ver'i anarak reddeder; `z: true` eksik kotlu nesneye Z uydurmaz. Önce bütün
+  Z'ler düşüyordu. Farklı kaydet'in Z boyutu üç seçeneklidir (GM-30'un üçüncü düzeltmesi, 4 Aralık 2026; ADR 9407
+  karar 28).
   - Boyut nesnenindir: XY ya da XYZ. XYZ nesnenin her köşesinin gerçek bir Z'si vardır.
   - Karışım sessiz olmaz: çalışma kotu verilir ya da `mixed_dimensions` ile reddedilir. Eski verinin eksik Z'si
     “eksik kot” denetimiyle bulunur, Kot ver'in “yol boyunca doldur” biçimiyle onarılır.

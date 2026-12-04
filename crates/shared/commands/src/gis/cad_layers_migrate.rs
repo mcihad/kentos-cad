@@ -19,6 +19,10 @@ pub const CAD_LAYERS_MIGRATE_VERSION: u32 = 1;
 /// `schema` (`postgis`), in the project's system, every field of the layer a column, every object of the layer (those
 /// its layer filter hides too: the layer reads the table afterwards, so none may stay behind).
 ///
+/// The objects keep their Zs (docs/adr/9407 decision 28): the table has Z when every object has Zs, none when none
+/// has; when some have, a GeoPackage table's Z is optional (each row its own) and a PostGIS table, which holds one
+/// kind, is refused.
+///
 /// Its texts are written to a table of their own beside it, `<table>_yazilar` (a layer of texts only: to `table`): a
 /// point and the columns `metin`, `yukseklik`, `aci`, `hiza` and `genislik` (docs/adr/9114 §2). A data layer reading
 /// it, its rows drawn as texts, goes above the layer's (a layer of texts only: in its place, with its name). A text's
@@ -32,9 +36,10 @@ pub const CAD_LAYERS_MIGRATE_VERSION: u32 = 1;
 /// `path`, `postgis` without `address`), `invalid_option` (`existing: overwriteFile`: the file's other tables would
 /// go), `invalid_name`, `layer_not_found`, `not_a_layer` (a group), `service_layer`,
 /// `data_layer` (the layer reads a table already), `layer_locked`, `target_exists` (the table, or the texts' table, is
-/// there and `existing` refuses it), `source_unreachable`, `nothing_to_export` (an empty layer), `unwritable_objects` (dimensions, blocks, hatches
-/// or anything else a table cannot hold, texts aside: they would be lost with the layer, so nothing is written; their
-/// count and the first's kind are said).
+/// there and `existing` refuses it), `source_unreachable`, `nothing_to_export` (an empty layer), `unwritable_objects`
+/// (dimensions, blocks, hatches or anything else a table cannot hold, texts aside, or objects with missing Zs: they
+/// would be lost with the layer, so nothing is written; their count and the first's kind are said; objects with Zs and
+/// without moved to a PostGIS table: Kot ver puts them right).
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]

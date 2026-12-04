@@ -42574,7 +42574,8 @@ class ExportOptions(_Model):
             into WGS 84.
         separator: CSV: the separator, one character; none: `,`.
         symbols: KML: what the placemarks are drawn with; none: the layer's colour.
-        xy: CSV: the geometry as `x` and `y` columns (points only) instead of a `wkt` column.
+        xy: CSV: the geometry as `x` and `y` columns (points only) instead of a `wkt` column; a `z` column too when Z is
+            written (a point without one: empty).
     """
     description: str | None | Unset = UNSET
     geometry_column: str | None | Unset = UNSET
@@ -59669,10 +59670,13 @@ class LayersExport(_Model):
     `path`, PostGIS without `address`), `invalid_option` (a choice the format does not have: the message says which),
     `invalid_name` (a table or field name that is empty or longer than the format takes), `layer_not_found`,
     `not_a_layer` (a group), `service_layer`, `field_not_found` (in `fields`), `invalid_expression` (`filter`),
-    `unknown_srid` (a system this project cannot write), `target_exists` (the file or table is there and `existing` is `refuse`), `source_unreachable` (the
-    layer's source or the target could not be read or written; the message says why), `nothing_to_export` (no object or
-    row was kept). Warnings: `export_skipped` (objects that could not be written as the geometry asked, counted),
-    `field_left_out` (`append` to a table without the field).
+    `unknown_srid` (a system this project cannot write), `mixed_elevations` (status `needs_input`: no `z`, some objects
+    with Zs and some without, or a data layer's column whose Z each row has or not, written to a Shapefile or a PostGIS
+    table, which holds one kind; `z` says which), `target_exists` (the file or table is there and `existing` is
+    `refuse`), `source_unreachable` (the layer's source or the target could not be read or written; the message says
+    why), `nothing_to_export` (no object or row was kept). Warnings: `export_skipped` (objects that could not be written
+    as the geometry asked, or with missing Zs into a table with Z, counted), `field_left_out` (`append` to a table without
+    the field).
     Attributes:
         layer: The layer (its id).
         add_to_map: GeoPackage, PostGIS: the written table added to the layer tree as a data layer (one undo step).
@@ -59692,7 +59696,10 @@ class LayersExport(_Model):
         schema: PostGIS: the schema; none: `public`.
         srid: The system written, an EPSG code. Unit: id.
         uids: A drawing layer's objects to write (persistent ids): Seçilenleri farklı kaydet.
-        z: With Z (an object without its elevation 0); none: as the layer has it.
+        z: Z (docs/adr/9407 decision 28): `true` written (an object without Zs 0, one with missing Zs left out), `false`
+            not written; none: as the layer has it, a data layer's column's, a drawing layer's objects' (none with Zs:
+            without; every one: with; some: each object its own, which a Shapefile or a PostGIS table cannot hold:
+            `mixed_elevations`).
     """
     layer: str
     format: ExportFormat | ExportFormatName
@@ -59795,7 +59802,8 @@ class LayersExported(_Model):
         written: The rows (features, records) written. Unit: count.
         fields: The fields as written, in order.
         revision: The document's revision after the export (it moves only when a layer was added), as decimal text.
-        geometry: The geometry written: its type name (`MULTIPOLYGON`, `POINT Z` …); none: no geometry.
+        geometry: The geometry written: its type name (`MULTIPOLYGON`, `POINT Z` …), Z named when every row has it (rows each with
+            their own Z name none); none: no geometry.
         layer: `addToMap`: the data layer added (its id).
         srid: The system written, an EPSG code; none: none written (a CSV, a local project). Unit: id.
         table: The table written (GeoPackage, PostGIS: `schema.table`).
@@ -60292,6 +60300,10 @@ class LayersMigrate(_Model):
     `schema` (`postgis`), in the project's system, every field of the layer a column, every object of the layer (those
     its layer filter hides too: the layer reads the table afterwards, so none may stay behind).
 
+    The objects keep their Zs (docs/adr/9407 decision 28): the table has Z when every object has Zs, none when none
+    has; when some have, a GeoPackage table's Z is optional (each row its own) and a PostGIS table, which holds one
+    kind, is refused.
+
     Its texts are written to a table of their own beside it, `<table>_yazilar` (a layer of texts only: to `table`): a
     point and the columns `metin`, `yukseklik`, `aci`, `hiza` and `genislik` (docs/adr/9114 §2). A data layer reading
     it, its rows drawn as texts, goes above the layer's (a layer of texts only: in its place, with its name). A text's
@@ -60305,9 +60317,10 @@ class LayersMigrate(_Model):
     `path`, `postgis` without `address`), `invalid_option` (`existing: overwriteFile`: the file's other tables would
     go), `invalid_name`, `layer_not_found`, `not_a_layer` (a group), `service_layer`,
     `data_layer` (the layer reads a table already), `layer_locked`, `target_exists` (the table, or the texts' table, is
-    there and `existing` refuses it), `source_unreachable`, `nothing_to_export` (an empty layer), `unwritable_objects` (dimensions, blocks, hatches
-    or anything else a table cannot hold, texts aside: they would be lost with the layer, so nothing is written; their
-    count and the first's kind are said).
+    there and `existing` refuses it), `source_unreachable`, `nothing_to_export` (an empty layer), `unwritable_objects`
+    (dimensions, blocks, hatches or anything else a table cannot hold, texts aside, or objects with missing Zs: they
+    would be lost with the layer, so nothing is written; their count and the first's kind are said; objects with Zs and
+    without moved to a PostGIS table: Kot ver puts them right).
     Attributes:
         layer: The drawing layer (its id).
         address: `postgis`: the database, `postgresql://user@host:port/db` (its password is never written).

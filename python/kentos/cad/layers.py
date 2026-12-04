@@ -1562,16 +1562,20 @@ class _LayersExport(LocalCommand[LayersExport, LayersExported, LayersExported]):
     sağlayanları bırakır. fields alanları sırasıyla seçer, to ile yeniden adlandırır,
     labels ile listeli değerlerin etiketlerini yazar (görünen değer). geometry nesneleri
     bir türe çevirir (alanın çevresi çizgi, kapalı çizgi alan olur; çevrilemeyen
-    yazılmaz ve export_skipped ile sayılır), multi çok parçalı yazar, z ve m boyutları
-    ekler ya da atar; srid yazılan sistemdir (GeoJSON, projectCoordinates verilmezse, ve
-    KML her zaman WGS 84). existing hedef varken ne olacağıdır: refuse (target_exists),
-    overwriteFile, replaceLayer, append (tabloda olmayan alan field_left_out ile
-    bırakılır). options biçime özel seçeneklerdir: description, key, geometryColumn,
-    noSpatialIndex (tablolar), separator ve xy (CSV), projectCoordinates (GeoJSON).
-    encoding Shapefile ve CSV'nin kodlaması (utf8, windows1254). metadata GeoPackage
-    tablosuna katmanın veri kümesi bilgisini yazar; addToMap yazılan tabloyu veri
-    katmanı olarak ekler (tek geri alma adımı). plan hiçbir şey yazmadan yazılacak
-    satırları sayar.
+    yazılmaz ve export_skipped ile sayılır), multi çok parçalı yazar, m ölçüyü ekler ya
+    da atar. z verilmezse Z katmandaki gibidir: veri katmanında sütununki, çizim
+    katmanında nesnelerinki (hepsi Z'liyse Z'li, hiçbiri değilse Z'siz, bazısı Z'liyse
+    her nesne kendi Z'siyle; Shapefile ve PostGIS tablosu bunu tutamaz, sorulur:
+    mixed_elevations). z: true Z'siz nesneye 0 verir, eksik kotlu nesneyi yazmaz
+    (export_skipped); z: false Z yazmaz. srid yazılan sistemdir (GeoJSON,
+    projectCoordinates verilmezse, ve KML her zaman WGS 84). existing hedef varken ne
+    olacağıdır: refuse (target_exists), overwriteFile, replaceLayer, append (tabloda
+    olmayan alan field_left_out ile bırakılır). options biçime özel seçeneklerdir:
+    description, key, geometryColumn, noSpatialIndex (tablolar), separator ve xy (CSV; Z
+    yazılınca z sütunu da), projectCoordinates (GeoJSON). encoding Shapefile ve CSV'nin
+    kodlaması (utf8, windows1254). metadata GeoPackage tablosuna katmanın veri kümesi
+    bilgisini yazar; addToMap yazılan tabloyu veri katmanı olarak ekler (tek geri alma
+    adımı). plan hiçbir şey yazmadan yazılacak satırları sayar.
     """
     __slots__ = ()
     id = "cad.layers.export"
@@ -1620,16 +1624,20 @@ class _LayersExport(LocalCommand[LayersExport, LayersExported, LayersExported]):
         fields alanları sırasıyla seçer, to ile yeniden adlandırır, labels ile listeli
         değerlerin etiketlerini yazar (görünen değer). geometry nesneleri bir türe çevirir
         (alanın çevresi çizgi, kapalı çizgi alan olur; çevrilemeyen yazılmaz ve
-        export_skipped ile sayılır), multi çok parçalı yazar, z ve m boyutları ekler ya da
-        atar; srid yazılan sistemdir (GeoJSON, projectCoordinates verilmezse, ve KML her
-        zaman WGS 84). existing hedef varken ne olacağıdır: refuse (target_exists),
-        overwriteFile, replaceLayer, append (tabloda olmayan alan field_left_out ile
-        bırakılır). options biçime özel seçeneklerdir: description, key, geometryColumn,
-        noSpatialIndex (tablolar), separator ve xy (CSV), projectCoordinates (GeoJSON).
-        encoding Shapefile ve CSV'nin kodlaması (utf8, windows1254). metadata GeoPackage
-        tablosuna katmanın veri kümesi bilgisini yazar; addToMap yazılan tabloyu veri
-        katmanı olarak ekler (tek geri alma adımı). plan hiçbir şey yazmadan yazılacak
-        satırları sayar.
+        export_skipped ile sayılır), multi çok parçalı yazar, m ölçüyü ekler ya da atar. z
+        verilmezse Z katmandaki gibidir: veri katmanında sütununki, çizim katmanında
+        nesnelerinki (hepsi Z'liyse Z'li, hiçbiri değilse Z'siz, bazısı Z'liyse her nesne
+        kendi Z'siyle; Shapefile ve PostGIS tablosu bunu tutamaz, sorulur:
+        mixed_elevations). z: true Z'siz nesneye 0 verir, eksik kotlu nesneyi yazmaz
+        (export_skipped); z: false Z yazmaz. srid yazılan sistemdir (GeoJSON,
+        projectCoordinates verilmezse, ve KML her zaman WGS 84). existing hedef varken ne
+        olacağıdır: refuse (target_exists), overwriteFile, replaceLayer, append (tabloda
+        olmayan alan field_left_out ile bırakılır). options biçime özel seçeneklerdir:
+        description, key, geometryColumn, noSpatialIndex (tablolar), separator ve xy (CSV; Z
+        yazılınca z sütunu da), projectCoordinates (GeoJSON). encoding Shapefile ve CSV'nin
+        kodlaması (utf8, windows1254). metadata GeoPackage tablosuna katmanın veri kümesi
+        bilgisini yazar; addToMap yazılan tabloyu veri katmanı olarak ekler (tek geri alma
+        adımı). plan hiçbir şey yazmadan yazılacak satırları sayar.
 
         Args:
             doc: The drawing it works on.
@@ -1653,7 +1661,10 @@ class _LayersExport(LocalCommand[LayersExport, LayersExported, LayersExported]):
             schema: PostGIS: the schema; none: `public`.
             srid: The system written, an EPSG code. Unit: id.
             uids: A drawing layer's objects to write (persistent ids): Seçilenleri farklı kaydet.
-            z: With Z (an object without its elevation 0); none: as the layer has it.
+            z: Z (docs/adr/9407 decision 28): `true` written (an object without Zs 0, one with missing Zs left out), `false`
+                not written; none: as the layer has it, a data layer's column's, a drawing layer's objects' (none with Zs:
+                without; every one: with; some: each object its own, which a Shapefile or a PostGIS table cannot hold:
+                `mixed_elevations`).
             request_id: Names this write: sent again with the same call it is answered as
                 before and applied once (docs/adr/0253 §6).
             expected: What must still hold (:class:`Expected`: the revision, stamps, a plan's
@@ -2609,8 +2620,12 @@ class _LayersMigrate(LocalCommand[LayersMigrate, LayersMigrated, LayersMigrated]
     onu anan ağ, ilişki, form ve görünümler aynen kalır. Katmanın bütün nesneleri
     yazılır, katman süzgecinin gizledikleri de. Tabloya yazılamayan nesne (yazı, ölçü)
     varsa hiçbir şey yazılmaz (unwritable_objects): katmanla birlikte kaybolurlardı.
-    table tablonun adıdır (verilmezse katmanın adından üretilir). Tek geri alma
-    adımıdır: geri alınınca çizim katmanı nesneleriyle döner, tablo kaynakta kalır.
+    Nesneler Z'lerini korur: hepsi Z'liyse tablo Z'lidir, bazısı Z'liyse GeoPackage'ta
+    her satır kendi Z'siyle yazılır; PostGIS tablosu tek tür tutar, Z'li ve Z'siz
+    nesneler oraya birlikte taşınmaz. Eksik kotlu nesne de taşınmaz
+    (unwritable_objects); ikisi de Kot ver ile onarılır. table tablonun adıdır
+    (verilmezse katmanın adından üretilir). Tek geri alma adımıdır: geri alınınca çizim
+    katmanı nesneleriyle döner, tablo kaynakta kalır.
     """
     __slots__ = ()
     id = "cad.layers.migrate"
@@ -2643,9 +2658,12 @@ class _LayersMigrate(LocalCommand[LayersMigrate, LayersMigrated, LayersMigrated]
         (işleyicisi, etiketleri), süzgeci, etkinliği ve onu anan ağ, ilişki, form ve
         görünümler aynen kalır. Katmanın bütün nesneleri yazılır, katman süzgecinin
         gizledikleri de. Tabloya yazılamayan nesne (yazı, ölçü) varsa hiçbir şey yazılmaz
-        (unwritable_objects): katmanla birlikte kaybolurlardı. table tablonun adıdır
-        (verilmezse katmanın adından üretilir). Tek geri alma adımıdır: geri alınınca çizim
-        katmanı nesneleriyle döner, tablo kaynakta kalır.
+        (unwritable_objects): katmanla birlikte kaybolurlardı. Nesneler Z'lerini korur:
+        hepsi Z'liyse tablo Z'lidir, bazısı Z'liyse GeoPackage'ta her satır kendi Z'siyle
+        yazılır; PostGIS tablosu tek tür tutar, Z'li ve Z'siz nesneler oraya birlikte
+        taşınmaz. Eksik kotlu nesne de taşınmaz (unwritable_objects); ikisi de Kot ver ile
+        onarılır. table tablonun adıdır (verilmezse katmanın adından üretilir). Tek geri
+        alma adımıdır: geri alınınca çizim katmanı nesneleriyle döner, tablo kaynakta kalır.
 
         Args:
             doc: The drawing it works on.

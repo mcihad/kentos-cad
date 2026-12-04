@@ -230,3 +230,97 @@ fn kml_takes_the_layers_style_unless_another_choice_is_made() {
     assert_eq!(symbols(&app), Some(ExportSymbols::None));
     let _ = std::fs::remove_file(&path);
 }
+
+/// A CBS project whose drawing layer Direkler holds two points, one with a Z and one without (docs/adr/9407 decision
+/// 28), opened in the export window as a Shapefile at `shp`.
+fn mixed_points(shp: &std::path::Path) -> crate::app::App {
+    use crate::tools_scenes::{Objects, layer, open_edited};
+    use serde_json::json;
+    let (mut app, _) = crate::app::App::boot(None);
+    let mut o = Objects::new();
+    let a = o.point("direkler", [10.0, 5.0], Some(1043.25));
+    o.data(a, &[("ad", "D1")], None);
+    let b = o.point("direkler", [30.0, 5.0], None);
+    o.data(b, &[("ad", "D2")], None);
+    open_edited(&mut app, o, |d| {
+        d["settings"]["workspace"] = json!("gis");
+        let mut direkler = layer("direkler", "Direkler", "fg", 0.25);
+        direkler["geometry"] = json!("point");
+        d["layers"] = json!([direkler]);
+        d["activeLayer"] = json!("direkler");
+    });
+    let _ = app.layer_export_event(Event::Open("direkler".into(), false));
+    let shapefile = crate::layer_export::FORMATS
+        .iter()
+        .position(|f| *f == kentos_commands::ExportFormat::Shapefile)
+        .expect("Shapefile");
+    let _ = app.layer_export_event(Event::Format(shapefile));
+    let _ = app.layer_export_event(Event::Path(shp.display().to_string()));
+    app
+}
+
+const ASKS: &str = "Katmanın 1 nesnesi Z'li, 1 nesnesi Z'siz; Shapefile ya hep Z'li ya hep Z'siz satır tutar. Z boyutunu \
+                    seçin (z): yazılsın (Z'siz nesneler 0 alır) ya da yazılmasın.";
+
+/// The window's export, written here on the test's thread as the window writes it off its own.
+fn exported(
+    app: &crate::app::App,
+) -> Result<(kentos_commands::LayersExported, Vec<kentos_commands::CommandWarning>, Option<kentos_commands::LayersData>), String> {
+    let input = app.export_input(&app.gis.layer_export.clone().expect("the window"));
+    let doc = app.document.as_ref().expect("a drawing").model.reading_copy();
+    kentos_native_application::layer_export::written(&doc, &input, &|| false, &|_| {})
+}
+
+/// Z boyutu (docs/adr/9407 decision 28): the layer's own unless chosen, sent only when chosen. Points some with Zs,
+/// some without, are asked about for a Shapefile (it holds rows all with Z or all without): the window says it and
+/// writes nothing; Yaz gives the one without 0, Yazma writes none.
+#[test]
+fn z_is_the_layers_own_unless_chosen_and_a_shapefile_of_some_zs_asks_for_the_choice() {
+    let dir = crate::files_testing::scratch("disa-z");
+    let shp = dir.join("direkler.shp");
+    let mut app = mixed_points(&shp);
+    let z = |app: &crate::app::App| app.export_input(&app.gis.layer_export.clone().expect("the window")).z;
+    assert_eq!(z(&app), None, "the layer's own: not sent");
+    for (i, want) in [(1, Some(true)), (2, Some(false)), (0, None)] {
+        let _ = app.layer_export_event(Event::Z(i));
+        assert_eq!(z(&app), want, "choice {i}");
+    }
+
+    let answer = exported(&app);
+    assert_eq!(answer.clone().expect_err("asks for the choice"), ASKS);
+    assert!(!shp.exists(), "nothing written");
+    let _ = app.layer_export_event(Event::Done(0, Box::new(answer)));
+    assert_eq!(app.gis.layer_export.as_ref().and_then(|w| w.said()), Some(ASKS), "said in the window");
+
+    let geometry = |app: &crate::app::App| {
+        let (out, _, _) = exported(app).expect("written");
+        (out.written, out.geometry)
+    };
+    let _ = app.layer_export_event(Event::Z(1));
+    assert_eq!(geometry(&app), (2, Some("POINT Z".to_owned())));
+    let _ = app.layer_export_event(Event::Z(2));
+    let _ = app.layer_export_event(Event::Existing(1));
+    assert_eq!(geometry(&app), (2, Some("POINT".to_owned())));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// The window on points some with Zs, some without: asked about for a Shapefile, and Yaz chosen.
+/// cargo test -p kentos-desktop --lib layer_export_tests::screens -- --ignored --nocapture
+#[test]
+#[ignore = "pictures"]
+fn screens() {
+    let dir = crate::files_testing::scratch("disa-z-resim");
+    let shp = dir.join("direkler.shp");
+    crate::files_testing::usage_shots_down("9407", "disa-aktar-z-sorulur", || {
+        let mut app = mixed_points(&shp);
+        let answer = exported(&app);
+        let _ = app.layer_export_event(Event::Done(0, Box::new(answer)));
+        app
+    });
+    crate::files_testing::usage_shots_down("9407", "disa-aktar-z-yaz", || {
+        let mut app = mixed_points(&shp);
+        let _ = app.layer_export_event(Event::Z(1));
+        app
+    });
+    let _ = std::fs::remove_dir_all(&dir);
+}

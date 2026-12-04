@@ -65,6 +65,8 @@ const GEOMETRIES: [ExportGeometry; 5] = [
     ExportGeometry::Area,
     ExportGeometry::None,
 ];
+/// Z (docs/adr/9407 decision 28): the layer's own (none), written (an object without Zs 0), not written.
+const ZS: [Option<bool>; 3] = [None, Some(true), Some(false)];
 const EXISTING: [ExportExisting; 4] = [
     ExportExisting::Refuse,
     ExportExisting::OverwriteFile,
@@ -101,6 +103,14 @@ fn geometry_label(g: ExportGeometry) -> &'static str {
         ExportGeometry::Line => "Çizgi",
         ExportGeometry::Area => "Alan",
         ExportGeometry::None => "Geometrisiz (yalnız alanlar)",
+    }
+}
+
+fn z_label(z: Option<bool>) -> &'static str {
+    match z {
+        None => "Katmanınki",
+        Some(true) => "Yaz (Z'siz nesneye 0)",
+        Some(false) => "Yazma",
     }
 }
 
@@ -193,7 +203,8 @@ pub(crate) struct ExportWindow {
     fields: Vec<FieldRow>,
     geometry: ExportGeometry,
     multi: bool,
-    z: bool,
+    /// None: the layer's own (its column's, its objects': each its own when some have Zs).
+    z: Option<bool>,
     m: bool,
     existing: ExportExisting,
     description: String,
@@ -249,7 +260,7 @@ pub enum Event {
     AllFields(bool),
     Geometry(usize),
     Multi(bool),
-    Z(bool),
+    Z(usize),
     M(bool),
     Existing(usize),
     Description(String),
@@ -397,7 +408,7 @@ impl App {
             fields,
             geometry: ExportGeometry::Auto,
             multi: false,
-            z: false,
+            z: None,
             m: false,
             existing: ExportExisting::Refuse,
             description: String::new(),
@@ -545,7 +556,7 @@ impl App {
             fields: Some(fields),
             geometry: (w.geometry != ExportGeometry::Auto).then_some(w.geometry),
             multi: w.multi.then_some(true),
-            z: w.z.then_some(true),
+            z: w.z,
             m: w.m.then_some(true),
             existing: (w.existing != ExportExisting::Refuse).then_some(w.existing),
             options: (!empty).then_some(options),
@@ -644,7 +655,7 @@ impl App {
             Event::AllFields(on) => w.fields.iter_mut().for_each(|f| f.on = on),
             Event::Geometry(i) => w.geometry = GEOMETRIES[i.min(GEOMETRIES.len() - 1)],
             Event::Multi(on) => w.multi = on,
-            Event::Z(on) => w.z = on,
+            Event::Z(i) => w.z = ZS[i.min(ZS.len() - 1)],
             Event::M(on) => w.m = on,
             Event::Existing(i) => w.existing = EXISTING[i.min(EXISTING.len() - 1)],
             Event::Description(d) => w.description = d,
@@ -1035,7 +1046,14 @@ impl App {
                 ),
             )
             .row(switch(w.multi, "Çok parçalıya zorla", Event::Multi))
-            .row(switch(w.z, "Z boyutunu yaz (kotsuz nesne 0)", Event::Z))
+            .field(
+                "Z boyutu",
+                select(
+                    ZS.iter().map(|z| z_label(*z)).collect(),
+                    ZS.iter().position(|z| *z == w.z),
+                    Event::Z,
+                ),
+            )
             .row(switch(w.m, "M boyutunu yaz", Event::M));
         match w.format {
             ExportFormat::Gpkg | ExportFormat::Postgis => {

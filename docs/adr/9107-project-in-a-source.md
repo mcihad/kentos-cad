@@ -175,6 +175,9 @@ tür, uzunluk) sorar (kurulu programın ekranı `.run/gui-evidence/veri/qgis/14`
     birlikte silinirlerdi. Bu yüzden dışa aktarma planına `all_objects` bayrağı eklendi.
   - Tabloya yazılamayan nesne (yazı, ölçü) varsa hiçbir şey yazılmaz (`unwritable_objects`). Sayıları ve ilkinin türü
     söylenir; önce bir kuru dışa aktarmayla sayılır.
+  - Nesneler Z'lerini korur (ADR 9407 karar 28): hepsi Z'liyse tablo Z'li, hiçbiri değilse Z'siz, bazısıysa her satır
+    kendi Z'siyle (GeoPackage). Ya hep Z'li ya hep Z'siz satır tutan PostGIS tablosuna karışık katman ve her hedefe
+    eksik kotlu nesne taşınmaz (`unwritable_objects`); ikisi de Kot ver ile onarılır. Önceden bütün Z'ler düşüyordu.
   - Kilitli katman taşınmaz (`layer_locked`); veri katmanı zaten kaynağındadır (`data_layer`).
 - **Retler, bu sırayla:** `no_layer`, `no_target`, `invalid_name`, `layer_not_found`, `not_a_layer`, `service_layer`,
   `data_layer`, `layer_locked`, `target_exists` (“… tablosu kaynakta var; başka bir tablo adı verin”),
