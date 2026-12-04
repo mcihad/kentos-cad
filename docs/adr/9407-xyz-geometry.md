@@ -1746,7 +1746,11 @@ uygulamada (3 Aralık 2026) verildi.
         - nesnelerin gidiş-dönüşü;
         - sürümü 1'e indirilmiş, düzleme çevrilmiş satırların yeniden kurulması (sürümleri aynı);
         - ikinci koşunun hiçbir şey bulmaması.
-      - Sunucunun bütün sınamaları (`kentos-application`, `kentos-postgres`, `kentos-api`) gerçek PostGIS'te koşar.
+      - Sunucunun bütün sınamaları (`kentos-application`, `kentos-postgres`, `kentos-api`) gerçek PostGIS 3.6'da
+        koştu. Kırmızı kalan üçü bu karardan önce de kırmızıydı:
+        - `carriage`: geometrisi kaynak olan nokta `symbolPlace`'ini ve `symbolOf`'unu yitiriyor;
+        - `job_run` ve `job_run_db`: Köşe noktalarını numarala 6 noktayla 6 ad yazısı yazıyor (ADR 9314), sınamalar 6
+          nesne bekliyor.
     - **Bilerek bozmalar:**
       - Karışık Z'li izdüşüm düzleme indirilmeyince üç birim sınaması kırmızıya döndü.
       - Yayın iç noktasının Z oranı yarıya inince çekirdeğin sınaması kırmızıya döndü.
