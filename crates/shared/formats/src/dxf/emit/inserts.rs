@@ -451,9 +451,10 @@ impl<'l> Emitter<'l> {
             Some("blok dizisi (MINSERT) patlatılarak alındı")
         } else if super::super::extrusion_z(e.common.extrusion) != 1.0 {
             Some("eğik düzlemdeki yerleştirme patlatılarak alındı")
-        } else if placed.scale[2].abs() != 1.0 && self.carries_heights(&key) {
-            // A kept insert has no Z scale: the block's heights would not land where the file puts them. Its height is
-            // its plane's Z, which raises them as the file does (docs/adr/9407 decision 27).
+        } else if placed.scale[2] != 1.0 && self.carries_heights(&key) {
+            // A kept insert has no Z scale: the block's heights would not land where the file puts them, scaled or
+            // turned over (−1). Its height is its plane's Z, which raises them as the file does (docs/adr/9407
+            // decision 27).
             Some(
                 "kotlu bloğun Z'de ölçeklenmiş yerleştirmesi patlatılarak alındı; kotlar dosyadaki yerinde",
             )

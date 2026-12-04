@@ -24,12 +24,23 @@ use crate::math::{cos, sin};
 use crate::report::Report;
 
 /// A definition written: its base point, the extent of its objects in its
-/// own coordinates (none when it draws nothing), and its attributes' tags
-/// with the DXF tags they were written as (§7).
+/// own coordinates (none when it draws nothing), its attributes' tags with
+/// the DXF tags they were written as (§7), and whether its objects, or a
+/// block's they place, carry heights (docs/adr/9407 decision 27).
 pub(super) struct Written {
     pub base: Vec2,
     pub extent: Option<Bounds>,
     pub tags: Vec<(String, String)>,
+    pub heights: bool,
+}
+
+/// Whether a definition's objects carry heights: one of them has an elevation, or places a block whose objects carry
+/// them (written before it, `defined`).
+pub(super) fn carries_heights(def: &BlockDefinition, defined: &HashMap<BlockId, Written>) -> bool {
+    def.entities.iter().any(|e| {
+        crate::import::has_elevation(e)
+            || matches!(e, Entity::Insert(i) if defined.get(&i.block).is_some_and(|w| w.heights))
+    })
 }
 
 /// A definition's attribute tags as DXF writes them (§7): white space and

@@ -231,3 +231,22 @@ fn an_insert_keeps_its_z_and_one_scaled_in_z_over_heights_is_opened() {
     assert_eq!(inside.z, Some(5.0));
     assert_eq!(r.report.notes.len(), 1, "{:?}", r.report.notes);
 }
+
+#[test]
+fn an_insert_turned_over_in_z_over_heights_is_opened() {
+    // KOTLU holds a circle at Z 5; its insert at Z 10 turns Z over (43 = −1): the circle stands at 10 − 5 = 5, where a
+    // kept insert would raise it to 15.
+    let mut blocks = groups(&[(0, "BLOCK"), (2, "KOTLU"), (70, "0"), (10, "0"), (20, "0")]);
+    blocks.extend(circle("0", "0", "5", None));
+    blocks.extend(groups(&[(0, "ENDBLK")]));
+    let e = insert_of("KOTLU", ["10", "10", "10"], "1", "-1");
+    let r = dxf::read(
+        &dxf_of(&[("BLOCKS", blocks), ("ENTITIES", e)]),
+        &DxfReadOptions::default(),
+    )
+    .expect("read");
+    let [Entity::Circle(c)] = r.entities.as_slice() else {
+        panic!("{:?}", r.entities)
+    };
+    assert_eq!((c.c, c.z), (v(10.0, 10.0), Some(5.0)));
+}

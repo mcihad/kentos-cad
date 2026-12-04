@@ -210,3 +210,51 @@ fn the_zs_are_dxf_s_own_groups() {
         report.notes
     );
 }
+
+/// A KentOS insert scales its block in the plan, not in Z (docs/adr/9407 decision 3): its heights rise by the insert's
+/// Z and stay their own. Written so (its Z scale 1), the file puts them there too; read back, it stays a block. So
+/// does a flat block that places one with heights ("Küme" places "Direk").
+#[test]
+fn a_scaled_insert_of_a_block_with_heights_leaves_its_heights_unscaled() {
+    let post = Entity::Line(LineEntity {
+        ma: None,
+        mb: None,
+        base: base(""),
+        a: v(0.0, 0.0),
+        b: v(1.0, 0.0),
+        za: Some(1.0),
+        zb: Some(2.0),
+    });
+    let inner = insert("", 1, tm(0.0, 0.0), 1.0, 0.0, false);
+    let blocks = vec![
+        definition(1, "Direk", v(0.0, 0.0), vec![post]),
+        definition(2, "Küme", v(0.0, 0.0), vec![inner]),
+    ];
+    for (block, name) in [(1, "Direk"), (2, "Küme")] {
+        let mut placed = insert("yapi", block, tm(10.0, 20.0), 2.0, 0.0, false);
+        *placed.plane_z_mut().expect("an insert's plane") = Some(10.0);
+        let sent = DxfWriteInput {
+            blocks: blocks.clone(),
+            ..input(vec![placed])
+        };
+        let (text, _) = write(&sent);
+        let r = read(&text);
+        let [Entity::Insert(i)] = r.entities.as_slice() else {
+            panic!("{name}: {:?}", r.entities)
+        };
+        assert_eq!((i.scale, i.z), (2.0, Some(10.0)), "{name}");
+        // Opened (Blokları patlat), the post stands at 10 + 1 and 10 + 2, as KentOS's Patlat puts it.
+        let opened = dxf::read(
+            text.as_bytes(),
+            &DxfReadOptions {
+                explode_blocks: true,
+                ..Default::default()
+            },
+        )
+        .expect("read");
+        let [Entity::Line(l)] = opened.entities.as_slice() else {
+            panic!("{name}: {:?}", opened.entities)
+        };
+        assert_eq!((l.za, l.zb), (Some(11.0), Some(12.0)), "{name}");
+    }
+}

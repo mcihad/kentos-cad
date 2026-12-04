@@ -1277,6 +1277,10 @@ uygulamada (3 Aralık 2026) verildi.
         olduğunu söyler: sıfır kuralı.
       - Z'siz çizim baytı baytına aynıdır: Z'siz çizimin dondurulmuş baytları ve yazıcının on bir fixture'ı
         değişmedi.
+      - **Kotlu bloğun yerleştirmesinin Z ölçeği 1'dir** (ayrı commit'le düzeldi). KentOS'un ölçeği Z'yi ölçeklemez
+        (karar 3), yazıcı ise 43'e ölçeği yazıyordu. Ölçeği 2 olan yerleştirmenin bloğundaki 1 m'lik kot, dosyayı
+        okuyan programda 2 m'de duruyordu; KentOS'ta 1 m'dedir. Bloğun nesneleri ya da yerleştirdiği bir blok kot
+        taşıyorsa 43 = 1 yazılır. Düz bloğun ölçeği Z'de de yazılır; Z'siz çizim baytı baytına aynıdır.
     - **DXF okuması.** Sıfır kuralı sürer: dosyanın 0'ı kot değildir. Nesnenin kendi yüksekliği, yüksekte bir
       yerleştirme ya da KentOS verisi söylerse kottur.
       - Düzlemdeki nesne düzleminin dünyadaki Z'sini alır. Ters normalli (0, 0, −1) düzlemin Z'si ters yöndedir.
@@ -1291,6 +1295,9 @@ uygulamada (3 Aralık 2026) verildi.
         yalnız Z'de ölçekliyse patlatılır (“kotlu bloğun Z'de ölçeklenmiş yerleştirmesi patlatılarak alındı; kotlar
         dosyadaki yerinde”). Bloğun kot taşıması artık dairenin, yayın, elipsin, yazının, taramanın, kılavuzun,
         çerçevenin ve iç yerleştirmenin yüksekliğini de sayar.
+      - **Z'si ters çevrilmiş kotlu blok da açılır** (ayrı commit'le düzeldi). Okuyucu Z ölçeğinin yalnız
+        büyüklüğüne bakıyordu. 43 = −1 olan yerleştirme blok kalıyordu: dosyada aşağı inen kotlar KentOS'ta
+        yükseliyordu. Artık 1'den başka her Z ölçeği kotlu bloğu açar.
       - KentOS'un bütün nesnesinin (kılavuz, ölçü) yerleştirmesinin Z'si nesneninkiyle tutmuyorsa nesne başka bir
         programda taşınmıştır: bloğunun çizgileri ve yazıları alınır.
       - Başka programın DIMENSION'ının noktalarının Z'si okunmaz; kalan iş.
@@ -1312,6 +1319,10 @@ uygulamada (3 Aralık 2026) verildi.
       - Her yeni sınamanın yakaladığı denendi. Yazıcıda dairenin Z'sinin yazılmaması iki yazım sınamasını kırmızıya
         çevirdi. Okuyucuda bloğun kot taşımasında dairenin sayılmaması ve kılavuzda ilk Z'nin alınması da okuma
         sınamalarını kırmızıya çevirdi.
+      - Yerleştirmenin iki düzeltmesinin sınamaları düzeltmeden önce kırmızıydı. Yazım:
+        `a_scaled_insert_of_a_block_with_heights_leaves_its_heights_unscaled`. Ölçeği 2 olan yerleştirme blok
+        kalır, açılınca kotları 10 + 1 ve 10 + 2'dedir; kotlu bloğu yerleştiren düz blokta da. İç içe kural
+        kaldırılınca bu ikinci durum kırmızıya döndü. Okuma: `an_insert_turned_over_in_z_over_heights_is_opened`.
     - **Modüller ve kanallar.**
 
       | | Var / yok | Gerekçe |

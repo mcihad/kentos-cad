@@ -526,12 +526,14 @@ pub fn write(input: &DxfWriteInput) -> (Vec<u8>, ExportReport) {
             units::insunits_of(unit)
         };
         records.push((record, name.clone(), code));
+        let heights = blocks::carries_heights(def, &defined);
         defined.insert(
             def.id,
             Written {
                 base: def.base,
                 extent,
                 tags,
+                heights,
             },
         );
     }

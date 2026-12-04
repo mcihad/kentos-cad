@@ -84,7 +84,9 @@
   30'u; taramanın yükseklik noktası; kılavuzun köşeleri), spline'ı ve NURBS'ü noktalarının Z'leriyle, ölçüyü `za` ve
   `zb`'siyle yazar ve okur; Z'siz nokta 0 yazılır ve KentOS verisinde adıyla geçer. Blok yerleştirmesi Z'siyle blok
   kalır, yalnız Z'de ölçekli kotlu blok açılır. Kılavuzun köşeleri farklı kotlardaysa Z'siz alınır ve söylenir. Z'siz
-  çizim baytı baytına aynı yazılır (GM-29'un DXF kısmı, 4 Aralık 2026; ADR 9407 karar 27).
+  çizim baytı baytına aynı yazılır (GM-29'un DXF kısmı, 4 Aralık 2026; ADR 9407 karar 27). Kotlu bloğun yerleştirmesi
+  DXF'e Z ölçeği 1'le yazılır, çünkü KentOS'un ölçeği Z'yi ölçeklemez; Z'si ters çevrilmiş kotlu blok da açılarak
+  alınır (GM-29'un düzeltmesi, 4 Aralık 2026; ADR 9407 karar 27).
   - Boyut nesnenindir: XY ya da XYZ. XYZ nesnenin her köşesinin gerçek bir Z'si vardır.
   - Karışım sessiz olmaz: çalışma kotu verilir ya da `mixed_dimensions` ile reddedilir. Eski verinin eksik Z'si
     “eksik kot” denetimiyle bulunur, Kot ver'in “yol boyunca doldur” biçimiyle onarılır.

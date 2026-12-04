@@ -769,7 +769,8 @@ impl Writer<'_> {
     }
 
     /// An INSERT (docs/adr/0144 §5): its block's name, its point, its scale
-    /// in X, Y (−Y when mirrored: the definition's x axis) and Z, its turn in
+    /// in X, Y (−Y when mirrored: the definition's x axis) and Z (1 when its
+    /// block's objects carry heights, docs/adr/9407 decision 27), its turn in
     /// degrees (the exact radians in KentOS's data when degrees lose a bit).
     /// Its extent is its block's, placed. With attribute definitions its
     /// block's (§7): an ATTRIB for each, its text as the insert shows it (its
@@ -817,7 +818,9 @@ impl Writer<'_> {
         let sy = i.y_scale.unwrap_or(i.scale);
         self.out.real(41, i.scale);
         self.out.real(42, if i.mirror { -sy } else { sy });
-        self.out.real(43, i.scale);
+        // KentOS's scale does not scale Z (docs/adr/9407 decision 3): a block whose objects carry heights is placed
+        // with Z scale 1, so a reader puts them where KentOS does; a flat block keeps its scale in Z, as before.
+        self.out.real(43, if block.heights { 1.0 } else { i.scale });
         let degrees = deg(i.rotation);
         self.out.real(50, degrees);
         let mut m = Self::base_meta(&i.base);

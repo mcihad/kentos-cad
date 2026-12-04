@@ -1339,9 +1339,11 @@ Aşama A'nın GM-01 ve GM-02'sinden sonra başlar (`Vec3`, `hypot3`).
   - Kabul: bağımsız okuyucularla gidiş-dönüş (`tools/formats/gis.py`, `tools/kcad/kcad.py`).
   - [x] **Birim ölçeği** (4 Aralık 2026, d7eb41ae9; ADR 9407 karar 27). Düzlemin Z'si ve eğrinin Z'leri de
     ölçeklenir: Birimi değiştir ve başka birimli DXF onları ölçeklemiyordu.
-  - [x] **DXF** (4 Aralık 2026; ADR 9407 karar 27). Dokuz düzlem türü Z'siyle, spline ve NURBS noktalarının Z'leriyle,
-    ölçü `za`/`zb`'siyle yazılır ve okunur. Blok yerleştirmesi Z'siyle blok kalır; Z'de ölçekli kotlu blok açılır.
-    Kılavuzun köşeleri farklı kotlardaysa Z'siz alınır ve söylenir. Z'siz çizimin baytları değişmedi.
+  - [x] **DXF** (4 Aralık 2026, 16e2c4ccd; ADR 9407 karar 27). Dokuz düzlem türü Z'siyle, spline ve NURBS noktalarının
+    Z'leriyle, ölçü `za`/`zb`'siyle yazılır ve okunur. Blok yerleştirmesi Z'siyle blok kalır; Z'de ölçekli kotlu blok
+    açılır. Kılavuzun köşeleri farklı kotlardaysa Z'siz alınır ve söylenir. Z'siz çizimin baytları değişmedi.
+  - [x] **Kotlu bloğun yerleştirmesi** (4 Aralık 2026; ADR 9407 karar 27, düzeltme). Yazıcı Z ölçeğini 1 yazar, çünkü
+    KentOS'un ölçeği Z'yi ölçeklemez; önce ölçeği yazıyordu. Okuyucu Z'si ters çevrilmiş (−1) kotlu bloğu da açar.
   - [ ] **NCZ:** dairenin, yayın ve yazının Z'si.
   - Shapefile, GeoJSON, KML, GPX, LandXML ve koordinat dosyaları noktanın ve yolun Z'sini ADR 0142'den beri taşır;
     düzlem türleri bu biçimlerde yoktur. GeoPackage GM-30'dadır.
