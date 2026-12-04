@@ -14,7 +14,7 @@ use sqlx::{Postgres, Transaction};
 use uuid::Uuid;
 
 use crate::access::ProjectAccess;
-use crate::cad::{insert_geometry, to_stored_block};
+use crate::cad::{PROJECTION_VERSION, projected, to_stored_block};
 use crate::error::{AppError, AppResult};
 use crate::projects::{FEATURE_COLUMNS, FeatureRow, record};
 
@@ -113,13 +113,13 @@ pub(crate) fn affected(blocks: &[BlockDefinition], changed: &HashSet<BlockId>) -
 }
 
 /// The inserts placing one of `blocks` get their geometry anew from
-/// `placing`; `skip`: the objects this commit writes itself. Their
-/// versions stay: their source did not change.
+/// `placing`, in their rows' SRID and by the current rules; `skip`: the
+/// objects this commit writes itself. Their versions stay: their source did
+/// not change.
 pub(crate) async fn reproject(
     tx: &mut Transaction<'static, Postgres>,
     tenant: Uuid,
     project: Uuid,
-    srid: u32,
     placing: &Placing,
     blocks: &HashSet<BlockId>,
     skip: &HashSet<Uuid>,
@@ -146,13 +146,13 @@ pub(crate) async fn reproject(
         }
         let entity = record(row)?.entity;
         ids.push(id);
-        geoms.push(insert_geometry(&entity, srid, placing));
+        geoms.push(projected(&entity, placing));
     }
     if ids.is_empty() {
         return Ok(());
     }
     sqlx::query(
-        "update kentos.feature f set geom = public.st_geomfromewkb(u.geom)
+        "update kentos.feature f set geom = public.st_geomfromwkb(u.geom, f.srid), projection_version = $5
            from unnest($3::uuid[], $4::bytea[]) as u(id, geom)
           where f.tenant_id = $1 and f.project_id = $2 and f.id = u.id",
     )
@@ -160,6 +160,7 @@ pub(crate) async fn reproject(
     .bind(project)
     .bind(&ids)
     .bind(&geoms)
+    .bind(PROJECTION_VERSION)
     .execute(&mut **tx)
     .await?;
     Ok(())

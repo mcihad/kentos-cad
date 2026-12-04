@@ -41,6 +41,7 @@ pub mod people;
 pub mod portal;
 pub mod preview;
 pub mod processing_job;
+pub mod projections;
 pub mod projects;
 pub mod restore;
 pub mod scan;

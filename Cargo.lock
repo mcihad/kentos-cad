@@ -2965,6 +2965,7 @@ dependencies = [
  "kentos-codec",
  "kentos-commands",
  "kentos-contracts",
+ "kentos-data",
  "kentos-expression",
  "kentos-formats",
  "kentos-forms",

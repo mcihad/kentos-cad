@@ -1684,6 +1684,82 @@ uygulamada (3 Aralık 2026) verildi.
       | Python | var | aynı komut; kanal Z hesaplamaz |
       | eklenti | var | `ctx.run_tool` `cad.processing.run`'ı çağırır (ADR 8057 §46), `document.write` izniyle |
 
+31. **Sunucunun CAD izdüşümü Z'yi taşır; tek WKB kodeği kalır** (GM-31, 4 Aralık 2026; §4, §6, karar 16, 18, 19, 21,
+    29; CLAUDE.md §15, ADR 0006).
+    - **Kusur.**
+      - Sunucunun izdüşümü yalnız noktada Z yazıyordu (çekirdeğin `ewkb.rs`'i). Z'li yol, alan, daire ve eğri
+        PostGIS'te düzlemdeydi.
+      - İki WKB kodeği vardı. Sunucu çekirdeğin EWKB'sini kullanıyordu; GeoPackage ve PostGIS sürücüleri veri
+        sürücülerinin ISO WKB'sini.
+    - **Karar.**
+      - **Tek kodek veri sürücülerininkidir** (`kentos_data::geom`: `write_wkb`, `read_wkb`). `geometry-core/src/ewkb.rs`
+        kalktı.
+        - Baytlar SRID taşımaz; satırın SRID'ini SQL verir: yazarken `ST_GeomFromWKB(geom, srid)`, okurken
+          `ST_AsBinary`. PostGIS sürücüsü de böyle yazar.
+        - Sunucu veri sürücülerine bağlandı (`kentos-data`; `scripts/arch/deps.mjs`'te `server` ve `api` grupları).
+      - **XYZ nesnenin izdüşümü her konumda Z taşır** (`geometry(…Z)`, `cad/projection.rs`):
+        - köşe kendi Z'sini alır;
+        - yayın iç noktası kenarının Z'sini açıyla alır (§3; çekirdeğin `tessellate::bulge_path_z`'si);
+        - spline'ın ve NURBS'ün noktası eğrinin oradaki Z'sini alır, kirişi uzayda tolerans içindedir (karar 21;
+          `spline_outline_z`, `Nurbs::tessellate_z`);
+        - düzlem türü düzleminin Z'sini alır: daire, yay, elips, yazı, tarama, kılavuz, tablo, resim (karar 18);
+        - ölçünün ölçülen iki noktası kendi Z'sini alır, açı ölçüsünün tepesinin Z'si yoktur (karar 16).
+      - **Bir konumu Z'siz kalacak izdüşüm düzlemde yazılır.** Bu durumlar:
+        - eksik kotlu eski veri;
+        - açı ölçüsünün tepesi;
+        - Z'li ve Z'siz listeyi bir arada tutan nesne (Z'li dış halka ile Z'siz delik, parçalar);
+        - parçalarından biri Z'siz olan blok yerleştirme.
+        PostGIS Z'siz konum tutamaz, bir koleksiyon da boyut karıştıramaz. Z uydurulmaz (§6), tanım her Z'yi korur.
+        Kural karar 29'unkidir: Z'li ve Z'siz köşeyi birleştiren sonuç Z'siz yazılır.
+      - **Bunlar düzlemde kalır.** Mimari öğeleri, raster ve nokta bulutu: Z'leri türetilir ya da dosyalarınındır (§2).
+      - **Değişmeyenler.**
+        - Düzlemdeki (XY) nesnenin izdüşümü: noktaları bit bit aynıdır.
+        - Geometrisi kaynak olan satırın kuralı (`geometry_is_source`): nokta Z'siyle, öbürleri düzlemde. Köşesinde Z
+          olan nesnenin kaynağı tanımıdır (ADR 0142).
+      - **Var olan izdüşümler yeniden kurulur.**
+        - Kuralların sürümü 2'dir (`PROJECTION_VERSION`).
+        - `kentosd migrate` migration'lardan sonra sürümü eski satırların izdüşümünü kaynağından yeniden kurar
+          (`projections::rebuild`). Her proje kendi işleminde, projenin kilidiyle kurulur. Blok yerleştirmenin
+          izdüşümü projenin bloklarıyla kurulur.
+        - Satırın sürümü değişmez, çünkü kaynağı değişmedi. Geometrisi kaynak olan satırda yalnız kuralın sürümü
+          ilerler.
+        - Yarıda kalan koşu yeniden çalıştırılınca kalanı bitirir.
+        - Migration 0055 sütunların açıklamasını yazar. Sunucu her migration uygulanmadan hizmet vermez, bu yüzden
+          yükseltme `kentosd migrate`'ten geçer.
+        - Blok tanımı değişince yerleştirmelerin yeniden kurulan izdüşümü kuralın sürümünü de yazar. Önce yazmıyordu.
+      - **Araştırma.** PostGIS belgeleri (`ST_GeomFromWKB`, `ST_AsBinary`, ISO WKB'nin Z kodları 1001 …) PostGIS
+        3.6.3'te denendi:
+        - `ST_AsBinary` 3B çizgiyi ISO kodu 1002 ile yazar;
+        - `ST_GeomFromWKB` aynı kodu okur;
+        - Z'li ve Z'siz üyeli koleksiyon reddedilir (“Dimensions mismatch in lwcollection”).
+    - **Sınama.**
+      - Sunucunun birim sınamaları (`cad/projection_tests.rs`, TM koordinatında):
+        - yayın iç noktalarının Z'si `along`'la bit bit; düzlemi Z'siz yolunkiyle bit bit aynı;
+        - eksik kotlu köşede yol düzlemde;
+        - daire ve yazı düzleminin Z'sinde;
+        - spline ve NURBS'ün her noktası Z'li, uçları kendi Z'leriyle;
+        - Z'siz delikli alan ve tek ucu Z'li çizgi düzlemde; çok parçalı yol Z'li;
+        - blok: hepsi Z'liyse koleksiyon Z'li, biri Z'sizse düzlemde.
+      - Çekirdeğin sınaması: `tessellate::bulge_path_z`.
+      - Gerçek PostGIS'te (`tests/all/projection_z.rs`):
+        - boyut ve Z aralığı; yayın iç noktasının Z'si iki ucun arasında;
+        - nesnelerin gidiş-dönüşü;
+        - sürümü 1'e indirilmiş, düzleme çevrilmiş satırların yeniden kurulması (sürümleri aynı);
+        - ikinci koşunun hiçbir şey bulmaması.
+      - Sunucunun bütün sınamaları (`kentos-application`, `kentos-postgres`, `kentos-api`) gerçek PostGIS'te koşar.
+    - **Bilerek bozmalar:**
+      - Karışık Z'li izdüşüm düzleme indirilmeyince üç birim sınaması kırmızıya döndü.
+      - Yayın iç noktasının Z oranı yarıya inince çekirdeğin sınaması kırmızıya döndü.
+      - Yeniden kurma tanımı kaynak olan satırları seçmeyince PostGIS sınaması kırmızıya döndü.
+    - **Modüller ve kanallar.**
+
+      | | Var / yok | Gerekçe |
+      |---|---|---|
+      | CBS | var | bulutta veritabanı projesidir (§25 kural 5); nesneleri sunucunun satırlarındadır, izdüşüm onlarındır |
+      | Harita, Yol, Mimari | yok | bulutta dosya revizyonudur (ADR 9196); nesne satırı yoktur, Z'ler `.kcad`'dedir (karar 16) |
+      | MCP, Python, eklenti, yapay zekâ ajanı | var | nesneyi aynı sunucu komutu yazar (`project.changes`); izdüşüm sunucunundur, kanal hesaplamaz |
+      | `kentosd migrate` | var | var olan izdüşümleri yeniden kurar |
+
 ## Doğrulama
 
 - **Bağımsız başvuru:** `scripts/fixtures/xyz_cases.py` yalnız Python'un `fractions`'ını kullanır ve

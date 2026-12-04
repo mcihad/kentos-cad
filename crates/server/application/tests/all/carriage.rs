@@ -3,7 +3,7 @@
 //! drawings written by hand) holds the kinds and fields the schemas added one by one (elevations, parts,
 //! blocks, look, NURBS, references along an edge and inside a block …); each object is stored as the
 //! server stores it (`to_stored`: the PostGIS geometry or the CAD definition) and read back (`from_stored`),
-//! and must equal the object (its id is the browser's, 0; a negative zero is zero). No database is needed.
+//! and must equal the object (its id is the client's, 0; a negative zero is zero). No database is needed.
 
 use kentos_application::cad::{from_stored, to_stored, to_stored_block};
 use kentos_contracts::{DocumentSnapshotV2, Entity};
@@ -42,7 +42,6 @@ fn every_sample_object_crosses_the_stored_feature_and_back() {
         };
         let text = std::fs::read_to_string(format!("{DIR}{content}")).expect("the content");
         let doc: DocumentSnapshotV2 = serde_json::from_str(&text).expect("a drawing");
-        let srid = doc.settings.srid;
         let blocks = Placing::new(&doc.blocks);
         files += 1;
         for b in &doc.blocks {
@@ -60,7 +59,7 @@ fn every_sample_object_crosses_the_stored_feature_and_back() {
                 .unwrap_or("")
                 .to_string();
             kinds.insert(kind.clone());
-            let back = to_stored(e, srid, &blocks).and_then(|s| from_stored(&s));
+            let back = to_stored(e, &blocks).and_then(|s| from_stored(&s));
             // A coordinate past ±10⁹ m (the codec's own f64::MAX sample) is garbage to the server: refused, not mangled.
             if content == "drawing.json" && back.as_ref().is_err_and(|w| w.contains("çok büyük"))
             {

@@ -93,7 +93,7 @@ pub(crate) fn objects(doc: &DocumentSnapshotV2) -> AppResult<Vec<(Uuid, Stored)>
         .zip(&doc.entities)
         .enumerate()
         .map(|(i, (uid, e))| {
-            to_stored(e, doc.settings.srid, &placing)
+            to_stored(e, &placing)
                 .map(|s| (Uuid::from_bytes(uid.0), s))
                 .map_err(|why| {
                     AppError::invalid_at(
@@ -137,7 +137,7 @@ pub(crate) async fn insert_objects(
     sqlx::query(
         "insert into kentos.feature (tenant_id, project_id, id, layer_id, kind, source_kind, srid, geom, cad_definition, properties,
                                      label, color, symbol, line_weight, label_pins, attachments, look, projection_version, created_by, updated_by, version)
-         select $1, $2, f.id, f.layer_id, f.kind, f.source_kind, $3, public.st_geomfromewkb(f.geom), f.cad_definition, f.properties,
+         select $1, $2, f.id, f.layer_id, f.kind, f.source_kind, $3, public.st_geomfromwkb(f.geom, $3), f.cad_definition, f.properties,
                 f.label, f.color, f.symbol, f.line_weight, f.label_pins, f.attachments, f.look, $4, $5, $5, 1
            from unnest($6::uuid[], $7::text[], $8::text[], $9::text[], $10::bytea[], $11::jsonb[], $12::jsonb[], $13::text[], $14::text[], $15::text[], $16::float8[], $17::jsonb[], $18::jsonb[], $19::jsonb[])
              as f(id, layer_id, kind, source_kind, geom, cad_definition, properties, label, color, symbol, line_weight, label_pins, attachments, look)",

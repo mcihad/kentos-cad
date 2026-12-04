@@ -110,7 +110,11 @@
   parçalarının Z'sini rotaya taşır: buluşan uçlar Birleştir'in kuralıyla birleşir (iki Z'de düşey kenar), ölçü
   düzlemdeki uzunluktandır ve Z'siz rotanınkiyle aynıdır; Z'li ve Z'siz parçayı birleştiren rota Z'siz yazılır ve
   söylenir. Önce parçalar ve rotalar düzlemde kuruluyordu. GM-30 bununla bitti (GM-30'un yedinci düzeltmesi, 4 Aralık
-  2026; ADR 9407 karar 30, ADR 0224).
+  2026; ADR 9407 karar 30, ADR 0224). Sunucunun CAD izdüşümü XYZ nesnede `geometry(…Z)` yazar: köşe kendi Z'sini,
+  yayın iç noktası kenarının Z'sini açıyla, eğrinin noktası eğrinin Z'sini, düzlem türü düzleminin Z'sini alır. Bir
+  konumu Z'siz kalacak izdüşüm (eksik kot, Z'siz delik ya da parça, Z'siz parçalı blok) düzlemdedir. Tek WKB kodeği
+  veri sürücülerininkidir, çekirdeğin EWKB'si kalktı; var olan izdüşümleri `kentosd migrate` yeniden kurar (sürüm 2,
+  migration 0055). Önce yalnız nokta Z'liydi (GM-31, 4 Aralık 2026; ADR 9407 karar 31).
   - Boyut nesnenindir: XY ya da XYZ. XYZ nesnenin her köşesinin gerçek bir Z'si vardır.
   - Karışım sessiz olmaz: çalışma kotu verilir ya da `mixed_dimensions` ile reddedilir. Eski verinin eksik Z'si
     “eksik kot” denetimiyle bulunur, Kot ver'in “yol boyunca doldur” biçimiyle onarılır.

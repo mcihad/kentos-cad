@@ -146,6 +146,16 @@ pub async fn run(config: &Config, args: &Args) -> Result<(), String> {
                 "şema güncel ({} migration)",
                 kentos_postgres::MIGRATOR.iter().count()
             );
+            // The objects' geometry made by older rules is made anew (docs/adr/9407 decision 31).
+            let done = kentos_application::projections::rebuild(&pool)
+                .await
+                .map_err(fail)?;
+            if done.projects > 0 {
+                println!(
+                    "{} projede {} nesnenin izdüşümü yeniden kuruldu",
+                    done.projects, done.features
+                );
+            }
         }
         ["tenant", "add"] => {
             let seats: i32 = args

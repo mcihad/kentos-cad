@@ -145,7 +145,7 @@ pub(super) async fn write_changes(
                 let version: i64 = sqlx::query_scalar(
                     "insert into kentos.feature (tenant_id, project_id, id, layer_id, kind, source_kind, srid, geom, cad_definition, properties,
                                                  label, color, symbol, line_weight, label_pins, attachments, look, projection_version, created_by, updated_by, version)
-                     values ($1, $2, $3, $4, $5, $6, $7, public.st_geomfromewkb($8), $9, $10, $11, $12, $13, $17, $18, $19, $20, $14, $15, $15, $16)
+                     values ($1, $2, $3, $4, $5, $6, $7, public.st_geomfromwkb($8, $7), $9, $10, $11, $12, $13, $17, $18, $19, $20, $14, $15, $15, $16)
                      on conflict (tenant_id, project_id, id) do update set
                        layer_id = excluded.layer_id, kind = excluded.kind, source_kind = excluded.source_kind, srid = excluded.srid,
                        geom = excluded.geom, cad_definition = excluded.cad_definition, properties = excluded.properties,

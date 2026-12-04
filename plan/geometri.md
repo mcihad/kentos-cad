@@ -1395,11 +1395,14 @@ Aşama A'nın GM-01 ve GM-02'sinden sonra başlar (`Vec3`, `hypot3`).
   - [x] **Çizime çevirme** Z'yi taşır: alınan satırın Z'leri nesnenin noktalarındadır, kaydedince geri yazılır
     (ortak durumlar, PostGIS kabulü). Sözleşmenin Rust türü yolun Z'sini `zs` sütununda tutar; GM-26 tel biçimini
     `Coord` yaptı, türü değil. Çekirdeğe `Coords` olarak geçer, kayıp yoktur.
-- [ ] **GM-31 — Sunucu.**
+- [x] **GM-31 — Sunucu** (4 Aralık 2026; ADR 9407 karar 31).
   - CAD izdüşümü XYZ nesnede `geometry(…Z)` yazar. Tek WKB kodeği kalır: veri sürücüsününki; `geometry-core/src/ewkb.rs`
     kalkar.
   - Var olan izdüşümler yeniden kurulur. `cad_definition` kaynak kalır (CLAUDE.md §15).
-  - Kabul: gerçek PostGIS'te sınanır (`sunucu-db-sinamasi` becerisi).
+  - Kabul: gerçek PostGIS'te sınanır (`sunucu-db-sinamasi` becerisi). Karşılandı: `tests/all/projection_z.rs` PostGIS
+    3.6'da boyutu, Z aralığını, yayın iç noktasının Z'sini, gidiş-dönüşü ve yeniden kurmayı sınar.
+  - Yapılan: izdüşüm `cad/projection.rs`'tedir (sürüm 2). Konumlarından biri Z'siz kalacak nesne düzlemde yazılır.
+    Var olan izdüşümleri `kentosd migrate` kurar (`projections::rebuild`, migration 0055).
 - [ ] **GM-32 — Koordinat dönüşümünde Z.**
   - Düşey datum aynıysa Z olduğu gibi geçer. Değişiyorsa komut açıkça sorar: geoit modeliyle (ADR 0631) ya da Z'yi
     bırakarak, raporla.

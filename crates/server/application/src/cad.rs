@@ -4,33 +4,29 @@
 //! - Point, line, straight polyline and straight polygon (a multi-part area
 //!   a MultiPolygon, docs/adr/0143; a multi-part polyline a MultiLineString,
 //!   a multi-point object without elevations a MultiPoint, docs/adr/0174)
-//!   without vertex elevations: the PostGIS
-//!   geometry is the source, written and read as EWKB (every bit kept). The
-//!   geometry is 2D, so an object with elevations keeps its definition
-//!   (docs/adr/0142).
+//!   without vertex elevations: the PostGIS geometry is the source, written
+//!   and read as ISO WKB (every bit kept). A point keeps its Z in it; an
+//!   object with vertex elevations keeps its definition (docs/adr/0142).
 //! - Everything else: `cad_definition` (the entity's geometric fields exactly
-//!   as in the contract) is the source; the geometry is its linear projection
-//!   within `PROJECTION_TOLERANCE`, made by `geometry-core`, and null for
+//!   as in the contract) is the source; the geometry is its projection
+//!   (`projection`: linear within `PROJECTION_TOLERANCE`, with its Zs when
+//!   every position has one, docs/adr/9407 decision 31), null for
 //!   construction lines and rays, which have no finite geometry. A block
 //!   insert's is the collection of its block's objects placed, each
-//!   projected as that object is, flat (docs/adr/0144 §5).
+//!   projected as that object is (docs/adr/0144 §5).
 //!
 //! Negative zero becomes zero on the way in (PostgreSQL's numeric has none),
 //! so every kind round-trips to exactly the value that was accepted.
 
 use kentos_contracts::{BlockDefinition, Entity};
+use kentos_data::geom::{Coord, Curve, Geometry, read_wkb};
 use kentos_formats::blocks::Placing;
-use kentos_geometry_core::Vec2 as P;
-use kentos_geometry_core::ewkb::{self, Geometry};
-use kentos_geometry_core::tessellate::{
-    arc_points, bulge_path, catmull_rom, circle_ring, ellipse_points,
-};
 use serde_json::{Map, Value};
 
-/// Version of the projection rules below, stored with each feature.
-pub const PROJECTION_VERSION: i32 = 1;
-/// Largest chord deviation of a projected curve, metres.
-pub const PROJECTION_TOLERANCE: f64 = 0.001;
+mod projection;
+
+pub use projection::{PROJECTION_TOLERANCE, PROJECTION_VERSION, projected};
+
 /// Coordinates and sizes beyond this are refused as garbage (TM coordinates reach 4.5·10⁶ m).
 const MAX_ABS: f64 = 1e9;
 const MAX_POINTS: usize = 1_000_000;
@@ -70,6 +66,7 @@ pub struct Stored {
     pub layer_id: String,
     pub kind: String,
     pub source_kind: &'static str,
+    /// Its PostGIS geometry as ISO WKB, without an SRID: the row's (`ST_GeomFromWKB(geom, srid)`).
     pub geom: Option<Vec<u8>>,
     pub cad_definition: Option<Value>,
     pub properties: Value,
@@ -85,14 +82,6 @@ pub struct Stored {
     /// Its line type, line type scale, transparency and drawing order (docs/adr/0260), an
     /// object of the contract's keys; none: none of them.
     pub look: Option<Value>,
-}
-
-fn p(v: kentos_contracts::Vec2) -> P {
-    P::new(v.x, v.y)
-}
-
-fn pts(list: &[kentos_contracts::Vec2]) -> Vec<P> {
-    list.iter().copied().map(p).collect()
 }
 
 /// The fields whose numbers are data, not coordinates or sizes: a raster's dataset (its dimensions' values, as a
@@ -603,270 +592,6 @@ fn geometry_is_source(e: &Entity) -> bool {
     }
 }
 
-/// A placed block object's projection in a collection, which is flat: a point's elevation stays in the source.
-fn flat(g: Geometry) -> Geometry {
-    match g {
-        Geometry::Point { p, .. } => Geometry::Point { p, z: None },
-        other => other,
-    }
-}
-
-/// A picture as the geometry core takes it (its frame and clip).
-fn core_image(x: &kentos_contracts::ImageEntity) -> kentos_geometry_core::entity::Shape {
-    let i = &x.image;
-    let core = |q: &kentos_contracts::Vec2| kentos_geometry_core::Vec2::new(q.x, q.y);
-    kentos_geometry_core::entity::Shape::Image {
-        p: core(&i.p),
-        width: i.width,
-        height: i.height,
-        rotation: i.rotation,
-        mirror: i.mirror.then_some(true),
-        asset: i.asset.clone(),
-        file: i.file.clone(),
-        clip: i.clip.as_ref().map(|c| c.iter().map(core).collect()),
-        opacity: i.opacity,
-        z: i.z,
-    }
-}
-
-/// The linear PostGIS geometry of an object (`None`: nothing finite to
-/// draw); a block insert's from the project's blocks. An area whose ring the
-/// arcs leave with fewer than three points (a two-corner ring whose arc is
-/// flatter than the tolerance) is no polygon PostGIS holds: none
-/// (docs/adr/0563 §4).
-fn projection(e: &Entity, blocks: &Placing) -> Option<Geometry> {
-    let g = projection_of(e, blocks)?;
-    let thin = |rings: &[Vec<P>]| rings.iter().any(|r| r.len() < 3);
-    match &g {
-        Geometry::Polygon(rings) if thin(rings) => None,
-        Geometry::MultiPolygon(polygons) if polygons.iter().any(|rings| thin(rings)) => None,
-        _ => Some(g),
-    }
-}
-
-fn projection_of(e: &Entity, blocks: &Placing) -> Option<Geometry> {
-    let tol = PROJECTION_TOLERANCE;
-    let ring = |r: &[kentos_contracts::Vec2], b: &Option<Vec<f64>>| {
-        bulge_path(&pts(r), b.as_deref(), true, tol)
-    };
-    Some(match e {
-        // A multi-point object is a MultiPoint, flat (docs/adr/0174).
-        Entity::Point(x) => match x.parts.as_deref() {
-            Some(parts) if !parts.is_empty() => Geometry::MultiPoint(
-                std::iter::once(p(x.p))
-                    .chain(parts.iter().map(|q| p(q.p)))
-                    .collect(),
-            ),
-            _ => Geometry::Point { p: p(x.p), z: x.z },
-        },
-        Entity::Line(x) => Geometry::LineString(vec![p(x.a), p(x.b)]),
-        Entity::Polyline(x) => {
-            // A closed polyline's line returns to its start (docs/adr/0258 §1); its parts are open.
-            let mut own = bulge_path(&pts(&x.pts), x.bulges.as_deref(), x.closed, tol);
-            // A ring leaves its first point out; the line repeats it to close.
-            if x.closed
-                && let Some(&first) = own.first()
-            {
-                own.push(first);
-            }
-            let path = |pts_: &[kentos_contracts::Vec2], b: &Option<Vec<f64>>| {
-                bulge_path(&pts(pts_), b.as_deref(), false, tol)
-            };
-            match x.parts.as_deref() {
-                // A multi-part polyline is a MultiLineString, its own path the first member (docs/adr/0174).
-                Some(parts) if !parts.is_empty() => Geometry::MultiLineString(
-                    std::iter::once(own)
-                        .chain(parts.iter().map(|q| path(&q.pts, &q.bulges)))
-                        .collect(),
-                ),
-                _ => Geometry::LineString(own),
-            }
-        }
-        Entity::Polygon(x) => {
-            let mut rings = vec![ring(&x.pts, &x.bulges)];
-            rings.extend(x.holes.iter().flatten().map(|h| ring(&h.pts, &h.bulges)));
-            match x.parts.as_deref() {
-                // A multi-part area is a MultiPolygon, its own rings the first member (docs/adr/0143).
-                Some(parts) if !parts.is_empty() => {
-                    let mut polygons = vec![rings];
-                    polygons.extend(parts.iter().map(|p| {
-                        let mut rings = vec![ring(&p.pts, &p.bulges)];
-                        rings.extend(p.holes.iter().flatten().map(|h| ring(&h.pts, &h.bulges)));
-                        rings
-                    }));
-                    Geometry::MultiPolygon(polygons)
-                }
-                _ => Geometry::Polygon(rings),
-            }
-        }
-        Entity::Circle(x) => Geometry::Polygon(vec![circle_ring(p(x.c), x.r, tol)]),
-        Entity::Arc(x) => {
-            let sweep = (x.a1 - x.a0).rem_euclid(std::f64::consts::TAU);
-            let sweep = if sweep == 0.0 {
-                std::f64::consts::TAU
-            } else {
-                sweep
-            };
-            Geometry::LineString(arc_points(p(x.c), x.r, x.a0, sweep, tol))
-        }
-        Entity::Ellipse(x) => match ellipse_points(p(x.c), p(x.major), x.ratio, x.t0, x.t1, tol) {
-            (points, true) => Geometry::Polygon(vec![points]),
-            (points, false) => Geometry::LineString(points),
-        },
-        Entity::Spline(x) => {
-            let points = catmull_rom(&pts(&x.pts), x.closed, tol);
-            if x.closed && x.pts.len() >= 3 {
-                Geometry::Polygon(vec![points])
-            } else {
-                Geometry::LineString(points)
-            }
-        }
-        // A NURBS curve's chords within the tolerance (docs/adr/0259 §5); a closed one an area's ring, as a closed spline.
-        Entity::Nurbs(x) => {
-            let ctrl = pts(&x.ctrl);
-            let c = kentos_geometry_core::geom::nurbs::Nurbs {
-                degree: x.degree as usize,
-                ctrl: &ctrl,
-                knots: &x.knots,
-                weights: x.weights.as_deref(),
-            };
-            if !c.valid() {
-                return None;
-            }
-            let mut points = c.tessellate(tol);
-            if x.closed && points.len() >= 4 {
-                // A ring leaves out the end that returns to its start.
-                points.pop();
-                Geometry::Polygon(vec![points])
-            } else {
-                Geometry::LineString(points)
-            }
-        }
-        Entity::Xline(_) | Entity::Ray(_) => return None,
-        Entity::Text(x) => Geometry::Point { p: p(x.p), z: None },
-        // A dimension's defining points (the measured ones and, for an angle, its vertex).
-        Entity::Dimension(x) => Geometry::LineString(match x.c {
-            Some(c) => vec![p(x.a), p(c), p(x.b)],
-            None => vec![p(x.a), p(x.b)],
-        }),
-        Entity::Hatch(x) => {
-            let mut rings = vec![pts(&x.ring)];
-            rings.extend(x.holes.iter().flatten().map(|h| pts(h)));
-            Geometry::Polygon(rings)
-        }
-        // Its line; the arrowhead, the landing and the note are not projected (docs/adr/0146 §3).
-        Entity::Leader(x) => Geometry::LineString(pts(&x.pts)),
-        // The rectangle it covers; its lines and words are its own (docs/adr/0184 §8).
-        Entity::Table(x) => {
-            let mut ring = pts(&kentos_formats::blocks::table_corners(x));
-            ring.extend(ring.first().copied());
-            Geometry::Polygon(vec![ring])
-        }
-        // The part of its frame it shows (docs/adr/0192): its pixels are the project's asset or its file.
-        Entity::Image(x) => {
-            let shape = core_image(x);
-            let mut ring: Vec<_> = kentos_geometry_core::geom::image::shown(&shape)
-                .into_iter()
-                .map(|q| p(kentos_contracts::Vec2 { x: q.x, y: q.y }))
-                .collect();
-            ring.extend(ring.first().copied());
-            Geometry::Polygon(vec![ring])
-        }
-        // Its frame (docs/adr/0204 §10): its pixels are the project's asset or its file.
-        Entity::Raster(x) => {
-            let mut ring: Vec<_> = x
-                .raster
-                .corners()
-                .into_iter()
-                .map(|(x, y)| p(kentos_contracts::Vec2 { x, y }))
-                .collect();
-            ring.extend(ring.first().copied());
-            Geometry::Polygon(vec![ring])
-        }
-        // A record has none (docs/adr/0410 §5): its row's geometry is null.
-        Entity::Record(_) => return None,
-        // Its body (docs/adr/0339 §4): the area its faces close, a closed wall's inside its hole; its source is its definition.
-        Entity::Wall(x) => {
-            let path: Vec<kentos_geometry_core::Vec2> = x
-                .wall
-                .pts
-                .iter()
-                .map(|q| kentos_geometry_core::Vec2::new(q.x, q.y))
-                .collect();
-            let (outer, holes) = kentos_geometry_core::geom::wall::body(
-                &path,
-                x.wall.bulges.as_deref(),
-                &kentos_formats::walls::spec(&x.wall),
-            )
-            .ok()?;
-            let ring = |r: Vec<kentos_geometry_core::Vec2>| {
-                let mut out: Vec<_> = r
-                    .into_iter()
-                    .map(|q| p(kentos_contracts::Vec2 { x: q.x, y: q.y }))
-                    .collect();
-                out.extend(out.first().copied());
-                out
-            };
-            let mut rings = vec![ring(outer)];
-            rings.extend(holes.into_iter().flatten().map(ring));
-            Geometry::Polygon(rings)
-        }
-        // Its area, as an area object's (docs/adr/0342 §1); its source is its definition.
-        Entity::Space(x) => return projection(&Entity::Polygon(x.as_polygon()), blocks),
-        // Its area, likewise (docs/adr/0722 §1); its source is its definition.
-        Entity::Slab(x) => return projection(&Entity::Polygon(x.as_polygon()), blocks),
-        Entity::Mass(x) => return projection(&Entity::Polygon(x.as_polygon()), blocks),
-        // A grid's path, a column's, stair's or ramp's outline (docs/adr/0343 §5); its source is its definition.
-        Entity::Grid(_)
-        | Entity::Column(_)
-        | Entity::Stair(_)
-        | Entity::Ramp(_)
-        | Entity::Beam(_)
-        | Entity::Roof(_)
-        | Entity::Railing(_)
-        | Entity::Tag(_)
-        | Entity::ViewMark(_) => {
-            return projection(&kentos_formats::arch_elements::simple(e)?, blocks);
-        }
-        // Its jambs' footprint (docs/adr/0341 §1); its source is its definition.
-        Entity::Opening(x) => {
-            let q = &x.opening.place;
-            if q.len() != 4 {
-                return None;
-            }
-            Geometry::Polygon(vec![
-                [q[0], q[2], q[3], q[1], q[0]].into_iter().map(p).collect(),
-            ])
-        }
-        // Its plan's rectangle (docs/adr/0207 §11): its points are its files'.
-        Entity::PointCloud(x) => {
-            let [x1, y1, x2, y2] = x.cloud.rect();
-            let c = |x: f64, y: f64| p(kentos_contracts::Vec2 { x, y });
-            Geometry::Polygon(vec![vec![
-                c(x1, y1),
-                c(x2, y1),
-                c(x2, y2),
-                c(x1, y2),
-                c(x1, y1),
-            ]])
-        }
-        // Its block's objects placed (the core's expansion, nested blocks opened), each as it is projected.
-        Entity::Insert(i) => Geometry::Collection(
-            blocks
-                .placed(i)
-                .iter()
-                .filter_map(|piece| projection(piece, blocks).map(flat))
-                .collect(),
-        ),
-    })
-}
-
-/// A block insert's geometry for SRID `srid` as the project's blocks place
-/// it now (a definition it places changed, docs/adr/0144 §5).
-pub fn insert_geometry(entity: &Entity, srid: u32, blocks: &Placing) -> Option<Vec<u8>> {
-    projection(entity, blocks).map(|g| ewkb::encode(&g, srid))
-}
-
 /// A block definition as it is stored (docs/adr/0144 §5): its numbers
 /// without the sign of zero and in range, each of its objects one the
 /// server keeps; the definition and its JSON. The rules over the project's
@@ -888,10 +613,10 @@ pub fn to_stored_block(block: &BlockDefinition) -> Result<(BlockDefinition, Valu
     Ok((block, value))
 }
 
-/// Checks an object and turns it into a feature row's content for SRID
-/// `srid`; a block insert's geometry from the project's `blocks` (whether its
-/// block is there is the commit's check).
-pub fn to_stored(entity: &Entity, srid: u32, blocks: &Placing) -> Result<Stored, String> {
+/// Checks an object and turns it into a feature row's content; a block
+/// insert's geometry from the project's `blocks` (whether its block is there
+/// is the commit's check).
+pub fn to_stored(entity: &Entity, blocks: &Placing) -> Result<Stored, String> {
     let mut value = serde_json::to_value(entity).map_err(|e| e.to_string())?;
     normalize(&mut value, "nesne")?;
     let entity: Entity = serde_json::from_value(value.clone()).map_err(|e| e.to_string())?;
@@ -930,7 +655,7 @@ pub fn to_stored(entity: &Entity, srid: u32, blocks: &Placing) -> Result<Stored,
         .get("attrs")
         .cloned()
         .unwrap_or_else(|| Value::Object(Map::new()));
-    let geom = projection(&entity, blocks).map(|g| ewkb::encode(&g, srid));
+    let geom = projected(&entity, blocks);
     let (source_kind, cad_definition) = if geometry_is_source(&entity) {
         ("geom", None)
     } else {
@@ -956,17 +681,36 @@ pub fn to_stored(entity: &Entity, srid: u32, blocks: &Placing) -> Result<Stored,
     })
 }
 
-fn xy(v: P) -> Value {
-    serde_json::json!({ "x": v.x, "y": v.y })
+fn xy(c: &Coord) -> Value {
+    serde_json::json!({ "x": c.x, "y": c.y })
 }
 
-fn ring_value(r: &[P]) -> Value {
-    Value::Array(r.iter().copied().map(xy).collect())
+fn ring_value(r: &[Coord]) -> Value {
+    Value::Array(r.iter().map(xy).collect())
+}
+
+/// A line string's positions; none for an arc or a compound curve, which no source geometry has.
+fn straight(c: &Curve) -> Option<&[Coord]> {
+    match c {
+        Curve::Line(q) => Some(q),
+        _ => None,
+    }
+}
+
+/// A polygon's rings read back open: WKB closes each, its first position again at its end.
+fn open_rings(rings: &[Curve]) -> Option<Vec<&[Coord]>> {
+    rings
+        .iter()
+        .map(|r| match straight(r)? {
+            q if q.len() >= 2 && q.first() == q.last() => Some(&q[..q.len() - 1]),
+            _ => None,
+        })
+        .collect()
 }
 
 /// An area's (or a part's) `pts` and `holes` from its rings, the outline first.
-fn area_value(m: &mut Map<String, Value>, rings: &[Vec<P>]) {
-    m.insert("pts".into(), ring_value(&rings[0]));
+fn area_value(m: &mut Map<String, Value>, rings: &[&[Coord]]) {
+    m.insert("pts".into(), ring_value(rings[0]));
     if rings.len() > 1 {
         let holes: Vec<Value> = rings[1..]
             .iter()
@@ -976,63 +720,77 @@ fn area_value(m: &mut Map<String, Value>, rings: &[Vec<P>]) {
     }
 }
 
-/// Rebuilds the object from a feature row (`entity.id` is 0: the browser numbers objects itself).
+/// A source geometry's object fields: a point's place with its Z, the others' in plan (an object with vertex
+/// elevations keeps its definition, docs/adr/0142); none for a geometry no source object has.
+fn source_fields(kind: &str, g: &Geometry) -> Option<Map<String, Value>> {
+    let [(any_z, _), (any_m, _)] = g.dims_of_all();
+    if any_m || (any_z && !matches!(g, Geometry::Point(_))) {
+        return None;
+    }
+    let mut m = Map::new();
+    match (kind, g) {
+        ("point", Geometry::Point(Some(c))) => {
+            m.insert("p".into(), xy(c));
+            if let Some(z) = c.z {
+                m.insert("z".into(), z.into());
+            }
+        }
+        ("line", Geometry::Curve(Curve::Line(l))) if l.len() == 2 => {
+            m.insert("a".into(), xy(&l[0]));
+            m.insert("b".into(), xy(&l[1]));
+        }
+        ("polyline", Geometry::Curve(Curve::Line(l))) => {
+            m.insert("pts".into(), ring_value(l));
+        }
+        // The first member is the object's own, the others its parts (docs/adr/0174).
+        ("polyline", Geometry::MultiCurve(lines)) if lines.len() > 1 => {
+            let lines: Vec<&[Coord]> = lines.iter().map(straight).collect::<Option<_>>()?;
+            m.insert("pts".into(), ring_value(lines[0]));
+            let parts = lines[1..]
+                .iter()
+                .map(|l| serde_json::json!({ "pts": ring_value(l) }));
+            m.insert("parts".into(), Value::Array(parts.collect()));
+        }
+        ("point", Geometry::MultiPoint(points)) if points.len() > 1 => {
+            m.insert("p".into(), xy(&points[0]));
+            let parts = points[1..]
+                .iter()
+                .map(|q| serde_json::json!({ "p": xy(q) }));
+            m.insert("parts".into(), Value::Array(parts.collect()));
+        }
+        ("polygon", Geometry::Polygon(rings)) if !rings.is_empty() => {
+            area_value(&mut m, &open_rings(rings)?);
+        }
+        // The first member is the area's own rings, the others its parts (docs/adr/0143).
+        ("polygon", Geometry::MultiPolygon(polygons))
+            if polygons.len() > 1 && polygons.iter().all(|p| !p.is_empty()) =>
+        {
+            let polygons: Vec<Vec<&[Coord]>> = polygons
+                .iter()
+                .map(|rings| open_rings(rings))
+                .collect::<Option<_>>()?;
+            area_value(&mut m, &polygons[0]);
+            let parts = polygons[1..].iter().map(|rings| {
+                let mut part = Map::new();
+                area_value(&mut part, rings);
+                Value::Object(part)
+            });
+            m.insert("parts".into(), Value::Array(parts.collect()));
+        }
+        _ => return None,
+    }
+    Some(m)
+}
+
+/// Rebuilds the object from a feature row (`entity.id` is 0: the client numbers objects itself).
 pub fn from_stored(s: &Stored) -> Result<Entity, String> {
     let mut map = match (s.source_kind, &s.cad_definition) {
         ("cad", Some(Value::Object(def))) => def.clone(),
         ("geom", _) => {
             let bytes = s.geom.as_deref().ok_or("kaynak geometri yok")?;
-            let (g, _) = ewkb::decode(bytes)?;
-            let mut m = Map::new();
-            match (s.kind.as_str(), g) {
-                ("point", Geometry::Point { p, z }) => {
-                    m.insert("p".into(), xy(p));
-                    if let Some(z) = z {
-                        m.insert("z".into(), z.into());
-                    }
-                }
-                ("line", Geometry::LineString(l)) if l.len() == 2 => {
-                    m.insert("a".into(), xy(l[0]));
-                    m.insert("b".into(), xy(l[1]));
-                }
-                ("polyline", Geometry::LineString(l)) => {
-                    m.insert("pts".into(), ring_value(&l));
-                }
-                // The first member is the object's own, the others its parts (docs/adr/0174).
-                ("polyline", Geometry::MultiLineString(lines)) if lines.len() > 1 => {
-                    m.insert("pts".into(), ring_value(&lines[0]));
-                    let parts = lines[1..]
-                        .iter()
-                        .map(|l| serde_json::json!({ "pts": ring_value(l) }));
-                    m.insert("parts".into(), Value::Array(parts.collect()));
-                }
-                ("point", Geometry::MultiPoint(points)) if points.len() > 1 => {
-                    m.insert("p".into(), xy(points[0]));
-                    let parts = points[1..]
-                        .iter()
-                        .map(|&q| serde_json::json!({ "p": xy(q) }));
-                    m.insert("parts".into(), Value::Array(parts.collect()));
-                }
-                ("polygon", Geometry::Polygon(rings)) if !rings.is_empty() => {
-                    area_value(&mut m, &rings);
-                }
-                // The first member is the area's own rings, the others its parts (docs/adr/0143).
-                ("polygon", Geometry::MultiPolygon(polygons))
-                    if polygons.len() > 1 && polygons.iter().all(|p| !p.is_empty()) =>
-                {
-                    area_value(&mut m, &polygons[0]);
-                    let parts = polygons[1..].iter().map(|rings| {
-                        let mut part = Map::new();
-                        area_value(&mut part, rings);
-                        Value::Object(part)
-                    });
-                    m.insert("parts".into(), Value::Array(parts.collect()));
-                }
-                (kind, g) => {
-                    return Err(format!("{kind} nesnesinin geometrisi beklenmedik: {g:?}"));
-                }
-            }
-            m
+            let g = read_wkb(bytes).map_err(|e| e.to_string())?;
+            source_fields(&s.kind, &g)
+                .ok_or_else(|| format!("{} nesnesinin geometrisi beklenmedik: {g:?}", s.kind))?
         }
         _ => return Err("nesne tanımı bozuk".into()),
     };
@@ -1079,8 +837,13 @@ mod tests {
         Placing::new(&[])
     }
 
+    /// A row's geometry as the data drivers read it.
+    fn geometry(s: &Stored) -> Geometry {
+        read_wkb(s.geom.as_deref().unwrap()).unwrap()
+    }
+
     /// A block insert (docs/adr/0144 §5): its source is its definition, its
-    /// geometry its block's objects placed (a quarter turn, exact), flat;
+    /// geometry its block's objects placed (a quarter turn, exact);
     /// an unknown block's is an empty collection (the commit refuses it).
     #[test]
     fn an_insert_is_its_blocks_objects_placed() {
@@ -1098,41 +861,29 @@ mod tests {
             serde_json::json!({ "kind": "insert", "id": 9, "layerId": "cizim", "attrs": { "No": "7" },
             "block": "018f3a2b-0000-7000-8000-000000000001", "p": { "x": 100, "y": 200 }, "scale": 2, "rotation": std::f64::consts::FRAC_PI_2 }),
         );
-        let s = to_stored(&insert, 5256, &placing).unwrap();
+        let s = to_stored(&insert, &placing).unwrap();
         assert_eq!((s.kind.as_str(), s.source_kind), ("insert", "cad"));
         assert_eq!(s.properties, serde_json::json!({ "No": "7" }));
-        let (g, srid) = ewkb::decode(s.geom.as_deref().unwrap()).unwrap();
-        assert_eq!(srid, 5256);
-        // (1, 3) is (0, 1) from the base: scaled (0, 2), turned (−2, 0); the line (0, 0)–(2, 0): (0, 0)–(0, 4).
+        // (1, 3) is (0, 1) from the base: scaled (0, 2), turned (−2, 0); the line (0, 0)–(2, 0): (0, 0)–(0, 4). The
+        // point has a Z and the line none: the collection is in plan (docs/adr/9407 decision 31).
         assert_eq!(
-            g,
+            geometry(&s),
             Geometry::Collection(vec![
-                Geometry::Point {
-                    p: P::new(98.0, 200.0),
-                    z: None
-                },
-                Geometry::LineString(vec![P::new(100.0, 200.0), P::new(100.0, 204.0)]),
+                Geometry::Point(Some(Coord::xy(98.0, 200.0))),
+                Geometry::Curve(Curve::Line(vec![
+                    Coord::xy(100.0, 200.0),
+                    Coord::xy(100.0, 204.0)
+                ])),
             ])
         );
         assert_eq!(back(&s, 9), insert);
-        let (unknown, _) = ewkb::decode(
-            to_stored(&insert, 5256, &none())
-                .unwrap()
-                .geom
-                .as_deref()
-                .unwrap(),
-        )
-        .unwrap();
+        let unknown = geometry(&to_stored(&insert, &none()).unwrap());
         assert_eq!(unknown, Geometry::Collection(Vec::new()));
         let zero = entity(
             serde_json::json!({ "kind": "insert", "id": 9, "layerId": "cizim", "attrs": {},
             "block": "018f3a2b-0000-7000-8000-000000000001", "p": { "x": 0, "y": 0 }, "scale": 0, "rotation": 0 }),
         );
-        assert!(
-            to_stored(&zero, 5256, &placing)
-                .unwrap_err()
-                .contains("ölçeği")
-        );
+        assert!(to_stored(&zero, &placing).unwrap_err().contains("ölçeği"));
     }
 
     /// A definition keeps its objects as a file does (the block's own layer
@@ -1168,7 +919,7 @@ mod tests {
             serde_json::json!({ "kind": "line", "id": 7, "layerId": "cizim", "attrs": { "Ad": "x" },
             "a": { "x": 486512.34, "y": 4420210.5 }, "b": { "x": 486520.0, "y": -0.0 } }),
         );
-        let s = to_stored(&line, 5256, &none()).unwrap();
+        let s = to_stored(&line, &none()).unwrap();
         assert_eq!((s.source_kind, s.kind.as_str()), ("geom", "line"));
         assert!(s.cad_definition.is_none());
         let back = from_stored(&s).unwrap();
@@ -1186,7 +937,7 @@ mod tests {
             "p": { "x": 487000, "y": 4420000 },
             "labelPins": [{ "class": "No", "at": { "x": -8, "y": 6 }, "rotation": 20 }, { "hidden": true }] }),
         );
-        let s = to_stored(&point, 5256, &none()).unwrap();
+        let s = to_stored(&point, &none()).unwrap();
         assert_eq!(s.source_kind, "geom");
         assert_eq!(
             s.label_pins,
@@ -1203,7 +954,7 @@ mod tests {
             serde_json::json!({ "kind": "circle", "id": 1, "layerId": "p", "attrs": {},
             "c": { "x": 0, "y": 0 }, "r": 2, "labelPins": [{ "hidden": true }] }),
         );
-        let s = to_stored(&circle, 5256, &none()).unwrap();
+        let s = to_stored(&circle, &none()).unwrap();
         assert!(
             s.cad_definition
                 .as_ref()
@@ -1219,13 +970,13 @@ mod tests {
         let plain = entity(
             serde_json::json!({ "kind": "point", "id": 1, "layerId": "p", "attrs": {}, "p": { "x": 0, "y": 0 } }),
         );
-        assert_eq!(to_stored(&plain, 5256, &none()).unwrap().label_pins, None);
+        assert_eq!(to_stored(&plain, &none()).unwrap().label_pins, None);
         let turned_only = entity(
             serde_json::json!({ "kind": "point", "id": 1, "layerId": "p", "attrs": {},
             "p": { "x": 0, "y": 0 }, "labelPins": [{ "rotation": 20 }] }),
         );
         assert_eq!(
-            to_stored(&turned_only, 5256, &none()).unwrap_err(),
+            to_stored(&turned_only, &none()).unwrap_err(),
             "etiket iğnesinin açısı yerle birlikte verilir"
         );
     }
@@ -1254,7 +1005,7 @@ mod tests {
             "a": { "x": 0, "y": 0 }, "b": { "x": 1, "y": 0 },
             "lineType": "dashed", "lineTypeScale": 2.5, "transparency": 0.5, "order": -3 }),
         );
-        let s = to_stored(&line, 5256, &none()).unwrap();
+        let s = to_stored(&line, &none()).unwrap();
         assert_eq!(
             s.look,
             Some(
@@ -1266,7 +1017,7 @@ mod tests {
             serde_json::json!({ "kind": "arc", "id": 1, "layerId": "a", "attrs": {},
             "c": { "x": 0, "y": 0 }, "r": 2, "a0": 0, "a1": 1, "transparency": 0.25 }),
         );
-        let s = to_stored(&arc, 5256, &none()).unwrap();
+        let s = to_stored(&arc, &none()).unwrap();
         assert!(
             s.cad_definition
                 .as_ref()
@@ -1277,7 +1028,7 @@ mod tests {
             serde_json::json!({ "kind": "line", "id": 1, "layerId": "a", "attrs": {},
             "a": { "x": 0, "y": 0 }, "b": { "x": 1, "y": 0 }, "transparency": 0.95 }),
         );
-        assert!(to_stored(&wrong, 5256, &none()).is_err());
+        assert!(to_stored(&wrong, &none()).is_err());
     }
 
     #[test]
@@ -1292,7 +1043,7 @@ mod tests {
             serde_json::json!({ "kind": "point", "id": 1, "layerId": "p", "attrs": {},
             "p": { "x": 487000, "y": 4420000 }, "attachments": list }),
         );
-        let s = to_stored(&point, 5256, &none()).unwrap();
+        let s = to_stored(&point, &none()).unwrap();
         assert_eq!(s.source_kind, "geom");
         assert_eq!(s.attachments, Some(list));
         assert_eq!(
@@ -1304,7 +1055,7 @@ mod tests {
             serde_json::json!({ "kind": "circle", "id": 1, "layerId": "p", "attrs": {},
             "c": { "x": 0, "y": 0 }, "r": 2, "attachments": [{ "name": "Foto", "file": "a.jpg" }] }),
         );
-        let s = to_stored(&area, 5256, &none()).unwrap();
+        let s = to_stored(&area, &none()).unwrap();
         assert!(
             s.cad_definition
                 .as_ref()
@@ -1320,13 +1071,13 @@ mod tests {
         let plain = entity(
             serde_json::json!({ "kind": "point", "id": 1, "layerId": "p", "attrs": {}, "p": { "x": 0, "y": 0 } }),
         );
-        assert_eq!(to_stored(&plain, 5256, &none()).unwrap().attachments, None);
+        assert_eq!(to_stored(&plain, &none()).unwrap().attachments, None);
         let ftp = entity(
             serde_json::json!({ "kind": "point", "id": 1, "layerId": "p", "attrs": {},
             "p": { "x": 0, "y": 0 }, "attachments": [{ "name": "Tapu", "url": "ftp://a.org/a.pdf" }] }),
         );
         assert_eq!(
-            to_stored(&ftp, 5256, &none()).unwrap_err(),
+            to_stored(&ftp, &none()).unwrap_err(),
             "“Tapu” ekinin adresi http:// ya da https:// ile başlamalı ve boşluk içermemeli"
         );
     }
@@ -1351,7 +1102,7 @@ mod tests {
             serde_json::json!({ "kind": "line", "id": 1, "layerId": "p", "attrs": {}, "lineWeight": 0.35,
             "a": { "x": 0, "y": 0 }, "b": { "x": 10, "y": 0 } }),
         );
-        let s = to_stored(&line, 5256, &none()).unwrap();
+        let s = to_stored(&line, &none()).unwrap();
         assert_eq!((s.source_kind, s.line_weight), ("geom", Some(0.35)));
         assert_eq!(from_stored(&s).unwrap().base().line_weight, Some(0.35));
         // A circle's definition does not hold it twice.
@@ -1359,7 +1110,7 @@ mod tests {
             serde_json::json!({ "kind": "circle", "id": 1, "layerId": "p", "attrs": {}, "lineWeight": 0.0,
             "c": { "x": 0, "y": 0 }, "r": 2 }),
         );
-        let s = to_stored(&circle, 5256, &none()).unwrap();
+        let s = to_stored(&circle, &none()).unwrap();
         assert_eq!(s.line_weight, Some(0.0));
         assert!(
             s.cad_definition
@@ -1373,18 +1124,18 @@ mod tests {
         let plain = entity(
             serde_json::json!({ "kind": "point", "id": 1, "layerId": "p", "attrs": {}, "p": { "x": 0, "y": 0 } }),
         );
-        assert_eq!(to_stored(&plain, 5256, &none()).unwrap().line_weight, None);
+        assert_eq!(to_stored(&plain, &none()).unwrap().line_weight, None);
         let heavy = entity(
             serde_json::json!({ "kind": "point", "id": 1, "layerId": "p", "attrs": {}, "lineWeight": 101.0, "p": { "x": 0, "y": 0 } }),
         );
         assert!(
-            to_stored(&heavy, 5256, &none())
+            to_stored(&heavy, &none())
                 .unwrap_err()
                 .contains("çizgi kalınlığı")
         );
     }
 
-    /// The object read back, its id as it went in (the browser numbers objects itself).
+    /// The object read back, its id as it went in (the client numbers objects itself).
     fn back(s: &Stored, id: u32) -> Entity {
         let mut again = from_stored(s).unwrap();
         again.base_mut().id = id;
@@ -1406,27 +1157,31 @@ mod tests {
             "pts": pts, "widths": [[0.5, 0.5], [0.5, 0.25], [0, 0]] }),
         );
         for e in [&closed, &wide] {
-            let s = to_stored(e, 5256, &none()).unwrap();
+            let s = to_stored(e, &none()).unwrap();
             assert_eq!((s.source_kind, s.kind.as_str()), ("cad", "polyline"));
             assert_eq!(&back(&s, 3), e);
         }
         let line = |e: &Entity| {
-            let s = to_stored(e, 5256, &none()).unwrap();
-            ewkb::decode(s.geom.as_deref().unwrap()).unwrap().0
+            let s = to_stored(e, &none()).unwrap();
+            geometry(&s)
         };
-        let corner = |x: f64, y: f64| P::new(x, y);
+        let corner = Coord::xy;
         assert_eq!(
             line(&closed),
-            Geometry::LineString(vec![
+            Geometry::Curve(Curve::Line(vec![
                 corner(0.0, 0.0),
                 corner(4.0, 0.0),
                 corner(4.0, 3.0),
                 corner(0.0, 0.0)
-            ])
+            ]))
         );
         assert_eq!(
             line(&wide),
-            Geometry::LineString(vec![corner(0.0, 0.0), corner(4.0, 0.0), corner(4.0, 3.0)])
+            Geometry::Curve(Curve::Line(vec![
+                corner(0.0, 0.0),
+                corner(4.0, 0.0),
+                corner(4.0, 3.0)
+            ]))
         );
     }
 
@@ -1439,9 +1194,9 @@ mod tests {
             "parts": [{ "pts": [{ "x": 20, "y": 0 }, { "x": 30, "y": 0 }, { "x": 30, "y": 10 }],
                 "holes": [{ "pts": [{ "x": 25, "y": 1 }, { "x": 28, "y": 1 }, { "x": 28, "y": 4 }] }] }] }),
         );
-        let s = to_stored(&two, 5256, &none()).unwrap();
+        let s = to_stored(&two, &none()).unwrap();
         assert_eq!(s.source_kind, "geom");
-        let (g, _) = ewkb::decode(s.geom.as_deref().unwrap()).unwrap();
+        let g = geometry(&s);
         assert!(matches!(&g, Geometry::MultiPolygon(p) if p.len() == 2 && p[1].len() == 2));
         assert_eq!(back(&s, 1), two);
         // With an elevation or an arc, the definition is the source and the projection still every part.
@@ -1450,9 +1205,9 @@ mod tests {
             "pts": [{ "x": 0, "y": 0 }, { "x": 10, "y": 0 }, { "x": 10, "y": 10 }],
             "parts": [{ "pts": [{ "x": 20, "y": 0 }, { "x": 30, "y": 0 }, { "x": 30, "y": 10 }], "bulges": [0, 0.5, 0] }] }),
         );
-        let s = to_stored(&arced, 5256, &none()).unwrap();
+        let s = to_stored(&arced, &none()).unwrap();
         assert_eq!(s.source_kind, "cad");
-        let (g, _) = ewkb::decode(s.geom.as_deref().unwrap()).unwrap();
+        let g = geometry(&s);
         assert!(matches!(&g, Geometry::MultiPolygon(p) if p.len() == 2));
         assert_eq!(back(&s, 1), arced);
         let high = entity(
@@ -1460,7 +1215,7 @@ mod tests {
             "pts": [{ "x": 0, "y": 0 }, { "x": 10, "y": 0 }, { "x": 10, "y": 10 }],
             "parts": [{ "pts": [{ "x": 20, "y": 0 }, { "x": 30, "y": 0 }, { "x": 30, "y": 10 }], "zs": [1.5, null, 2.0] }] }),
         );
-        let s = to_stored(&high, 5256, &none()).unwrap();
+        let s = to_stored(&high, &none()).unwrap();
         assert_eq!(s.source_kind, "cad");
         assert_eq!(back(&s, 1), high);
         // An empty part list is kept as it is.
@@ -1468,7 +1223,7 @@ mod tests {
             serde_json::json!({ "kind": "polygon", "id": 1, "layerId": "p", "attrs": {},
             "pts": [{ "x": 0, "y": 0 }, { "x": 10, "y": 0 }, { "x": 10, "y": 10 }], "parts": [] }),
         );
-        assert_eq!(back(&to_stored(&empty, 5256, &none()).unwrap(), 1), empty);
+        assert_eq!(back(&to_stored(&empty, &none()).unwrap(), 1), empty);
         // A part is refused as the area's own ring would be; a polyline has none.
         let thin = entity(
             serde_json::json!({ "kind": "polygon", "id": 1, "layerId": "p", "attrs": {},
@@ -1476,7 +1231,7 @@ mod tests {
             "parts": [{ "pts": [{ "x": 20, "y": 0 }, { "x": 30, "y": 0 }] }] }),
         );
         assert!(
-            to_stored(&thin, 5256, &none())
+            to_stored(&thin, &none())
                 .unwrap_err()
                 .contains("Alanın parçası")
         );
@@ -1490,18 +1245,20 @@ mod tests {
             "pts": [{ "x": 0, "y": 0 }, { "x": 10, "y": 0 }],
             "parts": [{ "pts": [{ "x": 20, "y": 0 }, { "x": 30, "y": 0 }, { "x": 30, "y": 10 }] }] }),
         );
-        let s = to_stored(&road, 5256, &none()).unwrap();
+        let s = to_stored(&road, &none()).unwrap();
         assert_eq!(s.source_kind, "geom");
-        let (g, _) = ewkb::decode(s.geom.as_deref().unwrap()).unwrap();
-        assert!(matches!(&g, Geometry::MultiLineString(l) if l.len() == 2 && l[1].len() == 3));
+        let g = geometry(&s);
+        assert!(
+            matches!(&g, Geometry::MultiCurve(l) if l.len() == 2 && matches!(&l[1], Curve::Line(q) if q.len() == 3))
+        );
         assert_eq!(back(&s, 1), road);
         let marks = entity(
             serde_json::json!({ "kind": "point", "id": 2, "layerId": "p", "attrs": {},
             "p": { "x": 0, "y": 0 }, "parts": [{ "p": { "x": 5, "y": 5 } }, { "p": { "x": 6, "y": 7 } }] }),
         );
-        let s = to_stored(&marks, 5256, &none()).unwrap();
+        let s = to_stored(&marks, &none()).unwrap();
         assert_eq!(s.source_kind, "geom");
-        let (g, _) = ewkb::decode(s.geom.as_deref().unwrap()).unwrap();
+        let g = geometry(&s);
         assert!(matches!(&g, Geometry::MultiPoint(p) if p.len() == 3));
         assert_eq!(back(&s, 2), marks);
         // With an arc or an elevation, the definition is the source and the projection still every part.
@@ -1520,7 +1277,7 @@ mod tests {
                 "pts": [{ "x": 0, "y": 0 }, { "x": 10, "y": 0 }], "parts": [] }),
         ] {
             let e = entity(json);
-            let s = to_stored(&e, 5256, &none()).unwrap();
+            let s = to_stored(&e, &none()).unwrap();
             assert_eq!(s.source_kind, "cad", "{e:?}");
             assert_eq!(back(&s, 1), e);
         }
@@ -1530,7 +1287,7 @@ mod tests {
             "pts": [{ "x": 0, "y": 0 }, { "x": 10, "y": 0 }], "parts": [{ "pts": [{ "x": 20, "y": 0 }] }] }),
         );
         assert!(
-            to_stored(&short, 5256, &none())
+            to_stored(&short, &none())
                 .unwrap_err()
                 .contains("Çoklu çizginin parçası")
         );
@@ -1541,7 +1298,7 @@ mod tests {
                 "holes": [{ "pts": [{ "x": 21, "y": 1 }, { "x": 22, "y": 1 }, { "x": 22, "y": 2 }] }] }] }),
         );
         assert!(
-            to_stored(&holed, 5256, &none())
+            to_stored(&holed, &none())
                 .unwrap_err()
                 .contains("adası olamaz")
         );
@@ -1560,7 +1317,7 @@ mod tests {
                 "holes": [{ "pts": [{ "x": 5, "y": 1 }, { "x": 8, "y": 1 }, { "x": 8, "y": 4 }], "zs": [1, 2, 3] }] }),
         ] {
             let e = entity(json);
-            let s = to_stored(&e, 5256, &none()).unwrap();
+            let s = to_stored(&e, &none()).unwrap();
             assert_eq!(s.source_kind, "cad", "{e:?}");
             assert_eq!(back(&s, 1), e);
         }
@@ -1579,7 +1336,7 @@ mod tests {
                 "parts": [{ "pts": [{ "x": 0, "y": 5 }, { "x": 10, "y": 5 }], "ms": [10, 20] }] }),
         ] {
             let e = entity(json);
-            let s = to_stored(&e, 5256, &none()).unwrap();
+            let s = to_stored(&e, &none()).unwrap();
             assert_eq!(s.source_kind, "cad", "{e:?}");
             assert_eq!(back(&s, 1), e);
         }
@@ -1591,7 +1348,7 @@ mod tests {
             serde_json::json!({ "kind": "polygon", "id": 1, "layerId": "p", "attrs": {},
             "pts": [{ "x": 0, "y": 0 }, { "x": 10, "y": 0 }, { "x": 10, "y": 10 }], "bulges": [0, 0.5, 0] }),
         );
-        let s = to_stored(&bulged, 5256, &none()).unwrap();
+        let s = to_stored(&bulged, &none()).unwrap();
         assert_eq!(s.source_kind, "cad");
         assert!(s.geom.is_some());
         let def = s.cad_definition.as_ref().unwrap();
@@ -1605,10 +1362,7 @@ mod tests {
             serde_json::json!({ "kind": "polygon", "id": 1, "layerId": "p", "attrs": {},
             "pts": [{ "x": 0, "y": 0 }, { "x": 1, "y": 0 }, { "x": 1, "y": 1 }], "holes": [] }),
         );
-        assert_eq!(
-            to_stored(&empty_holes, 5256, &none()).unwrap().source_kind,
-            "cad"
-        );
+        assert_eq!(to_stored(&empty_holes, &none()).unwrap().source_kind, "cad");
     }
 
     #[test]
@@ -1616,7 +1370,7 @@ mod tests {
         let x = entity(
             serde_json::json!({ "kind": "xline", "id": 1, "layerId": "y", "attrs": {}, "p": { "x": 1, "y": 2 }, "dir": { "x": 1, "y": 0 } }),
         );
-        let s = to_stored(&x, 5256, &none()).unwrap();
+        let s = to_stored(&x, &none()).unwrap();
         assert!(s.geom.is_none() && s.source_kind == "cad");
     }
 
@@ -1653,7 +1407,7 @@ mod tests {
             ),
         ];
         for (json, why) in cases {
-            let err = to_stored(&entity(json), 5256, &none()).unwrap_err();
+            let err = to_stored(&entity(json), &none()).unwrap_err();
             assert!(err.contains(why), "{err}");
         }
     }
@@ -1666,7 +1420,7 @@ mod tests {
             serde_json::json!({ "kind": "text", "id": 1, "layerId": "p", "attrs": {}, "p": { "x": 3, "y": 4 }, "text": "Ada 1284",
             "height": 2.5, "rotation": 30, "align": "middleCenter", "widthFactor": 0.8, "mask": true }),
         );
-        let s = to_stored(&t, 5256, &none()).unwrap();
+        let s = to_stored(&t, &none()).unwrap();
         assert_eq!(s.source_kind, "cad");
         let mut again = from_stored(&s).unwrap();
         if let Entity::Text(x) = &mut again {
@@ -1694,12 +1448,11 @@ mod tests {
             "pts": [{ "x": 0, "y": 0 }, { "x": 4, "y": 3 }, { "x": 9, "y": 3 }], "text": "Ø150 PVC",
             "height": 2, "rotation": 30, "arrow": "open", "mask": true }),
         );
-        let s = to_stored(&l, 5256, &none()).unwrap();
+        let s = to_stored(&l, &none()).unwrap();
         assert_eq!(s.source_kind, "cad");
-        let (g, srid) = ewkb::decode(s.geom.as_deref().unwrap()).unwrap();
-        assert_eq!(srid, 5256);
+        let g = geometry(&s);
         assert!(
-            matches!(&g, Geometry::LineString(p) if p.len() == 3 && p[2].x == 9.0 && p[2].y == 3.0),
+            matches!(&g, Geometry::Curve(Curve::Line(p)) if p.len() == 3 && p[2].x == 9.0 && p[2].y == 3.0),
             "{g:?}"
         );
         assert_eq!(back(&s, 1), l);
@@ -1720,7 +1473,7 @@ mod tests {
                 "notu boş",
             ),
         ] {
-            let err = to_stored(&entity(json), 5256, &none()).unwrap_err();
+            let err = to_stored(&entity(json), &none()).unwrap_err();
             assert!(err.contains(words), "{words}: {err}");
         }
     }
@@ -1734,7 +1487,7 @@ mod tests {
             "a": { "x": 0, "y": 0 }, "b": { "x": 40, "y": 0 }, "offset": 1.5, "height": 2,
             "style": "slope", "za": 105.25, "zb": 104.75, "mask": true }),
         );
-        let s = to_stored(&d, 5256, &none()).unwrap();
+        let s = to_stored(&d, &none()).unwrap();
         assert_eq!(s.source_kind, "cad");
         assert_eq!(back(&s, 1), d);
         for (json, words) in [
@@ -1760,7 +1513,7 @@ mod tests {
                 "0 (Y) ya da 90 (X)",
             ),
         ] {
-            let err = to_stored(&entity(json), 5256, &none()).unwrap_err();
+            let err = to_stored(&entity(json), &none()).unwrap_err();
             assert!(err.contains(words), "{words}: {err}");
         }
     }

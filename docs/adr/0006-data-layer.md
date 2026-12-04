@@ -49,7 +49,7 @@ Faz B'nin ilk dikey dilimi: tek tenant'ta gerçek proje, izinli kayıt, iki edit
 - **`project`:** ad, SRID, ayarlar, katman ağacı, stiller (sözleşme JSON'u), `meta_version` ve `data_revision`.
 - **`feature`:**
   - Birincil anahtar `(tenant_id, project_id, id)`. §15'teki örnekten farklı olarak `layer_id` anahtarda değildir: nesnenin katmanını değiştirmek bir güncellemedir, anahtar değişikliği değil.
-  - `source_kind = 'geom'`: nokta, çizgi, yaysız çoklu çizgi ve alan. PostGIS geometrisi kaynaktır; ikili EWKB ile yazılıp okunur, bitler korunur.
+  - `source_kind = 'geom'`: nokta, çizgi, yaysız çoklu çizgi ve alan. PostGIS geometrisi kaynaktır; ikili WKB ile yazılıp okunur, bitler korunur. 4 Aralık 2026'dan beri veri sürücülerinin ISO WKB kodeğiyle, SRID'i SQL verir; XYZ nesnenin izdüşümü Z'lerini taşır ([ADR 9407](9407-xyz-geometry.md) karar 31).
   - `source_kind = 'cad'`: diğer bütün türler. `cad_definition` (sözleşmedeki geometri alanları) kaynaktır; `geom` Rust'ta üretilen doğrusal izdüşümdür. Yay kirişi en çok 1 mm sapar, tek parça en çok 4 096 kiriş alır (`geometry-core::tessellate`, `projection_version`). Yardımcı çizgi ve ışının sonlu geometrisi yoktur (`geom` boş).
   - `check (st_srid(geom) = srid)`.
 - **Diğerleri:**
@@ -62,7 +62,7 @@ Faz B'nin ilk dikey dilimi: tek tenant'ta gerçek proje, izinli kayıt, iki edit
 - **Kimlikler:**
   - Sunucu kimlikleri UUIDv7'dir.
   - Nesne kimliğini (UUID) istemci seçer; aynı komutun tekrarı nesneyi iki kez yaratamaz.
-  - Tarayıcının numaralı nesne kimlikleri sunucuya gitmez.
+  - İstemcinin numaralı nesne kimlikleri sunucuya gitmez.
   - **2026-09-26:** nesne kimliği, nesnenin kalıcı kimliğidir (`uid`, ADR 0014). Silinen kimlik yeniden oluşturulabilir. Oluşturulan nesnenin sürümü commit'in veri revizyonudur; değişiklik 1 ekler. Böylece bir sürüm aynı kimliğe iki kez verilmez ([ADR 0026](0026-cloud-sync-persistent-ids.md)).
 - **Sayılar:** sürüm, revizyon ve imleç API'de ondalık metindir (§24.1).
 

@@ -1103,7 +1103,7 @@ pub(crate) async fn commit_in(
                         ),
                     ));
                 }
-                let s = to_stored(e, new_srid, &placing).map_err(|why| {
+                let s = to_stored(e, &placing).map_err(|why| {
                     AppError::invalid_at(
                         format!("features[{i}].entity"),
                         format!("Değişiklik {} ({id}): {why}.", i + 1),
@@ -1220,7 +1220,7 @@ pub(crate) async fn commit_in(
                 _ => None,
             };
             let written = merge.and_then(|m| {
-                to_stored(&m.entity, new_srid, &placing)
+                to_stored(&m.entity, &placing)
                     .ok()
                     .filter(|s| writable_layer(&tree, &s.layer_id).is_ok())
                     .map(|s| (m.entity, s))
@@ -1417,7 +1417,6 @@ pub(crate) async fn commit_in(
         tx,
         access.tenant,
         project,
-        new_srid,
         &placing,
         &block_plan.changed,
         &written,

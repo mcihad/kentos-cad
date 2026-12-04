@@ -25,7 +25,6 @@ pub mod coords;
 pub mod crs;
 pub mod display;
 pub mod entity;
-pub mod ewkb;
 pub mod geodesy;
 pub mod geom;
 pub mod geometry;

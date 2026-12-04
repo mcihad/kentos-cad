@@ -7,6 +7,7 @@
 use std::f64::consts::{PI, TAU};
 
 use crate::Vec2;
+use crate::coords::Coords;
 use crate::geom::bulge::{bulge_arc, bulge_at};
 use kentos_num::{acos, cos, hypot, minimum, sin};
 
@@ -51,25 +52,50 @@ pub fn circle_ring(c: Vec2, r: f64, tol: f64) -> Vec<Vec2> {
 /// A bulged path as points. Vertices keep their exact coordinates; arcs gain
 /// inner points. A closed path is a ring whose first point is not repeated.
 pub fn bulge_path(pts: &[Vec2], bulges: Option<&[f64]>, closed: bool, tol: f64) -> Vec<Vec2> {
+    let mut out = Vec::with_capacity(pts.len());
+    walk_bulge_path(pts, bulges, closed, tol, |p, _| out.push(p));
+    out
+}
+
+/// [`bulge_path`]'s points with their Zs (docs/adr/9407 §3, decision 31): a vertex keeps its own, a point inside an
+/// arc takes its edge's by angle ([`Coords::z_on`]), none where an end of the edge has none. An XY path's points have
+/// none, a level path's are at its level.
+pub fn bulge_path_z(pts: &Coords, bulges: Option<&[f64]>, closed: bool, tol: f64) -> Coords {
+    let mut out = Coords::begin(pts.z(), pts.len());
+    walk_bulge_path(pts.xy(), bulges, closed, tol, |p, (i, j, t)| {
+        out.push(p, pts.z_on(i, j, t));
+    });
+    out
+}
+
+/// A bulged path's points in order, each with where it lies: vertex `i` as `(i, i, 0)`, a point inside the arc from
+/// vertex `i` to vertex `j` as `(i, j, t)`, `t` its angle's share of the arc's sweep (the points are evenly spaced).
+fn walk_bulge_path(
+    pts: &[Vec2],
+    bulges: Option<&[f64]>,
+    closed: bool,
+    tol: f64,
+    mut put: impl FnMut(Vec2, (usize, usize, f64)),
+) {
     let n = pts.len();
     if n == 0 {
-        return Vec::new();
+        return;
     }
     let segments = if closed { n } else { n - 1 };
-    let mut out = Vec::with_capacity(n);
-    out.push(pts[0]);
+    put(pts[0], (0, 0, 0.0));
     for i in 0..segments {
-        let a = pts[i];
-        let b = pts[(i + 1) % n];
-        if let Some(arc) = bulge_arc(a, b, bulge_at(bulges, i)) {
+        let j = (i + 1) % n;
+        if let Some(arc) = bulge_arc(pts[i], pts[j], bulge_at(bulges, i)) {
             let inner = arc_points(arc.c, arc.r, arc.a0, arc.sweep, tol);
-            out.extend_from_slice(&inner[1..inner.len() - 1]);
+            let steps = inner.len() - 1;
+            for (k, &q) in inner.iter().enumerate().take(steps).skip(1) {
+                put(q, (i, j, k as f64 / steps as f64));
+            }
         }
-        if !(closed && i + 1 == n) {
-            out.push(b);
+        if !(closed && j == 0) {
+            put(pts[j], (j, j, 0.0));
         }
     }
-    out
 }
 
 /// An ellipse or elliptical arc (DXF form). Returns the points and whether it
@@ -266,6 +292,62 @@ mod tests {
         let closed_arc = bulge_path(&pts, Some(&[0.0, 0.0, 0.5]), true, 0.001);
         assert_eq!(&closed_arc[..3], &pts[..]);
         assert!(closed_arc.len() > 3 && closed_arc[closed_arc.len() - 1] != pts[0]);
+    }
+
+    /// docs/adr/9407 §3: the points of an arc climb from one end's Z to the other's evenly by angle; a vertex keeps its
+    /// own; an end without a Z leaves the arc's points without one; the plan is `bulge_path`'s, bit for bit.
+    #[test]
+    fn a_bulged_paths_points_take_their_edges_z_by_angle() {
+        use crate::coords::along;
+        let xy = vec![
+            Vec2::new(486_500.0, 4_420_200.0),
+            Vec2::new(486_510.0, 4_420_200.0),
+            Vec2::new(486_510.0, 4_420_210.0),
+        ];
+        let bulges = [1.0, 0.0];
+        let plain = bulge_path(&xy, Some(&bulges), false, 0.001);
+        // The half circle's chords: its points from the first vertex to the second, then the last vertex.
+        let n = plain.len() - 2;
+        assert!(n > 8, "{n}");
+        let flat = bulge_path_z(&Coords::plane(xy.clone()), Some(&bulges), false, 0.001);
+        assert_eq!((flat.xy(), flat.has_z()), (plain.as_slice(), false));
+        let each = Coords::each(xy.clone(), vec![10.0, 20.0, 25.0]).unwrap();
+        let z = bulge_path_z(&each, Some(&bulges), false, 0.001);
+        assert_eq!(z.xy(), plain.as_slice());
+        for k in 0..=n {
+            assert_eq!(
+                z.z_at(k),
+                Some(along(10.0, 20.0, k as f64 / n as f64)),
+                "{k}"
+            );
+        }
+        assert_eq!(z.z_at(n + 1), Some(25.0));
+        let level = bulge_path_z(
+            &Coords::level(xy.clone(), 7.5).unwrap(),
+            Some(&bulges),
+            false,
+            0.001,
+        );
+        assert_eq!(
+            (level.z(), level.len()),
+            (&crate::coords::Z::Level(7.5), plain.len())
+        );
+        let gaps = Coords::read(xy.clone(), Some(vec![None, Some(20.0), Some(25.0)])).unwrap();
+        let g = bulge_path_z(&gaps, Some(&bulges), false, 0.001);
+        assert!((0..n).all(|k| g.z_at(k).is_none()));
+        assert_eq!((g.z_at(n), g.z_at(n + 1)), (Some(20.0), Some(25.0)));
+        // A closed path's last arc runs from its last vertex back to its first: 25 down to 10.
+        let ring = bulge_path_z(&each, Some(&[0.0, 0.0, 0.5]), true, 0.001);
+        let back = bulge_path(&xy, Some(&[0.0, 0.0, 0.5]), true, 0.001);
+        assert_eq!(ring.xy(), back.as_slice());
+        let m = back.len() - 2;
+        for k in 1..m {
+            assert_eq!(
+                ring.z_at(2 + k),
+                Some(along(25.0, 10.0, k as f64 / m as f64)),
+                "{k}"
+            );
+        }
     }
 
     #[test]

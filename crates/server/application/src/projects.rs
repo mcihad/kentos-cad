@@ -904,7 +904,7 @@ pub(crate) type FeatureRow = (
     Option<Value>,
 );
 
-pub(crate) const FEATURE_COLUMNS: &str = "id, version, layer_id, kind, source_kind, public.st_asewkb(geom), cad_definition, properties, label, color, symbol, line_weight, label_pins, attachments, look";
+pub(crate) const FEATURE_COLUMNS: &str = "id, version, layer_id, kind, source_kind, public.st_asbinary(geom), cad_definition, properties, label, color, symbol, line_weight, label_pins, attachments, look";
 
 pub(crate) fn record(
     (
