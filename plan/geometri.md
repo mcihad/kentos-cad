@@ -1280,9 +1280,16 @@ Aşama A'nın GM-01 ve GM-02'sinden sonra başlar (`Vec3`, `hypot3`).
       - Öznitelikler'in Kot satırı bu türlerde de var; tutamaç, Koordinat oku ve kot ölçüsü Z'lerini okur. Yazının,
         kılavuzun, taramanın, bloğun, tablonun ve resmin sekmesinde Kot ver Düzenle'nin köşesindedir.
       - Ortak durumlar `elevation_kinds_cases.py`'nin 24 durumu (`cad.shapes.edit.kinds.json`).
-    - [ ] Spline ve NURBS boyunca Z: Böl'ün eğri üstündeki yerleri (bugün `elevation_lost`), Kot ver'in Yol boyunca
-      doldur'u eğride (bugün `elevation_unfilled`), kapalı eğrinin alanı, Ötele ve öbür işlemler; eğri düzenlemenin
-      eğriyi yeniden kuran işleri (uydurma noktası ekle, taşı, sil; kapat, aç; düğüm).
+    - [~] **Spline ve NURBS boyunca Z** (ADR 9407 karar 21).
+      - [x] **Çekirdek ve onu kullanan işler** (4 Aralık 2026). Z'li eğri planı Z'yle değişmeyen bir uzay eğrisidir:
+        spline'ın Z'si planın düğümlerinde dört noktasının Z'sinden, NURBS'ünki denetim noktalarının Z'lerinin
+        ağırlıklı ortalamasıdır. Kirişler eğriden 0,1 mm içindedir, Z'leriyle. Böl ve Ölç'ün eğri üstündeki yerleri
+        (`elevation_lost` kalktı, Z'siz aralık `missing_z`), Patlat'ın çoklu çizgisi, kapalı eğrinin alanı, Ötele'nin
+        kopyası ve kesim çizgisi bu Z'yi alır. `curve_z.rs`'in 12 sınaması; `divide_z_cases.py`'nin yedi eğri durumu
+        (mpmath).
+      - [ ] NURBS'ün kesilen parçaları (Kır, Buda; düğüm ekleme) ve sınırlı Ötele Z'leriyle.
+      - [ ] Eğri düzenlemenin eğriyi yeniden kuran işleri (uydurma noktası ekle, taşı, sil; kapat, aç; düğüm).
+      - [ ] Kot ver'in Yol boyunca doldur'u eğride (bugün `elevation_unfilled`).
     - [ ] Ölçünün patlatılması.
 - [x] **GM-28 — Eksik kot.**
   - Çizim denetimi “eksik kot” bulgusu verir. Z'ye dayanan iş `missing_z` ile reddeder: üçgen model, eşyükselti, hacim,

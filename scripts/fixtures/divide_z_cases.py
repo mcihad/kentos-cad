@@ -1,10 +1,11 @@
-"""Böl's points and blocks at the object's Z there: shared cases of cad.entities.divide (docs/adr/9407 decision 19).
+"""Böl's points and blocks at the object's Z there: shared cases of cad.entities.divide (docs/adr/9407 decisions 19
+and 21).
 
-    python3 scripts/fixtures/divide_z_cases.py           # writes the file
-    python3 scripts/fixtures/divide_z_cases.py --check   # writes nothing; compares
+    uv run --no-project --with mpmath python3 scripts/fixtures/divide_z_cases.py           # writes the file
+    uv run --no-project --with mpmath python3 scripts/fixtures/divide_z_cases.py --check   # writes nothing; compares
 
 Writes fixtures/commands/v1/cad.entities.divide.z.json. The rule, computed here without KentOS code, with exact
-fractions:
+fractions, and along a spline and a NURBS curve with mpmath at 40 digits:
 
 - A point or a block's insert takes the object's Z at its place. Along a line and a path the Z runs linearly over
   each edge, by the length along it (an arc edge's too), from the edge's start vertex's Z to its end vertex's (a
@@ -12,12 +13,18 @@ fractions:
   every place takes its Z.
 - An object without Zs gives none. A place at a vertex takes the vertex's own Z; a place inside an edge one of whose
   ends has no Z gets none. Böl then says how many places it put without one (`missing_z`, a warning).
-- A spline's and a NURBS curve's Zs are not carried along the curve yet (plan/geometri.md GM-27b): their places are
-  in plan, and Böl says so of a curve with Zs (`elevation_lost`, a warning). Where the places of such a curve are is
-  divide_place_cases.py's matter: these cases name only the Zs and the warning.
+- A spline and a NURBS curve with Zs are curves in space whose plan does not move with them (decision 21). A spline's
+  span is the Barry–Goldman pyramid of its four points (an open curve's ends mirrored) on the centripetal knots of
+  their places in plan, its Z the same pyramid of their Zs; a NURBS curve's point is its control points weighted by
+  their basis functions (Cox–de Boor) and weights, its Z their Zs weighted alike. The places are at equal lengths in
+  plan along the curve itself; the core takes them on its chords, each within 0.1 mm of the curve in space, so these
+  cases compare within 0.2 mm (the core's came within 0.09 mm in plan and 0.02 mm in Z, 4 December 2026). A place
+  inside a span built from a point without a Z (a NURBS curve: where a control point without one weighs) has none,
+  and Böl says so (`missing_z`).
 
 The objects are in TM coordinates (EPSG:5254, Y east 486 500 m, X north 4 412 300 m) at about 1043 m: the numbers
-are chosen so every place and every Z is exact in binary, and the writes compare exactly.
+are chosen so the places and Zs on lines and paths are exact in binary. An arc's, a circle's and an ellipse's places
+come through a cosine and compare within 10⁻⁸ m; a curve's within 0.2 mm (above).
 """
 import copy
 import json
@@ -26,7 +33,10 @@ import sys
 from fractions import Fraction as F
 from pathlib import Path
 
+import mpmath
+
 sys.dont_write_bytecode = True
+mpmath.mp.dps = 40
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "fixtures" / "commands" / "v1" / "cad.entities.divide.z.json"
@@ -91,9 +101,22 @@ ENTITIES = [
     # A path whose third vertex has no Z: 4 m edges at 1043.25, 1045.25, none, 1045.25.
     {"kind": "polyline", **base(15), "pts": [p(E, N + 50, Z), p(E + 4, N + 50, Z + 2),
                                              {"x": E + 8, "y": N + 50, "z": None}, p(E + 12, N + 50, Z + 2)]},
+    # A spline winding over uneven steps, its Z rising and falling.
+    {"kind": "spline", **base(16), "pts": [p(E + 100, N, Z), p(E + 110, N + 2, Z + F(13, 4)),
+                                           p(E + 112, N + 15, Z + F(3, 4)), p(E + 140, N + 16, Z + F(15, 2)),
+                                           p(E + 141, N, Z + F(23, 4))], "closed": False},
+    # The same, a sixth point after it without a Z: the last two spans are built from it.
+    {"kind": "spline", **base(17), "pts": [p(E + 100, N + 40, Z), p(E + 110, N + 42, Z + F(13, 4)),
+                                           p(E + 112, N + 55, Z + F(3, 4)), p(E + 140, N + 56, Z + F(15, 2)),
+                                           p(E + 141, N + 40, Z + F(23, 4)),
+                                           {"x": E + 155, "y": N + 34, "z": None}], "closed": False},
+    # A closed spline: its closing span from its last point to its first.
+    {"kind": "spline", **base(18), "pts": [p(E + 100, N + 80, Z), p(E + 112, N + 82, Z + 2),
+                                           p(E + 110, N + 95, Z + F(9, 2)), p(E + 98, N + 90, Z + 1)],
+     "closed": True},
 ]
 IDS = [e["id"] for e in ENTITIES]
-NEXT = 16
+NEXT = 19
 BLOCKS = [
     {"id": POST, "name": "Direk", "base": p(0, 0),
      "entities": [{"kind": "circle", "id": 1, "layerId": "0", "attrs": {}, "c": p(0, 0), "r": 0.3}]},
@@ -152,31 +175,155 @@ def straight(points, closed):
     return sum(lens), closed, place
 
 
+# ── The curves: places by their length in plan along the curve itself (mpmath) ─────────────────────────────────────
+
+def mp(v):
+    return None if v is None else mpmath.mpf(v)
+
+
+def poly(f, degree):
+    """The coefficients (lowest first) of the polynomial of `degree` that f is on [0, 1], from its values at points
+    inside it."""
+    ws = [mpmath.mpf(j + 1) / (degree + 2) for j in range(degree + 1)]
+    m = mpmath.matrix([[w ** k for k in range(degree + 1)] for w in ws])
+    c = mpmath.lu_solve(m, mpmath.matrix([f(w) for w in ws]))
+    return [c[k] for k in range(degree + 1)]
+
+
+def value(c, w):
+    return sum(ck * w ** k for k, ck in enumerate(c))
+
+
+def slope(c, w):
+    return sum(k * ck * w ** (k - 1) for k, ck in enumerate(c) if k)
+
+
+def pyramid(v, t, u):
+    """The Barry–Goldman pyramid of four values on knots t at u."""
+    def lerp(a, b, ta, tb):
+        return (a * (tb - u) + b * (u - ta)) / (tb - ta)
+    a1, a2, a3 = lerp(v[0], v[1], t[0], t[1]), lerp(v[1], v[2], t[1], t[2]), lerp(v[2], v[3], t[2], t[3])
+    return lerp(lerp(a1, a2, t[0], t[2]), lerp(a2, a3, t[1], t[3]), t[1], t[2])
+
+
+def spline_pieces(e):
+    """A spline's spans, each {x, y, z: cubic in w ∈ [0, 1], z0, z1}: the Barry–Goldman pyramids of its four points'
+    places and Zs (an open curve's ends mirrored) on the centripetal knots of their places in plan, w running over the
+    span's knot interval. A span built from a point without a Z has no z; its ends keep their points' own (z0, z1)."""
+    pts = [(mp(q["x"]), mp(q["y"]), mp(q.get("z"))) for q in e["pts"]]
+    closed, n = e.get("closed", False), len(pts)
+
+    def mirror(a, b):
+        return 2 * b[0] - a[0], 2 * b[1] - a[1], None if a[2] is None or b[2] is None else 2 * b[2] - a[2]
+
+    def one(j):
+        if closed:
+            return pts[j % n]
+        if j < 0:
+            return mirror(pts[1], pts[0])
+        if j >= n:
+            return mirror(pts[n - 2], pts[n - 1])
+        return pts[j]
+
+    out = []
+    for i in range(n if closed else n - 1):
+        q = [one(i - 1), one(i), one(i + 1), one(i + 2)]
+        t = [mpmath.mpf(0)]
+        for a, b in zip(q, q[1:]):
+            t.append(t[-1] + mpmath.sqrt(mpmath.hypot(b[0] - a[0], b[1] - a[1])))
+        at = lambda w, t=t: t[1] + (t[2] - t[1]) * w  # noqa: E731
+        piece = {c: poly(lambda w, c=c, q=q, t=t: pyramid([r[c] for r in q], t, at(w)), 3) for c in (0, 1)}
+        zs = [r[2] for r in q]
+        piece[2] = None if None in zs else poly(lambda w, q=q, t=t: pyramid([r[2] for r in q], t, at(w)), 3)
+        out.append({"x": piece[0], "y": piece[1], "z": piece[2], "z0": q[1][2], "z1": q[2][2]})
+    return out
+
+
+def basis(k, i, p, u):
+    """The B-spline basis function N(i, p) at u inside the domain (Cox–de Boor, 0/0 as 0)."""
+    if p == 0:
+        return mpmath.mpf(1) if k[i] <= u < k[i + 1] else mpmath.mpf(0)
+    left = (u - k[i]) / (k[i + p] - k[i]) * basis(k, i, p - 1, u) if k[i + p] > k[i] else 0
+    right = (k[i + p + 1] - u) / (k[i + p + 1] - k[i + 1]) * basis(k, i + 1, p - 1, u) if k[i + p + 1] > k[i + 1] else 0
+    return left + right
+
+
+def nurbs_pieces(e):
+    """A NURBS curve without weights between its distinct knots, each {x, y, z: polynomial of its degree in w}: its
+    control points' places and Zs weighted by their basis functions. A piece one of whose weighing points has no Z has
+    no z."""
+    p, k = e["degree"], [mp(v) for v in e["knots"]]
+    assert "weights" not in e, "the cases' NURBS curve has none"
+    ctrl = [(mp(q["x"]), mp(q["y"]), mp(q.get("z"))) for q in e["ctrl"]]
+    breaks = sorted(set(k[p:len(ctrl) + 1]))
+    out = []
+    for a, b in zip(breaks, breaks[1:]):
+        u = lambda w, a=a, b=b: a + (b - a) * w  # noqa: E731
+        span = [i for i in range(len(ctrl)) if k[i] < b and k[i + p + 1] > a]
+        coord = lambda c, w: sum(basis(k, i, p, u(w)) * ctrl[i][c] for i in span)  # noqa: E731
+        piece = {"x": poly(lambda w: coord(0, w), p), "y": poly(lambda w: coord(1, w), p), "z": None}
+        if all(ctrl[i][2] is not None for i in span):
+            piece["z"] = poly(lambda w: coord(2, w), p)
+        piece["z0"] = piece["z1"] = None
+        out.append(piece)
+    return out
+
+
+def along(pieces, closed):
+    """(length, closed, place(s) -> ((x, y), direction, z)) of a curve made of `pieces`, measured in plan along the
+    curve itself: a piece's z inside it, its own at its ends where it has none inside."""
+    speed = lambda c, w: mpmath.hypot(slope(c["x"], w), slope(c["y"], w))  # noqa: E731
+    lens = [mpmath.quad(lambda w, c=c: speed(c, w), [0, 1]) for c in pieces]
+
+    def place(s):
+        for c, length in zip(pieces, lens):
+            if s <= length:
+                if s == 0:
+                    w = mpmath.mpf(0)
+                elif s == length:
+                    w = mpmath.mpf(1)
+                else:
+                    w = mpmath.findroot(lambda w: mpmath.quad(lambda v: speed(c, v), [0, w]) - s, s / length)
+                at = (value(c["x"], w), value(c["y"], w))
+                d = math.atan2(float(slope(c["y"], w)), float(slope(c["x"], w)))
+                if c["z"] is not None:
+                    return at, d, value(c["z"], w)
+                return at, d, c["z0"] if w == 0 else c["z1"] if w == 1 else None
+            s -= length
+        raise AssertionError("past the end")
+    return sum(lens), closed, place
+
+
 def path(e):
     k = e["kind"]
     if k == "line":
         return straight([e["a"], e["b"]], False)
     if k in ("polyline", "polygon"):
         return straight(e["pts"], k == "polygon" or e.get("closed", False))
+    if k == "spline":
+        return along(spline_pieces(e), e.get("closed", False))
+    if k == "nurbs":
+        return along(nurbs_pieces(e), False)
     raise AssertionError(k)
 
 
 def places(e, parts=None, step=None, start=None, from_end=False, ends="none"):
     """The places of `parts` equal parts, or every `step` metres from `start` (`step` itself when none) below the
-    length, with the ends as asked (the rule of divide_place_cases.py)."""
+    length, with the ends as asked (the rule of divide_place_cases.py). A curve's lengths are mpmath's numbers."""
     length, closed, place = path(e)
+    num = mpmath.mpf if isinstance(length, mpmath.mpf) else F
     if parts is not None:
-        ss = [length * F(k, parts) for k in range(0 if closed else 1, parts)]
+        ss = [length * k / parts for k in range(0 if closed else 1, parts)]
     else:
-        ss, s = [], F(step) if start is None else F(start)
+        ss, s = [], num(step) if start is None else num(start)
         while s < length:
             ss.append(s)
-            s += F(step)
+            s += num(step)
     if not closed:
         head = ends in (("start", "both") if not from_end else ("end", "both"))
         tail = ends in (("end", "both") if not from_end else ("start", "both"))
         if head:
-            ss = [F(0)] + ss
+            ss = [num(0)] + ss
         if tail:
             ss = ss + [length]
     return [place(length - s if from_end else s) for s in ss]
@@ -210,8 +357,8 @@ STEP = lambda d: {"kind": "step", "length": num(d)}  # noqa: E731
 
 
 def holds_z(e):
-    """Whether the object has a Z anywhere: a plane's, a line end's or a vertex's."""
-    places = [e] + [e[k] for k in ("a", "b") if k in e] + e.get("pts", [])
+    """Whether the object has a Z anywhere: a plane's, a line end's, a vertex's or a control point's."""
+    places = [e] + [e[k] for k in ("a", "b") if k in e] + e.get("pts", []) + e.get("ctrl", [])
     return any(q.get("z") is not None for q in places)
 
 
@@ -244,19 +391,8 @@ def case(name, uid, division, entities, undo=False, exact=False, within=1e-9, **
     return {"name": name, "steps": steps}
 
 
-def curve(name, uid, parts, warned):
-    """A spline's or a NURBS curve's `parts` parts: `parts` − 1 points, each in plan; with `warned`, Böl says the curve's
-    Zs were not carried (`elevation_lost`). Only their Zs are named: their places are divide_place_cases.py's."""
-    n = parts - 1
-    warnings = [{"code": "elevation_lost", "message": f"{n} nesne kotsuz kondu: eğrinin noktalarının kotu eğri "
-                 "boyunca henüz taşınmıyor. Kotlarını Kot ver ile verin.", "path": "uid"}] if warned else []
-    ids = list(range(NEXT, NEXT + n))
-    return {"name": name, "steps": [{
-        "op": "execute", "input": inp(uid, PARTS(parts)),
-        "result": {"status": "completed", "warnings": warnings,
-                   "output": {"created": [U(k) for k in ids], "ids": ids, "revision": "$current"}},
-        "expect": {"ids": IDS + ids, "revision": "changed", "canUndo": True,
-                   "fields": {str(k): {"kind": "point", "layerId": "nokta", "p.z": None} for k in ids}}}]}
+# A curve's places are on the core's chords, each within 0.1 mm of the curve in space, at equal lengths along them.
+CURVE = 2e-4
 
 
 def half_circle(uid, parts):
@@ -340,16 +476,27 @@ def cases():
         case("Bir köşesi kotsuz çoklu çizgi: o köşenin kenarlarındaki noktalar kotsuz, köşesi kotlu olan yerler kotlu",
              15, PARTS(6), made(15, parts=6), exact=True),
         case("Düzlemdeki çizgi: noktalar düzlemde, uyarı yok", 8, PARTS(4), made(8, parts=4), exact=True),
-        curve("Kotlu spline: noktalar düzlemde, Böl kotun eğri boyunca taşınmadığını söyler", 11, 4, True),
-        curve("Kotlu NURBS: noktalar düzlemde, Böl kotun eğri boyunca taşınmadığını söyler", 12, 4, True),
-        curve("Kotsuz spline: noktalar düzlemde, uyarı yok", 13, 4, False),
+        case("Kotlu spline dört parçaya: noktalar eğrinin o yerdeki kotunda", 11, PARTS(4), made(11, parts=4),
+             within=CURVE),
+        case("Kotlu NURBS dört parçaya: noktalar eğrinin o yerdeki kotunda", 12, PARTS(4), made(12, parts=4),
+             within=CURVE),
+        case("Kotlu NURBS 3 m aralıkla (Ölç): noktalar eğri boyunca planda 3, 6, 9… m'de, eğrinin kotunda", 12,
+             STEP(3), made(12, step=3), within=CURVE),
+        case("Kotsuz spline: noktalar düzlemde, uyarı yok", 13, PARTS(4), made(13, parts=4), within=CURVE),
+        case("İnişli çıkışlı spline yedi parçaya, uçlar ikisi: kot eğri boyunca, uçlar noktaların kendi kotunda", 16,
+             PARTS(7), made(16, parts=7, ends="both"), ends="both", within=CURVE),
+        case("Son noktası kotsuz spline dokuz parçaya: son iki aralığındaki yerler kotsuz, Böl bunu söyler", 17,
+             PARTS(9), made(17, parts=9), within=CURVE),
+        case("Kapalı kotlu spline beş parçaya: kapanan aralık son noktadan ilk noktaya", 18, PARTS(5),
+             made(18, parts=5), within=CURVE),
     ]
 
 
 def build():
     return {"format": "kentos.command-cases", "version": 1, "command": "cad.entities.divide", "commandVersion": 1,
             "title": "Böl: noktalar ve bloklar nesnenin o yerdeki kotunda",
-            "note": "ADR 9407 karar 19. Bağımsız başvuru: scripts/fixtures/divide_z_cases.py (kesirlerle).",
+            "note": "ADR 9407 karar 19 ve 21. Bağımsız başvuru: scripts/fixtures/divide_z_cases.py (kesirlerle; "
+                    "eğrilerde mpmath ile).",
             "setup": setup(), "cases": cases()}
 
 

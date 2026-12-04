@@ -2,6 +2,7 @@
 //! part in intersection, trimming, extending and snapping by giving its edges.
 
 use crate::api::Op;
+use crate::coords::Coords;
 use crate::entity::{
     CONSTRUCTION_REACH, Entity, Shape, area_parts, dimension_geom, ellipse_geom, entity_outline,
     is_multi_part,
@@ -9,7 +10,7 @@ use crate::entity::{
 use crate::geom::arc::sweep;
 use crate::geom::bulge::bulge_path_edges;
 use crate::geom::curve_outline::{
-    ellipse_edges_in, ellipse_outline, spline_edges_in, spline_outline,
+    CURVE_TOL, ellipse_edges_in, ellipse_outline, spline_edges_in, spline_outline_z,
 };
 use crate::geom::dimension::layout_dimension;
 use crate::geom::ellipse::is_full_ellipse;
@@ -108,25 +109,11 @@ pub fn entity_edges(e: &Shape) -> Vec<Edge> {
             }
             out
         }
-        // Chords within 0.1 mm of the curve (docs/adr/0149 §5.3); a closed ring does not repeat its
-        // first point. Fewer than three points are drawn straight, closed or not.
-        Shape::Spline { pts, closed } => {
-            let out = spline_outline(pts, *closed);
-            let ring = *closed && out.len() > 2;
-            path_edges(&out, ring)
-        }
-        // A NURBS curve's chords within the drawing's tolerance (docs/adr/0259 §2); what is cut on
-        // them is cut on the curve itself (`ops::trim`, `ops::breaking`).
-        Shape::Nurbs { closed, .. } => {
-            // A closed curve's chords come back to its start: the ring leaves that end out.
-            let out = crate::geom::nurbs::outline(e);
-            let ring = *closed && out.len() > 3;
-            if ring {
-                path_edges(&out[..out.len() - 1], true)
-            } else {
-                path_edges(&out, false)
-            }
-        }
+        // A spline's and a NURBS curve's chords ([`curve_chords`]); what is cut on a NURBS curve's is cut on
+        // the curve itself (`ops::trim`, `ops::breaking`).
+        Shape::Spline { .. } | Shape::Nurbs { .. } => curve_chords(e)
+            .map(|(out, ring)| path_edges(&out, ring))
+            .unwrap_or_default(),
         Shape::Hatch { ring, holes, .. } => {
             let mut out = path_edges(ring, true);
             for h in holes.iter().flatten() {
@@ -171,6 +158,30 @@ pub fn entity_edges(e: &Shape) -> Vec<Edge> {
         }
         // An insert's edges are its definition's, which the store expands (docs/adr/0144).
         Shape::Point { .. } | Shape::Text { .. } | Shape::Insert { .. } => Vec::new(),
+    }
+}
+
+/// A spline's or a NURBS curve's chords as a computation takes them, each vertex at the curve's Z there (docs/adr/9407
+/// decision 21), and whether they are a ring. A spline's are within 0.1 mm of it (docs/adr/0149 §5.3), fewer than three
+/// points drawn straight, closed or not; a NURBS curve's within the drawing's tolerance (docs/adr/0259 §2). A closed
+/// curve's ring does not repeat its first vertex. None for any other kind.
+pub fn curve_chords(e: &Shape) -> Option<(Coords, bool)> {
+    match e {
+        Shape::Spline { pts, closed } => {
+            let out = spline_outline_z(pts, *closed, CURVE_TOL);
+            let ring = *closed && out.len() > 2;
+            Some((out, ring))
+        }
+        Shape::Nurbs { closed, .. } => {
+            // A closed curve's chords come back to its start: the ring leaves that end out.
+            let mut out = crate::geom::nurbs::outline_z(e);
+            let ring = *closed && out.len() > 3;
+            if ring {
+                out.truncate(out.len() - 1);
+            }
+            Some((out, ring))
+        }
+        _ => None,
     }
 }
 

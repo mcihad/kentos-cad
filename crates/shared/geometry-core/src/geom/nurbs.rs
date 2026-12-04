@@ -8,6 +8,8 @@
 //! area of a closed curve use `tessellate`'s points, every chord within the
 //! tolerance; measures, snaps and cuts use the curve itself.
 
+use crate::coords::{Coords, Z};
+use crate::geom::curve_outline::{Spot, to_line};
 use crate::geom::quadrature::integrate;
 use crate::vec2::Vec2;
 use kentos_num::{maximum, minimum};
@@ -232,24 +234,23 @@ impl<'a> Nurbs<'a> {
         ck
     }
 
-    /// The point at `u` (de Boor in homogeneous coordinates).
-    pub fn point(&self, u: f64) -> Vec2 {
+    /// De Boor's steps at `u` (A4.1, in homogeneous coordinates) on the `N` numbers `at(i, first)` gives control point
+    /// `i` of the span whose first is `first`: the weighted values, relative to the first's (as `derivs`), its weight
+    /// last. Each number takes its own steps, so a curve's plan comes out the same whatever else is carried beside it.
+    fn de_boor<const N: usize>(
+        &self,
+        u: f64,
+        at: impl Fn(usize, usize) -> [f64; N],
+    ) -> (usize, [f64; N]) {
         let (lo, hi) = self.domain();
         let u = u.clamp(lo, hi);
         let p = self.degree;
         let k = self.span(u);
-        // Relative to the span's first control point, as `derivs`.
-        let o = self.ctrl[k - p];
-        let mut d: Vec<[f64; 3]> = (0..=p)
-            .map(|j| {
-                let i = k - p + j;
-                let w = self.w(i);
-                [(self.ctrl[i].x - o.x) * w, (self.ctrl[i].y - o.y) * w, w]
-            })
-            .collect();
+        let first = k - p;
+        let mut d: Vec<[f64; N]> = (0..=p).map(|j| at(first + j, first)).collect();
         for r in 1..=p {
             for j in (r..=p).rev() {
-                let i = k - p + j;
+                let i = first + j;
                 let den = self.knots[i + p + 1 - r] - self.knots[i];
                 let a = if den == 0.0 {
                     0.0
@@ -262,8 +263,36 @@ impl<'a> Nurbs<'a> {
                 }
             }
         }
-        let [x, y, w] = d[p];
+        (first, d[p])
+    }
+
+    /// The point at `u` (de Boor in homogeneous coordinates).
+    pub fn point(&self, u: f64) -> Vec2 {
+        let (first, [x, y, w]) = self.de_boor(u, |i, first| {
+            let (c, o, w) = (self.ctrl[i], self.ctrl[first], self.w(i));
+            [(c.x - o.x) * w, (c.y - o.y) * w, w]
+        });
+        let o = self.ctrl[first];
         v(x / w + o.x, y / w + o.y)
+    }
+
+    /// The point at `u` ([`Self::point`]'s, bit for bit) and the curve's Z there, from the control points' Zs `zs`
+    /// (docs/adr/9407 decision 21): weighted as their places are, so the curve in space is the one whose plan is
+    /// [`Self::point`]'s. None where a control point that weighs there has no Z (§6: no Z is made up): inside a span
+    /// every one it is built from, at a clamped end only the end's own.
+    pub fn point_z(&self, u: f64, zs: &[Option<f64>]) -> (Vec2, Option<f64>) {
+        let (first, [x, y, zw, gone, w]) = self.de_boor(u, |i, first| {
+            let (c, o, w) = (self.ctrl[i], self.ctrl[first], self.w(i));
+            // A point without a Z: its weight counted apart, nothing in the Z. De Boor's steps mix the points by
+            // shares in [0, 1], so what is counted apart stays 0 exactly where no such point weighs.
+            let (z, gone) = match zs.get(i).copied().flatten() {
+                Some(z) => (z * w, 0.0),
+                None => (0.0, w),
+            };
+            [(c.x - o.x) * w, (c.y - o.y) * w, z, gone, w]
+        });
+        let o = self.ctrl[first];
+        (v(x / w + o.x, y / w + o.y), (gone == 0.0).then(|| zw / w))
     }
 
     /// The distinct knots inside the domain, both ends included: the spans the curve is smooth on.
@@ -282,17 +311,35 @@ impl<'a> Nurbs<'a> {
     /// The same tolerance rule with a hard point budget. None means invalid input or a budget
     /// exhausted; no partial curve is returned (paper CAD output, ADR 0593).
     pub fn tessellate_bounded(&self, tol: f64, limit: usize) -> Option<Vec<Vec2>> {
+        self.tessellate_with(&|u| self.point(u), tol, limit)
+    }
+
+    /// [`Self::tessellate`] with the curve's Z at each point from the control points' Zs `zs` ([`Self::point_z`]):
+    /// a piece whose points all have a Z is halved until its chord is within `tol` of the curve in space, one without
+    /// as its plan is (docs/adr/9407 decision 21).
+    pub fn tessellate_z(&self, zs: &[Option<f64>], tol: f64) -> Vec<(Vec2, Option<f64>)> {
+        self.tessellate_with(&|u| self.point_z(u, zs), tol, usize::MAX)
+            .unwrap_or_default()
+    }
+
+    /// The tessellation of the points `at` gives, a point in plan or with its Z ([`Spot`]).
+    fn tessellate_with<T: Spot, F: Fn(f64) -> T>(
+        &self,
+        at: &F,
+        tol: f64,
+        limit: usize,
+    ) -> Option<Vec<T>> {
         if !self.valid() || !tol.is_finite() || tol <= 0. || limit < 2 {
             return None;
         }
         let breaks = self.breaks();
-        let mut out = vec![self.point(*breaks.first()?)];
+        let mut out = vec![at(*breaks.first()?)];
         for w in breaks.windows(2) {
             let (u0, u1) = (w[0], w[1]);
             let p0 = *out.last()?;
-            let p1 = self.point(u1);
+            let p1 = at(u1);
             let min = if self.degree >= 2 { 2 } else { 0 };
-            if !self.refine(tol, u0, p0, u1, p1, 0, min, limit, &mut out) {
+            if !self.refine(at, tol, (u0, p0), (u1, p1), 0, min, limit, &mut out) {
                 return None;
             }
         }
@@ -339,8 +386,8 @@ impl<'a> Nurbs<'a> {
         let q1 = self.point(0.5 * (u0 + um));
         let q3 = self.point(0.5 * (um + u1));
         let far = maximum(
-            maximum(chord_distance(pm, p0, p1), chord_distance(q1, p0, p1)),
-            chord_distance(q3, p0, p1),
+            maximum(to_line(pm, p0, p1), to_line(q1, p0, p1)),
+            to_line(q3, p0, p1),
         );
         let (mut lo, mut hi) = (p0, p0);
         for p in [p1, pm, q1, q3] {
@@ -361,35 +408,34 @@ impl<'a> Nurbs<'a> {
     }
 
     #[allow(clippy::too_many_arguments)]
-    fn refine(
+    fn refine<T: Spot, F: Fn(f64) -> T>(
         &self,
+        at: &F,
         tol: f64,
-        u0: f64,
-        p0: Vec2,
-        u1: f64,
-        p1: Vec2,
+        (u0, p0): (f64, T),
+        (u1, p1): (f64, T),
         depth: u32,
         min: u32,
         limit: usize,
-        out: &mut Vec<Vec2>,
+        out: &mut Vec<T>,
     ) -> bool {
         if out.len() >= limit {
             return false;
         }
         let um = 0.5 * (u0 + u1);
-        let pm = self.point(um);
-        let q1 = self.point(0.5 * (u0 + um));
-        let q3 = self.point(0.5 * (um + u1));
+        let pm = at(um);
+        let q1 = at(0.5 * (u0 + um));
+        let q3 = at(0.5 * (um + u1));
         let far = maximum(
-            maximum(chord_distance(pm, p0, p1), chord_distance(q1, p0, p1)),
-            chord_distance(q3, p0, p1),
+            maximum(pm.off_line(p0, p1), q1.off_line(p0, p1)),
+            q3.off_line(p0, p1),
         );
         if depth >= DEPTH && far > tol && limit != usize::MAX {
             return false;
         }
         if depth < DEPTH && (depth < min || far > tol) {
-            self.refine(tol, u0, p0, um, pm, depth + 1, min, limit, out)
-                && self.refine(tol, um, pm, u1, p1, depth + 1, min, limit, out)
+            self.refine(at, tol, (u0, p0), (um, pm), depth + 1, min, limit, out)
+                && self.refine(at, tol, (um, pm), (u1, p1), depth + 1, min, limit, out)
         } else {
             out.push(p1);
             true
@@ -670,15 +716,6 @@ fn from_homogeneous(p: usize, knots: Vec<f64>, qw: &[[f64; 3]], rational: bool) 
     }
 }
 
-fn chord_distance(p: Vec2, a: Vec2, b: Vec2) -> f64 {
-    let (dx, dy) = (b.x - a.x, b.y - a.y);
-    let l2 = dx * dx + dy * dy;
-    if l2 == 0.0 {
-        return (sq(p.x - a.x) + sq(p.y - a.y)).sqrt();
-    }
-    ((p.x - a.x) * dy - (p.y - a.y) * dx).abs() / l2.sqrt()
-}
-
 fn sq(x: f64) -> f64 {
     x * x
 }
@@ -735,6 +772,31 @@ pub fn outline(shape: &crate::entity::Shape) -> Vec<Vec2> {
         (None, crate::entity::Shape::Nurbs { ctrl, .. }) => ctrl.to_vec(),
         _ => Vec::new(),
     }
+}
+
+/// [`outline`] with the curve's Z at each point (docs/adr/9407 decision 21): an XY curve's [`outline`], a level one's
+/// at its level; with a Z per control point, its chords within the tolerance of the curve in space
+/// ([`Nurbs::tessellate_z`]), a point whose span is built from a control point without a Z without one. The control
+/// polygon with its Zs when the numbers make no curve.
+pub fn outline_z(shape: &crate::entity::Shape) -> Coords {
+    let crate::entity::Shape::Nurbs { ctrl, .. } = shape else {
+        return Coords::default();
+    };
+    match ctrl.z() {
+        Z::None => return Coords::plane(outline(shape)),
+        Z::Level(z) => return Coords::level_or_plane(outline(shape), Some(*z)),
+        Z::Each(_) | Z::Gaps(_) => {}
+    }
+    let Some(n) = of(shape) else {
+        return ctrl.clone();
+    };
+    let zs: Vec<Option<f64>> = ctrl.with_z().map(|(_, z)| z).collect();
+    let points = n.tessellate_z(&zs, TOLERANCE);
+    let mut out = Coords::begin(ctrl.z(), points.len());
+    for (p, z) in points {
+        out.push(p, z);
+    }
+    out
 }
 
 #[cfg(test)]

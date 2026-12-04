@@ -15,14 +15,20 @@
 //! than a·h²/8 from its chord, a the major semi-axis. A query that only
 //! needs the curve near a place (`spline_edges_in`, `ellipse_edges_in`)
 //! splits only the pieces whose box reaches it, so a snap splits a few.
+//!
+//! A curve with Zs is a curve in space whose plan does not move with them (docs/adr/9407 decision 21): a piece whose
+//! control points all have a Z is halved until it holds in space ([`Spot`]), so a place on a chord is that close to
+//! the curve and its Z to the curve's there.
 
+use crate::coords::{Coords, Z};
 use crate::geom::ellipse::{
     EllipseGeom, ellipse_point, ellipse_sweep, is_full_ellipse, major_length,
 };
 use crate::geom::intersect::Edge;
-use crate::geom::spline::catmull_rom_beziers;
+use crate::geom::spline::{catmull_rom_beziers, catmull_rom_z};
 use crate::geometry::Bounds;
 use crate::vec2::Vec2;
+use kentos_linalg::Vec3;
 use kentos_num::{hypot, maximum, minimum};
 
 /// How far a chord may come from the curve it stands for in a computation (m).
@@ -44,28 +50,119 @@ fn to_segment(p: Vec2, a: Vec2, b: Vec2) -> f64 {
     hypot(px - dx * t, py - dy * t)
 }
 
+/// The distance from p to the segment a–b in space.
+fn to_segment3(p: Vec3, a: Vec3, b: Vec3) -> f64 {
+    let (d, q) = (b - a, p - a);
+    let len2 = d.len2();
+    let t = if len2 > 0.0 {
+        minimum(1.0, maximum(0.0, q.dot(d) / len2))
+    } else {
+        0.0
+    };
+    (q - d * t).len()
+}
+
+/// The distance from p to the line through a and b (to a when they are one point).
+pub(crate) fn to_line(p: Vec2, a: Vec2, b: Vec2) -> f64 {
+    let (dx, dy) = (b.x - a.x, b.y - a.y);
+    let l2 = dx * dx + dy * dy;
+    if l2 == 0.0 {
+        return hypot(p.x - a.x, p.y - a.y);
+    }
+    ((p.x - a.x) * dy - (p.y - a.y) * dx).abs() / l2.sqrt()
+}
+
+/// The distance from p to the line through a and b in space (to a when they are one point).
+fn to_line3(p: Vec3, a: Vec3, b: Vec3) -> f64 {
+    let (d, q) = (b - a, p - a);
+    let l = d.len();
+    if l == 0.0 {
+        return q.len();
+    }
+    q.cross(d).len() / l
+}
+
+/// A point a curve's piece is halved by (docs/adr/9407 decision 21): its place in plan, or its place and its Z, none
+/// where the curve has none. A piece is measured in space where its points all have a Z, else in plan: a curve without
+/// Zs, and a piece of one built from a point without a Z, is halved as its plan is.
+pub(crate) trait Spot: Copy {
+    /// Its place in plan.
+    fn plan(self) -> Vec2;
+    /// The point halfway to `o`, each coordinate's sum halved: a Z only when both have one.
+    fn halfway(self, o: Self) -> Self;
+    /// Its distance from the segment `a`–`b`.
+    fn off_segment(self, a: Self, b: Self) -> f64;
+    /// Its distance from the line through `a` and `b`.
+    fn off_line(self, a: Self, b: Self) -> f64;
+}
+
+impl Spot for Vec2 {
+    fn plan(self) -> Vec2 {
+        self
+    }
+
+    fn halfway(self, o: Vec2) -> Vec2 {
+        self.mid(o)
+    }
+
+    fn off_segment(self, a: Vec2, b: Vec2) -> f64 {
+        to_segment(self, a, b)
+    }
+
+    fn off_line(self, a: Vec2, b: Vec2) -> f64 {
+        to_line(self, a, b)
+    }
+}
+
+impl Spot for (Vec2, Option<f64>) {
+    fn plan(self) -> Vec2 {
+        self.0
+    }
+
+    fn halfway(self, o: Self) -> Self {
+        (self.0.mid(o.0), self.1.zip(o.1).map(|(a, b)| (a + b) / 2.0))
+    }
+
+    fn off_segment(self, a: Self, b: Self) -> f64 {
+        match (self.1, a.1, b.1) {
+            (Some(z), Some(za), Some(zb)) => {
+                to_segment3(self.0.with_z(z), a.0.with_z(za), b.0.with_z(zb))
+            }
+            _ => to_segment(self.0, a.0, b.0),
+        }
+    }
+
+    fn off_line(self, a: Self, b: Self) -> f64 {
+        match (self.1, a.1, b.1) {
+            (Some(z), Some(za), Some(zb)) => {
+                to_line3(self.0.with_z(z), a.0.with_z(za), b.0.with_z(zb))
+            }
+            _ => to_line(self.0, a.0, b.0),
+        }
+    }
+}
+
 /// A cubic Bézier's halves (de Casteljau at ½).
-fn halves(c: &[Vec2; 4]) -> ([Vec2; 4], [Vec2; 4]) {
-    let m = |a: Vec2, b: Vec2| Vec2::new((a.x + b.x) / 2.0, (a.y + b.y) / 2.0);
-    let (p01, p12, p23) = (m(c[0], c[1]), m(c[1], c[2]), m(c[2], c[3]));
-    let (p012, p123) = (m(p01, p12), m(p12, p23));
-    let mid = m(p012, p123);
+fn halves<T: Spot>(c: &[T; 4]) -> ([T; 4], [T; 4]) {
+    let (p01, p12, p23) = (c[0].halfway(c[1]), c[1].halfway(c[2]), c[2].halfway(c[3]));
+    let (p012, p123) = (p01.halfway(p12), p12.halfway(p23));
+    let mid = p012.halfway(p123);
     ([c[0], p01, p012, mid], [mid, p123, p23, c[3]])
 }
 
 /// A Bézier's chords within the tolerance, in order, as their ends; only
 /// the pieces whose hull reaches `area` when one is given.
-fn bezier_chords(
-    c: &[Vec2; 4],
+fn bezier_chords<T: Spot>(
+    c: &[T; 4],
     area: Option<&Bounds>,
     depth: u32,
     tol: f64,
-    out: &mut Vec<(Vec2, Vec2)>,
+    out: &mut Vec<(T, T)>,
 ) {
-    if area.is_some_and(|a| !overlaps(&hull_box(c), a)) {
+    if area.is_some_and(|a| !overlaps(&hull_box(&c.map(T::plan)), a)) {
         return;
     }
-    let flat = maximum(to_segment(c[1], c[0], c[3]), to_segment(c[2], c[0], c[3])) <= tol;
+    let flat = maximum(c[1].off_segment(c[0], c[3]), c[2].off_segment(c[0], c[3])) <= tol;
     if flat || depth >= DEPTH {
         out.push((c[0], c[3]));
         return;
@@ -96,6 +193,46 @@ pub fn spline_outline_tol(pts: &[Vec2], closed: bool, tol: f64) -> Vec<Vec2> {
     let mut out: Vec<Vec2> = chords.iter().map(|c| c.0).collect();
     if !closed {
         out.push(pts[pts.len() - 1]);
+    }
+    out
+}
+
+/// A fit-point curve with its points' Zs as a computation takes it (docs/adr/9407 decision 21): [`spline_outline_tol`]'s
+/// chords, each vertex with the curve's Z there. An XY curve's are [`spline_outline_tol`]'s, a level one's at its level.
+/// With a Z per point, a span is halved until both its inner control points are within `tol` of its chord in space, so
+/// the curve is; a span built from a point without a Z is halved as its plan is, and its vertices inside have none
+/// (§6: no Z is made up). A fit point keeps its own Z.
+pub fn spline_outline_z(pts: &Coords, closed: bool, tol: f64) -> Coords {
+    match pts.z() {
+        _ if pts.len() < 3 => return pts.clone(),
+        Z::None => return Coords::plane(spline_outline_tol(pts, closed, tol)),
+        Z::Level(z) => {
+            return Coords::level_or_plane(spline_outline_tol(pts, closed, tol), Some(*z));
+        }
+        Z::Each(_) | Z::Gaps(_) => {}
+    }
+    let zs: Vec<Option<f64>> = pts.with_z().map(|(_, z)| z).collect();
+    let mut out = Coords::begin(pts.z(), pts.len() * 16);
+    let mut chords = Vec::new();
+    for (span, z) in catmull_rom_beziers(pts, closed)
+        .iter()
+        .zip(catmull_rom_z(pts, &zs, closed))
+    {
+        chords.clear();
+        bezier_chords(
+            &[0, 1, 2, 3].map(|k| (span.ctrl[k], z[k])),
+            None,
+            0,
+            tol,
+            &mut chords,
+        );
+        for ((at, z), _) in &chords {
+            out.push(*at, *z);
+        }
+    }
+    if !closed {
+        let last = pts.len() - 1;
+        out.push(pts[last], pts.z_at(last));
     }
     out
 }

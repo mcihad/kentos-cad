@@ -79,32 +79,18 @@ fn refuse(code: &str, message: String, path: &str) -> Stop {
     Stop::failed(error(code, message, Some(path.into())))
 }
 
-/// What Böl says of its places' Zs (docs/adr/9407 decision 19), when the object has a Z: along a spline or a NURBS
-/// curve none is carried yet, so its places have none (`elevation_lost`); a place on an edge one of whose ends has no
-/// Z has none either (`missing_z`).
+/// What Böl says of its places' Zs (docs/adr/9407 decisions 19 and 21), when the object has a Z: a place on an edge one
+/// of whose ends has no Z, or in a span of a curve built from a point without one, has none (`missing_z`).
 fn z_warnings(e: &Entity, places: &[DivisionPlace]) -> Vec<CommandWarning> {
     let without = places.iter().filter(|p| p.z.is_none()).count();
     if without == 0 || !crate::elevation::holds_z(e) {
         return Vec::new();
     }
-    let (code, message) = if matches!(e, Entity::Spline(_) | Entity::Nurbs(_)) {
-        (
-            codes::ELEVATION_LOST,
-            format!(
-                "{without} nesne kotsuz kondu: eğrinin noktalarının kotu eğri boyunca henüz taşınmıyor. Kotlarını Kot ver ile verin."
-            ),
-        )
-    } else {
-        (
-            codes::MISSING_Z,
-            format!(
-                "Nesnenin {without} yerinde kotu yok: oraya konanlar kotsuz. Kot ver ile eksik kotları tamamlayıp yeniden bölün."
-            ),
-        )
-    };
     vec![CommandWarning {
-        code: code.into(),
-        message,
+        code: codes::MISSING_Z.into(),
+        message: format!(
+            "Nesnenin {without} yerinde kotu yok: oraya konanlar kotsuz. Kot ver ile eksik kotları tamamlayıp yeniden bölün."
+        ),
         path: Some("uid".into()),
     }]
 }

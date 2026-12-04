@@ -20,6 +20,7 @@ use crate::geom::intersect::Edge;
 use crate::geom::leader;
 use crate::op;
 use crate::ops::curve_cuts::Cut;
+use crate::ops::edges::curve_chords;
 use crate::text::{Font, width_em};
 use crate::vec2::Vec2;
 use kentos_num::{PI, cos, hypot, maximum, sin};
@@ -76,8 +77,9 @@ fn least_radius(e: &Shape, outline: &[Vec2]) -> f64 {
 }
 
 /// A curve (circle, arc, ellipse or elliptical arc, spline, NURBS curve) as a polyline whose vertices lie on it, its
-/// pieces equal in length along it, as many as `density` asks (docs/adr/0308); closed when the curve is. None for
-/// anything else.
+/// pieces equal in length along it, as many as `density` asks (docs/adr/0308); closed when the curve is. Lengths, the
+/// step and the deviation are the plan's; each vertex has the curve's Z there (docs/adr/9407 decisions 18 and 21). None
+/// for anything else.
 pub fn curve_polyline(e: &Shape, density: Density) -> Option<Result<Shape, String>> {
     if !matches!(
         e,
@@ -105,7 +107,7 @@ pub fn curve_polyline(e: &Shape, density: Density) -> Option<Result<Shape, Strin
             if !(tol > 0.0 && tol.is_finite()) {
                 return Some(Err("Sapma sıfırdan büyük olmalı.".into()));
             }
-            // The curve's fine chords, 0.1 mm (a NURBS curve's vertices are its control points).
+            // The curve's fine chords in plan, 0.1 mm (a NURBS curve's at the drawing's tolerance).
             let outline: Vec<Vec2> = match e {
                 Shape::Spline { pts, closed } => spline_outline(pts, *closed),
                 _ => crate::entity::entity_outline(e, 64.0),
@@ -126,18 +128,22 @@ pub fn curve_polyline(e: &Shape, density: Density) -> Option<Result<Shape, Strin
             "Bu sıklıkta eğri {MAX_VERTICES} köşeden çok olur; daha az bölüm, daha uzun aralık ya da daha büyük sapma verin."
         )));
     }
-    let places = crate::ops::path::division_places(
+    let places = crate::ops::path::division_places_on(
         e,
+        &path,
         &crate::ops::path::Division::Parts(n),
         false,
         None,
         crate::ops::path::DivisionEnds::Both,
     );
-    // A circle's, an arc's and an ellipse's vertices are in its plane (docs/adr/9407 decision 18); a spline's and a
-    // NURBS curve's Zs through an operation are plan/geometri.md GM-27b's.
-    let pts: Vec<Vec2> = places.into_iter().map(|p| p.at).collect();
+    // A circle's, an arc's and an ellipse's vertices are in its plane (docs/adr/9407 decision 18), a spline's and a
+    // NURBS curve's at its Z there (decision 21): the path's column, a place without a Z missing its own.
+    let mut pts = Coords::begin(&path.rise.column(), places.len());
+    for p in places {
+        pts.push(p.at, p.z);
+    }
     Some(Ok(Shape::Polyline {
-        pts: Coords::level_or_plane(pts, e.plane_z()),
+        pts,
         bulges: None,
         holes: None,
         parts: None,
@@ -290,10 +296,10 @@ fn explode_pieces(e: &Shape, value_text: &str, font: Font, density: Option<Densi
                 Cut::Pieces(pieces)
             }
         }
-        Shape::Spline { pts, closed } => {
-            // Chords within 0.1 mm of the curve (docs/adr/0149 §5.3); a closed ring does not repeat its first point.
-            // In plan: a curve's Zs through an operation are plan/geometri.md GM-27's.
-            let out = Coords::plane(spline_outline(pts, *closed));
+        Shape::Spline { closed, .. } => {
+            // Its chords ([`curve_chords`]), each vertex at the curve's Z there; a closed ring does not repeat its
+            // first point.
+            let (out, _) = curve_chords(e).unwrap_or_default();
             // A closed curve's chords stay an area (a closed line is the drawing's other form, docs/adr/0258 §5).
             Cut::Pieces(vec![Entity::new(if *closed {
                 Shape::Polygon {
@@ -313,16 +319,11 @@ fn explode_pieces(e: &Shape, value_text: &str, font: Font, density: Option<Densi
                 }
             })])
         }
-        // Its chords within 0.1 mm (docs/adr/0259 §2): a polyline, closed when the curve is.
-        Shape::Nurbs { closed, .. } => {
-            let mut out = crate::geom::nurbs::outline(e);
-            let ring = *closed && out.len() > 3;
-            if ring {
-                out.pop();
-            }
-            // In plan, as a spline's chords.
+        // Its chords within 0.1 mm (docs/adr/0259 §2), as a spline's: a polyline, closed when the curve is.
+        Shape::Nurbs { .. } => {
+            let (out, ring) = curve_chords(e).unwrap_or_default();
             Cut::Pieces(vec![Entity::new(Shape::Polyline {
-                pts: Coords::plane(out),
+                pts: out,
                 bulges: None,
                 holes: None,
                 parts: None,
@@ -461,7 +462,7 @@ fn explode_pieces(e: &Shape, value_text: &str, font: Font, density: Option<Densi
             let Some(l) = leader::layout_of(e) else {
                 return Cut::Error("Kılavuzun köşesi yok.".into());
             };
-            // A leader's one plane Z is not in the contract yet (plan/geometri.md GM-27): its pieces are in plan.
+            // Built in plan; `explode_with` puts them in the leader's plane (docs/adr/9407 decision 18).
             let path = |pts: Vec<Vec2>| {
                 Entity::new(Shape::Polyline {
                     pts: Coords::plane(pts),

@@ -4,7 +4,7 @@
  "command": "cad.entities.divide",
  "commandVersion": 1,
  "title": "Böl: noktalar ve bloklar nesnenin o yerdeki kotunda",
- "note": "ADR 9407 karar 19. Bağımsız başvuru: scripts/fixtures/divide_z_cases.py (kesirlerle).",
+ "note": "ADR 9407 karar 19 ve 21. Bağımsız başvuru: scripts/fixtures/divide_z_cases.py (kesirlerle; eğrilerde mpmath ile).",
  "setup": {
   "format": "kentos.document",
   "version": 1,
@@ -369,6 +369,108 @@
       "z": 1045.25
      }
     ]
+   },
+   {
+    "kind": "spline",
+    "id": 16,
+    "layerId": "cizim",
+    "attrs": {},
+    "pts": [
+     {
+      "x": 486600,
+      "y": 4412300,
+      "z": 1043.25
+     },
+     {
+      "x": 486610,
+      "y": 4412302,
+      "z": 1046.5
+     },
+     {
+      "x": 486612,
+      "y": 4412315,
+      "z": 1044
+     },
+     {
+      "x": 486640,
+      "y": 4412316,
+      "z": 1050.75
+     },
+     {
+      "x": 486641,
+      "y": 4412300,
+      "z": 1049
+     }
+    ],
+    "closed": false
+   },
+   {
+    "kind": "spline",
+    "id": 17,
+    "layerId": "cizim",
+    "attrs": {},
+    "pts": [
+     {
+      "x": 486600,
+      "y": 4412340,
+      "z": 1043.25
+     },
+     {
+      "x": 486610,
+      "y": 4412342,
+      "z": 1046.5
+     },
+     {
+      "x": 486612,
+      "y": 4412355,
+      "z": 1044
+     },
+     {
+      "x": 486640,
+      "y": 4412356,
+      "z": 1050.75
+     },
+     {
+      "x": 486641,
+      "y": 4412340,
+      "z": 1049
+     },
+     {
+      "x": 486655,
+      "y": 4412334,
+      "z": null
+     }
+    ],
+    "closed": false
+   },
+   {
+    "kind": "spline",
+    "id": 18,
+    "layerId": "cizim",
+    "attrs": {},
+    "pts": [
+     {
+      "x": 486600,
+      "y": 4412380,
+      "z": 1043.25
+     },
+     {
+      "x": 486612,
+      "y": 4412382,
+      "z": 1045.25
+     },
+     {
+      "x": 486610,
+      "y": 4412395,
+      "z": 1047.75
+     },
+     {
+      "x": 486598,
+      "y": 4412390,
+      "z": 1044.25
+     }
+    ],
+    "closed": true
    }
   ],
   "styles": {
@@ -475,14 +577,14 @@
       "warnings": [],
       "output": {
        "created": [
-        "$uidOf:16",
-        "$uidOf:17",
-        "$uidOf:18"
+        "$uidOf:19",
+        "$uidOf:20",
+        "$uidOf:21"
        ],
        "ids": [
-        16,
-        17,
-        18
+        19,
+        20,
+        21
        ],
        "revision": "$current"
       }
@@ -506,14 +608,17 @@
        15,
        16,
        17,
-       18
+       18,
+       19,
+       20,
+       21
       ],
       "revision": "changed",
       "canUndo": true,
       "entities": {
-       "16": {
+       "19": {
         "kind": "point",
-        "id": 16,
+        "id": 19,
         "layerId": "nokta",
         "attrs": {},
         "p": {
@@ -522,9 +627,9 @@
          "z": 1044.25
         }
        },
-       "17": {
+       "20": {
         "kind": "point",
-        "id": 17,
+        "id": 20,
         "layerId": "nokta",
         "attrs": {},
         "p": {
@@ -533,9 +638,9 @@
          "z": 1045.25
         }
        },
-       "18": {
+       "21": {
         "kind": "point",
-        "id": 18,
+        "id": 21,
         "layerId": "nokta",
         "attrs": {},
         "p": {
@@ -566,7 +671,10 @@
        12,
        13,
        14,
-       15
+       15,
+       16,
+       17,
+       18
       ]
      }
     }
@@ -662,14 +770,14 @@
       "warnings": [],
       "output": {
        "created": [
-        "$uidOf:16",
-        "$uidOf:17",
-        "$uidOf:18"
+        "$uidOf:19",
+        "$uidOf:20",
+        "$uidOf:21"
        ],
        "ids": [
-        16,
-        17,
-        18
+        19,
+        20,
+        21
        ],
        "revision": "$current"
       }
@@ -693,14 +801,17 @@
        15,
        16,
        17,
-       18
+       18,
+       19,
+       20,
+       21
       ],
       "revision": "changed",
       "canUndo": true,
       "entities": {
-       "16": {
+       "19": {
         "kind": "insert",
-        "id": 16,
+        "id": 19,
         "layerId": "nokta",
         "attrs": {},
         "block": "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d3101",
@@ -712,9 +823,9 @@
         "rotation": 0,
         "z": 1044.25
        },
-       "17": {
+       "20": {
         "kind": "insert",
-        "id": 17,
+        "id": 20,
         "layerId": "nokta",
         "attrs": {},
         "block": "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d3101",
@@ -726,9 +837,9 @@
         "rotation": 0,
         "z": 1045.25
        },
-       "18": {
+       "21": {
         "kind": "insert",
-        "id": 18,
+        "id": 21,
         "layerId": "nokta",
         "attrs": {},
         "block": "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d3101",
@@ -822,14 +933,14 @@
       "warnings": [],
       "output": {
        "created": [
-        "$uidOf:16",
-        "$uidOf:17",
-        "$uidOf:18"
+        "$uidOf:19",
+        "$uidOf:20",
+        "$uidOf:21"
        ],
        "ids": [
-        16,
-        17,
-        18
+        19,
+        20,
+        21
        ],
        "revision": "$current"
       }
@@ -853,14 +964,17 @@
        15,
        16,
        17,
-       18
+       18,
+       19,
+       20,
+       21
       ],
       "revision": "changed",
       "canUndo": true,
       "entities": {
-       "16": {
+       "19": {
         "kind": "point",
-        "id": 16,
+        "id": 19,
         "layerId": "nokta",
         "attrs": {},
         "p": {
@@ -869,9 +983,9 @@
          "z": 1046.25
         }
        },
-       "17": {
+       "20": {
         "kind": "point",
-        "id": 17,
+        "id": 20,
         "layerId": "nokta",
         "attrs": {},
         "p": {
@@ -880,9 +994,9 @@
          "z": 1045.25
         }
        },
-       "18": {
+       "21": {
         "kind": "point",
-        "id": 18,
+        "id": 21,
         "layerId": "nokta",
         "attrs": {},
         "p": {
@@ -995,18 +1109,18 @@
       "warnings": [],
       "output": {
        "created": [
-        "$uidOf:16",
-        "$uidOf:17",
-        "$uidOf:18",
         "$uidOf:19",
-        "$uidOf:20"
+        "$uidOf:20",
+        "$uidOf:21",
+        "$uidOf:22",
+        "$uidOf:23"
        ],
        "ids": [
-        16,
-        17,
-        18,
         19,
-        20
+        20,
+        21,
+        22,
+        23
        ],
        "revision": "$current"
       }
@@ -1032,14 +1146,17 @@
        17,
        18,
        19,
-       20
+       20,
+       21,
+       22,
+       23
       ],
       "revision": "changed",
       "canUndo": true,
       "entities": {
-       "16": {
+       "19": {
         "kind": "point",
-        "id": 16,
+        "id": 19,
         "layerId": "nokta",
         "attrs": {},
         "p": {
@@ -1048,9 +1165,9 @@
          "z": 1043.25
         }
        },
-       "17": {
+       "20": {
         "kind": "point",
-        "id": 17,
+        "id": 20,
         "layerId": "nokta",
         "attrs": {},
         "p": {
@@ -1059,9 +1176,9 @@
          "z": 1044.25
         }
        },
-       "18": {
+       "21": {
         "kind": "point",
-        "id": 18,
+        "id": 21,
         "layerId": "nokta",
         "attrs": {},
         "p": {
@@ -1070,9 +1187,9 @@
          "z": 1045.25
         }
        },
-       "19": {
+       "22": {
         "kind": "point",
-        "id": 19,
+        "id": 22,
         "layerId": "nokta",
         "attrs": {},
         "p": {
@@ -1081,9 +1198,9 @@
          "z": 1046.25
         }
        },
-       "20": {
+       "23": {
         "kind": "point",
-        "id": 20,
+        "id": 23,
         "layerId": "nokta",
         "attrs": {},
         "p": {
@@ -1172,14 +1289,14 @@
       "warnings": [],
       "output": {
        "created": [
-        "$uidOf:16",
-        "$uidOf:17",
-        "$uidOf:18"
+        "$uidOf:19",
+        "$uidOf:20",
+        "$uidOf:21"
        ],
        "ids": [
-        16,
-        17,
-        18
+        19,
+        20,
+        21
        ],
        "revision": "$current"
       }
@@ -1203,14 +1320,17 @@
        15,
        16,
        17,
-       18
+       18,
+       19,
+       20,
+       21
       ],
       "revision": "changed",
       "canUndo": true,
       "entities": {
-       "16": {
+       "19": {
         "kind": "point",
-        "id": 16,
+        "id": 19,
         "layerId": "nokta",
         "attrs": {},
         "p": {
@@ -1219,9 +1339,9 @@
          "z": 1044.25
         }
        },
-       "17": {
+       "20": {
         "kind": "point",
-        "id": 17,
+        "id": 20,
         "layerId": "nokta",
         "attrs": {},
         "p": {
@@ -1230,9 +1350,9 @@
          "z": 1045.25
         }
        },
-       "18": {
+       "21": {
         "kind": "point",
-        "id": 18,
+        "id": 21,
         "layerId": "nokta",
         "attrs": {},
         "p": {
@@ -1332,16 +1452,16 @@
       "warnings": [],
       "output": {
        "created": [
-        "$uidOf:16",
-        "$uidOf:17",
-        "$uidOf:18",
-        "$uidOf:19"
+        "$uidOf:19",
+        "$uidOf:20",
+        "$uidOf:21",
+        "$uidOf:22"
        ],
        "ids": [
-        16,
-        17,
-        18,
-        19
+        19,
+        20,
+        21,
+        22
        ],
        "revision": "$current"
       }
@@ -1366,14 +1486,17 @@
        16,
        17,
        18,
-       19
+       19,
+       20,
+       21,
+       22
       ],
       "revision": "changed",
       "canUndo": true,
       "entities": {
-       "16": {
+       "19": {
         "kind": "point",
-        "id": 16,
+        "id": 19,
         "layerId": "nokta",
         "attrs": {},
         "p": {
@@ -1382,9 +1505,9 @@
          "z": 1044.25
         }
        },
-       "17": {
+       "20": {
         "kind": "point",
-        "id": 17,
+        "id": 20,
         "layerId": "nokta",
         "attrs": {},
         "p": {
@@ -1393,9 +1516,9 @@
          "z": 1045.25
         }
        },
-       "18": {
+       "21": {
         "kind": "point",
-        "id": 18,
+        "id": 21,
         "layerId": "nokta",
         "attrs": {},
         "p": {
@@ -1404,9 +1527,9 @@
          "z": 1046.25
         }
        },
-       "19": {
+       "22": {
         "kind": "point",
-        "id": 19,
+        "id": 22,
         "layerId": "nokta",
         "attrs": {},
         "p": {
@@ -1497,14 +1620,14 @@
       "warnings": [],
       "output": {
        "created": [
-        "$uidOf:16",
-        "$uidOf:17",
-        "$uidOf:18"
+        "$uidOf:19",
+        "$uidOf:20",
+        "$uidOf:21"
        ],
        "ids": [
-        16,
-        17,
-        18
+        19,
+        20,
+        21
        ],
        "revision": "$current"
       }
@@ -1528,7 +1651,10 @@
        15,
        16,
        17,
-       18
+       18,
+       19,
+       20,
+       21
       ],
       "revision": "changed",
       "canUndo": true
@@ -1613,14 +1739,14 @@
       "warnings": [],
       "output": {
        "created": [
-        "$uidOf:16",
-        "$uidOf:17",
-        "$uidOf:18"
+        "$uidOf:19",
+        "$uidOf:20",
+        "$uidOf:21"
        ],
        "ids": [
-        16,
-        17,
-        18
+        19,
+        20,
+        21
        ],
        "revision": "$current"
       }
@@ -1644,14 +1770,17 @@
        15,
        16,
        17,
-       18
+       18,
+       19,
+       20,
+       21
       ],
       "revision": "changed",
       "canUndo": true,
       "entities": {
-       "16": {
+       "19": {
         "kind": "point",
-        "id": 16,
+        "id": 19,
         "layerId": "nokta",
         "attrs": {},
         "p": {
@@ -1660,9 +1789,9 @@
          "z": 1043.75
         }
        },
-       "17": {
+       "20": {
         "kind": "point",
-        "id": 17,
+        "id": 20,
         "layerId": "nokta",
         "attrs": {},
         "p": {
@@ -1671,9 +1800,9 @@
          "z": 1045.75
         }
        },
-       "18": {
+       "21": {
         "kind": "point",
-        "id": 18,
+        "id": 21,
         "layerId": "nokta",
         "attrs": {},
         "p": {
@@ -1817,24 +1946,24 @@
       "warnings": [],
       "output": {
        "created": [
-        "$uidOf:16",
-        "$uidOf:17",
-        "$uidOf:18",
         "$uidOf:19",
         "$uidOf:20",
         "$uidOf:21",
         "$uidOf:22",
-        "$uidOf:23"
+        "$uidOf:23",
+        "$uidOf:24",
+        "$uidOf:25",
+        "$uidOf:26"
        ],
        "ids": [
-        16,
-        17,
-        18,
         19,
         20,
         21,
         22,
-        23
+        23,
+        24,
+        25,
+        26
        ],
        "revision": "$current"
       }
@@ -1863,14 +1992,17 @@
        20,
        21,
        22,
-       23
+       23,
+       24,
+       25,
+       26
       ],
       "revision": "changed",
       "canUndo": true,
       "entities": {
-       "16": {
+       "19": {
         "kind": "point",
-        "id": 16,
+        "id": 19,
         "layerId": "nokta",
         "attrs": {},
         "p": {
@@ -1879,9 +2011,9 @@
          "z": 1043.25
         }
        },
-       "17": {
+       "20": {
         "kind": "point",
-        "id": 17,
+        "id": 20,
         "layerId": "nokta",
         "attrs": {},
         "p": {
@@ -1890,9 +2022,9 @@
          "z": 1043.75
         }
        },
-       "18": {
+       "21": {
         "kind": "point",
-        "id": 18,
+        "id": 21,
         "layerId": "nokta",
         "attrs": {},
         "p": {
@@ -1901,9 +2033,9 @@
          "z": 1044.25
         }
        },
-       "19": {
+       "22": {
         "kind": "point",
-        "id": 19,
+        "id": 22,
         "layerId": "nokta",
         "attrs": {},
         "p": {
@@ -1912,9 +2044,9 @@
          "z": 1044.75
         }
        },
-       "20": {
+       "23": {
         "kind": "point",
-        "id": 20,
+        "id": 23,
         "layerId": "nokta",
         "attrs": {},
         "p": {
@@ -1923,9 +2055,9 @@
          "z": 1045.25
         }
        },
-       "21": {
+       "24": {
         "kind": "point",
-        "id": 21,
+        "id": 24,
         "layerId": "nokta",
         "attrs": {},
         "p": {
@@ -1934,9 +2066,9 @@
          "z": 1044.75
         }
        },
-       "22": {
+       "25": {
         "kind": "point",
-        "id": 22,
+        "id": 25,
         "layerId": "nokta",
         "attrs": {},
         "p": {
@@ -1945,9 +2077,9 @@
          "z": 1044.25
         }
        },
-       "23": {
+       "26": {
         "kind": "point",
-        "id": 23,
+        "id": 26,
         "layerId": "nokta",
         "attrs": {},
         "p": {
@@ -2053,14 +2185,14 @@
       "warnings": [],
       "output": {
        "created": [
-        "$uidOf:16",
-        "$uidOf:17",
-        "$uidOf:18"
+        "$uidOf:19",
+        "$uidOf:20",
+        "$uidOf:21"
        ],
        "ids": [
-        16,
-        17,
-        18
+        19,
+        20,
+        21
        ],
        "revision": "$current"
       }
@@ -2084,7 +2216,10 @@
        15,
        16,
        17,
-       18
+       18,
+       19,
+       20,
+       21
       ],
       "revision": "changed",
       "canUndo": true
@@ -2178,16 +2313,16 @@
       "warnings": [],
       "output": {
        "created": [
-        "$uidOf:16",
-        "$uidOf:17",
-        "$uidOf:18",
-        "$uidOf:19"
+        "$uidOf:19",
+        "$uidOf:20",
+        "$uidOf:21",
+        "$uidOf:22"
        ],
        "ids": [
-        16,
-        17,
-        18,
-        19
+        19,
+        20,
+        21,
+        22
        ],
        "revision": "$current"
       }
@@ -2212,14 +2347,17 @@
        16,
        17,
        18,
-       19
+       19,
+       20,
+       21,
+       22
       ],
       "revision": "changed",
       "canUndo": true,
       "entities": {
-       "16": {
+       "19": {
         "kind": "point",
-        "id": 16,
+        "id": 19,
         "layerId": "nokta",
         "attrs": {},
         "p": {
@@ -2228,9 +2366,9 @@
          "z": 1043.25
         }
        },
-       "17": {
+       "20": {
         "kind": "point",
-        "id": 17,
+        "id": 20,
         "layerId": "nokta",
         "attrs": {},
         "p": {
@@ -2239,9 +2377,9 @@
          "z": 1045.25
         }
        },
-       "18": {
+       "21": {
         "kind": "point",
-        "id": 18,
+        "id": 21,
         "layerId": "nokta",
         "attrs": {},
         "p": {
@@ -2250,9 +2388,9 @@
          "z": 1047.25
         }
        },
-       "19": {
+       "22": {
         "kind": "point",
-        "id": 19,
+        "id": 22,
         "layerId": "nokta",
         "attrs": {},
         "p": {
@@ -2396,24 +2534,24 @@
       "warnings": [],
       "output": {
        "created": [
-        "$uidOf:16",
-        "$uidOf:17",
-        "$uidOf:18",
         "$uidOf:19",
         "$uidOf:20",
         "$uidOf:21",
         "$uidOf:22",
-        "$uidOf:23"
+        "$uidOf:23",
+        "$uidOf:24",
+        "$uidOf:25",
+        "$uidOf:26"
        ],
        "ids": [
-        16,
-        17,
-        18,
         19,
         20,
         21,
         22,
-        23
+        23,
+        24,
+        25,
+        26
        ],
        "revision": "$current"
       }
@@ -2442,14 +2580,17 @@
        20,
        21,
        22,
-       23
+       23,
+       24,
+       25,
+       26
       ],
       "revision": "changed",
       "canUndo": true,
       "entities": {
-       "16": {
+       "19": {
         "kind": "point",
-        "id": 16,
+        "id": 19,
         "layerId": "nokta",
         "attrs": {},
         "p": {
@@ -2458,9 +2599,9 @@
          "z": 1043.25
         }
        },
-       "17": {
+       "20": {
         "kind": "point",
-        "id": 17,
+        "id": 20,
         "layerId": "nokta",
         "attrs": {},
         "p": {
@@ -2469,9 +2610,9 @@
          "z": 1044.25
         }
        },
-       "18": {
+       "21": {
         "kind": "point",
-        "id": 18,
+        "id": 21,
         "layerId": "nokta",
         "attrs": {},
         "p": {
@@ -2480,9 +2621,9 @@
          "z": 1045.25
         }
        },
-       "19": {
+       "22": {
         "kind": "point",
-        "id": 19,
+        "id": 22,
         "layerId": "nokta",
         "attrs": {},
         "p": {
@@ -2491,9 +2632,9 @@
          "z": 1046.25
         }
        },
-       "20": {
+       "23": {
         "kind": "point",
-        "id": 20,
+        "id": 23,
         "layerId": "nokta",
         "attrs": {},
         "p": {
@@ -2502,9 +2643,9 @@
          "z": 1047.25
         }
        },
-       "21": {
+       "24": {
         "kind": "point",
-        "id": 21,
+        "id": 24,
         "layerId": "nokta",
         "attrs": {},
         "p": {
@@ -2513,9 +2654,9 @@
          "z": 1046.25
         }
        },
-       "22": {
+       "25": {
         "kind": "point",
-        "id": 22,
+        "id": 25,
         "layerId": "nokta",
         "attrs": {},
         "p": {
@@ -2524,9 +2665,9 @@
          "z": 1045.25
         }
        },
-       "23": {
+       "26": {
         "kind": "point",
-        "id": 23,
+        "id": 26,
         "layerId": "nokta",
         "attrs": {},
         "p": {
@@ -2615,14 +2756,14 @@
       "warnings": [],
       "output": {
        "created": [
-        "$uidOf:16",
-        "$uidOf:17",
-        "$uidOf:18"
+        "$uidOf:19",
+        "$uidOf:20",
+        "$uidOf:21"
        ],
        "ids": [
-        16,
-        17,
-        18
+        19,
+        20,
+        21
        ],
        "revision": "$current"
       }
@@ -2646,7 +2787,10 @@
        15,
        16,
        17,
-       18
+       18,
+       19,
+       20,
+       21
       ],
       "revision": "changed",
       "canUndo": true
@@ -2718,12 +2862,12 @@
       "warnings": [],
       "output": {
        "created": [
-        "$uidOf:16",
-        "$uidOf:17"
+        "$uidOf:19",
+        "$uidOf:20"
        ],
        "ids": [
-        16,
-        17
+        19,
+        20
        ],
        "revision": "$current"
       }
@@ -2746,7 +2890,10 @@
        14,
        15,
        16,
-       17
+       17,
+       18,
+       19,
+       20
       ],
       "revision": "changed",
       "canUndo": true
@@ -2858,16 +3005,16 @@
       "warnings": [],
       "output": {
        "created": [
-        "$uidOf:16",
-        "$uidOf:17",
-        "$uidOf:18",
-        "$uidOf:19"
+        "$uidOf:19",
+        "$uidOf:20",
+        "$uidOf:21",
+        "$uidOf:22"
        ],
        "ids": [
-        16,
-        17,
-        18,
-        19
+        19,
+        20,
+        21,
+        22
        ],
        "revision": "$current"
       }
@@ -2892,7 +3039,10 @@
        16,
        17,
        18,
-       19
+       19,
+       20,
+       21,
+       22
       ],
       "revision": "changed",
       "canUndo": true
@@ -2986,16 +3136,16 @@
       "warnings": [],
       "output": {
        "created": [
-        "$uidOf:16",
-        "$uidOf:17",
-        "$uidOf:18",
-        "$uidOf:19"
+        "$uidOf:19",
+        "$uidOf:20",
+        "$uidOf:21",
+        "$uidOf:22"
        ],
        "ids": [
-        16,
-        17,
-        18,
-        19
+        19,
+        20,
+        21,
+        22
        ],
        "revision": "$current"
       }
@@ -3020,7 +3170,10 @@
        16,
        17,
        18,
-       19
+       19,
+       20,
+       21,
+       22
       ],
       "revision": "changed",
       "canUndo": true
@@ -3090,12 +3243,12 @@
       "warnings": [],
       "output": {
        "created": [
-        "$uidOf:16",
-        "$uidOf:17"
+        "$uidOf:19",
+        "$uidOf:20"
        ],
        "ids": [
-        16,
-        17
+        19,
+        20
        ],
        "revision": "$current"
       }
@@ -3118,7 +3271,10 @@
        14,
        15,
        16,
-       17
+       17,
+       18,
+       19,
+       20
       ],
       "revision": "changed",
       "canUndo": true
@@ -3210,14 +3366,14 @@
       ],
       "output": {
        "created": [
-        "$uidOf:16",
-        "$uidOf:17",
-        "$uidOf:18"
+        "$uidOf:19",
+        "$uidOf:20",
+        "$uidOf:21"
        ],
        "ids": [
-        16,
-        17,
-        18
+        19,
+        20,
+        21
        ],
        "revision": "$current"
       }
@@ -3241,14 +3397,17 @@
        15,
        16,
        17,
-       18
+       18,
+       19,
+       20,
+       21
       ],
       "revision": "changed",
       "canUndo": true,
       "entities": {
-       "16": {
+       "19": {
         "kind": "point",
-        "id": 16,
+        "id": 19,
         "layerId": "nokta",
         "attrs": {},
         "p": {
@@ -3256,9 +3415,9 @@
          "y": 4412330
         }
        },
-       "17": {
+       "20": {
         "kind": "point",
-        "id": 17,
+        "id": 20,
         "layerId": "nokta",
         "attrs": {},
         "p": {
@@ -3266,9 +3425,9 @@
          "y": 4412330
         }
        },
-       "18": {
+       "21": {
         "kind": "point",
-        "id": 18,
+        "id": 21,
         "layerId": "nokta",
         "attrs": {},
         "p": {
@@ -3387,18 +3546,18 @@
       ],
       "output": {
        "created": [
-        "$uidOf:16",
-        "$uidOf:17",
-        "$uidOf:18",
         "$uidOf:19",
-        "$uidOf:20"
+        "$uidOf:20",
+        "$uidOf:21",
+        "$uidOf:22",
+        "$uidOf:23"
        ],
        "ids": [
-        16,
-        17,
-        18,
         19,
-        20
+        20,
+        21,
+        22,
+        23
        ],
        "revision": "$current"
       }
@@ -3424,14 +3583,17 @@
        17,
        18,
        19,
-       20
+       20,
+       21,
+       22,
+       23
       ],
       "revision": "changed",
       "canUndo": true,
       "entities": {
-       "16": {
+       "19": {
         "kind": "point",
-        "id": 16,
+        "id": 19,
         "layerId": "nokta",
         "attrs": {},
         "p": {
@@ -3440,9 +3602,9 @@
          "z": 1044.25
         }
        },
-       "17": {
+       "20": {
         "kind": "point",
-        "id": 17,
+        "id": 20,
         "layerId": "nokta",
         "attrs": {},
         "p": {
@@ -3451,9 +3613,9 @@
          "z": 1045.25
         }
        },
-       "18": {
+       "21": {
         "kind": "point",
-        "id": 18,
+        "id": 21,
         "layerId": "nokta",
         "attrs": {},
         "p": {
@@ -3461,9 +3623,9 @@
          "y": 4412350
         }
        },
-       "19": {
+       "22": {
         "kind": "point",
-        "id": 19,
+        "id": 22,
         "layerId": "nokta",
         "attrs": {},
         "p": {
@@ -3471,9 +3633,9 @@
          "y": 4412350
         }
        },
-       "20": {
+       "23": {
         "kind": "point",
-        "id": 20,
+        "id": 23,
         "layerId": "nokta",
         "attrs": {},
         "p": {
@@ -3558,14 +3720,14 @@
       "warnings": [],
       "output": {
        "created": [
-        "$uidOf:16",
-        "$uidOf:17",
-        "$uidOf:18"
+        "$uidOf:19",
+        "$uidOf:20",
+        "$uidOf:21"
        ],
        "ids": [
-        16,
-        17,
-        18
+        19,
+        20,
+        21
        ],
        "revision": "$current"
       }
@@ -3589,14 +3751,17 @@
        15,
        16,
        17,
-       18
+       18,
+       19,
+       20,
+       21
       ],
       "revision": "changed",
       "canUndo": true,
       "entities": {
-       "16": {
+       "19": {
         "kind": "point",
-        "id": 16,
+        "id": 19,
         "layerId": "nokta",
         "attrs": {},
         "p": {
@@ -3604,9 +3769,9 @@
          "y": 4412340
         }
        },
-       "17": {
+       "20": {
         "kind": "point",
-        "id": 17,
+        "id": 20,
         "layerId": "nokta",
         "attrs": {},
         "p": {
@@ -3614,9 +3779,9 @@
          "y": 4412340
         }
        },
-       "18": {
+       "21": {
         "kind": "point",
-        "id": 18,
+        "id": 21,
         "layerId": "nokta",
         "attrs": {},
         "p": {
@@ -3630,8 +3795,65 @@
    ]
   },
   {
-   "name": "Kotlu spline: noktalar düzlemde, Böl kotun eğri boyunca taşınmadığını söyler",
+   "name": "Kotlu spline dört parçaya: noktalar eğrinin o yerdeki kotunda",
    "steps": [
+    {
+     "op": "plan",
+     "input": {
+      "uid": "$uidOf:11",
+      "division": {
+       "kind": "parts",
+       "count": 4
+      },
+      "layerId": "nokta"
+     },
+     "within": 0.0002,
+     "result": {
+      "status": "completed",
+      "warnings": [],
+      "output": {
+       "entities": [
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486570.9028010935,
+          "y": 4412301.126369035,
+          "z": 1043.7014005467656
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486572,
+          "y": 4412302,
+          "z": 1044.25
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486573.0971989065,
+          "y": 4412301.126369035,
+          "z": 1044.7985994532344
+         }
+        }
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "revision": "same"
+     }
+    },
     {
      "op": "execute",
      "input": {
@@ -3644,23 +3866,17 @@
      },
      "result": {
       "status": "completed",
-      "warnings": [
-       {
-        "code": "elevation_lost",
-        "message": "3 nesne kotsuz kondu: eğrinin noktalarının kotu eğri boyunca henüz taşınmıyor. Kotlarını Kot ver ile verin.",
-        "path": "uid"
-       }
-      ],
+      "warnings": [],
       "output": {
        "created": [
-        "$uidOf:16",
-        "$uidOf:17",
-        "$uidOf:18"
+        "$uidOf:19",
+        "$uidOf:20",
+        "$uidOf:21"
        ],
        "ids": [
-        16,
-        17,
-        18
+        19,
+        20,
+        21
        ],
        "revision": "$current"
       }
@@ -3684,34 +3900,77 @@
        15,
        16,
        17,
-       18
+       18,
+       19,
+       20,
+       21
       ],
       "revision": "changed",
-      "canUndo": true,
-      "fields": {
-       "16": {
-        "kind": "point",
-        "layerId": "nokta",
-        "p.z": null
-       },
-       "17": {
-        "kind": "point",
-        "layerId": "nokta",
-        "p.z": null
-       },
-       "18": {
-        "kind": "point",
-        "layerId": "nokta",
-        "p.z": null
-       }
-      }
+      "canUndo": true
      }
     }
    ]
   },
   {
-   "name": "Kotlu NURBS: noktalar düzlemde, Böl kotun eğri boyunca taşınmadığını söyler",
+   "name": "Kotlu NURBS dört parçaya: noktalar eğrinin o yerdeki kotunda",
    "steps": [
+    {
+     "op": "plan",
+     "input": {
+      "uid": "$uidOf:12",
+      "division": {
+       "kind": "parts",
+       "count": 4
+      },
+      "layerId": "nokta"
+     },
+     "within": 0.0002,
+     "result": {
+      "status": "completed",
+      "warnings": [],
+      "output": {
+       "entities": [
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486582.7521111968,
+          "y": 4412302.174083624,
+          "z": 1043.938027799204
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486586,
+          "y": 4412302,
+          "z": 1044.75
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486589.2478888032,
+          "y": 4412301.825916376,
+          "z": 1045.561972200796
+         }
+        }
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "revision": "same"
+     }
+    },
     {
      "op": "execute",
      "input": {
@@ -3724,23 +3983,17 @@
      },
      "result": {
       "status": "completed",
-      "warnings": [
-       {
-        "code": "elevation_lost",
-        "message": "3 nesne kotsuz kondu: eğrinin noktalarının kotu eğri boyunca henüz taşınmıyor. Kotlarını Kot ver ile verin.",
-        "path": "uid"
-       }
-      ],
+      "warnings": [],
       "output": {
        "created": [
-        "$uidOf:16",
-        "$uidOf:17",
-        "$uidOf:18"
+        "$uidOf:19",
+        "$uidOf:20",
+        "$uidOf:21"
        ],
        "ids": [
-        16,
-        17,
-        18
+        19,
+        20,
+        21
        ],
        "revision": "$current"
       }
@@ -3764,27 +4017,144 @@
        15,
        16,
        17,
-       18
+       18,
+       19,
+       20,
+       21
       ],
       "revision": "changed",
-      "canUndo": true,
-      "fields": {
-       "16": {
-        "kind": "point",
-        "layerId": "nokta",
-        "p.z": null
-       },
-       "17": {
-        "kind": "point",
-        "layerId": "nokta",
-        "p.z": null
-       },
-       "18": {
-        "kind": "point",
-        "layerId": "nokta",
-        "p.z": null
-       }
+      "canUndo": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "Kotlu NURBS 3 m aralıkla (Ölç): noktalar eğri boyunca planda 3, 6, 9… m'de, eğrinin kotunda",
+   "steps": [
+    {
+     "op": "plan",
+     "input": {
+      "uid": "$uidOf:12",
+      "division": {
+       "kind": "step",
+       "length": 3
+      },
+      "layerId": "nokta"
+     },
+     "within": 0.0002,
+     "result": {
+      "status": "completed",
+      "warnings": [],
+      "output": {
+       "entities": [
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486582.3030986648,
+          "y": 4412301.91306186,
+          "z": 1043.8257746662011
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486585.1329445389,
+          "y": 4412302.555636561,
+          "z": 1044.5332361347312
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486587.776729456,
+          "y": 4412301.343342974,
+          "z": 1045.1941823639875
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486590.45071782713,
+          "y": 4412302.617298655,
+          "z": 1045.8626794567897
+         }
+        }
+       ],
+       "revision": "$current"
       }
+     },
+     "expect": {
+      "revision": "same"
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "uid": "$uidOf:12",
+      "division": {
+       "kind": "step",
+       "length": 3
+      },
+      "layerId": "nokta"
+     },
+     "result": {
+      "status": "completed",
+      "warnings": [],
+      "output": {
+       "created": [
+        "$uidOf:19",
+        "$uidOf:20",
+        "$uidOf:21",
+        "$uidOf:22"
+       ],
+       "ids": [
+        19,
+        20,
+        21,
+        22
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "ids": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18,
+       19,
+       20,
+       21,
+       22
+      ],
+      "revision": "changed",
+      "canUndo": true
      }
     }
    ]
@@ -3792,6 +4162,60 @@
   {
    "name": "Kotsuz spline: noktalar düzlemde, uyarı yok",
    "steps": [
+    {
+     "op": "plan",
+     "input": {
+      "uid": "$uidOf:13",
+      "division": {
+       "kind": "parts",
+       "count": 4
+      },
+      "layerId": "nokta"
+     },
+     "within": 0.0002,
+     "result": {
+      "status": "completed",
+      "warnings": [],
+      "output": {
+       "entities": [
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486570.9028010935,
+          "y": 4412311.126369035
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486572,
+          "y": 4412312
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486573.0971989065,
+          "y": 4412311.126369035
+         }
+        }
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "revision": "same"
+     }
+    },
     {
      "op": "execute",
      "input": {
@@ -3807,14 +4231,14 @@
       "warnings": [],
       "output": {
        "created": [
-        "$uidOf:16",
-        "$uidOf:17",
-        "$uidOf:18"
+        "$uidOf:19",
+        "$uidOf:20",
+        "$uidOf:21"
        ],
        "ids": [
-        16,
-        17,
-        18
+        19,
+        20,
+        21
        ],
        "revision": "$current"
       }
@@ -3838,27 +4262,543 @@
        15,
        16,
        17,
-       18
+       18,
+       19,
+       20,
+       21
       ],
       "revision": "changed",
-      "canUndo": true,
-      "fields": {
-       "16": {
-        "kind": "point",
-        "layerId": "nokta",
-        "p.z": null
-       },
-       "17": {
-        "kind": "point",
-        "layerId": "nokta",
-        "p.z": null
-       },
-       "18": {
-        "kind": "point",
-        "layerId": "nokta",
-        "p.z": null
-       }
+      "canUndo": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "İnişli çıkışlı spline yedi parçaya, uçlar ikisi: kot eğri boyunca, uçlar noktaların kendi kotunda",
+   "steps": [
+    {
+     "op": "plan",
+     "input": {
+      "uid": "$uidOf:16",
+      "division": {
+       "kind": "parts",
+       "count": 7
+      },
+      "layerId": "nokta",
+      "ends": "both"
+     },
+     "within": 0.0002,
+     "result": {
+      "status": "completed",
+      "warnings": [],
+      "output": {
+       "entities": [
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486600,
+          "y": 4412300,
+          "z": 1043.25
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486609.65311498084,
+          "y": 4412301.683553578,
+          "z": 1046.4490297231546
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486610.67494424287,
+          "y": 4412311.244598,
+          "z": 1044.5860994666662
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486617.3117880902,
+          "y": 4412317.2682344,
+          "z": 1044.9881149956602
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486627.1411298724,
+          "y": 4412318.444632883,
+          "z": 1047.5466870125765
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486636.97720139765,
+          "y": 4412317.475298938,
+          "z": 1050.1348477826261
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486641.636933913,
+          "y": 4412309.888743893,
+          "z": 1050.3785561253444
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486641,
+          "y": 4412300,
+          "z": 1049
+         }
+        }
+       ],
+       "revision": "$current"
       }
+     },
+     "expect": {
+      "revision": "same"
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "uid": "$uidOf:16",
+      "division": {
+       "kind": "parts",
+       "count": 7
+      },
+      "layerId": "nokta",
+      "ends": "both"
+     },
+     "result": {
+      "status": "completed",
+      "warnings": [],
+      "output": {
+       "created": [
+        "$uidOf:19",
+        "$uidOf:20",
+        "$uidOf:21",
+        "$uidOf:22",
+        "$uidOf:23",
+        "$uidOf:24",
+        "$uidOf:25",
+        "$uidOf:26"
+       ],
+       "ids": [
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "ids": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18,
+       19,
+       20,
+       21,
+       22,
+       23,
+       24,
+       25,
+       26
+      ],
+      "revision": "changed",
+      "canUndo": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "Son noktası kotsuz spline dokuz parçaya: son iki aralığındaki yerler kotsuz, Böl bunu söyler",
+   "steps": [
+    {
+     "op": "plan",
+     "input": {
+      "uid": "$uidOf:17",
+      "division": {
+       "kind": "parts",
+       "count": 9
+      },
+      "layerId": "nokta"
+     },
+     "within": 0.0002,
+     "result": {
+      "status": "completed",
+      "warnings": [
+       {
+        "code": "missing_z",
+        "message": "Nesnenin 3 yerinde kotu yok: oraya konanlar kotsuz. Kot ver ile eksik kotları tamamlayıp yeniden bölün.",
+        "path": "uid"
+       }
+      ],
+      "output": {
+       "entities": [
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486609.26040895603,
+          "y": 4412341.409319698,
+          "z": 1046.3703234340655
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486610.6647630312,
+          "y": 4412350.286198809,
+          "z": 1044.8201905457304
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486615.9239483207,
+          "y": 4412356.892950961,
+          "z": 1044.6675269241769
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486625.22554564325,
+          "y": 4412358.369632492,
+          "z": 1047.0297572534205
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486634.638346808,
+          "y": 4412357.99122866,
+          "z": 1049.550567415
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486641.1583643351,
+          "y": 4412352.645229724
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486640.201248066,
+          "y": 4412343.265686486
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486645.99348377466,
+          "y": 4412336.803071751
+         }
+        }
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "revision": "same"
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "uid": "$uidOf:17",
+      "division": {
+       "kind": "parts",
+       "count": 9
+      },
+      "layerId": "nokta"
+     },
+     "result": {
+      "status": "completed",
+      "warnings": [
+       {
+        "code": "missing_z",
+        "message": "Nesnenin 3 yerinde kotu yok: oraya konanlar kotsuz. Kot ver ile eksik kotları tamamlayıp yeniden bölün.",
+        "path": "uid"
+       }
+      ],
+      "output": {
+       "created": [
+        "$uidOf:19",
+        "$uidOf:20",
+        "$uidOf:21",
+        "$uidOf:22",
+        "$uidOf:23",
+        "$uidOf:24",
+        "$uidOf:25",
+        "$uidOf:26"
+       ],
+       "ids": [
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "ids": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18,
+       19,
+       20,
+       21,
+       22,
+       23,
+       24,
+       25,
+       26
+      ],
+      "revision": "changed",
+      "canUndo": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "Kapalı kotlu spline beş parçaya: kapanan aralık son noktadan ilk noktaya",
+   "steps": [
+    {
+     "op": "plan",
+     "input": {
+      "uid": "$uidOf:18",
+      "division": {
+       "kind": "parts",
+       "count": 5
+      },
+      "layerId": "nokta"
+     },
+     "within": 0.0002,
+     "result": {
+      "status": "completed",
+      "warnings": [],
+      "output": {
+       "entities": [
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486600,
+          "y": 4412380,
+          "z": 1043.25
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486609.9060443078,
+          "y": 4412380.538537864,
+          "z": 1044.6853368323436
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486612.4678453007,
+          "y": 4412389.447989919,
+          "z": 1046.9516308583459
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486606.10804264044,
+          "y": 4412394.88499697,
+          "z": 1046.912980646941
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486597.7842576015,
+          "y": 4412389.500379777,
+          "z": 1044.1288788651116
+         }
+        }
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "revision": "same"
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "uid": "$uidOf:18",
+      "division": {
+       "kind": "parts",
+       "count": 5
+      },
+      "layerId": "nokta"
+     },
+     "result": {
+      "status": "completed",
+      "warnings": [],
+      "output": {
+       "created": [
+        "$uidOf:19",
+        "$uidOf:20",
+        "$uidOf:21",
+        "$uidOf:22",
+        "$uidOf:23"
+       ],
+       "ids": [
+        19,
+        20,
+        21,
+        22,
+        23
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "ids": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18,
+       19,
+       20,
+       21,
+       22,
+       23
+      ],
+      "revision": "changed",
+      "canUndo": true
      }
     }
    ]

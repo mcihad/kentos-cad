@@ -19,6 +19,7 @@ mod crs_ground;
 mod crs_measure;
 mod crs_ntv2;
 mod crs_text;
+mod curve_z;
 mod data_search;
 mod delaunay;
 mod derive;

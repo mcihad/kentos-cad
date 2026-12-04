@@ -1,7 +1,7 @@
 //! What a command puts down lies at its source's Z there (docs/adr/9407 decision 19): Köşe yuvarla's arc lies in the
 //! plane of two level lines and, between graded ones, is in plan and says so; Patlat's pieces of a block lie in its
-//! insert's plane; Tara's hatch lies in its region's plane when the boundary has one; Böl's points on a curve whose Zs
-//! are not carried along it yet are in plan and say so. TM coordinates, Z 1043.25.
+//! insert's plane; Tara's hatch lies in its region's plane when the boundary has one; Böl's points on a curve with Zs
+//! lie at the curve's Z there (decision 21). TM coordinates, Z 1043.25.
 
 use kentos_commands::{CallOp, DocumentSnapshotV1, Entity};
 use kentos_domain::Document;
@@ -179,8 +179,10 @@ fn taras_hatch_lies_in_its_regions_plane_when_the_boundary_has_one() {
     }
 }
 
+/// The spline's plan is symmetric about its middle point and its Z rises evenly through its three points: the middle
+/// place is the middle point at its own Z, the other two at Zs as far below and above it.
 #[test]
-fn bol_on_a_curve_whose_zs_are_not_carried_along_it_yet_puts_points_in_plan_and_says_so() {
+fn bol_on_a_curve_with_zs_puts_its_points_at_the_curve_s_z_there() {
     let mut doc = drawing();
     let curve = uid(&doc, 1);
     let answer = run(
@@ -188,13 +190,16 @@ fn bol_on_a_curve_whose_zs_are_not_carried_along_it_yet_puts_points_in_plan_and_
         "cad.entities.divide",
         json!({"uid": curve, "division": {"kind": "parts", "count": 4}, "layerId": "cizim"}),
     );
-    assert_eq!(completed(&answer), vec!["elevation_lost".to_owned()]);
-    let points = made(&doc);
-    assert_eq!(points.len(), 3);
-    assert!(
-        points
-            .iter()
-            .all(|e| matches!(e, Entity::Point(p) if p.z.is_none())),
-        "{points:?}"
-    );
+    assert_eq!(completed(&answer), Vec::<String>::new());
+    let zs: Vec<f64> = made(&doc)
+        .iter()
+        .map(|e| match e {
+            Entity::Point(p) => p.z.expect("a Z"),
+            other => panic!("{other:?}"),
+        })
+        .collect();
+    assert_eq!(zs.len(), 3);
+    assert!((zs[1] - (Z + 0.5)).abs() < 1e-6, "{zs:?}");
+    assert!(zs[0] > Z && zs[0] < Z + 0.5, "{zs:?}");
+    assert!((zs[0] + zs[2] - (2.0 * Z + 1.0)).abs() < 1e-6, "{zs:?}");
 }

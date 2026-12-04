@@ -7,7 +7,8 @@
 //! Each vertex of a path's copy takes the Z of its counterpart, the source
 //! vertex it is made at (docs/adr/9407 §3): a mitre's and both ends of a bevel
 //! the corner's, an open path's ends its ends'. A fit-point or NURBS curve's
-//! copy by its chords is XY, as the curve is (plan/geometri.md GM-27).
+//! copy by its chords takes the chords' Zs, the curve's (docs/adr/9407
+//! decision 21).
 
 use crate::api::Op;
 use crate::coords::Coords;
@@ -17,7 +18,7 @@ use crate::entity::{
 };
 use crate::geom::arrangement::{Area, Ring};
 use crate::geom::bulge::{bulge_ring_area, has_bulges};
-use crate::geom::curve_outline::{CURVE_TOL, spline_outline};
+use crate::geom::curve_outline::CURVE_TOL;
 use crate::geom::ellipse::major_length;
 use crate::geom::intersect::intersect_edges;
 use crate::geom::intersect::{Edge, closest_on_edge};
@@ -28,7 +29,7 @@ use crate::op;
 use crate::ops::curve_cuts::{
     Geometry, construction_of, ellipse_of, offset_construction, offset_ellipse,
 };
-use crate::ops::edges::entity_edges;
+use crate::ops::edges::{curve_chords, entity_edges};
 use crate::vec2::Vec2;
 use kentos_num::{hypot, minimum};
 
@@ -299,11 +300,9 @@ pub struct OffsetNote {
 /// is offset here by its chords, each within 0.1 mm of it (docs/adr/0293; `offset_entity` keeps the web's answer).
 pub fn offset_noted(e: &Shape, distance: f64, through: Vec2) -> (Geometry, OffsetNote) {
     let g = match e {
-        Shape::Spline { pts, closed } if distance > 0.0 => {
-            offset_chords(&spline_outline(pts, *closed), *closed, distance, through)
-        }
-        Shape::Nurbs { closed, .. } if distance > 0.0 => {
-            offset_chords(&crate::geom::nurbs::outline(e), *closed, distance, through)
+        Shape::Spline { closed, .. } | Shape::Nurbs { closed, .. } if distance > 0.0 => {
+            let (chords, _) = curve_chords(e).unwrap_or_default();
+            offset_chords(&chords, *closed, distance, through)
         }
         _ => offset_entity(e, distance, through),
     };
@@ -364,18 +363,18 @@ pub fn crossings(s: &Shape) -> usize {
 }
 
 /// A curve's chords offset as a polyline, closed as the curve is.
-fn offset_chords(chords: &[Vec2], closed: bool, distance: f64, through: Vec2) -> Geometry {
-    let mut pts = chords.to_vec();
+fn offset_chords(chords: &Coords, closed: bool, distance: f64, through: Vec2) -> Geometry {
+    let mut pts = chords.clone();
     if closed && pts.len() > 1 && pts.first() == pts.last() {
-        pts.pop();
+        pts.truncate(pts.len() - 1);
     }
     let side = side_of(&pts, closed, through);
-    let out = offset_path(&pts, f64::from(side) * distance, closed);
+    let (out, from) = offset_path_from(&pts, f64::from(side) * distance, closed);
     if out.len() < 2 {
         return Geometry::Error("Öteleme sonucu geçerli bir şekil oluşmadı.".into());
     }
     Geometry::Ok(Entity::new(Shape::Polyline {
-        pts: Coords::plane(out),
+        pts: copied(&pts, out, &from),
         bulges: None,
         holes: None,
         parts: None,

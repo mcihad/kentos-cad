@@ -1605,10 +1605,11 @@ class _EntitiesDivide(LocalCommand[EntitiesDivide, EntitiesCreated, EntitiesCrea
     nesneden uzunsa no_points, 10 000'den çok nokta too_many_points. Noktaların yerini
     paylaşılan geometri çekirdeği bulur (elipsinkiler eğrinin üstünde, gerçek yay
     uzunluğuyla). Nokta ve yerleştirme nesnenin o yerdeki Z'sini alır: çizgide ve yolda
-    kenar boyunca doğrusal, yayda, dairede ve elipste düzleminki; Z'siz nesneninkiler
-    Z'sizdir. Z'li nesnenin Z'siz kalan yerleri missing_z uyarısıyla, eğri boyunca
-    taşınamayan Z elevation_lost uyarısıyla söylenir. block verilirse noktalar yerine
-    bloğun adıyla yerleştirmeleri konur (align varsayılan açık: nesnenin oradaki
+    kenar boyunca doğrusal, yayda, dairede ve elipste düzleminki, spline ve NURBS
+    eğrisinde eğrinin oradaki Z'si (eğri, planı Z'yle değişmeyen bir uzay eğrisidir);
+    Z'siz nesneninkiler Z'sizdir. Z'li nesnenin Z'siz kalan yerleri (eğride Z'siz bir
+    noktadan kurulan aralık) missing_z uyarısıyla söylenir. block verilirse noktalar
+    yerine bloğun adıyla yerleştirmeleri konur (align varsayılan açık: nesnenin oradaki
     doğrultusunda, rotation radyan eklenir; scale); bilinmeyen ad unknown_block. start
     aralıkla bölmede ilk noktanın ölçülen uçtan uzaklığıdır (0: uçta; parça sayısıyla
     start_needs_step); ends açık nesnenin kendi başını, sonunu ya da ikisini de
@@ -1655,8 +1656,9 @@ class _EntitiesDivide(LocalCommand[EntitiesDivide, EntitiesCreated, EntitiesCrea
         çok nokta too_many_points. Noktaların yerini paylaşılan geometri çekirdeği bulur
         (elipsinkiler eğrinin üstünde, gerçek yay uzunluğuyla). Nokta ve yerleştirme
         nesnenin o yerdeki Z'sini alır: çizgide ve yolda kenar boyunca doğrusal, yayda,
-        dairede ve elipste düzleminki; Z'siz nesneninkiler Z'sizdir. Z'li nesnenin Z'siz
-        kalan yerleri missing_z uyarısıyla, eğri boyunca taşınamayan Z elevation_lost
+        dairede ve elipste düzleminki, spline ve NURBS eğrisinde eğrinin oradaki Z'si (eğri,
+        planı Z'yle değişmeyen bir uzay eğrisidir); Z'siz nesneninkiler Z'sizdir. Z'li
+        nesnenin Z'siz kalan yerleri (eğride Z'siz bir noktadan kurulan aralık) missing_z
         uyarısıyla söylenir. block verilirse noktalar yerine bloğun adıyla yerleştirmeleri
         konur (align varsayılan açık: nesnenin oradaki doğrultusunda, rotation radyan
         eklenir; scale); bilinmeyen ad unknown_block. start aralıkla bölmede ilk noktanın

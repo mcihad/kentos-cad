@@ -51,14 +51,18 @@
   Z'lerini korur, koruyamayan `elevation_lost` der. Taramanın yeniden oluşturulan sınırı taramanın düzlemindedir. DXF
   ve NCZ'deki Z GM-29'a, alan işlemleri ve eğrilerin öbür işlemleri GM-27b'ye kalır (GM-27'nin ikinci dilimi, ADR
   9407 karar 18). İşlemin koyduğu nesne kaynağının oradaki Z'sindedir: Böl ve Ölç'ün noktası nesnenin o yerdeki
-  Z'sini alır, Z'li nesnenin Z'siz yeri `missing_z`, eğri boyunca henüz taşınmayan Z `elevation_lost` ile söylenir.
+  Z'sini alır, Z'li nesnenin Z'siz yeri `missing_z`, eğri boyunca o gün taşınmayan Z `elevation_lost` ile söylenir.
   Daire ve elipsin alanı düzlemindedir. Köşe yayı, iki kenarın yayın uçlarındaki Z'si bir nanometre içinde aynıysa o
   düzlemdedir, değilse Z'siz kalır ve `elevation_lost` der. Patlat bloğun parçalarını yerleştirmenin düzlemine koyar;
   Tara'nın taraması, sınırı tek düzlemdeyse o düzlemdedir (GM-27b'nin ilk kısmı, 4 Aralık 2026; ADR 9407 karar 19).
   Kot ver dokuz düzlem türünü düzleminde, spline'ı noktalarında, NURBS'ü denetim ve uydurma noktalarında alır;
   Kotu kaldır `elevation_lost` demez. Ölçü, yardımcı çizgi, ışın, raster, nokta bulutu, yapı öğesi ve kayıt kot
   almaz. Öznitelikler'in Kot satırı bu türlerde de var; eğride Yol boyunca doldur, eğri boyunca Z'yle gelecek
-  (GM-27b'nin ikinci kısmı, 4 Aralık 2026; ADR 9407 karar 20).
+  (GM-27b'nin ikinci kısmı, 4 Aralık 2026; ADR 9407 karar 20). Spline ve NURBS eğrisi Z'sini boyunca taşır: Z'li
+  eğri, planı Z'yle değişmeyen bir uzay eğrisidir. Spline'ın Z'si planın düğümlerinde dört noktasının Z'sinden,
+  NURBS'ünki denetim noktalarının Z'lerinin ağırlıklı ortalamasıdır; Z'siz noktadan kurulan yer Z'sizdir. Böl ve
+  Ölç'ün eğri üstündeki yerleri, Patlat'ın çoklu çizgisi, kapalı eğrinin alanı, Ötele'nin kopyası ve kesim çizgisi
+  bu Z'yi alır; uzunluk planda ölçülür (GM-27b'nin üçüncü kısmının ilk dilimi, 4 Aralık 2026; ADR 9407 karar 21).
   - Boyut nesnenindir: XY ya da XYZ. XYZ nesnenin her köşesinin gerçek bir Z'si vardır.
   - Karışım sessiz olmaz: çalışma kotu verilir ya da `mixed_dimensions` ile reddedilir. Eski verinin eksik Z'si
     “eksik kot” denetimiyle bulunur, Kot ver'in “yol boyunca doldur” biçimiyle onarılır.

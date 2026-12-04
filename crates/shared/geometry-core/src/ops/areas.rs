@@ -1,7 +1,8 @@
 //! Entities ↔ areas for the area tools. Polygons
 //! and circles convert exactly (a circle is two half-circle bulges); a full
-//! ellipse or a closed spline becomes a fine polygon within 1 mm of the
-//! curve, since an area has only straight and circular edges.
+//! ellipse, a closed spline or a closed NURBS curve becomes a fine polygon
+//! within 0.1 mm of the curve, since an area has only straight and circular
+//! edges.
 
 use crate::api::Op;
 use crate::coords::Coords;
@@ -9,11 +10,11 @@ use crate::entity::{Entity, Shape, area_parts, ellipse_geom, entity_vertices, is
 use crate::geom::arc::{ArcGeom, arc_end, arc_start};
 use crate::geom::arrangement::{Area, Ring, Source};
 use crate::geom::bulge::{bulge_at, has_bulges};
-use crate::geom::curve_outline::{ellipse_outline, spline_outline};
+use crate::geom::curve_outline::ellipse_outline;
 use crate::geom::ellipse::is_full_ellipse;
 use crate::op;
-use crate::ops::edges::entity_edges;
-use crate::ops::path::edge_ends;
+use crate::ops::edges::curve_chords;
+use crate::ops::path::edges_with_ends;
 use crate::vec2::Vec2;
 use kentos_num::hypot;
 
@@ -52,8 +53,7 @@ pub fn area_of_entity(e: &Shape) -> Option<Area> {
                 .map(|h| ring(h.pts.clone(), h.bulges.clone()))
                 .collect(),
         }),
-        // A circle and a full ellipse lie in their plane: their ring at its Z (docs/adr/9407 decision 19). A
-        // spline's and a NURBS curve's outline is XY until the Zs along them come (GM-27b's second part).
+        // A circle and a full ellipse lie in their plane: their ring at its Z (docs/adr/9407 decision 19).
         Shape::Circle { c, r, z } => Some(Area {
             outer: Ring {
                 pts: Coords::level_or_plane(
@@ -84,30 +84,12 @@ pub fn area_of_entity(e: &Shape) -> Option<Area> {
                 holes: Vec::new(),
             })
         }
-        Shape::Spline { pts, closed } => (*closed && pts.len() >= 3).then(|| {
-            let ring = spline_outline(pts, true);
-            Area {
-                outer: Ring {
-                    pts: Coords::plane(ring),
-                    bulges: None,
-                },
-                holes: Vec::new(),
-            }
-        }),
-        // A closed NURBS curve's ring of chords within 0.1 mm (docs/adr/0259 §2).
-        Shape::Nurbs { closed: true, .. } => {
-            let mut ring = crate::geom::nurbs::outline(e);
-            if ring.len() > 3 {
-                ring.pop();
-            }
-            (ring.len() >= 3).then(|| Area {
-                outer: Ring {
-                    pts: Coords::plane(ring),
-                    bulges: None,
-                },
-                holes: Vec::new(),
-            })
-        }
+        // A closed spline's and a closed NURBS curve's ring of chords within 0.1 mm (docs/adr/0149 §5.3, 0259 §2), each
+        // vertex at the curve's Z there (docs/adr/9407 decision 21).
+        Shape::Spline {
+            pts, closed: true, ..
+        } if pts.len() >= 3 => curve_area(e),
+        Shape::Nurbs { closed: true, .. } => curve_area(e),
         // A closed polyline's ring, its last bulge the closing edge's (docs/adr/0258 §1).
         Shape::Polyline {
             pts,
@@ -140,6 +122,15 @@ pub fn area_of_entity(e: &Shape) -> Option<Area> {
         }
         _ => None,
     }
+}
+
+/// A closed curve's area: its ring of chords ([`curve_chords`]), when it has three vertices.
+fn curve_area(e: &Shape) -> Option<Area> {
+    let (pts, _) = curve_chords(e)?;
+    (pts.len() >= 3).then(|| Area {
+        outer: Ring { pts, bulges: None },
+        holes: Vec::new(),
+    })
 }
 
 /// Polygon geometry of an area (holes only when there are some).
@@ -207,8 +198,8 @@ pub fn line_source(entities: &[Entity]) -> Source {
     let mut rise = Vec::new();
     let mut has_z = false;
     for e in entities {
-        let mine = entity_edges(&e.shape);
-        match edge_ends(&e.shape, mine.len()) {
+        let (mine, ends) = edges_with_ends(&e.shape);
+        match ends {
             Some(ends) => {
                 has_z = true;
                 rise.extend(ends);

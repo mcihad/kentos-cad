@@ -279,7 +279,7 @@ pub(super) const ENTRIES: &[Entry] = &[
             LOOK,
             REVISION,
         ],
-        warnings: &["layer_hidden", "missing_z", "elevation_lost"],
+        warnings: &["layer_hidden", "missing_z"],
         targets: || vec![target(None, DIVIDE_KINDS, &[], Some("not_divisible"), None)],
     },
     Entry {

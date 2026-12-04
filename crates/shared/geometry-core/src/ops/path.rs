@@ -14,7 +14,7 @@ use crate::geom::ellipse::{
 };
 use crate::geom::intersect::{Edge, closest_on_edge, intersect_edges, point_at};
 use crate::op;
-use crate::ops::edges::{edge_length, entity_edges};
+use crate::ops::edges::{curve_chords, edge_length, entity_edges, path_edges};
 use crate::vec2::Vec2;
 use kentos_num::{atan2, given_or, hypot, maximum, minimum, sign};
 
@@ -68,7 +68,7 @@ impl Rise {
     }
 
     /// The Z column a piece of the path is built in.
-    fn column(&self) -> Z {
+    pub(crate) fn column(&self) -> Z {
         match self {
             Rise::None => Z::None,
             Rise::Level(z) => Z::Level(*z),
@@ -79,8 +79,7 @@ impl Rise {
 
 /// The Zs along an object's edges, in [`entity_edges`]' order: a line's two ends; a polyline's vertices; an area's
 /// ring, then each hole's; an arc, a circle and an ellipse lie in their plane, one level (docs/adr/9407 decision 19).
-/// None for a spline and a NURBS curve: the Zs along them from their points' are GM-27b's second part
-/// (plan/geometri.md).
+/// A spline's and a NURBS curve's are their chords' ([`edges_and_rise`]).
 fn rise_of(e: &Shape) -> Rise {
     match e {
         Shape::Line { za, zb, .. } if za.is_some() || zb.is_some() => Rise::Ends(vec![[*za, *zb]]),
@@ -97,14 +96,28 @@ fn rise_of(e: &Shape) -> Rise {
     }
 }
 
-/// Each of an object's `edges` edges' two ends' Zs, in [`entity_edges`]' order (docs/adr/9407 §3): none for an XY
-/// object, or one whose Zs are not its edges' (a multi-part area's).
-pub(crate) fn edge_ends(e: &Shape, edges: usize) -> Option<Vec<[Option<f64>; 2]>> {
-    match rise_of(e) {
-        Rise::None => None,
-        Rise::Level(z) => Some(vec![[Some(z), Some(z)]; edges]),
-        Rise::Ends(ends) => (ends.len() == edges).then_some(ends),
+/// An object's edges ([`entity_edges`]) and the Zs along them: a spline's and a NURBS curve's both from its one set of
+/// chords, each vertex at the curve's Z there (docs/adr/9407 decision 21); any other kind's by [`rise_of`].
+fn edges_and_rise(e: &Shape) -> (Vec<Edge>, Rise) {
+    match curve_chords(e) {
+        Some((chords, ring)) => (path_edges(&chords, ring), rings_rise(&[(&chords, ring)])),
+        None => (entity_edges(e), rise_of(e)),
     }
+}
+
+/// Each edge's two ends' Zs, in the edges' order; none for an object without them ([`edges_with_ends`]).
+pub(crate) type EdgeEndZs = Option<Vec<[Option<f64>; 2]>>;
+
+/// An object's edges and each one's two ends' Zs, in [`entity_edges`]' order (docs/adr/9407 §3): none for an XY
+/// object, or one whose Zs are not its edges' (a multi-part area's).
+pub(crate) fn edges_with_ends(e: &Shape) -> (Vec<Edge>, EdgeEndZs) {
+    let (edges, rise) = edges_and_rise(e);
+    let ends = match rise {
+        Rise::None => None,
+        Rise::Level(z) => Some(vec![[Some(z), Some(z)]; edges.len()]),
+        Rise::Ends(ends) => (ends.len() == edges.len()).then_some(ends),
+    };
+    (edges, ends)
 }
 
 fn rings_rise(rings: &[(&Coords, bool)]) -> Rise {
@@ -131,7 +144,7 @@ pub fn path_of(e: &Shape) -> Option<Path> {
     if is_multi_part(e) {
         return None;
     }
-    let edges = entity_edges(e);
+    let (edges, rise) = edges_and_rise(e);
     if edges.is_empty() {
         return None;
     }
@@ -157,7 +170,6 @@ pub fn path_of(e: &Shape) -> Option<Path> {
         } => is_full_ellipse(&ellipse_geom(c, major, ratio, t0, t1)),
         _ => false,
     };
-    let rise = rise_of(e);
     // The Zs are the edges' when they are as many (an area's rings, a polyline's vertices); else none.
     let rise = match &rise {
         Rise::Ends(ends) if ends.len() != edges.len() => Rise::None,
@@ -427,8 +439,8 @@ pub enum DivisionEnds {
 
 /// One place of a division: the point, the object's direction there (radians counter-clockwise from east, the way
 /// the path runs from its start to its end) and its Z there (docs/adr/9407 decision 19): along its edge on a line or a
-/// path ([`z_at_s`]), its plane's on an arc, a circle and an ellipse; none on an XY object and on an edge one of whose
-/// ends has none.
+/// path ([`z_at_s`]), its plane's on an arc, a circle and an ellipse, the curve's on a spline and a NURBS curve (along
+/// its chords, decision 21); none on an XY object and on an edge one of whose ends has none.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct DivisionPlace {
     pub at: Vec2,
@@ -447,9 +459,21 @@ pub fn division_places(
     start: Option<f64>,
     ends: DivisionEnds,
 ) -> Vec<DivisionPlace> {
-    let Some(path) = path_of(e) else {
-        return Vec::new();
-    };
+    match path_of(e) {
+        Some(path) => division_places_on(e, &path, opts, from_end, start, ends),
+        None => Vec::new(),
+    }
+}
+
+/// [`division_places`] on `e`'s path, already taken ([`path_of`]).
+pub(crate) fn division_places_on(
+    e: &Shape,
+    path: &Path,
+    opts: &Division,
+    from_end: bool,
+    start: Option<f64>,
+    ends: DivisionEnds,
+) -> Vec<DivisionPlace> {
     let ellipse = match *e {
         Shape::Ellipse {
             c,
@@ -504,7 +528,7 @@ pub fn division_places(
             let s = if from_end { l - s } else { s };
             match &ellipse {
                 Some(g) => {
-                    let t = ellipse_param_at(g, &path, l, s);
+                    let t = ellipse_param_at(g, path, l, s);
                     let d = ellipse_derivative(g, t);
                     DivisionPlace {
                         at: ellipse_point(g, t),
@@ -513,11 +537,11 @@ pub fn division_places(
                     }
                 }
                 None => {
-                    let d = tangent_at_s(&path, s);
+                    let d = tangent_at_s(path, s);
                     DivisionPlace {
-                        at: point_at_s(&path, s),
+                        at: point_at_s(path, s),
                         direction: direction_of(d),
-                        z: z_at_s(&path, s),
+                        z: z_at_s(path, s),
                     }
                 }
             }

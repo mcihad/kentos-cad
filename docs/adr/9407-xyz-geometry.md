@@ -773,13 +773,13 @@ uygulamada (3 Aralık 2026) verildi.
       - Z'siz nesnenin yerleri Z'sizdir. Ucunun biri Z'siz kenardaki yer de Z'siz kalır; Z uydurulmaz (§6). Nesnenin
         Z'si varken Z'siz kalan yer olursa Böl `missing_z` uyarısıyla kaç yer olduğunu söyler (yolu `uid`). Bu kod
         bundan sonra hem ret hem uyarıdır (`FailedOrWarning`).
-      - Spline ve NURBS boyunca Z GM-27b'nin ikinci kısmıdır. O güne kadar Z'li eğrinin yerleri Z'siz konur ve Böl
-        bunu `elevation_lost` ile söyler.
+      - Spline ve NURBS boyunca Z karar 21'le geldi. O güne kadar Z'li eğrinin yerleri Z'siz konuyor, Böl bunu
+        `elevation_lost` ile söylüyordu.
       - Ortak durumlar: `cad.entities.divide.z.json`'ın 23 durumu (`scripts/fixtures/divide_z_cases.py`, kesirlerle;
         TM koordinatında, Z 1043,25 dolayında): parça ve aralık, sondan ölçme, uçlar, blok, yaylı kenar, kapalı yol,
         köşesi Z'siz yol. Yay, daire, elips ve yaylı kenar durumları 10⁻⁸ m içinde karşılaştırılır: 4,4·10⁶ m'de çift
         duyarlıklı sayının basamağı 10⁻⁹ m'dir, yer de bir kosinüsten ve birkaç işlemden geçer. Eğri durumları yalnız
-        Z'yi ve uyarıyı adlandırır; eğrinin üstündeki yerler `cad.entities.divide.places.json`'ındır.
+        Z'yi ve uyarıyı adlandırıyordu; karar 21 onları eğrinin üstündeki yerleriyle yeniden yazdı.
     - **Alanlar.** Daire ve tam elips alan olarak düzleminin Z'sindedir (`areas::area_of_entity`). Alan işlemleri,
       Alan oluştur ve Tara'nın bölgesi bu Z'yi taşır. Z'li daire Z'siz alanla birleşirse komut sorar (karar 12).
     - **Köşe yuvarlama.** Yeni yay, iki kenarın yayın uçlarındaki Z'si aynıysa o düzlemdedir (`fillet_curves::level`).
@@ -873,6 +873,84 @@ uygulamada (3 Aralık 2026) verildi.
       | Mimari, Harita, Yol (CAD) | var | şeritte, Öznitelikler'in Kot satırında ve komut satırında (`KOTVER`) aynı komut |
       | CBS | var | çizim nesneleri (yazı; alınmış DXF'in dairesi, bloğu…) aynı Kot ver'i alır. Veri katmanının Z'si düzenleme oturumunundur |
       | MCP, Python, eklenti, yapay zekâ ajanı | var | `cad.shapes.edit`'in `elevation` işi; doğrulama, ret ve uyarılar aynıdır. Kanal Z hesaplamaz |
+21. **Spline ve NURBS eğrisi Z'sini boyunca taşır** (GM-27b'nin üçüncü kısmının ilk dilimi, 4 Aralık 2026; §3, karar
+    16, 19).
+    - **Kural.** Z'li eğri, planı Z'yle değişmeyen bir uzay eğrisidir. Z'siz ve düz kotlu eğri değişmez: kirişleri bit
+      bit eskisidir, düz kotlunun her köşesi o kottadır.
+      - **Spline** (`spline::catmull_rom_z`). Aralık planda olduğu gibi dört noktasından kurulur: merkezcil düğümler,
+        noktaların plandaki uzaklığından. Z aynı düğümlerde, aynı adımlarla (Barry–Goldman) dört noktanın Z'sinden
+        kurulur. Açık eğrinin uçtaki hayalî noktasının Z'si de yeri gibi yansıtılır.
+      - **NURBS** (`Nurbs::point_z`). Z, denetim noktalarının Z'lerinin, yerleri gibi ağırlıklı ortalamasıdır:
+        z(u) = Σ Nᵢ(u)·wᵢ·zᵢ / Σ Nᵢ(u)·wᵢ (homojen koordinatta de Boor). Planı, aynı ağırlıklarla düzlemdeki NURBS'tür.
+      - **Kirişler** (`spline_outline_z`, `nurbs::outline_z`, `edges::curve_chords`). Eğriden en çok 0,1 mm
+        (`CURVE_TOL`) ayrılır: parçanın bütün Z'leri biliniyorsa uzayda, değilse planda. Kirişin her köşesi eğrinin
+        oradaki Z'sini taşır.
+      - **Ölçüler planda kalır.** Uzunluk, aralık, sıklık ve sapma eğrinin planındadır (hesap düzlemdedir, §1). Z
+        değişince plan ve uzunluk değişmez; Kot ver eğrinin planını kıpırdatmaz.
+    - **Eksik Z** (§6: Z uydurulmaz).
+      - Spline: dört noktasından birinin Z'si olmayan aralığın içi Z'sizdir. Uydurma noktaları kendi Z'lerini korur.
+      - NURBS: Z'si olmayan bir denetim noktasının ağırlık taşıdığı (Nᵢ(u)·wᵢ ≠ 0) her yer Z'sizdir. Kıskaçlı uç
+        yalnız uçtaki denetim noktasından ağırlık alır, onun Z'sindedir.
+    - **Bu Z'yi alan işler.**
+      - **Böl ve Ölç** (`cad.entities.divide`). Eğrinin üstündeki nokta ve blok eğrinin oradaki Z'sini alır.
+        `elevation_lost` kalktı: Z'li eğrinin Z'siz kalan yerleri karar 19'un `missing_z` uyarısıyla sayılır. Katalogun
+        özeti ve SDK'nın belgesi yeniden üretildi.
+      - **Patlat.** Eğrinin kirişleri ve sıklıkla (`density`) kurulan çoklu çizgi Z'leri taşır: sıklığın her köşesi
+        eğrinin oradaki Z'sindedir.
+      - **Kapalı eğrinin alanı** (`areas::area_of_entity`). Kapalı spline ve NURBS'ün halkası kirişleridir, Z'leriyle.
+        Alan işlemleri ve Alan oluştur bu Z'leri taşır. Tara'nın kuralı karar 19'undur: Z'leri ayrı sınırın taraması
+        Z'sizdir.
+      - **Ötele.** Eğrinin kopyası kirişlerinin ötelenmesidir. Her köşe kirişin karşılık gelen köşesinin Z'sini alır
+        (karar 7).
+      - **Kesim çizgisi** (`areas::line_source`). Eğrinin kenarları kirişlerinin Z'lerini taşır. Alan işlemlerinin
+        kesişimi Z'sini buradan alır.
+    - **Araştırma.**
+      - DXF'in SPLINE nesnesi
+        ([başvuru](https://help.autodesk.com/cloudhelp/2020/ENU/AutoCAD-DXF/files/GUID-E1F884F8-AA90-4864-A215-3182D47A9C74.htm),
+        [ezdxf](https://ezdxf.readthedocs.io/en/stable/dxfentities/spline.html)): denetim noktaları (10/20/30) ve
+        uydurma noktaları (11/21/31) 3B'dir; düğümler 40, ağırlıklar 41. Eğri bir uzay eğrisidir; Z de x ve y gibi
+        aynı ağırlıklarla hesaplanır.
+      - AutoCAD'in `SPLKNOTS`'ı
+        ([belge](https://help.autodesk.com/cloudhelp/2022/ENU/AutoCAD-Core/files/GUID-134FD0A1-4396-4748-9FF4-C82B7BC24E28.htm))
+        uydurma noktalarından kurulan eğrinin düğümlerini noktalar arasındaki uzaklıktan (Chord), onun karekökünden
+        (Square root, merkezcil) ya da eşit (Uniform) verir. KentOS'un spline'ı uydurma noktalarından geçen merkezcil
+        eğridir; düğümleri planın uzaklığındandır, Z planı değiştirmez.
+      - Yuksel, Schaefer, Keyser (2011), “Parameterization and Applications of Catmull–Rom Curves”, Computer-Aided
+        Design 43(7): 747–755. Merkezcil düğümlerle aralığın içinde sivri uç ve kendini kesme olmaz; nokta
+        Barry–Goldman piramidiyle bulunur.
+      - Piegl ve Tiller, The NURBS Book (2. baskı, 1997), A4.1: NURBS'ün noktası homojen koordinatta de Boor'la
+        bulunur; her koordinat aynı ağırlıklarla hesaplanır.
+    - **Ortak durumlar.** `divide_z_cases.py` KentOS kodu olmadan, mpmath'le 40 basamakta yedi eğri durumu yazar:
+      - spline ve NURBS dört parçaya; NURBS 3 m aralıkla (Ölç); Z'siz spline;
+      - inişli çıkışlı spline yedi parçaya, iki uçla;
+      - son noktası Z'siz spline dokuz parçaya (üç yer `missing_z`); kapalı spline beş parçaya.
+
+      Yer, eğrinin kendi planındaki uzunlukla bulunur (`mpmath.quad`, `findroot`). Çekirdek yeri kirişlerin üstünde
+      alır, kirişler eğriden 0,1 mm içindedir; bu yüzden eğri durumları 0,2 mm içinde karşılaştırılır. Ölçülen en büyük
+      fark planda 0,09 mm, Z'de 0,02 mm'dir. Eski üç eğri durumu (Z'siz yerler ve `elevation_lost`) yeni kurala geçti;
+      dosya 27 durumdur.
+    - **Sınamalar.**
+      - Çekirdek: `tests/all/curve_z.rs`'in 12 sınaması. Bağımsız başvuru Barry–Goldman piramidi ve Cox–de Boor
+        özyinelemesidir. Sınananlar: spline aralığının Z'si; Z'siz ve düz kotlu eğrinin kirişleri; kirişlerin uzaydaki
+        toleransı (spline ve NURBS); eksik Z (spline aralığı, NURBS'ün ağırlık taşıyan Z'siz noktası); NURBS'ün
+        ağırlıklı Z'si; Böl'ün yerleri; kapalı eğrinin alanı; Patlat; Ötele; kesim çizgisi.
+      - Uygulama: `tests/all/xyz_made.rs` (Böl eğride: uyarı yok, noktalar eğrinin Z'sinde).
+      - Her yeni sınamanın yakaladığı denendi. Çekirdek on üç yerde birer kez bozuldu, her seferinde sınama kırmızıya
+        döndü: uzaydaki uzaklık, ağırlıksız Z, eksik aralığın Z'si, Ötele'nin kopyası, eşit düğümler, NURBS'te eksik Z,
+        Patlat'ın çoklu çizgisi, kapalı eğrinin alanı, düz kotlu eğri, kesim çizgisi, Böl'ün yolu, yarı yolun Z'si,
+        kapalı NURBS'ün halkası.
+    - **Kalanlar** (GM-27b'nin üçüncü kısmı sürer).
+      - NURBS'ün kesilen parçaları (Kır, Buda; düğüm ekleme) ve sınırlı Ötele Z'leriyle.
+      - Eğri düzenlemenin eğriyi yeniden kuran işleri (uydurma noktası ekle, taşı, sil; kapat, aç; düğüm). Bugün
+        `elevation_lost` der.
+      - Kot ver'in Yol boyunca doldur'u eğride. Bugün `elevation_unfilled` der.
+    - **Modüller ve kanallar.**
+
+      | | Var / yok | Gerekçe |
+      |---|---|---|
+      | Mimari, Harita, Yol (CAD) | var | Böl, Ölç, Patlat, alan, Ötele ve kesim çizgisi üç modülde aynı çekirdeği çağırır |
+      | CBS | var | çizim nesnelerinin eğrileri aynı işleri alır. Veri katmanının geometrisi köşelerdir, eğrisi yoktur |
+      | MCP, Python, eklenti, yapay zekâ ajanı | var | aynı komutlar aynı çekirdeği çağırır; Z'yi kanal hesaplamaz |
 
 ## Doğrulama
 

@@ -191,13 +191,44 @@ pub fn catmull_rom_beziers(pts: &[Vec2], closed: bool) -> Vec<BezierSpan> {
     out
 }
 
+/// Each span's Z as a cubic Bézier in the same parameter as [`catmull_rom_beziers`]' (docs/adr/9407 decision 21): the
+/// curve with Zs is a curve in space whose plan does not move with them. Its ends are the points' own Zs; its inner
+/// values come from the four points' Zs by the plan's steps ([`inner`]) on the plan's knots. Where a Z the span is built
+/// from is missing, its inner values are none and so is the Z inside it (§6: no Z is made up); an end keeps its own.
+pub fn catmull_rom_z(pts: &[Vec2], zs: &[Option<f64>], closed: bool) -> Vec<[Option<f64>; 4]> {
+    let n = pts.len();
+    if n < 2 || zs.len() != n {
+        return Vec::new();
+    }
+    let whole = |z: [Option<f64>; 4], built: &dyn Fn([f64; 4]) -> [f64; 2]| match z {
+        [Some(z0), Some(z1), Some(z2), Some(z3)] => {
+            let [b, c] = built([z0, z1, z2, z3]);
+            [Some(z1), Some(b), Some(c), Some(z2)]
+        }
+        _ => [z[1], None, None, z[2]],
+    };
+    if n == 2 {
+        return vec![match (zs[0], zs[1]) {
+            (Some(a), Some(b)) => straight([a, b]).map(Some),
+            (a, b) => [a, None, None, b],
+        }];
+    }
+    let mirror = |a: Option<f64>, b: Option<f64>| Some(2.0 * b? - a?);
+    (0..span_count(n, closed))
+        .map(|i| {
+            let d = span_knots(window(pts, closed, i, reflect));
+            whole(window(zs, closed, i, mirror), &|v| inner(v, d))
+        })
+        .collect()
+}
+
 /// How many spans a curve of `n` points has: a closed one's last runs back to its first point.
 fn span_count(n: usize, closed: bool) -> usize {
     if closed { n } else { n - 1 }
 }
 
 /// The four values span `i` is built from: a closed curve's taken round, an open one's phantom ends mirrored through
-/// its first and last points by `mirror`.
+/// its first and last points by `mirror`. A point's place in plan and its Z take the same rule.
 fn window<T: Copy>(v: &[T], closed: bool, i: usize, mirror: impl Fn(T, T) -> T) -> [T; 4] {
     let (n, i) = (v.len() as i64, i as i64);
     let at = |j: i64| -> T {
@@ -222,7 +253,7 @@ fn span_knots(p: [Vec2; 4]) -> [f64; 3] {
 
 /// One coordinate's inner control values of the span from `v[1]` to `v[2]`, its knot intervals `d`: a third of the
 /// span's interval along the derivative at either end, the derivative at the middle point q of p → q → r (intervals d0
-/// and d1) being (q − p)·d1/(d0(d0 + d1)) + (r − q)·d0/(d1(d0 + d1)).
+/// and d1) being (q − p)·d1/(d0(d0 + d1)) + (r − q)·d0/(d1(d0 + d1)). The plan's x and y and a Z take the same steps.
 fn inner(v: [f64; 4], [d01, d12, d23]: [f64; 3]) -> [f64; 2] {
     let tangent = |u0: f64, u1: f64, d0: f64, d1: f64| {
         let (k0, k1) = (d1 / (d0 * (d0 + d1)), d0 / (d1 * (d0 + d1)));
