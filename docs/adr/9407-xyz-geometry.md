@@ -1246,6 +1246,24 @@ uygulamada (3 Aralık 2026) verildi.
       | MCP, yapay zekâ ajanı | var | araç katalogdan gelir; uyarı aynıdır |
       | Python | var | `entities.explode(…)`; ortak durumlar SDK'dan da koşar |
       | eklenti | var | aynı komut. Kanal Z hesaplamaz |
+27. **Birim ölçeği ve değişim biçimleri düzlemin Z'sini ve eğrinin Z'lerini taşır** (GM-29, 4 Aralık 2026; §5,
+    karar 16, 18, 21).
+    - **Birim ölçeği her Z'yi ölçekler.** Birimin çarpanı (`kentos_contracts::units::scale_entity`) noktanın,
+      çizginin ve yolun Z'sini ölçekliyor, dokuz düzlem türünün `z`'sini, spline'ın noktalarının ve NURBS'ün denetim
+      ve uydurma noktalarının Z'lerini ölçeklemiyordu. Karar 18 ve 21'den beri bu Z'ler de uzunluktur. Kusur üç yerde
+      görünüyordu:
+      - Birimi değiştir (`cad.units.change`, sayılar korunur): 1,5 m'deki daire mm'ye geçince 1,5 mm'de kalıyordu;
+      - başka birimle yazılmış DXF'in alımı;
+      - başka birimle DXF yazımı.
+
+      Ayrı commit'le düzeldi: önce bir düzlem Z'si (`plane_z_mut`), sonra eğrinin listeleri ölçeklenir. Düğümler,
+      ağırlıklar ve teğetler birimsizdir, kalır.
+      - **Sınama.** `crates/shared/contracts/tests/all/unit_zs.rs`, `.kcad` örneğinin (`fixtures/kcad/v2/xyz.json`)
+        her nesnesinin her Z'sini çarpanla karşılaştırır. On bir türün Z'si vardır. Sınama düzeltmeden önce
+        kırmızıydı (dairenin Z'si 1012,25, beklenen 1 012 250).
+      - **Ortak durumlar.** `scripts/fixtures/units_change_cases.py`'nin çiziminde düzlem türlerinin Z'si,
+        spline'ın noktalarının Z'leri ve bir NURBS eğrisi (denetim ve uydurma noktaları Z'li, biri Z'siz; uydurma
+        toleransı uzunluk) vardır. Bloğun yayı da Z'lidir. Düzeltme geri alınınca 27 durumun 11'i kırmızıya döndü.
 
 ## Doğrulama
 

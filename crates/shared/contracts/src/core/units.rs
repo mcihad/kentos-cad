@@ -343,8 +343,12 @@ impl Scale {
     }
 }
 
-/// Every coordinate and length of `e` in the scale's unit.
+/// Every coordinate and length of `e` in the scale's unit: its heights too, a plane's Z and a curve's points' Zs
+/// (docs/adr/9407 decision 27).
 pub fn scale_entity(e: &mut Entity, s: Scale) {
+    if let Some(z) = e.plane_z_mut() {
+        s.height(z);
+    }
     match e {
         Entity::Point(p) => {
             s.point(&mut p.p);
@@ -386,13 +390,18 @@ pub fn scale_entity(e: &mut Entity, s: Scale) {
             s.point(&mut el.c);
             s.point(&mut el.major);
         }
-        Entity::Spline(sp) => s.points(&mut sp.pts),
+        Entity::Spline(sp) => {
+            s.points(&mut sp.pts);
+            s.heights(&mut sp.zs);
+        }
         // Knots and weights have no unit; fit points and the tolerance are lengths, tangents directions.
         Entity::Nurbs(n) => {
             s.points(&mut n.ctrl);
+            s.heights(&mut n.zs);
             if let Some(f) = &mut n.fit {
                 s.points(f);
             }
+            s.heights(&mut n.fit_zs);
             if let Some(t) = &mut n.fit_tolerance {
                 *t = s.apply(*t);
             }

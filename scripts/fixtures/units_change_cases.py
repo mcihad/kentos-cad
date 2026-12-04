@@ -5,11 +5,14 @@ The expectations are built here from the ADR's rule, without KentOS code:
 - `keep` keeps the sizes: only the drawing unit changes, nothing of the drawing moves;
 - `scale` keeps the numbers: every length the drawing measures in its unit is multiplied by the units' ratio, one
   whole factor (×1000 from mm to m, ÷1000 from m to mm, ÷10 from cm to mm …) applied as one float64 operation, as a
-  typed value is turned into metres: coordinates, lengths, radii, elevations (z), a text's, a dimension's, a
-  leader's and a table's height and sizes, a paragraph's box, a curved text's curve, a hatch's line spacing and its
-  pattern's metres per unit, a picture's and a raster's frame, block definitions (base point, objects, attribute
+  typed value is turned into metres: coordinates, lengths, radii, elevations (every Z: a point's, a path's, a
+  spline's and a NURBS curve's points', the plane's of a circle, an arc, an ellipse, a text, a hatch, an insert, a
+  leader, a table and a picture; docs/adr/9407 decision 27), a text's, a dimension's, a leader's and a table's height
+  and sizes, a paragraph's box, a curved text's curve, a hatch's line spacing and its pattern's metres per unit, a
+  NURBS curve's fit tolerance, a picture's and a raster's frame, block definitions (base point, objects, attribute
   definitions), the home view and the anchor; angles, ratios (bulges, a dimension's and a leader's sizes, which are
-  times their height), an insert's own scale, paper sizes, a route's measures (M) and a point cloud's points stay;
+  times their height), an insert's own scale, a NURBS curve's knots, weights and tangents, paper sizes, a route's
+  measures (M) and a point cloud's points stay;
 - the unit and the scaled drawing are one undo step “Birimi değiştir”; metres are written as no unit;
 - the refusals and their order are the contract's (crates/shared/commands/src/cad_units.rs).
 
@@ -84,33 +87,38 @@ ENTITIES = [
     {"kind": "polygon", **base(4), "pts": [p(0.0, 2.0), p(4.0, 2.0), p(4.0, 5.0), p(0.0, 5.0)],
      "holes": [{"pts": [p(1.0, 3.0), p(2.0, 3.0), p(2.0, 4.0)], "zs": [0.5, 0.5, None]}],
      "parts": [{"pts": [p(5.0, 2.0), p(6.0, 2.0), p(6.0, 3.0)], "holes": [{"pts": [p(5.2, 2.2), p(5.6, 2.2), p(5.6, 2.6)]}]}]},
-    {"kind": "circle", **base(5), "c": p(6.0, 1.0), "r": 0.5},
-    {"kind": "arc", **base(6), "c": p(6.0, 2.0), "r": 0.75, "a0": 0.5, "a1": 2.0},
-    {"kind": "ellipse", **base(7), "c": p(8.0, 1.0), "major": p(1.0, 0.5), "ratio": 0.5, "t0": 0.0, "t1": 3.0},
-    {"kind": "spline", **base(8), "pts": [p(8.0, 3.0), p(9.0, 3.5), p(10.0, 3.0)], "closed": False},
+    {"kind": "circle", **base(5), "c": p(6.0, 1.0), "r": 0.5, "z": 0.35},
+    {"kind": "arc", **base(6), "c": p(6.0, 2.0), "r": 0.75, "a0": 0.5, "a1": 2.0, "z": 0.45},
+    {"kind": "ellipse", **base(7), "c": p(8.0, 1.0), "major": p(1.0, 0.5), "ratio": 0.5, "t0": 0.0, "t1": 3.0, "z": 0.55},
+    {"kind": "spline", **base(8), "pts": [p(8.0, 3.0), p(9.0, 3.5), p(10.0, 3.0)], "closed": False, "zs": [0.1, None, 0.3]},
     {"kind": "xline", **base(9), "p": p(0.0, 6.0), "dir": p(0.6, 0.8)},
     {"kind": "text", **base(10, "yazi"), "p": p(1.0, 6.0), "text": "Salon", "height": 0.25, "rotation": 30.0, "widthFactor": 0.8,
-     "boxWidth": 2.5, "lineSpacing": 1.2},
+     "boxWidth": 2.5, "lineSpacing": 1.2, "z": 0.65},
     {"kind": "text", **base(11, "yazi"), "p": p(1.0, 7.0), "text": "Bahçe", "height": 0.2, "rotation": 0.0,
-     "path": {"pts": [p(1.0, 0.25), p(2.5, 0.0)], "bulges": [0.25, 0.0]}},
+     "path": {"pts": [p(1.0, 0.25), p(2.5, 0.0)], "bulges": [0.25, 0.0]}, "z": 0.15},
     {"kind": "dimension", **base(12, "olcu"), "a": p(0.0, 0.0), "b": p(4.0, 0.0), "offset": 0.5, "height": 0.18, "arrowSize": 1.2, "extOffset": 0.4},
     {"kind": "dimension", **base(13, "olcu"), "a": p(0.0, 0.0), "b": p(3.0, 4.0), "offset": -0.75, "height": 0.18, "style": "slope", "za": 1.0, "zb": 1.5},
     {"kind": "hatch", **base(14, "tarama"), "ring": [p(0.0, 8.0), p(2.0, 8.0), p(2.0, 9.0)], "holes": [[p(0.5, 8.2), p(1.0, 8.2), p(1.0, 8.5)]],
-     "pattern": {"type": "lines", "angle": 45.0, "spacing": 0.2}},
+     "pattern": {"type": "lines", "angle": 45.0, "spacing": 0.2}, "z": 0.25},
     {"kind": "hatch", **base(15, "tarama"), "ring": [p(3.0, 8.0), p(5.0, 8.0), p(5.0, 9.0)],
      "pattern": {"type": "pattern", "angle": 0.0, "spacing": 1.0, "name": "ANSI31", "scale": 0.05,
                  "lines": [{"angle": 45.0, "origin": [0.0, 0.0], "offset": [0.0, 3.175], "dashes": [0.5, -0.25]}]}},
     {"kind": "hatch", **base(16, "tarama"), "ring": [p(6.0, 8.0), p(7.0, 8.0), p(7.0, 9.0)], "pattern": {"type": "solid", "angle": 0.0, "spacing": 1.0}},
-    {"kind": "insert", **base(17), "block": "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d5101", "p": p(10.0, 1.0), "scale": 2.0, "rotation": 0.3},
-    {"kind": "leader", **base(18, "yazi"), "pts": [p(9.0, 5.0), p(10.0, 6.0)], "text": "Not", "height": 0.2, "rotation": 0.0, "arrowSize": 1.5},
+    {"kind": "insert", **base(17), "block": "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d5101", "p": p(10.0, 1.0), "scale": 2.0, "rotation": 0.3, "z": 0.05},
+    {"kind": "leader", **base(18, "yazi"), "pts": [p(9.0, 5.0), p(10.0, 6.0)], "text": "Not", "height": 0.2, "rotation": 0.0, "arrowSize": 1.5,
+     "z": 0.85},
     {"kind": "table", **base(19, "yazi"), "p": p(11.0, 9.0), "rotation": 0.0, "height": 0.2, "rows": [0.5, 0.5], "columns": [1.0, 2.25],
-     "cells": [["A", "B"], ["1", "2"]], "frame": 0.05},
+     "cells": [["A", "B"], ["1", "2"]], "frame": 0.05, "z": 0.95},
     {"kind": "image", **base(20), "p": p(12.0, 0.0), "width": 2.0, "height": 1.5, "rotation": 0.1, "file": "foto.png",
-     "clip": [p(0.0, 0.0), p(1.0, 0.0), p(0.5, 1.0)], "opacity": 0.5},
+     "clip": [p(0.0, 0.0), p(1.0, 0.0), p(0.5, 1.0)], "opacity": 0.5, "z": 0.125},
     {"kind": "raster", **base(21), "affine": [20.0, 0.05, 0.0, 10.0, 0.0, -0.05], "width": 200, "height": 100, "bands": 1, "sample": "u8",
      "file": "tarama.tif", "srid": 0, "style": {"render": "gray", "bands": [1]}},
     {"kind": "pointcloud", **base(22), "sources": [{"file": "bulut.laz", "format": "laz", "count": 1000, "bounds": [0.0, 0.0, 0.0, 3.0, 2.0, 1.0]}],
      "bounds": [0.0, 0.0, 0.0, 3.0, 2.0, 1.0], "count": 1000, "srid": 0, "style": {"render": "rgb", "size": 2}},
+    # Its control and fit points with their Zs (one without), its fit tolerance a length; knots, weights, tangents stay.
+    {"kind": "nurbs", **base(23), "degree": 2, "ctrl": [p(11.0, 3.0), p(12.0, 4.5), p(13.0, 3.0)], "zs": [0.2, 0.4, None],
+     "knots": [0.0, 0.0, 0.0, 1.0, 1.0, 1.0], "weights": [1.0, 0.5, 1.0], "fit": [p(11.0, 3.0), p(13.0, 3.0)], "fitZs": [0.2, None],
+     "tangents": [p(0.6, 0.8), None], "fitTolerance": 0.0025},
 ]
 IDS = [e["id"] for e in ENTITIES]
 
@@ -120,7 +128,7 @@ BLOCKS = [{
     "base": p(0.1, 0.2),
     "entities": [
         {"kind": "line", "id": 1, "layerId": "cizim", "attrs": {}, "a": p(0.0, 0.0), "b": p(0.9, 0.0)},
-        {"kind": "arc", "id": 2, "layerId": "cizim", "attrs": {}, "c": p(0.0, 0.0), "r": 0.9, "a0": 0.0, "a1": 1.5707963267948966},
+        {"kind": "arc", "id": 2, "layerId": "cizim", "attrs": {}, "c": p(0.0, 0.0), "r": 0.9, "a0": 0.0, "a1": 1.5707963267948966, "z": 0.05},
     ],
     "attributes": [{"tag": "NO", "p": p(0.45, 0.3), "height": 0.15, "rotation": 0.0}],
 }]
@@ -183,9 +191,16 @@ def scale_entity(e, f):
     for key in ("p", "a", "b", "c", "major"):  # an xline's direction is a unit vector: it stays
         if key in e:
             e[key] = scale_point(e[key], f)
-    for key in ("z", "za", "zb", "r", "offset", "height", "width", "boxWidth", "frame"):
+    for key in ("z", "za", "zb", "r", "offset", "height", "width", "boxWidth", "frame", "fitTolerance"):
         if key in e:
             e[key] = f(e[key])
+    if k == "nurbs":
+        e["ctrl"] = [scale_point(q, f) for q in e["ctrl"]]
+        if "fit" in e:
+            e["fit"] = [scale_point(q, f) for q in e["fit"]]
+        for key in ("zs", "fitZs"):
+            if key in e:
+                e[key] = scale_zs(e[key], f)
     if k == "point":
         for part in e.get("parts", []):
             part["p"] = scale_point(part["p"], f)

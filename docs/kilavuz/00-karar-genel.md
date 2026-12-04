@@ -78,7 +78,9 @@
   4 Aralık 2026; ADR 9407 karar 25). Patlat ölçünün parçalarını noktalarının paylaştığı Z'ye koyar (iki nokta bir
   Z'de ya da kot işaretinin Z'si); paylaşılan Z yoksa Z'ler ölçünün değerleridir, parçalar Z'siz yazılır ve
   `elevation_lost` söylenir. Bloğun Z'li ölçüsü yerleştirmeyle yükselir, artık kayıp sayılmaz (GM-27b'nin son
-  maddesi, 4 Aralık 2026; ADR 9407 karar 26).
+  maddesi, 4 Aralık 2026; ADR 9407 karar 26). Birim ölçeği dokuz düzlem türünün Z'sini, spline'ın ve NURBS'ün
+  noktalarının Z'lerini de ölçekler: Birimi değiştir ve başka birimli DXF bu Z'leri ölçeklemiyordu (GM-29'un
+  düzeltmesi, 4 Aralık 2026; ADR 9407 karar 27).
   - Boyut nesnenindir: XY ya da XYZ. XYZ nesnenin her köşesinin gerçek bir Z'si vardır.
   - Karışım sessiz olmaz: çalışma kotu verilir ya da `mixed_dimensions` ile reddedilir. Eski verinin eksik Z'si
     “eksik kot” denetimiyle bulunur, Kot ver'in “yol boyunca doldur” biçimiyle onarılır.
