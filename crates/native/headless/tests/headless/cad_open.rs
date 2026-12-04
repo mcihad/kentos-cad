@@ -63,3 +63,37 @@ fn local_cad_defaults_to_a_building_in_metres() {
     assert_eq!(survey.plot_scale, 1000.0);
     assert_eq!(survey.drawing_unit, None);
 }
+
+/// An NCZ's circles, arcs and texts open in the plane of the height their records hold (docs/adr/9407 decision 27),
+/// through the reader every channel opens it with (MCP, Python, the agent), and keep it saved as KentOS's own file.
+#[test]
+fn an_nczs_circles_arcs_and_texts_open_at_their_zs_and_keep_them_saved() {
+    let dir = scratch("ncz-planes");
+    let zs = |s: &Session| -> Vec<Option<f64>> {
+        s.document()
+            .entities()
+            .filter_map(|e| match e {
+                kentos_commands::Entity::Circle(c) => Some(c.z),
+                kentos_commands::Entity::Arc(a) => Some(a.z),
+                kentos_commands::Entity::Text(t) => Some(t.z),
+                _ => None,
+            })
+            .collect()
+    };
+    // `seed_heights` (scripts/fixtures/ncz_reference.py): a circle at 0 and a text whose height was the pen's have none.
+    let want = [
+        Some(1043.25),
+        None,
+        Some(1044.5),
+        Some(1045.75),
+        Some(1046.125),
+        None,
+        Some(-12.5),
+    ];
+    let mut s = Session::open(&source("ncz/09-kotlar.ncz")).expect("NCZ opens");
+    assert_eq!(zs(&s), want);
+    let target = dir.join("09-kotlar.kcad");
+    s.save(Some(&target)).expect("native save");
+    assert_eq!(zs(&Session::open(&target).expect("native reopen")), want);
+    let _ = std::fs::remove_dir_all(dir);
+}

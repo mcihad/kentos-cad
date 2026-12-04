@@ -1332,7 +1332,7 @@ Aşama A'nın GM-01 ve GM-02'sinden sonra başlar (`Vec3`, `hypot3`).
     - XYZ yaz `withoutZ: zero` ile karışık yolu reddeder; çoklu noktanın noktaları tek noktalar gibi yazılır.
     - 3B uzunluk eksik kotta gösterilmez. Boru denetimi Z'si eksik boruyu `noInvert` ile verir.
     - Kural paylaşılan sözleşmededir (`Entity::mixes_z`).
-- [~] **GM-29 — Değişim biçimleri.**
+- [x] **GM-29 — Değişim biçimleri.**
   - DXF: LWPOLYLINE'ın 38'i `Level`'dır, 3B POLYLINE `Each`'tir; sıfır kuralı sürer.
   - Öbürleri: Shapefile Z, GeoJSON (iki ve üç sayılı karışık dizi `Gaps`'tir), NCZ, LandXML (Y X Z sırası), GeoPackage,
     CSV nokta alımı.
@@ -1344,7 +1344,10 @@ Aşama A'nın GM-01 ve GM-02'sinden sonra başlar (`Vec3`, `hypot3`).
     açılır. Kılavuzun köşeleri farklı kotlardaysa Z'siz alınır ve söylenir. Z'siz çizimin baytları değişmedi.
   - [x] **Kotlu bloğun yerleştirmesi** (4 Aralık 2026; ADR 9407 karar 27, düzeltme). Yazıcı Z ölçeğini 1 yazar, çünkü
     KentOS'un ölçeği Z'yi ölçeklemez; önce ölçeği yazıyordu. Okuyucu Z'si ters çevrilmiş (−1) kotlu bloğu da açar.
-  - [ ] **NCZ:** dairenin, yayın ve yazının Z'si.
+  - [x] **NCZ** (4 Aralık 2026; ADR 9407 karar 27). Dairenin, yayın ve yazının kaydındaki yükseklik düzlemin
+    Z'sidir; 0 ve yazının kalem kalınlığı kot değildir. Yeni fixture `09-kotlar.ncz`; öbür sekizinin baytları
+    değişmedi. Kanallar NCZ'yi aynı okuyucuyla açar; var olan çizime NCZ alımı kanallarda komut değildir (Z'den
+    ayrı bir eksik, ADR'de).
   - Shapefile, GeoJSON, KML, GPX, LandXML ve koordinat dosyaları noktanın ve yolun Z'sini ADR 0142'den beri taşır;
     düzlem türleri bu biçimlerde yoktur. GeoPackage GM-30'dadır.
 - [ ] **GM-30 — CBS.**

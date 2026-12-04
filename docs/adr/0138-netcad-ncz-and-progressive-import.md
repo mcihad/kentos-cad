@@ -157,7 +157,7 @@ SwiftShader'lı başsız tarayıcı yarım milyon nesneyi karede saniyelerle çi
 
 **Testler:**
 
-- `crates/shared/ncz/tests/fixtures.rs`: sekiz fixture. `08-pafta.ncz`, TM39'daki 2×2 pafta bloğunu ve yerel bir paftayı tutar. `scripts/fixtures/ncz_reference.py` dosyaları blok blok, uzaklıklarından yazar; beklenen değerler o betikten elle çıkarılmıştır.
+- `crates/shared/ncz/tests/fixtures.rs`: dokuz fixture. `08-pafta.ncz`, TM39'daki 2×2 pafta bloğunu ve yerel bir paftayı tutar. `09-kotlar.ncz` dairenin, yayın ve yazının kaydındaki yüksekliği tutar: düzlemin Z'si (4 Aralık 2026, ADR 9407 karar 27). `scripts/fixtures/ncz_reference.py` dosyaları blok blok, uzaklıklarından yazar; beklenen değerler o betikten elle çıkarılmıştır.
 - Aynı dosyaları tarayıcıdaki NCZ modülü de okur (`apps/web/src/io/ncz.wasm.test.ts`).
 - DXF modülünün tarayıcı testi: `io/dxf.wasm.test.ts`.
 - Kare kare yazma: `io/drawingImport.test.ts` (tek adım, Durdur, reddedilen nesne, kilitli katman) ve masaüstünün `exchange/tests.rs`'i.

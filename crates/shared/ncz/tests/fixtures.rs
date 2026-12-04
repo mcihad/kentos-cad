@@ -617,3 +617,36 @@ fn what_is_not_an_ncz_is_refused_with_the_reason() {
         "{kcad:?}"
     );
 }
+
+#[test]
+fn a_circles_an_arcs_and_a_texts_height_is_their_planes_z() {
+    // `seed_heights`: each record's height at +24 is its plane's Z (docs/adr/9407 decision 27). The circle at 0 has
+    // none (a 2D drawing's 0), nor has KALEM, whose 0 there sent the reference to the pen width at +28 (7 tenths).
+    let r = read("09-kotlar.ncz");
+    assert_eq!(counts(&r), [("arc", 1), ("circle", 3), ("text", 3)]);
+    let planes: Vec<(&str, f64, f64, Option<f64>)> = r
+        .entities
+        .iter()
+        .map(|e| match e {
+            Entity::Circle(c) => ("circle", c.c.x - E0, c.c.y - N0, c.z),
+            Entity::Arc(a) => ("arc", a.c.x - E0, a.c.y - N0, a.z),
+            Entity::Text(t) => ("text", t.p.x - E0, t.p.y - N0, t.z),
+            e => panic!("{e:?}"),
+        })
+        .collect();
+    assert_eq!(
+        planes,
+        [
+            ("circle", 10.0, 10.0, Some(1043.25)),
+            ("circle", 20.0, 20.0, None),
+            ("arc", 30.0, 30.0, Some(1044.5)),
+            // A whole turn: the arc is a circle, in its plane still.
+            ("circle", 40.0, 40.0, Some(1045.75)),
+            ("text", 50.0, 50.0, Some(1046.125)),
+            ("text", 60.0, 60.0, None),
+            ("text", 70.0, 70.0, Some(-12.5)),
+        ]
+    );
+    let pen = r.entities[5].base().line_weight;
+    assert_eq!(pen, Some(0.7));
+}

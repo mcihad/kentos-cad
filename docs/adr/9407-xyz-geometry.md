@@ -1302,9 +1302,21 @@ uygulamada (3 Aralık 2026) verildi.
         programda taşınmıştır: bloğunun çizgileri ve yazıları alınır.
       - Başka programın DIMENSION'ının noktalarının Z'si okunmaz; kalan iş.
       - Kaynak bilgisindeki “Kotlu nesne” sayısı eğrileri, düzlem türlerini ve ölçünün Z'lerini de sayar.
+    - **NCZ.** Dairenin, yayın ve yazının kaydı tek bir yükseklik tutar (+24'te). Okuyucu onu okuyor ama atıyordu;
+      artık düzlemin Z'sidir.
+      - Sıfır kuralı NCZ'de de sürer: 0 kot değildir, iki boyutlu çizimin 0'ıdır.
+      - Yazının +24'ü 0'sa başvuru okuyucusu +28'deki kalem kalınlığını okur. O değer kot değildir (`z_is_width`,
+        noktadaki gibi).
+      - Tam tur yay daire olur ve düzleminde kalır.
+      - Akıllı nesnelerin sembolleri (çizgi, daire, yazı) KentOS'un çizdiği şekillerdir, Z'siz kalır.
+      - Sınama: `fixtures/formats/v1/ncz/09-kotlar.ncz`'yi `scripts/fixtures/ncz_reference.py` yazar
+        (`seed_heights`). `crates/shared/ncz/tests/fixtures.rs` dosyayı okur. Kanalların açtığı yol da sınanır
+        (`crates/native/headless/tests/headless/cad_open.rs`): dosya açılır, `.kcad` olarak kaydedilip yeniden
+        açılır. Kalem kuralı ya da yayın Z'si kaldırılınca sınamalar kırmızıya döndü. Öbür sekiz fixture'ın baytları
+        değişmedi.
     - **Öbür biçimler.** GeoJSON, Shapefile, KML, GPX, LandXML ve koordinat dosyaları noktanın ve yolun Z'sini ADR
       0142'den beri taşır. GeoJSON'un iki sayılı konumu üç sayılıların arasında Z'siz köşedir. Düzlem türleri bu
-      biçimlerde yoktur. NCZ'nin dairesinin, yayının ve yazısının Z'si sonraki dilimdir; GeoPackage GM-30'dadır.
+      biçimlerde yoktur. GeoPackage GM-30'dadır.
     - **Sınamalar.**
       - `tests/dxf_write/planes.rs`: `objects()`, yazıcının sekiz fixture'ı ve blok yerleştirmeleri bir düz, bir Z'li
         yazılıp okunur. Fixture'lar yazılar, paragraflar, eğri boyunca yazılar, kılavuzlar, tablolar, ölçüler,
@@ -1332,6 +1344,19 @@ uygulamada (3 Aralık 2026) verildi.
       | MCP, yapay zekâ ajanı | var | `file.import.dxf` ve `file.export.dxf` aynı okuyucuyu ve yazıcıyı çağırır |
       | Python | var | aynı iki komut; kanal Z hesaplamaz |
       | eklenti | yok | dosya işleri eklentiye kapalıdır |
+
+      NCZ için:
+
+      | | Var / yok | Gerekçe |
+      |---|---|---|
+      | Mimari, Harita, Yol (CAD) | var | NCZ'nin açılışı ve alımı aynı okuyucudur (`kentos_ncz::read`) |
+      | CBS | var | NCZ alımı aynı okuyucudur |
+      | MCP, yapay zekâ ajanı | var | NCZ'yi kendi çizimi olarak açar (`cad_open`, aynı okuyucu) |
+      | Python | var | `Document.open` aynı yolla açar; kanal Z hesaplamaz |
+      | eklenti | yok | dosya işleri eklentiye kapalıdır |
+
+      Kanallarda NCZ'yi var olan bir çizime almak bu dilimden önce de yoktu: `file.import.ncz` anlamsal komut
+      değildir (`catalog/v1/operations.json`: `none`). Bu, Z'den ayrı bir eksiktir ve sahibe bildirildi.
 
 ## Doğrulama
 

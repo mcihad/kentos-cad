@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Writes the Netcad NCZ fixtures under fixtures/formats/v1/ncz/: the synthetic
+# Writes the NCZ fixtures under fixtures/formats/v1/ncz/: the synthetic
 # drawings the NCZ reader (crates/shared/ncz) is tested with (docs/adr/0138).
 #
 # WHY A GENERATOR AND NOT JUST THE FILES. An NCZ is binary and nothing in a diff
@@ -9,7 +9,7 @@
 # bytes: nothing here is random, and the float values are chosen to be exact.
 #
 # No real drawing is in the fixtures: a user's NCZ is their municipality's data.
-# The layout below is the one the NCZ Reader plugin reads (and, for Netcad 8's
+# The layout below is the one the NCZ Reader plugin reads (and, for version 8's
 # smart objects, what their records were found to hold); that is all a fixture
 # needs.
 #
@@ -87,23 +87,25 @@ def line(a, b, total=48, **kw):
     return g.bytes()
 
 
-def circle(centre, radius, **kw):
+def circle(centre, radius, z=0.0, **kw):
     g = Geometry(3, 80, **kw)
-    g.xy(*centre).put(50, f64(centre[0] + radius)).put(66, f64(centre[0] - radius))
+    g.xy(*centre).put(24, f32(z)).put(50, f64(centre[0] + radius)).put(66, f64(centre[0] - radius))
     return g.bytes()
 
 
-def arc(centre, radius, start, end, **kw):
+def arc(centre, radius, start, end, z=0.0, **kw):
     g = Geometry(4, 120 + EXT * kw.get('extended', False) + 4, **kw)
-    g.xy(*centre)
+    g.xy(*centre).put(24, f32(z))
     g.put(g.ext + 86, f64(radius)).put(g.ext + 104, f64(start)).put(g.ext + 112, f64(end))
     return g.bytes()
 
 
-def text(at, words, height, rotation_rad=0.0, **kw):
+def text(at, words, height, rotation_rad=0.0, z=0.0, pen=0.0, **kw):
+    """`z` the height at +24; `pen` the pen width at +28, where the reference
+    looks for a height when +24 holds 0."""
     data = legacy(words)
     g = Geometry(5, 98 + EXT * kw.get('extended', False) + len(data) + 2, **kw)
-    g.xy(*at).put(g.ext + 86, f32(height)).put(g.ext + 90, f32(rotation_rad))
+    g.xy(*at).put(24, f32(z)).put(28, f32(pen)).put(g.ext + 86, f32(height)).put(g.ext + 90, f32(rotation_rad))
     g.put(g.ext + 97, bytes([len(data)])).put(g.ext + 98, data)
     return g.bytes()
 
@@ -174,9 +176,9 @@ def smart(corner, width, height, grads, scale=500.0, token='BASIC', **kw):
     return g.bytes()
 
 
-# Netcad 8 SmartObjects ("akıllı nesne"): the Planet symbols, with the property
-# block Netcad writes after the record — which runs 81 bytes past the size the
-# record declares, as every one in a real plan does.
+# Version 8 SmartObjects ("akıllı nesne"): the zoning symbols, with the property
+# block the writing program writes after the record — which runs 81 bytes past
+# the size the record declares, as every one in a real plan does.
 GUIDS = {
     'yol': '89383f961207d34fba5a4e5f523cf239',
     'yerlesim': '7b865f8e160c474cbc7b523f411216df',
@@ -204,7 +206,7 @@ def prop(name, value, display, user=True, kind=0x0f):
             varint(len(label)) + label + bytes([1, 0, 0, 0, 0, 0, 1 if user else 0]))
 
 
-def planet(cls, at, props, size=0.5, grads=0.0, layer=0, broken=False):
+def smart_symbol(cls, at, props, size=0.5, grads=0.0, layer=0, broken=False):
     guid = bytes.fromhex(GUIDS[cls])
     body = bytearray()
     for p in props:
@@ -226,7 +228,7 @@ def planet(cls, at, props, size=0.5, grads=0.0, layer=0, broken=False):
     g.put(82, f32(grads)).put(86, f32(size))
     g.put(94, guid).put(110, struct.pack('<i', -2)).put(114, struct.pack('<I', total - 110))
     g.put(118, payload)
-    g.buf[1:5] = u32(total - 81 - 5)  # declared 81 bytes short, as Netcad writes it
+    g.buf[1:5] = u32(total - 81 - 5)  # declared 81 bytes short, as the writing program writes it
     return g.bytes()
 
 
@@ -410,47 +412,47 @@ def seed_attributes():
     return s
 
 
-def seed_planet():
-    """Every Planet symbol Netcad 8 writes, and the two records a reader must not
+def seed_smart_symbols():
+    """Every zoning symbol version 8 writes, and the two records a reader must not
     trust: a class it does not know and a property block that does not add up."""
     s = version('8.5.6.1095')
     s += layer_table(['0', 'SM_YERLESIM', 'SM_YAPILASMA', 'SM_YOL', 'SM_NOT', 'SM_FONKADI'])
     s += lex_colours([(0, 0, 0), (200, 0, 0), (0, 0, 200), (0, 120, 0), (80, 80, 80), (120, 0, 120)])
     n, e = N0 + 1000, E0 + 1000
-    s += planet('yerlesim', (n, e), [prop('nizam', 'AYRIK', 'Nizam', kind=0x12), prop('kat', '3', 'Kat', kind=0x09),
+    s += smart_symbol('yerlesim', (n, e), [prop('nizam', 'AYRIK', 'Nizam', kind=0x12), prop('kat', '3', 'Kat', kind=0x09),
                                      prop('chkKatIsNull', 'False', 'Kat', False, 0x03), prop('txtOn', '5', 'Ön'),
                                      prop('chkOnIsNull', 'False', 'Ön', False, 0x03), prop('txtArka', '', 'Arka', kind=0x12),
                                      prop('chkArkaIsNull', 'True', 'Arka', False, 0x03), prop('txtYan', '3', 'Yan'),
                                      prop('chkYanIsNull', 'False', 'Yan', False, 0x03)], layer=1)
-    s += planet('yerlesim', (n, e + 30), [prop('nizam', 'BLOK', 'Nizam', kind=0x12), prop('kat', '4', 'Kat', kind=0x09),
+    s += smart_symbol('yerlesim', (n, e + 30), [prop('nizam', 'BLOK', 'Nizam', kind=0x12), prop('kat', '4', 'Kat', kind=0x09),
                                           prop('chkKatIsNull', 'False', 'Kat', False, 0x03), prop('txtOn', '0', 'Ön'),
                                           prop('chkOnIsNull', 'True', 'Ön', False, 0x03)], layer=1)
-    s += planet('yerlesim', (n, e + 60), [prop('nizam', 'BİTİŞİK', 'Nizam', kind=0x12), prop('kat', '2', 'Kat', kind=0x09),
+    s += smart_symbol('yerlesim', (n, e + 60), [prop('nizam', 'BİTİŞİK', 'Nizam', kind=0x12), prop('kat', '2', 'Kat', kind=0x09),
                                           prop('txtOn', '5', 'Ön'), prop('txtArka', '4', 'Arka', kind=0x12),
                                           prop('txtYan', '3', 'Yan')], layer=1)
-    s += planet('yapilasma', (n - 30, e), [prop('choiceType', '1', 'ChoiceType', False, 0x09),
+    s += smart_symbol('yapilasma', (n - 30, e), [prop('choiceType', '1', 'ChoiceType', False, 0x09),
                                            prop('numberOfDecimalPlace', '2', 'Ondalık Basamak Sayısı', False, 0x09),
                                            prop('taks', '0.3', 'Taks'), prop('chkTaksIsNull', 'False', 'Taks', False, 0x03),
                                            prop('kaks', '0.9', 'Kaks'), prop('chkKaksIsNull', 'False', 'Kaks', False, 0x03),
                                            prop('minTaks', '0', 'MinTaks'), prop('chkMinTaksIsNull', 'True', 'MinTaks', False, 0x03)],
                   layer=2)
-    s += planet('yapilasma', (n - 30, e + 30), [prop('choiceType', '1', 'ChoiceType', False, 0x09),
+    s += smart_symbol('yapilasma', (n - 30, e + 30), [prop('choiceType', '1', 'ChoiceType', False, 0x09),
                                                 prop('taks', '0.40', 'Taks'), prop('minTaks', '0.30', 'MinTaks'),
                                                 prop('kaks', '0.90', 'Kaks'), prop('minKaks', '0.65', 'MinKaks')], layer=2)
-    s += planet('yapilasma', (n - 30, e + 60), [prop('choiceType', '0', 'ChoiceType', False, 0x09),
+    s += smart_symbol('yapilasma', (n - 30, e + 60), [prop('choiceType', '0', 'ChoiceType', False, 0x09),
                                                 prop('emsal', '1.5', 'Emsal'), prop('yEncok', '12.5', 'YEnçok'),
                                                 prop('chkYEnCokIsNull', 'False', 'YEnçok', False, 0x03),
                                                 prop('hmax', '0', 'Hmax'), prop('chkHmaxIsNull', 'True', 'Hmax', False, 0x03)],
                   layer=2)
-    s += planet('yol', (n - 60, e), [prop('genislik', '17', 'Genişlik'), prop('yolTuru', '0', 'Yol Türü', kind=0x08)],
+    s += smart_symbol('yol', (n - 60, e), [prop('genislik', '17', 'Genişlik'), prop('yolTuru', '0', 'Yol Türü', kind=0x08)],
                 size=1.275, layer=3)
-    s += planet('yol', (n - 60, e + 30), [prop('genislik', '7.5', 'Genişlik')], size=0.5625, grads=50.0, layer=3)
-    s += planet('fonksiyon', (n - 90, e), [prop('adi', 'TEKNOLOJİ GELİŞTİRME BÖLGESİ', 'Fonksiyon Adı', kind=0x12)],
+    s += smart_symbol('yol', (n - 60, e + 30), [prop('genislik', '7.5', 'Genişlik')], size=0.5625, grads=50.0, layer=3)
+    s += smart_symbol('fonksiyon', (n - 90, e), [prop('adi', 'TEKNOLOJİ GELİŞTİRME BÖLGESİ', 'Fonksiyon Adı', kind=0x12)],
                 layer=5)
-    s += planet('plannotu', (n - 100, e + 40), [prop('width', '60', 'width', False, 0x0d), prop('height', '20', 'height', False, 0x0d),
+    s += smart_symbol('plannotu', (n - 100, e + 40), [prop('width', '60', 'width', False, 0x0d), prop('height', '20', 'height', False, 0x0d),
                                                 prop('rtfData', rtf_note(), 'rtfData', False, 0x12)], size=0.5, layer=4)
-    s += planet('bilinmeyen', (n - 120, e), [prop('renk', 'mavi', 'Renk', kind=0x12)], layer=4)
-    s += planet('yol', (n - 120, e + 30), [prop('genislik', '9', 'Genişlik')], layer=3, broken=True)
+    s += smart_symbol('bilinmeyen', (n - 120, e), [prop('renk', 'mavi', 'Renk', kind=0x12)], layer=4)
+    s += smart_symbol('yol', (n - 120, e + 30), [prop('genislik', '9', 'Genişlik')], layer=3, broken=True)
     return s
 
 
@@ -478,6 +480,21 @@ def seed_sheets():
     return s
 
 
+def seed_heights():
+    """Circles, arcs and texts with the height their record holds at +24: their
+    plane's Z (docs/adr/9407 decision 27). A circle at 0 has none (the zero rule),
+    nor has a text whose 0 there sends the reference to the pen width at +28."""
+    s = layer_table(['0', 'KOT'])
+    s += circle((N0 + 10, E0 + 10), 2.5, z=1043.25, layer=1)
+    s += circle((N0 + 20, E0 + 20), 2.5, layer=1)
+    s += arc((N0 + 30, E0 + 30), 4.0, 0.25, 1.5, z=1044.5, layer=1)
+    s += arc((N0 + 40, E0 + 40), 4.0, 0.0, 2 * math.pi, z=1045.75, layer=1)  # a whole turn: a circle
+    s += text((N0 + 50, E0 + 50), 'KOTLU', 2.0, z=1046.125, layer=1)
+    s += text((N0 + 60, E0 + 60), 'KALEM', 2.0, pen=7.0, layer=1)
+    s += text((N0 + 70, E0 + 70), 'AŞAĞIDA', 2.0, z=-12.5, layer=1, extended=True)
+    return s
+
+
 def seed_truncated():
     """The first seed cut in the middle of a block."""
     whole = seed_everything()
@@ -491,8 +508,9 @@ SEEDS = {
     '04-bozuk-kayitlar.ncz': seed_broken,
     '05-oznitelik-tablolari.ncz': seed_attributes,
     '06-kesik.ncz': seed_truncated,
-    '07-akilli-nesneler.ncz': seed_planet,
+    '07-akilli-nesneler.ncz': seed_smart_symbols,
     '08-pafta.ncz': seed_sheets,
+    '09-kotlar.ncz': seed_heights,
 }
 
 

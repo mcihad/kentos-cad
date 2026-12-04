@@ -1,6 +1,6 @@
 //! The drawing of a version 8 smart object. The writing program calls these "akıllı nesne":
 //! the settlement, construction, road-width, plan-note and function-name
-//! symbols its Planet module places on a zoning plan. A file keeps only their
+//! symbols its planning tools place on a zoning plan. A file keeps only their
 //! properties (`nizam=AYRIK`, `kat=3`, `taks=0.4`) and the writing program draws the symbol
 //! when it shows them; its own DXF export leaves most of them out.
 //!
@@ -380,7 +380,7 @@ fn plan_note(e: &Entity) -> Option<Symbol> {
 /// The drawing of a version 8 smart object, or nothing for a class this reader
 /// does not draw (which is then read as a point with its properties).
 /// `measure(text, height)` is a text's width in the drawing's typeface.
-pub fn planet_symbol(e: &Entity, measure: &dyn Fn(&str, f64) -> f64) -> Option<Symbol> {
+pub fn smart_symbol(e: &Entity, measure: &dyn Fn(&str, f64) -> f64) -> Option<Symbol> {
     match e.smart {
         SmartClass::Settlement => settlement(e),
         SmartClass::Construction => construction(e),
@@ -655,7 +655,7 @@ mod tests {
             ],
         );
         assert_eq!(
-            texts(&planet_symbol(&e, &width).expect("drawn")),
+            texts(&smart_symbol(&e, &width).expect("drawn")),
             ["A", "3", "5", "3"]
         );
         let off = object(
@@ -667,7 +667,7 @@ mod tests {
             ],
         );
         assert_eq!(
-            texts(&planet_symbol(&off, &width).expect("drawn")),
+            texts(&smart_symbol(&off, &width).expect("drawn")),
             ["B", "4"]
         );
     }
@@ -683,7 +683,7 @@ mod tests {
             ],
         );
         assert_eq!(
-            texts(&planet_symbol(&ratios, &width).expect("drawn")),
+            texts(&smart_symbol(&ratios, &width).expect("drawn")),
             ["0.30", "0.90"]
         );
         let range = object(
@@ -696,7 +696,7 @@ mod tests {
             ],
         );
         assert_eq!(
-            texts(&planet_symbol(&range, &width).expect("drawn")),
+            texts(&smart_symbol(&range, &width).expect("drawn")),
             ["0.30-0.40", "0.65-0.90"]
         );
         let emsal = object(
@@ -709,7 +709,7 @@ mod tests {
             ],
         );
         assert_eq!(
-            texts(&planet_symbol(&emsal, &width).expect("drawn")),
+            texts(&smart_symbol(&emsal, &width).expect("drawn")),
             ["E=1.50", "Yençok=12.50 m"]
         );
     }
@@ -718,10 +718,10 @@ mod tests {
     fn a_road_writes_its_decimals_raised() {
         let e = object(SmartClass::Road, &[("genislik", "7.5", false)]);
         assert_eq!(
-            texts(&planet_symbol(&e, &width).expect("drawn")),
+            texts(&smart_symbol(&e, &width).expect("drawn")),
             ["7", "50"]
         );
-        assert!(planet_symbol(&object(SmartClass::Road, &[]), &width).is_none());
+        assert!(smart_symbol(&object(SmartClass::Road, &[]), &width).is_none());
     }
 
     #[test]

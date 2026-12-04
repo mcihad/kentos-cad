@@ -19,7 +19,10 @@
 //! A point keeps its height, and a line, a polyline and an area the height of
 //! each vertex (docs/adr/0142), when the record has any (`heights`): a record
 //! whose Z is 0 everywhere is a 2D one, and the vertices the reader made up
-//! (a rectangle's, a sheet's, a triangle's two others) have none to give.
+//! (a rectangle's, a sheet's, a triangle's two others) have none to give. A
+//! circle, an arc and a text stand in the plane of the one height their record
+//! holds (`height`, docs/adr/9407 decision 27): 0 is none, and so is a text's
+//! that was the pen width.
 //!
 //! A record's own colour is kept only where it is not its layer's; black and
 //! white are the app's `ink`, which is black on paper and white on a dark
@@ -174,6 +177,15 @@ fn heights(coords: &[format::Coord]) -> Option<Vec<Option<f64>>> {
         .map(|c| c.z.is_finite().then_some(c.z))
         .collect();
     zs.iter().flatten().any(|&z| z != 0.0).then_some(zs)
+}
+
+/// The one height a point's, a circle's, an arc's or a text's record holds, at
+/// its first coordinate: none when it is 0 (a 2D drawing's, the zero rule),
+/// not a number, or the pen width the reference fell back to (`z_is_width`).
+/// A circle's, an arc's and a text's is their plane's Z (docs/adr/9407
+/// decision 27).
+fn height(e: &format::Entity, c: &format::Coord) -> Option<f64> {
+    (!e.z_is_width && c.z.is_finite() && c.z != 0.0).then_some(c.z)
 }
 
 /// A rotation in [0°, 360°): the file's, a NaN none.
@@ -414,9 +426,7 @@ impl Emitter {
                 match e.kind {
                     Kind::Point => {
                         // The reference's height, unless it was the pen width it fell back to.
-                        if !e.z_is_width && c.z.is_finite() && c.z != 0.0 {
-                            z = Some(c.z);
-                        }
+                        z = height(e, c);
                         if !e.name.is_empty() {
                             b.label = Some(e.name.clone());
                             note(&mut b, "Ad", &e.name);
@@ -511,7 +521,7 @@ impl Emitter {
                 note(&mut b, "Etiket", &e.label);
                 self.area(e, layer, b)?;
             }
-            Kind::SmartObject if e.smart != SmartClass::None => self.planet(e, layer, b)?,
+            Kind::SmartObject if e.smart != SmartClass::None => self.smart_symbol(e, layer, b)?,
             Kind::SmartObject => {
                 // A notation anchored at a point, or the reference's rectangle: a smart
                 // object still, so its layer is drawn over the plan as the symbols' are.
@@ -543,7 +553,7 @@ impl Emitter {
                         base: b,
                         c: v(c),
                         r: e.radius,
-                        z: None,
+                        z: height(e, c),
                     }),
                 );
             }
@@ -574,7 +584,7 @@ impl Emitter {
                         paragraph: Default::default(),
                         face: Default::default(),
                         path: None,
-                        z: None,
+                        z: height(e, c),
                     }),
                 );
             }
@@ -738,6 +748,7 @@ impl Emitter {
             return Err("açıklığı boş");
         }
         let centre = Vec2 { x: c.x, y: c.y };
+        let z = height(e, c);
         for p in [
             Vec2 {
                 x: c.x - r,
@@ -758,7 +769,7 @@ impl Emitter {
                     base: b,
                     c: centre,
                     r,
-                    z: None,
+                    z,
                 }),
             );
             return Ok(());
@@ -777,7 +788,7 @@ impl Emitter {
                 r,
                 a0,
                 a1,
-                z: None,
+                z,
             }),
         );
         Ok(())
@@ -786,7 +797,7 @@ impl Emitter {
     /// An NCZ 8 smart object as the symbol it is: its strokes turned,
     /// scaled and placed as the object; its values as attributes of the
     /// symbol's first object. A class this reader does not draw is a point.
-    fn planet(
+    fn smart_symbol(
         &mut self,
         e: &format::Entity,
         layer: usize,
@@ -803,7 +814,7 @@ impl Emitter {
         b.attrs = properties(e);
         let font = self.font;
         let measure = move |t: &str, h: f64| width_em(t, font) * h;
-        let Some(symbol) = symbols::planet_symbol(e, &measure) else {
+        let Some(symbol) = symbols::smart_symbol(e, &measure) else {
             *self.undrawn.entry(e.smart).or_default() += 1;
             self.grow(at);
             self.push_smart(
