@@ -1350,11 +1350,12 @@ Aşama A'nın GM-01 ve GM-02'sinden sonra başlar (`Vec3`, `hypot3`).
     ayrı bir eksik, ADR'de).
   - Shapefile, GeoJSON, KML, GPX, LandXML ve koordinat dosyaları noktanın ve yolun Z'sini ADR 0142'den beri taşır;
     düzlem türleri bu biçimlerde yoktur. GeoPackage GM-30'dadır.
-- [~] **GM-30 — CBS.**
+- [x] **GM-30 — CBS** (4 Aralık 2026, alt maddelerin hepsi).
   - Çizime çevirme Z'yi `Coords`'ta tutar, `zs`'e bölmez (`gis/gis_set.rs:496` ve kardeşleri). Düzenleme oturumu Z'yi
     geri yazar.
   - Katmanın boyutu yeni nesnenin boyutudur. M ayrı kalır (ADR 0224).
-  - Kabul: GeoPackage ve PostGIS'te Z'li katman açılır, düzenlenir, kaydedilir; Z değişmez.
+  - Kabul: GeoPackage ve PostGIS'te Z'li katman açılır, düzenlenir, kaydedilir; Z değişmez. Karşılandı: Veri
+    katmanının kaydı ve Çizime çevirme maddelerinin sınamaları bunu GeoPackage'ta ve gerçek PostGIS'te yapar.
   - [x] **Nesnenin satırı** (4 Aralık 2026; ADR 9407 karar 28, düzeltme). Daire, yay ve elips düzleminin Z'siyle,
     spline ve NURBS eğrinin Z'siyle tabloya yazılır (GeoPackage, CSV'nin WKT'si, veri katmanının kaydı); önce Z'leri
     düşüyordu.
@@ -1386,8 +1387,11 @@ Aşama A'nın GM-01 ve GM-02'sinden sonra başlar (`Vec3`, `hypot3`).
     söylenir; zaten eksik kotlu girdininki olduğu gibi kalır. Önce yol ve nokta sonuçları düzlemde kuruluyor, karışık
     alan sessizce yazılıyordu. Ortak durumlar: çekirdek 17, işlem araçları 7 yeni durum (`geometry-z.kcad`); düzeltilen
     gruplar eski kodda kırmızıydı. İşlem araçlarında `work`/`drop` seçimi yoktur (açık, ADR'de).
-  - [ ] **Rota oluştur** (`lrs/create.rs`; GM-23'ün yedinci kısmı buraya bıraktı). Parçalar ve rotalar düzlemde
-    kuruluyor: parçaların Z'si rotaya geçmeli; ölçü düzlem uzunluğundan kalır (ADR 0224).
+  - [x] **Rota oluştur** (4 Aralık 2026; ADR 9407 karar 30, düzeltme; ADR 0224). Parçanın köşeleri Z'leriyle gelir.
+    Buluşan uçlar §3'ün Birleştir kuralıyla birleşir: aynı Z'de tek köşe, iki Z'de düşey kenar. Ölçü düzlemdeki
+    uzunluktandır; düşey kenarın ikinci köşesi birleşimin ölçüsünü alır, ölçüler Z'siz rotanınkidir. Z'li ve Z'siz
+    parçayı birleştiren rota Z'siz yazılır ve söylenir. Önce parçalar ve rotalar düzlemde kuruluyordu. Ortak durumlar:
+    çekirdek 8 yeni (`lrs_cases.py`), işlem aracı 1 yeni (`lrs-z.kcad`); ikisi de eski kodda kırmızıydı.
   - [x] **Çizime çevirme** Z'yi taşır: alınan satırın Z'leri nesnenin noktalarındadır, kaydedince geri yazılır
     (ortak durumlar, PostGIS kabulü). Sözleşmenin Rust türü yolun Z'sini `zs` sütununda tutar; GM-26 tel biçimini
     `Coord` yaptı, türü değil. Çekirdeğe `Coords` olarak geçer, kayıp yoktur.

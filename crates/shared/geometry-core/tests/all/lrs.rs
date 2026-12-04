@@ -327,10 +327,10 @@ fn timing() {
             let y = k as f64 * 50.0;
             Piece {
                 id: format!("R{k}"),
-                pts: vec![
+                pts: Coords::plane(vec![
                     Vec2::new(j as f64 * 10.0, y),
                     Vec2::new(j as f64 * 10.0 + 10.0, y),
-                ],
+                ]),
                 bulges: None,
                 value: None,
                 from: None,

@@ -3166,6 +3166,212 @@
      }
     }
    }
+  },
+  {
+   "id": "create-z",
+   "title": "Rota oluştur, kotlu parçalar: köşeler Z'lerini korur, farklı Z'de buluşan uçlar düşey kenarla kalır, ölçü düzlemdeki uzunluktan; Z'siz parçayla birleşen rota Z'siz yazılır, eksik kotlu parçanın rotası olduğu gibi kalır",
+   "document": "lrs-z.kcad",
+   "run": {
+    "tool": "linearRef.createRoutes"
+   },
+   "values": {
+    "input": {
+     "scope": "layer",
+     "layerId": "yolz"
+    },
+    "idField": "Yol",
+    "method": "length",
+    "priority": "lowerLeft",
+    "factor": 1,
+    "start": 0,
+    "ignoreGaps": true
+   },
+   "expect": {
+    "status": "ok",
+    "summary": "10 nesneden 5 rota yazıldı.",
+    "undo": "Rota oluştur",
+    "layers": [
+     {
+      "id": "islem-rotalar",
+      "name": "Rotalar",
+      "style": {
+       "color": "#E5484D",
+       "lineType": "continuous",
+       "lineWeight": 0.25,
+       "fill": "#E5484D26"
+      }
+     }
+    ],
+    "added": [
+     {
+      "kind": "polyline",
+      "layerId": "islem-rotalar",
+      "attrs": {
+       "Yol": "Z1"
+      },
+      "pts": [
+       {
+        "x": 487000.0,
+        "y": 4420000.0,
+        "z": 100.0
+       },
+       {
+        "x": 487030.0,
+        "y": 4420040.0,
+        "z": 140.0
+       },
+       {
+        "x": 487030.0,
+        "y": 4420090.0,
+        "z": 150.0
+       }
+      ],
+      "ms": [
+       0.0,
+       50.0,
+       100.0
+      ]
+     },
+     {
+      "kind": "polyline",
+      "layerId": "islem-rotalar",
+      "attrs": {
+       "Yol": "Z2"
+      },
+      "pts": [
+       {
+        "x": 487100.0,
+        "y": 4420000.0,
+        "z": 10.0
+       },
+       {
+        "x": 487200.0,
+        "y": 4420000.0,
+        "z": 20.0
+       },
+       {
+        "x": 487200.0,
+        "y": 4420000.0,
+        "z": 25.0
+       },
+       {
+        "x": 487200.0,
+        "y": 4420050.0,
+        "z": 30.0
+       }
+      ],
+      "ms": [
+       0.0,
+       100.0,
+       100.0,
+       150.0
+      ]
+     },
+     {
+      "kind": "polyline",
+      "layerId": "islem-rotalar",
+      "attrs": {
+       "Yol": "Z3"
+      },
+      "pts": [
+       {
+        "x": 487300.0,
+        "y": 4420000.0
+       },
+       {
+        "x": 487310.0,
+        "y": 4420000.0
+       },
+       {
+        "x": 487320.0,
+        "y": 4420000.0
+       }
+      ],
+      "ms": [
+       0.0,
+       10.0,
+       20.0
+      ]
+     },
+     {
+      "kind": "polyline",
+      "layerId": "islem-rotalar",
+      "attrs": {
+       "Yol": "Z4"
+      },
+      "pts": [
+       {
+        "x": 487400.0,
+        "y": 4420000.0,
+        "z": 1.0
+       },
+       {
+        "x": 487410.0,
+        "y": 4420000.0,
+        "z": null
+       },
+       {
+        "x": 487420.0,
+        "y": 4420000.0,
+        "z": 3.0
+       },
+       {
+        "x": 487430.0,
+        "y": 4420000.0,
+        "z": 4.0
+       }
+      ],
+      "ms": [
+       0.0,
+       10.0,
+       20.0,
+       30.0
+      ]
+     },
+     {
+      "kind": "polyline",
+      "layerId": "islem-rotalar",
+      "attrs": {
+       "Yol": "Z5"
+      },
+      "pts": [
+       {
+        "x": 487480.0,
+        "y": 4420010.0,
+        "z": 50.0
+       },
+       {
+        "x": 487500.0,
+        "y": 4420010.0,
+        "z": 50.0
+       },
+       {
+        "x": 487510.0,
+        "y": 4420000.0,
+        "z": 50.0
+       }
+      ],
+      "bulges": [
+       0.0,
+       -0.41421356237309503
+      ],
+      "ms": [
+       0.0,
+       20.0,
+       35.70796326794897
+      ]
+     }
+    ],
+    "log": [
+     {
+      "level": "warn",
+      "text": "1 sonuç Z'siz yazıldı: Z'li ve Z'siz köşeleri birleşiyordu."
+     }
+    ],
+    "outputs": {
+     "count": 5
+    }
+   }
   }
  ]
 }

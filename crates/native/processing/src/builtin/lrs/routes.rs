@@ -1,10 +1,12 @@
-//! Rota oluştur, Rotayı kalibre et and M değerlerini çıkar (docs/adr/0224 §5).
+//! Rota oluştur, Rotayı kalibre et and M değerlerini çıkar (docs/adr/0224 §5). A route carries its pieces' Zs and
+//! a calibrated one its own and its edges' (docs/adr/9407 §3, decision 30).
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap, HashSet};
 
 use kentos_commands::{Entity, LineEntity, Vec2 as Point};
 use kentos_domain::Slot;
 use kentos_geometry_core::Vec2;
+use kentos_geometry_core::coords::Coords;
 use kentos_geometry_core::ops::lrs::{
     CalibrateRules, CreateRules, Mark, Method, Piece, PieceFault, Priority, RoutePart, calibrate,
     create, summary,
@@ -16,7 +18,7 @@ use super::{
     ROUTE_KINDS, again_text, cell_reason, features, field, number, polyline_of, read_measure,
     route_of, routes_by_id, text_of,
 };
-use crate::builtin::geometry::layer_param;
+use crate::builtin::geometry::{layer_param, unmixed, unmixed_note};
 use crate::builtin::proximity::length_text;
 use crate::builtin::queries::with_attr;
 use crate::types::{
@@ -46,8 +48,9 @@ pub fn create_routes() -> Tool {
         description: "Çizgileri kimliklerine göre uç uca birleştirip köşelerine ölçü (M) veren rotalar yazar.".into(),
         help: Some([
             "Örnekler: yol parçalarından karayolu rotaları, boru hattı parçalarından hat rotaları, kanal ve dere eksenlerinden ölçülü rotalar.",
-            "Aynı kimlikli çizgiler bir rotadır. Uzunluk ve Tek alan yöntemlerinde parçalar başlangıç köşesine en yakın uçtan başlayarak uç uca eklenir; ters çizilen parça çevrilir; değmeyen parçalar rotanın ayrı parçalarıdır ve aralarındaki boşluk istenirse ölçüye katılır. Ölçü çizginin uzunluğundan (Uzunluk) ya da her parçanın kendi uzunluk alanından (Tek alan) gelir; çarpanla çarpılıp başlangıç ölçüsüne eklenir. İki alan yönteminde her parça başlangıç ve bitiş ölçüsü alanlarıyla, başlangıcına göre sırada yazılır.",
+            "Aynı kimlikli çizgiler bir rotadır. Uzunluk ve Tek alan yöntemlerinde parçalar başlangıç köşesine en yakın uçtan başlayarak uç uca eklenir; ters çizilen parça çevrilir; değmeyen parçalar rotanın ayrı parçalarıdır ve aralarındaki boşluk istenirse ölçüye katılır. Ölçü çizginin düzlemdeki uzunluğundan (Uzunluk) ya da her parçanın kendi uzunluk alanından (Tek alan) gelir; çarpanla çarpılıp başlangıç ölçüsüne eklenir. İki alan yönteminde her parça başlangıç ve bitiş ölçüsü alanlarıyla, başlangıcına göre sırada yazılır.",
             "Yaylar yay olarak kalır; ölçü yay boyunca açıyla doğrusaldır. Kimliği boş, ölçü alanı sayı olmayan nesne atlanır ve tabloda nedeniyle söylenir. Rotalar yeni katmana çoklu çizgi olarak yazılır.",
+            "Köşeler parçalarının Z'sini korur. İki parçanın aynı yerde farklı Z'de buluşan uçlarının ikisi de kalır, aralarında düşey kenar olur; düşey kenar ölçüyü değiştirmez. Z'li ve Z'siz parçaları birleştiren rota Z'siz yazılır ve söylenir.",
         ]
         .join("\n\n")),
         keywords: [
@@ -120,18 +123,22 @@ pub fn create_routes() -> Tool {
     }
 }
 
-/// A piece object's paths: a line's ends, a polyline's own part and its
-/// parts, an arc from its start to its end (counter-clockwise).
-fn piece_paths(e: &Entity) -> Vec<(Vec<Vec2>, Option<Vec<f64>>)> {
+/// A piece object's paths with their vertices' Zs (docs/adr/9407 §3): a
+/// line's ends, a polyline's own part and its parts, an arc from its start to
+/// its end (counter-clockwise) in its plane.
+fn piece_paths(e: &Entity) -> Vec<(Coords, Option<Vec<f64>>)> {
     let v = |q: &Point| Vec2::new(q.x, q.y);
+    let path = |pts: &[Point], zs: &Option<Vec<Option<f64>>>| {
+        Coords::read_or_plane(pts.iter().map(v).collect(), zs.as_deref())
+    };
     match e {
-        Entity::Line(l) => vec![(vec![v(&l.a), v(&l.b)], None)],
-        Entity::Polyline(q) => std::iter::once((q.pts.iter().map(v).collect(), q.bulges.clone()))
+        Entity::Line(l) => vec![(Coords::ends(v(&l.a), v(&l.b), l.za, l.zb), None)],
+        Entity::Polyline(q) => std::iter::once((path(&q.pts, &q.zs), q.bulges.clone()))
             .chain(
                 q.parts
                     .iter()
                     .flatten()
-                    .map(|r| (r.pts.iter().map(v).collect(), r.bulges.clone())),
+                    .map(|r| (path(&r.pts, &r.zs), r.bulges.clone())),
             )
             .collect(),
         Entity::Arc(a) => {
@@ -140,7 +147,10 @@ fn piece_paths(e: &Entity) -> Vec<(Vec<Vec2>, Option<Vec<f64>>)> {
                 sweep += TAU;
             }
             let at = |t: f64| Vec2::new(a.c.x + a.r * cos(t), a.c.y + a.r * sin(t));
-            vec![(vec![at(a.a0), at(a.a1)], Some(vec![tan(sweep / 4.0)]))]
+            vec![(
+                Coords::level_or_plane(vec![at(a.a0), at(a.a1)], a.z),
+                Some(vec![tan(sweep / 4.0)]),
+            )]
         }
         _ => Vec::new(),
     }
@@ -203,18 +213,35 @@ fn run_create(v: &Resolved<'_>, _ctx: &RunContext<'_>, feedback: &mut dyn Feedba
         },
     );
     let layer = &v.layer("layer").id;
+    // A route of pieces that already mixed Zs is left as it came (old data, docs/adr/9407 decision 12); one that
+    // joins a piece with Zs and one without is written without them (decision 29).
+    let left_out: HashSet<usize> = made.faults.iter().map(|f| f.piece).collect();
+    let mut already: HashMap<&str, bool> = HashMap::new();
+    for (k, piece) in pieces.iter().enumerate() {
+        if !left_out.contains(&k) {
+            *already.entry(piece.id.as_str()).or_default() |= owner[k].mixes_z();
+        }
+    }
+    let mut unz = 0usize;
     let add: Vec<Entity> = made
         .routes
         .iter()
         .map(|r| {
-            polyline_of(
+            let mut route = polyline_of(
                 &r.parts,
                 layer,
                 [(id_field.to_owned(), r.id.clone())].into_iter().collect(),
-            )
+            );
+            if let Some(zs) = zs_of(&r.parts) {
+                kentos_native_application::elevation::assign(&mut route, &zs);
+            }
+            let mixed = already.get(r.id.as_str()).copied().unwrap_or(false);
+            unz += usize::from(unmixed(&mut route, mixed));
+            route
         })
         .collect();
-    let mut seen = std::collections::HashSet::new();
+    unmixed_note(unz, feedback);
+    let mut seen = HashSet::new();
     let mut report: Vec<Value> = Vec::new();
     for f in &made.faults {
         let e = owner[f.piece];

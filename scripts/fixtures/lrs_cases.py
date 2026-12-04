@@ -32,7 +32,12 @@ direction (KentOS's way, Km yaz's; a tool may turn it).
   Uzunluk the length, Tek alan each piece's field value, scaled by the
   factor and from the start; the gaps between chains counted or not;
   İki alan: each piece's from and to along it, pieces in the order of
-  their from, a piece starting where the last ended joined).
+  their from, a piece starting where the last ended joined). Every vertex
+  keeps its piece's Z (docs/adr/9407 §3, decision 30): ends that meet are
+  one vertex when their Zs are one or one has none (its Z the one there
+  is); at two Zs both stay, the second at the first's place with the
+  first's measure (an edge straight up, no length in plan). A part is XYZ
+  when one of its pieces is, an XY piece's vertices without one.
 - calibrate(route, points, rules): the points within the radius, at their
   closest places; at least two; vertices put where they fall (not within
   10⁻⁶ m of one; none with `split` false, a line keeping its two vertices);
@@ -364,8 +369,35 @@ def walk_lengths(pts, bulges):
     return out
 
 
-def reversed_piece(pts, bulges):
-    return list(reversed(pts)), [-b for b in reversed(bulges)]
+def reversed_piece(pts, bulges, zs=None):
+    return list(reversed(pts)), [-b for b in reversed(bulges)], None if zs is None else list(reversed(zs))
+
+
+def joined(part, pts, bulges, zs, ms):
+    """A piece put on where a route's part ends (none: the part's first piece), docs/adr/9407 §3 as Birleştir joins.
+    The two ends are one vertex at the part's place when their Zs are one or one has none, its Z the one there is; at
+    two Zs both stay, the piece's first at the part's place with its own Z, a straight edge up between them that has no
+    length in plan, so it takes the part's last measure. A part is XYZ when one of its pieces is; an XY piece's
+    vertices then have none."""
+    if part is None:
+        return {"pts": list(pts), "bulges": list(bulges), "ms": list(ms), "zs": None if zs is None else list(zs)}
+    if part["zs"] is None and zs is not None:
+        part["zs"] = [None] * len(part["pts"])
+    za = None if part["zs"] is None else part["zs"][-1]
+    zb = None if zs is None else zs[0]
+    if za is not None and zb is not None and za != zb:
+        part["pts"].append(part["pts"][-1])
+        part["zs"].append(zb)
+        part["bulges"].append(mp.mpf(0))
+        part["ms"].append(part["ms"][-1])
+    elif part["zs"] is not None:
+        part["zs"][-1] = za if za is not None else zb
+    part["pts"].extend(pts[1:])
+    if part["zs"] is not None:
+        part["zs"].extend(zs[1:] if zs is not None else [None] * (len(pts) - 1))
+    part["bulges"].extend(bulges)
+    part["ms"].extend(ms[1:])
+    return part
 
 
 def create(pieces, rules):
@@ -388,9 +420,11 @@ def create(pieces, rules):
         if rid not in by_id:
             by_id[rid] = []
             order.append(rid)
-        pts = [P(x, y) for x, y in piece["pts"]]
+        pts = [P(v[0], v[1]) for v in piece["pts"]]
+        # A piece's vertices with Zs are [x, y, z] (z None: a missing one); an XY piece's are [x, y].
+        zs = [mval(v[2]) for v in piece["pts"]] if len(piece["pts"][0]) == 3 else None
         bulges = [mp.mpf(b) for b in piece.get("bulges", [0] * (len(pts) - 1))]
-        by_id[rid].append({"k": k, "pts": pts, "bulges": bulges, "value": piece.get("value"), "from": piece.get("from"), "to": piece.get("to")})
+        by_id[rid].append({"k": k, "pts": pts, "zs": zs, "bulges": bulges, "value": piece.get("value"), "from": piece.get("from"), "to": piece.get("to")})
     routes = []
     for rid in order:
         group = by_id[rid]
@@ -422,10 +456,10 @@ def chained(group, priority, method, factor, start, ignore):
                     best = (d, i, end)
         _, i, end = best
         used[i] = True
-        pts, bulges = group[i]["pts"], group[i]["bulges"]
+        pts, bulges, zs = group[i]["pts"], group[i]["bulges"], group[i]["zs"]
         if end == 1:
-            pts, bulges = reversed_piece(pts, bulges)
-        chain = [(pts, bulges, group[i])]
+            pts, bulges, zs = reversed_piece(pts, bulges, zs)
+        chain = [(pts, bulges, zs, group[i])]
         while True:
             tail = chain[-1][0][-1]
             nxt = None
@@ -442,10 +476,10 @@ def chained(group, priority, method, factor, start, ignore):
                 break
             j, rev = nxt
             used[j] = True
-            p2, b2 = group[j]["pts"], group[j]["bulges"]
+            p2, b2, z2 = group[j]["pts"], group[j]["bulges"], group[j]["zs"]
             if rev:
-                p2, b2 = reversed_piece(p2, b2)
-            chain.append((p2, b2, group[j]))
+                p2, b2, z2 = reversed_piece(p2, b2, z2)
+            chain.append((p2, b2, z2, group[j]))
         chains.append(chain)
     parts = []
     cum = mp.mpf(0)
@@ -453,20 +487,15 @@ def chained(group, priority, method, factor, start, ignore):
     for chain in chains:
         if last_end is not None and not ignore:
             cum += dist(last_end, chain[0][0][0])
-        pts, bulges, ms = [], [], []
-        for n, (p, b, g) in enumerate(chain):
+        part = None
+        for p, b, zs, g in chain:
             walked = walk_lengths(p, b)
             total = walked[-1]
             scale = (mp.mpf(g["value"]) / total) if method == "oneField" else mp.mpf(1)
-            for v in range(len(p)):
-                if n > 0 and v == 0:
-                    continue
-                pts.append(p[v])
-                ms.append(start + factor * (cum + walked[v] * scale))
-            bulges.extend(b)
+            part = joined(part, p, b, zs, [start + factor * (cum + w * scale) for w in walked])
             cum += total * scale
-        last_end = pts[-1]
-        parts.append({"pts": pts, "bulges": bulges, "ms": ms})
+        last_end = part["pts"][-1]
+        parts.append(part)
     return parts
 
 
@@ -479,11 +508,9 @@ def two_fields(group):
         f, t = mp.mpf(g["from"]), mp.mpf(g["to"])
         ms = [f + (t - f) * w / total for w in walked]
         if parts and dist(parts[-1]["pts"][-1], g["pts"][0]) <= ON:
-            parts[-1]["pts"].extend(g["pts"][1:])
-            parts[-1]["bulges"].extend(g["bulges"])
-            parts[-1]["ms"].extend(ms[1:])
+            joined(parts[-1], g["pts"], g["bulges"], g["zs"], ms)
         else:
-            parts.append({"pts": list(g["pts"]), "bulges": list(g["bulges"]), "ms": ms})
+            parts.append(joined(None, g["pts"], g["bulges"], g["zs"], ms))
     return parts
 
 
@@ -746,11 +773,21 @@ def pt(p):
 
 
 def part_json(q):
-    out = {"pts": [pt(p) for p in q["pts"]]}
+    """A route part as the core writes it: its points with their Zs when it has them (null: a missing one)."""
+    zs = q.get("zs")
+    if zs is None:
+        out = {"pts": [pt(p) for p in q["pts"]]}
+    else:
+        out = {"pts": [{**pt(p), "z": num(z)} for p, z in zip(q["pts"], zs, strict=True)]}
     if any(b != 0 for b in q["bulges"]):
         out["bulges"] = [float(b) for b in q["bulges"]]
     out["ms"] = [num(m) for m in q["ms"]]
     return out
+
+
+def piece_pts(pts):
+    """A piece's vertices as the JSON gives them: {x, y}, or {x, y, z} each for a piece with Zs (null: a missing one)."""
+    return [{"x": v[0], "y": v[1]} if len(v) == 2 else {"x": v[0], "y": v[1], "z": v[2]} for v in pts]
 
 
 def route_json(parts):
@@ -874,11 +911,58 @@ def build():
             [{"id": "A", "pts": [[0, 0], [100, 0]], "bulges": [BULGE_HALF]}],
             {"method": "length", "priority": "lowerLeft"},
         ),
+        # Zs (docs/adr/9407 §3, decision 30): every vertex its piece's; the measures the plane route's.
+        (
+            "Z: köşeler parçaların Z'sini korur, aynı Z'de buluşan uçlar tek köşe; ölçü düzlemdeki uzunluktan",
+            [{"id": "A", "pts": [[30, 40, 140], [30, 90, 150]]}, {"id": "A", "pts": [[0, 0, 100], [30, 40, 140]]}],
+            {"method": "length", "priority": "lowerLeft"},
+        ),
+        (
+            "Z: farklı Z'de buluşan uçların ikisi de kalır, aralarında düşey kenar; ters çizilen parçanın Z'leri de çevrilir",
+            [{"id": "A", "pts": [[0, 0, 10], [100, 0, 20]]}, {"id": "A", "pts": [[100, 50, 30], [100, 0, 25]]}],
+            {"method": "length", "priority": "lowerLeft"},
+        ),
+        (
+            "Z: Z'siz parçanın köşeleri Z'li rotada eksik kotlu; buluşan uç Z'yi Z'li parçadan alır",
+            [{"id": "A", "pts": [[0, 0], [10, 0]]}, {"id": "A", "pts": [[10, 0, 5], [20, 0, 6]]}],
+            {"method": "length", "priority": "lowerLeft"},
+        ),
+        (
+            "Z: eksik kotlu uçta buluşan iki parça tek köşe, Z'si öbür parçadan",
+            [{"id": "A", "pts": [[0, 0, 1], [10, 0, None]]}, {"id": "A", "pts": [[10, 0, 7], [20, 0, 8]]}],
+            {"method": "length", "priority": "lowerLeft"},
+        ),
+        (
+            "Z: yaylı parça Z'leriyle, ölçü yay boyunca düzlemde",
+            [{"id": "A", "pts": [[0, 0, 0], [100, 0, 10]], "bulges": [BULGE_HALF]}],
+            {"method": "length", "priority": "lowerLeft"},
+        ),
+        (
+            "Z: boşluk sayılır, düzlemdeki uzaklığıyla",
+            [{"id": "A", "pts": [[0, 0, 0], [10, 0, 0]]}, {"id": "A", "pts": [[20, 0, 100], [30, 0, 100]]}],
+            {"method": "length", "priority": "lowerLeft", "ignoreGaps": False},
+        ),
+        (
+            "İki alan, Z: farklı Z'de buluşan uçların ikincisi birleşimin ölçüsünü alır",
+            [
+                {"id": "A", "pts": [[100, 0, 25], [200, 0, 30]], "from": 105, "to": 205},
+                {"id": "A", "pts": [[0, 0, 10], [100, 0, 20]], "from": 0, "to": 100},
+            ],
+            {"method": "twoFields"},
+        ),
+        (
+            "Harita koordinatları, Z: eğimli parça ve düşey kenar, km",
+            [
+                {"id": "Y", "pts": [[487120.25, 4420310.5, 1203.5], [487220.25, 4420310.5, 1210.25]]},
+                {"id": "Y", "pts": [[487220.25, 4420310.5, 1211.75], [487220.25, 4420410.5, 1220]]},
+            ],
+            {"method": "length", "priority": "lowerLeft", "factor": 0.001, "start": 5},
+        ),
     ]:
         r = create(pieces, rules)
         creates.append({
             "title": title,
-            "pieces": [{**p, "pts": [{"x": x, "y": y} for x, y in p["pts"]]} for p in pieces],
+            "pieces": [{**p, "pts": piece_pts(p["pts"])} for p in pieces],
             "rules": rules,
             "expect": {"routes": [{"id": q["id"], "parts": [part_json(x) for x in q["parts"]]} for q in r["routes"]], "faults": r["faults"]},
         })

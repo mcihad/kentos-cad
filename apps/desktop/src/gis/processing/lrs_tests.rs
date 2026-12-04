@@ -1,7 +1,7 @@
 //! Doğrusal referans in the desktop's window (docs/adr/0224 §5): every
-//! shared case run from the window as a user fills it, on the shared drawing
-//! (fixtures/processing/v1/lrs.kcad; an event table chosen as the dialog
-//! reads it), and the pictures for the owner on the pictures' road
+//! shared case run from the window as a user fills it, on its shared drawing
+//! (fixtures/processing/v1/lrs.kcad, lrs-z.kcad's pieces with Zs; an event
+//! table chosen as the dialog reads it), and the pictures for the owner on the pictures' road
 //! (fixtures/interaction/v1/lrs.kcad and lrs/, scripts/fixtures/lrs_scene.py),
 //! the routes' measures in Öznitelikler, Koordinat listesi and the rollover
 //! card among them.
@@ -18,6 +18,8 @@ use crate::app::{App, Message};
 use crate::document::Document;
 
 const DRAWING: &str = include_str!("../../../../../fixtures/processing/v1/lrs.kcad");
+/// Rota oluştur's pieces with Zs (docs/adr/9407 decision 30).
+const Z_DRAWING: &str = include_str!("../../../../../fixtures/processing/v1/lrs-z.kcad");
 const CASES: &str = include_str!("../../../../../fixtures/processing/v1/lrs.json");
 /// The event tables the cases choose, by name.
 const FILES: [(&str, &[u8]); 3] = [
@@ -77,8 +79,20 @@ const ROAD: [f64; 4] = [486_080.0, 4_419_830.0, 487_730.0, 4_420_500.0];
 
 /// The app with the drawing open.
 fn app_with_drawing() -> App {
+    app_with(DRAWING)
+}
+
+/// The app with a case's drawing open: the one it names.
+fn app_for(c: &Value) -> App {
+    app_with(match c["document"].as_str() {
+        Some("lrs-z.kcad") => Z_DRAWING,
+        _ => DRAWING,
+    })
+}
+
+fn app_with(drawing: &str) -> App {
     let (mut app, _) = App::boot(None);
-    let snapshot = DocumentSnapshotV1::from_json(DRAWING).expect("the drawing reads");
+    let snapshot = DocumentSnapshotV1::from_json(drawing).expect("the drawing reads");
     let doc = Document::new(snapshot, None).expect("the drawing opens");
     let _ = app.update(Message::Opened(Some(Ok(Box::new(doc)))));
     app
@@ -142,7 +156,7 @@ fn open(app: &mut App, tool: &str, values: &Value, files: &[(&str, &[u8])]) {
 fn every_shared_case_runs_from_the_window_as_it_says() {
     let mut seen = 0;
     for c in cases() {
-        let mut app = app_with_drawing();
+        let mut app = app_for(&c);
         fill(&mut app, &c);
         event(&mut app, Event::Run);
         let want = &c["expect"];

@@ -1,7 +1,12 @@
 //! Rota oluştur (docs/adr/0224 §4): the routes made of pieces by their
-//! route id, their measures from their length, a field each or a from and to
-//! each. The pieces are in plan and so are the routes: a new layer's
-//! dimension is decided with the data tools' (plan/geometri.md GM-30).
+//! route id, their measures from their length in plan, a field each or a
+//! from and to each.
+//!
+//! Every vertex keeps its piece's Z (docs/adr/9407 §3, decision 30). Two
+//! pieces' ends that meet are one vertex when their Zs are one (or one has
+//! none); at two Zs both stay, an edge straight up between them, as
+//! Birleştir joins. That edge has no length in plan: its second vertex takes
+//! the first's measure, so the measures are the plane route's.
 
 use super::{ON, RoutePart, dist, steps};
 use crate::coords::Coords;
@@ -50,11 +55,12 @@ crate::json_struct!(CreateRules {
     ignore_gaps => "ignoreGaps"
 });
 
-/// A piece of a route to be: its route id, path, and its field values.
+/// A piece of a route to be: its route id, path (its vertices with their
+/// Zs), and its field values.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Piece {
     pub id: String,
-    pub pts: Vec<Vec2>,
+    pub pts: Coords,
     pub bulges: Option<Vec<f64>>,
     pub value: Option<f64>,
     pub from: Option<f64>,
@@ -110,25 +116,27 @@ pub struct Created {
 
 crate::json_struct!(Created { routes, faults });
 
-/// A piece's vertices and bulges, oriented.
+/// A piece's vertices with their Zs and its bulges, oriented.
 #[derive(Clone)]
 struct Path {
-    pts: Vec<Vec2>,
+    pts: Coords,
     bulges: Vec<f64>,
 }
 
 impl Path {
     fn reversed(&self) -> Path {
+        let mut pts = self.pts.clone();
+        pts.reverse();
         Path {
-            pts: self.pts.iter().rev().copied().collect(),
+            pts,
             bulges: self.bulges.iter().rev().map(|b| -b).collect(),
         }
     }
 
-    /// The length walked to each vertex.
+    /// The length walked to each vertex, in plan (its Zs are not needed).
     fn walked(&self) -> Vec<f64> {
         let part = RoutePart {
-            pts: Coords::plane(self.pts.clone()),
+            pts: Coords::plane(self.pts.to_vec()),
             bulges: Some(self.bulges.clone()),
             ms: Vec::new(),
         };
@@ -139,6 +147,15 @@ impl Path {
             out.push(last + s.len);
         }
         out
+    }
+
+    /// The path as a route's part with its vertices' measures.
+    fn into_part(self, ms: Vec<Option<f64>>) -> RoutePart {
+        RoutePart {
+            pts: self.pts,
+            bulges: Some(self.bulges),
+            ms,
+        }
     }
 }
 
@@ -312,33 +329,30 @@ fn chained(
         {
             cum += dist(e, chain[0].0.pts[0]);
         }
-        let mut pts = Vec::new();
-        let mut bulges = Vec::new();
-        let mut ms = Vec::new();
-        for (n, (path, k)) in chain.iter().enumerate() {
+        let mut part: Option<RoutePart> = None;
+        for (path, k) in chain {
             let walked = path.walked();
             let total = walked[walked.len() - 1];
             let scale = match method {
-                Method::OneField => pieces[*k].value.unwrap_or(0.0) / total,
+                Method::OneField => pieces[k].value.unwrap_or(0.0) / total,
                 _ => 1.0,
             };
-            for (v, w) in walked.iter().enumerate() {
-                if n > 0 && v == 0 {
-                    continue;
-                }
-                pts.push(path.pts[v]);
-                ms.push(Some(start + factor * (cum + w * scale)));
+            let ms: Vec<Option<f64>> = walked
+                .iter()
+                .map(|w| Some(start + factor * (cum + w * scale)))
+                .collect();
+            match &mut part {
+                Some(q) => join_on(q, &path, &ms),
+                None => part = Some(path.into_part(ms)),
             }
-            bulges.extend_from_slice(&path.bulges);
             cum += total * scale;
         }
-        last_end = pts.last().copied();
-        parts.push(RoutePart {
-            pts: Coords::plane(pts),
-            bulges: bulges.iter().any(|&b| b != 0.0).then_some(bulges),
-            ms,
-        });
+        if let Some(q) = part {
+            last_end = q.pts.last().copied();
+            parts.push(q);
+        }
     }
+    bends_only(&mut parts);
     parts
 }
 
@@ -362,22 +376,45 @@ fn two_fields(pieces: &[Piece], group: &[usize]) -> Vec<RoutePart> {
             .last_mut()
             .filter(|q| dist(q.pts[q.pts.len() - 1], path.pts[0]) <= ON);
         if let Some(q) = last {
-            for p in &path.pts[1..] {
-                q.pts.push(*p, None);
-            }
-            q.bulges
-                .get_or_insert_with(Vec::new)
-                .extend_from_slice(&path.bulges);
-            q.ms.extend_from_slice(&ms[1..]);
+            join_on(q, &path, &ms);
         } else {
-            parts.push(RoutePart {
-                pts: Coords::plane(path.pts),
-                bulges: Some(path.bulges),
-                ms,
-            });
+            parts.push(path.into_part(ms));
         }
     }
-    for q in &mut parts {
+    bends_only(&mut parts);
+    parts
+}
+
+/// `path` joined on where `q` ends, `ms` its vertices' measures (docs/adr/9407 §3, as Birleştir joins). The two ends
+/// are one vertex at `q`'s place when their Zs are one or one has none, its Z the one there is; at two Zs both stay,
+/// the path's first at `q`'s place with its own Z, an edge straight up between them. That edge has no length in plan,
+/// so its second vertex takes the first's measure: the measures are the plane route's (docs/adr/0224). A part without
+/// Zs takes a column when the path has them, its vertices missing theirs (the tool settles the mix, decision 29).
+fn join_on(q: &mut RoutePart, path: &Path, ms: &[Option<f64>]) {
+    if !q.pts.has_z() && path.pts.has_z() {
+        let none = vec![None; q.pts.len()];
+        q.pts = Coords::read_or_plane(q.pts.to_vec(), Some(none.as_slice()));
+    }
+    let n = q.pts.len() - 1;
+    let (at, za, zb) = (q.pts[n], q.pts.z_at(n), path.pts.z_at(0));
+    let bulges = q.bulges.get_or_insert_with(Vec::new);
+    if matches!((za, zb), (Some(a), Some(b)) if a != b) {
+        q.pts.push(at, zb);
+        bulges.push(0.0);
+        q.ms.push(q.ms[n]);
+    } else {
+        q.pts.put(n, at, za.or(zb));
+    }
+    for (p, z) in path.pts.with_z().skip(1) {
+        q.pts.push(p, z);
+    }
+    bulges.extend_from_slice(&path.bulges);
+    q.ms.extend_from_slice(&ms[1..]);
+}
+
+/// The parts' bulges only where an edge bends.
+fn bends_only(parts: &mut [RoutePart]) {
+    for q in parts {
         if q.bulges
             .as_ref()
             .is_some_and(|b| b.iter().all(|&v| v == 0.0))
@@ -385,5 +422,4 @@ fn two_fields(pieces: &[Piece], group: &[usize]) -> Vec<RoutePart> {
             q.bulges = None;
         }
     }
-    parts
 }

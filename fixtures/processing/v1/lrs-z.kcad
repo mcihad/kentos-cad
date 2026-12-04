@@ -1,0 +1,229 @@
+{
+ "format": "kentos.document",
+ "version": 1,
+ "name": "İşlem durumları: Doğrusal referans, kotlu parçalar",
+ "settings": {
+  "srid": 5256,
+  "lengthDecimals": 3,
+  "areaDecimals": 2,
+  "areaUnit": "m2",
+  "angleUnit": "grad",
+  "plotScale": 1000,
+  "workspace": "gis",
+  "drawingFont": "barlow"
+ },
+ "origin": {
+  "x": 488000,
+  "y": 4421000
+ },
+ "layers": [
+  {
+   "id": "yolz",
+   "name": "Kotlu yol parçaları",
+   "type": "layer",
+   "visible": true,
+   "locked": false,
+   "expanded": true,
+   "style": {
+    "color": "#0D74CE",
+    "lineType": "continuous",
+    "lineWeight": 0.25
+   },
+   "children": []
+  }
+ ],
+ "activeLayer": "yolz",
+ "entities": [
+  {
+   "id": 1,
+   "kind": "line",
+   "layerId": "yolz",
+   "attrs": {
+    "Yol": "Z1"
+   },
+   "a": {
+    "x": 487000,
+    "y": 4420000,
+    "z": 100
+   },
+   "b": {
+    "x": 487030,
+    "y": 4420040,
+    "z": 140
+   }
+  },
+  {
+   "id": 2,
+   "kind": "polyline",
+   "layerId": "yolz",
+   "attrs": {
+    "Yol": "Z1"
+   },
+   "pts": [
+    {
+     "x": 487030,
+     "y": 4420040,
+     "z": 140
+    },
+    {
+     "x": 487030,
+     "y": 4420090,
+     "z": 150
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "kind": "polyline",
+   "layerId": "yolz",
+   "attrs": {
+    "Yol": "Z2"
+   },
+   "pts": [
+    {
+     "x": 487100,
+     "y": 4420000,
+     "z": 10
+    },
+    {
+     "x": 487200,
+     "y": 4420000,
+     "z": 20
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "kind": "line",
+   "layerId": "yolz",
+   "attrs": {
+    "Yol": "Z2"
+   },
+   "a": {
+    "x": 487200,
+    "y": 4420050,
+    "z": 30
+   },
+   "b": {
+    "x": 487200,
+    "y": 4420000,
+    "z": 25
+   }
+  },
+  {
+   "id": 5,
+   "kind": "line",
+   "layerId": "yolz",
+   "attrs": {
+    "Yol": "Z3"
+   },
+   "a": {
+    "x": 487300,
+    "y": 4420000
+   },
+   "b": {
+    "x": 487310,
+    "y": 4420000
+   }
+  },
+  {
+   "id": 6,
+   "kind": "line",
+   "layerId": "yolz",
+   "attrs": {
+    "Yol": "Z3"
+   },
+   "a": {
+    "x": 487310,
+    "y": 4420000,
+    "z": 5
+   },
+   "b": {
+    "x": 487320,
+    "y": 4420000,
+    "z": 6
+   }
+  },
+  {
+   "id": 7,
+   "kind": "polyline",
+   "layerId": "yolz",
+   "attrs": {
+    "Yol": "Z4"
+   },
+   "pts": [
+    {
+     "x": 487400,
+     "y": 4420000,
+     "z": 1
+    },
+    {
+     "x": 487410,
+     "y": 4420000,
+     "z": null
+    },
+    {
+     "x": 487420,
+     "y": 4420000,
+     "z": 3
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "kind": "line",
+   "layerId": "yolz",
+   "attrs": {
+    "Yol": "Z4"
+   },
+   "a": {
+    "x": 487420,
+    "y": 4420000,
+    "z": 3
+   },
+   "b": {
+    "x": 487430,
+    "y": 4420000,
+    "z": 4
+   }
+  },
+  {
+   "id": 9,
+   "kind": "arc",
+   "layerId": "yolz",
+   "attrs": {
+    "Yol": "Z5"
+   },
+   "c": {
+    "x": 487500,
+    "y": 4420000
+   },
+   "r": 10,
+   "a0": 0,
+   "a1": 1.5707963267948966,
+   "z": 50
+  },
+  {
+   "id": 10,
+   "kind": "line",
+   "layerId": "yolz",
+   "attrs": {
+    "Yol": "Z5"
+   },
+   "a": {
+    "x": 487500,
+    "y": 4420010,
+    "z": 50
+   },
+   "b": {
+    "x": 487480,
+    "y": 4420010,
+    "z": 50
+   }
+  }
+ ],
+ "styles": {
+  "items": [],
+  "categories": []
+ }
+}

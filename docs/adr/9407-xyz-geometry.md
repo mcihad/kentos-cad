@@ -1638,6 +1638,51 @@ uygulamada (3 Aralık 2026) verildi.
       | MCP, yapay zekâ ajanı | var | `cad.processing.run` aynı aracı çalıştırır |
       | Python | var | aynı komut; kanal Z hesaplamaz |
       | eklenti | var | `ctx.run_tool` `cad.processing.run`'ı çağırır ([ADR 8057](8057-phase-3-extension-packages.md) §46), `document.write` izniyle |
+30. **Rota oluştur parçalarının Z'sini rotaya taşır** (GM-30, 4 Aralık 2026; §3, karar 29; [ADR 0224](0224-linear-referencing.md)).
+    - **Kusur.** Çekirdeğin parçası (`lrs::Piece`) ve rotası düzlemde kuruluyordu (`Coords::plane`). Araç parçaların
+      Z'lerini okumuyordu, rotayı Z'siz yazıyordu. GM-23'ün yedinci kısmı bunu buraya bırakmıştı.
+    - **Karar.**
+      - Parçanın köşeleri Z'leriyle gelir (`Piece.pts` `Coords`'tur): çizgi uçlarının, çoklu çizgi ve parçalarının, yay
+        düzleminin Z'si. Ters çizilen parçanın Z'leri köşeleriyle çevrilir.
+      - **Buluşan uçlar §3'ün Birleştir kuralıyla birleşir** (`join_on`; Uzunluk, Tek alan ve İki alan aynı kural):
+        - Z'leri bir ya da birinin Z'si yoksa tek köşe olurlar, Z'si olanınki.
+        - İki ayrı Z'de ikisi de kalır: ikinci parçanın ilk köşesi birincinin yerinde, kendi Z'siyle; aralarında düşey
+          kenar olur.
+      - **Ölçü düzlemdeki uzunluktandır.** Düşey kenarın düzlemde uzunluğu yoktur, ikinci köşesi birleşimin ölçüsünü
+        alır. Rotanın ölçüleri Z'siz rotanınkiyle aynıdır. Böylece ölçüyle yer bulma düşey kenara düşmez: kenarın iki
+        ucunun ölçüsü eşittir ve önceki kenar önce bulunur. İki alanda ikinci parçanın başlangıç ölçüsü, birincinin
+        bitişinden farklı olsa da önceki gibi yazılmaz.
+      - Z'siz parçanın köşeleri Z'li rotada eksik kotludur. Araç karar 29'u uygular: Z'li ve Z'siz köşeyi birleştiren
+        rota Z'siz yazılır, “n sonuç Z'siz yazıldı: Z'li ve Z'siz köşeleri birleşiyordu.” denir. Parçalarından biri zaten
+        eksik kotluysa rota olduğu gibi kalır.
+      - Araştırma: kural yeni değildir. §3'ün Birleştir kuralı ve ADR 0224'ün ölçü kuralı birlikte uygulanır.
+    - **Sınama.**
+      - Çekirdeğin bağımsız başvurusu (`scripts/fixtures/lrs_cases.py`, 50 basamak) 8 yeni durum yazar. Rota oluştur'un
+        durumları 8'den 16'ya çıktı:
+        - aynı Z'de buluşan uçlar ve eğimli parçanın düzlem ölçüsü;
+        - iki Z'de düşey kenar ve ters çizilen parça;
+        - Z'siz parça; eksik kotlu uç; yaylı parça; Z'li boşluk;
+        - İki alan'da düşey kenarın ölçüsü;
+        - harita koordinatlarında km.
+      - İşlem aracının durumu `create-z` yeni çizimdedir (`fixtures/processing/v1/lrs-z.kcad`,
+        `scripts/fixtures/lrs_processing_cases.py`). Beş rota: eğimli, düşey kenarlı, Z'siz parçalı (Z'siz yazılır ve
+        söylenir), eksik kotlu eski veri (olduğu gibi), yay düzleminde.
+      - Eski kodda çekirdeğin sınaması ilk Z durumunda, aracınki dört rotada ve iletilerde kırmızıydı.
+      - Masaüstünün pencereden oynatıcısı (`lrs_tests`) durumun çizimini açar.
+    - **Bilerek bozmalar:**
+      - Düşey kenarın ikinci köşesi parçanın kendi ölçüsünü alınca İki alan'ın Z durumu kırmızıya döndü.
+      - İki Z'de uçlar tek köşe olunca düşey kenar durumu kırmızıya döndü.
+      - Karışık rota Z'siz yazılmayınca `create-z`'nin Z'siz parçalı rotası ve iletisi kırmızıya döndü.
+      - Eski veri sayılmayınca `create-z`'nin eksik kotlu rotası ve iletisi kırmızıya döndü.
+    - **Modüller ve kanallar.**
+
+      | | Var / yok | Gerekçe |
+      |---|---|---|
+      | CBS, Harita, Yol | var | Rota oluştur bu üç modülün araç kutusundadır (`processing/src/modules.rs`); araç modüle göre dallanmaz |
+      | Mimari | yok | Mimari'nin araç kutusu yoktur |
+      | MCP, yapay zekâ ajanı | var | `cad.processing.run` aynı aracı çalıştırır |
+      | Python | var | aynı komut; kanal Z hesaplamaz |
+      | eklenti | var | `ctx.run_tool` `cad.processing.run`'ı çağırır (ADR 8057 §46), `document.write` izniyle |
 
 ## Doğrulama
 

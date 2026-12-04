@@ -4,8 +4,9 @@
     python3 scripts/fixtures/lrs_processing_cases.py           # writes the drawing, the tables and the cases
     python3 scripts/fixtures/lrs_processing_cases.py --check   # writes nothing; compares
 
-Writes fixtures/processing/v1/lrs.kcad (a drawing of routes, pieces, points, lines and an area), the event tables
-lrs-noktalar.csv, lrs-cizgiler.csv and lrs-hizlar.csv, and lrs.json, the runs' expectations. The routes' rules are
+Writes fixtures/processing/v1/lrs.kcad (a drawing of routes, pieces, points, lines and an area), lrs-z.kcad (pieces
+with Zs), the event tables lrs-noktalar.csv, lrs-cizgiler.csv and lrs-hizlar.csv, and lrs.json, the runs'
+expectations. The routes' rules are
 scripts/fixtures/lrs_cases.py's (50 digits, no KentOS code); the tools' rules are written here from the ADR on their
 own:
 
@@ -16,7 +17,9 @@ own:
   project's length decimals by the display rule (scripts/fixtures/numeric_display.py).
 - Rota oluştur: the input's lines, polylines (each part a piece) and arcs (start to end, counter-clockwise) by the
   id field, its measures by the method (lrs_cases.create); a new layer Rotalar (#E5484D) of polylines, each with
-  the id field's value; an object left out once in the table Nesne, Neden (“F” boş, “F” sayı değil: <cell>).
+  the id field's value; an object left out once in the table Nesne, Neden (“F” boş, “F” sayı değil: <cell>). A
+  route's vertices have their pieces' Zs (docs/adr/9407 decision 30); a route joining vertices with Zs and without is
+  written without them (“n sonuç Z'siz yazıldı: …”, decision 29) unless one of its objects already did.
 - Rotayı kalibre et: each route's points (the point's route field its id, its measure a number; other points are
   counted: “n noktanın ölçüsü sayı değil; kullanılmadı.”); a polyline takes vertices where the points fall, a line
   keeps its two (split false); written in place, an arc's bulge and a vertex's elevation carried (none here); the
@@ -167,6 +170,40 @@ DOCUMENT = {
 }
 BY_ID = {e["id"]: e for e in ENTITIES}
 
+
+# ── The drawing with Zs (docs/adr/9407 decision 30) ─────────────────────
+
+
+def PZ(x, y, z):
+    return {"x": x, "y": y, "z": z}
+
+
+Z_LAYERS = [
+    {"id": "yolz", "name": "Kotlu yol parçaları", "type": "layer", "visible": True, "locked": False, "expanded": True,
+     "style": style("#0D74CE"), "children": []},
+]
+Z_ENTITIES = [
+    # Z1: a sloping line and a polyline meeting at one Z: one vertex; the measure the length in plan.
+    {"id": 1, "kind": "line", "layerId": "yolz", "attrs": {"Yol": "Z1"}, "a": PZ(487000, 4420000, 100), "b": PZ(487030, 4420040, 140)},
+    {"id": 2, "kind": "polyline", "layerId": "yolz", "attrs": {"Yol": "Z1"}, "pts": [PZ(487030, 4420040, 140), PZ(487030, 4420090, 150)]},
+    # Z2: ends meeting at two Zs, the line drawn backwards: both stay, an edge straight up between them.
+    {"id": 3, "kind": "polyline", "layerId": "yolz", "attrs": {"Yol": "Z2"}, "pts": [PZ(487100, 4420000, 10), PZ(487200, 4420000, 20)]},
+    {"id": 4, "kind": "line", "layerId": "yolz", "attrs": {"Yol": "Z2"}, "a": PZ(487200, 4420050, 30), "b": PZ(487200, 4420000, 25)},
+    # Z3: an XY line and one with Zs: the route joins vertices with Zs and without and is written without them.
+    {"id": 5, "kind": "line", "layerId": "yolz", "attrs": {"Yol": "Z3"}, "a": P(487300, 4420000), "b": P(487310, 4420000)},
+    {"id": 6, "kind": "line", "layerId": "yolz", "attrs": {"Yol": "Z3"}, "a": PZ(487310, 4420000, 5), "b": PZ(487320, 4420000, 6)},
+    # Z4: a polyline with a missing Z (old data): its route is left as it comes.
+    {"id": 7, "kind": "polyline", "layerId": "yolz", "attrs": {"Yol": "Z4"},
+     "pts": [PZ(487400, 4420000, 1), PZ(487410, 4420000, None), PZ(487420, 4420000, 3)]},
+    {"id": 8, "kind": "line", "layerId": "yolz", "attrs": {"Yol": "Z4"}, "a": PZ(487420, 4420000, 3), "b": PZ(487430, 4420000, 4)},
+    # Z5: an arc in its plane at 50 and a line at 50.
+    {"id": 9, "kind": "arc", "layerId": "yolz", "attrs": {"Yol": "Z5"}, "c": P(487500, 4420000), "r": 10, "a0": 0, "a1": QUARTER, "z": 50},
+    {"id": 10, "kind": "line", "layerId": "yolz", "attrs": {"Yol": "Z5"}, "a": PZ(487500, 4420010, 50), "b": PZ(487480, 4420010, 50)},
+]
+Z_DOCUMENT = {**DOCUMENT, "name": "İşlem durumları: Doğrusal referans, kotlu parçalar", "layers": Z_LAYERS, "activeLayer": "yolz",
+              "entities": Z_ENTITIES}
+UNMIXED = "sonuç Z'siz yazıldı: Z'li ve Z'siz köşeleri birleşiyordu."
+
 # ── The tables ──────────────────────────────────────────────────────────
 
 FILES = {
@@ -254,8 +291,13 @@ def num(v):
 
 
 def part_out(q):
-    """A route part written: pts, bulges only when one bends, ms."""
-    out = {"pts": [P(float(p[0]), float(p[1])) for p in q["pts"]]}
+    """A route part written: pts (with their Zs when it has them, null a missing one), bulges only when one bends,
+    ms."""
+    zs = q.get("zs")
+    if zs is None:
+        out = {"pts": [P(float(p[0]), float(p[1])) for p in q["pts"]]}
+    else:
+        out = {"pts": [PZ(float(p[0]), float(p[1]), num(z)) for p, z in zip(q["pts"], zs, strict=True)]}
     bulges = [float(b) for b in q.get("bulges", [])]
     if any(b != 0 for b in bulges):
         out["bulges"] = bulges
@@ -283,9 +325,23 @@ def cell_reason(field, cell):
 # ── The tools' runs ─────────────────────────────────────────────────────
 
 
-def create_run(values):
+def vertex(p):
+    """A drawing's point as lrs_cases reads a piece's vertex: [x, y], or [x, y, z] in a path with Zs (None: missing)."""
+    return [p["x"], p["y"], p["z"]] if "z" in p else [p["x"], p["y"]]
+
+
+def mixes(e):
+    """Whether an object has vertices with Zs and vertices without (old data, docs/adr/9407 decision 12)."""
+    if e["kind"] == "arc":
+        return False
+    pts = [e["a"], e["b"]] if e["kind"] == "line" else [p for q in [e] + e.get("parts", []) for p in q["pts"]]
+    zs = [p.get("z") for p in pts]
+    return any(z is not None for z in zs) and any(z is None for z in zs)
+
+
+def create_run(values, entities=ENTITIES):
     idf, method = values["idField"], values["method"]
-    objs = [e for e in ENTITIES if e["layerId"] == "yol" and e["kind"] in ("line", "polyline", "arc")]
+    objs = [e for e in entities if e["layerId"] == values["input"]["layerId"] and e["kind"] in ("line", "polyline", "arc")]
     pieces, owner = [], []
     for e in objs:
         rid = js_trim(e["attrs"].get(idf, ""))
@@ -293,17 +349,19 @@ def create_run(values):
         frm = read_number(e["attrs"].get(values.get("fromField", ""), "")) if method == "twoFields" else None
         to = read_number(e["attrs"].get(values.get("toField", ""), "")) if method == "twoFields" else None
         if e["kind"] == "line":
-            paths = [([[e["a"]["x"], e["a"]["y"]], [e["b"]["x"], e["b"]["y"]]], [0])]
+            paths = [([vertex(e["a"]), vertex(e["b"])], [0])]
         elif e["kind"] == "arc":
             sweep = e["a1"] - e["a0"]
             if sweep <= 0:
                 sweep += 2 * math.pi
             c, r = e["c"], e["r"]
-            a = [c["x"] + r * math.cos(e["a0"]), c["y"] + r * math.sin(e["a0"])]
-            b = [c["x"] + r * math.cos(e["a1"]), c["y"] + r * math.sin(e["a1"])]
+            # In its plane: both ends at its Z.
+            z = [e["z"]] if "z" in e else []
+            a = [c["x"] + r * math.cos(e["a0"]), c["y"] + r * math.sin(e["a0"])] + z
+            b = [c["x"] + r * math.cos(e["a1"]), c["y"] + r * math.sin(e["a1"])] + z
             paths = [([a, b], [math.tan(sweep / 4)])]
         else:
-            paths = [([[p["x"], p["y"]] for p in q["pts"]], q.get("bulges", [0] * (len(q["pts"]) - 1))) for q in [e] + e.get("parts", [])]
+            paths = [([vertex(p) for p in q["pts"]], q.get("bulges", [0] * (len(q["pts"]) - 1))) for q in [e] + e.get("parts", [])]
         for pts, bulges in paths:
             pieces.append({"id": rid, "pts": pts, "bulges": bulges, "value": value, "from": frm, "to": to})
             owner.append(e)
@@ -311,7 +369,24 @@ def create_run(values):
              "ignoreGaps": values.get("ignoreGaps", True)}
     got = L.create(pieces, rules)
     lid, layer = new_layer("Rotalar", "#E5484D")
-    added = [polyline_of([{"pts": q[0], "bulges": q[1], "ms": q[2]} for q in r["parts"]], lid, {idf: r["id"]}) for r in got["routes"]]
+    # A route's Zs (docs/adr/9407 decision 30): a part where no vertex has one is written without (docs/adr/0142); a
+    # route that joins vertices with Zs and without is written without them and said, unless one of its pieces' objects
+    # already did (decision 29).
+    left_out = {f["piece"] for f in got["faults"]}
+    added, unmixed = [], 0
+    for r in got["routes"]:
+        parts = [{"pts": q[0], "bulges": q[1], "ms": q[2], "zs": q[3]} for q in r["parts"]]
+        for q in parts:
+            if q["zs"] is not None and all(z is None for z in q["zs"]):
+                q["zs"] = None
+        zs = [z for q in parts for z in (q["zs"] if q["zs"] is not None else [None] * len(q["pts"]))]
+        already = any(mixes(owner[k]) for k, p in enumerate(pieces) if p["id"] == r["id"] and k not in left_out)
+        if any(z is not None for z in zs) and any(z is None for z in zs) and not already:
+            for q in parts:
+                q["zs"] = None
+            unmixed += 1
+        added.append(polyline_of(parts, lid, {idf: r["id"]}))
+    log = [{"level": "warn", "text": f"{unmixed} {UNMIXED}"}] if unmixed else []
     report, seen = [], set()
     for f in got["faults"]:
         e = owner[f["piece"]]
@@ -333,20 +408,22 @@ def create_run(values):
         expect["added"] = added
     outputs = {"count": len(added)}
     if report:
-        expect["log"] = [{"level": "warn", "text": f"{len(report)} nesne atlandı; nedenleri tabloda."}]
+        log.append({"level": "warn", "text": f"{len(report)} nesne atlandı; nedenleri tabloda."})
         outputs["table"] = {"columns": ["Nesne", "Neden"], "rows": report}
+    if log:
+        expect["log"] = log
     expect["outputs"] = outputs
     return expect
 
 
-# lrs_cases.create returns parts as (pts, bulges, ms) tuples of mpf values.
+# lrs_cases.create returns parts as (pts, bulges, ms, zs) tuples of mpf values.
 def _patch_create():
     real = L.create
 
     def wrapped(pieces, rules):
         got = real(pieces, rules)
         for r in got["routes"]:
-            r["parts"] = [(q["pts"], q["bulges"], q["ms"]) if isinstance(q, dict) else q for q in r["parts"]]
+            r["parts"] = [(q["pts"], q["bulges"], q["ms"], q["zs"]) if isinstance(q, dict) else q for q in r["parts"]]
         return got
 
     L.create = wrapped
@@ -725,8 +802,8 @@ def drift_run(values):
 # ── The cases ────────────────────────────────────────────────────────────
 
 
-def case(cid, title, tool, values, expect, selection=None):
-    c = {"id": cid, "title": title, "document": "lrs.kcad", "run": {"tool": tool}, "values": values, "expect": expect}
+def case(cid, title, tool, values, expect, selection=None, document="lrs.kcad"):
+    c = {"id": cid, "title": title, "document": document, "run": {"tool": tool}, "values": values, "expect": expect}
     if selection is not None:
         c["selection"] = selection
     return c
@@ -788,7 +865,17 @@ def cases():
              "linearRef.eventDrift", {**drift, "tolerance": 6}, drift_run({**drift, "tolerance": 6})),
         case("drift-lines-fix", "Olay kaymasını denetle, çizgi, Yerine taşı: köşesi kayan çoklu çizgi ve kayan çizgi taşınır, kırıklı yola düşen çizgi nesnesi taşınamaz; yaylı rotadaki olay yerinde",
              "linearRef.eventDrift", lines_drift, drift_run(lines_drift)),
-    ] + more_cases(create, calibrate, points, overlay, drift, olay)
+    ] + more_cases(create, calibrate, points, overlay, drift, olay) + z_cases(create)
+
+
+def z_cases(create):
+    """Rota oluştur on pieces with Zs (docs/adr/9407 decision 30): every vertex its piece's, ends at two Zs both kept
+    with an edge straight up, the measures the plane route's; a route joining an XY piece written without Zs and said,
+    one of old data's mixed pieces left as it comes."""
+    v = {**create, "input": {"scope": "layer", "layerId": "yolz"}}
+    return [case("create-z", "Rota oluştur, kotlu parçalar: köşeler Z'lerini korur, farklı Z'de buluşan uçlar düşey kenarla "
+                 "kalır, ölçü düzlemdeki uzunluktan; Z'siz parçayla birleşen rota Z'siz yazılır, eksik kotlu parçanın "
+                 "rotası olduğu gibi kalır", "linearRef.createRoutes", v, create_run(v, Z_ENTITIES), document="lrs-z.kcad")]
 
 
 def more_cases(create, calibrate, points, overlay, drift, olay):
@@ -826,7 +913,8 @@ def text_of(v):
 def outputs():
     doc = {"format": "kentos.processing-cases", "version": 1, "tolerance": TOL, "toleranceFields": ["bulges", "ms", "ma", "mb", "parts", "geometry"],
            "documents": {}, "files": {name: name for name in FILES}, "cases": cases()}
-    return [(PROC / "lrs.json", text_of(doc).encode("utf-8")), (PROC / "lrs.kcad", text_of(DOCUMENT).encode("utf-8"))] + [
+    return [(PROC / "lrs.json", text_of(doc).encode("utf-8")), (PROC / "lrs.kcad", text_of(DOCUMENT).encode("utf-8")),
+            (PROC / "lrs-z.kcad", text_of(Z_DOCUMENT).encode("utf-8"))] + [
         (PROC / name, data.encode("utf-8")) for name, data in FILES.items()
     ]
 

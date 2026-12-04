@@ -1843,6 +1843,609 @@
     ],
     "faults": []
    }
+  },
+  {
+   "title": "Z: köşeler parçaların Z'sini korur, aynı Z'de buluşan uçlar tek köşe; ölçü düzlemdeki uzunluktan",
+   "pieces": [
+    {
+     "id": "A",
+     "pts": [
+      {
+       "x": 30,
+       "y": 40,
+       "z": 140
+      },
+      {
+       "x": 30,
+       "y": 90,
+       "z": 150
+      }
+     ]
+    },
+    {
+     "id": "A",
+     "pts": [
+      {
+       "x": 0,
+       "y": 0,
+       "z": 100
+      },
+      {
+       "x": 30,
+       "y": 40,
+       "z": 140
+      }
+     ]
+    }
+   ],
+   "rules": {
+    "method": "length",
+    "priority": "lowerLeft"
+   },
+   "expect": {
+    "routes": [
+     {
+      "id": "A",
+      "parts": [
+       {
+        "pts": [
+         {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 100.0
+         },
+         {
+          "x": 30.0,
+          "y": 40.0,
+          "z": 140.0
+         },
+         {
+          "x": 30.0,
+          "y": 90.0,
+          "z": 150.0
+         }
+        ],
+        "ms": [
+         0.0,
+         50.0,
+         100.0
+        ]
+       }
+      ]
+     }
+    ],
+    "faults": []
+   }
+  },
+  {
+   "title": "Z: farklı Z'de buluşan uçların ikisi de kalır, aralarında düşey kenar; ters çizilen parçanın Z'leri de çevrilir",
+   "pieces": [
+    {
+     "id": "A",
+     "pts": [
+      {
+       "x": 0,
+       "y": 0,
+       "z": 10
+      },
+      {
+       "x": 100,
+       "y": 0,
+       "z": 20
+      }
+     ]
+    },
+    {
+     "id": "A",
+     "pts": [
+      {
+       "x": 100,
+       "y": 50,
+       "z": 30
+      },
+      {
+       "x": 100,
+       "y": 0,
+       "z": 25
+      }
+     ]
+    }
+   ],
+   "rules": {
+    "method": "length",
+    "priority": "lowerLeft"
+   },
+   "expect": {
+    "routes": [
+     {
+      "id": "A",
+      "parts": [
+       {
+        "pts": [
+         {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 10.0
+         },
+         {
+          "x": 100.0,
+          "y": 0.0,
+          "z": 20.0
+         },
+         {
+          "x": 100.0,
+          "y": 0.0,
+          "z": 25.0
+         },
+         {
+          "x": 100.0,
+          "y": 50.0,
+          "z": 30.0
+         }
+        ],
+        "ms": [
+         0.0,
+         100.0,
+         100.0,
+         150.0
+        ]
+       }
+      ]
+     }
+    ],
+    "faults": []
+   }
+  },
+  {
+   "title": "Z: Z'siz parçanın köşeleri Z'li rotada eksik kotlu; buluşan uç Z'yi Z'li parçadan alır",
+   "pieces": [
+    {
+     "id": "A",
+     "pts": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 10,
+       "y": 0
+      }
+     ]
+    },
+    {
+     "id": "A",
+     "pts": [
+      {
+       "x": 10,
+       "y": 0,
+       "z": 5
+      },
+      {
+       "x": 20,
+       "y": 0,
+       "z": 6
+      }
+     ]
+    }
+   ],
+   "rules": {
+    "method": "length",
+    "priority": "lowerLeft"
+   },
+   "expect": {
+    "routes": [
+     {
+      "id": "A",
+      "parts": [
+       {
+        "pts": [
+         {
+          "x": 0.0,
+          "y": 0.0,
+          "z": null
+         },
+         {
+          "x": 10.0,
+          "y": 0.0,
+          "z": 5.0
+         },
+         {
+          "x": 20.0,
+          "y": 0.0,
+          "z": 6.0
+         }
+        ],
+        "ms": [
+         0.0,
+         10.0,
+         20.0
+        ]
+       }
+      ]
+     }
+    ],
+    "faults": []
+   }
+  },
+  {
+   "title": "Z: eksik kotlu uçta buluşan iki parça tek köşe, Z'si öbür parçadan",
+   "pieces": [
+    {
+     "id": "A",
+     "pts": [
+      {
+       "x": 0,
+       "y": 0,
+       "z": 1
+      },
+      {
+       "x": 10,
+       "y": 0,
+       "z": null
+      }
+     ]
+    },
+    {
+     "id": "A",
+     "pts": [
+      {
+       "x": 10,
+       "y": 0,
+       "z": 7
+      },
+      {
+       "x": 20,
+       "y": 0,
+       "z": 8
+      }
+     ]
+    }
+   ],
+   "rules": {
+    "method": "length",
+    "priority": "lowerLeft"
+   },
+   "expect": {
+    "routes": [
+     {
+      "id": "A",
+      "parts": [
+       {
+        "pts": [
+         {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 1.0
+         },
+         {
+          "x": 10.0,
+          "y": 0.0,
+          "z": 7.0
+         },
+         {
+          "x": 20.0,
+          "y": 0.0,
+          "z": 8.0
+         }
+        ],
+        "ms": [
+         0.0,
+         10.0,
+         20.0
+        ]
+       }
+      ]
+     }
+    ],
+    "faults": []
+   }
+  },
+  {
+   "title": "Z: yaylı parça Z'leriyle, ölçü yay boyunca düzlemde",
+   "pieces": [
+    {
+     "id": "A",
+     "pts": [
+      {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      {
+       "x": 100,
+       "y": 0,
+       "z": 10
+      }
+     ],
+     "bulges": [
+      1
+     ]
+    }
+   ],
+   "rules": {
+    "method": "length",
+    "priority": "lowerLeft"
+   },
+   "expect": {
+    "routes": [
+     {
+      "id": "A",
+      "parts": [
+       {
+        "pts": [
+         {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+         },
+         {
+          "x": 100.0,
+          "y": 0.0,
+          "z": 10.0
+         }
+        ],
+        "bulges": [
+         1.0
+        ],
+        "ms": [
+         0.0,
+         157.07963267948966
+        ]
+       }
+      ]
+     }
+    ],
+    "faults": []
+   }
+  },
+  {
+   "title": "Z: boşluk sayılır, düzlemdeki uzaklığıyla",
+   "pieces": [
+    {
+     "id": "A",
+     "pts": [
+      {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      {
+       "x": 10,
+       "y": 0,
+       "z": 0
+      }
+     ]
+    },
+    {
+     "id": "A",
+     "pts": [
+      {
+       "x": 20,
+       "y": 0,
+       "z": 100
+      },
+      {
+       "x": 30,
+       "y": 0,
+       "z": 100
+      }
+     ]
+    }
+   ],
+   "rules": {
+    "method": "length",
+    "priority": "lowerLeft",
+    "ignoreGaps": false
+   },
+   "expect": {
+    "routes": [
+     {
+      "id": "A",
+      "parts": [
+       {
+        "pts": [
+         {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+         },
+         {
+          "x": 10.0,
+          "y": 0.0,
+          "z": 0.0
+         }
+        ],
+        "ms": [
+         0.0,
+         10.0
+        ]
+       },
+       {
+        "pts": [
+         {
+          "x": 20.0,
+          "y": 0.0,
+          "z": 100.0
+         },
+         {
+          "x": 30.0,
+          "y": 0.0,
+          "z": 100.0
+         }
+        ],
+        "ms": [
+         20.0,
+         30.0
+        ]
+       }
+      ]
+     }
+    ],
+    "faults": []
+   }
+  },
+  {
+   "title": "İki alan, Z: farklı Z'de buluşan uçların ikincisi birleşimin ölçüsünü alır",
+   "pieces": [
+    {
+     "id": "A",
+     "pts": [
+      {
+       "x": 100,
+       "y": 0,
+       "z": 25
+      },
+      {
+       "x": 200,
+       "y": 0,
+       "z": 30
+      }
+     ],
+     "from": 105,
+     "to": 205
+    },
+    {
+     "id": "A",
+     "pts": [
+      {
+       "x": 0,
+       "y": 0,
+       "z": 10
+      },
+      {
+       "x": 100,
+       "y": 0,
+       "z": 20
+      }
+     ],
+     "from": 0,
+     "to": 100
+    }
+   ],
+   "rules": {
+    "method": "twoFields"
+   },
+   "expect": {
+    "routes": [
+     {
+      "id": "A",
+      "parts": [
+       {
+        "pts": [
+         {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 10.0
+         },
+         {
+          "x": 100.0,
+          "y": 0.0,
+          "z": 20.0
+         },
+         {
+          "x": 100.0,
+          "y": 0.0,
+          "z": 25.0
+         },
+         {
+          "x": 200.0,
+          "y": 0.0,
+          "z": 30.0
+         }
+        ],
+        "ms": [
+         0.0,
+         100.0,
+         100.0,
+         205.0
+        ]
+       }
+      ]
+     }
+    ],
+    "faults": []
+   }
+  },
+  {
+   "title": "Harita koordinatları, Z: eğimli parça ve düşey kenar, km",
+   "pieces": [
+    {
+     "id": "Y",
+     "pts": [
+      {
+       "x": 487120.25,
+       "y": 4420310.5,
+       "z": 1203.5
+      },
+      {
+       "x": 487220.25,
+       "y": 4420310.5,
+       "z": 1210.25
+      }
+     ]
+    },
+    {
+     "id": "Y",
+     "pts": [
+      {
+       "x": 487220.25,
+       "y": 4420310.5,
+       "z": 1211.75
+      },
+      {
+       "x": 487220.25,
+       "y": 4420410.5,
+       "z": 1220
+      }
+     ]
+    }
+   ],
+   "rules": {
+    "method": "length",
+    "priority": "lowerLeft",
+    "factor": 0.001,
+    "start": 5
+   },
+   "expect": {
+    "routes": [
+     {
+      "id": "Y",
+      "parts": [
+       {
+        "pts": [
+         {
+          "x": 487120.25,
+          "y": 4420310.5,
+          "z": 1203.5
+         },
+         {
+          "x": 487220.25,
+          "y": 4420310.5,
+          "z": 1210.25
+         },
+         {
+          "x": 487220.25,
+          "y": 4420310.5,
+          "z": 1211.75
+         },
+         {
+          "x": 487220.25,
+          "y": 4420410.5,
+          "z": 1220.0
+         }
+        ],
+        "ms": [
+         5.0,
+         5.1,
+         5.1,
+         5.2
+        ]
+       }
+      ]
+     }
+    ],
+    "faults": []
+   }
   }
  ],
  "calibrate": [
