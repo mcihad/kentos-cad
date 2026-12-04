@@ -12,26 +12,9 @@ pub fn catmull_rom(pts: &[Vec2], closed: bool, per_span: f64) -> Vec<Vec2> {
     if n < 3 {
         return pts.to_vec();
     }
-    let ni = n as i64;
-    let at = |i: i64| -> Vec2 {
-        if closed {
-            return pts[(((i % ni) + ni) % ni) as usize];
-        }
-        if i < 0 {
-            return reflect(pts[1], pts[0]);
-        }
-        if i >= ni {
-            return reflect(pts[n - 2], pts[n - 1]);
-        }
-        pts[i as usize]
-    };
     let mut out = Vec::new();
-    let spans = if closed { ni } else { ni - 1 };
-    for i in 0..spans {
-        let p0 = at(i - 1);
-        let p1 = at(i);
-        let p2 = at(i + 1);
-        let p3 = at(i + 2);
+    for i in 0..span_count(n, closed) {
+        let [p0, p1, p2, p3] = window(pts, closed, i, reflect);
         let t0 = 0.0;
         let t1 = t0 + knot(p0, p1);
         let t2 = t1 + knot(p1, p2);
@@ -80,19 +63,6 @@ pub fn catmull_rom_in_box(
     if n < 3 || !(tol > 0.0) || !(per_span >= 1.0) {
         return catmull_rom(pts, closed, per_span);
     }
-    let ni = n as i64;
-    let at = |i: i64| -> Vec2 {
-        if closed {
-            return pts[(((i % ni) + ni) % ni) as usize];
-        }
-        if i < 0 {
-            return reflect(pts[1], pts[0]);
-        }
-        if i >= ni {
-            return reflect(pts[n - 2], pts[n - 1]);
-        }
-        pts[i as usize]
-    };
     let near = |a: Vec2, c: Vec2, m: Vec2, far: f64| {
         let lo = Vec2::new(
             minimum(minimum(a.x, c.x), m.x) - far,
@@ -124,9 +94,8 @@ pub fn catmull_rom_in_box(
         }
     }
     let mut out = Vec::new();
-    let spans = if closed { ni } else { ni - 1 };
-    for i in 0..spans {
-        let p = [at(i - 1), at(i), at(i + 1), at(i + 2)];
+    for i in 0..span_count(n, closed) {
+        let p = window(pts, closed, i, reflect);
         let t1 = knot(p[0], p[1]);
         let t2 = t1 + knot(p[1], p[2]);
         let t3 = t2 + knot(p[2], p[3]);
@@ -200,55 +169,76 @@ pub fn catmull_rom_beziers(pts: &[Vec2], closed: bool) -> Vec<BezierSpan> {
     if n < 2 {
         return Vec::new();
     }
-    let third = |a: Vec2, b: Vec2, k: f64| {
-        Vec2::new(a.x + (b.x - a.x) * k / 3.0, a.y + (b.y - a.y) * k / 3.0)
-    };
     if n == 2 {
         let (a, b) = (pts[0], pts[1]);
+        let [x, y] = [[a.x, b.x], [a.y, b.y]].map(straight);
         return vec![BezierSpan {
-            ctrl: [a, third(a, b, 1.0), third(a, b, 2.0), b],
+            ctrl: [0, 1, 2, 3].map(|k| Vec2::new(x[k], y[k])),
             dt: knot(a, b),
         }];
     }
-    let ni = n as i64;
-    let at = |i: i64| -> Vec2 {
-        if closed {
-            return pts[(((i % ni) + ni) % ni) as usize];
-        }
-        if i < 0 {
-            return reflect(pts[1], pts[0]);
-        }
-        if i >= ni {
-            return reflect(pts[n - 2], pts[n - 1]);
-        }
-        pts[i as usize]
-    };
-    let diff = |a: Vec2, b: Vec2| Vec2::new(b.x - a.x, b.y - a.y);
-    // The derivative at the middle point q of p → q → r, whose knot intervals are d0 and d1.
-    let tangent = |u0: Vec2, u1: Vec2, d0: f64, d1: f64| {
-        let (k0, k1) = (d1 / (d0 * (d0 + d1)), d0 / (d1 * (d0 + d1)));
-        Vec2::new(u0.x * k0 + u1.x * k1, u0.y * k0 + u1.y * k1)
-    };
-    let spans = if closed { ni } else { ni - 1 };
-    let mut out = Vec::with_capacity(spans as usize);
+    let spans = span_count(n, closed);
+    let mut out = Vec::with_capacity(spans);
     for i in 0..spans {
-        let (p0, p1, p2, p3) = (at(i - 1), at(i), at(i + 1), at(i + 2));
-        let (d01, d12, d23) = (knot(p0, p1), knot(p1, p2), knot(p2, p3));
-        let (u01, u12, u23) = (diff(p0, p1), diff(p1, p2), diff(p2, p3));
-        let m1 = tangent(u01, u12, d01, d12);
-        let m2 = tangent(u12, u23, d12, d23);
-        let h = d12 / 3.0;
+        let p = window(pts, closed, i, reflect);
+        let d = span_knots(p);
+        let [x, y] = [p.map(|q| q.x), p.map(|q| q.y)].map(|v| inner(v, d));
         out.push(BezierSpan {
-            ctrl: [
-                p1,
-                Vec2::new(p1.x + m1.x * h, p1.y + m1.y * h),
-                Vec2::new(p2.x - m2.x * h, p2.y - m2.y * h),
-                p2,
-            ],
-            dt: d12,
+            ctrl: [p[1], Vec2::new(x[0], y[0]), Vec2::new(x[1], y[1]), p[2]],
+            dt: d[1],
         });
     }
     out
+}
+
+/// How many spans a curve of `n` points has: a closed one's last runs back to its first point.
+fn span_count(n: usize, closed: bool) -> usize {
+    if closed { n } else { n - 1 }
+}
+
+/// The four values span `i` is built from: a closed curve's taken round, an open one's phantom ends mirrored through
+/// its first and last points by `mirror`.
+fn window<T: Copy>(v: &[T], closed: bool, i: usize, mirror: impl Fn(T, T) -> T) -> [T; 4] {
+    let (n, i) = (v.len() as i64, i as i64);
+    let at = |j: i64| -> T {
+        if closed {
+            return v[j.rem_euclid(n) as usize];
+        }
+        if j < 0 {
+            return mirror(v[1], v[0]);
+        }
+        if j >= n {
+            return mirror(v[(n - 2) as usize], v[(n - 1) as usize]);
+        }
+        v[j as usize]
+    };
+    [at(i - 1), at(i), at(i + 1), at(i + 2)]
+}
+
+/// The knot intervals of a span's four points: the centripetal spacing of their places in plan.
+fn span_knots(p: [Vec2; 4]) -> [f64; 3] {
+    [knot(p[0], p[1]), knot(p[1], p[2]), knot(p[2], p[3])]
+}
+
+/// One coordinate's inner control values of the span from `v[1]` to `v[2]`, its knot intervals `d`: a third of the
+/// span's interval along the derivative at either end, the derivative at the middle point q of p → q → r (intervals d0
+/// and d1) being (q − p)·d1/(d0(d0 + d1)) + (r − q)·d0/(d1(d0 + d1)).
+fn inner(v: [f64; 4], [d01, d12, d23]: [f64; 3]) -> [f64; 2] {
+    let tangent = |u0: f64, u1: f64, d0: f64, d1: f64| {
+        let (k0, k1) = (d1 / (d0 * (d0 + d1)), d0 / (d1 * (d0 + d1)));
+        u0 * k0 + u1 * k1
+    };
+    let (u01, u12, u23) = (v[1] - v[0], v[2] - v[1], v[3] - v[2]);
+    let h = d12 / 3.0;
+    [
+        v[1] + tangent(u01, u12, d01, d12) * h,
+        v[2] - tangent(u12, u23, d12, d23) * h,
+    ]
+}
+
+/// One coordinate of a straight span's Bézier from `a` to `b`: a third and two thirds of the way.
+fn straight([a, b]: [f64; 2]) -> [f64; 4] {
+    [a, a + (b - a) * 1.0 / 3.0, a + (b - a) * 2.0 / 3.0, b]
 }
 
 /// The curve's length (docs/adr/0149 §3): each span's cubic Bézier, the
@@ -354,20 +344,7 @@ mod tests {
 
     /// The curve as `catmull_rom` evaluates it, at parameter s ∈ [0, 1] of span i.
     fn drawn(pts: &[Vec2], closed: bool, i: usize, s: f64) -> Vec2 {
-        let n = pts.len() as i64;
-        let at = |k: i64| -> Vec2 {
-            if closed {
-                pts[(((k % n) + n) % n) as usize]
-            } else if k < 0 {
-                reflect(pts[1], pts[0])
-            } else if k >= n {
-                reflect(pts[pts.len() - 2], pts[pts.len() - 1])
-            } else {
-                pts[k as usize]
-            }
-        };
-        let i = i as i64;
-        let (p0, p1, p2, p3) = (at(i - 1), at(i), at(i + 1), at(i + 2));
+        let [p0, p1, p2, p3] = window(pts, closed, i, reflect);
         let t1 = knot(p0, p1);
         let t2 = t1 + knot(p1, p2);
         let t3 = t2 + knot(p2, p3);
