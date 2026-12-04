@@ -2,8 +2,8 @@
 //! kinds, and the helpers every tool and view uses (vertices, outlines,
 //! bounds, anchors, lengths, areas). An entity keeps the fields the core
 //! does not interpret (id, layer, colour, attributes, label, symbol) as they
-//! came, so operations that return `{ ...e, … }` in TypeScript give them
-//! back unchanged (docs/adr/0008).
+//! came, so an operation that gives back a changed geometry gives them back
+//! unchanged (docs/adr/0008).
 
 use std::borrow::Cow;
 
@@ -400,7 +400,7 @@ impl Part {
     }
 }
 
-/// The geometry of an entity, tagged by `kind` as in TypeScript.
+/// The geometry of an entity, tagged by `kind` in its JSON.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Shape {
     Point {
@@ -813,53 +813,140 @@ impl Shape {
         }
     }
 
+    /// Its plane's Z to write: the kinds of [`Shape::plane_z`]; none for the other kinds.
+    pub fn plane_z_mut(&mut self) -> Option<&mut Option<f64>> {
+        match self {
+            Shape::Circle { z, .. }
+            | Shape::Arc { z, .. }
+            | Shape::Ellipse { z, .. }
+            | Shape::Text { z, .. }
+            | Shape::Hatch { z, .. }
+            | Shape::Insert { z, .. }
+            | Shape::Leader { z, .. }
+            | Shape::Table { z, .. }
+            | Shape::Image { z, .. } => Some(z),
+            _ => None,
+        }
+    }
+
+    /// Whether the shape holds a Z anywhere: its plane's, a point's (a multi-point's other points' too), a line end's,
+    /// a path's vertex's (its holes' and its parts' too), a curve's point's or a dimension's point's.
+    pub fn has_z(&self) -> bool {
+        let ring = |h: &Ring| h.pts.has_z();
+        match self {
+            Shape::Point { z, parts, .. } => {
+                z.is_some() || parts.iter().flatten().any(|q| q.z.is_some())
+            }
+            Shape::Line { za, zb, .. } | Shape::Dimension { za, zb, .. } => {
+                za.is_some() || zb.is_some()
+            }
+            Shape::Polyline {
+                pts, holes, parts, ..
+            }
+            | Shape::Polygon {
+                pts, holes, parts, ..
+            } => {
+                pts.has_z()
+                    || holes.iter().flatten().any(ring)
+                    || parts
+                        .iter()
+                        .flatten()
+                        .any(|q| q.pts.has_z() || q.holes.iter().flatten().any(ring))
+            }
+            Shape::Spline { pts, .. } => pts.has_z(),
+            Shape::Nurbs { ctrl, fit, .. } => {
+                ctrl.has_z() || fit.as_ref().is_some_and(Coords::has_z)
+            }
+            _ => self.plane_z().is_some(),
+        }
+    }
+
+    /// Every Z the shape holds ([`Shape::has_z`]'s) raised by `by`: a block's piece lifted by its insert's plane, whose
+    /// Zs are its definition's from the base point (docs/adr/9407 decision 19). A missing Z stays missing; a shape
+    /// without any stays without.
+    pub fn raise_z(&mut self, by: f64) {
+        let up = |z: &mut Option<f64>| {
+            if let Some(z) = z {
+                *z += by;
+            }
+        };
+        let ring = |h: &mut Ring| h.pts.raise(by);
+        match self {
+            Shape::Point { z, parts, .. } => {
+                up(z);
+                parts.iter_mut().flatten().for_each(|q| up(&mut q.z));
+            }
+            Shape::Line { za, zb, .. } | Shape::Dimension { za, zb, .. } => {
+                up(za);
+                up(zb);
+            }
+            Shape::Polyline {
+                pts, holes, parts, ..
+            }
+            | Shape::Polygon {
+                pts, holes, parts, ..
+            } => {
+                pts.raise(by);
+                holes.iter_mut().flatten().for_each(ring);
+                for q in parts.iter_mut().flatten() {
+                    q.pts.raise(by);
+                    q.holes.iter_mut().flatten().for_each(ring);
+                }
+            }
+            Shape::Spline { pts, .. } => pts.raise(by),
+            Shape::Nurbs { ctrl, fit, .. } => {
+                ctrl.raise(by);
+                if let Some(fit) = fit {
+                    fit.raise(by);
+                }
+            }
+            other => {
+                if let Some(z) = other.plane_z_mut() {
+                    up(z);
+                }
+            }
+        }
+    }
+
     /// The shape put in the level plane at `z`, as a piece of an object in that plane is (a circle's arc, an
-    /// ellipse's parallel, an exploded text's line): a kind that lies in a plane takes it as its own; a line, a
-    /// point, a spline and a path without Zs take it at every vertex. Any other shape, and one that has Zs, stays
-    /// as it is.
+    /// ellipse's parallel, an exploded text's line, a block's piece): a kind that lies in a plane takes it as its own;
+    /// a line, a point (a multi-point's every point), a spline, a NURBS curve (its fit points too) and a path (its
+    /// holes and parts too) without Zs take it at every vertex. Any other shape (a dimension, a construction line, an
+    /// architectural element), and one that has Zs, stays as it is.
     pub fn put_in_plane(&mut self, z: Option<f64>) {
         let Some(z) = z.filter(|z| z.is_finite()) else {
             return;
         };
+        if let Some(own) = self.plane_z_mut() {
+            *own = Some(z);
+            return;
+        }
+        if self.has_z() {
+            return;
+        }
+        let level = |c: &mut Coords| *c = Coords::level_or_plane(c.xy().to_vec(), Some(z));
         match self {
-            Shape::Line {
-                za: za @ None,
-                zb: zb @ None,
-                ..
-            } => (*za, *zb) = (Some(z), Some(z)),
-            Shape::Point {
-                z: own @ None,
-                parts: None,
-                ..
-            } => *own = Some(z),
-            Shape::Spline { pts, .. } if !pts.has_z() => {
-                *pts = Coords::level_or_plane(pts.xy().to_vec(), Some(z));
+            Shape::Line { za, zb, .. } => (*za, *zb) = (Some(z), Some(z)),
+            Shape::Point { z: own, parts, .. } => {
+                *own = Some(z);
+                parts.iter_mut().flatten().for_each(|q| q.z = Some(z));
             }
-            Shape::Circle { z: own, .. }
-            | Shape::Arc { z: own, .. }
-            | Shape::Ellipse { z: own, .. }
-            | Shape::Text { z: own, .. }
-            | Shape::Hatch { z: own, .. }
-            | Shape::Insert { z: own, .. }
-            | Shape::Leader { z: own, .. }
-            | Shape::Table { z: own, .. }
-            | Shape::Image { z: own, .. } => *own = Some(z),
+            Shape::Spline { pts, .. } => level(pts),
+            Shape::Nurbs { ctrl, fit, .. } => {
+                level(ctrl);
+                fit.iter_mut().for_each(level);
+            }
             Shape::Polyline {
-                pts,
-                holes,
-                parts: None,
-                ..
+                pts, holes, parts, ..
             }
             | Shape::Polygon {
-                pts,
-                holes,
-                parts: None,
-                ..
-            } if !pts.has_z() => {
-                let level = |c: &Coords| Coords::level_or_plane(c.xy().to_vec(), Some(z));
-                *pts = level(pts);
-                for h in holes.iter_mut().flatten().filter(|h| !h.pts.has_z()) {
-                    h.pts = level(&h.pts);
+                pts, holes, parts, ..
+            } => {
+                level(pts);
+                holes.iter_mut().flatten().for_each(|h| level(&mut h.pts));
+                for q in parts.iter_mut().flatten() {
+                    level(&mut q.pts);
+                    q.holes.iter_mut().flatten().for_each(|h| level(&mut h.pts));
                 }
             }
             _ => {}
@@ -1218,7 +1305,7 @@ pub fn label_part(e: &Shape) -> Cow<'_, Shape> {
     }
 }
 
-/// Where a label sits; None for a path without vertices (the TypeScript's undefined).
+/// Where a label sits; None for a path without vertices.
 pub fn entity_anchor(e: &Shape) -> Option<Vec2> {
     Some(match e {
         // A multi-part area's or polyline's label goes on its `label_part`.

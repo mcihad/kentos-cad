@@ -680,7 +680,7 @@ uygulamada (3 Aralık 2026) verildi.
       (`ops::compare`) düzlemdeki deseni arar. Noktanın ve çizginin Z'sine de bugün bakmazlar.
     - **Bunlar Z'siz yazar.** Mimari'nin sembol geometrisi (duvar, kapı, pencere, merdiven, çatı, kiriş, mahal, etiket,
       görünüş işareti) Z'sini türetir (§2). Çekirdeğin paketi (`store::pack`) düzlem işlerinindir. Ölçünün ve
-      köşe yuvarlamanın yeni yayının parçaları GM-27'nin ikinci kısmına kalır.
+      köşe yuvarlamanın yeni yayının parçaları GM-27'nin ikinci kısmına kalır (yayınki karar 19'la geldi).
     - **İlk dilimde sözleşme değişmedi.** Köprüler (sahne sorgusu, biçimlerin bloğu, sunucunun CAD izdüşümü)
       sözleşmeden çekirdeğe `z: None` yazıyor, çekirdekten sözleşmeye düzlem Z'sini bırakıyordu: sözleşmede alan yoktu,
       hiçbir nesne Z'siyle gelmezdi. İkinci dilim üçünü birlikte getirdi (aşağıda “Sözleşme, `.kcad` ve köprüler”).
@@ -711,7 +711,8 @@ uygulamada (3 Aralık 2026) verildi.
           nesnenin düzlem Z'sini ve eğrinin Z'lerini korur (`arch/elevation.rs`, `keep`). Spline'ınkiler nokta sayısı
           aynıyken kalır. NURBS'ün denetim ve uydurma noktalarınınkiler ayrı ayrı, sayıları aynıyken kalır.
         - Koruyamayan düzenleme `elevation_lost` uyarısı verir; hiçbir iş Z'yi söylemeden bırakmaz. Z'li blok
-          yerleştirmenin Patlat'ı GM-27b'ye kadar bu uyarıyı verir.
+          yerleştirmenin Patlat'ı GM-27b'ye kadar bu uyarıyı veriyordu; karar 19 parçaları yerleştirmenin düzlemine
+          koyar.
       - **Karışım ve eksik kot.** `Entity::mixes_z` spline'ın noktalarını, NURBS'ün denetim noktalarını ve Z'si verilmiş
         uydurma noktalarını sayar. Çizim denetiminin `missing_z` bulgusu bu yüzden eksik kotlu spline'ı ve NURBS'ü de
         listeler. Kot ver'in bu türlerde çalışması GM-27b'dedir.
@@ -762,6 +763,46 @@ uygulamada (3 Aralık 2026) verildi.
         |---|---|---|
         | CBS, Harita, Yol (CAD), Mimari | var | sözleşme ve `.kcad` her modülündür. Mimari'nin yapı öğeleri Z'yi türetir; düzlem Z'si çizim nesnelerinindir |
         | MCP, Python, eklenti, yapay zekâ ajanı | var | sözleşmenin teliyle okur ve yazar; aynı komutlar aynı kuralı uygular. Python'un tipli katmanı eski `zs`'i ve `fitZs`'i okur (`_runtime._old_zs`) |
+19. **İşlemin koyduğu nesne kaynağın o yerdeki Z'sindedir** (GM-27b'nin birinci kısmı, 4 Aralık 2026; §3, karar 18).
+    - **Böl ve Ölç** (`cad.entities.divide`). Konan nokta ve blok yerleştirmesi nesnenin o yerdeki Z'sini alır
+      (çekirdeğin `DivisionPlace::z`'si, `path::z_at_s`).
+      - Çizgide ve yolda Z her kenarda, kenarın iki ucunun Z'si arasında uzunlukla doğrusaldır (§3). Köşeye düşen yer
+        köşenin kendi Z'sini alır. Kapalı yolun kapanan kenarı son köşeden ilk köşeyedir.
+      - Yay, daire ve elips düzlemindedir; her yer düzlemin Z'sini alır. Çekirdeğin `path::rise_of`'u bu üç türe düz
+        kot (`Rise::Level`) verir. Kesim çizgisi olarak kenarlarının Z'si de budur (`areas::line_source`).
+      - Z'siz nesnenin yerleri Z'sizdir. Ucunun biri Z'siz kenardaki yer de Z'siz kalır; Z uydurulmaz (§6). Nesnenin
+        Z'si varken Z'siz kalan yer olursa Böl `missing_z` uyarısıyla kaç yer olduğunu söyler (yolu `uid`). Bu kod
+        bundan sonra hem ret hem uyarıdır (`FailedOrWarning`).
+      - Spline ve NURBS boyunca Z GM-27b'nin ikinci kısmıdır. O güne kadar Z'li eğrinin yerleri Z'siz konur ve Böl
+        bunu `elevation_lost` ile söyler.
+      - Ortak durumlar: `cad.entities.divide.z.json`'ın 23 durumu (`scripts/fixtures/divide_z_cases.py`, kesirlerle;
+        TM koordinatında, Z 1043,25 dolayında): parça ve aralık, sondan ölçme, uçlar, blok, yaylı kenar, kapalı yol,
+        köşesi Z'siz yol. Yay, daire, elips ve yaylı kenar durumları 10⁻⁸ m içinde karşılaştırılır: 4,4·10⁶ m'de çift
+        duyarlıklı sayının basamağı 10⁻⁹ m'dir, yer de bir kosinüsten ve birkaç işlemden geçer. Eğri durumları yalnız
+        Z'yi ve uyarıyı adlandırır; eğrinin üstündeki yerler `cad.entities.divide.places.json`'ındır.
+    - **Alanlar.** Daire ve tam elips alan olarak düzleminin Z'sindedir (`areas::area_of_entity`). Alan işlemleri,
+      Alan oluştur ve Tara'nın bölgesi bu Z'yi taşır. Z'li daire Z'siz alanla birleşirse komut sorar (karar 12).
+    - **Köşe yuvarlama.** Yeni yay, iki kenarın yayın uçlarındaki Z'si aynıysa o düzlemdedir (`fillet_curves::level`).
+      Bu iki çizgide, Tüm köşeleri yuvarla'da, çizgiyle yay ya da daire arasında ve iki yay arasında aynıdır; Kırp'sız
+      eklenen yay da böyledir.
+      - “Aynı” bir nanometre içindedir (`tol::SAME_PLACE`). İki kenar boyunca ayrı hesaplanan iki Z, yuvarlamaları
+        kadar ayrılabilir; yay ilk kenarın Z'sini alır.
+      - Z'ler farklıysa yay tek düzlemde olamaz. Yay Z'siz yazılır, kaynağın Z'si olduğu için `elevation_lost` bunu
+        söyler (karar 11).
+      - Pah'ın çizgisi uçlarının Z'sini zaten alıyordu.
+    - **Blok Patlat.** Yerleştirmenin Z'si parçalara geçer (`Blocks::explode`).
+      - Z'siz parça yerleştirmenin düzlemine konur (`Shape::put_in_plane`). Bu artık NURBS'ü, çok parçalı yolu ve
+        çoklu noktayı da kapsar.
+      - Z'li parçanın her Z'sine yerleştirmenin Z'si eklenir (`Shape::raise_z`): tanımın Z'si taban noktasına göredir.
+        Ölçek Z'yi ölçeklemez (karar 3). Eksik Z eksik kalır.
+      - İç yerleştirme de böyledir: kendi Z'si varsa ona eklenir, yoksa yerleştirmeninkini alır. Özniteliklerin
+        yazıları da yerleştirmenin düzlemindedir.
+      - Yerleştirmenin Z'si yoksa parçalar kendi Z'lerini korur. Düzlem alamayan tür (Z'siz ölçü, yardımcı çizgi,
+        ışın) Z'siz kalır ve `elevation_lost` onu sayar.
+      - Karar 12'deki “Z'li yerleştirmeyle Z'siz tanım nesnesinin karışımı” böyle kapanır: Z'siz tanım nesnesi
+        yerleştirmenin düzlemindedir, sorulmaz.
+    - **Tara.** Bölgenin sınırının bütün köşeleri (dış halka ve delikler) aynı Z'deyse tarama o düzlemdedir, değilse
+      Z'sizdir. Tarama dolgudur, eğik düzlemi yoktur; uyarı verilmez.
 
 ## Doğrulama
 

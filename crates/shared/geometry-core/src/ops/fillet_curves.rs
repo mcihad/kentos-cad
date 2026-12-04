@@ -188,6 +188,22 @@ pub struct CurvedFillet {
     pub arc: Option<Shape>,
 }
 
+/// A curve's Z at contact `q` (from `origin`): a line's along it (docs/adr/9407 §3), an arc's and a circle's their
+/// plane's; none in plan.
+fn z_at(s: &Shape, q: Vec2, origin: Vec2) -> Option<f64> {
+    match *s {
+        Shape::Line { a, b, za, zb } => z_on_segment(sub(a, origin), sub(b, origin), za, zb, q),
+        _ => s.plane_z(),
+    }
+}
+
+/// The one Z of a fillet's two ends: the first's when they are one within a nanometre (`tol::SAME_PLACE`: two Zs
+/// computed along two sides differ by their rounding at most), else none: an arc lies in one level plane.
+pub fn level(a: Option<f64>, b: Option<f64>) -> Option<f64> {
+    let (a, b) = (a?, b?);
+    ((a - b).abs() <= kentos_num::tol::SAME_PLACE.metres()).then_some(a)
+}
+
 /// G1 is directional: two collinear tangents pointing into the same side
 /// make a cusp, not a smooth join. The retained curve and connector must
 /// leave the contact in opposite directions. A full circle has both sides.
@@ -282,13 +298,14 @@ pub fn fillet(
                             {
                                 continue;
                             }
-                            // The fillet's own plane is plan/geometri.md GM-27b's.
+                            // In one plane only where both curves' Zs at its ends are one (docs/adr/9407 decision
+                            // 19); else in plan, and the command says the Z was lost.
                             Some(Shape::Arc {
                                 c: add(center, origin),
                                 r: radius,
                                 a0,
                                 a1,
-                                z: None,
+                                z: level(z_at(first, *q1, origin), z_at(second, *q2, origin)),
                             })
                         };
                         if next1 == *first && next2 == *second && arc.is_none() {
@@ -471,6 +488,52 @@ mod tests {
             assert_eq!(made.second, exact.second);
             assert_eq!(made.arc, exact.arc);
             assert!(matches!(made.second,Shape::Arc{a0,..} if a0==PI));
+        }
+    }
+
+    #[test]
+    fn the_arc_lies_in_the_curves_plane_only_where_their_zs_meet_at_its_ends() {
+        const Z: f64 = 1043.25;
+        let line = |za: Option<f64>, zb: Option<f64>| Shape::Line {
+            a: p(-5., 0.),
+            b: p(10., 0.),
+            za,
+            zb,
+        };
+        let arc = |z: Option<f64>| Shape::Arc {
+            c: p(4., 3.),
+            r: 2.,
+            a0: PI,
+            a1: 0.,
+            z,
+        };
+        let z_of = |first: &Shape, second: &Shape| {
+            fillet(first, p(0., 0.), second, p(2., 3.), 1.)
+                .unwrap()
+                .arc
+                .and_then(|a| a.plane_z())
+        };
+        // A level line and an arc in its plane: the arc there, whichever is first.
+        let (level_line, level_arc) = (line(Some(Z), Some(Z)), arc(Some(Z)));
+        assert_eq!(z_of(&level_line, &level_arc), Some(Z));
+        let turned = fillet(&level_arc, p(2., 3.), &level_line, p(0., 0.), 1.).unwrap();
+        assert_eq!(turned.arc.and_then(|a| a.plane_z()), Some(Z));
+        // Two circles in one plane.
+        let circle = |x: f64| Shape::Circle {
+            c: p(x, 0.),
+            r: 4.,
+            z: Some(Z),
+        };
+        let made = fillet(&circle(-3.), p(-1., 3.5), &circle(3.), p(1., 3.5), 1.).unwrap();
+        assert_eq!(made.arc.and_then(|a| a.plane_z()), Some(Z));
+        // A line at a grade meets the arc's plane at one place only; another plane; a curve in plan: none.
+        for (first, second) in [
+            (line(Some(1040.), Some(1050.)), level_arc.clone()),
+            (level_line.clone(), arc(Some(Z + 1.))),
+            (line(None, None), level_arc.clone()),
+            (level_line.clone(), arc(None)),
+        ] {
+            assert_eq!(z_of(&first, &second), None, "{first:?} {second:?}");
         }
     }
 

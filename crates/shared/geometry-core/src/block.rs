@@ -111,8 +111,8 @@ impl Attribute {
             runs: None,
             face: Default::default(),
             path: None,
-            // In the definition's coordinates, as its pieces are: the block's place gives none (plan/geometri.md
-            // GM-27b).
+            // In the definition's plane, at its base point's Z: Patlat puts it in its insert's (docs/adr/9407
+            // decision 19).
             z: None,
         }
     }
@@ -850,7 +850,8 @@ impl Blocks {
     /// without a layer (`""`, the block's) the insert's layer. The
     /// definition's attributes become texts of the values the insert shows
     /// (§7; an empty one none). The objects come without ids (they are new
-    /// objects).
+    /// objects). An insert's plane carries its pieces (docs/adr/9407 decision
+    /// 19): see [`lifted`].
     pub fn explode(&self, insert: &Entity) -> Cut {
         self.explode_counted(insert).0
     }
@@ -906,10 +907,11 @@ impl Blocks {
                 .map(|(_, v)| v.clone())
         };
         let (color, weight, layer) = (field("color"), field("lineWeight"), field("layerId"));
+        let plane = insert.shape.plane_z();
         // Under a y factor a nested insert stays one only while its axes stay square (docs/adr/0315 §3).
         let mut nested = Vec::with_capacity(flat.entities.len());
         for e in &flat.entities {
-            nested.push(if similar || !matches!(e.shape, Shape::Insert { .. }) {
+            nested.push(lifted(plane, if similar || !matches!(e.shape, Shape::Insert { .. }) {
                 match (!similar).then(|| exact_path(e, &m)).flatten() {
                     Some(exact) => {
                         if matches!(exact, Shape::Nurbs { .. }) {
@@ -936,7 +938,7 @@ impl Blocks {
                         );
                     }
                 }
-            });
+            }));
         }
         let pieces = flat
             .entities
@@ -986,13 +988,31 @@ impl Blocks {
                     }
                 }
                 Entity {
-                    shape: place_in(&a.shape_at(at, text), &m, similar, self.font),
+                    shape: lifted(
+                        plane,
+                        place_in(&a.shape_at(at, text), &m, similar, self.font),
+                    ),
                     rest,
                 }
             }))
             .collect();
         Cut::Pieces(pieces)
     }
+}
+
+/// A block's piece placed by an insert in the level plane at `plane` (docs/adr/9407 decision 19): its own Zs are its
+/// definition's, from the base point, so they rise by the insert's Z (a scale does not scale Z, decision 3); a piece
+/// without any lies in the insert's plane ([`Shape::put_in_plane`]). An insert without a Z leaves its pieces' Zs as they
+/// are.
+fn lifted(plane: Option<f64>, mut piece: Shape) -> Shape {
+    if let Some(z) = plane {
+        if piece.has_z() {
+            piece.raise_z(z);
+        } else {
+            piece.put_in_plane(Some(z));
+        }
+    }
+    piece
 }
 
 /// A path exploded out of a non-similar insert kept exact (docs/adr/1008, the reader's rule of docs/adr/1061 §3):

@@ -50,7 +50,11 @@
   çizim motoru) Z'yi iki yönde taşır; nesnenin noktalarını yerinde taşıyan düzenleme düzlem Z'sini ve eğrinin
   Z'lerini korur, koruyamayan `elevation_lost` der. Taramanın yeniden oluşturulan sınırı taramanın düzlemindedir. DXF
   ve NCZ'deki Z GM-29'a, alan işlemleri ve eğrilerin öbür işlemleri GM-27b'ye kalır (GM-27'nin ikinci dilimi, ADR
-  9407 karar 18).
+  9407 karar 18). İşlemin koyduğu nesne kaynağının oradaki Z'sindedir: Böl ve Ölç'ün noktası nesnenin o yerdeki
+  Z'sini alır, Z'li nesnenin Z'siz yeri `missing_z`, eğri boyunca henüz taşınmayan Z `elevation_lost` ile söylenir.
+  Daire ve elipsin alanı düzlemindedir. Köşe yayı, iki kenarın yayın uçlarındaki Z'si bir nanometre içinde aynıysa o
+  düzlemdedir, değilse Z'siz kalır ve `elevation_lost` der. Patlat bloğun parçalarını yerleştirmenin düzlemine koyar;
+  Tara'nın taraması, sınırı tek düzlemdeyse o düzlemdedir (GM-27b'nin ilk kısmı, 4 Aralık 2026; ADR 9407 karar 19).
   - Boyut nesnenindir: XY ya da XYZ. XYZ nesnenin her köşesinin gerçek bir Z'si vardır.
   - Karışım sessiz olmaz: çalışma kotu verilir ya da `mixed_dimensions` ile reddedilir. Eski verinin eksik Z'si
     “eksik kot” denetimiyle bulunur, Kot ver'in “yol boyunca doldur” biçimiyle onarılır.

@@ -5,13 +5,16 @@
 //! [`plan_in`], its Enter [`execute`]), the headless server, Python and MCP.
 //! The shared cases are `fixtures/commands/v1/cad.entities.divide.json`.
 //!
-//! Where the places fall and the object's direction there are the shared
-//! core's (`division_places`); the points or inserts are written through
-//! `cad.entities.create`'s `divide` operation ([`crate::creating`]).
+//! Where the places fall, the object's direction there and its Z there are
+//! the shared core's (`division_places`, docs/adr/9407 decision 19); the
+//! points or inserts are written through `cad.entities.create`'s `divide`
+//! operation ([`crate::creating`]). The shared cases of the Zs are
+//! `fixtures/commands/v1/cad.entities.divide.z.json`.
 
 use kentos_commands::{
-    CommandResult, CreateOperation, DivideEnds, Division, EntitiesCreatePlan, EntitiesCreated,
-    EntitiesDivide, Entity, EntityGeometry, MAX_DIVISION_POINTS, Vec2 as Point,
+    CommandResult, CommandWarning, CreateOperation, DivideEnds, Division, EntitiesCreate,
+    EntitiesCreatePlan, EntitiesCreated, EntitiesDivide, Entity, EntityGeometry,
+    MAX_DIVISION_POINTS, Vec2 as Point,
 };
 use kentos_domain::{Document, Uuid};
 use kentos_geometry_core::ops::path::{
@@ -76,8 +79,41 @@ fn refuse(code: &str, message: String, path: &str) -> Stop {
     Stop::failed(error(code, message, Some(path.into())))
 }
 
-/// The checks, in the contract's order; the objects to create.
-fn check(doc: &Document, input: &EntitiesDivide) -> Result<kentos_commands::EntitiesCreate, Stop> {
+/// What Böl says of its places' Zs (docs/adr/9407 decision 19), when the object has a Z: along a spline or a NURBS
+/// curve none is carried yet, so its places have none (`elevation_lost`); a place on an edge one of whose ends has no
+/// Z has none either (`missing_z`).
+fn z_warnings(e: &Entity, places: &[DivisionPlace]) -> Vec<CommandWarning> {
+    let without = places.iter().filter(|p| p.z.is_none()).count();
+    if without == 0 || !crate::elevation::holds_z(e) {
+        return Vec::new();
+    }
+    let (code, message) = if matches!(e, Entity::Spline(_) | Entity::Nurbs(_)) {
+        (
+            codes::ELEVATION_LOST,
+            format!(
+                "{without} nesne kotsuz kondu: eğrinin noktalarının kotu eğri boyunca henüz taşınmıyor. Kotlarını Kot ver ile verin."
+            ),
+        )
+    } else {
+        (
+            codes::MISSING_Z,
+            format!(
+                "Nesnenin {without} yerinde kotu yok: oraya konanlar kotsuz. Kot ver ile eksik kotları tamamlayıp yeniden bölün."
+            ),
+        )
+    };
+    vec![CommandWarning {
+        code: code.into(),
+        message,
+        path: Some("uid".into()),
+    }]
+}
+
+/// The checks, in the contract's order; the objects to create and what to say of their Zs.
+fn check(
+    doc: &Document,
+    input: &EntitiesDivide,
+) -> Result<(EntitiesCreate, Vec<CommandWarning>), Stop> {
     if !is_uid_text(&input.uid) {
         return Err(refuse(
             codes::INVALID_UID,
@@ -206,6 +242,8 @@ fn check(doc: &Document, input: &EntitiesDivide) -> Result<kentos_commands::Enti
             "division",
         ));
     }
+    let warnings = z_warnings(e, &places);
+    // Each at the object's Z there; a block's insert in that plane.
     let geometries = places
         .into_iter()
         .map(|place| {
@@ -222,28 +260,33 @@ fn check(doc: &Document, input: &EntitiesDivide) -> Result<kentos_commands::Enti
                     rotation: b.rotation + if b.align { place.direction } else { 0.0 },
                     mirror: false,
                     annotative: None,
-                    z: None,
+                    z: place.z,
                 },
                 None => EntityGeometry::Point {
                     p,
-                    z: None,
+                    z: place.z,
                     parts: None,
                 },
             }
         })
         .collect();
-    Ok(creating::input(
-        &input.layer_id,
-        geometries,
-        &input.look,
-        CreateOperation::Divide,
+    Ok((
+        creating::input(
+            &input.layer_id,
+            geometries,
+            &input.look,
+            CreateOperation::Divide,
+        ),
+        warnings,
     ))
 }
 
 /// Checks `input` against the document, writing nothing.
 pub fn validate(cx: &ExecutionContext<'_>, input: &EntitiesDivide) -> CommandResult<()> {
     match check(cx.doc, input) {
-        Ok(objects) => creating::validate(cx, &objects),
+        Ok((objects, warnings)) => {
+            creating::with_warnings(creating::validate(cx, &objects), warnings)
+        }
         Err(stop) => stop.into(),
     }
 }
@@ -259,7 +302,7 @@ pub fn plan(
 /// [`plan`] over the document (the tool's preview).
 pub fn plan_in(doc: &Document, input: &EntitiesDivide) -> CommandResult<EntitiesCreatePlan> {
     match check(doc, input) {
-        Ok(objects) => creating::plan(doc, &objects),
+        Ok((objects, warnings)) => creating::with_warnings(creating::plan(doc, &objects), warnings),
         Err(stop) => stop.into(),
     }
 }
@@ -275,7 +318,9 @@ pub fn execute(
         kentos_commands::CAD_ENTITIES_DIVIDE_VERSION,
         input,
         |cx, input| match check(cx.doc, &input) {
-            Ok(objects) => creating::execute(cx, objects),
+            Ok((objects, warnings)) => {
+                creating::with_warnings(creating::execute(cx, objects), warnings)
+            }
             Err(stop) => stop.into(),
         },
     )

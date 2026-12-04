@@ -2,18 +2,23 @@
 //! (docs/adr/9407 decision 18, plan/geometri.md GM-27): the core's JSON reads and writes its `z`; Taşı, Döndür,
 //! Aynala and Ölçekle keep it (a scale does not scale Z, decision 3); the pieces Kır, Buda, Ötele and Patlat cut from
 //! such an object lie in its plane; Birleştir makes one circle only of arcs in one plane; and Çizimi temizle finds no
-//! repeat across two planes.
+//! repeat across two planes. What an operation puts down lies at its source's Z there (decision 19): Böl's places, a
+//! circle's and a full ellipse's area, and Patlat's pieces of a block in its insert's plane.
 
 use kentos_geometry_core::Vec2;
 use kentos_geometry_core::api::json::{FromJson, Json, to_string};
+use kentos_geometry_core::block::Blocks;
+use kentos_geometry_core::coords::Z as ZColumn;
 use kentos_geometry_core::entity::{Entity, Shape};
 use kentos_geometry_core::geom::affine::{mirror, rotation, scaling, translation};
 use kentos_geometry_core::geom::intersect::Edge;
+use kentos_geometry_core::ops::areas::area_of_entity;
 use kentos_geometry_core::ops::breaking::break_entity;
 use kentos_geometry_core::ops::curve_cuts::{Cut, Geometry};
 use kentos_geometry_core::ops::explode::explode_entity;
 use kentos_geometry_core::ops::join::{join_entities, simplest};
 use kentos_geometry_core::ops::offset::offset_entity;
+use kentos_geometry_core::ops::path::{Division, DivisionEnds, division_places};
 use kentos_geometry_core::ops::split::cleanup_findings;
 use kentos_geometry_core::ops::transform::transform_shape;
 use kentos_geometry_core::ops::trim::trim_entity;
@@ -225,4 +230,198 @@ fn an_object_at_another_z_is_no_repeat() {
                 .is_empty()
         );
     }
+}
+
+// ── What an operation puts down lies at its source's Z there (docs/adr/9407 decision 19) ──
+
+/// Böl's places' Zs: `parts` equal parts of `e`, from its start.
+fn division_zs(e: &Entity, parts: f64) -> Vec<Option<f64>> {
+    division_places(
+        &e.shape,
+        &Division::Parts(parts),
+        false,
+        None,
+        DivisionEnds::None,
+    )
+    .iter()
+    .map(|p| p.z)
+    .collect()
+}
+
+#[test]
+fn bol_places_take_the_objects_z_there() {
+    // A line climbing 4 m over its 10 m, on TM coordinates.
+    let line = read(
+        r#"{"kind":"line","a":{"x":486500,"y":4412300,"z":1043.25},"b":{"x":486510,"y":4412300,"z":1047.25}}"#,
+    );
+    assert_eq!(
+        division_zs(&line, 4.0),
+        [1044.25, 1045.25, 1046.25].map(Some).to_vec()
+    );
+    // An area's ring: a place at a vertex takes the vertex's own Z; the closing edge runs from the last vertex to the
+    // first.
+    let square = read(
+        r#"{"kind":"polygon","pts":[{"x":486520,"y":4412300,"z":1043.25},{"x":486524,"y":4412300,"z":1044.25},{"x":486524,"y":4412304,"z":1045.25},{"x":486520,"y":4412304,"z":1044.25}]}"#,
+    );
+    assert_eq!(
+        division_zs(&square, 8.0),
+        [
+            1043.25, 1043.75, 1044.25, 1044.75, 1045.25, 1044.75, 1044.25, 1043.75
+        ]
+        .map(Some)
+        .to_vec()
+    );
+    // A circle, an arc and an ellipse lie in their plane: every place at its Z; in plan, none.
+    for text in &KINDS[..3] {
+        let zs = division_zs(&read(text), 4.0);
+        assert!(
+            !zs.is_empty() && zs.iter().all(|z| *z == Some(Z)),
+            "{text}: {zs:?}"
+        );
+        let plain = read(&text.replace(r#","z":1043.25"#, ""));
+        assert!(
+            division_zs(&plain, 4.0).iter().all(Option::is_none),
+            "{text}"
+        );
+    }
+    // An edge one of whose ends has no Z gives none between them: no Z is made up (§6).
+    let half = read(
+        r#"{"kind":"line","a":{"x":486500,"y":4412330,"z":1043.25},"b":{"x":486508,"y":4412330,"z":null}}"#,
+    );
+    assert_eq!(division_zs(&half, 4.0), vec![None; 3]);
+}
+
+#[test]
+fn a_circles_and_a_full_ellipses_area_lie_in_their_plane() {
+    let full = r#"{"kind":"ellipse","c":{"x":486520,"y":4420200},"major":{"x":10,"y":-3},"ratio":0.4,"t0":0,"t1":6.283185307179586,"z":1043.25}"#;
+    for text in [KINDS[0], full] {
+        let area = area_of_entity(&read(text).shape).expect("an area");
+        assert_eq!(area.outer.pts.z(), &ZColumn::Level(Z), "{text}");
+        let plain =
+            area_of_entity(&read(&text.replace(r#","z":1043.25"#, "")).shape).expect("an area");
+        assert!(!plain.outer.pts.has_z(), "{text}");
+    }
+}
+
+/// A definition of each kind of piece: a line, a circle and a NURBS curve in plan, a path with Zs from the base
+/// point, a multi-point, an insert of another block without a Z and one with, and an attribute.
+fn lifting_blocks() -> Blocks {
+    let post = "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d5401";
+    Blocks::from_json(
+        &Json::parse(&format!(
+            r#"[{{"id":"{post}","name":"Direk","base":{{"x":0,"y":0}},
+              "entities":[{{"kind":"circle","id":1,"layerId":"","attrs":{{}},"c":{{"x":0,"y":0}},"r":0.3}}]}},
+            {{"id":"0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d5402","name":"Kapı","base":{{"x":0,"y":0}},
+              "entities":[
+                {{"kind":"line","id":1,"layerId":"","attrs":{{}},"a":{{"x":0,"y":0}},"b":{{"x":1,"y":0}}}},
+                {{"kind":"circle","id":2,"layerId":"","attrs":{{}},"c":{{"x":0,"y":0}},"r":0.3}},
+                {{"kind":"nurbs","id":3,"layerId":"","attrs":{{}},"degree":1,"ctrl":[{{"x":0,"y":0}},{{"x":2,"y":1}}],
+                  "knots":[0,0,1,1],"closed":false,"periodic":false}},
+                {{"kind":"polyline","id":4,"layerId":"","attrs":{{}},"pts":[{{"x":0,"y":0,"z":0}},{{"x":2,"y":0,"z":0.5}}]}},
+                {{"kind":"point","id":5,"layerId":"","attrs":{{}},"p":{{"x":0,"y":2}},"parts":[{{"p":{{"x":1,"y":2}}}}]}},
+                {{"kind":"insert","id":6,"layerId":"","attrs":{{}},"block":"{post}","p":{{"x":3,"y":0}},"scale":1,"rotation":0}},
+                {{"kind":"insert","id":7,"layerId":"","attrs":{{}},"block":"{post}","p":{{"x":4,"y":0}},"scale":1,"rotation":0,"z":2}}
+              ],
+              "attributes":[{{"tag":"NO","value":"K-1","p":{{"x":0,"y":-1}},"height":0.2,"rotation":0}}]}}]"#
+        ))
+        .expect("JSON"),
+    )
+    .expect("the definitions")
+}
+
+/// Every Z of a piece, in its order: a line's ends, a path's vertices, a NURBS curve's control points, a point's and
+/// its other points', a kind in a plane its plane's.
+fn zs_of(s: &Shape) -> Vec<Option<f64>> {
+    match s {
+        Shape::Line { za, zb, .. } => vec![*za, *zb],
+        Shape::Polyline { pts, .. } => pts.with_z().map(|(_, z)| z).collect(),
+        Shape::Nurbs { ctrl, .. } => ctrl.with_z().map(|(_, z)| z).collect(),
+        Shape::Point { z, parts, .. } => std::iter::once(*z)
+            .chain(parts.iter().flatten().map(|q| q.z))
+            .collect(),
+        other => vec![other.plane_z()],
+    }
+}
+
+#[test]
+fn patlat_puts_a_blocks_pieces_in_its_inserts_plane() {
+    let insert = |z: &str| {
+        read(&format!(
+            r#"{{"kind":"insert","block":"0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d5402","p":{{"x":486500,"y":4412300}},"scale":2,"rotation":0.5{z}}}"#
+        ))
+    };
+    let zs = |e: &Entity| match lifting_blocks().explode(e) {
+        Cut::Pieces(p) => p.iter().map(|p| zs_of(&p.shape)).collect::<Vec<_>>(),
+        Cut::Error(e) => panic!("{e}"),
+    };
+    let s = Some(Z);
+    // A piece in plan lies in the insert's plane; a piece's own Zs rise by it (its scale leaves Z alone, decision 3);
+    // a nested insert's own Z too; the attribute's text in the plane.
+    assert_eq!(
+        zs(&insert(r#","z":1043.25"#)),
+        vec![
+            vec![s, s],
+            vec![s],
+            vec![s, s],
+            vec![s, Some(Z + 0.5)],
+            vec![s, s],
+            vec![s],
+            vec![Some(Z + 2.0)],
+            vec![s],
+        ]
+    );
+    // An insert in plan leaves its pieces' Zs as they are.
+    assert_eq!(
+        zs(&insert("")),
+        vec![
+            vec![None, None],
+            vec![None],
+            vec![None, None],
+            vec![Some(0.0), Some(0.5)],
+            vec![None, None],
+            vec![None],
+            vec![Some(2.0)],
+            vec![None],
+        ]
+    );
+}
+
+#[test]
+fn a_piece_in_plan_takes_the_plane_at_every_point_and_part() {
+    let mut points =
+        read(r#"{"kind":"point","p":{"x":0,"y":0},"parts":[{"p":{"x":1,"y":1}}]}"#).shape;
+    points.put_in_plane(Some(Z));
+    assert_eq!(zs_of(&points), vec![Some(Z), Some(Z)]);
+    let mut path = read(
+        r#"{"kind":"polyline","pts":[{"x":0,"y":0},{"x":1,"y":0}],"parts":[{"pts":[{"x":5,"y":0},{"x":6,"y":0}]}]}"#,
+    )
+    .shape;
+    path.put_in_plane(Some(Z));
+    let Shape::Polyline { pts, parts, .. } = &path else {
+        panic!("{path:?}");
+    };
+    assert_eq!(pts.z(), &ZColumn::Level(Z));
+    assert!(
+        parts
+            .iter()
+            .flatten()
+            .all(|q| q.pts.z() == &ZColumn::Level(Z)),
+        "{parts:?}"
+    );
+    let mut curve = read(
+        r#"{"kind":"nurbs","degree":1,"ctrl":[{"x":0,"y":0},{"x":4,"y":0}],"knots":[0,0,1,1],"closed":false,"periodic":false,"fit":[{"x":0,"y":0},{"x":4,"y":0}]}"#,
+    )
+    .shape;
+    curve.put_in_plane(Some(Z));
+    let Shape::Nurbs { ctrl, fit, .. } = &curve else {
+        panic!("{curve:?}");
+    };
+    assert_eq!(ctrl.z(), &ZColumn::Level(Z));
+    assert_eq!(fit.as_ref().map(|f| f.z()), Some(&ZColumn::Level(Z)));
+    // One with a Z anywhere keeps its own.
+    let mut half =
+        read(r#"{"kind":"point","p":{"x":0,"y":0,"z":null},"parts":[{"p":{"x":1,"y":1,"z":4}}]}"#)
+            .shape;
+    half.put_in_plane(Some(Z));
+    assert_eq!(zs_of(&half), vec![None, Some(4.0)]);
 }

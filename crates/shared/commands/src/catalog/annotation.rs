@@ -91,7 +91,7 @@ fn cad_dimensions_reassociate() -> CommandDescriptor {
 }
 
 // Ölçülendirme by what it measures (docs/adr/0255), held together by
-// fixtures/commands/v1/cad.dimensions.create.json; the desktop's alone while the web is paused.
+// fixtures/commands/v1/cad.dimensions.create.json.
 fn cad_dimensions_create() -> CommandDescriptor {
     CommandDescriptor {
         title: "Ölçü ekle".into(),
@@ -187,7 +187,7 @@ fn cad_dimensions_interior() -> CommandDescriptor {
 }
 
 // A dimension's spacing, breaks, moved value, written value and options (docs/adr/0321 §4), held together by
-// fixtures/commands/v1/cad.dimensions.edit.json; the desktop's alone while the web is paused.
+// fixtures/commands/v1/cad.dimensions.edit.json.
 fn cad_dimensions_edit() -> CommandDescriptor {
     CommandDescriptor {
         title: "Ölçüyü düzenle".into(),
@@ -235,7 +235,7 @@ fn cad_dimensions_edit() -> CommandDescriptor {
 }
 
 // What dimensions measure and show (docs/adr/0321 §3), held together by
-// fixtures/commands/v1/cad.dimensions.query.json; the desktop's alone while the web is paused.
+// fixtures/commands/v1/cad.dimensions.query.json.
 fn cad_dimensions_query() -> CommandDescriptor {
     CommandDescriptor {
         title: "Ölçüleri oku".into(),
@@ -527,7 +527,7 @@ fn cad_texts_check() -> CommandDescriptor {
 }
 
 // Buda, Uzat, Köşe yuvarla and Pah by their meaning (docs/adr/0250), held together by
-// fixtures/commands/v1/cad.entities.{trim,extend,fillet,chamfer}.json; the desktop's alone while the web is paused.
+// fixtures/commands/v1/cad.entities.{trim,extend,fillet,chamfer}.json.
 fn cad_entities_trim() -> CommandDescriptor {
     CommandDescriptor {
         title: "Nesneleri buda".into(),
@@ -665,8 +665,7 @@ fn cad_entities_chamfer() -> CommandDescriptor {
 }
 
 // Esnet, Kır, Birleştir, Böl, Alan oluştur and Tarama by their meaning (docs/adr/0254),
-// held together by fixtures/commands/v1/cad.entities.{stretch,break,join,divide,boundary,hatch}.json;
-// the desktop's alone while the web is paused.
+// held together by fixtures/commands/v1/cad.entities.{stretch,break,join,divide,boundary,hatch}.json.
 fn cad_entities_stretch() -> CommandDescriptor {
     CommandDescriptor {
         title: "Nesneleri esnet".into(),
@@ -830,6 +829,7 @@ fn cad_entities_divide() -> CommandDescriptor {
         title: "Nesneyi böl".into(),
         summary: "Kalıcı kimliğiyle verilen nesnenin üstüne noktalar koyar: division eşit parçalar (parts, 2–10 000) ya da aralık (step, metre). Noktalar nesnenin başından, fromEnd ile sonundan ölçülür; layerId'ye cad.entities.create'in kurallarıyla yazılır. Tek geri alma adımı “Böl”. \
                   Çizgi, çoklu çizgi, alan, yay, daire, elips ve eğri bölünür; öbürleri not_divisible. Aralık nesneden uzunsa no_points, 10 000'den çok nokta too_many_points. Noktaların yerini paylaşılan geometri çekirdeği bulur (elipsinkiler eğrinin üstünde, gerçek yay uzunluğuyla). \
+                  Nokta ve yerleştirme nesnenin o yerdeki Z'sini alır: çizgide ve yolda kenar boyunca doğrusal, yayda, dairede ve elipste düzleminki; Z'siz nesneninkiler Z'sizdir. Z'li nesnenin Z'siz kalan yerleri missing_z uyarısıyla, eğri boyunca taşınamayan Z elevation_lost uyarısıyla söylenir. \
                   block verilirse noktalar yerine bloğun adıyla yerleştirmeleri konur (align varsayılan açık: nesnenin oradaki doğrultusunda, rotation radyan eklenir; scale); bilinmeyen ad unknown_block. \
                   start aralıkla bölmede ilk noktanın ölçülen uçtan uzaklığıdır (0: uçta; parça sayısıyla start_needs_step); ends açık nesnenin kendi başını, sonunu ya da ikisini de işaretler (orada nokta yoksa). \
                   color, lineWeight, attrs, label ve symbol noktaların görünüşü ve taşıdıklarıdır. Çıktı ve plan cad.entities.create'inkidir. expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur."
@@ -1613,7 +1613,6 @@ fn cad_network_define() -> CommandDescriptor {
 }
 
 // Alt ağlar (docs/adr/0557 §2), held together by fixtures/commands/v1/cad.subnetworks.{find,update}.json.
-// The web is paused (docs/adr/0228): the desktop's host alone runs them for now.
 fn cad_subnetworks_find() -> CommandDescriptor {
     CommandDescriptor {
         title: "Alt ağları bul".into(),

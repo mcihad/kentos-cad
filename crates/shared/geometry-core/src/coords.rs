@@ -293,6 +293,26 @@ impl Coords {
         }
     }
 
+    /// Every Z raised by `by` (a block's insert lifts its pieces by its plane's Z, docs/adr/9407 decision 19): a
+    /// missing Z stays missing, an XY path stays XY.
+    pub fn raise(&mut self, by: f64) {
+        match &mut self.z {
+            Z::None => {}
+            Z::Level(z) => *z += by,
+            Z::Each(zs) => zs.iter_mut().for_each(|z| *z += by),
+            Z::Gaps(zs) => zs.iter_mut().flatten().for_each(|z| *z += by),
+        }
+    }
+
+    /// The one Z every vertex has (a ring in a level plane, docs/adr/9407 decision 19): none for an XY path, an empty
+    /// one, one with a missing Z or with two Zs that differ.
+    pub fn level_z(&self) -> Option<f64> {
+        let first = self.z_at(0)?;
+        (1..self.xy.len())
+            .all(|i| self.z_at(i) == Some(first))
+            .then_some(first)
+    }
+
     /// The vertices in the other order, each with its Z (yönü çevir).
     pub fn reverse(&mut self) {
         self.xy.reverse();

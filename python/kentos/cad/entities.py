@@ -1604,14 +1604,18 @@ class _EntitiesDivide(LocalCommand[EntitiesDivide, EntitiesCreated, EntitiesCrea
     çizgi, alan, yay, daire, elips ve eğri bölünür; öbürleri not_divisible. Aralık
     nesneden uzunsa no_points, 10 000'den çok nokta too_many_points. Noktaların yerini
     paylaşılan geometri çekirdeği bulur (elipsinkiler eğrinin üstünde, gerçek yay
-    uzunluğuyla). block verilirse noktalar yerine bloğun adıyla yerleştirmeleri konur
-    (align varsayılan açık: nesnenin oradaki doğrultusunda, rotation radyan eklenir;
-    scale); bilinmeyen ad unknown_block. start aralıkla bölmede ilk noktanın ölçülen
-    uçtan uzaklığıdır (0: uçta; parça sayısıyla start_needs_step); ends açık nesnenin
-    kendi başını, sonunu ya da ikisini de işaretler (orada nokta yoksa). color,
-    lineWeight, attrs, label ve symbol noktaların görünüşü ve taşıdıklarıdır. Çıktı ve
-    plan cad.entities.create'inkidir. expectedRevision verilmişse ve çizim o sürümde
-    değilse hiçbir şey yazılmaz, sonuç conflict olur.
+    uzunluğuyla). Nokta ve yerleştirme nesnenin o yerdeki Z'sini alır: çizgide ve yolda
+    kenar boyunca doğrusal, yayda, dairede ve elipste düzleminki; Z'siz nesneninkiler
+    Z'sizdir. Z'li nesnenin Z'siz kalan yerleri missing_z uyarısıyla, eğri boyunca
+    taşınamayan Z elevation_lost uyarısıyla söylenir. block verilirse noktalar yerine
+    bloğun adıyla yerleştirmeleri konur (align varsayılan açık: nesnenin oradaki
+    doğrultusunda, rotation radyan eklenir; scale); bilinmeyen ad unknown_block. start
+    aralıkla bölmede ilk noktanın ölçülen uçtan uzaklığıdır (0: uçta; parça sayısıyla
+    start_needs_step); ends açık nesnenin kendi başını, sonunu ya da ikisini de
+    işaretler (orada nokta yoksa). color, lineWeight, attrs, label ve symbol noktaların
+    görünüşü ve taşıdıklarıdır. Çıktı ve plan cad.entities.create'inkidir.
+    expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç
+    conflict olur.
     """
     __slots__ = ()
     id = "cad.entities.divide"
@@ -1649,15 +1653,18 @@ class _EntitiesDivide(LocalCommand[EntitiesDivide, EntitiesCreated, EntitiesCrea
         yazılır. Tek geri alma adımı “Böl”. Çizgi, çoklu çizgi, alan, yay, daire, elips ve
         eğri bölünür; öbürleri not_divisible. Aralık nesneden uzunsa no_points, 10 000'den
         çok nokta too_many_points. Noktaların yerini paylaşılan geometri çekirdeği bulur
-        (elipsinkiler eğrinin üstünde, gerçek yay uzunluğuyla). block verilirse noktalar
-        yerine bloğun adıyla yerleştirmeleri konur (align varsayılan açık: nesnenin oradaki
-        doğrultusunda, rotation radyan eklenir; scale); bilinmeyen ad unknown_block. start
-        aralıkla bölmede ilk noktanın ölçülen uçtan uzaklığıdır (0: uçta; parça sayısıyla
-        start_needs_step); ends açık nesnenin kendi başını, sonunu ya da ikisini de
-        işaretler (orada nokta yoksa). color, lineWeight, attrs, label ve symbol noktaların
-        görünüşü ve taşıdıklarıdır. Çıktı ve plan cad.entities.create'inkidir.
-        expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç
-        conflict olur.
+        (elipsinkiler eğrinin üstünde, gerçek yay uzunluğuyla). Nokta ve yerleştirme
+        nesnenin o yerdeki Z'sini alır: çizgide ve yolda kenar boyunca doğrusal, yayda,
+        dairede ve elipste düzleminki; Z'siz nesneninkiler Z'sizdir. Z'li nesnenin Z'siz
+        kalan yerleri missing_z uyarısıyla, eğri boyunca taşınamayan Z elevation_lost
+        uyarısıyla söylenir. block verilirse noktalar yerine bloğun adıyla yerleştirmeleri
+        konur (align varsayılan açık: nesnenin oradaki doğrultusunda, rotation radyan
+        eklenir; scale); bilinmeyen ad unknown_block. start aralıkla bölmede ilk noktanın
+        ölçülen uçtan uzaklığıdır (0: uçta; parça sayısıyla start_needs_step); ends açık
+        nesnenin kendi başını, sonunu ya da ikisini de işaretler (orada nokta yoksa). color,
+        lineWeight, attrs, label ve symbol noktaların görünüşü ve taşıdıklarıdır. Çıktı ve
+        plan cad.entities.create'inkidir. expectedRevision verilmişse ve çizim o sürümde
+        değilse hiçbir şey yazılmaz, sonuç conflict olur.
 
         Args:
             doc: The drawing it works on.

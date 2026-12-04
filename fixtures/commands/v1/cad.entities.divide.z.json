@@ -1,0 +1,3867 @@
+{
+ "format": "kentos.command-cases",
+ "version": 1,
+ "command": "cad.entities.divide",
+ "commandVersion": 1,
+ "title": "Böl: noktalar ve bloklar nesnenin o yerdeki kotunda",
+ "note": "ADR 9407 karar 19. Bağımsız başvuru: scripts/fixtures/divide_z_cases.py (kesirlerle).",
+ "setup": {
+  "format": "kentos.document",
+  "version": 1,
+  "name": "Böl: kot",
+  "settings": {
+   "srid": 5254,
+   "lengthDecimals": 3,
+   "areaDecimals": 2,
+   "areaUnit": "m2",
+   "angleUnit": "deg",
+   "plotScale": 500,
+   "workspace": "cad"
+  },
+  "origin": {
+   "x": 486500,
+   "y": 4412300
+  },
+  "layers": [
+   {
+    "id": "cizim",
+    "name": "Çizim",
+    "type": "layer",
+    "visible": true,
+    "locked": false,
+    "expanded": true,
+    "style": {
+     "color": "fg",
+     "lineType": "continuous",
+     "lineWeight": 0.25
+    },
+    "children": []
+   },
+   {
+    "id": "nokta",
+    "name": "Nokta",
+    "type": "layer",
+    "visible": true,
+    "locked": false,
+    "expanded": true,
+    "style": {
+     "color": "fg",
+     "lineType": "continuous",
+     "lineWeight": 0.25
+    },
+    "children": []
+   }
+  ],
+  "activeLayer": "cizim",
+  "entities": [
+   {
+    "kind": "line",
+    "id": 1,
+    "layerId": "cizim",
+    "attrs": {},
+    "a": {
+     "x": 486500,
+     "y": 4412300,
+     "z": 1043.25
+    },
+    "b": {
+     "x": 486510,
+     "y": 4412300,
+     "z": 1047.25
+    }
+   },
+   {
+    "kind": "polyline",
+    "id": 2,
+    "layerId": "cizim",
+    "attrs": {},
+    "pts": [
+     {
+      "x": 486500,
+      "y": 4412310,
+      "z": 1043.25
+     },
+     {
+      "x": 486506,
+      "y": 4412310,
+      "z": 1046.25
+     },
+     {
+      "x": 486506,
+      "y": 4412314,
+      "z": 1044.25
+     }
+    ]
+   },
+   {
+    "kind": "polygon",
+    "id": 3,
+    "layerId": "cizim",
+    "attrs": {},
+    "pts": [
+     {
+      "x": 486520,
+      "y": 4412300,
+      "z": 1043.25
+     },
+     {
+      "x": 486524,
+      "y": 4412300,
+      "z": 1044.25
+     },
+     {
+      "x": 486524,
+      "y": 4412304,
+      "z": 1045.25
+     },
+     {
+      "x": 486520,
+      "y": 4412304,
+      "z": 1044.25
+     }
+    ]
+   },
+   {
+    "kind": "arc",
+    "id": 4,
+    "layerId": "cizim",
+    "attrs": {},
+    "c": {
+     "x": 486530,
+     "y": 4412300
+    },
+    "r": 4,
+    "a0": 0,
+    "a1": 1.5707963267948966,
+    "z": 1043.25
+   },
+   {
+    "kind": "circle",
+    "id": 5,
+    "layerId": "cizim",
+    "attrs": {},
+    "c": {
+     "x": 486530,
+     "y": 4412320
+    },
+    "r": 2,
+    "z": 1045.25
+   },
+   {
+    "kind": "ellipse",
+    "id": 6,
+    "layerId": "cizim",
+    "attrs": {},
+    "c": {
+     "x": 486550,
+     "y": 4412300
+    },
+    "major": {
+     "x": 4,
+     "y": 0
+    },
+    "ratio": 0.5,
+    "t0": 0,
+    "t1": 6.283185307179586,
+    "z": 1042.25
+   },
+   {
+    "kind": "line",
+    "id": 7,
+    "layerId": "cizim",
+    "attrs": {},
+    "a": {
+     "x": 486500,
+     "y": 4412330,
+     "z": 1043.25
+    },
+    "b": {
+     "x": 486508,
+     "y": 4412330,
+     "z": null
+    }
+   },
+   {
+    "kind": "line",
+    "id": 8,
+    "layerId": "cizim",
+    "attrs": {},
+    "a": {
+     "x": 486500,
+     "y": 4412340
+    },
+    "b": {
+     "x": 486508,
+     "y": 4412340
+    }
+   },
+   {
+    "kind": "polyline",
+    "id": 9,
+    "layerId": "cizim",
+    "attrs": {},
+    "pts": [
+     {
+      "x": 486560,
+      "y": 4412300,
+      "z": 1043.25
+     },
+     {
+      "x": 486564,
+      "y": 4412300,
+      "z": 1047.25
+     }
+    ],
+    "bulges": [
+     1,
+     0
+    ]
+   },
+   {
+    "kind": "polyline",
+    "id": 10,
+    "layerId": "cizim",
+    "attrs": {},
+    "pts": [
+     {
+      "x": 486560,
+      "y": 4412320,
+      "z": 1043.25
+     },
+     {
+      "x": 486564,
+      "y": 4412320,
+      "z": 1045.25
+     },
+     {
+      "x": 486564,
+      "y": 4412324,
+      "z": 1047.25
+     },
+     {
+      "x": 486560,
+      "y": 4412324,
+      "z": 1045.25
+     }
+    ],
+    "closed": true
+   },
+   {
+    "kind": "spline",
+    "id": 11,
+    "layerId": "cizim",
+    "attrs": {},
+    "pts": [
+     {
+      "x": 486570,
+      "y": 4412300,
+      "z": 1043.25
+     },
+     {
+      "x": 486572,
+      "y": 4412302,
+      "z": 1044.25
+     },
+     {
+      "x": 486574,
+      "y": 4412300,
+      "z": 1045.25
+     }
+    ],
+    "closed": false
+   },
+   {
+    "kind": "nurbs",
+    "id": 12,
+    "layerId": "cizim",
+    "attrs": {},
+    "degree": 2,
+    "ctrl": [
+     {
+      "x": 486580,
+      "y": 4412300,
+      "z": 1043.25
+     },
+     {
+      "x": 486584,
+      "y": 4412304,
+      "z": 1044.25
+     },
+     {
+      "x": 486588,
+      "y": 4412300,
+      "z": 1045.25
+     },
+     {
+      "x": 486592,
+      "y": 4412304,
+      "z": 1046.25
+     }
+    ],
+    "knots": [
+     0,
+     0,
+     0,
+     0.5,
+     1,
+     1,
+     1
+    ]
+   },
+   {
+    "kind": "spline",
+    "id": 13,
+    "layerId": "cizim",
+    "attrs": {},
+    "pts": [
+     {
+      "x": 486570,
+      "y": 4412310
+     },
+     {
+      "x": 486572,
+      "y": 4412312
+     },
+     {
+      "x": 486574,
+      "y": 4412310
+     }
+    ],
+    "closed": false
+   },
+   {
+    "kind": "arc",
+    "id": 14,
+    "layerId": "cizim",
+    "attrs": {},
+    "c": {
+     "x": 486530,
+     "y": 4412340
+    },
+    "r": 4,
+    "a0": 0,
+    "a1": 1.5707963267948966
+   },
+   {
+    "kind": "polyline",
+    "id": 15,
+    "layerId": "cizim",
+    "attrs": {},
+    "pts": [
+     {
+      "x": 486500,
+      "y": 4412350,
+      "z": 1043.25
+     },
+     {
+      "x": 486504,
+      "y": 4412350,
+      "z": 1045.25
+     },
+     {
+      "x": 486508,
+      "y": 4412350,
+      "z": null
+     },
+     {
+      "x": 486512,
+      "y": 4412350,
+      "z": 1045.25
+     }
+    ]
+   }
+  ],
+  "styles": {
+   "items": [],
+   "categories": []
+  },
+  "blocks": [
+   {
+    "id": "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d3101",
+    "name": "Direk",
+    "base": {
+     "x": 0,
+     "y": 0
+    },
+    "entities": [
+     {
+      "kind": "circle",
+      "id": 1,
+      "layerId": "0",
+      "attrs": {},
+      "c": {
+       "x": 0,
+       "y": 0
+      },
+      "r": 0.3
+     }
+    ]
+   }
+  ]
+ },
+ "cases": [
+  {
+   "name": "Çizgi dört parçaya: noktalar çizginin o yerdeki kotunda (1044,25, 1045,25, 1046,25); adım “Böl”",
+   "steps": [
+    {
+     "op": "plan",
+     "input": {
+      "uid": "$uidOf:1",
+      "division": {
+       "kind": "parts",
+       "count": 4
+      },
+      "layerId": "nokta"
+     },
+     "within": 1e-09,
+     "result": {
+      "status": "completed",
+      "warnings": [],
+      "output": {
+       "entities": [
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486502.5,
+          "y": 4412300,
+          "z": 1044.25
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486505,
+          "y": 4412300,
+          "z": 1045.25
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486507.5,
+          "y": 4412300,
+          "z": 1046.25
+         }
+        }
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "revision": "same"
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "uid": "$uidOf:1",
+      "division": {
+       "kind": "parts",
+       "count": 4
+      },
+      "layerId": "nokta"
+     },
+     "result": {
+      "status": "completed",
+      "warnings": [],
+      "output": {
+       "created": [
+        "$uidOf:16",
+        "$uidOf:17",
+        "$uidOf:18"
+       ],
+       "ids": [
+        16,
+        17,
+        18
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "ids": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18
+      ],
+      "revision": "changed",
+      "canUndo": true,
+      "entities": {
+       "16": {
+        "kind": "point",
+        "id": 16,
+        "layerId": "nokta",
+        "attrs": {},
+        "p": {
+         "x": 486502.5,
+         "y": 4412300,
+         "z": 1044.25
+        }
+       },
+       "17": {
+        "kind": "point",
+        "id": 17,
+        "layerId": "nokta",
+        "attrs": {},
+        "p": {
+         "x": 486505,
+         "y": 4412300,
+         "z": 1045.25
+        }
+       },
+       "18": {
+        "kind": "point",
+        "id": 18,
+        "layerId": "nokta",
+        "attrs": {},
+        "p": {
+         "x": 486507.5,
+         "y": 4412300,
+         "z": 1046.25
+        }
+       }
+      }
+     }
+    },
+    {
+     "op": "undo",
+     "returns": "Böl",
+     "expect": {
+      "ids": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Çizgi, blokla: Direkler de o yerin kotunda",
+   "steps": [
+    {
+     "op": "plan",
+     "input": {
+      "uid": "$uidOf:1",
+      "division": {
+       "kind": "parts",
+       "count": 4
+      },
+      "layerId": "nokta",
+      "block": {
+       "name": "Direk"
+      }
+     },
+     "within": 1e-09,
+     "result": {
+      "status": "completed",
+      "warnings": [],
+      "output": {
+       "entities": [
+        {
+         "kind": "insert",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "block": "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d3101",
+         "p": {
+          "x": 486502.5,
+          "y": 4412300
+         },
+         "scale": 1,
+         "rotation": 0,
+         "z": 1044.25
+        },
+        {
+         "kind": "insert",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "block": "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d3101",
+         "p": {
+          "x": 486505,
+          "y": 4412300
+         },
+         "scale": 1,
+         "rotation": 0,
+         "z": 1045.25
+        },
+        {
+         "kind": "insert",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "block": "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d3101",
+         "p": {
+          "x": 486507.5,
+          "y": 4412300
+         },
+         "scale": 1,
+         "rotation": 0,
+         "z": 1046.25
+        }
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "revision": "same"
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "uid": "$uidOf:1",
+      "division": {
+       "kind": "parts",
+       "count": 4
+      },
+      "layerId": "nokta",
+      "block": {
+       "name": "Direk"
+      }
+     },
+     "result": {
+      "status": "completed",
+      "warnings": [],
+      "output": {
+       "created": [
+        "$uidOf:16",
+        "$uidOf:17",
+        "$uidOf:18"
+       ],
+       "ids": [
+        16,
+        17,
+        18
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "ids": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18
+      ],
+      "revision": "changed",
+      "canUndo": true,
+      "entities": {
+       "16": {
+        "kind": "insert",
+        "id": 16,
+        "layerId": "nokta",
+        "attrs": {},
+        "block": "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d3101",
+        "p": {
+         "x": 486502.5,
+         "y": 4412300
+        },
+        "scale": 1,
+        "rotation": 0,
+        "z": 1044.25
+       },
+       "17": {
+        "kind": "insert",
+        "id": 17,
+        "layerId": "nokta",
+        "attrs": {},
+        "block": "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d3101",
+        "p": {
+         "x": 486505,
+         "y": 4412300
+        },
+        "scale": 1,
+        "rotation": 0,
+        "z": 1045.25
+       },
+       "18": {
+        "kind": "insert",
+        "id": 18,
+        "layerId": "nokta",
+        "attrs": {},
+        "block": "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d3101",
+        "p": {
+         "x": 486507.5,
+         "y": 4412300
+        },
+        "scale": 1,
+        "rotation": 0,
+        "z": 1046.25
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Çizgi sondan ölçülerek: kotlar sondan başa",
+   "steps": [
+    {
+     "op": "plan",
+     "input": {
+      "uid": "$uidOf:1",
+      "division": {
+       "kind": "parts",
+       "count": 4
+      },
+      "layerId": "nokta",
+      "fromEnd": true
+     },
+     "within": 1e-09,
+     "result": {
+      "status": "completed",
+      "warnings": [],
+      "output": {
+       "entities": [
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486507.5,
+          "y": 4412300,
+          "z": 1046.25
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486505,
+          "y": 4412300,
+          "z": 1045.25
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486502.5,
+          "y": 4412300,
+          "z": 1044.25
+         }
+        }
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "revision": "same"
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "uid": "$uidOf:1",
+      "division": {
+       "kind": "parts",
+       "count": 4
+      },
+      "layerId": "nokta",
+      "fromEnd": true
+     },
+     "result": {
+      "status": "completed",
+      "warnings": [],
+      "output": {
+       "created": [
+        "$uidOf:16",
+        "$uidOf:17",
+        "$uidOf:18"
+       ],
+       "ids": [
+        16,
+        17,
+        18
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "ids": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18
+      ],
+      "revision": "changed",
+      "canUndo": true,
+      "entities": {
+       "16": {
+        "kind": "point",
+        "id": 16,
+        "layerId": "nokta",
+        "attrs": {},
+        "p": {
+         "x": 486507.5,
+         "y": 4412300,
+         "z": 1046.25
+        }
+       },
+       "17": {
+        "kind": "point",
+        "id": 17,
+        "layerId": "nokta",
+        "attrs": {},
+        "p": {
+         "x": 486505,
+         "y": 4412300,
+         "z": 1045.25
+        }
+       },
+       "18": {
+        "kind": "point",
+        "id": 18,
+        "layerId": "nokta",
+        "attrs": {},
+        "p": {
+         "x": 486502.5,
+         "y": 4412300,
+         "z": 1044.25
+        }
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Çizgi ve uçlar ikisi: uçlardaki noktalar uçların kendi kotunda",
+   "steps": [
+    {
+     "op": "plan",
+     "input": {
+      "uid": "$uidOf:1",
+      "division": {
+       "kind": "parts",
+       "count": 4
+      },
+      "layerId": "nokta",
+      "ends": "both"
+     },
+     "within": 1e-09,
+     "result": {
+      "status": "completed",
+      "warnings": [],
+      "output": {
+       "entities": [
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486500,
+          "y": 4412300,
+          "z": 1043.25
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486502.5,
+          "y": 4412300,
+          "z": 1044.25
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486505,
+          "y": 4412300,
+          "z": 1045.25
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486507.5,
+          "y": 4412300,
+          "z": 1046.25
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486510,
+          "y": 4412300,
+          "z": 1047.25
+         }
+        }
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "revision": "same"
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "uid": "$uidOf:1",
+      "division": {
+       "kind": "parts",
+       "count": 4
+      },
+      "layerId": "nokta",
+      "ends": "both"
+     },
+     "result": {
+      "status": "completed",
+      "warnings": [],
+      "output": {
+       "created": [
+        "$uidOf:16",
+        "$uidOf:17",
+        "$uidOf:18",
+        "$uidOf:19",
+        "$uidOf:20"
+       ],
+       "ids": [
+        16,
+        17,
+        18,
+        19,
+        20
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "ids": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18,
+       19,
+       20
+      ],
+      "revision": "changed",
+      "canUndo": true,
+      "entities": {
+       "16": {
+        "kind": "point",
+        "id": 16,
+        "layerId": "nokta",
+        "attrs": {},
+        "p": {
+         "x": 486500,
+         "y": 4412300,
+         "z": 1043.25
+        }
+       },
+       "17": {
+        "kind": "point",
+        "id": 17,
+        "layerId": "nokta",
+        "attrs": {},
+        "p": {
+         "x": 486502.5,
+         "y": 4412300,
+         "z": 1044.25
+        }
+       },
+       "18": {
+        "kind": "point",
+        "id": 18,
+        "layerId": "nokta",
+        "attrs": {},
+        "p": {
+         "x": 486505,
+         "y": 4412300,
+         "z": 1045.25
+        }
+       },
+       "19": {
+        "kind": "point",
+        "id": 19,
+        "layerId": "nokta",
+        "attrs": {},
+        "p": {
+         "x": 486507.5,
+         "y": 4412300,
+         "z": 1046.25
+        }
+       },
+       "20": {
+        "kind": "point",
+        "id": 20,
+        "layerId": "nokta",
+        "attrs": {},
+        "p": {
+         "x": 486510,
+         "y": 4412300,
+         "z": 1047.25
+        }
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Çizgi 2,5 m aralıkla (Ölç): noktalar 2,5, 5 ve 7,5 m'de, kotları 1044,25, 1045,25, 1046,25",
+   "steps": [
+    {
+     "op": "plan",
+     "input": {
+      "uid": "$uidOf:1",
+      "division": {
+       "kind": "step",
+       "length": 2.5
+      },
+      "layerId": "nokta"
+     },
+     "within": 1e-09,
+     "result": {
+      "status": "completed",
+      "warnings": [],
+      "output": {
+       "entities": [
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486502.5,
+          "y": 4412300,
+          "z": 1044.25
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486505,
+          "y": 4412300,
+          "z": 1045.25
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486507.5,
+          "y": 4412300,
+          "z": 1046.25
+         }
+        }
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "revision": "same"
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "uid": "$uidOf:1",
+      "division": {
+       "kind": "step",
+       "length": 2.5
+      },
+      "layerId": "nokta"
+     },
+     "result": {
+      "status": "completed",
+      "warnings": [],
+      "output": {
+       "created": [
+        "$uidOf:16",
+        "$uidOf:17",
+        "$uidOf:18"
+       ],
+       "ids": [
+        16,
+        17,
+        18
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "ids": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18
+      ],
+      "revision": "changed",
+      "canUndo": true,
+      "entities": {
+       "16": {
+        "kind": "point",
+        "id": 16,
+        "layerId": "nokta",
+        "attrs": {},
+        "p": {
+         "x": 486502.5,
+         "y": 4412300,
+         "z": 1044.25
+        }
+       },
+       "17": {
+        "kind": "point",
+        "id": 17,
+        "layerId": "nokta",
+        "attrs": {},
+        "p": {
+         "x": 486505,
+         "y": 4412300,
+         "z": 1045.25
+        }
+       },
+       "18": {
+        "kind": "point",
+        "id": 18,
+        "layerId": "nokta",
+        "attrs": {},
+        "p": {
+         "x": 486507.5,
+         "y": 4412300,
+         "z": 1046.25
+        }
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Çoklu çizgi beş parçaya: kot her kenarda kendi uçlarının kotları arasında doğrusal, köşedeki nokta köşenin kotunda",
+   "steps": [
+    {
+     "op": "plan",
+     "input": {
+      "uid": "$uidOf:2",
+      "division": {
+       "kind": "parts",
+       "count": 5
+      },
+      "layerId": "nokta"
+     },
+     "within": 1e-09,
+     "result": {
+      "status": "completed",
+      "warnings": [],
+      "output": {
+       "entities": [
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486502,
+          "y": 4412310,
+          "z": 1044.25
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486504,
+          "y": 4412310,
+          "z": 1045.25
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486506,
+          "y": 4412310,
+          "z": 1046.25
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486506,
+          "y": 4412312,
+          "z": 1045.25
+         }
+        }
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "revision": "same"
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "uid": "$uidOf:2",
+      "division": {
+       "kind": "parts",
+       "count": 5
+      },
+      "layerId": "nokta"
+     },
+     "result": {
+      "status": "completed",
+      "warnings": [],
+      "output": {
+       "created": [
+        "$uidOf:16",
+        "$uidOf:17",
+        "$uidOf:18",
+        "$uidOf:19"
+       ],
+       "ids": [
+        16,
+        17,
+        18,
+        19
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "ids": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18,
+       19
+      ],
+      "revision": "changed",
+      "canUndo": true,
+      "entities": {
+       "16": {
+        "kind": "point",
+        "id": 16,
+        "layerId": "nokta",
+        "attrs": {},
+        "p": {
+         "x": 486502,
+         "y": 4412310,
+         "z": 1044.25
+        }
+       },
+       "17": {
+        "kind": "point",
+        "id": 17,
+        "layerId": "nokta",
+        "attrs": {},
+        "p": {
+         "x": 486504,
+         "y": 4412310,
+         "z": 1045.25
+        }
+       },
+       "18": {
+        "kind": "point",
+        "id": 18,
+        "layerId": "nokta",
+        "attrs": {},
+        "p": {
+         "x": 486506,
+         "y": 4412310,
+         "z": 1046.25
+        }
+       },
+       "19": {
+        "kind": "point",
+        "id": 19,
+        "layerId": "nokta",
+        "attrs": {},
+        "p": {
+         "x": 486506,
+         "y": 4412312,
+         "z": 1045.25
+        }
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Çoklu çizgi iki parçaya, uçlar ikisi: uçlar ilk ve son köşenin kotunda, ortadaki nokta ilk kenarda",
+   "steps": [
+    {
+     "op": "plan",
+     "input": {
+      "uid": "$uidOf:2",
+      "division": {
+       "kind": "parts",
+       "count": 2
+      },
+      "layerId": "nokta",
+      "ends": "both"
+     },
+     "within": 1e-09,
+     "result": {
+      "status": "completed",
+      "warnings": [],
+      "output": {
+       "entities": [
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486500,
+          "y": 4412310,
+          "z": 1043.25
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486505,
+          "y": 4412310,
+          "z": 1045.75
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486506,
+          "y": 4412314,
+          "z": 1044.25
+         }
+        }
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "revision": "same"
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "uid": "$uidOf:2",
+      "division": {
+       "kind": "parts",
+       "count": 2
+      },
+      "layerId": "nokta",
+      "ends": "both"
+     },
+     "result": {
+      "status": "completed",
+      "warnings": [],
+      "output": {
+       "created": [
+        "$uidOf:16",
+        "$uidOf:17",
+        "$uidOf:18"
+       ],
+       "ids": [
+        16,
+        17,
+        18
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "ids": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18
+      ],
+      "revision": "changed",
+      "canUndo": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "Çoklu çizgi 4 m aralıkla, başlangıç 1: köşeyi geçen nokta ikinci kenarın kotunda",
+   "steps": [
+    {
+     "op": "plan",
+     "input": {
+      "uid": "$uidOf:2",
+      "division": {
+       "kind": "step",
+       "length": 4
+      },
+      "layerId": "nokta",
+      "start": 1
+     },
+     "within": 1e-09,
+     "result": {
+      "status": "completed",
+      "warnings": [],
+      "output": {
+       "entities": [
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486501,
+          "y": 4412310,
+          "z": 1043.75
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486505,
+          "y": 4412310,
+          "z": 1045.75
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486506,
+          "y": 4412313,
+          "z": 1044.75
+         }
+        }
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "revision": "same"
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "uid": "$uidOf:2",
+      "division": {
+       "kind": "step",
+       "length": 4
+      },
+      "layerId": "nokta",
+      "start": 1
+     },
+     "result": {
+      "status": "completed",
+      "warnings": [],
+      "output": {
+       "created": [
+        "$uidOf:16",
+        "$uidOf:17",
+        "$uidOf:18"
+       ],
+       "ids": [
+        16,
+        17,
+        18
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "ids": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18
+      ],
+      "revision": "changed",
+      "canUndo": true,
+      "entities": {
+       "16": {
+        "kind": "point",
+        "id": 16,
+        "layerId": "nokta",
+        "attrs": {},
+        "p": {
+         "x": 486501,
+         "y": 4412310,
+         "z": 1043.75
+        }
+       },
+       "17": {
+        "kind": "point",
+        "id": 17,
+        "layerId": "nokta",
+        "attrs": {},
+        "p": {
+         "x": 486505,
+         "y": 4412310,
+         "z": 1045.75
+        }
+       },
+       "18": {
+        "kind": "point",
+        "id": 18,
+        "layerId": "nokta",
+        "attrs": {},
+        "p": {
+         "x": 486506,
+         "y": 4412313,
+         "z": 1044.75
+        }
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Alan sekiz parçaya: kapanan kenar son köşeden ilk köşeye",
+   "steps": [
+    {
+     "op": "plan",
+     "input": {
+      "uid": "$uidOf:3",
+      "division": {
+       "kind": "parts",
+       "count": 8
+      },
+      "layerId": "nokta"
+     },
+     "within": 1e-09,
+     "result": {
+      "status": "completed",
+      "warnings": [],
+      "output": {
+       "entities": [
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486520,
+          "y": 4412300,
+          "z": 1043.25
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486522,
+          "y": 4412300,
+          "z": 1043.75
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486524,
+          "y": 4412300,
+          "z": 1044.25
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486524,
+          "y": 4412302,
+          "z": 1044.75
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486524,
+          "y": 4412304,
+          "z": 1045.25
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486522,
+          "y": 4412304,
+          "z": 1044.75
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486520,
+          "y": 4412304,
+          "z": 1044.25
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486520,
+          "y": 4412302,
+          "z": 1043.75
+         }
+        }
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "revision": "same"
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "uid": "$uidOf:3",
+      "division": {
+       "kind": "parts",
+       "count": 8
+      },
+      "layerId": "nokta"
+     },
+     "result": {
+      "status": "completed",
+      "warnings": [],
+      "output": {
+       "created": [
+        "$uidOf:16",
+        "$uidOf:17",
+        "$uidOf:18",
+        "$uidOf:19",
+        "$uidOf:20",
+        "$uidOf:21",
+        "$uidOf:22",
+        "$uidOf:23"
+       ],
+       "ids": [
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "ids": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18,
+       19,
+       20,
+       21,
+       22,
+       23
+      ],
+      "revision": "changed",
+      "canUndo": true,
+      "entities": {
+       "16": {
+        "kind": "point",
+        "id": 16,
+        "layerId": "nokta",
+        "attrs": {},
+        "p": {
+         "x": 486520,
+         "y": 4412300,
+         "z": 1043.25
+        }
+       },
+       "17": {
+        "kind": "point",
+        "id": 17,
+        "layerId": "nokta",
+        "attrs": {},
+        "p": {
+         "x": 486522,
+         "y": 4412300,
+         "z": 1043.75
+        }
+       },
+       "18": {
+        "kind": "point",
+        "id": 18,
+        "layerId": "nokta",
+        "attrs": {},
+        "p": {
+         "x": 486524,
+         "y": 4412300,
+         "z": 1044.25
+        }
+       },
+       "19": {
+        "kind": "point",
+        "id": 19,
+        "layerId": "nokta",
+        "attrs": {},
+        "p": {
+         "x": 486524,
+         "y": 4412302,
+         "z": 1044.75
+        }
+       },
+       "20": {
+        "kind": "point",
+        "id": 20,
+        "layerId": "nokta",
+        "attrs": {},
+        "p": {
+         "x": 486524,
+         "y": 4412304,
+         "z": 1045.25
+        }
+       },
+       "21": {
+        "kind": "point",
+        "id": 21,
+        "layerId": "nokta",
+        "attrs": {},
+        "p": {
+         "x": 486522,
+         "y": 4412304,
+         "z": 1044.75
+        }
+       },
+       "22": {
+        "kind": "point",
+        "id": 22,
+        "layerId": "nokta",
+        "attrs": {},
+        "p": {
+         "x": 486520,
+         "y": 4412304,
+         "z": 1044.25
+        }
+       },
+       "23": {
+        "kind": "point",
+        "id": 23,
+        "layerId": "nokta",
+        "attrs": {},
+        "p": {
+         "x": 486520,
+         "y": 4412302,
+         "z": 1043.75
+        }
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Çoklu çizgi, blokla ve sondan ölçülerek: Direkler kenarların kotunda ve yönünde",
+   "steps": [
+    {
+     "op": "plan",
+     "input": {
+      "uid": "$uidOf:2",
+      "division": {
+       "kind": "parts",
+       "count": 4
+      },
+      "layerId": "nokta",
+      "block": {
+       "name": "Direk"
+      },
+      "fromEnd": true
+     },
+     "within": 1e-09,
+     "result": {
+      "status": "completed",
+      "warnings": [],
+      "output": {
+       "entities": [
+        {
+         "kind": "insert",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "block": "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d3101",
+         "p": {
+          "x": 486506,
+          "y": 4412311.5
+         },
+         "scale": 1,
+         "rotation": 1.5707963267948966,
+         "z": 1045.5
+        },
+        {
+         "kind": "insert",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "block": "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d3101",
+         "p": {
+          "x": 486505,
+          "y": 4412310
+         },
+         "scale": 1,
+         "rotation": 0,
+         "z": 1045.75
+        },
+        {
+         "kind": "insert",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "block": "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d3101",
+         "p": {
+          "x": 486502.5,
+          "y": 4412310
+         },
+         "scale": 1,
+         "rotation": 0,
+         "z": 1044.5
+        }
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "revision": "same"
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "uid": "$uidOf:2",
+      "division": {
+       "kind": "parts",
+       "count": 4
+      },
+      "layerId": "nokta",
+      "block": {
+       "name": "Direk"
+      },
+      "fromEnd": true
+     },
+     "result": {
+      "status": "completed",
+      "warnings": [],
+      "output": {
+       "created": [
+        "$uidOf:16",
+        "$uidOf:17",
+        "$uidOf:18"
+       ],
+       "ids": [
+        16,
+        17,
+        18
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "ids": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18
+      ],
+      "revision": "changed",
+      "canUndo": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "Kapalı çoklu çizgi dört parçaya: noktalar köşelerde, köşelerin kotunda",
+   "steps": [
+    {
+     "op": "plan",
+     "input": {
+      "uid": "$uidOf:10",
+      "division": {
+       "kind": "parts",
+       "count": 4
+      },
+      "layerId": "nokta"
+     },
+     "within": 1e-09,
+     "result": {
+      "status": "completed",
+      "warnings": [],
+      "output": {
+       "entities": [
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486560,
+          "y": 4412320,
+          "z": 1043.25
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486564,
+          "y": 4412320,
+          "z": 1045.25
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486564,
+          "y": 4412324,
+          "z": 1047.25
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486560,
+          "y": 4412324,
+          "z": 1045.25
+         }
+        }
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "revision": "same"
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "uid": "$uidOf:10",
+      "division": {
+       "kind": "parts",
+       "count": 4
+      },
+      "layerId": "nokta"
+     },
+     "result": {
+      "status": "completed",
+      "warnings": [],
+      "output": {
+       "created": [
+        "$uidOf:16",
+        "$uidOf:17",
+        "$uidOf:18",
+        "$uidOf:19"
+       ],
+       "ids": [
+        16,
+        17,
+        18,
+        19
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "ids": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18,
+       19
+      ],
+      "revision": "changed",
+      "canUndo": true,
+      "entities": {
+       "16": {
+        "kind": "point",
+        "id": 16,
+        "layerId": "nokta",
+        "attrs": {},
+        "p": {
+         "x": 486560,
+         "y": 4412320,
+         "z": 1043.25
+        }
+       },
+       "17": {
+        "kind": "point",
+        "id": 17,
+        "layerId": "nokta",
+        "attrs": {},
+        "p": {
+         "x": 486564,
+         "y": 4412320,
+         "z": 1045.25
+        }
+       },
+       "18": {
+        "kind": "point",
+        "id": 18,
+        "layerId": "nokta",
+        "attrs": {},
+        "p": {
+         "x": 486564,
+         "y": 4412324,
+         "z": 1047.25
+        }
+       },
+       "19": {
+        "kind": "point",
+        "id": 19,
+        "layerId": "nokta",
+        "attrs": {},
+        "p": {
+         "x": 486560,
+         "y": 4412324,
+         "z": 1045.25
+        }
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Kapalı çoklu çizgi sekiz parçaya: kapanan kenarın ortası son ve ilk köşenin kotlarının ortasında",
+   "steps": [
+    {
+     "op": "plan",
+     "input": {
+      "uid": "$uidOf:10",
+      "division": {
+       "kind": "parts",
+       "count": 8
+      },
+      "layerId": "nokta"
+     },
+     "within": 1e-09,
+     "result": {
+      "status": "completed",
+      "warnings": [],
+      "output": {
+       "entities": [
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486560,
+          "y": 4412320,
+          "z": 1043.25
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486562,
+          "y": 4412320,
+          "z": 1044.25
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486564,
+          "y": 4412320,
+          "z": 1045.25
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486564,
+          "y": 4412322,
+          "z": 1046.25
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486564,
+          "y": 4412324,
+          "z": 1047.25
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486562,
+          "y": 4412324,
+          "z": 1046.25
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486560,
+          "y": 4412324,
+          "z": 1045.25
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486560,
+          "y": 4412322,
+          "z": 1044.25
+         }
+        }
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "revision": "same"
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "uid": "$uidOf:10",
+      "division": {
+       "kind": "parts",
+       "count": 8
+      },
+      "layerId": "nokta"
+     },
+     "result": {
+      "status": "completed",
+      "warnings": [],
+      "output": {
+       "created": [
+        "$uidOf:16",
+        "$uidOf:17",
+        "$uidOf:18",
+        "$uidOf:19",
+        "$uidOf:20",
+        "$uidOf:21",
+        "$uidOf:22",
+        "$uidOf:23"
+       ],
+       "ids": [
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "ids": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18,
+       19,
+       20,
+       21,
+       22,
+       23
+      ],
+      "revision": "changed",
+      "canUndo": true,
+      "entities": {
+       "16": {
+        "kind": "point",
+        "id": 16,
+        "layerId": "nokta",
+        "attrs": {},
+        "p": {
+         "x": 486560,
+         "y": 4412320,
+         "z": 1043.25
+        }
+       },
+       "17": {
+        "kind": "point",
+        "id": 17,
+        "layerId": "nokta",
+        "attrs": {},
+        "p": {
+         "x": 486562,
+         "y": 4412320,
+         "z": 1044.25
+        }
+       },
+       "18": {
+        "kind": "point",
+        "id": 18,
+        "layerId": "nokta",
+        "attrs": {},
+        "p": {
+         "x": 486564,
+         "y": 4412320,
+         "z": 1045.25
+        }
+       },
+       "19": {
+        "kind": "point",
+        "id": 19,
+        "layerId": "nokta",
+        "attrs": {},
+        "p": {
+         "x": 486564,
+         "y": 4412322,
+         "z": 1046.25
+        }
+       },
+       "20": {
+        "kind": "point",
+        "id": 20,
+        "layerId": "nokta",
+        "attrs": {},
+        "p": {
+         "x": 486564,
+         "y": 4412324,
+         "z": 1047.25
+        }
+       },
+       "21": {
+        "kind": "point",
+        "id": 21,
+        "layerId": "nokta",
+        "attrs": {},
+        "p": {
+         "x": 486562,
+         "y": 4412324,
+         "z": 1046.25
+        }
+       },
+       "22": {
+        "kind": "point",
+        "id": 22,
+        "layerId": "nokta",
+        "attrs": {},
+        "p": {
+         "x": 486560,
+         "y": 4412324,
+         "z": 1045.25
+        }
+       },
+       "23": {
+        "kind": "point",
+        "id": 23,
+        "layerId": "nokta",
+        "attrs": {},
+        "p": {
+         "x": 486560,
+         "y": 4412322,
+         "z": 1044.25
+        }
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Yaylı kenar dört parçaya: kot yay boyunca doğrusal (1044,25, 1045,25, 1046,25)",
+   "steps": [
+    {
+     "op": "plan",
+     "input": {
+      "uid": "$uidOf:9",
+      "division": {
+       "kind": "parts",
+       "count": 4
+      },
+      "layerId": "nokta"
+     },
+     "within": 1e-08,
+     "result": {
+      "status": "completed",
+      "warnings": [],
+      "output": {
+       "entities": [
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486560.5857864376,
+          "y": 4412298.585786438,
+          "z": 1044.25
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486562,
+          "y": 4412298,
+          "z": 1045.25
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486563.4142135624,
+          "y": 4412298.585786438,
+          "z": 1046.25
+         }
+        }
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "revision": "same"
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "uid": "$uidOf:9",
+      "division": {
+       "kind": "parts",
+       "count": 4
+      },
+      "layerId": "nokta"
+     },
+     "result": {
+      "status": "completed",
+      "warnings": [],
+      "output": {
+       "created": [
+        "$uidOf:16",
+        "$uidOf:17",
+        "$uidOf:18"
+       ],
+       "ids": [
+        16,
+        17,
+        18
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "ids": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18
+      ],
+      "revision": "changed",
+      "canUndo": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "Yay üç parçaya: noktalar yayın düzleminde",
+   "steps": [
+    {
+     "op": "plan",
+     "input": {
+      "uid": "$uidOf:4",
+      "division": {
+       "kind": "parts",
+       "count": 3
+      },
+      "layerId": "nokta"
+     },
+     "within": 1e-08,
+     "result": {
+      "status": "completed",
+      "warnings": [],
+      "output": {
+       "entities": [
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486533.4641016151,
+          "y": 4412302,
+          "z": 1043.25
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486532,
+          "y": 4412303.464101615,
+          "z": 1043.25
+         }
+        }
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "revision": "same"
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "uid": "$uidOf:4",
+      "division": {
+       "kind": "parts",
+       "count": 3
+      },
+      "layerId": "nokta"
+     },
+     "result": {
+      "status": "completed",
+      "warnings": [],
+      "output": {
+       "created": [
+        "$uidOf:16",
+        "$uidOf:17"
+       ],
+       "ids": [
+        16,
+        17
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "ids": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17
+      ],
+      "revision": "changed",
+      "canUndo": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "Daire dört parçaya, blokla: Direkler dairenin düzleminde",
+   "steps": [
+    {
+     "op": "plan",
+     "input": {
+      "uid": "$uidOf:5",
+      "division": {
+       "kind": "parts",
+       "count": 4
+      },
+      "layerId": "nokta",
+      "block": {
+       "name": "Direk"
+      }
+     },
+     "within": 1e-08,
+     "result": {
+      "status": "completed",
+      "warnings": [],
+      "output": {
+       "entities": [
+        {
+         "kind": "insert",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "block": "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d3101",
+         "p": {
+          "x": 486532,
+          "y": 4412320
+         },
+         "scale": 1,
+         "rotation": 1.5707963267948966,
+         "z": 1045.25
+        },
+        {
+         "kind": "insert",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "block": "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d3101",
+         "p": {
+          "x": 486530,
+          "y": 4412322
+         },
+         "scale": 1,
+         "rotation": 3.141592653589793,
+         "z": 1045.25
+        },
+        {
+         "kind": "insert",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "block": "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d3101",
+         "p": {
+          "x": 486528,
+          "y": 4412320
+         },
+         "scale": 1,
+         "rotation": -1.5707963267948968,
+         "z": 1045.25
+        },
+        {
+         "kind": "insert",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "block": "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d3101",
+         "p": {
+          "x": 486530,
+          "y": 4412318
+         },
+         "scale": 1,
+         "rotation": -1.8369701987210297e-16,
+         "z": 1045.25
+        }
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "revision": "same"
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "uid": "$uidOf:5",
+      "division": {
+       "kind": "parts",
+       "count": 4
+      },
+      "layerId": "nokta",
+      "block": {
+       "name": "Direk"
+      }
+     },
+     "result": {
+      "status": "completed",
+      "warnings": [],
+      "output": {
+       "created": [
+        "$uidOf:16",
+        "$uidOf:17",
+        "$uidOf:18",
+        "$uidOf:19"
+       ],
+       "ids": [
+        16,
+        17,
+        18,
+        19
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "ids": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18,
+       19
+      ],
+      "revision": "changed",
+      "canUndo": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "Elips dört parçaya: noktalar elipsin düzleminde",
+   "steps": [
+    {
+     "op": "plan",
+     "input": {
+      "uid": "$uidOf:6",
+      "division": {
+       "kind": "parts",
+       "count": 4
+      },
+      "layerId": "nokta"
+     },
+     "within": 1e-08,
+     "result": {
+      "status": "completed",
+      "warnings": [],
+      "output": {
+       "entities": [
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486554,
+          "y": 4412300,
+          "z": 1042.25
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486550,
+          "y": 4412302,
+          "z": 1042.25
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486546,
+          "y": 4412300,
+          "z": 1042.25
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486550,
+          "y": 4412298,
+          "z": 1042.25
+         }
+        }
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "revision": "same"
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "uid": "$uidOf:6",
+      "division": {
+       "kind": "parts",
+       "count": 4
+      },
+      "layerId": "nokta"
+     },
+     "result": {
+      "status": "completed",
+      "warnings": [],
+      "output": {
+       "created": [
+        "$uidOf:16",
+        "$uidOf:17",
+        "$uidOf:18",
+        "$uidOf:19"
+       ],
+       "ids": [
+        16,
+        17,
+        18,
+        19
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "ids": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18,
+       19
+      ],
+      "revision": "changed",
+      "canUndo": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "Düzlemdeki yay: noktalar düzlemde, uyarı yok",
+   "steps": [
+    {
+     "op": "plan",
+     "input": {
+      "uid": "$uidOf:14",
+      "division": {
+       "kind": "parts",
+       "count": 3
+      },
+      "layerId": "nokta"
+     },
+     "within": 1e-08,
+     "result": {
+      "status": "completed",
+      "warnings": [],
+      "output": {
+       "entities": [
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486533.4641016151,
+          "y": 4412342
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486532,
+          "y": 4412343.464101615
+         }
+        }
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "revision": "same"
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "uid": "$uidOf:14",
+      "division": {
+       "kind": "parts",
+       "count": 3
+      },
+      "layerId": "nokta"
+     },
+     "result": {
+      "status": "completed",
+      "warnings": [],
+      "output": {
+       "created": [
+        "$uidOf:16",
+        "$uidOf:17"
+       ],
+       "ids": [
+        16,
+        17
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "ids": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17
+      ],
+      "revision": "changed",
+      "canUndo": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "Ucu kotsuz çizgi: kotu bilinmeyen yerdeki nokta kotsuz, Böl bunu söyler",
+   "steps": [
+    {
+     "op": "plan",
+     "input": {
+      "uid": "$uidOf:7",
+      "division": {
+       "kind": "parts",
+       "count": 4
+      },
+      "layerId": "nokta"
+     },
+     "within": 1e-09,
+     "result": {
+      "status": "completed",
+      "warnings": [
+       {
+        "code": "missing_z",
+        "message": "Nesnenin 3 yerinde kotu yok: oraya konanlar kotsuz. Kot ver ile eksik kotları tamamlayıp yeniden bölün.",
+        "path": "uid"
+       }
+      ],
+      "output": {
+       "entities": [
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486502,
+          "y": 4412330
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486504,
+          "y": 4412330
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486506,
+          "y": 4412330
+         }
+        }
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "revision": "same"
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "uid": "$uidOf:7",
+      "division": {
+       "kind": "parts",
+       "count": 4
+      },
+      "layerId": "nokta"
+     },
+     "result": {
+      "status": "completed",
+      "warnings": [
+       {
+        "code": "missing_z",
+        "message": "Nesnenin 3 yerinde kotu yok: oraya konanlar kotsuz. Kot ver ile eksik kotları tamamlayıp yeniden bölün.",
+        "path": "uid"
+       }
+      ],
+      "output": {
+       "created": [
+        "$uidOf:16",
+        "$uidOf:17",
+        "$uidOf:18"
+       ],
+       "ids": [
+        16,
+        17,
+        18
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "ids": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18
+      ],
+      "revision": "changed",
+      "canUndo": true,
+      "entities": {
+       "16": {
+        "kind": "point",
+        "id": 16,
+        "layerId": "nokta",
+        "attrs": {},
+        "p": {
+         "x": 486502,
+         "y": 4412330
+        }
+       },
+       "17": {
+        "kind": "point",
+        "id": 17,
+        "layerId": "nokta",
+        "attrs": {},
+        "p": {
+         "x": 486504,
+         "y": 4412330
+        }
+       },
+       "18": {
+        "kind": "point",
+        "id": 18,
+        "layerId": "nokta",
+        "attrs": {},
+        "p": {
+         "x": 486506,
+         "y": 4412330
+        }
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Bir köşesi kotsuz çoklu çizgi: o köşenin kenarlarındaki noktalar kotsuz, köşesi kotlu olan yerler kotlu",
+   "steps": [
+    {
+     "op": "plan",
+     "input": {
+      "uid": "$uidOf:15",
+      "division": {
+       "kind": "parts",
+       "count": 6
+      },
+      "layerId": "nokta"
+     },
+     "within": 1e-09,
+     "result": {
+      "status": "completed",
+      "warnings": [
+       {
+        "code": "missing_z",
+        "message": "Nesnenin 3 yerinde kotu yok: oraya konanlar kotsuz. Kot ver ile eksik kotları tamamlayıp yeniden bölün.",
+        "path": "uid"
+       }
+      ],
+      "output": {
+       "entities": [
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486502,
+          "y": 4412350,
+          "z": 1044.25
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486504,
+          "y": 4412350,
+          "z": 1045.25
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486506,
+          "y": 4412350
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486508,
+          "y": 4412350
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486510,
+          "y": 4412350
+         }
+        }
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "revision": "same"
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "uid": "$uidOf:15",
+      "division": {
+       "kind": "parts",
+       "count": 6
+      },
+      "layerId": "nokta"
+     },
+     "result": {
+      "status": "completed",
+      "warnings": [
+       {
+        "code": "missing_z",
+        "message": "Nesnenin 3 yerinde kotu yok: oraya konanlar kotsuz. Kot ver ile eksik kotları tamamlayıp yeniden bölün.",
+        "path": "uid"
+       }
+      ],
+      "output": {
+       "created": [
+        "$uidOf:16",
+        "$uidOf:17",
+        "$uidOf:18",
+        "$uidOf:19",
+        "$uidOf:20"
+       ],
+       "ids": [
+        16,
+        17,
+        18,
+        19,
+        20
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "ids": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18,
+       19,
+       20
+      ],
+      "revision": "changed",
+      "canUndo": true,
+      "entities": {
+       "16": {
+        "kind": "point",
+        "id": 16,
+        "layerId": "nokta",
+        "attrs": {},
+        "p": {
+         "x": 486502,
+         "y": 4412350,
+         "z": 1044.25
+        }
+       },
+       "17": {
+        "kind": "point",
+        "id": 17,
+        "layerId": "nokta",
+        "attrs": {},
+        "p": {
+         "x": 486504,
+         "y": 4412350,
+         "z": 1045.25
+        }
+       },
+       "18": {
+        "kind": "point",
+        "id": 18,
+        "layerId": "nokta",
+        "attrs": {},
+        "p": {
+         "x": 486506,
+         "y": 4412350
+        }
+       },
+       "19": {
+        "kind": "point",
+        "id": 19,
+        "layerId": "nokta",
+        "attrs": {},
+        "p": {
+         "x": 486508,
+         "y": 4412350
+        }
+       },
+       "20": {
+        "kind": "point",
+        "id": 20,
+        "layerId": "nokta",
+        "attrs": {},
+        "p": {
+         "x": 486510,
+         "y": 4412350
+        }
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Düzlemdeki çizgi: noktalar düzlemde, uyarı yok",
+   "steps": [
+    {
+     "op": "plan",
+     "input": {
+      "uid": "$uidOf:8",
+      "division": {
+       "kind": "parts",
+       "count": 4
+      },
+      "layerId": "nokta"
+     },
+     "within": 1e-09,
+     "result": {
+      "status": "completed",
+      "warnings": [],
+      "output": {
+       "entities": [
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486502,
+          "y": 4412340
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486504,
+          "y": 4412340
+         }
+        },
+        {
+         "kind": "point",
+         "id": 0,
+         "layerId": "nokta",
+         "attrs": {},
+         "p": {
+          "x": 486506,
+          "y": 4412340
+         }
+        }
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "revision": "same"
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "uid": "$uidOf:8",
+      "division": {
+       "kind": "parts",
+       "count": 4
+      },
+      "layerId": "nokta"
+     },
+     "result": {
+      "status": "completed",
+      "warnings": [],
+      "output": {
+       "created": [
+        "$uidOf:16",
+        "$uidOf:17",
+        "$uidOf:18"
+       ],
+       "ids": [
+        16,
+        17,
+        18
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "ids": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18
+      ],
+      "revision": "changed",
+      "canUndo": true,
+      "entities": {
+       "16": {
+        "kind": "point",
+        "id": 16,
+        "layerId": "nokta",
+        "attrs": {},
+        "p": {
+         "x": 486502,
+         "y": 4412340
+        }
+       },
+       "17": {
+        "kind": "point",
+        "id": 17,
+        "layerId": "nokta",
+        "attrs": {},
+        "p": {
+         "x": 486504,
+         "y": 4412340
+        }
+       },
+       "18": {
+        "kind": "point",
+        "id": 18,
+        "layerId": "nokta",
+        "attrs": {},
+        "p": {
+         "x": 486506,
+         "y": 4412340
+        }
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Kotlu spline: noktalar düzlemde, Böl kotun eğri boyunca taşınmadığını söyler",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "uid": "$uidOf:11",
+      "division": {
+       "kind": "parts",
+       "count": 4
+      },
+      "layerId": "nokta"
+     },
+     "result": {
+      "status": "completed",
+      "warnings": [
+       {
+        "code": "elevation_lost",
+        "message": "3 nesne kotsuz kondu: eğrinin noktalarının kotu eğri boyunca henüz taşınmıyor. Kotlarını Kot ver ile verin.",
+        "path": "uid"
+       }
+      ],
+      "output": {
+       "created": [
+        "$uidOf:16",
+        "$uidOf:17",
+        "$uidOf:18"
+       ],
+       "ids": [
+        16,
+        17,
+        18
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "ids": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18
+      ],
+      "revision": "changed",
+      "canUndo": true,
+      "fields": {
+       "16": {
+        "kind": "point",
+        "layerId": "nokta",
+        "p.z": null
+       },
+       "17": {
+        "kind": "point",
+        "layerId": "nokta",
+        "p.z": null
+       },
+       "18": {
+        "kind": "point",
+        "layerId": "nokta",
+        "p.z": null
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Kotlu NURBS: noktalar düzlemde, Böl kotun eğri boyunca taşınmadığını söyler",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "uid": "$uidOf:12",
+      "division": {
+       "kind": "parts",
+       "count": 4
+      },
+      "layerId": "nokta"
+     },
+     "result": {
+      "status": "completed",
+      "warnings": [
+       {
+        "code": "elevation_lost",
+        "message": "3 nesne kotsuz kondu: eğrinin noktalarının kotu eğri boyunca henüz taşınmıyor. Kotlarını Kot ver ile verin.",
+        "path": "uid"
+       }
+      ],
+      "output": {
+       "created": [
+        "$uidOf:16",
+        "$uidOf:17",
+        "$uidOf:18"
+       ],
+       "ids": [
+        16,
+        17,
+        18
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "ids": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18
+      ],
+      "revision": "changed",
+      "canUndo": true,
+      "fields": {
+       "16": {
+        "kind": "point",
+        "layerId": "nokta",
+        "p.z": null
+       },
+       "17": {
+        "kind": "point",
+        "layerId": "nokta",
+        "p.z": null
+       },
+       "18": {
+        "kind": "point",
+        "layerId": "nokta",
+        "p.z": null
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Kotsuz spline: noktalar düzlemde, uyarı yok",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "uid": "$uidOf:13",
+      "division": {
+       "kind": "parts",
+       "count": 4
+      },
+      "layerId": "nokta"
+     },
+     "result": {
+      "status": "completed",
+      "warnings": [],
+      "output": {
+       "created": [
+        "$uidOf:16",
+        "$uidOf:17",
+        "$uidOf:18"
+       ],
+       "ids": [
+        16,
+        17,
+        18
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "ids": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18
+      ],
+      "revision": "changed",
+      "canUndo": true,
+      "fields": {
+       "16": {
+        "kind": "point",
+        "layerId": "nokta",
+        "p.z": null
+       },
+       "17": {
+        "kind": "point",
+        "layerId": "nokta",
+        "p.z": null
+       },
+       "18": {
+        "kind": "point",
+        "layerId": "nokta",
+        "p.z": null
+       }
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

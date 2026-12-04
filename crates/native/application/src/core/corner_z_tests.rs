@@ -1,6 +1,7 @@
 //! The Zs a corner of two sides gives (docs/adr/9407 §3): a moved end takes its side's Z along it, past the side's
 //! end by its grade; the cut's ends take their sides' the same way; a kept end keeps its own Z, the same number; an XY
-//! side gives none. Two lines, one path's two ends, Tüm köşeler and the piece without Kırp.
+//! side gives none. Two lines, one path's two ends, Tüm köşeler and the piece without Kırp. A fillet's arc lies in a
+//! plane only where its two ends' Zs are one (decision 19).
 use super::*;
 use kentos_commands::DocumentSnapshotV1;
 use serde_json::{Value, json};
@@ -227,4 +228,88 @@ fn the_cut_without_kirp_takes_its_sides_zs_at_a_vertex_and_between_two_lines() {
         &piece(&c, Size::Cut(2., 3.), &doc).expect("the cut"),
         &[made(8., 0., Some(8.)), made(10., 3., Some(23.))],
     );
+}
+
+/// The plane of the arc a corner gives.
+fn arc_z(s: Option<&Shape>) -> Option<f64> {
+    match s {
+        Some(Shape::Arc { z, .. }) => *z,
+        other => panic!("an arc, not {other:?}"),
+    }
+}
+
+#[test]
+fn a_fillets_arc_lies_in_a_plane_only_where_its_ends_zs_are_one() {
+    // Level lines at one Z: the arc in their plane.
+    let level = drawing(json!([
+        line(1, [0., 0.], [10., 0.], Some([5., 5.])),
+        line(2, [10., 0.], [10., 10.], Some([5., 5.]))
+    ]));
+    let rounded = done(
+        &corner_of(&level, [2., 0.], [10., 8.]),
+        Size::Radius(2.),
+        &level,
+    )
+    .expect("rounded");
+    assert_eq!(arc_z(rounded.add.as_ref().map(|a| &a.1)), Some(5.));
+    // Graded lines whose Zs meet at the arc's ends (8 m at (8, 0) and at (10, 2)): in that plane too.
+    let meeting = drawing(json!([
+        line(1, [0., 0.], [10., 0.], Some([0., 10.])),
+        line(2, [10., 0.], [10., 10.], Some([10., 0.]))
+    ]));
+    let rounded = done(
+        &corner_of(&meeting, [2., 0.], [10., 8.]),
+        Size::Radius(2.),
+        &meeting,
+    )
+    .expect("rounded");
+    let z = arc_z(rounded.add.as_ref().map(|a| &a.1)).expect("in a plane");
+    assert!((z - 8.).abs() <= 1e-9, "{z}");
+    // 8 m and 22 m: no plane holds the arc, it is in plan.
+    let doc = two_lines();
+    let rounded = done(
+        &corner_of(&doc, [2., 0.], [10., 8.]),
+        Size::Radius(2.),
+        &doc,
+    )
+    .expect("rounded");
+    assert_eq!(arc_z(rounded.add.as_ref().map(|a| &a.1)), None);
+}
+
+#[test]
+fn every_corners_arcs_and_the_arc_without_kirp_lie_in_their_sides_plane() {
+    // A U of level lines: both arcs at its Z.
+    let doc = drawing(json!([
+        line(1, [0., 0.], [10., 0.], Some([7.5, 7.5])),
+        line(2, [10., 0.], [10., 10.], Some([7.5, 7.5])),
+        line(3, [10., 10.], [0., 10.], Some([7.5, 7.5]))
+    ]));
+    let all = line_corners(&doc, &[Slot(1), Slot(2), Slot(3)], Size::Radius(2.));
+    assert_eq!(all.pieces.len(), 2);
+    for (_, piece) in &all.pieces {
+        assert_eq!(arc_z(Some(piece)), Some(7.5));
+    }
+    // The third line in plan: the arc at its corner is too.
+    let doc = drawing(json!([
+        line(1, [0., 0.], [10., 0.], Some([7.5, 7.5])),
+        line(2, [10., 0.], [10., 10.], Some([7.5, 7.5])),
+        line(3, [10., 10.], [0., 10.], None)
+    ]));
+    let all = line_corners(&doc, &[Slot(1), Slot(2), Slot(3)], Size::Radius(2.));
+    let zs: Vec<Option<f64>> = all.pieces.iter().map(|(_, p)| arc_z(Some(p))).collect();
+    assert_eq!(zs, vec![Some(7.5), None]);
+    // Without Kırp, an area's corner: a level ring gives its plane, a graded one none.
+    for (zs, want) in [([4., 4., 4., 4.], Some(4.)), ([1., 2., 3., 4.], None)] {
+        let doc = drawing(
+            json!([{"kind":"polygon","id":1,"layerId":"cizim","attrs":{},
+            "pts":[{"x":0.,"y":0.},{"x":10.,"y":0.},{"x":10.,"y":10.},{"x":0.,"y":10.}],
+            "zs":zs}]),
+        );
+        let c = path_corner(Slot(1), doc.get(Slot(1)).unwrap(), 0).expect("a corner");
+        assert_eq!(
+            arc_z(piece(&c, Size::Radius(2.), &doc).as_ref()),
+            want,
+            "{zs:?}"
+        );
+    }
 }

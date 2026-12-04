@@ -298,3 +298,5 @@ mod xyz_writes;
 mod xyz_missing_z;
 // A plane's Z and a curve's points' Zs through the commands that edit them (docs/adr/9407 decision 18).
 mod xyz_planes;
+// What a command puts down lies at its source's Z there (docs/adr/9407 decision 19).
+mod xyz_made;

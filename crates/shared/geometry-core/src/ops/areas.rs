@@ -52,11 +52,14 @@ pub fn area_of_entity(e: &Shape) -> Option<Area> {
                 .map(|h| ring(h.pts.clone(), h.bulges.clone()))
                 .collect(),
         }),
-        // A curve's outline is XY: a circle, an ellipse, a spline and a NURBS curve hold no Z in the contract
-        // (plan/geometri.md GM-27).
-        Shape::Circle { c, r, .. } => Some(Area {
+        // A circle and a full ellipse lie in their plane: their ring at its Z (docs/adr/9407 decision 19). A
+        // spline's and a NURBS curve's outline is XY until the Zs along them come (GM-27b's second part).
+        Shape::Circle { c, r, z } => Some(Area {
             outer: Ring {
-                pts: Coords::plane(vec![Vec2::new(c.x + r, c.y), Vec2::new(c.x - r, c.y)]),
+                pts: Coords::level_or_plane(
+                    vec![Vec2::new(c.x + r, c.y), Vec2::new(c.x - r, c.y)],
+                    *z,
+                ),
                 bulges: Some(vec![1.0, 1.0]),
             },
             holes: Vec::new(),
@@ -67,7 +70,7 @@ pub fn area_of_entity(e: &Shape) -> Option<Area> {
             ratio,
             t0,
             t1,
-            ..
+            z,
         } => {
             let g = ellipse_geom(*c, *major, *ratio, *t0, *t1);
             if !is_full_ellipse(&g) {
@@ -75,7 +78,7 @@ pub fn area_of_entity(e: &Shape) -> Option<Area> {
             }
             Some(Area {
                 outer: Ring {
-                    pts: Coords::plane(ellipse_outline(&g)),
+                    pts: Coords::level_or_plane(ellipse_outline(&g), *z),
                     bulges: None,
                 },
                 holes: Vec::new(),

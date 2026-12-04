@@ -78,11 +78,15 @@ impl Rise {
 }
 
 /// The Zs along an object's edges, in [`entity_edges`]' order: a line's two ends; a polyline's vertices; an area's
-/// ring, then each hole's. None for the other kinds: an arc, a circle and an ellipse hold no Z in the contract, nor
-/// do a spline's and a NURBS curve's points (plan/geometri.md GM-27).
+/// ring, then each hole's; an arc, a circle and an ellipse lie in their plane, one level (docs/adr/9407 decision 19).
+/// None for a spline and a NURBS curve: the Zs along them from their points' are GM-27b's second part
+/// (plan/geometri.md).
 fn rise_of(e: &Shape) -> Rise {
     match e {
         Shape::Line { za, zb, .. } if za.is_some() || zb.is_some() => Rise::Ends(vec![[*za, *zb]]),
+        Shape::Arc { z: Some(z), .. }
+        | Shape::Circle { z: Some(z), .. }
+        | Shape::Ellipse { z: Some(z), .. } => Rise::Level(*z),
         Shape::Polyline { pts, closed, .. } => rings_rise(&[(pts, *closed)]),
         Shape::Polygon { pts, holes, .. } => {
             let mut rings = vec![(pts, true)];
@@ -137,7 +141,7 @@ pub fn path_of(e: &Shape) -> Option<Path> {
         cum.push(s);
         s += edge_length(ed);
     }
-    // A full ellipse runs round like a circle (the TypeScript counted it open: Böl put n − 1 points).
+    // A full ellipse runs round like a circle: Böl puts n points on it, not n − 1.
     let closed = match *e {
         // A closed polyline runs round as an area's ring (docs/adr/0258 §1).
         Shape::Polygon { .. } | Shape::Circle { .. } | Shape::Polyline { closed: true, .. } => true,
@@ -343,7 +347,7 @@ impl FromJson for Division {
         let Json::Obj(fields) = v else {
             return Err("{ parts } ya da { step } bekleniyordu".into());
         };
-        // `'parts' in opts`, as the TypeScript asks.
+        // A `parts` field, whatever its value, asks for parts.
         if fields.iter().any(|(k, _)| k == "parts") {
             Ok(Division::Parts(read_field(v, "parts")?))
         } else {
@@ -421,12 +425,15 @@ pub enum DivisionEnds {
     Both,
 }
 
-/// One place of a division: the point and the object's direction there (radians counter-clockwise from east,
-/// the way the path runs from its start to its end).
+/// One place of a division: the point, the object's direction there (radians counter-clockwise from east, the way
+/// the path runs from its start to its end) and its Z there (docs/adr/9407 decision 19): along its edge on a line or a
+/// path ([`z_at_s`]), its plane's on an arc, a circle and an ellipse; none on an XY object and on an edge one of whose
+/// ends has none.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct DivisionPlace {
     pub at: Vec2,
     pub direction: f64,
+    pub z: Option<f64>,
 }
 
 /// Böl's and Ölç's places (docs/adr/0299 §1, §2): [`division_params`] with the step's first place at `start`
@@ -502,6 +509,7 @@ pub fn division_places(
                     DivisionPlace {
                         at: ellipse_point(g, t),
                         direction: direction_of(d),
+                        z: e.plane_z(),
                     }
                 }
                 None => {
@@ -509,6 +517,7 @@ pub fn division_places(
                     DivisionPlace {
                         at: point_at_s(&path, s),
                         direction: direction_of(d),
+                        z: z_at_s(&path, s),
                     }
                 }
             }

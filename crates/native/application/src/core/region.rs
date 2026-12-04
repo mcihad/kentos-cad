@@ -80,6 +80,16 @@ pub fn ring_points(r: &Ring) -> Vec<Vec2> {
     polygon_ring(&r.pts, r.bulges.as_deref())
 }
 
+/// The one Z every vertex of a region's boundary has, its ring's and its holes' (docs/adr/9407 decision 19): a hatch
+/// is a fill in one level plane, so a boundary at more than one Z, or with a vertex without one, gives none.
+fn level_of(area: &Area) -> Option<f64> {
+    let z = area.outer.pts.level_z()?;
+    area.holes
+        .iter()
+        .all(|h| h.pts.level_z() == Some(z))
+        .then_some(z)
+}
+
 /// `r` starting at its lowest vertex (the leftmost of the lowest): a ring
 /// is written the same way whichever vertex a face's walk began at.
 fn from_lowest(r: Ring) -> Ring {
@@ -1443,7 +1453,7 @@ fn check_hatch(
             assoc,
             boundary,
             annotative: annotative.clone(),
-            z: None,
+            z: level_of(&p.area),
         });
     }
     let mut objects = creating::input(

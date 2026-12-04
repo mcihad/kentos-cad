@@ -39,6 +39,7 @@ use kentos_geometry_core::ops::edges::entity_edges;
 use kentos_geometry_core::ops::fillet::{
     Chamfer, Corner as Joined, CornerOp, Fillet, Seg, chamfer_lines, corner_in_path, fillet_lines,
 };
+use kentos_geometry_core::ops::fillet_curves::level;
 use kentos_geometry_core::ops::reshape::all_corners;
 use kentos_geometry_core::tools::editing::{
     CornerGeom, chamfer_line, fillet_arc, lines_corner_at, path_corner_at,
@@ -430,16 +431,21 @@ pub fn done(c: &Corner, size: Size, doc: &Document) -> Result<Done, String> {
                     let Fillet(j) = fillet_lines(s1.seg, pick1, s2.seg, pick2, r);
                     match j {
                         Joined::Error(e) => return Err(e),
-                        Joined::Ok { line1, line2, join } => (
-                            (line1, line2),
-                            join.map(|a| Shape::Arc {
-                                c: a.c,
-                                r: a.r,
-                                a0: a.a0,
-                                a1: a.a1,
-                                z: None,
-                            }),
-                        ),
+                        Joined::Ok { line1, line2, join } => {
+                            // The arc's ends are the sides' moved ends: in one plane only where their Zs are one
+                            // (docs/adr/9407 decision 19).
+                            let z = level(side_z(e1, s1, line1.b), side_z(e2, s2, line2.b));
+                            (
+                                (line1, line2),
+                                join.map(|a| Shape::Arc {
+                                    c: a.c,
+                                    r: a.r,
+                                    a0: a.a0,
+                                    a1: a.a1,
+                                    z,
+                                }),
+                            )
+                        }
                     }
                 }
                 Size::Cut(d1, d2) => {
@@ -525,7 +531,7 @@ fn side_z(e: &Entity, side: Side, p: Vec2) -> Option<f64> {
 
 /// The Z at `p` along the corner's first side or, `second`, its other (docs/adr/9407 §3): a path's edge from the
 /// corner's vertex towards the vertex before it or after it, as the core names the sides; a line or a polyline's end
-/// edge. None for curves (an arc holds no Z in the contract, plan/geometri.md GM-27).
+/// edge. None for two curves: their fillet's arc takes its plane from the core (`fillet_curves`, decision 19).
 fn corner_side_z(doc: &Document, c: &Corner, second: bool, p: Vec2) -> Option<f64> {
     match c.site {
         Site::Vertex { slot, vertex } => {
@@ -753,15 +759,20 @@ pub fn line_corners(doc: &Document, lines: &[Slot], size: Size) -> LineCorners {
             continue;
         }
         let at = geom.at;
-        moved[k][e] = Some(Vec2::new(at.x + geom.u1.x * d1, at.y + geom.u1.y * d1));
-        moved[j][f] = Some(Vec2::new(at.x + geom.u2.x * d2, at.y + geom.u2.y * d2));
+        let (to_k, to_j) = (
+            Vec2::new(at.x + geom.u1.x * d1, at.y + geom.u1.y * d1),
+            Vec2::new(at.x + geom.u2.x * d2, at.y + geom.u2.y * d2),
+        );
+        moved[k][e] = Some(to_k);
+        moved[j][f] = Some(to_j);
         let piece = match size {
+            // The arc's ends are the lines' moved ends: in one plane only where their Zs are one (decision 19).
             Size::Radius(r) => fillet_arc(&geom, r).map(|a| Shape::Arc {
                 c: a.c,
                 r: a.r,
                 a0: norm_angle(a.a0),
                 a1: norm_angle(a.a1),
-                z: None,
+                z: level(z_at(k, to_k), z_at(j, to_j)),
             }),
             Size::Cut(..) => chamfer_line(&geom, d1, d2).map(|p| Shape::Line {
                 a: p.a,
@@ -795,13 +806,23 @@ pub fn line_corners(doc: &Document, lines: &[Slot], size: Size) -> LineCorners {
 /// The arc or the cut alone, without Kırp.
 pub fn piece(c: &Corner, size: Size, doc: &Document) -> Option<Shape> {
     match size {
-        // Its angles in [0, 2π), as the trimmed corner's arc (`fillet_lines`).
-        Size::Radius(r) => fillet_arc(&c.geom, r).map(|a| Shape::Arc {
-            c: a.c,
-            r: a.r,
-            a0: norm_angle(a.a0),
-            a1: norm_angle(a.a1),
-            z: None,
+        // Its angles in [0, 2π), as the trimmed corner's arc (`fillet_lines`). Its ends are where the sides touch it,
+        // r / tan(φ/2) from the corner: in one plane only where the sides' Zs there are one (docs/adr/9407 decision
+        // 19).
+        Size::Radius(r) => fillet_arc(&c.geom, r).map(|a| {
+            let g = &c.geom;
+            let t = r / tan(g.phi / 2.0);
+            let end = |u: Vec2| Vec2::new(g.at.x + u.x * t, g.at.y + u.y * t);
+            Shape::Arc {
+                c: a.c,
+                r: a.r,
+                a0: norm_angle(a.a0),
+                a1: norm_angle(a.a1),
+                z: level(
+                    corner_side_z(doc, c, false, end(g.u1)),
+                    corner_side_z(doc, c, true, end(g.u2)),
+                ),
+            }
         }),
         // The cut's ends take their sides' Zs along them (docs/adr/9407 §3).
         Size::Cut(d1, d2) => chamfer_line(&c.geom, d1, d2).map(|p| Shape::Line {

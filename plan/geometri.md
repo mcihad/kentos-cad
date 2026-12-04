@@ -1263,17 +1263,21 @@ Aşama A'nın GM-01 ve GM-02'sinden sonra başlar (`Vec3`, `hypot3`).
     - Taramanın sınırını yeniden oluştur sınırı taramanın düzleminde kurar; karolu taramanın DXF'i de öyle yazılır.
       Çizimi temizle başka Z'deki daire ve yayı tekrar saymaz (`cleanup_command_cases.py`, iki yeni durum).
     - Üretilenler: SDK (eski `zs`/`fitZs`, `_runtime._old_zs`), katalog, OpenAPI, portal türleri, MCP şemaları.
-  - İkinci kısım (GM-27b):
-    - alan işlemlerinin çevresi (`ops/areas.rs`);
-    - köşe yuvarlamanın yeni yayının düzlemi;
-    - bloğun açılması (yerleştirmenin Z'si) ve eşit olmayan ölçekli blok; Z'li yerleştirmenin Patlat'ı bugün
-      `elevation_lost` der;
-    - spline ve NURBS'ün Ötele'si ve öbür işlemleri; eğri düzenlemenin eğriyi yeniden kuran işleri (uydurma noktası
-      ekle, taşı, sil; kapat, aç; düğüm);
-    - bu türlerde Kot ver;
-    - ölçünün patlatılması;
-    - Tara: bölgenin sınırı tek düzlemdeyse tarama o düzlemde;
-    - Böl'ün noktaları ve blokları yolun o yerdeki Z'sinde.
+  - [~] **İkinci kısım (GM-27b).**
+    - [x] **İşlemin koyduğu nesne** (4 Aralık 2026; ADR 9407 karar 19).
+      - Böl ve Ölç'ün noktaları ve blokları nesnenin o yerdeki Z'sindedir: yolda kenar boyunca, yay, daire ve elipste
+        düzleminde. Z'li nesnenin Z'siz kalan yeri `missing_z` uyarısıdır. Ortak durumlar
+        `cad.entities.divide.z.json`.
+      - Daire ve tam elips alan olarak düzlemindedir (`ops/areas.rs`).
+      - Köşe yuvarlamanın yeni yayı, iki kenarın Z'si yayın uçlarında aynıysa o düzlemdedir.
+      - Blok Patlat'ın parçaları yerleştirmenin Z'sindedir, eşit olmayan ölçekte de. Z'li parçanın Z'sine
+        yerleştirmeninki eklenir.
+      - Tara'nın taraması, bölgenin sınırı tek düzlemdeyse o düzlemdedir.
+    - [ ] Bu türlerde Kot ver: düzlemdeki türler, spline'ın noktaları, NURBS'ün denetim ve uydurma noktaları.
+    - [ ] Spline ve NURBS boyunca Z: Böl'ün eğri üstündeki yerleri (bugün `elevation_lost`), kapalı eğrinin alanı,
+      Ötele ve öbür işlemler; eğri düzenlemenin eğriyi yeniden kuran işleri (uydurma noktası ekle, taşı, sil; kapat,
+      aç; düğüm).
+    - [ ] Ölçünün patlatılması.
 - [x] **GM-28 — Eksik kot.**
   - Çizim denetimi “eksik kot” bulgusu verir. Z'ye dayanan iş `missing_z` ile reddeder: üçgen model, eşyükselti, hacim,
     3B uzunluk, eğim, XYZ dışa aktarım.
