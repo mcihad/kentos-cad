@@ -41,6 +41,14 @@ pub struct OwnedNurbs {
     pub weights: Option<Vec<f64>>,
 }
 
+/// A curve and its control points' Zs, one per control point, none where one has none (docs/adr/9407 decision 23):
+/// what [`Nurbs::insert`], [`Nurbs::split`] and [`Nurbs::sub`] give, the same curve in space.
+#[derive(Clone, Debug, PartialEq)]
+pub struct WithZs {
+    pub curve: OwnedNurbs,
+    pub zs: Vec<Option<f64>>,
+}
+
 impl OwnedNurbs {
     pub fn view(&self) -> Nurbs<'_> {
         Nurbs {
@@ -573,8 +581,11 @@ impl<'a> Nurbs<'a> {
         b
     }
 
-    /// The curve with `u` inserted `r` times (A5.1, in homogeneous coordinates).
-    pub fn insert(&self, u: f64, r: usize) -> OwnedNurbs {
+    /// The curve with `u` inserted `r` times (A5.1, in homogeneous coordinates), its control points' Zs `zs` carried
+    /// (docs/adr/9407 decision 23): a new control point's Z is made as its place is, from the weighted Zs of the points
+    /// it is made from, so the curve in space is the same ([`Self::point_z`]'s). A new point made from one without a Z
+    /// has none (§6: no Z is made up). Empty `zs`: a curve in plan, its points without one.
+    pub fn insert(&self, zs: &[Option<f64>], u: f64, r: usize) -> WithZs {
         let p = self.degree;
         let np = self.ctrl.len() - 1;
         let s = self.knots.iter().filter(|x| **x == u).count();
@@ -590,32 +601,38 @@ impl<'a> Nurbs<'a> {
             self.span(u)
         };
         let r = r.min(p.saturating_sub(s));
-        let pw: Vec<[f64; 3]> = (0..=np)
+        if r == 0 {
+            return self.with_zs(zs);
+        }
+        // Each point's place and Z weighted, its weight, and the weight of a point without a Z counted apart (as in
+        // `point_z`): the steps mix points by shares in [0, 1], so what is counted apart stays 0 exactly where no
+        // such point is mixed in.
+        let pw: Vec<[f64; 5]> = (0..=np)
             .map(|i| {
                 let w = self.w(i);
-                [self.ctrl[i].x * w, self.ctrl[i].y * w, w]
+                let (z, gone) = match zs.get(i).copied().flatten() {
+                    Some(z) => (z * w, 0.0),
+                    None => (0.0, w),
+                };
+                [self.ctrl[i].x * w, self.ctrl[i].y * w, w, z, gone]
             })
             .collect();
-        if r == 0 {
-            return self.owned();
-        }
         let mp = np + p + 1;
         let mut uq = Vec::with_capacity(mp + r + 1);
         uq.extend_from_slice(&self.knots[..=k]);
         uq.extend(std::iter::repeat_n(u, r));
         uq.extend_from_slice(&self.knots[k + 1..]);
-        let mut qw = vec![[0.0; 3]; np + r + 1];
+        let mut qw = vec![[0.0; 5]; np + r + 1];
         qw[..=(k - p)].copy_from_slice(&pw[..=(k - p)]);
         qw[k - s + r..=np + r].copy_from_slice(&pw[k - s..=np]);
-        let mut rw: Vec<[f64; 3]> = (0..=(p - s)).map(|i| pw[k - p + i]).collect();
+        let mut rw: Vec<[f64; 5]> = (0..=(p - s)).map(|i| pw[k - p + i]).collect();
         let mut l = 0;
         for j in 1..=r {
             l = k - p + j;
             for i in 0..=(p - j - s) {
                 let alpha = (u - self.knots[l + i]) / (self.knots[i + k + 1] - self.knots[l + i]);
-                for c in 0..3 {
-                    rw[i][c] = alpha * rw[i + 1][c] + (1.0 - alpha) * rw[i][c];
-                }
+                let (next, here) = (rw[i + 1], rw[i]);
+                rw[i] = std::array::from_fn(|c| alpha * next[c] + (1.0 - alpha) * here[c]);
             }
             qw[l] = rw[0];
             qw[k + r - j - s] = rw[p - j - s];
@@ -626,59 +643,73 @@ impl<'a> Nurbs<'a> {
         from_homogeneous(p, uq, &qw, self.weights.is_some())
     }
 
-    fn owned(&self) -> OwnedNurbs {
-        OwnedNurbs {
-            degree: self.degree,
-            ctrl: self.ctrl.to_vec(),
-            knots: self.knots.to_vec(),
-            weights: self.weights.map(<[f64]>::to_vec),
+    /// The curve as it is, a Z for each control point from `zs` (none past its end).
+    fn with_zs(&self, zs: &[Option<f64>]) -> WithZs {
+        WithZs {
+            curve: OwnedNurbs {
+                degree: self.degree,
+                ctrl: self.ctrl.to_vec(),
+                knots: self.knots.to_vec(),
+                weights: self.weights.map(<[f64]>::to_vec),
+            },
+            zs: (0..self.ctrl.len())
+                .map(|i| zs.get(i).copied().flatten())
+                .collect(),
         }
     }
 
-    /// The curve cut at `u` inside the domain: the part before and the part after, each the same curve.
-    pub fn split(&self, u: f64) -> Option<(OwnedNurbs, OwnedNurbs)> {
+    /// The curve cut at `u` inside the domain: the part before and the part after, each the same curve, its control
+    /// points' Zs carried ([`Self::insert`]).
+    pub fn split(&self, zs: &[Option<f64>], u: f64) -> Option<(WithZs, WithZs)> {
         let (lo, hi) = self.domain();
         if !(u > lo && u < hi) {
             return None;
         }
         let p = self.degree;
-        let full = self.insert(u, p);
-        let first = full.knots.iter().position(|x| *x == u)?;
+        let full = self.insert(zs, u, p);
+        let knots = &full.curve.knots;
+        let first = knots.iter().position(|x| *x == u)?;
         // u now appears p times from `first` (or more, where it already was a knot of multiplicity ≥ p).
-        let mut left_knots = full.knots[..first + p].to_vec();
+        let mut left_knots = knots[..first + p].to_vec();
         left_knots.push(u);
         let left_n = left_knots.len() - p - 1;
         let mut right_knots = vec![u];
-        right_knots.extend_from_slice(&full.knots[first..]);
+        right_knots.extend_from_slice(&knots[first..]);
         let right_n = right_knots.len() - p - 1;
-        let total = full.ctrl.len();
-        let take = |range: std::ops::Range<usize>| OwnedNurbs {
-            degree: p,
-            ctrl: full.ctrl[range.clone()].to_vec(),
-            knots: Vec::new(),
-            weights: full.weights.as_ref().map(|w| w[range].to_vec()),
+        let total = full.curve.ctrl.len();
+        let take = |range: std::ops::Range<usize>, knots: Vec<f64>| WithZs {
+            curve: OwnedNurbs {
+                degree: p,
+                ctrl: full.curve.ctrl[range.clone()].to_vec(),
+                knots,
+                weights: full
+                    .curve
+                    .weights
+                    .as_ref()
+                    .map(|w| w[range.clone()].to_vec()),
+            },
+            zs: full.zs[range].to_vec(),
         };
-        let mut left = take(0..left_n);
-        left.knots = left_knots;
-        let mut right = take(total - right_n..total);
-        right.knots = right_knots;
-        Some((left, right))
+        Some((
+            take(0..left_n, left_knots),
+            take(total - right_n..total, right_knots),
+        ))
     }
 
-    /// The part of the curve between parameters `a` < `b` in the domain.
-    pub fn sub(&self, a: f64, b: f64) -> Option<OwnedNurbs> {
+    /// The part of the curve between parameters `a` < `b` in the domain, its control points' Zs carried.
+    pub fn sub(&self, zs: &[Option<f64>], a: f64, b: f64) -> Option<WithZs> {
         let (lo, hi) = self.domain();
         let (a, b) = (maximum(a, lo), minimum(b, hi));
         if !(b > a) {
             return None;
         }
         let right = if a > lo {
-            self.split(a)?.1
+            self.split(zs, a)?.1
         } else {
-            self.owned()
+            self.with_zs(zs)
         };
         if b < hi {
-            Some(right.view().split(b)?.0)
+            Some(right.curve.view().split(&right.zs, b)?.0)
         } else {
             Some(right)
         }
@@ -705,14 +736,22 @@ impl<'a> Nurbs<'a> {
     }
 }
 
-fn from_homogeneous(p: usize, knots: Vec<f64>, qw: &[[f64; 3]], rational: bool) -> OwnedNurbs {
+/// The curve of [`Nurbs::insert`]'s homogeneous points: a point's Z where none of its weight came from a point without
+/// one.
+fn from_homogeneous(p: usize, knots: Vec<f64>, qw: &[[f64; 5]], rational: bool) -> WithZs {
     let ctrl = qw.iter().map(|q| v(q[0] / q[2], q[1] / q[2])).collect();
     let weights = rational.then(|| qw.iter().map(|q| q[2]).collect());
-    OwnedNurbs {
-        degree: p,
-        ctrl,
-        knots,
-        weights,
+    WithZs {
+        curve: OwnedNurbs {
+            degree: p,
+            ctrl,
+            knots,
+            weights,
+        },
+        zs: qw
+            .iter()
+            .map(|q| (q[4] == 0.0).then(|| q[3] / q[2]))
+            .collect(),
     }
 }
 
@@ -743,19 +782,26 @@ pub fn of(shape: &crate::entity::Shape) -> Option<Nurbs<'_>> {
 }
 
 /// A NURBS shape with another curve: its closed and periodic words kept, its fit points dropped (the
-/// curve is no longer the one drawn through them). The new curve is in plan: a NURBS's Zs through an operation are
-/// plan/geometri.md GM-27's.
-pub fn with_curve(
-    like: &crate::entity::Shape,
-    c: OwnedNurbs,
-    closed: bool,
-) -> crate::entity::Shape {
+/// curve is no longer the one drawn through them). Its control points take the curve's Zs (docs/adr/9407 decision
+/// 23): `like`'s curve in plan gives one in plan, one at a level one at that level, one with a Z per point the Zs of
+/// `c`.
+pub fn with_curve(like: &crate::entity::Shape, c: WithZs, closed: bool) -> crate::entity::Shape {
     let periodic = matches!(like, crate::entity::Shape::Nurbs { periodic: true, .. }) && closed;
+    let level = match like {
+        crate::entity::Shape::Nurbs { ctrl, .. } => ctrl.z(),
+        _ => &Z::None,
+    };
+    let WithZs { curve, zs } = c;
+    let ctrl = match level {
+        Z::None => Coords::plane(curve.ctrl),
+        Z::Level(z) => Coords::level_or_plane(curve.ctrl, Some(*z)),
+        Z::Each(_) | Z::Gaps(_) => Coords::read_or_plane(curve.ctrl, Some(&zs)),
+    };
     crate::entity::Shape::Nurbs {
-        degree: c.degree,
-        ctrl: crate::coords::Coords::plane(c.ctrl),
-        knots: c.knots,
-        weights: c.weights,
+        degree: curve.degree,
+        ctrl,
+        knots: curve.knots,
+        weights: curve.weights,
         closed,
         periodic,
         fit: None,
@@ -918,7 +964,8 @@ mod tests {
                 weights,
             };
             for cut in [0.2, 0.5, 0.77] {
-                let (a, b) = n.split(cut).expect("a split");
+                let (a, b) = n.split(&[], cut).expect("a split");
+                let (a, b) = (a.curve, b.curve);
                 assert!(a.view().valid() && b.view().valid(), "{a:?} {b:?}");
                 for i in 0..=20 {
                     let t = i as f64 / 20.0;

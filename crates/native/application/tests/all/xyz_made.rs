@@ -1,7 +1,8 @@
 //! What a command puts down lies at its source's Z there (docs/adr/9407 decision 19): Köşe yuvarla's arc lies in the
 //! plane of two level lines and, between graded ones, is in plan and says so; Patlat's pieces of a block lie in its
 //! insert's plane; Tara's hatch lies in its region's plane when the boundary has one; Böl's points on a curve with Zs
-//! lie at the curve's Z there (decision 21). TM coordinates, Z 1043.25.
+//! lie at the curve's Z there (decision 21). Kır's pieces of a NURBS curve keep its Zs, and a bounded Ötele's copy of
+//! an ellipse lies in its plane (decision 23). TM coordinates, Z 1043.25.
 
 use kentos_commands::{CallOp, DocumentSnapshotV1, Entity};
 use kentos_domain::Document;
@@ -30,7 +31,7 @@ fn area(id: u32, pts: Vec<Value>) -> Value {
 }
 
 /// A spline with Zs; two level lines and two graded ones, each pair meeting at a corner; a block's insert at Z; an area
-/// in one plane and an area whose corners are at two Zs.
+/// in one plane and an area whose corners are at two Zs; a NURBS curve with Zs; an ellipse at Z.
 fn drawing() -> Document {
     let entities = vec![
         json!({"kind":"spline","id":1,"layerId":"cizim","attrs":{},"closed":false,
@@ -59,6 +60,13 @@ fn drawing() -> Document {
                 at_z(90.0, 10.0, Z),
             ],
         ),
+        // At its inner knot the curve is halfway from its second control point to its third: (117.5, 5) at Z + 1.5.
+        json!({"kind":"nurbs","id":9,"layerId":"cizim","attrs":{},"degree":2,
+            "ctrl":[at_z(110.0, 0.0, Z), at_z(115.0, 10.0, Z + 2.0), at_z(120.0, 0.0, Z + 1.0),
+                at_z(125.0, -10.0, Z + 3.0)],
+            "knots":[0.0, 0.0, 0.0, 0.5, 1.0, 1.0, 1.0]}),
+        json!({"kind":"ellipse","id":10,"layerId":"cizim","attrs":{},"c":at(140.0, 0.0),
+            "major":{"x":6.0,"y":0.0},"ratio":0.5,"t0":0.0,"t1":std::f64::consts::TAU,"z":Z}),
     ];
     // A post: its circle in the definition's plane, its pole rising 3 m from the base point.
     let blocks = json!([{"id":POST,"name":"Direk","base":{"x":0,"y":0},"entities":[
@@ -105,7 +113,7 @@ fn uid(doc: &Document, id: u32) -> String {
 
 /// The objects the drawing did not start with, in their order.
 fn made(doc: &Document) -> Vec<&Entity> {
-    doc.entities().filter(|e| e.base().id > 8).collect()
+    doc.entities().filter(|e| e.base().id > 10).collect()
 }
 
 #[test]
@@ -202,4 +210,61 @@ fn bol_on_a_curve_with_zs_puts_its_points_at_the_curve_s_z_there() {
     assert!((zs[1] - (Z + 0.5)).abs() < 1e-6, "{zs:?}");
     assert!(zs[0] > Z && zs[0] < Z + 0.5, "{zs:?}");
     assert!((zs[0] + zs[2] - (2.0 * Z + 1.0)).abs() < 1e-6, "{zs:?}");
+}
+
+/// Kır at the curve's inner knot: both pieces have every control point's Z, and they meet at the curve's Z there. No Z
+/// is lost, so nothing is said.
+#[test]
+fn kir_on_a_nurbs_curve_with_zs_keeps_them_in_its_pieces() {
+    let mut doc = drawing();
+    let curve = uid(&doc, 9);
+    let answer = run(
+        &mut doc,
+        "cad.entities.break",
+        json!({"uid": curve, "first": at(117.5, 5.0)}),
+    );
+    assert_eq!(completed(&answer), Vec::<String>::new());
+    let pieces: Vec<_> = doc
+        .entities()
+        .filter_map(|e| match e {
+            Entity::Nurbs(n) => Some(n),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(pieces.len(), 2);
+    let zs = |n: &kentos_commands::NurbsEntity| -> Vec<f64> {
+        let zs = n.zs.as_ref().expect("Zs");
+        zs.iter().map(|z| z.expect("a Z each")).collect()
+    };
+    let (first, second) = (zs(pieces[0]), zs(pieces[1]));
+    assert_eq!((first[0], second[second.len() - 1]), (Z, Z + 3.0));
+    assert!(
+        (first[first.len() - 1] - (Z + 1.5)).abs() < 1e-9,
+        "{first:?}"
+    );
+    assert!((second[0] - (Z + 1.5)).abs() < 1e-9, "{second:?}");
+}
+
+/// Ötele's bounded copy of an ellipse at Z: an area at the ellipse's Z, said to be approximate and nothing else.
+#[test]
+fn a_bounded_copy_of_an_ellipse_lies_in_its_plane() {
+    let mut doc = drawing();
+    let ellipse = uid(&doc, 10);
+    let answer = run(
+        &mut doc,
+        "cad.entities.offset",
+        json!({"uids": [ellipse], "by": {"kind": "distance", "distance": 0.5, "side": at(150.0, 10.0)},
+            "approximation": {"tolerance": 0.001}}),
+    );
+    assert_eq!(completed(&answer), vec!["approximate_offset".to_owned()]);
+    let copies = made(&doc);
+    assert_eq!(copies.len(), 1);
+    let Entity::Polygon(area) = copies[0] else {
+        panic!("{:?}", copies[0]);
+    };
+    let zs = area.zs.as_ref().expect("Zs");
+    assert!(
+        zs.len() == area.pts.len() && zs.iter().all(|z| *z == Some(Z)),
+        "{zs:?}"
+    );
 }

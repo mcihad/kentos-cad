@@ -587,7 +587,8 @@ fn paths_mut(shape: &mut Shape) -> Vec<&mut Coords> {
 /// A shape under `warp` with its own Zs (docs/adr/9407 §3): the warp is in plan, each vertex keeps its Z, a line's
 /// ends theirs, a vertex an arc becomes takes the arc's by angle; a path stays in its dimension (XY, at its level, a Z
 /// per vertex). An object in a level plane stays in it, a curve that becomes vertices at its Z (decision 18). A
-/// spline's and a NURBS curve's Zs are not carried yet (plan/geometri.md GM-27).
+/// spline's points and a NURBS curve's control points keep theirs, and the curve's Z along it is made from them
+/// (decision 23).
 pub fn warp_in_space(shape: &Shape, warp: &Warp) -> Result<Warped, Beyond> {
     let own: Vec<Vec<Option<f64>>> = match shape {
         Shape::Line { za, zb, .. } => vec![vec![*za, *zb]],
@@ -616,6 +617,15 @@ pub fn warp_in_space(shape: &Shape, warp: &Warp) -> Result<Warped, Beyond> {
         }
     }
     Ok(w)
+}
+
+/// `pts` mapped by `m` in plan, each keeping its Z (docs/adr/9407 §3, decision 23).
+fn mapped<M: Map + ?Sized>(pts: &Coords, m: &M) -> Result<Coords, Beyond> {
+    let mut out = pts.clone();
+    for (q, p) in out.xy_mut().iter_mut().zip(pts.iter()) {
+        *q = m.at(*p)?;
+    }
+    Ok(out)
 }
 
 /// The kinds a transform and a rubber sheet move alike (docs/adr/0156
@@ -665,15 +675,11 @@ fn common<M: Map + ?Sized>(
             zb: None,
         }),
         Shape::Spline { pts, closed } => plain(Shape::Spline {
-            pts: Coords::plane(
-                pts.iter()
-                    .map(|&p| m.at(p))
-                    .collect::<Result<Vec<_>, _>>()?,
-            ),
+            pts: mapped(pts, m)?,
             closed: *closed,
         }),
-        // Its control points mapped: exact under an affine map, the curve's shape near it under the
-        // others; its fit points no longer describe it (docs/adr/0259 §2).
+        // Its control points mapped, each keeping its Z: exact under an affine map, the curve's shape near it under
+        // the others; its fit points no longer describe it (docs/adr/0259 §2).
         Shape::Nurbs {
             degree,
             ctrl,
@@ -684,11 +690,7 @@ fn common<M: Map + ?Sized>(
             ..
         } => plain(Shape::Nurbs {
             degree: *degree,
-            ctrl: Coords::plane(
-                ctrl.iter()
-                    .map(|&p| m.at(p))
-                    .collect::<Result<Vec<_>, _>>()?,
-            ),
+            ctrl: mapped(ctrl, m)?,
             knots: knots.clone(),
             weights: weights.clone(),
             closed: *closed,

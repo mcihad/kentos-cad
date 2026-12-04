@@ -1287,8 +1287,12 @@ Aşama A'nın GM-01 ve GM-02'sinden sonra başlar (`Vec3`, `hypot3`).
         (`elevation_lost` kalktı, Z'siz aralık `missing_z`), Patlat'ın çoklu çizgisi, kapalı eğrinin alanı, Ötele'nin
         kopyası ve kesim çizgisi bu Z'yi alır. `curve_z.rs`'in 12 sınaması; `divide_z_cases.py`'nin yedi eğri durumu
         (mpmath).
-      - [ ] NURBS'ün kesilen parçaları (Kır, Buda; düğüm ekleme) ve sınırlı Ötele Z'leriyle.
-      - [ ] Eğri düzenlemenin eğriyi yeniden kuran işleri (uydurma noktası ekle, taşı, sil; kapat, aç; düğüm).
+      - [x] **NURBS'ün kesilen parçaları ve sınırlı Ötele Z'leriyle** (4 Aralık 2026; ADR 9407 karar 23). Kır ve
+        Buda düğümü homojen koordinatta Z'yle ekler: parçalar uzayda aynı eğridir, Z'siz denetim noktasının payı olan
+        nokta Z'sizdir; uyarı yok. Sınırlı Ötele'nin kopyası elipste düzleminde, spline ve NURBS'te eğrinin oradaki
+        Z'sinde. Oturt, Kauçuk levha ve bloğun eşit olmayan ölçeği eğrinin noktalarının Z'sini korur.
+        `curve_cuts_z.rs`'in 10 sınaması; `break_z_cases.py`'nin 25 durumu (mpmath).
+      - [ ] Eğri düzenlemenin eğriyi yeniden kuran işleri (uydurma noktası ekle, taşı, sil; kapat, aç; düğüm ekle).
       - [x] **Kot ver'in Yol boyunca doldur'u eğride** (4 Aralık 2026; ADR 9407 karar 22). Spline'ın noktaları eğri
         boyunca (aralığın düzlemdeki boyu), NURBS'ün denetim noktaları çokgen boyunca, Z'li uydurma noktaları kendi
         yolları boyunca dolar. Kuralın ulaşmadığı eğri eğrinin sözüyle söylenir; çizim denetiminin eğri bulgusu ve

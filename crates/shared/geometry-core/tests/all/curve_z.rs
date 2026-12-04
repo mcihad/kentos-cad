@@ -23,17 +23,17 @@ use kentos_geometry_core::text::Font;
 use kentos_linalg::Vec3;
 use kentos_num::{hypot, maximum, minimum};
 
-const E: f64 = 486_500.0;
-const N: f64 = 4_412_300.0;
+pub(super) const E: f64 = 486_500.0;
+pub(super) const N: f64 = 4_412_300.0;
 /// A Z far from 0 with a fraction: a value no default could give.
-const Z0: f64 = 1043.25;
+pub(super) const Z0: f64 = 1043.25;
 
-fn at(x: f64, y: f64) -> Vec2 {
+pub(super) fn at(x: f64, y: f64) -> Vec2 {
     Vec2::new(E + x, N + y)
 }
 
 /// Fit points at TM coordinates with a turn and uneven steps, their Z rising and falling.
-fn winding() -> Coords {
+pub(super) fn winding() -> Coords {
     let xy = [
         (0.0, 0.0),
         (10.0, 2.0),
@@ -92,7 +92,7 @@ fn pyramid(v: [f64; 4], t: [f64; 4], u: f64) -> f64 {
 
 /// The spline in space at fraction `s` of span `i`: its plan's and its Z's pyramids on the centripetal knots of the
 /// plan's places.
-fn on_spline(c: &Coords, closed: bool, i: usize, s: f64) -> Vec3 {
+pub(super) fn on_spline(c: &Coords, closed: bool, i: usize, s: f64) -> Vec3 {
     let p = four(c.xy(), closed, i, |a: Vec2, b: Vec2| {
         Vec2::new(2.0 * b.x - a.x, 2.0 * b.y - a.y)
     });
@@ -159,7 +159,7 @@ fn in_space(c: &Coords) -> Vec<Vec3> {
 }
 
 /// The B-spline basis function N(i, p) at `u` inside the domain, by the Cox–de Boor recursion (0/0 as 0).
-fn basis(k: &[f64], i: usize, p: usize, u: f64) -> f64 {
+pub(super) fn basis(k: &[f64], i: usize, p: usize, u: f64) -> f64 {
     if p == 0 {
         return if k[i] <= u && u < k[i + 1] { 1.0 } else { 0.0 };
     }
@@ -177,7 +177,7 @@ fn basis(k: &[f64], i: usize, p: usize, u: f64) -> f64 {
 }
 
 /// A cubic NURBS curve of five control points at TM coordinates, one inner knot, uneven weights.
-fn cubic() -> (Vec<Vec2>, Vec<f64>, Vec<f64>) {
+pub(super) fn cubic() -> (Vec<Vec2>, Vec<f64>, Vec<f64>) {
     (
         [
             (0.0, 0.0),
@@ -194,7 +194,7 @@ fn cubic() -> (Vec<Vec2>, Vec<f64>, Vec<f64>) {
 }
 
 /// A cubic NURBS shape.
-fn nurbs(ctrl: Coords, knots: Vec<f64>, weights: Vec<f64>, closed: bool) -> Shape {
+pub(super) fn nurbs(ctrl: Coords, knots: Vec<f64>, weights: Vec<f64>, closed: bool) -> Shape {
     Shape::Nurbs {
         degree: 3,
         ctrl,
@@ -208,12 +208,12 @@ fn nurbs(ctrl: Coords, knots: Vec<f64>, weights: Vec<f64>, closed: bool) -> Shap
     }
 }
 
-fn cubic_shape(zs: Vec<Option<f64>>) -> Shape {
+pub(super) fn cubic_shape(zs: Vec<Option<f64>>) -> Shape {
     let (ctrl, knots, weights) = cubic();
     nurbs(Coords::read(ctrl, Some(zs)).unwrap(), knots, weights, false)
 }
 
-const CUBIC_ZS: [f64; 5] = [Z0, Z0 + 6.5, Z0 - 2.25, Z0 + 4.0, Z0 + 1.5];
+pub(super) const CUBIC_ZS: [f64; 5] = [Z0, Z0 + 6.5, Z0 - 2.25, Z0 + 4.0, Z0 + 1.5];
 
 #[test]
 fn each_span_s_z_is_its_four_points_zs_on_the_plan_s_knots() {

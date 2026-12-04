@@ -597,7 +597,7 @@ fn nurbs_places_use_its_actual_knot_domain_and_keep_shape_through_knot_insertion
     use kentos_geometry_core::geom::nurbs::{of, with_curve};
     let before = rational_quarter();
     let c = of(&before.shape).unwrap();
-    let after = before.with(with_curve(&before.shape, c.insert(3., 1), false));
+    let after = before.with(with_curve(&before.shape, c.insert(&[], 3., 1), false));
     assert_eq!(point(&before, Place::Start), Some(Vec2::new(1., 0.)));
     assert_eq!(point(&before, Place::End), Some(Vec2::new(0., 1.)));
     for i in 0..=40 {

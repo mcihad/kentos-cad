@@ -483,7 +483,7 @@ fn nurbs_edit(c: &NurbsEntity, edit: &CurveEdit) -> Result<EntityGeometry, Stop>
                     "edit.at",
                 ));
             }
-            let more = curve.view().insert(*at, 1);
+            let more = curve.view().insert(&[], *at, 1).curve;
             Ok(nurbs_geometry(&more, false, None, None))
         }
         CurveEdit::ToPolyline { tolerance } => {

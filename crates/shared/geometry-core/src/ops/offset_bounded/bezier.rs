@@ -51,6 +51,24 @@ fn cross_bounds(v: &[[f64; 3]]) -> (f64, f64) {
     )
 }
 
+/// A Bézier's control values halved at the middle of its parameter (de Casteljau): the left half's and the right's.
+/// A span's place and the Z beside it take the same steps (docs/adr/9407 decision 23).
+pub(super) fn halve<const N: usize>(c: &[[f64; N]]) -> (Vec<[f64; N]>, Vec<[f64; N]>) {
+    let mut c = c.to_vec();
+    let mut left = vec![c[0]];
+    let mut right = vec![c[c.len() - 1]];
+    while c.len() > 1 {
+        c = c
+            .windows(2)
+            .map(|w| std::array::from_fn(|k| w[0][k] * 0.5 + w[1][k] * 0.5))
+            .collect();
+        left.push(c[0]);
+        right.push(c[c.len() - 1]);
+    }
+    right.reverse();
+    (left, right)
+}
+
 pub(super) struct Bounds {
     /// Supremum of |q''| on this span's [0,1] parameter interval.
     pub second: f64,
@@ -91,18 +109,7 @@ impl Bezier {
         ))
     }
     pub fn split(&self) -> (Self, Self) {
-        let mut c = self.0.clone();
-        let mut left = vec![c[0]];
-        let mut right = vec![c[c.len() - 1]];
-        while c.len() > 1 {
-            c = c
-                .windows(2)
-                .map(|w| std::array::from_fn(|k| w[0][k] * 0.5 + w[1][k] * 0.5))
-                .collect();
-            left.push(c[0]);
-            right.push(c[c.len() - 1]);
-        }
-        right.reverse();
+        let (left, right) = halve(&self.0);
         (Self(left), Self(right))
     }
     pub fn bounds(&self, d: f64) -> Option<Bounds> {

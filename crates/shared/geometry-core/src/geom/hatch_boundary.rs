@@ -436,7 +436,8 @@ fn nurbs_param(n: &OwnedNurbs, len: usize, i: usize, p: Vec2, at_end: bool) -> O
     } else {
         (lo + (hi - lo) * 0.25, hi)
     };
-    let part = v.sub(a, b)?;
+    // A hatch's boundary is in its plane: the curve's place alone.
+    let part = v.sub(&[], a, b)?.curve;
     Some(part.view().closest(p))
 }
 
@@ -481,7 +482,7 @@ fn run_curve(
                 let ua = nurbs_param(n, len, ia, a, !forward)?;
                 let ub = nurbs_param(n, len, ib, b, forward)?;
                 let (lo, hi) = if forward { (ua, ub) } else { (ub, ua) };
-                v.sub(lo, hi)?
+                v.sub(&[], lo, hi)?.curve
             };
             let part = if forward {
                 part

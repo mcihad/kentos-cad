@@ -4,12 +4,14 @@
 //! every piece is the same curve, its own control points and knots, never a
 //! polyline. A closed curve's remaining piece runs from the cut after the
 //! picked part round to the one before it, its two halves joined where the
-//! curve closed.
+//! curve closed. A piece of a curve with Zs is the same curve in space: its
+//! control points take their Zs from the same insertion, one at a level stays
+//! at it (docs/adr/9407 decision 23).
 
 use crate::coords::Coords;
 use crate::entity::{Entity, Shape};
 use crate::geom::intersect::{Edge, closest_on_edge, intersect_edges};
-use crate::geom::nurbs::{Nurbs, OwnedNurbs, of, with_curve};
+use crate::geom::nurbs::{Nurbs, OwnedNurbs, WithZs, of, with_curve};
 use crate::ops::curve_cuts::Cut;
 use crate::vec2::Vec2;
 use kentos_num::{hypot, maximum, minimum};
@@ -56,17 +58,26 @@ fn ends_meet(c: &Nurbs) -> bool {
     hypot(a.x - b.x, a.y - b.y) <= 1e-9 * (1.0 + hypot(a.x, a.y))
 }
 
-fn piece(like: &Entity, c: OwnedNurbs, closed: bool) -> Entity {
+fn piece(like: &Entity, c: WithZs, closed: bool) -> Entity {
     like.with(with_curve(&like.shape, c, closed))
 }
 
-/// The curve between `a` and `b` (parameters), running past the end round to the start when `b < a`.
-fn around(c: &Nurbs, a: f64, b: f64) -> Option<OwnedNurbs> {
+/// The control points' Zs of a NURBS shape, one per point; none for a curve in plan.
+fn zs_of(s: &Shape) -> Vec<Option<f64>> {
+    match s {
+        Shape::Nurbs { ctrl, .. } => ctrl.zs().unwrap_or_default(),
+        _ => Vec::new(),
+    }
+}
+
+/// The curve between `a` and `b` (parameters), running past the end round to the start when `b < a`; its control
+/// points' Zs `zs` carried.
+fn around(c: &Nurbs, zs: &[Option<f64>], a: f64, b: f64) -> Option<WithZs> {
     if a < b {
-        return c.sub(a, b);
+        return c.sub(zs, a, b);
     }
     let (lo, hi) = c.domain();
-    match (c.sub(a, hi), c.sub(lo, b)) {
+    match (c.sub(zs, a, hi), c.sub(zs, lo, b)) {
         (Some(x), Some(y)) => join(&x, &y),
         (Some(x), None) => Some(x),
         (None, Some(y)) => Some(y),
@@ -75,8 +86,10 @@ fn around(c: &Nurbs, a: f64, b: f64) -> Option<OwnedNurbs> {
 }
 
 /// Two clamped curves of one degree where the first ends where the second starts, as one curve (the
-/// join a knot of multiplicity `degree`; the second's weights scaled to meet the first's).
-pub fn join(a: &OwnedNurbs, b: &OwnedNurbs) -> Option<OwnedNurbs> {
+/// join a knot of multiplicity `degree`; the second's weights scaled to meet the first's). The point they meet at keeps
+/// the first's Z, the curve's at its end (docs/adr/9407 decision 23).
+pub fn join(first: &WithZs, second: &WithZs) -> Option<WithZs> {
+    let (a, b) = (&first.curve, &second.curve);
     let p = a.degree;
     if b.degree != p {
         return None;
@@ -104,7 +117,9 @@ pub fn join(a: &OwnedNurbs, b: &OwnedNurbs) -> Option<OwnedNurbs> {
         knots,
         weights,
     };
-    out.view().valid().then_some(out)
+    let mut zs = first.zs.clone();
+    zs.extend_from_slice(second.zs.get(1..).unwrap_or_default());
+    out.view().valid().then_some(WithZs { curve: out, zs })
 }
 
 /// Buda: the part between the cuts that bracket `pick` taken away.
@@ -112,6 +127,7 @@ pub fn trim(target: &Entity, pick: Vec2, boundaries: &[Edge]) -> Cut {
     let Some(c) = of(&target.shape) else {
         return Cut::Error("Eğrinin sayıları bir eğri tanımlamıyor.".into());
     };
+    let zs = zs_of(&target.shape);
     let (lo, hi) = c.domain();
     let span = hi - lo;
     let eps = 1e-9 * span;
@@ -134,12 +150,12 @@ pub fn trim(target: &Entity, pick: Vec2, boundaries: &[Edge]) -> Cut {
         }
         let mut pieces = Vec::new();
         if before > lo + eps
-            && let Some(p) = c.sub(lo, before)
+            && let Some(p) = c.sub(&zs, lo, before)
         {
             pieces.push(piece(target, p, false));
         }
         if after < hi - eps
-            && let Some(p) = c.sub(after, hi)
+            && let Some(p) = c.sub(&zs, after, hi)
         {
             pieces.push(piece(target, p, false));
         }
@@ -162,7 +178,7 @@ pub fn trim(target: &Entity, pick: Vec2, boundaries: &[Edge]) -> Cut {
         .copied()
         .find(|u| *u > up)
         .unwrap_or(inside[0]);
-    match around(&c, after, before) {
+    match around(&c, &zs, after, before) {
         Some(p) => Cut::Pieces(vec![piece(target, p, false)]),
         None => Cut::Error("Eğri bu noktalardan budanamadı.".into()),
     }
@@ -174,6 +190,7 @@ pub fn break_at(e: &Entity, p1: Vec2, p2: Vec2) -> Cut {
     let Some(c) = of(&e.shape) else {
         return Cut::Error("Eğrinin sayıları bir eğri tanımlamıyor.".into());
     };
+    let zs = zs_of(&e.shape);
     let (lo, hi) = c.domain();
     let eps = 1e-9 * (hi - lo);
     let (u1, u2) = (c.closest(p1), c.closest(p2));
@@ -186,7 +203,7 @@ pub fn break_at(e: &Entity, p1: Vec2, p2: Vec2) -> Cut {
                     "Eğri ucundan kırılamaz; iç kısmında bir nokta gösterin.".into(),
                 );
             }
-            let Some((a, b)) = c.split(u1) else {
+            let Some((a, b)) = c.split(&zs, u1) else {
                 return Cut::Error("Eğri bu noktada kırılamadı.".into());
             };
             return Cut::Pieces(vec![piece(e, a, false), piece(e, b, false)]);
@@ -194,12 +211,12 @@ pub fn break_at(e: &Entity, p1: Vec2, p2: Vec2) -> Cut {
         let (a, b) = (minimum(u1, u2), maximum(u1, u2));
         let mut pieces = Vec::new();
         if a > lo + eps
-            && let Some(p) = c.sub(lo, a)
+            && let Some(p) = c.sub(&zs, lo, a)
         {
             pieces.push(piece(e, p, false));
         }
         if b < hi - eps
-            && let Some(p) = c.sub(b, hi)
+            && let Some(p) = c.sub(&zs, b, hi)
         {
             pieces.push(piece(e, p, false));
         }
@@ -212,9 +229,9 @@ pub fn break_at(e: &Entity, p1: Vec2, p2: Vec2) -> Cut {
     // Closed: opened at the point, or the part from p1 on to p2 taken away.
     let (from, to) = if same { (u1, u1) } else { (u2, u1) };
     let opened = if same {
-        around(&c, from, if from > lo + eps { from } else { hi })
+        around(&c, &zs, from, if from > lo + eps { from } else { hi })
     } else {
-        around(&c, from, to)
+        around(&c, &zs, from, to)
     };
     match opened {
         Some(p) => Cut::Pieces(vec![piece(e, p, false)]),

@@ -940,8 +940,9 @@ uygulamada (3 Aralık 2026) verildi.
         Patlat'ın çoklu çizgisi, kapalı eğrinin alanı, düz kotlu eğri, kesim çizgisi, Böl'ün yolu, yarı yolun Z'si,
         kapalı NURBS'ün halkası.
     - **Kalanlar** (GM-27b'nin üçüncü kısmı sürer).
-      - NURBS'ün kesilen parçaları (Kır, Buda; düğüm ekleme) ve sınırlı Ötele Z'leriyle.
-      - Eğri düzenlemenin eğriyi yeniden kuran işleri (uydurma noktası ekle, taşı, sil; kapat, aç; düğüm). Bugün
+      - NURBS'ün kesilen parçaları (Kır, Buda) ve sınırlı Ötele Z'leriyle. O gün `elevation_lost` diyordu; karar
+        23'le geldi.
+      - Eğri düzenlemenin eğriyi yeniden kuran işleri (uydurma noktası ekle, taşı, sil; kapat, aç; düğüm ekle). Bugün
         `elevation_lost` der.
       - Kot ver'in Yol boyunca doldur'u eğride. O gün `elevation_unfilled` diyordu; karar 22'yle geldi.
     - **Modüller ve kanallar.**
@@ -997,6 +998,69 @@ uygulamada (3 Aralık 2026) verildi.
       | Mimari, Harita, Yol (CAD) | var | Kot ver ve çizim denetimi üç modülde aynı komutlardır |
       | CBS | var | çizim nesnelerinin eğrileri aynı Kot ver'i ve denetimi alır |
       | MCP, Python, eklenti, yapay zekâ ajanı | var | `cad.shapes.edit`'in `elevation` işi `{"mode": "fill"}`; katalogun özeti ve SDK'nın belgesi yeniden üretildi. Kanal Z hesaplamaz |
+23. **Kesilen, sınırlı ötelenen ve bükülen eğri Z'sini korur** (GM-27b'nin üçüncü kısmının üçüncü dilimi, 4 Aralık
+    2026; §3, karar 18, 21).
+    - **Kır ve Buda NURBS'te** (`nurbs_cuts`). Eğri düğüm eklenerek kesilir (ADR 0259 §2): her parça aynı eğridir, kendi
+      denetim noktaları ve düğümleriyle.
+      - Düğüm, homojen koordinatta eklenir (`Nurbs::insert`): Z, x ve y ile aynı paylarla (w·z) yeni denetim noktasına
+        geçer. Parça, bütün eğrinin uzaydaki aynı parçasıdır. Ekleme tektir: düzlemdeki çağıranlar (taramanın sınırı,
+        eğri düzenlemenin düğüm eklemesi) Z'siz çağırır; parçaların x'i ve y'si bit bit eskisidir.
+      - Eksik Z (§6: Z uydurulmaz). Z'siz bir denetim noktasından pay alan yeni nokta Z'sizdir: ekleme, Z'siz
+        noktaların ağırlığını ayrı bir kanalda taşır, yeni noktanın Z'si o kanal sıfırken vardır. Parçanın Z'siz yeri,
+        karar 21'in kuralıyla bütün eğrinin Z'siz yeridir. Hiç Z'si kalmayan parça Z listesiz yazılır (ADR 0142: nesne
+        Z'siz listeyi tutmaz).
+      - Düz kotlu eğrinin parçaları o kotta, plandakininki planda kalır (`with_curve`).
+      - Kapalı eğri bir noktadan açılır ya da iki nokta arası gider: iki yarı birleşir, birleşme noktası ilk yarının
+        sonundaki Z'dedir (iki yarıda aynı yerdir).
+      - Uydurma noktaları parçada düşer, önceki gibi: parça artık onlardan geçen eğri değildir.
+      - Hiçbir Z kaybolmadığı için Kır ve Buda Z'li eğride `elevation_lost` demez (`resolved.rs`'in kuralı, karar 11).
+    - **Sınırlı Ötele** (`offset_bounded`, `cad.entities.offset`'in yaklaşık kopyası). `approximate_offset` uyarısı
+      sürer; `elevation_lost` kalktı.
+      - Elips düzlemindedir; kopyası düzlemin Z'sindedir (karar 18). Düz kotlu eğrinin kopyası o kottadır.
+      - Spline ve Z'li NURBS: kopyanın her köşesi eğrinin, köşenin normali olduğu yerdeki Z'sini alır. Z, aralıkla
+        birlikte ikiye bölünen bir Bézier kanalında taşınır (de Casteljau; `bezier::halve` yerin ve Z'nin tek
+        bölüşüdür). Spline noktasına düşen köşe noktanın kendi Z'sini alır; Z'siz noktadan kurulan aralığın köşesi
+        Z'sizdir.
+    - **Oturt, Kauçuk levha ve bloğun eşit olmayan ölçeği** (`warp`). Spline noktaları ve NURBS denetim noktaları
+      planda taşınır, Z'lerini korur (§3: planda dönüşüm Z'yi değiştirmez). Önce planda dönüyordu: komutlarda sahne
+      sorgusunun geri yazımı nesnenin kendi Z'lerini geri koyuyordu (`zs_back`), bloğun patlatılmasında eğrinin kendi
+      Z'leri kayboluyordu.
+    - **Araştırma.**
+      - Piegl ve Tiller, The NURBS Book (2. baskı, 1997), A5.1 ve denklem 5.15 (Boehm'ün düğüm eklemesi): yeni denetim
+        noktaları komşularının homojen koordinatta aynı paylı ortalamasıdır; düğüm derece kadar eklenince eğri o
+        yerde iki eğriye ayrılır. Z de x ve y gibi homojen bir koordinattır.
+      - Bézier aralığının de Casteljau'yla ikiye bölünmesi (aynı kitap, §1.4) her koordinatta aynı paylarla yapılır.
+    - **Ortak durumlar.** `scripts/fixtures/break_z_cases.py` KentOS kodu olmadan, mpmath'le 40 basamakta
+      `cad.entities.break.z.json`'a 25 durum yazar. Düğümler Boehm'ün kuralıyla birer birer eklenir; her denetim
+      noktası hangi asıl noktalardan yapıldığını taşır, Z'si hepsinin Z'si varken vardır.
+      - Z'li rasyonel kübik: bir noktadan (geri alınır), iç düğümden, uçlara yakın; iki nokta arası, ters sırayla.
+      - Son, ilk ya da orta denetim noktası Z'siz eğri: Z'siz noktanın payı olan yerler Z'siz; hiç Z'si kalmayan
+        parça Z listesiz.
+      - Plandaki ve tek kotlu eğri; ağırlıksız ikinci derece eğri.
+      - Kapalı eğri: bir noktadan açılır, iki nokta arası iki yönde.
+
+      Çekirdek tıklanan yeri Newton adımlarıyla bulur ve düğümü TM koordinatında ekler: durumlar 10⁻⁶ içinde
+      karşılaştırılır.
+    - **Sınamalar.**
+      - Çekirdek: `tests/all/curve_cuts_z.rs`'in 10 sınaması. Başvuru tanımlardır (Cox–de Boor ve Barry–Goldman, karar
+        21'in sınamalarıyla ortak), çekirdeğin ekleme, bölme ve de Boor adımları değil. Sınananlar: Kır'ın ve Buda'nın
+        parçası uzayda aynı eğri; kapalı eğrinin açılması; Z'siz denetim noktasının ağırlık taşıdığı yer; düz kotlu ve
+        plandaki eğrinin parçaları; elipsin sınırlı kopyası; spline'ın ve NURBS'ün sınırlı kopyasının her köşesi
+        eğrinin normalinin ayağındaki Z'de (ayak altın oranla aranır); Z'siz aralığın köşesi; bükülen eğri.
+      - Uygulama: `tests/all/xyz_made.rs` (Kır Z'li NURBS'te Z'leri korur ve uyarmaz; elipsin sınırlı kopyası
+        düzleminde, yalnız `approximate_offset`).
+      - Her yeni sınamanın yakaladığı denendi. Çekirdek on bir yerde birer kez bozuldu, her seferinde sınama kırmızıya
+        döndü: ağırlıksız ekleme, eksik kanalın yok sayılması (eklemede ve sınırlı kopyada), parçaların birleşmesinin
+        Z'leri, düz kotlu eğri, elipsin düzlemi, bükülen eğrinin planda yazılması, Z kanalının bölünmemesi, ağırlıksız
+        Z kanalı, ilk köşenin Z'si, parçaların planda yazılması (ortak durumların 25'inden 23'ü; plandaki iki durum
+        doğal olarak geçer).
+    - **Modüller ve kanallar.**
+
+      | | Var / yok | Gerekçe |
+      |---|---|---|
+      | Mimari, Harita, Yol (CAD) | var | Kır, Buda, Ötele, Oturt, Kauçuk levha ve blok Patlat üç modülde aynı çekirdeği çağırır |
+      | CBS | var | çizim nesnelerinin eğrileri aynı işleri alır. Veri katmanının geometrisi köşelerdir, eğrisi yoktur |
+      | MCP, Python, eklenti, yapay zekâ ajanı | var | aynı komutlar (`cad.entities.break`, `trim`, `offset`, `transform`) aynı çekirdeği çağırır; sözleşme değişmedi. Kanal Z hesaplamaz |
 
 ## Doğrulama
 

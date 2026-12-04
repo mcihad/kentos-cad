@@ -65,7 +65,11 @@
   bu Z'yi alır; uzunluk planda ölçülür (GM-27b'nin üçüncü kısmının ilk dilimi, 4 Aralık 2026; ADR 9407 karar 21).
   Kot ver'in Yol boyunca doldur'u eğride de çalışır: spline'ın noktaları eğri boyunca, NURBS'ün denetim noktaları
   çokgen boyunca dolar; kuralın ulaşmadığı eğri ve çizim denetiminin eğri bulgusu eğrinin sözüyle söylenir, onarımı
-  Sabit'tir (GM-27b'nin üçüncü kısmının ikinci dilimi, 4 Aralık 2026; ADR 9407 karar 22).
+  Sabit'tir (GM-27b'nin üçüncü kısmının ikinci dilimi, 4 Aralık 2026; ADR 9407 karar 22). Kır ve Buda'nın NURBS
+  parçaları uzayda aynı eğridir: düğüm homojen koordinatta Z'yle eklenir, Z'siz denetim noktasının payı olan nokta
+  Z'sizdir; `elevation_lost` denmez. Sınırlı Ötele'nin kopyası elipste düzleminde, spline ve NURBS'te eğrinin
+  oradaki Z'sindedir; Oturt, Kauçuk levha ve bloğun eşit olmayan ölçeği eğrinin noktalarının Z'sini korur
+  (GM-27b'nin üçüncü kısmının üçüncü dilimi, 4 Aralık 2026; ADR 9407 karar 23).
   - Boyut nesnenindir: XY ya da XYZ. XYZ nesnenin her köşesinin gerçek bir Z'si vardır.
   - Karışım sessiz olmaz: çalışma kotu verilir ya da `mixed_dimensions` ile reddedilir. Eski verinin eksik Z'si
     “eksik kot” denetimiyle bulunur, Kot ver'in “yol boyunca doldur” biçimiyle onarılır.
