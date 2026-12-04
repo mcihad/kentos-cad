@@ -4,7 +4,7 @@
   "command": "cad.layers.session",
   "commandVersion": 1,
   "title": "Veri katmanının düzenleme oturumu",
-  "note": "ADR 9103. GeoPackage'ı bu betik sqlite3 ile yazar (fixtures/data/v1/oturum.gpkg; R*Tree dizini ve §F.3 tetikleyicileri); her durum kendi kopyasına yazar ve veri katmanını kendisi ekler. Beklentiler sözleşmenin kurallarıyla burada hesaplanır: retler ve sırası, katmanın yazacakları, kaydetmenin tabloya yazdığı ve çizimden çıkardığı, geri alma, bitirme, satır alma, tablonun reddi; Z'li tablolar (fixtures/data/v1/oturum-kot.gpkg: Z isteyen ve Z'si isteğe bağlı, ADR 9407 karar 28).",
+  "note": "ADR 9103. GeoPackage'ı bu betik sqlite3 ile yazar (fixtures/data/v1/oturum.gpkg; R*Tree dizini ve §F.3 tetikleyicileri); her durum kendi kopyasına yazar ve veri katmanını kendisi ekler. Beklentiler sözleşmenin kurallarıyla burada hesaplanır: retler ve sırası, katmanın yazacakları, kaydetmenin tabloya yazdığı ve çizimden çıkardığı, geri alma, bitirme, satır alma, tablonun reddi; Z'li tablolar (fixtures/data/v1/oturum-kot.gpkg: Z isteyen ve Z'si isteğe bağlı alan tabloları, Z isteyen yazı tablosu; ADR 9407 karar 28).",
   "setup": {
     "format": "kentos.document",
     "version": 1,
@@ -19047,6 +19047,494 @@
                     "z": 1045.5
                   }
                 ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Z isteyen yazı tablosunun satırı Z'siyle yazı olarak alınır; taşınıp kaydedilince Z'si değişmez",
+      "steps": [
+        {
+          "op": "copyFile",
+          "from": "$fixture:data/v1/oturum-kot.gpkg",
+          "to": "$tmp:oturum/kot-39.gpkg"
+        },
+        {
+          "op": "execute",
+          "command": "cad.layers.data",
+          "input": {
+            "operation": "add",
+            "name": "Kotlu yazılar",
+            "data": {
+              "driver": "gpkg",
+              "address": "$tmp:oturum/kot-39.gpkg",
+              "table": "yazilar",
+              "key": "fid",
+              "geometry": {
+                "column": "geom",
+                "typeName": "POINT",
+                "srid": 5256,
+                "z": true
+              },
+              "text": {
+                "text": "metin",
+                "height": "yukseklik",
+                "angle": "aci",
+                "align": "hiza",
+                "width": "genislik"
+              }
+            },
+            "fields": [
+              {
+                "name": "metin",
+                "kind": "text"
+              },
+              {
+                "name": "yukseklik",
+                "kind": "decimal"
+              },
+              {
+                "name": "aci",
+                "kind": "decimal"
+              },
+              {
+                "name": "hiza",
+                "kind": "text"
+              },
+              {
+                "name": "genislik",
+                "kind": "decimal"
+              }
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "layer": "layer-1",
+              "revision": "$current"
+            },
+            "warnings": []
+          }
+        },
+        {
+          "op": "execute",
+          "input": {
+            "action": "start",
+            "layers": [
+              "layer-1"
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "layers": [
+                {
+                  "layer": "layer-1",
+                  "editing": true,
+                  "added": 0,
+                  "changed": 0,
+                  "deleted": 0
+                }
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          }
+        },
+        {
+          "op": "execute",
+          "input": {
+            "action": "take",
+            "layers": [
+              "layer-1"
+            ],
+            "keys": [
+              1
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "layers": [
+                {
+                  "layer": "layer-1",
+                  "editing": true,
+                  "added": 0,
+                  "changed": 0,
+                  "deleted": 0
+                }
+              ],
+              "revision": "$current",
+              "objects": [
+                "$uidOf:1"
+              ]
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1
+            ],
+            "fields": {
+              "1": {
+                "kind": "text",
+                "layerId": "layer-1",
+                "text": "Ada 101",
+                "p": {
+                  "x": 600000.0,
+                  "y": 4410080.0
+                },
+                "height": 2.5,
+                "z": 1043.25
+              }
+            }
+          }
+        },
+        {
+          "op": "execute",
+          "command": "cad.entities.transform",
+          "input": {
+            "uids": [
+              "$uidOf:1"
+            ],
+            "transform": {
+              "kind": "move",
+              "dx": 5,
+              "dy": -2
+            }
+          },
+          "result": {
+            "status": "completed",
+            "output": "$any",
+            "warnings": "$any"
+          }
+        },
+        {
+          "op": "execute",
+          "input": {
+            "action": "save"
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "layers": [
+                {
+                  "layer": "layer-1",
+                  "editing": true,
+                  "added": 0,
+                  "changed": 1,
+                  "deleted": 0
+                }
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": []
+          }
+        },
+        {
+          "op": "execute",
+          "input": {
+            "action": "take",
+            "layers": [
+              "layer-1"
+            ],
+            "keys": [
+              1
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "layers": [
+                {
+                  "layer": "layer-1",
+                  "editing": true,
+                  "added": 0,
+                  "changed": 0,
+                  "deleted": 0
+                }
+              ],
+              "revision": "$current",
+              "objects": [
+                "$uidOf:2"
+              ]
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              2
+            ],
+            "fields": {
+              "2": {
+                "kind": "text",
+                "layerId": "layer-1",
+                "text": "Ada 101",
+                "p": {
+                  "x": 600005.0,
+                  "y": 4410078.0
+                },
+                "height": 2.5,
+                "z": 1043.25
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Z isteyen yazı tablosuna Z'siz yazı yazılmaz: kayıt reddeder, yazı bekler; Kot ver'le Z'si verilince yazılır",
+      "steps": [
+        {
+          "op": "copyFile",
+          "from": "$fixture:data/v1/oturum-kot.gpkg",
+          "to": "$tmp:oturum/kot-40.gpkg"
+        },
+        {
+          "op": "execute",
+          "command": "cad.layers.data",
+          "input": {
+            "operation": "add",
+            "name": "Kotlu yazılar",
+            "data": {
+              "driver": "gpkg",
+              "address": "$tmp:oturum/kot-40.gpkg",
+              "table": "yazilar",
+              "key": "fid",
+              "geometry": {
+                "column": "geom",
+                "typeName": "POINT",
+                "srid": 5256,
+                "z": true
+              },
+              "text": {
+                "text": "metin",
+                "height": "yukseklik",
+                "angle": "aci",
+                "align": "hiza",
+                "width": "genislik"
+              }
+            },
+            "fields": [
+              {
+                "name": "metin",
+                "kind": "text"
+              },
+              {
+                "name": "yukseklik",
+                "kind": "decimal"
+              },
+              {
+                "name": "aci",
+                "kind": "decimal"
+              },
+              {
+                "name": "hiza",
+                "kind": "text"
+              },
+              {
+                "name": "genislik",
+                "kind": "decimal"
+              }
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "layer": "layer-1",
+              "revision": "$current"
+            },
+            "warnings": []
+          }
+        },
+        {
+          "op": "execute",
+          "input": {
+            "action": "start",
+            "layers": [
+              "layer-1"
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "layers": [
+                {
+                  "layer": "layer-1",
+                  "editing": true,
+                  "added": 0,
+                  "changed": 0,
+                  "deleted": 0
+                }
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          }
+        },
+        {
+          "op": "execute",
+          "command": "cad.entities.create",
+          "input": {
+            "layerId": "layer-1",
+            "objects": [
+              {
+                "geometry": {
+                  "kind": "text",
+                  "p": {
+                    "x": 600040.0,
+                    "y": 4410080.0
+                  },
+                  "text": "Yeni",
+                  "height": 2.5,
+                  "rotation": 0
+                }
+              }
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "created": [
+                "$uidOf:1"
+              ],
+              "ids": [
+                1
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          }
+        },
+        {
+          "op": "execute",
+          "input": {
+            "action": "save"
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "data_save_failed",
+              "message": "“Kotlu yazılar” katmanının değişiklikleri tablosuna yazılamadı: nesnenin kotu yok, tablonun geometri sütunu her köşede Z ister; köşelere kot verin (Kot ver › Sabit).",
+              "path": "layers[0]",
+              "uids": [
+                "$uidOf:1"
+              ]
+            }
+          },
+          "expect": {
+            "ids": [
+              1
+            ]
+          }
+        },
+        {
+          "op": "execute",
+          "command": "cad.entities.edit",
+          "input": {
+            "operation": "elevation",
+            "changes": [
+              {
+                "kind": "update",
+                "uid": "$uidOf:1",
+                "geometry": {
+                  "kind": "text",
+                  "p": {
+                    "x": 600040.0,
+                    "y": 4410080.0
+                  },
+                  "text": "Yeni",
+                  "height": 2.5,
+                  "rotation": 0,
+                  "z": 1044.0
+                }
+              }
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": "$any",
+            "warnings": "$any"
+          }
+        },
+        {
+          "op": "execute",
+          "input": {
+            "action": "save"
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "layers": [
+                {
+                  "layer": "layer-1",
+                  "editing": true,
+                  "added": 1,
+                  "changed": 0,
+                  "deleted": 0,
+                  "keys": [
+                    3
+                  ]
+                }
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": []
+          }
+        },
+        {
+          "op": "execute",
+          "input": {
+            "action": "take",
+            "layers": [
+              "layer-1"
+            ],
+            "keys": [
+              3
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "layers": [
+                {
+                  "layer": "layer-1",
+                  "editing": true,
+                  "added": 0,
+                  "changed": 0,
+                  "deleted": 0
+                }
+              ],
+              "revision": "$current",
+              "objects": [
+                "$uidOf:2"
+              ]
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              2
+            ],
+            "fields": {
+              "2": {
+                "kind": "text",
+                "layerId": "layer-1",
+                "text": "Yeni",
+                "p": {
+                  "x": 600040.0,
+                  "y": 4410080.0
+                },
+                "height": 2.5,
+                "z": 1044.0
               }
             }
           }

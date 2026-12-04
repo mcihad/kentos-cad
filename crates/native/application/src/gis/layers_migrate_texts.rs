@@ -4,12 +4,16 @@
 //! data layer reading it draws its rows as texts.
 //!
 //! What a table has no column for (a text's style, mask, curve, scales, link, paragraph formats) is counted and said;
-//! the words, the point, the height, the angle, the alignment and the width factor are written.
+//! the words, the point, the height, the angle, the alignment and the width factor are written. The point stands at the
+//! text's plane's Z (docs/adr/9407 decision 28): the table has Z when every text has one, none when none has; when some
+//! have, a GeoPackage's Z is optional (each row its own) and a PostGIS table, which holds one kind, is refused.
 
 use kentos_commands::{
     DataGeometry, DataLayer, DataText, LayerField, LayerFieldKind, ProjectSettings, TextEntity,
 };
-use kentos_data::{Field, FieldKind, Geometry, GeometryField, NewFeature, NewTable};
+use kentos_data::{
+    Coord, Field, FieldKind, Geometry, GeometryField, NewFeature, NewTable, Presence,
+};
 use kentos_domain::Document;
 
 use crate::sources::TableSystem;
@@ -61,8 +65,35 @@ pub(crate) fn details_left(texts: &[&TextEntity]) -> u64 {
         .count() as u64
 }
 
-/// The texts' table: its key `fid`, its point and the columns of a text.
-fn new_table(table: &str, srid: Option<u32>) -> NewTable {
+/// The texts' Z: every one at a plane's Z, with; none, without; some, each its own.
+pub(crate) fn z_of<'t>(texts: impl IntoIterator<Item = &'t TextEntity>) -> Presence {
+    let (mut with, mut without) = (false, false);
+    for t in texts {
+        if t.z.is_some() {
+            with = true;
+        } else {
+            without = true;
+        }
+    }
+    match (with, without) {
+        (true, true) => Presence::Optional,
+        (true, false) => Presence::Mandatory,
+        (false, _) => Presence::Prohibited,
+    }
+}
+
+/// Why the texts cannot go into a PostGIS table as they are: some with a Z and some without, which it cannot hold;
+/// said with how to put them right.
+pub(crate) fn mixed(texts: &[&TextEntity]) -> String {
+    let with = texts.iter().filter(|t| t.z.is_some()).count();
+    let without = texts.len() - with;
+    format!(
+        "Katmanın {with} yazısı Z'li, {without} yazısı Z'siz; PostGIS tablosu ya hep Z'li ya hep Z'siz satır tutar, hiçbir şey yazılmadı. Z'siz yazılara kot verin (Kot ver › Sabit) ya da öbürlerinin kotunu kaldırın (Kot ver › Kotu kaldır); bir GeoPackage'a her yazı kendi Z'siyle taşınır."
+    )
+}
+
+/// The texts' table: its key `fid`, its point (with the texts' Z) and the columns of a text.
+fn new_table(table: &str, srid: Option<u32>, z: Presence) -> NewTable {
     let text = DataText::written();
     let real =
         |name: &Option<String>| Field::new(name.as_deref().unwrap_or_default(), FieldKind::Real);
@@ -81,7 +112,7 @@ fn new_table(table: &str, srid: Option<u32>) -> NewTable {
         geometry: Some(GeometryField {
             name: "geom".into(),
             type_name: "POINT".into(),
-            z: kentos_data::Presence::Prohibited,
+            z,
             m: false,
             srid: srid.and_then(|s| i32::try_from(s).ok()),
         }),
@@ -90,7 +121,7 @@ fn new_table(table: &str, srid: Option<u32>) -> NewTable {
     }
 }
 
-/// The texts as rows: each at its point in the table's system, its parts in their columns.
+/// The texts as rows: each at its point in the table's system and its plane's Z, its parts in their columns.
 fn rows(texts: &[&TextEntity], system: Option<&TableSystem>) -> Result<Vec<NewFeature>, String> {
     let text = DataText::written();
     texts
@@ -112,7 +143,10 @@ fn rows(texts: &[&TextEntity], system: Option<&TableSystem>) -> Result<Vec<NewFe
                 .collect();
             Ok(NewFeature {
                 fid: None,
-                geometry: Some(Geometry::Point(Some(kentos_data::Coord::xy(x, y)))),
+                geometry: Some(Geometry::Point(Some(Coord {
+                    z: t.z,
+                    ..Coord::xy(x, y)
+                }))),
                 values,
             })
         })
@@ -158,7 +192,10 @@ pub(crate) fn write(
         let made_table = if append {
             Ok(())
         } else {
-            tx.create_table(&new_table(table, srid), replace)
+            tx.create_table(
+                &new_table(table, srid, z_of(texts.iter().copied())),
+                replace,
+            )
         };
         let done = made_table.and_then(|()| tx.insert(table, &rows).map(|_| ()));
         match done {
@@ -200,12 +237,14 @@ pub(crate) fn take_back(address: &str, table: &str, made: bool) {
     }
 }
 
-/// The data layer reading the texts' table, its rows drawn as texts, and its fields.
+/// The data layer reading the texts' table, its rows drawn as texts, and its fields; `z`: the table has Z (every row,
+/// or each its own).
 pub(crate) fn data_layer(
     gpkg: bool,
     address: &str,
     table: &str,
     srid: Option<u32>,
+    z: bool,
 ) -> (DataLayer, Vec<LayerField>) {
     let text = DataText::written();
     let field = |name: &str, kind: LayerFieldKind| LayerField::new(name, kind);
@@ -238,7 +277,7 @@ pub(crate) fn data_layer(
             column: "geom".into(),
             type_name: "POINT".into(),
             srid,
-            z: false,
+            z,
             m: false,
         }),
         extent: None,

@@ -217,6 +217,7 @@ fn counted<'d>(
         }
     }
     if only_texts {
+        texts_fit(export, &list)?;
         return Ok(Counted {
             table,
             run: None,
@@ -240,12 +241,24 @@ fn counted<'d>(
         };
         return Err(fail(codes::UNWRITABLE_OBJECTS, message, "layer"));
     }
+    texts_fit(export, &list)?;
     Ok(Counted {
         table,
         run: Some(run),
         texts: list,
         texts_table,
     })
+}
+
+/// Texts some with a Z and some without moved to a PostGIS table, which holds one kind (docs/adr/9407 decision 28):
+/// refused before anything is written.
+fn texts_fit(export: &LayersExport, list: &[&TextEntity]) -> Result<(), Stop> {
+    if export.format == ExportFormat::Postgis
+        && texts::z_of(list.iter().copied()) == kentos_data::Presence::Optional
+    {
+        return Err(fail(codes::UNWRITABLE_OBJECTS, texts::mixed(list), "layer"));
+    }
+    Ok(())
 }
 
 /// The first object of the layer a table has no geometry for, its texts aside, in words: “ölçü bir geometri sütununa
@@ -506,7 +519,7 @@ fn write_execute(
     let own = match &main {
         Some((_, _, data, fields)) => (data.clone(), fields.clone()),
         None => match &texts_table {
-            Some(t) => texts::data_layer(gpkg, &address, t, srid),
+            Some(t) => texts::data_layer(gpkg, &address, t, srid, texts::z_of(&list).allowed()),
             None => {
                 return fail(
                     codes::NOTHING_TO_EXPORT,
@@ -527,7 +540,8 @@ fn write_execute(
     }
     // A layer's texts beside other objects: a data layer of their own above it, in the layer's colour.
     if let Some(t) = texts_table.as_ref().filter(|_| beside) {
-        let (data, fields) = texts::data_layer(gpkg, &address, t, srid);
+        let (data, fields) =
+            texts::data_layer(gpkg, &address, t, srid, texts::z_of(&list).allowed());
         let layer = match add(
             cx,
             format!("{} (yazılar)", old.name),

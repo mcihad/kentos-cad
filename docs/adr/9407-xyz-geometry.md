@@ -1484,6 +1484,38 @@ uygulamada (3 Aralık 2026) verildi.
       | MCP, yapay zekâ ajanı | var | `cad.layers.export` ve `cad.layers.migrate` aynı planı ve yazmayı çağırır |
       | Python | var | aynı komutlar (`kentos.cad.layers`); kanal Z hesaplamaz |
       | eklenti | var | aynı komutlar, `run` ile ve `document.write` izniyle (ADR 9321) |
+    - **Yazı tablosu** (ayrı commit, düzeltme; ADR 9114 §8). Kusurlar:
+      - Yazı tablosunu okuyan veri katmanı satırın Z'sini okumuyordu (`data_text::point_of` yalnız X ve Y veriyordu).
+        Alınan yazı Z'siz geliyordu; kaydı da yazının düzlemini satıra yazmıyordu (`as_row`). Z isteyen tabloda
+        (GeoPackage z = 1) taşınan yazının kaydı bu yüzden reddediliyordu.
+      - Kaynağa taşınan yazıların tablosu hep Z'siz kuruluyor, satırları `Coord::xy` ile yazılıyordu: yazıların düzlem
+        Z'leri taşırken kayboluyordu.
+
+      Karar:
+      - **Satırın Z'si yazının düzlemidir.** Alınan yazı onda durur, kaydedilince geri yazılır. Z isteyen tabloya
+        Z'siz yazı yazılmaz; kural ve söz veri katmanının kaydınınkidir (Kot ver › Sabit).
+      - **Taşınan yazıların tablosu** hepsi Z'liyse Z'li, hiçbiri değilse Z'siz kurulur. Bazısı Z'liyse GeoPackage'ta Z
+        isteğe bağlıdır, her satır kendi Z'siyle yazılır. PostGIS tablosu tek türlüdür: taşıma `unwritable_objects` ile
+        reddedilir, hiçbir şey yazılmaz. Söz yazıların sayısını, onaran Kot ver biçimlerini ve GeoPackage'ı söyler.
+      - Yazıların veri katmanı tablonun Z'sini okur.
+
+      Sınama:
+      - **Ortak durumlar:** `cad.layers.session` 44'ten 46'ya. Betik `oturum-kot.gpkg`'ye Z isteyen bir yazı tablosu
+        ekledi: Z'li yazı alınır, taşınır, kaydedilir, Z'si değişmez; Z'siz yazı reddedilir, Kot ver'le yazılır.
+        `cad.layers.migrate` 37'den 39'a: Z'li yazılar ve Z'li ile Z'siz yazılar GeoPackage'a. İki dosyanın 85
+        durumundan dördü, yenilerin hepsi, düzeltmeden önce kırmızıydı. Taşımanın Z durumları ve Z'siz yazı tablosu
+        tablonun tanımını da okur (`cad.sources.describe`): geometri sütunu Z alıyor mu.
+      - **Uygulama:** `data_text`'in sınaması: Z'li satır yazının düzleminde, çok noktalının ilki Z'siyle.
+      - **PostGIS** (`tests/all/export_zs.rs`): Z'li yazılar Z isteyen tabloya Z'leriyle taşınır, katman tablosunu Z'li
+        okur. Karışık yazıların taşınması reddedilir, yazılar çizimde kalır.
+      - **Bilerek bozmalar:** satırın Z'si yazıya verilmeyince `data_text`'in sınaması ve oturumun ilk durumu, yazının
+        düzlemi satıra yazılmayınca oturumun ikinci durumu (kayıt adımında) kırmızıya döndü. Yazı tablosu Z'siz
+        kurulunca GeoPackage durumları önce yeşil kaldı: sürücü satırı bayrağa bakmadan Z'siyle yazar, geri de öyle
+        okur. Durumlara tablonun tanımı eklendi; bozma onlarla ve PostGIS sınamasıyla kırmızıya döndü. Karışık
+        yazıların PostGIS reddi kaldırılınca PostGIS sınaması kırmızıya döndü.
+
+      Modüller ve kanallar: veri katmanının kaydı ve taşıma için yukarıdaki iki tabloyla aynıdır. Yazı tablosunun
+      kendi yüzeyi yoktur.
 
 ## Doğrulama
 

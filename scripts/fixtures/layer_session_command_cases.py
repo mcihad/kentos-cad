@@ -1,5 +1,5 @@
-"""Writes fixtures/data/v1/oturum.gpkg, fixtures/data/v1/oturum-kot.gpkg (tables with Zs, docs/adr/9407 decision 28)
-and fixtures/commands/v1/cad.layers.session.json: the shared cases of
+"""Writes fixtures/data/v1/oturum.gpkg, fixtures/data/v1/oturum-kot.gpkg (tables with Zs, a table of texts among them,
+docs/adr/9407 decision 28) and fixtures/commands/v1/cad.layers.session.json: the shared cases of
 `cad.layers.session` v1 (docs/adr/9103 §3). The GeoPackage is written here with sqlite3 (OGC 12-128r19: its tables,
 the `GP` blobs with little-endian WKB, the R*Tree index and its triggers of §F.3, edition 1.3), and every expectation
 is worked out here from the contract's rules (crates/shared/commands/src/gis/cad_layers_session.rs): the refusals and
@@ -181,6 +181,21 @@ KOT_TABLES = {
                     (2, "Kotsuz", corners(600040.0, 4410040.0, 20.0), None)]),
 }
 
+# Texts with Zs (docs/adr/9407 decision 28, docs/adr/9114 §4): `yazilar`'s column takes Z always (z = 1); a row: its
+# key, words, place, Z. Each is 2.5 m high, straight, on the left of its baseline, of width 1.
+KOT_TEXTS = [(1, "Ada 101", (600000.0, 4410080.0), 1043.25), (2, "Ada 102", (600020.0, 4410080.0), 1043.5)]
+TEXT_MAP = {"text": "metin", "height": "yukseklik", "angle": "aci", "align": "hiza", "width": "genislik"}
+TEXT_FIELDS = [{"name": "metin", "kind": "text"}, {"name": "yukseklik", "kind": "decimal"},
+               {"name": "aci", "kind": "decimal"}, {"name": "hiza", "kind": "text"},
+               {"name": "genislik", "kind": "decimal"}]
+
+
+def gp_point(x, y, z=None):
+    """A point as a GeoPackage blob: `GP`, version 0, flags (little-endian, no envelope), SRS 5256, then the
+    little-endian WKB point; with `z` an ISO WKB Point Z (1001)."""
+    wkb = struct.pack("<BIdd", 1, 1, x, y) if z is None else struct.pack("<BIddd", 1, 1001, x, y, z)
+    return b"GP" + bytes([0, 0b00000001]) + struct.pack("<i", 5256) + wkb
+
 
 def write_kot_gpkg():
     """The tables of KOT_TABLES, each with its key, `geom` and `ad`; no spatial index (none is needed to read a row by
@@ -199,6 +214,17 @@ def write_kot_gpkg():
                    "max_y, srs_id) VALUES (?, 'features', ?, '2026-12-04T00:00:00.000Z', ?, ?, ?, ?, 5256)",
                    (table, table, min(xs), min(ys), max(xs), max(ys)))
         db.execute("INSERT INTO gpkg_geometry_columns VALUES (?, 'geom', 'POLYGON', 5256, ?, 0)", (table, z))
+    db.execute("CREATE TABLE yazilar (fid INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, geom POINT, metin TEXT, "
+               "yukseklik REAL, aci REAL, hiza TEXT, genislik REAL)")
+    for fid, words, (x, y), z in KOT_TEXTS:
+        db.execute("INSERT INTO yazilar (fid, geom, metin, yukseklik, aci, hiza, genislik) "
+                   "VALUES (?, ?, ?, 2.5, 0, 'sol taban', 1)", (fid, gp_point(x, y, z), words))
+    xs = [x for _, _, (x, _), _ in KOT_TEXTS]
+    ys = [y for _, _, (_, y), _ in KOT_TEXTS]
+    db.execute("INSERT INTO gpkg_contents (table_name, data_type, identifier, last_change, min_x, min_y, max_x, "
+               "max_y, srs_id) VALUES ('yazilar', 'features', 'yazilar', '2026-12-04T00:00:00.000Z', ?, ?, ?, ?, 5256)",
+               (min(xs), min(ys), max(xs), max(ys)))
+    db.execute("INSERT INTO gpkg_geometry_columns VALUES ('yazilar', 'geom', 'POINT', 5256, 1, 0)")
     db.commit()
     db.close()
 
@@ -313,6 +339,42 @@ def add_kot_layer(n, table, name):
     return {"op": "execute", "command": "cad.layers.data",
             "input": {"operation": "add", "name": name, "data": data, "fields": [{"name": "ad", "kind": "text"}]},
             "result": completed({"layer": "layer-1", "revision": "$current"})}
+
+
+def add_kot_texts(n):
+    """A data layer of the texts' table with Zs, its rows drawn as texts (docs/adr/9114 §1)."""
+    data = {"driver": "gpkg", "address": f"$tmp:oturum/kot-{n}.gpkg", "table": "yazilar", "key": "fid",
+            "geometry": {"column": "geom", "typeName": "POINT", "srid": 5256, "z": True}, "text": TEXT_MAP}
+    return {"op": "execute", "command": "cad.layers.data",
+            "input": {"operation": "add", "name": "Kotlu yazılar", "data": data, "fields": TEXT_FIELDS},
+            "result": completed({"layer": "layer-1", "revision": "$current"})}
+
+
+def kot_text(words, at, z):
+    """The fields of a row of the texts' table taken as a text a case checks: its words, place and plane's Z."""
+    out = {"kind": "text", "layerId": "layer-1", "text": words, "p": {"x": at[0], "y": at[1]}, "height": 2.5}
+    if z is not None:
+        out["z"] = z
+    return out
+
+
+def write_text(words, at, slot, z=None):
+    """A text written on the layer by `cad.entities.create`: a new row; with `z` at that plane."""
+    geometry = {"kind": "text", "p": {"x": at[0], "y": at[1]}, "text": words, "height": 2.5, "rotation": 0}
+    if z is not None:
+        geometry["z"] = z
+    return {"op": "execute", "command": "cad.entities.create",
+            "input": {"layerId": "layer-1", "objects": [{"geometry": geometry}]},
+            "result": completed({"created": [f"$uidOf:{slot}"], "ids": [slot], "revision": "$current"})}
+
+
+def set_text_z(slot, words, at, z):
+    """Kot ver on a written text (`cad.entities.edit`, `elevation`): its plane given this Z."""
+    geometry = {"kind": "text", "p": {"x": at[0], "y": at[1]}, "text": words, "height": 2.5, "rotation": 0, "z": z}
+    return {"op": "execute", "command": "cad.entities.edit",
+            "input": {"operation": "elevation",
+                      "changes": [{"kind": "update", "uid": f"$uidOf:{slot}", "geometry": geometry}]},
+            "result": any_result()}
 
 
 def kot_object(ad, ring, zs):
@@ -894,6 +956,34 @@ def cases():
                 completed(done([layer_state()], ["$uidOf:2"])),
                 {"ids": [2], "fields": {"2": kot_object("Eksik", ring, zs)}}),
     ])
+    # A table of texts (docs/adr/9114 §4): a text stands at its row's Z and is written back at its own, the same rule.
+    k = next(n)
+    (_, w1, at1, tz1), _ = KOT_TEXTS
+    case("Z isteyen yazı tablosunun satırı Z'siyle yazı olarak alınır; taşınıp kaydedilince Z'si değişmez", [
+        copy_kot(k), add_kot_texts(k), start(),
+        session({"action": "take", "layers": ["layer-1"], "keys": [1]},
+                completed(done([layer_state()], ["$uidOf:1"])),
+                {"ids": [1], "fields": {"1": kot_text(w1, at1, tz1)}}),
+        move(["$uidOf:1"]),
+        session({"action": "save"}, completed(done([layer_state(changed=1)])), {"ids": []}),
+        session({"action": "take", "layers": ["layer-1"], "keys": [1]},
+                completed(done([layer_state()], ["$uidOf:2"])),
+                {"ids": [2], "fields": {"2": kot_text(w1, moved([at1])[0], tz1)}}),
+    ])
+    k = next(n)
+    at = (600040.0, 4410080.0)
+    case("Z isteyen yazı tablosuna Z'siz yazı yazılmaz: kayıt reddeder, yazı bekler; Kot ver'le Z'si verilince yazılır", [
+        copy_kot(k), add_kot_texts(k), start(),
+        write_text("Yeni", at, 1),
+        session({"action": "save"},
+                failed("data_save_failed", "“Kotlu yazılar” " + unsaved + no_z, "layers[0]", ["$uidOf:1"]),
+                {"ids": [1]}),
+        set_text_z(1, "Yeni", at, 1044.0),
+        session({"action": "save"}, completed(done([layer_state(added=1, keys=[3])])), {"ids": []}),
+        session({"action": "take", "layers": ["layer-1"], "keys": [3]},
+                completed(done([layer_state()], ["$uidOf:2"])),
+                {"ids": [2], "fields": {"2": kot_text("Yeni", at, 1044.0)}}),
+    ])
     return out
 
 
@@ -918,7 +1008,8 @@ def document():
                 "§F.3 tetikleyicileri); her durum kendi kopyasına yazar ve veri katmanını kendisi ekler. Beklentiler "
                 "sözleşmenin kurallarıyla burada hesaplanır: retler ve sırası, katmanın yazacakları, kaydetmenin tabloya "
                 "yazdığı ve çizimden çıkardığı, geri alma, bitirme, satır alma, tablonun reddi; Z'li tablolar "
-                "(fixtures/data/v1/oturum-kot.gpkg: Z isteyen ve Z'si isteğe bağlı, ADR 9407 karar 28).",
+                "(fixtures/data/v1/oturum-kot.gpkg: Z isteyen ve Z'si isteğe bağlı alan tabloları, Z isteyen yazı "
+                "tablosu; ADR 9407 karar 28).",
         "setup": setup(),
         "cases": cases(),
     }

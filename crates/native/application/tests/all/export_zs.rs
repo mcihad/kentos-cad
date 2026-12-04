@@ -2,6 +2,7 @@
 //! the shared cases of `cad.layers.export` and `cad.layers.migrate` say the same): points all with Zs are exported and
 //! moved as rows with their Zs; points some with Zs, some without are asked about (`mixed_elevations`), written with
 //! `z: true` the one without at 0 and with `z: false` without Zs, and not moved (`unwritable_objects`), nothing written.
+//! Texts are moved into their table at their planes' Zs; some with a Z and some without are not (docs/adr/9114 §8).
 //! Runs when `KENTOS_DATA_PG` names a database (`postgresql://user@host:port/db`, its password in `PGPASSWORD`).
 
 use kentos_commands::{CommandResult, LayersExport, LayersMigrate};
@@ -105,7 +106,10 @@ fn a_drawing_layers_zs_go_to_postgis_and_some_with_zs_are_asked_about() {
     let name = |what: &str| format!("kentos_disa_{what}_{id}");
     let table = |what: &str| format!("public.{}", name(what));
     let mut doc = project();
-    let to = |layer: &str, what: &str| json!({ "layer": layer, "format": "postgis", "address": address, "schema": "public", "name": name(what) });
+    let to = |layer: &str, what: &str| {
+        json!({ "layer": layer, "format": "postgis", "address": address, "schema": "public",
+                "name": name(what) })
+    };
     let geometry = |o: &kentos_commands::LayersExported| o.geometry.clone();
 
     // Every point with a Z: the column takes Z, the rows keep theirs.
@@ -225,4 +229,129 @@ fn a_drawing_layers_zs_go_to_postgis_and_some_with_zs_are_asked_about() {
         tx.drop_table(&table(what)).expect("drop");
     }
     tx.commit().expect("commit");
+}
+
+/// A CBS project in EPSG:5256: Kotlu yazılar, two texts at planes' Zs; Karma yazılar, one at a Z and one without.
+fn texts_project() -> Document {
+    let text = |id: u32, layer: &str, dx: f64, z: Option<f64>| {
+        let mut e = json!({ "kind": "text", "id": id, "layerId": layer, "attrs": {},
+                            "p": { "x": X0 + dx, "y": Y0 }, "text": format!("Ada {id}"), "height": 2.5,
+                            "rotation": 0 });
+        if let Some(z) = z {
+            e["z"] = json!(z);
+        }
+        e
+    };
+    let layer = |id: &str, name: &str| {
+        json!({ "id": id, "name": name, "type": "layer", "visible": true, "locked": false, "expanded": true,
+                "style": { "color": "fg", "lineType": "continuous", "lineWeight": 0.25 }, "children": [] })
+    };
+    let setup = json!({
+        "format": "kentos.document", "version": 1, "name": "Yazılar",
+        "settings": { "srid": 5256, "lengthDecimals": 3, "areaDecimals": 2, "areaUnit": "m2", "angleUnit": "deg",
+                      "plotScale": 1000, "workspace": "gis" },
+        "origin": { "x": 0.0, "y": 0.0 },
+        "layers": [layer("kotlu_yazilar", "Kotlu yazılar"), layer("karma_yazilar", "Karma yazılar")],
+        "activeLayer": "kotlu_yazilar",
+        "entities": [text(1, "kotlu_yazilar", 5.0, Some(1043.25)), text(2, "kotlu_yazilar", 15.0, Some(1043.5)),
+                     text(3, "karma_yazilar", 5.0, Some(1044.0)), text(4, "karma_yazilar", 15.0, None)],
+        "styles": { "items": [], "categories": [] }
+    });
+    let snapshot =
+        kentos_commands::DocumentSnapshotV1::from_json(&setup.to_string()).expect("setup");
+    Document::from_snapshot(snapshot).expect("setup")
+}
+
+/// The database of `KENTOS_DATA_PG`, its driver registered; none without it (`what` said skipped).
+fn database(what: &str) -> Option<String> {
+    let address = std::env::var("KENTOS_DATA_PG")
+        .ok()
+        .filter(|a| !a.is_empty());
+    if address.is_none() {
+        eprintln!("KENTOS_DATA_PG yok: {what} atlandı");
+    }
+    kentos_data_postgis::register();
+    address
+}
+
+/// A move of a layer of texts into the database's `public` schema, its table `table`.
+fn texts_moved(address: &str, layer: &str, table: &str) -> Value {
+    json!({ "layer": layer, "target": "postgis", "address": address, "schema": "public", "table": table })
+}
+
+/// Texts every one at a plane's Z moved to PostGIS (docs/adr/9407 decision 28): a table with Z, the rows at theirs,
+/// the layer reading it with Z.
+#[test]
+fn texts_at_planes_zs_move_to_postgis_with_them() {
+    let Some(address) = database("PostGIS'e taşınan Z'li yazılar") else {
+        return;
+    };
+    let source = kentos_data_postgis::PostGis.open(&address).expect("open");
+    // Its own name: the other PostGIS tests of this binary run beside it under the same process id.
+    let name = format!("kentos_yazi_kotlu_{}", std::process::id());
+    let table = format!("public.{name}");
+    let mut doc = texts_project();
+    let output = |o: &kentos_commands::LayersMigrated| o.geometry.clone();
+    assert_eq!(
+        written(
+            migrate(&mut doc, texts_moved(&address, "kotlu_yazilar", &name)),
+            output
+        )
+        .as_deref(),
+        Some("POINT")
+    );
+    assert_eq!(column_z(source.as_ref(), &table), Some(Presence::Mandatory));
+    assert_eq!(
+        rows(source.as_ref(), &table),
+        [(5.0, Some(1043.25)), (15.0, Some(1043.5))]
+    );
+    let read = doc
+        .layers()
+        .get("kotlu_yazilar")
+        .and_then(|l| l.data.as_ref())
+        .and_then(|d| d.geometry.as_ref());
+    assert!(
+        read.is_some_and(|g| g.z),
+        "the layer reads its table's Zs: {read:?}"
+    );
+    let mut tx = source.begin().expect("begin");
+    tx.drop_table(&table).expect("drop");
+    tx.commit().expect("commit");
+}
+
+/// Texts some at a Z and some without are not moved to PostGIS, whose table holds one kind (docs/adr/9407 decision
+/// 28): refused, nothing written, the texts kept.
+#[test]
+fn texts_some_with_zs_are_not_moved_to_postgis() {
+    let Some(address) = database("PostGIS'e taşınamayan karışık yazılar") else {
+        return;
+    };
+    let source = kentos_data_postgis::PostGis.open(&address).expect("open");
+    let name = format!("kentos_yazi_karma_{}", std::process::id());
+    let mut doc = texts_project();
+    match migrate(&mut doc, texts_moved(&address, "karma_yazilar", &name)) {
+        CommandResult::Failed { error } => {
+            assert_eq!(error.code, "unwritable_objects");
+            assert!(
+                error
+                    .message
+                    .starts_with("Katmanın 1 yazısı Z'li, 1 yazısı Z'siz; PostGIS tablosu"),
+                "{}",
+                error.message
+            );
+        }
+        other => panic!("not refused: {other:?}"),
+    }
+    assert_eq!(
+        column_z(source.as_ref(), &format!("public.{name}")),
+        None,
+        "no table made"
+    );
+    assert_eq!(
+        doc.entities()
+            .filter(|e| e.base().layer_id == "karma_yazilar")
+            .count(),
+        2,
+        "the layer's texts kept"
+    );
 }

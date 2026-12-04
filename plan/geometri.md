@@ -1369,7 +1369,10 @@ Aşama A'nın GM-01 ve GM-02'sinden sonra başlar (`Vec3`, `hypot3`).
     (`unwritable_objects`, Kot ver'le onarılır). `z: true` eksik kotlu nesneye Z uydurmaz; CSV'nin X ve Y sütunlarına
     `z` eklenir. Önce bütün Z'ler düşüyordu. Ortak durumlar 72'den 92'ye, 14'ü düzeltmeden önce kırmızı. Masaüstünde
     Z boyutu üç seçenekli.
-  - [ ] **Yazı tablosu** Z'yi taşımaz: taşınan yazıların tablosu ve veri katmanının yazıları (ADR 9114) Z'siz.
+  - [x] **Yazı tablosu** (4 Aralık 2026; ADR 9407 karar 28, düzeltme; ADR 9114 §8). Satırın Z'si yazının
+    düzlemidir: alınan yazı onda durur, kaydedilince geri yazılır. Taşınan yazıların tablosu onların Z'sini alır
+    (bazısı Z'liyse GeoPackage'ta her satır kendi Z'siyle; PostGIS'e taşıma reddedilir). Önce yazı tablosu hep Z'siz
+    kuruluyor, satırın Z'si okunmuyordu. Ortak durumlar: oturum 44'ten 46'ya, taşıma 37'den 39'a.
   - [ ] **Var olan tabloya ekleme** (`existing: append`, ADR 9339) satırların Z'sini tablonun sütununa göre değil,
     katmanınkine göre yazar (`layer_export_sinks.rs`: ekleme dışa aktarımın kendi şemasıyla yazar). Z almayan sütuna
     Z'li, Z isteyene Z'siz satır gidebilir. Sütunun Z'si esas alınmalı, uymayan nesne sorulmalı ya da reddedilmeli;

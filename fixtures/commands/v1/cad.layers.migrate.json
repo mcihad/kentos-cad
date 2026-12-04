@@ -354,6 +354,34 @@
     ]
    },
    {
+    "id": "kotlu_yazilar",
+    "name": "Kotlu yazılar",
+    "type": "layer",
+    "visible": true,
+    "locked": false,
+    "expanded": true,
+    "style": {
+     "color": "ink",
+     "lineType": "continuous",
+     "lineWeight": 0.25
+    },
+    "children": []
+   },
+   {
+    "id": "karma_yazilar",
+    "name": "Karma yazılar",
+    "type": "layer",
+    "visible": true,
+    "locked": false,
+    "expanded": true,
+    "style": {
+     "color": "ink",
+     "lineType": "continuous",
+     "lineWeight": 0.25
+    },
+    "children": []
+   },
+   {
     "id": "bagli",
     "name": "Bağlı",
     "type": "layer",
@@ -928,8 +956,63 @@
     }
    },
    {
-    "kind": "polyline",
+    "kind": "text",
     "id": 33,
+    "layerId": "kotlu_yazilar",
+    "attrs": {},
+    "p": {
+     "x": 600005.0,
+     "y": 4410005.0
+    },
+    "text": "Kotlu 1",
+    "height": 2.5,
+    "rotation": 0,
+    "z": 1043.25
+   },
+   {
+    "kind": "text",
+    "id": 34,
+    "layerId": "kotlu_yazilar",
+    "attrs": {},
+    "p": {
+     "x": 600015.0,
+     "y": 4410005.0
+    },
+    "text": "Kotlu 2",
+    "height": 2.5,
+    "rotation": 0,
+    "z": 1043.5
+   },
+   {
+    "kind": "text",
+    "id": 35,
+    "layerId": "karma_yazilar",
+    "attrs": {},
+    "p": {
+     "x": 600005.0,
+     "y": 4410005.0
+    },
+    "text": "Karma 1",
+    "height": 2.5,
+    "rotation": 0,
+    "z": 1044.0
+   },
+   {
+    "kind": "text",
+    "id": 36,
+    "layerId": "karma_yazilar",
+    "attrs": {},
+    "p": {
+     "x": 600015.0,
+     "y": 4410005.0
+    },
+    "text": "Karma 2",
+    "height": 2.5,
+    "rotation": 0
+   },
+   {
+    "kind": "polyline",
+    "id": 37,
     "layerId": "eksik_hatlar",
     "attrs": {
      "no": "1"
@@ -954,7 +1037,7 @@
    },
    {
     "kind": "polyline",
-    "id": 34,
+    "id": 38,
     "layerId": "eksik_hatlar",
     "attrs": {
      "no": "2"
@@ -1128,7 +1211,11 @@
        31,
        32,
        33,
-       34
+       34,
+       35,
+       36,
+       37,
+       38
       ],
       "revision": "changed"
      }
@@ -1362,7 +1449,11 @@
        31,
        32,
        33,
-       34
+       34,
+       35,
+       36,
+       37,
+       38
       ],
       "settings": {
        "sources": [
@@ -2345,6 +2436,41 @@
     },
     {
      "op": "execute",
+     "command": "cad.sources.describe",
+     "input": {
+      "path": "$tmp:tasi/yazi.gpkg"
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "tables": [
+        {
+         "name": "yazilar",
+         "data": "features",
+         "rows": "$any",
+         "geometry": "POINT",
+         "srid": 5256,
+         "extent": "$any",
+         "columns": "$any",
+         "capabilities": {
+          "read": true,
+          "insert": true,
+          "update": true,
+          "delete": true,
+          "transaction": true,
+          "z": false,
+          "m": false,
+          "curves": true
+         }
+        }
+       ],
+       "revision": "$current"
+      },
+      "warnings": []
+     }
+    },
+    {
+     "op": "execute",
      "input": {
       "layer": "yazilar",
       "target": "gpkg",
@@ -2650,6 +2776,41 @@
       },
       "warnings": []
      }
+    },
+    {
+     "op": "execute",
+     "command": "cad.sources.describe",
+     "input": {
+      "path": "$tmp:tasi/kotlu.gpkg"
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "tables": [
+        {
+         "name": "kotlu_direkler",
+         "data": "features",
+         "rows": "$any",
+         "geometry": "POINT",
+         "srid": 5256,
+         "extent": "$any",
+         "columns": "$any",
+         "capabilities": {
+          "read": true,
+          "insert": true,
+          "update": true,
+          "delete": true,
+          "transaction": true,
+          "z": true,
+          "m": false,
+          "curves": true
+         }
+        }
+       ],
+       "revision": "$current"
+      },
+      "warnings": []
+     }
     }
    ]
   },
@@ -2710,6 +2871,261 @@
        "offset": 0,
        "total": 2,
        "checked": "source"
+      },
+      "warnings": []
+     }
+    },
+    {
+     "op": "execute",
+     "command": "cad.sources.describe",
+     "input": {
+      "path": "$tmp:tasi/karma.gpkg"
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "tables": [
+        {
+         "name": "karma_direkler",
+         "data": "features",
+         "rows": "$any",
+         "geometry": "POINT",
+         "srid": 5256,
+         "extent": "$any",
+         "columns": "$any",
+         "capabilities": {
+          "read": true,
+          "insert": true,
+          "update": true,
+          "delete": true,
+          "transaction": true,
+          "z": true,
+          "m": false,
+          "curves": true
+         }
+        }
+       ],
+       "revision": "$current"
+      },
+      "warnings": []
+     }
+    }
+   ]
+  },
+  {
+   "name": "Z: Z'li yazılar yazı tablosuna Z'leriyle taşınır",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "kotlu_yazilar",
+      "target": "gpkg",
+      "path": "$tmp:tasi/kotlu-yazi.gpkg"
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "layer": "kotlu_yazilar",
+       "table": "kotlu_yazilar",
+       "address": "$tmp:tasi/kotlu-yazi.gpkg",
+       "written": 2,
+       "geometry": "POINT",
+       "revision": "$current"
+      },
+      "warnings": []
+     }
+    },
+    {
+     "op": "execute",
+     "command": "cad.layers.rows",
+     "input": {
+      "layer": "kotlu_yazilar",
+      "count": true,
+      "limit": 1000,
+      "geometry": true
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "fields": [
+        "metin",
+        "yukseklik",
+        "aci",
+        "hiza",
+        "genislik"
+       ],
+       "rows": [
+        {
+         "key": 1,
+         "attrs": {
+          "metin": "Kotlu 1",
+          "yukseklik": "2.5",
+          "aci": "0",
+          "hiza": "sol taban",
+          "genislik": "1"
+         },
+         "wkt": "POINT Z (600005 4410005 1043.25)"
+        },
+        {
+         "key": 2,
+         "attrs": {
+          "metin": "Kotlu 2",
+          "yukseklik": "2.5",
+          "aci": "0",
+          "hiza": "sol taban",
+          "genislik": "1"
+         },
+         "wkt": "POINT Z (600015 4410005 1043.5)"
+        }
+       ],
+       "offset": 0,
+       "total": 2,
+       "checked": "source"
+      },
+      "warnings": []
+     }
+    },
+    {
+     "op": "execute",
+     "command": "cad.sources.describe",
+     "input": {
+      "path": "$tmp:tasi/kotlu-yazi.gpkg"
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "tables": [
+        {
+         "name": "kotlu_yazilar",
+         "data": "features",
+         "rows": "$any",
+         "geometry": "POINT",
+         "srid": 5256,
+         "extent": "$any",
+         "columns": "$any",
+         "capabilities": {
+          "read": true,
+          "insert": true,
+          "update": true,
+          "delete": true,
+          "transaction": true,
+          "z": true,
+          "m": false,
+          "curves": true
+         }
+        }
+       ],
+       "revision": "$current"
+      },
+      "warnings": []
+     }
+    }
+   ]
+  },
+  {
+   "name": "Z: Z'li ve Z'siz yazılar GeoPackage'a her biri kendi Z'siyle taşınır",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "karma_yazilar",
+      "target": "gpkg",
+      "path": "$tmp:tasi/karma-yazi.gpkg"
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "layer": "karma_yazilar",
+       "table": "karma_yazilar",
+       "address": "$tmp:tasi/karma-yazi.gpkg",
+       "written": 2,
+       "geometry": "POINT",
+       "revision": "$current"
+      },
+      "warnings": []
+     }
+    },
+    {
+     "op": "execute",
+     "command": "cad.layers.rows",
+     "input": {
+      "layer": "karma_yazilar",
+      "count": true,
+      "limit": 1000,
+      "geometry": true
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "fields": [
+        "metin",
+        "yukseklik",
+        "aci",
+        "hiza",
+        "genislik"
+       ],
+       "rows": [
+        {
+         "key": 1,
+         "attrs": {
+          "metin": "Karma 1",
+          "yukseklik": "2.5",
+          "aci": "0",
+          "hiza": "sol taban",
+          "genislik": "1"
+         },
+         "wkt": "POINT Z (600005 4410005 1044)"
+        },
+        {
+         "key": 2,
+         "attrs": {
+          "metin": "Karma 2",
+          "yukseklik": "2.5",
+          "aci": "0",
+          "hiza": "sol taban",
+          "genislik": "1"
+         },
+         "wkt": "POINT (600015 4410005)"
+        }
+       ],
+       "offset": 0,
+       "total": 2,
+       "checked": "source"
+      },
+      "warnings": []
+     }
+    },
+    {
+     "op": "execute",
+     "command": "cad.sources.describe",
+     "input": {
+      "path": "$tmp:tasi/karma-yazi.gpkg"
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "tables": [
+        {
+         "name": "karma_yazilar",
+         "data": "features",
+         "rows": "$any",
+         "geometry": "POINT",
+         "srid": 5256,
+         "extent": "$any",
+         "columns": "$any",
+         "capabilities": {
+          "read": true,
+          "insert": true,
+          "update": true,
+          "delete": true,
+          "transaction": true,
+          "z": true,
+          "m": false,
+          "curves": true
+         }
+        }
+       ],
+       "revision": "$current"
       },
       "warnings": []
      }

@@ -98,6 +98,13 @@ def entities():
             at["z"] = z
         out.append({"kind": "point", "id": eid, "layerId": lid, "attrs": {"no": str(no)}, "p": at})
         eid += 1
+    for lid, words, x, y, z in Z_TEXTS:
+        t = {"kind": "text", "id": eid, "layerId": lid, "attrs": {}, "p": p(x, y), "text": words, "height": 2.5,
+             "rotation": 0}
+        if z is not None:
+            t["z"] = z
+        out.append(t)
+        eid += 1
     for no, points in Z_LINES:
         if all(z is None for _, _, z in points):
             pts = [p(x, y) for x, y, _ in points]
@@ -111,6 +118,9 @@ def entities():
 # Points with Zs: their layer, number, x and y from the origin, Z (none: without).
 Z_POINTS = [("kotlu_direkler", 1, 0, 0, 1043.25), ("kotlu_direkler", 2, 10, 5, 1043.5),
             ("karma_direkler", 1, 0, 0, 1044.0), ("karma_direkler", 2, 10, 5, None)]
+# Texts with Zs: their layer, words, x and y from the origin, the plane's Z (none: without).
+Z_TEXTS = [("kotlu_yazilar", "Kotlu 1", 5, 5, 1043.25), ("kotlu_yazilar", "Kotlu 2", 15, 5, 1043.5),
+           ("karma_yazilar", "Karma 1", 5, 5, 1044.0), ("karma_yazilar", "Karma 2", 15, 5, None)]
 # Lines: number, vertices (x, y, Z); the first misses its middle Z (eksik kot).
 Z_LINES = [(1, [(0, 0, 1043.0), (10, 0, None), (20, 0, 1045.0)]), (2, [(0, 10, None), (20, 10, None)])]
 
@@ -151,6 +161,8 @@ SETUP = {
         layer("kotlu_direkler", "Kotlu direkler", geometry="point", fields=[{"name": "no", "kind": "integer"}]),
         layer("karma_direkler", "Karma direkler", geometry="point", fields=[{"name": "no", "kind": "integer"}]),
         layer("eksik_hatlar", "Eksik hatlar", geometry="line", fields=[{"name": "no", "kind": "integer"}]),
+        layer("kotlu_yazilar", "Kotlu yazılar"),
+        layer("karma_yazilar", "Karma yazılar"),
         layer("bagli", "Bağlı", geometry="point", fields=FIELDS),
         layer("veri", "Parseller", geometry="area",
               data={"driver": "gpkg", "address": "$fixture:data/v1/satirlar.gpkg", "table": "parseller", "key": "fid",
@@ -201,10 +213,34 @@ def text_row(key, text, at, height, rotation, align=None, width=1.0):
     return {"key": key, "attrs": attrs, "wkt": f"POINT ({coords([at])})"}
 
 
+def z_text_rows(layer_id):
+    """A layer's texts as their table gives them back: each at its own Z."""
+    out = []
+    for lid, words, x, y, z in Z_TEXTS:
+        if lid != layer_id:
+            continue
+        row = text_row(len(out) + 1, words, (x, y), 2.5, 0)
+        if z is not None:
+            row["wkt"] = f"POINT Z ({num(X0 + x)} {num(Y0 + y)} {num(z)})"
+        out.append(row)
+    return out
+
+
 def text_rows_step(layer, rows):
     out = {"fields": TEXT_FIELDS, "rows": rows, "offset": 0, "total": len(rows), "checked": "source"}
     return {"op": "execute", "command": "cad.layers.rows", "input": {"layer": layer, "count": True, "limit": 1000,
                                                                       "geometry": True}, "result": completed(out)}
+
+
+def described_z(file, table, z):
+    """The GeoPackage's one table as its source describes it: whether its geometry column takes Z (the flag 1 or 2;
+    docs/adr/9407 decision 28). A row with a Z in a column whose flag says none would be read back all the same."""
+    capabilities = {"read": True, "insert": True, "update": True, "delete": True, "transaction": True, "z": z,
+                    "m": False, "curves": True}
+    described = {"name": table, "data": "features", "rows": "$any", "geometry": "POINT", "srid": 5256,
+                 "extent": "$any", "columns": "$any", "capabilities": capabilities}
+    return {"op": "execute", "command": "cad.sources.describe", "input": {"path": tmp(file)},
+            "result": completed({"tables": [described], "revision": "$current"})}
 
 
 def step(inp, result, op="execute"):
@@ -362,6 +398,7 @@ def cases():
             step(gpkg("yazilar", "yazi.gpkg"), migrated("yazilar", tmp("yazi.gpkg"), 2, "POINT", "yazilar")),
             text_rows_step("yazilar", [text_row(1, "Yalnız yazı", (5, 5), 2.5, 0),
                                        text_row(2, "Ada 101", (20, 10), 1.8, 33.5, "middleCenter", 0.8)]),
+            described_z("yazi.gpkg", "yazilar", False),
             reads("yazilar", "Yazılar", "yazilar", "yazi2.gpkg")]),
         # A layer without a declared geometry writes a column of any geometry, as the export does.
         case("Nokta ve yazı: yazılar yanındaki tabloya, katmanı onun üstünde", [
@@ -396,11 +433,23 @@ def cases():
         case("Z: kotlu noktalar Z'leriyle taşınır", [
             step(gpkg("kotlu_direkler", "kotlu.gpkg"),
                  migrated("kotlu_direkler", tmp("kotlu.gpkg"), 2, "POINT", "kotlu_direkler")),
-            rows_step("kotlu_direkler", z_rows("kotlu_direkler"), ("no",))]),
+            rows_step("kotlu_direkler", z_rows("kotlu_direkler"), ("no",)),
+            described_z("kotlu.gpkg", "kotlu_direkler", True)]),
         case("Z: Z'li ve Z'siz noktalar GeoPackage'a her biri kendi Z'siyle taşınır", [
             step(gpkg("karma_direkler", "karma.gpkg"),
                  migrated("karma_direkler", tmp("karma.gpkg"), 2, "POINT", "karma_direkler")),
-            rows_step("karma_direkler", z_rows("karma_direkler"), ("no",))]),
+            rows_step("karma_direkler", z_rows("karma_direkler"), ("no",)),
+            described_z("karma.gpkg", "karma_direkler", True)]),
+        case("Z: Z'li yazılar yazı tablosuna Z'leriyle taşınır", [
+            step(gpkg("kotlu_yazilar", "kotlu-yazi.gpkg"),
+                 migrated("kotlu_yazilar", tmp("kotlu-yazi.gpkg"), 2, "POINT", "kotlu_yazilar")),
+            text_rows_step("kotlu_yazilar", z_text_rows("kotlu_yazilar")),
+            described_z("kotlu-yazi.gpkg", "kotlu_yazilar", True)]),
+        case("Z: Z'li ve Z'siz yazılar GeoPackage'a her biri kendi Z'siyle taşınır", [
+            step(gpkg("karma_yazilar", "karma-yazi.gpkg"),
+                 migrated("karma_yazilar", tmp("karma-yazi.gpkg"), 2, "POINT", "karma_yazilar")),
+            text_rows_step("karma_yazilar", z_text_rows("karma_yazilar")),
+            described_z("karma-yazi.gpkg", "karma_yazilar", True)]),
         case("Ret: eksik kotlu çizgiye kot uydurulmaz, taşınırsa kaybolurdu", [step(gpkg("eksik_hatlar", "eksik.gpkg"), refused(
             "unwritable_objects",
             "Katmanın 1 nesnesi bir tabloya yazılamaz; katman taşınırsa kaybolurdu, hiçbir şey yazılmadı. "

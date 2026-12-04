@@ -24,11 +24,12 @@ fn cell(attrs: &Map<String, J>, column: &str) -> Option<String> {
     }
 }
 
-/// A row of a text table as the text it says, at `(x, y)` of the project, an object of the layer `layer`: its values
-/// kept as its attributes, as the drawing keeps an object's. None for a row without words.
+/// A row of a text table as the text it says, at `at` of the project (its Z the text's plane's, docs/adr/9407 decision
+/// 28), an object of the layer `layer`: its values kept as its attributes, as the drawing keeps an object's. None for a
+/// row without words.
 pub fn object(
     text: &DataText,
-    at: (f64, f64),
+    at: kentos_data::Coord,
     layer: &str,
     id: u32,
     attrs: Map<String, J>,
@@ -40,11 +41,14 @@ pub fn object(
         "id": id,
         "layerId": layer,
         "attrs": attrs,
-        "p": { "x": at.0, "y": at.1 },
+        "p": { "x": at.x, "y": at.y },
         "text": parts.text,
         "height": parts.height,
         "rotation": parts.rotation,
     });
+    if let Some(z) = at.z {
+        e["z"] = json!(z);
+    }
     if let Some(a) = parts.align {
         e["align"] = J::String(a.name().to_owned());
     }
@@ -54,11 +58,11 @@ pub fn object(
     serde_json::from_value(e).ok()
 }
 
-/// Where a row's text stands: its point (a multipoint's first).
-pub fn point_of(g: &kentos_data::Geometry) -> Option<(f64, f64)> {
+/// Where a row's text stands: its point (a multipoint's first), with its Z.
+pub fn point_of(g: &kentos_data::Geometry) -> Option<kentos_data::Coord> {
     match g {
-        kentos_data::Geometry::Point(Some(c)) => Some((c.x, c.y)),
-        kentos_data::Geometry::MultiPoint(points) => points.first().map(|c| (c.x, c.y)),
+        kentos_data::Geometry::Point(Some(c)) => Some(*c),
+        kentos_data::Geometry::MultiPoint(points) => points.first().copied(),
         _ => None,
     }
 }
@@ -106,7 +110,7 @@ mod tests {
         .expect("attrs");
         let e = object(
             &DataText::written(),
-            (600010.0, 4410020.0),
+            kentos_data::Coord::xy(600010.0, 4410020.0),
             "yazilar",
             7,
             attrs,
@@ -140,11 +144,38 @@ mod tests {
             ("hiza".to_owned(), kentos_data::Value::Text("orta".into()))
         );
         assert!(!details_left(t), "a plain text loses nothing");
+        assert_eq!(t.z, None, "a row without a Z: an XY text");
+    }
+
+    /// A row with a Z stands at it: the text's plane (docs/adr/9407 decision 28).
+    #[test]
+    fn a_row_with_a_z_is_a_text_at_its_plane() {
+        let attrs: Map<String, J> =
+            serde_json::from_value(json!({ "metin": "Ada 101" })).expect("attrs");
+        let at = kentos_data::Coord {
+            z: Some(1043.25),
+            ..kentos_data::Coord::xy(600010.0, 4410020.0)
+        };
+        let e = object(&DataText::written(), at, "yazilar", 7, attrs, 2.0).expect("a text");
+        let Entity::Text(t) = &e else { panic!("{e:?}") };
+        assert_eq!((t.p.x, t.p.y, t.z), (600010.0, 4410020.0, Some(1043.25)));
+        let row = kentos_data::Geometry::MultiPoint(vec![at]);
+        assert_eq!(point_of(&row), Some(at), "a multipoint's first, with its Z");
     }
 
     #[test]
     fn a_row_without_words_is_no_text() {
         let attrs: Map<String, J> = serde_json::from_value(json!({ "metin": "" })).expect("attrs");
-        assert!(object(&DataText::written(), (0.0, 0.0), "y", 1, attrs, 2.0).is_none());
+        assert!(
+            object(
+                &DataText::written(),
+                kentos_data::Coord::xy(0.0, 0.0),
+                "y",
+                1,
+                attrs,
+                2.0
+            )
+            .is_none()
+        );
     }
 }

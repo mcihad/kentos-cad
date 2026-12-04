@@ -192,7 +192,19 @@ Yazı katmanının her satırı söylediği yazı nesnesi olur (`data_text::obje
   paragraf biçimi tabloya yazılmaz; söylenir (§2).
 - **Öznitelik düzenleme:** yazı katmanında metin, yükseklik, açı, hiza ve genişlik Öznitelikler'den değil, yazının
   kendisinden düzenlenir; aynı sütunun özniteliği kaydederken yazının değeriyle yazılır (§4).
-- **Web:** ertelendi (ADR 0228). Python ve MCP yazı katmanını `cad.layers.data` ile, `text` eşlemesini vererek ekler.
+- **Python ve MCP** yazı katmanını `cad.layers.data` ile, `text` eşlemesini vererek ekler.
+
+## §8 Sonradan: yazının Z'si (4 Aralık 2026, ADR 9407 karar 28)
+
+- **Satırın Z'si yazının düzlemidir.** Alınan satır, noktasının Z'si düzleminde duran yazı olur (`data_text::point_of`,
+  `object`). Kaydedilince yazının düzlemi satırın noktasına Z olarak döner (`as_row`). Kural veri katmanının
+  kaydınınkidir: Z isteyen tabloya Z'siz yazı yazılmaz, onu onaran Kot ver › Sabit söylenir.
+- **Taşınan yazıların tablosu**, yazıların hepsi Z'liyse Z'li, hiçbiri değilse Z'siz kurulur. Bazısı Z'liyse
+  GeoPackage'ta Z isteğe bağlıdır (bayrak 2), her satır kendi Z'siyle yazılır. PostGIS tablosu ya hep Z'li ya hep
+  Z'siz satır tutar: taşıma `unwritable_objects` ile reddedilir, hiçbir şey yazılmaz. Yazıların veri katmanı tablonun
+  Z'sini okur.
+- Önce yazı tablosu hep Z'siz kuruluyordu, taşınan yazıların Z'si düşüyordu. Z'li tablonun satırı da Z'siz yazı olarak
+  alınıyordu; Z isteyen tabloda taşınan yazının kaydı bu yüzden reddediliyordu.
 
 ## Uygulama
 

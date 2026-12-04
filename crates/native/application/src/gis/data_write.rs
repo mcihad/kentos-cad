@@ -299,10 +299,10 @@ pub fn write(w: &LayerWrites, settings: &ProjectSettings) -> Result<Vec<i64>, Wr
         .map(|mut keys| keys.pop().unwrap_or_default())
 }
 
-/// One layer's rows as its table takes them, worked out before the transaction.
-/// A text of a layer of texts as its row (docs/adr/9114 §4): a point at its place, its words, height, angle, alignment
-/// and width factor written into their columns over its other values. The text is what is drawn, so its own parts win
-/// over the same columns' values. Any other object, or a layer's that is not of texts, as it is.
+/// A text of a layer of texts as its row (docs/adr/9114 §4): a point at its place and its plane's Z (docs/adr/9407
+/// decision 28), its words, height, angle, alignment and width factor written into their columns over its other
+/// values. The text is what is drawn, so its own parts win over the same columns' values. Any other object, or a
+/// layer's that is not of texts, as it is.
 fn as_row<'e>(text: Option<&DataText>, e: &'e Entity) -> std::borrow::Cow<'e, Entity> {
     let (Some(text), Entity::Text(t)) = (text, e) else {
         return std::borrow::Cow::Borrowed(e);
@@ -315,16 +315,21 @@ fn as_row<'e>(text: Option<&DataText>, e: &'e Entity) -> std::borrow::Cow<'e, En
         };
         attrs.insert(column, value);
     }
+    let mut p = serde_json::json!({ "x": t.p.x, "y": t.p.y });
+    if let Some(z) = t.z {
+        p["z"] = serde_json::json!(z);
+    }
     let point = serde_json::json!({
         "kind": "point",
         "id": t.base.id,
         "layerId": t.base.layer_id,
         "attrs": attrs,
-        "p": { "x": t.p.x, "y": t.p.y },
+        "p": p,
     });
     serde_json::from_value(point).map_or(std::borrow::Cow::Borrowed(e), std::borrow::Cow::Owned)
 }
 
+/// One layer's rows as its table takes them, worked out before the transaction.
 struct Planned<'a> {
     w: &'a LayerWrites,
     schema: Schema,
