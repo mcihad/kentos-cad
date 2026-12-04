@@ -278,10 +278,15 @@ fn straight([a, b]: [f64; 2]) -> [f64; 4] {
 /// derivative is taken from differences of the control points, so
 /// TM-sized coordinates lose nothing.
 pub fn spline_length(pts: &[Vec2], closed: bool) -> f64 {
+    span_lengths(pts, closed).iter().sum()
+}
+
+/// Each span's length in plan, in [`catmull_rom_beziers`]' order: from each point to the next along the curve.
+pub fn span_lengths(pts: &[Vec2], closed: bool) -> Vec<f64> {
     catmull_rom_beziers(pts, closed)
         .iter()
         .map(|span| bezier_length(&span.ctrl))
-        .sum()
+        .collect()
 }
 
 /// A cubic Bézier's length.

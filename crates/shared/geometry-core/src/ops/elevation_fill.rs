@@ -45,7 +45,14 @@ fn lengths(path: &Elevated) -> Vec<f64> {
 /// The path's Zs with the missing ones filled by the module's rules.
 pub fn fill_along(path: &Elevated) -> Filled {
     let n = path.pts.len();
-    let mut zs: Vec<Option<f64>> = (0..n).map(|i| path.zs.get(i).copied().flatten()).collect();
+    let zs: Vec<Option<f64>> = (0..n).map(|i| path.zs.get(i).copied().flatten()).collect();
+    fill_by(zs, &lengths(path), path.closed)
+}
+
+/// `zs` filled by the module's rules, `lengths[i]` the plan length from point `i` to the next along the path (a
+/// closed one's last to its first).
+fn fill_by(mut zs: Vec<Option<f64>>, lengths: &[f64], closed: bool) -> Filled {
+    let n = zs.len();
     let known: Vec<usize> = (0..n).filter(|&i| zs[i].is_some()).collect();
     let before = known.len();
     let (Some(&first), Some(&last)) = (known.first(), known.last()) else {
@@ -55,11 +62,10 @@ pub fn fill_along(path: &Elevated) -> Filled {
             left: n,
         };
     };
-    let lengths = lengths(path);
     let given = zs.clone();
     // Between two with Zs; a closed path's last with a Z and its first, round the start (one vertex: the ring).
     let mut spans: Vec<(usize, usize)> = known.windows(2).map(|w| (w[0], w[1])).collect();
-    if path.closed {
+    if closed {
         spans.push((last, first));
     }
     let mut between = Vec::new();
@@ -83,7 +89,7 @@ pub fn fill_along(path: &Elevated) -> Filled {
             }
         }
     }
-    if !path.closed {
+    if !closed {
         // Edge j's grade, when both its ends have Zs and it has a plan length.
         let grade = |zs: &[Option<f64>], j: usize| {
             let (za, zb) = (zs[j]?, zs[j + 1]?);
