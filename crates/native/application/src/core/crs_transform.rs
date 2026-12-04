@@ -1,7 +1,7 @@
 //! `cad.crs.transform` v1 (docs/adr/0519 §3): points between coordinate systems with their heights, and how. Each
 //! side is a system of the registry or the project's own with what its heights are and its epoch; the horizontal
 //! way is the geometry core's (`crs::operation`), recorded with its steps, a PROJ pipeline, the grids, the area of use
-//! and the stated accuracy. Heights go only where KentOS has an engine for them: ellipsoidal heights ride the datum
+//! and the stated accuracy. Heights go only where KentOS has an engine for them (`crs_heights`): ellipsoidal heights ride the datum
 //! shift, orthometric heights of one vertical system stay (or change unit), an orthometric height goes through its
 //! side's geoid model (docs/adr/0631 §1) and two epochs through a velocity grid (§2), both kept on this device by
 //! their SHA-256 (`crs_models`); without them the call is refused by name, never done by a weaker way. The report keeps the source's uncertainty, the transformation's accuracy, the topology tolerance
@@ -23,12 +23,13 @@ use kentos_commands::{
     AccuracyBasis, ChainGrid, ChainSide, ChainStatus, ChainVertical, CrsChain, CrsFamily,
     DegreeBox, EpochSource, GridKind, NumericBudget, VelocityModel,
 };
-use kentos_geometry_core::crs::geoid::{self, Ride, Vertical};
+use kentos_geometry_core::crs::geoid;
 
 use crate::ExecutionContext;
 use crate::checks::{self, Stop, fail};
 use crate::codes;
-use crate::crs_models::{self, Missing, ModelKind};
+use crate::crs_heights::{self, Grids, Heights, NoWay, grid_at_hand};
+use crate::crs_models::ModelKind;
 
 /// The areas a transformed point is read against (docs/adr/3700, the rule of a layer's objects in docs/adr/2500 §3):
 /// EPSG's areas of use of the source system and of the target system (their polygons where the registry carries them,
@@ -230,40 +231,16 @@ fn side(settings: &ProjectSettings, given: Option<&CrsSide>, path: &str) -> Resu
     })
 }
 
-/// How heights go between two sides, or why they cannot.
-enum Heights {
-    None,
-    Unchanged,
-    Same,
-    /// Times this.
-    Unit(f64, &'static str, &'static str),
-    Ellipsoidal,
-    /// Through the ellipsoid, each orthometric side by its geoid (its name and SHA-256) and in its unit's metres.
-    Geoid {
-        from: Option<(String, String)>,
-        to: Option<(String, String)>,
-        from_metres: f64,
-        to_metres: f64,
-    },
-}
-
-/// A side's geoid model as the transform reads it: its name and SHA-256, or the refusal of a side that names none.
-fn geoid_of(h: &HeightReference, side: &str, other: &str) -> Result<(String, String), Stop> {
-    match h
-        .geoid
-        .as_ref()
-        .and_then(|g| g.sha256.clone().map(|id| (g.name.clone(), id)))
-    {
-        Some(g) => Ok(g),
-        None => Err(fail(
-            codes::GEOID_REQUIRED,
-            format!(
-                "Kotlar {} ile {other} arasında çevrilmeli: bunun için {side} tarafının geoit modeli SHA-256'sıyla gerekir (heights.geoid.sha256). Kotlar sıfır geoit ayrımıyla çevrilmez: geoit ızgarasını (GTX ya da GeoTIFF) Proje ayarları › Izgaralar'a ekleyip adını ve özetini verin.",
-                h.title()
-            ),
-            &format!("{side}.heights.geoid"),
-        )),
-    }
+/// The refusal of a side whose orthometric heights name no geoid model.
+fn geoid_required(h: &HeightReference, side: &str, other: &str) -> Stop {
+    fail(
+        codes::GEOID_REQUIRED,
+        format!(
+            "Kotlar {} ile {other} arasında çevrilmeli: bunun için {side} tarafının geoit modeli SHA-256'sıyla gerekir (heights.geoid.sha256). Kotlar sıfır geoit ayrımıyla çevrilmez: geoit ızgarasını (GTX ya da GeoTIFF) Proje ayarları › Izgaralar'a ekleyip adını ve özetini verin.",
+            h.title()
+        ),
+        &format!("{side}.heights.geoid"),
+    )
 }
 
 fn heights(from: &Side, to: &Side, any: bool) -> Result<Heights, Stop> {
@@ -284,72 +261,18 @@ fn heights(from: &Side, to: &Side, any: bool) -> Result<Heights, Stop> {
             ));
         }
     };
-    match (a.kind, b.kind) {
-        (HeightKind::Ellipsoidal, HeightKind::Ellipsoidal) => Ok(Heights::Ellipsoidal),
-        (HeightKind::Orthometric, HeightKind::Orthometric) => {
-            if a.vertical_srid == b.vertical_srid {
-                return Ok(Heights::Same);
-            }
-            match (a.vertical(), b.vertical()) {
-                (Some(va), Some(vb)) if va.datum == vb.datum => {
-                    Ok(Heights::Unit(va.metres / vb.metres, va.unit, vb.unit))
-                }
-                _ => match (&a.geoid, &b.geoid) {
-                    (Some(ga), Some(gb)) if ga.sha256.is_some() && gb.sha256.is_some() => {
-                        Ok(Heights::Geoid {
-                            from: Some(geoid_of(a, "from", &b.title())?),
-                            to: Some(geoid_of(b, "to", &a.title())?),
-                            from_metres: a.metres(),
-                            to_metres: b.metres(),
-                        })
-                    }
-                    _ => Err(fail(
-                        codes::VERTICAL_UNSUPPORTED,
-                        format!(
-                            "Kotlar “{}” ile “{}” arasında çevrilmeli: iki ayrı düşey datum. Bunun için iki yanın da geoit modeli SHA-256'sıyla gerekir (heights.geoid); PROJ'un yaptığı gibi kotları olduğu gibi bırakan “kaba” bir yol kullanılmaz.",
-                            a.title(),
-                            b.title()
-                        ),
-                        "to.heights.verticalSrid",
-                    )),
-                },
-            }
-        }
-        (HeightKind::Ellipsoidal, _) => Ok(Heights::Geoid {
-            from: None,
-            to: Some(geoid_of(b, "to", &a.title())?),
-            from_metres: 1.0,
-            to_metres: b.metres(),
-        }),
-        _ => Ok(Heights::Geoid {
-            from: Some(geoid_of(a, "from", &b.title())?),
-            to: None,
-            from_metres: a.metres(),
-            to_metres: 1.0,
-        }),
-    }
-}
-
-/// A grid the call names, read into the core; the refusal of one this device does not have.
-fn grid_at_hand(id: &str, name: &str, kind: ModelKind, path: &str) -> Result<(), Stop> {
-    crs_models::load(id, kind, None).map_err(|why| {
-        let (code, what) = match kind {
-            ModelKind::Geoid => (codes::GEOID_MISSING, "geoit modelinin"),
-            ModelKind::Velocity => (codes::VELOCITY_MISSING, "hız modelinin"),
-        };
-        let reason = match why {
-            Missing::NotHere => "bu cihazın ızgara kitaplığında yok".to_owned(),
-            Missing::Changed => "kitaplıktaki dosya değişmiş (SHA-256'sı tutmuyor)".to_owned(),
-            Missing::Unread(r) => format!("okunamadı: {r}"),
-        };
-        fail(
-            code,
+    crs_heights::known(a, b).map_err(|why| match why {
+        NoWay::NoGeoid { from: true } => geoid_required(a, "from", &b.title()),
+        NoWay::NoGeoid { from: false } => geoid_required(b, "to", &a.title()),
+        NoWay::TwoDatums => fail(
+            codes::VERTICAL_UNSUPPORTED,
             format!(
-                "“{name}” {what} ızgarası ({}…) {reason}. Izgarayı Proje ayarları › Izgaralar'a ekleyin; daha düşük doğruluklu bir yola geçilmez.",
-                &id[..id.len().min(12)]
+                "Kotlar “{}” ile “{}” arasında çevrilmeli: iki ayrı düşey datum. Bunun için iki yanın da geoit modeli SHA-256'sıyla gerekir (heights.geoid); PROJ'un yaptığı gibi kotları olduğu gibi bırakan “kaba” bir yol kullanılmaz.",
+                a.title(),
+                b.title()
             ),
-            path,
-        )
+            "to.heights.verticalSrid",
+        ),
     })
 }
 
@@ -530,74 +453,23 @@ pub fn answer(doc: &Document, input: &CrsTransform) -> CommandResult<CrsTransfor
         kentos_project::crs::operation_region(&p.operation),
     );
     let mut flagged: Vec<CrsPointNotes> = Vec::new();
-    let grid = |id: &str| geoid::get(id);
-    let from_geoid = match &p.heights {
-        Heights::Geoid {
-            from: Some((_, id)),
-            ..
-        } => grid(id),
-        _ => None,
-    };
-    let to_geoid = match &p.heights {
-        Heights::Geoid {
-            to: Some((_, id)), ..
-        } => grid(id),
-        _ => None,
-    };
-    let velocity = p
-        .velocity
-        .as_ref()
-        .and_then(|(m, years)| grid(&m.sha256).map(|g| (g, *years)));
+    let grids = Grids::of(
+        &p.heights,
+        p.velocity
+            .as_ref()
+            .map(|(m, years)| (m.sha256.as_str(), *years)),
+    );
     for (i, q) in input.points.iter().enumerate() {
         let at = Vec2::new(q.x, q.y);
-        let full = matches!(p.heights, Heights::Geoid { .. }) || velocity.is_some();
-        let moved = match (&p.heights, q.z) {
-            _ if full => {
-                let (k_from, k_to) = match p.heights {
-                    Heights::Geoid {
-                        from_metres,
-                        to_metres,
-                        ..
-                    } => (from_metres, to_metres),
-                    Heights::Unit(k, _, _) => (k, 1.0),
-                    _ => (1.0, 1.0),
-                };
-                fn vertical(g: &Option<std::sync::Arc<geoid::NodeGrid>>) -> Vertical<'_> {
-                    match g {
-                        Some(g) => Vertical::Geoid(g),
-                        None => Vertical::Ellipsoidal,
-                    }
-                }
-                let (fv, tv) = (vertical(&from_geoid), vertical(&to_geoid));
-                let ride = match p.heights {
-                    Heights::Geoid { .. } | Heights::Ellipsoidal => {
-                        Ride::Through { from: fv, to: tv }
-                    }
-                    _ => Ride::Aside,
-                };
-                geoid::transform_point(
-                    &p.from.system,
-                    &p.to.system,
-                    at,
-                    q.z.map(|z| z * k_from),
-                    ride,
-                    velocity.as_ref().map(|(g, y)| (g.as_ref(), *y)),
-                    &choices,
-                )
-                .map(|(v, z)| (v, z.map(|z| z / k_to)))
-            }
-            (Heights::Ellipsoidal, Some(z)) => {
-                op::transform_height_in(&p.from.system, &p.to.system, at, z, &choices)
-                    .map(|(v, h)| (v, Some(h)))
-            }
-            (how, z) => core::transform_in(&p.from.system, &p.to.system, at, &choices).map(|t| {
-                let z = match how {
-                    Heights::Unit(k, _, _) => z.map(|z| z * k),
-                    _ => z,
-                };
-                (t.point, z)
-            }),
-        };
+        let moved = crs_heights::move_point(
+            &p.from.system,
+            &p.to.system,
+            at,
+            q.z,
+            &p.heights,
+            &grids,
+            &choices,
+        );
         match moved {
             Ok((v, z)) => {
                 // docs/adr/3700: the point read against the areas of use, its own decision.
