@@ -6,6 +6,8 @@
 //! words (docs/adr/0184 §2). The
 //! dimension's value text comes in already formatted (project units belong
 //! to the app), and is used only when the dimension has no text of its own.
+//! The pieces of an object in a level plane lie in it, a dimension's in the
+//! plane its points share (docs/adr/9407 decisions 18 and 26).
 
 use crate::api::Op;
 use crate::coords::Coords;
@@ -171,9 +173,24 @@ pub fn explode_entity(e: &Shape, value_text: &str, font: Font) -> Cut {
 
 /// [`explode_entity`] with the density of an exploded curve (docs/adr/0308): absent, a circle, an arc and an
 /// ellipse within [`DEVIATION`], a spline and a NURBS curve along their fine chords. The pieces of an object in a
-/// level plane lie in it (docs/adr/9407 decision 18).
+/// level plane lie in it (docs/adr/9407 decision 18), a dimension's in [`dimension_plane`] (decision 26).
 pub fn explode_with(e: &Shape, value_text: &str, font: Font, density: Option<Density>) -> Cut {
-    explode_pieces(e, value_text, font, density).in_plane(e.plane_z())
+    explode_pieces(e, value_text, font, density).in_plane(e.plane_z().or(dimension_plane(e)))
+}
+
+/// The level plane a dimension lies in (docs/adr/9407 decision 26): the Z its two points share, a level mark's one Z
+/// (its other point is its own drawing's, the shoulder's end). None when its points' Zs differ or one has none: its
+/// Zs are its values then (a slope's two elevations), not a plane, and its pieces are drawn in plan. None for any other
+/// kind and for a dimension without Zs.
+pub fn dimension_plane(e: &Shape) -> Option<f64> {
+    let Shape::Dimension { za, zb, style, .. } = e else {
+        return None;
+    };
+    match (*za, *zb) {
+        (Some(z), _) if style.as_deref() == Some("elevation") => Some(z),
+        (Some(a), Some(b)) if a == b => Some(a),
+        _ => None,
+    }
 }
 
 fn explode_pieces(e: &Shape, value_text: &str, font: Font, density: Option<Density>) -> Cut {

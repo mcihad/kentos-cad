@@ -805,6 +805,7 @@ pub(super) const ENTRIES: &[Entry] = &[
             "not_explodable",
             "semantics_lost",
             "curves_approximated",
+            "elevation_lost",
         ],
         targets: || {
             vec![target(

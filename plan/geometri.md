@@ -1239,7 +1239,7 @@ Aşama A'nın GM-01 ve GM-02'sinden sonra başlar (`Vec3`, `hypot3`).
     - Üreteçlerin kilitli ortamı (`.run/fixtures-py`) bu makinede kurulamadı: kilit GDAL 3.13.3 ister, sistemde
       3.12.2 var. Denetim aynı sürümlerle, yalnız GDAL'ı 3.12.2 olan bir ortamda koştu. Son basamakta ayrılan çıktılar
       (başka sayısal kitaplık) yazılmadı; kilitli ortamda bir kez daha `make fixtures-check` gerekir.
-- [~] **GM-27 — `.kcad`: `kentos.xyz` uzantısı.**
+- [x] **GM-27 — `.kcad`: `kentos.xyz` uzantısı** (4 Aralık 2026).
   - Uzantı öbür türlerin düzlem Z'sini ve spline/NURBS Z'sini taşır.
   - Belirtimin §3.6.1 tablosuna girer. Rust ve Python okuyucuları onu okur; geçerli ve bozuk örnekleri vardır.
   - Şema numarası değişmez (`kcad_frozen.py`). Eski `null`'lu `zs` `Gaps` olarak açılır, kaydedince bayt bayt korunur.
@@ -1263,7 +1263,7 @@ Aşama A'nın GM-01 ve GM-02'sinden sonra başlar (`Vec3`, `hypot3`).
     - Taramanın sınırını yeniden oluştur sınırı taramanın düzleminde kurar; karolu taramanın DXF'i de öyle yazılır.
       Çizimi temizle başka Z'deki daire ve yayı tekrar saymaz (`cleanup_command_cases.py`, iki yeni durum).
     - Üretilenler: SDK (eski `zs`/`fitZs`, `_runtime._old_zs`), katalog, OpenAPI, portal türleri, MCP şemaları.
-  - [~] **İkinci kısım (GM-27b).**
+  - [x] **İkinci kısım (GM-27b)** (4 Aralık 2026).
     - [x] **İşlemin koyduğu nesne** (4 Aralık 2026; ADR 9407 karar 19).
       - Böl ve Ölç'ün noktaları ve blokları nesnenin o yerdeki Z'sindedir: yolda kenar boyunca, yay, daire ve elipste
         düzleminde. Z'li nesnenin Z'siz kalan yeri `missing_z` uyarısıdır. Ortak durumlar
@@ -1305,7 +1305,10 @@ Aşama A'nın GM-01 ve GM-02'sinden sonra başlar (`Vec3`, `hypot3`).
         boyunca (aralığın düzlemdeki boyu), NURBS'ün denetim noktaları çokgen boyunca, Z'li uydurma noktaları kendi
         yolları boyunca dolar. Kuralın ulaşmadığı eğri eğrinin sözüyle söylenir; çizim denetiminin eğri bulgusu ve
         onarımı da öyle. Ortak durumlar `elevation_fill_cases.py` (mpmath) ve `elevation_kinds_cases.py`.
-    - [ ] Ölçünün patlatılması.
+    - [x] **Ölçünün patlatılması** (4 Aralık 2026; ADR 9407 karar 26). Parçalar ölçünün noktalarının paylaştığı Z'dedir:
+      iki noktası bir Z'deyse o Z, kot işaretinde noktasının Z'si. Paylaşılan Z yoksa parçalar Z'siz yazılır,
+      `elevation_lost` ölçü başına söyler. Bloğun Z'li ölçüsünün kayıp sayılması ayrı commit'le düzeldi.
+      `plane_z.rs`'in yeni sınaması; `explode_dimension_z_cases.py`'nin 23 durumu.
 - [x] **GM-28 — Eksik kot.**
   - Çizim denetimi “eksik kot” bulgusu verir. Z'ye dayanan iş `missing_z` ile reddeder: üçgen model, eşyükselti, hacim,
     3B uzunluk, eğim, XYZ dışa aktarım.

@@ -3,7 +3,9 @@
 //! Aynala and Ölçekle keep it (a scale does not scale Z, decision 3); the pieces Kır, Buda, Ötele and Patlat cut from
 //! such an object lie in its plane; Birleştir makes one circle only of arcs in one plane; and Çizimi temizle finds no
 //! repeat across two planes. What an operation puts down lies at its source's Z there (decision 19): Böl's places, a
-//! circle's and a full ellipse's area, and Patlat's pieces of a block in its insert's plane.
+//! circle's and a full ellipse's area, and Patlat's pieces of a block in its insert's plane. Patlat's pieces of a
+//! dimension lie in the plane its points share, a level mark's at its one Z; a dimension whose points share none
+//! explodes in plan (decision 26).
 
 use kentos_geometry_core::Vec2;
 use kentos_geometry_core::api::json::{FromJson, Json, to_string};
@@ -424,4 +426,101 @@ fn a_piece_in_plan_takes_the_plane_at_every_point_and_part() {
             .shape;
     half.put_in_plane(Some(Z));
     assert_eq!(zs_of(&half), vec![None, Some(4.0)]);
+}
+
+/// A dimension's JSON at TM coordinates (`a`, `b`, `c` from (486500, 4412300)), its other fields as given. Its two
+/// points are one list (docs/adr/9407 decision 16): beside a point with a Z the other's none is written `null`.
+fn dimension(a: (f64, f64, Option<f64>), b: (f64, f64, Option<f64>), more: &str) -> Entity {
+    let listed = a.2.is_some() || b.2.is_some();
+    let point = |(x, y, z): (f64, f64, Option<f64>)| {
+        let z = match z {
+            Some(z) => format!(r#","z":{z}"#),
+            None if listed => r#","z":null"#.to_owned(),
+            None => String::new(),
+        };
+        format!(r#"{{"x":{},"y":{}{z}}}"#, 486_500.0 + x, 4_412_300.0 + y)
+    };
+    read(&format!(
+        r#"{{"kind":"dimension","a":{},"b":{},{more}}}"#,
+        point(a),
+        point(b)
+    ))
+}
+
+#[test]
+fn patlat_puts_a_dimensions_pieces_in_the_plane_its_points_share() {
+    let explode = |e: &Entity| pieces(explode_entity(&e.shape, "1.000", Font::DEFAULT));
+    let z = Some(Z);
+    let aligned = r#""offset":3,"height":1,"arrow":"closed""#;
+    let angular =
+        r#""c":{"x":486500,"y":4412300},"offset":8,"height":1,"style":"angular","arrow":"closed""#;
+    let slope = r#""offset":1,"height":1,"style":"slope""#;
+    let level = r#""offset":0,"height":0.5,"style":"elevation""#;
+    // Each piece in the plane: a line's two ends, an arc's, an arrowhead's (a solid hatch) and the value's.
+    for (what, e, at) in [
+        (
+            "hizalı",
+            dimension((0.0, 0.0, z), (10.0, 0.0, z), aligned),
+            Z,
+        ),
+        ("açı", dimension((5.0, 0.0, z), (0.0, 5.0, z), angular), Z),
+        (
+            "düz eğim",
+            dimension((0.0, 0.0, z), (40.0, 0.0, z), slope),
+            Z,
+        ),
+        // A level mark's other point is its own drawing's: its one Z is its plane.
+        (
+            "kot işareti",
+            dimension((0.0, 0.0, z), (3.0, 1.0, None), level),
+            Z,
+        ),
+        // 0 is a Z, not none.
+        (
+            "sıfırda",
+            dimension((0.0, 0.0, Some(0.0)), (10.0, 0.0, Some(0.0)), aligned),
+            0.0,
+        ),
+    ] {
+        let out = explode(&e);
+        assert!(out.len() > 1, "{what}: {out:?}");
+        for p in &out {
+            assert!(lies_at(&p.shape, at), "{what}: {:?}", p.shape);
+        }
+        let has = |kind: fn(&Shape) -> bool| out.iter().any(|p| kind(&p.shape));
+        assert!(has(|s| matches!(s, Shape::Text { .. })), "{what}");
+        if what == "açı" {
+            assert!(has(|s| matches!(s, Shape::Arc { .. })), "{what}");
+        }
+        if what == "hizalı" {
+            assert!(has(|s| matches!(s, Shape::Hatch { .. })), "{what}");
+        }
+    }
+    // Points not at one Z: the Zs are the dimension's values (a slope's elevations), its pieces in plan.
+    for (what, e) in [
+        (
+            "eğim",
+            dimension((0.0, 0.0, z), (40.0, 0.0, Some(Z + 1.5)), slope),
+        ),
+        (
+            "bir ucu kotlu",
+            dimension((0.0, 0.0, z), (10.0, 0.0, None), aligned),
+        ),
+        (
+            "öbür ucu kotlu",
+            dimension((0.0, 0.0, None), (10.0, 0.0, z), aligned),
+        ),
+        (
+            "açının kolları ayrı kotta",
+            dimension((5.0, 0.0, z), (0.0, 5.0, Some(Z + 0.5)), angular),
+        ),
+        (
+            "kotsuz",
+            dimension((0.0, 0.0, None), (10.0, 0.0, None), aligned),
+        ),
+    ] {
+        let out = explode(&e);
+        assert!(out.len() > 1, "{what}: {out:?}");
+        assert!(out.iter().all(|p| !p.shape.has_z()), "{what}: {out:?}");
+    }
 }

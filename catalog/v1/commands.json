@@ -6212,7 +6212,8 @@
           "layer_locked",
           "not_explodable",
           "semantics_lost",
-          "curves_approximated"
+          "curves_approximated",
+          "elevation_lost"
         ]
       },
       "examples": [
@@ -116872,7 +116873,7 @@
       "code": "elevation_lost",
       "kind": "warning",
       "retryable": false,
-      "meaning": "Bazı nesneler Z'siz yazıldı: düzenleme köşelerin Z'sini yazdığına taşıyamadı ya da Z'li ve Z'siz köşeleri birleşen nesne Z'siz istendi."
+      "meaning": "Bazı nesneler Z'siz yazıldı: düzenleme köşelerin Z'sini yazdığına taşıyamadı, Z'li ve Z'siz köşeleri birleşen nesne Z'siz istendi ya da iki noktası aynı kotta olmayan ölçü patlatıldı."
     },
     {
       "code": "mixed_dimensions",

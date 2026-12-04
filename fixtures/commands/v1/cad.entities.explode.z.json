@@ -1,0 +1,2821 @@
+{
+ "format": "kentos.command-cases",
+ "version": 1,
+ "command": "cad.entities.explode",
+ "commandVersion": 1,
+ "title": "Patlat: kotlu ölçülerin parçaları ölçünün düzleminde ya da kotsuz",
+ "note": "ADR 9407 karar 26. Bağımsız başvuru: scripts/fixtures/explode_dimension_z_cases.py.",
+ "setup": {
+  "format": "kentos.document",
+  "version": 1,
+  "name": "Kotlu ölçüler",
+  "settings": {
+   "srid": 5254,
+   "lengthDecimals": 3,
+   "areaDecimals": 2,
+   "areaUnit": "m2",
+   "angleUnit": "deg",
+   "plotScale": 1000,
+   "workspace": "cad"
+  },
+  "origin": {
+   "x": 0,
+   "y": 0
+  },
+  "layers": [
+   {
+    "id": "olcu",
+    "name": "Ölçü",
+    "type": "layer",
+    "visible": true,
+    "locked": false,
+    "expanded": true,
+    "style": {
+     "color": "fg",
+     "lineType": "continuous",
+     "lineWeight": 0.18
+    },
+    "children": []
+   }
+  ],
+  "activeLayer": "olcu",
+  "entities": [
+   {
+    "kind": "dimension",
+    "id": 1,
+    "layerId": "olcu",
+    "attrs": {},
+    "a": {
+     "x": 486500,
+     "y": 4412300,
+     "z": 1043.25
+    },
+    "b": {
+     "x": 486540,
+     "y": 4412300,
+     "z": 1044.75
+    },
+    "offset": 1,
+    "height": 1,
+    "style": "slope"
+   },
+   {
+    "kind": "dimension",
+    "id": 2,
+    "layerId": "olcu",
+    "attrs": {},
+    "a": {
+     "x": 486500,
+     "y": 4412310,
+     "z": 1043.25
+    },
+    "b": {
+     "x": 486540,
+     "y": 4412310,
+     "z": 1043.25
+    },
+    "offset": 1,
+    "height": 1,
+    "style": "slope"
+   },
+   {
+    "kind": "dimension",
+    "id": 3,
+    "layerId": "olcu",
+    "attrs": {},
+    "a": {
+     "x": 486500,
+     "y": 4412320,
+     "z": 0
+    },
+    "b": {
+     "x": 486540,
+     "y": 4412320,
+     "z": 0
+    },
+    "offset": 1,
+    "height": 1,
+    "style": "slope"
+   },
+   {
+    "kind": "dimension",
+    "id": 4,
+    "layerId": "olcu",
+    "attrs": {},
+    "a": {
+     "x": 486560,
+     "y": 4412300,
+     "z": 1043.25
+    },
+    "b": {
+     "x": 486563,
+     "y": 4412301,
+     "z": null
+    },
+    "offset": 0,
+    "height": 0.5,
+    "style": "elevation"
+   },
+   {
+    "kind": "dimension",
+    "id": 5,
+    "layerId": "olcu",
+    "attrs": {},
+    "a": {
+     "x": 486560,
+     "y": 4412310,
+     "z": 1043.25
+    },
+    "b": {
+     "x": 486560,
+     "y": 4412310,
+     "z": null
+    },
+    "offset": 0,
+    "height": 0.5,
+    "style": "elevation"
+   },
+   {
+    "kind": "dimension",
+    "id": 6,
+    "layerId": "olcu",
+    "attrs": {},
+    "a": {
+     "x": 486560,
+     "y": 4412320,
+     "z": -2.5
+    },
+    "b": {
+     "x": 486563,
+     "y": 4412321,
+     "z": null
+    },
+    "offset": 0,
+    "height": 0.5,
+    "style": "elevation"
+   },
+   {
+    "kind": "dimension",
+    "id": 7,
+    "layerId": "olcu",
+    "attrs": {},
+    "a": {
+     "x": 486580,
+     "y": 4412300,
+     "z": 1043.25
+    },
+    "b": {
+     "x": 486590,
+     "y": 4412300,
+     "z": 1043.25
+    },
+    "offset": 3,
+    "height": 1,
+    "arrow": "closed"
+   },
+   {
+    "kind": "dimension",
+    "id": 8,
+    "layerId": "olcu",
+    "attrs": {},
+    "a": {
+     "x": 486580,
+     "y": 4412310
+    },
+    "b": {
+     "x": 486590,
+     "y": 4412310
+    },
+    "offset": 3,
+    "height": 1,
+    "arrow": "closed"
+   },
+   {
+    "kind": "dimension",
+    "id": 9,
+    "layerId": "olcu",
+    "attrs": {},
+    "a": {
+     "x": 486580,
+     "y": 4412320,
+     "z": 1043.25
+    },
+    "b": {
+     "x": 486590,
+     "y": 4412320,
+     "z": null
+    },
+    "offset": 3,
+    "height": 1,
+    "arrow": "closed"
+   },
+   {
+    "kind": "dimension",
+    "id": 10,
+    "layerId": "olcu",
+    "attrs": {},
+    "a": {
+     "x": 486580,
+     "y": 4412330,
+     "z": null
+    },
+    "b": {
+     "x": 486590,
+     "y": 4412330,
+     "z": 1043.25
+    },
+    "offset": 3,
+    "height": 1,
+    "arrow": "closed"
+   },
+   {
+    "kind": "dimension",
+    "id": 11,
+    "layerId": "olcu",
+    "attrs": {},
+    "a": {
+     "x": 486580,
+     "y": 4412340,
+     "z": 1043.25
+    },
+    "b": {
+     "x": 486590,
+     "y": 4412340,
+     "z": 1043.75
+    },
+    "offset": 3,
+    "height": 1,
+    "arrow": "closed"
+   },
+   {
+    "kind": "dimension",
+    "id": 12,
+    "layerId": "olcu",
+    "attrs": {},
+    "a": {
+     "x": 486605,
+     "y": 4412300,
+     "z": 1043.25
+    },
+    "b": {
+     "x": 486600,
+     "y": 4412305,
+     "z": 1043.25
+    },
+    "c": {
+     "x": 486600,
+     "y": 4412300
+    },
+    "offset": 8,
+    "height": 1,
+    "style": "angular",
+    "arrow": "closed"
+   },
+   {
+    "kind": "dimension",
+    "id": 13,
+    "layerId": "olcu",
+    "attrs": {},
+    "a": {
+     "x": 486605,
+     "y": 4412320,
+     "z": 1043.25
+    },
+    "b": {
+     "x": 486600,
+     "y": 4412325,
+     "z": 1043.75
+    },
+    "c": {
+     "x": 486600,
+     "y": 4412320
+    },
+    "offset": 8,
+    "height": 1,
+    "style": "angular",
+    "arrow": "closed"
+   },
+   {
+    "kind": "dimension",
+    "id": 14,
+    "layerId": "olcu",
+    "attrs": {},
+    "a": {
+     "x": 486620,
+     "y": 4412300,
+     "z": 1043.25
+    },
+    "b": {
+     "x": 486625,
+     "y": 4412300,
+     "z": 1043.25
+    },
+    "offset": 0,
+    "height": 1,
+    "style": "radius",
+    "arrow": "closed"
+   },
+   {
+    "kind": "dimension",
+    "id": 15,
+    "layerId": "olcu",
+    "attrs": {},
+    "a": {
+     "x": 486620,
+     "y": 4412320,
+     "z": 1043.25
+    },
+    "b": {
+     "x": 486625,
+     "y": 4412320,
+     "z": 1043.25
+    },
+    "offset": 0,
+    "height": 1,
+    "style": "diameter",
+    "arrow": "closed"
+   },
+   {
+    "kind": "dimension",
+    "id": 16,
+    "layerId": "olcu",
+    "attrs": {},
+    "a": {
+     "x": 486580,
+     "y": 4412360,
+     "z": 1043.25
+    },
+    "b": {
+     "x": 486590,
+     "y": 4412360,
+     "z": 1043.25
+    },
+    "offset": 3,
+    "height": 1,
+    "arrow": "open"
+   },
+   {
+    "kind": "dimension",
+    "id": 17,
+    "layerId": "olcu",
+    "attrs": {},
+    "a": {
+     "x": 486580,
+     "y": 4412370,
+     "z": 1043.25
+    },
+    "b": {
+     "x": 486590,
+     "y": 4412370,
+     "z": 1043.25
+    },
+    "offset": 3,
+    "height": 1
+   },
+   {
+    "kind": "dimension",
+    "id": 18,
+    "layerId": "olcu",
+    "attrs": {},
+    "a": {
+     "x": 486580,
+     "y": 4412380,
+     "z": 1043.25
+    },
+    "b": {
+     "x": 486590,
+     "y": 4412380,
+     "z": 1043.25
+    },
+    "text": "A",
+    "offset": 3,
+    "height": 1,
+    "arrow": "closed"
+   },
+   {
+    "kind": "insert",
+    "id": 19,
+    "layerId": "olcu",
+    "attrs": {},
+    "block": "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d5502",
+    "p": {
+     "x": 486640,
+     "y": 4412300
+    },
+    "scale": 1,
+    "rotation": 0,
+    "z": 1043.25
+   }
+  ],
+  "styles": {
+   "items": [],
+   "categories": []
+  },
+  "blocks": [
+   {
+    "id": "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d5502",
+    "name": "Ölçülü",
+    "base": {
+     "x": 0,
+     "y": 0
+    },
+    "entities": [
+     {
+      "kind": "dimension",
+      "id": 1,
+      "layerId": "",
+      "attrs": {},
+      "style": "slope",
+      "offset": 1,
+      "height": 1,
+      "a": {
+       "x": 0,
+       "y": 0,
+       "z": 1
+      },
+      "b": {
+       "x": 40,
+       "y": 0,
+       "z": 2
+      }
+     },
+     {
+      "kind": "dimension",
+      "id": 2,
+      "layerId": "",
+      "attrs": {},
+      "offset": 3,
+      "height": 1,
+      "a": {
+       "x": 0,
+       "y": 10
+      },
+      "b": {
+       "x": 10,
+       "y": 10
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "cases": [
+  {
+   "name": "Eğim ölçüsünün iki noktası ayrı kotta: oku, başının iki kenarı ve değeri kotsuz; elevation_lost; geri alınınca ölçü kotlarıyla döner",
+   "steps": [
+    {
+     "op": "captureUid",
+     "id": 1,
+     "as": "o1"
+    },
+    {
+     "op": "execute",
+     "input": {
+      "uids": [
+       "$uidOf:1"
+      ]
+     },
+     "result": {
+      "status": "completed",
+      "warnings": [
+       {
+        "code": "elevation_lost",
+        "message": "1 ölçünün iki noktası aynı kotta değil: parçaları kotsuz yazıldı, ölçünün kotları korunmadı. Kotlar gerekiyorsa ölçüyü patlatmayın.",
+        "path": "uids"
+       }
+      ],
+      "output": {
+       "changed": [],
+       "created": [
+        "$uidOf:20",
+        "$uidOf:21",
+        "$uidOf:22",
+        "$uidOf:23"
+       ],
+       "removed": [
+        "$uid:o1"
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "ids": [
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18,
+       19,
+       20,
+       21,
+       22,
+       23
+      ],
+      "fields": {
+       "20": {
+        "kind": "line",
+        "a.z": null,
+        "b.z": null
+       },
+       "21": {
+        "kind": "line",
+        "a.z": null,
+        "b.z": null
+       },
+       "22": {
+        "kind": "line",
+        "a.z": null,
+        "b.z": null
+       },
+       "23": {
+        "kind": "text",
+        "z": null
+       }
+      },
+      "revision": "changed",
+      "canUndo": true
+     }
+    },
+    {
+     "op": "undo",
+     "returns": "Patlat",
+     "expect": {
+      "ids": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18,
+       19
+      ],
+      "entities": {
+       "1": {
+        "kind": "dimension",
+        "id": 1,
+        "layerId": "olcu",
+        "attrs": {},
+        "a": {
+         "x": 486500,
+         "y": 4412300,
+         "z": 1043.25
+        },
+        "b": {
+         "x": 486540,
+         "y": 4412300,
+         "z": 1044.75
+        },
+        "offset": 1,
+        "height": 1,
+        "style": "slope"
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Düz eğim ölçüsü (iki noktası 1043,25'te): oku ve değeri o düzlemde, başı yok; uyarı yok",
+   "steps": [
+    {
+     "op": "captureUid",
+     "id": 2,
+     "as": "o2"
+    },
+    {
+     "op": "execute",
+     "input": {
+      "uids": [
+       "$uidOf:2"
+      ]
+     },
+     "result": {
+      "status": "completed",
+      "warnings": [],
+      "output": {
+       "changed": [],
+       "created": [
+        "$uidOf:20",
+        "$uidOf:21"
+       ],
+       "removed": [
+        "$uid:o2"
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "ids": [
+       1,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18,
+       19,
+       20,
+       21
+      ],
+      "fields": {
+       "20": {
+        "kind": "line",
+        "a.z": 1043.25,
+        "b.z": 1043.25
+       },
+       "21": {
+        "kind": "text",
+        "z": 1043.25
+       }
+      },
+      "revision": "changed",
+      "canUndo": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "Sıfır kotta düz eğim: parçaları 0 kotunda; 0 bir kottur, kotsuzluk değil",
+   "steps": [
+    {
+     "op": "captureUid",
+     "id": 3,
+     "as": "o3"
+    },
+    {
+     "op": "execute",
+     "input": {
+      "uids": [
+       "$uidOf:3"
+      ]
+     },
+     "result": {
+      "status": "completed",
+      "warnings": [],
+      "output": {
+       "changed": [],
+       "created": [
+        "$uidOf:20",
+        "$uidOf:21"
+       ],
+       "removed": [
+        "$uid:o3"
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "ids": [
+       1,
+       2,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18,
+       19,
+       20,
+       21
+      ],
+      "fields": {
+       "20": {
+        "kind": "line",
+        "a.z": 0,
+        "b.z": 0
+       },
+       "21": {
+        "kind": "text",
+        "z": 0
+       }
+      },
+      "revision": "changed",
+      "canUndo": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "Kot işareti: üçgeni, kılavuzu, omzu ve değeri işaretin kotunda (1043,25); öbür noktası kotsuz; geri alınır",
+   "steps": [
+    {
+     "op": "captureUid",
+     "id": 4,
+     "as": "o4"
+    },
+    {
+     "op": "execute",
+     "input": {
+      "uids": [
+       "$uidOf:4"
+      ]
+     },
+     "result": {
+      "status": "completed",
+      "warnings": [],
+      "output": {
+       "changed": [],
+       "created": [
+        "$uidOf:20",
+        "$uidOf:21",
+        "$uidOf:22",
+        "$uidOf:23",
+        "$uidOf:24",
+        "$uidOf:25"
+       ],
+       "removed": [
+        "$uid:o4"
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "ids": [
+       1,
+       2,
+       3,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18,
+       19,
+       20,
+       21,
+       22,
+       23,
+       24,
+       25
+      ],
+      "fields": {
+       "20": {
+        "kind": "line",
+        "a.z": 1043.25,
+        "b.z": 1043.25
+       },
+       "21": {
+        "kind": "line",
+        "a.z": 1043.25,
+        "b.z": 1043.25
+       },
+       "22": {
+        "kind": "line",
+        "a.z": 1043.25,
+        "b.z": 1043.25
+       },
+       "23": {
+        "kind": "line",
+        "a.z": 1043.25,
+        "b.z": 1043.25
+       },
+       "24": {
+        "kind": "line",
+        "a.z": 1043.25,
+        "b.z": 1043.25
+       },
+       "25": {
+        "kind": "text",
+        "z": 1043.25
+       }
+      },
+      "revision": "changed",
+      "canUndo": true
+     }
+    },
+    {
+     "op": "undo",
+     "returns": "Patlat",
+     "expect": {
+      "ids": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18,
+       19
+      ],
+      "entities": {
+       "4": {
+        "kind": "dimension",
+        "id": 4,
+        "layerId": "olcu",
+        "attrs": {},
+        "a": {
+         "x": 486560,
+         "y": 4412300,
+         "z": 1043.25
+        },
+        "b": {
+         "x": 486563,
+         "y": 4412301,
+         "z": null
+        },
+        "offset": 0,
+        "height": 0.5,
+        "style": "elevation"
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Noktasındaki kot işareti: kılavuzu yok, parçaları işaretin kotunda",
+   "steps": [
+    {
+     "op": "captureUid",
+     "id": 5,
+     "as": "o5"
+    },
+    {
+     "op": "execute",
+     "input": {
+      "uids": [
+       "$uidOf:5"
+      ]
+     },
+     "result": {
+      "status": "completed",
+      "warnings": [],
+      "output": {
+       "changed": [],
+       "created": [
+        "$uidOf:20",
+        "$uidOf:21",
+        "$uidOf:22",
+        "$uidOf:23",
+        "$uidOf:24"
+       ],
+       "removed": [
+        "$uid:o5"
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "ids": [
+       1,
+       2,
+       3,
+       4,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18,
+       19,
+       20,
+       21,
+       22,
+       23,
+       24
+      ],
+      "fields": {
+       "20": {
+        "kind": "line",
+        "a.z": 1043.25,
+        "b.z": 1043.25
+       },
+       "21": {
+        "kind": "line",
+        "a.z": 1043.25,
+        "b.z": 1043.25
+       },
+       "22": {
+        "kind": "line",
+        "a.z": 1043.25,
+        "b.z": 1043.25
+       },
+       "23": {
+        "kind": "line",
+        "a.z": 1043.25,
+        "b.z": 1043.25
+       },
+       "24": {
+        "kind": "text",
+        "z": 1043.25
+       }
+      },
+      "revision": "changed",
+      "canUndo": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "Eksi kotta kot işareti (−2,5): parçaları o düzlemde",
+   "steps": [
+    {
+     "op": "captureUid",
+     "id": 6,
+     "as": "o6"
+    },
+    {
+     "op": "execute",
+     "input": {
+      "uids": [
+       "$uidOf:6"
+      ]
+     },
+     "result": {
+      "status": "completed",
+      "warnings": [],
+      "output": {
+       "changed": [],
+       "created": [
+        "$uidOf:20",
+        "$uidOf:21",
+        "$uidOf:22",
+        "$uidOf:23",
+        "$uidOf:24",
+        "$uidOf:25"
+       ],
+       "removed": [
+        "$uid:o6"
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "ids": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18,
+       19,
+       20,
+       21,
+       22,
+       23,
+       24,
+       25
+      ],
+      "fields": {
+       "20": {
+        "kind": "line",
+        "a.z": -2.5,
+        "b.z": -2.5
+       },
+       "21": {
+        "kind": "line",
+        "a.z": -2.5,
+        "b.z": -2.5
+       },
+       "22": {
+        "kind": "line",
+        "a.z": -2.5,
+        "b.z": -2.5
+       },
+       "23": {
+        "kind": "line",
+        "a.z": -2.5,
+        "b.z": -2.5
+       },
+       "24": {
+        "kind": "line",
+        "a.z": -2.5,
+        "b.z": -2.5
+       },
+       "25": {
+        "kind": "text",
+        "z": -2.5
+       }
+      },
+      "revision": "changed",
+      "canUndo": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "Hizalı ölçünün iki noktası aynı kotta: uzatma çizgileri, ölçü çizgisi, dolu okları (tarama) ve değeri o düzlemde",
+   "steps": [
+    {
+     "op": "captureUid",
+     "id": 7,
+     "as": "o7"
+    },
+    {
+     "op": "execute",
+     "input": {
+      "uids": [
+       "$uidOf:7"
+      ]
+     },
+     "result": {
+      "status": "completed",
+      "warnings": [],
+      "output": {
+       "changed": [],
+       "created": [
+        "$uidOf:20",
+        "$uidOf:21",
+        "$uidOf:22",
+        "$uidOf:23",
+        "$uidOf:24",
+        "$uidOf:25"
+       ],
+       "removed": [
+        "$uid:o7"
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "ids": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18,
+       19,
+       20,
+       21,
+       22,
+       23,
+       24,
+       25
+      ],
+      "fields": {
+       "20": {
+        "kind": "line",
+        "a.z": 1043.25,
+        "b.z": 1043.25
+       },
+       "21": {
+        "kind": "line",
+        "a.z": 1043.25,
+        "b.z": 1043.25
+       },
+       "22": {
+        "kind": "line",
+        "a.z": 1043.25,
+        "b.z": 1043.25
+       },
+       "23": {
+        "kind": "hatch",
+        "z": 1043.25
+       },
+       "24": {
+        "kind": "hatch",
+        "z": 1043.25
+       },
+       "25": {
+        "kind": "text",
+        "z": 1043.25
+       }
+      },
+      "revision": "changed",
+      "canUndo": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "Kotsuz hizalı ölçü: parçaları kotsuz, uyarı yok",
+   "steps": [
+    {
+     "op": "captureUid",
+     "id": 8,
+     "as": "o8"
+    },
+    {
+     "op": "execute",
+     "input": {
+      "uids": [
+       "$uidOf:8"
+      ]
+     },
+     "result": {
+      "status": "completed",
+      "warnings": [],
+      "output": {
+       "changed": [],
+       "created": [
+        "$uidOf:20",
+        "$uidOf:21",
+        "$uidOf:22",
+        "$uidOf:23",
+        "$uidOf:24",
+        "$uidOf:25"
+       ],
+       "removed": [
+        "$uid:o8"
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "ids": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18,
+       19,
+       20,
+       21,
+       22,
+       23,
+       24,
+       25
+      ],
+      "fields": {
+       "20": {
+        "kind": "line",
+        "a.z": null,
+        "b.z": null
+       },
+       "21": {
+        "kind": "line",
+        "a.z": null,
+        "b.z": null
+       },
+       "22": {
+        "kind": "line",
+        "a.z": null,
+        "b.z": null
+       },
+       "23": {
+        "kind": "hatch",
+        "z": null
+       },
+       "24": {
+        "kind": "hatch",
+        "z": null
+       },
+       "25": {
+        "kind": "text",
+        "z": null
+       }
+      },
+      "revision": "changed",
+      "canUndo": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "Yalnız ilk noktası kotlu hizalı ölçü: parçaları kotsuz, elevation_lost",
+   "steps": [
+    {
+     "op": "captureUid",
+     "id": 9,
+     "as": "o9"
+    },
+    {
+     "op": "execute",
+     "input": {
+      "uids": [
+       "$uidOf:9"
+      ]
+     },
+     "result": {
+      "status": "completed",
+      "warnings": [
+       {
+        "code": "elevation_lost",
+        "message": "1 ölçünün iki noktası aynı kotta değil: parçaları kotsuz yazıldı, ölçünün kotları korunmadı. Kotlar gerekiyorsa ölçüyü patlatmayın.",
+        "path": "uids"
+       }
+      ],
+      "output": {
+       "changed": [],
+       "created": [
+        "$uidOf:20",
+        "$uidOf:21",
+        "$uidOf:22",
+        "$uidOf:23",
+        "$uidOf:24",
+        "$uidOf:25"
+       ],
+       "removed": [
+        "$uid:o9"
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "ids": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18,
+       19,
+       20,
+       21,
+       22,
+       23,
+       24,
+       25
+      ],
+      "fields": {
+       "20": {
+        "kind": "line",
+        "a.z": null,
+        "b.z": null
+       },
+       "21": {
+        "kind": "line",
+        "a.z": null,
+        "b.z": null
+       },
+       "22": {
+        "kind": "line",
+        "a.z": null,
+        "b.z": null
+       },
+       "23": {
+        "kind": "hatch",
+        "z": null
+       },
+       "24": {
+        "kind": "hatch",
+        "z": null
+       },
+       "25": {
+        "kind": "text",
+        "z": null
+       }
+      },
+      "revision": "changed",
+      "canUndo": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "Yalnız ikinci noktası kotlu hizalı ölçü: parçaları kotsuz, elevation_lost",
+   "steps": [
+    {
+     "op": "captureUid",
+     "id": 10,
+     "as": "o10"
+    },
+    {
+     "op": "execute",
+     "input": {
+      "uids": [
+       "$uidOf:10"
+      ]
+     },
+     "result": {
+      "status": "completed",
+      "warnings": [
+       {
+        "code": "elevation_lost",
+        "message": "1 ölçünün iki noktası aynı kotta değil: parçaları kotsuz yazıldı, ölçünün kotları korunmadı. Kotlar gerekiyorsa ölçüyü patlatmayın.",
+        "path": "uids"
+       }
+      ],
+      "output": {
+       "changed": [],
+       "created": [
+        "$uidOf:20",
+        "$uidOf:21",
+        "$uidOf:22",
+        "$uidOf:23",
+        "$uidOf:24",
+        "$uidOf:25"
+       ],
+       "removed": [
+        "$uid:o10"
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "ids": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18,
+       19,
+       20,
+       21,
+       22,
+       23,
+       24,
+       25
+      ],
+      "fields": {
+       "20": {
+        "kind": "line",
+        "a.z": null,
+        "b.z": null
+       },
+       "21": {
+        "kind": "line",
+        "a.z": null,
+        "b.z": null
+       },
+       "22": {
+        "kind": "line",
+        "a.z": null,
+        "b.z": null
+       },
+       "23": {
+        "kind": "hatch",
+        "z": null
+       },
+       "24": {
+        "kind": "hatch",
+        "z": null
+       },
+       "25": {
+        "kind": "text",
+        "z": null
+       }
+      },
+      "revision": "changed",
+      "canUndo": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "İki noktası ayrı kotta hizalı ölçü: parçaları kotsuz, elevation_lost",
+   "steps": [
+    {
+     "op": "captureUid",
+     "id": 11,
+     "as": "o11"
+    },
+    {
+     "op": "execute",
+     "input": {
+      "uids": [
+       "$uidOf:11"
+      ]
+     },
+     "result": {
+      "status": "completed",
+      "warnings": [
+       {
+        "code": "elevation_lost",
+        "message": "1 ölçünün iki noktası aynı kotta değil: parçaları kotsuz yazıldı, ölçünün kotları korunmadı. Kotlar gerekiyorsa ölçüyü patlatmayın.",
+        "path": "uids"
+       }
+      ],
+      "output": {
+       "changed": [],
+       "created": [
+        "$uidOf:20",
+        "$uidOf:21",
+        "$uidOf:22",
+        "$uidOf:23",
+        "$uidOf:24",
+        "$uidOf:25"
+       ],
+       "removed": [
+        "$uid:o11"
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "ids": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18,
+       19,
+       20,
+       21,
+       22,
+       23,
+       24,
+       25
+      ],
+      "fields": {
+       "20": {
+        "kind": "line",
+        "a.z": null,
+        "b.z": null
+       },
+       "21": {
+        "kind": "line",
+        "a.z": null,
+        "b.z": null
+       },
+       "22": {
+        "kind": "line",
+        "a.z": null,
+        "b.z": null
+       },
+       "23": {
+        "kind": "hatch",
+        "z": null
+       },
+       "24": {
+        "kind": "hatch",
+        "z": null
+       },
+       "25": {
+        "kind": "text",
+        "z": null
+       }
+      },
+      "revision": "changed",
+      "canUndo": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "Açı ölçüsünün iki noktası aynı kotta: kolları, yayı, okları ve değeri o düzlemde; merkezin kotu yok",
+   "steps": [
+    {
+     "op": "captureUid",
+     "id": 12,
+     "as": "o12"
+    },
+    {
+     "op": "execute",
+     "input": {
+      "uids": [
+       "$uidOf:12"
+      ]
+     },
+     "result": {
+      "status": "completed",
+      "warnings": [],
+      "output": {
+       "changed": [],
+       "created": [
+        "$uidOf:20",
+        "$uidOf:21",
+        "$uidOf:22",
+        "$uidOf:23",
+        "$uidOf:24",
+        "$uidOf:25"
+       ],
+       "removed": [
+        "$uid:o12"
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "ids": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18,
+       19,
+       20,
+       21,
+       22,
+       23,
+       24,
+       25
+      ],
+      "fields": {
+       "20": {
+        "kind": "line",
+        "a.z": 1043.25,
+        "b.z": 1043.25
+       },
+       "21": {
+        "kind": "line",
+        "a.z": 1043.25,
+        "b.z": 1043.25
+       },
+       "22": {
+        "kind": "arc",
+        "z": 1043.25
+       },
+       "23": {
+        "kind": "hatch",
+        "z": 1043.25
+       },
+       "24": {
+        "kind": "hatch",
+        "z": 1043.25
+       },
+       "25": {
+        "kind": "text",
+        "z": 1043.25
+       }
+      },
+      "revision": "changed",
+      "canUndo": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "Açı ölçüsünün kolları ayrı kotta: yayı da kotsuz, elevation_lost",
+   "steps": [
+    {
+     "op": "captureUid",
+     "id": 13,
+     "as": "o13"
+    },
+    {
+     "op": "execute",
+     "input": {
+      "uids": [
+       "$uidOf:13"
+      ]
+     },
+     "result": {
+      "status": "completed",
+      "warnings": [
+       {
+        "code": "elevation_lost",
+        "message": "1 ölçünün iki noktası aynı kotta değil: parçaları kotsuz yazıldı, ölçünün kotları korunmadı. Kotlar gerekiyorsa ölçüyü patlatmayın.",
+        "path": "uids"
+       }
+      ],
+      "output": {
+       "changed": [],
+       "created": [
+        "$uidOf:20",
+        "$uidOf:21",
+        "$uidOf:22",
+        "$uidOf:23",
+        "$uidOf:24",
+        "$uidOf:25"
+       ],
+       "removed": [
+        "$uid:o13"
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "ids": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       14,
+       15,
+       16,
+       17,
+       18,
+       19,
+       20,
+       21,
+       22,
+       23,
+       24,
+       25
+      ],
+      "fields": {
+       "20": {
+        "kind": "line",
+        "a.z": null,
+        "b.z": null
+       },
+       "21": {
+        "kind": "line",
+        "a.z": null,
+        "b.z": null
+       },
+       "22": {
+        "kind": "arc",
+        "z": null
+       },
+       "23": {
+        "kind": "hatch",
+        "z": null
+       },
+       "24": {
+        "kind": "hatch",
+        "z": null
+       },
+       "25": {
+        "kind": "text",
+        "z": null
+       }
+      },
+      "revision": "changed",
+      "canUndo": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "Yarıçap ölçüsü aynı kotta: çizgisi, oku ve değeri o düzlemde",
+   "steps": [
+    {
+     "op": "captureUid",
+     "id": 14,
+     "as": "o14"
+    },
+    {
+     "op": "execute",
+     "input": {
+      "uids": [
+       "$uidOf:14"
+      ]
+     },
+     "result": {
+      "status": "completed",
+      "warnings": [],
+      "output": {
+       "changed": [],
+       "created": [
+        "$uidOf:20",
+        "$uidOf:21",
+        "$uidOf:22"
+       ],
+       "removed": [
+        "$uid:o14"
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "ids": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       15,
+       16,
+       17,
+       18,
+       19,
+       20,
+       21,
+       22
+      ],
+      "fields": {
+       "20": {
+        "kind": "line",
+        "a.z": 1043.25,
+        "b.z": 1043.25
+       },
+       "21": {
+        "kind": "hatch",
+        "z": 1043.25
+       },
+       "22": {
+        "kind": "text",
+        "z": 1043.25
+       }
+      },
+      "revision": "changed",
+      "canUndo": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "Çap ölçüsü aynı kotta: çizgisi, iki oku ve değeri o düzlemde",
+   "steps": [
+    {
+     "op": "captureUid",
+     "id": 15,
+     "as": "o15"
+    },
+    {
+     "op": "execute",
+     "input": {
+      "uids": [
+       "$uidOf:15"
+      ]
+     },
+     "result": {
+      "status": "completed",
+      "warnings": [],
+      "output": {
+       "changed": [],
+       "created": [
+        "$uidOf:20",
+        "$uidOf:21",
+        "$uidOf:22",
+        "$uidOf:23"
+       ],
+       "removed": [
+        "$uid:o15"
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "ids": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       16,
+       17,
+       18,
+       19,
+       20,
+       21,
+       22,
+       23
+      ],
+      "fields": {
+       "20": {
+        "kind": "line",
+        "a.z": 1043.25,
+        "b.z": 1043.25
+       },
+       "21": {
+        "kind": "hatch",
+        "z": 1043.25
+       },
+       "22": {
+        "kind": "hatch",
+        "z": 1043.25
+       },
+       "23": {
+        "kind": "text",
+        "z": 1043.25
+       }
+      },
+      "revision": "changed",
+      "canUndo": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "Açık oklu hizalı ölçü aynı kotta: okların kenarları da o düzlemde",
+   "steps": [
+    {
+     "op": "captureUid",
+     "id": 16,
+     "as": "o16"
+    },
+    {
+     "op": "execute",
+     "input": {
+      "uids": [
+       "$uidOf:16"
+      ]
+     },
+     "result": {
+      "status": "completed",
+      "warnings": [],
+      "output": {
+       "changed": [],
+       "created": [
+        "$uidOf:20",
+        "$uidOf:21",
+        "$uidOf:22",
+        "$uidOf:23",
+        "$uidOf:24",
+        "$uidOf:25",
+        "$uidOf:26",
+        "$uidOf:27"
+       ],
+       "removed": [
+        "$uid:o16"
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "ids": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       17,
+       18,
+       19,
+       20,
+       21,
+       22,
+       23,
+       24,
+       25,
+       26,
+       27
+      ],
+      "fields": {
+       "20": {
+        "kind": "line",
+        "a.z": 1043.25,
+        "b.z": 1043.25
+       },
+       "21": {
+        "kind": "line",
+        "a.z": 1043.25,
+        "b.z": 1043.25
+       },
+       "22": {
+        "kind": "line",
+        "a.z": 1043.25,
+        "b.z": 1043.25
+       },
+       "23": {
+        "kind": "line",
+        "a.z": 1043.25,
+        "b.z": 1043.25
+       },
+       "24": {
+        "kind": "line",
+        "a.z": 1043.25,
+        "b.z": 1043.25
+       },
+       "25": {
+        "kind": "line",
+        "a.z": 1043.25,
+        "b.z": 1043.25
+       },
+       "26": {
+        "kind": "line",
+        "a.z": 1043.25,
+        "b.z": 1043.25
+       },
+       "27": {
+        "kind": "text",
+        "z": 1043.25
+       }
+      },
+      "revision": "changed",
+      "canUndo": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "Eğik çizgili hizalı ölçü (öntanımlı uç) aynı kotta: eğik çizgiler o düzlemde",
+   "steps": [
+    {
+     "op": "captureUid",
+     "id": 17,
+     "as": "o17"
+    },
+    {
+     "op": "execute",
+     "input": {
+      "uids": [
+       "$uidOf:17"
+      ]
+     },
+     "result": {
+      "status": "completed",
+      "warnings": [],
+      "output": {
+       "changed": [],
+       "created": [
+        "$uidOf:20",
+        "$uidOf:21",
+        "$uidOf:22",
+        "$uidOf:23",
+        "$uidOf:24",
+        "$uidOf:25"
+       ],
+       "removed": [
+        "$uid:o17"
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "ids": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       18,
+       19,
+       20,
+       21,
+       22,
+       23,
+       24,
+       25
+      ],
+      "fields": {
+       "20": {
+        "kind": "line",
+        "a.z": 1043.25,
+        "b.z": 1043.25
+       },
+       "21": {
+        "kind": "line",
+        "a.z": 1043.25,
+        "b.z": 1043.25
+       },
+       "22": {
+        "kind": "line",
+        "a.z": 1043.25,
+        "b.z": 1043.25
+       },
+       "23": {
+        "kind": "line",
+        "a.z": 1043.25,
+        "b.z": 1043.25
+       },
+       "24": {
+        "kind": "line",
+        "a.z": 1043.25,
+        "b.z": 1043.25
+       },
+       "25": {
+        "kind": "text",
+        "z": 1043.25
+       }
+      },
+      "revision": "changed",
+      "canUndo": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "Kendi yazısı olan ölçü aynı kotta: yazısı “A” o düzlemde",
+   "steps": [
+    {
+     "op": "captureUid",
+     "id": 18,
+     "as": "o18"
+    },
+    {
+     "op": "execute",
+     "input": {
+      "uids": [
+       "$uidOf:18"
+      ]
+     },
+     "result": {
+      "status": "completed",
+      "warnings": [],
+      "output": {
+       "changed": [],
+       "created": [
+        "$uidOf:20",
+        "$uidOf:21",
+        "$uidOf:22",
+        "$uidOf:23",
+        "$uidOf:24",
+        "$uidOf:25"
+       ],
+       "removed": [
+        "$uid:o18"
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "ids": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       19,
+       20,
+       21,
+       22,
+       23,
+       24,
+       25
+      ],
+      "fields": {
+       "20": {
+        "kind": "line",
+        "a.z": 1043.25,
+        "b.z": 1043.25
+       },
+       "21": {
+        "kind": "line",
+        "a.z": 1043.25,
+        "b.z": 1043.25
+       },
+       "22": {
+        "kind": "line",
+        "a.z": 1043.25,
+        "b.z": 1043.25
+       },
+       "23": {
+        "kind": "hatch",
+        "z": 1043.25
+       },
+       "24": {
+        "kind": "hatch",
+        "z": 1043.25
+       },
+       "25": {
+        "kind": "text",
+        "z": 1043.25,
+        "text": "A"
+       }
+      },
+      "revision": "changed",
+      "canUndo": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "Ayrı kotlu ve düz kotlu iki ölçü birlikte: uyarı yalnız birini sayar; parçalar verildikleri sırayla",
+   "steps": [
+    {
+     "op": "captureUid",
+     "id": 1,
+     "as": "o1"
+    },
+    {
+     "op": "captureUid",
+     "id": 7,
+     "as": "o7"
+    },
+    {
+     "op": "execute",
+     "input": {
+      "uids": [
+       "$uidOf:1",
+       "$uidOf:7"
+      ]
+     },
+     "result": {
+      "status": "completed",
+      "warnings": [
+       {
+        "code": "elevation_lost",
+        "message": "1 ölçünün iki noktası aynı kotta değil: parçaları kotsuz yazıldı, ölçünün kotları korunmadı. Kotlar gerekiyorsa ölçüyü patlatmayın.",
+        "path": "uids"
+       }
+      ],
+      "output": {
+       "changed": [],
+       "created": [
+        "$uidOf:20",
+        "$uidOf:21",
+        "$uidOf:22",
+        "$uidOf:23",
+        "$uidOf:24",
+        "$uidOf:25",
+        "$uidOf:26",
+        "$uidOf:27",
+        "$uidOf:28",
+        "$uidOf:29"
+       ],
+       "removed": [
+        "$uid:o1",
+        "$uid:o7"
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "ids": [
+       2,
+       3,
+       4,
+       5,
+       6,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18,
+       19,
+       20,
+       21,
+       22,
+       23,
+       24,
+       25,
+       26,
+       27,
+       28,
+       29
+      ],
+      "fields": {
+       "20": {
+        "kind": "line",
+        "a.z": null,
+        "b.z": null
+       },
+       "21": {
+        "kind": "line",
+        "a.z": null,
+        "b.z": null
+       },
+       "22": {
+        "kind": "line",
+        "a.z": null,
+        "b.z": null
+       },
+       "23": {
+        "kind": "text",
+        "z": null
+       },
+       "24": {
+        "kind": "line",
+        "a.z": 1043.25,
+        "b.z": 1043.25
+       },
+       "25": {
+        "kind": "line",
+        "a.z": 1043.25,
+        "b.z": 1043.25
+       },
+       "26": {
+        "kind": "line",
+        "a.z": 1043.25,
+        "b.z": 1043.25
+       },
+       "27": {
+        "kind": "hatch",
+        "z": 1043.25
+       },
+       "28": {
+        "kind": "hatch",
+        "z": 1043.25
+       },
+       "29": {
+        "kind": "text",
+        "z": 1043.25
+       }
+      },
+      "revision": "changed",
+      "canUndo": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "Ayrı kotlu iki ölçü: uyarı ikisini sayar",
+   "steps": [
+    {
+     "op": "captureUid",
+     "id": 1,
+     "as": "o1"
+    },
+    {
+     "op": "captureUid",
+     "id": 11,
+     "as": "o11"
+    },
+    {
+     "op": "execute",
+     "input": {
+      "uids": [
+       "$uidOf:1",
+       "$uidOf:11"
+      ]
+     },
+     "result": {
+      "status": "completed",
+      "warnings": [
+       {
+        "code": "elevation_lost",
+        "message": "2 ölçünün iki noktası aynı kotta değil: parçaları kotsuz yazıldı, ölçünün kotları korunmadı. Kotlar gerekiyorsa ölçüyü patlatmayın.",
+        "path": "uids"
+       }
+      ],
+      "output": {
+       "changed": [],
+       "created": [
+        "$uidOf:20",
+        "$uidOf:21",
+        "$uidOf:22",
+        "$uidOf:23",
+        "$uidOf:24",
+        "$uidOf:25",
+        "$uidOf:26",
+        "$uidOf:27",
+        "$uidOf:28",
+        "$uidOf:29"
+       ],
+       "removed": [
+        "$uid:o1",
+        "$uid:o11"
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "ids": [
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18,
+       19,
+       20,
+       21,
+       22,
+       23,
+       24,
+       25,
+       26,
+       27,
+       28,
+       29
+      ],
+      "fields": {
+       "20": {
+        "kind": "line",
+        "a.z": null,
+        "b.z": null
+       },
+       "21": {
+        "kind": "line",
+        "a.z": null,
+        "b.z": null
+       },
+       "22": {
+        "kind": "line",
+        "a.z": null,
+        "b.z": null
+       },
+       "23": {
+        "kind": "text",
+        "z": null
+       },
+       "24": {
+        "kind": "line",
+        "a.z": null,
+        "b.z": null
+       },
+       "25": {
+        "kind": "line",
+        "a.z": null,
+        "b.z": null
+       },
+       "26": {
+        "kind": "line",
+        "a.z": null,
+        "b.z": null
+       },
+       "27": {
+        "kind": "hatch",
+        "z": null
+       },
+       "28": {
+        "kind": "hatch",
+        "z": null
+       },
+       "29": {
+        "kind": "text",
+        "z": null
+       }
+      },
+      "revision": "changed",
+      "canUndo": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "Kotsuz ölçü ile bir noktası kotlu ölçü: uyarı yalnız kotlu olanı sayar",
+   "steps": [
+    {
+     "op": "captureUid",
+     "id": 8,
+     "as": "o8"
+    },
+    {
+     "op": "captureUid",
+     "id": 9,
+     "as": "o9"
+    },
+    {
+     "op": "execute",
+     "input": {
+      "uids": [
+       "$uidOf:8",
+       "$uidOf:9"
+      ]
+     },
+     "result": {
+      "status": "completed",
+      "warnings": [
+       {
+        "code": "elevation_lost",
+        "message": "1 ölçünün iki noktası aynı kotta değil: parçaları kotsuz yazıldı, ölçünün kotları korunmadı. Kotlar gerekiyorsa ölçüyü patlatmayın.",
+        "path": "uids"
+       }
+      ],
+      "output": {
+       "changed": [],
+       "created": [
+        "$uidOf:20",
+        "$uidOf:21",
+        "$uidOf:22",
+        "$uidOf:23",
+        "$uidOf:24",
+        "$uidOf:25",
+        "$uidOf:26",
+        "$uidOf:27",
+        "$uidOf:28",
+        "$uidOf:29",
+        "$uidOf:30",
+        "$uidOf:31"
+       ],
+       "removed": [
+        "$uid:o8",
+        "$uid:o9"
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "ids": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18,
+       19,
+       20,
+       21,
+       22,
+       23,
+       24,
+       25,
+       26,
+       27,
+       28,
+       29,
+       30,
+       31
+      ],
+      "fields": {
+       "20": {
+        "kind": "line",
+        "a.z": null,
+        "b.z": null
+       },
+       "21": {
+        "kind": "line",
+        "a.z": null,
+        "b.z": null
+       },
+       "22": {
+        "kind": "line",
+        "a.z": null,
+        "b.z": null
+       },
+       "23": {
+        "kind": "hatch",
+        "z": null
+       },
+       "24": {
+        "kind": "hatch",
+        "z": null
+       },
+       "25": {
+        "kind": "text",
+        "z": null
+       },
+       "26": {
+        "kind": "line",
+        "a.z": null,
+        "b.z": null
+       },
+       "27": {
+        "kind": "line",
+        "a.z": null,
+        "b.z": null
+       },
+       "28": {
+        "kind": "line",
+        "a.z": null,
+        "b.z": null
+       },
+       "29": {
+        "kind": "hatch",
+        "z": null
+       },
+       "30": {
+        "kind": "hatch",
+        "z": null
+       },
+       "31": {
+        "kind": "text",
+        "z": null
+       }
+      },
+      "revision": "changed",
+      "canUndo": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "Z'li bloğun ölçüleri ölçü kalır: Z'li olan yerleştirmenin kotuyla yükselir, Z'siz olan kotsuz kalır ve söylenir",
+   "steps": [
+    {
+     "op": "captureUid",
+     "id": 19,
+     "as": "o19"
+    },
+    {
+     "op": "execute",
+     "input": {
+      "uids": [
+       "$uidOf:19"
+      ]
+     },
+     "result": {
+      "status": "completed",
+      "warnings": [
+       {
+        "code": "elevation_lost",
+        "message": "1 nesnenin kotu bu işlemde korunmadı.",
+        "path": "changes"
+       }
+      ],
+      "output": {
+       "changed": [],
+       "created": [
+        "$uidOf:20",
+        "$uidOf:21"
+       ],
+       "removed": [
+        "$uid:o19"
+       ],
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "ids": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18,
+       20,
+       21
+      ],
+      "fields": {
+       "20": {
+        "kind": "dimension",
+        "a.z": 1044.25,
+        "b.z": 1045.25
+       },
+       "21": {
+        "kind": "dimension",
+        "a.z": null,
+        "b.z": null
+       }
+      },
+      "revision": "changed",
+      "canUndo": true
+     }
+    },
+    {
+     "op": "undo",
+     "returns": "Patlat",
+     "expect": {
+      "ids": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18,
+       19
+      ],
+      "entities": {
+       "19": {
+        "kind": "insert",
+        "id": 19,
+        "layerId": "olcu",
+        "attrs": {},
+        "block": "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d5502",
+        "p": {
+         "x": 486640,
+         "y": 4412300
+        },
+        "scale": 1,
+        "rotation": 0,
+        "z": 1043.25
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Önizleme aynı uyarıyı verir; hiçbir şey yazılmaz",
+   "steps": [
+    {
+     "op": "plan",
+     "input": {
+      "uids": [
+       "$uidOf:1"
+      ]
+     },
+     "result": {
+      "status": "completed",
+      "warnings": [
+       {
+        "code": "elevation_lost",
+        "message": "1 ölçünün iki noktası aynı kotta değil: parçaları kotsuz yazıldı, ölçünün kotları korunmadı. Kotlar gerekiyorsa ölçüyü patlatmayın.",
+        "path": "uids"
+       }
+      ],
+      "output": "$any"
+     },
+     "expect": {
+      "ids": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18,
+       19
+      ],
+      "revision": "same"
+     }
+    }
+   ]
+  }
+ ]
+}

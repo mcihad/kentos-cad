@@ -680,7 +680,8 @@ uygulamada (3 Aralık 2026) verildi.
       (`ops::compare`) düzlemdeki deseni arar. Noktanın ve çizginin Z'sine de bugün bakmazlar.
     - **Bunlar Z'siz yazar.** Mimari'nin sembol geometrisi (duvar, kapı, pencere, merdiven, çatı, kiriş, mahal, etiket,
       görünüş işareti) Z'sini türetir (§2). Çekirdeğin paketi (`store::pack`) düzlem işlerinindir. Ölçünün ve
-      köşe yuvarlamanın yeni yayının parçaları GM-27'nin ikinci kısmına kalır (yayınki karar 19'la geldi).
+      köşe yuvarlamanın yeni yayının parçaları GM-27'nin ikinci kısmına kalır (yayınki karar 19'la, ölçününki karar
+      26'yla geldi).
     - **İlk dilimde sözleşme değişmedi.** Köprüler (sahne sorgusu, biçimlerin bloğu, sunucunun CAD izdüşümü)
       sözleşmeden çekirdeğe `z: None` yazıyor, çekirdekten sözleşmeye düzlem Z'sini bırakıyordu: sözleşmede alan yoktu,
       hiçbir nesne Z'siyle gelmezdi. İkinci dilim üçünü birlikte getirdi (aşağıda “Sözleşme, `.kcad` ve köprüler”).
@@ -943,7 +944,7 @@ uygulamada (3 Aralık 2026) verildi.
         döndü: uzaydaki uzaklık, ağırlıksız Z, eksik aralığın Z'si, Ötele'nin kopyası, eşit düğümler, NURBS'te eksik Z,
         Patlat'ın çoklu çizgisi, kapalı eğrinin alanı, düz kotlu eğri, kesim çizgisi, Böl'ün yolu, yarı yolun Z'si,
         kapalı NURBS'ün halkası.
-    - **Kalanlar** (GM-27b'nin üçüncü kısmı sürer).
+    - **O günün kalanları** (üçü de 4 Aralık 2026'da geldi; GM-27b'nin son maddesi, ölçünün patlatılması, karar 26).
       - NURBS'ün kesilen parçaları (Kır, Buda) ve sınırlı Ötele Z'leriyle. O gün `elevation_lost` diyordu; karar
         23'le geldi.
       - Eğri düzenlemenin eğriyi yeniden kuran işleri (uydurma noktası ekle, taşı, sil; kapat, aç; düğüm ekle). O gün
@@ -1183,6 +1184,68 @@ uygulamada (3 Aralık 2026) verildi.
       | MCP, yapay zekâ ajanı | var | araç katalogdan gelir: `mixedDimensions` şemadadır, sorulan çağrı yanıtla yeniden koşar |
       | Python | var | `curves.edit(…, mixed_dimensions=…)`, SDK yeniden üretildi; sınaması `test_curve_zs.py` |
       | eklenti | var | aynı komut, aynı alan. Kanal Z hesaplamaz |
+26. **Ölçünün patlatılması** (GM-27b'nin son maddesi, 4 Aralık 2026; §6, karar 16, 18, 19, 20). Patlat ölçünün
+    parçalarını (çizgiler, açı ölçüsünün yayı, dolu okların taramaları, değerin yazısı) Z'siz yazıyor, ölçünün Z'lerini
+    söylemeden bırakıyordu (karar 18'in kalanı).
+    - **Ölçünün düzlemi.** Ölçünün kendi düzlemi yoktur, karar 18'in dokuz türünden değildir. Z'leri noktalarınındır
+      ve kendi değerleridir (karar 16, 20). Düzlem, noktalarının paylaştığı Z'dir
+      (`ops::explode::dimension_plane`):
+      - iki noktası aynı Z'deyse o Z: yolun patlatılan yayının ve köşe yuvarlamanın yayının kuralı, iki uçta aynı Z;
+      - kot işaretinde noktasının Z'si: öbür noktası işaretin kendi çiziminindir (omzun ucu), Z'si yoktur;
+      - 0 bir Z'dir.
+
+      `explode_with` parçaları bu düzleme koyar (`Cut::in_plane`): çizginin iki ucu, yayın, taramanın ve yazının
+      düzlemi.
+    - **Ortak Z yoksa** (iki nokta ayrı Z'de ya da biri Z'siz) Z'ler ölçünün değerleridir, eğimin iki kotu gibi;
+      düzlem değildir ve uydurulmaz (§6). Parçalar Z'siz yazılır, değer yazısında kalır.
+      - Patlat bunu söyler: `elevation_lost`, yolu `uids`, “1 ölçünün iki noktası aynı kotta değil: parçaları kotsuz
+        yazıldı, ölçünün kotları korunmadı. Kotlar gerekiyorsa ölçüyü patlatmayın.” Sayı ölçü başınadır, parça başına
+        değil.
+      - Z'siz ölçü bir şey yitirmez, sayılmaz.
+    - **Bloğun ölçüsü** ölçü kalır, çünkü bir düzey açılır (karar 19). Z'li olan yerleştirmenin Z'siyle yükselir, Z'siz
+      olan Z'siz kalır ve düzenleme onu söyler. Yükselen ölçünün de kayıp sayılması kusurdu; ayrı commit'le düzeldi
+      (karar 19'un notu).
+    - **Sözleşme değişmedi.** `cad.entities.explode`'un uyarılarına `elevation_lost` eklendi (`capabilities`). Karar
+      19'dan beri bloğun Z'siz ölçüsü için de veriliyordu. Kodun açıklaması bu durumu da sayar; katalog yeniden
+      üretildi.
+    - **Araştırma.**
+      - Autodesk, “About Exploding Compound Objects” ve EXPLODE: ölçü çizgilere, yazıya, noktalara ve 2B dolgulara
+        (oklar) ayrılır, ilişkisi kalkar. Bricsys, “Exploding entities”: çizgiler, yazı ve dolgular.
+      - DXF başvurusu, DIMENSION: tanım noktası WCS'de (10/20/30), yazının ortası OCS'de (11/21/31), çıkış doğrultusu
+        210/220/230. Ölçü bir düzlemdedir, parçaları da o düzlemde kalır.
+      - KentOS'ta ölçünün düzlem alanı yoktur; düzlem noktalarının paylaştığı Z'dir. Paylaşılmayan Z'ye düzlem
+        uydurulmaz.
+    - **Ortak durumlar.** `scripts/fixtures/explode_dimension_z_cases.py` KentOS kodu olmadan
+      `cad.entities.explode.z.json`'a 23 durum yazar. Her türün parça sayısını düzeninin kuralından sayar. Adlandırılan
+      alanlar parçaların türü ve Z'leridir; yerleri `fixtures/dimension/v1/layout.json`'ın bağımsız başvurusuyla zaten
+      karşılaştırılır.
+      - Eğim: ayrı kotta (geri alınır), düz, sıfırda. Kot işareti: kılavuzlu (geri alınır), noktasında, eksi kotta.
+      - Hizalı: aynı kotta (dolu oklar), Z'siz, yalnız ilk ya da ikinci noktası Z'li, ayrı kotlu; açık oklu, eğik
+        çizgili, kendi yazılı. Açı: aynı kotta (yay), ayrı kotlu. Yarıçap ve çap.
+      - Birlikte patlayanlar: uyarı yalnız ortak Z'siz ölçüleri sayar. Z'li blok: ölçüleri yükselir ya da söylenir
+        (geri alınır). Önizleme aynı uyarıyı verir.
+
+      `cad.entities.explode.json`'ın ve `.curves`'ün durumları değişmeden geçti.
+    - **Sınamalar.**
+      - Çekirdek: `plane_z.rs`'in yeni sınaması. Beş ölçünün (hizalı, açı, düz eğim, kot işareti, sıfırda) parçaları
+        düzlemdedir; ortak Z'si olmayan beş ölçününkiler Z'sizdir.
+      - Uygulama: `xyz_made.rs`, bloğun iki ölçüsü.
+      - Python: ortak durumlar `test_command_cases.py`'den de geçer.
+      - Her yeni sınamanın yakaladığı denendi. Beş bozmanın her biri ortak durumları kırmızıya çevirdi:
+        - çekirdek: parçaların düzleme konmaması, kot işaretinin kuralı, ayrı Z'lerde ilk Z'nin alınması (üçünü
+          `plane_z.rs` da yakaladı);
+        - komut: uyarının verilmemesi, Z'li her ölçünün sayılması.
+
+        Bloğun ölçü sınaması düzeltmeden önce kırmızıydı.
+    - **Modüller ve kanallar.**
+
+      | | Var / yok | Gerekçe |
+      |---|---|---|
+      | Mimari, Harita, Yol (CAD) | var | Patlat üç modülde aynı komuttur; kot işareti ve eğim ölçüsü bu modüllerdedir |
+      | CBS | var | açıklama ölçüleri proje dosyasındadır, aynı komutla patlar |
+      | MCP, yapay zekâ ajanı | var | araç katalogdan gelir; uyarı aynıdır |
+      | Python | var | `entities.explode(…)`; ortak durumlar SDK'dan da koşar |
+      | eklenti | var | aynı komut. Kanal Z hesaplamaz |
 
 ## Doğrulama
 

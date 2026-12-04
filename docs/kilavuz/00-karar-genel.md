@@ -75,7 +75,10 @@
   kurulan eğri her noktadan Z'sinde geçer, uç teğetinde Z uç kirişinin eğimiyle kalkar; eğrinin üstüne eklenen
   geçiş noktası eğrinin Z'sini alır, dışına eklenen Z'sizdir ve komut sorar (`mixedDimensions`); denetim
   noktalarından kurma, Düğüm ekle ve Çoklu çizgiye çevir Z'leri taşır (GM-27b'nin üçüncü kısmının dördüncü dilimi,
-  4 Aralık 2026; ADR 9407 karar 25).
+  4 Aralık 2026; ADR 9407 karar 25). Patlat ölçünün parçalarını noktalarının paylaştığı Z'ye koyar (iki nokta bir
+  Z'de ya da kot işaretinin Z'si); paylaşılan Z yoksa Z'ler ölçünün değerleridir, parçalar Z'siz yazılır ve
+  `elevation_lost` söylenir. Bloğun Z'li ölçüsü yerleştirmeyle yükselir, artık kayıp sayılmaz (GM-27b'nin son
+  maddesi, 4 Aralık 2026; ADR 9407 karar 26).
   - Boyut nesnenindir: XY ya da XYZ. XYZ nesnenin her köşesinin gerçek bir Z'si vardır.
   - Karışım sessiz olmaz: çalışma kotu verilir ya da `mixed_dimensions` ile reddedilir. Eski verinin eksik Z'si
     “eksik kot” denetimiyle bulunur, Kot ver'in “yol boyunca doldur” biçimiyle onarılır.

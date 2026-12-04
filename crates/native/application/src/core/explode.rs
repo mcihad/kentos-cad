@@ -1,12 +1,14 @@
-//! `cad.entities.explode` v1 (docs/adr/0302; AutoCAD's EXPLODE, Patlat): objects named by their persistent ids
-//! broken one level, as one undo step “Patlat”. The pieces are the shared core's (`ops::explode::explode_entity`, a
-//! block's `Blocks::explode`), written through `cad.entities.edit`'s `explode` operation ([`crate::edit`]); the
-//! Patlat tool, the headless server, Python and MCP run it. The shared cases are
-//! `fixtures/commands/v1/cad.entities.explode.json`.
+//! `cad.entities.explode` v1 (docs/adr/0302, Patlat): objects named by their persistent ids broken one level, as one
+//! undo step “Patlat”. The pieces are the shared core's (`ops::explode::explode_entity`, a block's `Blocks::explode`),
+//! written through `cad.entities.edit`'s `explode` operation ([`crate::edit`]); the Patlat tool, the headless server,
+//! Python and MCP run it. The shared cases are `fixtures/commands/v1/cad.entities.explode.json` and its `.curves`
+//! and `.z` files.
 //!
 //! An item of an associative array (docs/adr/0300) brings its whole array: every item's insert is exploded and the
-//! array is removed in the same step, so its objects are independent (AutoCAD explodes an associative array as one
-//! object). A dimension without its own text writes its value as the project shows it (`Format::dimension`).
+//! array is removed in the same step, so its objects are independent. A dimension without its own text writes its
+//! value as the project shows it (`Format::dimension`). Its pieces lie in the plane its points share; when they share
+//! none, its Zs are its values, not a plane: its pieces are in plan and Patlat says so (`elevation_lost`,
+//! docs/adr/9407 decision 26).
 
 use std::collections::HashSet;
 
@@ -21,7 +23,7 @@ use kentos_geometry_core::block::Blocks;
 use kentos_geometry_core::entity::{Entity as CoreEntity, dimension_geom};
 use kentos_geometry_core::geom::dimension::layout_dimension;
 use kentos_geometry_core::ops::curve_cuts::Cut;
-use kentos_geometry_core::ops::explode::{Density, explode_with};
+use kentos_geometry_core::ops::explode::{Density, dimension_plane, explode_with};
 use kentos_geometry_core::store::Store;
 use kentos_project::format::Format;
 
@@ -200,6 +202,7 @@ fn check(doc: &Document, store: Option<&Store>, input: &EntitiesExplode) -> Resu
     let mut openings_made_plain = 0;
     let mut arcs_as_nurbs = 0;
     let mut arcs_sampled = 0;
+    let mut dimensions_in_plan = 0;
     for (at, slot, e, uid) in open {
         if let Entity::Insert(i) = e
             && crate::blocks::contains_space_separator(doc, i.block)
@@ -256,6 +259,8 @@ fn check(doc: &Document, store: Option<&Store>, input: &EntitiesExplode) -> Resu
             continue;
         }
         let insert = matches!(e, Entity::Insert(_));
+        // A dimension with Zs its points do not share: its pieces are drawn in plan (docs/adr/9407 decision 26).
+        let mut in_plan = false;
         let cut = match (e, blocks) {
             (Entity::Insert(_), Some(blocks)) => {
                 let (cut, n, sampled) = blocks.explode_counted(&core_entity(e));
@@ -265,7 +270,12 @@ fn check(doc: &Document, store: Option<&Store>, input: &EntitiesExplode) -> Resu
                 }
                 cut
             }
-            _ => explode_with(&shape(e), &value_text(e, &f), font, density),
+            _ => {
+                let s = shape(e);
+                in_plan =
+                    matches!(e, Entity::Dimension(_)) && s.has_z() && dimension_plane(&s).is_none();
+                explode_with(&s, &value_text(e, &f), font, density)
+            }
         };
         match cut {
             Cut::Error(message) => {
@@ -273,6 +283,7 @@ fn check(doc: &Document, store: Option<&Store>, input: &EntitiesExplode) -> Resu
                 not.get_or_insert((at, message));
             }
             Cut::Pieces(pieces) => {
+                dimensions_in_plan += usize::from(in_plan);
                 changes.push(EntityEdit::Remove { uid: uid.clone() });
                 for piece in pieces {
                     let Some(geometry) = edit_geometry(piece.shape.clone()) else {
@@ -333,6 +344,17 @@ fn check(doc: &Document, store: Option<&Store>, input: &EntitiesExplode) -> Resu
             code: codes::CURVES_APPROXIMATED.into(),
             message: format!(
                 "{arcs_sampled} kapalı, genişlikli ya da kotlu yaylı yol eşit olmayan ölçek altında eliptik yaylarına 0,1 mm içinde köşelerle yazıldı; yayları kesin değil."
+            ),
+            path: Some("uids".into()),
+        });
+    }
+    if dimensions_in_plan > 0 {
+        // Its Zs are its values, a slope's two elevations, not a plane (docs/adr/9407 decision 26): its value stays in
+        // its text, its Zs go.
+        warnings.push(CommandWarning {
+            code: codes::ELEVATION_LOST.into(),
+            message: format!(
+                "{dimensions_in_plan} ölçünün iki noktası aynı kotta değil: parçaları kotsuz yazıldı, ölçünün kotları korunmadı. Kotlar gerekiyorsa ölçüyü patlatmayın."
             ),
             path: Some("uids".into()),
         });
