@@ -41,20 +41,36 @@ pub fn why(u: Unreached) -> &'static str {
     }
 }
 
-/// Every vertex of an object, mutably, in a fixed order; false for a kind
-/// that is not points and straight paths.
-fn vertices(e: &mut Entity, f: &mut dyn FnMut(&mut Vec2)) -> bool {
+/// A position and its Z's slot: the slot when its list has Zs (a point's, a line end's, a path's column), none when
+/// it has none.
+type Positions<'a> = dyn FnMut(&mut Vec2, Option<&mut Option<f64>>) + 'a;
+
+/// A path's positions with its column's slots: none for a path without Zs.
+fn path_positions(pts: &mut [Vec2], zs: &mut Option<Vec<Option<f64>>>, f: &mut Positions<'_>) {
+    match zs {
+        Some(zs) if zs.len() == pts.len() => {
+            for (p, z) in pts.iter_mut().zip(zs.iter_mut()) {
+                f(p, Some(z));
+            }
+        }
+        _ => pts.iter_mut().for_each(|p| f(p, None)),
+    }
+}
+
+/// Every position of an object with its Z's slot, mutably, in a fixed order; false for a kind that is not points and
+/// straight paths.
+fn positions(e: &mut Entity, f: &mut Positions<'_>) -> bool {
     match e {
         Entity::Point(p) => {
-            f(&mut p.p);
+            f(&mut p.p, Some(&mut p.z));
             for q in p.parts.iter_mut().flatten() {
-                f(&mut q.p);
+                f(&mut q.p, Some(&mut q.z));
             }
             true
         }
         Entity::Line(l) => {
-            f(&mut l.a);
-            f(&mut l.b);
+            f(&mut l.a, Some(&mut l.za));
+            f(&mut l.b, Some(&mut l.zb));
             true
         }
         Entity::Polyline(p) | Entity::Polygon(p) => {
@@ -68,20 +84,106 @@ fn vertices(e: &mut Entity, f: &mut dyn FnMut(&mut Vec2)) -> bool {
             if arcs {
                 return false;
             }
-            p.pts.iter_mut().for_each(&mut *f);
+            path_positions(&mut p.pts, &mut p.zs, f);
             for h in p.holes.iter_mut().flatten() {
-                h.pts.iter_mut().for_each(&mut *f);
+                path_positions(&mut h.pts, &mut h.zs, f);
             }
             for q in p.parts.iter_mut().flatten() {
-                q.pts.iter_mut().for_each(&mut *f);
+                path_positions(&mut q.pts, &mut q.zs, f);
                 for h in q.holes.iter_mut().flatten() {
-                    h.pts.iter_mut().for_each(&mut *f);
+                    path_positions(&mut h.pts, &mut h.zs, f);
                 }
             }
             true
         }
         _ => false,
     }
+}
+
+/// Every vertex of an object, mutably, in [`positions`]' order; false for a kind that is not points and straight
+/// paths.
+fn vertices(e: &mut Entity, f: &mut dyn FnMut(&mut Vec2)) -> bool {
+    positions(e, &mut |p, _| f(p))
+}
+
+/// Whether one of the object's positions has a Z (docs/adr/9407 decision 32: what a move asks about); false for a
+/// kind it does not move.
+pub fn has_z(e: &Entity) -> bool {
+    let mut copy = e.clone();
+    let mut any = false;
+    positions(&mut copy, &mut |_, z| any |= z.is_some_and(|z| z.is_some()));
+    any
+}
+
+/// The object without its Zs (docs/adr/9407 decision 32, `z: drop`): its points', its line's ends' and its paths'
+/// columns gone.
+pub fn drop_zs(e: &mut Entity) {
+    match e {
+        Entity::Point(p) => {
+            p.z = None;
+            for q in p.parts.iter_mut().flatten() {
+                q.z = None;
+            }
+        }
+        Entity::Line(l) => {
+            l.za = None;
+            l.zb = None;
+        }
+        Entity::Polyline(p) | Entity::Polygon(p) => {
+            p.zs = None;
+            for h in p.holes.iter_mut().flatten() {
+                h.zs = None;
+            }
+            for q in p.parts.iter_mut().flatten() {
+                q.zs = None;
+                for h in q.holes.iter_mut().flatten() {
+                    h.zs = None;
+                }
+            }
+        }
+        _ => {}
+    }
+}
+
+/// How a move takes a position and its Z (none when its list has no Zs) to the target, or why it does not.
+pub type MoveOne<'a> = dyn FnMut(
+        kentos_geometry_core::Vec2,
+        Option<f64>,
+    ) -> Result<(kentos_geometry_core::Vec2, Option<f64>), Unreached>
+    + 'a;
+
+/// One object moved in place by `move_one`, each position with its Z (docs/adr/9407 decision 32: a Z the vertical
+/// datum turns is turned with its position). `Err(None)`: a kind that is not points and straight paths; `Err(Some(why))`:
+/// a position the target does not reach. The object is unchanged when it is refused.
+pub fn move_entity_with(
+    e: &mut Entity,
+    move_one: &mut MoveOne<'_>,
+) -> Result<(), Option<Unreached>> {
+    let mut moved = e.clone();
+    let mut miss: Option<Unreached> = None;
+    let taken = positions(&mut moved, &mut |p, slot| {
+        if miss.is_some() {
+            return;
+        }
+        let z = slot.as_deref().copied().flatten();
+        match move_one(kentos_geometry_core::Vec2::new(p.x, p.y), z) {
+            Ok((q, h)) => {
+                *p = Vec2 { x: q.x, y: q.y };
+                if let Some(slot) = slot {
+                    *slot = h;
+                }
+            }
+            Err(u) => miss = Some(u),
+        }
+    });
+    if !taken {
+        return Err(None);
+    }
+    if let Some(u) = miss {
+        return Err(Some(u));
+    }
+    *e = moved;
+    Ok(())
 }
 
 /// An object's vertices in the order [`move_entity`] moves them (docs/adr/2500 §1: a preview's shifts pair them);
@@ -101,30 +203,9 @@ pub fn move_entity(
     to: &System,
     choices: &[Choice],
 ) -> Result<(), Option<Unreached>> {
-    let mut moved = e.clone();
-    let mut miss: Option<Unreached> = None;
-    let taken = vertices(&mut moved, &mut |p: &mut Vec2| {
-        if miss.is_some() {
-            return;
-        }
-        match transform_in(from, to, kentos_geometry_core::Vec2::new(p.x, p.y), choices) {
-            Ok(t) => {
-                *p = Vec2 {
-                    x: t.point.x,
-                    y: t.point.y,
-                }
-            }
-            Err(u) => miss = Some(u),
-        }
-    });
-    if !taken {
-        return Err(None);
-    }
-    if let Some(u) = miss {
-        return Err(Some(u));
-    }
-    *e = moved;
-    Ok(())
+    move_entity_with(e, &mut |p, z| {
+        transform_in(from, to, p, choices).map(|t| (t.point, z))
+    })
 }
 
 /// The import's objects moved from `from` into `to`, the project's datum

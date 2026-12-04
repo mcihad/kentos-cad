@@ -205,3 +205,42 @@ impl HeightReference {
         }
     }
 }
+
+/// The answer a move of objects between coordinate systems takes when their Zs would change vertical datum, or their
+/// vertical datum is not known and the datum shifts (docs/adr/9407 decision 32): the command asks (`vertical_datum`)
+/// and never moves Zs by an assumption.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "camelCase")]
+pub enum ZMove {
+    /// Turned by the heights' way (docs/adr/0631 §1): an orthometric side through its geoid model, an ellipsoidal
+    /// height through the datum shift. Both sides' heights are said.
+    Geoid,
+    /// Dropped: the objects are written without their Zs, and counted.
+    Drop,
+}
+
+/// What a move did to the objects' Zs.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "camelCase")]
+pub enum ZWay {
+    /// As they were: the vertical datum stays (one vertical system, or the datum does not shift).
+    Kept,
+    /// Into the project's unit: one vertical datum in two units.
+    Unit,
+    /// Turned (`geoid`).
+    Geoid,
+    /// Dropped (`drop`).
+    Dropped,
+}
+
+/// The objects' Zs after a move: how, and how many of the objects moved had them.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "camelCase")]
+pub struct ZsMoved {
+    pub how: ZWay,
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
+    pub objects: u32,
+}

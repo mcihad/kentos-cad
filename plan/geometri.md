@@ -1403,10 +1403,18 @@ Aşama A'nın GM-01 ve GM-02'sinden sonra başlar (`Vec3`, `hypot3`).
     3.6'da boyutu, Z aralığını, yayın iç noktasının Z'sini, gidiş-dönüşü ve yeniden kurmayı sınar.
   - Yapılan: izdüşüm `cad/projection.rs`'tedir (sürüm 2). Konumlarından biri Z'siz kalacak nesne düzlemde yazılır.
     Var olan izdüşümleri `kentosd migrate` kurar (`projections::rebuild`, migration 0055).
-- [ ] **GM-32 — Koordinat dönüşümünde Z.**
+- [~] **GM-32 — Koordinat dönüşümünde Z.**
   - Düşey datum aynıysa Z olduğu gibi geçer. Değişiyorsa komut açıkça sorar: geoit modeliyle (ADR 0631) ya da Z'yi
     bırakarak, raporla.
   - Kabul: `+v_3=0` yolu Z'li nesneye sessizce uygulanmaz; ortak durumlar bağımsız başvuruyla.
+  - [x] **Katmanın koordinatlarını dönüştür** (4 Aralık 2026; ADR 9407 karar 32, düzeltme). Kural tektir
+    (`crs_heights::object_zs`): aynı düşey sistemde ya da datum kaymıyorsa Z geçer, aynı datum iki birimdeyse birimle
+    çevrilir, öbür durumda komut sorar (`vertical_datum`): `z: geoid` kotların yoluyla (geoit, datum kayması, konum 3B
+    yoldan), `z: drop` Z'siz ve söylenerek. Nesnelerin kotları `fromHeights`'tir. Önce Z her durumda olduğu gibi
+    kalıyordu. Ortak durumlar 24'ten 29'a ve yeni dosya 22 durum (PROJ'un ızgaralı boru hattı ve ikinci yol);
+    pencerede Nesnelerin kotları ve Z'ler seçimi.
+  - [ ] **İşlem araçlarının Koordinat sistemine dönüştür'ü** aynı kuralla.
+  - [ ] **Alımın açık dönüşümü** aynı kuralla. WGS 84'e dışa aktarımın Z'si değerlendirilir.
 - [ ] **GM-33 — 3B uzunluk ve dönüşümler.**
   - `length_3d` köşe köşe `hypot3` ile hesaplanır; yayda düzlem yay uzunluğu ve yükselişle.
   - Taşı'ya isteğe bağlı `dz` eklenir. Ölçekle Z'yi ölçeklemez.

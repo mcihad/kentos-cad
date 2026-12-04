@@ -549,6 +549,11 @@ codes! {
     VELOCITY_MISSING = "velocity_missing", Failed, false, "Adı geçen hız ızgarası bu cihazda yok; ızgarayı Proje ayarları › Izgaralar'a ekleyin.";
     /// Heights given, neither side says what they are.
     HEIGHTS_UNCHANGED = "heights_unchanged", Warning, false, "Kotların ne olduğu iki yanda da bilinmiyor; kotlar değişmeden kaldı.";
+    /// Objects with Zs moved between coordinate systems whose vertical datum changes, or is not known while the datum
+    /// shifts (docs/adr/9407 decision 32): asked, nothing written. `z` says which.
+    VERTICAL_DATUM = "vertical_datum", NeedsInput, false, "Z'li nesneler başka bir düşey datuma taşınıyor ya da Z'lerin ne olduğu bilinmiyor ve datum değişiyor; Z'ler sessizce taşınmaz. Z'lerin ne olduğunu söyleyin ya da seçin (z): çevrilsin (geoid) ya da bırakılsın (drop).";
+    /// The objects' Zs dropped by the answer `drop` (docs/adr/9407 decision 32), counted.
+    Z_DROPPED = "z_dropped", Warning, false, "Nesnelerin Z'leri bırakılır (z: drop); nesneler Z'siz yazılır.";
     /// An epoch given, the operation not time-dependent.
     EPOCH_NOT_APPLIED = "epoch_not_applied", Warning, false, "Epok verildi ama seçilen işlem zamana bağlı değil; epok kayıtta, koordinatlara uygulanmadı.";
     /// An EPSG operation of ED50.

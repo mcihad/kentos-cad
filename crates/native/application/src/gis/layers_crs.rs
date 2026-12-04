@@ -1,6 +1,8 @@
 //! `cad.layers.crs` and `cad.layers.reproject` v1 (docs/adr/0583 §2): a layer's source system recorded, nothing moved
 //! (Koordinat sistemi ▸ Tanımla), and a layer's objects moved from a system into the project's, the record that
-//! system (Koordinat sistemi ▸ Dönüştür), each as one undo step. The move's answer is also its preview (docs/adr/2500):
+//! system (Koordinat sistemi ▸ Dönüştür), each as one undo step. Objects with Zs move with them as the heights' rule
+//! says (docs/adr/9407 decision 32): kept where the vertical datum stays, else asked (`vertical_datum`) and turned
+//! (`geoid`) or dropped (`drop`). The move's answer is also its preview (docs/adr/2500):
 //! each object's shift,
 //! what its points fall outside of (EPSG's areas of use) and the chain's verdict for the way. The shared cases are
 //! `fixtures/commands/v1/cad.layers.crs.json` and `cad.layers.reproject.json` (scripts/fixtures/layer_crs_cases.py,
@@ -8,13 +10,14 @@
 
 use kentos_commands::{
     CommandResult, LayerNode, LayerNodeType, LayersCrs, LayersCrsSet, LayersReproject,
-    LayersReprojected,
+    LayersReprojected, ZsMoved,
 };
 use kentos_domain::{Document, Slot};
 
 use crate::ExecutionContext;
 use crate::checks::{self, Stop, fail};
 use crate::codes;
+use crate::crs_heights::{self, Asking, ObjectZs};
 use crate::layers_reproject::Preview;
 use crate::sources::mover_in;
 
@@ -133,7 +136,14 @@ struct Moved {
     via: String,
     record: kentos_commands::LayerSourceCrs,
     preview: Preview,
+    z: Option<ZsMoved>,
 }
+
+/// What the rule of the Zs calls this command's inputs.
+const ASKING: Asking<'static> = Asking {
+    heights: "fromHeights",
+    answer: "z",
+};
 
 fn reproject_check(doc: &Document, input: &LayersReproject) -> Result<Moved, Stop> {
     checks::revision(doc, input.expected_revision.as_deref())?;
@@ -183,8 +193,30 @@ fn reproject_check(doc: &Document, input: &LayersReproject) -> Result<Moved, Sto
             ));
         }
     };
-    let (changes, via, preview) =
-        crate::layers_reproject::preview(doc, &node.id, &name, from, &mover)?;
+    // The objects with Zs and what becomes of them (docs/adr/9407 decision 32). A layer some of whose objects do not
+    // move is refused for them first: the question of the Zs waits for a layer that moves.
+    let with = doc
+        .by_layer_with_uids(&node.id)
+        .filter(|(_, e)| kentos_formats::reproject::has_z(e))
+        .count() as u32;
+    let zs = match crs_heights::object_zs(
+        &mover.source,
+        &mover.project,
+        settings,
+        input.from_heights.as_ref(),
+        with,
+        input.z,
+        &ASKING,
+    ) {
+        Ok(zs) => zs,
+        Err(asked) => {
+            crate::layers_reproject::preview(doc, &node.id, &name, from, &mover, &ObjectZs::None)?;
+            return Err(Stop::failed(*asked));
+        }
+    };
+    let (changes, via, mut preview) =
+        crate::layers_reproject::preview(doc, &node.id, &name, from, &mover, &zs)?;
+    preview.warnings.extend(zs.warning(with, "z"));
     Ok(Moved {
         layer: node.id.clone(),
         from,
@@ -193,6 +225,7 @@ fn reproject_check(doc: &Document, input: &LayersReproject) -> Result<Moved, Sto
         via,
         record,
         preview,
+        z: zs.said(with),
     })
 }
 
@@ -215,6 +248,7 @@ fn reprojected(m: &Moved, revision: String) -> LayersReprojected {
         status: p.status,
         reasons: p.reasons.clone(),
         shifts: p.shifts.clone(),
+        z: m.z,
     }
 }
 

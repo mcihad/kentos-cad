@@ -8,6 +8,7 @@ use crate::cad::REVISION_TEXT;
 use crate::cad_crs::ChainStatus;
 use crate::entity::Vec2;
 use crate::layer_crs::LayerSourceCrs;
+use crate::{HeightReference, ZMove, ZsMoved};
 
 pub const CAD_LAYERS_CRS: &str = "cad.layers.crs";
 pub const CAD_LAYERS_CRS_VERSION: u32 = 1;
@@ -57,6 +58,14 @@ pub struct LayersReproject {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "epsg")))]
     pub from: Option<u32>,
+    /// What the objects' Zs are now (docs/adr/9407 decision 32), as a project's heights are said: their kind, vertical
+    /// system and geoid model; absent or `unknown`: not known. The project's are its settings'.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub from_heights: Option<HeightReference>,
+    /// The answer when the Zs would change vertical datum, or their datum is not known and the datum shifts
+    /// (`vertical_datum`): turned (`geoid`) or dropped (`drop`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub z: Option<ZMove>,
     /// The document revision the input was prepared against, as decimal text.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(regex(pattern = REVISION_TEXT)))]
@@ -153,4 +162,7 @@ pub struct LayersReprojected {
     pub reasons: Vec<String>,
     /// At most [`REPROJECT_LISTED`] objects' shifts.
     pub shifts: Vec<ReprojectShift>,
+    /// What became of the Zs (docs/adr/9407 decision 32); absent when no object moved has one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub z: Option<ZsMoved>,
 }

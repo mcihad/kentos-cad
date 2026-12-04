@@ -5,7 +5,8 @@
 //! of use of the source system, of the datum transformation, of the project's system; IOGP GN7-1 §6.5 asks whether
 //! a transformation's area is consistent with the data's), the shifts summed up and the chain's verdict for the way
 //! as `cad.crs.transform` gives it (docs/adr/1230 §3). A layer some of whose objects do not move is refused with each
-//! reason counted (a place the system does not reach, a grid, a kind that is not points and straight paths).
+//! reason counted (a place the system does not reach, a grid, a kind that is not points and straight paths). Each
+//! position moves with its Z the way the heights' rule says (docs/adr/9407 decision 32, `crs_heights::object_zs`).
 
 use kentos_commands::{
     ChainStatus, CommandResult, CommandWarning, CrsPoint, CrsSide, CrsTransform, Entity,
@@ -16,6 +17,7 @@ use kentos_geometry_core::crs as core;
 
 use crate::checks::{Stop, error};
 use crate::codes;
+use crate::crs_heights::{self, Grids, Heights, ObjectZs};
 use crate::sources::Mover;
 
 /// The move's preview: every point's shift summed up, the objects with a note, the chain's verdict for the way, the
@@ -214,8 +216,8 @@ fn verdict(
     }
 }
 
-/// The layer's objects moved from `from` into the project's system, the way they go and the move's preview; the
-/// refusal when one of them does not move.
+/// The layer's objects moved from `from` into the project's system, their Zs as `zs` says (docs/adr/9407 decision
+/// 32), the way they go and the move's preview; the refusal when one of them does not move.
 #[allow(clippy::type_complexity)]
 pub(crate) fn preview(
     doc: &Document,
@@ -223,7 +225,24 @@ pub(crate) fn preview(
     name: &str,
     from: u32,
     mover: &Mover,
+    zs: &ObjectZs,
 ) -> Result<(Vec<(Slot, Entity)>, String, Preview), Stop> {
+    let heights = match zs {
+        ObjectZs::Moved(h, _) => h,
+        ObjectZs::None | ObjectZs::Dropped => &Heights::Unchanged,
+    };
+    let grids = Grids::of(heights, None);
+    let mut move_one = |p: kentos_geometry_core::Vec2, z: Option<f64>| {
+        crs_heights::move_point(
+            &mover.source,
+            &mover.project,
+            p,
+            z,
+            heights,
+            &grids,
+            &mover.choices,
+        )
+    };
     let settings = doc.settings();
     let areas = Areas {
         source: kentos_project::crs::area(from).map(Region::Area),
@@ -252,13 +271,11 @@ pub(crate) fn preview(
             );
             first = (c.x.is_finite() && c.y.is_finite()).then_some(c);
         }
-        match kentos_formats::reproject::move_entity(
-            &mut moved,
-            &mover.source,
-            &mover.project,
-            &mover.choices,
-        ) {
+        match kentos_formats::reproject::move_entity_with(&mut moved, &mut move_one) {
             Ok(()) => {
+                if matches!(zs, ObjectZs::Dropped) {
+                    kentos_formats::reproject::drop_zs(&mut moved);
+                }
                 let before = kentos_formats::reproject::points_of(e).unwrap_or_default();
                 let after = kentos_formats::reproject::points_of(&moved).unwrap_or_default();
                 if !before.is_empty() && before.len() == after.len() {

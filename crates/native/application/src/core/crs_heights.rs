@@ -7,7 +7,9 @@
 
 use std::sync::Arc;
 
-use kentos_commands::{HeightKind, HeightReference};
+use kentos_commands::{
+    CommandError, HeightKind, HeightReference, ProjectSettings, ZMove, ZWay, ZsMoved,
+};
 use kentos_geometry_core::crs::geoid::{self, NodeGrid, Ride, Vertical};
 use kentos_geometry_core::crs::operation as op;
 use kentos_geometry_core::crs::{self as core, Choice, System, Unreached};
@@ -18,7 +20,7 @@ use crate::codes;
 use crate::crs_models::{self, Missing, ModelKind};
 
 /// How heights go between two sides.
-pub(crate) enum Heights {
+pub enum Heights {
     None,
     Unchanged,
     Same,
@@ -115,7 +117,7 @@ pub(crate) fn grid_at_hand(id: &str, name: &str, kind: ModelKind, path: &str) ->
 
 /// The grids a way reads, as the core holds them: each orthometric side's geoid, and the velocity grid with the
 /// years it carries a point.
-pub(crate) struct Grids {
+pub struct Grids {
     from: Option<Arc<NodeGrid>>,
     to: Option<Arc<NodeGrid>>,
     velocity: Option<(Arc<NodeGrid>, f64)>,
@@ -123,7 +125,7 @@ pub(crate) struct Grids {
 
 impl Grids {
     /// The grids of `heights`, and of the velocity grid `velocity` (its SHA-256 and years).
-    pub(crate) fn of(heights: &Heights, velocity: Option<(&str, f64)>) -> Grids {
+    pub fn of(heights: &Heights, velocity: Option<(&str, f64)>) -> Grids {
         let side = |g: &Option<(String, String)>| g.as_ref().and_then(|(_, id)| geoid::get(id));
         let (from, to) = match heights {
             Heights::Geoid { from, to, .. } => (side(from), side(to)),
@@ -138,7 +140,7 @@ impl Grids {
 }
 
 /// `at` of `from` (its height `z`, when it has one) in `to`, the height the way `heights` says.
-pub(crate) fn move_point(
+pub fn move_point(
     from: &System,
     to: &System,
     at: Vec2,
@@ -194,4 +196,211 @@ pub(crate) fn move_point(
             (t.point, z)
         }),
     }
+}
+
+/// What a move of objects into the project's system does to their Zs (docs/adr/9407 decision 32).
+pub enum ObjectZs {
+    /// No object moved has a Z.
+    None,
+    /// Each Z the way of `heights`, which `ZWay` names: the vertical datum stays (`Unchanged`, `Same`), one datum in
+    /// another unit (`Unit`), or turned by the answer `geoid` (`Ellipsoidal`, `Geoid`).
+    Moved(Heights, ZWay),
+    /// The answer `drop`: the objects are written without their Zs.
+    Dropped,
+}
+
+impl ObjectZs {
+    /// What the answer says: how many objects with Zs (`with`) went which way; none when none had one.
+    pub fn said(&self, with: u32) -> Option<ZsMoved> {
+        let how = match self {
+            ObjectZs::None => return None,
+            ObjectZs::Moved(_, how) => *how,
+            ObjectZs::Dropped => ZWay::Dropped,
+        };
+        Some(ZsMoved { how, objects: with })
+    }
+
+    /// The warning of Zs dropped, as a command says it.
+    pub fn warning(&self, with: u32, path: &str) -> Option<kentos_commands::CommandWarning> {
+        matches!(self, ObjectZs::Dropped).then(|| kentos_commands::CommandWarning {
+            code: codes::Z_DROPPED.into(),
+            message: format!("{with} nesnenin Z'leri bırakılır (z: drop); nesneler Z'siz yazılır."),
+            path: Some(path.to_owned()),
+        })
+    }
+}
+
+/// What a command calls the rule's inputs, for its words: the objects' heights (`fromHeights`) and the answer (`z`).
+pub struct Asking<'a> {
+    pub heights: &'a str,
+    pub answer: &'a str,
+}
+
+/// The rule of decision 32 for `with` objects with Zs moved from `from` into the project's `to`: the objects' heights
+/// `objects` (none or `unknown`: not known), the project's its settings'. A Z passes as it is when its vertical datum
+/// stays: one vertical system, one datum in another unit (turned exactly), or a datum that does not shift (only the
+/// projection changes; an ellipsoidal height keeps its ellipsoid). Otherwise the move asks (`vertical_datum`): turned
+/// by the heights' way (`geoid`, both sides' heights said, the geoid grids on this device) or dropped (`drop`).
+/// The refusal is a command's error: `vertical_datum` comes back as `needs_input`.
+pub fn object_zs(
+    from: &System,
+    to: &System,
+    settings: &ProjectSettings,
+    objects: Option<&HeightReference>,
+    with: u32,
+    answer: Option<ZMove>,
+    names: &Asking<'_>,
+) -> Result<ObjectZs, Box<CommandError>> {
+    rule(from, to, settings, objects, with, answer, names)
+        .map_err(|stop| Box::new(stop.into_error()))
+}
+
+fn rule(
+    from: &System,
+    to: &System,
+    settings: &ProjectSettings,
+    objects: Option<&HeightReference>,
+    with: u32,
+    answer: Option<ZMove>,
+    names: &Asking<'_>,
+) -> Result<ObjectZs, Stop> {
+    // An input that does not hold is refused whether or not an object has a Z.
+    if let Some((at, why)) = objects.and_then(|h| h.problem()) {
+        return Err(fail(
+            codes::INVALID_HEIGHTS,
+            format!("Nesnelerin kotları: {why}."),
+            &format!("{}.{at}", names.heights),
+        ));
+    }
+    if with == 0 {
+        return Ok(ObjectZs::None);
+    }
+    if answer == Some(ZMove::Drop) {
+        return Ok(ObjectZs::Dropped);
+    }
+    let said = |h: Option<&HeightReference>| h.filter(|h| h.kind != HeightKind::Unknown).cloned();
+    let (objects, project) = (said(objects), said(settings.heights.as_ref()));
+    let choices = kentos_project::systems::choices(settings);
+    // A way the core does not have refuses each object with its reason; the Zs are not asked about.
+    let Ok(shifts) = op::shifts_datum(from, to, &choices) else {
+        return Ok(ObjectZs::Moved(Heights::Unchanged, ZWay::Kept));
+    };
+    let (Some(a), Some(b)) = (&objects, &project) else {
+        if !shifts {
+            return Ok(ObjectZs::Moved(Heights::Unchanged, ZWay::Kept));
+        }
+        return Err(unknown(
+            with,
+            objects.as_ref(),
+            project.as_ref(),
+            answer,
+            names,
+        ));
+    };
+    let way = match known(a, b) {
+        Ok(Heights::Same) => return Ok(ObjectZs::Moved(Heights::Same, ZWay::Kept)),
+        Ok(unit @ Heights::Unit(..)) => return Ok(ObjectZs::Moved(unit, ZWay::Unit)),
+        Ok(Heights::Ellipsoidal) if !shifts => {
+            return Ok(ObjectZs::Moved(Heights::Unchanged, ZWay::Kept));
+        }
+        way => way,
+    };
+    let turn = format!("{} → {}", a.title(), b.title());
+    if answer != Some(ZMove::Geoid) {
+        return Err(fail(
+            codes::VERTICAL_DATUM,
+            format!(
+                "{with} nesnenin Z'si var ve Z'lerin düşey datumu değişiyor: {turn}. Z'ler sessizce taşınmaz: çevrilsin ({answer}: geoid; ortometrik kot geoit modeliyle, elipsoit yüksekliği datum kaymasıyla) ya da bırakılsın ({answer}: drop).",
+                answer = names.answer
+            ),
+            names.answer,
+        ));
+    }
+    let way = way.map_err(|why| match why {
+        NoWay::NoGeoid { from: true } => fail(
+            codes::GEOID_REQUIRED,
+            format!(
+                "Z'ler çevrilemiyor ({turn}): nesnelerin ortometrik kotlarının geoit modeli SHA-256'sıyla söylenmedi. Geoit ızgarasını Proje ayarları › Izgaralar'a ekleyip adını ve özetini verin ya da Z'leri bırakın ({}: drop).",
+                names.answer
+            ),
+            &format!("{}.geoid", names.heights),
+        ),
+        NoWay::NoGeoid { from: false } => fail(
+            codes::GEOID_REQUIRED,
+            format!(
+                "Z'ler çevrilemiyor ({turn}): projenin ortometrik kotlarının geoit modeli söylenmedi. Geoit modelini Proje ayarları › Kotlar ve epok'ta seçin ya da Z'leri bırakın ({}: drop).",
+                names.answer
+            ),
+            names.answer,
+        ),
+        NoWay::TwoDatums => fail(
+            codes::VERTICAL_UNSUPPORTED,
+            format!(
+                "Z'ler iki ayrı düşey datum arasında çevrilmeli ({turn}): bunun için iki yanın da geoit modeli SHA-256'sıyla gerekir. Kotlar yaklaşık bir yolla çevrilmez; geoit modellerini söyleyin ya da Z'leri bırakın ({}: drop).",
+                names.answer
+            ),
+            &format!("{}.geoid", names.heights),
+        ),
+    })?;
+    if let Heights::Geoid { from: f, to: t, .. } = &way {
+        if let Some((name, id)) = f {
+            grid_at_hand(
+                id,
+                name,
+                ModelKind::Geoid,
+                &format!("{}.geoid", names.heights),
+            )?;
+        }
+        if let Some((name, id)) = t {
+            grid_at_hand(id, name, ModelKind::Geoid, names.answer)?;
+        }
+    }
+    Ok(ObjectZs::Moved(way, ZWay::Geoid))
+}
+
+/// The question, or the refusal of `geoid`, when a side's heights are not known and the datum shifts.
+fn unknown(
+    with: u32,
+    objects: Option<&HeightReference>,
+    project: Option<&HeightReference>,
+    answer: Option<ZMove>,
+    names: &Asking<'_>,
+) -> Stop {
+    let what = match (objects, project) {
+        (None, Some(b)) => format!(
+            "nesnelerin Z'lerinin ne olduğu söylenmedi (projenin kotları: {}). Z'lerin ne olduğunu söyleyin ({}; projeninkiyle aynıysa olduğu gibi geçer, değilse çevrilir)",
+            b.title(),
+            names.heights
+        ),
+        (Some(_), None) => {
+            "projenin kotlarının ne olduğu söylenmedi. Projenin kotlarını Proje ayarları › Kotlar ve epok'ta söyleyin"
+                .to_owned()
+        }
+        _ => format!(
+            "ne nesnelerin Z'lerinin ne de projenin kotlarının ne olduğu söylenmedi. Projenin kotlarını Proje ayarları › Kotlar ve epok'ta, nesnelerinkini {} ile söyleyin",
+            names.heights
+        ),
+    };
+    if answer == Some(ZMove::Geoid) {
+        return fail(
+            codes::HEIGHTS_UNKNOWN,
+            format!(
+                "Z'ler çevrilemiyor: {what} ya da Z'leri bırakın ({}: drop).",
+                names.answer
+            ),
+            if objects.is_none() {
+                names.heights
+            } else {
+                names.answer
+            },
+        );
+    }
+    fail(
+        codes::VERTICAL_DATUM,
+        format!(
+            "{with} nesnenin Z'si var ve datum değişiyor; {what} ya da Z'leri bırakın ({}: drop). Z'ler bir varsayımla taşınmaz.",
+            names.answer
+        ),
+        names.answer,
+    )
 }

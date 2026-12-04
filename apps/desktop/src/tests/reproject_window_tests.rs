@@ -2,7 +2,9 @@
 //! `cad.layers.reproject`'s shared cases: a layer's Koordinat sistemi ▸ Dönüştür ▸ opens the window on the command's plan, which is the shared
 //! case's (each object's shift, the notes, the shifts summed up, the chain's verdict, the warnings) with nothing
 //! written; Uygula writes the case's move as one undo step, Vazgeç nothing; a layer whose text and circle do not move
-//! says each reason counted, as the case does, and Nesneleri seç selects the objects. And its pictures.
+//! says each reason counted, as the case does, and Nesneleri seç selects the objects. A layer with Zs whose datum
+//! shifts asks, as its case does (docs/adr/9407 decision 32): Z'ler › Bırakılsın or Nesnelerin kotları › Projeninkiyle
+//! aynı plans it again, each the case's plan. And its pictures.
 
 use crate::gis;
 use kentos_domain::Slot;
@@ -11,14 +13,24 @@ use serde_json::Value;
 use crate::app::{App, Dialog, Message};
 use crate::layer_crs::Event as L;
 use crate::reproject_window::Event as R;
+use crate::traces::Control;
 
 fn cases() -> Value {
     serde_json::from_str(include_str!("../../../../fixtures/commands/v1/cad.layers.reproject.json")).expect("cases")
 }
 
+/// The cases of objects with Zs, the project's heights said (docs/adr/9407 decision 32).
+fn z_cases() -> Value {
+    serde_json::from_str(include_str!("../../../../fixtures/commands/v1/cad.layers.reproject.z.json")).expect("cases")
+}
+
 /// A shared case by the start of its name.
 fn case(name: &str) -> Value {
-    cases()["cases"]
+    case_of(&cases(), name)
+}
+
+fn case_of(cases: &Value, name: &str) -> Value {
+    cases["cases"]
         .as_array()
         .expect("cases")
         .iter()
@@ -29,7 +41,11 @@ fn case(name: &str) -> Value {
 
 /// The cases' drawing (a version 1 document, given its objects' ids as any opened file is).
 fn opened() -> App {
-    let v1: kentos_commands::DocumentSnapshotV1 = serde_json::from_value(cases()["setup"].clone()).expect("reads");
+    opened_from(&cases())
+}
+
+fn opened_from(cases: &Value) -> App {
+    let v1: kentos_commands::DocumentSnapshotV1 = serde_json::from_value(cases["setup"].clone()).expect("reads");
     let snapshot = kentos_commands::migrate_v1(v1).expect("migrates");
     let (mut app, _) = App::boot(None);
     let doc = crate::document::Document::from_v2(snapshot, None).expect("opens");
@@ -132,6 +148,11 @@ fn the_preview_is_the_shared_case_s_plan_and_uygula_writes_it() {
     assert_eq!((point(&app, 15), point(&app, 16)), before);
 }
 
+/// The window's refusal: its code and words.
+fn refused(app: &App) -> crate::reproject_window::Refused {
+    app.gis.reproject.plan.clone().expect("a plan").expect_err("refused")
+}
+
 #[test]
 fn vazgec_writes_nothing_and_the_old_sheet_s_preview_is_the_case_s() {
     let mut app = opened();
@@ -140,6 +161,13 @@ fn vazgec_writes_nothing_and_the_old_sheet_s_preview_is_the_case_s() {
         "eski".into(),
         Some(2322),
     ))));
+    // The old sheet's point has a Z and ED50's datum shifts: the window asks as the command does, Uygula waits.
+    let asked = &case("ED50 / TM36'da sanılan eski pafta")["steps"][0]["result"]["error"];
+    let r = refused(&app);
+    assert_eq!((Value::from(r.code.clone()), Value::from(r.message.clone())), (asked["code"].clone(), asked["message"].clone()));
+    assert!(app.dialog_control(Control::Pick(crate::reproject_window::ZS, crate::reproject_window::DROP)).is_ok());
+    // Z'ler › Bırakılsın: the case's plan, the point without its Z.
+    let _ = app.update(Message::Gis(gis::Event::Reproject(R::Z(kentos_commands::ZMove::Drop))));
     let want = resolved(&app, &case("plan hiçbir şey yazmaz")["steps"][0]["result"]);
     let (out, warnings) = plan(&app);
     close(&out, &want["output"], "plan");
@@ -147,6 +175,36 @@ fn vazgec_writes_nothing_and_the_old_sheet_s_preview_is_the_case_s() {
     let _ = app.update(Message::Gis(gis::Event::Reproject(R::Close)));
     assert_eq!(app.dialog, None);
     assert_eq!(app.document.as_ref().map(|d| d.model.revision()), revision);
+}
+
+/// The project's heights said: Nesnelerin kotları › Projeninkiyle aynı, picked through the trace's control, plans the
+/// case's move (the Zs as they are) and Uygula writes its objects.
+#[test]
+fn the_objects_heights_as_the_project_s_keep_their_zs() {
+    let cases = z_cases();
+    let mut app = opened_from(&cases);
+    let _ = app.update(Message::Gis(gis::Event::LayerCrs(L::Reproject(
+        "eski".into(),
+        Some(2322),
+    ))));
+    let asked = &case_of(&cases, "ED50'den, nesnelerin kotları söylenmemiş")["steps"][0]["result"]["error"];
+    assert_eq!(Value::from(refused(&app).message), asked["message"]);
+    let pick = app
+        .dialog_control(Control::Pick(crate::reproject_window::HEIGHTS, "Projeninkiyle aynı"))
+        .expect("the choice")
+        .expect("a message");
+    let _ = app.update(pick);
+    let c = case_of(&cases, "nesnelerin kotları projeninkiyle aynı");
+    let want = resolved(&app, &c["steps"][0]["result"]);
+    let (out, warnings) = plan(&app);
+    close(&out, &want["output"], "plan");
+    close(&warnings, &want["warnings"], "warnings");
+    let _ = app.update(Message::Gis(gis::Event::Reproject(R::Apply)));
+    assert_eq!(app.dialog, None);
+    let moved = resolved(&app, &c["steps"][0]["expect"]["entities"]);
+    for slot in [2, 3] {
+        close(&serde_json::to_value(point(&app, slot)).expect("json"), &moved[slot.to_string()], &format!("object {slot}"));
+    }
 }
 
 #[test]
@@ -194,7 +252,12 @@ fn screens() {
     use kentos_ui::snapshot::Snapshot;
     let out = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../.run/gui-evidence/yeniden-izdusur-2500");
     std::fs::create_dir_all(&out).expect("a folder");
-    for (layer, from, stem) in [("uzak", 2322, "1-notlu"), ("eski", 2322, "2-eski-pafta"), ("yazilar", 4326, "3-ret")] {
+    for (layer, from, stem) in [
+        ("uzak", 2322, "1-notlu"),
+        ("eski", 2322, "2-eski-pafta"),
+        ("yazilar", 4326, "3-ret"),
+        ("eski", 2322, "4-z-birakilsin"),
+    ] {
         for (theme, size, name) in
             [("light", Size::new(1440.0, 900.0), "acik-genis"), ("dark", Size::new(1100.0, 760.0), "koyu-dar")]
         {
@@ -207,6 +270,10 @@ fn screens() {
                 layer.into(),
                 Some(from),
             ))));
+            // The old sheet's Zs asked about (2), and answered Bırakılsın (4).
+            if stem.starts_with('4') {
+                let _ = app.update(Message::Gis(gis::Event::Reproject(R::Z(kentos_commands::ZMove::Drop))));
+            }
             let mut snapshot = Snapshot::new(size).expect("a renderer");
             let mut update = |app: &mut App, m: Message| {
                 let _ = app.update(m);

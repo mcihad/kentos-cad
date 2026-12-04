@@ -531,13 +531,37 @@
  },
  "cases": [
   {
-   "name": "ED50 / TM36'da sanılan eski pafta projenin sistemine: noktalar EPSG yoluyla, kot kalır, kayıt ED50",
+   "name": "ED50 / TM36'da sanılan eski pafta: Z'li nokta var, datum değişiyor ve kotların ne olduğu iki yanda da söylenmemiş: komut sorar, hiçbir şey yazılmaz",
    "steps": [
     {
      "op": "execute",
      "input": {
       "layer": "eski",
       "from": 2322
+     },
+     "result": {
+      "status": "needs_input",
+      "error": {
+       "code": "vertical_datum",
+       "message": "1 nesnenin Z'si var ve datum değişiyor; ne nesnelerin Z'lerinin ne de projenin kotlarının ne olduğu söylenmedi. Projenin kotlarını Proje ayarları › Kotlar ve epok'ta, nesnelerinkini fromHeights ile söyleyin ya da Z'leri bırakın (z: drop). Z'ler bir varsayımla taşınmaz.",
+       "path": "z"
+      }
+     },
+     "expect": {
+      "revision": "same"
+     }
+    }
+   ]
+  },
+  {
+   "name": "eski pafta, Z'ler bırakılır (z: drop): noktalar EPSG yoluyla, nokta Z'siz, kayıt ED50",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "eski",
+      "from": 2322,
+      "z": "drop"
      },
      "result": {
       "status": "completed",
@@ -558,7 +582,7 @@
        "revision": "$current",
        "points": 4,
        "meanDx": -21.483711553926696,
-       "meanDy": -182.6978734121658,
+       "meanDy": -182.69787341193296,
        "least": 183.95657216166038,
        "most": 183.9569405315886,
        "flagged": 0,
@@ -603,13 +627,22 @@
          "least": 183.95657216166038,
          "most": 183.9569405315886
         }
-       ]
+       ],
+       "z": {
+        "how": "dropped",
+        "objects": 1
+       }
       },
       "warnings": [
        {
         "code": "chain_limited",
         "message": "Dönüşüm zinciri sınırlı, hassas dönüşüm sayılmaz: ED50'nin EPSG işlemi resmî dönüşüm değil.",
         "path": "from"
+       },
+       {
+        "code": "z_dropped",
+        "message": "1 nesnenin Z'leri bırakılır (z: drop); nesneler Z'siz yazılır.",
+        "path": "z"
        }
       ]
      },
@@ -625,8 +658,7 @@
         },
         "p": {
          "x": 512324.1944368656,
-         "y": 4419940.758225092,
-         "z": 875.25
+         "y": 4419940.758225092
         }
        },
        "3": {
@@ -641,7 +673,7 @@
          },
          {
           "x": 512378.51612555474,
-          "y": 4419967.302168781
+          "y": 4419967.302168782
          },
          {
           "x": 512358.5161544983,
@@ -656,13 +688,14 @@
    ]
   },
   {
-   "name": "geri alma eski koordinatları ve kaydın yokluğunu geri getirir",
+   "name": "geri alma eski koordinatları, Z'leri ve kaydın yokluğunu geri getirir",
    "steps": [
     {
      "op": "execute",
      "input": {
       "layer": "eski",
-      "from": 2322
+      "from": 2322,
+      "z": "drop"
      },
      "result": {
       "status": "completed",
@@ -683,7 +716,7 @@
        "revision": "$current",
        "points": 4,
        "meanDx": -21.483711553926696,
-       "meanDy": -182.6978734121658,
+       "meanDy": -182.69787341193296,
        "least": 183.95657216166038,
        "most": 183.9569405315886,
        "flagged": 0,
@@ -728,13 +761,22 @@
          "least": 183.95657216166038,
          "most": 183.9569405315886
         }
-       ]
+       ],
+       "z": {
+        "how": "dropped",
+        "objects": 1
+       }
       },
       "warnings": [
        {
         "code": "chain_limited",
         "message": "Dönüşüm zinciri sınırlı, hassas dönüşüm sayılmaz: ED50'nin EPSG işlemi resmî dönüşüm değil.",
         "path": "from"
+       },
+       {
+        "code": "z_dropped",
+        "message": "1 nesnenin Z'leri bırakılır (z: drop); nesneler Z'siz yazılır.",
+        "path": "z"
        }
       ]
      },
@@ -793,7 +835,8 @@
      "op": "plan",
      "input": {
       "layer": "eski",
-      "from": 2322
+      "from": 2322,
+      "z": "drop"
      },
      "result": {
       "status": "completed",
@@ -814,7 +857,7 @@
        "revision": "$current",
        "points": 4,
        "meanDx": -21.483711553926696,
-       "meanDy": -182.6978734121658,
+       "meanDy": -182.69787341193296,
        "least": 183.95657216166038,
        "most": 183.9569405315886,
        "flagged": 0,
@@ -859,13 +902,22 @@
          "least": 183.95657216166038,
          "most": 183.9569405315886
         }
-       ]
+       ],
+       "z": {
+        "how": "dropped",
+        "objects": 1
+       }
       },
       "warnings": [
        {
         "code": "chain_limited",
         "message": "Dönüşüm zinciri sınırlı, hassas dönüşüm sayılmaz: ED50'nin EPSG işlemi resmî dönüşüm değil.",
         "path": "from"
+       },
+       {
+        "code": "z_dropped",
+        "message": "1 nesnenin Z'leri bırakılır (z: drop); nesneler Z'siz yazılır.",
+        "path": "z"
        }
       ]
      },
@@ -873,6 +925,29 @@
       "revision": "same"
      },
      "within": 0.001
+    }
+   ]
+  },
+  {
+   "name": "plan da sorar: yanıtsız Z'li katman",
+   "steps": [
+    {
+     "op": "plan",
+     "input": {
+      "layer": "eski",
+      "from": 2322
+     },
+     "result": {
+      "status": "needs_input",
+      "error": {
+       "code": "vertical_datum",
+       "message": "1 nesnenin Z'si var ve datum değişiyor; ne nesnelerin Z'lerinin ne de projenin kotlarının ne olduğu söylenmedi. Projenin kotlarını Proje ayarları › Kotlar ve epok'ta, nesnelerinkini fromHeights ile söyleyin ya da Z'leri bırakın (z: drop). Z'ler bir varsayımla taşınmaz.",
+       "path": "z"
+      }
+     },
+     "expect": {
+      "revision": "same"
+     }
     }
    ]
   },
@@ -949,10 +1024,10 @@
           "y": 39.9334
          },
          "after": {
-          "x": 231553.42172736314,
+          "x": 231553.4217273632,
           "y": 4426858.9286117945
          },
-         "dx": 231520.56202736314,
+         "dx": 231520.5620273632,
          "dy": 4426818.995211794,
          "shift": 4432869.069463864,
          "least": 4432869.069463864,
@@ -970,10 +1045,10 @@
           "y": 39.937
          },
          "after": {
-          "x": 231935.1316159558,
+          "x": 231935.13161595573,
           "y": 4427245.816566187
          },
-         "dx": 231902.2676159558,
+         "dx": 231902.26761595573,
          "dy": 4427205.879566187,
          "shift": 4433275.37626424,
          "least": 4433275.37626424,
@@ -1008,7 +1083,7 @@
          "ad": "G1"
         },
         "p": {
-         "x": 231553.42172736314,
+         "x": 231553.4217273632,
          "y": 4426858.9286117945
         }
        },
@@ -1020,7 +1095,7 @@
          "ad": "G2"
         },
         "p": {
-         "x": 231935.1316159558,
+         "x": 231935.13161595573,
          "y": 4427245.816566187
         }
        }
@@ -1057,8 +1132,8 @@
        },
        "revision": "$current",
        "points": 1,
-       "meanDx": -256505.82426785893,
-       "meanDy": 6301.276714931242,
+       "meanDx": -256505.824267859,
+       "meanDy": 6301.2767149293795,
        "least": 256583.2106190346,
        "most": 256583.2106190346,
        "flagged": 1,
@@ -1076,11 +1151,11 @@
           "y": 4420000.0
          },
          "after": {
-          "x": 231494.17573214107,
-          "y": 4426301.276714931
+          "x": 231494.175732141,
+          "y": 4426301.276714929
          },
-         "dx": -256505.82426785893,
-         "dy": 6301.276714931242,
+         "dx": -256505.824267859,
+         "dy": 6301.2767149293795,
          "shift": 256583.2106190346,
          "least": 256583.2106190346,
          "most": 256583.2106190346,
@@ -1112,8 +1187,8 @@
         "layerId": "utm",
         "attrs": {},
         "p": {
-         "x": 231494.17573214107,
-         "y": 4426301.276714931
+         "x": 231494.175732141,
+         "y": 4426301.276714929
         }
        }
       }
@@ -1326,10 +1401,10 @@
        },
        "revision": "$current",
        "points": 1,
-       "meanDx": -3426410.686614217,
+       "meanDx": -3426410.6866142172,
        "meanDy": -429112.41022539884,
-       "least": 3453176.4585600835,
-       "most": 3453176.4585600835,
+       "least": 3453176.458560084,
+       "most": 3453176.458560084,
        "flagged": 1,
        "status": "limited",
        "reasons": [
@@ -1345,14 +1420,14 @@
           "y": 4855000.0
          },
          "after": {
-          "x": 231535.31338578305,
+          "x": 231535.313385783,
           "y": 4425887.589774601
          },
-         "dx": -3426410.686614217,
+         "dx": -3426410.6866142172,
          "dy": -429112.41022539884,
-         "shift": 3453176.4585600835,
-         "least": 3453176.4585600835,
-         "most": 3453176.4585600835,
+         "shift": 3453176.458560084,
+         "least": 3453176.458560084,
+         "most": 3453176.458560084,
          "notes": [
           "outside_project_area"
          ]
@@ -1381,7 +1456,7 @@
         "layerId": "merc",
         "attrs": {},
         "p": {
-         "x": 231535.31338578305,
+         "x": 231535.313385783,
          "y": 4425887.589774601
         }
        }
@@ -1511,8 +1586,8 @@
        "revision": "$current",
        "points": 8,
        "meanDx": -21.483388496628322,
-       "meanDy": -182.70287213567644,
-       "least": 183.96132385266404,
+       "meanDy": -182.70287213625852,
+       "least": 183.961323853521,
        "most": 183.96192612149957,
        "flagged": 0,
        "status": "limited",
@@ -1535,7 +1610,7 @@
          "dx": -21.48308151838137,
          "dy": -182.702700285241,
          "shift": 183.96140759149463,
-         "least": 183.96132385266404,
+         "least": 183.961323853521,
          "most": 183.96192612149957
         }
        ]
@@ -1564,12 +1639,12 @@
           "y": 4420817.297299715
          },
          {
-          "x": 512078.51641565433,
-          "y": 4420817.297443156
+          "x": 512078.5164156549,
+          "y": 4420817.297443155
          },
          {
           "x": 512078.5162722245,
-          "y": 4420917.296937926
+          "y": 4420917.296937925
          },
          {
           "x": 511978.516775026,
@@ -1581,7 +1656,7 @@
           "pts": [
            {
             "x": 512008.51672459923,
-            "y": 4420847.297191178
+            "y": 4420847.297191177
            },
            {
             "x": 512038.5165737541,
@@ -1592,8 +1667,8 @@
             "y": 4420877.297082641
            },
            {
-            "x": 512008.5166815655,
-            "y": 4420877.297039608
+            "x": 512008.5166815649,
+            "y": 4420877.297039607
            }
           ]
          }
@@ -1606,13 +1681,65 @@
    ]
   },
   {
-   "name": "kotlu çizgi: köşelerin kotları kalır",
+   "name": "kotlu çizgi: nesnelerin kotları söylense de projeninki söylenmemişken Z'ler çevrilemez (z: geoid)",
    "steps": [
     {
      "op": "execute",
      "input": {
       "layer": "kotlu",
-      "from": 2322
+      "from": 2322,
+      "fromHeights": {
+       "kind": "ellipsoidal"
+      },
+      "z": "geoid"
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "heights_unknown",
+       "message": "Z'ler çevrilemiyor: projenin kotlarının ne olduğu söylenmedi. Projenin kotlarını Proje ayarları › Kotlar ve epok'ta söyleyin ya da Z'leri bırakın (z: drop).",
+       "path": "z"
+      }
+     },
+     "expect": {
+      "revision": "same"
+     }
+    }
+   ]
+  },
+  {
+   "name": "kotlu çizgi: hiçbir yanın kotu söylenmemişken z: geoid nesnelerinkini ister",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "kotlu",
+      "from": 2322,
+      "z": "geoid"
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "heights_unknown",
+       "message": "Z'ler çevrilemiyor: ne nesnelerin Z'lerinin ne de projenin kotlarının ne olduğu söylenmedi. Projenin kotlarını Proje ayarları › Kotlar ve epok'ta, nesnelerinkini fromHeights ile söyleyin ya da Z'leri bırakın (z: drop).",
+       "path": "fromHeights"
+      }
+     },
+     "expect": {
+      "revision": "same"
+     }
+    }
+   ]
+  },
+  {
+   "name": "kotlu çizgi: Z'ler bırakılır, köşeler Z'siz",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "kotlu",
+      "from": 2322,
+      "z": "drop"
      },
      "result": {
       "status": "completed",
@@ -1633,9 +1760,9 @@
        "revision": "$current",
        "points": 2,
        "meanDx": -21.483718789822888,
-       "meanDy": -182.6978030637838,
+       "meanDy": -182.69780306331813,
        "least": 183.95657216166038,
-       "most": 183.95666444390787,
+       "most": 183.9566644429829,
        "flagged": 0,
        "status": "limited",
        "reasons": [
@@ -1658,15 +1785,24 @@
          "dy": -182.69777490850538,
          "shift": 183.95657216166038,
          "least": 183.95657216166038,
-         "most": 183.95666444390787
+         "most": 183.9566644429829
         }
-       ]
+       ],
+       "z": {
+        "how": "dropped",
+        "objects": 1
+       }
       },
       "warnings": [
        {
         "code": "chain_limited",
         "message": "Dönüşüm zinciri sınırlı, hassas dönüşüm sayılmaz: ED50'nin EPSG işlemi resmî dönüşüm değil.",
         "path": "from"
+       },
+       {
+        "code": "z_dropped",
+        "message": "1 nesnenin Z'leri bırakılır (z: drop); nesneler Z'siz yazılır.",
+        "path": "z"
        }
       ]
      },
@@ -1681,19 +1817,44 @@
         "pts": [
          {
           "x": 512324.1944368656,
-          "y": 4419940.758225092,
-          "z": 870.5
+          "y": 4419940.758225092
          },
          {
           "x": 512378.51612555474,
-          "y": 4419967.302168781,
-          "z": 871.25
+          "y": 4419967.302168782
          }
         ]
        }
       }
      },
      "within": 0.001
+    }
+   ]
+  },
+  {
+   "name": "ret: nesnelerin kotları kurala uymuyor (elipsoit yüksekliği düşey sistem anmaz), Z'siz katmanda da",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "parsel",
+      "from": 2322,
+      "fromHeights": {
+       "kind": "ellipsoidal",
+       "verticalSrid": 5775
+      }
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "invalid_heights",
+       "message": "Nesnelerin kotları: düşey sistem ve geoit modeli yalnız ortometrik yüksekliğin olur; elipsoit yüksekliğinin elipsoidi yatay sistemindir.",
+       "path": "fromHeights.kind"
+      }
+     },
+     "expect": {
+      "revision": "same"
+     }
     }
    ]
   },
@@ -1763,10 +1924,10 @@
        },
        "revision": "$current",
        "points": 2,
-       "meanDx": -21.842926690820605,
-       "meanDy": -183.7637379206717,
+       "meanDx": -21.842926690296736,
+       "meanDy": -183.76373792160302,
        "least": 183.95709105905524,
-       "most": 186.157910083625,
+       "most": 186.1579100853494,
        "flagged": 1,
        "status": "limited",
        "reasons": [
@@ -1782,14 +1943,14 @@
           "y": 4900000.0
          },
          "after": {
-          "x": 511977.7970866624,
-          "y": 4899815.170894808
+          "x": 511977.7970866634,
+          "y": 4899815.170894806
          },
-         "dx": -22.202913337619975,
-         "dy": -184.82910519186407,
-         "shift": 186.157910083625,
-         "least": 186.157910083625,
-         "most": 186.157910083625,
+         "dx": -22.202913336572237,
+         "dy": -184.82910519372672,
+         "shift": 186.1579100853494,
+         "least": 186.1579100853494,
+         "most": 186.1579100853494,
          "notes": [
           "outside_source_area",
           "outside_operation_area",
@@ -1858,10 +2019,10 @@
        },
        "revision": "$current",
        "points": 2,
-       "meanDx": -21.842926690820605,
-       "meanDy": -183.7637379206717,
+       "meanDx": -21.842926690296736,
+       "meanDy": -183.76373792160302,
        "least": 183.95709105905524,
-       "most": 186.157910083625,
+       "most": 186.1579100853494,
        "flagged": 1,
        "status": "limited",
        "reasons": [
@@ -1877,14 +2038,14 @@
           "y": 4900000.0
          },
          "after": {
-          "x": 511977.7970866624,
-          "y": 4899815.170894808
+          "x": 511977.7970866634,
+          "y": 4899815.170894806
          },
-         "dx": -22.202913337619975,
-         "dy": -184.82910519186407,
-         "shift": 186.157910083625,
-         "least": 186.157910083625,
-         "most": 186.157910083625,
+         "dx": -22.202913336572237,
+         "dy": -184.82910519372672,
+         "shift": 186.1579100853494,
+         "least": 186.1579100853494,
+         "most": 186.1579100853494,
          "notes": [
           "outside_source_area",
           "outside_operation_area",
@@ -1945,8 +2106,8 @@
          "ad": "U1"
         },
         "p": {
-         "x": 511977.7970866624,
-         "y": 4899815.170894808
+         "x": 511977.7970866634,
+         "y": 4899815.170894806
         }
        }
       }

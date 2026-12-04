@@ -32,6 +32,7 @@ from .types import (  # noqa: F401
     FeatureFeed,
     FieldGroup,
     FieldRename,
+    HeightReference,
     InfoCard,
     LabelStyle,
     LayerAction,
@@ -128,6 +129,8 @@ from .types import (  # noqa: F401
     SessionActionName,
     TableStyle,
     TranslateRule,
+    ZMove,
+    ZMoveName,
 )
 
 if TYPE_CHECKING:
@@ -2975,6 +2978,8 @@ class _LayersReproject(LocalCommand[LayersReproject, LayersReprojected, LayersRe
         layer: str,
         expected_revision: str | None | Unset = UNSET,
         from_: int | None | Unset = UNSET,
+        from_heights: HeightReference | None | Unset = UNSET,
+        z: ZMove | ZMoveName | None | Unset = UNSET,
         request_id: str | None = None,
         expected: Expected | None = None,
     ) -> LayersReprojected:
@@ -3000,6 +3005,10 @@ class _LayersReproject(LocalCommand[LayersReproject, LayersReprojected, LayersRe
             layer: The layer's id.
             expected_revision: The document revision the input was prepared against, as decimal text.
             from_: The system the objects are in now (an EPSG code the registry knows); absent: the layer's recorded one. Unit: epsg.
+            from_heights: What the objects' Zs are now (docs/adr/9407 decision 32), as a project's heights are said: their kind, vertical
+                system and geoid model; absent or `unknown`: not known. The project's are its settings'.
+            z: The answer when the Zs would change vertical datum, or their datum is not known and the datum shifts
+                (`vertical_datum`): turned (`geoid`) or dropped (`drop`).
             request_id: Names this write: sent again with the same call it is answered as
                 before and applied once (docs/adr/0253 §6).
             expected: What must still hold (:class:`Expected`: the revision, stamps, a plan's
@@ -3016,6 +3025,8 @@ class _LayersReproject(LocalCommand[LayersReproject, LayersReprojected, LayersRe
             layer=layer,
             expected_revision=expected_revision,
             from_=from_,
+            from_heights=from_heights,
+            z=z,
         ), request_id=request_id, expected=expected)
 
     def plan(
@@ -3026,6 +3037,8 @@ class _LayersReproject(LocalCommand[LayersReproject, LayersReprojected, LayersRe
         layer: str,
         expected_revision: str | None | Unset = UNSET,
         from_: int | None | Unset = UNSET,
+        from_heights: HeightReference | None | Unset = UNSET,
+        z: ZMove | ZMoveName | None | Unset = UNSET,
     ) -> LayersReprojected:
         """What it would write, with nothing written; the plan's ``revision``, given as
         ``expected_revision``, writes exactly this plan or nothing.
@@ -3034,6 +3047,8 @@ class _LayersReproject(LocalCommand[LayersReproject, LayersReprojected, LayersRe
             layer=layer,
             expected_revision=expected_revision,
             from_=from_,
+            from_heights=from_heights,
+            z=z,
         ))
 
     def validate(
@@ -3044,6 +3059,8 @@ class _LayersReproject(LocalCommand[LayersReproject, LayersReprojected, LayersRe
         layer: str,
         expected_revision: str | None | Unset = UNSET,
         from_: int | None | Unset = UNSET,
+        from_heights: HeightReference | None | Unset = UNSET,
+        z: ZMove | ZMoveName | None | Unset = UNSET,
     ) -> list[CommandNote]:
         """Checks the input against the drawing, writing nothing; its warnings.
         A refusal raises as for the call.
@@ -3052,6 +3069,8 @@ class _LayersReproject(LocalCommand[LayersReproject, LayersReprojected, LayersRe
             layer=layer,
             expected_revision=expected_revision,
             from_=from_,
+            from_heights=from_heights,
+            z=z,
         ))
 
     def answer(
@@ -3062,6 +3081,8 @@ class _LayersReproject(LocalCommand[LayersReproject, LayersReprojected, LayersRe
         layer: str,
         expected_revision: str | None | Unset = UNSET,
         from_: int | None | Unset = UNSET,
+        from_heights: HeightReference | None | Unset = UNSET,
+        z: ZMove | ZMoveName | None | Unset = UNSET,
         op: str = "execute",
         request_id: str | None = None,
         expected: Expected | None = None,
@@ -3075,6 +3096,8 @@ class _LayersReproject(LocalCommand[LayersReproject, LayersReprojected, LayersRe
             layer=layer,
             expected_revision=expected_revision,
             from_=from_,
+            from_heights=from_heights,
+            z=z,
         ), op=op, request_id=request_id, expected=expected)
 
 

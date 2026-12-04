@@ -1,0 +1,2768 @@
+{
+ "format": "kentos.command-cases",
+ "version": 1,
+ "command": "cad.layers.reproject",
+ "commandVersion": 1,
+ "title": "Koordinat sistemi ▸ Dönüştür: Z'li nesneler ve düşey datum",
+ "note": "ADR 9407 karar 32. Proje TUREF / TM36, Antalya kotu (sentetik TG geoidi); ızgaralar fixtures/geoid/v1'de. Z düşey datum aynıysa olduğu gibi geçer, değişiyorsa komut sorar: geoid yanıtında konum ve kot PROJ'un 3B yoluyla (vgridshift, ızgaralar SHA-256 adlarıyla) ve ikinci yoldan (PROJ'un 3B işlemi, betiğin kendi N'i), drop yanıtında nesneler Z'siz. 1 mm içinde. Bağımsız başvuru: scripts/fixtures/layer_reproject_z_cases.py.",
+ "grids": {
+  "tg.gtx": "25956004773d9d08ff496a2ee7f27ba02aad4bd00d7d7203afdbe619e95c35f8",
+  "egm-1.gtx": "07cc1f236be766e8825c821683002ac40f05c5184e38b9a651fd7b6f90f5ef78"
+ },
+ "setup": {
+  "format": "kentos.document",
+  "version": 1,
+  "name": "Kaynak sistemleri, kotlar",
+  "settings": {
+   "srid": 5256,
+   "lengthDecimals": 3,
+   "areaDecimals": 2,
+   "areaUnit": "m2",
+   "angleUnit": "grad",
+   "plotScale": 1000,
+   "workspace": "gis",
+   "heights": {
+    "kind": "orthometric",
+    "verticalSrid": 5775,
+    "geoid": {
+     "name": "TG-20 (sentetik)",
+     "sha256": "25956004773d9d08ff496a2ee7f27ba02aad4bd00d7d7203afdbe619e95c35f8"
+    }
+   }
+  },
+  "origin": {
+   "x": 500000,
+   "y": 4400000
+  },
+  "layers": [
+   {
+    "id": "0",
+    "name": "0",
+    "type": "layer",
+    "visible": true,
+    "locked": false,
+    "expanded": true,
+    "style": {
+     "color": "fg",
+     "lineType": "continuous",
+     "lineWeight": 0.25
+    },
+    "children": []
+   },
+   {
+    "id": "tum",
+    "name": "Tüm",
+    "type": "layer",
+    "visible": true,
+    "locked": false,
+    "expanded": true,
+    "style": {
+     "color": "fg",
+     "lineType": "continuous",
+     "lineWeight": 0.25
+    },
+    "children": []
+   },
+   {
+    "id": "eski",
+    "name": "Eski pafta",
+    "type": "layer",
+    "visible": true,
+    "locked": false,
+    "expanded": true,
+    "style": {
+     "color": "fg",
+     "lineType": "continuous",
+     "lineWeight": 0.25
+    },
+    "children": []
+   },
+   {
+    "id": "gps",
+    "name": "GPS",
+    "type": "layer",
+    "visible": true,
+    "locked": false,
+    "expanded": true,
+    "style": {
+     "color": "fg",
+     "lineType": "continuous",
+     "lineWeight": 0.25
+    },
+    "children": []
+   },
+   {
+    "id": "bozuk",
+    "name": "Bozuk",
+    "type": "layer",
+    "visible": true,
+    "locked": false,
+    "expanded": true,
+    "style": {
+     "color": "fg",
+     "lineType": "continuous",
+     "lineWeight": 0.25
+    },
+    "children": []
+   },
+   {
+    "id": "kilitli",
+    "name": "Kilitli",
+    "type": "layer",
+    "visible": true,
+    "locked": true,
+    "expanded": true,
+    "style": {
+     "color": "fg",
+     "lineType": "continuous",
+     "lineWeight": 0.25
+    },
+    "children": []
+   },
+   {
+    "id": "parsel",
+    "name": "Parsel",
+    "type": "layer",
+    "visible": true,
+    "locked": false,
+    "expanded": true,
+    "style": {
+     "color": "fg",
+     "lineType": "continuous",
+     "lineWeight": 0.25
+    },
+    "children": []
+   },
+   {
+    "id": "kotlu",
+    "name": "Kotlu",
+    "type": "layer",
+    "visible": true,
+    "locked": false,
+    "expanded": true,
+    "style": {
+     "color": "fg",
+     "lineType": "continuous",
+     "lineWeight": 0.25
+    },
+    "children": []
+   },
+   {
+    "id": "bos",
+    "name": "Boş",
+    "type": "layer",
+    "visible": true,
+    "locked": false,
+    "expanded": true,
+    "style": {
+     "color": "fg",
+     "lineType": "continuous",
+     "lineWeight": 0.25
+    },
+    "children": []
+   },
+   {
+    "id": "utm",
+    "name": "UTM",
+    "type": "layer",
+    "visible": true,
+    "locked": false,
+    "expanded": true,
+    "style": {
+     "color": "fg",
+     "lineType": "continuous",
+     "lineWeight": 0.25
+    },
+    "children": []
+   },
+   {
+    "id": "wgsutm",
+    "name": "WGSUTM",
+    "type": "layer",
+    "visible": true,
+    "locked": false,
+    "expanded": true,
+    "style": {
+     "color": "fg",
+     "lineType": "continuous",
+     "lineWeight": 0.25
+    },
+    "children": []
+   },
+   {
+    "id": "geo",
+    "name": "GEO",
+    "type": "layer",
+    "visible": true,
+    "locked": false,
+    "expanded": true,
+    "style": {
+     "color": "fg",
+     "lineType": "continuous",
+     "lineWeight": 0.25
+    },
+    "children": []
+   },
+   {
+    "id": "merc",
+    "name": "MERC",
+    "type": "layer",
+    "visible": true,
+    "locked": false,
+    "expanded": true,
+    "style": {
+     "color": "fg",
+     "lineType": "continuous",
+     "lineWeight": 0.25
+    },
+    "children": []
+   },
+   {
+    "id": "tm33",
+    "name": "TM33",
+    "type": "layer",
+    "visible": true,
+    "locked": false,
+    "expanded": true,
+    "style": {
+     "color": "fg",
+     "lineType": "continuous",
+     "lineWeight": 0.25
+    },
+    "children": []
+   },
+   {
+    "id": "uzak",
+    "name": "Uzak",
+    "type": "layer",
+    "visible": true,
+    "locked": false,
+    "expanded": true,
+    "style": {
+     "color": "fg",
+     "lineType": "continuous",
+     "lineWeight": 0.25
+    },
+    "children": []
+   },
+   {
+    "id": "yazilar",
+    "name": "Yazılar",
+    "type": "layer",
+    "visible": true,
+    "locked": false,
+    "expanded": true,
+    "style": {
+     "color": "fg",
+     "lineType": "continuous",
+     "lineWeight": 0.25
+    },
+    "children": []
+   },
+   {
+    "id": "gpsz",
+    "name": "GPS kotlu",
+    "type": "layer",
+    "visible": true,
+    "locked": false,
+    "expanded": true,
+    "style": {
+     "color": "fg",
+     "lineType": "continuous",
+     "lineWeight": 0.25
+    },
+    "children": []
+   },
+   {
+    "id": "alanz",
+    "name": "Kotlu alan",
+    "type": "layer",
+    "visible": true,
+    "locked": false,
+    "expanded": true,
+    "style": {
+     "color": "fg",
+     "lineType": "continuous",
+     "lineWeight": 0.25
+    },
+    "children": []
+   },
+   {
+    "id": "grup",
+    "name": "Grup",
+    "type": "group",
+    "visible": true,
+    "locked": false,
+    "expanded": true,
+    "style": {
+     "color": "fg",
+     "lineType": "continuous",
+     "lineWeight": 0.25
+    },
+    "children": []
+   }
+  ],
+  "activeLayer": "0",
+  "entities": [
+   {
+    "kind": "point",
+    "id": 1,
+    "layerId": "tum",
+    "attrs": {},
+    "p": {
+     "x": 512000.0,
+     "y": 4420000.0
+    }
+   },
+   {
+    "kind": "point",
+    "id": 2,
+    "layerId": "eski",
+    "attrs": {
+     "ad": "S1"
+    },
+    "p": {
+     "x": 512345.678,
+     "y": 4420123.456,
+     "z": 875.25
+    }
+   },
+   {
+    "kind": "polyline",
+    "id": 3,
+    "layerId": "eski",
+    "attrs": {},
+    "pts": [
+     {
+      "x": 512345.678,
+      "y": 4420123.456
+     },
+     {
+      "x": 512400.0,
+      "y": 4420150.0
+     },
+     {
+      "x": 512380.0,
+      "y": 4420200.0
+     }
+    ]
+   },
+   {
+    "kind": "point",
+    "id": 4,
+    "layerId": "gps",
+    "attrs": {
+     "ad": "G1"
+    },
+    "p": {
+     "x": 32.8597,
+     "y": 39.9334
+    }
+   },
+   {
+    "kind": "point",
+    "id": 5,
+    "layerId": "gps",
+    "attrs": {
+     "ad": "G2"
+    },
+    "p": {
+     "x": 32.864,
+     "y": 39.937
+    }
+   },
+   {
+    "kind": "point",
+    "id": 6,
+    "layerId": "bozuk",
+    "attrs": {},
+    "p": {
+     "x": 512000.0,
+     "y": 4420000.0
+    }
+   },
+   {
+    "kind": "point",
+    "id": 7,
+    "layerId": "kilitli",
+    "attrs": {},
+    "p": {
+     "x": 32.86,
+     "y": 39.93
+    }
+   },
+   {
+    "kind": "polygon",
+    "id": 8,
+    "layerId": "parsel",
+    "attrs": {
+     "ada": "101"
+    },
+    "pts": [
+     {
+      "x": 512000.0,
+      "y": 4421000.0
+     },
+     {
+      "x": 512100.0,
+      "y": 4421000.0
+     },
+     {
+      "x": 512100.0,
+      "y": 4421100.0
+     },
+     {
+      "x": 512000.0,
+      "y": 4421100.0
+     }
+    ],
+    "holes": [
+     {
+      "pts": [
+       {
+        "x": 512030.0,
+        "y": 4421030.0
+       },
+       {
+        "x": 512060.0,
+        "y": 4421030.0
+       },
+       {
+        "x": 512060.0,
+        "y": 4421060.0
+       },
+       {
+        "x": 512030.0,
+        "y": 4421060.0
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "kind": "polyline",
+    "id": 9,
+    "layerId": "kotlu",
+    "attrs": {},
+    "pts": [
+     {
+      "x": 512345.678,
+      "y": 4420123.456,
+      "z": 870.5
+     },
+     {
+      "x": 512400.0,
+      "y": 4420150.0,
+      "z": 871.25
+     }
+    ]
+   },
+   {
+    "kind": "point",
+    "id": 10,
+    "layerId": "utm",
+    "attrs": {},
+    "p": {
+     "x": 488000.0,
+     "y": 4420000.0
+    }
+   },
+   {
+    "kind": "point",
+    "id": 11,
+    "layerId": "wgsutm",
+    "attrs": {},
+    "p": {
+     "x": 488000.0,
+     "y": 4420000.0
+    }
+   },
+   {
+    "kind": "point",
+    "id": 12,
+    "layerId": "geo",
+    "attrs": {},
+    "p": {
+     "x": 32.86,
+     "y": 39.93
+    }
+   },
+   {
+    "kind": "point",
+    "id": 13,
+    "layerId": "merc",
+    "attrs": {},
+    "p": {
+     "x": 3657946.0,
+     "y": 4855000.0
+    }
+   },
+   {
+    "kind": "point",
+    "id": 14,
+    "layerId": "tm33",
+    "attrs": {},
+    "p": {
+     "x": 757000.0,
+     "y": 4425000.0
+    }
+   },
+   {
+    "kind": "point",
+    "id": 15,
+    "layerId": "uzak",
+    "attrs": {},
+    "p": {
+     "x": 512200.0,
+     "y": 4420200.0
+    }
+   },
+   {
+    "kind": "point",
+    "id": 16,
+    "layerId": "uzak",
+    "attrs": {
+     "ad": "U1"
+    },
+    "p": {
+     "x": 512000.0,
+     "y": 4900000.0
+    }
+   },
+   {
+    "kind": "point",
+    "id": 17,
+    "layerId": "yazilar",
+    "attrs": {},
+    "p": {
+     "x": 512000.0,
+     "y": 4420000.0
+    }
+   },
+   {
+    "kind": "text",
+    "id": 18,
+    "layerId": "yazilar",
+    "attrs": {},
+    "p": {
+     "x": 512010.0,
+     "y": 4420010.0
+    },
+    "text": "S2",
+    "height": 2.5,
+    "rotation": 0
+   },
+   {
+    "kind": "circle",
+    "id": 19,
+    "layerId": "yazilar",
+    "attrs": {},
+    "c": {
+     "x": 512020.0,
+     "y": 4420020.0
+    },
+    "r": 5
+   },
+   {
+    "kind": "point",
+    "id": 20,
+    "layerId": "gpsz",
+    "attrs": {},
+    "p": {
+     "x": 32.8597,
+     "y": 39.9334,
+     "z": 912.4
+    }
+   },
+   {
+    "kind": "polygon",
+    "id": 21,
+    "layerId": "alanz",
+    "attrs": {
+     "ada": "102"
+    },
+    "pts": [
+     {
+      "x": 512000.0,
+      "y": 4421500.0,
+      "z": 880.0
+     },
+     {
+      "x": 512100.0,
+      "y": 4421500.0,
+      "z": 880.5
+     },
+     {
+      "x": 512100.0,
+      "y": 4421600.0,
+      "z": 881.0
+     },
+     {
+      "x": 512000.0,
+      "y": 4421600.0,
+      "z": 881.5
+     }
+    ],
+    "holes": [
+     {
+      "pts": [
+       {
+        "x": 512030.0,
+        "y": 4421530.0,
+        "z": 879.0
+       },
+       {
+        "x": 512060.0,
+        "y": 4421530.0,
+        "z": 879.25
+       },
+       {
+        "x": 512060.0,
+        "y": 4421560.0,
+        "z": 879.5
+       },
+       {
+        "x": 512030.0,
+        "y": 4421560.0,
+        "z": 879.75
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "styles": {
+   "items": [],
+   "categories": []
+  }
+ },
+ "cases": [
+  {
+   "name": "ED50'den, nesnelerin kotları söylenmemiş: datum değişiyor, komut projenin kotlarını anarak sorar",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "eski",
+      "from": 2322
+     },
+     "result": {
+      "status": "needs_input",
+      "error": {
+       "code": "vertical_datum",
+       "message": "1 nesnenin Z'si var ve datum değişiyor; nesnelerin Z'lerinin ne olduğu söylenmedi (projenin kotları: ortometrik, Antalya height (EPSG:5775), geoit TG-20 (sentetik)). Z'lerin ne olduğunu söyleyin (fromHeights; projeninkiyle aynıysa olduğu gibi geçer, değilse çevrilir) ya da Z'leri bırakın (z: drop). Z'ler bir varsayımla taşınmaz.",
+       "path": "z"
+      }
+     },
+     "expect": {
+      "revision": "same"
+     }
+    }
+   ]
+  },
+  {
+   "name": "nesnelerin kotları projeninkiyle aynı düşey sistemde (Antalya): datum değişse de Z'ler olduğu gibi",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "eski",
+      "from": 2322,
+      "fromHeights": {
+       "kind": "orthometric",
+       "verticalSrid": 5775
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "layer": "eski",
+       "from": 2322,
+       "to": 5256,
+       "moved": 2,
+       "via": "$any",
+       "crs": {
+        "srid": 2322,
+        "name": "ED50 / TM36",
+        "wkt": "PROJCRS[\"ED50 / TM36\",BASEGEOGCRS[\"ED50\",DATUM[\"European Datum 1950\",ELLIPSOID[\"International 1924\",6378388,297,LENGTHUNIT[\"metre\",1]]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433]]],CONVERSION[\"TM36\",METHOD[\"Transverse Mercator\",ID[\"EPSG\",9807]],PARAMETER[\"Latitude of natural origin\",0,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8801]],PARAMETER[\"Longitude of natural origin\",36,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8802]],PARAMETER[\"Scale factor at natural origin\",1,SCALEUNIT[\"unity\",1],ID[\"EPSG\",8805]],PARAMETER[\"False easting\",500000,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8806]],PARAMETER[\"False northing\",0,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8807]]],CS[Cartesian,2],AXIS[\"northing (X)\",north,ORDER[1],LENGTHUNIT[\"metre\",1]],AXIS[\"easting (Y)\",east,ORDER[2],LENGTHUNIT[\"metre\",1]],ID[\"EPSG\",2322]]",
+        "axisOrder": "ne",
+        "unit": "metre",
+        "area": "34.5°–37.5° D (3° dilim)"
+       },
+       "revision": "$current",
+       "points": 4,
+       "meanDx": -21.483711553926696,
+       "meanDy": -182.69787341193296,
+       "least": 183.95657216166038,
+       "most": 183.9569405315886,
+       "flagged": 0,
+       "status": "limited",
+       "reasons": [
+        "unofficial_operation"
+       ],
+       "shifts": [
+        {
+         "uid": "$uidOf:2",
+         "kind": "point",
+         "points": 1,
+         "before": {
+          "x": 512345.678,
+          "y": 4420123.456
+         },
+         "after": {
+          "x": 512324.1944368656,
+          "y": 4419940.758225092
+         },
+         "dx": -21.483563134388532,
+         "dy": -182.69777490850538,
+         "shift": 183.95657216166038,
+         "least": 183.95657216166038,
+         "most": 183.95657216166038
+        },
+        {
+         "uid": "$uidOf:3",
+         "kind": "polyline",
+         "points": 3,
+         "before": {
+          "x": 512345.678,
+          "y": 4420123.456
+         },
+         "after": {
+          "x": 512324.1944368656,
+          "y": 4419940.758225092
+         },
+         "dx": -21.483563134388532,
+         "dy": -182.69777490850538,
+         "shift": 183.95657216166038,
+         "least": 183.95657216166038,
+         "most": 183.9569405315886
+        }
+       ],
+       "z": {
+        "how": "kept",
+        "objects": 1
+       }
+      },
+      "warnings": [
+       {
+        "code": "chain_limited",
+        "message": "Dönüşüm zinciri sınırlı, hassas dönüşüm sayılmaz: ED50'nin EPSG işlemi resmî dönüşüm değil.",
+        "path": "from"
+       }
+      ]
+     },
+     "expect": {
+      "revision": "changed",
+      "entities": {
+       "2": {
+        "kind": "point",
+        "id": 2,
+        "layerId": "eski",
+        "attrs": {
+         "ad": "S1"
+        },
+        "p": {
+         "x": 512324.1944368656,
+         "y": 4419940.758225092,
+         "z": 875.25
+        }
+       },
+       "3": {
+        "kind": "polyline",
+        "id": 3,
+        "layerId": "eski",
+        "attrs": {},
+        "pts": [
+         {
+          "x": 512324.1944368656,
+          "y": 4419940.758225092
+         },
+         {
+          "x": 512378.51612555474,
+          "y": 4419967.302168782
+         },
+         {
+          "x": 512358.5161544983,
+          "y": 4420017.301887387
+         }
+        ]
+       }
+      }
+     },
+     "within": 0.001
+    }
+   ]
+  },
+  {
+   "name": "elipsoit yüksekliği, yanıtsız: düşey datum değişiyor, sorar",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "eski",
+      "from": 2322,
+      "fromHeights": {
+       "kind": "ellipsoidal"
+      }
+     },
+     "result": {
+      "status": "needs_input",
+      "error": {
+       "code": "vertical_datum",
+       "message": "1 nesnenin Z'si var ve Z'lerin düşey datumu değişiyor: elipsoit yüksekliği → ortometrik, Antalya height (EPSG:5775), geoit TG-20 (sentetik). Z'ler sessizce taşınmaz: çevrilsin (z: geoid; ortometrik kot geoit modeliyle, elipsoit yüksekliği datum kaymasıyla) ya da bırakılsın (z: drop).",
+       "path": "z"
+      }
+     },
+     "expect": {
+      "revision": "same"
+     }
+    }
+   ]
+  },
+  {
+   "name": "elipsoit yüksekliği, z: geoid: datum kaymasıyla TUREF'in elipsoidine, TG-20 geoidiyle Antalya kotuna; plan aynı, geri alma Z'leri geri getirir",
+   "steps": [
+    {
+     "op": "plan",
+     "input": {
+      "layer": "eski",
+      "from": 2322,
+      "fromHeights": {
+       "kind": "ellipsoidal"
+      },
+      "z": "geoid"
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "layer": "eski",
+       "from": 2322,
+       "to": 5256,
+       "moved": 2,
+       "via": "$any",
+       "crs": {
+        "srid": 2322,
+        "name": "ED50 / TM36",
+        "wkt": "PROJCRS[\"ED50 / TM36\",BASEGEOGCRS[\"ED50\",DATUM[\"European Datum 1950\",ELLIPSOID[\"International 1924\",6378388,297,LENGTHUNIT[\"metre\",1]]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433]]],CONVERSION[\"TM36\",METHOD[\"Transverse Mercator\",ID[\"EPSG\",9807]],PARAMETER[\"Latitude of natural origin\",0,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8801]],PARAMETER[\"Longitude of natural origin\",36,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8802]],PARAMETER[\"Scale factor at natural origin\",1,SCALEUNIT[\"unity\",1],ID[\"EPSG\",8805]],PARAMETER[\"False easting\",500000,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8806]],PARAMETER[\"False northing\",0,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8807]]],CS[Cartesian,2],AXIS[\"northing (X)\",north,ORDER[1],LENGTHUNIT[\"metre\",1]],AXIS[\"easting (Y)\",east,ORDER[2],LENGTHUNIT[\"metre\",1]],ID[\"EPSG\",2322]]",
+        "axisOrder": "ne",
+        "unit": "metre",
+        "area": "34.5°–37.5° D (3° dilim)"
+       },
+       "revision": "$current",
+       "points": 4,
+       "meanDx": -21.482600181290763,
+       "meanDy": -182.69418499199674,
+       "least": 183.94140028831433,
+       "most": 183.9569405315886,
+       "flagged": 0,
+       "status": "limited",
+       "reasons": [
+        "unofficial_operation"
+       ],
+       "shifts": [
+        {
+         "uid": "$uidOf:2",
+         "kind": "point",
+         "points": 1,
+         "before": {
+          "x": 512345.678,
+          "y": 4420123.456
+         },
+         "after": {
+          "x": 512324.19888235617,
+          "y": 4419940.7729787715
+         },
+         "dx": -21.479117643844802,
+         "dy": -182.68302122876048,
+         "shift": 183.94140028831433,
+         "least": 183.94140028831433,
+         "most": 183.94140028831433
+        },
+        {
+         "uid": "$uidOf:3",
+         "kind": "polyline",
+         "points": 3,
+         "before": {
+          "x": 512345.678,
+          "y": 4420123.456
+         },
+         "after": {
+          "x": 512324.1944368656,
+          "y": 4419940.758225092
+         },
+         "dx": -21.483563134388532,
+         "dy": -182.69777490850538,
+         "shift": 183.95657216166038,
+         "least": 183.95657216166038,
+         "most": 183.9569405315886
+        }
+       ],
+       "z": {
+        "how": "geoid",
+        "objects": 1
+       }
+      },
+      "warnings": [
+       {
+        "code": "chain_limited",
+        "message": "Dönüşüm zinciri sınırlı, hassas dönüşüm sayılmaz: ED50'nin EPSG işlemi resmî dönüşüm değil.",
+        "path": "from"
+       }
+      ]
+     },
+     "expect": {
+      "revision": "same"
+     },
+     "within": 0.001
+    },
+    {
+     "op": "execute",
+     "input": {
+      "layer": "eski",
+      "from": 2322,
+      "fromHeights": {
+       "kind": "ellipsoidal"
+      },
+      "z": "geoid"
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "layer": "eski",
+       "from": 2322,
+       "to": 5256,
+       "moved": 2,
+       "via": "$any",
+       "crs": {
+        "srid": 2322,
+        "name": "ED50 / TM36",
+        "wkt": "PROJCRS[\"ED50 / TM36\",BASEGEOGCRS[\"ED50\",DATUM[\"European Datum 1950\",ELLIPSOID[\"International 1924\",6378388,297,LENGTHUNIT[\"metre\",1]]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433]]],CONVERSION[\"TM36\",METHOD[\"Transverse Mercator\",ID[\"EPSG\",9807]],PARAMETER[\"Latitude of natural origin\",0,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8801]],PARAMETER[\"Longitude of natural origin\",36,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8802]],PARAMETER[\"Scale factor at natural origin\",1,SCALEUNIT[\"unity\",1],ID[\"EPSG\",8805]],PARAMETER[\"False easting\",500000,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8806]],PARAMETER[\"False northing\",0,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8807]]],CS[Cartesian,2],AXIS[\"northing (X)\",north,ORDER[1],LENGTHUNIT[\"metre\",1]],AXIS[\"easting (Y)\",east,ORDER[2],LENGTHUNIT[\"metre\",1]],ID[\"EPSG\",2322]]",
+        "axisOrder": "ne",
+        "unit": "metre",
+        "area": "34.5°–37.5° D (3° dilim)"
+       },
+       "revision": "$current",
+       "points": 4,
+       "meanDx": -21.482600181290763,
+       "meanDy": -182.69418499199674,
+       "least": 183.94140028831433,
+       "most": 183.9569405315886,
+       "flagged": 0,
+       "status": "limited",
+       "reasons": [
+        "unofficial_operation"
+       ],
+       "shifts": [
+        {
+         "uid": "$uidOf:2",
+         "kind": "point",
+         "points": 1,
+         "before": {
+          "x": 512345.678,
+          "y": 4420123.456
+         },
+         "after": {
+          "x": 512324.19888235617,
+          "y": 4419940.7729787715
+         },
+         "dx": -21.479117643844802,
+         "dy": -182.68302122876048,
+         "shift": 183.94140028831433,
+         "least": 183.94140028831433,
+         "most": 183.94140028831433
+        },
+        {
+         "uid": "$uidOf:3",
+         "kind": "polyline",
+         "points": 3,
+         "before": {
+          "x": 512345.678,
+          "y": 4420123.456
+         },
+         "after": {
+          "x": 512324.1944368656,
+          "y": 4419940.758225092
+         },
+         "dx": -21.483563134388532,
+         "dy": -182.69777490850538,
+         "shift": 183.95657216166038,
+         "least": 183.95657216166038,
+         "most": 183.9569405315886
+        }
+       ],
+       "z": {
+        "how": "geoid",
+        "objects": 1
+       }
+      },
+      "warnings": [
+       {
+        "code": "chain_limited",
+        "message": "Dönüşüm zinciri sınırlı, hassas dönüşüm sayılmaz: ED50'nin EPSG işlemi resmî dönüşüm değil.",
+        "path": "from"
+       }
+      ]
+     },
+     "expect": {
+      "revision": "changed",
+      "entities": {
+       "2": {
+        "kind": "point",
+        "id": 2,
+        "layerId": "eski",
+        "attrs": {
+         "ad": "S1"
+        },
+        "p": {
+         "x": 512324.19888235617,
+         "y": 4419940.7729787715,
+         "z": 885.1622414632396
+        }
+       },
+       "3": {
+        "kind": "polyline",
+        "id": 3,
+        "layerId": "eski",
+        "attrs": {},
+        "pts": [
+         {
+          "x": 512324.1944368656,
+          "y": 4419940.758225092
+         },
+         {
+          "x": 512378.51612555474,
+          "y": 4419967.302168782
+         },
+         {
+          "x": 512358.5161544983,
+          "y": 4420017.301887387
+         }
+        ]
+       }
+      }
+     },
+     "within": 0.001
+    },
+    {
+     "op": "undo",
+     "returns": "Katmanın koordinatlarını dönüştür",
+     "expect": {
+      "entities": {
+       "2": {
+        "kind": "point",
+        "id": 2,
+        "layerId": "eski",
+        "attrs": {
+         "ad": "S1"
+        },
+        "p": {
+         "x": 512345.678,
+         "y": 4420123.456,
+         "z": 875.25
+        }
+       },
+       "3": {
+        "kind": "polyline",
+        "id": 3,
+        "layerId": "eski",
+        "attrs": {},
+        "pts": [
+         {
+          "x": 512345.678,
+          "y": 4420123.456
+         },
+         {
+          "x": 512400.0,
+          "y": 4420150.0
+         },
+         {
+          "x": 512380.0,
+          "y": 4420200.0
+         }
+        ]
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "iki ortometrik sistem, iki geoit (EGM2008 kotu EGM geoidiyle → Antalya kotu TG-20'yle), z: geoid",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "eski",
+      "from": 2322,
+      "fromHeights": {
+       "kind": "orthometric",
+       "verticalSrid": 3855,
+       "geoid": {
+        "name": "EGM (sentetik, 1°)",
+        "sha256": "07cc1f236be766e8825c821683002ac40f05c5184e38b9a651fd7b6f90f5ef78"
+       }
+      },
+      "z": "geoid"
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "layer": "eski",
+       "from": 2322,
+       "to": 5256,
+       "moved": 2,
+       "via": "$any",
+       "crs": {
+        "srid": 2322,
+        "name": "ED50 / TM36",
+        "wkt": "PROJCRS[\"ED50 / TM36\",BASEGEOGCRS[\"ED50\",DATUM[\"European Datum 1950\",ELLIPSOID[\"International 1924\",6378388,297,LENGTHUNIT[\"metre\",1]]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433]]],CONVERSION[\"TM36\",METHOD[\"Transverse Mercator\",ID[\"EPSG\",9807]],PARAMETER[\"Latitude of natural origin\",0,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8801]],PARAMETER[\"Longitude of natural origin\",36,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8802]],PARAMETER[\"Scale factor at natural origin\",1,SCALEUNIT[\"unity\",1],ID[\"EPSG\",8805]],PARAMETER[\"False easting\",500000,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8806]],PARAMETER[\"False northing\",0,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8807]]],CS[Cartesian,2],AXIS[\"northing (X)\",north,ORDER[1],LENGTHUNIT[\"metre\",1]],AXIS[\"easting (Y)\",east,ORDER[2],LENGTHUNIT[\"metre\",1]],ID[\"EPSG\",2322]]",
+        "axisOrder": "ne",
+        "unit": "metre",
+        "area": "34.5°–37.5° D (3° dilim)"
+       },
+       "revision": "$current",
+       "points": 4,
+       "meanDx": -21.48258645265014,
+       "meanDy": -182.69413942913525,
+       "least": 183.94121287123198,
+       "most": 183.9569405315886,
+       "flagged": 0,
+       "status": "limited",
+       "reasons": [
+        "unofficial_operation"
+       ],
+       "shifts": [
+        {
+         "uid": "$uidOf:2",
+         "kind": "point",
+         "points": 1,
+         "before": {
+          "x": 512345.678,
+          "y": 4420123.456
+         },
+         "after": {
+          "x": 512324.19893727073,
+          "y": 4419940.773161023
+         },
+         "dx": -21.479062729282305,
+         "dy": -182.68283897731453,
+         "shift": 183.94121287123198,
+         "least": 183.94121287123198,
+         "most": 183.94121287123198
+        },
+        {
+         "uid": "$uidOf:3",
+         "kind": "polyline",
+         "points": 3,
+         "before": {
+          "x": 512345.678,
+          "y": 4420123.456
+         },
+         "after": {
+          "x": 512324.1944368656,
+          "y": 4419940.758225092
+         },
+         "dx": -21.483563134388532,
+         "dy": -182.69777490850538,
+         "shift": 183.95657216166038,
+         "least": 183.95657216166038,
+         "most": 183.9569405315886
+        }
+       ],
+       "z": {
+        "how": "geoid",
+        "objects": 1
+       }
+      },
+      "warnings": [
+       {
+        "code": "chain_limited",
+        "message": "Dönüşüm zinciri sınırlı, hassas dönüşüm sayılmaz: ED50'nin EPSG işlemi resmî dönüşüm değil.",
+        "path": "from"
+       }
+      ]
+     },
+     "expect": {
+      "revision": "changed",
+      "entities": {
+       "2": {
+        "kind": "point",
+        "id": 2,
+        "layerId": "eski",
+        "attrs": {
+         "ad": "S1"
+        },
+        "p": {
+         "x": 512324.19893727073,
+         "y": 4419940.773161023,
+         "z": 895.9756458112648
+        }
+       },
+       "3": {
+        "kind": "polyline",
+        "id": 3,
+        "layerId": "eski",
+        "attrs": {},
+        "pts": [
+         {
+          "x": 512324.1944368656,
+          "y": 4419940.758225092
+         },
+         {
+          "x": 512378.51612555474,
+          "y": 4419967.302168782
+         },
+         {
+          "x": 512358.5161544983,
+          "y": 4420017.301887387
+         }
+        ]
+       }
+      }
+     },
+     "within": 0.001
+    }
+   ]
+  },
+  {
+   "name": "Z'ler bırakılır (z: drop): nesnelerin kotları söylenmese de, nokta Z'siz",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "eski",
+      "from": 2322,
+      "z": "drop"
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "layer": "eski",
+       "from": 2322,
+       "to": 5256,
+       "moved": 2,
+       "via": "$any",
+       "crs": {
+        "srid": 2322,
+        "name": "ED50 / TM36",
+        "wkt": "PROJCRS[\"ED50 / TM36\",BASEGEOGCRS[\"ED50\",DATUM[\"European Datum 1950\",ELLIPSOID[\"International 1924\",6378388,297,LENGTHUNIT[\"metre\",1]]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433]]],CONVERSION[\"TM36\",METHOD[\"Transverse Mercator\",ID[\"EPSG\",9807]],PARAMETER[\"Latitude of natural origin\",0,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8801]],PARAMETER[\"Longitude of natural origin\",36,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8802]],PARAMETER[\"Scale factor at natural origin\",1,SCALEUNIT[\"unity\",1],ID[\"EPSG\",8805]],PARAMETER[\"False easting\",500000,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8806]],PARAMETER[\"False northing\",0,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8807]]],CS[Cartesian,2],AXIS[\"northing (X)\",north,ORDER[1],LENGTHUNIT[\"metre\",1]],AXIS[\"easting (Y)\",east,ORDER[2],LENGTHUNIT[\"metre\",1]],ID[\"EPSG\",2322]]",
+        "axisOrder": "ne",
+        "unit": "metre",
+        "area": "34.5°–37.5° D (3° dilim)"
+       },
+       "revision": "$current",
+       "points": 4,
+       "meanDx": -21.483711553926696,
+       "meanDy": -182.69787341193296,
+       "least": 183.95657216166038,
+       "most": 183.9569405315886,
+       "flagged": 0,
+       "status": "limited",
+       "reasons": [
+        "unofficial_operation"
+       ],
+       "shifts": [
+        {
+         "uid": "$uidOf:2",
+         "kind": "point",
+         "points": 1,
+         "before": {
+          "x": 512345.678,
+          "y": 4420123.456
+         },
+         "after": {
+          "x": 512324.1944368656,
+          "y": 4419940.758225092
+         },
+         "dx": -21.483563134388532,
+         "dy": -182.69777490850538,
+         "shift": 183.95657216166038,
+         "least": 183.95657216166038,
+         "most": 183.95657216166038
+        },
+        {
+         "uid": "$uidOf:3",
+         "kind": "polyline",
+         "points": 3,
+         "before": {
+          "x": 512345.678,
+          "y": 4420123.456
+         },
+         "after": {
+          "x": 512324.1944368656,
+          "y": 4419940.758225092
+         },
+         "dx": -21.483563134388532,
+         "dy": -182.69777490850538,
+         "shift": 183.95657216166038,
+         "least": 183.95657216166038,
+         "most": 183.9569405315886
+        }
+       ],
+       "z": {
+        "how": "dropped",
+        "objects": 1
+       }
+      },
+      "warnings": [
+       {
+        "code": "chain_limited",
+        "message": "Dönüşüm zinciri sınırlı, hassas dönüşüm sayılmaz: ED50'nin EPSG işlemi resmî dönüşüm değil.",
+        "path": "from"
+       },
+       {
+        "code": "z_dropped",
+        "message": "1 nesnenin Z'leri bırakılır (z: drop); nesneler Z'siz yazılır.",
+        "path": "z"
+       }
+      ]
+     },
+     "expect": {
+      "revision": "changed",
+      "entities": {
+       "2": {
+        "kind": "point",
+        "id": 2,
+        "layerId": "eski",
+        "attrs": {
+         "ad": "S1"
+        },
+        "p": {
+         "x": 512324.1944368656,
+         "y": 4419940.758225092
+        }
+       },
+       "3": {
+        "kind": "polyline",
+        "id": 3,
+        "layerId": "eski",
+        "attrs": {},
+        "pts": [
+         {
+          "x": 512324.1944368656,
+          "y": 4419940.758225092
+         },
+         {
+          "x": 512378.51612555474,
+          "y": 4419967.302168782
+         },
+         {
+          "x": 512358.5161544983,
+          "y": 4420017.301887387
+         }
+        ]
+       }
+      }
+     },
+     "within": 0.001
+    }
+   ]
+  },
+  {
+   "name": "TUREF / TM33'ten: datum değişmiyor, kotlar söylenmese de Z'ler olduğu gibi",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "eski",
+      "from": 5255
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "layer": "eski",
+       "from": 5255,
+       "to": 5256,
+       "moved": 2,
+       "via": "$any",
+       "crs": {
+        "srid": 5255,
+        "name": "TUREF / TM33",
+        "wkt": "PROJCRS[\"TUREF / TM33\",BASEGEOGCRS[\"TUREF\",DATUM[\"Turkish National Reference Frame\",ELLIPSOID[\"GRS 1980\",6378137,298.257222101,LENGTHUNIT[\"metre\",1]]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433]]],CONVERSION[\"TM33\",METHOD[\"Transverse Mercator\",ID[\"EPSG\",9807]],PARAMETER[\"Latitude of natural origin\",0,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8801]],PARAMETER[\"Longitude of natural origin\",33,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8802]],PARAMETER[\"Scale factor at natural origin\",1,SCALEUNIT[\"unity\",1],ID[\"EPSG\",8805]],PARAMETER[\"False easting\",500000,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8806]],PARAMETER[\"False northing\",0,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8807]]],CS[Cartesian,2],AXIS[\"northing (X)\",north,ORDER[1],LENGTHUNIT[\"metre\",1]],AXIS[\"easting (Y)\",east,ORDER[2],LENGTHUNIT[\"metre\",1]],ID[\"EPSG\",5255]]",
+        "axisOrder": "ne",
+        "unit": "metre",
+        "area": "31.5°–34.5° D (3° dilim)"
+       },
+       "revision": "$current",
+       "points": 4,
+       "meanDx": -256515.36694532182,
+       "meanDy": 3895.313928132411,
+       "least": 256543.22595259364,
+       "most": 256545.8229652613,
+       "flagged": 2,
+       "status": "complete",
+       "reasons": [],
+       "shifts": [
+        {
+         "uid": "$uidOf:2",
+         "kind": "point",
+         "points": 1,
+         "before": {
+          "x": 512345.678,
+          "y": 4420123.456
+         },
+         "after": {
+          "x": 255829.44062532854,
+          "y": 4424019.510936007
+         },
+         "dx": -256516.23737467147,
+         "dy": 3896.0549360066652,
+         "shift": 256545.8229652613,
+         "least": 256545.8229652613,
+         "most": 256545.8229652613,
+         "notes": [
+          "outside_project_area"
+         ]
+        },
+        {
+         "uid": "$uidOf:3",
+         "kind": "polyline",
+         "points": 3,
+         "before": {
+          "x": 512345.678,
+          "y": 4420123.456
+         },
+         "after": {
+          "x": 255829.44062532854,
+          "y": 4424019.510936007
+         },
+         "dx": -256516.23737467147,
+         "dy": 3896.0549360066652,
+         "shift": 256545.8229652613,
+         "least": 256543.22595259364,
+         "most": 256545.8229652613,
+         "notes": [
+          "outside_project_area"
+         ]
+        }
+       ],
+       "z": {
+        "how": "kept",
+        "objects": 1
+       }
+      },
+      "warnings": [
+       {
+        "code": "outside_area",
+        "message": "2 nesnenin noktaları EPSG'nin kullanım alanlarından birinin dışında: 2 nesne projenin sisteminin kullanım alanının dışında. Önizlemedeki kaymaları denetleyin.",
+        "path": "from"
+       }
+      ]
+     },
+     "expect": {
+      "revision": "changed",
+      "entities": {
+       "2": {
+        "kind": "point",
+        "id": 2,
+        "layerId": "eski",
+        "attrs": {
+         "ad": "S1"
+        },
+        "p": {
+         "x": 255829.44062532854,
+         "y": 4424019.510936007,
+         "z": 875.25
+        }
+       },
+       "3": {
+        "kind": "polyline",
+        "id": 3,
+        "layerId": "eski",
+        "attrs": {},
+        "pts": [
+         {
+          "x": 255829.44062532854,
+          "y": 4424019.510936007
+         },
+         {
+          "x": 255884.6643663501,
+          "y": 4424044.232450731
+         },
+         {
+          "x": 255866.34260170555,
+          "y": 4424094.913389785
+         }
+        ]
+       }
+      }
+     },
+     "within": 0.001
+    }
+   ]
+  },
+  {
+   "name": "WGS 84'ten (TUREF'e boş dönüşüm): datum kaymıyor, Z olduğu gibi",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "gpsz",
+      "from": 4326
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "layer": "gpsz",
+       "from": 4326,
+       "to": 5256,
+       "moved": 1,
+       "via": "$any",
+       "crs": {
+        "srid": 4326,
+        "name": "WGS 84",
+        "wkt": "GEOGCRS[\"WGS 84\",DATUM[\"World Geodetic System 1984\",ELLIPSOID[\"WGS 84\",6378137,298.257223563,LENGTHUNIT[\"metre\",1]]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433]],CS[ellipsoidal,2],AXIS[\"geodetic latitude (Lat)\",north,ORDER[1],ANGLEUNIT[\"degree\",0.0174532925199433]],AXIS[\"geodetic longitude (Lon)\",east,ORDER[2],ANGLEUNIT[\"degree\",0.0174532925199433]],ID[\"EPSG\",4326]]",
+        "axisOrder": "latlon",
+        "unit": "degree",
+        "area": "Dünya, coğrafi (enlem/boylam)"
+       },
+       "revision": "$current",
+       "points": 1,
+       "meanDx": 231520.5620273632,
+       "meanDy": 4426818.995211794,
+       "least": 4432869.069463864,
+       "most": 4432869.069463864,
+       "flagged": 1,
+       "status": "limited",
+       "reasons": [
+        "datum_ensemble"
+       ],
+       "shifts": [
+        {
+         "uid": "$uidOf:20",
+         "kind": "point",
+         "points": 1,
+         "before": {
+          "x": 32.8597,
+          "y": 39.9334
+         },
+         "after": {
+          "x": 231553.4217273632,
+          "y": 4426858.9286117945
+         },
+         "dx": 231520.5620273632,
+         "dy": 4426818.995211794,
+         "shift": 4432869.069463864,
+         "least": 4432869.069463864,
+         "most": 4432869.069463864,
+         "notes": [
+          "outside_project_area"
+         ]
+        }
+       ],
+       "z": {
+        "how": "kept",
+        "objects": 1
+       }
+      },
+      "warnings": [
+       {
+        "code": "chain_limited",
+        "message": "Dönüşüm zinciri sınırlı, hassas dönüşüm sayılmaz: WGS 84 bir datum topluluğu: EPSG'ye göre 2 m'den iyi olamaz.",
+        "path": "from"
+       },
+       {
+        "code": "outside_area",
+        "message": "1 nesnenin noktaları EPSG'nin kullanım alanlarından birinin dışında: 1 nesne projenin sisteminin kullanım alanının dışında. Önizlemedeki kaymaları denetleyin.",
+        "path": "from"
+       }
+      ]
+     },
+     "expect": {
+      "revision": "changed",
+      "entities": {
+       "20": {
+        "kind": "point",
+        "id": 20,
+        "layerId": "gpsz",
+        "attrs": {},
+        "p": {
+         "x": 231553.4217273632,
+         "y": 4426858.9286117945,
+         "z": 912.4
+        }
+       }
+      }
+     },
+     "within": 0.001
+    }
+   ]
+  },
+  {
+   "name": "elipsoit yüksekliğindeki proje: ED50'nin elipsoit yükseklikleri z: geoid ile 3B Helmert'le",
+   "steps": [
+    {
+     "op": "execute",
+     "command": "cad.settings.set",
+     "input": {
+      "heights": {
+       "kind": "ellipsoidal"
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": "$any",
+      "warnings": "$any"
+     },
+     "expect": {
+      "revision": "changed"
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "layer": "eski",
+      "from": 2322,
+      "fromHeights": {
+       "kind": "ellipsoidal"
+      },
+      "z": "geoid"
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "layer": "eski",
+       "from": 2322,
+       "to": 5256,
+       "moved": 2,
+       "via": "$any",
+       "crs": {
+        "srid": 2322,
+        "name": "ED50 / TM36",
+        "wkt": "PROJCRS[\"ED50 / TM36\",BASEGEOGCRS[\"ED50\",DATUM[\"European Datum 1950\",ELLIPSOID[\"International 1924\",6378388,297,LENGTHUNIT[\"metre\",1]]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433]]],CONVERSION[\"TM36\",METHOD[\"Transverse Mercator\",ID[\"EPSG\",9807]],PARAMETER[\"Latitude of natural origin\",0,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8801]],PARAMETER[\"Longitude of natural origin\",36,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8802]],PARAMETER[\"Scale factor at natural origin\",1,SCALEUNIT[\"unity\",1],ID[\"EPSG\",8805]],PARAMETER[\"False easting\",500000,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8806]],PARAMETER[\"False northing\",0,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8807]]],CS[Cartesian,2],AXIS[\"northing (X)\",north,ORDER[1],LENGTHUNIT[\"metre\",1]],AXIS[\"easting (Y)\",east,ORDER[2],LENGTHUNIT[\"metre\",1]],ID[\"EPSG\",2322]]",
+        "axisOrder": "ne",
+        "unit": "metre",
+        "area": "34.5°–37.5° D (3° dilim)"
+       },
+       "revision": "$current",
+       "points": 4,
+       "meanDx": -21.482600181290763,
+       "meanDy": -182.69418499199674,
+       "least": 183.94140028831433,
+       "most": 183.9569405315886,
+       "flagged": 0,
+       "status": "limited",
+       "reasons": [
+        "unofficial_operation"
+       ],
+       "shifts": [
+        {
+         "uid": "$uidOf:2",
+         "kind": "point",
+         "points": 1,
+         "before": {
+          "x": 512345.678,
+          "y": 4420123.456
+         },
+         "after": {
+          "x": 512324.19888235617,
+          "y": 4419940.7729787715
+         },
+         "dx": -21.479117643844802,
+         "dy": -182.68302122876048,
+         "shift": 183.94140028831433,
+         "least": 183.94140028831433,
+         "most": 183.94140028831433
+        },
+        {
+         "uid": "$uidOf:3",
+         "kind": "polyline",
+         "points": 3,
+         "before": {
+          "x": 512345.678,
+          "y": 4420123.456
+         },
+         "after": {
+          "x": 512324.1944368656,
+          "y": 4419940.758225092
+         },
+         "dx": -21.483563134388532,
+         "dy": -182.69777490850538,
+         "shift": 183.95657216166038,
+         "least": 183.95657216166038,
+         "most": 183.9569405315886
+        }
+       ],
+       "z": {
+        "how": "geoid",
+        "objects": 1
+       }
+      },
+      "warnings": [
+       {
+        "code": "chain_limited",
+        "message": "Dönüşüm zinciri sınırlı, hassas dönüşüm sayılmaz: ED50'nin EPSG işlemi resmî dönüşüm değil.",
+        "path": "from"
+       }
+      ]
+     },
+     "expect": {
+      "revision": "changed",
+      "entities": {
+       "2": {
+        "kind": "point",
+        "id": 2,
+        "layerId": "eski",
+        "attrs": {
+         "ad": "S1"
+        },
+        "p": {
+         "x": 512324.19888235617,
+         "y": 4419940.7729787715,
+         "z": 914.0180689906701
+        }
+       },
+       "3": {
+        "kind": "polyline",
+        "id": 3,
+        "layerId": "eski",
+        "attrs": {},
+        "pts": [
+         {
+          "x": 512324.1944368656,
+          "y": 4419940.758225092
+         },
+         {
+          "x": 512378.51612555474,
+          "y": 4419967.302168782
+         },
+         {
+          "x": 512358.5161544983,
+          "y": 4420017.301887387
+         }
+        ]
+       }
+      }
+     },
+     "within": 0.001
+    }
+   ]
+  },
+  {
+   "name": "elipsoit yüksekliğindeki proje, TUREF / TM33'ten: datum kaymıyor, elipsoit yüksekliği olduğu gibi",
+   "steps": [
+    {
+     "op": "execute",
+     "command": "cad.settings.set",
+     "input": {
+      "heights": {
+       "kind": "ellipsoidal"
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": "$any",
+      "warnings": "$any"
+     },
+     "expect": {
+      "revision": "changed"
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "layer": "eski",
+      "from": 5255,
+      "fromHeights": {
+       "kind": "ellipsoidal"
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "layer": "eski",
+       "from": 5255,
+       "to": 5256,
+       "moved": 2,
+       "via": "$any",
+       "crs": {
+        "srid": 5255,
+        "name": "TUREF / TM33",
+        "wkt": "PROJCRS[\"TUREF / TM33\",BASEGEOGCRS[\"TUREF\",DATUM[\"Turkish National Reference Frame\",ELLIPSOID[\"GRS 1980\",6378137,298.257222101,LENGTHUNIT[\"metre\",1]]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433]]],CONVERSION[\"TM33\",METHOD[\"Transverse Mercator\",ID[\"EPSG\",9807]],PARAMETER[\"Latitude of natural origin\",0,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8801]],PARAMETER[\"Longitude of natural origin\",33,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8802]],PARAMETER[\"Scale factor at natural origin\",1,SCALEUNIT[\"unity\",1],ID[\"EPSG\",8805]],PARAMETER[\"False easting\",500000,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8806]],PARAMETER[\"False northing\",0,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8807]]],CS[Cartesian,2],AXIS[\"northing (X)\",north,ORDER[1],LENGTHUNIT[\"metre\",1]],AXIS[\"easting (Y)\",east,ORDER[2],LENGTHUNIT[\"metre\",1]],ID[\"EPSG\",5255]]",
+        "axisOrder": "ne",
+        "unit": "metre",
+        "area": "31.5°–34.5° D (3° dilim)"
+       },
+       "revision": "$current",
+       "points": 4,
+       "meanDx": -256515.36694532182,
+       "meanDy": 3895.313928132411,
+       "least": 256543.22595259364,
+       "most": 256545.8229652613,
+       "flagged": 2,
+       "status": "complete",
+       "reasons": [],
+       "shifts": [
+        {
+         "uid": "$uidOf:2",
+         "kind": "point",
+         "points": 1,
+         "before": {
+          "x": 512345.678,
+          "y": 4420123.456
+         },
+         "after": {
+          "x": 255829.44062532854,
+          "y": 4424019.510936007
+         },
+         "dx": -256516.23737467147,
+         "dy": 3896.0549360066652,
+         "shift": 256545.8229652613,
+         "least": 256545.8229652613,
+         "most": 256545.8229652613,
+         "notes": [
+          "outside_project_area"
+         ]
+        },
+        {
+         "uid": "$uidOf:3",
+         "kind": "polyline",
+         "points": 3,
+         "before": {
+          "x": 512345.678,
+          "y": 4420123.456
+         },
+         "after": {
+          "x": 255829.44062532854,
+          "y": 4424019.510936007
+         },
+         "dx": -256516.23737467147,
+         "dy": 3896.0549360066652,
+         "shift": 256545.8229652613,
+         "least": 256543.22595259364,
+         "most": 256545.8229652613,
+         "notes": [
+          "outside_project_area"
+         ]
+        }
+       ],
+       "z": {
+        "how": "kept",
+        "objects": 1
+       }
+      },
+      "warnings": [
+       {
+        "code": "outside_area",
+        "message": "2 nesnenin noktaları EPSG'nin kullanım alanlarından birinin dışında: 2 nesne projenin sisteminin kullanım alanının dışında. Önizlemedeki kaymaları denetleyin.",
+        "path": "from"
+       }
+      ]
+     },
+     "expect": {
+      "revision": "changed",
+      "entities": {
+       "2": {
+        "kind": "point",
+        "id": 2,
+        "layerId": "eski",
+        "attrs": {
+         "ad": "S1"
+        },
+        "p": {
+         "x": 255829.44062532854,
+         "y": 4424019.510936007,
+         "z": 875.25
+        }
+       },
+       "3": {
+        "kind": "polyline",
+        "id": 3,
+        "layerId": "eski",
+        "attrs": {},
+        "pts": [
+         {
+          "x": 255829.44062532854,
+          "y": 4424019.510936007
+         },
+         {
+          "x": 255884.6643663501,
+          "y": 4424044.232450731
+         },
+         {
+          "x": 255866.34260170555,
+          "y": 4424094.913389785
+         }
+        ]
+       }
+      }
+     },
+     "within": 0.001
+    }
+   ]
+  },
+  {
+   "name": "proje MSL (m), nesneler MSL (ft): aynı düşey datum, Z'ler birimle çevrilir",
+   "steps": [
+    {
+     "op": "execute",
+     "command": "cad.settings.set",
+     "input": {
+      "heights": {
+       "kind": "orthometric",
+       "verticalSrid": 5714
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": "$any",
+      "warnings": "$any"
+     },
+     "expect": {
+      "revision": "changed"
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "layer": "eski",
+      "from": 2322,
+      "fromHeights": {
+       "kind": "orthometric",
+       "verticalSrid": 8050
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "layer": "eski",
+       "from": 2322,
+       "to": 5256,
+       "moved": 2,
+       "via": "$any",
+       "crs": {
+        "srid": 2322,
+        "name": "ED50 / TM36",
+        "wkt": "PROJCRS[\"ED50 / TM36\",BASEGEOGCRS[\"ED50\",DATUM[\"European Datum 1950\",ELLIPSOID[\"International 1924\",6378388,297,LENGTHUNIT[\"metre\",1]]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433]]],CONVERSION[\"TM36\",METHOD[\"Transverse Mercator\",ID[\"EPSG\",9807]],PARAMETER[\"Latitude of natural origin\",0,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8801]],PARAMETER[\"Longitude of natural origin\",36,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8802]],PARAMETER[\"Scale factor at natural origin\",1,SCALEUNIT[\"unity\",1],ID[\"EPSG\",8805]],PARAMETER[\"False easting\",500000,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8806]],PARAMETER[\"False northing\",0,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8807]]],CS[Cartesian,2],AXIS[\"northing (X)\",north,ORDER[1],LENGTHUNIT[\"metre\",1]],AXIS[\"easting (Y)\",east,ORDER[2],LENGTHUNIT[\"metre\",1]],ID[\"EPSG\",2322]]",
+        "axisOrder": "ne",
+        "unit": "metre",
+        "area": "34.5°–37.5° D (3° dilim)"
+       },
+       "revision": "$current",
+       "points": 4,
+       "meanDx": -21.483711553926696,
+       "meanDy": -182.69787341193296,
+       "least": 183.95657216166038,
+       "most": 183.9569405315886,
+       "flagged": 0,
+       "status": "limited",
+       "reasons": [
+        "unofficial_operation"
+       ],
+       "shifts": [
+        {
+         "uid": "$uidOf:2",
+         "kind": "point",
+         "points": 1,
+         "before": {
+          "x": 512345.678,
+          "y": 4420123.456
+         },
+         "after": {
+          "x": 512324.1944368656,
+          "y": 4419940.758225092
+         },
+         "dx": -21.483563134388532,
+         "dy": -182.69777490850538,
+         "shift": 183.95657216166038,
+         "least": 183.95657216166038,
+         "most": 183.95657216166038
+        },
+        {
+         "uid": "$uidOf:3",
+         "kind": "polyline",
+         "points": 3,
+         "before": {
+          "x": 512345.678,
+          "y": 4420123.456
+         },
+         "after": {
+          "x": 512324.1944368656,
+          "y": 4419940.758225092
+         },
+         "dx": -21.483563134388532,
+         "dy": -182.69777490850538,
+         "shift": 183.95657216166038,
+         "least": 183.95657216166038,
+         "most": 183.9569405315886
+        }
+       ],
+       "z": {
+        "how": "unit",
+        "objects": 1
+       }
+      },
+      "warnings": [
+       {
+        "code": "chain_limited",
+        "message": "Dönüşüm zinciri sınırlı, hassas dönüşüm sayılmaz: ED50'nin EPSG işlemi resmî dönüşüm değil.",
+        "path": "from"
+       }
+      ]
+     },
+     "expect": {
+      "revision": "changed",
+      "entities": {
+       "2": {
+        "kind": "point",
+        "id": 2,
+        "layerId": "eski",
+        "attrs": {
+         "ad": "S1"
+        },
+        "p": {
+         "x": 512324.1944368656,
+         "y": 4419940.758225092,
+         "z": 266.7762
+        }
+       },
+       "3": {
+        "kind": "polyline",
+        "id": 3,
+        "layerId": "eski",
+        "attrs": {},
+        "pts": [
+         {
+          "x": 512324.1944368656,
+          "y": 4419940.758225092
+         },
+         {
+          "x": 512378.51612555474,
+          "y": 4419967.302168782
+         },
+         {
+          "x": 512358.5161544983,
+          "y": 4420017.301887387
+         }
+        ]
+       }
+      }
+     },
+     "within": 0.001
+    }
+   ]
+  },
+  {
+   "name": "ret: proje elipsoit yüksekliğinde, nesnelerin ortometrik kotunun geoidi yok",
+   "steps": [
+    {
+     "op": "execute",
+     "command": "cad.settings.set",
+     "input": {
+      "heights": {
+       "kind": "ellipsoidal"
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": "$any",
+      "warnings": "$any"
+     },
+     "expect": {
+      "revision": "changed"
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "layer": "eski",
+      "from": 2322,
+      "fromHeights": {
+       "kind": "orthometric",
+       "verticalSrid": 5775
+      },
+      "z": "geoid"
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "geoid_required",
+       "message": "Z'ler çevrilemiyor (ortometrik, Antalya height (EPSG:5775) → elipsoit yüksekliği): nesnelerin ortometrik kotlarının geoit modeli SHA-256'sıyla söylenmedi. Geoit ızgarasını Proje ayarları › Izgaralar'a ekleyip adını ve özetini verin ya da Z'leri bırakın (z: drop).",
+       "path": "fromHeights.geoid"
+      }
+     },
+     "expect": {
+      "revision": "same"
+     }
+    }
+   ]
+  },
+  {
+   "name": "ret: projenin ortometrik kotunun geoidi yok",
+   "steps": [
+    {
+     "op": "execute",
+     "command": "cad.settings.set",
+     "input": {
+      "heights": {
+       "kind": "orthometric",
+       "verticalSrid": 5775
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": "$any",
+      "warnings": "$any"
+     },
+     "expect": {
+      "revision": "changed"
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "layer": "eski",
+      "from": 2322,
+      "fromHeights": {
+       "kind": "ellipsoidal"
+      },
+      "z": "geoid"
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "geoid_required",
+       "message": "Z'ler çevrilemiyor (elipsoit yüksekliği → ortometrik, Antalya height (EPSG:5775)): projenin ortometrik kotlarının geoit modeli söylenmedi. Geoit modelini Proje ayarları › Kotlar ve epok'ta seçin ya da Z'leri bırakın (z: drop).",
+       "path": "z"
+      }
+     },
+     "expect": {
+      "revision": "same"
+     }
+    }
+   ]
+  },
+  {
+   "name": "ret: iki düşey datum, nesnelerinkinin geoidi yok",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "eski",
+      "from": 2322,
+      "fromHeights": {
+       "kind": "orthometric",
+       "verticalSrid": 5714
+      },
+      "z": "geoid"
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "vertical_unsupported",
+       "message": "Z'ler iki ayrı düşey datum arasında çevrilmeli (ortometrik, MSL height (EPSG:5714) → ortometrik, Antalya height (EPSG:5775), geoit TG-20 (sentetik)): bunun için iki yanın da geoit modeli SHA-256'sıyla gerekir. Kotlar yaklaşık bir yolla çevrilmez; geoit modellerini söyleyin ya da Z'leri bırakın (z: drop).",
+       "path": "fromHeights.geoid"
+      }
+     },
+     "expect": {
+      "revision": "same"
+     }
+    }
+   ]
+  },
+  {
+   "name": "kotlu çizgi, elipsoit yüksekliği, z: geoid: her köşe kendi Z'siyle",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "kotlu",
+      "from": 2322,
+      "fromHeights": {
+       "kind": "ellipsoidal"
+      },
+      "z": "geoid"
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "layer": "kotlu",
+       "from": 2322,
+       "to": 5256,
+       "moved": 1,
+       "via": "$any",
+       "crs": {
+        "srid": 2322,
+        "name": "ED50 / TM36",
+        "wkt": "PROJCRS[\"ED50 / TM36\",BASEGEOGCRS[\"ED50\",DATUM[\"European Datum 1950\",ELLIPSOID[\"International 1924\",6378388,297,LENGTHUNIT[\"metre\",1]]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433]]],CONVERSION[\"TM36\",METHOD[\"Transverse Mercator\",ID[\"EPSG\",9807]],PARAMETER[\"Latitude of natural origin\",0,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8801]],PARAMETER[\"Longitude of natural origin\",36,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8802]],PARAMETER[\"Scale factor at natural origin\",1,SCALEUNIT[\"unity\",1],ID[\"EPSG\",8805]],PARAMETER[\"False easting\",500000,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8806]],PARAMETER[\"False northing\",0,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8807]]],CS[Cartesian,2],AXIS[\"northing (X)\",north,ORDER[1],LENGTHUNIT[\"metre\",1]],AXIS[\"easting (Y)\",east,ORDER[2],LENGTHUNIT[\"metre\",1]],ID[\"EPSG\",2322]]",
+        "axisOrder": "ne",
+        "unit": "metre",
+        "area": "34.5°–37.5° D (3° dilim)"
+       },
+       "revision": "$current",
+       "points": 2,
+       "meanDx": -21.47929566624225,
+       "meanDy": -182.68312316248193,
+       "least": 183.94148261396012,
+       "most": 183.94156201157836,
+       "flagged": 0,
+       "status": "limited",
+       "reasons": [
+        "unofficial_operation"
+       ],
+       "shifts": [
+        {
+         "uid": "$uidOf:9",
+         "kind": "polyline",
+         "points": 2,
+         "before": {
+          "x": 512345.678,
+          "y": 4420123.456
+         },
+         "after": {
+          "x": 512324.1988582335,
+          "y": 4419940.772898715
+         },
+         "dx": -21.47914176649647,
+         "dy": -182.683101285249,
+         "shift": 183.94148261396012,
+         "least": 183.94148261396012,
+         "most": 183.94156201157836
+        }
+       ],
+       "z": {
+        "how": "geoid",
+        "objects": 1
+       }
+      },
+      "warnings": [
+       {
+        "code": "chain_limited",
+        "message": "Dönüşüm zinciri sınırlı, hassas dönüşüm sayılmaz: ED50'nin EPSG işlemi resmî dönüşüm değil.",
+        "path": "from"
+       }
+      ]
+     },
+     "expect": {
+      "revision": "changed",
+      "entities": {
+       "9": {
+        "kind": "polyline",
+        "id": 9,
+        "layerId": "kotlu",
+        "attrs": {},
+        "pts": [
+         {
+          "x": 512324.1988582335,
+          "y": 4419940.772898715,
+          "z": 880.4122364981239
+         },
+         {
+          "x": 512378.520550434,
+          "y": 4419967.31685496,
+          "z": 881.1606249523577
+         }
+        ]
+       }
+      }
+     },
+     "within": 0.001
+    }
+   ]
+  },
+  {
+   "name": "kotlu delikli alan, z: geoid: dış halkanın ve deliğin köşeleri kendi Z'leriyle",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "alanz",
+      "from": 2322,
+      "fromHeights": {
+       "kind": "ellipsoidal"
+      },
+      "z": "geoid"
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "layer": "alanz",
+       "from": 2322,
+       "to": 5256,
+       "moved": 1,
+       "via": "$any",
+       "crs": {
+        "srid": 2322,
+        "name": "ED50 / TM36",
+        "wkt": "PROJCRS[\"ED50 / TM36\",BASEGEOGCRS[\"ED50\",DATUM[\"European Datum 1950\",ELLIPSOID[\"International 1924\",6378388,297,LENGTHUNIT[\"metre\",1]]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433]]],CONVERSION[\"TM36\",METHOD[\"Transverse Mercator\",ID[\"EPSG\",9807]],PARAMETER[\"Latitude of natural origin\",0,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8801]],PARAMETER[\"Longitude of natural origin\",36,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8802]],PARAMETER[\"Scale factor at natural origin\",1,SCALEUNIT[\"unity\",1],ID[\"EPSG\",8805]],PARAMETER[\"False easting\",500000,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8806]],PARAMETER[\"False northing\",0,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8807]]],CS[Cartesian,2],AXIS[\"northing (X)\",north,ORDER[1],LENGTHUNIT[\"metre\",1]],AXIS[\"easting (Y)\",east,ORDER[2],LENGTHUNIT[\"metre\",1]],ID[\"EPSG\",2322]]",
+        "axisOrder": "ne",
+        "unit": "metre",
+        "area": "34.5°–37.5° D (3° dilim)"
+       },
+       "revision": "$current",
+       "points": 8,
+       "meanDx": -21.479634185154282,
+       "meanDy": -182.69056780601386,
+       "least": 183.9486576349678,
+       "most": 183.94924273963036,
+       "flagged": 0,
+       "status": "limited",
+       "reasons": [
+        "unofficial_operation"
+       ],
+       "shifts": [
+        {
+         "uid": "$uidOf:21",
+         "kind": "polygon",
+         "points": 8,
+         "before": {
+          "x": 512000.0,
+          "y": 4421500.0
+         },
+         "after": {
+          "x": 511978.52067268395,
+          "y": 4421317.309603076
+         },
+         "dx": -21.479327316046692,
+         "dy": -182.69039692357183,
+         "shift": 183.94875000945805,
+         "least": 183.9486576349678,
+         "most": 183.94924273963036
+        }
+       ],
+       "z": {
+        "how": "geoid",
+        "objects": 1
+       }
+      },
+      "warnings": [
+       {
+        "code": "chain_limited",
+        "message": "Dönüşüm zinciri sınırlı, hassas dönüşüm sayılmaz: ED50'nin EPSG işlemi resmî dönüşüm değil.",
+        "path": "from"
+       }
+      ]
+     },
+     "expect": {
+      "revision": "changed",
+      "entities": {
+       "21": {
+        "kind": "polygon",
+        "id": 21,
+        "layerId": "alanz",
+        "attrs": {
+         "ada": "102"
+        },
+        "pts": [
+         {
+          "x": 511978.52067268395,
+          "y": 4421317.309603076,
+          "z": 889.889672235183
+         },
+         {
+          "x": 512078.52017197467,
+          "y": 4421317.309754957,
+          "z": 890.3877314465091
+         },
+         {
+          "x": 512078.5200310693,
+          "y": 4421417.309257956,
+          "z": 890.8856071207646
+         },
+         {
+          "x": 511978.5205368331,
+          "y": 4421417.309122925,
+          "z": 891.3875498905708
+         }
+        ],
+        "holes": [
+         {
+          "pts": [
+           {
+            "x": 512008.5204735896,
+            "y": 4421347.309477636,
+            "z": 888.8884515273742
+           },
+           {
+            "x": 512038.52032388694,
+            "y": 4421347.309524885,
+            "z": 889.1378693094543
+           },
+           {
+            "x": 512038.52028212097,
+            "y": 4421377.30937747,
+            "z": 889.3872322280561
+           },
+           {
+            "x": 512008.52043436025,
+            "y": 4421377.309338646,
+            "z": 889.6378150526446
+           }
+          ]
+         }
+        ]
+       }
+      }
+     },
+     "within": 0.001
+    }
+   ]
+  },
+  {
+   "name": "kotlu delikli alan, z: drop: dış halka ve delik Z'siz",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "alanz",
+      "from": 2322,
+      "z": "drop"
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "layer": "alanz",
+       "from": 2322,
+       "to": 5256,
+       "moved": 1,
+       "via": "$any",
+       "crs": {
+        "srid": 2322,
+        "name": "ED50 / TM36",
+        "wkt": "PROJCRS[\"ED50 / TM36\",BASEGEOGCRS[\"ED50\",DATUM[\"European Datum 1950\",ELLIPSOID[\"International 1924\",6378388,297,LENGTHUNIT[\"metre\",1]]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433]]],CONVERSION[\"TM36\",METHOD[\"Transverse Mercator\",ID[\"EPSG\",9807]],PARAMETER[\"Latitude of natural origin\",0,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8801]],PARAMETER[\"Longitude of natural origin\",36,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8802]],PARAMETER[\"Scale factor at natural origin\",1,SCALEUNIT[\"unity\",1],ID[\"EPSG\",8805]],PARAMETER[\"False easting\",500000,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8806]],PARAMETER[\"False northing\",0,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8807]]],CS[Cartesian,2],AXIS[\"northing (X)\",north,ORDER[1],LENGTHUNIT[\"metre\",1]],AXIS[\"easting (Y)\",east,ORDER[2],LENGTHUNIT[\"metre\",1]],ID[\"EPSG\",2322]]",
+        "axisOrder": "ne",
+        "unit": "metre",
+        "area": "34.5°–37.5° D (3° dilim)"
+       },
+       "revision": "$current",
+       "points": 8,
+       "meanDx": -21.48410575283924,
+       "meanDy": -182.70539796922822,
+       "least": 183.9639162123544,
+       "most": 183.96451837733306,
+       "flagged": 0,
+       "status": "limited",
+       "reasons": [
+        "unofficial_operation"
+       ],
+       "shifts": [
+        {
+         "uid": "$uidOf:21",
+         "kind": "polygon",
+         "points": 8,
+         "before": {
+          "x": 512000.0,
+          "y": 4421500.0
+         },
+         "after": {
+          "x": 511978.51620116964,
+          "y": 4421317.2947738115
+         },
+         "dx": -21.483798830362502,
+         "dy": -182.70522618852556,
+         "shift": 183.96399998038683,
+         "least": 183.9639162123544,
+         "most": 183.96451837733306
+        }
+       ],
+       "z": {
+        "how": "dropped",
+        "objects": 1
+       }
+      },
+      "warnings": [
+       {
+        "code": "chain_limited",
+        "message": "Dönüşüm zinciri sınırlı, hassas dönüşüm sayılmaz: ED50'nin EPSG işlemi resmî dönüşüm değil.",
+        "path": "from"
+       },
+       {
+        "code": "z_dropped",
+        "message": "1 nesnenin Z'leri bırakılır (z: drop); nesneler Z'siz yazılır.",
+        "path": "z"
+       }
+      ]
+     },
+     "expect": {
+      "revision": "changed",
+      "entities": {
+       "21": {
+        "kind": "polygon",
+        "id": 21,
+        "layerId": "alanz",
+        "attrs": {
+         "ada": "102"
+        },
+        "pts": [
+         {
+          "x": 511978.51620116964,
+          "y": 4421317.2947738115
+         },
+         {
+          "x": 512078.5156984757,
+          "y": 4421317.294917268
+         },
+         {
+          "x": 512078.51555502997,
+          "y": 4421417.29441217
+         },
+         {
+          "x": 511978.51605769864,
+          "y": 4421417.294268713
+         }
+        ],
+        "holes": [
+         {
+          "pts": [
+           {
+            "x": 512008.5160073233,
+            "y": 4421347.294665316
+           },
+           {
+            "x": 512038.51585651736,
+            "y": 4421347.294708356
+           },
+           {
+            "x": 512038.51581347943,
+            "y": 4421377.294556824
+           },
+           {
+            "x": 512008.51596428326,
+            "y": 4421377.294513788
+           }
+          ]
+         }
+        ]
+       }
+      }
+     },
+     "within": 0.001
+    }
+   ]
+  },
+  {
+   "name": "Z'siz katman: Z sorulmaz, yanıt verilse de bir şey söylemez",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "parsel",
+      "from": 2322,
+      "z": "drop"
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "layer": "parsel",
+       "from": 2322,
+       "to": 5256,
+       "moved": 1,
+       "via": "$any",
+       "crs": {
+        "srid": 2322,
+        "name": "ED50 / TM36",
+        "wkt": "PROJCRS[\"ED50 / TM36\",BASEGEOGCRS[\"ED50\",DATUM[\"European Datum 1950\",ELLIPSOID[\"International 1924\",6378388,297,LENGTHUNIT[\"metre\",1]]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433]]],CONVERSION[\"TM36\",METHOD[\"Transverse Mercator\",ID[\"EPSG\",9807]],PARAMETER[\"Latitude of natural origin\",0,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8801]],PARAMETER[\"Longitude of natural origin\",36,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8802]],PARAMETER[\"Scale factor at natural origin\",1,SCALEUNIT[\"unity\",1],ID[\"EPSG\",8805]],PARAMETER[\"False easting\",500000,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8806]],PARAMETER[\"False northing\",0,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8807]]],CS[Cartesian,2],AXIS[\"northing (X)\",north,ORDER[1],LENGTHUNIT[\"metre\",1]],AXIS[\"easting (Y)\",east,ORDER[2],LENGTHUNIT[\"metre\",1]],ID[\"EPSG\",2322]]",
+        "axisOrder": "ne",
+        "unit": "metre",
+        "area": "34.5°–37.5° D (3° dilim)"
+       },
+       "revision": "$current",
+       "points": 8,
+       "meanDx": -21.483388496628322,
+       "meanDy": -182.70287213625852,
+       "least": 183.961323853521,
+       "most": 183.96192612149957,
+       "flagged": 0,
+       "status": "limited",
+       "reasons": [
+        "unofficial_operation"
+       ],
+       "shifts": [
+        {
+         "uid": "$uidOf:8",
+         "kind": "polygon",
+         "points": 8,
+         "before": {
+          "x": 512000.0,
+          "y": 4421000.0
+         },
+         "after": {
+          "x": 511978.5169184816,
+          "y": 4420817.297299715
+         },
+         "dx": -21.48308151838137,
+         "dy": -182.702700285241,
+         "shift": 183.96140759149463,
+         "least": 183.961323853521,
+         "most": 183.96192612149957
+        }
+       ]
+      },
+      "warnings": [
+       {
+        "code": "chain_limited",
+        "message": "Dönüşüm zinciri sınırlı, hassas dönüşüm sayılmaz: ED50'nin EPSG işlemi resmî dönüşüm değil.",
+        "path": "from"
+       }
+      ]
+     },
+     "expect": {
+      "revision": "changed",
+      "entities": {
+       "8": {
+        "kind": "polygon",
+        "id": 8,
+        "layerId": "parsel",
+        "attrs": {
+         "ada": "101"
+        },
+        "pts": [
+         {
+          "x": 511978.5169184816,
+          "y": 4420817.297299715
+         },
+         {
+          "x": 512078.5164156549,
+          "y": 4420817.297443155
+         },
+         {
+          "x": 512078.5162722245,
+          "y": 4420917.296937925
+         },
+         {
+          "x": 511978.516775026,
+          "y": 4420917.296794481
+         }
+        ],
+        "holes": [
+         {
+          "pts": [
+           {
+            "x": 512008.51672459923,
+            "y": 4420847.297191177
+           },
+           {
+            "x": 512038.5165737541,
+            "y": 4420847.29723421
+           },
+           {
+            "x": 512038.51653072174,
+            "y": 4420877.297082641
+           },
+           {
+            "x": 512008.5166815649,
+            "y": 4420877.297039607
+           }
+          ]
+         }
+        ]
+       }
+      }
+     },
+     "within": 0.001
+    }
+   ]
+  },
+  {
+   "name": "nesnelerin kotu unknown türüyle: söylenmemiş sayılır, sorar",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "eski",
+      "from": 2322,
+      "fromHeights": {
+       "kind": "unknown"
+      }
+     },
+     "result": {
+      "status": "needs_input",
+      "error": {
+       "code": "vertical_datum",
+       "message": "1 nesnenin Z'si var ve datum değişiyor; nesnelerin Z'lerinin ne olduğu söylenmedi (projenin kotları: ortometrik, Antalya height (EPSG:5775), geoit TG-20 (sentetik)). Z'lerin ne olduğunu söyleyin (fromHeights; projeninkiyle aynıysa olduğu gibi geçer, değilse çevrilir) ya da Z'leri bırakın (z: drop). Z'ler bir varsayımla taşınmaz.",
+       "path": "z"
+      }
+     },
+     "expect": {
+      "revision": "same"
+     }
+    }
+   ]
+  },
+  {
+   "name": "plan da sorar: elipsoit yüksekliği, yanıtsız",
+   "steps": [
+    {
+     "op": "plan",
+     "input": {
+      "layer": "eski",
+      "from": 2322,
+      "fromHeights": {
+       "kind": "ellipsoidal"
+      }
+     },
+     "result": {
+      "status": "needs_input",
+      "error": {
+       "code": "vertical_datum",
+       "message": "1 nesnenin Z'si var ve Z'lerin düşey datumu değişiyor: elipsoit yüksekliği → ortometrik, Antalya height (EPSG:5775), geoit TG-20 (sentetik). Z'ler sessizce taşınmaz: çevrilsin (z: geoid; ortometrik kot geoit modeliyle, elipsoit yüksekliği datum kaymasıyla) ya da bırakılsın (z: drop).",
+       "path": "z"
+      }
+     },
+     "expect": {
+      "revision": "same"
+     }
+    }
+   ]
+  },
+  {
+   "name": "ret: nesnelerin düşey sistemi KentOS'un bildiklerinden değil",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "eski",
+      "from": 2322,
+      "fromHeights": {
+       "kind": "orthometric",
+       "verticalSrid": 9999
+      }
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "invalid_heights",
+       "message": "Nesnelerin kotları: EPSG:9999 KentOS'un bildiği düşey sistemlerden değil (Antalya, EGM2008, EGM96, MSL, Karadeniz).",
+       "path": "fromHeights.verticalSrid"
+      }
+     },
+     "expect": {
+      "revision": "same"
+     }
+    }
+   ]
+  },
+  {
+   "name": "ret: nesnelerin geoit ızgarası bu cihazda yok",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "eski",
+      "from": 2322,
+      "fromHeights": {
+       "kind": "orthometric",
+       "verticalSrid": 3855,
+       "geoid": {
+        "name": "EGM2008 (bu cihazda yok)",
+        "sha256": "abababababababababababababababababababababababababababababababab"
+       }
+      },
+      "z": "geoid"
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "geoid_missing",
+       "message": "“EGM2008 (bu cihazda yok)” geoit modelinin ızgarası (abababababab…) bu cihazın ızgara kitaplığında yok. Izgarayı Proje ayarları › Izgaralar'a ekleyin; daha düşük doğruluklu bir yola geçilmez.",
+       "path": "fromHeights.geoid"
+      }
+     },
+     "expect": {
+      "revision": "same"
+     }
+    }
+   ]
+  }
+ ]
+}

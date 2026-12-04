@@ -10088,6 +10088,40 @@ XyzWithoutZName = Literal["zero", "skip"]
 """The names of :class:`XyzWithoutZ`, for a plain string."""
 
 
+class ZMove(_StrEnum):
+    """The answer a move of objects between coordinate systems takes when their Zs would change vertical datum, or their
+    vertical datum is not known and the datum shifts (docs/adr/9407 decision 32): the command asks (`vertical_datum`)
+    and never moves Zs by an assumption.
+
+    - ``geoid``: Turned by the heights' way (docs/adr/0631 §1): an orthometric side through its geoid model, an ellipsoidal
+    - ``drop``: Dropped: the objects are written without their Zs, and counted.
+    """
+    GEOID = "geoid"
+    DROP = "drop"
+
+
+ZMoveName = Literal["geoid", "drop"]
+"""The names of :class:`ZMove`, for a plain string."""
+
+
+class ZWay(_StrEnum):
+    """What a move did to the objects' Zs.
+
+    - ``kept``: As they were: the vertical datum stays (one vertical system, or the datum does not shift).
+    - ``unit``: Into the project's unit: one vertical datum in two units.
+    - ``geoid``: Turned (`geoid`).
+    - ``dropped``: Dropped (`drop`).
+    """
+    KEPT = "kept"
+    UNIT = "unit"
+    GEOID = "geoid"
+    DROPPED = "dropped"
+
+
+ZWayName = Literal["kept", "unit", "geoid", "dropped"]
+"""The names of :class:`ZWay`, for a plain string."""
+
+
 class Zone(_StrEnum):
     """The parcel's area's use in the plan, as Planlı Alanlar İmar Yönetmeliği 28/1 reads the storeys' heights by it
     (docs/adr/8085): its a, b, c and ç, and a use 28/1 says nothing of (a school's, a hospital's …).
@@ -60521,10 +60555,16 @@ class LayersReproject(_Model):
         layer: The layer's id.
         expected_revision: The document revision the input was prepared against, as decimal text.
         from_: The system the objects are in now (an EPSG code the registry knows); absent: the layer's recorded one. Unit: epsg.
+        from_heights: What the objects' Zs are now (docs/adr/9407 decision 32), as a project's heights are said: their kind, vertical
+            system and geoid model; absent or `unknown`: not known. The project's are its settings'.
+        z: The answer when the Zs would change vertical datum, or their datum is not known and the datum shifts
+            (`vertical_datum`): turned (`geoid`) or dropped (`drop`).
     """
     layer: str
     expected_revision: str | None | Unset = UNSET
     from_: int | None | Unset = UNSET
+    from_heights: HeightReference | None | Unset = UNSET
+    z: ZMove | ZMoveName | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
@@ -60533,6 +60573,10 @@ class LayersReproject(_Model):
             out["expectedRevision"] = self.expected_revision
         if self.from_ is not UNSET:
             out["from"] = self.from_
+        if self.from_heights is not UNSET:
+            out["fromHeights"] = None if self.from_heights is None else self.from_heights.to_json()
+        if self.z is not UNSET:
+            out["z"] = None if self.z is None else _enum_out(self.z)
         return out
 
     @classmethod
@@ -60541,6 +60585,8 @@ class LayersReproject(_Model):
             layer=data["layer"],
             expected_revision=data.get("expectedRevision", UNSET),
             from_=data.get("from", UNSET),
+            from_heights=UNSET if "fromHeights" not in data else None if data["fromHeights"] is None else HeightReference.from_json(data["fromHeights"]),
+            z=UNSET if "z" not in data else None if data["z"] is None else _enum_in(ZMove, data["z"]),
         )
 
 
@@ -60565,6 +60611,7 @@ class LayersReprojected(_Model):
         mean_dx: Unit: system.
         mean_dy: Unit: system.
         most: Unit: system.
+        z: What became of the Zs (docs/adr/9407 decision 32); absent when no object moved has one.
     """
     layer: str
     from_: int
@@ -60582,6 +60629,7 @@ class LayersReprojected(_Model):
     mean_dy: float | None | Unset = UNSET
     most: float | None | Unset = UNSET
     status: ChainStatus | ChainStatusName | None | Unset = UNSET
+    z: ZsMoved | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
@@ -60606,6 +60654,8 @@ class LayersReprojected(_Model):
             out["most"] = None if self.most is None else float(self.most)
         if self.status is not UNSET:
             out["status"] = None if self.status is None else _enum_out(self.status)
+        if self.z is not UNSET:
+            out["z"] = None if self.z is None else self.z.to_json()
         return out
 
     @classmethod
@@ -60627,6 +60677,7 @@ class LayersReprojected(_Model):
             mean_dy=UNSET if "meanDy" not in data else None if data["meanDy"] is None else float(data["meanDy"]),
             most=UNSET if "most" not in data else None if data["most"] is None else float(data["most"]),
             status=UNSET if "status" not in data else None if data["status"] is None else _enum_in(ChainStatus, data["status"]),
+            z=UNSET if "z" not in data else None if data["z"] is None else ZsMoved.from_json(data["z"]),
         )
 
 
@@ -129316,6 +129367,29 @@ class ZoningSymbolsPlaced(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
+class ZsMoved(_Model):
+    """The objects' Zs after a move: how, and how many of the objects moved had them.
+    Attributes:
+        objects: Unit: count.
+    """
+    how: ZWay | ZWayName
+    objects: int
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["how"] = _enum_out(self.how)
+        out["objects"] = self.objects
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> ZsMoved:
+        return cls(
+            how=_enum_in(ZWay, data["how"]),
+            objects=data["objects"],
+        )
+
+
+@dataclass(kw_only=True, slots=True)
 class HorizontalAdjustWork(AdjustWork):
     """Yatay ağ dengelemesi: direction series and horizontal distances."""
     TAG_VALUE: ClassVar[str] = "horizontal"
@@ -156606,6 +156680,10 @@ __all__ = [
     "XyzVerticesName",
     "XyzWithoutZ",
     "XyzWithoutZName",
+    "ZMove",
+    "ZMoveName",
+    "ZWay",
+    "ZWayName",
     "Zone",
     "ZoneName",
     "Zoning",
@@ -156633,4 +156711,5 @@ __all__ = [
     "ZoningSymbolsPlacePlan",
     "ZoningSymbolsPlaced",
     "ZoningTableSource",
+    "ZsMoved",
 ]

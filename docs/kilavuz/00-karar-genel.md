@@ -114,7 +114,12 @@
   yayın iç noktası kenarının Z'sini açıyla, eğrinin noktası eğrinin Z'sini, düzlem türü düzleminin Z'sini alır. Bir
   konumu Z'siz kalacak izdüşüm (eksik kot, Z'siz delik ya da parça, Z'siz parçalı blok) düzlemdedir. Tek WKB kodeği
   veri sürücülerininkidir, çekirdeğin EWKB'si kalktı; var olan izdüşümleri `kentosd migrate` yeniden kurar (sürüm 2,
-  migration 0055). Önce yalnız nokta Z'liydi (GM-31, 4 Aralık 2026; ADR 9407 karar 31).
+  migration 0055). Önce yalnız nokta Z'liydi (GM-31, 4 Aralık 2026; ADR 9407 karar 31). Katmanın koordinatlarını
+  dönüştür Z'yi düşey datumuyla taşır: aynı düşey sistemde ya da datum kaymıyorsa Z geçer, aynı datum iki birimdeyse
+  birimle çevrilir; öbür durumda komut sorar (`vertical_datum`): `z: geoid` geoit modeliyle ve datum kaymasıyla
+  çevirir, `z: drop` Z'siz yazar ve söyler. Nesnelerin kotları `fromHeights`'tir; bilinmeyen kot datum kayarken
+  varsayımla taşınmaz. Önce Z her durumda olduğu gibi kalıyordu (GM-32'nin ilk düzeltmesi, 4 Aralık 2026; ADR 9407
+  karar 32).
   - Boyut nesnenindir: XY ya da XYZ. XYZ nesnenin her köşesinin gerçek bir Z'si vardır.
   - Karışım sessiz olmaz: çalışma kotu verilir ya da `mixed_dimensions` ile reddedilir. Eski verinin eksik Z'si
     “eksik kot” denetimiyle bulunur, Kot ver'in “yol boyunca doldur” biçimiyle onarılır.

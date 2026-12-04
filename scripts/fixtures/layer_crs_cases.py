@@ -15,6 +15,10 @@ points' shifts, the shifts summed up; the notes from EPSG's areas of use as PROJ
 system's and the project's, `CRS.area_of_use`; the datum transformation's, `CoordinateOperation.area_of_use` of the
 path's operations), a point read at its place on the source's datum (PROJ's inverse) and where it lands; the chain's
 verdict by docs/adr/1230 §3's rules (crs_chain_rules.py's order and texts, the ensembles from PROJ's database).
+
+Objects with Zs (docs/adr/9407 decision 32): here neither the objects' nor the project's heights are said and ED50's
+datum shifts, so the move asks (`vertical_datum`) and, answered `drop`, writes the objects without their Zs; the cases
+of said heights (kept, turned through a geoid) are layer_reproject_z_cases.py's.
 """
 
 import copy
@@ -339,6 +343,52 @@ def vertices(e):
     return None
 
 
+def zs_of(e):
+    """An object's Zs in the order of `vertices` (None where a position has none)."""
+    if e["kind"] == "point":
+        return [e.get("z")]
+    zs = list(e.get("zs") or [None] * len(e["pts"]))
+    for h in e.get("holes", []):
+        zs += list(h.get("zs") or [None] * len(h["pts"]))
+    return zs
+
+
+def has_z(e):
+    return vertices(e) is not None and any(z is not None for z in zs_of(e))
+
+
+def plane(src):
+    """The move of a position without its height: PROJ's horizontal way, the Z as it is."""
+    return lambda x, y, z: (moved(src, x, y), z)
+
+
+def moved_entity(e, move, drop=False):
+    """The object `e` moved by `move` ((x, y, z) → (point, z)); `drop`: written without its Zs."""
+    def ring(pts, zs):
+        out = [move(p["x"], p["y"], z) for p, z in zip(pts, zs or [None] * len(pts))]
+        return [q for q, _ in out], (None if drop or zs is None else [z for _, z in out])
+    geom = {}
+    if e["kind"] == "point":
+        q, z = move(e["p"]["x"], e["p"]["y"], e.get("z"))
+        geom["p"] = q
+        if z is not None and not drop:
+            geom["z"] = z
+    else:
+        geom["pts"], zs = ring(e["pts"], e.get("zs"))
+        if zs is not None:
+            geom["zs"] = zs
+        if e.get("holes"):
+            holes = []
+            for h in e["holes"]:
+                pts, hz = ring(h["pts"], h.get("zs"))
+                holes.append({"pts": pts, **({"zs": hz} if hz is not None else {})})
+            geom["holes"] = holes
+    return ent(e["id"], e["kind"], e["layerId"], e["attrs"], **geom)
+
+
+Z_DROPPED = "{n} nesnenin Z'leri bırakılır (z: drop); nesneler Z'siz yazılır."
+
+
 def verdict(src):
     """The chain's verdict for the way from `src` into the project's system (docs/adr/1230 §3 in crs_chain_rules'
     order): the horizontal way alone (heights stay), the project states no epoch, every registry way states its
@@ -350,15 +400,18 @@ def verdict(src):
     return ("limited" if reasons else "complete"), reasons
 
 
-def reprojected(layer_id, src):
-    """`cad.layers.reproject`'s answer for a layer of the setup moved from `src`, and its warnings."""
-    ents = [e for e in setup()["entities"] if e["layerId"] == layer_id]
+def reprojected(layer_id, src, move=None, z=None, entities=None):
+    """`cad.layers.reproject`'s answer for a layer of the setup (or of `entities`) moved from `src`, and its warnings;
+    `move` moves a position with its Z (PROJ's horizontal way by default), `z` names what became of the Zs (docs/adr/9407
+    decision 32: kept, unit, geoid, dropped) when an object has one."""
+    move = move or plane(src)
+    ents = [e for e in (entities or setup()["entities"]) if e["layerId"] == layer_id]
     boxes = (AT.area_of(src, area(src)), operation_area(src), AT.area_of(PROJECT, area(PROJECT)))
     noted, plain = [], []
     total, sx, sy, least, most = 0, 0.0, 0.0, None, None
     for e in ents:
         before = vertices(e)
-        after = [moved(src, x, y) for x, y in before]
+        after = [move(x, y, h)[0] for (x, y), h in zip(before, zs_of(e))]
         out, ds = [False, False, False], []
         for (x, y), q in zip(before, after):
             dx, dy = q["x"] - x, q["y"] - y
@@ -407,33 +460,57 @@ def reprojected(layer_id, src):
                                     + "; ".join(f"{k} nesne {NOTE_TEXT[n]}" for n, k in counts if k)
                                     + ". Önizlemedeki kaymaları denetleyin.",
                          "path": "from"})
+    with_z = sum(1 for e in ents if has_z(e))
+    if with_z:
+        assert z, f"{layer_id}: its Zs need an answer"
+        out["z"] = {"how": z, "objects": with_z}
+        if z == "dropped":
+            warnings.append({"code": "z_dropped", "message": Z_DROPPED.format(n=with_z), "path": "z"})
     return out, warnings
 
 
-def answered(layer_id, src):
+def answered(layer_id, src, move=None, z=None, entities=None):
     """A completed step's result for the layer moved from `src`."""
-    out, warnings = reprojected(layer_id, src)
+    out, warnings = reprojected(layer_id, src, move, z, entities)
     return done(out, warnings)
 
 
+def asked(message):
+    """The move's question (docs/adr/9407 decision 32): nothing written."""
+    return {"status": "needs_input", "error": {"code": "vertical_datum", "message": message, "path": "z"}}
+
+
+# Neither side's heights said, ED50's datum shifting (docs/adr/9407 decision 32).
+UNSAID = ("ne nesnelerin Z'lerinin ne de projenin kotlarının ne olduğu söylenmedi. Projenin kotlarını Proje ayarları › "
+          "Kotlar ve epok'ta, nesnelerinkini fromHeights ile söyleyin")
+
+
 def reproject_cases():
-    p0 = moved(2322, *ED50[0])
-    line = [moved(2322, x, y) for x, y in ED50]
     g = [moved(4326, x, y) for x, y in GPS]
-    old_entities = {"2": ent(2, "point", "eski", {"ad": "S1"}, p={"x": ED50[0][0], "y": ED50[0][1]}, z=875.25),
-                    "3": ent(3, "polyline", "eski", {}, pts=[{"x": x, "y": y} for x, y in ED50])}
-    new_entities = {"2": ent(2, "point", "eski", {"ad": "S1"}, p=p0, z=875.25),
-                    "3": ent(3, "polyline", "eski", {}, pts=line)}
+    old = {str(e["id"]): e for e in setup()["entities"] if e["layerId"] in ("eski", "kotlu")}
+    dropped = {k: moved_entity(e, plane(2322), drop=True) for k, e in old.items()}
+    eski = {k: dropped[k] for k in ("2", "3")}
+    drop = {"layer": "eski", "from": 2322, "z": "drop"}
     out = [
-        case("ED50 / TM36'da sanılan eski pafta projenin sistemine: noktalar EPSG yoluyla, kot kalır, kayıt ED50",
-             step({"layer": "eski", "from": 2322}, answered("eski", 2322),
-                  {"revision": "changed", "entities": new_entities}, within=WITHIN)),
-        case("geri alma eski koordinatları ve kaydın yokluğunu geri getirir",
-             step({"layer": "eski", "from": 2322}, answered("eski", 2322), CHANGED, within=WITHIN),
-             {"op": "undo", "returns": "Katmanın koordinatlarını dönüştür", "expect": {"entities": old_entities}}),
+        case("ED50 / TM36'da sanılan eski pafta: Z'li nokta var, datum değişiyor ve kotların ne olduğu iki yanda da "
+             "söylenmemiş: komut sorar, hiçbir şey yazılmaz",
+             step({"layer": "eski", "from": 2322},
+                  asked(f"1 nesnenin Z'si var ve datum değişiyor; {UNSAID} ya da Z'leri bırakın (z: drop). Z'ler bir "
+                        "varsayımla taşınmaz."))),
+        case("eski pafta, Z'ler bırakılır (z: drop): noktalar EPSG yoluyla, nokta Z'siz, kayıt ED50",
+             step(drop, answered("eski", 2322, z="dropped"), {"revision": "changed", "entities": eski},
+                  within=WITHIN)),
+        case("geri alma eski koordinatları, Z'leri ve kaydın yokluğunu geri getirir",
+             step(drop, answered("eski", 2322, z="dropped"), CHANGED, within=WITHIN),
+             {"op": "undo", "returns": "Katmanın koordinatlarını dönüştür",
+              "expect": {"entities": {k: old[k] for k in ("2", "3")}}}),
         case("plan hiçbir şey yazmaz",
+             {"op": "plan", "input": drop, "result": answered("eski", 2322, z="dropped"), "expect": SAME,
+              "within": WITHIN}),
+        case("plan da sorar: yanıtsız Z'li katman",
              {"op": "plan", "input": {"layer": "eski", "from": 2322},
-              "result": answered("eski", 2322), "expect": SAME, "within": WITHIN}),
+              "result": asked(f"1 nesnenin Z'si var ve datum değişiyor; {UNSAID} ya da Z'leri bırakın (z: drop). Z'ler "
+                              "bir varsayımla taşınmaz."), "expect": SAME}),
         case("kaydı olan katman from'suz: önce Tanımla, sonra Dönüştür",
              step({"layer": "gps", "srid": 4326}, done({"layer": "gps", "crs": record(4326), "changed": True,
                                                          "revision": "$current"}), CHANGED, command="cad.layers.crs"),
@@ -452,12 +529,23 @@ def reproject_cases():
                                                               pts=[moved(2322, x, y) for x, y in RING],
                                                               holes=[{"pts": [moved(2322, x, y) for x, y in HOLE]}])}},
                   within=WITHIN)),
-        case("kotlu çizgi: köşelerin kotları kalır",
-             step({"layer": "kotlu", "from": 2322}, answered("kotlu", 2322),
-                  {"revision": "changed", "entities": {"9": ent(9, "polyline", "kotlu", {},
-                                                              pts=[moved(2322, x, y) for x, y in ED50[:2]],
-                                                              zs=[870.5, 871.25])}},
-                  within=WITHIN)),
+        case("kotlu çizgi: nesnelerin kotları söylense de projeninki söylenmemişken Z'ler çevrilemez (z: geoid)",
+             step({"layer": "kotlu", "from": 2322, "fromHeights": {"kind": "ellipsoidal"}, "z": "geoid"},
+                  failed("heights_unknown",
+                         "Z'ler çevrilemiyor: projenin kotlarının ne olduğu söylenmedi. Projenin kotlarını Proje "
+                         "ayarları › Kotlar ve epok'ta söyleyin ya da Z'leri bırakın (z: drop).", "z"))),
+        case("kotlu çizgi: hiçbir yanın kotu söylenmemişken z: geoid nesnelerinkini ister",
+             step({"layer": "kotlu", "from": 2322, "z": "geoid"},
+                  failed("heights_unknown", f"Z'ler çevrilemiyor: {UNSAID} ya da Z'leri bırakın (z: drop).",
+                         "fromHeights"))),
+        case("kotlu çizgi: Z'ler bırakılır, köşeler Z'siz",
+             step({"layer": "kotlu", "from": 2322, "z": "drop"}, answered("kotlu", 2322, z="dropped"),
+                  {"revision": "changed", "entities": {"9": dropped["9"]}}, within=WITHIN)),
+        case("ret: nesnelerin kotları kurala uymuyor (elipsoit yüksekliği düşey sistem anmaz), Z'siz katmanda da",
+             step({"layer": "parsel", "from": 2322, "fromHeights": {"kind": "ellipsoidal", "verticalSrid": 5775}},
+                  failed("invalid_heights",
+                         "Nesnelerin kotları: düşey sistem ve geoit modeli yalnız ortometrik yüksekliğin olur; elipsoit "
+                         "yüksekliğinin elipsoidi yatay sistemindir.", "fromHeights.kind"))),
         case("boş katman: hiçbir nesne çevrilmez, kayıt yazılır",
              step({"layer": "bos", "from": 2322}, answered("bos", 2322), CHANGED)),
         case("önizleme: kullanım alanlarının dışındaki nokta notlanır, uyarı verir ve önce listelenir; öbürü çizim "

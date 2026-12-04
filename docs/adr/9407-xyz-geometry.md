@@ -1764,6 +1764,95 @@ uygulamada (3 Aralık 2026) verildi.
       | MCP, Python, eklenti, yapay zekâ ajanı | var | nesneyi aynı sunucu komutu yazar (`project.changes`); izdüşüm sunucunundur, kanal hesaplamaz |
       | `kentosd migrate` | var | var olan izdüşümleri yeniden kurar |
 
+32. **Koordinat dönüşümünde Z: düşey datum aynıysa geçer, değişiyorsa sorulur** (GM-32, 4 Aralık 2026; §7;
+    [ADR 0519](0519-vertical-crs-and-epoch.md) §1, [ADR 0631](0631-geoid-velocity-and-vertical-statements.md) §1,
+    [ADR 2500](2500-reproject-preview-shifts-and-reasons.md)).
+    - **Kusur.** Katmanın koordinatlarını dönüştür (`cad.layers.reproject`) nesneleri düzlemde taşıyordu, Z'ler
+      olduğu gibi kalıyordu. ED50'den TUREF'e taşımada datum ve elipsoit değişir; elipsoit yüksekliği de olduğu gibi
+      kalıyordu. Ortak durumlardan ikisi bunu “kot kalır” diye bekliyordu. Bu, 2B sistemler arasında yüksekliği yolun
+      dışında tutan yoldur (`push +v_3` … `pop +v_3`).
+    - **Karar.**
+      - **Kural tektir** (`crs_heights::object_zs`). Nesneleri bir sistemden projeninkine taşıyan her komut onu sorar.
+        - Nesnelerin kotları girdiyle söylenir (`fromHeights`): projenin kotları gibi tür, düşey sistem ve geoit
+          modeli. Yoksa ya da `unknown`sa bilinmiyor sayılır.
+        - Projenin kotları ayarlarındandır.
+      - **Z olduğu gibi geçer:**
+        - iki yan aynı düşey sistemdeyse;
+        - datum kaymıyorsa, kotlar söylenmese de: yalnız izdüşüm değişiyor (TUREF / TM33 → TM36) ya da yol boş
+          dönüşümdür (WGS 84 → TUREF). Elipsoit yüksekliği elipsoidini korur.
+      - Aynı düşey datum iki birimdeyse (MSL ft → m) Z birimle tam çevrilir.
+      - **Öbür her durumda komut sorar** (`vertical_datum`, `needs_input`, yanıt `z`); hiçbir şey yazılmaz.
+        - `geoid`: Z kotların yoluyla çevrilir (ADR 0631 §1). Ortometrik yan geoit modeliyle, elipsoit yüksekliği
+          datum kaymasıyla çevrilir; konum da 3B yoldan geçer. İki yanın kotu söylenmiş, ızgaralar bu cihazda olmalı.
+          Yoksa ret: `heights_unknown`, `geoid_required`, `vertical_unsupported`, `geoid_missing`. Yaklaşık yola
+          geçilmez.
+        - `drop`: nesneler Z'siz yazılır ve sayılarak söylenir (`z_dropped`).
+        - Bir yanın kotu bilinmiyor ve datum kayıyorsa Z'nin ne olduğu bilinemez. Z varsayımla taşınmaz: kotlar
+          söylenir ya da Z bırakılır.
+      - **Yanıt sonucuyla söylenir:** `z: {how: kept | unit | geoid | dropped, objects}`. Z'li nesne yoksa alan
+        yoktur, soru da sorulmaz.
+      - **Sıra.**
+        - Kurala uymayan girdi (`invalid_heights`) Z'li nesne olmasa da reddedilir.
+        - Taşınamayan nesnenin reddi (`crs_unreached`) sorudan önce gelir: soru taşınabilen katmanda sorulur.
+      - **Datum kayması çekirdeğin yolundan okunur** (`operation::shifts_datum`): Helmert ya da ızgara adımı kaydırır;
+        boş dönüşüm ve izdüşüm kaydırmaz.
+      - **Konum Z'siyle tek yoldan taşınır:**
+        - `crs_heights::move_point`: `cad.crs.transform`'un da yoludur;
+        - biçimlerin `reproject::move_entity_with`'i: nokta ve parçaları, çizginin uçları, yolların, deliklerin ve
+          parçaların Z sütunları.
+        - Düzlem yolu (`move_entity`) aynı yürüyüşü Z'siz çağırır.
+      - **Masaüstü penceresi** Z'li katmanda iki seçim gösterir:
+        - Nesnelerin kotları: Belirtilmemiş, Elipsoit yüksekliği; proje ortometrikse Projeninkiyle aynı.
+        - Z'ler: Çevrilsin, Bırakılsın.
+        - Her seçim planı yeniden alır. Komutun sözleri pencerenin seçimleriyle söylenir (“Z'ler › Bırakılsın”).
+    - **Araştırma.**
+      - PROJ 2B sistemler arası Helmert'te yüksekliği `push +v_3` ve `pop +v_3` ile yolun dışında tutar; çıktının
+        üçüncü bileşeni girdininkidir (https://proj.org/en/stable/operations/conversions/push.html). Gerekçe:
+        EPSG'nin Helmert'i 2B tanımlıdır; 3B sistemde elipsoit yüksekliği yine dönüştürülmelidir
+        (https://lists.osgeo.org/pipermail/proj/2025-May/011845.html).
+      - ArcGIS Pro'nun Project aracı Z'yi yalnız Vertical seçilirse ve girdinin düşey sistemi tanımlıysa dönüştürür
+        (https://support.esri.com/en-us/knowledge-base/how-to-project-vertical-datum-for-elevation-data-using--000026499,
+        BUG-000153076). Dönüşüm bulunamazsa araç uyarıyla çalışır, Z'ler değişmez
+        (https://community.esri.com/t5/arcgis-pro-questions/trouble-with-vertical-transformations/m-p/1514948).
+      - QGIS 3.38 projeye düşey sistemi yalnız üstveri olarak ekledi
+        (https://github.com/qgis/QGIS-Documentation/issues/8999). 3.40'ta tanıma ve 3B görünüm Z'yi projenin datumuna
+        çevirir; işlem araçları Z'yi düşey dönüşümsüz kullanır
+        (https://lists.osgeo.org/pipermail/qgis-psc/2024-October/010344.html).
+      - KentOS kararı: varsayılan yol yoktur. Z yalnız düşey datumu aynı kaldığında olduğu gibi geçer. Öbür durumda
+        sessiz koruma da sessiz dönüşüm de olmaz, sorulur.
+    - **Sınama.**
+      - `cad.layers.reproject.json` (`scripts/fixtures/layer_crs_cases.py`), 24'ten 29'a:
+        - iki yanın kotu söylenmemişken eski pafta ve kotlu çizgi sorar, plan da sorar;
+        - `z: drop` noktayı ve çizgiyi Z'siz yazar, geri alma Z'leri getirir;
+        - `geoid` iki retle (`heights_unknown`); kurala uymayan girdi Z'siz katmanda da reddedilir.
+      - `cad.layers.reproject.z.json` (yeni, `scripts/fixtures/layer_reproject_z_cases.py`, 22 durum). Proje Antalya
+        kotunda, sentetik TG geoidiyle:
+        - projeninkiyle aynı düşey sistem;
+        - elipsoit yüksekliği geoide: PROJ'un ızgaralı boru hattı, ikinci yol olarak PROJ'un 3B işlemi ve betiğin
+          kendi N'i (1e-6 m). 875 m'de 3B yolun konumu düzlem yolununkinden 15 mm ayrılır;
+        - iki ortometrik sistem iki geoitle; elipsoit yüksekliğindeki projeye 3B Helmert; birim;
+        - datum kaymayan iki yol; Z'li çizgi ve delikli alan; Z'siz katman;
+        - dört ret ve kurala uymayan girdi.
+      - Eski kod bu durumların hiçbirini veremezdi: Z'yi her durumda olduğu gibi bırakıyordu, `fromHeights` ve `z`
+        yoktu.
+      - Masaüstü (`reproject_window_tests`): pencerenin sorusu ve Bırakılsın'ın planı ortak durumunkidir.
+        Projeninkiyle aynı izin kontrolüyle seçilir, Uygula durumun nesnelerini yazar. Resimler açık ve koyu temada
+        (`.run/gui-evidence/yeniden-izdusur-2500/2-…`, `4-…`).
+    - **Bilerek bozmalar:**
+      - Bilinmeyen yanda datum kayarken Z geçirilince altı soru durumu kırmızıya döndü.
+      - Deliğin Z'leri kopyada taşınınca kotlu delikli alanın durumu kırmızıya döndü.
+    - **Modüller ve kanallar.**
+
+      | | Var / yok | Gerekçe |
+      |---|---|---|
+      | CBS, Harita, Yol | var | katman menüsünün Koordinat sistemi ▸ Dönüştür'ü bu üç modülün profilindedir |
+      | Mimari | yok | Mimari'nin profilinde katmanın koordinat sistemi yoktur; bina yerel sistemde çizilir |
+      | MCP, yapay zekâ ajanı | var | `cad.layers.reproject` aynı girdiyle (`fromHeights`, `z`); kanal soruyu yanıtla yeniden çağırır |
+      | Python | var | `layers.reproject(from_heights=…, z=…)`; SDK yeniden üretildi, kanal Z hesaplamaz |
+      | eklenti | var | eklenti API'si aynı komutu çağırır |
+    - **Kalan** (aynı kural, sonraki dilimler): işlem araçlarının Koordinat sistemine dönüştür'ü ve alımın açık
+      dönüşümü. WGS 84'e dışa aktarımın Z'si ayrıca değerlendirilir.
+
 ## Doğrulama
 
 - **Bağımsız başvuru:** `scripts/fixtures/xyz_cases.py` yalnız Python'un `fractions`'ını kullanır ve

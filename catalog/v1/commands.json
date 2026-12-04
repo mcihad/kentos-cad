@@ -82773,9 +82773,31 @@
             ],
             "x-unit": "epsg"
           },
+          "fromHeights": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/HeightReference"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the objects' Zs are now (docs/adr/9407 decision 32), as a project's heights are said: their kind, vertical\nsystem and geoid model; absent or `unknown`: not known. The project's are its settings'."
+          },
           "layer": {
             "description": "The layer's id.",
             "type": "string"
+          },
+          "z": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ZMove"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The answer when the Zs would change vertical datum, or their datum is not known and the datum shifts\n(`vertical_datum`): turned (`geoid`) or dropped (`drop`)."
           }
         },
         "required": [
@@ -82893,6 +82915,17 @@
           "via": {
             "description": "The way and its accuracy (“EPSG:1311, ±1 m”), as the transforms say it.",
             "type": "string"
+          },
+          "z": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ZsMoved"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What became of the Zs (docs/adr/9407 decision 32); absent when no object moved has one."
           }
         },
         "required": [
@@ -83020,6 +83053,17 @@
           "via": {
             "description": "The way and its accuracy (“EPSG:1311, ±1 m”), as the transforms say it.",
             "type": "string"
+          },
+          "z": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ZsMoved"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What became of the Zs (docs/adr/9407 decision 32); absent when no object moved has one."
           }
         },
         "required": [
@@ -83048,12 +83092,19 @@
           "crs_mismatch",
           "crs_unreached",
           "layer_refused",
+          "invalid_heights",
+          "vertical_datum",
+          "heights_unknown",
+          "geoid_required",
+          "geoid_missing",
+          "vertical_unsupported",
           "invalid_revision",
           "revision_conflict"
         ],
         "warnings": [
           "chain_limited",
-          "outside_area"
+          "outside_area",
+          "z_dropped"
         ]
       },
       "examples": [
@@ -121328,6 +121379,18 @@
       "kind": "warning",
       "retryable": false,
       "meaning": "Kotların ne olduğu iki yanda da bilinmiyor; kotlar değişmeden kaldı."
+    },
+    {
+      "code": "vertical_datum",
+      "kind": "needsInput",
+      "retryable": false,
+      "meaning": "Z'li nesneler başka bir düşey datuma taşınıyor ya da Z'lerin ne olduğu bilinmiyor ve datum değişiyor; Z'ler sessizce taşınmaz. Z'lerin ne olduğunu söyleyin ya da seçin (z): çevrilsin (geoid) ya da bırakılsın (drop)."
+    },
+    {
+      "code": "z_dropped",
+      "kind": "warning",
+      "retryable": false,
+      "meaning": "Nesnelerin Z'leri bırakılır (z: drop); nesneler Z'siz yazılır."
     },
     {
       "code": "epoch_not_applied",
@@ -243701,6 +243764,46 @@
         }
       ]
     },
+    "ZMove": {
+      "description": "The answer a move of objects between coordinate systems takes when their Zs would change vertical datum, or their\nvertical datum is not known and the datum shifts (docs/adr/9407 decision 32): the command asks (`vertical_datum`)\nand never moves Zs by an assumption.",
+      "oneOf": [
+        {
+          "const": "geoid",
+          "description": "Turned by the heights' way (docs/adr/0631 §1): an orthometric side through its geoid model, an ellipsoidal\nheight through the datum shift. Both sides' heights are said.",
+          "type": "string"
+        },
+        {
+          "const": "drop",
+          "description": "Dropped: the objects are written without their Zs, and counted.",
+          "type": "string"
+        }
+      ]
+    },
+    "ZWay": {
+      "description": "What a move did to the objects' Zs.",
+      "oneOf": [
+        {
+          "const": "kept",
+          "description": "As they were: the vertical datum stays (one vertical system, or the datum does not shift).",
+          "type": "string"
+        },
+        {
+          "const": "unit",
+          "description": "Into the project's unit: one vertical datum in two units.",
+          "type": "string"
+        },
+        {
+          "const": "geoid",
+          "description": "Turned (`geoid`).",
+          "type": "string"
+        },
+        {
+          "const": "dropped",
+          "description": "Dropped (`drop`).",
+          "type": "string"
+        }
+      ]
+    },
     "Zone": {
       "description": "The parcel's area's use in the plan, as Planlı Alanlar İmar Yönetmeliği 28/1 reads the storeys' heights by it\n(docs/adr/8085): its a, b, c and ç, and a use 28/1 says nothing of (a school's, a hospital's …).",
       "oneOf": [
@@ -244044,6 +244147,25 @@
         "level",
         "use",
         "state"
+      ],
+      "type": "object"
+    },
+    "ZsMoved": {
+      "description": "The objects' Zs after a move: how, and how many of the objects moved had them.",
+      "properties": {
+        "how": {
+          "$ref": "#/$defs/ZWay"
+        },
+        "objects": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer",
+          "x-unit": "count"
+        }
+      },
+      "required": [
+        "how",
+        "objects"
       ],
       "type": "object"
     }

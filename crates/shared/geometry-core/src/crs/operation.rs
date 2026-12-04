@@ -192,6 +192,20 @@ pub(crate) fn way(
     })
 }
 
+/// Whether the way from `from` to `to` shifts the datum: a Helmert transformation or a grid on it. A change of
+/// projection alone and a null transformation (TUREF's to WGS 84) do not; an ellipsoidal height keeps its meaning
+/// through them (docs/adr/9407 decision 32).
+pub fn shifts_datum(
+    from: &System,
+    to: &System,
+    choices: &[datum::Choice],
+) -> Result<bool, Unreached> {
+    Ok(way(from, to, choices)?
+        .steps
+        .iter()
+        .any(|(step, _)| !matches!(step, Step::Null)))
+}
+
 /// The record of the way from `from` to `to` with the project's datum choices. `keep_height` keeps the third
 /// coordinate out of the datum shift (`push`/`pop`): heights that are not ellipsoidal.
 pub fn operation(
@@ -418,5 +432,18 @@ mod tests {
         let (_, h) =
             transform_height_in(&turef, &wgs, Vec2::new(32.0, 39.0), 812.5, &[]).expect("a point");
         assert_eq!(h, 812.5);
+    }
+
+    #[test]
+    fn only_a_helmert_or_a_grid_shifts_the_datum() {
+        let shifts = |a: &System, b: &System| shifts_datum(a, b, &[]).expect("a way");
+        assert!(shifts(&tm(Datum::Ed50, 30.0), &tm(Datum::Turef, 30.0)));
+        assert!(!shifts(&tm(Datum::Turef, 30.0), &tm(Datum::Turef, 33.0)));
+        // TUREF to WGS 84 is a null transformation.
+        let wgs = System::Geographic {
+            datum: Datum::Wgs84,
+        };
+        assert!(!shifts(&tm(Datum::Turef, 30.0), &wgs));
+        assert!(shifts(&tm(Datum::Ed50, 30.0), &wgs));
     }
 }
