@@ -30,6 +30,7 @@ fn input(doc: &Document, slot: u32, edit: CurveEdit) -> CurvesEdit {
     CurvesEdit {
         uid: doc.uid(Slot(slot)).expect("known").to_string(),
         edit,
+        mixed_dimensions: None,
         expected_revision: None,
     }
 }

@@ -18,6 +18,8 @@ from .types import (  # noqa: F401
     CurvesEdit,
     EntitiesEditPlan,
     EntitiesEdited,
+    MixedDimensions,
+    MixedDimensionsName,
 )
 
 if TYPE_CHECKING:
@@ -166,6 +168,7 @@ class _CurvesEdit(LocalCommand[CurvesEdit, EntitiesEdited, EntitiesEditPlan]):
         uid: str,
         edit: CurveEdit,
         expected_revision: str | None | Unset = UNSET,
+        mixed_dimensions: MixedDimensions | MixedDimensionsName | None | Unset = UNSET,
         request_id: str | None = None,
         expected: Expected | None = None,
     ) -> EntitiesEdited:
@@ -191,6 +194,9 @@ class _CurvesEdit(LocalCommand[CurvesEdit, EntitiesEdited, EntitiesEditPlan]):
             edit: What changes.
             expected_revision: The document revision the input was prepared against, as decimal text. When given and the document is no
                 longer at it, nothing is written and the answer is `conflict`.
+            mixed_dimensions: A curve drawn through points with Zs and points without (docs/adr/9407 decision 25; no Z can be solved through
+                them): the ones without take the project's working elevation (`work`), or the curve is written without Zs
+                (`drop`). Absent: refused (`mixed_dimensions`), nothing written.
             request_id: Names this write: sent again with the same call it is answered as
                 before and applied once (docs/adr/0253 §6).
             expected: What must still hold (:class:`Expected`: the revision, stamps, a plan's
@@ -207,6 +213,7 @@ class _CurvesEdit(LocalCommand[CurvesEdit, EntitiesEdited, EntitiesEditPlan]):
             uid=uid,
             edit=edit,
             expected_revision=expected_revision,
+            mixed_dimensions=mixed_dimensions,
         ), request_id=request_id, expected=expected)
 
     def plan(
@@ -217,6 +224,7 @@ class _CurvesEdit(LocalCommand[CurvesEdit, EntitiesEdited, EntitiesEditPlan]):
         uid: str,
         edit: CurveEdit,
         expected_revision: str | None | Unset = UNSET,
+        mixed_dimensions: MixedDimensions | MixedDimensionsName | None | Unset = UNSET,
     ) -> EntitiesEditPlan:
         """What it would write, with nothing written; the plan's ``revision``, given as
         ``expected_revision``, writes exactly this plan or nothing.
@@ -225,6 +233,7 @@ class _CurvesEdit(LocalCommand[CurvesEdit, EntitiesEdited, EntitiesEditPlan]):
             uid=uid,
             edit=edit,
             expected_revision=expected_revision,
+            mixed_dimensions=mixed_dimensions,
         ))
 
     def validate(
@@ -235,6 +244,7 @@ class _CurvesEdit(LocalCommand[CurvesEdit, EntitiesEdited, EntitiesEditPlan]):
         uid: str,
         edit: CurveEdit,
         expected_revision: str | None | Unset = UNSET,
+        mixed_dimensions: MixedDimensions | MixedDimensionsName | None | Unset = UNSET,
     ) -> list[CommandNote]:
         """Checks the input against the drawing, writing nothing; its warnings.
         A refusal raises as for the call.
@@ -243,6 +253,7 @@ class _CurvesEdit(LocalCommand[CurvesEdit, EntitiesEdited, EntitiesEditPlan]):
             uid=uid,
             edit=edit,
             expected_revision=expected_revision,
+            mixed_dimensions=mixed_dimensions,
         ))
 
     def answer(
@@ -253,6 +264,7 @@ class _CurvesEdit(LocalCommand[CurvesEdit, EntitiesEdited, EntitiesEditPlan]):
         uid: str,
         edit: CurveEdit,
         expected_revision: str | None | Unset = UNSET,
+        mixed_dimensions: MixedDimensions | MixedDimensionsName | None | Unset = UNSET,
         op: str = "execute",
         request_id: str | None = None,
         expected: Expected | None = None,
@@ -266,6 +278,7 @@ class _CurvesEdit(LocalCommand[CurvesEdit, EntitiesEdited, EntitiesEditPlan]):
             uid=uid,
             edit=edit,
             expected_revision=expected_revision,
+            mixed_dimensions=mixed_dimensions,
         ), op=op, request_id=request_id, expected=expected)
 
 

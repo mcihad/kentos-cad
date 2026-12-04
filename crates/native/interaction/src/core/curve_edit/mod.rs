@@ -253,6 +253,7 @@ impl CurveEditTool {
         Some(CurvesEdit {
             uid: uid.to_string(),
             edit,
+            mixed_dimensions: None,
             expected_revision: None,
         })
     }

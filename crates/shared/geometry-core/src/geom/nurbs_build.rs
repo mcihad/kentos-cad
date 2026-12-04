@@ -8,10 +8,15 @@
 //!
 //! Every step is plain IEEE arithmetic in a fixed order (no `hypot`, no
 //! fused operations): scripts/fixtures/nurbs_cases.py repeats it in Python
-//! to the bit and checks the result against an exact solution and
-//! OpenCASCADE.
+//! to the bit and checks the result against an exact solution and an
+//! independent geometry kernel.
+//!
+//! A curve through points with Zs (docs/adr/9407 decision 25) solves the same
+//! system once more, the points' Zs on its right side: the curve passes
+//! through each point at its Z, and its plan is the curve's in plan, bit for
+//! bit (each column takes its own steps).
 
-use crate::geom::nurbs::OwnedNurbs;
+use crate::geom::nurbs::{OwnedNurbs, WithZs};
 use crate::vec2::Vec2;
 
 /// Why the points make no curve.
@@ -130,6 +135,24 @@ pub fn by_control(
     })
 }
 
+/// [`by_control`] in space (docs/adr/9407 decision 25): each control point with its Z (`zs`, one per point given, none
+/// where one has none), a closed curve's wrapped copies with their points'.
+pub fn by_control_z(
+    degree: usize,
+    ctrl: &[Vec2],
+    zs: &[Option<f64>],
+    weights: Option<&[f64]>,
+    closed: bool,
+) -> Result<WithZs, BuildError> {
+    if zs.len() != ctrl.len() {
+        return Err(z_count(zs.len(), ctrl.len()));
+    }
+    let curve = by_control(degree, ctrl, weights, None, closed)?;
+    let n = ctrl.len();
+    let zs = (0..curve.ctrl.len()).map(|i| zs[i % n]).collect();
+    Ok(WithZs { curve, zs })
+}
+
 /// 0 (p + 1 times), 1, …, n − p − 1, n − p (p + 1 times).
 fn clamped(p: usize, n: usize) -> Vec<f64> {
     let spans = n - p;
@@ -161,7 +184,77 @@ pub fn fit_degree(asked: usize, n: usize) -> usize {
 /// A curve passing through `pts` in order, of `degree` (lowered to one less
 /// than the points when they are fewer).
 pub fn through(pts: &[Vec2], degree: usize, closed: bool) -> Result<OwnedNurbs, BuildError> {
+    through_with(pts, None, degree, closed).map(|c| c.curve)
+}
+
+/// [`through`] in space (docs/adr/9407 decision 25): the points' Zs `zs`, one
+/// per point, solved on the same system, so the curve passes through each
+/// point at its Z. A closed curve's last point at its first's place goes with
+/// its Z ([`closed_fit`]).
+pub fn through_z(
+    pts: &[Vec2],
+    zs: &[f64],
+    degree: usize,
+    closed: bool,
+) -> Result<WithZs, BuildError> {
+    if zs.len() != pts.len() {
+        return Err(z_count(zs.len(), pts.len()));
+    }
+    through_with(pts, Some(zs), degree, closed)
+}
+
+/// The words for Zs that are not one per point.
+fn z_count(zs: usize, pts: usize) -> BuildError {
+    BuildError::Invalid(format!(
+        "Kot sayısı ({zs}) nokta sayısından ({pts}) farklı; her noktanın bir kotu olmalı."
+    ))
+}
+
+/// The right sides a system is solved for, one row per point: its x, its y and, with Zs, its Z less the first's
+/// (docs/adr/9407 decision 24: points at one Z give 0s, and a curve at that Z bit for bit); with the columns solved,
+/// two in plan, three with Zs. Each column takes its own steps, so the plan's are the same with Zs or without.
+fn sides(q: &[Vec2], zs: Option<&[f64]>) -> (Vec<[f64; 3]>, usize) {
+    match zs {
+        Some(zs) => {
+            let base = zs[0];
+            let rows = q.iter().zip(zs).map(|(v, z)| [v.x, v.y, z - base]);
+            (rows.collect(), 3)
+        }
+        None => (q.iter().map(|v| [v.x, v.y, 0.0]).collect(), 2),
+    }
+}
+
+/// The curve from the solved rows: its control points' places from their first two numbers, their Zs (the first
+/// point's Z added back) from the third; `wrap` control points in all, a closed curve's first ones again after its
+/// last.
+fn solved(sol: &[[f64; 3]], zs: Option<&[f64]>, p: usize, knots: Vec<f64>, wrap: usize) -> WithZs {
+    let n = sol.len();
+    let ctrl = (0..wrap)
+        .map(|i| Vec2::new(sol[i % n][0], sol[i % n][1]))
+        .collect();
+    let zs = match zs {
+        Some(zs) => (0..wrap).map(|i| Some(sol[i % n][2] + zs[0])).collect(),
+        None => vec![None; wrap],
+    };
+    WithZs {
+        curve: OwnedNurbs {
+            degree: p,
+            ctrl,
+            knots,
+            weights: None,
+        },
+        zs,
+    }
+}
+
+fn through_with(
+    pts: &[Vec2],
+    zs: Option<&[f64]>,
+    degree: usize,
+    closed: bool,
+) -> Result<WithZs, BuildError> {
     let pts = if closed { closed_fit(pts) } else { pts };
+    let zs = zs.map(|z| &z[..pts.len()]);
     let n = pts.len();
     let edges = match n {
         0 | 1 => 0,
@@ -195,16 +288,16 @@ pub fn through(pts: &[Vec2], degree: usize, closed: bool) -> Result<OwnedNurbs, 
     }
     let p = fit_degree(degree, n);
     Ok(if closed {
-        through_closed(pts, p)
+        through_closed(pts, zs, p)
     } else {
-        through_open(pts, p)
+        through_open(pts, zs, p)
     })
 }
 
 /// The most points a curve has.
 pub const MAX_POINTS: usize = 100_000;
 
-fn through_open(q: &[Vec2], p: usize) -> OwnedNurbs {
+fn through_open(q: &[Vec2], zs: Option<&[f64]>, p: usize) -> WithZs {
     let n = q.len();
     // Chord-length parameters (9.5): the running length over the whole.
     let d: Vec<f64> = (1..n).map(|k| chord(q[k - 1], q[k])).collect();
@@ -238,8 +331,7 @@ fn through_open(q: &[Vec2], p: usize) -> OwnedNurbs {
             a[at(k, span - p + r)] = *v;
         }
     }
-    let mut bx: Vec<f64> = q.iter().map(|v| v.x).collect();
-    let mut by: Vec<f64> = q.iter().map(|v| v.y).collect();
+    let (mut b, cols) = sides(q, zs);
     // Elimination without pivoting: a B-spline collocation matrix is totally positive.
     for k in 0..n {
         let piv = a[at(k, k)];
@@ -249,27 +341,23 @@ fn through_open(q: &[Vec2], p: usize) -> OwnedNurbs {
                 let v = a[at(k, j)];
                 a[at(i, j)] -= f * v;
             }
-            bx[i] -= f * bx[k];
-            by[i] -= f * by[k];
+            let bk = b[k];
+            for c in 0..cols {
+                b[i][c] -= f * bk[c];
+            }
         }
     }
-    let mut x = vec![0.0; n];
-    let mut y = vec![0.0; n];
+    let mut x = vec![[0.0; 3]; n];
     for i in (0..n).rev() {
-        let (mut sx, mut sy) = (bx[i], by[i]);
-        for j in i + 1..(i + p + 1).min(n) {
-            sx -= a[at(i, j)] * x[j];
-            sy -= a[at(i, j)] * y[j];
+        for c in 0..cols {
+            let mut s = b[i][c];
+            for j in i + 1..(i + p + 1).min(n) {
+                s -= a[at(i, j)] * x[j][c];
+            }
+            x[i][c] = s / a[at(i, i)];
         }
-        x[i] = sx / a[at(i, i)];
-        y[i] = sy / a[at(i, i)];
     }
-    OwnedNurbs {
-        degree: p,
-        ctrl: (0..n).map(|i| Vec2::new(x[i], y[i])).collect(),
-        knots,
-        weights: None,
-    }
+    solved(&x, zs, p, knots, n)
 }
 
 /// A curve through `pts` in order with its start and end tangent directions where given (docs/adr/0303 §3;
@@ -283,8 +371,34 @@ pub fn through_tangents(
     start: Option<Vec2>,
     end: Option<Vec2>,
 ) -> Result<OwnedNurbs, BuildError> {
+    tangents_with(pts, None, degree, start, end).map(|c| c.curve)
+}
+
+/// [`through_tangents`] in space (docs/adr/9407 decision 25): the points' Zs `zs`, one per point, solved on the same
+/// system. A tangent is a direction in plan; the curve's Z leaves and arrives along it at the grade of the end's chord
+/// (the Z between the end point and its neighbour over their distance in plan).
+pub fn through_tangents_z(
+    pts: &[Vec2],
+    zs: &[f64],
+    degree: usize,
+    start: Option<Vec2>,
+    end: Option<Vec2>,
+) -> Result<WithZs, BuildError> {
+    if zs.len() != pts.len() {
+        return Err(z_count(zs.len(), pts.len()));
+    }
+    tangents_with(pts, Some(zs), degree, start, end)
+}
+
+fn tangents_with(
+    pts: &[Vec2],
+    zs: Option<&[f64]>,
+    degree: usize,
+    start: Option<Vec2>,
+    end: Option<Vec2>,
+) -> Result<WithZs, BuildError> {
     if start.is_none() && end.is_none() {
-        return through(pts, degree, false);
+        return through_with(pts, zs, degree, false);
     }
     // The checks of an open curve through points first.
     through(pts, degree, false)?;
@@ -300,15 +414,16 @@ pub fn through_tangents(
         }
         (s, e) => (s.flatten(), e.flatten()),
     };
-    Ok(through_open_tangents(pts, degree, s, e))
+    Ok(through_open_tangents(pts, zs, degree, s, e))
 }
 
 fn through_open_tangents(
     q: &[Vec2],
+    zs: Option<&[f64]>,
     degree: usize,
     s: Option<Vec2>,
     e: Option<Vec2>,
-) -> OwnedNurbs {
+) -> WithZs {
     let n = q.len();
     let d: Vec<f64> = (1..n).map(|k| chord(q[k - 1], q[k])).collect();
     let mut total = 0.0;
@@ -343,9 +458,12 @@ fn through_open_tangents(
     }
     knots.extend(std::iter::repeat_n(1.0, p + 1));
     // The rows: the first point, the start's derivative, the inner points, the end's derivative, the last point.
+    // Each point's numbers are its row's ([`sides`]); a derivative's Z is the end chord's grade times the derivative's
+    // length in plan (the whole chord length).
+    let (pts, cols) = sides(q, zs);
+    let grade = |a: usize, b: usize| (pts[b][2] - pts[a][2]) / d[a.min(b)] * total;
     let mut a = vec![0.0; m * m];
-    let mut bx = Vec::with_capacity(m);
-    let mut by = Vec::with_capacity(m);
+    let mut b: Vec<[f64; 3]> = Vec::with_capacity(m);
     let point_row = |a: &mut [f64], row: usize, k: usize| {
         let span = find_span(m - 1, p, t[k], &knots);
         let nb = basis(span, t[k], p, &knots);
@@ -355,35 +473,36 @@ fn through_open_tangents(
     };
     let mut row = 0;
     point_row(&mut a, row, 0);
-    bx.push(q[0].x);
-    by.push(q[0].y);
+    b.push(pts[0]);
     row += 1;
     if let Some(dir) = s {
         let f = p as f64 / (knots[p + 1] - knots[1]);
         a[row * m] = -f;
         a[row * m + 1] = f;
-        bx.push(dir.x * total);
-        by.push(dir.y * total);
+        b.push([dir.x * total, dir.y * total, grade(0, 1)]);
         row += 1;
     }
     for k in 1..n - 1 {
         point_row(&mut a, row, k);
-        bx.push(q[k].x);
-        by.push(q[k].y);
+        b.push(pts[k]);
         row += 1;
     }
     if let Some(dir) = e {
         let f = p as f64 / (knots[m - 1 + p] - knots[m - 1]);
         a[row * m + m - 2] = -f;
         a[row * m + m - 1] = f;
-        bx.push(dir.x * total);
-        by.push(dir.y * total);
+        b.push([dir.x * total, dir.y * total, grade(n - 2, n - 1)]);
         row += 1;
     }
     point_row(&mut a, row, n - 1);
-    bx.push(q[n - 1].x);
-    by.push(q[n - 1].y);
-    // Gaussian elimination with partial pivoting (the first largest).
+    b.push(pts[n - 1]);
+    let sol = solve_dense(&mut a, &mut b, cols, m);
+    solved(&sol, zs, p, knots, m)
+}
+
+/// The dense system `a` (`m` × `m`, rows in order) solved for the first `cols` columns of the right sides `b` by
+/// Gaussian elimination with partial pivoting (the first largest); each column takes the same steps it would alone.
+fn solve_dense(a: &mut [f64], b: &mut [[f64; 3]], cols: usize, m: usize) -> Vec<[f64; 3]> {
     for k in 0..m {
         let mut best = k;
         for i in k + 1..m {
@@ -395,8 +514,7 @@ fn through_open_tangents(
             for j in 0..m {
                 a.swap(k * m + j, best * m + j);
             }
-            bx.swap(k, best);
-            by.swap(k, best);
+            b.swap(k, best);
         }
         let piv = a[k * m + k];
         for i in k + 1..m {
@@ -405,30 +523,26 @@ fn through_open_tangents(
                 let v = a[k * m + j];
                 a[i * m + j] -= f * v;
             }
-            bx[i] -= f * bx[k];
-            by[i] -= f * by[k];
+            let bk = b[k];
+            for c in 0..cols {
+                b[i][c] -= f * bk[c];
+            }
         }
     }
-    let mut x = vec![0.0; m];
-    let mut y = vec![0.0; m];
+    let mut x = vec![[0.0; 3]; m];
     for i in (0..m).rev() {
-        let (mut sx, mut sy) = (bx[i], by[i]);
-        for j in i + 1..m {
-            sx -= a[i * m + j] * x[j];
-            sy -= a[i * m + j] * y[j];
+        for c in 0..cols {
+            let mut s = b[i][c];
+            for j in i + 1..m {
+                s -= a[i * m + j] * x[j][c];
+            }
+            x[i][c] = s / a[i * m + i];
         }
-        x[i] = sx / a[i * m + i];
-        y[i] = sy / a[i * m + i];
     }
-    OwnedNurbs {
-        degree: p,
-        ctrl: (0..m).map(|i| Vec2::new(x[i], y[i])).collect(),
-        knots,
-        weights: None,
-    }
+    x
 }
 
-fn through_closed(q: &[Vec2], p: usize) -> OwnedNurbs {
+fn through_closed(q: &[Vec2], zs: Option<&[f64]>, p: usize) -> WithZs {
     let n = q.len();
     let d: Vec<f64> = (0..n).map(|k| chord(q[k], q[(k + 1) % n])).collect();
     let mut total = 0.0;
@@ -467,51 +581,9 @@ fn through_closed(q: &[Vec2], p: usize) -> OwnedNurbs {
             a[k * n + (span - p + r) % n] += *v;
         }
     }
-    let mut bx: Vec<f64> = q.iter().map(|v| v.x).collect();
-    let mut by: Vec<f64> = q.iter().map(|v| v.y).collect();
-    // Gaussian elimination with partial pivoting (the first largest).
-    for k in 0..n {
-        let mut best = k;
-        for i in k + 1..n {
-            if a[i * n + k].abs() > a[best * n + k].abs() {
-                best = i;
-            }
-        }
-        if best != k {
-            for j in 0..n {
-                a.swap(k * n + j, best * n + j);
-            }
-            bx.swap(k, best);
-            by.swap(k, best);
-        }
-        let piv = a[k * n + k];
-        for i in k + 1..n {
-            let f = a[i * n + k] / piv;
-            for j in k..n {
-                let v = a[k * n + j];
-                a[i * n + j] -= f * v;
-            }
-            bx[i] -= f * bx[k];
-            by[i] -= f * by[k];
-        }
-    }
-    let mut x = vec![0.0; n];
-    let mut y = vec![0.0; n];
-    for i in (0..n).rev() {
-        let (mut sx, mut sy) = (bx[i], by[i]);
-        for j in i + 1..n {
-            sx -= a[i * n + j] * x[j];
-            sy -= a[i * n + j] * y[j];
-        }
-        x[i] = sx / a[i * n + i];
-        y[i] = sy / a[i * n + i];
-    }
-    OwnedNurbs {
-        degree: p,
-        ctrl: (0..n + p).map(|i| Vec2::new(x[i % n], y[i % n])).collect(),
-        knots,
-        weights: None,
-    }
+    let (mut b, cols) = sides(q, zs);
+    let sol = solve_dense(&mut a, &mut b, cols, n);
+    solved(&sol, zs, p, knots, n + p)
 }
 
 #[cfg(test)]

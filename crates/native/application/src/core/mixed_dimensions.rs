@@ -123,6 +123,27 @@ pub fn settle_geometry(g: &mut EntityGeometry, how: MixedDimensions, level: f64)
     }
 }
 
+/// The question about `count` objects, the ones of `uids` among them: nothing is written.
+fn asking(count: usize, uids: Vec<String>, level: f64) -> Stop {
+    Stop::failed(CommandError {
+        code: codes::MIXED_DIMENSIONS.into(),
+        message: format!(
+            "{count} nesnede Z'li ve Z'siz köşeler birleşiyor; sonuç sessizce seçilmez. Z'siz köşelere projenin \
+             çalışma kotunu ({level}) vermek için mixedDimensions: \"work\", nesneyi Z'siz yazmak için \"drop\" \
+             verin."
+        ),
+        path: Some("mixedDimensions".into()),
+        uids,
+        ..CommandError::default()
+    })
+}
+
+/// The question about the one object `uid`, for a command that settles its Zs before it builds the object: a curve
+/// through points with Zs and points without has no Z to solve (docs/adr/9407 decision 25).
+pub(crate) fn asked(uid: &str, level: f64) -> Stop {
+    asking(1, vec![uid.to_owned()], level)
+}
+
 /// What a command found about the objects it writes: the ones it must ask about, the ones it wrote without Zs.
 #[derive(Default)]
 pub(crate) struct Mixing {
@@ -184,18 +205,7 @@ impl Mixing {
         if self.count == 0 {
             return Ok(());
         }
-        Err(Stop::failed(CommandError {
-            code: codes::MIXED_DIMENSIONS.into(),
-            message: format!(
-                "{} nesnede Z'li ve Z'siz köşeler birleşiyor; sonuç sessizce seçilmez. Z'siz köşelere projenin \
-                 çalışma kotunu ({level}) vermek için mixedDimensions: \"work\", nesneyi Z'siz yazmak için \"drop\" \
-                 verin.",
-                self.count
-            ),
-            path: Some("mixedDimensions".into()),
-            uids: self.asked.clone(),
-            ..CommandError::default()
-        }))
+        Err(asking(self.count, self.asked.clone(), level))
     }
 
     /// The warning when objects were written without Zs.

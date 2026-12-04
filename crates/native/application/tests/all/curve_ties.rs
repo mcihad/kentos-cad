@@ -77,6 +77,7 @@ fn edit(doc: &mut Document, edit: CurveEdit) {
     let input = CurvesEdit {
         uid: doc.uid(Slot(1)).unwrap().to_string(),
         edit,
+        mixed_dimensions: None,
         expected_revision: None,
     };
     completed(curves_edit::execute(&mut ExecutionContext::new(doc), input));

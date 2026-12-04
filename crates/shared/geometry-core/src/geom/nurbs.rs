@@ -569,6 +569,20 @@ impl<'a> Nurbs<'a> {
         if dist(u) <= dist(best_u) { u } else { best_u }
     }
 
+    /// The curve's Z at `q` when `q` lies on it in plan, within the touch tolerance, from the control points' Zs `zs`
+    /// ([`Self::point_z`]); none off it, or where the curve has none there. A point put on the curve takes its Z there,
+    /// as a vertex put on an edge takes the edge's; one put off it gets none, which would be made up (docs/adr/9407
+    /// decisions 8 and 25).
+    pub fn z_put_on(&self, zs: &[Option<f64>], q: Vec2) -> Option<f64> {
+        let (on, z) = self.point_z(self.closest(q), zs);
+        let d = kentos_num::hypot(on.x - q.x, on.y - q.y);
+        if d <= kentos_num::tol::TOUCH.metres() {
+            z
+        } else {
+            None
+        }
+    }
+
     /// Bounds of the curve: of its tessellation, which the convex hull of its control points contains.
     pub fn bounds(&self) -> [f64; 4] {
         let mut b = [

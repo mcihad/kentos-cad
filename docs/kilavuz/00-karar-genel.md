@@ -71,7 +71,11 @@
   oradaki Z'sindedir; Oturt, Kauçuk levha ve bloğun eşit olmayan ölçeği eğrinin noktalarının Z'sini korur
   (GM-27b'nin üçüncü kısmının üçüncü dilimi, 4 Aralık 2026; ADR 9407 karar 23). NURBS'ün Z'si ilk Z'sine göre
   taşınır: tek kotlu eğri, parçaları ve kopyası o Z'de bit bit kalır; düğüm eklemenin dokunmadığı denetim noktaları
-  yerini ve Z'sini korur (ADR 9407 karar 24).
+  yerini ve Z'sini korur (ADR 9407 karar 24). Eğriyi düzenle noktaların Z'lerini korur: geçiş noktalarından yeniden
+  kurulan eğri her noktadan Z'sinde geçer, uç teğetinde Z uç kirişinin eğimiyle kalkar; eğrinin üstüne eklenen
+  geçiş noktası eğrinin Z'sini alır, dışına eklenen Z'sizdir ve komut sorar (`mixedDimensions`); denetim
+  noktalarından kurma, Düğüm ekle ve Çoklu çizgiye çevir Z'leri taşır (GM-27b'nin üçüncü kısmının dördüncü dilimi,
+  4 Aralık 2026; ADR 9407 karar 25).
   - Boyut nesnenindir: XY ya da XYZ. XYZ nesnenin her köşesinin gerçek bir Z'si vardır.
   - Karışım sessiz olmaz: çalışma kotu verilir ya da `mixed_dimensions` ile reddedilir. Eski verinin eksik Z'si
     “eksik kot” denetimiyle bulunur, Kot ver'in “yol boyunca doldur” biçimiyle onarılır.

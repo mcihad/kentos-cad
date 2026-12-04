@@ -1,7 +1,8 @@
 //! A plane's Z and a curve's points' Zs through the commands that edit them (docs/adr/9407 decision 18): an edit that
 //! moves the object's own points in place keeps them (a grip, a transform), Eğriyi düzenle keeps a NURBS curve's
-//! control points' Zs while it moves one of them, an edit that rebuilds the object writes it in plan and says so
-//! (`elevation_lost`), and fit points' Zs without fit points are refused. TM coordinates, Z 1043.25.
+//! control points' Zs while it moves one of them and its fit points' while it draws it again through them (decision
+//! 25), an edit that cannot say which Z is whose writes the object in plan and says so (`elevation_lost`), and fit
+//! points' Zs without fit points are refused. TM coordinates, Z 1043.25.
 
 use kentos_commands::{CallOp, DocumentSnapshotV1, Entity};
 use kentos_domain::{Document, Slot};
@@ -159,7 +160,7 @@ fn a_transform_keeps_a_planes_z_and_a_curves_zs() {
 }
 
 #[test]
-fn moving_a_control_point_keeps_the_zs_and_a_refit_says_it_lost_them() {
+fn moving_a_control_point_or_a_fit_point_keeps_the_zs() {
     let mut doc = drawing();
     let (by_control, by_fit) = (uid(&doc, 4), uid(&doc, 5));
     let answer = run(
@@ -172,14 +173,18 @@ fn moving_a_control_point_keeps_the_zs_and_a_refit_says_it_lost_them() {
         zs_of(&doc, 4).0,
         Some(vec![Some(Z), Some(Z + 1.0), Some(Z + 2.0)])
     );
-    // A fit point moved: the core draws the curve again in plan (GM-27b carries its Zs).
+    // A fit point moved: the curve drawn again through the fit points, each at its Z, the moved one at its own
+    // (decision 25). The ends are the end fit points.
     let answer = run(
         &mut doc,
         "cad.curves.edit",
         json!({"uid": by_fit, "edit": {"kind": "moveFit", "index": 1, "at": at(45.0, 25.0)}}),
     );
-    assert_eq!(completed(&answer), vec!["elevation_lost".to_owned()]);
-    assert_eq!(zs_of(&doc, 5), (None, None));
+    assert_eq!(completed(&answer), Vec::<String>::new());
+    let (ctrl, fit) = zs_of(&doc, 5);
+    assert_eq!(fit, Some(vec![Some(Z), Some(Z + 0.5), Some(Z + 1.0)]));
+    let ctrl = ctrl.expect("the control points' Zs");
+    assert_eq!((ctrl[0], ctrl[ctrl.len() - 1]), (Some(Z), Some(Z + 1.0)));
 }
 
 #[test]

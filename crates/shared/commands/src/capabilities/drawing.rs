@@ -853,8 +853,9 @@ pub(super) const ENTRIES: &[Entry] = &[
                 "invalid_nurbs",
             ],
             REVISION,
+            MIXED,
         ],
-        warnings: &["widths_lost"],
+        warnings: &["elevation_lost", "widths_lost"],
         targets: || {
             vec![target(
                 None,

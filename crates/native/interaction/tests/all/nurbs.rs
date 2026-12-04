@@ -143,6 +143,7 @@ fn edited_by_command(
     let input = kentos_commands::CurvesEdit {
         uid: doc.uid(slot).expect("an id").to_string(),
         edit,
+        mixed_dimensions: None,
         expected_revision: None,
     };
     let result = curves_edit::execute(&mut ExecutionContext::new(&mut doc), input);
@@ -354,6 +355,7 @@ fn tangent_settings_show_the_semantic_plan_before_the_click_and_keep_directed_en
     let request = CurvesEdit {
         uid: b.doc.uid(slot).unwrap().to_string(),
         edit: edit.clone(),
+        mixed_dimensions: None,
         expected_revision: None,
     };
     let CommandResult::Completed { output, .. } = curves_edit::plan_in(&b.doc, &request) else {

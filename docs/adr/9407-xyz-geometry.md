@@ -942,8 +942,8 @@ uygulamada (3 Aralık 2026) verildi.
     - **Kalanlar** (GM-27b'nin üçüncü kısmı sürer).
       - NURBS'ün kesilen parçaları (Kır, Buda) ve sınırlı Ötele Z'leriyle. O gün `elevation_lost` diyordu; karar
         23'le geldi.
-      - Eğri düzenlemenin eğriyi yeniden kuran işleri (uydurma noktası ekle, taşı, sil; kapat, aç; düğüm ekle). Bugün
-        `elevation_lost` der.
+      - Eğri düzenlemenin eğriyi yeniden kuran işleri (uydurma noktası ekle, taşı, sil; kapat, aç; düğüm ekle). O gün
+        `elevation_lost` diyordu; karar 25'le geldi.
       - Kot ver'in Yol boyunca doldur'u eğride. O gün `elevation_unfilled` diyordu; karar 22'yle geldi.
     - **Modüller ve kanallar.**
 
@@ -1096,6 +1096,89 @@ uygulamada (3 Aralık 2026) verildi.
       | Mimari, Harita, Yol (CAD) | var | kural çekirdektedir; eğriyi kullanan bütün işler onu alır |
       | CBS | var | çizim nesnelerinin eğrileri aynı çekirdekten geçer |
       | MCP, Python, eklenti, yapay zekâ ajanı | var | aynı komutlar aynı çekirdeği çağırır; sözleşme değişmedi. Kanal Z hesaplamaz |
+25. **Eğriyi düzenle noktaların Z'lerini korur** (GM-27b'nin üçüncü kısmının dördüncü dilimi, 4 Aralık 2026; §3, §4,
+    karar 8, 11, 12, 21, 23, 24). `cad.curves.edit`'in eğriyi yeniden kuran işleri eğriyi planda yazıp `elevation_lost`
+    diyordu. Bugün her iş noktaların Z'lerini taşır.
+    - **Geçiş noktalarından yeniden kurma.** Geçiş noktalı eğride Kapat ve Aç, Geçiş noktası ekle, taşı ve sil, Uç
+      teğetleri; çoklu çizginin geçişle Eğriye çevir'i.
+      - Eğri her noktadan o noktanın Z'sinde geçer: eşdizim sistemi x, y ve Z için aynı adımlarla çözülür
+        (`nurbs_build::through_z`, `through_tangents_z`).
+      - Planı düzlemdeki eğrinin bit bit aynısıdır: her sütun kendi adımlarını atar.
+      - Z ilk noktanın Z'sine göre taşınır (karar 24). Tek kotlu noktalardan geçen eğri o kottadır, bit bit.
+    - **Uç teğeti** planda bir doğrultudur. Eğrinin Z'si uçta uç kirişinin eğimiyle kalkar: uç noktayla komşusu
+      arasındaki Z farkı bölü plandaki uzaklıkları. Türevin Z satırının sağ yanı bu eğim çarpı bütün kiriş boyudur,
+      yani plandaki türevin boyu.
+    - **Geçiş noktasının Z'si.**
+      - Taşınan nokta Z'sini korur (karar 11: noktanın kendisidir). Silinenin Z'si onunla gider.
+      - Eklenen nokta eğrinin üstündeyse (planda dokunma toleransı, 1 µm) eğrinin oradaki Z'sini alır, dışındaysa
+        Z'siz kalır (`Nurbs::z_put_on`). Kural karar 8'inkidir: kenara bırakılan köşe gibi, verilen Z uydurma olurdu.
+      - Geçiş noktaları Z'siz eğride yeni noktaya Z aranmaz.
+      - Geçiş noktaları Z'siz, denetim noktaları Z'li eğri yeniden kurulunca planda yazılır ve `elevation_lost` der. Z
+        verilen noktalardan çözülür; denetim noktalarının Z'si geçiş noktalarına yayılmaz.
+    - **Karışık boyut** (§4, karar 12). Z'li ve Z'siz geçiş noktalarından Z çözülmez.
+      - Komut sorar (`mixed_dimensions`, `needs_input`) ve hiçbir şey yazmaz. Yanıt `CurvesEdit`'in yeni
+        `mixedDimensions` alanıdır: `work` Z'siz noktalara projenin çalışma kotunu verir, `drop` eğriyi planda yazar ve
+        `elevation_lost` der.
+      - Soru eğrinin kendi retlerinden sonra gelir: eğri önce planda kurulur.
+      - Kaynağı zaten karışık olan eğride de sorulur. §6 karışık nesneyi yeniden sormaz, çünkü Z'leri olduğu gibi
+        kalır; burada kalamaz, çözülmeleri gerekir.
+      - Masaüstünün kartı (`mixed_notice.rs`) reddedilen çağrıyı yanıtla yeniden koşar; yeni bir şey gerekmedi.
+    - **Denetim noktalarından kurma.** Denetim noktalı eğride Kapat ve Aç, Denetim noktası sil; çoklu çizginin
+      denetimle Eğriye çevir'i.
+      - Her denetim noktası Z'sini korur; kapalı eğrinin sona sarılan ilk `derece` noktası Z'leriyle sarılır
+        (`nurbs_build::by_control_z`). Silinen noktanın Z'si onunla gider.
+      - Z'leri karışık çoklu çizginin Z'leri olduğu gibi taşınır; sorulmaz (§6).
+    - **Düğüm ekle** eğriyi uzayda aynı bırakır (`Nurbs::insert`, karar 23 ve 24).
+    - **Çoklu çizgiye çevir** her noktayı eğrinin oradaki Z'sinde yazar; kirişler eğriye uzayda toleransın içindedir
+      (`tessellate_z`, karar 21). Birinci derece eğrinin noktaları denetim noktalarıdır.
+    - Denetim noktası taşı ve Ağırlık Z'leri önceki gibi korur (karar 11).
+    - **Sözleşme.** `CurvesEdit.mixedDimensions` isteğe bağlıdır. Ret listesinin sonuna `mixed_dimensions`,
+      uyarılara `elevation_lost` eklendi (`capabilities`). Katalog ve SDK yeniden üretildi; Python'da
+      `curves.edit(…, mixed_dimensions=…)`.
+    - **Araştırma.** Piegl ve Tiller, The NURBS Book (2. baskı, 1997), §9.2.1 (genel enterpolasyon) ve §9.2.2 (uç
+      türevleriyle). Sistem noktaların her koordinatı için aynıdır; Z üçüncü bir koordinattır. Uç türevini kitap
+      kullanıcının vektörü olarak alır. KentOS'ta doğrultu planda verildiği için türevin Z'si uç kirişinin eğimidir.
+    - **Ortak durumlar.** `scripts/fixtures/curves_edit_z_cases.py` KentOS kodu olmadan, mpmath'le 40 basamakta
+      `cad.curves.edit.z.json`'a 31 durum yazar. Sistemler mpmath'te çözülür, düğüm Boehm'ün kuralıyla homojen
+      koordinatta eklenir.
+      - Geçiş noktası taşı (geri alınır), sil; eğrinin üstüne ve kapalı eğrinin üstüne ekle; dışına ekle: sorulur,
+        `work`, `drop`.
+      - Uç teğetleri: iki uç ve yalnız başlangıç. Geçiş noktalı eğri kapanır, kapalısı açılır.
+      - Geçiş noktaları Z'siz eğri (`elevation_lost`); bir geçiş noktası Z'siz eğri: sorulur, `work`, `drop`.
+      - Denetim noktası sil, taşı; denetim noktalı eğri kapanır; kapalı ağırlıklı eğri açılır, noktası silinir; düğüm
+        ekle.
+      - Çoklu çizgi denetimle ve geçişle eğri olur, açık ve kapalı. Bir köşesi Z'siz çoklu çizgi: geçişle sorulur,
+        `work`; denetimle Z'ler olduğu gibi.
+      - Çoklu çizgiye çevir: birinci derece eğri ve tek kotlu kübik (noktaları `curve_edit_cases.py`'nin planından).
+        Tek kotlu eğriye düğüm.
+
+      Çekirdek TM koordinatlarında çözer: durumlar 10⁻⁶ içinde karşılaştırılır. `cad.curves.edit.json`'ın 37 durumu
+      değişmeden geçti.
+    - **Sınamalar.**
+      - Çekirdek: `tests/all/curve_build_z.rs`'in altı sınaması. Sınananlar: geçiş noktalarından eğrinin planı bit bit
+        düzlemdekidir, her noktadan Z'sinde geçer (açık ve kapalı, ikinci ve üçüncü derece); tek kotlu noktalar bit bit
+        o kotta eğri verir; uç teğetinde eğim; denetim noktalarının Z'leri ve kapalı eğrinin sarması; eğrinin üstündeki
+        ve 1 mm dışındaki nokta; eksik Z listesinin reddi.
+      - Uygulama: `xyz_planes.rs`'in eğri sınaması yeni kurala geçti: taşınan geçiş noktası Z'leri korur, uyarı yok.
+      - Python: `python/tests/test_curve_zs.py`. Taşıma Z'yi korur; eğrinin dışına ekleme sorar, `work` ile çalışma
+        kotunu verir.
+      - Her yeni sınamanın yakaladığı denendi. On iki bozma üç kümede denendi, her biri kendi durumlarını kırmızıya
+        çevirdi:
+        - komut: Çoklu çizgiye çevir'in Z'si, Düğüm ekle'nin Z'si, `work`'ün kotu, silinen denetim noktasının Z'si,
+          silinen geçiş noktasının yeri, taşınan geçiş noktasının Z'si, eklenen noktanın yeri, sorunun kendisi;
+        - çekirdek: teğetin eğimi, kapalı eğrinin sarması, eğrinin üstündeki nokta, Z'nin ilk Z'ye göre taşınması.
+
+        Sonuncusu yalnız çekirdeğin bit bit sınamasında görünür: ortak durumlar 10⁻⁶ içinde karşılaştırır. Python
+        sınamasının beklediği kot da bir kez bozuldu.
+    - **Modüller ve kanallar.**
+
+      | | Var / yok | Gerekçe |
+      |---|---|---|
+      | Mimari, Harita, Yol (CAD) | var | Eğriyi düzenle (`tool.curveEdit`) üç modülde aynı komuttur |
+      | CBS | var | çizim nesnelerinin eğrileri aynı komutu alır. Veri katmanının geometrisi köşelerdir, eğrisi yoktur |
+      | MCP, yapay zekâ ajanı | var | araç katalogdan gelir: `mixedDimensions` şemadadır, sorulan çağrı yanıtla yeniden koşar |
+      | Python | var | `curves.edit(…, mixed_dimensions=…)`, SDK yeniden üretildi; sınaması `test_curve_zs.py` |
+      | eklenti | var | aynı komut, aynı alan. Kanal Z hesaplamaz |
 
 ## Doğrulama
 

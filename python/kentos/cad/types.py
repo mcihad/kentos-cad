@@ -31767,21 +31767,31 @@ class CurvesEdit(_Model):
     düzenle”. The object keeps its layer, look and data; its kind changes with Eğriye çevir and Çoklu çizgiye
     çevir. The answer is `cad.entities.edit`'s.
 
+    Its points keep their Zs (docs/adr/9407 decision 25): a curve drawn again through its fit points passes each at
+    its Z, one built on its control points keeps theirs, a knot inserted keeps the curve in space, and a polyline made
+    of a curve's points takes the curve's Z at each. A fit point added on the curve takes the curve's Z there, one off
+    it none; a curve drawn through points with Zs and points without asks (`mixedDimensions`).
+
     Refusals (`CommandError.code`), checked in this order: `invalid_uid`, `not_finite` (a point, weight, knot or
     tolerance), `invalid_weight` (not above 0), `invalid_tolerance` (not above 0), `invalid_revision`,
     `revision_conflict` (status `conflict`), `entity_not_found`, `layer_locked`, `not_a_curve` (the edit is not
     for this kind, or the curve is already so), `multi_part`, `no_fit_points` (a fit edit on a curve without
     them), `invalid_index`, `invalid_knot` (outside the domain or a full knot), `coincident_points` and
-    `invalid_nurbs` (the curve the edit makes), `too_few_points`.
+    `invalid_nurbs` (the curve the edit makes), `too_few_points`, `mixed_dimensions` (status `needs_input`, at
+    `mixedDimensions`: a curve drawn through points with Zs and points without).
     Attributes:
         uid: The object's persistent id (lowercase UUID text with hyphens).
         edit: What changes.
         expected_revision: The document revision the input was prepared against, as decimal text. When given and the document is no
             longer at it, nothing is written and the answer is `conflict`.
+        mixed_dimensions: A curve drawn through points with Zs and points without (docs/adr/9407 decision 25; no Z can be solved through
+            them): the ones without take the project's working elevation (`work`), or the curve is written without Zs
+            (`drop`). Absent: refused (`mixed_dimensions`), nothing written.
     """
     uid: str
     edit: CurveEdit
     expected_revision: str | None | Unset = UNSET
+    mixed_dimensions: MixedDimensions | MixedDimensionsName | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
@@ -31789,6 +31799,8 @@ class CurvesEdit(_Model):
         out["edit"] = self.edit.to_json()
         if self.expected_revision is not UNSET:
             out["expectedRevision"] = self.expected_revision
+        if self.mixed_dimensions is not UNSET:
+            out["mixedDimensions"] = None if self.mixed_dimensions is None else _enum_out(self.mixed_dimensions)
         return out
 
     @classmethod
@@ -31797,6 +31809,7 @@ class CurvesEdit(_Model):
             uid=data["uid"],
             edit=CurveEdit.from_json(data["edit"]),
             expected_revision=data.get("expectedRevision", UNSET),
+            mixed_dimensions=UNSET if "mixedDimensions" not in data else None if data["mixedDimensions"] is None else _enum_in(MixedDimensions, data["mixedDimensions"]),
         )
 
 

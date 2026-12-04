@@ -1,19 +1,25 @@
-//! `cad.curves.edit` v1 (docs/adr/0303; AutoCAD's PEDIT and SPLINEDIT, Eğriyi düzenle): a polyline or a NURBS
-//! curve edited by what changes, as one undo step “Eğriyi düzenle”. The curve is the shared core's
-//! (`nurbs_build::through`, `through_tangents`, `by_control`; `Nurbs::insert`, `tessellate`), written through
-//! `cad.entities.edit`'s `curveEdit` operation as an `update`, so the object keeps its layer, look and data.
-//! The shared cases are `fixtures/commands/v1/cad.curves.edit.json`.
+//! `cad.curves.edit` v1 (docs/adr/0303, Eğriyi düzenle): a polyline or a NURBS curve edited by what changes, as one
+//! undo step “Eğriyi düzenle”. The curve is the shared core's (`nurbs_build::through_z`, `through_tangents_z`,
+//! `by_control_z`; `Nurbs::insert`, `tessellate_z`), written through `cad.entities.edit`'s `curveEdit` operation as
+//! an `update`, so the object keeps its layer, look and data. The shared cases are
+//! `fixtures/commands/v1/cad.curves.edit.json` and, the Zs, `cad.curves.edit.z.json`.
 //!
 //! A closed (periodic) curve keeps its first `degree` control points (and weights) wrapped after the last:
 //! moving or weighing one moves or weighs its copy too, and its points are numbered without the copies.
+//!
+//! The points keep their Zs (docs/adr/9407 decision 25): a curve drawn again through its fit points passes each at its
+//! Z (the moved one at its own, an added one on the curve at the curve's there and off it without), one built on its
+//! control points keeps theirs, and a polyline made of a curve's points takes the curve's Z at each. Fit points with Zs
+//! and without give no Z to solve: the input's `mixedDimensions` settles them, or the command asks.
 
 use kentos_commands::{
     CommandResult, CurveEdit, CurvesEdit, EditOperation, EntitiesEdit, EntitiesEditPlan,
-    EntitiesEdited, Entity, EntityEdit, EntityGeometry, NurbsEntity, PathEntity, Vec2,
+    EntitiesEdited, Entity, EntityEdit, EntityGeometry, MixedDimensions, NurbsEntity, PathEntity,
+    Vec2,
 };
 use kentos_domain::Document;
 use kentos_geometry_core::Vec2 as CoreVec2;
-use kentos_geometry_core::geom::nurbs::OwnedNurbs;
+use kentos_geometry_core::geom::nurbs::{OwnedNurbs, WithZs};
 use kentos_geometry_core::geom::nurbs_build::{self, BuildError};
 
 use crate::ExecutionContext;
@@ -21,7 +27,7 @@ use crate::break_join::{Checked, Ties, execute_with, plan_with, validate_with};
 use crate::checks::{self, Stop, error, is_uid_text};
 use crate::codes;
 
-/// The default degree of a curve made from a polyline (AutoCAD's SPLINE and PEDIT Spline cubic).
+/// The default degree of a curve made from a polyline: cubic.
 const DEGREE: u32 = 3;
 
 fn refuse(code: &str, message: impl Into<String>, path: &str) -> Stop {
@@ -97,7 +103,7 @@ fn not_for(message: &str) -> Stop {
 }
 
 /// The curve a build gives, or its refusal.
-fn built(result: Result<OwnedNurbs, BuildError>, path: &str) -> Result<OwnedNurbs, Stop> {
+fn built<T>(result: Result<T, BuildError>, path: &str) -> Result<T, Stop> {
     result.map_err(|e| match e {
         BuildError::Coincident(i) => refuse(
             codes::COINCIDENT_POINTS,
@@ -112,26 +118,80 @@ fn built(result: Result<OwnedNurbs, BuildError>, path: &str) -> Result<OwnedNurb
     })
 }
 
-/// A NURBS geometry from a curve the core built, in plan: the core builds a curve in plan, so the edit says the Zs it
-/// could not keep (`elevation_lost`, docs/adr/9407 decision 18).
+/// Points a curve is drawn through, each with its Z where it has one.
+struct Fit {
+    pts: Vec<Vec2>,
+    zs: Vec<Option<f64>>,
+}
+
+/// How the edit settles fit points with Zs and without (docs/adr/9407 decision 25): the input's choice, the project's
+/// working elevation and the curve asked about.
+struct Settle<'a> {
+    how: Option<MixedDimensions>,
+    level: f64,
+    uid: &'a str,
+}
+
+/// Zs as an object holds them (docs/adr/0142): none when no point has one.
+fn held(zs: Vec<Option<f64>>) -> Option<Vec<Option<f64>>> {
+    zs.iter().any(Option::is_some).then_some(zs)
+}
+
+/// A curve the core built in plan, its control points without Zs.
+fn plan(curve: OwnedNurbs) -> WithZs {
+    let zs = vec![None; curve.ctrl.len()];
+    WithZs { curve, zs }
+}
+
+/// A NURBS geometry from a curve the core built with its control points' Zs and, drawn through fit points, theirs
+/// (docs/adr/9407 decision 25). A geometry without Zs from a curve with them is in plan: the edit says so
+/// (`elevation_lost`, decision 18).
 fn nurbs_geometry(
-    c: &OwnedNurbs,
+    c: WithZs,
     closed: bool,
-    fit: Option<Vec<Vec2>>,
+    fit: Option<Fit>,
     tangents: Option<[Option<Vec2>; 2]>,
 ) -> EntityGeometry {
+    let (fit, fit_zs) = match fit {
+        Some(f) => (Some(f.pts), held(f.zs)),
+        None => (None, None),
+    };
     EntityGeometry::Nurbs {
-        degree: c.degree as u32,
-        ctrl: c.ctrl.iter().map(back).collect(),
-        knots: c.knots.clone(),
-        weights: c.weights.clone(),
+        degree: c.curve.degree as u32,
+        ctrl: c.curve.ctrl.iter().map(back).collect(),
+        knots: c.curve.knots,
+        weights: c.curve.weights,
         closed,
         periodic: closed,
         fit,
         tangents,
         fit_tolerance: None,
-        zs: None,
-        fit_zs: None,
+        zs: held(c.zs),
+        fit_zs,
+    }
+}
+
+/// The Zs of a curve's first `count` control points (its drawn ones), none each when it has none.
+fn drawn_zs(c: &NurbsEntity, count: usize) -> Vec<Option<f64>> {
+    match &c.zs {
+        Some(zs) => zs[..count].to_vec(),
+        None => vec![None; count],
+    }
+}
+
+/// The Zs a curve is drawn through (docs/adr/9407 decision 25): all the points', or none when no point has one. Some
+/// with and some without give no Z to solve: the ones without take the working elevation (`work`), or the curve is in
+/// plan (`drop`; the edit says what it lost, `elevation_lost`); without a choice the command asks.
+fn settled(zs: &[Option<f64>], s: &Settle) -> Result<Option<Vec<f64>>, Stop> {
+    let with = zs.iter().filter(|z| z.is_some()).count();
+    if with == 0 {
+        return Ok(None);
+    }
+    match s.how {
+        _ if with == zs.len() => Ok(Some(zs.iter().flatten().copied().collect())),
+        Some(MixedDimensions::Work) => Ok(Some(zs.iter().map(|z| z.unwrap_or(s.level)).collect())),
+        Some(MixedDimensions::Drop) => Ok(None),
+        None => Err(crate::mixed_dimensions::asked(s.uid, s.level)),
     }
 }
 
@@ -167,36 +227,54 @@ fn polyline(p: &PathEntity, closed: bool, bulges: Option<Vec<f64>>) -> EntityGeo
     }
 }
 
-/// The fit points drawn again through, with the tangents an open curve keeps.
+/// The fit points drawn again through, with the tangents an open curve keeps, each at its Z ([`settled`]).
 fn refit(
-    fit: Vec<Vec2>,
+    fit: Fit,
     degree: u32,
     closed: bool,
     tangents: Option<[Option<Vec2>; 2]>,
     path: &str,
+    settle: &Settle,
 ) -> Result<EntityGeometry, Stop> {
-    let pts: Vec<CoreVec2> = fit.iter().map(core).collect();
+    let pts: Vec<CoreVec2> = fit.pts.iter().map(core).collect();
     let [start, end] = tangents.unwrap_or([None, None]);
-    let curve = if closed {
-        built(nurbs_build::through(&pts, degree as usize, true), path)?
-    } else {
+    let (start, end) = (start.map(|v| core(&v)), end.map(|v| core(&v)));
+    let d = degree as usize;
+    let build = |zs: Option<&[f64]>| {
         built(
-            nurbs_build::through_tangents(
-                &pts,
-                degree as usize,
-                start.map(|v| core(&v)),
-                end.map(|v| core(&v)),
-            ),
+            match (closed, zs) {
+                (true, None) => nurbs_build::through(&pts, d, true).map(plan),
+                (true, Some(zs)) => nurbs_build::through_z(&pts, zs, d, true),
+                (false, None) => nurbs_build::through_tangents(&pts, d, start, end).map(plan),
+                (false, Some(zs)) => nurbs_build::through_tangents_z(&pts, zs, d, start, end),
+            },
             path,
-        )?
+        )
     };
-    let kept = if closed {
-        nurbs_build::closed_fit(&pts).iter().map(back).collect()
+    let zs = match settled(&fit.zs, settle) {
+        Ok(zs) => zs,
+        Err(ask) => {
+            // The curve's own refusals come first: the question is the write's.
+            build(None)?;
+            return Err(ask);
+        }
+    };
+    let curve = build(zs.as_deref())?;
+    // A closed curve's last fit point at its first's place is its first, its Z with it.
+    let n = if closed {
+        nurbs_build::closed_fit(&pts).len()
     } else {
-        fit
+        pts.len()
+    };
+    let kept = Fit {
+        zs: match &zs {
+            Some(zs) => zs[..n].iter().copied().map(Some).collect(),
+            None => vec![None; n],
+        },
+        pts: fit.pts[..n].to_vec(),
     };
     let tangents = tangents.filter(|t| !closed && (t[0].is_some() || t[1].is_some()));
-    Ok(nurbs_geometry(&curve, closed, Some(kept), tangents))
+    Ok(nurbs_geometry(curve, closed, Some(kept), tangents))
 }
 
 fn index_check(index: u32, count: usize, what: &str) -> Result<usize, Stop> {
@@ -215,7 +293,11 @@ fn index_check(index: u32, count: usize, what: &str) -> Result<usize, Stop> {
 }
 
 /// A polyline's edit.
-fn polyline_edit(p: &PathEntity, edit: &CurveEdit) -> Result<EntityGeometry, Stop> {
+fn polyline_edit(
+    p: &PathEntity,
+    edit: &CurveEdit,
+    settle: &Settle,
+) -> Result<EntityGeometry, Stop> {
     if p.parts.as_ref().is_some_and(|parts| !parts.is_empty()) {
         return Err(refuse(
             codes::MULTI_PART,
@@ -287,25 +369,22 @@ fn polyline_edit(p: &PathEntity, edit: &CurveEdit) -> Result<EntityGeometry, Sto
                     "edit.degree",
                 ));
             }
-            let pts: Vec<CoreVec2> = p.pts.iter().map(core).collect();
+            // The vertices with their Zs: the fit points, or the control points.
+            let zs = p.zs.clone().unwrap_or_else(|| vec![None; n]);
             if *through {
-                let curve = built(
-                    nurbs_build::through(&pts, degree as usize, p.closed),
-                    "edit",
-                )?;
-                let fit = if p.closed {
-                    nurbs_build::closed_fit(&pts).iter().map(back).collect()
-                } else {
-                    p.pts.clone()
+                let fit = Fit {
+                    pts: p.pts.clone(),
+                    zs,
                 };
-                Ok(nurbs_geometry(&curve, p.closed, Some(fit), None))
+                refit(fit, degree, p.closed, None, "edit", settle)
             } else {
+                let pts: Vec<CoreVec2> = p.pts.iter().map(core).collect();
                 let p_degree = nurbs_build::fit_degree(degree as usize, n);
                 let curve = built(
-                    nurbs_build::by_control(p_degree, &pts, None, None, p.closed),
+                    nurbs_build::by_control_z(p_degree, &pts, &zs, None, p.closed),
                     "edit",
                 )?;
-                Ok(nurbs_geometry(&curve, p.closed, None, None))
+                Ok(nurbs_geometry(curve, p.closed, None, None))
             }
         }
         _ => Err(not_for(
@@ -315,16 +394,19 @@ fn polyline_edit(p: &PathEntity, edit: &CurveEdit) -> Result<EntityGeometry, Sto
 }
 
 /// A NURBS curve's edit.
-fn nurbs_edit(c: &NurbsEntity, edit: &CurveEdit) -> Result<EntityGeometry, Stop> {
+fn nurbs_edit(c: &NurbsEntity, edit: &CurveEdit, settle: &Settle) -> Result<EntityGeometry, Stop> {
     let p = c.degree as usize;
+    // The fit points with their Zs, none each when they have none.
     let fit_of = || {
-        c.fit.clone().ok_or_else(|| {
+        let pts = c.fit.clone().ok_or_else(|| {
             refuse(
                 codes::NO_FIT_POINTS,
                 "Eğrinin geçiş noktası yok: denetim noktalarıyla çizilmiş ya da denetim noktası düzenlenmiş. Denetim noktası düzenlemelerini kullanın.",
                 "edit",
             )
-        })
+        })?;
+        let zs = c.fit_zs.clone().unwrap_or_else(|| vec![None; pts.len()]);
+        Ok::<Fit, Stop>(Fit { pts, zs })
     };
     match edit {
         CurveEdit::Close | CurveEdit::Open => {
@@ -336,57 +418,75 @@ fn nurbs_edit(c: &NurbsEntity, edit: &CurveEdit) -> Result<EntityGeometry, Stop>
                     "Eğri zaten açık."
                 }));
             }
-            if let Some(fit) = c.fit.clone() {
+            if c.fit.is_some() {
                 return refit(
-                    fit,
+                    fit_of()?,
                     c.degree,
                     closing,
                     if closing { None } else { c.tangents },
                     "edit",
+                    settle,
                 );
             }
             let count = drawn(c);
             let ctrl: Vec<CoreVec2> = c.ctrl[..count].iter().map(core).collect();
             let weights = c.weights.as_ref().map(|w| w[..count].to_vec());
             let curve = built(
-                nurbs_build::by_control(p, &ctrl, weights.as_deref(), None, closing),
+                nurbs_build::by_control_z(
+                    p,
+                    &ctrl,
+                    &drawn_zs(c, count),
+                    weights.as_deref(),
+                    closing,
+                ),
                 "edit",
             )?;
-            Ok(nurbs_geometry(&curve, closing, None, None))
+            Ok(nurbs_geometry(curve, closing, None, None))
         }
         CurveEdit::AddFit { index, at } => {
             let mut fit = fit_of()?;
-            if *index as usize > fit.len() {
+            if *index as usize > fit.pts.len() {
                 return Err(refuse(
                     codes::INVALID_INDEX,
                     format!(
                         "Yeni geçiş noktası 0 ile {} arasındaki bir yere eklenir; {index} numaralı yer yok.",
-                        fit.len()
+                        fit.pts.len()
                     ),
                     "edit.index",
                 ));
             }
-            fit.insert(*index as usize, *at);
-            refit(fit, c.degree, c.closed, c.tangents, "edit.at")
+            // Put on the curve, the new point takes the curve's Z there; off it, none (docs/adr/9407 decisions 8 and
+            // 25). Fit points without Zs draw the curve in plan whatever it is.
+            let z = if fit.zs.iter().any(Option::is_some) {
+                let zs = c.zs.as_deref().unwrap_or_default();
+                owned(c).view().z_put_on(zs, core(at))
+            } else {
+                None
+            };
+            fit.pts.insert(*index as usize, *at);
+            fit.zs.insert(*index as usize, z);
+            refit(fit, c.degree, c.closed, c.tangents, "edit.at", settle)
         }
         CurveEdit::MoveFit { index, at } => {
+            // The moved point keeps its Z (docs/adr/9407 decision 11).
             let mut fit = fit_of()?;
-            let i = index_check(*index, fit.len(), "geçiş noktası")?;
-            fit[i] = *at;
-            refit(fit, c.degree, c.closed, c.tangents, "edit.at")
+            let i = index_check(*index, fit.pts.len(), "geçiş noktası")?;
+            fit.pts[i] = *at;
+            refit(fit, c.degree, c.closed, c.tangents, "edit.at", settle)
         }
         CurveEdit::RemoveFit { index } => {
             let mut fit = fit_of()?;
-            let i = index_check(*index, fit.len(), "geçiş noktası")?;
-            fit.remove(i);
-            refit(fit, c.degree, c.closed, c.tangents, "edit.index")
+            let i = index_check(*index, fit.pts.len(), "geçiş noktası")?;
+            fit.pts.remove(i);
+            fit.zs.remove(i);
+            refit(fit, c.degree, c.closed, c.tangents, "edit.index", settle)
         }
         CurveEdit::Tangents { start, end } => {
             let fit = fit_of()?;
             if c.closed {
                 return Err(not_for("Kapalı eğrinin uç teğeti olmaz; önce Aç."));
             }
-            refit(fit, c.degree, false, Some([*start, *end]), "edit")
+            refit(fit, c.degree, false, Some([*start, *end]), "edit", settle)
         }
         CurveEdit::MoveControl { index, at } => {
             let count = drawn(c);
@@ -439,6 +539,9 @@ fn nurbs_edit(c: &NurbsEntity, edit: &CurveEdit) -> Result<EntityGeometry, Stop>
             let i = index_check(*index, count, "denetim noktası")?;
             let mut ctrl: Vec<CoreVec2> = c.ctrl[..count].iter().map(core).collect();
             ctrl.remove(i);
+            // The others keep their Zs.
+            let mut zs = drawn_zs(c, count);
+            zs.remove(i);
             let weights = c.weights.as_ref().map(|w| {
                 let mut w = w[..count].to_vec();
                 w.remove(i);
@@ -458,10 +561,10 @@ fn nurbs_edit(c: &NurbsEntity, edit: &CurveEdit) -> Result<EntityGeometry, Stop>
                 ));
             }
             let curve = built(
-                nurbs_build::by_control(p, &ctrl, weights.as_deref(), None, c.closed),
+                nurbs_build::by_control_z(p, &ctrl, &zs, weights.as_deref(), c.closed),
                 "edit.index",
             )?;
-            Ok(nurbs_geometry(&curve, c.closed, None, None))
+            Ok(nurbs_geometry(curve, c.closed, None, None))
         }
         CurveEdit::InsertKnot { at } => {
             if c.closed {
@@ -483,25 +586,29 @@ fn nurbs_edit(c: &NurbsEntity, edit: &CurveEdit) -> Result<EntityGeometry, Stop>
                     "edit.at",
                 ));
             }
-            let more = curve.view().insert(&[], *at, 1).curve;
-            Ok(nurbs_geometry(&more, false, None, None))
+            // The curve in space as it was (docs/adr/9407 decisions 23 and 24).
+            let more = curve
+                .view()
+                .insert(c.zs.as_deref().unwrap_or_default(), *at, 1);
+            Ok(nurbs_geometry(more, false, None, None))
         }
         CurveEdit::ToPolyline { tolerance } => {
+            // Each point at the curve's Z there, every chord within the tolerance of the curve in space
+            // (docs/adr/9407 decision 21).
             let curve = owned(c);
-            let mut pts: Vec<Vec2> = curve
+            let mut points = curve
                 .view()
-                .tessellate(*tolerance)
-                .iter()
-                .map(back)
-                .collect();
+                .tessellate_z(c.zs.as_deref().unwrap_or_default(), *tolerance);
             // A closed curve ends where it starts: its last point is its first.
-            if c.closed && pts.len() > 1 {
-                pts.pop();
+            if c.closed && points.len() > 1 {
+                points.pop();
             }
+            let (pts, zs): (Vec<Vec2>, Vec<Option<f64>>) =
+                points.iter().map(|(q, z)| (back(q), *z)).unzip();
             Ok(EntityGeometry::Polyline {
                 pts,
                 bulges: None,
-                zs: None,
+                zs: held(zs),
                 ms: None,
                 parts: None,
                 closed: c.closed,
@@ -540,9 +647,14 @@ fn check(doc: &Document, input: &CurvesEdit) -> Result<Checked, Stop> {
     let Some((_, _, e, _)) = open.into_iter().next() else {
         return Err(not_for("Düzenlenecek eğri yok."));
     };
+    let settle = Settle {
+        how: input.mixed_dimensions,
+        level: doc.settings().working_elevation(),
+        uid: &input.uid,
+    };
     let geometry = match e {
-        Entity::Polyline(p) => polyline_edit(p, &input.edit)?,
-        Entity::Nurbs(c) => nurbs_edit(c, &input.edit)?,
+        Entity::Polyline(p) => polyline_edit(p, &input.edit, &settle)?,
+        Entity::Nurbs(c) => nurbs_edit(c, &input.edit, &settle)?,
         _ => {
             return Err(refuse(
                 codes::NOT_A_CURVE,
@@ -558,7 +670,7 @@ fn check(doc: &Document, input: &CurvesEdit) -> Result<Checked, Stop> {
                 uid: input.uid.clone(),
                 geometry,
             }],
-            mixed_dimensions: None,
+            mixed_dimensions: input.mixed_dimensions,
             expected_revision: None,
         },
         Vec::new(),

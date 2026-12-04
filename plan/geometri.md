@@ -1280,7 +1280,7 @@ Aşama A'nın GM-01 ve GM-02'sinden sonra başlar (`Vec3`, `hypot3`).
       - Öznitelikler'in Kot satırı bu türlerde de var; tutamaç, Koordinat oku ve kot ölçüsü Z'lerini okur. Yazının,
         kılavuzun, taramanın, bloğun, tablonun ve resmin sekmesinde Kot ver Düzenle'nin köşesindedir.
       - Ortak durumlar `elevation_kinds_cases.py`'nin 24 durumu (`cad.shapes.edit.kinds.json`).
-    - [~] **Spline ve NURBS boyunca Z** (ADR 9407 karar 21).
+    - [x] **Spline ve NURBS boyunca Z** (ADR 9407 karar 21).
       - [x] **Çekirdek ve onu kullanan işler** (4 Aralık 2026). Z'li eğri planı Z'yle değişmeyen bir uzay eğrisidir:
         spline'ın Z'si planın düğümlerinde dört noktasının Z'sinden, NURBS'ünki denetim noktalarının Z'lerinin
         ağırlıklı ortalamasıdır. Kirişler eğriden 0,1 mm içindedir, Z'leriyle. Böl ve Ölç'ün eğri üstündeki yerleri
@@ -1295,7 +1295,12 @@ Aşama A'nın GM-01 ve GM-02'sinden sonra başlar (`Vec3`, `hypot3`).
       - [x] **Z'nin son basamağı** (4 Aralık 2026; ADR 9407 karar 24). NURBS'ün Z'si ilk Z'sine göre taşınır: tek kotlu
         eğri, parçaları ve sınırlı kopyası o Z'de, bit bit. Düğüm eklemenin dokunmadığı denetim noktaları yerini ve
         Z'sini korur. `curve_z_exact.rs`'in dört sınaması düzeltmeden önce kırmızıydı.
-      - [ ] Eğri düzenlemenin eğriyi yeniden kuran işleri (uydurma noktası ekle, taşı, sil; kapat, aç; düğüm ekle).
+      - [x] **Eğriyi düzenle noktaların Z'lerini korur** (4 Aralık 2026; ADR 9407 karar 25). Geçiş noktalarından
+        yeniden kurulan eğri her noktadan Z'sinde geçer (planı bit bit düzlemdeki); uç teğetinde Z uç kirişinin
+        eğimiyle kalkar. Taşınan geçiş noktası Z'sini korur; eğrinin üstüne eklenen eğrinin Z'sini alır, dışına
+        eklenen Z'sizdir ve komut sorar (`CurvesEdit.mixedDimensions`: `work`, `drop`). Denetim noktalarından kurma,
+        Düğüm ekle ve Çoklu çizgiye çevir Z'leri taşır. `curve_build_z.rs`'in altı sınaması;
+        `curves_edit_z_cases.py`'nin 31 durumu (mpmath); `test_curve_zs.py`.
       - [x] **Kot ver'in Yol boyunca doldur'u eğride** (4 Aralık 2026; ADR 9407 karar 22). Spline'ın noktaları eğri
         boyunca (aralığın düzlemdeki boyu), NURBS'ün denetim noktaları çokgen boyunca, Z'li uydurma noktaları kendi
         yolları boyunca dolar. Kuralın ulaşmadığı eğri eğrinin sözüyle söylenir; çizim denetiminin eğri bulgusu ve
