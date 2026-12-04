@@ -105,6 +105,8 @@ impl<'l> Emitter<'l> {
         let Some(m) = ocs(ctx, t.ext, t.p[2]) else {
             return Err(BAD_EXTRUSION);
         };
+        // Its plane's Z (docs/adr/9407 decision 27): its point's, in its own plane.
+        let z = Self::ocs_plane_z(ctx, t.ext, e, t.p);
         let mut width_factor = t.width;
         if !width_factor_ok(width_factor) {
             self.note(
@@ -147,6 +149,7 @@ impl<'l> Emitter<'l> {
                 height,
                 align: None,
                 width_factor,
+                z,
             });
         }
         let align = justify::align_of(t.halign, t.valign);
@@ -177,6 +180,7 @@ impl<'l> Emitter<'l> {
             height,
             align,
             width_factor,
+            z,
         })
     }
 
@@ -323,7 +327,7 @@ impl<'l> Emitter<'l> {
             .into(),
             face: Default::default(),
             path: None,
-            z: None,
+            z: f.z,
         }));
     }
 
@@ -408,6 +412,10 @@ impl<'l> Emitter<'l> {
             height,
             align: Some(justify::attachment(attach)),
             width_factor: content.width_factor.unwrap_or(1.0),
+            // Its point is in the world (docs/adr/9407 decision 27): its Z is its plane's while the plane is level.
+            z: (ext[0] == 0.0 && ext[1] == 0.0)
+                .then(|| Self::plane_z(ctx.full, e, p))
+                .flatten(),
         };
         // Its layout (docs/adr/0324 §4): KentOS's own data whole (columns too) when the file has it and it holds,
         // else MTEXT's first paragraph format.

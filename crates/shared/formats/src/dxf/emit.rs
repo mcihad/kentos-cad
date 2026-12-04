@@ -358,6 +358,8 @@ struct Frame {
     align: Option<TextAlign>,
     /// 1: neither narrowed nor widened.
     width_factor: f64,
+    /// Its plane's Z ([`Emitter::plane_z`]).
+    z: Option<f64>,
 }
 
 /// The skip's words for an extrusion (210) that names no direction.
@@ -442,8 +444,25 @@ fn apply_meta(meta: &Meta, e: &mut Entity) {
 }
 
 /// The vertices KentOS's data says have no elevation lose the 0 DXF wrote for
-/// them, while it still is 0 (a height edited in another program wins).
+/// them, while it still is 0 (a height edited in another program wins). A
+/// curve's are its points in the order written: a NURBS curve's control points
+/// and then its fit points, KentOS's own curve's fit points (docs/adr/9407
+/// decision 27).
 fn no_elevations(e: &mut Entity, vertices: &[usize]) {
+    // The listed ones of `zs`, `at` the place of the list's first in the order written.
+    let forget = |zs: &mut Option<Vec<Option<f64>>>, at: usize| {
+        let Some(list) = zs.as_mut() else { return };
+        for &i in vertices {
+            if let Some(z) = i.checked_sub(at).and_then(|k| list.get_mut(k))
+                && *z == Some(0.0)
+            {
+                *z = None;
+            }
+        }
+        if list.iter().all(Option::is_none) {
+            *zs = None;
+        }
+    };
     match e {
         Entity::Line(l) => {
             if vertices.contains(&0) && l.za == Some(0.0) {
@@ -453,18 +472,13 @@ fn no_elevations(e: &mut Entity, vertices: &[usize]) {
                 l.zb = None;
             }
         }
-        Entity::Polyline(p) | Entity::Polygon(p) => {
-            let Some(zs) = p.zs.as_mut() else { return };
-            for &i in vertices {
-                if let Some(z) = zs.get_mut(i)
-                    && *z == Some(0.0)
-                {
-                    *z = None;
-                }
-            }
-            if zs.iter().all(Option::is_none) {
-                p.zs = None;
-            }
+        Entity::Polyline(p) | Entity::Polygon(p) => forget(&mut p.zs, 0),
+        Entity::Spline(s) => forget(&mut s.zs, 0),
+        // Its control points come first, its fit points after them.
+        Entity::Nurbs(n) => {
+            let ctrl = n.ctrl.len();
+            forget(&mut n.zs, 0);
+            forget(&mut n.fit_zs, ctrl);
         }
         _ => {}
     }
@@ -711,8 +725,9 @@ impl<'l> Emitter<'l> {
     }
 
     /// Whether the block `key`'s own objects carry heights KentOS keeps (a line's ends, a point, a polyline's
-    /// elevation or vertices, a face's corners, a spline's points), or those of a block it inserts (docs/adr/2100 §2).
-    /// A block that includes itself is cut where it comes round again.
+    /// elevation or vertices, a face's corners, a spline's points; the plane of a circle, an arc, an ellipse, a text, a
+    /// hatch, a leader or an insert, docs/adr/9407 decision 27; a frame's corners), or those of a block it inserts
+    /// (docs/adr/2100 §2). A block that includes itself is cut where it comes round again.
     fn carries_heights(&mut self, key: &str) -> bool {
         fn of(
             lib: &Library,
@@ -740,7 +755,16 @@ impl<'l> Emitter<'l> {
                 } => *elevation != 0.0 || verts.iter().any(|v| raised(&v.p)),
                 Kind::Face { pts, .. } => pts.iter().any(raised),
                 Kind::Spline { ctrl, fit, .. } => ctrl.iter().chain(fit).any(raised),
-                Kind::Insert { name, .. } => of(lib, &name.to_uppercase(), seen, cache),
+                Kind::Circle { c, .. } | Kind::Arc { c, .. } | Kind::Ellipse { c, .. } => raised(c),
+                Kind::Text { p, .. } | Kind::MText { p, .. } => raised(p),
+                Kind::Hatch(h) => h.elevation != 0.0,
+                Kind::Leader { pts, .. } => pts.iter().any(raised),
+                Kind::MLeader(m) => m.lines.iter().flatten().any(raised) || raised(&m.text_at),
+                Kind::Wipeout { ring, .. } | Kind::Image { ring, .. } => ring.iter().any(raised),
+                Kind::OleFrame { a, b, .. } => raised(a) || raised(b),
+                Kind::Insert { name, p, .. } => {
+                    raised(p) || of(lib, &name.to_uppercase(), seen, cache)
+                }
                 _ => false,
             });
             seen.pop();
@@ -1221,6 +1245,25 @@ impl<'l> Emitter<'l> {
             return None;
         }
         Some(locals.map(world).collect())
+    }
+
+    /// The Z of the level plane an object lies in (docs/adr/9407 decision 27), from `local`, a point of the plane in
+    /// the object's own frame, under `placement`: by the zero rule of [`Self::heights`], its own elevation counting
+    /// when `local`'s Z is not 0. None in a plane the placement tilts: the object comes in as its plan, said
+    /// (`plane_decision`, `block_ocs`).
+    fn plane_z(placement: Map3, e: &Parsed, local: P3) -> Option<f64> {
+        if !placement.keeps_level() {
+            return None;
+        }
+        Self::heights(placement, e, std::iter::once(local), local[2] != 0.0)?
+            .first()
+            .copied()
+            .flatten()
+    }
+
+    /// [`Self::plane_z`] of an object in its own plane (its extrusion, 210) at `local` (object coordinates).
+    fn ocs_plane_z(ctx: &Ctx, ext: P3, e: &Parsed, local: P3) -> Option<f64> {
+        Self::plane_z(Map3::ocs(ext)?.then(ctx.full), e, local)
     }
 
     /// An object's own look from its 6, 48 and 440 (docs/adr/0260 §2, §3): a

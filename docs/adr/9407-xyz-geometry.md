@@ -1264,6 +1264,63 @@ uygulamada (3 Aralık 2026) verildi.
       - **Ortak durumlar.** `scripts/fixtures/units_change_cases.py`'nin çiziminde düzlem türlerinin Z'si,
         spline'ın noktalarının Z'leri ve bir NURBS eğrisi (denetim ve uydurma noktaları Z'li, biri Z'siz; uydurma
         toleransı uzunluk) vardır. Bloğun yayı da Z'lidir. Düzeltme geri alınınca 27 durumun 11'i kırmızıya döndü.
+    - **DXF yazımı.** Dokuz düzlem türünün Z'si DXF'in kendi gruplarındadır; resim DXF'e yazılmaz (değişmedi).
+      - CIRCLE, ARC ve ELLIPSE merkezin 30'unda; TEXT ve ATTRIB 10 ve 11'in 30 ve 31'inde; MTEXT 30'da.
+      - Tablonun, eğri boyunca yazının ve bloğun INSERT'i 30'da; HATCH yükseklik noktasında (30); LEADER köşelerinde
+        ve notunun MTEXT'inde.
+      - SPLINE: NURBS'ün denetim noktaları 10/20/30'da, uydurma noktaları 11/21/31'de. KentOS'un kendi eğrisinde
+        uydurma noktaları kendi Z'lerinde, denetim noktaları aynı uzay eğrisinin Z'sindedir (karar 21,
+        `catmull_rom_z`).
+      - Ölçünün `za` ve `zb`'si her türde KentOS verisindedir; önce yalnız eğimde ve kot işaretinde yazılıyordu.
+      - Z'siz nokta 0 yazılır ve KentOS verisinde adıyla geçer (`noz`, nokta başına bir bit; önce denetim, sonra
+        uydurma noktaları; KentOS'un eğrisinde yalnız uydurma noktaları). Bütün Z'leri 0 olan nesnede `z`, 0'ın veri
+        olduğunu söyler: sıfır kuralı.
+      - Z'siz çizim baytı baytına aynıdır: Z'siz çizimin dondurulmuş baytları ve yazıcının on bir fixture'ı
+        değişmedi.
+    - **DXF okuması.** Sıfır kuralı sürer: dosyanın 0'ı kot değildir. Nesnenin kendi yüksekliği, yüksekte bir
+      yerleştirme ya da KentOS verisi söylerse kottur.
+      - Düzlemdeki nesne düzleminin dünyadaki Z'sini alır. Ters normalli (0, 0, −1) düzlemin Z'si ters yöndedir.
+        Eğik düzlemde ve eğik yerleştirmede Z yoktur: nesne planı olarak gelir, bu zaten söylenir.
+      - Kılavuzun Z'si köşelerinin paylaştığı Z'dir. Köşeler farklı kotlardaysa Z'siz alınır ve söylenir (“köşeleri
+        farklı kotlarda: kılavuz bir düzlemde olduğu için kotsuz alındı”).
+      - Eğrinin denetim ve uydurma noktaları Z'lerini taşır. NURBS olarak alınamayıp örneklenen Z'li eğri çoklu
+        çizgiye çevrilir; kotlarının alınmadığı söylenir (`polyline_geometry_loss`'un kuralıyla).
+      - WIPEOUT, IMAGE ve OLE2FRAME çerçevesinin köşeleri Z'lerini taşır.
+      - **Blok yerleştirmesi Z'sini taşır ve blok kalır.** Önce Z'li yerleştirme, bloğu kotluysa patlatılıyordu;
+        düz bloğun yerleştirmesinin Z'si atılıp “yüksekliği (Z) alınmadı” deniyordu. Bloğu kot taşıyan yerleştirme
+        yalnız Z'de ölçekliyse patlatılır (“kotlu bloğun Z'de ölçeklenmiş yerleştirmesi patlatılarak alındı; kotlar
+        dosyadaki yerinde”). Bloğun kot taşıması artık dairenin, yayın, elipsin, yazının, taramanın, kılavuzun,
+        çerçevenin ve iç yerleştirmenin yüksekliğini de sayar.
+      - KentOS'un bütün nesnesinin (kılavuz, ölçü) yerleştirmesinin Z'si nesneninkiyle tutmuyorsa nesne başka bir
+        programda taşınmıştır: bloğunun çizgileri ve yazıları alınır.
+      - Başka programın DIMENSION'ının noktalarının Z'si okunmaz; kalan iş.
+      - Kaynak bilgisindeki “Kotlu nesne” sayısı eğrileri, düzlem türlerini ve ölçünün Z'lerini de sayar.
+    - **Öbür biçimler.** GeoJSON, Shapefile, KML, GPX, LandXML ve koordinat dosyaları noktanın ve yolun Z'sini ADR
+      0142'den beri taşır. GeoJSON'un iki sayılı konumu üç sayılıların arasında Z'siz köşedir. Düzlem türleri bu
+      biçimlerde yoktur. NCZ'nin dairesinin, yayının ve yazısının Z'si sonraki dilimdir; GeoPackage GM-30'dadır.
+    - **Sınamalar.**
+      - `tests/dxf_write/planes.rs`: `objects()`, yazıcının sekiz fixture'ı ve blok yerleştirmeleri bir düz, bir Z'li
+        yazılıp okunur. Fixture'lar yazılar, paragraflar, eğri boyunca yazılar, kılavuzlar, tablolar, ölçüler,
+        taramalar ve stillerdir. Z'li okunan, düz okunanın verilen Z'lerle aynısıdır. Okuyucu fazladan bir şey
+        söylemez, “Kotlu nesne” sayısı tutar. İkinci sınama DXF'in gruplarına bakar: 30, 31, `z`, `noz`.
+      - `tests/all/dxf/planes.rs`, başka programın dosyası: daire, 0'daki daire, ters normalli ve eğik daire, yay,
+        elips, yazı, MTEXT, iki kılavuz, Z'li SPLINE. Blok yerleştirmeleri: Z'de ölçekli kotlu blok açılır; ölçeksiz
+        olan ve düz blok Z'siyle kalır.
+      - Yeni kurala göre güncellenenler: `blocks.dxf`'in sınaması (KAPI artık Z'siyle blok) ve birim sınaması
+        (`dxf_units_once.rs`). Birim sınaması bağımsız okuyucunun yerleştirmesiyle dairenin, yayın ve yazının Z'sini
+        de karşılaştırır; SEMBOL'ün yerleştirmesi noktanın kotundadır.
+      - Her yeni sınamanın yakaladığı denendi. Yazıcıda dairenin Z'sinin yazılmaması iki yazım sınamasını kırmızıya
+        çevirdi. Okuyucuda bloğun kot taşımasında dairenin sayılmaması ve kılavuzda ilk Z'nin alınması da okuma
+        sınamalarını kırmızıya çevirdi.
+    - **Modüller ve kanallar.**
+
+      | | Var / yok | Gerekçe |
+      |---|---|---|
+      | Mimari, Harita, Yol (CAD) | var | DXF alımı ve yazımı üç modülde aynı okuyucu ve yazıcıdır |
+      | CBS | var | DXF alımı aynı okuyucudur; açıklamalar (yazı, ölçü, kılavuz) proje dosyasındadır |
+      | MCP, yapay zekâ ajanı | var | `file.import.dxf` ve `file.export.dxf` aynı okuyucuyu ve yazıcıyı çağırır |
+      | Python | var | aynı iki komut; kanal Z hesaplamaz |
+      | eklenti | yok | dosya işleri eklentiye kapalıdır |
 
 ## Doğrulama
 

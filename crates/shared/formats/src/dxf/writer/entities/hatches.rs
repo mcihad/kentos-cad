@@ -21,7 +21,8 @@ impl Writer<'_> {
         let fill = matches!(kind, HatchPatternType::Solid | HatchPatternType::Gradient);
         self.begin("HATCH", &h.base);
         self.out.str(100, "AcDbHatch");
-        self.out.xyz(10, v(0.0, 0.0));
+        // Its elevation point: its plane's Z (docs/adr/9407 decision 27).
+        self.out.xyz_at(10, v(0.0, 0.0), h.z);
         self.out.real(210, 0.0);
         self.out.real(220, 0.0);
         self.out.real(230, 1.0);
@@ -87,6 +88,7 @@ impl Writer<'_> {
             },
         );
         let mut m = Self::base_meta(&h.base);
+        m.z = h.z == Some(0.0);
         match kind {
             HatchPatternType::Lines | HatchPatternType::Cross => {
                 let (angle, spacing) = (p.angle, p.spacing);
@@ -177,7 +179,7 @@ impl Writer<'_> {
         for p in &h.ring {
             self.grow(*p);
         }
-        // Its background (docs/adr/9382) as AutoCAD keeps it: its application's 1071, the colour's method (0xC2: a
+        // Its background (docs/adr/9382) as DXF files keep it: its application's 1071, the colour's method (0xC2: a
         // colour of its own) over its red, green and blue, a signed 32-bit number.
         if let Some(value) = h
             .base

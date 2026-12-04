@@ -167,6 +167,8 @@ impl<'l> Emitter<'l> {
                 *x *= sx;
             }
         }
+        // Its plane's Z is its INSERT's (docs/adr/9407 decision 27), the same number KentOS wrote.
+        t.z = Self::plane_z(ctx.full, e, placed.p);
         t.base = base(layer, self.color_of(e, ctx), self.weight_of(e, ctx));
         // A schedule's objects are the writing drawing's: the objects read come with ids of their own, so the
         // table is its own now (docs/adr/0184 §7); a file's source is still the file.
@@ -248,6 +250,13 @@ impl<'l> Emitter<'l> {
             serde_json::Value::Object(Default::default()),
         );
         let mut o: Entity = serde_json::from_value(value).map_err(|_| broken)?;
+        // Its INSERT stands at its plane's Z (a leader's; a dimension's at 0, docs/adr/9407 decision 27): one raised
+        // elsewhere was moved.
+        if Self::plane_z(ctx.full, e, placed.p).unwrap_or(0.0) != o.plane_z().unwrap_or(0.0) {
+            return Err(
+                "başka bir programda taşınmış, dönmüş ya da ölçeklenmiş; bloğunun çizgi ve yazıları alındı",
+            );
+        }
         let b = base(layer, self.color_of(e, ctx), self.weight_of(e, ctx));
         match &mut o {
             Entity::Dimension(d) => {
@@ -390,6 +399,8 @@ impl<'l> Emitter<'l> {
                 }
             }
         }
+        // Its plane's Z is its INSERT's (docs/adr/9407 decision 27), the same number KentOS wrote.
+        t.z = Self::plane_z(ctx.full, e, placed.p);
         t.base = base(layer, self.color_of(e, ctx), self.weight_of(e, ctx));
         // The written file keeps no link (docs/adr/0175 §4).
         t.label_of = None;
@@ -408,13 +419,12 @@ impl<'l> Emitter<'l> {
     }
 
     /// An insert of a block kept as a definition, written as one
-    /// (docs/adr/0144 §5): where it is, its scale (the same in X and Y), its
-    /// turn and its mirroring, its attributes' values. What a definition's
-    /// insert cannot say (an array, unequal scales, a slanted plane, an
-    /// insert inside an opened one, a block with heights raised or scaled in
-    /// Z: docs/adr/2100 §2) is opened instead, and said why; false then. The
-    /// Z of a flat block's insert is not kept (a block's insert is flat) and
-    /// said, inside a definition too.
+    /// (docs/adr/0144 §5): where it is, its plane's Z (docs/adr/9407
+    /// decision 27), its scale (the same in X and Y), its turn and its
+    /// mirroring, its attributes' values. What a definition's insert cannot
+    /// say (an array, unequal scales, a slanted plane, an insert inside an
+    /// opened one, a block with heights scaled in Z: docs/adr/2100 §2) is
+    /// opened instead, and said why; false then.
     pub(super) fn keep_insert(
         &mut self,
         ctx: &Ctx,
@@ -441,11 +451,11 @@ impl<'l> Emitter<'l> {
             Some("blok dizisi (MINSERT) patlatılarak alındı")
         } else if super::super::extrusion_z(e.common.extrusion) != 1.0 {
             Some("eğik düzlemdeki yerleştirme patlatılarak alındı")
-        } else if (placed.p[2] != 0.0 || placed.scale[2].abs() != 1.0) && self.carries_heights(&key)
-        {
-            // A kept insert has no height nor Z scale: the block's heights would not land where the file puts them.
+        } else if placed.scale[2].abs() != 1.0 && self.carries_heights(&key) {
+            // A kept insert has no Z scale: the block's heights would not land where the file puts them. Its height is
+            // its plane's Z, which raises them as the file does (docs/adr/9407 decision 27).
             Some(
-                "kotlu bloğun yükseltilmiş ya da Z'de ölçeklenmiş yerleştirmesi patlatılarak alındı; kotlar dosyadaki yerinde",
+                "kotlu bloğun Z'de ölçeklenmiş yerleştirmesi patlatılarak alındı; kotlar dosyadaki yerinde",
             )
         } else if placed.scale[0] == 0.0 || placed.scale[1] == 0.0 {
             Some("ölçeği sıfır olan yerleştirme alınmadı")
@@ -471,14 +481,8 @@ impl<'l> Emitter<'l> {
         // half turn of the mirror in the block's x axis (the model's).
         let mirror = (sx < 0.0) != (sy < 0.0);
         let degrees = placed.rotation + if sx < 0.0 { 180.0 } else { 0.0 };
-        if placed.p[2] != 0.0 {
-            let words = if ctx.definition {
-                "blok tanımının içindeki yerleştirmenin yüksekliği (Z) alınmadı; bloğun nesnelerinde kot yok"
-            } else {
-                "yerleştirmenin yüksekliği (Z) alınmadı; bloğun nesnelerinde kot yok"
-            };
-            self.note("Blok (INSERT)", words, e.line);
-        }
+        // Its plane's Z (docs/adr/9407 decision 27): its point's, by the zero rule; its block is in the plan here.
+        let z = Self::plane_z(ctx.full, e, placed.p);
         // KentOS's exact turn while the file's degrees are still those it wrote (an edit elsewhere wins).
         let exact = e
             .meta
@@ -501,7 +505,7 @@ impl<'l> Emitter<'l> {
             rotation: exact.unwrap_or_else(|| turn_of(degrees)),
             mirror,
             annotative: None,
-            z: None,
+            z,
         }));
         true
     }
@@ -565,6 +569,8 @@ impl<'l> Emitter<'l> {
         let Some(m) = ocs(ctx, ext, h.elevation) else {
             return self.skip("Tarama (HATCH)", BAD_EXTRUSION, e.line);
         };
+        // Its plane's Z (docs/adr/9407 decision 27): its elevation point's.
+        let z = Self::ocs_plane_z(ctx, ext, e, [0.0, 0.0, h.elevation]);
         let mut rings: Vec<Vec<Vec2>> = Vec::new();
         // Each ring's path exact (docs/adr/0328 §1), in drawing coordinates; none where it cannot be.
         let mut loops: Vec<Option<CoreLoop>> = Vec::new();
@@ -642,7 +648,7 @@ impl<'l> Emitter<'l> {
         }
         let first = self.out.entities.len();
         let mut b = b;
-        // Its background, as AutoCAD keeps it (docs/adr/9382).
+        // Its background, as the file's own extended data keeps it (docs/adr/9382).
         b.look.background = h.background.clone();
         let mut pattern = self.pattern(m, h, &mut b, e);
         // KentOS data holds a pattern or a gradient exactly; they count while the groups still say it.
@@ -717,7 +723,7 @@ impl<'l> Emitter<'l> {
                 assoc: None,
                 boundary,
                 annotative: None,
-                z: None,
+                z,
             }));
         }
         if tied {

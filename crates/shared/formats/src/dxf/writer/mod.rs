@@ -1,14 +1,14 @@
 //! The DXF writer (CLAUDE.md §9.7, docs/adr/0009): the app's objects as an
-//! ASCII DXF in the AutoCAD 2007 format (AC1021). That version is the
+//! ASCII DXF in the 2007 format (AC1021). That version is the
 //! oldest one with UTF-8 text (every Turkish letter as it is, no code page
 //! to guess); upright complex linetypes raise only that export to R2013
 //! (AC1027). It has true colours (the app's hex colours exactly) and
-//! line weights; AutoCAD 2007 and later, BricsCAD, Netcad, QGIS/GDAL,
-//! LibreCAD and ezdxf read it. The file has what AutoCAD needs of an
-//! AutoCAD 2000+ drawing (handles, owners, the symbol tables, the model
-//! and paper space blocks, the root dictionary and layouts) and units in
-//! metres ($INSUNITS 6), or in a local project's unit (4 millimetres,
-//! 5 centimetres; docs/adr/0165 §2), every coordinate and length scaled.
+//! line weights; the CAD and GIS programs that read DXF 2007 and later
+//! read it. The file has what a reader needs of a 2000+ drawing (handles,
+//! owners, the symbol tables, the model and paper space blocks, the root
+//! dictionary and layouts) and units in metres ($INSUNITS 6), or in a local
+//! project's unit (4 millimetres, 5 centimetres; docs/adr/0165 §2), every
+//! coordinate and length scaled.
 //!
 //! Coordinates are written as the shortest decimal that reads back to the
 //! same float64 (`num::dxf_real`): this crate's reader gets every
@@ -28,7 +28,7 @@ mod styles;
 mod table_style_objects;
 
 /// The line weight (mm) a DXF holds for `mm` once written: the nearest of
-/// AutoCAD's weights, read back as a reader reads group 370 (docs/adr/0139).
+/// DXF's standard weights, read back as a reader reads group 370 (docs/adr/0139).
 pub fn rounded_weight(mm: f64) -> f64 {
     layers::line_weight(mm).0 as f64 / 100.0
 }
@@ -52,7 +52,7 @@ use entities::Writer;
 use layers::Layers;
 use template::MODEL_SPACE;
 
-/// DXF text as AutoCAD writes it: the group code right-aligned in three
+/// DXF text in its usual layout: the group code right-aligned in three
 /// places, then the value, each on its own CRLF-ended line. The methods
 /// stay out of line: they are called from a few hundred places, and the
 /// formats module is loaded over the network (CLAUDE.md §20).
@@ -122,6 +122,12 @@ impl Out {
         self.real(code + 20, 0.0);
     }
 
+    /// A point at `z`, 0 when it has none: a DXF point always has a Z (docs/adr/9407 decision 27).
+    pub fn xyz_at(&mut self, code: i32, p: Vec2, z: Option<f64>) {
+        self.xy(code, p);
+        self.real(code + 20, z.unwrap_or(0.0));
+    }
+
     pub fn section(&mut self, name: &str) {
         self.str(0, "SECTION");
         self.str(2, name);
@@ -150,7 +156,7 @@ impl Out {
         // Where it starts, its width measured in Arial (Arimo) as the file's 41 widens it: a program that does not
         // justify draws it from here to its alignment point, as wide as KentOS's line (docs/adr/8046 §2).
         let start = justify::start(t.p, shown, t.height, t.rotation, t.align, factor);
-        self.xyz(10, start);
+        self.xyz_at(10, start, t.z);
         // Its capitals' height, as other programs read 40 (docs/adr/8046 §3).
         self.real(40, super::capitals::written(t.height, t.share));
         self.str(1, value);
@@ -168,7 +174,7 @@ impl Out {
             self.int(72, h);
         }
         // Where it stands, lowered so another program's baseline is KentOS's (docs/adr/8046 §3).
-        self.xyz(11, file_point(t).unwrap_or(t.p));
+        self.xyz_at(11, file_point(t).unwrap_or(t.p), t.z);
         v
     }
 }
@@ -206,6 +212,9 @@ pub(crate) struct Justified {
     /// The capital share of the face its STYLE names (docs/adr/8046 §3): its 40 is its height (an em) times it; none
     /// for an SHX font or a height that is the capitals' already.
     pub share: Option<f64>,
+    /// Its plane's Z (docs/adr/9407 decision 27): its points' 30 and 31; none, 0. A text in a block's frame has none,
+    /// its insert's Z places it.
+    pub z: Option<f64>,
 }
 
 /// The width factor that makes Arial's line as wide as KentOS's default face (Barlow) draws it (docs/adr/8046 §2):
@@ -276,7 +285,7 @@ fn header(out: &mut Out, h: &Header) {
     );
     var(out, "$ACADMAINTVER");
     out.int(70, if h.upright_linetypes { 0 } else { 25 });
-    // AutoCAD 2007 and later read text as UTF-8 whatever the code page says; Turkish is named for older tools.
+    // Readers of DXF 2007 and later read text as UTF-8 whatever the code page says; Turkish is named for older tools.
     var(out, "$DWGCODEPAGE");
     out.str(3, "ANSI_1254");
     var(out, "$INSBASE");
@@ -355,7 +364,7 @@ fn header(out: &mut Out, h: &Header) {
     out.str(0, "ENDSEC");
 }
 
-/// Writes the objects and their layers as an AutoCAD 2007 DXF, with what
+/// Writes the objects and their layers as a DXF 2007 file, with what
 /// was written by kind and what changed on the way (Turkish, for the user).
 pub fn write(input: &DxfWriteInput) -> (Vec<u8>, ExportReport) {
     // A local project's drawing is written in its unit (docs/adr/0165 §2).
@@ -438,7 +447,7 @@ pub fn write(input: &DxfWriteInput) -> (Vec<u8>, ExportReport) {
     let mut anonymous = 0usize;
     // The line types dimensions' lines take, their LTYPE records' handles given as they are met (docs/adr/0205 §6).
     let mut ltypes: Vec<(kentos_contracts::LineType, u64)> = Vec::new();
-    // AutoCAD's arrow blocks leaders' arrowheads need, written as they are met (docs/adr/0205 §7).
+    // The arrow blocks leaders' arrowheads need, by the names DXF readers know, written as they are met (docs/adr/0205 §7).
     let mut arrows: Vec<(kentos_contracts::LeaderArrow, u64)> = Vec::new();
     // What an insert's attribute texts show, where (docs/adr/0144 §7): the shared core's.
     let placing = crate::blocks::Placing::with_attributes(&input.blocks);
@@ -557,7 +566,7 @@ pub fn write(input: &DxfWriteInput) -> (Vec<u8>, ExportReport) {
             ties: &ties,
             wholes: &wholes,
         };
-        // In their drawing order (docs/adr/0260 §5): AutoCAD draws a file's objects in its order.
+        // In their drawing order (docs/adr/0260 §5): a DXF reader draws a file's objects in its order.
         let mut drawn: Vec<&kentos_contracts::Entity> = input.entities.iter().collect();
         if drawn.iter().any(|e| e.base().look.order.is_some()) {
             drawn.sort_by_key(|e| e.base().look.order.unwrap_or(0));
@@ -704,7 +713,7 @@ pub fn write(input: &DxfWriteInput) -> (Vec<u8>, ExportReport) {
         tables.resolve_handle(at, handle);
     }
     template::view_ucs(&mut tables);
-    // A hatch's background is AutoCAD's own extended data (docs/adr/9382): its application registered only then.
+    // A hatch's background is extended data of an application of its own (docs/adr/9382): registered only then.
     let backgrounds = input
         .entities
         .iter()
@@ -826,7 +835,7 @@ fn hatches_aside(
 /// An object with a tadilat durumu has its pieces on its layer's state layer (docs/adr/8039 §4;
 /// `kentos_contracts::ek4_state_layer`): a wall to be removed on MM-DUVA-TUGLA-IPTAL, drawn dashed (Mimarlar Odası's iptal
 /// technique), its hatch on MM-DUVA-TUGLA-IPTAL-T; a new door on MM-KAPI-GENEL-ILAVE. The layers the file gets beside
-/// their layers, as AutoCAD's renovation layers do; freezing *-IPTAL shows the state after the works. The object with
+/// their layers, as renovation drawings' layers are; freezing *-IPTAL shows the state after the works. The object with
 /// KentOS's data stays on its own layer, so it reads back where it was. `hatches_aside` has put the hatches on "-T".
 fn renovation_aside(
     out: &mut DxfWriteInput,
@@ -963,7 +972,7 @@ fn plain_walls(
         cut: input
             .cut_height
             .unwrap_or(kentos_contracts::PLAN_CUT_HEIGHT),
-        // A DXF line keeps its object's own weight (docs/adr/8013): a plot style gives AutoCAD its weight by scale.
+        // A DXF line keeps its object's own weight (docs/adr/8013): a plot style gives a reader its weight by scale.
         pens: 1.0,
     };
     let mut out = input.clone();

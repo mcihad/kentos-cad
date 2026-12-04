@@ -277,7 +277,9 @@ impl Writer<'_> {
         meta.at = (drop != 0.0).then_some((p.x, p.y));
         self.begin("MTEXT", &t.base);
         self.out.str(100, "AcDbMText");
-        self.out.xyz(10, v(fx, fy));
+        // Its plane's Z (docs/adr/9407 decision 27).
+        self.out.xyz_at(10, v(fx, fy), t.z);
+        meta.z = t.z == Some(0.0);
         self.out
             .real(40, crate::dxf::capitals::written(t.height, share));
         self.out.real(41, t.paragraph.box_width.unwrap_or(0.0));

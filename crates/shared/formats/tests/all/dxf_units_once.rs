@@ -1,11 +1,11 @@
 //! The unit applied once (plan/map-cad.md MAP-02, docs/adr/2100): DXF files in millimetres, centimetres, inches, feet
-//! and metres read into a metre project put every point, height, radius and text size where ezdxf's own block
-//! decomposition puts it, times the unit's length (`scripts/fixtures/dxf_units_once_cases.py`, no KentOS code). A
+//! and metres read into a metre project put every point, height, radius and text size where an independent reader's
+//! block decomposition puts it, times the unit's length (`scripts/fixtures/dxf_units_once_cases.py`, no KentOS code). A
 //! unit taken twice — a block's points, a nested insert's offset, a height or a text's size scaled again — would put a
-//! value off by the unit's factor. Read flat (blocks exploded) every object is compared with its heights. Read with
-//! its blocks, a block whose objects carry heights inserted raised or scaled in Z is opened, its heights where the file
-//! puts them (a kept insert has no height); a flat symbol raised to a point's height stays a block, its insert's Z said
-//! in the report.
+//! value off by the unit's factor. Read flat (blocks exploded) every object is compared with its heights, a circle's,
+//! an arc's and a text's plane among them (docs/adr/9407 decision 27). Read with its blocks, a block whose objects
+//! carry heights inserted scaled in Z is opened, its heights where the file puts them; a flat symbol raised to a
+//! point's height stays a block, its insert at that height.
 use kentos_contracts::{BlockDefinition, DrawingUnit, DxfReadOptions, Entity, ImportResult, Vec2};
 use kentos_formats::dxf;
 use serde_json::Value;
@@ -66,22 +66,23 @@ fn got(e: &Entity) -> Option<Got> {
                 .collect(),
             size: None,
         },
+        // A circle's, an arc's and a text's Z is their plane's (docs/adr/9407 decision 18).
         Entity::Circle(c) => Got {
             kind: "circle",
             layer,
-            points: vec![at(c.c, None)],
+            points: vec![at(c.c, c.z)],
             size: Some(c.r),
         },
         Entity::Arc(a) => Got {
             kind: "arc",
             layer,
-            points: vec![at(a.c, None)],
+            points: vec![at(a.c, a.z)],
             size: Some(a.r),
         },
         Entity::Text(t) => Got {
             kind: "text",
             layer,
-            points: vec![at(t.p, None)],
+            points: vec![at(t.p, t.z)],
             size: Some(t.height),
         },
         _ => return None,
@@ -89,8 +90,8 @@ fn got(e: &Entity) -> Option<Got> {
 }
 
 /// Whether `g` is the fixture's object `w`: same kind (an MTEXT is a text), layer, plane points and size within a
-/// nanometre, and every height KentOS keeps within a nanometre too (the ones it does not keep are not compared:
-/// a circle's, an arc's, a text's).
+/// nanometre, and every height within a nanometre too: a point without one is at the file's 0 (the file's 0 is no
+/// elevation, docs/adr/9407 decision 27).
 fn same(g: &Got, w: &Value) -> bool {
     let kind = match w["kind"].as_str().unwrap() {
         "mtext" => "text",
@@ -107,7 +108,7 @@ fn same(g: &Got, w: &Value) -> bool {
     let points = g.points.iter().zip(want).all(|(p, q)| {
         close(p[0].unwrap(), &q[0])
             && close(p[1].unwrap(), &q[1])
-            && p[2].is_none_or(|z| close(z, &q[2]))
+            && p[2].map_or(q[2].as_f64() == Some(0.0), |z| close(z, &q[2]))
     });
     let size = match (g.size, w.get("radius").or(w.get("height"))) {
         (Some(s), Some(v)) => close(s, v),
@@ -118,7 +119,7 @@ fn same(g: &Got, w: &Value) -> bool {
 }
 
 #[test]
-fn read_flat_every_point_height_and_size_is_ezdxfs_times_the_unit() {
+fn read_flat_every_point_height_and_size_is_the_references_times_the_unit() {
     let (dir, all) = cases();
     for case in all["cases"].as_array().unwrap() {
         let file = case["file"].as_str().unwrap();
@@ -132,21 +133,21 @@ fn read_flat_every_point_height_and_size_is_ezdxfs_times_the_unit() {
                 "{file}: nothing like {w} in {got:#?}"
             );
         }
-        // The heights KentOS keeps (lines, points, polylines) are all there: none dropped, none scaled twice.
-        let heights = got
+        // Every height is there, none dropped (none scaled twice: compared above). Four lines, the point, the
+        // polyline, two circles (the symbol's raised with it), the arc and two texts (INNER's raised twice); only the
+        // multi-line text stands at the file's 0, no elevation.
+        let (with, without): (Vec<&Got>, Vec<&Got>) = got
             .iter()
-            .filter(|g| matches!(g.kind, "line" | "point" | "polyline"));
-        assert_eq!(heights.clone().count(), 6, "{file}");
-        assert!(
-            heights
-                .flat_map(|g| g.points.iter())
-                .all(|p| p[2].is_some()),
-            "{file}: a height dropped"
-        );
+            .partition(|g| g.points.iter().all(|p| p[2].is_some()));
+        assert_eq!(with.len(), 11, "{file}: {got:#?}");
+        let at_zero: Vec<(&str, &str)> =
+            without.iter().map(|g| (g.kind, g.layer.as_str())).collect();
+        assert_eq!(at_zero, [("text", "YAZI")], "{file}");
     }
 }
 
-/// An insert's objects placed in the plane, its nested inserts too: base off, scaled, turned, moved.
+/// An insert's objects placed, its nested inserts too: base off, scaled, turned, moved; raised by the insert's Z (a
+/// kept insert is not scaled in Z), an object without a Z in the insert's plane.
 fn placed(e: &Entity, blocks: &[BlockDefinition]) -> Vec<Got> {
     match e {
         Entity::Insert(i) => {
@@ -172,8 +173,11 @@ fn placed(e: &Entity, blocks: &[BlockDefinition]) -> Vec<Got> {
                             x: p[0].unwrap(),
                             y: p[1].unwrap(),
                         });
-                        // Heights are not placed by a plane insert: left out of this comparison.
-                        *p = [Some(q.x), Some(q.y), None];
+                        let z = match (p[2], i.z) {
+                            (Some(z), h) => Some(z + h.unwrap_or(0.0)),
+                            (None, h) => h,
+                        };
+                        *p = [Some(q.x), Some(q.y), z];
                     }
                     g.size = g.size.map(|v| v * i.scale.abs());
                     g
@@ -227,23 +231,31 @@ fn read_with_its_blocks_the_inserts_place_the_blocks_once() {
             blok.iter().all(|g| g.points.iter().all(|p| p[2].is_some())),
             "{file}: {blok:?}"
         );
-        let said = |words: &str| {
-            read.report
-                .notes
-                .iter()
-                .any(|n| n.what == "Blok (INSERT)" && n.reason.starts_with(words))
-        };
-        assert!(
-            said(
-                "kotlu bloğun yükseltilmiş ya da Z'de ölçeklenmiş yerleştirmesi patlatılarak alındı"
-            ),
-            "{file}: {:?}",
-            read.report.notes
+        let notes: Vec<&str> = read
+            .report
+            .notes
+            .iter()
+            .filter(|n| n.what == "Blok (INSERT)")
+            .map(|n| n.reason.as_str())
+            .collect();
+        // OUTER's, and INNER's inside it; the symbol's insert at the point's height, in metres, says nothing
+        // (docs/adr/9407 decision 27).
+        assert_eq!(
+            notes,
+            [
+                "kotlu bloğun Z'de ölçeklenmiş yerleştirmesi patlatılarak alındı; kotlar dosyadaki yerinde",
+                "açılan bir bloğun içinde; onunla birlikte patlatılarak alındı"
+            ],
+            "{file}"
         );
+        let metres = case["metres"].as_f64().unwrap();
+        let symbol = read.entities.iter().find_map(|e| match e {
+            Entity::Insert(i) => i.z,
+            _ => None,
+        });
         assert!(
-            said("yerleştirmenin yüksekliği (Z) alınmadı"),
-            "{file}: {:?}",
-            read.report.notes
+            symbol.is_some_and(|z| (z - 1234.0 * metres).abs() < NEAR),
+            "{file}: {symbol:?}"
         );
     }
 }

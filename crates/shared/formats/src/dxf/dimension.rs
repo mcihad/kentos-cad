@@ -4,10 +4,10 @@
 //! and the reader compute them the same way, so the reader can tell a
 //! dimension as KentOS wrote it from one another program has changed.
 //!
-//! The kinds of docs/adr/0147 §8, as AutoCAD writes them (read from its own
-//! files): an ordinate is a DIMENSION of type 6 measured from (0, 0) (10),
+//! The kinds of docs/adr/0147 §8, as the DXF reference and the files that
+//! carry them write them: an ordinate is a DIMENSION of type 6 measured from (0, 0) (10),
 //! its point (13) and its line's end (14), bit 64 when it gives the east
-//! (AutoCAD's X, KentOS's Y); an arc length an ARC_DIMENSION of type 5, a
+//! (DXF's X, KentOS's Y); an arc length an ARC_DIMENSION of type 5, a
 //! point on its dimension arc (10), the arc's ends counter-clockwise (13,
 //! 14), its centre (15) and their angles (40, 41); a jogged radius a
 //! LARGE_RADIAL_DIMENSION of type 9, the true centre (10), the centre shown
@@ -34,10 +34,10 @@ pub const DIAMETER: i64 = 3;
 pub const RADIUS: i64 = 4;
 pub const ANGULAR_3P: i64 = 5;
 /// An ordinate (a DIMENSION), and the bit that makes it measure the east
-/// (AutoCAD's X type; KentOS's Y).
+/// (DXF's X type; KentOS's Y).
 pub const ORDINATE: i64 = 6;
 pub const ORDINATE_EAST: i64 = 64;
-/// An ARC_DIMENSION's type (AutoCAD writes 5, as an angle's).
+/// An ARC_DIMENSION's type (files write 5, as an angle's).
 pub const ARC_LENGTH: i64 = 5;
 /// A LARGE_RADIAL_DIMENSION's type.
 pub const LARGE_RADIAL: i64 = 9;
@@ -264,7 +264,7 @@ pub fn definition(d: &DimensionEntity, l: &DimensionLayout) -> Definition {
     }
 }
 
-/// A jogged radius's jog, its middle (where AutoCAD keeps it): from the
+/// A jogged radius's jog, its middle (where DXF keeps it, its 14): from the
 /// centre shown along the radius for the offset (kept within its room), then
 /// halfway across the jog (docs/adr/0147 §2).
 fn jog_middle(d: &DimensionEntity) -> Vec2 {
@@ -337,8 +337,6 @@ pub fn read_back(g: &Groups, k: &DimMeta, base: EntityBase, mask: bool) -> Optio
         _ if g.text.is_empty() => None,
         _ => Some(mtext_lines(&caret_decode(&g.text)).join("\n")),
     };
-    let slope = style == Some(DimensionStyle::Slope);
-    let level = style == Some(DimensionStyle::Elevation);
     let d = DimensionEntity {
         annotative: None,
         text_shift: None,
@@ -353,8 +351,9 @@ pub fn read_back(g: &Groups, k: &DimMeta, base: EntityBase, mask: bool) -> Optio
         angle,
         c,
         mask,
-        za: k.za.filter(|_| slope || level),
-        zb: k.zb.filter(|_| slope),
+        // Its points' Zs as KentOS wrote them, of every kind (docs/adr/9407 decision 27).
+        za: k.za,
+        zb: k.zb,
         refs: None,
         look: Default::default(),
         level: None,

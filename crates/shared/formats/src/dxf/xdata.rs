@@ -21,14 +21,15 @@
 //! 1002 {  1000 pattern  1040 <angle> 1040 <gap>  1002 }   the hatch's angle and spacing, exactly
 //! 1002 {  1000 hatch    <json>                   1002 }   a hatch's pattern or gradient as KentOS holds it, exactly (docs/adr/0186 §9)
 //! 1002 {  1000 turn     1040 <radians>         1002 }   an INSERT's turn, exactly (docs/adr/0144 §5)
-//! 1002 {  1000 z                                 1002 }   the object's elevations are data, even when all 0 (a point's, a line's, a path's)
+//! 1002 {  1000 z                                 1002 }   the object's elevations are data, even when all 0 (a point's, a line's, a path's,
+//!                                                         a curve's, a plane's: docs/adr/9407 decision 27)
 //! 1002 {  1000 noz      <hex string>             1002 }   the vertices with no elevation, while the others have one: a bit each (docs/adr/0142)
 //! 1002 {  1000 mask                              1002 }   the text is drawn over a mask of the drawing's background (docs/adr/0145; DXF's TEXT has none)
 //! 1002 {  1000 fit      1040 <factor>            1002 }   the TEXT is in KentOS's own face: its 41 is its width factor times this, Arial's fit (docs/adr/8046 §2)
 //! 1002 {  1000 height   1040 <em>                1002 }   the text's own height (an em), when its 40 (the capitals' height) divided back does not give it exactly (docs/adr/8046 §3)
 //! 1002 {  1000 spacing  1040 <factor>            1002 }   an MTEXT's own line spacing, when its 44 times its face's share does not give it back exactly (docs/adr/8046 §3)
 //! 1002 {  1000 at       1040 <x> 1040 <y>        1002 }   an aligned text's own point, when its file point (lowered so its baseline stays) raised back does not give it exactly (docs/adr/8046 §3)
-//! 1002 {  1000 arrow    <string>                 1002 }   a LEADER's arrowhead DXF cannot name (its AutoCAD block's name taken; docs/adr/0146 §8, 0205 §7)
+//! 1002 {  1000 arrow    <string>                 1002 }   a LEADER's arrowhead DXF cannot name (its arrow block's name taken; docs/adr/0146 §8, 0205 §7)
 //! 1002 {  1000 arrowsize 1040 <times>            1002 }   a LEADER's arrowhead's length over its height, exactly (DIMASZ over 40 rounds it; docs/adr/0205 §7)
 //! 1002 {  1000 note     <string>                 1002 }   a LEADER's note, exactly (when its MTEXT's notation cannot say it)
 //! 1002 {  1000 noteturn 1040 <degrees>           1002 }   a LEADER's note's turn, exactly (its MTEXT's direction rounds it)
@@ -40,7 +41,8 @@
 //!         [1002 { 1000 text <string> 1002 }] [1002 { 1000 center 1040 <x> 1040 <y> 1002 }]
 //!         [1002 { 1000 za 1040 <metres> 1002 }] [1002 { 1000 zb 1040 <metres> 1002 }]
 //!                                                1002 }   a DIMENSION (an ARC_DIMENSION, a LARGE_RADIAL_DIMENSION)
-//!                                                         is this KentOS dimension; a slope's elevations (docs/adr/0147 §8)
+//!                                                         is this KentOS dimension; its points' Zs (docs/adr/0147 §8,
+//!                                                         9407 decision 27)
 //! ```
 //!
 //! A string is one 1000 group, or its pieces in a nested 1002 list when it
@@ -57,7 +59,7 @@ use crate::num::{dxf_real, parse_int, parse_real};
 /// The registered application name.
 pub const APP: &str = "KENTOS";
 
-/// AutoCAD's own application for a hatch's background colour (docs/adr/9382): its one 1071 is the colour's method in
+/// The application DXF files keep a hatch's background colour under (docs/adr/9382): its one 1071 is the colour's method in
 /// the top byte (0xC2 a colour of its own, its red, green and blue below; 0xC3 a palette index below) as a signed
 /// 32-bit number. Yellow by its palette index is 0xC3000002, written −1023410174.
 pub const HATCH_BACKGROUND_APP: &str = "HATCHBACKGROUNDCOLOR";
@@ -85,9 +87,9 @@ pub fn hatch_background_colour(value: i64) -> Option<String> {
     }
 }
 
-/// Bytes of one string group at most (AutoCAD allows 255).
+/// Bytes of one string group at most (DXF allows 255).
 const PIECE: usize = 250;
-/// Extended data AutoCAD keeps per object at most (16 KB), with room to spare.
+/// Extended data a DXF reader keeps per object at most (16 KB), with room to spare.
 pub const MAX_BYTES: usize = 16_000;
 /// Lists nest at most this deep (a string's pieces are one level).
 const MAX_DEPTH: usize = 8;
@@ -200,7 +202,8 @@ pub struct DimMeta {
     pub text: Option<String>,
     /// A diameter dimension's centre (the DIMENSION holds two points on the circle).
     pub center: Option<(f64, f64)>,
-    /// A slope's two elevations, metres (docs/adr/0147 §8): DXF has no slope dimension.
+    /// Its points' Zs, metres: a slope's two elevations (docs/adr/0147 §8: DXF has no slope dimension), a level mark's
+    /// one, another kind's its points' (docs/adr/9407 decisions 26, 27).
     pub za: Option<f64>,
     pub zb: Option<f64>,
 }
@@ -450,7 +453,7 @@ pub fn groups(meta: &Meta) -> Vec<(i32, String)> {
     out
 }
 
-/// About how many bytes AutoCAD counts for these groups (its limit is 16 KB per object).
+/// About how many bytes a DXF reader counts for these groups (the limit is 16 KB per object).
 pub fn size(groups: &[(i32, String)]) -> usize {
     groups.iter().map(|(_, v)| v.len() + 4).sum()
 }
@@ -704,10 +707,10 @@ fn dimension(values: &[Value]) -> Option<DimMeta> {
 
 #[cfg(test)]
 mod tests {
-    /// A hatch's background as AutoCAD keeps it (docs/adr/9382): its own colour as 0xC2RRGGBB, signed; the palette's
-    /// yellow as Autodesk's own file says it (−1023410174 = 0xC3000002); by layer (0xC0) no background.
+    /// A hatch's background as DXF files keep it (docs/adr/9382): its own colour as 0xC2RRGGBB, signed; the palette's
+    /// yellow as the reference file says it (−1023410174 = 0xC3000002); by layer (0xC0) no background.
     #[test]
-    fn a_hatch_background_is_autocad_s_colour_number() {
+    fn a_hatch_background_is_the_files_colour_number() {
         let v = super::hatch_background_value("#A8D08D").expect("a colour");
         assert_eq!(v as u32, 0xC2A8_D08D);
         assert!(v < 0);

@@ -1,4 +1,4 @@
-//! The picture of docs/adr/1010 (the reader's decisions in one section): ezdxf's decisions file
+//! The picture of docs/adr/1010 (the reader's decisions in one section): an independent writer's decisions file
 //! (`fixtures/exchange/v1/decisions.dxf`, millimetres, layers off/frozen/missing/unused, a mirrored and a tilted
 //! plane, a block 3 wide and half high, one sheet) in Çizim al with Blokları patlat on: Okuma kararları by topic,
 //! then the other notes. `KENTOS_SHOTS_ONLY=okuma-kararlari cargo test -p kentos-desktop --lib tools_screens::screens
@@ -33,9 +33,10 @@ fn table_styles(app: &mut App) {
     crate::files_testing::drive(app, task);
 }
 
-/// docs/adr/2100: a millimetre drawing (`fixtures/formats/v1/units-once/mm.dxf`, ezdxf's) read with its blocks: the
-/// unit taken once, the nested blocks with heights opened so their heights stand where the file puts them, and the flat
-/// symbol raised to a point's height kept as a block, its height said. `KENTOS_SHOTS_ONLY=okuma-birim-bir-kez`.
+/// docs/adr/2100: a millimetre drawing (`fixtures/formats/v1/units-once/mm.dxf`, an independent writer's) read with its
+/// blocks: the unit taken once, the nested blocks with heights scaled in Z opened so their heights stand where the file
+/// puts them, and the flat symbol raised to a point's height kept as a block at that height (docs/adr/9407 decision
+/// 27). `KENTOS_SHOTS_ONLY=okuma-birim-bir-kez`.
 fn units_once(app: &mut App) {
     crate::files_testing::make_cad(app);
     app.picker = Picker::File(
@@ -72,8 +73,8 @@ mod tests {
         assert_eq!(line, "Birim: dosya milimetre biriminde; değerler çizimin birimine, metreye çevrildi");
     }
 
-    /// docs/adr/2100: the unit said once; the raised block with heights opened and the raised flat symbol's height
-    /// said, both among the notes the window lists.
+    /// docs/adr/2100: the unit said once; the block with heights scaled in Z opened, among the notes the window lists.
+    /// The raised flat symbol stays a block at its height: nothing to say (docs/adr/9407 decision 27).
     #[test]
     fn the_import_window_says_the_unit_once_and_what_became_of_raised_blocks() {
         let mut app = crate::files_testing::app_with_drawing();
@@ -84,7 +85,11 @@ mod tests {
         assert_eq!(line, "Birim: dosya milimetre biriminde; değerler çizimin birimine, metreye çevrildi");
         let notes = crate::exchange::words::notes_beside(&r.report.notes, &r.report.decisions);
         let said = |words: &str| notes.iter().any(|n| n.what == "Blok (INSERT)" && n.reason.starts_with(words));
-        assert!(said("kotlu bloğun yükseltilmiş ya da Z'de ölçeklenmiş yerleştirmesi patlatılarak alındı"), "{notes:?}");
-        assert!(said("yerleştirmenin yüksekliği (Z) alınmadı"), "{notes:?}");
+        assert!(said("kotlu bloğun Z'de ölçeklenmiş yerleştirmesi patlatılarak alındı"), "{notes:?}");
+        let symbol = r.entities.iter().find_map(|e| match e {
+            kentos_commands::Entity::Insert(i) => i.z,
+            _ => None,
+        });
+        assert!(symbol.is_some_and(|z| (z - 1.234).abs() < 1e-9), "{symbol:?}");
     }
 }

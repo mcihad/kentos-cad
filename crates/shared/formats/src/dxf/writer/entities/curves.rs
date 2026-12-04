@@ -3,11 +3,12 @@
 use super::*;
 
 impl Writer<'_> {
-    /// An ARC (angles in degrees as DXF has them; the exact radians in the extended data when degrees lose a bit).
+    /// An ARC (angles in degrees as DXF has them; the exact radians in the extended data when degrees lose a bit), its
+    /// centre at its plane's Z (docs/adr/9407 decision 27).
     pub(super) fn arc(
         &mut self,
         base: &EntityBase,
-        c: Vec2,
+        (c, z): (Vec2, Option<f64>),
         r: f64,
         a0: f64,
         a1: f64,
@@ -15,7 +16,8 @@ impl Writer<'_> {
     ) {
         self.begin("ARC", base);
         self.out.str(100, "AcDbCircle");
-        self.out.xyz(10, c);
+        self.out.xyz_at(10, c, z);
+        m.z = z == Some(0.0);
         self.out.real(40, r);
         self.out.str(100, "AcDbArc");
         let (d0, d1) = (deg(a0), deg(a1));
@@ -358,14 +360,17 @@ impl Writer<'_> {
         };
         self.begin("ELLIPSE", &el.base);
         self.out.str(100, "AcDbEllipse");
-        self.out.xyz(10, el.c);
+        // Its plane's Z is its centre's; the axis lies in the plane (docs/adr/9407 decision 27).
+        self.out.xyz_at(10, el.c, el.z);
         self.out.xyz(11, major);
         self.out.real(40, ratio);
         self.out.real(41, if full { 0.0 } else { t0 });
         self.out.real(42, if full { TAU } else { t1 });
         let r = crate::math::hypot(major.x, major.y);
         self.grow_round(el.c, r);
-        self.end(Self::base_meta(&el.base));
+        let mut m = Self::base_meta(&el.base);
+        m.z = el.z == Some(0.0);
+        self.end(m);
         true
     }
 
@@ -408,18 +413,46 @@ impl Writer<'_> {
         for k in &n.knots {
             self.out.real(40, *k);
         }
+        // Its points' Zs (docs/adr/9407 decision 27): each control point's 30 and fit point's 31, 0 where one has none.
+        let ctrl_zs = curve_zs(n.zs.as_deref(), n.ctrl.len());
+        let fit_zs = curve_zs(n.fit_zs.as_deref(), fit.len());
         for (i, p) in n.ctrl.iter().enumerate() {
-            self.out.xyz(10, *p);
+            self.out.xyz_at(10, *p, ctrl_zs.and_then(|z| z[i]));
             self.grow(*p);
             if let Some(w) = &n.weights {
                 self.out.real(41, w[i]);
             }
         }
-        for p in fit {
-            self.out.xyz(11, *p);
+        for (i, p) in fit.iter().enumerate() {
+            self.out.xyz_at(11, *p, fit_zs.and_then(|z| z[i]));
         }
-        self.end(Self::base_meta(&n.base));
+        let mut m = Self::base_meta(&n.base);
+        self.curve_elevations(&mut m, ctrl_zs, n.ctrl.len(), fit_zs, fit.len());
+        self.end(m);
         true
+    }
+
+    /// What a curve's Zs need of KentOS's data (`elevation_meta`, docs/adr/9407 decision 27): its points in the order
+    /// written, the control points and then the fit points (KentOS's own curve: its fit points alone); a list of none
+    /// is none for each point. Said as a path's are.
+    fn curve_elevations(
+        &mut self,
+        m: &mut Meta,
+        ctrl: Option<&[Option<f64>]>,
+        ctrl_len: usize,
+        fit: Option<&[Option<f64>]>,
+        fit_len: usize,
+    ) {
+        if ctrl.is_none() && fit.is_none() {
+            return;
+        }
+        let all: Vec<Option<f64>> = ctrl
+            .map_or_else(|| vec![None; ctrl_len], <[_]>::to_vec)
+            .into_iter()
+            .chain(fit.map_or_else(|| vec![None; fit_len], <[_]>::to_vec))
+            .collect();
+        elevation_meta(m, &all);
+        self.without_elevation(m);
     }
 
     pub(super) fn spline(&mut self, s: &SplineEntity) -> bool {
@@ -443,6 +476,24 @@ impl Writer<'_> {
         if s.closed && s.pts.len() >= 3 {
             fit.push(s.pts[0]);
         }
+        // Its Zs (docs/adr/9407 decision 27): the fit points' its points', the control points' each span's Z as the
+        // same curve in space has it (decision 21), none where a Z it is built from is missing.
+        let zs = curve_zs(s.zs.as_deref(), s.pts.len());
+        let (ctrl_zs, fit_zs) = match zs {
+            Some(zs) => {
+                let spans_z = catmull_rom_z(&pts, zs, s.closed);
+                let mut c: Vec<Option<f64>> = vec![spans_z.first().and_then(|z| z[0])];
+                for z in &spans_z {
+                    c.extend([z[1], z[2], z[3]]);
+                }
+                let mut f = zs.to_vec();
+                if fit.len() > zs.len() {
+                    f.push(zs[0]);
+                }
+                (Some(c), Some(f))
+            }
+            None => (None, None),
+        };
         self.begin("SPLINE", &s.base);
         self.out.str(100, "AcDbSpline");
         self.out.real(210, 0.0);
@@ -457,16 +508,31 @@ impl Writer<'_> {
         for k in &knots {
             self.out.real(40, *k);
         }
-        for p in &ctrl {
-            self.out.xyz(10, *p);
+        for (i, p) in ctrl.iter().enumerate() {
+            self.out.xyz_at(
+                10,
+                *p,
+                ctrl_zs.as_ref().and_then(|z| z.get(i).copied().flatten()),
+            );
             self.grow(*p);
         }
-        for p in &fit {
-            self.out.xyz(11, *p);
+        for (i, p) in fit.iter().enumerate() {
+            self.out.xyz_at(
+                11,
+                *p,
+                fit_zs.as_ref().and_then(|z| z.get(i).copied().flatten()),
+            );
         }
         let mut m = Self::base_meta(&s.base);
         m.curve = Some(s.closed);
+        // KentOS reads its curve back from the fit points: theirs are the Zs its data names.
+        self.curve_elevations(&mut m, None, 0, fit_zs.as_deref(), fit.len());
         self.end(m);
         true
     }
+}
+
+/// A curve's list of Zs when it has as many as points and some Z: else none, the curve is flat.
+fn curve_zs(zs: Option<&[Option<f64>]>, points: usize) -> Option<&[Option<f64>]> {
+    zs.filter(|z| z.len() == points && z.iter().any(Option::is_some))
 }

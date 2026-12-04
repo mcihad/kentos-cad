@@ -29,6 +29,8 @@ mod elevations;
 mod looks;
 #[path = "dxf_write/objects.rs"]
 mod objects;
+#[path = "dxf_write/planes.rs"]
+mod planes;
 
 const Y0: f64 = 452_345.123;
 const X0: f64 = 4_412_345.678;

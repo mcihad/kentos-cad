@@ -124,4 +124,10 @@ impl Map3 {
     pub fn mixes_z(self) -> bool {
         self.x[2] != 0. || self.y[2] != 0. || self.z[0] != 0. || self.z[1] != 0.
     }
+
+    /// Whether the local plane stays level: every point of a local plane z = c at one world Z (docs/adr/9407
+    /// decision 27). A tilted one's Z changes across it.
+    pub fn keeps_level(self) -> bool {
+        self.x[2] == 0. && self.y[2] == 0.
+    }
 }

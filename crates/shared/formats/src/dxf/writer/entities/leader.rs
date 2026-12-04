@@ -99,8 +99,9 @@ impl Writer<'_> {
         self.out.real(41, width);
         self.out
             .int(76, (l.pts.len() + usize::from(landing.is_some())) as i64);
+        // Its vertices in its plane (docs/adr/9407 decision 27).
         for p in l.pts.iter().copied().chain(landing) {
-            self.out.xyz(10, p);
+            self.out.xyz_at(10, p, l.z);
             self.grow(p);
         }
         if let Some(h) = note_handle {
@@ -129,6 +130,7 @@ impl Writer<'_> {
         dstyle.push((1002, "}".into()));
         self.out.xdata(&dstyle);
         let mut meta = Self::base_meta(&l.base);
+        meta.z = l.z == Some(0.0);
         if named.is_some() && block.is_none() {
             meta.arrow = l.arrow.map(|a| a.name().to_owned());
             self.report.note("Kılavuz oku", ARROW, 0);
@@ -197,7 +199,7 @@ impl Writer<'_> {
         self.out.real(41, 0.0);
         self.out.int(76, (pts.len() + 1) as i64);
         for p in pts.iter().copied().chain(std::iter::once(last)) {
-            self.out.xyz(10, p);
+            self.out.xyz_at(10, p, l.z);
             self.grow(p);
         }
         let (s, c) = sin_cos_deg(l.rotation);
@@ -376,7 +378,8 @@ impl Writer<'_> {
         let drop = crate::dxf::capitals::drop(0.5, l.height, share);
         let (fx, fy) =
             crate::dxf::capitals::lowered((at.x, at.y), crate::math::sin_cos_deg(l.rotation), drop);
-        self.out.xyz(10, Vec2 { x: fx, y: fy });
+        // In its leader's plane (docs/adr/9407 decision 27).
+        self.out.xyz_at(10, Vec2 { x: fx, y: fy }, l.z);
         self.out
             .real(40, crate::dxf::capitals::written(l.height, share));
         self.out.real(41, 0.0);

@@ -80,7 +80,11 @@
   `elevation_lost` söylenir. Bloğun Z'li ölçüsü yerleştirmeyle yükselir, artık kayıp sayılmaz (GM-27b'nin son
   maddesi, 4 Aralık 2026; ADR 9407 karar 26). Birim ölçeği dokuz düzlem türünün Z'sini, spline'ın ve NURBS'ün
   noktalarının Z'lerini de ölçekler: Birimi değiştir ve başka birimli DXF bu Z'leri ölçeklemiyordu (GM-29'un
-  düzeltmesi, 4 Aralık 2026; ADR 9407 karar 27).
+  düzeltmesi, 4 Aralık 2026; ADR 9407 karar 27). DXF dokuz düzlem türünü Z'siyle (merkezin, yazının, yerleştirmenin
+  30'u; taramanın yükseklik noktası; kılavuzun köşeleri), spline'ı ve NURBS'ü noktalarının Z'leriyle, ölçüyü `za` ve
+  `zb`'siyle yazar ve okur; Z'siz nokta 0 yazılır ve KentOS verisinde adıyla geçer. Blok yerleştirmesi Z'siyle blok
+  kalır, yalnız Z'de ölçekli kotlu blok açılır. Kılavuzun köşeleri farklı kotlardaysa Z'siz alınır ve söylenir. Z'siz
+  çizim baytı baytına aynı yazılır (GM-29'un DXF kısmı, 4 Aralık 2026; ADR 9407 karar 27).
   - Boyut nesnenindir: XY ya da XYZ. XYZ nesnenin her köşesinin gerçek bir Z'si vardır.
   - Karışım sessiz olmaz: çalışma kotu verilir ya da `mixed_dimensions` ile reddedilir. Eski verinin eksik Z'si
     “eksik kot” denetimiyle bulunur, Kot ver'in “yol boyunca doldur” biçimiyle onarılır.

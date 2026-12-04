@@ -303,9 +303,11 @@ fn the_mirrored_object_coordinate_system() {
 /// objects on layer 0 (NO's BYBLOCK circle takes no colour: the insert's);
 /// KAPI holds NO as an insert (at 10, 0; twice as large; a quarter turn) and
 /// its point at Z 1.5. In the drawing KAPI's insert stands at (1000, 2000),
-/// turned a quarter, blue; its Z of 100 is not kept. NO's 2 × 2 array and
-/// DAIRE's unequal scales are opened as before, and said; KENDI's insert of
-/// itself is left out of its definition; YOK has no definition.
+/// turned a quarter, blue, at its Z of 100 (docs/adr/9407 decision 27): the
+/// point stays at 1.5 in its definition, at 101.5 in the drawing as the file
+/// puts it. NO's 2 × 2 array is opened as before, and said; DAIRE's unequal
+/// scales are its insert's; KENDI's insert of itself is left out of its
+/// definition; YOK has no definition.
 #[test]
 fn blocks_are_kept_as_definitions_and_inserts_place_them() {
     let r = read("blocks.dxf");
@@ -380,23 +382,34 @@ fn blocks_are_kept_as_definitions_and_inserts_place_them() {
             _ => None,
         })
         .collect();
-    // KAPI carries a height (its point at 1.5) and its insert stands at 100: a kept insert has no height, so it is
-    // opened and the point stands at 101.5 as the file puts it (docs/adr/2100 §2).
+    // KAPI carries a height (its point at 1.5) and its insert stands at 100: the insert keeps its Z, so it is kept,
+    // and its point stays in the definition (docs/adr/9407 decision 27).
     assert_eq!(
         inserts,
         [
+            (
+                id(2),
+                v(1000.0, 2000.0),
+                1.0,
+                PI / 2.0,
+                "KAPILAR",
+                Some("#0000FF")
+            ),
             (id(3), v(50.0, 50.0), 3.0, 0.0, "0", None),
             (id(4), v(0.0, 0.0), 1.0, 0.0, "0", None),
         ]
     );
-    let point = r.entities.iter().find_map(|e| match e {
-        Entity::Point(p) => Some((p.p, p.z, p.base.layer_id.clone())),
-        _ => None,
-    });
-    assert_eq!(
-        point,
-        Some((v(996.0, 2003.0), Some(101.5), "KAPILAR".to_string()))
-    );
+    let zs: Vec<Option<f64>> = r
+        .entities
+        .iter()
+        .filter_map(|e| match e {
+            Entity::Insert(i) => Some(i.z),
+            _ => None,
+        })
+        .collect();
+    // DAIRE's and KENDI's at the file's 0, no elevation (decision 27's zero rule).
+    assert_eq!(zs, [Some(100.0), None, None]);
+    assert!(!r.entities.iter().any(|e| matches!(e, Entity::Point(_))));
     // DAIRE's unequal scales stay its insert's own y factor (docs/adr/0315 §3).
     let daire = r
         .entities
@@ -407,20 +420,22 @@ fn blocks_are_kept_as_definitions_and_inserts_place_them() {
         })
         .expect("DAIRE's insert");
     assert!(daire.y_scale.is_some_and(|y| y != 3.0), "{daire:?}");
-    // NO's array is opened as before: its four circles; and the NO inside the opened KAPI: a fifth.
+    // NO's array is opened as before: its four circles; the NO inside KAPI stays in KAPI's definition.
     let circles = r
         .entities
         .iter()
         .filter(|e| matches!(e, Entity::Circle(_)))
         .count();
-    assert_eq!(circles, 5);
+    assert_eq!(circles, 4);
     let notes: Vec<&str> = r.report.notes.iter().map(|n| n.reason.as_str()).collect();
-    for said in [
-        "blok dizisi (MINSERT) patlatılarak alındı",
-        "kotlu bloğun yükseltilmiş ya da Z'de ölçeklenmiş yerleştirmesi patlatılarak alındı; kotlar dosyadaki yerinde",
-    ] {
-        assert!(notes.contains(&said), "{said}: {notes:?}");
-    }
+    assert!(
+        notes.contains(&"blok dizisi (MINSERT) patlatılarak alındı"),
+        "{notes:?}"
+    );
+    assert!(
+        !notes.iter().any(|n| n.contains("kotlu bloğun")),
+        "{notes:?}"
+    );
     // NO's line on DETAY follows DETAY as other programs draw it: nothing to say (docs/adr/0315 §2).
     assert!(r.report.notes.iter().all(|n| n.what != "Blok (BLOCK)"));
     let reasons: Vec<&str> = r.report.skipped.iter().map(|s| s.reason.as_str()).collect();
@@ -442,16 +457,20 @@ fn blocks_are_kept_as_definitions_and_inserts_place_them() {
         .iter()
         .map(|f| (f.label.as_str(), f.value.as_str()))
         .collect();
-    // DAIRE is placed now that its stretched insert is kept; KAPI's one insert was opened for its height, so its
-    // definition stays unplaced (docs/adr/2100 §2).
-    assert!(
-        facts.contains(&("Blok", "4 tanım (1 tanesi yerleştirilmemiş)")),
-        "{facts:?}"
-    );
-    // Blokları patlat: no definition, every insert opened.
+    // DAIRE is placed now that its stretched insert is kept, KAPI now that its insert keeps its Z.
+    assert!(facts.contains(&("Blok", "4 tanım")), "{facts:?}");
+    // Blokları patlat: no definition, every insert opened; KAPI's point stands at 101.5 as the file puts it.
     let open = opened("blocks.dxf");
     assert!(open.blocks.is_empty());
     assert!(!open.entities.iter().any(|e| matches!(e, Entity::Insert(_))));
+    let point = open.entities.iter().find_map(|e| match e {
+        Entity::Point(p) => Some((p.p, p.z, p.base.layer_id.clone())),
+        _ => None,
+    });
+    assert_eq!(
+        point,
+        Some((v(996.0, 2003.0), Some(101.5), "KAPILAR".to_string()))
+    );
 }
 
 #[test]

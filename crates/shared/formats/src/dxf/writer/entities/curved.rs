@@ -120,6 +120,7 @@ impl Writer<'_> {
                     width_factor: t.width_factor,
                     fit,
                     share: self.styles.share(&style),
+                    z: None,
                 },
                 &style,
             );
@@ -135,7 +136,8 @@ impl Writer<'_> {
         self.begin("INSERT", &t.base);
         self.out.str(100, "AcDbBlockReference");
         self.out.str(2, &name);
-        self.out.xyz(10, t.p);
+        // At its plane's Z (docs/adr/9407 decision 27).
+        self.out.xyz_at(10, t.p, t.z);
         if t.rotation != 0.0 {
             self.out.real(50, t.rotation);
         }
@@ -143,6 +145,7 @@ impl Writer<'_> {
             self.grow(world(app(q)));
         }
         let mut meta = Self::base_meta(&t.base);
+        meta.z = t.z == Some(0.0);
         meta.along = Some(curve_json(t));
         // What `end` would keep at most: the text and the data that is not the label, attributes or symbol.
         let bare = Meta {

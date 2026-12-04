@@ -126,7 +126,9 @@ pub fn has_measure(e: &Entity) -> bool {
 }
 
 /// Whether an object has an elevation: a point's, an end of a line, a vertex
-/// of a path, or of a hole or a part of an area (docs/adr/0142, 0143).
+/// of a path, or of a hole or a part of an area (docs/adr/0142, 0143); a
+/// curve's point, a plane's Z, a dimension's points' (docs/adr/9407 decision
+/// 27).
 pub fn has_elevation(e: &Entity) -> bool {
     let some = |zs: &Option<Vec<Option<f64>>>| zs.iter().flatten().any(Option::is_some);
     match e {
@@ -140,7 +142,11 @@ pub fn has_elevation(e: &Entity) -> bool {
                     .flatten()
                     .any(|part| some(&part.zs) || part.holes.iter().flatten().any(|h| some(&h.zs)))
         }
-        _ => false,
+        // A curve's points, a dimension's and a plane's Z (docs/adr/9407 decision 27).
+        Entity::Spline(s) => some(&s.zs),
+        Entity::Nurbs(n) => some(&n.zs) || some(&n.fit_zs),
+        Entity::Dimension(d) => d.za.is_some() || d.zb.is_some(),
+        _ => e.plane_z().is_some(),
     }
 }
 

@@ -3,10 +3,11 @@
 use super::*;
 
 impl<'l> Emitter<'l> {
-    /// A circle (or an arc from `angles`, degrees counter-clockwise) under a map: a circle or arc while the map keeps shapes, else an ellipse.
+    /// A circle (or an arc from `angles`, degrees counter-clockwise) under a map: a circle or arc while the map keeps
+    /// shapes, else an ellipse; in its plane at `z` (docs/adr/9407 decision 27).
     pub(super) fn circle_or_arc(
         &mut self,
-        m: Tf,
+        (m, z): (Tf, Option<f64>),
         c: Vec2,
         r: f64,
         angles: Option<(f64, f64)>,
@@ -26,7 +27,7 @@ impl<'l> Emitter<'l> {
                         base: b,
                         c: center,
                         r,
-                        z: None,
+                        z,
                     })),
                     Some((a0, a1)) => {
                         let (a0, a1) = (rad(a0), rad(a1));
@@ -41,7 +42,7 @@ impl<'l> Emitter<'l> {
                             r,
                             a0: norm_angle(s),
                             a1: norm_angle(t),
-                            z: None,
+                            z,
                         }));
                     }
                 }
@@ -65,7 +66,7 @@ impl<'l> Emitter<'l> {
                             ratio: el.ratio,
                             t0: el.t0,
                             t1: el.t1,
-                            z: None,
+                            z,
                         }));
                         self.note(
                             &e.name,
@@ -73,7 +74,7 @@ impl<'l> Emitter<'l> {
                             e.line,
                         );
                     }
-                    None => self.edge_on(center, u, w, t0, t1, angles.is_none(), b, e),
+                    None => self.edge_on((center, z), u, w, t0, t1, angles.is_none(), b, e),
                 }
             }
         }
@@ -96,6 +97,11 @@ impl<'l> Emitter<'l> {
             return self.skip(&e.name, "eksen oranı 0 ile 1 arasında değil", e.line);
         }
         let full = (t1 - t0).abs() >= TAU - 1e-9 || t1 == t0;
+        // Its plane's Z (docs/adr/9407 decision 27): its centre's, in the world, while its plane is level (its axis in
+        // it); else it comes in as its plan.
+        let z = (ext[0] == 0.0 && ext[1] == 0.0 && major[2] == 0.0)
+            .then(|| Self::plane_z(ctx.full, e, c))
+            .flatten();
         if ctx.tf.is_identity() && ext == [0.0, 0.0, 1.0] && major[2] == 0.0 {
             // The model keeps DXF's own form: copy it.
             let (t0, t1) = if full {
@@ -113,7 +119,7 @@ impl<'l> Emitter<'l> {
                 ratio,
                 t0,
                 t1,
-                z: None,
+                z,
             }));
         }
         // The minor axis is the normal × major (both in world coordinates); only their plan views count.
@@ -138,19 +144,19 @@ impl<'l> Emitter<'l> {
                 ratio: el.ratio,
                 t0: el.t0,
                 t1: el.t1,
-                z: None,
+                z,
             })),
-            None => self.edge_on(xy(ctx.full.point(c)), u, w, t0, t1, full, b, e),
+            None => self.edge_on((xy(ctx.full.point(c)), z), u, w, t0, t1, full, b, e),
         }
     }
 
     /// A circle, arc or ellipse seen edge on, its plan view without width (docs/adr/9231): the segment it is in plan,
-    /// as a plan shows it. It was left out ("görüş doğrultusuna dik"): TEKNOKENT MİMARİ's 28 circles. One that is a
-    /// point is left out.
+    /// as a plan shows it, at its plane's Z when that is level (a map that flattens it). It was left out ("görüş
+    /// doğrultusuna dik"): TEKNOKENT MİMARİ's 28 circles. One that is a point is left out.
     #[allow(clippy::too_many_arguments)]
     pub(super) fn edge_on(
         &mut self,
-        c: Vec2,
+        (c, z): (Vec2, Option<f64>),
         u: Vec2,
         w: Vec2,
         t0: f64,
@@ -167,8 +173,8 @@ impl<'l> Emitter<'l> {
                     base: b,
                     a,
                     b: end,
-                    za: None,
-                    zb: None,
+                    za: z,
+                    zb: z,
                 }));
                 self.note(
                     &e.name,
@@ -494,12 +500,31 @@ impl<'l> Emitter<'l> {
         // KentOS data: the curve is KentOS's own through the fit points, and whether it is closed.
         let own = e.meta.as_ref().and_then(|m| m.curve);
         let closed = own.unwrap_or(flags & 1 == 1);
+        // Its points' Zs (docs/adr/9407 decision 27): the control points' and then the fit points', by the zero rule
+        // over the whole curve; each point its own Z in the world, in a tilted block too.
+        let (ctrl_zs, fit_zs) =
+            match Self::heights(ctx.full, e, ctrl.iter().chain(fit).copied(), false) {
+                Some(mut zs) => {
+                    let fit_zs = zs.split_off(ctrl.len());
+                    (Some(zs), Some(fit_zs))
+                }
+                None => (None, None),
+            };
+        // A closed curve's repeated first point goes; so does its Z.
+        let repeats = |closed: bool| closed && fit.len() > 2 && fit.first() == fit.last();
         let fit_pts = |closed: bool| {
             let mut pts: Vec<Vec2> = fit.iter().map(|p| xy(ctx.full.point(*p))).collect();
-            if closed && pts.len() > 2 && pts.first() == pts.last() {
+            if repeats(closed) {
                 pts.pop();
             }
             pts
+        };
+        let fit_heights = |closed: bool| {
+            let mut zs = fit_zs.clone()?;
+            if repeats(closed) {
+                zs.pop();
+            }
+            zs.iter().any(Option::is_some).then_some(zs)
         };
         // A control-point curve is kept exactly as a NURBS curve (docs/adr/0259 §4): B-splines are
         // affine-invariant, so the control points, fit points and tangents mapped by the insert's
@@ -529,8 +554,8 @@ impl<'l> Emitter<'l> {
                     fit_tolerance: fit_tolerance
                         .filter(|t| t.is_finite() && *t >= 0.0)
                         .map(|t| t * ctx.tf.similarity().map_or(1.0, |s| s.scale)),
-                    zs: None,
-                    fit_zs: None,
+                    zs: ctrl_zs.clone().filter(|z| z.iter().any(Option::is_some)),
+                    fit_zs: (fit.len() >= 2).then(|| fit_heights(false)).flatten(),
                 };
                 if n.problem().is_none() {
                     return self.push(Entity::Nurbs(n));
@@ -554,6 +579,18 @@ impl<'l> Emitter<'l> {
                 return self.skip(
                     "Eğri (SPLINE)",
                     "denetim noktası ve düğüm sayıları tutarsız",
+                    e.line,
+                );
+            }
+            // Its Zs do not follow its sampled points: the curve comes in flat, said.
+            if ctrl_zs
+                .as_ref()
+                .is_some_and(|z| z.iter().any(Option::is_some))
+            {
+                self.polyline_loss(
+                    "nonplanar_spline",
+                    "Eğri (SPLINE)",
+                    "NURBS eğrisi olarak alınamadığı için çoklu çizgiye çevrildi; noktalarının kotları alınmadı",
                     e.line,
                 );
             }
@@ -605,7 +642,7 @@ impl<'l> Emitter<'l> {
                 base: b,
                 pts: fit_pts(closed),
                 closed,
-                zs: None,
+                zs: fit_heights(closed),
             }));
         }
         self.skip("Eğri (SPLINE)", "denetim ve geçiş noktası yok", e.line);

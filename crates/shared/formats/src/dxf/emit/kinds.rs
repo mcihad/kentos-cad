@@ -92,7 +92,8 @@ impl<'l> Emitter<'l> {
                 if !(*r > 0.0) {
                     return self.skip(&e.name, "yarıçapı sıfır ya da negatif", e.line);
                 }
-                self.circle_or_arc(m, xy(*c), *r, None, b(), e);
+                let z = Self::ocs_plane_z(ctx, ext, e, *c);
+                self.circle_or_arc((m, z), xy(*c), *r, None, b(), e);
             }
             Kind::Arc { c, r, a0, a1 } => {
                 let Some(m) = ocs(ctx, ext, c[2]) else {
@@ -103,7 +104,9 @@ impl<'l> Emitter<'l> {
                 }
                 let span = (a1 - a0).rem_euclid(360.0);
                 let before = self.out.entities.len();
-                self.circle_or_arc(m, xy(*c), *r, (span != 0.0).then_some((*a0, *a1)), b(), e);
+                let z = Self::ocs_plane_z(ctx, ext, e, *c);
+                let angles = (span != 0.0).then_some((*a0, *a1));
+                self.circle_or_arc((m, z), xy(*c), *r, angles, b(), e);
                 // KentOS data holds the radians the degrees round; they count while the arc still has those angles.
                 if let (Some((x0, x1)), true) =
                     (e.meta.as_ref().and_then(|m| m.arc), m.is_identity())
@@ -564,6 +567,8 @@ impl<'l> Emitter<'l> {
                 base.look.wipeout = Some(kentos_contracts::look::Wipeout {
                     frame: self.wipeout_frames,
                 });
+                // Its corners' Zs (docs/adr/9407 decision 27), as a face's.
+                let zs = Self::heights(Map3::IDENTITY, e, ring.iter().copied(), false);
                 self.push(Entity::Polygon(PathEntity {
                     space_separator: None,
                     ms: None,
@@ -571,7 +576,7 @@ impl<'l> Emitter<'l> {
                     pts: ring.into_iter().map(xy).collect(),
                     bulges: None,
                     holes: None,
-                    zs: None,
+                    zs,
                     parts: None,
                     closed: false,
                     widths: None,
@@ -605,6 +610,8 @@ impl<'l> Emitter<'l> {
                     };
                     return self.skip("IMAGE", &said, e.line);
                 }
+                // Its corners' Zs (docs/adr/9407 decision 27), as a face's.
+                let zs = Self::heights(Map3::IDENTITY, e, ring.iter().copied(), false);
                 self.push(Entity::Polyline(PathEntity {
                     space_separator: None,
                     ms: None,
@@ -612,7 +619,7 @@ impl<'l> Emitter<'l> {
                     pts: ring.into_iter().map(xy).collect(),
                     bulges: None,
                     holes: None,
-                    zs: None,
+                    zs,
                     parts: None,
                     closed: true,
                     widths: None,
@@ -643,6 +650,8 @@ impl<'l> Emitter<'l> {
                         e.line,
                     );
                 }
+                // Its corners' Zs (docs/adr/9407 decision 27), as a face's.
+                let zs = Self::heights(Map3::IDENTITY, e, ring.iter().copied(), false);
                 self.push(Entity::Polyline(PathEntity {
                     space_separator: None,
                     ms: None,
@@ -650,7 +659,7 @@ impl<'l> Emitter<'l> {
                     pts: ring.into_iter().map(xy).collect(),
                     bulges: None,
                     holes: None,
-                    zs: None,
+                    zs,
                     parts: None,
                     closed: true,
                     widths: None,

@@ -42,6 +42,7 @@ impl Writer<'_> {
             width_factor: t.width_factor,
             fit,
             share,
+            z: t.z,
         };
         let vertical = self.out.text(&value, &value, &justified);
         if style != "Standard" {
@@ -56,6 +57,8 @@ impl Writer<'_> {
         }
         self.grow(t.p);
         let mut meta = meta;
+        // A Z of 0 is one (docs/adr/9407 decision 27): a reader takes the file's 0 for none unless told.
+        meta.z = t.z == Some(0.0);
         meta.face = face_json(&t.face);
         // Its 41 widened for Arial: KentOS reads its own width factor back (docs/adr/8046 §2); its own height when the
         // capitals' does not give it back exactly (§3).
@@ -147,6 +150,7 @@ impl Writer<'_> {
                         width_factor: None,
                         fit,
                         share: self.styles.share(&style),
+                        z: None,
                     },
                     &style,
                 );
@@ -205,6 +209,7 @@ impl Writer<'_> {
                         width_factor: None,
                         fit,
                         share: self.styles.share(&style),
+                        z: None,
                     },
                     &style,
                 );
@@ -221,7 +226,8 @@ impl Writer<'_> {
         self.begin("INSERT", &t.base);
         self.out.str(100, "AcDbBlockReference");
         self.out.str(2, &name);
-        self.out.xyz(10, t.p);
+        // At its plane's Z (docs/adr/9407 decision 27).
+        self.out.xyz_at(10, t.p, t.z);
         if t.rotation != 0.0 {
             self.out.real(50, t.rotation);
         }
@@ -229,6 +235,7 @@ impl Writer<'_> {
             self.grow(p);
         }
         let mut meta = Self::base_meta(&t.base);
+        meta.z = t.z == Some(0.0);
         meta.table = Some(table_json(t));
         // The TABLESTYLE object its style is (docs/adr/1128 §3): a handle other programs keep with the INSERT.
         meta.table_style_ref = t
@@ -478,8 +485,6 @@ impl Writer<'_> {
             );
         }
         let mut m = Self::base_meta(&d.base);
-        let slope = d.style == Some(DimensionStyle::Slope);
-        let level = d.style == Some(DimensionStyle::Elevation);
         m.dimension = Some(DimMeta {
             style: dim::style_name(d.style).unwrap_or("").to_string(),
             offset: d.offset,
@@ -488,8 +493,10 @@ impl Writer<'_> {
             text: own.filter(|t| dim::mtext_value(t) != *t),
             center: (def.entity == "DIMENSION" && def.kind == dim::DIAMETER)
                 .then_some((d.a.x, d.a.y)),
-            za: d.za.filter(|_| slope || level),
-            zb: d.zb.filter(|_| slope),
+            // Its points' Zs, of every kind (docs/adr/9407 decision 27): a slope's and a level mark's are their values,
+            // another's its points' (decision 26).
+            za: d.za,
+            zb: d.zb,
         });
         // The value over the drawing's background (also DIMTFILL in its overrides).
         m.mask = d.mask;
@@ -516,23 +523,31 @@ impl Writer<'_> {
         whole: &Entity,
         what: &str,
     ) {
-        self.insert_object(base, name, serde_json::to_string(whole).ok(), what);
+        self.insert_object(
+            base,
+            name,
+            serde_json::to_string(whole).ok(),
+            whole.plane_z(),
+            what,
+        );
         let words = form_words(what, true, self.forms.metadata);
         self.report.note(what, &words, 0);
     }
 
-    /// [`insert_whole`](Self::insert_whole)'s INSERT, with the object's JSON as given.
+    /// [`insert_whole`](Self::insert_whole)'s INSERT, with the object's JSON as given; at the object's plane's Z, `z`
+    /// (a leader's; docs/adr/9407 decision 27), its block being drawn in the plane.
     pub(super) fn insert_object(
         &mut self,
         base: &kentos_contracts::EntityBase,
         name: &str,
         object: Option<String>,
+        z: Option<f64>,
         what: &str,
     ) {
         self.begin("INSERT", base);
         self.out.str(100, "AcDbBlockReference");
         self.out.str(2, name);
-        self.out.xyz(10, v(0.0, 0.0));
+        self.out.xyz_at(10, v(0.0, 0.0), z);
         let mut meta = Meta::default();
         if self.forms.metadata {
             meta = Self::base_meta(base);
@@ -619,7 +634,7 @@ impl Writer<'_> {
             }
             j.to_string()
         });
-        self.insert_object(e.base(), &name, object, what);
+        self.insert_object(e.base(), &name, object, None, what);
         let words = if self.forms.metadata {
             "blok görünüşü olarak (adsız blok ve INSERT) yazıldı; başka programlar bloğun çizgilerini görür, KentOS nesneyi KentOS verisinden geri okur"
         } else {

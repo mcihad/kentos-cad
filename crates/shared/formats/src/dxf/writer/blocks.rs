@@ -279,6 +279,7 @@ pub(super) fn block(
             fit: None,
             // Standard's face, Arial: its 40 its capitals' height (docs/adr/8046 §3).
             share: Some(super::super::capitals::ARIAL),
+            z: None,
         };
         let vertical = out.text(&value, tag, &justified);
         out.str(100, "AcDbAttributeDefinition");

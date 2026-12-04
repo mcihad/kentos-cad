@@ -22,7 +22,7 @@ use kentos_geometry_core::Vec2 as CoreVec2;
 use kentos_geometry_core::geom::leader::layout;
 
 use super::super::dimension::mtext_value;
-use super::super::entity::{Kind, Parsed};
+use super::super::entity::{Kind, P3, Parsed};
 use super::super::leaders::{DimStyle, Fit, MLeader, arrow_of_block};
 use super::super::strings::mtext_lines;
 use super::super::xdata::caret_decode;
@@ -32,7 +32,7 @@ use crate::math::{atan2, deg, hypot, sin_cos_deg};
 
 const LEADER: &str = "Kılavuz (LEADER)";
 const MLEADER: &str = "Çoklu kılavuz (MULTILEADER)";
-/// A leader's height when the file gives none: AutoCAD's ISO arrow.
+/// A leader's height when the file gives none: the ISO arrow's, 2.5.
 const FALLBACK_HEIGHT: f64 = 2.5;
 const NO_HEIGHT: &str = "yüksekliği dosyada yok (ne 40 ne boyut stilinin ok boyu); 2,5 alındı";
 const MORE_LINES: &str =
@@ -293,6 +293,22 @@ impl Emitter<'_> {
         Some((height, rotation))
     }
 
+    /// A leader's plane's Z (docs/adr/9407 decision 27): the one its vertices (`pts`, in the world) share, by the zero
+    /// rule; vertices at several Zs give none, said: a leader lies in one plane.
+    fn shared_z(&mut self, ctx: &Ctx, e: &Parsed, pts: &[P3], what: &str) -> Option<f64> {
+        let zs = Self::heights(ctx.full, e, pts.iter().copied(), false)?;
+        let first = zs.first().copied().flatten();
+        if first.is_some() && zs.iter().all(|z| *z == first) {
+            return first;
+        }
+        self.note(
+            what,
+            "köşeleri farklı kotlarda: kılavuz bir düzlemde olduğu için kotsuz alındı",
+            e.line,
+        );
+        None
+    }
+
     /// A LEADER (docs/adr/0146 §8).
     pub(super) fn leader(&mut self, ctx: &Ctx, b: EntityBase, e: &Parsed) {
         let Kind::Leader {
@@ -314,6 +330,7 @@ impl Emitter<'_> {
         if e.meta.as_ref().is_some_and(|m| m.arm) {
             return;
         }
+        let z = self.shared_z(ctx, e, pts, LEADER);
         let pts: Vec<Vec2> = pts.iter().map(|p| ctx.tf.apply(xy(*p))).collect();
         if pts.len() < 2 {
             return self.skip(LEADER, "iki noktası yok", e.line);
@@ -343,7 +360,7 @@ impl Emitter<'_> {
         } else {
             Some(LeaderArrow::None)
         };
-        // The text's height (40), else the style's arrow, else AutoCAD's own.
+        // The text's height (40), else the style's arrow, else the ISO arrow's.
         let (own, fallback) = match Some(text_height)
             .filter(|h| *h > 0.0)
             .or_else(|| style.arrow_length())
@@ -403,7 +420,7 @@ impl Emitter<'_> {
             arrow,
             arrow_size,
             mask: false,
-            z: None,
+            z,
         };
         // Made with an MTEXT (73 = 0, or not said): its note is the MTEXT 340 names.
         let Some(h) = annotation.filter(|_| made_with.unwrap_or(0) == 0) else {
@@ -508,6 +525,8 @@ impl Emitter<'_> {
         let Some(first) = m.lines.first() else {
             return self.skip(MLEADER, "ok çizgisi yok", e.line);
         };
+        let all: Vec<P3> = m.lines.iter().flatten().copied().collect();
+        let z = self.shared_z(ctx, e, &all, MLEADER);
         let mut pts: Vec<Vec2> = Vec::with_capacity(first.len());
         for p in first {
             let q = ctx.tf.apply(xy(*p));
@@ -579,7 +598,7 @@ impl Emitter<'_> {
             arrow,
             arrow_size,
             mask: false,
-            z: None,
+            z,
         };
         if let Some(text) = m.text.as_deref().filter(|_| !m.block) {
             // The content as an MTEXT at 12, its lines from the top down.

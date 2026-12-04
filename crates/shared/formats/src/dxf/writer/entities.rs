@@ -36,7 +36,7 @@ use kentos_contracts::{
 use kentos_geometry_core::Vec2 as CoreVec2;
 use kentos_geometry_core::geom::hatch_pattern::library_pattern;
 use kentos_geometry_core::geom::intersect::Edge;
-use kentos_geometry_core::geom::spline::catmull_rom_beziers;
+use kentos_geometry_core::geom::spline::{catmull_rom_beziers, catmull_rom_z};
 use kentos_geometry_core::geom::table::{DROP, PAD, table_geom};
 
 use super::super::aci;
@@ -606,10 +606,13 @@ impl Writer<'_> {
                 }
                 self.begin("CIRCLE", &c.base);
                 self.out.str(100, "AcDbCircle");
-                self.out.xyz(10, c.c);
+                // Its plane's Z is its centre's (docs/adr/9407 decision 27).
+                self.out.xyz_at(10, c.c, c.z);
                 self.out.real(40, c.r);
                 self.grow_round(c.c, c.r);
-                self.end(Self::base_meta(&c.base));
+                let mut m = Self::base_meta(&c.base);
+                m.z = c.z == Some(0.0);
+                self.end(m);
                 true
             }
             Entity::Arc(a) => {
@@ -619,7 +622,7 @@ impl Writer<'_> {
                         .skip("Yay", "yarıçapı sıfır ya da negatif; yazılmadı", 0);
                 }
                 let mut m = Self::base_meta(&a.base);
-                self.arc(&a.base, a.c, a.r, a.a0, a.a1, &mut m);
+                self.arc(&a.base, (a.c, a.z), a.r, a.a0, a.a1, &mut m);
                 self.end(m);
                 true
             }
@@ -808,7 +811,8 @@ impl Writer<'_> {
             self.out.int(66, 1);
         }
         self.out.str(2, name);
-        self.out.xyz(10, i.p);
+        // At its plane's Z (docs/adr/9407 decision 27): the block's own Zs are raised by it, as DXF's insert raises them.
+        self.out.xyz_at(10, i.p, i.z);
         // Its own y factor (docs/adr/0315 §3); the mirror in its x axis is a negative y.
         let sy = i.y_scale.unwrap_or(i.scale);
         self.out.real(41, i.scale);
@@ -817,6 +821,7 @@ impl Writer<'_> {
         let degrees = deg(i.rotation);
         self.out.real(50, degrees);
         let mut m = Self::base_meta(&i.base);
+        m.z = i.z == Some(0.0);
         // Its attributes' values go out once, as ATTRIBs (§7): another program edits those.
         for (tag, _) in &block.tags {
             m.attrs.remove(tag);
@@ -957,6 +962,8 @@ impl Writer<'_> {
                     // capitals (§3).
                     fit: super::arial_fit(&value, false),
                     share: Some(super::super::capitals::ARIAL),
+                    // In its insert's plane.
+                    z: i.z,
                 },
             );
             self.out.str(100, "AcDbAttribute");
@@ -984,6 +991,7 @@ impl Writer<'_> {
                 width_factor: None,
                 fit: None,
                 share: None,
+                z: i.z,
             };
             self.out.text(value, value, &justified);
             self.out.str(100, "AcDbAttribute");

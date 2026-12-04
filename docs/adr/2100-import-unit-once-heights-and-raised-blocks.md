@@ -75,9 +75,16 @@ Tarih: 2026-11-08. plan/map-cad.md MAP-02, üçüncü tur. Durum: taslak. Plan s
 
 ## Sonra
 
-- Daire, yay ve yazının kotu: KentOS bunları düzlemde tutar; düz okumada da kotları yoktur.
+- **Değişti (4 Aralık 2026, [ADR 9407](9407-xyz-geometry.md) karar 27):** yerleştirme Z'sini taşır. Karar 2 yalnız Z'de
+  ölçekli yerleştirmede kalır (“kotlu bloğun Z'de ölçeklenmiş yerleştirmesi patlatılarak alındı; kotlar dosyadaki
+  yerinde”); yükseltilmiş kotlu blok blok kalır, kotları yerleştirmenin Z'siyle yükselir. Karar 3'ün notları kalktı:
+  düz bloğun yerleştirmesi Z'siyle tutulur. Daire, yay, elips, yazı, tarama ve kılavuz düzleminin Z'sini taşır; bloğun
+  kot taşıması onları da sayar. KAPI artık Z'siyle blok kalır.
+- Daire, yay ve yazının kotu: KentOS bunları düzlemde tutar; düz okumada da kotları yoktur. (ADR 9407 karar 18 ve
+  27'yle geldi.)
 - Farklı blok birimiyle (BLOCK_RECORD) kotlu blok: yerleştirme ölçeği oranla düzeltilir; kotların oranı ayrıca
   sınanmadı.
-- Kotlu bloğu blok olarak tutmak: yerleştirmenin yüksekliği ve Z ölçeği gerekir (sözleşme ve `.kcad`).
+- Kotlu bloğu blok olarak tutmak: yerleştirmenin yüksekliği ve Z ölçeği gerekir (sözleşme ve `.kcad`). Yükseklik ADR
+  9407 karar 18 ve 27'yle geldi; Z ölçeği yoktur (KentOS'ta ölçek Z'yi ölçeklemez, ADR 9407 karar 3).
 - Ölçme pencerelerinin çarpanı `cad.crs.factors`'tan okuması; sorgu, düzenleme ve dışa aktarmanın aynı zinciri
   taşıması; zamana bağlı Helmert (MAP-02'nin kalanı).

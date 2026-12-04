@@ -13,6 +13,7 @@ use kentos_formats::math::{cos, sin};
 // The tests by topic (plan/bakim.md BK-40).
 mod annotations;
 mod objects;
+mod planes;
 
 const PI: f64 = std::f64::consts::PI;
 
