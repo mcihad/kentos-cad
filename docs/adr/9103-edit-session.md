@@ -145,7 +145,9 @@ verir.
   - çizgi sütununa alanın sınırı, alan sütununa kapalı çizgi;
   - eğri tutmayan sütuna yaylar en çok 5°'lik kirişlerle;
   - tablonun koordinat sistemine çevrilir;
-  - Z ve M sütunun tuttuğu gibi;
+  - M sütunun tuttuğu gibi; Z nesnenin Z'leriyle, sütun tutamıyorsa (Z isteyen sütuna Z'siz, Z almayana Z'li,
+    herhangi birine eksik kotlu nesne) kayıt reddeder, Z uydurulmaz ve atılmaz ([ADR 9407](9407-xyz-geometry.md)
+    karar 28, 4 Aralık 2026; önce Z de M gibi 0'la dolduruluyor ya da düşüyordu);
   - çoklu sütuna tekil parça çoklunun tek parçası olarak (`kentos_data::fit`).
 - **Değerler:** alanın türüne göre denetlenir (`kentos_data::coerce`); boş değer NULL'dur. Boş geçilemeyen ve varsayılanı
   olmayan alan, yazmadan önce nesneyle birlikte söylenir. Yeni satır sahip olduğu değerleri alır, ötekiler tablonun

@@ -57,7 +57,7 @@ fn with_point_table(app: &mut App, tag: &str) {
             geometry: Some(kentos_data::GeometryField {
                 name: "geom".into(),
                 type_name: "POINT".into(),
-                z: false,
+                z: kentos_data::Presence::Prohibited,
                 m: false,
                 srid: Some(5256),
             }),

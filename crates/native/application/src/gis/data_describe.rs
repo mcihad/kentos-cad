@@ -105,7 +105,8 @@ pub fn describe_in(
             column: g.name.clone(),
             type_name: type_name(&g.type_name),
             srid: g.srid.filter(|s| *s > 0).map(|s| s as u32),
-            z: g.z,
+            // A column that takes Z as each row has it says Z too: a point's Z goes in.
+            z: g.z.allowed(),
             m: g.m,
         }),
         extent: None,

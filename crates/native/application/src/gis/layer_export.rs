@@ -435,7 +435,7 @@ pub(crate) fn planned<'d>(doc: &'d Document, input: &'d LayersExport) -> Result<
                 .and_then(|o| o.geometry_column.clone())
                 .unwrap_or_else(|| "geom".to_owned()),
             type_name: type_name.to_owned(),
-            z: input.z.unwrap_or_else(|| has.is_some_and(|g| g.z)),
+            z: kentos_data::Presence::of(input.z.unwrap_or_else(|| has.is_some_and(|g| g.z))),
             m: input.m.unwrap_or_else(|| has.is_some_and(|g| g.m)),
             srid: srid.and_then(|s| i32::try_from(s).ok()),
         }
@@ -836,7 +836,7 @@ fn exported(
     revision: String,
 ) -> LayersExported {
     let geometry = plan.schema.geometry.as_ref().map(|g| {
-        let dims = match (g.z, g.m) {
+        let dims = match (g.z.allowed(), g.m) {
             (true, true) => " ZM",
             (true, false) => " Z",
             (false, true) => " M",

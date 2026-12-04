@@ -4,7 +4,9 @@
 //! right to insert, update or delete). A view's key is its first integer column named `fid`, `id`, `gid` or
 //! `ogc_fid`; without one it cannot be read as a layer.
 
-use kentos_data::{DataError, Field, FieldKind, GeometryField, Schema, TableInfo, TableKind};
+use kentos_data::{
+    DataError, Field, FieldKind, GeometryField, Presence, Schema, TableInfo, TableKind,
+};
 use sqlx::{PgConnection, Row};
 
 use crate::connect::error_of;
@@ -115,10 +117,16 @@ pub async fn tables(conn: &mut PgConnection) -> Result<Vec<TableInfo>, DataError
     .map_err(error_of)?;
     let geoms = sqlx::query(
         "SELECT f_table_schema::text AS ns, f_table_name::text AS rel, f_geometry_column::text AS col, type::text AS t,
-                srid::int4 AS srid, coord_dimension::int4 AS dims FROM geometry_columns
+                srid::int4 AS srid, coord_dimension::int4 AS dims, (SELECT a.atttypmod >= 0 FROM pg_attribute a
+                  JOIN pg_class c ON c.oid = a.attrelid JOIN pg_namespace n ON n.oid = c.relnamespace
+                  WHERE n.nspname = f_table_schema AND c.relname = f_table_name
+                    AND a.attname = f_geometry_column) AS typed FROM geometry_columns
          UNION ALL
          SELECT f_table_schema::text, f_table_name::text, f_geography_column::text, type::text, srid::int4,
-                coord_dimension::int4 FROM geography_columns",
+                coord_dimension::int4, (SELECT a.atttypmod >= 0 FROM pg_attribute a
+                  JOIN pg_class c ON c.oid = a.attrelid JOIN pg_namespace n ON n.oid = c.relnamespace
+                  WHERE n.nspname = f_table_schema AND c.relname = f_table_name
+                    AND a.attname = f_geography_column) FROM geography_columns",
     )
     .fetch_all(&mut *conn)
     .await
@@ -151,7 +159,14 @@ pub async fn tables(conn: &mut PgConnection) -> Result<Vec<TableInfo>, DataError
             let t: String = g.try_get("t").ok()?;
             let srid: i32 = g.try_get("srid").ok()?;
             let dims: i32 = g.try_get("dims").ok()?;
-            Some(geometry_field(g.try_get("col").ok()?, &t, srid, dims))
+            let typed = g.try_get::<Option<bool>, _>("typed").ok().flatten() != Some(false);
+            Some(geometry_field(
+                g.try_get("col").ok()?,
+                &t,
+                srid,
+                dims,
+                typed,
+            ))
         });
         let int_key = keys.iter().any(|k| {
             k.try_get::<i64, _>("oid").ok() == Some(oid)
@@ -184,8 +199,16 @@ pub async fn tables(conn: &mut PgConnection) -> Result<Vec<TableInfo>, DataError
     Ok(out)
 }
 
-/// A geometry column from `geometry_columns`' type (`MULTIPOLYGON`, `POINTM` …), system and dimensions.
-pub(crate) fn geometry_field(name: String, type_name: &str, srid: i32, dims: i32) -> GeometryField {
+/// A geometry column from `geometry_columns`' type (`MULTIPOLYGON`, `POINTM` …), system and dimensions; `typed`: its
+/// type says them (`geometry(PolygonZ, 5256)`). An untyped `geometry` takes any Z (docs/adr/0584 §2), unless a
+/// constraint of the old kind holds its dimensions at 3 or 4 (`geometry_columns` reads it).
+pub(crate) fn geometry_field(
+    name: String,
+    type_name: &str,
+    srid: i32,
+    dims: i32,
+    typed: bool,
+) -> GeometryField {
     let t = type_name.to_ascii_uppercase();
     let m_only = t.ends_with('M') && !t.ends_with("ZM");
     let base = t
@@ -195,10 +218,11 @@ pub(crate) fn geometry_field(name: String, type_name: &str, srid: i32, dims: i32
         .to_owned();
     // `dims` counts the positions' numbers: 3 is XYZ unless the type ends in M.
     let (z, m) = match dims {
-        4 => (true, true),
-        3 if m_only => (false, true),
-        3 => (true, false),
-        _ => (false, false),
+        4 => (Presence::Mandatory, true),
+        3 if m_only => (Presence::Prohibited, true),
+        3 => (Presence::Mandatory, false),
+        _ if typed => (Presence::Prohibited, false),
+        _ => (Presence::Optional, false),
     };
     GeometryField {
         name,
@@ -303,7 +327,9 @@ pub async fn shape(conn: &mut PgConnection, table: &str) -> Result<Shape, DataEr
                         )
                     })
                     .unwrap_or(("GEOMETRY".into(), 0, 2));
-                geometry = Some(geometry_field(name.clone(), &t, srid, dims));
+                // `geometry(PolygonZ,5256)` has a type, `geometry` none.
+                let typed = formatted.contains('(');
+                geometry = Some(geometry_field(name.clone(), &t, srid, dims, typed));
                 geography = typ == "geography";
             }
             continue;
@@ -393,13 +419,24 @@ mod tests {
             kind_of("timestamptz", "timestamp with time zone"),
             FieldKind::DateTime
         );
-        let g = geometry_field("geom".into(), "MULTIPOLYGONZ", 5256, 3);
+        let g = geometry_field("geom".into(), "MULTIPOLYGONZ", 5256, 3, true);
         assert_eq!(
             (g.type_name.as_str(), g.z, g.m),
-            ("MULTIPOLYGON", true, false)
+            ("MULTIPOLYGON", Presence::Mandatory, false)
         );
-        let g = geometry_field("geom".into(), "POINTM", 4326, 3);
-        assert_eq!((g.type_name.as_str(), g.z, g.m), ("POINT", false, true));
+        let g = geometry_field("geom".into(), "POINTM", 4326, 3, true);
+        assert_eq!(
+            (g.type_name.as_str(), g.z, g.m),
+            ("POINT", Presence::Prohibited, true)
+        );
+        // `geometry(Polygon, 5256)` takes no Z; `geometry` any (docs/adr/0584 §2).
+        let g = geometry_field("geom".into(), "POLYGON", 5256, 2, true);
+        assert_eq!(g.z, Presence::Prohibited);
+        let g = geometry_field("geom".into(), "GEOMETRY", 0, 2, false);
+        assert_eq!(
+            (g.type_name.as_str(), g.z),
+            ("GEOMETRY", Presence::Optional)
+        );
         assert_eq!(qualified("kbs.parseller").0, "\"kbs\".\"parseller\"");
     }
 }

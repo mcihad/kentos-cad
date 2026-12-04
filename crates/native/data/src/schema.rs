@@ -126,13 +126,59 @@ pub enum Family {
     Any,
 }
 
+/// Whether a geometry column's positions have Z (docs/adr/0584 §2, docs/adr/9407 decision 28): a GeoPackage's `z`
+/// (0 prohibited, 1 mandatory, 2 optional, OGC 12-128r19 Table 6), a PostGIS column's type (`PolygonZ` mandatory, a
+/// type without Z prohibited, `geometry` without a type optional).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum Presence {
+    #[default]
+    Prohibited,
+    Mandatory,
+    /// As each row has it.
+    Optional,
+}
+
+impl Presence {
+    /// A GeoPackage flag's: 1 mandatory, 2 optional, any other prohibited.
+    pub fn of_flag(flag: u8) -> Presence {
+        match flag {
+            1 => Presence::Mandatory,
+            2 => Presence::Optional,
+            _ => Presence::Prohibited,
+        }
+    }
+
+    /// Mandatory when `on`, else prohibited: a column made with or without.
+    pub fn of(on: bool) -> Presence {
+        if on {
+            Presence::Mandatory
+        } else {
+            Presence::Prohibited
+        }
+    }
+
+    /// The GeoPackage flag.
+    pub fn flag(self) -> u8 {
+        match self {
+            Presence::Prohibited => 0,
+            Presence::Mandatory => 1,
+            Presence::Optional => 2,
+        }
+    }
+
+    /// Whether a position may have it.
+    pub fn allowed(self) -> bool {
+        self != Presence::Prohibited
+    }
+}
+
 /// The geometry column.
 #[derive(Clone, Debug, PartialEq)]
 pub struct GeometryField {
     pub name: String,
     /// The type's name as OGC writes it (`POINT`, `MULTIPOLYGON`, `GEOMETRY` …), upper case.
     pub type_name: String,
-    pub z: bool,
+    pub z: Presence,
     pub m: bool,
     /// The system's EPSG code (or the source's own number); none: undefined.
     pub srid: Option<i32>,
@@ -214,7 +260,7 @@ mod tests {
         let g = GeometryField {
             name: "geom".into(),
             type_name: "MULTILINESTRING".into(),
-            z: false,
+            z: Presence::Prohibited,
             m: false,
             srid: Some(5256),
         };

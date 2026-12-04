@@ -24,7 +24,7 @@ pub(crate) fn point_table(source: &dyn kentos_data::Source, name: &str, fields: 
             geometry: Some(GeometryField {
                 name: "geom".into(),
                 type_name: "POINT".into(),
-                z: false,
+                z: kentos_data::Presence::Prohibited,
                 m: false,
                 srid: Some(5255),
             }),
@@ -114,7 +114,7 @@ pub(crate) fn parcels_in(source: &dyn kentos_data::Source, table: &str, n: usize
             geometry: Some(GeometryField {
                 name: "geom".into(),
                 type_name: "MULTIPOLYGON".into(),
-                z: false,
+                z: kentos_data::Presence::Prohibited,
                 m: false,
                 srid: Some(5256),
             }),

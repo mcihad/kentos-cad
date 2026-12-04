@@ -1376,7 +1376,60 @@ uygulamada (3 Aralık 2026) verildi.
       | Mimari, Yol | yok | GeoPackage'a ve CSV'ye dışa aktarım bu modüllerin profilinde yoktur |
       | MCP, yapay zekâ ajanı | var | `file.export.gpkg`, `file.export.csv` ve `cad.layers.session` aynı dönüşümü çağırır |
       | Python | var | aynı komutlar; kanal Z hesaplamaz |
-      | eklenti | yok | dosya işleri eklentiye kapalıdır |
+      | eklenti | var / yok | veri katmanının kaydı var (`cad.layers.session`, `run` ile, `document.write` izniyle); dosyaya dışa aktarım yok (dosya işleri eklentiye kapalıdır) |
+    - **Veri katmanının kaydı** (ayrı commit, düzeltme). Satır nesnenin Z'leriyle yazılır; sütun onları tutamıyorsa kayıt
+      reddeder. Kural ADR 0584 §2'ninkidir (bağlı katmanın yazması). Veri katmanının kaydı (ADR 9103) ona uymuyordu:
+      - Z isteyen sütuna (GeoPackage z = 1, PostGIS `PolygonZ`) Z'siz nesne gidince köşelerine 0 yazılıyordu.
+      - Z almayan sütuna (z = 0, Z'siz tip) Z'li nesne gidince Z'leri sessizce düşüyordu.
+      - Z'si isteğe bağlı sütun (z = 2, tipsiz PostGIS `geometry`) Z almıyor sayılıyordu: düzenlenen her satırın Z'si
+        düşüyordu. GeoPackage sürücüsü bayrağı `== 1` diye okuyordu. PostGIS sürücüsü tipsiz sütunu 2B okuyup
+        `ST_Force2D` ile yazıyordu.
+      - Eksik kotlu nesnenin eksik köşelerine 0 yazılıyor ya da bütün Z'leri düşüyordu.
+
+      Karar:
+      - **Sütunun Z'si üç durumdur** (`kentos_data::Presence`: yasak, zorunlu, isteğe bağlı). GeoPackage bayrağından ve
+        PostGIS'in tipinden okunur. Tipsiz `geometry` isteğe bağlıdır; eski türden bir kısıt 3 ya da 4 boyut diyorsa
+        zorunludur. Tablonun tanımı ve katalog aynı şeyi söyler.
+      - **PostGIS yazıcısı** isteğe bağlı sütuna satırın kendi Z'sini yazar. KentOS isteğe bağlı PostGIS sütunu kurmaz,
+        çünkü tipsiz sütun sistemi tutmaz; GeoPackage'ta bayrak 2 yazılır.
+      - **Kayıt Z uydurmaz, atmaz.** Nesne sütuna uymuyorsa `data_save_failed` döner: nesnenin kimliği ve onu onaran Kot
+        ver biçimiyle (Sabit, Kotu kaldır, Yol boyunca doldur). Nesne çizimde bekler. Z'si isteğe bağlı sütunda her
+        satır kendi Z'siyle yazılır.
+      - **Söz ortaktır** (`geopackage::z_problem`). Bağlı katmanın sözü eski biçim adını (“Sıfırla”) anıyordu; düzeldi,
+        ortak durumları yeniden üretildi (`cad.sources.sync.dims.json`).
+      - **M önceki gibidir:** M isteyen sütuna 0, M almayana düşer. ADR 0584 §2 M için de aynı kuralı koyar; veri
+        katmanının kaydının ona uymaması ADR 0224'ün alanında ayrı bir açıktır.
+      - **Dışa aktarım** (ADR 9106) Z'yi istendiği gibi yazar: `z: true` Z'siz nesneye 0 verir, sözleşmede yazılıdır.
+      - **Nokta düzenleyicisi** (ADR 9320) Z almayan tabloya kotlu nokta girilince bunu söyler: nokta Z'sini tutar,
+        kayıt onu reddeder; Z'yi silmek ya da Z'li bir tabloya yazmak gerekir. ADR 9320'nin “Z tabloya yazılmaz” sözü
+        bu kararla değişti.
+
+      Sınama:
+      - **Ortak durumlar** (`scripts/fixtures/layer_session_command_cases.py`, 38'den 44'e). Yeni GeoPackage
+        `fixtures/data/v1/oturum-kot.gpkg`'yi betik sqlite3'le yazar: Z isteyen ve Z'si isteğe bağlı iki tablo.
+        - Z isteyen tablonun satırı taşınıp kaydedilir.
+        - İsteğe bağlı tablonun Z'li ve Z'siz satırları taşınır, yenileri yazılır.
+        - Z'siz alan Z isteyene, Z'li alan Z almayana, eksik kotlu alan hiçbirine yazılmaz; Kot ver'le onarılınca
+          yazılır.
+
+        Beşi düzeltmeden önce kırmızıydı.
+      - **PostGIS**, geçici PostGIS 18 / 3.6 kabında:
+        - sürücünün sınaması: üç tip, tanım ve katalog; tipsiz sütun satırın Z'sini tutar;
+        - uygulamanın kabulü (`tests/all/data_save_zs.rs`): Z'li satır alınır, taşınır, kaydedilir, Z'leri değişmez;
+          Z'siz alan reddedilir, Kot ver'le yazılır; Z almayan tabloya Z'li alan reddedilir.
+      - **Bilerek bozmalar** sınamaları kırmızıya çevirdi: kaydın Z'yi doldurması, bayrak 2'nin yasak okunması,
+        tipsiz sütunun yasak okunması, düzenleyicinin sözünün düşmesi.
+
+      Modüller ve kanallar (kayıt):
+
+      | | Var / yok | Gerekçe |
+      |---|---|---|
+      | CBS | var | düzenleme oturumu (Düzenle'nin Düzenleme paneli, `layer.edit`, `layer.editSave`) CBS'nin profilindedir |
+      | Harita, Yol | yok | veri katmanı okunur, düzenleme oturumu bu modüllerin profilinde yoktur (`catalog/v1/modules.json`) |
+      | Mimari | yok | veri katmanı yoktur |
+      | MCP, yapay zekâ ajanı | var | `cad.layers.session` aynı kaydı çağırır |
+      | Python | var | aynı komut |
+      | eklenti | var | aynı komut, `run` ile ve `document.write` izniyle |
 
 ## Doğrulama
 

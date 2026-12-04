@@ -168,7 +168,7 @@
       "status": "failed",
       "error": {
        "code": "geometry_mismatch",
-       "message": "fadb3504-9a2f-503c-bc7f-1d3523636285 kimlikli nesne tabloya yazılamaz: nesnenin kotları var, tablonun geometri sütunu Z almaz; kotları silin (Kot ver › Sıfırla) ya da Z'li bir tabloya yazın.",
+       "message": "fadb3504-9a2f-503c-bc7f-1d3523636285 kimlikli nesne tabloya yazılamaz: nesnenin kotları var, tablonun geometri sütunu Z almaz; kotları kaldırın (Kot ver › Kotu kaldır) ya da Z'li bir tabloya yazın.",
        "path": "layer"
       }
      },
@@ -343,7 +343,7 @@
       "status": "failed",
       "error": {
        "code": "geometry_mismatch",
-       "message": "fadb3504-9a2f-503c-bc7f-1d3523636285 kimlikli nesne tabloya yazılamaz: nesnenin kotları var, tablonun geometri sütunu Z almaz; kotları silin (Kot ver › Sıfırla) ya da Z'li bir tabloya yazın.",
+       "message": "fadb3504-9a2f-503c-bc7f-1d3523636285 kimlikli nesne tabloya yazılamaz: nesnenin kotları var, tablonun geometri sütunu Z almaz; kotları kaldırın (Kot ver › Kotu kaldır) ya da Z'li bir tabloya yazın.",
        "path": "layer"
       }
      },
@@ -625,7 +625,7 @@
       "status": "failed",
       "error": {
        "code": "geometry_mismatch",
-       "message": "fadb3504-9a2f-503c-bc7f-1d3523636285 kimlikli nesne tabloya yazılamaz: nesnenin kotları var, tablonun geometri sütunu Z almaz; kotları silin (Kot ver › Sıfırla) ya da Z'li bir tabloya yazın.",
+       "message": "fadb3504-9a2f-503c-bc7f-1d3523636285 kimlikli nesne tabloya yazılamaz: nesnenin kotları var, tablonun geometri sütunu Z almaz; kotları kaldırın (Kot ver › Kotu kaldır) ya da Z'li bir tabloya yazın.",
        "path": "layer"
       }
      },
@@ -718,7 +718,7 @@
       "status": "failed",
       "error": {
        "code": "geometry_mismatch",
-       "message": "2e24da28-2a51-58ff-b652-4e86822f1b31 kimlikli nesne tabloya yazılamaz: nesnenin kotu yok, tablonun geometri sütunu her köşede Z ister; köşelere kot verin (Kot ver).",
+       "message": "2e24da28-2a51-58ff-b652-4e86822f1b31 kimlikli nesne tabloya yazılamaz: nesnenin kotu yok, tablonun geometri sütunu her köşede Z ister; köşelere kot verin (Kot ver › Sabit).",
        "path": "layer"
       }
      },
@@ -812,7 +812,7 @@
       "status": "failed",
       "error": {
        "code": "geometry_mismatch",
-       "message": "2e24da28-2a51-58ff-b652-4e86822f1b31 kimlikli nesne tabloya yazılamaz: nesnenin kotu yok, tablonun geometri sütunu her köşede Z ister; köşelere kot verin (Kot ver).",
+       "message": "2e24da28-2a51-58ff-b652-4e86822f1b31 kimlikli nesne tabloya yazılamaz: nesnenin kotu yok, tablonun geometri sütunu her köşede Z ister; köşelere kot verin (Kot ver › Sabit).",
        "path": "layer"
       }
      },
@@ -1170,7 +1170,7 @@
       "status": "failed",
       "error": {
        "code": "geometry_mismatch",
-       "message": "2e24da28-2a51-58ff-b652-4e86822f1b31 kimlikli nesne tabloya yazılamaz: nesnenin kotu yok, tablonun geometri sütunu her köşede Z ister; köşelere kot verin (Kot ver).",
+       "message": "2e24da28-2a51-58ff-b652-4e86822f1b31 kimlikli nesne tabloya yazılamaz: nesnenin kotu yok, tablonun geometri sütunu her köşede Z ister; köşelere kot verin (Kot ver › Sabit).",
        "path": "layer"
       }
      },
@@ -2050,7 +2050,7 @@
       "status": "failed",
       "error": {
        "code": "geometry_mismatch",
-       "message": "3fa0c7f7-96fb-5102-9b6c-a15c53b1085e kimlikli nesne tabloya yazılamaz: nesnenin kotları var, tablonun geometri sütunu Z almaz; kotları silin (Kot ver › Sıfırla) ya da Z'li bir tabloya yazın.",
+       "message": "3fa0c7f7-96fb-5102-9b6c-a15c53b1085e kimlikli nesne tabloya yazılamaz: nesnenin kotları var, tablonun geometri sütunu Z almaz; kotları kaldırın (Kot ver › Kotu kaldır) ya da Z'li bir tabloya yazın.",
        "path": "layer"
       }
      },
@@ -2299,7 +2299,7 @@
       "status": "failed",
       "error": {
        "code": "geometry_mismatch",
-       "message": "437f9932-1e59-5487-81e0-00f511821c1c kimlikli nesne tabloya yazılamaz: nesnenin kotları var, tablonun geometri sütunu Z almaz; kotları silin (Kot ver › Sıfırla) ya da Z'li bir tabloya yazın.",
+       "message": "437f9932-1e59-5487-81e0-00f511821c1c kimlikli nesne tabloya yazılamaz: nesnenin kotları var, tablonun geometri sütunu Z almaz; kotları kaldırın (Kot ver › Kotu kaldır) ya da Z'li bir tabloya yazın.",
        "path": "layer"
       }
      },

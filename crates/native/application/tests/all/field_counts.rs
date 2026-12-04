@@ -32,7 +32,7 @@ fn fill(source: &dyn kentos_data::Source, table: &str, rows: &[(String, Option<f
             geometry: Some(GeometryField {
                 name: "geom".into(),
                 type_name: "POINT".into(),
-                z: false,
+                z: kentos_data::Presence::Prohibited,
                 m: false,
                 srid: Some(5255),
             }),

@@ -47,7 +47,7 @@ fn write_parcels(source: &dyn kentos_data::Source, table: &str, corners: [(f64, 
             geometry: Some(GeometryField {
                 name: "geom".into(),
                 type_name: "POLYGON".into(),
-                z: false,
+                z: kentos_data::Presence::Prohibited,
                 m: false,
                 srid: Some(5256),
             }),

@@ -74,7 +74,7 @@ pub fn table(name: &str, srid: i32) -> NewTable {
         geometry: Some(GeometryField {
             name: "geom".into(),
             type_name: "POLYGON".into(),
-            z: false,
+            z: crate::Presence::Prohibited,
             m: false,
             srid: Some(srid),
         }),

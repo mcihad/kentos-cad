@@ -81,7 +81,7 @@ fn new_table(table: &str, srid: Option<u32>) -> NewTable {
         geometry: Some(GeometryField {
             name: "geom".into(),
             type_name: "POINT".into(),
-            z: false,
+            z: kentos_data::Presence::Prohibited,
             m: false,
             srid: srid.and_then(|s| i32::try_from(s).ok()),
         }),

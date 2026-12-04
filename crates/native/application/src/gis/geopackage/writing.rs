@@ -1379,16 +1379,27 @@ pub fn fit_one(g: Geometry, name: &str) -> Result<Geometry, String> {
 /// vertices with and some without (a WKB has one dimension: the rest would be made up or dropped). None when it fits;
 /// nothing is dropped or made up on the way.
 pub fn dims_problem(g: &Geometry, z: u8, m: u8) -> Option<String> {
-    let [(any_z, all_z), (any_m, all_m)] = g.dims_of_all();
+    z_problem(g, z).or_else(|| m_problem(g, m))
+}
+
+/// [`dims_problem`]'s Z alone: a data layer's save writes M as before (docs/adr/9407 decision 28); each says the Kot
+/// ver way that mends the object.
+pub fn z_problem(g: &Geometry, z: u8) -> Option<String> {
+    let [(any_z, all_z), _] = g.dims_of_all();
     if any_z && z == 0 {
-        return Some("nesnenin kotları var, tablonun geometri sütunu Z almaz; kotları silin (Kot ver › Sıfırla) ya da Z'li bir tabloya yazın".into());
+        return Some("nesnenin kotları var, tablonun geometri sütunu Z almaz; kotları kaldırın (Kot ver › Kotu kaldır) ya da Z'li bir tabloya yazın".into());
     }
     if any_z && !all_z {
-        return Some("bazı köşelerin kotu var, bazılarının yok; tabloya ya her köşe kotuyla ya hiçbiri kotsuz yazılır (Kot ver)".into());
+        return Some("bazı köşelerin kotu var, bazılarının yok (eksik kot); tabloya ya her köşe kotuyla ya hiçbiri kotsuz yazılır: eksik kotları doldurun (Kot ver › Yol boyunca doldur)".into());
     }
     if !any_z && z == 1 {
-        return Some("nesnenin kotu yok, tablonun geometri sütunu her köşede Z ister; köşelere kot verin (Kot ver)".into());
+        return Some("nesnenin kotu yok, tablonun geometri sütunu her köşede Z ister; köşelere kot verin (Kot ver › Sabit)".into());
     }
+    None
+}
+
+fn m_problem(g: &Geometry, m: u8) -> Option<String> {
+    let [_, (any_m, all_m)] = g.dims_of_all();
     if any_m && m == 0 {
         return Some(
             "nesnenin ölçüleri (M) var, tablonun geometri sütunu M almaz; M'li bir tabloya yazın"

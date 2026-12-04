@@ -207,21 +207,31 @@ fn a_closed_data_layer_is_named_with_duzenlemeyi_baslat_and_a_table_without_colu
             .map(|d| d.model.data_changes(&id).added.len()),
         Some(0)
     );
-    // Düzenlemeyi başlat: the session opened, the row written; the table has no place for the name, the code and Z.
+    // Düzenlemeyi başlat: the session opened, the row written; the table has no place for the name and the code, and
+    // its geometry none for Z: the point keeps its Z and the save refuses it (docs/adr/9407 decision 28).
     ev(&mut app, Event::StartEditing);
     assert!(app.draft_target().is_some_and(|t| !t.closed));
     enter(&mut app);
-    assert_eq!(
-        app.document
-            .as_ref()
-            .map(|d| d.model.data_changes(&id).added.len()),
-        Some(1)
-    );
+    let added = app
+        .document
+        .as_ref()
+        .map(|d| d.model.data_changes(&id).added)
+        .unwrap_or_default();
+    assert_eq!(added.len(), 1);
+    let point = serde_json::to_value(&*added[0].1).expect("an object");
+    assert_eq!(point["p"]["z"], json!(7.0), "{point}");
     let said: Vec<String> = app.log.lines().map(|l| l.text.clone()).collect();
     assert!(
-        said.iter().any(|t| t
-            .contains("“noktalar” tablosunda ad sütunu, kod sütunu, geometride kot (Z) yok")
-            && t.contains("Alanlar'da")),
+        said.iter().any(
+            |t| t.contains("“noktalar” tablosunda ad sütunu, kod sütunu yok")
+                && t.contains("Alanlar'da")
+        ),
+        "{said:#?}"
+    );
+    assert!(
+        said.iter().any(|t| t.contains(
+            "“noktalar” tablosunun geometrisi kot (Z) almaz; kotlu nokta kaydedilemez: Z'yi silin"
+        )),
         "{said:#?}"
     );
 }

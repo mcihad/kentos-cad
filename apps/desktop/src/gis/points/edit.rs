@@ -395,7 +395,8 @@ pub fn write_draft(
         attrs.insert("Kod".to_owned(), code.clone());
     }
     // A data layer's table keeps the name and the code in its columns of those names and the elevation in its
-    // geometry's Z (docs/adr/9320); what it has no place for is said once the row is written.
+    // geometry's Z (docs/adr/9320); what it has no place for is said once the row is written: a name or a code is
+    // not written, a Z makes the save refuse the point.
     if let Some(node) = doc.layers().get(layer_id).filter(|n| n.data.is_some()) {
         let (name_column, code_column) = super::target::columns(&node.fields);
         let mut lost = Vec::new();
@@ -411,22 +412,26 @@ pub fn write_draft(
                 None => lost.push(words),
             }
         }
-        if z.is_some()
+        // A Z its geometry takes none of is never dropped: the save refuses the point (docs/adr/9407 decision 28).
+        let no_z = z.is_some()
             && !node
                 .data
                 .as_ref()
                 .and_then(|d| d.geometry.as_ref())
-                .is_some_and(|g| g.z)
-        {
-            lost.push("geometride kot (Z)");
-        }
+                .is_some_and(|g| g.z);
         if !lost.is_empty() {
-            let column = lost.iter().any(|w| w.ends_with("sütunu"));
             said.push(format!(
-                "{PREFIX}“{}” tablosunda {} yok; değişiklikler kaydedilince bunlar tabloya yazılmaz.{}",
+                "{PREFIX}“{}” tablosunda {} yok; değişiklikler kaydedilince bunlar tabloya yazılmaz. Sütunu \
+                 Alanlar'da ekleyebilirsiniz.",
                 node.name,
                 lost.join(", "),
-                if column { " Sütunu Alanlar'da ekleyebilirsiniz." } else { "" }
+            ));
+        }
+        if no_z {
+            said.push(format!(
+                "{PREFIX}“{}” tablosunun geometrisi kot (Z) almaz; kotlu nokta kaydedilemez: Z'yi silin ya da Z'li \
+                 bir tabloya yazın.",
+                node.name
             ));
         }
     }

@@ -4,8 +4,11 @@
 //! Writing ([`write`]): the layer's objects become rows of its table and are written in one transaction of its source,
 //! all or nothing:
 //! - the geometry as the table holds it: an area's outline for a line column, a closed line made an area for an area
-//!   column; arcs made chords where the column keeps no curve; moved into the table's system; Z and M as the column has
-//!   them; a single part made a multi of one for a multi column (`kentos_data::fit`);
+//!   column; arcs made chords where the column keeps no curve; moved into the table's system; M as the column has it;
+//!   a single part made a multi of one for a multi column (`kentos_data::fit`);
+//! - its Zs as the object has them, refused where the column cannot hold them (docs/adr/0584 §2, 9407 decision 28):
+//!   an object with Zs for a column without, one without for a column that takes them always, one with missing Zs for
+//!   any. None is made up or dropped; the object waits in the drawing, and Kot ver mends it;
 //! - the values as the fields hold them (`kentos_data::coerce`): a text read as its field's kind, an empty one NULL;
 //! - a new row gets the values it has, the others take the table's defaults; a changed row the values and the geometry
 //!   that changed;
@@ -376,6 +379,7 @@ fn plan_group<'a>(
                 curves: caps.curves,
                 system: system.as_ref(),
                 text: w.data.text.as_ref(),
+                fill_z: false,
             };
             let mut inserts = Vec::with_capacity(w.changes.added.len());
             for (uid, e) in &w.changes.added {
@@ -753,10 +757,14 @@ pub(crate) struct Rows<'a> {
     system: Option<&'a TableSystem>,
     /// A layer of texts' mapping: its texts written as rows (docs/adr/9114 §4).
     text: Option<&'a DataText>,
+    /// Z as an export asked for it (docs/adr/9106): a missing one 0, an extra one dropped. Else as the object has it,
+    /// refused where the column cannot hold it (a save, docs/adr/9407 decision 28).
+    fill_z: bool,
 }
 
 impl<'a> Rows<'a> {
-    /// Rows of the table `schema` describes; `curves` when it keeps arcs; `system` the move into its system.
+    /// Rows of the table an export makes, `schema` describing it, its Z as asked; `curves` when it keeps arcs; `system`
+    /// the move into its system.
     pub(crate) fn new(
         schema: &'a Schema,
         curves: bool,
@@ -767,6 +775,7 @@ impl<'a> Rows<'a> {
             curves,
             system,
             text: None,
+            fill_z: true,
         }
     }
 }
@@ -841,6 +850,11 @@ impl Rows<'_> {
             Ok(None) => return Ok(None),
             Err(word) => return Err(format!("{word} bir tablo satırı olamaz")),
         };
+        if !self.fill_z
+            && let Some(why) = crate::geopackage::z_problem(&g, column.z.flag())
+        {
+            return Err(format!("{why}."));
+        }
         let g = as_family(g, column.family())?;
         let keeps_curves = self.curves && keeps_curves(&column.type_name);
         let g = if keeps_curves || !g.is_curved() {
@@ -855,7 +869,7 @@ impl Rows<'_> {
             None => g,
         };
         Ok(Some(kentos_data::fit::fit(
-            with_dims(g, column),
+            with_dims(g, column, self.fill_z),
             &column.type_name,
         )))
     }
@@ -924,13 +938,18 @@ fn as_family(g: Geometry, family: Family) -> Result<Geometry, String> {
     }
 }
 
-/// `g` with every position given Z and M as the column has them: a missing one 0, an extra one dropped.
-fn with_dims(g: Geometry, column: &GeometryField) -> Geometry {
-    let (z, m) = (column.z, column.m);
+/// `g` with every position given M as the column has it: a missing one 0, an extra one dropped; Z too when `fill_z`
+/// (an export's, as asked), else as `g` has it (a save's, checked against the column before).
+fn with_dims(g: Geometry, column: &GeometryField, fill_z: bool) -> Geometry {
+    let (z, m) = (column.z.allowed(), column.m);
     let fix = |c: &Coord| Coord {
         x: c.x,
         y: c.y,
-        z: z.then(|| c.z.unwrap_or(0.0)),
+        z: if fill_z {
+            z.then(|| c.z.unwrap_or(0.0))
+        } else {
+            c.z
+        },
         m: m.then(|| c.m.unwrap_or(0.0)),
     };
     map_coords(&g, &fix)

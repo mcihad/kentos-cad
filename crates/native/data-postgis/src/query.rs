@@ -161,7 +161,8 @@ pub(crate) async fn shape(conn: &mut PgConnection, q: &QueryTable) -> Result<Sha
                     )
                 })
                 .unwrap_or(("GEOMETRY".into(), 0, 2));
-            Some(geometry_field(g.clone(), &t, srid, dims))
+            // A query is read only: its first row's dimensions describe it.
+            Some(geometry_field(g.clone(), &t, srid, dims, true))
         }
     };
     tx.rollback().await.map_err(error_of)?;

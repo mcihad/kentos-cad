@@ -1358,7 +1358,14 @@ Aşama A'nın GM-01 ve GM-02'sinden sonra başlar (`Vec3`, `hypot3`).
   - [x] **Nesnenin satırı** (4 Aralık 2026; ADR 9407 karar 28, düzeltme). Daire, yay ve elips düzleminin Z'siyle,
     spline ve NURBS eğrinin Z'siyle tabloya yazılır (GeoPackage, CSV'nin WKT'si, veri katmanının kaydı); önce Z'leri
     düşüyordu.
-  - [ ] **Veri katmanının kaydı:** sütunun boyutu (Z yok, her köşede, satıra göre); Z uydurulmaz, sessizce atılmaz.
+  - [x] **Veri katmanının kaydı** (4 Aralık 2026; ADR 9407 karar 28, düzeltme). Sütunun Z'si üç durumdur
+    (`kentos_data::Presence`: GeoPackage bayrağı 0, 1, 2; PostGIS'in tipi, tipsiz `geometry` isteğe bağlı). Kayıt Z
+    uydurmaz, atmaz: sütuna uymayan nesneyi onaran Kot ver biçimiyle reddeder, nesne bekler. Önce Z isteyen sütuna 0
+    yazılıyor, Z almayana ve isteğe bağlı sütuna giden Z'ler düşüyordu. Ortak durumlar 38'den 44'e; PostGIS'te
+    sürücünün ve uygulamanın sınaması gerçek veritabanında. M önceki gibi (ADR 0224'ün alanında ayrı açık).
+  - [x] **Çizime çevirme** Z'yi taşır: alınan satırın Z'leri nesnenin noktalarındadır, kaydedince geri yazılır
+    (ortak durumlar, PostGIS kabulü). Sözleşmenin Rust türü yolun Z'sini `zs` sütununda tutar; GM-26 tel biçimini
+    `Coord` yaptı, türü değil. Çekirdeğe `Coords` olarak geçer, kayıp yoktur.
 - [ ] **GM-31 — Sunucu.**
   - CAD izdüşümü XYZ nesnede `geometry(…Z)` yazar. Tek WKB kodeği kalır: veri sürücüsününki; `geometry-core/src/ewkb.rs`
     kalkar.

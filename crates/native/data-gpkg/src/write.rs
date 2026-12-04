@@ -464,7 +464,7 @@ impl Transaction for GpkgTransaction {
                 .map(|g| kentos_geopackage::GeometryColumn {
                     name: g.name.clone(),
                     type_name: g.type_name.to_ascii_uppercase(),
-                    z: u8::from(g.z),
+                    z: g.z.flag(),
                     m: u8::from(g.m),
                 }),
             columns: t.fields.iter().map(column_of).collect(),

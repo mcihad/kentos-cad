@@ -33,7 +33,7 @@ fn triangle() -> std::path::PathBuf {
             geometry: Some(GeometryField {
                 name: "geom".into(),
                 type_name: "LINESTRING".into(),
-                z: false,
+                z: kentos_data::Presence::Prohibited,
                 m: false,
                 srid: Some(5256),
             }),

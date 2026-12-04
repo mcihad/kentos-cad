@@ -10,7 +10,9 @@ use std::sync::{Arc, RwLock};
 use kentos_data::coerce::coerce;
 use kentos_data::fit::fit;
 use kentos_data::geom::write_wkb;
-use kentos_data::{Change, DataError, FieldKind, Geometry, NewFeature, NewTable, Transaction};
+use kentos_data::{
+    Change, DataError, FieldKind, Geometry, NewFeature, NewTable, Presence, Transaction,
+};
 use sqlx::{Postgres, Row};
 
 use crate::catalog::{Shape, qualified, quote, shape};
@@ -26,7 +28,8 @@ pub struct PgTransaction {
     own: HashMap<String, Shape>,
 }
 
-/// A geometry's expression for its column: the WKB bound, the system set, the dimensions forced to the column's.
+/// A geometry's expression for its column: the WKB bound, the system set, the dimensions forced to the column's (an
+/// untyped column keeps the geometry's own Z, docs/adr/0584 §2).
 fn geometry_value(shape: &Shape, g: &Geometry, s: &mut Sql) -> Result<String, DataError> {
     let Some(col) = &shape.schema.geometry else {
         return Err(DataError::Unsupported(format!(
@@ -36,7 +39,12 @@ fn geometry_value(shape: &Shape, g: &Geometry, s: &mut Sql) -> Result<String, Da
     };
     let g = fit(g.clone(), &col.type_name);
     let p = s.bind(Arg::Bytes(write_wkb(&g)));
-    let force = match (col.z, col.m) {
+    let z = match col.z {
+        Presence::Mandatory => true,
+        Presence::Prohibited => false,
+        Presence::Optional => g.dims_of_all()[0].0,
+    };
+    let force = match (z, col.m) {
         (true, true) => "ST_Force4D",
         (true, false) => "ST_Force3DZ",
         (false, true) => "ST_Force3DM",
@@ -353,10 +361,17 @@ impl Transaction for PgTransaction {
         }
         if let Some(g) = &t.geometry {
             let dims = match (g.z, g.m) {
-                (true, true) => "ZM",
-                (true, false) => "Z",
-                (false, true) => "M",
-                (false, false) => "",
+                (Presence::Mandatory, true) => "ZM",
+                (Presence::Mandatory, false) => "Z",
+                (Presence::Prohibited, true) => "M",
+                (Presence::Prohibited, false) => "",
+                // An untyped column would keep no system: KentOS makes none (docs/adr/0584 §2).
+                (Presence::Optional, _) => {
+                    return Err(DataError::Unsupported(format!(
+                        "“{}” tablosunun geometrisi Z'si isteğe bağlı kurulamaz; Z'li ya da Z'siz seçin.",
+                        t.name
+                    )));
+                }
             };
             let base = if g.type_name.eq_ignore_ascii_case("GEOMETRY") {
                 "Geometry".to_owned()

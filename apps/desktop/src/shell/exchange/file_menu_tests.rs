@@ -134,7 +134,7 @@ fn a_geopackage_of_vectors_and_tiles_shows_both() {
                 geometry: Some(kentos_data::GeometryField {
                     name: "geom".into(),
                     type_name: "POINT".into(),
-                    z: false,
+                    z: kentos_data::Presence::Prohibited,
                     m: false,
                     srid: Some(5256),
                 }),

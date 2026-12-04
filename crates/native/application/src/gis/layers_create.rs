@@ -198,7 +198,7 @@ fn checked(doc: &Document, input: &LayersCreate) -> Result<Made, Stop> {
             Some(GeometryField {
                 name: column,
                 type_name: t.to_owned(),
-                z: input.z == Some(true),
+                z: kentos_data::Presence::of(input.z == Some(true)),
                 m: false,
                 srid: srid.and_then(|s| i32::try_from(s).ok()),
             })
@@ -273,7 +273,7 @@ fn created(made: &Made, layer: String, revision: String) -> LayersCreated {
         table: made.table.clone(),
         address: made.address.clone(),
         geometry: made.geometry.as_ref().map(|g| {
-            if g.z {
+            if g.z.allowed() {
                 format!("{} Z", g.type_name)
             } else {
                 g.type_name.clone()
@@ -365,7 +365,7 @@ fn data_of(made: &Made) -> DataLayer {
             column: g.name.clone(),
             type_name: g.type_name.clone(),
             srid: g.srid.and_then(|s| u32::try_from(s).ok()),
-            z: g.z,
+            z: g.z.allowed(),
             m: g.m,
         }),
         extent: None,

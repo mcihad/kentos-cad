@@ -385,7 +385,7 @@ pub(crate) fn data_layer_of(
             column: g.name.clone(),
             type_name: g.type_name.clone(),
             srid: g.srid.and_then(|s| u32::try_from(s).ok()),
-            z: g.z,
+            z: g.z.allowed(),
             m: g.m,
         });
     let data = kentos_commands::DataLayer {

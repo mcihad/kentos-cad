@@ -1,4 +1,5 @@
-"""Writes fixtures/data/v1/oturum.gpkg and fixtures/commands/v1/cad.layers.session.json: the shared cases of
+"""Writes fixtures/data/v1/oturum.gpkg, fixtures/data/v1/oturum-kot.gpkg (tables with Zs, docs/adr/9407 decision 28)
+and fixtures/commands/v1/cad.layers.session.json: the shared cases of
 `cad.layers.session` v1 (docs/adr/9103 §3). The GeoPackage is written here with sqlite3 (OGC 12-128r19: its tables,
 the `GP` blobs with little-endian WKB, the R*Tree index and its triggers of §F.3, edition 1.3), and every expectation
 is worked out here from the contract's rules (crates/shared/commands/src/gis/cad_layers_session.rs): the refusals and
@@ -64,11 +65,16 @@ def corners(x, y, s):
     return [(x, y), (x + s, y), (x + s, y + s), (x, y + s)]
 
 
-def gp_polygon(ring):
+def gp_polygon(ring, zs=None):
     """A ring as a GeoPackage blob: `GP`, version 0, flags (little-endian, envelope [minx, maxx, miny, maxy]), SRS
-    5256, then the little-endian WKB polygon, closed."""
-    closed = ring + [ring[0]]
-    wkb = struct.pack("<BII", 1, 3, 1) + struct.pack("<I", len(closed)) + b"".join(struct.pack("<dd", *p) for p in closed)
+    5256, then the little-endian WKB polygon, closed; with `zs` an ISO WKB Polygon Z (1003), a Z for each vertex."""
+    if zs is None:
+        closed = ring + [ring[0]]
+        wkb = struct.pack("<BII", 1, 3, 1) + struct.pack("<I", len(closed)) + b"".join(struct.pack("<dd", *p) for p in closed)
+    else:
+        closed = [(x, y, z) for (x, y), z in zip(ring, zs)]
+        closed.append(closed[0])
+        wkb = struct.pack("<BII", 1, 1003, 1) + struct.pack("<I", len(closed)) + b"".join(struct.pack("<ddd", *p) for p in closed)
     xs, ys = [p[0] for p in ring], [p[1] for p in ring]
     header = b"GP" + bytes([0, 0b00000011]) + struct.pack("<i", 5256) + struct.pack("<dddd", min(xs), max(xs), min(ys), max(ys))
     return header + wkb
@@ -110,13 +116,8 @@ END;
 """
 
 
-def write_gpkg():
-    GPKG.parent.mkdir(parents=True, exist_ok=True)
-    if GPKG.exists():
-        GPKG.unlink()
-    db = sqlite3.connect(GPKG)
-    db.executescript(
-        """
+# A GeoPackage's own tables (OGC 12-128r19 §1.1), the systems it names first.
+META = """
         PRAGMA application_id = 1196444487;
         PRAGMA user_version = 10300;
         CREATE TABLE gpkg_spatial_ref_sys (srs_name TEXT NOT NULL, srs_id INTEGER PRIMARY KEY, organization TEXT NOT NULL,
@@ -133,7 +134,16 @@ def write_gpkg():
             CONSTRAINT pk_geom_cols PRIMARY KEY (table_name, column_name));
         CREATE TABLE gpkg_extensions (table_name TEXT, column_name TEXT, extension_name TEXT NOT NULL,
             definition TEXT NOT NULL, scope TEXT NOT NULL);
-        CREATE TABLE parseller (fid INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, geom POLYGON, ada INTEGER NOT NULL,
+"""
+
+
+def write_gpkg():
+    GPKG.parent.mkdir(parents=True, exist_ok=True)
+    if GPKG.exists():
+        GPKG.unlink()
+    db = sqlite3.connect(GPKG)
+    db.executescript(
+        META + """        CREATE TABLE parseller (fid INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, geom POLYGON, ada INTEGER NOT NULL,
             parsel INTEGER, mahalle TEXT, kullanim TEXT, alan DOUBLE CHECK (alan IS NULL OR alan > 0));
         CREATE VIRTUAL TABLE rtree_parseller_geom USING rtree(id, minx, maxx, miny, maxy);
         """
@@ -156,6 +166,39 @@ def write_gpkg():
                "'http://www.geopackage.org/spec120/#extension_rtree', 'write-only')")
     # The triggers after the rows: this script has no ST_ functions; the program that writes the file has them.
     db.executescript(TRIGGERS)
+    db.commit()
+    db.close()
+
+
+# Areas with Zs (docs/adr/9407 decision 28, docs/adr/0584 §2): `kotlu`'s column takes Z always (z = 1), `serbest`'s
+# as each row has it (z = 2), its first row with Zs and its second without. A table: its rows' key, name, ring, Zs.
+KOT = ROOT / "fixtures/data/v1/oturum-kot.gpkg"
+KOT_SOURCE = "$fixture:data/v1/oturum-kot.gpkg"
+KOT_TABLES = {
+    "kotlu": (1, [(1, "Birinci", corners(600000.0, 4410000.0, 20.0), [1040.25, 1040.5, 1041.0, 1040.75]),
+                  (2, "İkinci", corners(600040.0, 4410000.0, 20.0), [1042.0, 1042.0, 1042.5, 1042.5])]),
+    "serbest": (2, [(1, "Kotlu", corners(600000.0, 4410040.0, 20.0), [1043.25, 1043.5, 1044.0, 1043.75]),
+                    (2, "Kotsuz", corners(600040.0, 4410040.0, 20.0), None)]),
+}
+
+
+def write_kot_gpkg():
+    """The tables of KOT_TABLES, each with its key, `geom` and `ad`; no spatial index (none is needed to read a row by
+    its key)."""
+    if KOT.exists():
+        KOT.unlink()
+    db = sqlite3.connect(KOT)
+    db.executescript(META)
+    for table, (z, rs) in KOT_TABLES.items():
+        db.execute(f"CREATE TABLE {table} (fid INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, geom POLYGON, ad TEXT)")
+        for fid, ad, ring, zs in rs:
+            db.execute(f"INSERT INTO {table} (fid, geom, ad) VALUES (?, ?, ?)", (fid, gp_polygon(ring, zs), ad))
+        xs = [p[0] for _, _, ring, _ in rs for p in ring]
+        ys = [p[1] for _, _, ring, _ in rs for p in ring]
+        db.execute("INSERT INTO gpkg_contents (table_name, data_type, identifier, last_change, min_x, min_y, max_x, "
+                   "max_y, srs_id) VALUES (?, 'features', ?, '2026-12-04T00:00:00.000Z', ?, ?, ?, ?, 5256)",
+                   (table, table, min(xs), min(ys), max(xs), max(ys)))
+        db.execute("INSERT INTO gpkg_geometry_columns VALUES (?, 'geom', 'POLYGON', 5256, ?, 0)", (table, z))
     db.commit()
     db.close()
 
@@ -244,11 +287,63 @@ def start(layers=("layer-1",)):
                    completed(done([layer_state(l) for l in layers])))
 
 
-def draw(ring, attrs, slot, layer="layer-1"):
-    """A polygon drawn on the layer by `cad.entities.create`: a new row."""
+def draw(ring, attrs, slot, layer="layer-1", zs=None):
+    """A polygon drawn on the layer by `cad.entities.create`: a new row; with `zs` its vertices' Zs."""
     return {"op": "execute", "command": "cad.entities.create",
-            "input": {"layerId": layer, "objects": [{"geometry": {"kind": "polygon", "pts": pts(ring)}, "attrs": attrs}]},
+            "input": {"layerId": layer,
+                      "objects": [{"geometry": {"kind": "polygon", "pts": pts_z(ring, zs)}, "attrs": attrs}]},
             "result": completed({"created": [f"$uidOf:{slot}"], "ids": [slot], "revision": "$current"})}
+
+
+def pts_z(ring, zs):
+    """A ring's points with their Zs (docs/adr/9407 §5: a `z` on each, null for one without); without Zs: `pts`."""
+    if zs is None:
+        return pts(ring)
+    return [{"x": x, "y": y, "z": z} for (x, y), z in zip(ring, zs)]
+
+
+def copy_kot(n):
+    return {"op": "copyFile", "from": KOT_SOURCE, "to": f"$tmp:oturum/kot-{n}.gpkg"}
+
+
+def add_kot_layer(n, table, name):
+    """A data layer of a table of KOT_TABLES, its `ad` its one field."""
+    data = {"driver": "gpkg", "address": f"$tmp:oturum/kot-{n}.gpkg", "table": table, "key": "fid",
+            "geometry": {"column": "geom", "typeName": "POLYGON", "srid": 5256, "z": True}}
+    return {"op": "execute", "command": "cad.layers.data",
+            "input": {"operation": "add", "name": name, "data": data, "fields": [{"name": "ad", "kind": "text"}]},
+            "result": completed({"layer": "layer-1", "revision": "$current"})}
+
+
+def kot_object(ad, ring, zs):
+    """The fields of a KOT table's row taken as an object a case checks: its name, its ring and the ring's Zs."""
+    return {"kind": "polygon", "layerId": "layer-1", "attrs": {"ad": ad}, "pts": pts_z(ring, zs)}
+
+
+def kot_rows(keys, names):
+    """`cad.layers.rows` of these keys of a KOT table: what it holds, as (key, name)."""
+    return {"op": "execute", "command": "cad.layers.rows", "input": {"layer": "layer-1", "keys": keys},
+            "result": completed({"fields": ["ad"], "rows": [{"key": k, "attrs": {"ad": ad}} for k, ad in names],
+                                 "offset": 0, "checked": "source"})}
+
+
+def moved(ring):
+    """A ring moved as the cases move a row: 5 m east, 2 m south."""
+    return [(x + 5.0, y - 2.0) for x, y in ring]
+
+
+def move(uids):
+    return {"op": "execute", "command": "cad.entities.transform",
+            "input": {"uids": uids, "transform": {"kind": "move", "dx": 5, "dy": -2}}, "result": any_result()}
+
+
+def set_zs(slot, ring, zs):
+    """Kot ver on a drawn polygon (`cad.entities.edit`, `elevation`): its vertices given these Zs, none: taken away."""
+    return {"op": "execute", "command": "cad.entities.edit",
+            "input": {"operation": "elevation",
+                      "changes": [{"kind": "update", "uid": f"$uidOf:{slot}",
+                                   "geometry": {"kind": "polygon", "pts": pts_z(ring, zs)}}]},
+            "result": any_result()}
 
 
 def rows_of(keys, count=None):
@@ -706,6 +801,99 @@ def cases():
         session({"action": "save"}, completed(done([layer_state(added=1)])), {"ids": [1]}, op="plan"),
         session({"action": "save"}, {"status": "completed", "output": None, "warnings": []}, op="validate"),
     ])
+    # ── Z (docs/adr/9407 decision 28, docs/adr/0584 §2) ──────────────────────────────────────────────────────────
+    # A row is written with its Zs as the column takes them: a column that takes Z always (z = 1) refuses an object
+    # without, one that takes none (z = 0) an object with, any refuses one with missing Zs; one that takes it as each
+    # row has it (z = 2) keeps each row's. Nothing is made up, nothing dropped: a refused object waits in the drawing
+    # and Kot ver mends it.
+    unsaved = "katmanının değişiklikleri tablosuna yazılamadı: "
+    no_z = ("nesnenin kotu yok, tablonun geometri sütunu her köşede Z ister; köşelere kot verin (Kot ver › Sabit).")
+    has_z = ("nesnenin kotları var, tablonun geometri sütunu Z almaz; kotları kaldırın (Kot ver › Kotu kaldır) ya da "
+             "Z'li bir tabloya yazın.")
+    gaps = ("bazı köşelerin kotu var, bazılarının yok (eksik kot); tabloya ya her köşe kotuyla ya hiçbiri kotsuz "
+            "yazılır: eksik kotları doldurun (Kot ver › Yol boyunca doldur).")
+    _, kotlu = KOT_TABLES["kotlu"]
+    _, serbest = KOT_TABLES["serbest"]
+    ring = corners(600080.0, 4410000.0, 12.0)
+    flat = corners(600100.0, 4410000.0, 12.0)
+    zs = [1045.0, 1045.5, 1046.0, 1045.5]
+    k = next(n)
+    _, ad1, r1, z1 = kotlu[0]
+    case("Z isteyen tablonun (z = 1) satırı Z'leriyle alınır; taşınıp kaydedilince Z'leri değişmez", [
+        copy_kot(k), add_kot_layer(k, "kotlu", "Kotlu"), start(),
+        session({"action": "take", "layers": ["layer-1"], "keys": [1]},
+                completed(done([layer_state()], ["$uidOf:1"])),
+                {"ids": [1], "fields": {"1": kot_object(ad1, r1, z1)}}),
+        move(["$uidOf:1"]),
+        session({"action": "save"}, completed(done([layer_state(changed=1)])), {"ids": []}),
+        session({"action": "take", "layers": ["layer-1"], "keys": [1]},
+                completed(done([layer_state()], ["$uidOf:2"])),
+                {"ids": [2], "fields": {"2": kot_object(ad1, moved(r1), z1)}}),
+    ])
+    k = next(n)
+    (_, s1, q1, w1), (_, s2, q2, w2) = serbest
+    case("Z'si isteğe bağlı tablonun (z = 2) satırları taşınıp kaydedilir: Z'li olan Z'leriyle, Z'siz olan Z'siz", [
+        copy_kot(k), add_kot_layer(k, "serbest", "Serbest"), start(),
+        session({"action": "take", "layers": ["layer-1"], "keys": [1, 2]},
+                completed(done([layer_state()], ["$uidOf:1", "$uidOf:2"])),
+                {"ids": [1, 2], "fields": {"1": kot_object(s1, q1, w1), "2": kot_object(s2, q2, w2)}}),
+        move(["$uidOf:1", "$uidOf:2"]),
+        session({"action": "save"}, completed(done([layer_state(changed=2)])), {"ids": []}),
+        session({"action": "take", "layers": ["layer-1"], "keys": [1, 2]},
+                completed(done([layer_state()], ["$uidOf:3", "$uidOf:4"])),
+                {"ids": [3, 4], "fields": {"3": kot_object(s1, moved(q1), w1), "4": kot_object(s2, moved(q2), w2)}}),
+    ])
+    k = next(n)
+    case("Z'si isteğe bağlı tabloya yeni alanlar: Z'li olan Z'leriyle, Z'siz olan Z'siz yazılır", [
+        copy_kot(k), add_kot_layer(k, "serbest", "Serbest"), start(),
+        draw(ring, {"ad": "Yeni kotlu"}, 1, zs=zs),
+        draw(flat, {"ad": "Yeni kotsuz"}, 2),
+        session({"action": "save"}, completed(done([layer_state(added=2, keys=[3, 4])])), {"ids": []}),
+        session({"action": "take", "layers": ["layer-1"], "keys": [3, 4]},
+                completed(done([layer_state()], ["$uidOf:3", "$uidOf:4"])),
+                {"ids": [3, 4], "fields": {"3": kot_object("Yeni kotlu", ring, zs),
+                                           "4": kot_object("Yeni kotsuz", flat, None)}}),
+    ])
+    k = next(n)
+    case("Z isteyen tabloya Z'siz alan yazılmaz: kayıt reddeder, alan bekler; Kot ver'le Z'leri verilince yazılır", [
+        copy_kot(k), add_kot_layer(k, "kotlu", "Kotlu"), start(),
+        draw(ring, {"ad": "Yeni"}, 1),
+        session({"action": "save"},
+                failed("data_save_failed", "“Kotlu” " + unsaved + no_z, "layers[0]", ["$uidOf:1"]), {"ids": [1]}),
+        session({"action": "status"}, completed(done([layer_state(added=1)]))),
+        kot_rows([3], []),
+        set_zs(1, ring, zs),
+        session({"action": "save"}, completed(done([layer_state(added=1, keys=[3])])), {"ids": []}),
+        session({"action": "take", "layers": ["layer-1"], "keys": [3]},
+                completed(done([layer_state()], ["$uidOf:2"])),
+                {"ids": [2], "fields": {"2": kot_object("Yeni", ring, zs)}}),
+    ])
+    k = next(n)
+    case("Z almayan tabloya Z'li alan yazılmaz: kayıt reddeder, alan bekler; Kot ver'le Z'leri kaldırılınca yazılır", [
+        copy(k), add_layer(k), start(),
+        draw(NEW_RING, NEW_ATTRS, 1, zs=zs),
+        session({"action": "save"},
+                failed("data_save_failed", "“Parseller” " + unsaved + has_z, "layers[0]", ["$uidOf:1"]),
+                {"ids": [1]}),
+        rows_of([11], rows_answer([])),
+        set_zs(1, NEW_RING, None),
+        session({"action": "save"}, completed(done([layer_state(added=1, keys=[11])])), {"ids": []}),
+        rows_of([11], rows_answer([NEW_ROW])),
+    ])
+    k = next(n)
+    # The missing Z between two along the path: halfway, as its two edges are as long (Yol boyunca doldur).
+    case("Eksik kotlu alan hiçbir tabloya yazılmaz: kayıt reddeder; kotları doldurulunca yazılır", [
+        copy_kot(k), add_kot_layer(k, "serbest", "Serbest"), start(),
+        draw(ring, {"ad": "Eksik"}, 1, zs=[1045.0, None, 1046.0, 1045.5]),
+        session({"action": "save"},
+                failed("data_save_failed", "“Serbest” " + unsaved + gaps, "layers[0]", ["$uidOf:1"]), {"ids": [1]}),
+        kot_rows([3], []),
+        set_zs(1, ring, zs),
+        session({"action": "save"}, completed(done([layer_state(added=1, keys=[3])])), {"ids": []}),
+        session({"action": "take", "layers": ["layer-1"], "keys": [3]},
+                completed(done([layer_state()], ["$uidOf:2"])),
+                {"ids": [2], "fields": {"2": kot_object("Eksik", ring, zs)}}),
+    ])
     return out
 
 
@@ -729,7 +917,8 @@ def document():
         "note": "ADR 9103. GeoPackage'ı bu betik sqlite3 ile yazar (fixtures/data/v1/oturum.gpkg; R*Tree dizini ve "
                 "§F.3 tetikleyicileri); her durum kendi kopyasına yazar ve veri katmanını kendisi ekler. Beklentiler "
                 "sözleşmenin kurallarıyla burada hesaplanır: retler ve sırası, katmanın yazacakları, kaydetmenin tabloya "
-                "yazdığı ve çizimden çıkardığı, geri alma, bitirme, satır alma, tablonun reddi.",
+                "yazdığı ve çizimden çıkardığı, geri alma, bitirme, satır alma, tablonun reddi; Z'li tablolar "
+                "(fixtures/data/v1/oturum-kot.gpkg: Z isteyen ve Z'si isteğe bağlı, ADR 9407 karar 28).",
         "setup": setup(),
         "cases": cases(),
     }
@@ -744,8 +933,9 @@ def main():
         print(f"{len(document()['cases'])} cases as on disk")
         return
     write_gpkg()
+    write_kot_gpkg()
     OUT.write_text(text)
-    print(f"{OUT.relative_to(ROOT)}: {len(document()['cases'])} cases; {GPKG.relative_to(ROOT)}")
+    print(f"{OUT.relative_to(ROOT)}: {len(document()['cases'])} cases; {GPKG.relative_to(ROOT)}, {KOT.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":

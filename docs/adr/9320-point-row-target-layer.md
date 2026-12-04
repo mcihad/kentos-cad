@@ -79,9 +79,11 @@ Düğmeler ve liste, açık hücreye yazılanı önce satıra alır.
   `kod` ya da `code`) olan ilk alandır; büyük ya da küçük harf fark etmez.
   - Taslaktaki nesnenin adı (`label`) ve `Kod` özniteliği Noktalar tablosunda görünmek için kalır.
 - **Kot:** geometrinin Z'sine yazılır.
-- **Yeri olmayan değer:** satır yazıldıktan sonra söylenir: “… tablosunda ad sütunu, kod sütunu, geometride kot (Z)
-  yok; değişiklikler kaydedilince bunlar tabloya yazılmaz.” Eksik bir sütunsa “Sütunu Alanlar'da ekleyebilirsiniz.”
-  eklenir.
+- **Yeri olmayan değer:** satır yazıldıktan sonra söylenir: “… tablosunda ad sütunu, kod sütunu yok; değişiklikler
+  kaydedilince bunlar tabloya yazılmaz. Sütunu Alanlar'da ekleyebilirsiniz.”
+  - Kot bu listeden çıktı (4 Aralık 2026, [ADR 9407](9407-xyz-geometry.md) karar 28): kayıt Z'yi atmaz. Geometrisi Z
+    almayan tabloya kotlu nokta girilince “… tablosunun geometrisi kot (Z) almaz; kotlu nokta kaydedilemez: Z'yi silin
+    ya da Z'li bir tabloya yazın.” söylenir; kayıt noktayı reddeder.
 
 ### 6. Ret iletisi CBS'de Karışık önermez
 

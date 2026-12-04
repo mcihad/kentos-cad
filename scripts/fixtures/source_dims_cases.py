@@ -133,11 +133,12 @@ def problem(table, zs, ms):
     any_m = ms is not None and any(v is not None for v in ms)
     all_m = ms is not None and all(v is not None for v in ms)
     if any_z and z == 0:
-        return "nesnenin kotları var, tablonun geometri sütunu Z almaz; kotları silin (Kot ver › Sıfırla) ya da Z'li bir tabloya yazın"
+        return "nesnenin kotları var, tablonun geometri sütunu Z almaz; kotları kaldırın (Kot ver › Kotu kaldır) ya da Z'li bir tabloya yazın"
     if any_z and not all_z:
-        return "bazı köşelerin kotu var, bazılarının yok; tabloya ya her köşe kotuyla ya hiçbiri kotsuz yazılır (Kot ver)"
+        return ("bazı köşelerin kotu var, bazılarının yok (eksik kot); tabloya ya her köşe kotuyla ya hiçbiri kotsuz "
+                "yazılır: eksik kotları doldurun (Kot ver › Yol boyunca doldur)")
     if not any_z and z == 1:
-        return "nesnenin kotu yok, tablonun geometri sütunu her köşede Z ister; köşelere kot verin (Kot ver)"
+        return "nesnenin kotu yok, tablonun geometri sütunu her köşede Z ister; köşelere kot verin (Kot ver › Sabit)"
     if any_m and m == 0:
         return "nesnenin ölçüleri (M) var, tablonun geometri sütunu M almaz; M'li bir tabloya yazın"
     if any_m and not all_m:

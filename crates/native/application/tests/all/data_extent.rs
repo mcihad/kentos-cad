@@ -41,7 +41,7 @@ fn points(tag: &str, table: &str, at: &[(f64, f64)]) -> String {
         geometry: Some(GeometryField {
             name: "geom".into(),
             type_name: "POINT".into(),
-            z: false,
+            z: kentos_data::Presence::Prohibited,
             m: false,
             srid: Some(5256),
         }),

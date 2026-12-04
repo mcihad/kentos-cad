@@ -79,6 +79,9 @@ katmanın bekleyen değişikliği olarak kalır: `cad.sources.describe` onu saya
 PostGIS'in tipsiz `geometry` sütunu her boyutu alır: Z ve M isteğe bağlı (2) sayılır. Tipli sütunun Z ve M'si tipinden okunur
 (`PolygonZ`, `LineStringM`, `…ZM`).
 
+Veri katmanının kaydı (ADR 9103) da Z için bu kurala uyar ([ADR 9407](9407-xyz-geometry.md) karar 28, 4 Aralık 2026).
+Ret iletisi onaran Kot ver biçimini adıyla söyler: Kotu kaldır, Yol boyunca doldur, Sabit.
+
 ## Doğrulama
 
 - `scripts/fixtures/source_dims_cases.py`: 22 ortak durum (`fixtures/commands/v1/cad.sources.sync.dims.json`), KentOS kodu

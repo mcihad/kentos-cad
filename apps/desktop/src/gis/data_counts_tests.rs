@@ -64,7 +64,7 @@ fn fill(source: &dyn kentos_data::Source, table: &str, rows: &[Row]) {
             geometry: Some(GeometryField {
                 name: "geom".into(),
                 type_name: "POINT".into(),
-                z: false,
+                z: kentos_data::Presence::Prohibited,
                 m: false,
                 srid: Some(5255),
             }),
@@ -735,7 +735,7 @@ fn measure_a_million_parcels() {
                 geometry: Some(GeometryField {
                     name: "geom".into(),
                     type_name: "POLYGON".into(),
-                    z: false,
+                    z: kentos_data::Presence::Prohibited,
                     m: false,
                     srid: Some(5255),
                 }),

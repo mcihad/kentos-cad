@@ -53,7 +53,7 @@ fn parcels(tag: &str, corners: [(f64, f64); 3]) -> std::path::PathBuf {
             geometry: Some(GeometryField {
                 name: "geom".into(),
                 type_name: "POLYGON".into(),
-                z: false,
+                z: kentos_data::Presence::Prohibited,
                 m: false,
                 srid: Some(5256),
             }),

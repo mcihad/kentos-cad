@@ -121,7 +121,7 @@ pub fn geometry_of(layer: &Layer) -> Option<GeometryField> {
     layer.geometry.as_ref().map(|g| GeometryField {
         name: g.name.clone(),
         type_name: g.type_name.to_ascii_uppercase(),
-        z: g.z == 1,
+        z: kentos_data::Presence::of_flag(g.z),
         m: g.m == 1,
         srid: layer.srs_id.filter(|s| *s > 0),
     })

@@ -4,7 +4,7 @@
   "command": "cad.layers.session",
   "commandVersion": 1,
   "title": "Veri katmanının düzenleme oturumu",
-  "note": "ADR 9103. GeoPackage'ı bu betik sqlite3 ile yazar (fixtures/data/v1/oturum.gpkg; R*Tree dizini ve §F.3 tetikleyicileri); her durum kendi kopyasına yazar ve veri katmanını kendisi ekler. Beklentiler sözleşmenin kurallarıyla burada hesaplanır: retler ve sırası, katmanın yazacakları, kaydetmenin tabloya yazdığı ve çizimden çıkardığı, geri alma, bitirme, satır alma, tablonun reddi.",
+  "note": "ADR 9103. GeoPackage'ı bu betik sqlite3 ile yazar (fixtures/data/v1/oturum.gpkg; R*Tree dizini ve §F.3 tetikleyicileri); her durum kendi kopyasına yazar ve veri katmanını kendisi ekler. Beklentiler sözleşmenin kurallarıyla burada hesaplanır: retler ve sırası, katmanın yazacakları, kaydetmenin tabloya yazdığı ve çizimden çıkardığı, geri alma, bitirme, satır alma, tablonun reddi; Z'li tablolar (fixtures/data/v1/oturum-kot.gpkg: Z isteyen ve Z'si isteğe bağlı, ADR 9407 karar 28).",
   "setup": {
     "format": "kentos.document",
     "version": 1,
@@ -17291,6 +17291,1764 @@
             "status": "completed",
             "output": null,
             "warnings": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "Z isteyen tablonun (z = 1) satırı Z'leriyle alınır; taşınıp kaydedilince Z'leri değişmez",
+      "steps": [
+        {
+          "op": "copyFile",
+          "from": "$fixture:data/v1/oturum-kot.gpkg",
+          "to": "$tmp:oturum/kot-33.gpkg"
+        },
+        {
+          "op": "execute",
+          "command": "cad.layers.data",
+          "input": {
+            "operation": "add",
+            "name": "Kotlu",
+            "data": {
+              "driver": "gpkg",
+              "address": "$tmp:oturum/kot-33.gpkg",
+              "table": "kotlu",
+              "key": "fid",
+              "geometry": {
+                "column": "geom",
+                "typeName": "POLYGON",
+                "srid": 5256,
+                "z": true
+              }
+            },
+            "fields": [
+              {
+                "name": "ad",
+                "kind": "text"
+              }
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "layer": "layer-1",
+              "revision": "$current"
+            },
+            "warnings": []
+          }
+        },
+        {
+          "op": "execute",
+          "input": {
+            "action": "start",
+            "layers": [
+              "layer-1"
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "layers": [
+                {
+                  "layer": "layer-1",
+                  "editing": true,
+                  "added": 0,
+                  "changed": 0,
+                  "deleted": 0
+                }
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          }
+        },
+        {
+          "op": "execute",
+          "input": {
+            "action": "take",
+            "layers": [
+              "layer-1"
+            ],
+            "keys": [
+              1
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "layers": [
+                {
+                  "layer": "layer-1",
+                  "editing": true,
+                  "added": 0,
+                  "changed": 0,
+                  "deleted": 0
+                }
+              ],
+              "revision": "$current",
+              "objects": [
+                "$uidOf:1"
+              ]
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1
+            ],
+            "fields": {
+              "1": {
+                "kind": "polygon",
+                "layerId": "layer-1",
+                "attrs": {
+                  "ad": "Birinci"
+                },
+                "pts": [
+                  {
+                    "x": 600000.0,
+                    "y": 4410000.0,
+                    "z": 1040.25
+                  },
+                  {
+                    "x": 600020.0,
+                    "y": 4410000.0,
+                    "z": 1040.5
+                  },
+                  {
+                    "x": 600020.0,
+                    "y": 4410020.0,
+                    "z": 1041.0
+                  },
+                  {
+                    "x": 600000.0,
+                    "y": 4410020.0,
+                    "z": 1040.75
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "op": "execute",
+          "command": "cad.entities.transform",
+          "input": {
+            "uids": [
+              "$uidOf:1"
+            ],
+            "transform": {
+              "kind": "move",
+              "dx": 5,
+              "dy": -2
+            }
+          },
+          "result": {
+            "status": "completed",
+            "output": "$any",
+            "warnings": "$any"
+          }
+        },
+        {
+          "op": "execute",
+          "input": {
+            "action": "save"
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "layers": [
+                {
+                  "layer": "layer-1",
+                  "editing": true,
+                  "added": 0,
+                  "changed": 1,
+                  "deleted": 0
+                }
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": []
+          }
+        },
+        {
+          "op": "execute",
+          "input": {
+            "action": "take",
+            "layers": [
+              "layer-1"
+            ],
+            "keys": [
+              1
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "layers": [
+                {
+                  "layer": "layer-1",
+                  "editing": true,
+                  "added": 0,
+                  "changed": 0,
+                  "deleted": 0
+                }
+              ],
+              "revision": "$current",
+              "objects": [
+                "$uidOf:2"
+              ]
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              2
+            ],
+            "fields": {
+              "2": {
+                "kind": "polygon",
+                "layerId": "layer-1",
+                "attrs": {
+                  "ad": "Birinci"
+                },
+                "pts": [
+                  {
+                    "x": 600005.0,
+                    "y": 4409998.0,
+                    "z": 1040.25
+                  },
+                  {
+                    "x": 600025.0,
+                    "y": 4409998.0,
+                    "z": 1040.5
+                  },
+                  {
+                    "x": 600025.0,
+                    "y": 4410018.0,
+                    "z": 1041.0
+                  },
+                  {
+                    "x": 600005.0,
+                    "y": 4410018.0,
+                    "z": 1040.75
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Z'si isteğe bağlı tablonun (z = 2) satırları taşınıp kaydedilir: Z'li olan Z'leriyle, Z'siz olan Z'siz",
+      "steps": [
+        {
+          "op": "copyFile",
+          "from": "$fixture:data/v1/oturum-kot.gpkg",
+          "to": "$tmp:oturum/kot-34.gpkg"
+        },
+        {
+          "op": "execute",
+          "command": "cad.layers.data",
+          "input": {
+            "operation": "add",
+            "name": "Serbest",
+            "data": {
+              "driver": "gpkg",
+              "address": "$tmp:oturum/kot-34.gpkg",
+              "table": "serbest",
+              "key": "fid",
+              "geometry": {
+                "column": "geom",
+                "typeName": "POLYGON",
+                "srid": 5256,
+                "z": true
+              }
+            },
+            "fields": [
+              {
+                "name": "ad",
+                "kind": "text"
+              }
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "layer": "layer-1",
+              "revision": "$current"
+            },
+            "warnings": []
+          }
+        },
+        {
+          "op": "execute",
+          "input": {
+            "action": "start",
+            "layers": [
+              "layer-1"
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "layers": [
+                {
+                  "layer": "layer-1",
+                  "editing": true,
+                  "added": 0,
+                  "changed": 0,
+                  "deleted": 0
+                }
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          }
+        },
+        {
+          "op": "execute",
+          "input": {
+            "action": "take",
+            "layers": [
+              "layer-1"
+            ],
+            "keys": [
+              1,
+              2
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "layers": [
+                {
+                  "layer": "layer-1",
+                  "editing": true,
+                  "added": 0,
+                  "changed": 0,
+                  "deleted": 0
+                }
+              ],
+              "revision": "$current",
+              "objects": [
+                "$uidOf:1",
+                "$uidOf:2"
+              ]
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2
+            ],
+            "fields": {
+              "1": {
+                "kind": "polygon",
+                "layerId": "layer-1",
+                "attrs": {
+                  "ad": "Kotlu"
+                },
+                "pts": [
+                  {
+                    "x": 600000.0,
+                    "y": 4410040.0,
+                    "z": 1043.25
+                  },
+                  {
+                    "x": 600020.0,
+                    "y": 4410040.0,
+                    "z": 1043.5
+                  },
+                  {
+                    "x": 600020.0,
+                    "y": 4410060.0,
+                    "z": 1044.0
+                  },
+                  {
+                    "x": 600000.0,
+                    "y": 4410060.0,
+                    "z": 1043.75
+                  }
+                ]
+              },
+              "2": {
+                "kind": "polygon",
+                "layerId": "layer-1",
+                "attrs": {
+                  "ad": "Kotsuz"
+                },
+                "pts": [
+                  {
+                    "x": 600040.0,
+                    "y": 4410040.0
+                  },
+                  {
+                    "x": 600060.0,
+                    "y": 4410040.0
+                  },
+                  {
+                    "x": 600060.0,
+                    "y": 4410060.0
+                  },
+                  {
+                    "x": 600040.0,
+                    "y": 4410060.0
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "op": "execute",
+          "command": "cad.entities.transform",
+          "input": {
+            "uids": [
+              "$uidOf:1",
+              "$uidOf:2"
+            ],
+            "transform": {
+              "kind": "move",
+              "dx": 5,
+              "dy": -2
+            }
+          },
+          "result": {
+            "status": "completed",
+            "output": "$any",
+            "warnings": "$any"
+          }
+        },
+        {
+          "op": "execute",
+          "input": {
+            "action": "save"
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "layers": [
+                {
+                  "layer": "layer-1",
+                  "editing": true,
+                  "added": 0,
+                  "changed": 2,
+                  "deleted": 0
+                }
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": []
+          }
+        },
+        {
+          "op": "execute",
+          "input": {
+            "action": "take",
+            "layers": [
+              "layer-1"
+            ],
+            "keys": [
+              1,
+              2
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "layers": [
+                {
+                  "layer": "layer-1",
+                  "editing": true,
+                  "added": 0,
+                  "changed": 0,
+                  "deleted": 0
+                }
+              ],
+              "revision": "$current",
+              "objects": [
+                "$uidOf:3",
+                "$uidOf:4"
+              ]
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              3,
+              4
+            ],
+            "fields": {
+              "3": {
+                "kind": "polygon",
+                "layerId": "layer-1",
+                "attrs": {
+                  "ad": "Kotlu"
+                },
+                "pts": [
+                  {
+                    "x": 600005.0,
+                    "y": 4410038.0,
+                    "z": 1043.25
+                  },
+                  {
+                    "x": 600025.0,
+                    "y": 4410038.0,
+                    "z": 1043.5
+                  },
+                  {
+                    "x": 600025.0,
+                    "y": 4410058.0,
+                    "z": 1044.0
+                  },
+                  {
+                    "x": 600005.0,
+                    "y": 4410058.0,
+                    "z": 1043.75
+                  }
+                ]
+              },
+              "4": {
+                "kind": "polygon",
+                "layerId": "layer-1",
+                "attrs": {
+                  "ad": "Kotsuz"
+                },
+                "pts": [
+                  {
+                    "x": 600045.0,
+                    "y": 4410038.0
+                  },
+                  {
+                    "x": 600065.0,
+                    "y": 4410038.0
+                  },
+                  {
+                    "x": 600065.0,
+                    "y": 4410058.0
+                  },
+                  {
+                    "x": 600045.0,
+                    "y": 4410058.0
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Z'si isteğe bağlı tabloya yeni alanlar: Z'li olan Z'leriyle, Z'siz olan Z'siz yazılır",
+      "steps": [
+        {
+          "op": "copyFile",
+          "from": "$fixture:data/v1/oturum-kot.gpkg",
+          "to": "$tmp:oturum/kot-35.gpkg"
+        },
+        {
+          "op": "execute",
+          "command": "cad.layers.data",
+          "input": {
+            "operation": "add",
+            "name": "Serbest",
+            "data": {
+              "driver": "gpkg",
+              "address": "$tmp:oturum/kot-35.gpkg",
+              "table": "serbest",
+              "key": "fid",
+              "geometry": {
+                "column": "geom",
+                "typeName": "POLYGON",
+                "srid": 5256,
+                "z": true
+              }
+            },
+            "fields": [
+              {
+                "name": "ad",
+                "kind": "text"
+              }
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "layer": "layer-1",
+              "revision": "$current"
+            },
+            "warnings": []
+          }
+        },
+        {
+          "op": "execute",
+          "input": {
+            "action": "start",
+            "layers": [
+              "layer-1"
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "layers": [
+                {
+                  "layer": "layer-1",
+                  "editing": true,
+                  "added": 0,
+                  "changed": 0,
+                  "deleted": 0
+                }
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          }
+        },
+        {
+          "op": "execute",
+          "command": "cad.entities.create",
+          "input": {
+            "layerId": "layer-1",
+            "objects": [
+              {
+                "geometry": {
+                  "kind": "polygon",
+                  "pts": [
+                    {
+                      "x": 600080.0,
+                      "y": 4410000.0,
+                      "z": 1045.0
+                    },
+                    {
+                      "x": 600092.0,
+                      "y": 4410000.0,
+                      "z": 1045.5
+                    },
+                    {
+                      "x": 600092.0,
+                      "y": 4410012.0,
+                      "z": 1046.0
+                    },
+                    {
+                      "x": 600080.0,
+                      "y": 4410012.0,
+                      "z": 1045.5
+                    }
+                  ]
+                },
+                "attrs": {
+                  "ad": "Yeni kotlu"
+                }
+              }
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "created": [
+                "$uidOf:1"
+              ],
+              "ids": [
+                1
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          }
+        },
+        {
+          "op": "execute",
+          "command": "cad.entities.create",
+          "input": {
+            "layerId": "layer-1",
+            "objects": [
+              {
+                "geometry": {
+                  "kind": "polygon",
+                  "pts": [
+                    {
+                      "x": 600100.0,
+                      "y": 4410000.0
+                    },
+                    {
+                      "x": 600112.0,
+                      "y": 4410000.0
+                    },
+                    {
+                      "x": 600112.0,
+                      "y": 4410012.0
+                    },
+                    {
+                      "x": 600100.0,
+                      "y": 4410012.0
+                    }
+                  ]
+                },
+                "attrs": {
+                  "ad": "Yeni kotsuz"
+                }
+              }
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "created": [
+                "$uidOf:2"
+              ],
+              "ids": [
+                2
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          }
+        },
+        {
+          "op": "execute",
+          "input": {
+            "action": "save"
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "layers": [
+                {
+                  "layer": "layer-1",
+                  "editing": true,
+                  "added": 2,
+                  "changed": 0,
+                  "deleted": 0,
+                  "keys": [
+                    3,
+                    4
+                  ]
+                }
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": []
+          }
+        },
+        {
+          "op": "execute",
+          "input": {
+            "action": "take",
+            "layers": [
+              "layer-1"
+            ],
+            "keys": [
+              3,
+              4
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "layers": [
+                {
+                  "layer": "layer-1",
+                  "editing": true,
+                  "added": 0,
+                  "changed": 0,
+                  "deleted": 0
+                }
+              ],
+              "revision": "$current",
+              "objects": [
+                "$uidOf:3",
+                "$uidOf:4"
+              ]
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              3,
+              4
+            ],
+            "fields": {
+              "3": {
+                "kind": "polygon",
+                "layerId": "layer-1",
+                "attrs": {
+                  "ad": "Yeni kotlu"
+                },
+                "pts": [
+                  {
+                    "x": 600080.0,
+                    "y": 4410000.0,
+                    "z": 1045.0
+                  },
+                  {
+                    "x": 600092.0,
+                    "y": 4410000.0,
+                    "z": 1045.5
+                  },
+                  {
+                    "x": 600092.0,
+                    "y": 4410012.0,
+                    "z": 1046.0
+                  },
+                  {
+                    "x": 600080.0,
+                    "y": 4410012.0,
+                    "z": 1045.5
+                  }
+                ]
+              },
+              "4": {
+                "kind": "polygon",
+                "layerId": "layer-1",
+                "attrs": {
+                  "ad": "Yeni kotsuz"
+                },
+                "pts": [
+                  {
+                    "x": 600100.0,
+                    "y": 4410000.0
+                  },
+                  {
+                    "x": 600112.0,
+                    "y": 4410000.0
+                  },
+                  {
+                    "x": 600112.0,
+                    "y": 4410012.0
+                  },
+                  {
+                    "x": 600100.0,
+                    "y": 4410012.0
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Z isteyen tabloya Z'siz alan yazılmaz: kayıt reddeder, alan bekler; Kot ver'le Z'leri verilince yazılır",
+      "steps": [
+        {
+          "op": "copyFile",
+          "from": "$fixture:data/v1/oturum-kot.gpkg",
+          "to": "$tmp:oturum/kot-36.gpkg"
+        },
+        {
+          "op": "execute",
+          "command": "cad.layers.data",
+          "input": {
+            "operation": "add",
+            "name": "Kotlu",
+            "data": {
+              "driver": "gpkg",
+              "address": "$tmp:oturum/kot-36.gpkg",
+              "table": "kotlu",
+              "key": "fid",
+              "geometry": {
+                "column": "geom",
+                "typeName": "POLYGON",
+                "srid": 5256,
+                "z": true
+              }
+            },
+            "fields": [
+              {
+                "name": "ad",
+                "kind": "text"
+              }
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "layer": "layer-1",
+              "revision": "$current"
+            },
+            "warnings": []
+          }
+        },
+        {
+          "op": "execute",
+          "input": {
+            "action": "start",
+            "layers": [
+              "layer-1"
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "layers": [
+                {
+                  "layer": "layer-1",
+                  "editing": true,
+                  "added": 0,
+                  "changed": 0,
+                  "deleted": 0
+                }
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          }
+        },
+        {
+          "op": "execute",
+          "command": "cad.entities.create",
+          "input": {
+            "layerId": "layer-1",
+            "objects": [
+              {
+                "geometry": {
+                  "kind": "polygon",
+                  "pts": [
+                    {
+                      "x": 600080.0,
+                      "y": 4410000.0
+                    },
+                    {
+                      "x": 600092.0,
+                      "y": 4410000.0
+                    },
+                    {
+                      "x": 600092.0,
+                      "y": 4410012.0
+                    },
+                    {
+                      "x": 600080.0,
+                      "y": 4410012.0
+                    }
+                  ]
+                },
+                "attrs": {
+                  "ad": "Yeni"
+                }
+              }
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "created": [
+                "$uidOf:1"
+              ],
+              "ids": [
+                1
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          }
+        },
+        {
+          "op": "execute",
+          "input": {
+            "action": "save"
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "data_save_failed",
+              "message": "“Kotlu” katmanının değişiklikleri tablosuna yazılamadı: nesnenin kotu yok, tablonun geometri sütunu her köşede Z ister; köşelere kot verin (Kot ver › Sabit).",
+              "path": "layers[0]",
+              "uids": [
+                "$uidOf:1"
+              ]
+            }
+          },
+          "expect": {
+            "ids": [
+              1
+            ]
+          }
+        },
+        {
+          "op": "execute",
+          "input": {
+            "action": "status"
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "layers": [
+                {
+                  "layer": "layer-1",
+                  "editing": true,
+                  "added": 1,
+                  "changed": 0,
+                  "deleted": 0
+                }
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          }
+        },
+        {
+          "op": "execute",
+          "command": "cad.layers.rows",
+          "input": {
+            "layer": "layer-1",
+            "keys": [
+              3
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "fields": [
+                "ad"
+              ],
+              "rows": [],
+              "offset": 0,
+              "checked": "source"
+            },
+            "warnings": []
+          }
+        },
+        {
+          "op": "execute",
+          "command": "cad.entities.edit",
+          "input": {
+            "operation": "elevation",
+            "changes": [
+              {
+                "kind": "update",
+                "uid": "$uidOf:1",
+                "geometry": {
+                  "kind": "polygon",
+                  "pts": [
+                    {
+                      "x": 600080.0,
+                      "y": 4410000.0,
+                      "z": 1045.0
+                    },
+                    {
+                      "x": 600092.0,
+                      "y": 4410000.0,
+                      "z": 1045.5
+                    },
+                    {
+                      "x": 600092.0,
+                      "y": 4410012.0,
+                      "z": 1046.0
+                    },
+                    {
+                      "x": 600080.0,
+                      "y": 4410012.0,
+                      "z": 1045.5
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": "$any",
+            "warnings": "$any"
+          }
+        },
+        {
+          "op": "execute",
+          "input": {
+            "action": "save"
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "layers": [
+                {
+                  "layer": "layer-1",
+                  "editing": true,
+                  "added": 1,
+                  "changed": 0,
+                  "deleted": 0,
+                  "keys": [
+                    3
+                  ]
+                }
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": []
+          }
+        },
+        {
+          "op": "execute",
+          "input": {
+            "action": "take",
+            "layers": [
+              "layer-1"
+            ],
+            "keys": [
+              3
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "layers": [
+                {
+                  "layer": "layer-1",
+                  "editing": true,
+                  "added": 0,
+                  "changed": 0,
+                  "deleted": 0
+                }
+              ],
+              "revision": "$current",
+              "objects": [
+                "$uidOf:2"
+              ]
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              2
+            ],
+            "fields": {
+              "2": {
+                "kind": "polygon",
+                "layerId": "layer-1",
+                "attrs": {
+                  "ad": "Yeni"
+                },
+                "pts": [
+                  {
+                    "x": 600080.0,
+                    "y": 4410000.0,
+                    "z": 1045.0
+                  },
+                  {
+                    "x": 600092.0,
+                    "y": 4410000.0,
+                    "z": 1045.5
+                  },
+                  {
+                    "x": 600092.0,
+                    "y": 4410012.0,
+                    "z": 1046.0
+                  },
+                  {
+                    "x": 600080.0,
+                    "y": 4410012.0,
+                    "z": 1045.5
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Z almayan tabloya Z'li alan yazılmaz: kayıt reddeder, alan bekler; Kot ver'le Z'leri kaldırılınca yazılır",
+      "steps": [
+        {
+          "op": "copyFile",
+          "from": "$fixture:data/v1/oturum.gpkg",
+          "to": "$tmp:oturum/37.gpkg"
+        },
+        {
+          "op": "execute",
+          "command": "cad.layers.data",
+          "input": {
+            "operation": "add",
+            "name": "Parseller",
+            "data": {
+              "driver": "gpkg",
+              "address": "$tmp:oturum/37.gpkg",
+              "table": "parseller",
+              "key": "fid",
+              "geometry": {
+                "column": "geom",
+                "typeName": "POLYGON",
+                "srid": 5256
+              }
+            },
+            "fields": [
+              {
+                "name": "ada",
+                "kind": "integer"
+              },
+              {
+                "name": "parsel",
+                "kind": "integer"
+              },
+              {
+                "name": "mahalle",
+                "kind": "text"
+              },
+              {
+                "name": "kullanim",
+                "kind": "text"
+              },
+              {
+                "name": "alan",
+                "kind": "decimal"
+              }
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "layer": "layer-1",
+              "revision": "$current"
+            },
+            "warnings": []
+          }
+        },
+        {
+          "op": "execute",
+          "input": {
+            "action": "start",
+            "layers": [
+              "layer-1"
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "layers": [
+                {
+                  "layer": "layer-1",
+                  "editing": true,
+                  "added": 0,
+                  "changed": 0,
+                  "deleted": 0
+                }
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          }
+        },
+        {
+          "op": "execute",
+          "command": "cad.entities.create",
+          "input": {
+            "layerId": "layer-1",
+            "objects": [
+              {
+                "geometry": {
+                  "kind": "polygon",
+                  "pts": [
+                    {
+                      "x": 600300.0,
+                      "y": 4410200.0,
+                      "z": 1045.0
+                    },
+                    {
+                      "x": 600312.0,
+                      "y": 4410200.0,
+                      "z": 1045.5
+                    },
+                    {
+                      "x": 600312.0,
+                      "y": 4410212.0,
+                      "z": 1046.0
+                    },
+                    {
+                      "x": 600300.0,
+                      "y": 4410212.0,
+                      "z": 1045.5
+                    }
+                  ]
+                },
+                "attrs": {
+                  "ada": "300",
+                  "parsel": "1",
+                  "mahalle": "Yeni",
+                  "kullanim": "Park"
+                }
+              }
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "created": [
+                "$uidOf:1"
+              ],
+              "ids": [
+                1
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          }
+        },
+        {
+          "op": "execute",
+          "input": {
+            "action": "save"
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "data_save_failed",
+              "message": "“Parseller” katmanının değişiklikleri tablosuna yazılamadı: nesnenin kotları var, tablonun geometri sütunu Z almaz; kotları kaldırın (Kot ver › Kotu kaldır) ya da Z'li bir tabloya yazın.",
+              "path": "layers[0]",
+              "uids": [
+                "$uidOf:1"
+              ]
+            }
+          },
+          "expect": {
+            "ids": [
+              1
+            ]
+          }
+        },
+        {
+          "op": "execute",
+          "command": "cad.layers.rows",
+          "input": {
+            "layer": "layer-1",
+            "keys": [
+              11
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "fields": [
+                "ada",
+                "parsel",
+                "mahalle",
+                "kullanim",
+                "alan"
+              ],
+              "rows": [],
+              "offset": 0,
+              "checked": "source"
+            },
+            "warnings": []
+          }
+        },
+        {
+          "op": "execute",
+          "command": "cad.entities.edit",
+          "input": {
+            "operation": "elevation",
+            "changes": [
+              {
+                "kind": "update",
+                "uid": "$uidOf:1",
+                "geometry": {
+                  "kind": "polygon",
+                  "pts": [
+                    {
+                      "x": 600300.0,
+                      "y": 4410200.0
+                    },
+                    {
+                      "x": 600312.0,
+                      "y": 4410200.0
+                    },
+                    {
+                      "x": 600312.0,
+                      "y": 4410212.0
+                    },
+                    {
+                      "x": 600300.0,
+                      "y": 4410212.0
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": "$any",
+            "warnings": "$any"
+          }
+        },
+        {
+          "op": "execute",
+          "input": {
+            "action": "save"
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "layers": [
+                {
+                  "layer": "layer-1",
+                  "editing": true,
+                  "added": 1,
+                  "changed": 0,
+                  "deleted": 0,
+                  "keys": [
+                    11
+                  ]
+                }
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": []
+          }
+        },
+        {
+          "op": "execute",
+          "command": "cad.layers.rows",
+          "input": {
+            "layer": "layer-1",
+            "keys": [
+              11
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "fields": [
+                "ada",
+                "parsel",
+                "mahalle",
+                "kullanim",
+                "alan"
+              ],
+              "rows": [
+                {
+                  "key": 11,
+                  "attrs": {
+                    "ada": "300",
+                    "parsel": "1",
+                    "mahalle": "Yeni",
+                    "kullanim": "Park"
+                  }
+                }
+              ],
+              "offset": 0,
+              "checked": "source"
+            },
+            "warnings": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "Eksik kotlu alan hiçbir tabloya yazılmaz: kayıt reddeder; kotları doldurulunca yazılır",
+      "steps": [
+        {
+          "op": "copyFile",
+          "from": "$fixture:data/v1/oturum-kot.gpkg",
+          "to": "$tmp:oturum/kot-38.gpkg"
+        },
+        {
+          "op": "execute",
+          "command": "cad.layers.data",
+          "input": {
+            "operation": "add",
+            "name": "Serbest",
+            "data": {
+              "driver": "gpkg",
+              "address": "$tmp:oturum/kot-38.gpkg",
+              "table": "serbest",
+              "key": "fid",
+              "geometry": {
+                "column": "geom",
+                "typeName": "POLYGON",
+                "srid": 5256,
+                "z": true
+              }
+            },
+            "fields": [
+              {
+                "name": "ad",
+                "kind": "text"
+              }
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "layer": "layer-1",
+              "revision": "$current"
+            },
+            "warnings": []
+          }
+        },
+        {
+          "op": "execute",
+          "input": {
+            "action": "start",
+            "layers": [
+              "layer-1"
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "layers": [
+                {
+                  "layer": "layer-1",
+                  "editing": true,
+                  "added": 0,
+                  "changed": 0,
+                  "deleted": 0
+                }
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          }
+        },
+        {
+          "op": "execute",
+          "command": "cad.entities.create",
+          "input": {
+            "layerId": "layer-1",
+            "objects": [
+              {
+                "geometry": {
+                  "kind": "polygon",
+                  "pts": [
+                    {
+                      "x": 600080.0,
+                      "y": 4410000.0,
+                      "z": 1045.0
+                    },
+                    {
+                      "x": 600092.0,
+                      "y": 4410000.0,
+                      "z": null
+                    },
+                    {
+                      "x": 600092.0,
+                      "y": 4410012.0,
+                      "z": 1046.0
+                    },
+                    {
+                      "x": 600080.0,
+                      "y": 4410012.0,
+                      "z": 1045.5
+                    }
+                  ]
+                },
+                "attrs": {
+                  "ad": "Eksik"
+                }
+              }
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "created": [
+                "$uidOf:1"
+              ],
+              "ids": [
+                1
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          }
+        },
+        {
+          "op": "execute",
+          "input": {
+            "action": "save"
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "data_save_failed",
+              "message": "“Serbest” katmanının değişiklikleri tablosuna yazılamadı: bazı köşelerin kotu var, bazılarının yok (eksik kot); tabloya ya her köşe kotuyla ya hiçbiri kotsuz yazılır: eksik kotları doldurun (Kot ver › Yol boyunca doldur).",
+              "path": "layers[0]",
+              "uids": [
+                "$uidOf:1"
+              ]
+            }
+          },
+          "expect": {
+            "ids": [
+              1
+            ]
+          }
+        },
+        {
+          "op": "execute",
+          "command": "cad.layers.rows",
+          "input": {
+            "layer": "layer-1",
+            "keys": [
+              3
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "fields": [
+                "ad"
+              ],
+              "rows": [],
+              "offset": 0,
+              "checked": "source"
+            },
+            "warnings": []
+          }
+        },
+        {
+          "op": "execute",
+          "command": "cad.entities.edit",
+          "input": {
+            "operation": "elevation",
+            "changes": [
+              {
+                "kind": "update",
+                "uid": "$uidOf:1",
+                "geometry": {
+                  "kind": "polygon",
+                  "pts": [
+                    {
+                      "x": 600080.0,
+                      "y": 4410000.0,
+                      "z": 1045.0
+                    },
+                    {
+                      "x": 600092.0,
+                      "y": 4410000.0,
+                      "z": 1045.5
+                    },
+                    {
+                      "x": 600092.0,
+                      "y": 4410012.0,
+                      "z": 1046.0
+                    },
+                    {
+                      "x": 600080.0,
+                      "y": 4410012.0,
+                      "z": 1045.5
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": "$any",
+            "warnings": "$any"
+          }
+        },
+        {
+          "op": "execute",
+          "input": {
+            "action": "save"
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "layers": [
+                {
+                  "layer": "layer-1",
+                  "editing": true,
+                  "added": 1,
+                  "changed": 0,
+                  "deleted": 0,
+                  "keys": [
+                    3
+                  ]
+                }
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": []
+          }
+        },
+        {
+          "op": "execute",
+          "input": {
+            "action": "take",
+            "layers": [
+              "layer-1"
+            ],
+            "keys": [
+              3
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "layers": [
+                {
+                  "layer": "layer-1",
+                  "editing": true,
+                  "added": 0,
+                  "changed": 0,
+                  "deleted": 0
+                }
+              ],
+              "revision": "$current",
+              "objects": [
+                "$uidOf:2"
+              ]
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              2
+            ],
+            "fields": {
+              "2": {
+                "kind": "polygon",
+                "layerId": "layer-1",
+                "attrs": {
+                  "ad": "Eksik"
+                },
+                "pts": [
+                  {
+                    "x": 600080.0,
+                    "y": 4410000.0,
+                    "z": 1045.0
+                  },
+                  {
+                    "x": 600092.0,
+                    "y": 4410000.0,
+                    "z": 1045.5
+                  },
+                  {
+                    "x": 600092.0,
+                    "y": 4410012.0,
+                    "z": 1046.0
+                  },
+                  {
+                    "x": 600080.0,
+                    "y": 4410012.0,
+                    "z": 1045.5
+                  }
+                ]
+              }
+            }
           }
         }
       ]

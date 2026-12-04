@@ -63,7 +63,7 @@ pub(super) fn qa_gpkg(dir: &Path, name: &str) -> PathBuf {
                 geometry: Some(GeometryField {
                     name: "geom".into(),
                     type_name: kind.into(),
-                    z: false,
+                    z: kentos_data::Presence::Prohibited,
                     m: false,
                     srid: Some(5256),
                 }),
@@ -487,7 +487,7 @@ fn a_database_layer_is_copied_as_a_geopackage() {
             geometry: Some(GeometryField {
                 name: "geom".into(),
                 type_name: "POINT".into(),
-                z: false,
+                z: kentos_data::Presence::Prohibited,
                 m: false,
                 srid: Some(5256),
             }),
