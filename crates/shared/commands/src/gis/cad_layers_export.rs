@@ -149,9 +149,11 @@ pub struct ExportOptions {
 /// `not_a_layer` (a group), `service_layer`, `field_not_found` (in `fields`), `invalid_expression` (`filter`),
 /// `unknown_srid` (a system this project cannot write), `mixed_elevations` (status `needs_input`: no `z`, some objects
 /// with Zs and some without, or a data layer's column whose Z each row has or not, written to a Shapefile or a PostGIS
-/// table, which holds one kind; `z` says which), `target_exists` (the file or table is there and `existing` is
-/// `refuse`), `source_unreachable` (the layer's source or the target could not be read or written; the message says
-/// why), `nothing_to_export` (no object or row was kept). Warnings: `export_skipped` (objects that could not be written
+/// table, which holds one kind; `z` says which), `unfit_elevations` (status `needs_input`: an `append` to a table whose
+/// column's Z what is written does not fit without `z`, Zs into a column without Z or objects or rows without Zs into
+/// one with, or a `z` the column cannot take; `z` says which), `target_exists` (the file or table is there and
+/// `existing` is `refuse`), `source_unreachable` (the layer's source or the target could not be read or written; the
+/// message says why), `nothing_to_export` (no object or row was kept). Warnings: `export_skipped` (objects that could not be written
 /// as the geometry asked, or with missing Zs into a table with Z, counted), `field_left_out` (`append` to a table without
 /// the field).
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -206,7 +208,8 @@ pub struct LayersExport {
     /// Z (docs/adr/9407 decision 28): `true` written (an object without Zs 0, one with missing Zs left out), `false`
     /// not written; none: as the layer has it, a data layer's column's, a drawing layer's objects' (none with Zs:
     /// without; every one: with; some: each object its own, which a Shapefile or a PostGIS table cannot hold:
-    /// `mixed_elevations`).
+    /// `mixed_elevations`). A table there added to (`append`) is written as its column has Z: what does not fit it,
+    /// and a `z` it cannot take, is asked about (`unfit_elevations`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub z: Option<bool>,
     /// With M; none: as the layer has it.

@@ -454,6 +454,47 @@ def cases():
             "unwritable_objects",
             "Katmanın 1 nesnesi bir tabloya yazılamaz; katman taşınırsa kaybolurdu, hiçbir şey yazılmadı. "
             f"İlkinin nedeni: {GAPS}. Onları onarın ya da başka bir katmana alıp yeniden deneyin.", "layer"))]),
+        # Added to a table there (`append`): its column's Z is the one written; a move makes up no Z and drops none
+        # (docs/adr/9407 decision 28), refused before anything is written.
+        case("Ret: Z'li noktalar Z'siz tabloya eklenerek taşınmaz, kotları kaybolurdu", [
+            step(gpkg("direkler", "ekle-xy.gpkg", table="hedef"),
+                 migrated("hedef", tmp("ekle-xy.gpkg"), 3, "POINT", "direkler")),
+            step(gpkg("kotlu_direkler", "ekle-xy.gpkg", table="hedef", existing="append"), refused(
+                "unwritable_objects", "Katmanın 2 nesnesi Z'li; “hedef” tablosunun geometri sütunu Z almaz, taşınırsa "
+                "kotları kaybolurdu; hiçbir şey yazılmadı. Kotları kaldırın (Kot ver › Kotu kaldır) ya da Z'li bir "
+                "tabloya taşıyın.", "layer")),
+            rows_step("direkler", pole_rows())]),
+        case("Ret: Z'siz noktalar Z isteyen tabloya eklenerek taşınmaz, Z uydurulmaz", [
+            step(gpkg("kotlu_direkler", "ekle-z.gpkg", table="hedef"),
+                 migrated("hedef", tmp("ekle-z.gpkg"), 2, "POINT", "kotlu_direkler")),
+            step(gpkg("direkler", "ekle-z.gpkg", table="hedef", existing="append"), refused(
+                "unwritable_objects", "Katmanın 3 nesnesi Z'siz; “hedef” tablosunun geometri sütunu her satırda Z "
+                "ister, hiçbir şey yazılmadı. Z'siz nesnelere kot verin (Kot ver › Sabit) ya da Z'siz bir tabloya "
+                "taşıyın.", "layer")),
+            rows_step("kotlu_direkler", z_rows("kotlu_direkler"), ("no",))]),
+        case("Z: Z'si isteğe bağlı tabloya her nesne kendi Z'siyle eklenerek taşınır", [
+            step(gpkg("karma_direkler", "ekle-serbest.gpkg", table="hedef"),
+                 migrated("hedef", tmp("ekle-serbest.gpkg"), 2, "POINT", "karma_direkler")),
+            step(gpkg("kotlu_direkler", "ekle-serbest.gpkg", table="hedef", existing="append"),
+                 migrated("hedef", tmp("ekle-serbest.gpkg"), 2, "POINT", "kotlu_direkler")),
+            rows_step("kotlu_direkler", z_rows("karma_direkler") + [dict(r, key=r["key"] + 2)
+                                                                   for r in z_rows("kotlu_direkler")], ("no",))]),
+        case("Ret: Z'li yazılar Z'siz yazı tablosuna eklenerek taşınmaz", [
+            step(gpkg("yazilar", "ekle-yazi.gpkg", table="hedef"),
+                 migrated("hedef", tmp("ekle-yazi.gpkg"), 2, "POINT", "yazilar")),
+            step(gpkg("kotlu_yazilar", "ekle-yazi.gpkg", table="hedef", existing="append"), refused(
+                "unwritable_objects", "Katmanın 2 yazısı Z'li; “hedef” tablosunun geometri sütunu Z almaz, taşınırsa "
+                "kotları kaybolurdu; hiçbir şey yazılmadı. Kotları kaldırın (Kot ver › Kotu kaldır) ya da Z'li bir "
+                "tabloya taşıyın.", "layer")),
+            text_rows_step("yazilar", [text_row(1, "Yalnız yazı", (5, 5), 2.5, 0),
+                                       text_row(2, "Ada 101", (20, 10), 1.8, 33.5, "middleCenter", 0.8)])]),
+        case("Z: Z'li yazılar Z'si isteğe bağlı yazı tablosuna Z'leriyle eklenerek taşınır", [
+            step(gpkg("karma_yazilar", "ekle-yazi-serbest.gpkg", table="hedef"),
+                 migrated("hedef", tmp("ekle-yazi-serbest.gpkg"), 2, "POINT", "karma_yazilar")),
+            step(gpkg("kotlu_yazilar", "ekle-yazi-serbest.gpkg", table="hedef", existing="append"),
+                 migrated("hedef", tmp("ekle-yazi-serbest.gpkg"), 2, "POINT", "kotlu_yazilar")),
+            text_rows_step("kotlu_yazilar", z_text_rows("karma_yazilar") + [dict(r, key=r["key"] + 2)
+                                                                           for r in z_text_rows("kotlu_yazilar")])]),
     ]
 
 
@@ -464,7 +505,8 @@ def document():
         "command": "cad.layers.migrate",
         "commandVersion": 1,
         "title": "Katmanı kaynağa taşı: nokta, çizgi, alan katmanı bir GeoPackage tablosuna; süzgeçli katman; yazılar "
-                 "kendi tablolarına; Z'ler; retler (ADR 9107 §8, ADR 9114 §2, ADR 9407)",
+                 "kendi tablolarına; Z'ler; var olan tabloya ekleme; retler (ADR 9107 §8, ADR 9114 §2, ADR 9339, "
+                 "ADR 9407)",
         "note": "ADR 9107 §8, ADR 9321. Beklentiler sözleşmenin kurallarıyla burada hesaplanır; taşınan katmanın tablosu "
                 "cad.layers.rows ile okunur; katmanın kimliğiyle yerinde kaldığı ikinci bir taşımanın reddiyle, onu "
                 "anan ağın değişmemesiyle ve geri almayla görülür.",

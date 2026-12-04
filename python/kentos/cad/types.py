@@ -59672,9 +59672,11 @@ class LayersExport(_Model):
     `not_a_layer` (a group), `service_layer`, `field_not_found` (in `fields`), `invalid_expression` (`filter`),
     `unknown_srid` (a system this project cannot write), `mixed_elevations` (status `needs_input`: no `z`, some objects
     with Zs and some without, or a data layer's column whose Z each row has or not, written to a Shapefile or a PostGIS
-    table, which holds one kind; `z` says which), `target_exists` (the file or table is there and `existing` is
-    `refuse`), `source_unreachable` (the layer's source or the target could not be read or written; the message says
-    why), `nothing_to_export` (no object or row was kept). Warnings: `export_skipped` (objects that could not be written
+    table, which holds one kind; `z` says which), `unfit_elevations` (status `needs_input`: an `append` to a table whose
+    column's Z what is written does not fit without `z`, Zs into a column without Z or objects or rows without Zs into
+    one with, or a `z` the column cannot take; `z` says which), `target_exists` (the file or table is there and
+    `existing` is `refuse`), `source_unreachable` (the layer's source or the target could not be read or written; the
+    message says why), `nothing_to_export` (no object or row was kept). Warnings: `export_skipped` (objects that could not be written
     as the geometry asked, or with missing Zs into a table with Z, counted), `field_left_out` (`append` to a table without
     the field).
     Attributes:
@@ -59699,7 +59701,8 @@ class LayersExport(_Model):
         z: Z (docs/adr/9407 decision 28): `true` written (an object without Zs 0, one with missing Zs left out), `false`
             not written; none: as the layer has it, a data layer's column's, a drawing layer's objects' (none with Zs:
             without; every one: with; some: each object its own, which a Shapefile or a PostGIS table cannot hold:
-            `mixed_elevations`).
+            `mixed_elevations`). A table there added to (`append`) is written as its column has Z: what does not fit it,
+            and a `z` it cannot take, is asked about (`unfit_elevations`).
     """
     layer: str
     format: ExportFormat | ExportFormatName
@@ -60300,9 +60303,10 @@ class LayersMigrate(_Model):
     `schema` (`postgis`), in the project's system, every field of the layer a column, every object of the layer (those
     its layer filter hides too: the layer reads the table afterwards, so none may stay behind).
 
-    The objects keep their Zs (docs/adr/9407 decision 28): the table has Z when every object has Zs, none when none
-    has; when some have, a GeoPackage table's Z is optional (each row its own) and a PostGIS table, which holds one
-    kind, is refused.
+    The objects and the texts keep their Zs (docs/adr/9407 decision 28): a table made has Z when every one has Zs, none
+    when none has; when some have, a GeoPackage table's Z is optional (each row its own) and a PostGIS table, which
+    holds one kind, is refused. A table there added to (`append`) is refused what its column's Z cannot hold: Zs into a
+    column without Z, objects or texts without Zs into one with.
 
     Its texts are written to a table of their own beside it, `<table>_yazilar` (a layer of texts only: to `table`): a
     point and the columns `metin`, `yukseklik`, `aci`, `hiza` and `genislik` (docs/adr/9114 §2). A data layer reading
@@ -60319,8 +60323,9 @@ class LayersMigrate(_Model):
     `data_layer` (the layer reads a table already), `layer_locked`, `target_exists` (the table, or the texts' table, is
     there and `existing` refuses it), `source_unreachable`, `nothing_to_export` (an empty layer), `unwritable_objects`
     (dimensions, blocks, hatches or anything else a table cannot hold, texts aside, or objects with missing Zs: they
-    would be lost with the layer, so nothing is written; their count and the first's kind are said; objects with Zs and
-    without moved to a PostGIS table: Kot ver puts them right).
+    would be lost with the layer, so nothing is written; their count and the first's kind are said; objects or texts
+    with Zs and without moved to a PostGIS table, or ones whose Zs the column of a table added to cannot hold: Kot ver
+    or another table puts them right).
     Attributes:
         layer: The drawing layer (its id).
         address: `postgis`: the database, `postgresql://user@host:port/db` (its password is never written).

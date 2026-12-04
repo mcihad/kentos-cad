@@ -6,7 +6,8 @@
 //! What a table has no column for (a text's style, mask, curve, scales, link, paragraph formats) is counted and said;
 //! the words, the point, the height, the angle, the alignment and the width factor are written. The point stands at the
 //! text's plane's Z (docs/adr/9407 decision 28): the table has Z when every text has one, none when none has; when some
-//! have, a GeoPackage's Z is optional (each row its own) and a PostGIS table, which holds one kind, is refused.
+//! have, a GeoPackage's Z is optional (each row its own) and a PostGIS table, which holds one kind, is refused. A table
+//! there added to (`append`) takes them as its column has Z, checked before anything is written (layers_migrate.rs).
 
 use kentos_commands::{
     DataGeometry, DataLayer, DataText, LayerField, LayerFieldKind, ProjectSettings, TextEntity,
@@ -16,6 +17,7 @@ use kentos_data::{
 };
 use kentos_domain::Document;
 
+use crate::layer_export_z::{Kind, Zs};
 use crate::sources::TableSystem;
 
 /// The longest table name a database takes (PostgreSQL's identifiers: 63 bytes).
@@ -65,31 +67,21 @@ pub(crate) fn details_left(texts: &[&TextEntity]) -> u64 {
         .count() as u64
 }
 
-/// The texts' Z: every one at a plane's Z, with; none, without; some, each its own.
-pub(crate) fn z_of<'t>(texts: impl IntoIterator<Item = &'t TextEntity>) -> Presence {
-    let (mut with, mut without) = (false, false);
+/// The texts by their Zs: how many stand at a plane's Z, how many do not.
+pub(crate) fn zs<'t>(texts: impl IntoIterator<Item = &'t TextEntity>) -> Zs {
+    let mut zs = Zs {
+        kind: Kind::Texts,
+        with: 0,
+        without: 0,
+    };
     for t in texts {
         if t.z.is_some() {
-            with = true;
+            zs.with += 1;
         } else {
-            without = true;
+            zs.without += 1;
         }
     }
-    match (with, without) {
-        (true, true) => Presence::Optional,
-        (true, false) => Presence::Mandatory,
-        (false, _) => Presence::Prohibited,
-    }
-}
-
-/// Why the texts cannot go into a PostGIS table as they are: some with a Z and some without, which it cannot hold;
-/// said with how to put them right.
-pub(crate) fn mixed(texts: &[&TextEntity]) -> String {
-    let with = texts.iter().filter(|t| t.z.is_some()).count();
-    let without = texts.len() - with;
-    format!(
-        "Katmanın {with} yazısı Z'li, {without} yazısı Z'siz; PostGIS tablosu ya hep Z'li ya hep Z'siz satır tutar, hiçbir şey yazılmadı. Z'siz yazılara kot verin (Kot ver › Sabit) ya da öbürlerinin kotunu kaldırın (Kot ver › Kotu kaldır); bir GeoPackage'a her yazı kendi Z'siyle taşınır."
-    )
+    zs
 }
 
 /// The texts' table: its key `fid`, its point (with the texts' Z) and the columns of a text.
@@ -193,7 +185,7 @@ pub(crate) fn write(
             Ok(())
         } else {
             tx.create_table(
-                &new_table(table, srid, z_of(texts.iter().copied())),
+                &new_table(table, srid, zs(texts.iter().copied()).z()),
                 replace,
             )
         };

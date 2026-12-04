@@ -1516,6 +1516,52 @@ uygulamada (3 Aralık 2026) verildi.
 
       Modüller ve kanallar: veri katmanının kaydı ve taşıma için yukarıdaki iki tabloyla aynıdır. Yazı tablosunun
       kendi yüzeyi yoktur.
+    - **Var olan tabloya ekleme** (`existing: append`, ayrı commit, düzeltme; ADR 9339, ADR 9106). Kusurlar:
+      - Ekleme satırların Z'sini tablonun sütununa göre değil, katmanınkine göre yazıyordu: dışa aktarımın planı yeni
+        tablonun şemasıyla kuruluyor, var olan tablonun sütunu sorulmuyordu.
+      - PostGIS sürücüsü satırı sütunun boyutuna zorlar (`ST_Force2D`, `ST_Force3DZ`): Z almayan tabloya eklenen Z'li
+        nesnelerin Z'leri sessizce düşüyor, Z isteyen tabloya eklenen Z'siz nesneye sessizce 0 veriliyordu.
+      - GeoPackage sürücüsü satırı olduğu gibi yazar: Z almayan sütuna (bayrak 0) Z'li, Z isteyene (bayrak 1) Z'siz
+        satır gidiyordu; satırlar dosyanın bayrağına uymuyordu.
+      - Taşınan yazıların tablosuna ekleme de aynıydı. Eklenen tabloyu okuyan katman Z'yi tablonun sütunundan değil,
+        yazılandan alıyordu.
+
+      Karar:
+      - **Eklenen tablonun Z'si sütununkidir.** Z isteyen sütun her satırı Z'li, Z almayan hiçbirini Z'li almaz; Z'si
+        isteğe bağlı sütun (GeoPackage bayrak 2, tipsiz PostGIS `geometry`) her satırı kendi Z'siyle alır, `z`
+        verilirse onunla.
+      - **Uymayan sorulur.** `z` verilmeden katmanın Z'si sütuna uymuyorsa dışa aktarım `unfit_elevations` ile sorar
+        (girdi ister, `path: z`) ve hiçbir şey yazmaz. Uymayan: Z almayan tabloya Z'li nesne, Z isteyene Z'siz nesne,
+        satırları Z'siz olabilen veri katmanı. Söz katmanın sayılarını, tablonun ne istediğini ve seçimi söyler.
+        Sütunun tutamadığı `z` da (Z almayana `true`, Z isteyene `false`) aynı kodla sorulur. `z: true` Z isteyen
+        tabloya Z'siz nesneyi 0'la, `z: false` Z almayana Z'li nesneyi Z'siz yazar: seçim açıktır.
+      - **Taşıma sormaz, reddeder** (`unwritable_objects`). Z uydurmaz, atmaz; söz onaran Kot ver biçimini (Sabit, Kotu
+        kaldır) ya da başka bir tabloyu söyler. Yazıların tablosuna ekleme aynı kuralla, ana tablo yazılmadan önce
+        reddedilir. Var olan tabloya eklenen karışık yazılar PostGIS'te de reddedilmez: tablonun sütununun Z'si isteğe
+        bağlıysa her yazı kendi Z'siyle eklenir.
+      - **Eklenen tabloyu okuyan katman** (taşınan katman, haritaya eklenen katman, yazıların katmanı) Z'yi tablonun
+        sütunundan okur (`DataGeometry.z`), yazılanınkinden değil.
+      - **Ortak söz:** Z'lerin sayısı, karışık katmanın taşıma reddi ve eklemenin taşıma reddi nesne ve yazı için tek
+        yerde yazılır (`layer_export_z.rs`, `Zs`); yazıların ayrı cümlesi kalktı, sözleri değişmedi.
+      - Yeni kod: `unfit_elevations` (girdi ister).
+
+      Sınama:
+      - **Ortak durumlar:** `cad.layers.export` 55'ten 59'a: Z almayan, Z isteyen ve Z'si isteğe bağlı GeoPackage
+        tablosuna ekleme; sorular, `z` ile yazılan satırlar, eklenen tabloyu okuyan katmanın satırları ve Z'si.
+        `cad.layers.migrate` 39'dan 44'e: Z'li noktaların Z'siz tabloya, Z'siz noktaların Z isteyen tabloya ve Z'li
+        yazıların Z'siz yazı tablosuna eklenerek taşınması reddedilir, tabloda yalnız eskiler kalır; Z'si isteğe bağlı
+        tabloya noktalar ve yazılar her biri kendi Z'siyle eklenir. İki dosyanın 103 durumundan 6'sı (yenilerin sorusu
+        ve reddi) düzeltmeden önce kırmızıydı; eski kod Z'li noktaları Z almayan tabloya “POINT Z” diye yazıyordu.
+        Z'si isteğe bağlı tabloya ekleme önceden de doğruydu, gerilemeye karşı durur.
+      - **PostGIS** (`tests/all/export_zs.rs`): Z almayan tabloya Z'li noktaların eklenmesi sorulur, `z: false` ile
+        Z'siz eklenir; Z isteyen tabloya Z'siz noktanın eklenmesi sorulur, `z: true` 0'la ekler; Z'li noktaların Z'siz
+        tabloya taşınması reddedilir, nesneler çizimde kalır.
+      - **Bilerek bozmalar:** katmanın Z'si sütuna hep uyar sayılınca dışa aktarımın üç sorusu, taşımanın iki reddi ve
+        iki PostGIS sınaması kırmızıya döndü. Yazıların tablosu sorulmayınca taşımanın yazı reddi, haritaya eklenen
+        katman Z'yi yazılandan okuyunca Z'si isteğe bağlı tablonun katman adımı kırmızıya döndü. Veri katmanının
+        sütunu hep uyar sayılınca onun sorusu, Z isteyen sütun `z: false`'u alınca o sorunun adımı kırmızıya döndü.
+
+      Modüller ve kanallar: dışa aktarım ve taşıma için yukarıdaki tabloyla aynıdır.
 
 ## Doğrulama
 

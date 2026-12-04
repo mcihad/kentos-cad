@@ -74,7 +74,9 @@ kurulu programın ekranları `.run/gui-evidence/veri/qgis/08`, `11`, `12`):
   - `refuse`: hiçbir şey yazılmaz (`target_exists`);
   - `overwriteFile`: dosya yeniden yazılır;
   - `replaceLayer`: tablo yeniden yapılır, dosyanın öbür tabloları kalır;
-  - `append`: satırlar eklenir; tabloda olmayan alan bırakılır, uyarılır (`field_left_out`).
+  - `append`: satırlar eklenir; tabloda olmayan alan bırakılır, uyarılır (`field_left_out`). Z tablonun sütununkidir:
+    Z almayan sütuna Z'li, Z isteyene Z'siz nesne ve sütunun tutamadığı `z` sorulur (`unfit_elevations`, ADR 9407
+    karar 28).
 - **Diğer:** `metadata` katmanın veri kümesi bilgisini GeoPackage tablosunun üst verisi yapar. `addToMap` yazılan
   tabloyu veri katmanı olarak ekler, aynı geri alma adımında.
 - **Çıktı:** biçim, dosyalar, tablo, yazılan sayı, alanların yazılan adları, geometri türü (`POLYGON Z` gibi), sistem,

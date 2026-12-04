@@ -120,6 +120,9 @@ pub(crate) mod layer_export_kml;
 pub(crate) mod layer_export_sinks;
 #[cfg(feature = "mod-gis")]
 pub(crate) mod layer_export_streams;
+// The Z an export writes: the layer's, a table added to's column's (docs/adr/9407 decision 28).
+#[cfg(feature = "mod-gis")]
+pub(crate) mod layer_export_z;
 // A data layer's table and its fields kept together: columns added, its shape read again (docs/adr/9318).
 #[cfg(feature = "mod-gis")]
 pub mod layers_columns;

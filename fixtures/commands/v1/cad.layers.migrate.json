@@ -3,7 +3,7 @@
  "version": 1,
  "command": "cad.layers.migrate",
  "commandVersion": 1,
- "title": "Katmanı kaynağa taşı: nokta, çizgi, alan katmanı bir GeoPackage tablosuna; süzgeçli katman; yazılar kendi tablolarına; Z'ler; retler (ADR 9107 §8, ADR 9114 §2, ADR 9407)",
+ "title": "Katmanı kaynağa taşı: nokta, çizgi, alan katmanı bir GeoPackage tablosuna; süzgeçli katman; yazılar kendi tablolarına; Z'ler; var olan tabloya ekleme; retler (ADR 9107 §8, ADR 9114 §2, ADR 9339, ADR 9407)",
  "note": "ADR 9107 §8, ADR 9321. Beklentiler sözleşmenin kurallarıyla burada hesaplanır; taşınan katmanın tablosu cad.layers.rows ile okunur; katmanın kimliğiyle yerinde kaldığı ikinci bir taşımanın reddiyle, onu anan ağın değişmemesiyle ve geri almayla görülür.",
  "setup": {
   "format": "kentos.document",
@@ -3149,6 +3149,495 @@
        "message": "Katmanın 1 nesnesi bir tabloya yazılamaz; katman taşınırsa kaybolurdu, hiçbir şey yazılmadı. İlkinin nedeni: bazı köşelerin kotu var, bazılarının yok (eksik kot); tabloya ya her köşe kotuyla ya hiçbiri kotsuz yazılır: eksik kotları doldurun (Kot ver › Yol boyunca doldur). Onları onarın ya da başka bir katmana alıp yeniden deneyin.",
        "path": "layer"
       }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Ret: Z'li noktalar Z'siz tabloya eklenerek taşınmaz, kotları kaybolurdu",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "direkler",
+      "target": "gpkg",
+      "path": "$tmp:tasi/ekle-xy.gpkg",
+      "table": "hedef"
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "layer": "direkler",
+       "table": "hedef",
+       "address": "$tmp:tasi/ekle-xy.gpkg",
+       "written": 3,
+       "geometry": "POINT",
+       "revision": "$current"
+      },
+      "warnings": []
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "layer": "kotlu_direkler",
+      "target": "gpkg",
+      "path": "$tmp:tasi/ekle-xy.gpkg",
+      "table": "hedef",
+      "existing": "append"
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "unwritable_objects",
+       "message": "Katmanın 2 nesnesi Z'li; “hedef” tablosunun geometri sütunu Z almaz, taşınırsa kotları kaybolurdu; hiçbir şey yazılmadı. Kotları kaldırın (Kot ver › Kotu kaldır) ya da Z'li bir tabloya taşıyın.",
+       "path": "layer"
+      }
+     }
+    },
+    {
+     "op": "execute",
+     "command": "cad.layers.rows",
+     "input": {
+      "layer": "direkler",
+      "count": true,
+      "limit": 1000,
+      "geometry": true
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "fields": [
+        "no",
+        "durum"
+       ],
+       "rows": [
+        {
+         "key": 1,
+         "attrs": {
+          "no": "1",
+          "durum": "Sağlam"
+         },
+         "wkt": "POINT (600000 4410000)"
+        },
+        {
+         "key": 2,
+         "attrs": {
+          "no": "2",
+          "durum": "Bakımda"
+         },
+         "wkt": "POINT (600010 4410005)"
+        },
+        {
+         "key": 3,
+         "attrs": {
+          "no": "3",
+          "durum": "Arızalı"
+         },
+         "wkt": "POINT (600020 4410010)"
+        }
+       ],
+       "offset": 0,
+       "total": 3,
+       "checked": "source"
+      },
+      "warnings": []
+     }
+    }
+   ]
+  },
+  {
+   "name": "Ret: Z'siz noktalar Z isteyen tabloya eklenerek taşınmaz, Z uydurulmaz",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "kotlu_direkler",
+      "target": "gpkg",
+      "path": "$tmp:tasi/ekle-z.gpkg",
+      "table": "hedef"
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "layer": "kotlu_direkler",
+       "table": "hedef",
+       "address": "$tmp:tasi/ekle-z.gpkg",
+       "written": 2,
+       "geometry": "POINT",
+       "revision": "$current"
+      },
+      "warnings": []
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "layer": "direkler",
+      "target": "gpkg",
+      "path": "$tmp:tasi/ekle-z.gpkg",
+      "table": "hedef",
+      "existing": "append"
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "unwritable_objects",
+       "message": "Katmanın 3 nesnesi Z'siz; “hedef” tablosunun geometri sütunu her satırda Z ister, hiçbir şey yazılmadı. Z'siz nesnelere kot verin (Kot ver › Sabit) ya da Z'siz bir tabloya taşıyın.",
+       "path": "layer"
+      }
+     }
+    },
+    {
+     "op": "execute",
+     "command": "cad.layers.rows",
+     "input": {
+      "layer": "kotlu_direkler",
+      "count": true,
+      "limit": 1000,
+      "geometry": true
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "fields": [
+        "no"
+       ],
+       "rows": [
+        {
+         "key": 1,
+         "attrs": {
+          "no": "1"
+         },
+         "wkt": "POINT Z (600000 4410000 1043.25)"
+        },
+        {
+         "key": 2,
+         "attrs": {
+          "no": "2"
+         },
+         "wkt": "POINT Z (600010 4410005 1043.5)"
+        }
+       ],
+       "offset": 0,
+       "total": 2,
+       "checked": "source"
+      },
+      "warnings": []
+     }
+    }
+   ]
+  },
+  {
+   "name": "Z: Z'si isteğe bağlı tabloya her nesne kendi Z'siyle eklenerek taşınır",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "karma_direkler",
+      "target": "gpkg",
+      "path": "$tmp:tasi/ekle-serbest.gpkg",
+      "table": "hedef"
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "layer": "karma_direkler",
+       "table": "hedef",
+       "address": "$tmp:tasi/ekle-serbest.gpkg",
+       "written": 2,
+       "geometry": "POINT",
+       "revision": "$current"
+      },
+      "warnings": []
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "layer": "kotlu_direkler",
+      "target": "gpkg",
+      "path": "$tmp:tasi/ekle-serbest.gpkg",
+      "table": "hedef",
+      "existing": "append"
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "layer": "kotlu_direkler",
+       "table": "hedef",
+       "address": "$tmp:tasi/ekle-serbest.gpkg",
+       "written": 2,
+       "geometry": "POINT",
+       "revision": "$current"
+      },
+      "warnings": []
+     }
+    },
+    {
+     "op": "execute",
+     "command": "cad.layers.rows",
+     "input": {
+      "layer": "kotlu_direkler",
+      "count": true,
+      "limit": 1000,
+      "geometry": true
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "fields": [
+        "no"
+       ],
+       "rows": [
+        {
+         "key": 1,
+         "attrs": {
+          "no": "1"
+         },
+         "wkt": "POINT Z (600000 4410000 1044)"
+        },
+        {
+         "key": 2,
+         "attrs": {
+          "no": "2"
+         },
+         "wkt": "POINT (600010 4410005)"
+        },
+        {
+         "key": 3,
+         "attrs": {
+          "no": "1"
+         },
+         "wkt": "POINT Z (600000 4410000 1043.25)"
+        },
+        {
+         "key": 4,
+         "attrs": {
+          "no": "2"
+         },
+         "wkt": "POINT Z (600010 4410005 1043.5)"
+        }
+       ],
+       "offset": 0,
+       "total": 4,
+       "checked": "source"
+      },
+      "warnings": []
+     }
+    }
+   ]
+  },
+  {
+   "name": "Ret: Z'li yazılar Z'siz yazı tablosuna eklenerek taşınmaz",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "yazilar",
+      "target": "gpkg",
+      "path": "$tmp:tasi/ekle-yazi.gpkg",
+      "table": "hedef"
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "layer": "yazilar",
+       "table": "hedef",
+       "address": "$tmp:tasi/ekle-yazi.gpkg",
+       "written": 2,
+       "geometry": "POINT",
+       "revision": "$current"
+      },
+      "warnings": []
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "layer": "kotlu_yazilar",
+      "target": "gpkg",
+      "path": "$tmp:tasi/ekle-yazi.gpkg",
+      "table": "hedef",
+      "existing": "append"
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "unwritable_objects",
+       "message": "Katmanın 2 yazısı Z'li; “hedef” tablosunun geometri sütunu Z almaz, taşınırsa kotları kaybolurdu; hiçbir şey yazılmadı. Kotları kaldırın (Kot ver › Kotu kaldır) ya da Z'li bir tabloya taşıyın.",
+       "path": "layer"
+      }
+     }
+    },
+    {
+     "op": "execute",
+     "command": "cad.layers.rows",
+     "input": {
+      "layer": "yazilar",
+      "count": true,
+      "limit": 1000,
+      "geometry": true
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "fields": [
+        "metin",
+        "yukseklik",
+        "aci",
+        "hiza",
+        "genislik"
+       ],
+       "rows": [
+        {
+         "key": 1,
+         "attrs": {
+          "metin": "Yalnız yazı",
+          "yukseklik": "2.5",
+          "aci": "0",
+          "hiza": "sol taban",
+          "genislik": "1"
+         },
+         "wkt": "POINT (600005 4410005)"
+        },
+        {
+         "key": 2,
+         "attrs": {
+          "metin": "Ada 101",
+          "yukseklik": "1.8",
+          "aci": "33.5",
+          "hiza": "orta",
+          "genislik": "0.8"
+         },
+         "wkt": "POINT (600020 4410010)"
+        }
+       ],
+       "offset": 0,
+       "total": 2,
+       "checked": "source"
+      },
+      "warnings": []
+     }
+    }
+   ]
+  },
+  {
+   "name": "Z: Z'li yazılar Z'si isteğe bağlı yazı tablosuna Z'leriyle eklenerek taşınır",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "karma_yazilar",
+      "target": "gpkg",
+      "path": "$tmp:tasi/ekle-yazi-serbest.gpkg",
+      "table": "hedef"
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "layer": "karma_yazilar",
+       "table": "hedef",
+       "address": "$tmp:tasi/ekle-yazi-serbest.gpkg",
+       "written": 2,
+       "geometry": "POINT",
+       "revision": "$current"
+      },
+      "warnings": []
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "layer": "kotlu_yazilar",
+      "target": "gpkg",
+      "path": "$tmp:tasi/ekle-yazi-serbest.gpkg",
+      "table": "hedef",
+      "existing": "append"
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "layer": "kotlu_yazilar",
+       "table": "hedef",
+       "address": "$tmp:tasi/ekle-yazi-serbest.gpkg",
+       "written": 2,
+       "geometry": "POINT",
+       "revision": "$current"
+      },
+      "warnings": []
+     }
+    },
+    {
+     "op": "execute",
+     "command": "cad.layers.rows",
+     "input": {
+      "layer": "kotlu_yazilar",
+      "count": true,
+      "limit": 1000,
+      "geometry": true
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "fields": [
+        "metin",
+        "yukseklik",
+        "aci",
+        "hiza",
+        "genislik"
+       ],
+       "rows": [
+        {
+         "key": 1,
+         "attrs": {
+          "metin": "Karma 1",
+          "yukseklik": "2.5",
+          "aci": "0",
+          "hiza": "sol taban",
+          "genislik": "1"
+         },
+         "wkt": "POINT Z (600005 4410005 1044)"
+        },
+        {
+         "key": 2,
+         "attrs": {
+          "metin": "Karma 2",
+          "yukseklik": "2.5",
+          "aci": "0",
+          "hiza": "sol taban",
+          "genislik": "1"
+         },
+         "wkt": "POINT (600015 4410005)"
+        },
+        {
+         "key": 3,
+         "attrs": {
+          "metin": "Kotlu 1",
+          "yukseklik": "2.5",
+          "aci": "0",
+          "hiza": "sol taban",
+          "genislik": "1"
+         },
+         "wkt": "POINT Z (600005 4410005 1043.25)"
+        },
+        {
+         "key": 4,
+         "attrs": {
+          "metin": "Kotlu 2",
+          "yukseklik": "2.5",
+          "aci": "0",
+          "hiza": "sol taban",
+          "genislik": "1"
+         },
+         "wkt": "POINT Z (600015 4410005 1043.5)"
+        }
+       ],
+       "offset": 0,
+       "total": 4,
+       "checked": "source"
+      },
+      "warnings": []
      }
     }
    ]

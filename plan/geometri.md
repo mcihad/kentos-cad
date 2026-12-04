@@ -1373,10 +1373,18 @@ Aşama A'nın GM-01 ve GM-02'sinden sonra başlar (`Vec3`, `hypot3`).
     düzlemidir: alınan yazı onda durur, kaydedilince geri yazılır. Taşınan yazıların tablosu onların Z'sini alır
     (bazısı Z'liyse GeoPackage'ta her satır kendi Z'siyle; PostGIS'e taşıma reddedilir). Önce yazı tablosu hep Z'siz
     kuruluyor, satırın Z'si okunmuyordu. Ortak durumlar: oturum 44'ten 46'ya, taşıma 37'den 39'a.
-  - [ ] **Var olan tabloya ekleme** (`existing: append`, ADR 9339) satırların Z'sini tablonun sütununa göre değil,
-    katmanınkine göre yazar (`layer_export_sinks.rs`: ekleme dışa aktarımın kendi şemasıyla yazar). Z almayan sütuna
-    Z'li, Z isteyene Z'siz satır gidebilir. Sütunun Z'si esas alınmalı, uymayan nesne sorulmalı ya da reddedilmeli;
-    PostGIS'te ve GeoPackage'ta ne olduğu sınanacak.
+  - [x] **Var olan tabloya ekleme** (4 Aralık 2026; ADR 9407 karar 28, düzeltme; ADR 9339). Eklenen tablonun Z'si
+    sütununkidir. `z` verilmeden Z almayan sütuna Z'li, Z isteyene Z'siz nesne yazılmaz: dışa aktarım sorar
+    (`unfit_elevations`), taşıma reddeder (yazıların tablosu da). Eklenen tabloyu okuyan katman Z'yi sütundan okur.
+    Önce satırlar katmanın Z'siyle yazılıyordu: PostGIS sürücüsü onları sütuna zorlayıp Z'leri sessizce düşürüyor ya
+    da 0 veriyor, GeoPackage bayrağa uymayan satır yazıyordu. Ortak durumlar: dışa aktarım 55'ten 59'a, taşıma 39'dan
+    44'e; 103 durumdan 6'sı düzeltmeden önce kırmızıydı.
+  - [ ] **İşlem araçlarının yeni nesneleri** (GM-23'ün üçüncü kısmı buraya bıraktı: “katmanın boyutu GM-30'dadır”;
+    `geoprocess/mod.rs`'in `path_shape`'i). Alanların bindirmesi Z'yi çekirdekten alır (GM-22); çizgi çıktıları
+    (`path_shape`), tampon, noktalar ve yeniden izdüşürmenin yolu düzlemde kalıyor. Kural ADR 9407 §3'ündür: tutulan
+    köşe kendi Z'sini, kenarda yaratılan doğrusal Z'yi alır; tamponun Z'si araştırılıp karara bağlanacak.
+  - [ ] **Rota oluştur** (`lrs/create.rs`; GM-23'ün yedinci kısmı buraya bıraktı). Parçalar ve rotalar düzlemde
+    kuruluyor: parçaların Z'si rotaya geçmeli; ölçü düzlem uzunluğundan kalır (ADR 0224).
   - [x] **Çizime çevirme** Z'yi taşır: alınan satırın Z'leri nesnenin noktalarındadır, kaydedince geri yazılır
     (ortak durumlar, PostGIS kabulü). Sözleşmenin Rust türü yolun Z'sini `zs` sütununda tutar; GM-26 tel biçimini
     `Coord` yaptı, türü değil. Çekirdeğe `Coords` olarak geçer, kayıp yoktur.

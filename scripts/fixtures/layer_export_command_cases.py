@@ -609,6 +609,66 @@ def z_cases(tmp):
                needs_input("mixed_elevations",
                            mixed("“serbest” tablosunun satırları Z'li de Z'siz de olabilir", "Shapefile"), "z")),
     ]))
+    # A table there added to (`append`, docs/adr/9339): its column's Z is the one written (docs/adr/9407 decision 28).
+    # What does not fit it is asked about (unfit_elevations), nothing written; a `z` it cannot take is asked about too.
+    def appended(layer, file, **more):
+        return {"layer": layer, "format": "gpkg", "path": tmp(file), "name": "ekle", "existing": "append", **more}
+
+    out.append(case("Z: Z'siz tabloya Z'li noktalar eklenirken sorulur (unfit_elevations); z: false ile Z'siz eklenir", [
+        export({"layer": "kotlu", "format": "gpkg", "path": tmp("ekle-xy.gpkg"), "name": "ekle", "z": False},
+               exported("gpkg", [tmp("ekle-xy.gpkg")], "ekle", 2, ["ad"], "POINT", 5256)),
+        export(appended("kotlu", "ekle-xy.gpkg"),
+               needs_input("unfit_elevations", "Katmanın 2 nesnesi Z'li; “ekle” tablosunun geometri sütunu Z almaz. "
+                           "Z'leri yazmayın (z: false) ya da Z'li bir tabloya yazın.", "z")),
+        export(appended("kotlu", "ekle-xy.gpkg", z=True),
+               needs_input("unfit_elevations", "“ekle” tablosunun geometri sütunu Z almaz; Z'li (z: true) eklenemez. "
+                           "Z'yi yazmayın (z: false) ya da Z'li bir tabloya yazın.", "z")),
+        export(appended("kotlu", "ekle-xy.gpkg", z=False, addToMap=True),
+               exported("gpkg", [tmp("ekle-xy.gpkg")], "ekle", 2, ["ad"], "POINT", 5256, "layer-1")),
+        rows_step("layer-1", ["ad"], point_rows(kotlu + kotlu, None), geometry=True),
+    ]))
+    out.append(case("Z: Z isteyen tabloya Z'siz nesne eklenirken sorulur; z: true ile 0 alır", [
+        export({"layer": "kotlu", "format": "gpkg", "path": tmp("ekle-z.gpkg"), "name": "ekle"},
+               exported("gpkg", [tmp("ekle-z.gpkg")], "ekle", 2, ["ad"], "POINT Z", 5256)),
+        export(appended("karma", "ekle-z.gpkg"),
+               needs_input("unfit_elevations", "Katmanın 1 nesnesi Z'li, 1 nesnesi Z'siz; “ekle” tablosunun geometri "
+                           "sütunu her satırda Z ister. Z'yi yazın (z: true; Z'siz nesneler 0 alır) ya da Z'siz "
+                           "nesnelere kot verin (Kot ver › Sabit).", "z")),
+        export(appended("karma", "ekle-z.gpkg", z=False),
+               needs_input("unfit_elevations", "“ekle” tablosunun geometri sütunu her satırda Z ister; Z'siz (z: false) "
+                           "eklenemez. Z'yi yazın (z: true; Z'siz nesneler 0 alır) ya da Z'siz bir tabloya yazın.", "z")),
+        export(appended("karma", "ekle-z.gpkg", z=True, addToMap=True),
+               exported("gpkg", [tmp("ekle-z.gpkg")], "ekle", 2, ["ad"], "POINT Z", 5256, "layer-1")),
+        rows_step("layer-1", ["ad"], point_rows(kotlu) + [
+            {**r, "key": r["key"] + len(kotlu)} for r in point_rows(karma, "zero")], geometry=True),
+    ]))
+    # The layer added reads the table's column, whose Z is optional: with Z, though the rows `z: false` added have none.
+    serbest = {"driver": "gpkg", "address": "$any", "table": "ekle", "key": "fid",
+               "geometry": {"column": "geom", "typeName": "POINT", "srid": 5256, "z": True}}
+    out.append(case("Z: Z'si isteğe bağlı tabloya her nesne kendi Z'siyle eklenir; z: false ile Z'siz, katman tablonun "
+                    "Z'sini okur", [
+        export({"layer": "karma", "format": "gpkg", "path": tmp("ekle-serbest.gpkg"), "name": "ekle"},
+               exported("gpkg", [tmp("ekle-serbest.gpkg")], "ekle", 2, ["ad"], "POINT", 5256)),
+        export(appended("kotlu", "ekle-serbest.gpkg", addToMap=True),
+               exported("gpkg", [tmp("ekle-serbest.gpkg")], "ekle", 2, ["ad"], "POINT Z", 5256, "layer-1")),
+        rows_step("layer-1", ["ad"], point_rows(karma) + [
+            {**r, "key": r["key"] + len(karma)} for r in point_rows(kotlu)], geometry=True),
+        {**export(appended("kotlu", "ekle-serbest.gpkg", z=False, addToMap=True),
+                  exported("gpkg", [tmp("ekle-serbest.gpkg")], "ekle", 2, ["ad"], "POINT", 5256, "layer-2")),
+         "expect": {"nodes": {"layer-2": {"data": serbest}}}},
+        rows_step("layer-2", ["ad"], point_rows(karma) + [
+            {**r, "key": r["key"] + len(karma) + n * len(kotlu)} for n, how in enumerate(["own", None])
+            for r in point_rows(kotlu, how)], geometry=True),
+    ]))
+    # A data layer whose rows may lack Zs, added to a table that takes Z always: asked.
+    out.append(case("Z: veri katmanının Z'si isteğe bağlı satırları Z isteyen tabloya eklenirken sorulur", [
+        export({"layer": "serbest", "format": "gpkg", "path": tmp("ekle-alan.gpkg"), "name": "ekle", "z": True},
+               exported("gpkg", [tmp("ekle-alan.gpkg")], "ekle", 2, ["ad"], "POLYGON Z", 5256)),
+        export(appended("serbest", "ekle-alan.gpkg"),
+               needs_input("unfit_elevations", "“serbest” tablosunun satırları Z'li de Z'siz de olabilir; “ekle” "
+                           "tablosunun geometri sütunu her satırda Z ister. Z'yi yazın (z: true; Z'siz satırlar 0 "
+                           "alır) ya da Z'siz bir tabloya yazın.", "z")),
+    ]))
     return out
 
 

@@ -3,6 +3,8 @@
 //! moved as rows with their Zs; points some with Zs, some without are asked about (`mixed_elevations`), written with
 //! `z: true` the one without at 0 and with `z: false` without Zs, and not moved (`unwritable_objects`), nothing written.
 //! Texts are moved into their table at their planes' Zs; some with a Z and some without are not (docs/adr/9114 §8).
+//! Rows added to a table there (`append`) take its column's Z: what does not fit it is asked about (`unfit_elevations`)
+//! and not moved.
 //! Runs when `KENTOS_DATA_PG` names a database (`postgresql://user@host:port/db`, its password in `PGPASSWORD`).
 
 use kentos_commands::{CommandResult, LayersExport, LayersMigrate};
@@ -354,4 +356,160 @@ fn texts_some_with_zs_are_not_moved_to_postgis() {
         2,
         "the layer's texts kept"
     );
+}
+
+/// Rows added to a PostGIS table there (`existing: append`) take its column's Z (docs/adr/9407 decision 28): points
+/// with Zs into a table without Z, and points some without Zs into a table with Z, are asked about, nothing written;
+/// `z: false` adds them without Zs, `z: true` gives the one without 0.
+#[test]
+fn rows_appended_to_a_postgis_table_take_its_columns_z() {
+    let Some(address) = database("PostGIS tablosuna eklenen Z'ler") else {
+        return;
+    };
+    let source = kentos_data_postgis::PostGis.open(&address).expect("open");
+    let id = std::process::id();
+    let name = |what: &str| format!("kentos_ekle_{what}_{id}");
+    let table = |what: &str| format!("public.{}", name(what));
+    let mut doc = project();
+    let to = |layer: &str, what: &str, more: Value| {
+        let mut input = json!({ "layer": layer, "format": "postgis", "address": address, "schema": "public",
+                                "name": name(what) });
+        for (k, v) in more.as_object().into_iter().flatten() {
+            input[k] = v.clone();
+        }
+        input
+    };
+    let appended = |layer: &str, what: &str, z: Option<bool>| {
+        let mut more = json!({ "existing": "append" });
+        if let Some(z) = z {
+            more["z"] = json!(z);
+        }
+        to(layer, what, more)
+    };
+    let geometry = |o: &kentos_commands::LayersExported| o.geometry.clone();
+    let asked = |answer: CommandResult<kentos_commands::LayersExported>, start: &str| match answer {
+        CommandResult::NeedsInput { error } => {
+            assert_eq!(error.code, "unfit_elevations");
+            assert_eq!(error.path.as_deref(), Some("z"));
+            assert!(error.message.starts_with(start), "{}", error.message);
+        }
+        other => panic!("not asked: {other:?}"),
+    };
+
+    // A table without Z: points with Zs asked about; `z: false` adds them without.
+    assert_eq!(
+        written(
+            export(&mut doc, to("kotlu", "xy", json!({ "z": false }))),
+            geometry
+        )
+        .as_deref(),
+        Some("POINT")
+    );
+    asked(
+        export(&mut doc, appended("kotlu", "xy", None)),
+        &format!(
+            "Katmanın 2 nesnesi Z'li; “{}” tablosunun geometri sütunu Z almaz.",
+            table("xy")
+        ),
+    );
+    assert_eq!(
+        rows(source.as_ref(), &table("xy")).len(),
+        2,
+        "nothing added"
+    );
+    assert_eq!(
+        written(
+            export(&mut doc, appended("kotlu", "xy", Some(false))),
+            geometry
+        )
+        .as_deref(),
+        Some("POINT")
+    );
+    assert_eq!(
+        rows(source.as_ref(), &table("xy")),
+        [(0.0, None), (10.0, None), (0.0, None), (10.0, None)]
+    );
+
+    // A table with Z: a point without asked about; `z: true` gives it 0.
+    assert_eq!(
+        written(export(&mut doc, to("kotlu", "z", json!({}))), geometry).as_deref(),
+        Some("POINT Z")
+    );
+    asked(
+        export(&mut doc, appended("karma", "z", None)),
+        &format!(
+            "Katmanın 1 nesnesi Z'li, 1 nesnesi Z'siz; “{}” tablosunun geometri sütunu her satırda Z ister.",
+            table("z")
+        ),
+    );
+    assert_eq!(rows(source.as_ref(), &table("z")).len(), 2, "nothing added");
+    assert_eq!(
+        written(
+            export(&mut doc, appended("karma", "z", Some(true))),
+            geometry
+        )
+        .as_deref(),
+        Some("POINT Z")
+    );
+    assert_eq!(
+        rows(source.as_ref(), &table("z")),
+        [
+            (0.0, Some(1043.25)),
+            (10.0, Some(1043.5)),
+            (20.0, Some(1044.0)),
+            (30.0, Some(0.0))
+        ]
+    );
+
+    let mut tx = source.begin().expect("begin");
+    for what in ["xy", "z"] {
+        tx.drop_table(&table(what)).expect("drop");
+    }
+    tx.commit().expect("commit");
+}
+
+/// Points with Zs are not moved into a PostGIS table there without Z (docs/adr/9407 decision 28): their Zs would be
+/// lost; refused, nothing written, the layer's objects kept.
+#[test]
+fn points_with_zs_are_not_moved_into_a_postgis_table_without_z() {
+    let Some(address) = database("PostGIS'teki Z'siz tabloya taşınamayan Z'li noktalar") else {
+        return;
+    };
+    let source = kentos_data_postgis::PostGis.open(&address).expect("open");
+    let name = format!("kentos_ekle_tasi_{}", std::process::id());
+    let table = format!("public.{name}");
+    let mut doc = project();
+    let made = json!({ "layer": "karma", "format": "postgis", "address": address, "schema": "public",
+                       "name": name, "z": false });
+    let geometry = |o: &kentos_commands::LayersExported| o.geometry.clone();
+    assert_eq!(
+        written(export(&mut doc, made), geometry).as_deref(),
+        Some("POINT")
+    );
+    let moved = json!({ "layer": "kotlu", "target": "postgis", "address": address, "schema": "public",
+                        "table": name, "existing": "append" });
+    match migrate(&mut doc, moved) {
+        CommandResult::Failed { error } => {
+            assert_eq!(error.code, "unwritable_objects");
+            assert!(
+                error.message.starts_with(&format!(
+                    "Katmanın 2 nesnesi Z'li; “{table}” tablosunun geometri sütunu Z almaz, taşınırsa kotları kaybolurdu"
+                )),
+                "{}",
+                error.message
+            );
+        }
+        other => panic!("not refused: {other:?}"),
+    }
+    assert_eq!(rows(source.as_ref(), &table).len(), 2, "nothing added");
+    assert_eq!(
+        doc.entities()
+            .filter(|e| e.base().layer_id == "kotlu")
+            .count(),
+        2,
+        "the layer's objects kept"
+    );
+    let mut tx = source.begin().expect("begin");
+    tx.drop_table(&table).expect("drop");
+    tx.commit().expect("commit");
 }

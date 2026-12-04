@@ -58,7 +58,8 @@
 
 - **Yeni tablo** (öntanımlı): seçim adının sonuna `_2`, `_3` … eklenmiş yeni tabloya yazılır; var olan tablo değişmez.
 - **Üzerine yaz:** tablo silinip seçimle yeniden yapılır; GeoPackage'ın öbür tabloları kalır.
-- **Ekle:** satırlar tablonun satırlarının ardına eklenir; katman bütün tabloyu okur.
+- **Ekle:** satırlar tablonun satırlarının ardına eklenir; katman bütün tabloyu okur. Eklenen tablo satırları
+  sütununun Z'siyle alır: Z almayan tabloya Z'li, Z isteyene Z'siz nesne ve yazı taşınmaz (ADR 9407 karar 28).
 
 ### 3. `cad.layers.migrate`'in `existing` seçeneği
 

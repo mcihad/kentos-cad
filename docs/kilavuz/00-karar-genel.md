@@ -99,7 +99,10 @@
   Z'ler düşüyordu. Farklı kaydet'in Z boyutu üç seçeneklidir (GM-30'un üçüncü düzeltmesi, 4 Aralık 2026; ADR 9407
   karar 28). Yazı tablosunun satırının Z'si yazının düzlemidir: alınır, kaydedilince geri yazılır; taşınan yazıların
   tablosu onların Z'sini alır, karışık yazılar PostGIS'e taşınmaz. Önce yazı tablosu hep Z'sizdi (GM-30'un dördüncü
-  düzeltmesi, 4 Aralık 2026; ADR 9407 karar 28, ADR 9114 §8).
+  düzeltmesi, 4 Aralık 2026; ADR 9407 karar 28, ADR 9114 §8). Var olan tabloya ekleme satırları sütununun Z'siyle
+  yazar: Z almayan sütuna Z'li, Z isteyene Z'siz nesneyi dışa aktarım `unfit_elevations` ile sorar, taşıma reddeder.
+  Önce PostGIS Z'leri sessizce düşürüyor ya da 0 veriyor, GeoPackage bayrağa uymayan satır yazıyordu (GM-30'un
+  beşinci düzeltmesi, 4 Aralık 2026; ADR 9407 karar 28, ADR 9339).
   - Boyut nesnenindir: XY ya da XYZ. XYZ nesnenin her köşesinin gerçek bir Z'si vardır.
   - Karışım sessiz olmaz: çalışma kotu verilir ya da `mixed_dimensions` ile reddedilir. Eski verinin eksik Z'si
     “eksik kot” denetimiyle bulunur, Kot ver'in “yol boyunca doldur” biçimiyle onarılır.

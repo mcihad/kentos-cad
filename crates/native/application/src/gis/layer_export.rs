@@ -74,8 +74,11 @@ pub(crate) struct Plan<'d> {
     /// nor counted as left out.
     pub texts_apart: bool,
     /// The layer is moved into the table (`cad.layers.migrate`, which has no `z`): what the export would ask
-    /// (`mixed_elevations`) is refused, with how to put the objects right.
+    /// (`mixed_elevations`, `unfit_elevations`) is refused, with how to put the objects right.
     pub moving: bool,
+    /// The Z of the column of the table there the rows are added to (`append`): the layer reading it reads that, not
+    /// what was written (layer_export_z.rs). None when a table is made.
+    pub appended: Option<Presence>,
 }
 
 /// The table name a layer's name makes: its letters and digits, others `_`, Turkish letters kept as their bare ones.
@@ -439,7 +442,8 @@ pub(crate) fn planned<'d>(doc: &'d Document, input: &'d LayersExport) -> Result<
                 .and_then(|o| o.geometry_column.clone())
                 .unwrap_or_else(|| "geom".to_owned()),
             type_name: type_name.to_owned(),
-            // Without `z` the layer's own, made exact by the run (`written_z`): its column's, its objects'.
+            // Without `z` the layer's own, made exact by the run (layer_export_z.rs): its column's, its objects',
+            // a table added to's column's.
             z: Presence::of(input.z.unwrap_or_else(|| has.is_some_and(|g| g.z))),
             m: input.m.unwrap_or_else(|| has.is_some_and(|g| g.m)),
             srid: srid.and_then(|s| i32::try_from(s).ok()),
@@ -465,6 +469,7 @@ pub(crate) fn planned<'d>(doc: &'d Document, input: &'d LayersExport) -> Result<
         all_objects: false,
         texts_apart: false,
         moving: false,
+        appended: None,
     })
 }
 
@@ -760,85 +765,9 @@ fn data_rows(
     Ok(())
 }
 
-/// The Z of what is written (docs/adr/9407 decision 28), put in the plan's geometry: `z` as asked; without it the
-/// layer's own: a data layer's column's, a drawing layer's objects' (none with Zs: without; every one: with; some: each
-/// its own). Each its own is asked of a target that holds rows of one kind (a Shapefile, a PostGIS table) and refused
-/// to a move, whose objects are put right in the drawing.
-fn written_z(plan: &mut Plan<'_>, objects: Option<&[Entity]>) -> Result<(), Stop> {
-    if plan.schema.geometry.is_none() {
-        return Ok(());
-    }
-    let (z, what) = match (plan.input.z, objects, &plan.node.data) {
-        (Some(z), ..) => (Presence::of(z), String::new()),
-        (None, Some(list), _) => {
-            let (mut with, mut without) = (0u64, 0u64);
-            for e in list {
-                if let Ok(Some((g, _))) = geometry_of(e) {
-                    if g.dims_of_all()[0].0 {
-                        with += 1;
-                    } else {
-                        without += 1;
-                    }
-                }
-            }
-            let z = match (with > 0, without > 0) {
-                (true, true) => Presence::Optional,
-                (true, false) => Presence::Mandatory,
-                (false, _) => Presence::Prohibited,
-            };
-            (
-                z,
-                format!("Katmanın {with} nesnesi Z'li, {without} nesnesi Z'siz"),
-            )
-        }
-        (None, None, Some(data)) => {
-            let source = kentos_data::registry()
-                .source(&data.address)
-                .map_err(unreachable)?;
-            let schema = source.schema(&data.table).map_err(unreachable)?;
-            (
-                schema.geometry.map_or(Presence::Prohibited, |g| g.z),
-                format!(
-                    "“{}” tablosunun satırları Z'li de Z'siz de olabilir",
-                    data.table
-                ),
-            )
-        }
-        (None, None, None) => return Ok(()),
-    };
-    let one_kind = match plan.input.format {
-        ExportFormat::Shapefile => Some("Shapefile"),
-        ExportFormat::Postgis => Some("PostGIS tablosu"),
-        _ => None,
-    };
-    if let (Presence::Optional, Some(target)) = (z, one_kind) {
-        return Err(if plan.moving {
-            fail(
-                codes::UNWRITABLE_OBJECTS,
-                format!(
-                    "{what}; {target} ya hep Z'li ya hep Z'siz satır tutar, hiçbir şey yazılmadı. Z'siz nesnelere kot verin (Kot ver › Sabit) ya da öbürlerinin kotunu kaldırın (Kot ver › Kotu kaldır); bir GeoPackage'a her nesne kendi Z'siyle taşınır."
-                ),
-                "layer",
-            )
-        } else {
-            fail(
-                codes::MIXED_ELEVATIONS,
-                format!(
-                    "{what}; {target} ya hep Z'li ya hep Z'siz satır tutar. Z boyutunu seçin (z): yazılsın (Z'siz nesneler 0 alır) ya da yazılmasın."
-                ),
-                "z",
-            )
-        });
-    }
-    if let Some(g) = plan.schema.geometry.as_mut() {
-        g.z = z;
-    }
-    Ok(())
-}
-
 /// Reads what the export keeps and writes it (`write`: false, a plan: nothing is written), saying how far it is after
 /// each part. A stop or a failure takes back what it wrote: the transaction is rolled back, a file it made removed.
-/// The plan's Z is made the one written first (`written_z`).
+/// The plan's Z is made the one written first (layer_export_z.rs).
 pub(crate) fn run(
     doc: &Document,
     plan: &mut Plan<'_>,
@@ -851,7 +780,7 @@ pub(crate) fn run(
         None => Some(drawing_objects(doc, plan)?),
         Some(_) => None,
     };
-    written_z(plan, objects.as_deref())?;
+    crate::layer_export_z::written_z(plan, objects.as_deref())?;
     let plan = &*plan;
     let system = TableSystem::of(plan.settings, plan.srid).map_err(unreachable)?;
     let curves = false;

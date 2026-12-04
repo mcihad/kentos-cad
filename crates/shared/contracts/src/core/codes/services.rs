@@ -70,6 +70,10 @@ codes! {
     /// An export without `z` whose rows would be some with Zs and some without, to a target that holds one kind (a
     /// Shapefile, a PostGIS table; docs/adr/9407 decision 28): asked, nothing written. `z` says which.
     MIXED_ELEVATIONS = "mixed_elevations", NeedsInput, false, "Yazılacak nesnelerin bazısı Z'li, bazısı Z'siz; Shapefile ve PostGIS tablosu ya hep Z'li ya hep Z'siz satır tutar. Z boyutunu seçin (z): yazılsın (Z'siz nesneler 0 alır) ya da yazılmasın.";
+    /// An export adding rows to a table there (`append`) whose column's Z they do not fit without `z`: Zs into a
+    /// column without Z, objects or rows without Zs into one with; or a `z` the column cannot take (docs/adr/9407
+    /// decision 28). Asked, nothing written; `z` says which.
+    UNFIT_ELEVATIONS = "unfit_elevations", NeedsInput, false, "Eklenen tablonun geometri sütunu yazılacakların Z'sini tutmaz: Z almayan sütuna Z'li, Z isteyene Z'siz nesne eklenmez. Z boyutunu seçin (z) ya da başka bir tabloya yazın.";
     /// A field an append left out: the table does not have it.
     FIELD_LEFT_OUT = "field_left_out", Warning, false, "Eklenen tabloda bu alan yok; değerleri yazılmadı.";
     /// `take` or `delete` of `cad.layers.session` naming more than one layer (docs/adr/9103 §3).

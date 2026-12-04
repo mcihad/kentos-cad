@@ -10,7 +10,8 @@
 //! layer would lose them. Counted first by a dry run of the export (nothing written).
 //!
 //! A table there already (docs/adr/9339) is refused unless `existing` says to make it again (`replaceLayer`) or to add
-//! the rows to it (`append`); the texts' table beside it goes the same way.
+//! the rows to it (`append`); the texts' table beside it goes the same way. A table added to takes the objects and the
+//! texts as its column has Z (docs/adr/9407 decision 28): what it cannot hold is refused before anything is written.
 //!
 //! A bound layer (an older CBS project's working copy of a file's table, docs/adr/9196 §6) moves the same way, and its
 //! bind goes in the same step, said as `bound_link_dropped`: the layer reads its new table, nothing writes to the file's
@@ -21,6 +22,7 @@ use kentos_commands::{
     LayerDataOperation, LayerField, LayerNodeType, LayersData, LayersExport, LayersMigrate,
     LayersMigrated, MigratedTexts, TextEntity,
 };
+use kentos_data::Presence;
 use kentos_domain::{Document, ServedBy, Slot};
 
 use crate::ExecutionContext;
@@ -179,6 +181,8 @@ struct Counted<'d> {
     /// The layer's texts, and their table (the layer's own for a layer of texts only).
     texts: Vec<&'d TextEntity>,
     texts_table: Option<String>,
+    /// The Z of the texts' table there that they are added to (`append`): its column's; none when it is made.
+    texts_column: Option<Presence>,
 }
 
 /// The layer's objects counted by a dry export: written, and what no table holds (refused then).
@@ -216,13 +220,21 @@ fn counted<'d>(
             ));
         }
     }
+    // The texts' table there that an `append` adds to: its column's Z is theirs (docs/adr/9407 decision 28).
+    let texts_column = match (&texts_table, input.existing) {
+        (Some(t), Some(ExportExisting::Append)) => {
+            crate::layer_export_z::column_z(export.format, &address_of(export), t)?
+        }
+        _ => None,
+    };
     if only_texts {
-        texts_fit(export, &list)?;
+        texts_fit(export, &list, texts_table.as_deref(), texts_column)?;
         return Ok(Counted {
             table,
             run: None,
             texts: list,
             texts_table,
+            texts_column,
         });
     }
     let (run, _) = crate::layer_export::run(doc, &mut plan, false, &|| false, &|_| {})?;
@@ -241,24 +253,33 @@ fn counted<'d>(
         };
         return Err(fail(codes::UNWRITABLE_OBJECTS, message, "layer"));
     }
-    texts_fit(export, &list)?;
+    texts_fit(export, &list, texts_table.as_deref(), texts_column)?;
     Ok(Counted {
         table,
         run: Some(run),
         texts: list,
         texts_table,
+        texts_column,
     })
 }
 
-/// Texts some with a Z and some without moved to a PostGIS table, which holds one kind (docs/adr/9407 decision 28):
-/// refused before anything is written.
-fn texts_fit(export: &LayersExport, list: &[&TextEntity]) -> Result<(), Stop> {
-    if export.format == ExportFormat::Postgis
-        && texts::z_of(list.iter().copied()) == kentos_data::Presence::Optional
-    {
-        return Err(fail(codes::UNWRITABLE_OBJECTS, texts::mixed(list), "layer"));
-    }
-    Ok(())
+/// The texts checked against their table (docs/adr/9407 decision 28), refused before anything is written: one there
+/// added to takes them as its column has Z (`column`); one made in PostGIS holds rows of one kind.
+fn texts_fit(
+    export: &LayersExport,
+    list: &[&TextEntity],
+    table: Option<&str>,
+    column: Option<Presence>,
+) -> Result<(), Stop> {
+    let zs = texts::zs(list.iter().copied());
+    let why = match (table, column) {
+        (Some(table), Some(column)) => zs.unfit_move(table, column),
+        _ if export.format == ExportFormat::Postgis => zs.mixed_move("PostGIS tablosu"),
+        _ => None,
+    };
+    why.map_or(Ok(()), |why| {
+        Err(fail(codes::UNWRITABLE_OBJECTS, why, "layer"))
+    })
 }
 
 /// The first object of the layer a table has no geometry for, its texts aside, in words: “ölçü bir geometri sütununa
@@ -414,7 +435,7 @@ fn write_execute(
     let settings = cx.doc.settings().clone();
     let srid = (settings.srid > 0).then_some(settings.srid);
     // What is written, counted on the drawing as it is: the layer's table and its texts.
-    let (table, main, texts_table, list, warnings) = {
+    let (table, main, texts_table, texts_column, list, warnings) = {
         let c = match counted(cx.doc, &input, &export) {
             Ok(c) => c,
             Err(stop) => return stop.into(),
@@ -459,10 +480,15 @@ fn write_execute(
             c.table.clone(),
             main,
             c.texts_table.clone(),
+            c.texts_column,
             list,
             warnings_of(&c.texts),
         )
     };
+    // The texts' layer reads their table's Z: a table added to its column's, one made theirs.
+    let texts_z = texts_column
+        .unwrap_or_else(|| texts::zs(&list).z())
+        .allowed();
     // The texts' table; the layer's table taken back when it cannot be written, so nothing is moved by halves.
     let texts_written = match &texts_table {
         Some(t) if !cx.dry() => {
@@ -519,7 +545,7 @@ fn write_execute(
     let own = match &main {
         Some((_, _, data, fields)) => (data.clone(), fields.clone()),
         None => match &texts_table {
-            Some(t) => texts::data_layer(gpkg, &address, t, srid, texts::z_of(&list).allowed()),
+            Some(t) => texts::data_layer(gpkg, &address, t, srid, texts_z),
             None => {
                 return fail(
                     codes::NOTHING_TO_EXPORT,
@@ -540,8 +566,7 @@ fn write_execute(
     }
     // A layer's texts beside other objects: a data layer of their own above it, in the layer's colour.
     if let Some(t) = texts_table.as_ref().filter(|_| beside) {
-        let (data, fields) =
-            texts::data_layer(gpkg, &address, t, srid, texts::z_of(&list).allowed());
+        let (data, fields) = texts::data_layer(gpkg, &address, t, srid, texts_z);
         let layer = match add(
             cx,
             format!("{} (yazılar)", old.name),

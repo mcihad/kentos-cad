@@ -4602,6 +4602,591 @@
      }
     }
    ]
+  },
+  {
+   "name": "Z: Z'siz tabloya Z'li noktalar eklenirken sorulur (unfit_elevations); z: false ile Z'siz eklenir",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "kotlu",
+      "format": "gpkg",
+      "path": "$tmp:disa/ekle-xy.gpkg",
+      "name": "ekle",
+      "z": false
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "format": "gpkg",
+       "files": [
+        "$tmp:disa/ekle-xy.gpkg"
+       ],
+       "table": "ekle",
+       "written": 2,
+       "fields": [
+        "ad"
+       ],
+       "geometry": "POINT",
+       "srid": 5256,
+       "revision": "$current"
+      },
+      "warnings": []
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "layer": "kotlu",
+      "format": "gpkg",
+      "path": "$tmp:disa/ekle-xy.gpkg",
+      "name": "ekle",
+      "existing": "append"
+     },
+     "result": {
+      "status": "needs_input",
+      "error": {
+       "code": "unfit_elevations",
+       "message": "Katmanın 2 nesnesi Z'li; “ekle” tablosunun geometri sütunu Z almaz. Z'leri yazmayın (z: false) ya da Z'li bir tabloya yazın.",
+       "path": "z"
+      }
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "layer": "kotlu",
+      "format": "gpkg",
+      "path": "$tmp:disa/ekle-xy.gpkg",
+      "name": "ekle",
+      "existing": "append",
+      "z": true
+     },
+     "result": {
+      "status": "needs_input",
+      "error": {
+       "code": "unfit_elevations",
+       "message": "“ekle” tablosunun geometri sütunu Z almaz; Z'li (z: true) eklenemez. Z'yi yazmayın (z: false) ya da Z'li bir tabloya yazın.",
+       "path": "z"
+      }
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "layer": "kotlu",
+      "format": "gpkg",
+      "path": "$tmp:disa/ekle-xy.gpkg",
+      "name": "ekle",
+      "existing": "append",
+      "z": false,
+      "addToMap": true
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "format": "gpkg",
+       "files": [
+        "$tmp:disa/ekle-xy.gpkg"
+       ],
+       "table": "ekle",
+       "written": 2,
+       "fields": [
+        "ad"
+       ],
+       "geometry": "POINT",
+       "srid": 5256,
+       "layer": "layer-1",
+       "revision": "$current"
+      },
+      "warnings": []
+     }
+    },
+    {
+     "op": "execute",
+     "command": "cad.layers.rows",
+     "input": {
+      "layer": "layer-1",
+      "count": true,
+      "limit": 1000,
+      "geometry": true
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "fields": [
+        "ad"
+       ],
+       "rows": [
+        {
+         "key": 1,
+         "attrs": {
+          "ad": "K1"
+         },
+         "wkt": "POINT (600200 4410200)"
+        },
+        {
+         "key": 2,
+         "attrs": {
+          "ad": "K2"
+         },
+         "wkt": "POINT (600210 4410200)"
+        },
+        {
+         "key": 3,
+         "attrs": {
+          "ad": "K1"
+         },
+         "wkt": "POINT (600200 4410200)"
+        },
+        {
+         "key": 4,
+         "attrs": {
+          "ad": "K2"
+         },
+         "wkt": "POINT (600210 4410200)"
+        }
+       ],
+       "offset": 0,
+       "total": 4,
+       "checked": "source"
+      },
+      "warnings": []
+     }
+    }
+   ]
+  },
+  {
+   "name": "Z: Z isteyen tabloya Z'siz nesne eklenirken sorulur; z: true ile 0 alır",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "kotlu",
+      "format": "gpkg",
+      "path": "$tmp:disa/ekle-z.gpkg",
+      "name": "ekle"
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "format": "gpkg",
+       "files": [
+        "$tmp:disa/ekle-z.gpkg"
+       ],
+       "table": "ekle",
+       "written": 2,
+       "fields": [
+        "ad"
+       ],
+       "geometry": "POINT Z",
+       "srid": 5256,
+       "revision": "$current"
+      },
+      "warnings": []
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "layer": "karma",
+      "format": "gpkg",
+      "path": "$tmp:disa/ekle-z.gpkg",
+      "name": "ekle",
+      "existing": "append"
+     },
+     "result": {
+      "status": "needs_input",
+      "error": {
+       "code": "unfit_elevations",
+       "message": "Katmanın 1 nesnesi Z'li, 1 nesnesi Z'siz; “ekle” tablosunun geometri sütunu her satırda Z ister. Z'yi yazın (z: true; Z'siz nesneler 0 alır) ya da Z'siz nesnelere kot verin (Kot ver › Sabit).",
+       "path": "z"
+      }
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "layer": "karma",
+      "format": "gpkg",
+      "path": "$tmp:disa/ekle-z.gpkg",
+      "name": "ekle",
+      "existing": "append",
+      "z": false
+     },
+     "result": {
+      "status": "needs_input",
+      "error": {
+       "code": "unfit_elevations",
+       "message": "“ekle” tablosunun geometri sütunu her satırda Z ister; Z'siz (z: false) eklenemez. Z'yi yazın (z: true; Z'siz nesneler 0 alır) ya da Z'siz bir tabloya yazın.",
+       "path": "z"
+      }
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "layer": "karma",
+      "format": "gpkg",
+      "path": "$tmp:disa/ekle-z.gpkg",
+      "name": "ekle",
+      "existing": "append",
+      "z": true,
+      "addToMap": true
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "format": "gpkg",
+       "files": [
+        "$tmp:disa/ekle-z.gpkg"
+       ],
+       "table": "ekle",
+       "written": 2,
+       "fields": [
+        "ad"
+       ],
+       "geometry": "POINT Z",
+       "srid": 5256,
+       "layer": "layer-1",
+       "revision": "$current"
+      },
+      "warnings": []
+     }
+    },
+    {
+     "op": "execute",
+     "command": "cad.layers.rows",
+     "input": {
+      "layer": "layer-1",
+      "count": true,
+      "limit": 1000,
+      "geometry": true
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "fields": [
+        "ad"
+       ],
+       "rows": [
+        {
+         "key": 1,
+         "attrs": {
+          "ad": "K1"
+         },
+         "wkt": "POINT Z (600200 4410200 1043.25)"
+        },
+        {
+         "key": 2,
+         "attrs": {
+          "ad": "K2"
+         },
+         "wkt": "POINT Z (600210 4410200 1043.5)"
+        },
+        {
+         "key": 3,
+         "attrs": {
+          "ad": "Z1"
+         },
+         "wkt": "POINT Z (600300 4410300 1044)"
+        },
+        {
+         "key": 4,
+         "attrs": {
+          "ad": "D1"
+         },
+         "wkt": "POINT Z (600310 4410300 0)"
+        }
+       ],
+       "offset": 0,
+       "total": 4,
+       "checked": "source"
+      },
+      "warnings": []
+     }
+    }
+   ]
+  },
+  {
+   "name": "Z: Z'si isteğe bağlı tabloya her nesne kendi Z'siyle eklenir; z: false ile Z'siz, katman tablonun Z'sini okur",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "karma",
+      "format": "gpkg",
+      "path": "$tmp:disa/ekle-serbest.gpkg",
+      "name": "ekle"
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "format": "gpkg",
+       "files": [
+        "$tmp:disa/ekle-serbest.gpkg"
+       ],
+       "table": "ekle",
+       "written": 2,
+       "fields": [
+        "ad"
+       ],
+       "geometry": "POINT",
+       "srid": 5256,
+       "revision": "$current"
+      },
+      "warnings": []
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "layer": "kotlu",
+      "format": "gpkg",
+      "path": "$tmp:disa/ekle-serbest.gpkg",
+      "name": "ekle",
+      "existing": "append",
+      "addToMap": true
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "format": "gpkg",
+       "files": [
+        "$tmp:disa/ekle-serbest.gpkg"
+       ],
+       "table": "ekle",
+       "written": 2,
+       "fields": [
+        "ad"
+       ],
+       "geometry": "POINT Z",
+       "srid": 5256,
+       "layer": "layer-1",
+       "revision": "$current"
+      },
+      "warnings": []
+     }
+    },
+    {
+     "op": "execute",
+     "command": "cad.layers.rows",
+     "input": {
+      "layer": "layer-1",
+      "count": true,
+      "limit": 1000,
+      "geometry": true
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "fields": [
+        "ad"
+       ],
+       "rows": [
+        {
+         "key": 1,
+         "attrs": {
+          "ad": "Z1"
+         },
+         "wkt": "POINT Z (600300 4410300 1044)"
+        },
+        {
+         "key": 2,
+         "attrs": {
+          "ad": "D1"
+         },
+         "wkt": "POINT (600310 4410300)"
+        },
+        {
+         "key": 3,
+         "attrs": {
+          "ad": "K1"
+         },
+         "wkt": "POINT Z (600200 4410200 1043.25)"
+        },
+        {
+         "key": 4,
+         "attrs": {
+          "ad": "K2"
+         },
+         "wkt": "POINT Z (600210 4410200 1043.5)"
+        }
+       ],
+       "offset": 0,
+       "total": 4,
+       "checked": "source"
+      },
+      "warnings": []
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "layer": "kotlu",
+      "format": "gpkg",
+      "path": "$tmp:disa/ekle-serbest.gpkg",
+      "name": "ekle",
+      "existing": "append",
+      "z": false,
+      "addToMap": true
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "format": "gpkg",
+       "files": [
+        "$tmp:disa/ekle-serbest.gpkg"
+       ],
+       "table": "ekle",
+       "written": 2,
+       "fields": [
+        "ad"
+       ],
+       "geometry": "POINT",
+       "srid": 5256,
+       "layer": "layer-2",
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "nodes": {
+       "layer-2": {
+        "data": {
+         "driver": "gpkg",
+         "address": "$any",
+         "table": "ekle",
+         "key": "fid",
+         "geometry": {
+          "column": "geom",
+          "typeName": "POINT",
+          "srid": 5256,
+          "z": true
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "op": "execute",
+     "command": "cad.layers.rows",
+     "input": {
+      "layer": "layer-2",
+      "count": true,
+      "limit": 1000,
+      "geometry": true
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "fields": [
+        "ad"
+       ],
+       "rows": [
+        {
+         "key": 1,
+         "attrs": {
+          "ad": "Z1"
+         },
+         "wkt": "POINT Z (600300 4410300 1044)"
+        },
+        {
+         "key": 2,
+         "attrs": {
+          "ad": "D1"
+         },
+         "wkt": "POINT (600310 4410300)"
+        },
+        {
+         "key": 3,
+         "attrs": {
+          "ad": "K1"
+         },
+         "wkt": "POINT Z (600200 4410200 1043.25)"
+        },
+        {
+         "key": 4,
+         "attrs": {
+          "ad": "K2"
+         },
+         "wkt": "POINT Z (600210 4410200 1043.5)"
+        },
+        {
+         "key": 5,
+         "attrs": {
+          "ad": "K1"
+         },
+         "wkt": "POINT (600200 4410200)"
+        },
+        {
+         "key": 6,
+         "attrs": {
+          "ad": "K2"
+         },
+         "wkt": "POINT (600210 4410200)"
+        }
+       ],
+       "offset": 0,
+       "total": 6,
+       "checked": "source"
+      },
+      "warnings": []
+     }
+    }
+   ]
+  },
+  {
+   "name": "Z: veri katmanının Z'si isteğe bağlı satırları Z isteyen tabloya eklenirken sorulur",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "serbest",
+      "format": "gpkg",
+      "path": "$tmp:disa/ekle-alan.gpkg",
+      "name": "ekle",
+      "z": true
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "format": "gpkg",
+       "files": [
+        "$tmp:disa/ekle-alan.gpkg"
+       ],
+       "table": "ekle",
+       "written": 2,
+       "fields": [
+        "ad"
+       ],
+       "geometry": "POLYGON Z",
+       "srid": 5256,
+       "revision": "$current"
+      },
+      "warnings": []
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "layer": "serbest",
+      "format": "gpkg",
+      "path": "$tmp:disa/ekle-alan.gpkg",
+      "name": "ekle",
+      "existing": "append"
+     },
+     "result": {
+      "status": "needs_input",
+      "error": {
+       "code": "unfit_elevations",
+       "message": "“serbest” tablosunun satırları Z'li de Z'siz de olabilir; “ekle” tablosunun geometri sütunu her satırda Z ister. Z'yi yazın (z: true; Z'siz satırlar 0 alır) ya da Z'siz bir tabloya yazın.",
+       "path": "z"
+      }
+     }
+    }
+   ]
   }
  ]
 }
