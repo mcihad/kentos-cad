@@ -533,8 +533,8 @@ fn simplify_of(doc: &Document, ids: &[String], tolerance: f64) -> Result<Prepare
     Ok(p)
 }
 
-/// Why a curve's missing Zs are not filled yet (docs/adr/9407 decision 20): Böl says the same of its places.
-const CURVE_UNFILLED: &str = "eğrinin noktalarının kotu eğri boyunca henüz taşınmıyor";
+/// Why a curve's missing Zs could not be filled (docs/adr/9407 decision 22): no rule reaches them.
+const CURVE_UNFILLED: &str = "eğrisinde değer alınacak iki Z'li nokta yok";
 
 /// The selected objects that take an elevation; a selection without one is refused.
 fn takers<'a, 'd>(list: &'a [(String, &'d Entity)]) -> Result<Vec<&'a (String, &'d Entity)>, Stop> {
@@ -591,8 +591,9 @@ fn elevation_of(doc: &Document, ids: &[String], z: ShapeElevation) -> Result<Pre
 
 /// Yol boyunca doldur (docs/adr/9407 §6, decision 13): each selected object with missing Zs (vertices with Zs and
 /// vertices without) has them filled along its paths. An object whose missing Zs no rule reaches is said with its
-/// count; when none could be filled, nothing is written. A curve's missing Zs wait for its Zs along it ([`filled`],
-/// decision 20). `count` is the vertices filled, `skipped` the objects left as they were.
+/// count; when none could be filled, nothing is written. A spline's points are filled along the curve, a NURBS
+/// curve's along the path through them ([`filled`], decision 22). `count` is the vertices filled, `skipped` the
+/// objects left as they were.
 ///
 /// [`filled`]: crate::elevation::filled
 fn fill_of(doc: &Document, ids: &[String]) -> Result<Prepared, Stop> {
@@ -618,7 +619,7 @@ fn fill_of(doc: &Document, ids: &[String]) -> Result<Prepared, Stop> {
         if left > 0 {
             // Sabit writes one Z to every vertex, the real ones too: it is the repair only when one Z suits the
             // object. A path's vertex takes its own in Koordinat listesi, which every module has; a multi-point's
-            // points are parted first. A curve's are filled along it when its Zs are carried along it (decision 20).
+            // points are parted first. A curve's points are not in the list: Sabit, when one Z suits it.
             let (what, why, repair) = match e {
                 Entity::Point(_) => (
                     "noktası",
@@ -656,9 +657,8 @@ fn fill_of(doc: &Document, ids: &[String]) -> Result<Prepared, Stop> {
     if changes.is_empty() && only_curves {
         return Err(refuse(
             codes::NOTHING_TO_FILL,
-            format!(
-                "Seçili eğrilerin eksik kotları doldurulamıyor: {CURVE_UNFILLED}. Eğriye tek kot uygunsa Sabit ile verin."
-            ),
+            "Seçili eğrilerin eksik kotları doldurulamıyor: eğrilerinde değer alınacak iki Z'li nokta yok. Eğriye tek \
+             kot uygunsa Sabit ile verin.",
             "work.ids",
         ));
     }

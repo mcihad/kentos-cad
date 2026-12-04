@@ -819,6 +819,184 @@
             ]
           }
         ]
+      },
+      {
+        "kind": "spline",
+        "id": 24,
+        "layerId": "yapi",
+        "attrs": {},
+        "pts": [
+          {
+            "x": 487000,
+            "y": 4420210,
+            "z": 0
+          },
+          {
+            "x": 487003,
+            "y": 4420210,
+            "z": null
+          },
+          {
+            "x": 487003,
+            "y": 4420211,
+            "z": null
+          },
+          {
+            "x": 487000,
+            "y": 4420211,
+            "z": 24
+          }
+        ],
+        "closed": false
+      },
+      {
+        "kind": "spline",
+        "id": 25,
+        "layerId": "yapi",
+        "attrs": {},
+        "pts": [
+          {
+            "x": 487000,
+            "y": 4420220,
+            "z": 1
+          },
+          {
+            "x": 487002,
+            "y": 4420220,
+            "z": 3
+          },
+          {
+            "x": 487004,
+            "y": 4420221,
+            "z": 5
+          },
+          {
+            "x": 487008,
+            "y": 4420221,
+            "z": null
+          }
+        ],
+        "closed": false
+      },
+      {
+        "kind": "spline",
+        "id": 26,
+        "layerId": "yapi",
+        "attrs": {},
+        "pts": [
+          {
+            "x": 487000,
+            "y": 4420230,
+            "z": null
+          },
+          {
+            "x": 487004,
+            "y": 4420230,
+            "z": 2
+          },
+          {
+            "x": 487004,
+            "y": 4420233,
+            "z": null
+          },
+          {
+            "x": 487000,
+            "y": 4420233,
+            "z": 6
+          }
+        ],
+        "closed": true
+      },
+      {
+        "kind": "nurbs",
+        "id": 27,
+        "layerId": "yapi",
+        "attrs": {},
+        "degree": 2,
+        "ctrl": [
+          {
+            "x": 487000,
+            "y": 4420240,
+            "z": 0
+          },
+          {
+            "x": 487004,
+            "y": 4420240,
+            "z": null
+          },
+          {
+            "x": 487004,
+            "y": 4420242,
+            "z": 6
+          },
+          {
+            "x": 487008,
+            "y": 4420242,
+            "z": null
+          },
+          {
+            "x": 487008,
+            "y": 4420246,
+            "z": null
+          }
+        ],
+        "knots": [
+          0,
+          0,
+          0,
+          1,
+          2,
+          3,
+          3,
+          3
+        ],
+        "fit": [
+          {
+            "x": 487000,
+            "y": 4420240,
+            "z": 0
+          },
+          {
+            "x": 487004,
+            "y": 4420241,
+            "z": null
+          },
+          {
+            "x": 487006,
+            "y": 4420242,
+            "z": null
+          },
+          {
+            "x": 487008,
+            "y": 4420246,
+            "z": 12
+          }
+        ],
+        "fitTolerance": 0.01
+      },
+      {
+        "kind": "spline",
+        "id": 28,
+        "layerId": "yapi",
+        "attrs": {},
+        "pts": [
+          {
+            "x": 487000,
+            "y": 4420250,
+            "z": null
+          },
+          {
+            "x": 487002,
+            "y": 4420250,
+            "z": 5
+          },
+          {
+            "x": 487004,
+            "y": 4420251,
+            "z": null
+          }
+        ],
+        "closed": false
       }
     ]
   },
@@ -1236,11 +1414,119 @@
                   ],
                   "message": "Nesnenin 4 köşesinin kotu eksik: Z'li ve Z'siz köşe bir arada.",
                   "repair": "Kot ver › Yol boyunca doldur ile doldurun; doldurulamayan köşenin kotunu Koordinat listesinde yazın ya da nesneye tek kot uygunsa Sabit ile verin."
+                },
+                {
+                  "group": "health",
+                  "severity": "warning",
+                  "code": "missing_z",
+                  "uids": [
+                    "$uidOf:24"
+                  ],
+                  "points": [
+                    {
+                      "x": 487003,
+                      "y": 4420210
+                    },
+                    {
+                      "x": 487003,
+                      "y": 4420211
+                    }
+                  ],
+                  "message": "Eğrinin 2 noktasının kotu eksik: Z'li ve Z'siz nokta bir arada.",
+                  "repair": "Kot ver › Yol boyunca doldur ile eğri boyunca doldurun; doldurulamayan nokta kalırsa eğriye tek kot uygunsa Sabit ile verin."
+                },
+                {
+                  "group": "health",
+                  "severity": "warning",
+                  "code": "missing_z",
+                  "uids": [
+                    "$uidOf:25"
+                  ],
+                  "points": [
+                    {
+                      "x": 487008,
+                      "y": 4420221
+                    }
+                  ],
+                  "message": "Eğrinin 1 noktasının kotu eksik: Z'li ve Z'siz nokta bir arada.",
+                  "repair": "Kot ver › Yol boyunca doldur ile eğri boyunca doldurun; doldurulamayan nokta kalırsa eğriye tek kot uygunsa Sabit ile verin."
+                },
+                {
+                  "group": "health",
+                  "severity": "warning",
+                  "code": "missing_z",
+                  "uids": [
+                    "$uidOf:26"
+                  ],
+                  "points": [
+                    {
+                      "x": 487000,
+                      "y": 4420230
+                    },
+                    {
+                      "x": 487004,
+                      "y": 4420233
+                    }
+                  ],
+                  "message": "Eğrinin 2 noktasının kotu eksik: Z'li ve Z'siz nokta bir arada.",
+                  "repair": "Kot ver › Yol boyunca doldur ile eğri boyunca doldurun; doldurulamayan nokta kalırsa eğriye tek kot uygunsa Sabit ile verin."
+                },
+                {
+                  "group": "health",
+                  "severity": "warning",
+                  "code": "missing_z",
+                  "uids": [
+                    "$uidOf:27"
+                  ],
+                  "points": [
+                    {
+                      "x": 487004,
+                      "y": 4420240
+                    },
+                    {
+                      "x": 487008,
+                      "y": 4420242
+                    },
+                    {
+                      "x": 487008,
+                      "y": 4420246
+                    },
+                    {
+                      "x": 487004,
+                      "y": 4420241
+                    },
+                    {
+                      "x": 487006,
+                      "y": 4420242
+                    }
+                  ],
+                  "message": "Eğrinin 5 noktasının kotu eksik: Z'li ve Z'siz nokta bir arada.",
+                  "repair": "Kot ver › Yol boyunca doldur ile eğri boyunca doldurun; doldurulamayan nokta kalırsa eğriye tek kot uygunsa Sabit ile verin."
+                },
+                {
+                  "group": "health",
+                  "severity": "warning",
+                  "code": "missing_z",
+                  "uids": [
+                    "$uidOf:28"
+                  ],
+                  "points": [
+                    {
+                      "x": 487000,
+                      "y": 4420250
+                    },
+                    {
+                      "x": 487004,
+                      "y": 4420251
+                    }
+                  ],
+                  "message": "Eğrinin 2 noktasının kotu eksik: Z'li ve Z'siz nokta bir arada.",
+                  "repair": "Kot ver › Yol boyunca doldur ile eğri boyunca doldurun; doldurulamayan nokta kalırsa eğriye tek kot uygunsa Sabit ile verin."
                 }
               ],
               "hatches": [],
               "unsupported": [],
-              "examined": 22,
+              "examined": 27,
               "comparisons": "$any",
               "truncated": false,
               "revision": "$current"
@@ -1684,11 +1970,119 @@
                   ],
                   "message": "Nesnenin 4 köşesinin kotu eksik: Z'li ve Z'siz köşe bir arada.",
                   "repair": "Kot ver › Yol boyunca doldur ile doldurun; doldurulamayan köşenin kotunu Koordinat listesinde yazın ya da nesneye tek kot uygunsa Sabit ile verin."
+                },
+                {
+                  "group": "health",
+                  "severity": "warning",
+                  "code": "missing_z",
+                  "uids": [
+                    "$uidOf:24"
+                  ],
+                  "points": [
+                    {
+                      "x": 487003,
+                      "y": 4420210
+                    },
+                    {
+                      "x": 487003,
+                      "y": 4420211
+                    }
+                  ],
+                  "message": "Eğrinin 2 noktasının kotu eksik: Z'li ve Z'siz nokta bir arada.",
+                  "repair": "Kot ver › Yol boyunca doldur ile eğri boyunca doldurun; doldurulamayan nokta kalırsa eğriye tek kot uygunsa Sabit ile verin."
+                },
+                {
+                  "group": "health",
+                  "severity": "warning",
+                  "code": "missing_z",
+                  "uids": [
+                    "$uidOf:25"
+                  ],
+                  "points": [
+                    {
+                      "x": 487008,
+                      "y": 4420221
+                    }
+                  ],
+                  "message": "Eğrinin 1 noktasının kotu eksik: Z'li ve Z'siz nokta bir arada.",
+                  "repair": "Kot ver › Yol boyunca doldur ile eğri boyunca doldurun; doldurulamayan nokta kalırsa eğriye tek kot uygunsa Sabit ile verin."
+                },
+                {
+                  "group": "health",
+                  "severity": "warning",
+                  "code": "missing_z",
+                  "uids": [
+                    "$uidOf:26"
+                  ],
+                  "points": [
+                    {
+                      "x": 487000,
+                      "y": 4420230
+                    },
+                    {
+                      "x": 487004,
+                      "y": 4420233
+                    }
+                  ],
+                  "message": "Eğrinin 2 noktasının kotu eksik: Z'li ve Z'siz nokta bir arada.",
+                  "repair": "Kot ver › Yol boyunca doldur ile eğri boyunca doldurun; doldurulamayan nokta kalırsa eğriye tek kot uygunsa Sabit ile verin."
+                },
+                {
+                  "group": "health",
+                  "severity": "warning",
+                  "code": "missing_z",
+                  "uids": [
+                    "$uidOf:27"
+                  ],
+                  "points": [
+                    {
+                      "x": 487004,
+                      "y": 4420240
+                    },
+                    {
+                      "x": 487008,
+                      "y": 4420242
+                    },
+                    {
+                      "x": 487008,
+                      "y": 4420246
+                    },
+                    {
+                      "x": 487004,
+                      "y": 4420241
+                    },
+                    {
+                      "x": 487006,
+                      "y": 4420242
+                    }
+                  ],
+                  "message": "Eğrinin 5 noktasının kotu eksik: Z'li ve Z'siz nokta bir arada.",
+                  "repair": "Kot ver › Yol boyunca doldur ile eğri boyunca doldurun; doldurulamayan nokta kalırsa eğriye tek kot uygunsa Sabit ile verin."
+                },
+                {
+                  "group": "health",
+                  "severity": "warning",
+                  "code": "missing_z",
+                  "uids": [
+                    "$uidOf:28"
+                  ],
+                  "points": [
+                    {
+                      "x": 487000,
+                      "y": 4420250
+                    },
+                    {
+                      "x": 487004,
+                      "y": 4420251
+                    }
+                  ],
+                  "message": "Eğrinin 2 noktasının kotu eksik: Z'li ve Z'siz nokta bir arada.",
+                  "repair": "Kot ver › Yol boyunca doldur ile eğri boyunca doldurun; doldurulamayan nokta kalırsa eğriye tek kot uygunsa Sabit ile verin."
                 }
               ],
               "hatches": [],
               "unsupported": [],
-              "examined": 23,
+              "examined": 28,
               "comparisons": "$any",
               "truncated": false,
               "revision": "$current"
@@ -2115,11 +2509,119 @@
                   ],
                   "message": "Nesnenin 4 köşesinin kotu eksik: Z'li ve Z'siz köşe bir arada.",
                   "repair": "Kot ver › Yol boyunca doldur ile doldurun; doldurulamayan köşenin kotunu Koordinat listesinde yazın ya da nesneye tek kot uygunsa Sabit ile verin."
+                },
+                {
+                  "group": "health",
+                  "severity": "warning",
+                  "code": "missing_z",
+                  "uids": [
+                    "$uidOf:24"
+                  ],
+                  "points": [
+                    {
+                      "x": 487003,
+                      "y": 4420210
+                    },
+                    {
+                      "x": 487003,
+                      "y": 4420211
+                    }
+                  ],
+                  "message": "Eğrinin 2 noktasının kotu eksik: Z'li ve Z'siz nokta bir arada.",
+                  "repair": "Kot ver › Yol boyunca doldur ile eğri boyunca doldurun; doldurulamayan nokta kalırsa eğriye tek kot uygunsa Sabit ile verin."
+                },
+                {
+                  "group": "health",
+                  "severity": "warning",
+                  "code": "missing_z",
+                  "uids": [
+                    "$uidOf:25"
+                  ],
+                  "points": [
+                    {
+                      "x": 487008,
+                      "y": 4420221
+                    }
+                  ],
+                  "message": "Eğrinin 1 noktasının kotu eksik: Z'li ve Z'siz nokta bir arada.",
+                  "repair": "Kot ver › Yol boyunca doldur ile eğri boyunca doldurun; doldurulamayan nokta kalırsa eğriye tek kot uygunsa Sabit ile verin."
+                },
+                {
+                  "group": "health",
+                  "severity": "warning",
+                  "code": "missing_z",
+                  "uids": [
+                    "$uidOf:26"
+                  ],
+                  "points": [
+                    {
+                      "x": 487000,
+                      "y": 4420230
+                    },
+                    {
+                      "x": 487004,
+                      "y": 4420233
+                    }
+                  ],
+                  "message": "Eğrinin 2 noktasının kotu eksik: Z'li ve Z'siz nokta bir arada.",
+                  "repair": "Kot ver › Yol boyunca doldur ile eğri boyunca doldurun; doldurulamayan nokta kalırsa eğriye tek kot uygunsa Sabit ile verin."
+                },
+                {
+                  "group": "health",
+                  "severity": "warning",
+                  "code": "missing_z",
+                  "uids": [
+                    "$uidOf:27"
+                  ],
+                  "points": [
+                    {
+                      "x": 487004,
+                      "y": 4420240
+                    },
+                    {
+                      "x": 487008,
+                      "y": 4420242
+                    },
+                    {
+                      "x": 487008,
+                      "y": 4420246
+                    },
+                    {
+                      "x": 487004,
+                      "y": 4420241
+                    },
+                    {
+                      "x": 487006,
+                      "y": 4420242
+                    }
+                  ],
+                  "message": "Eğrinin 5 noktasının kotu eksik: Z'li ve Z'siz nokta bir arada.",
+                  "repair": "Kot ver › Yol boyunca doldur ile eğri boyunca doldurun; doldurulamayan nokta kalırsa eğriye tek kot uygunsa Sabit ile verin."
+                },
+                {
+                  "group": "health",
+                  "severity": "warning",
+                  "code": "missing_z",
+                  "uids": [
+                    "$uidOf:28"
+                  ],
+                  "points": [
+                    {
+                      "x": 487000,
+                      "y": 4420250
+                    },
+                    {
+                      "x": 487004,
+                      "y": 4420251
+                    }
+                  ],
+                  "message": "Eğrinin 2 noktasının kotu eksik: Z'li ve Z'siz nokta bir arada.",
+                  "repair": "Kot ver › Yol boyunca doldur ile eğri boyunca doldurun; doldurulamayan nokta kalırsa eğriye tek kot uygunsa Sabit ile verin."
                 }
               ],
               "hatches": [],
               "unsupported": [],
-              "examined": 22,
+              "examined": 27,
               "comparisons": "$any",
               "truncated": false,
               "revision": "$current"
@@ -2183,7 +2685,7 @@
               ],
               "hatches": [],
               "unsupported": [],
-              "examined": 22,
+              "examined": 27,
               "comparisons": "$any",
               "truncated": true,
               "revision": "$current"
@@ -2219,7 +2721,7 @@
               "findings": [],
               "hatches": [],
               "unsupported": [],
-              "examined": 22,
+              "examined": 27,
               "comparisons": "$any",
               "truncated": false,
               "revision": "$current"
@@ -3128,6 +3630,192 @@
           "expect": {
             "revision": "same",
             "canUndo": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Eksik kot: spline'ın noktaları",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "checks": [
+              "health"
+            ],
+            "uids": [
+              "$uidOf:24"
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "findings": [
+                {
+                  "group": "health",
+                  "severity": "warning",
+                  "code": "missing_z",
+                  "uids": [
+                    "$uidOf:24"
+                  ],
+                  "points": [
+                    {
+                      "x": 487003,
+                      "y": 4420210
+                    },
+                    {
+                      "x": 487003,
+                      "y": 4420211
+                    }
+                  ],
+                  "message": "Eğrinin 2 noktasının kotu eksik: Z'li ve Z'siz nokta bir arada.",
+                  "repair": "Kot ver › Yol boyunca doldur ile eğri boyunca doldurun; doldurulamayan nokta kalırsa eğriye tek kot uygunsa Sabit ile verin."
+                }
+              ],
+              "hatches": [],
+              "unsupported": [],
+              "examined": 1,
+              "comparisons": "$any",
+              "truncated": false,
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "revision": "same",
+            "canUndo": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Eksik kot: NURBS'in denetim noktaları, Z'li geçiş noktaları da",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "checks": [
+              "health"
+            ],
+            "uids": [
+              "$uidOf:27"
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "findings": [
+                {
+                  "group": "health",
+                  "severity": "warning",
+                  "code": "missing_z",
+                  "uids": [
+                    "$uidOf:27"
+                  ],
+                  "points": [
+                    {
+                      "x": 487004,
+                      "y": 4420240
+                    },
+                    {
+                      "x": 487008,
+                      "y": 4420242
+                    },
+                    {
+                      "x": 487008,
+                      "y": 4420246
+                    },
+                    {
+                      "x": 487004,
+                      "y": 4420241
+                    },
+                    {
+                      "x": 487006,
+                      "y": 4420242
+                    }
+                  ],
+                  "message": "Eğrinin 5 noktasının kotu eksik: Z'li ve Z'siz nokta bir arada.",
+                  "repair": "Kot ver › Yol boyunca doldur ile eğri boyunca doldurun; doldurulamayan nokta kalırsa eğriye tek kot uygunsa Sabit ile verin."
+                }
+              ],
+              "hatches": [],
+              "unsupported": [],
+              "examined": 1,
+              "comparisons": "$any",
+              "truncated": false,
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "revision": "same",
+            "canUndo": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Eksik kot: eğri boyunca doldurulan spline'ın bulgusu kalkar",
+      "steps": [
+        {
+          "op": "execute",
+          "command": "cad.shapes.edit",
+          "input": {
+            "work": {
+              "kind": "elevation",
+              "ids": [
+                "$uidOf:24"
+              ],
+              "elevation": {
+                "mode": "fill"
+              }
+            }
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "changed": [
+                "$uidOf:24"
+              ],
+              "before": 0,
+              "after": 0,
+              "objects": 1,
+              "skipped": 0,
+              "count": 2,
+              "distance": 0,
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "dirty": true
+          }
+        },
+        {
+          "op": "execute",
+          "input": {
+            "checks": [
+              "health"
+            ],
+            "uids": [
+              "$uidOf:24"
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "findings": [],
+              "hatches": [],
+              "unsupported": [],
+              "examined": 1,
+              "comparisons": "$any",
+              "truncated": false,
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "revision": "same"
           }
         }
       ]

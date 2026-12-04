@@ -1289,7 +1289,10 @@ Aşama A'nın GM-01 ve GM-02'sinden sonra başlar (`Vec3`, `hypot3`).
         (mpmath).
       - [ ] NURBS'ün kesilen parçaları (Kır, Buda; düğüm ekleme) ve sınırlı Ötele Z'leriyle.
       - [ ] Eğri düzenlemenin eğriyi yeniden kuran işleri (uydurma noktası ekle, taşı, sil; kapat, aç; düğüm).
-      - [ ] Kot ver'in Yol boyunca doldur'u eğride (bugün `elevation_unfilled`).
+      - [x] **Kot ver'in Yol boyunca doldur'u eğride** (4 Aralık 2026; ADR 9407 karar 22). Spline'ın noktaları eğri
+        boyunca (aralığın düzlemdeki boyu), NURBS'ün denetim noktaları çokgen boyunca, Z'li uydurma noktaları kendi
+        yolları boyunca dolar. Kuralın ulaşmadığı eğri eğrinin sözüyle söylenir; çizim denetiminin eğri bulgusu ve
+        onarımı da öyle. Ortak durumlar `elevation_fill_cases.py` (mpmath) ve `elevation_kinds_cases.py`.
     - [ ] Ölçünün patlatılması.
 - [x] **GM-28 — Eksik kot.**
   - Çizim denetimi “eksik kot” bulgusu verir. Z'ye dayanan iş `missing_z` ile reddeder: üçgen model, eşyükselti, hacim,

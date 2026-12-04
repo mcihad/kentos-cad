@@ -580,6 +580,30 @@
           }
         ],
         "fitTolerance": 0.01
+      },
+      {
+        "kind": "spline",
+        "id": 21,
+        "layerId": "yapi",
+        "attrs": {},
+        "pts": [
+          {
+            "x": 487200,
+            "y": 4420000,
+            "z": 1
+          },
+          {
+            "x": 487201,
+            "y": 4420001,
+            "z": null
+          },
+          {
+            "x": 487202,
+            "y": 4420000,
+            "z": null
+          }
+        ],
+        "closed": false
       }
     ],
     "blocks": [
@@ -668,7 +692,8 @@
               17,
               18,
               19,
-              20
+              20,
+              21
             ],
             "canUndo": true,
             "dirty": true,
@@ -712,7 +737,8 @@
               17,
               18,
               19,
-              20
+              20,
+              21
             ],
             "canUndo": false,
             "canRedo": true,
@@ -792,7 +818,8 @@
               17,
               18,
               19,
-              20
+              20,
+              21
             ],
             "canUndo": true,
             "dirty": true,
@@ -836,7 +863,8 @@
               17,
               18,
               19,
-              20
+              20,
+              21
             ],
             "canUndo": false,
             "canRedo": true,
@@ -916,7 +944,8 @@
               17,
               18,
               19,
-              20
+              20,
+              21
             ],
             "canUndo": true,
             "dirty": true,
@@ -960,7 +989,8 @@
               17,
               18,
               19,
-              20
+              20,
+              21
             ],
             "canUndo": false,
             "canRedo": true,
@@ -1038,7 +1068,8 @@
               17,
               18,
               19,
-              20
+              20,
+              21
             ],
             "canUndo": true,
             "dirty": true,
@@ -1078,7 +1109,8 @@
               17,
               18,
               19,
-              20
+              20,
+              21
             ],
             "canUndo": false,
             "canRedo": true,
@@ -1152,7 +1184,8 @@
               17,
               18,
               19,
-              20
+              20,
+              21
             ],
             "canUndo": true,
             "dirty": true,
@@ -1200,7 +1233,8 @@
               17,
               18,
               19,
-              20
+              20,
+              21
             ],
             "canUndo": false,
             "canRedo": true,
@@ -1275,7 +1309,8 @@
               17,
               18,
               19,
-              20
+              20,
+              21
             ],
             "canUndo": true,
             "dirty": true,
@@ -1343,7 +1378,8 @@
               17,
               18,
               19,
-              20
+              20,
+              21
             ],
             "canUndo": false,
             "canRedo": true,
@@ -1443,7 +1479,8 @@
               17,
               18,
               19,
-              20
+              20,
+              21
             ],
             "canUndo": true,
             "dirty": true,
@@ -1489,7 +1526,8 @@
               17,
               18,
               19,
-              20
+              20,
+              21
             ],
             "canUndo": false,
             "canRedo": true,
@@ -1568,7 +1606,8 @@
               17,
               18,
               19,
-              20
+              20,
+              21
             ],
             "canUndo": true,
             "dirty": true,
@@ -1604,7 +1643,8 @@
               17,
               18,
               19,
-              20
+              20,
+              21
             ],
             "canUndo": false,
             "canRedo": true,
@@ -1677,7 +1717,8 @@
               17,
               18,
               19,
-              20
+              20,
+              21
             ],
             "canUndo": true,
             "dirty": true,
@@ -1721,7 +1762,8 @@
               17,
               18,
               19,
-              20
+              20,
+              21
             ],
             "canUndo": false,
             "canRedo": true,
@@ -1797,7 +1839,8 @@
               17,
               18,
               19,
-              20
+              20,
+              21
             ],
             "canUndo": true,
             "dirty": true,
@@ -1837,7 +1880,8 @@
               17,
               18,
               19,
-              20
+              20,
+              21
             ],
             "canUndo": false,
             "canRedo": true,
@@ -1909,7 +1953,8 @@
               17,
               18,
               19,
-              20
+              20,
+              21
             ],
             "canUndo": true,
             "dirty": true,
@@ -1977,7 +2022,8 @@
               17,
               18,
               19,
-              20
+              20,
+              21
             ],
             "canUndo": false,
             "canRedo": true,
@@ -2079,7 +2125,8 @@
               17,
               18,
               19,
-              20
+              20,
+              21
             ],
             "canUndo": true,
             "dirty": true,
@@ -2119,7 +2166,8 @@
               17,
               18,
               19,
-              20
+              20,
+              21
             ],
             "canUndo": false,
             "canRedo": true,
@@ -2185,7 +2233,8 @@
               17,
               18,
               19,
-              20
+              20,
+              21
             ],
             "dirty": false,
             "revision": "same"
@@ -2254,7 +2303,8 @@
               17,
               18,
               19,
-              20
+              20,
+              21
             ],
             "canUndo": true,
             "dirty": true,
@@ -2306,7 +2356,8 @@
               17,
               18,
               19,
-              20
+              20,
+              21
             ],
             "canUndo": false,
             "canRedo": true,
@@ -2391,7 +2442,8 @@
               17,
               18,
               19,
-              20
+              20,
+              21
             ],
             "canUndo": true,
             "dirty": true,
@@ -2456,7 +2508,8 @@
               17,
               18,
               19,
-              20
+              20,
+              21
             ],
             "canUndo": false,
             "canRedo": true,
@@ -2558,7 +2611,8 @@
               17,
               18,
               19,
-              20
+              20,
+              21
             ],
             "dirty": false,
             "revision": "same"
@@ -2612,7 +2666,8 @@
               17,
               18,
               19,
-              20
+              20,
+              21
             ],
             "dirty": false,
             "revision": "same"
@@ -2669,7 +2724,8 @@
               17,
               18,
               19,
-              20
+              20,
+              21
             ],
             "dirty": false,
             "revision": "same"
@@ -2678,7 +2734,7 @@
       ]
     },
     {
-      "name": "Yol boyunca doldur: eğrinin eksik kotu henüz doldurulmaz, hiçbir şey yazılmaz",
+      "name": "Yol boyunca doldur: spline'ın eksik noktası eğri boyunca dolar",
       "steps": [
         {
           "op": "execute",
@@ -2694,12 +2750,20 @@
             }
           },
           "result": {
-            "status": "failed",
-            "error": {
-              "code": "nothing_to_fill",
-              "message": "Seçili eğrilerin eksik kotları doldurulamıyor: eğrinin noktalarının kotu eğri boyunca henüz taşınmıyor. Eğriye tek kot uygunsa Sabit ile verin.",
-              "path": "work.ids"
-            }
+            "status": "completed",
+            "output": {
+              "changed": [
+                "$uidOf:12"
+              ],
+              "before": 0,
+              "after": 0,
+              "objects": 1,
+              "skipped": 0,
+              "count": 1,
+              "distance": 0,
+              "revision": "$current"
+            },
+            "warnings": []
           },
           "expect": {
             "ids": [
@@ -2722,16 +2786,44 @@
               17,
               18,
               19,
-              20
+              20,
+              21
             ],
-            "dirty": false,
-            "revision": "same"
+            "canUndo": true,
+            "dirty": true,
+            "fields": {
+              "12": {
+                "kind": "spline",
+                "pts.z": [
+                  1,
+                  2,
+                  3
+                ]
+              }
+            }
+          },
+          "within": 1e-09
+        },
+        {
+          "op": "undo",
+          "returns": "Kot ver",
+          "expect": {
+            "fields": {
+              "12": {
+                "kind": "spline",
+                "pts.z": [
+                  1,
+                  null,
+                  3
+                ]
+              }
+            }
           }
         }
       ]
     },
     {
-      "name": "Yol boyunca doldur: NURBS'in eksik denetim noktası",
+      "name": "Yol boyunca doldur: NURBS'in eksik denetim noktası denetim çokgeni boyunca dolar, Z'siz geçiş noktaları kalır",
       "steps": [
         {
           "op": "execute",
@@ -2747,12 +2839,20 @@
             }
           },
           "result": {
-            "status": "failed",
-            "error": {
-              "code": "nothing_to_fill",
-              "message": "Seçili eğrilerin eksik kotları doldurulamıyor: eğrinin noktalarının kotu eğri boyunca henüz taşınmıyor. Eğriye tek kot uygunsa Sabit ile verin.",
-              "path": "work.ids"
-            }
+            "status": "completed",
+            "output": {
+              "changed": [
+                "$uidOf:20"
+              ],
+              "before": 0,
+              "after": 0,
+              "objects": 1,
+              "skipped": 0,
+              "count": 1,
+              "distance": 0,
+              "revision": "$current"
+            },
+            "warnings": []
           },
           "expect": {
             "ids": [
@@ -2775,16 +2875,96 @@
               17,
               18,
               19,
-              20
+              20,
+              21
             ],
-            "dirty": false,
-            "revision": "same"
+            "canUndo": true,
+            "dirty": true,
+            "fields": {
+              "20": {
+                "ctrl": [
+                  {
+                    "x": 487190,
+                    "y": 4420000,
+                    "z": 1
+                  },
+                  {
+                    "x": 487191,
+                    "y": 4420001,
+                    "z": 2
+                  },
+                  {
+                    "x": 487192,
+                    "y": 4420000,
+                    "z": 3
+                  },
+                  {
+                    "x": 487193,
+                    "y": 4420001,
+                    "z": 4
+                  }
+                ],
+                "fit": [
+                  {
+                    "x": 487190,
+                    "y": 4420000
+                  },
+                  {
+                    "x": 487193,
+                    "y": 4420001
+                  }
+                ]
+              }
+            }
+          },
+          "within": 1e-09
+        },
+        {
+          "op": "undo",
+          "returns": "Kot ver",
+          "expect": {
+            "fields": {
+              "20": {
+                "ctrl": [
+                  {
+                    "x": 487190,
+                    "y": 4420000,
+                    "z": 1
+                  },
+                  {
+                    "x": 487191,
+                    "y": 4420001,
+                    "z": null
+                  },
+                  {
+                    "x": 487192,
+                    "y": 4420000,
+                    "z": 3
+                  },
+                  {
+                    "x": 487193,
+                    "y": 4420001,
+                    "z": 4
+                  }
+                ],
+                "fit": [
+                  {
+                    "x": 487190,
+                    "y": 4420000
+                  },
+                  {
+                    "x": 487193,
+                    "y": 4420001
+                  }
+                ]
+              }
+            }
           }
         }
       ]
     },
     {
-      "name": "Yol boyunca doldur: yol dolar, eğrilerin eksik noktaları söylenir",
+      "name": "Yol boyunca doldur: yol ve eğriler birlikte dolar",
       "steps": [
         {
           "op": "execute",
@@ -2805,12 +2985,233 @@
             "status": "completed",
             "output": {
               "changed": [
+                "$uidOf:12",
+                "$uidOf:20",
+                "$uidOf:19"
+              ],
+              "before": 0,
+              "after": 0,
+              "objects": 3,
+              "skipped": 0,
+              "count": 3,
+              "distance": 0,
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21
+            ],
+            "canUndo": true,
+            "dirty": true,
+            "fields": {
+              "12": {
+                "kind": "spline",
+                "pts.z": [
+                  1,
+                  2,
+                  3
+                ]
+              },
+              "20": {
+                "ctrl": [
+                  {
+                    "x": 487190,
+                    "y": 4420000,
+                    "z": 1
+                  },
+                  {
+                    "x": 487191,
+                    "y": 4420001,
+                    "z": 2
+                  },
+                  {
+                    "x": 487192,
+                    "y": 4420000,
+                    "z": 3
+                  },
+                  {
+                    "x": 487193,
+                    "y": 4420001,
+                    "z": 4
+                  }
+                ],
+                "fit": [
+                  {
+                    "x": 487190,
+                    "y": 4420000
+                  },
+                  {
+                    "x": 487193,
+                    "y": 4420001
+                  }
+                ]
+              },
+              "19": {
+                "pts.z": [
+                  1,
+                  2,
+                  3
+                ]
+              }
+            }
+          },
+          "within": 1e-09
+        },
+        {
+          "op": "undo",
+          "returns": "Kot ver",
+          "expect": {
+            "fields": {
+              "12": {
+                "kind": "spline",
+                "pts.z": [
+                  1,
+                  null,
+                  3
+                ]
+              },
+              "20": {
+                "ctrl": [
+                  {
+                    "x": 487190,
+                    "y": 4420000,
+                    "z": 1
+                  },
+                  {
+                    "x": 487191,
+                    "y": 4420001,
+                    "z": null
+                  },
+                  {
+                    "x": 487192,
+                    "y": 4420000,
+                    "z": 3
+                  },
+                  {
+                    "x": 487193,
+                    "y": 4420001,
+                    "z": 4
+                  }
+                ],
+                "fit": [
+                  {
+                    "x": 487190,
+                    "y": 4420000
+                  },
+                  {
+                    "x": 487193,
+                    "y": 4420001
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Yol boyunca doldur: tek Z'li eğri doldurulamaz, hiçbir şey yazılmaz",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "work": {
+              "kind": "elevation",
+              "ids": [
+                "$uidOf:21"
+              ],
+              "elevation": {
+                "mode": "fill"
+              }
+            }
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "nothing_to_fill",
+              "message": "Seçili eğrilerin eksik kotları doldurulamıyor: eğrilerinde değer alınacak iki Z'li nokta yok. Eğriye tek kot uygunsa Sabit ile verin.",
+              "path": "work.ids"
+            }
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21
+            ],
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Yol boyunca doldur: yol dolar, tek Z'li eğrinin noktaları söylenir",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "work": {
+              "kind": "elevation",
+              "ids": [
+                "$uidOf:21",
+                "$uidOf:19"
+              ],
+              "elevation": {
+                "mode": "fill"
+              }
+            }
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "changed": [
                 "$uidOf:19"
               ],
               "before": 0,
               "after": 0,
               "objects": 1,
-              "skipped": 2,
+              "skipped": 1,
               "count": 1,
               "distance": 0,
               "revision": "$current"
@@ -2819,12 +3220,7 @@
               {
                 "code": "elevation_unfilled",
                 "path": "work.ids[0]",
-                "message": "“$uidOf:12” nesnesinin 1 noktası doldurulamadı: eğrinin noktalarının kotu eğri boyunca henüz taşınmıyor; eğriye tek kot uygunsa Sabit ile verin."
-              },
-              {
-                "code": "elevation_unfilled",
-                "path": "work.ids[1]",
-                "message": "“$uidOf:20” nesnesinin 1 noktası doldurulamadı: eğrinin noktalarının kotu eğri boyunca henüz taşınmıyor; eğriye tek kot uygunsa Sabit ile verin."
+                "message": "“$uidOf:21” nesnesinin 2 noktası doldurulamadı: eğrisinde değer alınacak iki Z'li nokta yok; eğriye tek kot uygunsa Sabit ile verin."
               }
             ]
           },
@@ -2849,7 +3245,8 @@
               17,
               18,
               19,
-              20
+              20,
+              21
             ],
             "canUndo": true,
             "dirty": true,
@@ -2928,7 +3325,8 @@
               17,
               18,
               19,
-              20
+              20,
+              21
             ],
             "dirty": false,
             "revision": "same"
@@ -2980,7 +3378,8 @@
               17,
               18,
               19,
-              20
+              20,
+              21
             ],
             "dirty": false,
             "revision": "same"

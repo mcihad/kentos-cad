@@ -63,6 +63,9 @@
   NURBS'ünki denetim noktalarının Z'lerinin ağırlıklı ortalamasıdır; Z'siz noktadan kurulan yer Z'sizdir. Böl ve
   Ölç'ün eğri üstündeki yerleri, Patlat'ın çoklu çizgisi, kapalı eğrinin alanı, Ötele'nin kopyası ve kesim çizgisi
   bu Z'yi alır; uzunluk planda ölçülür (GM-27b'nin üçüncü kısmının ilk dilimi, 4 Aralık 2026; ADR 9407 karar 21).
+  Kot ver'in Yol boyunca doldur'u eğride de çalışır: spline'ın noktaları eğri boyunca, NURBS'ün denetim noktaları
+  çokgen boyunca dolar; kuralın ulaşmadığı eğri ve çizim denetiminin eğri bulgusu eğrinin sözüyle söylenir, onarımı
+  Sabit'tir (GM-27b'nin üçüncü kısmının ikinci dilimi, 4 Aralık 2026; ADR 9407 karar 22).
   - Boyut nesnenindir: XY ya da XYZ. XYZ nesnenin her köşesinin gerçek bir Z'si vardır.
   - Karışım sessiz olmaz: çalışma kotu verilir ya da `mixed_dimensions` ile reddedilir. Eski verinin eksik Z'si
     “eksik kot” denetimiyle bulunur, Kot ver'in “yol boyunca doldur” biçimiyle onarılır.

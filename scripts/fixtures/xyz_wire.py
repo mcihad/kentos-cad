@@ -195,6 +195,14 @@ def _by_slot(fields):
     return isinstance(fields, dict) and fields and all(isinstance(k, str) and k.isdigit() for k in fields)
 
 
+def with_zs(pts, zs):
+    """A list of points as the contract writes it: each with its Z (null without) when one has one, else the points
+    as they are."""
+    if any(z is not None for z in zs):
+        return [{**p, "z": z} for p, z in zip(pts, zs)]
+    return list(pts)
+
+
 def wire(value):
     """`value` with every drawing object's and geometry's Zs in its points; everything else as it was."""
     if isinstance(value, list):

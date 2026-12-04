@@ -824,9 +824,9 @@ uygulamada (3 Aralık 2026) verildi.
       - Artır: Z'si olan düzlem ve nokta farkı alır, Z'siz olan Z'siz kalır. Hiçbirinde Z yoksa `no_elevation`: ileti
         artık “köşe” demez ve çözümü söyler (“Önce Sabit ile kot verin.”, `NOTHING_TO_RAISE`).
       - Kotu kaldır: düzlemin ve eğrinin bütün Z'leri kalkar.
-      - Yol boyunca doldur: düzlem türünde eksik kot olmaz. Eğrinin eksik Z'si eğri boyunca doldurulacak; bu, eğri
-        boyunca Z'nin tanımıyla gelir (GM-27b'nin üçüncü kısmı). O güne kadar eksik kotlu eğri `elevation_unfilled`
-        ile söylenir. NURBS'ün uydurma noktaları yalnız Z'leri varken sayılır, çizim denetimi gibi (`without_z`).
+      - Yol boyunca doldur: düzlem türünde eksik kot olmaz. Eğrinin eksik Z'si eğri boyunca doldurulacaktı; bu, eğri
+        boyunca Z'nin tanımıyla (karar 21) karar 22'de geldi. O güne kadar eksik kotlu eğri `elevation_unfilled` ile
+        söyleniyordu. NURBS'ün uydurma noktaları yalnız Z'leri varken sayılır, çizim denetimi gibi (`without_z`).
         Doldurulacak yalnız eğri varsa `nothing_to_fill` reddeder; ileti nedenini ve Sabit'i söyler.
     - **Yazım.** `cad.shapes.edit`'in `elevation` işi `cad.entities.edit`'in `elevation` işlemiyle yazar, tek adım “Kot
       ver”. Bu işlemin geometrisi nesnenin bütün Z'leridir. Düzlem türünün Z'siz geometrisi de olduğu gibi yazılır:
@@ -943,7 +943,7 @@ uygulamada (3 Aralık 2026) verildi.
       - NURBS'ün kesilen parçaları (Kır, Buda; düğüm ekleme) ve sınırlı Ötele Z'leriyle.
       - Eğri düzenlemenin eğriyi yeniden kuran işleri (uydurma noktası ekle, taşı, sil; kapat, aç; düğüm). Bugün
         `elevation_lost` der.
-      - Kot ver'in Yol boyunca doldur'u eğride. Bugün `elevation_unfilled` der.
+      - Kot ver'in Yol boyunca doldur'u eğride. O gün `elevation_unfilled` diyordu; karar 22'yle geldi.
     - **Modüller ve kanallar.**
 
       | | Var / yok | Gerekçe |
@@ -951,6 +951,52 @@ uygulamada (3 Aralık 2026) verildi.
       | Mimari, Harita, Yol (CAD) | var | Böl, Ölç, Patlat, alan, Ötele ve kesim çizgisi üç modülde aynı çekirdeği çağırır |
       | CBS | var | çizim nesnelerinin eğrileri aynı işleri alır. Veri katmanının geometrisi köşelerdir, eğrisi yoktur |
       | MCP, Python, eklenti, yapay zekâ ajanı | var | aynı komutlar aynı çekirdeği çağırır; Z'yi kanal hesaplamaz |
+22. **Yol boyunca doldur eğride** (GM-27b'nin üçüncü kısmının ikinci dilimi, 4 Aralık 2026; karar 13, 20, 21).
+    - **Kural.** Karar 13'ün kuralı eğrinin noktalarına uygulanır. Uzunluk düzlemdedir.
+      - **Spline.** Bir noktadan sonrakine uzunluk, aralığın eğri boyunca düzlemdeki boyudur
+        (`spline::span_lengths`: Bézier aralığının ∫|B′|'i, ADR 0149 §3), kirişinki değil. Köşeyi dönerken uzayan
+        aralık payını alır. Kapalı spline'da boşluk başı aşar. İki noktalı spline tek aralıktır: kapalı da olsa açık
+        yolun kuralını alır.
+      - **NURBS.** Eğri denetim noktalarından geçmez; denetim noktaları içlerinden geçen yol (denetim çokgeni) boyunca
+        doldurulur. Eğrinin Z'si onların ağırlıklı ortalamasıdır (karar 21): ağırlıklar artı olduğu için eğrinin Z'si
+        o yerde ağırlık taşıyan denetim noktalarının Z'leri arasında kalır, doldurulan çokgeni aşmaz.
+      - **Uydurma noktaları** Z'leri varken kendi yolları boyunca doldurulur. Z'siz uydurma noktası eksik sayılmaz
+        (karar 20, `without_z`); olduğu gibi kalır.
+      - Kuralın ulaşmadığı nokta Z'siz kalır ve söylenir: tek Z'li açık eğri, aynı yerdeki iki Z'li noktanın arası.
+    - **İletiler.** Eğrinin noktası Koordinat listesinde yoktur; onarımı, eğriye tek kot uygunsa, Sabit'tir.
+      - Uyarı: ““…” nesnesinin 2 noktası doldurulamadı: eğrisinde değer alınacak iki Z'li nokta yok; eğriye tek kot
+        uygunsa Sabit ile verin.”
+      - Ret, yalnız eğriler doldurulacakken: “Seçili eğrilerin eksik kotları doldurulamıyor: eğrilerinde değer
+        alınacak iki Z'li nokta yok. Eğriye tek kot uygunsa Sabit ile verin.”
+      - Önceki iletinin nedeni “kotu eğri boyunca henüz taşınmıyor”du; karar 21'den sonra doğru değildi.
+    - **Çizim denetimi.** Eğrinin `missing_z` bulgusu eğrinin sözüyledir: “Eğrinin 5 noktasının kotu eksik: Z'li ve
+      Z'siz nokta bir arada.” Onarımı: “Kot ver › Yol boyunca doldur ile eğri boyunca doldurun; doldurulamayan nokta
+      kalırsa eğriye tek kot uygunsa Sabit ile verin.” Önceki onarım Koordinat listesini anıyordu. Masaüstünde bulgunun
+      Yol boyunca doldur düğmesi eğride artık doldurur.
+    - **Araştırma.** Yol boyunca ara ve dış değer karar 13'ün kaynaklarındandır. Spline'ın boyu ADR 0149 §3'ündür.
+      NURBS'ün güçlü dışbükey örtü özelliği (Piegl ve Tiller, The NURBS Book, §4.2): eğrinin her parçası o parçada
+      ağırlık taşıyan denetim noktalarının dışbükey örtüsündedir. Z'nin onların Z'leri arasında kalması bunun Z'deki
+      karşılığıdır.
+    - **Ortak durumlar.** `elevation_fill_cases.py` eğrinin boyunu `curve_reference.py`'den alır (mpmath).
+      - Spline'ın noktaları eğri boyunca: kirişlerle bulunacak değerden 0,09 m ayrı.
+      - Spline'ın ucu, son Z'li aralığının eğri boyunca eğimiyle; kapalı spline'da başı aşan boşluk.
+      - NURBS'ün denetim noktaları çokgen boyunca (kesirlerle), Z'li uydurma noktaları kendi yolları boyunca.
+      - Tek Z'li eğrinin reddi ve uyarısı; çizim denetiminin eğri bulguları; doldurulan spline'ın kalkan bulgusu.
+
+      Eğri durumları 1e-9 içinde karşılaştırılır. `cad.shapes.edit.fill.json` 30, `cad.drawing.inspect.missing.json`
+      27 durumdur. `elevation_kinds_cases.py`'nin üç eğri durumu yeni kurala geçti, tek Z'li eğrinin iki durumu
+      eklendi (26 durum).
+    - **Sınamalar.** Çekirdek: `elevation_fill.rs`'in iki birim sınaması, eğrinin kendi piramidiyle örneklenen boyuna
+      karşı (köşeyi dönen aralık; kapalı spline ve iki noktalı kapalı spline). Her yeni sınamanın yakaladığı denendi:
+      çekirdekte ve uygulamada kirişin boyu, iki noktalı kapalı spline, Z'siz uydurma noktalarının sayılması,
+      bulgunun eğri sözü ve eğrilerin reddi birer kez bozuldu, her seferinde sınama kırmızıya döndü.
+    - **Modüller ve kanallar.**
+
+      | | Var / yok | Gerekçe |
+      |---|---|---|
+      | Mimari, Harita, Yol (CAD) | var | Kot ver ve çizim denetimi üç modülde aynı komutlardır |
+      | CBS | var | çizim nesnelerinin eğrileri aynı Kot ver'i ve denetimi alır |
+      | MCP, Python, eklenti, yapay zekâ ajanı | var | `cad.shapes.edit`'in `elevation` işi `{"mode": "fill"}`; katalogun özeti ve SDK'nın belgesi yeniden üretildi. Kanal Z hesaplamaz |
 
 ## Doğrulama
 

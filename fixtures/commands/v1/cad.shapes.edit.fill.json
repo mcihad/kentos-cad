@@ -819,6 +819,184 @@
             ]
           }
         ]
+      },
+      {
+        "kind": "spline",
+        "id": 24,
+        "layerId": "yapi",
+        "attrs": {},
+        "pts": [
+          {
+            "x": 487000,
+            "y": 4420210,
+            "z": 0
+          },
+          {
+            "x": 487003,
+            "y": 4420210,
+            "z": null
+          },
+          {
+            "x": 487003,
+            "y": 4420211,
+            "z": null
+          },
+          {
+            "x": 487000,
+            "y": 4420211,
+            "z": 24
+          }
+        ],
+        "closed": false
+      },
+      {
+        "kind": "spline",
+        "id": 25,
+        "layerId": "yapi",
+        "attrs": {},
+        "pts": [
+          {
+            "x": 487000,
+            "y": 4420220,
+            "z": 1
+          },
+          {
+            "x": 487002,
+            "y": 4420220,
+            "z": 3
+          },
+          {
+            "x": 487004,
+            "y": 4420221,
+            "z": 5
+          },
+          {
+            "x": 487008,
+            "y": 4420221,
+            "z": null
+          }
+        ],
+        "closed": false
+      },
+      {
+        "kind": "spline",
+        "id": 26,
+        "layerId": "yapi",
+        "attrs": {},
+        "pts": [
+          {
+            "x": 487000,
+            "y": 4420230,
+            "z": null
+          },
+          {
+            "x": 487004,
+            "y": 4420230,
+            "z": 2
+          },
+          {
+            "x": 487004,
+            "y": 4420233,
+            "z": null
+          },
+          {
+            "x": 487000,
+            "y": 4420233,
+            "z": 6
+          }
+        ],
+        "closed": true
+      },
+      {
+        "kind": "nurbs",
+        "id": 27,
+        "layerId": "yapi",
+        "attrs": {},
+        "degree": 2,
+        "ctrl": [
+          {
+            "x": 487000,
+            "y": 4420240,
+            "z": 0
+          },
+          {
+            "x": 487004,
+            "y": 4420240,
+            "z": null
+          },
+          {
+            "x": 487004,
+            "y": 4420242,
+            "z": 6
+          },
+          {
+            "x": 487008,
+            "y": 4420242,
+            "z": null
+          },
+          {
+            "x": 487008,
+            "y": 4420246,
+            "z": null
+          }
+        ],
+        "knots": [
+          0,
+          0,
+          0,
+          1,
+          2,
+          3,
+          3,
+          3
+        ],
+        "fit": [
+          {
+            "x": 487000,
+            "y": 4420240,
+            "z": 0
+          },
+          {
+            "x": 487004,
+            "y": 4420241,
+            "z": null
+          },
+          {
+            "x": 487006,
+            "y": 4420242,
+            "z": null
+          },
+          {
+            "x": 487008,
+            "y": 4420246,
+            "z": 12
+          }
+        ],
+        "fitTolerance": 0.01
+      },
+      {
+        "kind": "spline",
+        "id": 28,
+        "layerId": "yapi",
+        "attrs": {},
+        "pts": [
+          {
+            "x": 487000,
+            "y": 4420250,
+            "z": null
+          },
+          {
+            "x": 487002,
+            "y": 4420250,
+            "z": 5
+          },
+          {
+            "x": 487004,
+            "y": 4420251,
+            "z": null
+          }
+        ],
+        "closed": false
       }
     ]
   },
@@ -879,7 +1057,12 @@
               20,
               21,
               22,
-              23
+              23,
+              24,
+              25,
+              26,
+              27,
+              28
             ],
             "canUndo": true,
             "dirty": true,
@@ -921,7 +1104,12 @@
               20,
               21,
               22,
-              23
+              23,
+              24,
+              25,
+              26,
+              27,
+              28
             ],
             "canUndo": false,
             "canRedo": true
@@ -1001,7 +1189,12 @@
               20,
               21,
               22,
-              23
+              23,
+              24,
+              25,
+              26,
+              27,
+              28
             ],
             "canUndo": true,
             "dirty": true,
@@ -1043,7 +1236,12 @@
               20,
               21,
               22,
-              23
+              23,
+              24,
+              25,
+              26,
+              27,
+              28
             ],
             "canUndo": false,
             "canRedo": true
@@ -1107,7 +1305,12 @@
               20,
               21,
               22,
-              23
+              23,
+              24,
+              25,
+              26,
+              27,
+              28
             ],
             "canUndo": true,
             "dirty": true,
@@ -1151,7 +1354,12 @@
               20,
               21,
               22,
-              23
+              23,
+              24,
+              25,
+              26,
+              27,
+              28
             ],
             "canUndo": false,
             "canRedo": true
@@ -1215,7 +1423,12 @@
               20,
               21,
               22,
-              23
+              23,
+              24,
+              25,
+              26,
+              27,
+              28
             ],
             "canUndo": true,
             "dirty": true,
@@ -1259,7 +1472,12 @@
               20,
               21,
               22,
-              23
+              23,
+              24,
+              25,
+              26,
+              27,
+              28
             ],
             "canUndo": false,
             "canRedo": true
@@ -1323,7 +1541,12 @@
               20,
               21,
               22,
-              23
+              23,
+              24,
+              25,
+              26,
+              27,
+              28
             ],
             "canUndo": true,
             "dirty": true,
@@ -1366,7 +1589,12 @@
               20,
               21,
               22,
-              23
+              23,
+              24,
+              25,
+              26,
+              27,
+              28
             ],
             "canUndo": false,
             "canRedo": true
@@ -1430,7 +1658,12 @@
               20,
               21,
               22,
-              23
+              23,
+              24,
+              25,
+              26,
+              27,
+              28
             ],
             "canUndo": true,
             "dirty": true,
@@ -1473,7 +1706,12 @@
               20,
               21,
               22,
-              23
+              23,
+              24,
+              25,
+              26,
+              27,
+              28
             ],
             "canUndo": false,
             "canRedo": true
@@ -1537,7 +1775,12 @@
               20,
               21,
               22,
-              23
+              23,
+              24,
+              25,
+              26,
+              27,
+              28
             ],
             "canUndo": true,
             "dirty": true,
@@ -1581,7 +1824,12 @@
               20,
               21,
               22,
-              23
+              23,
+              24,
+              25,
+              26,
+              27,
+              28
             ],
             "canUndo": false,
             "canRedo": true
@@ -1645,7 +1893,12 @@
               20,
               21,
               22,
-              23
+              23,
+              24,
+              25,
+              26,
+              27,
+              28
             ],
             "canUndo": true,
             "dirty": true,
@@ -1688,7 +1941,12 @@
               20,
               21,
               22,
-              23
+              23,
+              24,
+              25,
+              26,
+              27,
+              28
             ],
             "canUndo": false,
             "canRedo": true
@@ -1752,7 +2010,12 @@
               20,
               21,
               22,
-              23
+              23,
+              24,
+              25,
+              26,
+              27,
+              28
             ],
             "canUndo": true,
             "dirty": true,
@@ -1795,7 +2058,12 @@
               20,
               21,
               22,
-              23
+              23,
+              24,
+              25,
+              26,
+              27,
+              28
             ],
             "canUndo": false,
             "canRedo": true
@@ -1859,7 +2127,12 @@
               20,
               21,
               22,
-              23
+              23,
+              24,
+              25,
+              26,
+              27,
+              28
             ],
             "canUndo": true,
             "dirty": true,
@@ -1928,7 +2201,12 @@
               20,
               21,
               22,
-              23
+              23,
+              24,
+              25,
+              26,
+              27,
+              28
             ],
             "canUndo": false,
             "canRedo": true
@@ -1998,7 +2276,12 @@
               20,
               21,
               22,
-              23
+              23,
+              24,
+              25,
+              26,
+              27,
+              28
             ],
             "canUndo": true,
             "dirty": true,
@@ -2063,7 +2346,12 @@
               20,
               21,
               22,
-              23
+              23,
+              24,
+              25,
+              26,
+              27,
+              28
             ],
             "canUndo": false,
             "canRedo": true
@@ -2119,7 +2407,12 @@
               20,
               21,
               22,
-              23
+              23,
+              24,
+              25,
+              26,
+              27,
+              28
             ],
             "dirty": false,
             "revision": "same"
@@ -2175,7 +2468,12 @@
               20,
               21,
               22,
-              23
+              23,
+              24,
+              25,
+              26,
+              27,
+              28
             ],
             "dirty": false,
             "revision": "same"
@@ -2231,7 +2529,12 @@
               20,
               21,
               22,
-              23
+              23,
+              24,
+              25,
+              26,
+              27,
+              28
             ],
             "dirty": false,
             "revision": "same"
@@ -2288,7 +2591,12 @@
               20,
               21,
               22,
-              23
+              23,
+              24,
+              25,
+              26,
+              27,
+              28
             ],
             "dirty": false,
             "revision": "same"
@@ -2368,7 +2676,12 @@
               20,
               21,
               22,
-              23
+              23,
+              24,
+              25,
+              26,
+              27,
+              28
             ],
             "canUndo": true,
             "dirty": true,
@@ -2410,7 +2723,12 @@
               20,
               21,
               22,
-              23
+              23,
+              24,
+              25,
+              26,
+              27,
+              28
             ],
             "canUndo": false,
             "canRedo": true
@@ -2474,7 +2792,12 @@
               20,
               21,
               22,
-              23
+              23,
+              24,
+              25,
+              26,
+              27,
+              28
             ],
             "canUndo": true,
             "dirty": true,
@@ -2517,7 +2840,12 @@
               20,
               21,
               22,
-              23
+              23,
+              24,
+              25,
+              26,
+              27,
+              28
             ],
             "canUndo": false,
             "canRedo": true
@@ -2587,7 +2915,12 @@
               20,
               21,
               22,
-              23
+              23,
+              24,
+              25,
+              26,
+              27,
+              28
             ],
             "canUndo": true,
             "dirty": true,
@@ -2643,7 +2976,12 @@
               20,
               21,
               22,
-              23
+              23,
+              24,
+              25,
+              26,
+              27,
+              28
             ],
             "canUndo": false,
             "canRedo": true
@@ -2707,7 +3045,12 @@
               20,
               21,
               22,
-              23
+              23,
+              24,
+              25,
+              26,
+              27,
+              28
             ],
             "canUndo": true,
             "dirty": true,
@@ -2750,7 +3093,12 @@
               20,
               21,
               22,
-              23
+              23,
+              24,
+              25,
+              26,
+              27,
+              28
             ],
             "canUndo": false,
             "canRedo": true
@@ -2814,7 +3162,12 @@
               20,
               21,
               22,
-              23
+              23,
+              24,
+              25,
+              26,
+              27,
+              28
             ],
             "canUndo": true,
             "dirty": true,
@@ -2883,7 +3236,726 @@
               20,
               21,
               22,
-              23
+              23,
+              24,
+              25,
+              26,
+              27,
+              28
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Yol boyunca doldur: spline'ın noktaları eğri boyunca, kirişleri boyunca değil",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "work": {
+              "kind": "elevation",
+              "ids": [
+                "$uidOf:24"
+              ],
+              "elevation": {
+                "mode": "fill"
+              }
+            }
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "changed": [
+                "$uidOf:24"
+              ],
+              "before": 0,
+              "after": 0,
+              "objects": 1,
+              "skipped": 0,
+              "count": 2,
+              "distance": 0,
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28
+            ],
+            "canUndo": true,
+            "dirty": true,
+            "fields": {
+              "24": {
+                "kind": "spline",
+                "pts.z": [
+                  0.0,
+                  10.199428655984192,
+                  13.800571344015808,
+                  24.0
+                ]
+              }
+            }
+          },
+          "within": 1e-09
+        },
+        {
+          "op": "undo",
+          "returns": "Kot ver",
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Yol boyunca doldur: spline'ın ucu son Z'li aralığının eğri boyunca eğimiyle uzar",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "work": {
+              "kind": "elevation",
+              "ids": [
+                "$uidOf:25"
+              ],
+              "elevation": {
+                "mode": "fill"
+              }
+            }
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "changed": [
+                "$uidOf:25"
+              ],
+              "before": 0,
+              "after": 0,
+              "objects": 1,
+              "skipped": 0,
+              "count": 1,
+              "distance": 0,
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28
+            ],
+            "canUndo": true,
+            "dirty": true,
+            "fields": {
+              "25": {
+                "kind": "spline",
+                "pts.z": [
+                  1.0,
+                  3.0,
+                  5.0,
+                  8.567294822492315
+                ]
+              }
+            }
+          },
+          "within": 1e-09
+        },
+        {
+          "op": "undo",
+          "returns": "Kot ver",
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Yol boyunca doldur: kapalı spline'da boşluk başı aşar",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "work": {
+              "kind": "elevation",
+              "ids": [
+                "$uidOf:26"
+              ],
+              "elevation": {
+                "mode": "fill"
+              }
+            }
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "changed": [
+                "$uidOf:26"
+              ],
+              "before": 0,
+              "after": 0,
+              "objects": 1,
+              "skipped": 0,
+              "count": 2,
+              "distance": 0,
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28
+            ],
+            "canUndo": true,
+            "dirty": true,
+            "fields": {
+              "26": {
+                "kind": "spline",
+                "pts.z": [
+                  4.275121908286919,
+                  2.0,
+                  3.724878091713081,
+                  6.0
+                ]
+              }
+            }
+          },
+          "within": 1e-09
+        },
+        {
+          "op": "undo",
+          "returns": "Kot ver",
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Yol boyunca doldur: NURBS'in denetim noktaları denetim çokgeni boyunca, geçiş noktaları içlerinden geçen yol boyunca",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "work": {
+              "kind": "elevation",
+              "ids": [
+                "$uidOf:27"
+              ],
+              "elevation": {
+                "mode": "fill"
+              }
+            }
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "changed": [
+                "$uidOf:27"
+              ],
+              "before": 0,
+              "after": 0,
+              "objects": 1,
+              "skipped": 0,
+              "count": 5,
+              "distance": 0,
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28
+            ],
+            "canUndo": true,
+            "dirty": true,
+            "fields": {
+              "27": {
+                "ctrl": [
+                  {
+                    "x": 487000,
+                    "y": 4420240,
+                    "z": 0
+                  },
+                  {
+                    "x": 487004,
+                    "y": 4420240,
+                    "z": 4
+                  },
+                  {
+                    "x": 487004,
+                    "y": 4420242,
+                    "z": 6
+                  },
+                  {
+                    "x": 487008,
+                    "y": 4420242,
+                    "z": 10
+                  },
+                  {
+                    "x": 487008,
+                    "y": 4420246,
+                    "z": 14
+                  }
+                ],
+                "fit": [
+                  {
+                    "x": 487000,
+                    "y": 4420240,
+                    "z": 0.0
+                  },
+                  {
+                    "x": 487004,
+                    "y": 4420241,
+                    "z": 4.567985730805141
+                  },
+                  {
+                    "x": 487006,
+                    "y": 4420242,
+                    "z": 7.045323820536761
+                  },
+                  {
+                    "x": 487008,
+                    "y": 4420246,
+                    "z": 12.0
+                  }
+                ]
+              }
+            }
+          },
+          "within": 1e-09
+        },
+        {
+          "op": "undo",
+          "returns": "Kot ver",
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Yol boyunca doldur: tek Z'li eğri doldurulamaz, hiçbir şey yazılmaz",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "work": {
+              "kind": "elevation",
+              "ids": [
+                "$uidOf:28"
+              ],
+              "elevation": {
+                "mode": "fill"
+              }
+            }
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "nothing_to_fill",
+              "message": "Seçili eğrilerin eksik kotları doldurulamıyor: eğrilerinde değer alınacak iki Z'li nokta yok. Eğriye tek kot uygunsa Sabit ile verin.",
+              "path": "work.ids"
+            }
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28
+            ],
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Yol boyunca doldur: yol ve eğri birlikte dolar, tek Z'li eğrinin noktaları söylenir",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "work": {
+              "kind": "elevation",
+              "ids": [
+                "$uidOf:1",
+                "$uidOf:24",
+                "$uidOf:28"
+              ],
+              "elevation": {
+                "mode": "fill"
+              }
+            }
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "changed": [
+                "$uidOf:1",
+                "$uidOf:24"
+              ],
+              "before": 0,
+              "after": 0,
+              "objects": 2,
+              "skipped": 1,
+              "count": 3,
+              "distance": 0,
+              "revision": "$current"
+            },
+            "warnings": [
+              {
+                "code": "elevation_unfilled",
+                "path": "work.ids[2]",
+                "message": "“$uidOf:28” nesnesinin 2 noktası doldurulamadı: eğrisinde değer alınacak iki Z'li nokta yok; eğriye tek kot uygunsa Sabit ile verin."
+              }
+            ]
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28
+            ],
+            "canUndo": true,
+            "dirty": true,
+            "fields": {
+              "1": {
+                "pts.z": [
+                  10,
+                  15,
+                  20
+                ]
+              },
+              "24": {
+                "kind": "spline",
+                "pts.z": [
+                  0.0,
+                  10.199428655984192,
+                  13.800571344015808,
+                  24.0
+                ]
+              }
+            }
+          },
+          "within": 1e-09
+        },
+        {
+          "op": "undo",
+          "returns": "Kot ver",
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28
             ],
             "canUndo": false,
             "canRedo": true
@@ -2939,7 +4011,12 @@
               20,
               21,
               22,
-              23
+              23,
+              24,
+              25,
+              26,
+              27,
+              28
             ],
             "dirty": false,
             "revision": "same"
@@ -2995,7 +4072,12 @@
               20,
               21,
               22,
-              23
+              23,
+              24,
+              25,
+              26,
+              27,
+              28
             ],
             "dirty": false,
             "revision": "same"
@@ -3048,7 +4130,12 @@
               20,
               21,
               22,
-              23
+              23,
+              24,
+              25,
+              26,
+              27,
+              28
             ],
             "dirty": false,
             "revision": "same"

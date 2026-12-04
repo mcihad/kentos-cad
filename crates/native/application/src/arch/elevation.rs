@@ -7,7 +7,7 @@
 use kentos_commands::{AreaPart, Entity, EntityGeometry, RingGeometry, Vec2 as Point};
 use kentos_geometry_core::Vec2;
 use kentos_geometry_core::ops::elevation::{Carry, Elevated, ON};
-use kentos_geometry_core::ops::elevation_fill::fill_along;
+use kentos_geometry_core::ops::elevation_fill::{fill_along, fill_along_spline};
 
 use crate::geometry::{edit_geometry, shape};
 
@@ -400,20 +400,31 @@ pub fn geometry_with(e: &Entity, change: Change) -> Option<EntityGeometry> {
     )
 }
 
-/// Yol boyunca doldur on one object (docs/adr/9407 §6, decision 13): its own geometry with each path's missing Zs
-/// filled ([`fill_along`]), how many vertices took one and how many are still without. A multi-point's points make
-/// no path: the ones without are left. A curve's points are filled along the curve when its Zs are carried along it
-/// (plan/geometri.md GM-27b): until then they are left too (decision 20). `None` for a kind without elevations.
+/// Yol boyunca doldur on one object (docs/adr/9407 §6, decisions 13 and 22): its own geometry with each path's
+/// missing Zs filled ([`fill_along`]), how many vertices took one and how many are still without. A spline's points
+/// are filled along the curve itself ([`fill_along_spline`]), a NURBS curve's control points and fit points along
+/// the path through them; its fit points without any Z are not missing, as the drawing check counts them
+/// (`without_z`), and are left as they are. A multi-point's points make no path: the ones without are left. `None`
+/// for a kind without elevations.
 pub fn filled(e: &Entity) -> Option<(EntityGeometry, usize, usize)> {
     let (took, left) = (std::cell::Cell::new(0), std::cell::Cell::new(0));
-    let curve = matches!(e, Entity::Spline(_) | Entity::Nurbs(_));
+    let spline = matches!(e, Entity::Spline(_));
+    let nurbs = matches!(e, Entity::Nurbs(_));
+    let mut at = 0;
     let geometry = rewritten(
         e,
         |path| {
-            if curve {
+            // A NURBS curve's second path is its fit points.
+            let fit = nurbs && at == 1;
+            at += 1;
+            if fit && path.zs.iter().all(Option::is_none) {
                 return path.zs;
             }
-            let f = fill_along(&path);
+            let f = if spline {
+                fill_along_spline(&path)
+            } else {
+                fill_along(&path)
+            };
             took.set(took.get() + f.filled);
             left.set(left.get() + f.left);
             f.zs
@@ -423,14 +434,7 @@ pub fn filled(e: &Entity) -> Option<(EntityGeometry, usize, usize)> {
             z
         },
     )?;
-    // A curve's points left are its points without a Z as the drawing check counts them: a NURBS curve's fit points
-    // only when they have Zs (`without_z`).
-    let left = if curve {
-        e.without_z().len()
-    } else {
-        left.get()
-    };
-    Some((geometry, took.get(), left))
+    Some((geometry, took.get(), left.get()))
 }
 
 /// The object's own geometry with each path's Zs as `each` gives them, in [`paths`]' order (a line; a polyline, then

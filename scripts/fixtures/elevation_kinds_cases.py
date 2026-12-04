@@ -13,12 +13,14 @@ Writes fixtures/commands/v1/cad.shapes.edit.kinds.json, without KentOS code. The
 - Sıfırla writes no Z and says nothing: Kot ver's write is the Zs it gives, none of them lost.
 - A dimension (its Zs are its own values), a construction line and a ray take none: they are counted as skipped; a
   selection of only those is refused (`not_a_path`). Artır on objects without any Z is refused (`no_elevation`).
-- Yol boyunca doldur does not fill a curve yet (its Zs are not carried along it, plan/geometri.md GM-27b): a curve's
-  points without a Z are said (`elevation_unfilled`; a NURBS curve's fit points only when they have Zs, as the drawing
-  check counts them), and when only curves were to fill, nothing is written (`nothing_to_fill`). A kind in a plane
-  has no missing Z.
+- Yol boyunca doldur fills a spline's points along the curve and a NURBS curve's control points along the path
+  through them (decision 22). The drawing's spline is symmetric, so its middle point takes the mean of its ends' Zs
+  whatever its spans' lengths, and the NURBS curve's control polygon has equal sides: the lengths along the curves are
+  the fill cases' (elevation_fill_cases.py). A NURBS curve's fit points without any Z are not missing and stay so, as
+  the drawing check counts them. A curve no rule reaches (one point with a Z) is said (`elevation_unfilled`); when
+  only such curves were to fill, nothing is written (`nothing_to_fill`). A kind in a plane has no missing Z.
 
-Every Z is a sum of halves and quarters, exact in binary.
+Every Z is a sum of halves and quarters, exact in binary; the spline's fill is compared within 1e-9.
 """
 import json
 import sys
@@ -35,6 +37,7 @@ X, Y = 487000, 4420000
 FILE = OUT / "cad.shapes.edit.kinds.json"
 BLOCK = "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d5101"
 PLANE_KINDS = xyz_wire.PLANE_KINDS
+with_zs = xyz_wire.with_zs
 
 
 def W(p):
@@ -76,6 +79,8 @@ ENTITIES = [
     # Control points with a missing Z, fit points without any: only the control point is missing.
     obj(20, "nurbs", degree=2, ctrl=[W((190, 0)), W((191, 1)), W((192, 0)), W((193, 1))],
         knots=[0, 0, 0, 0.5, 1, 1, 1], fit=[W((190, 0)), W((193, 1))], fitTolerance=0.01, zs=[1, None, 3, 4]),
+    # A curve with one Z: no rule reaches its other points.
+    obj(21, "spline", pts=[W((200, 0)), W((201, 1)), W((202, 0))], closed=False, zs=[1, None, None]),
 ]
 BLOCKS = [{"id": BLOCK, "name": "Kapı", "base": {"x": 0, "y": 0}, "entities": [
     {"kind": "line", "id": 1, "layerId": "yapi", "attrs": {}, "a": {"x": 0, "y": 0}, "b": {"x": 1, "y": 0}}]}]
@@ -108,13 +113,6 @@ def has_any(e):
     return any(z is not None for z in (e.get("zs") or []) + (e.get("fitZs") or []))
 
 
-def placed(pts, zs):
-    """Points as the contract writes them: each with its Z (null without) when one has one, else without."""
-    if any(z is not None for z in zs):
-        return [{**p, "z": z} for p, z in zip(pts, zs)]
-    return pts
-
-
 def after(i, mode, v=None):
     """Object i's fields after Kot ver."""
     e = BY_ID[i]
@@ -124,9 +122,9 @@ def after(i, mode, v=None):
         zs = [give(z, mode, v) for z in e.get("zs") or [None] * len(e["pts"])]
         return {"kind": "spline", "zs": zs if any(z is not None for z in zs) else None}
     assert e["kind"] == "nurbs"
-    fields = {"ctrl": placed(e["ctrl"], [give(z, mode, v) for z in e.get("zs") or [None] * len(e["ctrl"])])}
+    fields = {"ctrl": with_zs(e["ctrl"], [give(z, mode, v) for z in e.get("zs") or [None] * len(e["ctrl"])])}
     if "fit" in e:
-        fields["fit"] = placed(e["fit"], [give(z, mode, v) for z in e.get("fitZs") or [None] * len(e["fit"])])
+        fields["fit"] = with_zs(e["fit"], [give(z, mode, v) for z in e.get("fitZs") or [None] * len(e["fit"])])
     return fields
 
 
@@ -142,9 +140,9 @@ NONE_TAKES = ("Seçimde kot alan nesne yok: ölçü, yardımcı çizgi, ışın,
 NOTHING_TO_RAISE = ("Seçili nesnelerin hiçbirinde kot yok; fark eklenecek bir şey bulunamadı. Önce Sabit ile kot "
                     "verin.")
 NONE_MISSING = "Seçili nesnelerde eksik kot yok: hiçbirinde Z'li ve Z'siz köşe bir arada değil."
-CURVE_UNFILLED = "eğrinin noktalarının kotu eğri boyunca henüz taşınmıyor"
-CURVES_UNFILLED = (f"Seçili eğrilerin eksik kotları doldurulamıyor: {CURVE_UNFILLED}. Eğriye tek kot uygunsa Sabit "
-                   "ile verin.")
+CURVE_UNFILLED = "eğrisinde değer alınacak iki Z'li nokta yok"
+CURVES_UNFILLED = ("Seçili eğrilerin eksik kotları doldurulamıyor: eğrilerinde değer alınacak iki Z'li nokta yok. Eğriye "
+                   "tek kot uygunsa Sabit ile verin.")
 LOCKED = "“Kilitli katman” katmanı kilitli; üzerindeki nesne düzenlenemez. Kilidi Katmanlar panelinden açın."
 
 
@@ -193,6 +191,24 @@ def done(name, ids, mode, v=None):
     return {"name": name, "steps": [step, back]}
 
 
+# Yol boyunca doldur on the curves and the path: each one's missing Z in the middle of two with Zs, at equal lengths
+# along it (decision 22; the module's docstring).
+FILLED = {12: {"kind": "spline", "zs": [1, 2, 3]},
+          20: {"ctrl": with_zs(BY_ID[20]["ctrl"], [1, 2, 3, 4]), "fit": BY_ID[20]["fit"]},
+          19: {"zs": [1, 2, 3]}}
+
+
+def filled_in(name, ids):
+    """Yol boyunca doldur on `ids`: each object's one missing Z filled; undone."""
+    step = {"op": "execute", "input": work(ids, "fill"),
+            "result": {"status": "completed", "output": out(ids, 0, count=len(ids)), "warnings": []},
+            "expect": {"ids": IDS, "canUndo": True, "dirty": True, "fields": {str(i): FILLED[i] for i in ids}},
+            "within": 1e-9}
+    back = {"op": "undo", "returns": "Kot ver",
+            "expect": {"fields": {str(i): after(i, "raise", 0) for i in ids if BY_ID[i]["kind"] != "polyline"}}}
+    return {"name": name, "steps": [step, back]}
+
+
 def refused(name, ids, mode, code, message, v=None, path="work.ids", non_finite=None):
     step = {"op": "execute", "input": work(ids, mode, v)}
     if non_finite:
@@ -226,14 +242,15 @@ def cases():
         refused("Kot sonlu değil", [1], "set", "not_finite",
                 "Kot sonlu bir sayı değil (NaN ya da sonsuz). Sonlu bir sayı verin.", v=1, path="work.elevation.z",
                 non_finite={"work.elevation.z": "Infinity"}),
-        refused("Yol boyunca doldur: eğrinin eksik kotu henüz doldurulmaz, hiçbir şey yazılmaz", [12], "fill",
-                "nothing_to_fill", CURVES_UNFILLED),
-        refused("Yol boyunca doldur: NURBS'in eksik denetim noktası", [20], "fill", "nothing_to_fill",
+        filled_in("Yol boyunca doldur: spline'ın eksik noktası eğri boyunca dolar", [12]),
+        filled_in("Yol boyunca doldur: NURBS'in eksik denetim noktası denetim çokgeni boyunca dolar, Z'siz geçiş "
+                  "noktaları kalır", [20]),
+        filled_in("Yol boyunca doldur: yol ve eğriler birlikte dolar", [12, 20, 19]),
+        refused("Yol boyunca doldur: tek Z'li eğri doldurulamaz, hiçbir şey yazılmaz", [21], "fill", "nothing_to_fill",
                 CURVES_UNFILLED),
-        {"name": "Yol boyunca doldur: yol dolar, eğrilerin eksik noktaları söylenir", "steps": [
-            {"op": "execute", "input": work([12, 20, 19], "fill"),
-             "result": {"status": "completed", "output": out([19], 2, count=1),
-                        "warnings": [unfilled(12, 0), unfilled(20, 1)]},
+        {"name": "Yol boyunca doldur: yol dolar, tek Z'li eğrinin noktaları söylenir", "steps": [
+            {"op": "execute", "input": work([21, 19], "fill"),
+             "result": {"status": "completed", "output": out([19], 1, count=1), "warnings": [unfilled(21, 0)]},
              "expect": {"ids": IDS, "canUndo": True, "dirty": True, "fields": {"19": {"zs": [1, 2, 3]}}}},
             {"op": "undo", "returns": "Kot ver", "expect": {"fields": {"19": {"zs": [1, None, 3]}}}}]},
         refused("Yol boyunca doldur: düzlemdeki türde eksik kot olmaz", [2, 6, 1], "fill", "nothing_to_fill",

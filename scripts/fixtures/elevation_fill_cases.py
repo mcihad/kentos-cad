@@ -16,8 +16,14 @@ has them filled along each of its paths, by the plan length along the path (an a
 - what no rule reaches is not filled and is said (`elevation_unfilled`): a path without any Z, an open path with one,
   a multi-point's points (they make no path). When nothing could be filled, nothing is written (`nothing_to_fill`).
 
-The lengths are whole metres whose shares are halves and quarters, so each value is exact in binary and the core
-reaches it whatever the order of its sums; the arc's case is reached within 1e-9 of the 50-digit value.
+A spline's points take the same rules along the curve itself (decision 22): from a point to the next is its span's
+length in plan along the curve (curve_reference.py, mpmath's quad), not its chord's. A NURBS curve's control points
+take them along the path through them, its fit points along the path through theirs when they have a Z (fit points
+without any are not missing). A curve no rule reaches is said in a curve's words.
+
+The paths' lengths are whole metres whose shares are halves and quarters, so each value is exact in binary and the
+core reaches it whatever the order of its sums; the arc's and the curves' cases are reached within 1e-9 of the
+50-digit values.
 
 The drawing check's health group lists each examined object with missing Zs, after its other findings, in the
 drawing's order: a warning `missing_z` with the vertices without a Z (a multi-point's points without) in the object's
@@ -32,6 +38,7 @@ from pathlib import Path
 import mpmath
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
+from curve_reference import piece_lengths, spline_pieces  # noqa: E402  # a spline in plan (decision 21)
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[2]
@@ -82,6 +89,16 @@ def area(i, pts, zs=None, holes=None, parts=None):
     return e
 
 
+def spline(i, pts, zs, closed=False):
+    return {"kind": "spline", "id": i, "layerId": "yapi", "attrs": {}, "pts": [W(p) for p in pts], "zs": zs,
+            "closed": closed}
+
+
+def nurbs(i, ctrl, knots, zs, fit, fit_zs):
+    return {"kind": "nurbs", "id": i, "layerId": "yapi", "attrs": {}, "degree": 2, "ctrl": [W(p) for p in ctrl],
+            "knots": knots, "zs": zs, "fit": [W(p) for p in fit], "fitTolerance": 0.01, "fitZs": fit_zs}
+
+
 OUTER_10, HOLE_10 = square(0, 90, 8), square(2, 92, 2)
 OUTER_11, HOLE_11 = square(10, 90, 8), square(12, 92, 2)
 RING_23, PART_23 = square(20, 0, 2), square(24, 0, 2)
@@ -112,6 +129,14 @@ ENTITIES = [
     # On a hidden layer: the drawing check sees it only with includeHidden.
     path(22, [(0, 200), (2, 200), (4, 200)], [3, None, 5], layer="gizli"),
     area(23, RING_23, [0, None, 4, None], parts=[{"pts": [W(p) for p in PART_23], "zs": [None, 6, None, 10]}]),
+    # Round the turn the middle span is 7 % longer than its chord, the others 1 %.
+    spline(24, [(0, 210), (3, 210), (3, 211), (0, 211)], [0, None, None, 24]),
+    spline(25, [(0, 220), (2, 220), (4, 221), (8, 221)], [1, 3, 5, None]),
+    spline(26, [(0, 230), (4, 230), (4, 233), (0, 233)], [None, 2, None, 6], closed=True),
+    # The control polygon's sides lie on the axes; the fit points are the curve's at its knots 0, 1, 2 and 3.
+    nurbs(27, [(0, 240), (4, 240), (4, 242), (8, 242), (8, 246)], [0, 0, 0, 1, 2, 3, 3, 3], [0, None, 6, None, None],
+          [(0, 240), (4, 241), (6, 242), (8, 246)], [0, None, None, 12]),
+    spline(28, [(0, 250), (2, 250), (4, 251)], [None, 5, None]),
 ]
 SETUP = {**{k: v for k, v in POLYGON["setup"].items() if k != "entities"}, "entities": ENTITIES}
 IDS = [e["id"] for e in ENTITIES]
@@ -159,11 +184,23 @@ def along(lengths, i, k, n):
     return total
 
 
+def chord_lengths(pts, closed):
+    """Each straight edge's plan length at 50 digits, along an axis or not."""
+    n = len(pts)
+    return [mpmath.hypot(mpmath.mpf(pts[(i + 1) % n][0] - pts[i][0]), mpmath.mpf(pts[(i + 1) % n][1] - pts[i][1]))
+            for i in range(n if closed else n - 1)]
+
+
 def fill(pts, zs, closed=False, bulges=None):
     """The path's Zs filled by the rules, and how many vertices are left without."""
-    n = len(pts)
-    lengths = edge_lengths(pts, closed, bulges)
-    # Exact fractions on straight edges; with an arc, 50-digit numbers throughout.
+    return fill_by(zs, edge_lengths(pts, closed, bulges), closed)
+
+
+def fill_by(zs, lengths, closed):
+    """`zs` filled by the rules, lengths[i] the plan length from point i to the next (a closed path's last to its
+    first), and how many are left without."""
+    n = len(zs)
+    # Exact fractions on straight edges along an axis; else 50-digit numbers throughout.
     arcs = any(not isinstance(v, Fraction) for v in lengths)
     num = mpmath.mpf if arcs else Fraction
     lengths = [num(v) if arcs else v for v in lengths]
@@ -238,6 +275,21 @@ def filled(i):
                 zs = one(p["pts"], p.get("zs") or [None] * len(p["pts"]), False)
                 parts.append({**p, "zs": zs} if any(z is not None for z in zs) else p)
             fields["parts"] = parts
+    elif e["kind"] == "spline":
+        # Along the curve: two points make one span, closed or not.
+        lengths = piece_lengths(spline_pieces(e))
+        closed = e.get("closed", False) and len(lengths) == len(e["pts"])
+        before = sum(1 for z in e["zs"] if z is not None)
+        out_, left = fill_by(e["zs"], lengths, closed)
+        done = sum(1 for z in out_ if z is not None) - before
+        fields = {"kind": "spline", "zs": plain(out_)}
+    elif e["kind"] == "nurbs":
+        before = sum(1 for z in e["zs"] + e["fitZs"] if z is not None)
+        ctrl, rest = fill(xy(e["ctrl"]), e["zs"])
+        fit, rest_fit = fill_by(e["fitZs"], chord_lengths(xy(e["fit"]), False), False)
+        done = sum(1 for z in ctrl + fit if z is not None) - before
+        left = rest + rest_fit
+        fields = {"ctrl": xyz_wire.with_zs(e["ctrl"], plain(ctrl)), "fit": xyz_wire.with_zs(e["fit"], plain(fit))}
     elif e["kind"] == "polygon":
         fields["zs"] = one(e["pts"], e["zs"], True)
         if "holes" in e:
@@ -261,9 +313,15 @@ NONE_FILLED = ("Seçili nesnelerin eksik köşeleri yol boyunca doldurulamıyor:
                "Patlat ile ayırın.")
 
 
-def unfilled(i, at, n, points=False):
+# A curve's points are in no list: Sabit, when one Z suits it.
+CURVES_NONE_FILLED = ("Seçili eğrilerin eksik kotları doldurulamıyor: eğrilerinde değer alınacak iki Z'li nokta yok. "
+                      "Eğriye tek kot uygunsa Sabit ile verin.")
+
+
+def unfilled(i, at, n, points=False, curve=False):
     what, why, repair = ("noktası", "noktalar bir yol oluşturmaz",
                          "çoklu noktayı Patlat ile ayırıp Z'siz noktalara kotu Sabit ile verin") if points else (
+        "noktası", "eğrisinde değer alınacak iki Z'li nokta yok", "eğriye tek kot uygunsa Sabit ile verin") if curve else (
         "köşesi", "yolunda değer alınacak iki Z'li köşe yok",
         "kotunu Koordinat listesinde yazın ya da nesneye tek kot uygunsa Sabit ile verin")
     return {"code": "elevation_unfilled", "path": f"work.ids[{at}]",
@@ -332,6 +390,15 @@ def cases():
         done("Yol boyunca doldur: çok parçalı yolun Z'siz parçası söylenir", [18], warnings=[unfilled(18, 0, 2)]),
         done("Yol boyunca doldur: sıfır boylu kenarın eğimi olmaz, uç bir önceki kenarla uzar", [19]),
         done("Yol boyunca doldur: çok parçalı alanın her halkası kendi yolunda", [23]),
+        done("Yol boyunca doldur: spline'ın noktaları eğri boyunca, kirişleri boyunca değil", [24], within=1e-9),
+        done("Yol boyunca doldur: spline'ın ucu son Z'li aralığının eğri boyunca eğimiyle uzar", [25], within=1e-9),
+        done("Yol boyunca doldur: kapalı spline'da boşluk başı aşar", [26], within=1e-9),
+        done("Yol boyunca doldur: NURBS'in denetim noktaları denetim çokgeni boyunca, geçiş noktaları içlerinden geçen "
+             "yol boyunca", [27], within=1e-9),
+        refused("Yol boyunca doldur: tek Z'li eğri doldurulamaz, hiçbir şey yazılmaz", [28], "nothing_to_fill",
+                CURVES_NONE_FILLED),
+        done("Yol boyunca doldur: yol ve eğri birlikte dolar, tek Z'li eğrinin noktaları söylenir", [1, 24, 28],
+             changed=[1, 24], skipped=1, warnings=[unfilled(28, 2, 2, curve=True)], within=1e-9),
         refused("Yol boyunca doldur: kilitli katmandaki nesne yazılmaz", [20], "layer_locked",
                 "“Kilitli katman” katmanı kilitli; üzerindeki nesne düzenlenemez. Kilidi Katmanlar panelinden açın.",
                 path="work"),
@@ -357,6 +424,8 @@ def cases():
 HIDDEN = {layer["id"] for layer in SETUP["layers"] if not layer["visible"]}
 REPAIR = ("Kot ver › Yol boyunca doldur ile doldurun; doldurulamayan köşenin kotunu Koordinat listesinde yazın ya da "
           "nesneye tek kot uygunsa Sabit ile verin.")
+CURVE_REPAIR = ("Kot ver › Yol boyunca doldur ile eğri boyunca doldurun; doldurulamayan nokta kalırsa eğriye tek kot "
+                "uygunsa Sabit ile verin.")
 POINTS_REPAIR = "Noktalar yol oluşturmaz: çoklu noktayı Patlat ile ayırıp Z'siz noktalara kotu Kot ver › Sabit ile verin."
 
 
@@ -367,6 +436,12 @@ def vertices(e):
         return list(zip(r["pts"], r.get("zs") or [None] * len(r["pts"])))
 
     kind = e["kind"]
+    if kind == "spline":
+        return run(e)
+    if kind == "nurbs":
+        # Fit points only when they have a Z (decision 20).
+        fit = list(zip(e["fit"], e["fitZs"])) if any(z is not None for z in e.get("fitZs") or []) else []
+        return list(zip(e["ctrl"], e["zs"])) + fit
     if kind == "point":
         return [(e["p"], e.get("z"))] + [(p["p"], p.get("z")) for p in e.get("parts", [])]
     if kind == "line":
@@ -390,6 +465,8 @@ def missing(e):
     n = len(without)
     if e["kind"] == "point":
         words, repair = f"Çoklu noktanın {n} noktasının kotu eksik: Z'li ve Z'siz nokta bir arada.", POINTS_REPAIR
+    elif e["kind"] in ("spline", "nurbs"):
+        words, repair = f"Eğrinin {n} noktasının kotu eksik: Z'li ve Z'siz nokta bir arada.", CURVE_REPAIR
     else:
         words, repair = f"Nesnenin {n} köşesinin kotu eksik: Z'li ve Z'siz köşe bir arada.", REPAIR
     return {"group": "health", "severity": "warning", "code": "missing_z", "uids": [U(e["id"])], "points": without,
@@ -399,8 +476,9 @@ def missing(e):
 def quiet():
     """The drawing holds no other health finding: one line, every straight edge on an axis, the objects together."""
     assert [e["id"] for e in ENTITIES if e["kind"] == "line"] == [13]
+    # A curve has no straight edge and no centre the check reads.
     for e in ENTITIES:
-        rings = [e] + e.get("holes", []) + e.get("parts", []) if "pts" in e else []
+        rings = [e] + e.get("holes", []) + e.get("parts", []) if e["kind"] in ("polyline", "polygon") else []
         for r in rings:
             pts = [(p["x"], p["y"]) for p in r["pts"]]
             closed = e["kind"] == "polygon" or (r is e and e.get("closed", False))
@@ -490,6 +568,9 @@ def inspect_cases():
     case("Eksik kot: çok parçalı alan", [23])
     case("Eksik kot: gizli katmandaki nesne istenmeden denetlenmez", [22])
     case("Eksik kot: gizli katmandaki nesne includeHidden ile bulunur", [22], hidden=True)
+    case("Eksik kot: spline'ın noktaları", [24])
+    case("Eksik kot: NURBS'in denetim noktaları, Z'li geçiş noktaları da", [27])
+    after_fill("Eksik kot: eğri boyunca doldurulan spline'ın bulgusu kalkar", 24)
     after_fill("Eksik kot: yol boyunca doldurulan nesnenin bulgusu kalkar", 10)
     after_fill("Eksik kot: kısmen doldurulan nesnede doldurulamayan köşeler kalır", 11,
                warnings=[unfilled(11, 0, 4)])

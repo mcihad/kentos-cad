@@ -40,8 +40,9 @@ class _ShapesEdit(LocalCommand[ShapesEdit, ShapesEdited, EntitiesEditPlan]):
     kenar izler, bonds yeni bağların kimlikleri), Sadeleştir (simplify: toleranstaki
     köşeleri atar), Kot ver (elevation: Sabit, Artır, Sıfırla ve Yol boyunca doldur;
     noktanın, çizginin, yolun, alanın, spline'ın ve NURBS'ün köşelerine, düzlemdeki
-    türün (daire, yay, elips, yazı, tarama, blok, kılavuz, tablo, resim) düzlemine;
-    eğrinin eksik kotu eğri boyunca Z gelene dek doldurulmaz) ve Okunur yap (readable:
+    türün (daire, yay, elips, yazı, tarama, blok, kılavuz, tablo, resim) düzlemine; Yol
+    boyunca doldur spline'ın noktalarını eğrinin kendi boyunca, NURBS'ün denetim ve
+    uydurma noktalarını içlerinden geçen yol boyunca doldurur) ve Okunur yap (readable:
     baş aşağı okunan yazıları yarım tur döndürür) ve Parçala (split: çizgi, açık çoklu
     çizgi, yay ve daireyi kesişimlerinden, eşit parçalara ya da uzunluktan ayrı
     nesnelere böler; ilk parça nesnenin yerini ve kimliğini korur, yeniler created'da).
@@ -84,13 +85,14 @@ class _ShapesEdit(LocalCommand[ShapesEdit, ShapesEdited, EntitiesEditPlan]):
         kimlikleri), Sadeleştir (simplify: toleranstaki köşeleri atar), Kot ver (elevation:
         Sabit, Artır, Sıfırla ve Yol boyunca doldur; noktanın, çizginin, yolun, alanın,
         spline'ın ve NURBS'ün köşelerine, düzlemdeki türün (daire, yay, elips, yazı, tarama,
-        blok, kılavuz, tablo, resim) düzlemine; eğrinin eksik kotu eğri boyunca Z gelene dek
-        doldurulmaz) ve Okunur yap (readable: baş aşağı okunan yazıları yarım tur döndürür)
-        ve Parçala (split: çizgi, açık çoklu çizgi, yay ve daireyi kesişimlerinden, eşit
-        parçalara ya da uzunluktan ayrı nesnelere böler; ilk parça nesnenin yerini ve
-        kimliğini korur, yeniler created'da). Cevap ölçüleri (önce ve sonra alan ya da
-        uzunluk, eklenen ya da atılan köşe, kaydırma, parça) verir. Tek geri alma adımı,
-        aracın adıyla.
+        blok, kılavuz, tablo, resim) düzlemine; Yol boyunca doldur spline'ın noktalarını
+        eğrinin kendi boyunca, NURBS'ün denetim ve uydurma noktalarını içlerinden geçen yol
+        boyunca doldurur) ve Okunur yap (readable: baş aşağı okunan yazıları yarım tur
+        döndürür) ve Parçala (split: çizgi, açık çoklu çizgi, yay ve daireyi
+        kesişimlerinden, eşit parçalara ya da uzunluktan ayrı nesnelere böler; ilk parça
+        nesnenin yerini ve kimliğini korur, yeniler created'da). Cevap ölçüleri (önce ve
+        sonra alan ya da uzunluk, eklenen ya da atılan köşe, kaydırma, parça) verir. Tek
+        geri alma adımı, aracın adıyla.
 
         Args:
             doc: The drawing it works on.

@@ -11,13 +11,15 @@
 //!   before the rule), with its vertices without in its paths' order. Kot ver's Yol boyunca doldur repairs it; a
 //!   vertex it cannot fill takes its Z in Koordinat listesi (Sabit would write over the real ones too, so it is named
 //!   only for an object one Z suits); a multi-point's points make no path: Patlat parts them, then Sabit gives each
-//!   its Z.
+//!   its Z. A curve's points are filled along it (decision 22) and are in no list: Sabit, when one Z suits it.
 
 use super::*;
 
 const REPAIR: &str = "Kot ver › Yol boyunca doldur ile doldurun; doldurulamayan köşenin kotunu Koordinat \
                       listesinde yazın ya da nesneye tek kot uygunsa Sabit ile verin.";
 const POINTS_REPAIR: &str = "Noktalar yol oluşturmaz: çoklu noktayı Patlat ile ayırıp Z'siz noktalara kotu Kot ver › Sabit ile verin.";
+const CURVE_REPAIR: &str = "Kot ver › Yol boyunca doldur ile eğri boyunca doldurun; doldurulamayan nokta kalırsa \
+                            eğriye tek kot uygunsa Sabit ile verin.";
 
 /// An examined object with missing Zs.
 struct Missing {
@@ -26,6 +28,8 @@ struct Missing {
     points: Vec<Vec2>,
     /// A multi-point: its points make no path.
     point: bool,
+    /// A spline or a NURBS curve: its points are in no list.
+    curve: bool,
 }
 
 /// A straight edge of an object.
@@ -54,6 +58,7 @@ impl Health {
                 uid,
                 points: e.without_z(),
                 point: matches!(e, Entity::Point(_)),
+                curve: matches!(e, Entity::Spline(_) | Entity::Nurbs(_)),
             });
         }
         let mut pts: Vec<Vec2> = Vec::new();
@@ -357,6 +362,11 @@ pub(super) fn inspect(
             (
                 format!("Çoklu noktanın {n} noktasının kotu eksik: Z'li ve Z'siz nokta bir arada."),
                 POINTS_REPAIR,
+            )
+        } else if m.curve {
+            (
+                format!("Eğrinin {n} noktasının kotu eksik: Z'li ve Z'siz nokta bir arada."),
+                CURVE_REPAIR,
             )
         } else {
             (

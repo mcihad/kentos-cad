@@ -8,9 +8,13 @@
 //! - what no rule reaches stays without: a path without any Z, an open path with one, the vertices between two with
 //!   Zs at the same place (no length to share).
 //!
+//! A spline's points take the same rules along the curve itself; a NURBS curve's control and fit points along the
+//! path through them (decision 22).
+//!
 //! It passes `fixtures/commands/v1/cad.shapes.edit.fill.json` (`scripts/fixtures/elevation_fill_cases.py`).
 
 use crate::geom::bulge::bulge_arc;
+use crate::geom::spline::span_lengths;
 use crate::ops::elevation::Elevated;
 use kentos_num::hypot;
 
@@ -47,6 +51,16 @@ pub fn fill_along(path: &Elevated) -> Filled {
     let n = path.pts.len();
     let zs: Vec<Option<f64>> = (0..n).map(|i| path.zs.get(i).copied().flatten()).collect();
     fill_by(zs, &lengths(path), path.closed)
+}
+
+/// A spline's points' Zs filled by the same rules along the curve itself (docs/adr/9407 decision 22): from a point
+/// to the next is its span's length in plan ([`span_lengths`]), not the chord's. Two points make one span, closed or
+/// not.
+pub fn fill_along_spline(path: &Elevated) -> Filled {
+    let n = path.pts.len();
+    let zs: Vec<Option<f64>> = (0..n).map(|i| path.zs.get(i).copied().flatten()).collect();
+    let lengths = span_lengths(&path.pts, path.closed);
+    fill_by(zs, &lengths, path.closed && lengths.len() == n)
 }
 
 /// `zs` filled by the module's rules, `lengths[i]` the plan length from point `i` to the next along the path (a
@@ -201,6 +215,54 @@ mod tests {
             false,
         );
         assert_eq!(fill_along(&same).left, 1);
+    }
+
+    /// Span `i`'s length from a fine sampling of the curve by its own pyramid (`catmull_rom`), not by its Bézier.
+    fn sampled(p: &Elevated, i: usize) -> f64 {
+        const PER: usize = 4096;
+        let fine = crate::geom::spline::catmull_rom(&p.pts, p.closed, PER as f64);
+        fine[i * PER..=(i + 1) * PER]
+            .windows(2)
+            .map(|w| hypot(w[1].x - w[0].x, w[1].y - w[0].y))
+            .sum()
+    }
+
+    #[test]
+    fn a_spline_s_points_take_the_length_along_the_curve_not_the_chord() {
+        // Round the turn the middle span is 7 % longer than its chord, the others 1 %: the chords would give 72/7.
+        let p = path(
+            &[(0.0, 0.0), (3.0, 0.0), (3.0, 1.0), (0.0, 1.0)],
+            &[Some(0.0), None, None, Some(24.0)],
+            false,
+        );
+        let f = fill_along_spline(&p);
+        assert_eq!((f.filled, f.left), (2, 0));
+        let [a, b, c] = [0, 1, 2].map(|i| sampled(&p, i));
+        let (z1, z2) = (f.zs[1].expect("filled"), f.zs[2].expect("filled"));
+        assert!((z1 - 24.0 * a / (a + b + c)).abs() < 1e-5, "{z1}");
+        assert!((z2 - 24.0 * (a + b) / (a + b + c)).abs() < 1e-5, "{z2}");
+        assert!((z1 - 72.0 / 7.0).abs() > 0.05, "{z1}");
+    }
+
+    #[test]
+    fn a_closed_spline_s_gap_runs_round_its_start_along_the_curve() {
+        // The long sides' spans are longer than the short ones', each pair alike: the two fills sum to 28.
+        let p = path(
+            &[(0.0, 0.0), (2.0, 0.0), (2.0, 6.0), (0.0, 6.0)],
+            &[None, Some(10.0), None, Some(18.0)],
+            true,
+        );
+        let f = fill_along_spline(&p);
+        let (z0, z2) = (f.zs[0].expect("filled"), f.zs[2].expect("filled"));
+        let (short, long) = (sampled(&p, 0), sampled(&p, 1));
+        assert!(
+            (z2 - (10.0 + 8.0 * long / (long + short))).abs() < 1e-5,
+            "{z2}"
+        );
+        assert!((z0 + z2 - 28.0).abs() < 1e-9, "{z0} {z2}");
+        // Two points make one span, closed or not: the open rule, one Z reaches nothing.
+        let two = path(&[(0.0, 0.0), (2.0, 0.0)], &[Some(1.0), None], true);
+        assert_eq!(fill_along_spline(&two).left, 1);
     }
 
     #[test]
