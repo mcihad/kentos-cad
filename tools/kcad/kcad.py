@@ -64,9 +64,12 @@ PATTERN_CATEGORIES_EXTENSION = "kentos.hatch-pattern-categories"
 ANNOTATIVE_INSERTS_EXTENSION = "kentos.annotative-inserts"
 # `kentos.working-elevation` (ADR 9407 §4): the project's working elevation, `settings.workingElevation`.
 WORKING_ELEVATION_EXTENSION = "kentos.working-elevation"
+# `kentos.xyz` (ADR 9407 decision 18): the plane's Z of nine kinds, `z`; a spline's Zs, `zs`; a NURBS curve's control
+# points' and fit points' Zs, `zs` and `fitZs`.
+XYZ_EXTENSION = "kentos.xyz"
 KNOWN_EXTENSIONS = (PENS_EXTENSION, SYMBOL_PLACES_EXTENSION, SYMBOL_OF_EXTENSION, HATCH_BACKGROUNDS_EXTENSION,
                     ANNOTATIVE_INSERTS_EXTENSION, HATCH_TILES_EXTENSION, PATTERN_CATEGORIES_EXTENSION,
-                    WORKING_ELEVATION_EXTENSION)
+                    WORKING_ELEVATION_EXTENSION, XYZ_EXTENSION)
 # A placed symbol's largest size: paper mm, ground metres (ADR 9377).
 MAX_SYMBOL_PAPER_MM = 1000.0
 MAX_SYMBOL_WORLD_M = 100000.0
@@ -3534,6 +3537,7 @@ class _Schema:
         self.pattern_categories = PATTERN_CATEGORIES_EXTENSION in extensions
         self.annotative_inserts = ANNOTATIVE_INSERTS_EXTENSION in extensions
         self.working_elevation = WORKING_ELEVATION_EXTENSION in extensions
+        self.xyz = XYZ_EXTENSION in extensions
         self.uids = []
         self.seen = set()
         # What the payload's schema lets an object hold: its own line weight (schema 3 and up), vertex elevations
@@ -8805,6 +8809,9 @@ class _Schema:
             self.fail("bad_value", "blok tanımında geometrisiz kayıt olamaz")
         table = dict(self.common())
         table.update(ENTITY_KINDS[kind](self))
+        # The extension `kentos.xyz` (ADR 9407 decision 18): the plane's Z, a spline's and a NURBS curve's Zs.
+        if self.xyz:
+            table.update(xyz_fields(self, kind))
         self.path.append(kind)
         try:
             fields = self.fields(table)(body)
@@ -8820,6 +8827,8 @@ class _Schema:
                     self.space_separator_rules(fields)
             if kind == "nurbs":
                 self.nurbs_rules(fields)
+            if kind in CURVE_ZS:
+                self.curve_zs_rules(kind, fields)
             if kind == "wall":
                 self.wall_rules(fields)
             if kind == "opening":
@@ -13809,6 +13818,19 @@ class _Schema:
         if obj.get("fitTolerance", 0.0) < 0:
             self.fail("bad_value", "geçiş toleransı sıfır ya da büyük olmalı")
 
+    def curve_zs_rules(self, kind, obj):
+        """A spline's and a NURBS curve's Zs (`kentos.xyz`, ADR 9407 decision 18): one per point of their list, a point
+        without one `null`; the fit points' only with the fit points."""
+        for pts, zs in CURVE_ZS[kind]:
+            if zs not in obj:
+                continue
+            if pts not in obj:
+                self.path.append(zs)
+                self.fail("bad_value", f"{zs} yalnız {pts} ile yazılır; eğrinin {pts} noktası yok")
+            if len(obj[zs]) != len(obj[pts]):
+                self.path.append(zs)
+                self.fail("bad_value", f"{len(obj[zs])} kot var ama {len(obj[pts])} nokta var; her noktanın bir kotu olmalı (kotsuz nokta için null)")
+
     def polyline_extras_rules(self, obj):
         """A closed and a wide polyline (schema 46, docs/adr/0258): of one part; a closed one of two vertices or more;
         widths one pair for each vertex, not below 0, the last pair 0 on an open line and not all 0."""
@@ -13897,6 +13919,18 @@ def _path(s, holes):
         table["closed"] = (s.only_true, False)
         table["widths"] = (s.array(s.width_pair), False)
     return table
+
+
+# The extension `kentos.xyz` (ADR 9407 decision 18): the kinds whose plane has a Z, `z`, and the curves whose lists of
+# points have Zs beside them.
+PLANE_Z_KINDS = ("circle", "arc", "ellipse", "text", "hatch", "insert", "leader", "table", "image")
+CURVE_ZS = {"spline": (("pts", "zs"),), "nurbs": (("ctrl", "zs"), ("fit", "fitZs"))}
+
+
+def xyz_fields(s, kind):
+    if kind in PLANE_Z_KINDS:
+        return {"z": (s.float, False)}
+    return {zs: (s.array(s.elevation), False) for _, zs in CURVE_ZS.get(kind, ())}
 
 
 ENTITY_KINDS = {

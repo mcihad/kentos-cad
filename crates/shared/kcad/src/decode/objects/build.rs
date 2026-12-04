@@ -89,7 +89,7 @@ pub(super) fn build(
         }),
         Kind::Polyline | Kind::Polygon => {
             let pts = required(r, f.pts.take(), "pts")?;
-            let zs = as_long_as(r, f.zs.take(), f.zs_at, pts.len())?;
+            let zs = as_long_as(r, f.zs.take(), f.zs_at, pts.len(), "zs", VERTICES)?;
             let ms = measures_as_long_as(r, f.ms.take(), f.ms_at, pts.len())?;
             let path = PathEntity {
                 space_separator: f.space_separator.take().map(Box::new),
@@ -109,10 +109,12 @@ pub(super) fn build(
                 Entity::Polyline(path)
             }
         }
+        // A kind in a plane: its plane's Z, `kentos.xyz`'s (docs/adr/9407 decision 18), as every one below.
         Kind::Circle => Entity::Circle(CircleEntity {
             base,
             c: required(r, f.c, "c")?,
             r: required(r, f.r, "r")?,
+            z: f.z,
         }),
         Kind::Arc => Entity::Arc(ArcEntity {
             base,
@@ -120,6 +122,7 @@ pub(super) fn build(
             r: required(r, f.r, "r")?,
             a0: required(r, f.a0, "a0")?,
             a1: required(r, f.a1, "a1")?,
+            z: f.z,
         }),
         Kind::Ellipse => Entity::Ellipse(EllipseEntity {
             base,
@@ -128,14 +131,20 @@ pub(super) fn build(
             ratio: required(r, f.ratio, "ratio")?,
             t0: required(r, f.t0, "t0")?,
             t1: required(r, f.t1, "t1")?,
+            z: f.z,
         }),
-        Kind::Spline => Entity::Spline(SplineEntity {
-            base,
-            pts: required(r, f.pts.take(), "pts")?,
-            closed: required(r, f.closed, "closed")?,
-        }),
+        Kind::Spline => {
+            let pts = required(r, f.pts.take(), "pts")?;
+            let zs = as_long_as(r, f.zs.take(), f.zs_at, pts.len(), "zs", POINTS)?;
+            Entity::Spline(SplineEntity {
+                base,
+                pts,
+                closed: required(r, f.closed, "closed")?,
+                zs,
+            })
+        }
         Kind::Nurbs => {
-            let e = kentos_contracts::NurbsEntity {
+            let mut e = kentos_contracts::NurbsEntity {
                 base,
                 degree: required(r, f.degree, "degree")?,
                 ctrl: required(r, f.ctrl.take(), "ctrl")?,
@@ -146,6 +155,25 @@ pub(super) fn build(
                 fit: f.fit.take(),
                 tangents: f.tangents.take(),
                 fit_tolerance: f.fit_tolerance,
+                zs: None,
+                fit_zs: None,
+            };
+            // Its points' Zs (docs/adr/9407 decision 18): the control points' one each, the fit points' only with them.
+            let ctrl = e.ctrl.len();
+            e.zs = as_long_as(r, f.zs.take(), f.zs_at, ctrl, "zs", POINTS)?;
+            e.fit_zs = match (&e.fit, f.fit_zs.take()) {
+                (Some(fit), zs) => as_long_as(r, zs, f.fit_zs_at, fit.len(), "fitZs", POINTS)?,
+                (None, Some(_)) => {
+                    r.push(Seg::Name("fitZs"));
+                    let e = r.fail_at(
+                        Code::BadValue,
+                        f.fit_zs_at,
+                        "fitZs yalnız fit ile yazılır; eğrinin uydurma noktası (fit) yok",
+                    );
+                    r.pop();
+                    return Err(e);
+                }
+                (None, None) => None,
             };
             if let Some(problem) = e.problem() {
                 return Err(r.fail(Code::BadValue, &problem));
@@ -398,6 +426,7 @@ pub(super) fn build(
                 paragraph: std::mem::take(&mut f.paragraph).into(),
                 face: std::mem::take(&mut f.face).into(),
                 path: f.text_path.take().map(Box::new),
+                z: f.z,
             })
         }
         Kind::Dimension => {
@@ -489,6 +518,7 @@ pub(super) fn build(
             assoc: f.assoc.take().map(Box::new),
             boundary: f.hatch_boundary.take(),
             annotative: f.annotative.take(),
+            z: f.z,
         }),
         Kind::Insert => {
             let scale = required(r, f.scale, "scale")?;
@@ -511,6 +541,7 @@ pub(super) fn build(
                 rotation: required(r, f.rotation, "rotation")?,
                 mirror: f.mirror.unwrap_or(false),
                 annotative: f.annotative.take(),
+                z: f.z,
             })
         }
         Kind::Leader => {
@@ -528,6 +559,7 @@ pub(super) fn build(
                 arrow: f.arrow,
                 arrow_size: f.arrow_size,
                 mask: f.mask.unwrap_or(false),
+                z: f.z,
             };
             if let Some((_, words)) = kentos_contracts::leader_problem(&leader) {
                 return Err(r.fail_at(Code::BadValue, f.leader_at, &words));
@@ -585,6 +617,7 @@ pub(super) fn build(
                 source,
                 breaks: f.table_breaks.take(),
                 table_style: f.table_style.take(),
+                z: f.z,
             };
             // Its rows, columns, cells and ranges hold together (docs/adr/0184 §1).
             if let Some((field, words)) = table.problem() {
@@ -603,6 +636,7 @@ pub(super) fn build(
                 file: f.file.take(),
                 clip: f.clip.take(),
                 opacity: f.opacity,
+                z: f.z,
             };
             // Its size, its one source, its clip and opacity hold together (docs/adr/0192 §1).
             if let Some(words) = image.problem() {

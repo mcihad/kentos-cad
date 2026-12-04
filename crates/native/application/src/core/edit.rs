@@ -837,6 +837,7 @@ fn image_finite(i: &kentos_commands::ImageFields) -> bool {
     [i.p.x, i.p.y, i.width, i.height, i.rotation]
         .iter()
         .chain(i.opacity.iter())
+        .chain(i.z.iter())
         .all(|v| v.is_finite())
         && i.clip
             .iter()
@@ -974,7 +975,8 @@ pub(crate) fn check_blocks<'a>(
 }
 
 /// Whether the geometry carries its Zs (docs/adr/0142, 9407 decision 11): its own list, a hole's, a part's or a
-/// part's hole's (docs/adr/0143, 0174). A geometry that carries them is written as it is.
+/// part's hole's (docs/adr/0143, 0174), a spline's or a NURBS curve's, or a kind's in a plane its plane's (decision
+/// 18). A geometry that carries them is written as it is.
 fn written(g: &EntityGeometry) -> bool {
     let holes = |h: &Option<Vec<RingGeometry>>| h.iter().flatten().any(|r| r.zs.is_some());
     let parts = |p: &Option<Vec<AreaPart>>| {
@@ -991,7 +993,9 @@ fn written(g: &EntityGeometry) -> bool {
             parts: p,
             ..
         } => zs.is_some() || holes(h) || parts(p),
-        _ => false,
+        EntityGeometry::Spline { zs, .. } => zs.is_some(),
+        EntityGeometry::Nurbs { zs, fit_zs, .. } => zs.is_some() || fit_zs.is_some(),
+        _ => g.plane_z().is_some(),
     }
 }
 
@@ -1083,6 +1087,24 @@ fn written_elevations(g: &EntityGeometry) -> Vec<(&[Option<f64>], usize, String)
                 }
             }
         }
+        EntityGeometry::Spline {
+            pts, zs: Some(zs), ..
+        } => out.push((zs, pts.len(), ".zs".into())),
+        // A NURBS curve's control points' and fit points' (docs/adr/9407 decision 18).
+        EntityGeometry::Nurbs {
+            ctrl,
+            fit,
+            zs,
+            fit_zs,
+            ..
+        } => {
+            if let Some(zs) = zs {
+                out.push((zs, ctrl.len(), ".zs".into()));
+            }
+            if let Some(zs) = fit_zs {
+                out.push((zs, fit.as_ref().map_or(0, Vec::len), ".fitZs".into()));
+            }
+        }
         _ => {}
     }
     out
@@ -1101,6 +1123,10 @@ fn finite(g: &EntityGeometry) -> bool {
     }
     fn heights(zs: &Option<Vec<Option<f64>>>) -> bool {
         zs.iter().flatten().flatten().all(|z| z.is_finite())
+    }
+    // A kind in a plane: its plane's Z (docs/adr/9407 decision 18).
+    fn level(z: &Option<f64>) -> bool {
+        z.is_none_or(f64::is_finite)
     }
     match g {
         EntityGeometry::Point { p, z, parts } => {
@@ -1158,9 +1184,9 @@ fn finite(g: &EntityGeometry) -> bool {
                     pts(&q.pts) && values(&q.bulges) && heights(&q.zs) && holes_ok(&q.holes)
                 })
         }
-        EntityGeometry::Circle { c, r } => pt(c) && r.is_finite(),
-        EntityGeometry::Arc { c, r, a0, a1 } => {
-            pt(c) && r.is_finite() && a0.is_finite() && a1.is_finite()
+        EntityGeometry::Circle { c, r, z } => pt(c) && r.is_finite() && level(z),
+        EntityGeometry::Arc { c, r, a0, a1, z } => {
+            pt(c) && r.is_finite() && a0.is_finite() && a1.is_finite() && level(z)
         }
         EntityGeometry::Ellipse {
             c,
@@ -1168,8 +1194,11 @@ fn finite(g: &EntityGeometry) -> bool {
             ratio,
             t0,
             t1,
-        } => pt(c) && pt(major) && ratio.is_finite() && t0.is_finite() && t1.is_finite(),
-        EntityGeometry::Spline { pts: p, .. } => pts(p),
+            z,
+        } => {
+            pt(c) && pt(major) && ratio.is_finite() && t0.is_finite() && t1.is_finite() && level(z)
+        }
+        EntityGeometry::Spline { pts: p, zs, .. } => pts(p) && heights(zs),
         EntityGeometry::Nurbs {
             ctrl,
             knots,
@@ -1177,6 +1206,8 @@ fn finite(g: &EntityGeometry) -> bool {
             fit,
             tangents,
             fit_tolerance,
+            zs,
+            fit_zs,
             ..
         } => {
             pts(ctrl)
@@ -1185,6 +1216,8 @@ fn finite(g: &EntityGeometry) -> bool {
                 && fit.as_deref().is_none_or(pts)
                 && tangents.iter().flatten().flatten().all(pt)
                 && fit_tolerance.is_none_or(f64::is_finite)
+                && heights(zs)
+                && heights(fit_zs)
         }
         EntityGeometry::Xline { p, dir } | EntityGeometry::Ray { p, dir } => pt(p) && pt(dir),
         EntityGeometry::Text {
@@ -1196,6 +1229,7 @@ fn finite(g: &EntityGeometry) -> bool {
             line_spacing,
             face,
             path,
+            z,
             ..
         } => {
             pt(p)
@@ -1208,6 +1242,7 @@ fn finite(g: &EntityGeometry) -> bool {
                 && path
                     .as_ref()
                     .is_none_or(|c| pts(&c.pts) && values(&c.bulges))
+                && level(z)
         }
         EntityGeometry::Dimension {
             a,
@@ -1243,9 +1278,11 @@ fn finite(g: &EntityGeometry) -> bool {
             holes,
             pattern,
             assoc,
+            z,
             ..
         } => {
-            pts(ring)
+            level(z)
+                && pts(ring)
                 && holes.iter().flatten().all(|h| pts(h))
                 && pattern.angle.is_finite()
                 && pattern.spacing.is_finite()
@@ -1266,9 +1303,14 @@ fn finite(g: &EntityGeometry) -> bool {
             scale,
             y_scale,
             rotation,
+            z,
             ..
         } => {
-            pt(p) && scale.is_finite() && y_scale.is_none_or(f64::is_finite) && rotation.is_finite()
+            pt(p)
+                && scale.is_finite()
+                && y_scale.is_none_or(f64::is_finite)
+                && rotation.is_finite()
+                && level(z)
         }
         EntityGeometry::Table {
             p,
@@ -1278,6 +1320,7 @@ fn finite(g: &EntityGeometry) -> bool {
             columns,
             frame,
             face,
+            z,
             ..
         } => {
             pt(p)
@@ -1286,13 +1329,15 @@ fn finite(g: &EntityGeometry) -> bool {
                 && rows.iter().chain(columns).all(|x| x.is_finite())
                 && frame.is_none_or(f64::is_finite)
                 && face.oblique.is_none_or(f64::is_finite)
+                && level(z)
         }
         EntityGeometry::Leader {
             pts: p,
             height,
             rotation,
+            z,
             ..
-        } => pts(p) && height.is_finite() && rotation.is_finite(),
+        } => pts(p) && height.is_finite() && rotation.is_finite() && level(z),
         EntityGeometry::Image(image) => image_finite(image),
         EntityGeometry::Raster(raster) => raster_finite(raster),
         EntityGeometry::PointCloud(cloud) => cloud_finite(cloud),

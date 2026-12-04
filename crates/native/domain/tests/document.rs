@@ -223,6 +223,7 @@ fn a_hatch_keeps_its_islands_when_it_changes() {
         pattern: Box::new(HatchPattern::user(HatchPatternType::Solid, 0.0, 1.0)),
         assoc: None,
         annotative: None,
+        z: None,
     });
     let slot = doc.add(hatch).expect("slot");
     let mut changed = doc.get(slot).expect("hatch").clone();

@@ -251,9 +251,10 @@ fn same(a: &Entity, b: &Entity, tol: f64) -> Option<f64> {
                 && same_opt(x.mb, y.ma, tol))
             .then_some(back)
         }
+        // In one plane too: one at another Z, or one without a Z and one with, is no repeat (docs/adr/9407 decision 18).
         (Entity::Circle(x), Entity::Circle(y)) => {
             let d = maximum(far(p(x.c), p(y.c)), (x.r - y.r).abs());
-            (d <= tol).then_some(d)
+            (d <= tol && same_opt(x.z, y.z, tol)).then_some(d)
         }
         (Entity::Arc(x), Entity::Arc(y)) => {
             let end = |c: Vec2, r: f64, a: f64| {
@@ -266,7 +267,7 @@ fn same(a: &Entity, b: &Entity, tol: f64) -> Option<f64> {
                     far(end(x.c, x.r, x.a1), end(y.c, y.r, y.a1)),
                 ),
             );
-            (d <= tol).then_some(d)
+            (d <= tol && same_opt(x.z, y.z, tol)).then_some(d)
         }
         (Entity::Polyline(x), Entity::Polyline(y)) => same_path(x, y, false, tol),
         (Entity::Polygon(x), Entity::Polygon(y)) => same_path(x, y, true, tol),

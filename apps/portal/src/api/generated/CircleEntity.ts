@@ -8,7 +8,11 @@ import type { SymbolPlace } from "./SymbolPlace";
 import type { Vec2 } from "./Vec2";
 import type { Wipeout } from "./Wipeout";
 
-export type CircleEntity = { c: Vec2, r: number, id: number, layerId: string, 
+export type CircleEntity = { c: Vec2, r: number, 
+/**
+ * Its plane's Z (docs/adr/9407 decision 18): the level its points lie at; absent: an XY object.
+ */
+z?: number, id: number, layerId: string, 
 /**
  * Colour override; absent = the layer's colour ("katmana göre").
  */

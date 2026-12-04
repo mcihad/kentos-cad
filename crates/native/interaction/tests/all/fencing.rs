@@ -410,6 +410,7 @@ fn both_sides_of_a_circle_are_inside_and_outside() {
                 y: common::N,
             },
             r: 5.0,
+            z: None,
         }))
         .expect("a slot");
     assert!(b.type_text("I"));

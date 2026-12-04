@@ -671,6 +671,7 @@ mod tests {
                 arrow: None,
                 arrow_size: None,
                 mask: false,
+                z: None,
             }))
             .expect("a slot");
         app.spatial

@@ -1361,6 +1361,8 @@ fn drawn_print(e: &Entity) -> Option<u64> {
         fields: _,
         breaks,
         table_style,
+        // Its plane's Z draws nothing in plan (docs/adr/9407 decision 18).
+        z: _,
     } = &**t;
     if table_style.is_some() {
         return None;

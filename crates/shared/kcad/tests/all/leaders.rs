@@ -62,6 +62,7 @@ fn leader(pts: Vec<Vec2>) -> LeaderEntity {
         arrow: None,
         arrow_size: None,
         mask: false,
+        z: None,
     }
 }
 

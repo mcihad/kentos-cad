@@ -235,6 +235,7 @@ fn check(doc: &Document, input: &ScenariosRecord) -> Result<(ScenariosImpacted, 
         fields: Vec::new(),
         breaks: None,
         table_style: None,
+        z: None,
     };
     doc.take_rows(&mut t, rows);
     let attrs: BTreeMap<String, String> = [
@@ -264,6 +265,7 @@ fn check(doc: &Document, input: &ScenariosRecord) -> Result<(ScenariosImpacted, 
             formulas: None,
             fields: None,
             table_style: None,
+            z: None,
         },
         color: None,
         line_weight: None,

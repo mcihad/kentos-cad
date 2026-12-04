@@ -48,6 +48,7 @@ fn insert(x: f64) -> Entity {
         rotation: 0.0,
         mirror: false,
         annotative: None,
+        z: None,
     })
 }
 

@@ -328,6 +328,7 @@ pub fn simple(e: &Entity) -> Option<Entity> {
                     y: centre.y,
                 },
                 r: c.column.width / 2.0,
+                z: None,
             })
         }
         Entity::Column(_)

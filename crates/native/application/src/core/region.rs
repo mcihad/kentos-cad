@@ -1443,6 +1443,7 @@ fn check_hatch(
             assoc,
             boundary,
             annotative: annotative.clone(),
+            z: None,
         });
     }
     let mut objects = creating::input(

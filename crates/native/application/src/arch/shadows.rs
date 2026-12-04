@@ -444,6 +444,7 @@ pub fn objects_of(doc: &Document, shadows: &[Hour]) -> Vec<NewObject> {
                     assoc: None,
                     boundary: None,
                     annotative: None,
+                    z: None,
                 };
                 objects.push(object(hatch, time, HATCH_COLOR));
             }
@@ -482,6 +483,7 @@ pub fn objects_of(doc: &Document, shadows: &[Hour]) -> Vec<NewObject> {
                 runs: Vec::new(),
                 face: Default::default(),
                 path: None,
+                z: None,
             };
             objects.push(object(text, time, COLOR));
         }

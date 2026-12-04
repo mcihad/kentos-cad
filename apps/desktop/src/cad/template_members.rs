@@ -254,6 +254,7 @@ impl App {
                         runs: Vec::new(),
                         face: Default::default(),
                         path: None,
+                        z: None,
                     };
                     return vec![object(m, g, code_none(), Label::None)];
                 }

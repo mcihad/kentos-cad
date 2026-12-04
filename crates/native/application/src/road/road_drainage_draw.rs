@@ -52,6 +52,7 @@ fn text(doc: &Document, at: [f64; 2], words: String) -> NewObject {
         runs: Vec::new(),
         face: TextFace::default(),
         path: None,
+        z: None,
     })
 }
 

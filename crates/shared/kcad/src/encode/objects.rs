@@ -489,6 +489,10 @@ impl<'d> Encoder<'d> {
             Entity::Spline(e) => {
                 f.push(("pts", Val::Points(&e.pts)));
                 f.push(("closed", Val::Bool(e.closed)));
+                // Its points' Zs (`kentos.xyz`, docs/adr/9407 decision 18), one per point.
+                if let Some(zs) = &e.zs {
+                    f.push(("zs", Val::Elevations(zs, e.pts.len())));
+                }
             }
             // A NURBS curve (docs/adr/0259): written only when its numbers make a curve.
             Entity::Nurbs(e) => {
@@ -516,6 +520,14 @@ impl<'d> Encoder<'d> {
                 }
                 if let Some(t) = e.fit_tolerance {
                     f.push(("fitTolerance", Val::Float(t)));
+                }
+                // Its control points' and fit points' Zs (`kentos.xyz`, docs/adr/9407 decision 18); `problem` held
+                // them to their points.
+                if let Some(zs) = &e.zs {
+                    f.push(("zs", Val::Elevations(zs, e.ctrl.len())));
+                }
+                if let (Some(fit), Some(zs)) = (&e.fit, &e.fit_zs) {
+                    f.push(("fitZs", Val::Elevations(zs, fit.len())));
                 }
             }
             Entity::Xline(e) | Entity::Ray(e) => {
@@ -897,6 +909,10 @@ impl<'d> Encoder<'d> {
                 "annotative",
                 Val::Json(serde_json::to_value(a).unwrap_or_default()),
             ));
+        }
+        // A kind's plane's Z (`kentos.xyz`, docs/adr/9407 decision 18).
+        if let Some(z) = entity.plane_z() {
+            f.push(("z", Val::Float(z)));
         }
         f.sort_by(|a, b| key_order(a.0, b.0));
         self.open(1, true)?;

@@ -125,6 +125,20 @@ pub(crate) fn extensions(doc: &DocumentSnapshotV2, objects: Objs<'_>) -> Vec<&'s
     if doc.settings.working_elevation.is_some() {
         out.push(crate::header::WORKING_ELEVATION);
     }
+    // A plane's Z, a spline's or a NURBS curve's Zs (docs/adr/9407 decision 18), the drawing's or a block's.
+    let raised = |e: &Entity| {
+        e.plane_z().is_some()
+            || match e {
+                Entity::Spline(s) => s.zs.is_some(),
+                Entity::Nurbs(n) => n.zs.is_some() || n.fit_zs.is_some(),
+                _ => false,
+            }
+    };
+    if (0..objects.len()).any(|i| objects.get(i).is_some_and(raised))
+        || doc.blocks.iter().any(|b| b.entities.iter().any(raised))
+    {
+        out.push(crate::header::XYZ);
+    }
     out
 }
 

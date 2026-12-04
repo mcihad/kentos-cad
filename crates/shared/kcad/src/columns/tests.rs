@@ -72,6 +72,7 @@ fn unpacking_gives_back_the_objects_and_refuses_what_does_not_hold_together() {
             pattern: Box::new(HatchPattern::user(HatchPatternType::Cross, 45.0, 2.0)),
             assoc: None,
             annotative: None,
+            z: None,
         }),
         // A pattern of families, tied to its objects (docs/adr/0186).
         Entity::Hatch(HatchEntity {
@@ -107,6 +108,7 @@ fn unpacking_gives_back_the_objects_and_refuses_what_does_not_hold_together() {
                 seed: Vec2 { x: 1.0, y: 0.5 },
             })),
             annotative: None,
+            z: None,
         }),
         Entity::Hatch(HatchEntity {
             boundary: None,
@@ -123,6 +125,7 @@ fn unpacking_gives_back_the_objects_and_refuses_what_does_not_hold_together() {
             }),
             assoc: None,
             annotative: None,
+            z: None,
         }),
     ];
     let cols = pack(entities.clone(), vec![id(1), id(2), id(3), id(4)]);
@@ -304,4 +307,100 @@ fn a_changed_bit_or_field_is_a_difference() {
         l.base.label = Some("x".into());
     }
     assert!(differs(&cols, &[labelled], &[id(1)]).is_some());
+}
+
+/// The plane's Z of the nine kinds in a plane and a spline's and a NURBS curve's Zs (docs/adr/9407 decision 18): packed
+/// and read back as they were, so a written drawing is compared with them; a Z changed, taken away, or −0 for 0, is a
+/// difference.
+#[test]
+fn a_planes_z_and_a_curves_zs_are_packed_and_compared() {
+    let objects: Vec<Entity> = [
+        r#"{"kind":"circle","c":{"x":486520,"y":4420200},"r":12.5,"z":1043.25}"#,
+        r#"{"kind":"arc","c":{"x":0,"y":0},"r":3,"a0":0,"a1":1.5,"z":-2.5}"#,
+        r#"{"kind":"ellipse","c":{"x":0,"y":0},"major":{"x":4,"y":0},"ratio":0.5,"t0":0,"t1":6,"z":-0.0}"#,
+        r#"{"kind":"text","p":{"x":0,"y":0},"text":"A","height":1,"rotation":0,"z":1013}"#,
+        r#"{"kind":"hatch","ring":[{"x":0,"y":0},{"x":4,"y":0},{"x":4,"y":4}],"pattern":{"type":"solid","angle":0,"spacing":1},"z":1011.75}"#,
+        r#"{"kind":"insert","block":"0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d3e60","p":{"x":2,"y":2},"scale":1,"rotation":0,"yScale":2,"z":1010}"#,
+        r#"{"kind":"leader","pts":[{"x":0,"y":0},{"x":4,"y":4}],"text":"R","height":1.5,"rotation":0,"arrowSize":2,"z":1012}"#,
+        r#"{"kind":"table","p":{"x":0,"y":0},"rotation":0,"height":1,"rows":[2],"columns":[6],"cells":[["Z"]],"frame":0.5,"z":1014.5}"#,
+        r#"{"kind":"image","p":{"x":0,"y":0},"width":8,"height":6,"rotation":0,"asset":"resim-00c1f77f23c38466","opacity":0.5,"z":1009}"#,
+        r#"{"kind":"spline","pts":[{"x":0,"y":0,"z":1010},{"x":5,"y":5,"z":null},{"x":10,"y":0,"z":1011.5}],"closed":false}"#,
+        r#"{"kind":"nurbs","degree":2,"ctrl":[{"x":0,"y":0,"z":1008},{"x":5,"y":5,"z":1009},{"x":10,"y":0,"z":1010}],"knots":[0,0,0,1,1,1],"fit":[{"x":0,"y":0,"z":1008},{"x":10,"y":0,"z":null}],"fitTolerance":0.01}"#,
+        r#"{"kind":"nurbs","degree":1,"ctrl":[{"x":0,"y":0},{"x":5,"y":5}],"knots":[0,0,1,1],"fit":[{"x":0,"y":0,"z":3},{"x":5,"y":5,"z":4}]}"#,
+    ]
+    .iter()
+    .enumerate()
+    .map(|(i, text)| {
+        let mut v: serde_json::Value = serde_json::from_str(text).expect("JSON");
+        // The slots a reader gives: 1, 2, 3 … in order.
+        v["id"] = (i + 1).into();
+        v["layerId"] = "a".into();
+        v["attrs"] = serde_json::json!({});
+        serde_json::from_value(v).unwrap_or_else(|e| panic!("{text}: {e}"))
+    })
+    .collect();
+    let uids: Vec<EntityId> = (1..=objects.len()).map(|n| id(n as u8)).collect();
+    let cols = pack(objects.clone(), uids.clone());
+    let (back, back_uids) = unpack(&cols).expect("unpacks");
+    assert_eq!((back.clone(), back_uids), (objects.clone(), uids.clone()));
+    // −0 read back −0: the bits, not the number.
+    assert!(matches!(&back[2], Entity::Ellipse(e) if e.z.is_some_and(|z| z.is_sign_negative())));
+    assert_eq!(differs(&cols, &objects, &uids), None);
+    for (i, object) in objects.iter().enumerate() {
+        let mut changed = vec![object.clone(), object.clone(), object.clone()];
+        match (&mut changed[..], object) {
+            ([moved, flat, zero], _) if object.plane_z().is_some() => {
+                *moved.plane_z_mut().expect("a plane") = Some(1043.5);
+                *flat.plane_z_mut().expect("a plane") = None;
+                *zero.plane_z_mut().expect("a plane") = Some(if i == 2 { 0.0 } else { -0.0 });
+            }
+            (
+                [
+                    Entity::Spline(moved),
+                    Entity::Spline(flat),
+                    Entity::Spline(none),
+                ],
+                _,
+            ) => {
+                moved.zs.as_mut().expect("Zs")[0] = Some(1010.5);
+                flat.zs = None;
+                none.zs.as_mut().expect("Zs")[1] = Some(0.0);
+            }
+            (
+                [
+                    Entity::Nurbs(moved),
+                    Entity::Nurbs(flat),
+                    Entity::Nurbs(fit),
+                ],
+                _,
+            ) => {
+                if let Some(zs) = moved.zs.as_mut() {
+                    zs[0] = Some(1008.5);
+                } else {
+                    moved.zs = Some(vec![Some(0.0); moved.ctrl.len()]);
+                }
+                flat.zs = None;
+                flat.fit_zs = None;
+                fit.fit_zs.as_mut().expect("the fit points' Zs")[1] = Some(4.5);
+            }
+            _ => unreachable!("{object:?}"),
+        }
+        for c in &changed {
+            assert_eq!(
+                first_difference(
+                    &objects[i..=i],
+                    &uids[i..=i],
+                    std::slice::from_ref(c),
+                    &uids[i..=i]
+                ),
+                Some(0),
+                "{c:?}"
+            );
+        }
+    }
+    // Without its option the kind has no Z: an XY object stays one.
+    let mut xy = objects[0].clone();
+    *xy.plane_z_mut().expect("a plane") = None;
+    let (back, _) = unpack(&pack(vec![xy.clone()], vec![id(1)])).expect("unpacks");
+    assert_eq!(back, vec![xy]);
 }

@@ -266,8 +266,16 @@ fn ring_of(l: &HatchLoop) -> (Vec<Point>, Option<Vec<f64>>, bool) {
     )
 }
 
-/// Sınırı yeniden oluştur's objects: in `form` on `layer`, outer loop first; and whether a curve was chorded.
-fn recreated(loops: &[HatchLoop], form: BoundaryForm, layer: &str) -> (Vec<Entity>, bool) {
+/// Sınırı yeniden oluştur's objects: in `form` on `layer`, outer loop first, in the hatch's plane `z` (docs/adr/9407
+/// decision 18: what is made of an object is in its plane); and whether a curve was chorded.
+fn recreated(
+    loops: &[HatchLoop],
+    form: BoundaryForm,
+    layer: &str,
+    z: Option<f64>,
+) -> (Vec<Entity>, bool) {
+    // Every vertex of a path at the plane's Z; none for a hatch in plan.
+    let level = |n: usize| z.map(|z| vec![Some(z); n]);
     let mut approximated = false;
     match form {
         BoundaryForm::Area => {
@@ -280,19 +288,19 @@ fn recreated(loops: &[HatchLoop], form: BoundaryForm, layer: &str) -> (Vec<Entit
                 .map(|(pts, bulges, a)| {
                     approximated |= a;
                     RingGeometry {
+                        zs: level(pts.len()),
                         pts,
                         bulges,
-                        zs: None,
                     }
                 })
                 .collect();
             let area = Entity::Polygon(PathEntity {
                 space_separator: None,
                 base: base_on(layer),
+                zs: level(pts.len()),
                 pts,
                 bulges,
                 holes: (!holes.is_empty()).then_some(holes),
-                zs: None,
                 ms: None,
                 parts: None,
                 closed: false,
@@ -313,6 +321,7 @@ fn recreated(loops: &[HatchLoop], form: BoundaryForm, layer: &str) -> (Vec<Entit
                         ratio,
                         t0: 0.0,
                         t1: TAU,
+                        z,
                     }),
                     Some(Shape::Nurbs {
                         degree,
@@ -323,6 +332,7 @@ fn recreated(loops: &[HatchLoop], form: BoundaryForm, layer: &str) -> (Vec<Entit
                     }) => Entity::Nurbs(NurbsEntity {
                         base: base_on(layer),
                         degree: degree as u32,
+                        zs: level(ctrl.len()),
                         ctrl: ctrl.iter().copied().map(wire).collect(),
                         knots,
                         weights,
@@ -331,6 +341,7 @@ fn recreated(loops: &[HatchLoop], form: BoundaryForm, layer: &str) -> (Vec<Entit
                         fit: None,
                         fit_tolerance: None,
                         tangents: None,
+                        fit_zs: None,
                     }),
                     _ => {
                         let (pts, bulges, a) = ring_of(l);
@@ -338,10 +349,10 @@ fn recreated(loops: &[HatchLoop], form: BoundaryForm, layer: &str) -> (Vec<Entit
                         Entity::Polyline(PathEntity {
                             space_separator: None,
                             base: base_on(layer),
+                            zs: level(pts.len()),
                             pts,
                             bulges,
                             holes: None,
-                            zs: None,
                             ms: None,
                             parts: None,
                             closed: true,
@@ -381,7 +392,7 @@ fn check(doc: &Document, store: &Store, input: &HatchesEdit) -> Result<Checked, 
             warnings.extend(checks::layer_at(doc, &layer, "edit.layerId")?);
             checks::revision(doc, input.expected_revision.as_deref())?;
             let form = form.unwrap_or_default();
-            let (objects, approximated) = recreated(&loops_of(&h), form, &layer);
+            let (objects, approximated) = recreated(&loops_of(&h), form, &layer, h.z);
             if approximated {
                 warnings.push(CommandWarning {
                     code: codes::CURVES_APPROXIMATED.into(),
@@ -898,11 +909,60 @@ mod tests {
                 t1: -TAU,
             })]),
         };
-        let (out, approximated) = recreated(std::slice::from_ref(&l), BoundaryForm::Polyline, "a");
+        let (out, approximated) =
+            recreated(std::slice::from_ref(&l), BoundaryForm::Polyline, "a", None);
         assert!(!approximated);
-        assert!(matches!(&out[0], Entity::Ellipse(e) if e.ratio == 0.5));
-        let (out, approximated) = recreated(&[l], BoundaryForm::Area, "a");
+        assert!(matches!(&out[0], Entity::Ellipse(e) if e.ratio == 0.5 && e.z.is_none()));
+        let (out, approximated) = recreated(&[l], BoundaryForm::Area, "a", None);
         assert!(approximated);
-        assert!(matches!(&out[0], Entity::Polygon(p) if p.pts.len() > 8));
+        assert!(matches!(&out[0], Entity::Polygon(p) if p.pts.len() > 8 && p.zs.is_none()));
+    }
+
+    /// The boundary of a hatch in a plane is in that plane: an ellipse's Z, every vertex of an area, of its holes and
+    /// of a polyline, every control point of a curve (docs/adr/9407 decision 18). TM coordinates, Z 1043.25.
+    #[test]
+    fn a_boundary_is_in_its_hatch_s_plane() {
+        let z = 1043.25;
+        let at = |x: f64, y: f64| Vec2::new(486_512.0 + x, 4_412_334.0 + y);
+        let square = |d: f64, s: f64| HatchLoop {
+            pts: vec![at(d, d), at(s, d), at(s, s), at(d, s)],
+            bulges: None,
+            curves: None,
+        };
+        let ellipse = HatchLoop {
+            pts: vec![at(5.0, 0.0)],
+            bulges: None,
+            curves: Some(vec![Some(HatchCurve::Ellipse {
+                c: at(0.0, 0.0),
+                major: Vec2::new(5.0, 0.0),
+                ratio: 0.5,
+                t0: 0.0,
+                t1: -TAU,
+            })]),
+        };
+        let level = |zs: &Option<Vec<Option<f64>>>, n: usize| {
+            zs.as_ref()
+                .is_some_and(|zs| zs.len() == n && zs.iter().all(|v| *v == Some(z)))
+        };
+        let (out, _) = recreated(
+            &[ellipse, square(0.0, 10.0)],
+            BoundaryForm::Polyline,
+            "a",
+            Some(z),
+        );
+        assert!(matches!(&out[0], Entity::Ellipse(e) if e.z == Some(z)));
+        assert!(matches!(&out[1], Entity::Polyline(p) if level(&p.zs, p.pts.len())));
+        let (out, _) = recreated(
+            &[square(0.0, 10.0), square(2.0, 4.0)],
+            BoundaryForm::Area,
+            "a",
+            Some(z),
+        );
+        let Entity::Polygon(area) = &out[0] else {
+            panic!("an area");
+        };
+        assert!(level(&area.zs, area.pts.len()));
+        let hole = &area.holes.as_ref().expect("a hole")[0];
+        assert!(level(&hole.zs, hole.pts.len()));
     }
 }

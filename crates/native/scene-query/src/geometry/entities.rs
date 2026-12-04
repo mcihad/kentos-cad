@@ -91,14 +91,23 @@ pub fn entity_of(geometry: &EntityGeometry, base: EntityBase) -> Entity {
                 widths: None,
             })
         }
-        EntityGeometry::Circle { c, r } => Entity::Circle(CircleEntity { base, c, r }),
-        EntityGeometry::Arc { c, r, a0, a1 } => Entity::Arc(ArcEntity { base, c, r, a0, a1 }),
+        // A plane's Z as written (docs/adr/9407 decision 18).
+        EntityGeometry::Circle { c, r, z } => Entity::Circle(CircleEntity { base, c, r, z }),
+        EntityGeometry::Arc { c, r, a0, a1, z } => Entity::Arc(ArcEntity {
+            base,
+            c,
+            r,
+            a0,
+            a1,
+            z,
+        }),
         EntityGeometry::Ellipse {
             c,
             major,
             ratio,
             t0,
             t1,
+            z,
         } => Entity::Ellipse(EllipseEntity {
             base,
             c,
@@ -106,10 +115,15 @@ pub fn entity_of(geometry: &EntityGeometry, base: EntityBase) -> Entity {
             ratio,
             t0,
             t1,
+            z,
         }),
-        EntityGeometry::Spline { pts, closed } => {
-            Entity::Spline(SplineEntity { base, pts, closed })
-        }
+        // A curve's points' Zs held as a path's: all `null` is none.
+        EntityGeometry::Spline { pts, closed, zs } => Entity::Spline(SplineEntity {
+            base,
+            pts,
+            closed,
+            zs: held(zs),
+        }),
         EntityGeometry::Nurbs {
             degree,
             ctrl,
@@ -120,6 +134,8 @@ pub fn entity_of(geometry: &EntityGeometry, base: EntityBase) -> Entity {
             fit,
             tangents,
             fit_tolerance,
+            zs,
+            fit_zs,
         } => Entity::Nurbs(NurbsEntity {
             base,
             degree,
@@ -131,6 +147,8 @@ pub fn entity_of(geometry: &EntityGeometry, base: EntityBase) -> Entity {
             fit,
             tangents,
             fit_tolerance,
+            zs: held(zs),
+            fit_zs: held(fit_zs),
         }),
         EntityGeometry::Xline { p, dir } => Entity::Xline(ConstructionEntity { base, p, dir }),
         EntityGeometry::Ray { p, dir } => Entity::Ray(ConstructionEntity { base, p, dir }),
@@ -150,6 +168,7 @@ pub fn entity_of(geometry: &EntityGeometry, base: EntityBase) -> Entity {
             layout,
             face,
             path,
+            z,
         } => Entity::Text(TextEntity {
             annotative,
             base,
@@ -175,6 +194,7 @@ pub fn entity_of(geometry: &EntityGeometry, base: EntityBase) -> Entity {
             }
             .into(),
             face: face.into(),
+            z,
         }),
         EntityGeometry::Dimension {
             annotative,
@@ -221,6 +241,7 @@ pub fn entity_of(geometry: &EntityGeometry, base: EntityBase) -> Entity {
             assoc,
             boundary,
             annotative,
+            z,
         } => {
             // A boundary draws the ring (docs/adr/0328 §1).
             let (ring, holes) = match boundary
@@ -238,6 +259,7 @@ pub fn entity_of(geometry: &EntityGeometry, base: EntityBase) -> Entity {
                 assoc: assoc.map(Box::new),
                 boundary,
                 annotative,
+                z,
             })
         }
         EntityGeometry::Insert {
@@ -248,6 +270,7 @@ pub fn entity_of(geometry: &EntityGeometry, base: EntityBase) -> Entity {
             rotation,
             mirror,
             annotative,
+            z,
         } => Entity::Insert(InsertEntity {
             arch: Default::default(),
             clipping: None,
@@ -262,6 +285,7 @@ pub fn entity_of(geometry: &EntityGeometry, base: EntityBase) -> Entity {
             rotation,
             mirror,
             annotative,
+            z,
         }),
         EntityGeometry::Leader {
             arms,
@@ -273,6 +297,7 @@ pub fn entity_of(geometry: &EntityGeometry, base: EntityBase) -> Entity {
             arrow,
             arrow_size,
             mask,
+            z,
         } => Entity::Leader(LeaderEntity {
             tip: None,
             leader_style: None,
@@ -291,6 +316,7 @@ pub fn entity_of(geometry: &EntityGeometry, base: EntityBase) -> Entity {
             arrow,
             arrow_size,
             mask,
+            z,
         }),
         EntityGeometry::Table {
             styles,
@@ -310,6 +336,7 @@ pub fn entity_of(geometry: &EntityGeometry, base: EntityBase) -> Entity {
             frame,
             face,
             source,
+            z,
         } => Entity::Table(Box::new(TableEntity {
             styles: styles.unwrap_or_default(),
             formulas: formulas.unwrap_or_default(),
@@ -331,6 +358,7 @@ pub fn entity_of(geometry: &EntityGeometry, base: EntityBase) -> Entity {
             breaks: None,
             // Absent: none here; an edit keeps the table's (edit.rs, docs/adr/1127 §3).
             table_style: table_style.flatten(),
+            z,
         })),
         EntityGeometry::Image(image) => Entity::Image(ImageEntity { base, image }),
         EntityGeometry::Raster(raster) => Entity::Raster(RasterEntity {

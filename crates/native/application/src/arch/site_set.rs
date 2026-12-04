@@ -440,6 +440,7 @@ fn marks(
                     runs: Vec::new(),
                     face: Default::default(),
                     path: None,
+                    z: None,
                 },
                 color: None,
                 line_weight: None,

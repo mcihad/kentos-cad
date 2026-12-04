@@ -240,6 +240,7 @@ fn a_grip_that_would_break_the_shape_is_left_where_it_was() {
             },
             c: Wire { x: E, y: N + 20.0 },
             r: 4.0,
+            z: None,
         }))
         .expect("a slot");
     let undo_before = b.doc.can_undo();

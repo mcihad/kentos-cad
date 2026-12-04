@@ -296,3 +296,5 @@ mod xyz_writes;
 // XYZ yaz refuses zeros for an object whose vertices mix Zs and no Zs (docs/adr/9407 decision 15).
 #[cfg(feature = "mod-gis")]
 mod xyz_missing_z;
+// A plane's Z and a curve's points' Zs through the commands that edit them (docs/adr/9407 decision 18).
+mod xyz_planes;

@@ -318,6 +318,7 @@ fn check(doc: &Document, input: &BlocksInsert) -> Result<Checked, Stop> {
                 scales: Vec::new(),
             })
         }),
+        z: None,
     });
     // Its fields filled with its values and place, those not given (docs/adr/0317 §1).
     let mut insert = insert;

@@ -283,6 +283,7 @@ fn text(
             runs: Vec::new(),
             face: TextFace::default(),
             path: None,
+            z: None,
         },
         color,
         None,

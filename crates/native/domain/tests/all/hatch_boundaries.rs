@@ -47,6 +47,7 @@ fn hatch(ring: Vec<Vec2>, boundary: Option<Vec<HatchLoop>>, assoc: Option<HatchA
         assoc: assoc.map(Box::new),
         boundary,
         annotative: None,
+        z: None,
     })
 }
 
@@ -246,6 +247,7 @@ fn a_tied_hatch_keeps_its_ellipse_island_exact() {
         ratio: 0.5,
         t0: 0.0,
         t1: TAU,
+        z: None,
     });
     let room = doc.add(room).expect("added");
     let island = doc.add(island).expect("added");

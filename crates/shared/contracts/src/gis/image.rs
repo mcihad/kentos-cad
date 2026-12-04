@@ -78,6 +78,11 @@ pub struct ImageFields {
     #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "1")))]
     pub opacity: Option<f64>,
+    /// Its plane's Z (docs/adr/9407 decision 18): the level its points lie at; absent: an XY object.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "ts", ts(optional))]
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "elevation")))]
+    pub z: Option<f64>,
 }
 
 impl ImageFields {

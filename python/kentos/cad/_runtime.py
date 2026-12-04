@@ -121,6 +121,12 @@ _TWICE: Final = (
     "Kotu yalnız noktaların z'siyle verin."
 )
 
+# The contract's ``FIT_ZS_ALONE`` (docs/adr/9407 decision 18), word for word.
+_FIT_ZS_ALONE: Final = (
+    "Eğrinin uydurma noktası (fit) yok ama uydurma noktalarının kotları (fitZs) verildi. "
+    "fitZs'i kaldırın ya da noktalarını fit ile verin."
+)
+
 
 def _has_z(points: Any) -> bool:
     return isinstance(points, list) and any(isinstance(p, Mapping) and "z" in p for p in points)
@@ -147,15 +153,43 @@ def _counted(zs: Any, points: Any) -> None:
         )
 
 
+def _beside(data: Mapping[str, Any], points: str, key: str) -> Mapping[str, Any]:
+    """``data`` with the Zs beside its places (``key``) in its points (``points``): one per point, else left out (they
+    are no path's, docs/adr/9407 decision 6); a Z given both ways is refused."""
+    if data.get(key) is None:
+        return {k: v for k, v in data.items() if k != key} if key in data else data
+    out = dict(data)
+    zs = out.pop(key)
+    places = out.get(points)
+    if _has_z(places):
+        raise DecodeError("decode", _TWICE)
+    if isinstance(places, list) and isinstance(zs, list) and len(zs) == len(places):
+        out[points] = [_with_z(p, z) for p, z in zip(places, zs)]
+    return out
+
+
 def _old_zs(data: Mapping[str, Any], shape: str) -> Mapping[str, Any]:
     """``data`` with the old fields beside its places in its points' ``z``, as the contract reads them
-    (docs/adr/9407 decision 16): a path's ``zs`` (``path``), a line's or a dimension's ``za`` and ``zb`` (``ends``), a
-    geometry's line's two ``zs`` (``line``), a point's ``z`` with a multi-point's other points' (``point``), a
-    multi-point's point's own (``part``). They are read and turned, never written; a Z given both ways is refused. Zs
-    that are not one per vertex are no path's (decision 6): an object's are left out, an edit's geometry's
-    (``geometry``, a path with its parts and holes, and ``line``) refused, as the command refuses them."""
+    (docs/adr/9407 decisions 16 and 18): a path's ``zs`` (``path``), a line's or a dimension's ``za`` and ``zb``
+    (``ends``), a geometry's line's two ``zs`` (``line``), a point's ``z`` with a multi-point's other points'
+    (``point``), a multi-point's point's own (``part``), a spline's ``zs`` (``spline``), a NURBS curve's control
+    points' ``zs`` and fit points' ``fitZs`` (``curve``; ``fitZs`` without ``fit`` is refused). They are read and
+    turned, never written; a Z given both ways is refused. Zs that are not one per vertex are no path's (decision 6):
+    an object's are left out, an edit's geometry's (``geometry``, a path with its parts and holes, ``line``,
+    ``spline_geometry`` and ``curve_geometry``) refused, as the command refuses them."""
     if not isinstance(data, Mapping):
         return data
+    if shape in ("curve", "curve_geometry"):
+        if data.get("fitZs") is not None and data.get("fit") is None:
+            raise DecodeError("decode", _FIT_ZS_ALONE)
+        if shape == "curve_geometry":
+            _counted(data.get("zs"), data.get("ctrl"))
+            _counted(data.get("fitZs"), data.get("fit"))
+        return _beside(_beside(data, "ctrl", "zs"), "fit", "fitZs")
+    if shape == "spline_geometry":
+        _counted(data.get("zs"), data.get("pts"))
+    if shape in ("spline", "spline_geometry"):
+        return _beside(data, "pts", "zs")
     if shape == "geometry":
         # Its parts and holes are read as an object's are: their counts are checked here, before.
         _counted(data.get("zs"), data.get("pts"))
@@ -166,18 +200,13 @@ def _old_zs(data: Mapping[str, Any], shape: str) -> Mapping[str, Any]:
         for h in _maps(data.get("holes")):
             _counted(h.get("zs"), h.get("pts"))
         shape = "path"
-    if shape == "path" or shape == "line":
+    if shape == "path":
+        return _beside(data, "pts", "zs")
+    if shape == "line":
         if data.get("zs") is None:
             return {k: v for k, v in data.items() if k != "zs"} if "zs" in data else data
         out = dict(data)
         zs = out.pop("zs")
-        if shape == "path":
-            points = out.get("pts")
-            if _has_z(points):
-                raise DecodeError("decode", _TWICE)
-            if isinstance(points, list) and isinstance(zs, list) and len(zs) == len(points):
-                out["pts"] = [_with_z(p, z) for p, z in zip(points, zs)]
-            return out
         if _has_z([out.get("a"), out.get("b")]):
             raise DecodeError("decode", _TWICE)
         if isinstance(zs, list):

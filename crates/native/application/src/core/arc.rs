@@ -119,6 +119,7 @@ fn arc(input: ArcCreate, id: u32) -> Entity {
         r: input.r,
         a0: input.a0,
         a1: input.a1,
+        z: None,
     })
 }
 

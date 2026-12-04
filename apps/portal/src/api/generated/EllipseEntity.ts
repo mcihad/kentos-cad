@@ -11,7 +11,11 @@ import type { Wipeout } from "./Wipeout";
 /**
  * DXF ELLIPSE: centre, major axis vector, minor/major ratio, parameters t0 → t1.
  */
-export type EllipseEntity = { c: Vec2, major: Vec2, ratio: number, t0: number, t1: number, id: number, layerId: string, 
+export type EllipseEntity = { c: Vec2, major: Vec2, ratio: number, t0: number, t1: number, 
+/**
+ * Its plane's Z (docs/adr/9407 decision 18): the level its points lie at; absent: an XY object.
+ */
+z?: number, id: number, layerId: string, 
 /**
  * Colour override; absent = the layer's colour ("katmana göre").
  */

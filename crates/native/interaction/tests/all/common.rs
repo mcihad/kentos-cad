@@ -350,6 +350,7 @@ impl Bench {
             base: base(layer),
             c: wire(c),
             r,
+            z: None,
         });
         self.doc.add(circle).expect("a slot")
     }
@@ -369,6 +370,7 @@ impl Bench {
             r,
             a0,
             a1,
+            z: None,
         });
         self.doc.add(arc).expect("a slot")
     }

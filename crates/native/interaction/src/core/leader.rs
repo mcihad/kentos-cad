@@ -374,6 +374,7 @@ impl Leader {
             arrow: m.leader_arrow,
             arrow_size: m.leader_arrow_size,
             mask: m.leader_mask && text.is_some(),
+            z: None,
         };
         if let Some(out) = points::write_objects(vec![geometry], Some(CreateOperation::Leader), cx)
             && let Some(&id) = out.ids.first()

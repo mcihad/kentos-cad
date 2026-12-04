@@ -58,6 +58,21 @@ fn settle_points(
     }
 }
 
+/// A NURBS curve's Zs (docs/adr/9407 decision 18): its control points' as a path's; its fit points' too when they have
+/// any, which the rule counts only then (`Entity::mixes_z`); dropped with the rest.
+fn settle_curve(
+    zs: &mut Option<Vec<Option<f64>>>,
+    n: usize,
+    fit_zs: &mut Option<Vec<Option<f64>>>,
+    how: MixedDimensions,
+    level: f64,
+) {
+    settle_path(zs, n, how, level);
+    if fit_zs.is_some() {
+        settle_path(fit_zs, 0, how, level);
+    }
+}
+
 fn settle_path_entity(p: &mut PathEntity, how: MixedDimensions, level: f64) {
     settle_path(&mut p.zs, p.pts.len(), how, level);
     settle_rings(&mut p.holes, how, level);
@@ -74,6 +89,8 @@ pub fn settle(e: &mut Entity, how: MixedDimensions, level: f64) {
             settle_one(&mut l.zb, how, level);
         }
         Entity::Polyline(p) | Entity::Polygon(p) => settle_path_entity(p, how, level),
+        Entity::Spline(s) => settle_path(&mut s.zs, s.pts.len(), how, level),
+        Entity::Nurbs(n) => settle_curve(&mut n.zs, n.ctrl.len(), &mut n.fit_zs, how, level),
         _ => {}
     }
 }
@@ -98,6 +115,10 @@ pub fn settle_geometry(g: &mut EntityGeometry, how: MixedDimensions, level: f64)
             settle_rings(holes, how, level);
             settle_parts(parts, how, level);
         }
+        EntityGeometry::Spline { pts, zs, .. } => settle_path(zs, pts.len(), how, level),
+        EntityGeometry::Nurbs {
+            ctrl, zs, fit_zs, ..
+        } => settle_curve(zs, ctrl.len(), fit_zs, how, level),
         _ => {}
     }
 }

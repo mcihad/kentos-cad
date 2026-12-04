@@ -483,6 +483,7 @@ pub(crate) fn replaced(
         rotation: 0.0,
         mirror: false,
         annotative: None,
+        z: None,
     });
     Ok(Replaced {
         removed,

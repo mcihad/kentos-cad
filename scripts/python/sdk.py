@@ -618,6 +618,10 @@ OLD_ZS = {
     "PointEntity": "point",
     "PointEntityGeometry": "point",
     "PointPart": "part",
+    "SplineEntity": "spline",
+    "SplineEntityGeometry": "spline_geometry",
+    "NurbsEntity": "curve",
+    "NurbsEntityGeometry": "curve_geometry",
 }
 
 

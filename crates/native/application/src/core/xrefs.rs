@@ -563,6 +563,7 @@ fn check(doc: &Document, input: &XrefsEdit) -> Result<(Plan, Vec<CommandWarning>
                 rotation: rotation.unwrap_or(0.0).to_radians(),
                 mirror: false,
                 annotative: None,
+                z: None,
             };
             let x = XrefSource {
                 path: source.path.to_string_lossy().into_owned(),

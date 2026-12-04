@@ -157,6 +157,7 @@ fn hatches_of(
                 })),
                 boundary: None,
                 annotative: None,
+                z: None,
             };
             doc.recut_hatch(&draft)
         })

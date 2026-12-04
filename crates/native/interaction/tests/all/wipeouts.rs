@@ -200,6 +200,7 @@ fn a_mask_over_a_text_says_it_does_not_cover_words() {
             paragraph: Default::default(),
             face: Default::default(),
             path: None,
+            z: None,
         }))
         .expect("a slot");
     b.spatial.sync(&b.doc);

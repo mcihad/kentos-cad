@@ -223,6 +223,7 @@ impl Ellipse {
             ratio: g.ratio,
             t0: g.t0,
             t1: g.t1,
+            z: None,
         };
         if let Some(out) = points::write_objects(vec![geometry], None, cx) {
             if let Some(&id) = out.ids.first() {

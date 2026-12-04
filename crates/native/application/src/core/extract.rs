@@ -615,6 +615,7 @@ fn table_of(
         fields: Vec::new(),
         breaks: input.breaks,
         table_style: None,
+        z: None,
     };
     doc.take_rows(&mut t, cells);
     t.aligns = Some(aligns);

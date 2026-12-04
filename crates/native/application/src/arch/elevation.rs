@@ -223,20 +223,60 @@ fn places(e: &Entity) -> Vec<(usize, Option<usize>)> {
     }
 }
 
+/// Whether the object holds a Z an edit could lose: a vertex's of its paths ([`paths`]), a spline's or a NURBS curve's
+/// point's, or a kind's in a plane its plane's (docs/adr/9407 decision 18).
+pub fn holds_z(e: &Entity) -> bool {
+    e.plane_z().is_some() || curve_zs(e) || elevated(&paths(e))
+}
+
+/// Whether a spline's or a NURBS curve's point has a Z.
+fn curve_zs(e: &Entity) -> bool {
+    match e {
+        Entity::Spline(s) => any(&s.zs),
+        Entity::Nurbs(n) => any(&n.zs) || any(&n.fit_zs),
+        _ => false,
+    }
+}
+
 /// `entity`, written in plan by an edit that moved its own vertices (a grip, Esnet, Öznitelikler's coordinates, Ötele's
 /// copy, Kenarı kaydır), given back the Zs `from` had before the edit: path by path where each sits in the object (its
 /// own path or ring, a hole, a part, a part's hole) and vertex by vertex in their order (docs/adr/9407 decision 11). A
 /// vertex keeps its Z, the move is in plan; no Z is sought by place. A path whose vertices are not as many as they were
-/// takes none; a path the edit took away (a part, a hole) takes its Zs with it. Whether every path that stayed kept
-/// its Zs; an object left without a path (a circle) kept none.
+/// takes none; a path the edit took away (a part, a hole) takes its Zs with it. A spline's points and a NURBS curve's
+/// control and fit points keep theirs alike, each list whole; a kind in a plane keeps its plane's (decision 18).
+/// Whether every Z `from` held was kept.
 pub fn keep(entity: &mut Entity, from: &Entity) -> bool {
+    if let Some(own) = entity.plane_z_mut() {
+        *own = from.plane_z();
+        return own.is_some() || !holds_z(from);
+    }
+    match (&mut *entity, from) {
+        (Entity::Spline(s), Entity::Spline(f)) if s.pts.len() == f.pts.len() => {
+            s.zs = f.zs.clone();
+            return true;
+        }
+        (Entity::Nurbs(n), Entity::Nurbs(f)) => {
+            let ctrl = n.ctrl.len() == f.ctrl.len();
+            let fit = n.fit.as_ref().map(Vec::len) == f.fit.as_ref().map(Vec::len);
+            if ctrl {
+                n.zs = f.zs.clone();
+            }
+            if fit {
+                n.fit_zs = f.fit_zs.clone();
+            }
+            return (ctrl || !any(&f.zs)) && (fit || !any(&f.fit_zs));
+        }
+        (Entity::Spline(_) | Entity::Nurbs(_), _) => return !holds_z(from),
+        _ => {}
+    }
     let at = places(entity);
     if at.is_empty() {
-        return !elevated(&paths(from));
+        return !holds_z(from);
     }
     let before: std::collections::BTreeMap<(usize, Option<usize>), Elevated> =
         places(from).into_iter().zip(paths(from)).collect();
-    let mut all = true;
+    // A path keeps no plane's Z and no curve's.
+    let mut all = from.plane_z().is_none() && !curve_zs(from);
     let zs: Vec<Vec<Option<f64>>> = at
         .iter()
         .zip(paths(entity))

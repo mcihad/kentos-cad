@@ -682,6 +682,7 @@ fn objects(
                     ratio,
                     t0: 0.0,
                     t1: std::f64::consts::TAU,
+                    z: None,
                 }));
                 let wall = c.wall.filter(|w| *w > 0.0);
                 // Docs/adr/4360: the outer wall about the same centre.
@@ -693,6 +694,7 @@ fn objects(
                         ratio: outer_ratio,
                         t0: 0.0,
                         t1: std::f64::consts::TAU,
+                        z: None,
                     }));
                     (outer, outer_ratio)
                 });
@@ -919,5 +921,6 @@ fn filled(c: Vec2, ellipses: &[(Vec2, f64)]) -> EntityGeometry {
         assoc: None,
         boundary: Some(ellipses.iter().map(whole).collect()),
         annotative: None,
+        z: None,
     }
 }

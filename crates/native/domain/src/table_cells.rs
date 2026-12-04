@@ -79,12 +79,13 @@ fn reads_settings(t: &TableEntity, ops: &[Op]) -> bool {
     }
 }
 
-/// Whether two tables are the same but for the object they are and where they stand (`base`, `p`, `rotation`): what a
-/// schedule's rows, widths and look are worked out from (docs/adr/0782 §3).
+/// Whether two tables are the same but for the object they are and where they stand (`base`, `p`, `z`, `rotation`):
+/// what a schedule's rows, widths and look are worked out from (docs/adr/0782 §3).
 fn alike_but_placed(a: &TableEntity, b: &TableEntity) -> bool {
     let TableEntity {
         base: _,
         p: _,
+        z: _,
         rotation: _,
         height,
         rows,

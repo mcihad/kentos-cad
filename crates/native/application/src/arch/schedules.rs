@@ -187,6 +187,7 @@ fn create_check(
         fields: Vec::new(),
         breaks: None,
         table_style: None,
+        z: None,
     };
     Ok((warnings, doc.table_worked_out(&table)))
 }

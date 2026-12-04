@@ -469,6 +469,7 @@ fn drawing(rng: &mut Rng) -> DocumentSnapshotV2 {
                 base: b,
                 c: point(rng),
                 r: rng.float(),
+                z: None,
             }),
             4 => Entity::Text(TextEntity {
                 annotative: None,
@@ -485,6 +486,7 @@ fn drawing(rng: &mut Rng) -> DocumentSnapshotV2 {
                 paragraph: Default::default(),
                 face: Default::default(),
                 path: None,
+                z: None,
             }),
             _ => Entity::Hatch(HatchEntity {
                 boundary: None,
@@ -498,6 +500,7 @@ fn drawing(rng: &mut Rng) -> DocumentSnapshotV2 {
                 )),
                 assoc: None,
                 annotative: None,
+                z: None,
             }),
         });
     }
@@ -748,6 +751,7 @@ fn insert(rng: &mut Rng, layer: &str, block: BlockId) -> Entity {
         rotation: rng.float(),
         mirror: rng.chance(50),
         annotative: None,
+        z: None,
     })
 }
 

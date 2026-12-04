@@ -20,6 +20,7 @@ pub const EXTENSIONS: &[&str] = &[
     HATCH_TILES,
     PATTERN_CATEGORIES,
     WORKING_ELEVATION,
+    XYZ,
 ];
 
 /// `kentos.pens` (docs/adr/9369): the project's named pens, `settings.pens`. Written only when the project names a pen;
@@ -59,6 +60,12 @@ pub const PATTERN_CATEGORIES: &str = "kentos.hatch-pattern-categories";
 /// `settings.workingElevation`. Written only when the project names one; without it in the list `workingElevation` is
 /// an unknown field.
 pub const WORKING_ELEVATION: &str = "kentos.working-elevation";
+
+/// `kentos.xyz` (docs/adr/9407 decision 18): the plane's Z of a circle, an arc, an ellipse, a text, a hatch, an insert, a
+/// leader, a table and an image, `z`; a spline's points' Zs, `zs`; a NURBS curve's control points' and fit points' Zs,
+/// `zs` and `fitZs`, one per point (`null` a point without), the drawing's objects and the blocks'. Written only when an
+/// object has one; without it in the list they are unknown fields.
+pub const XYZ: &str = "kentos.xyz";
 
 /// `\x89KCAD\r\n\x1a\n` (§3.1).
 pub const MAGIC: [u8; 9] = [0x89, b'K', b'C', b'A', b'D', 0x0d, 0x0a, 0x1a, 0x0a];

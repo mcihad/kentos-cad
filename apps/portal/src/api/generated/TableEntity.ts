@@ -88,6 +88,10 @@ fields?: Array<CellField>,
  */
 breaks?: TableBreaks, 
 /**
+ * Its plane's Z (docs/adr/9407 decision 18): the level its points lie at; absent: an XY object.
+ */
+z?: number, 
+/**
  * The project's table style it follows, by its id (docs/adr/1126 §3, `.kcad` schema 185): what the table does
  * not set itself the style gives its drawing (`styled`); absent: none.
  */

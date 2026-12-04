@@ -167,6 +167,7 @@ pub(crate) fn name_text_at(
         paragraph: Default::default(),
         face: Default::default(),
         path: None,
+        z: None,
     })
 }
 

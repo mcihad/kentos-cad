@@ -1249,21 +1249,31 @@ Aşama A'nın GM-01 ve GM-02'sinden sonra başlar (`Vec3`, `hypot3`).
     - Kesilen parçalar düzlemde kalır. Birleştir yalnız bir düzlemin yaylarını birleştirir. Çizimi temizle başka
       Z'deki nesneyi tekrar saymaz.
     - Sınama `tests/all/plane_z.rs`.
-  - Kalan, birlikte:
-    - sözleşmenin dokuz türü;
-    - spline ve NURBS noktalarının Z'si (`{x, y, z?}`);
-    - `.kcad`'ın uzantısı, belirtimi, Python okuyucusu ve örnekleri;
-    - köprüler (sahne sorgusu, biçimlerin bloğu, sunucunun CAD izdüşümü, çizim motoru);
-    - düzenlemenin Z kuralı (`arch/elevation.rs`, `resolved.rs`): düzlem Z'si ve eğrinin Z'leri yazılır ya da
-      `elevation_lost`;
-    - üretilenler (SDK, katalog, OpenAPI, portal türleri, MCP şemaları).
+  - [x] **Sözleşme, `.kcad` ve köprüler** (4 Aralık 2026; ADR 9407 karar 18'in ikinci dilimi).
+    - Sözleşmenin dokuz türü `z` taşır. Spline'ın noktaları ve NURBS'ün denetim ve uydurma noktaları `{x, y, z?}`
+      listeleridir (`entity/curve_wire.rs`). Eski `zs` ve `fitZs` okunur; `fit`'siz `fitZs` reddedilir
+      (`FIT_ZS_ALONE`).
+    - `.kcad`'ın `kentos.xyz` uzantısı: belirtim §3.6.1, Rust ve Python okuyucuları, `xyz.kcad` ve altı bozuk örnek.
+      Kaydın doğrulaması (sütunlar) Z'leri de karşılaştırır.
+    - Köprüler Z'yi iki yönde taşır: sahne sorgusu, biçimlerin bloğu, çizim motorunun sahnesi, sunucunun resim
+      köprüsü.
+    - Düzenlemenin Z kuralı (`arch/elevation.rs`, `resolved.rs`): yerinde düzenleme düzlem Z'sini ve eğrinin
+      Z'lerini korur, öbürü `elevation_lost` der. Eğri düzenlemenin denetim noktası taşıması ve ağırlığı Z'leri
+      korur; eğriyi yeniden kuranlar uyarır.
+    - Taramanın sınırını yeniden oluştur sınırı taramanın düzleminde kurar; karolu taramanın DXF'i de öyle yazılır.
+      Çizimi temizle başka Z'deki daire ve yayı tekrar saymaz (`cleanup_command_cases.py`, iki yeni durum).
+    - Üretilenler: SDK (eski `zs`/`fitZs`, `_runtime._old_zs`), katalog, OpenAPI, portal türleri, MCP şemaları.
   - İkinci kısım (GM-27b):
     - alan işlemlerinin çevresi (`ops/areas.rs`);
     - köşe yuvarlamanın yeni yayının düzlemi;
-    - bloğun açılması (yerleştirmenin Z'si) ve eşit olmayan ölçekli blok;
-    - spline ve NURBS'ün Ötele'si ve öbür işlemleri;
+    - bloğun açılması (yerleştirmenin Z'si) ve eşit olmayan ölçekli blok; Z'li yerleştirmenin Patlat'ı bugün
+      `elevation_lost` der;
+    - spline ve NURBS'ün Ötele'si ve öbür işlemleri; eğri düzenlemenin eğriyi yeniden kuran işleri (uydurma noktası
+      ekle, taşı, sil; kapat, aç; düğüm);
     - bu türlerde Kot ver;
-    - ölçünün patlatılması.
+    - ölçünün patlatılması;
+    - Tara: bölgenin sınırı tek düzlemdeyse tarama o düzlemde;
+    - Böl'ün noktaları ve blokları yolun o yerdeki Z'sinde.
 - [x] **GM-28 — Eksik kot.**
   - Çizim denetimi “eksik kot” bulgusu verir. Z'ye dayanan iş `missing_z` ile reddeder: üçgen model, eşyükselti, hacim,
     3B uzunluk, eğim, XYZ dışa aktarım.

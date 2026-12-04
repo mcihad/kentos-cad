@@ -713,6 +713,7 @@ mod tests {
             rotation: 0.0,
             mirror: false,
             annotative: None,
+            z: None,
         })
     }
 

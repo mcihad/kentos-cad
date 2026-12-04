@@ -562,10 +562,11 @@ impl RangeRings {
         let m = self.memory();
         let rings = range_rings(c, m.ring_spacing, m.ring_count, m.ring_rays)?;
         let (n, k) = (rings.radii.len(), rings.rays.len());
-        let circles = rings
-            .radii
-            .iter()
-            .map(|&r| EntityGeometry::Circle { c: wire(c), r });
+        let circles = rings.radii.iter().map(|&r| EntityGeometry::Circle {
+            c: wire(c),
+            r,
+            z: None,
+        });
         let rays = rings.rays.iter().map(|&end| EntityGeometry::Line {
             ms: None,
             a: wire(c),

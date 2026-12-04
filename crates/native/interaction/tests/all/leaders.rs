@@ -102,6 +102,7 @@ fn with_leader() -> (Bench, Slot) {
         arrow: None,
         arrow_size: None,
         mask: false,
+        z: None,
     });
     let slot = b.doc.add(leader).expect("a slot");
     b.selection.set([slot]);

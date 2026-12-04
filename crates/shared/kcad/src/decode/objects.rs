@@ -182,6 +182,9 @@ struct Fields {
     weights: Option<Vec<f64>>,
     periodic: bool,
     fit: Option<Vec<Vec2>>,
+    /// A NURBS curve's fit points' Zs (`kentos.xyz`, docs/adr/9407 decision 18), and where they start.
+    fit_zs: Option<Vec<Option<f64>>>,
+    fit_zs_at: usize,
     tangents: Option<[Option<Vec2>; 2]>,
     fit_tolerance: Option<f64>,
     /// A wall's own fields (docs/adr/0339 §4).
@@ -486,7 +489,7 @@ fn ring(r: &mut Reader<'_>, has: Features) -> Result<RingGeometry, KcadError> {
         Ok(())
     })?;
     let pts = required(r, pts, "pts")?;
-    let zs = as_long_as(r, zs, zs_at, pts.len())?;
+    let zs = as_long_as(r, zs, zs_at, pts.len(), "zs", VERTICES)?;
     Ok(RingGeometry { pts, bulges, zs })
 }
 
@@ -508,7 +511,7 @@ fn part(r: &mut Reader<'_>, has: Features) -> Result<AreaPart, KcadError> {
         Ok(())
     })?;
     let pts = required(r, pts, "pts")?;
-    let zs = as_long_as(r, zs, zs_at, pts.len())?;
+    let zs = as_long_as(r, zs, zs_at, pts.len(), "zs", VERTICES)?;
     Ok(AreaPart {
         pts,
         bulges,
@@ -554,7 +557,7 @@ fn line_part(r: &mut Reader<'_>, has: Features) -> Result<AreaPart, KcadError> {
             ),
         ));
     }
-    let zs = as_long_as(r, zs, zs_at, pts.len())?;
+    let zs = as_long_as(r, zs, zs_at, pts.len(), "zs", VERTICES)?;
     let ms = measures_as_long_as(r, ms, ms_at, pts.len())?;
     Ok(AreaPart {
         pts,
@@ -588,24 +591,32 @@ fn elevations(r: &mut Reader<'_>) -> Result<Vec<Option<f64>>, KcadError> {
     list(r, |r, _| r.float_or_null())
 }
 
-/// `zs` as it is when it has one elevation per vertex, else a bad value
-/// (§6.6). Keys are read in encoded order, `zs` before `pts`, so the count is
-/// checked once the whole map is read; `at` is where the `zs` list starts.
+/// A path's vertices and a curve's points as a list of Zs that is not one per point names them: the word and its
+/// genitive.
+pub(super) const VERTICES: [&str; 2] = ["köşe", "köşenin"];
+pub(super) const POINTS: [&str; 2] = ["nokta", "noktanın"];
+
+/// A list of Zs as it is when it has one per point, else a bad value (§6.6): a path's `zs` one per vertex, a spline's
+/// `zs` one per point, a NURBS curve's `zs` one per control point and its `fitZs` one per fit point (docs/adr/9407
+/// decision 18). Keys are read in encoded order, `zs` before `pts`, so the count is checked once the whole map is
+/// read; `at` is where the list starts, `key` its name.
 fn as_long_as(
     r: &mut Reader<'_>,
     zs: Option<Vec<Option<f64>>>,
     at: usize,
-    vertices: usize,
+    points: usize,
+    key: &'static str,
+    [one, of_one]: [&str; 2],
 ) -> Result<Option<Vec<Option<f64>>>, KcadError> {
     if let Some(list) = &zs
-        && list.len() != vertices
+        && list.len() != points
     {
-        r.push(Seg::Name("zs"));
+        r.push(Seg::Name(key));
         let e = r.fail_at(
             Code::BadValue,
             at,
             &format!(
-                "{} kot var ama {vertices} köşe var; her köşenin bir kotu olmalı (kotsuz köşe için null)",
+                "{} kot var ama {points} {one} var; her {of_one} bir kotu olmalı (kotsuz {one} için null)",
                 list.len()
             ),
         );

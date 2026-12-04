@@ -142,6 +142,7 @@ pub fn item_insert(
         rotation: 0.0,
         mirror: false,
         annotative: None,
+        z: None,
     });
     insert.p = kentos_contracts::Vec2 {
         x: at.p.x,

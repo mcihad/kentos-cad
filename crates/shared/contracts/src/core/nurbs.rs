@@ -4,10 +4,11 @@
 //! through, their end tangents and tolerance) kept beside them. KentOS's own
 //! Catmull–Rom curve (`spline`) is another kind and stays as it is.
 
-use serde::{Deserialize, Serialize};
 #[cfg(feature = "ts")]
 use ts_rs::TS;
 
+#[cfg(any(feature = "ts", feature = "schema"))]
+use crate::entity::Coord;
 use crate::entity::{EntityBase, Vec2};
 
 /// The highest degree a NURBS object may have: a DXF has at most 11.
@@ -15,53 +16,101 @@ pub const MAX_NURBS_DEGREE: u32 = 11;
 /// The most control points one object may have.
 pub const MAX_NURBS_POINTS: usize = 100_000;
 
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+/// Its points' elevations are in its points on the wire (docs/adr/9407 decision 18, `curve_wire.rs`): the control
+/// points' and the fit points', each list its own.
+#[derive(Clone, Debug, PartialEq)]
 #[cfg_attr(feature = "ts", derive(TS))]
+#[cfg_attr(feature = "ts", ts(rename_all = "camelCase"))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-#[serde(rename_all = "camelCase")]
+#[cfg_attr(feature = "schema", schemars(rename_all = "camelCase"))]
 pub struct NurbsEntity {
-    #[serde(flatten)]
     #[cfg_attr(feature = "ts", ts(flatten))]
+    #[cfg_attr(feature = "schema", schemars(flatten))]
     pub base: EntityBase,
     /// The polynomial degree, 1 to 11.
     #[cfg_attr(feature = "schema", schemars(range(min = 1, max = 11)))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
     pub degree: u32,
-    /// The control points, at least `degree + 1`.
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
+    /// The control points, at least `degree + 1`, each with its elevation when the curve has any (`null` for a point
+    /// without one).
+    #[cfg_attr(feature = "ts", ts(as = "Vec<Coord>"))]
+    #[cfg_attr(
+        feature = "schema",
+        schemars(with = "Vec<Coord>", extend("x-unit" = "length"))
+    )]
     pub ctrl: Vec<Vec2>,
     /// The knot vector: `ctrl.len() + degree + 1` numbers, never decreasing;
     /// the curve runs over `knots[degree] .. knots[ctrl.len()]`, which is not empty.
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "1")))]
     pub knots: Vec<f64>,
     /// Each control point's weight, above 0; absent: all 1 (not rational).
-    #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "ts", ts(optional))]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "1")))]
+    #[cfg_attr(
+        feature = "schema",
+        schemars(
+            default,
+            skip_serializing_if = "Option::is_none",
+            extend("x-unit" = "1")
+        )
+    )]
     pub weights: Option<Vec<f64>>,
     /// Its ends meet; the source's word, kept as written.
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
+    #[cfg_attr(
+        feature = "schema",
+        schemars(default, skip_serializing_if = "std::ops::Not::not")
+    )]
     pub closed: bool,
     /// Periodic: kept as written.
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
+    #[cfg_attr(
+        feature = "schema",
+        schemars(default, skip_serializing_if = "std::ops::Not::not")
+    )]
     pub periodic: bool,
-    /// The points it was drawn through, kept with it; the control points are the source.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "ts", ts(optional))]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
+    /// The points it was drawn through, kept with it, each with its elevation when they have any; the control points
+    /// are the source.
+    #[cfg_attr(feature = "ts", ts(as = "Option<Vec<Coord>>", optional))]
+    #[cfg_attr(
+        feature = "schema",
+        schemars(
+            with = "Option<Vec<Coord>>",
+            default,
+            skip_serializing_if = "Option::is_none",
+            extend("x-unit" = "length")
+        )
+    )]
     pub fit: Option<Vec<Vec2>>,
     /// The fit points' start and end tangent directions; null where none was given.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "ts", ts(optional))]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "1")))]
+    #[cfg_attr(
+        feature = "schema",
+        schemars(
+            default,
+            skip_serializing_if = "Option::is_none",
+            extend("x-unit" = "1")
+        )
+    )]
     pub tangents: Option<[Option<Vec2>; 2]>,
     /// How far the curve may pass from its fit points, ≥ 0.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "ts", ts(optional))]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
+    #[cfg_attr(
+        feature = "schema",
+        schemars(
+            default,
+            skip_serializing_if = "Option::is_none",
+            extend("x-unit" = "length")
+        )
+    )]
     pub fit_tolerance: Option<f64>,
+    /// The control points' elevations, as many as `ctrl`; on the wire each control point's `z`.
+    #[cfg_attr(feature = "ts", ts(skip))]
+    #[cfg_attr(feature = "schema", schemars(skip))]
+    pub zs: Option<Vec<Option<f64>>>,
+    /// The fit points' elevations, as many as `fit`; on the wire each fit point's `z`.
+    #[cfg_attr(feature = "ts", ts(skip))]
+    #[cfg_attr(feature = "schema", schemars(skip))]
+    pub fit_zs: Option<Vec<Option<f64>>>,
 }
 
 /// What is wrong with a NURBS curve's numbers, said so a reader can fix it; none: it is a curve.
@@ -150,7 +199,7 @@ pub fn nurbs_problem(
 }
 
 impl NurbsEntity {
-    /// What is wrong with it ([`nurbs_problem`]); none: it is a curve.
+    /// What is wrong with it ([`nurbs_problem`], its points' Zs); none: it is a curve.
     pub fn problem(&self) -> Option<String> {
         if let Some([a, b]) = &self.tangents
             && [a, b]
@@ -168,6 +217,22 @@ impl NurbsEntity {
             self.fit.as_deref(),
             self.fit_tolerance,
         )
+        .or_else(|| self.zs_problem())
+    }
+
+    /// What is wrong with its points' Zs (docs/adr/9407 decision 18): one for each control point, one for each fit
+    /// point and only with them, each finite.
+    fn zs_problem(&self) -> Option<String> {
+        if self.fit.is_none() && self.fit_zs.is_some() {
+            return Some(crate::FIT_ZS_ALONE.into());
+        }
+        crate::zs_problem(self.zs.as_deref(), self.ctrl.len(), "denetim noktası").or_else(|| {
+            crate::zs_problem(
+                self.fit_zs.as_deref(),
+                self.fit.as_ref().map_or(0, Vec::len),
+                "uydurma noktası",
+            )
+        })
     }
 }
 

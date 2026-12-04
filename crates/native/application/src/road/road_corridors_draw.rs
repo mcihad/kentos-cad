@@ -244,6 +244,7 @@ fn objects(c: &Checked, h: f64) -> (Vec<NewObject>, u32, u32) {
                     runs: Vec::new(),
                     face: TextFace::default(),
                     path: None,
+                    z: None,
                 },
                 Some(RED),
                 None,

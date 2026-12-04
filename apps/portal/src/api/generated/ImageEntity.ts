@@ -130,4 +130,8 @@ clip?: Array<Vec2>,
 /**
  * 0.1 to 1; absent: opaque.
  */
-opacity?: number, };
+opacity?: number, 
+/**
+ * Its plane's Z (docs/adr/9407 decision 18): the level its points lie at; absent: an XY object.
+ */
+z?: number, };

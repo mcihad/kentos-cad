@@ -100,6 +100,7 @@ fn inside_a_transaction_the_edits_join_it() {
                             r: 5.0,
                             a0: 0.0,
                             a1: 2.0,
+                            z: None,
                         },
                     }],
                     mixed_dimensions: None,

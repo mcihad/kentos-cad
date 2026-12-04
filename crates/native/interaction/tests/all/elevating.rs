@@ -677,6 +677,7 @@ fn what_takes_no_elevation_is_counted_on_a_line_of_its_own_after_the_result() {
             base: base("cizim"),
             c: pt(50.0, 50.0),
             r: 5.0,
+            z: None,
         }),
     );
     let text = add(
@@ -696,6 +697,7 @@ fn what_takes_no_elevation_is_counted_on_a_line_of_its_own_after_the_result() {
             paragraph: Default::default(),
             face: Default::default(),
             path: None,
+            z: None,
         }),
     );
     let before_circle = b.doc.get(circle).cloned();
@@ -722,6 +724,7 @@ fn nothing_that_takes_an_elevation_is_said_at_the_start_and_picking_goes_on() {
             base: base("cizim"),
             c: pt(50.0, 50.0),
             r: 5.0,
+            z: None,
         }),
     );
     select(&mut b, &[circle]);
@@ -747,6 +750,7 @@ fn the_same_words_when_the_selection_is_confirmed_with_nothing_that_takes_one() 
             base: base("cizim"),
             c: pt(50.0, 50.0),
             r: 5.0,
+            z: None,
         }),
     );
     b.start("setElevation");

@@ -202,6 +202,19 @@ pub(crate) fn check_geometry(
         }
         _ => {}
     }
+    // A NURBS curve's fit points' Zs without its fit points (docs/adr/9407 decision 18): the wire refuses them too.
+    if let EntityGeometry::Nurbs {
+        fit: None,
+        fit_zs: Some(_),
+        ..
+    } = g
+    {
+        return Err(Stop::failed(error(
+            codes::INVALID_ELEVATIONS,
+            kentos_commands::FIT_ZS_ALONE.into(),
+            at(".fitZs"),
+        )));
+    }
     // Elevations as written (docs/adr/0142): one for each vertex.
     for (zs, n, path) in written_elevations(g) {
         if zs.len() != n {
@@ -519,4 +532,36 @@ pub(crate) fn check_geometry(
         )));
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A NURBS geometry made in code with its fit points' Zs and without its fit points is refused as the wire refuses
+    /// it (docs/adr/9407 decision 18).
+    #[test]
+    fn fit_points_zs_without_fit_points_are_refused() {
+        let mut g: EntityGeometry = serde_json::from_value(serde_json::json!({"kind": "nurbs", "degree": 2,
+            "ctrl": [{"x": 0, "y": 0}, {"x": 1, "y": 2}, {"x": 3, "y": 0}], "knots": [0, 0, 0, 1, 1, 1],
+            "fit": [{"x": 0, "y": 0, "z": 1043.25}, {"x": 3, "y": 0, "z": 1044}]}))
+        .expect("a curve");
+        assert!(check_geometry(&g, "changes", 0, "değişikliğin").is_ok());
+        let EntityGeometry::Nurbs { fit, .. } = &mut g else {
+            panic!("a NURBS curve");
+        };
+        *fit = None;
+        let e = check_geometry(&g, "changes", 0, "değişikliğin")
+            .err()
+            .map(Stop::into_error)
+            .expect("refused");
+        assert_eq!(
+            (e.code.as_str(), e.message.as_str(), e.path.as_deref()),
+            (
+                codes::INVALID_ELEVATIONS,
+                kentos_commands::FIT_ZS_ALONE,
+                Some("changes[0].geometry.fitZs")
+            )
+        );
+    }
 }

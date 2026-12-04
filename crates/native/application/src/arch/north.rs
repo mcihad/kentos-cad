@@ -191,6 +191,7 @@ fn check(
         rotation,
         mirror: false,
         annotative: None,
+        z: None,
     });
     Ok(Checked {
         insert,

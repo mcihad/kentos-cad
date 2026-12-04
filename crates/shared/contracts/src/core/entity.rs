@@ -367,6 +367,11 @@ pub struct CircleEntity {
     pub c: Vec2,
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub r: f64,
+    /// Its plane's Z (docs/adr/9407 decision 18): the level its points lie at; absent: an XY object.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "ts", ts(optional))]
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "elevation")))]
+    pub z: Option<f64>,
 }
 
 /// Arc from `a0` to `a1` (radians), always counter-clockwise.
@@ -385,6 +390,11 @@ pub struct ArcEntity {
     pub a0: f64,
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "rad")))]
     pub a1: f64,
+    /// Its plane's Z (docs/adr/9407 decision 18): the level its points lie at; absent: an XY object.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "ts", ts(optional))]
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "elevation")))]
+    pub z: Option<f64>,
 }
 
 /// DXF ELLIPSE: centre, major axis vector, minor/major ratio, parameters t0 → t1.
@@ -405,6 +415,11 @@ pub struct EllipseEntity {
     pub t0: f64,
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "rad")))]
     pub t1: f64,
+    /// Its plane's Z (docs/adr/9407 decision 18): the level its points lie at; absent: an XY object.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "ts", ts(optional))]
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "elevation")))]
+    pub z: Option<f64>,
 }
 
 /// Construction line or ray: base point and unit direction.
@@ -421,16 +436,27 @@ pub struct ConstructionEntity {
     pub dir: Vec2,
 }
 
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+/// A spline through its points. Their elevations are in its points on the wire (docs/adr/9407 decision 18,
+/// `curve_wire.rs`).
+#[derive(Clone, Debug, PartialEq)]
 #[cfg_attr(feature = "ts", derive(TS))]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct SplineEntity {
-    #[serde(flatten)]
     #[cfg_attr(feature = "ts", ts(flatten))]
+    #[cfg_attr(feature = "schema", schemars(flatten))]
     pub base: EntityBase,
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
+    /// Its points, each with its elevation when the spline has any (`null` for a point without one).
+    #[cfg_attr(feature = "ts", ts(as = "Vec<Coord>"))]
+    #[cfg_attr(
+        feature = "schema",
+        schemars(with = "Vec<Coord>", extend("x-unit" = "length"))
+    )]
     pub pts: Vec<Vec2>,
     pub closed: bool,
+    /// The points' elevations, as many as `pts`; on the wire each point's `z`.
+    #[cfg_attr(feature = "ts", ts(skip))]
+    #[cfg_attr(feature = "schema", schemars(skip))]
+    pub zs: Option<Vec<Option<f64>>>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -490,6 +516,11 @@ pub struct TextEntity {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "ts", ts(optional))]
     pub path: Option<Box<TextPath>>,
+    /// Its plane's Z (docs/adr/9407 decision 18): the level its points lie at; absent: an XY object.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "ts", ts(optional))]
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "elevation")))]
+    pub z: Option<f64>,
     /// Its scales: drawn at the paper height it was given at every scale it takes part in, hidden
     /// at others (docs/adr/0323); absent: one height.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -1418,6 +1449,11 @@ pub struct HatchEntity {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "ts", ts(optional))]
     pub boundary: Option<Vec<crate::HatchLoop>>,
+    /// Its plane's Z (docs/adr/9407 decision 18): the level its points lie at; absent: an XY object.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "ts", ts(optional))]
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "elevation")))]
+    pub z: Option<f64>,
     /// Its scales (docs/adr/0331 §3): an annotative hatch's pattern is drawn at each scale it takes part in as large
     /// on paper as at its own; absent: one pattern for every scale.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -1493,6 +1529,11 @@ pub struct LeaderEntity {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "ts", ts(optional))]
     pub leader_style: Option<String>,
+    /// Its plane's Z (docs/adr/9407 decision 18): the level its points lie at; absent: an XY object.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "ts", ts(optional))]
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "elevation")))]
+    pub z: Option<f64>,
 }
 
 /// A leader's arm after its first (docs/adr/0326 §1).
@@ -1520,6 +1561,7 @@ pub use blocks::*;
 // Vertices with Zs and vertices without in one object (docs/adr/9407 §4, §6): `Entity::mixes_z`, `without_z`.
 #[path = "entity/mixed_z.rs"]
 mod mixed_z;
+pub use mixed_z::zs_problem;
 // The point with its Z on the wire (docs/adr/9407 §5, decision 16): `Coord`, and the objects that carry it, written and
 // read.
 #[path = "entity/coord.rs"]
@@ -1527,6 +1569,10 @@ pub mod coord;
 pub use coord::Coord;
 #[path = "entity/wire.rs"]
 pub(crate) mod wire;
+// A spline's and a NURBS curve's points with their Zs on the wire (docs/adr/9407 decision 18).
+#[path = "entity/curve_wire.rs"]
+pub(crate) mod curve_wire;
+pub use curve_wire::FIT_ZS_ALONE;
 pub use leader_rules::{
     MAX_LEADER_ARMS, MAX_LEADER_ARROW, MIN_LEADER_ARROW, leader_arrow_holds, leader_problem,
 };

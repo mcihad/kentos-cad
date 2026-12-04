@@ -859,6 +859,7 @@ impl Document {
                 parameters,
                 clipping: None,
                 annotative: None,
+                z: None,
             })
         };
         // A blind corner's leg runs into the corner: the next leg's cabinets stand before the last cabinet depth of it,

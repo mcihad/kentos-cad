@@ -388,6 +388,7 @@ fn plain_of(base: &EntityBase, pieces: Vec<kentos_geometry_core::block::Piece>) 
                 assoc: None,
                 boundary: None,
                 annotative: None,
+                z: None,
             }),
             _ => continue,
         });

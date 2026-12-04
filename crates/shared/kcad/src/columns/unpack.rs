@@ -96,6 +96,11 @@ impl<'c> Cursor<'c> {
         Ok(rings)
     }
 
+    /// A kind's plane's Z when its option says it has one (docs/adr/9407 decision 18).
+    pub(super) fn plane_z(&mut self, has: bool) -> Result<Option<f64>, KcadError> {
+        has.then(|| self.float()).transpose()
+    }
+
     /// A list of elevations (its length, then the numbers): NaN is a vertex without one.
     pub(super) fn elevations(&mut self) -> Result<Vec<Option<f64>>, KcadError> {
         let n = self.usize()?;
@@ -390,6 +395,8 @@ pub(super) fn object(
 pub(super) fn allowed(kind: u8) -> u32 {
     match kind {
         0 => OPT[0] | OPT[1],
+        // A circle's, an arc's and an ellipse's plane's Z, a spline's Zs (docs/adr/9407 decision 18).
+        4..=7 => OPT[0],
         // A line's measures are schema 39's (docs/adr/0224).
         1 => OPT[0] | OPT[1] | OPT[2] | OPT[3],
         // A polyline's parts are schema 17's (docs/adr/0174), its measures schema 39's (docs/adr/0224;
@@ -402,24 +409,25 @@ pub(super) fn allowed(kind: u8) -> u32 {
         // (docs/adr/0196); a leader's three and schema 30's arrowhead size (docs/adr/0205 §7).
         // Schema 63's overrides (docs/adr/0322 §5), schema 64's scales (docs/adr/0323), schema 65's layout
         // (docs/adr/0324), schema 66's fields (docs/adr/0325).
-        10 => OPT[..18].iter().fold(0, |m, b| m | b),
+        // `kentos.xyz`'s plane's Z (docs/adr/9407 decision 18) after each kind's own options, as on the kinds below.
+        10 => OPT.iter().fold(0, |m, b| m | b),
         // Schema 67's arms, tip, blocks and style (docs/adr/0326).
-        14 => OPT[0] | OPT[1] | OPT[2] | OPT[3] | OPT[4] | OPT[5],
+        14 => OPT[..7].iter().fold(0, |m, b| m | b),
         // A dimension: text, style, angle, c, schema 9's mask, za, zb (docs/adr/0147), schema 21's look,
         // schema 30's lines (docs/adr/0205 §6).
         11 => OPT.iter().fold(0, |m, b| m | b) | LINES | REFS | MORE,
         // A hatch: holes, schema 23's name, scale, families, gradient and tie (docs/adr/0186), schema 69's boundary
         // and bounds (docs/adr/0328).
-        12 => OPT[..7].iter().fold(0, |m, b| m | b),
+        12 => OPT[..8].iter().fold(0, |m, b| m | b),
         // An insert: mirror, its own y factor (docs/adr/0315 §3), its moved attributes (docs/adr/0317 §1), its
         // parameter values (docs/adr/0318 §3), its clipping (docs/adr/0351 §1), its level and phase (docs/adr/0733 §1),
         // its scales (docs/adr/9385).
-        13 => OPT[0] | OPT[1] | OPT[2] | OPT[3] | OPT[4] | OPT[5] | OPT[6],
+        13 => OPT[..8].iter().fold(0, |m, b| m | b),
         // A table: merges, aligns, header, grid, its face, source, frame (docs/adr/0184); schema 68's cells
         // (docs/adr/0327).
-        15 => OPT[..12].iter().fold(0, |m, b| m | b),
+        15 => OPT[..13].iter().fold(0, |m, b| m | b),
         // A picture: mirror, asset, file, clip, opacity (docs/adr/0192).
-        16 => OPT[..5].iter().fold(0, |m, b| m | b),
+        16 => OPT[..6].iter().fold(0, |m, b| m | b),
         // A raster: asset, file, opacity (docs/adr/0204), url (docs/adr/0207), dataset (docs/adr/0243), georeference
         // record (docs/adr/0518), tile table (docs/adr/0627).
         17 => OPT[..7].iter().fold(0, |m, b| m | b),
@@ -562,10 +570,13 @@ pub(super) fn geometry(
                 Entity::Polyline(path)
             }
         }
+        // A kind's plane's Z is its last float (docs/adr/9407 decision 18), as below; a struct's fields are read in
+        // the order written.
         4 => Entity::Circle(CircleEntity {
             base,
             c: c.point()?,
             r: c.float()?,
+            z: c.plane_z(has(0))?,
         }),
         5 => Entity::Arc(ArcEntity {
             base,
@@ -573,6 +584,7 @@ pub(super) fn geometry(
             r: c.float()?,
             a0: c.float()?,
             a1: c.float()?,
+            z: c.plane_z(has(0))?,
         }),
         6 => Entity::Ellipse(EllipseEntity {
             base,
@@ -581,6 +593,7 @@ pub(super) fn geometry(
             ratio: c.float()?,
             t0: c.float()?,
             t1: c.float()?,
+            z: c.plane_z(has(0))?,
         }),
         7 => {
             let pts = c.points()?;
@@ -589,7 +602,13 @@ pub(super) fn geometry(
                 1 => true,
                 v => return Err(broken(&format!("eğrinin kapalılığı {v}"))),
             };
-            Entity::Spline(SplineEntity { base, pts, closed })
+            let zs = if has(0) { Some(c.elevations()?) } else { None };
+            Entity::Spline(SplineEntity {
+                base,
+                pts,
+                closed,
+                zs,
+            })
         }
         8 | 9 => {
             let line = ConstructionEntity {
@@ -732,6 +751,7 @@ pub(super) fn geometry(
                 }
                 .into(),
                 path: path.map(Box::new),
+                z: c.plane_z(has(18))?,
             })
         }
         11 => {

@@ -49,6 +49,10 @@ rotation: number,
  */
 mirror?: boolean, 
 /**
+ * Its plane's Z (docs/adr/9407 decision 18): the level its points lie at; absent: an XY object.
+ */
+z?: number, 
+/**
  * Where this insert shows a movable attribute (docs/adr/0317 §1): its tag's text at this point of the
  * definition's coordinates rather than the definition's. Only a movable attribute's tag; absent: every text where
  * the definition puts it.

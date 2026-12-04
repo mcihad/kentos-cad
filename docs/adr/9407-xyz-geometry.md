@@ -681,10 +681,9 @@ uygulamada (3 Aralık 2026) verildi.
     - **Bunlar Z'siz yazar.** Mimari'nin sembol geometrisi (duvar, kapı, pencere, merdiven, çatı, kiriş, mahal, etiket,
       görünüş işareti) Z'sini türetir (§2). Çekirdeğin paketi (`store::pack`) düzlem işlerinindir. Ölçünün ve
       köşe yuvarlamanın yeni yayının parçaları GM-27'nin ikinci kısmına kalır.
-    - **Bu dilimde sözleşme değişmez.** Köprüler (sahne sorgusu, biçimlerin bloğu, sunucunun CAD izdüşümü) sözleşmeden
-      çekirdeğe `z: None` yazar. Çekirdekten sözleşmeye düzlem Z'sini bırakırlar, çünkü sözleşmede bugün bu alan
-      yoktur ve hiçbir nesne Z'siyle gelmez. Sonraki dilim üçünü birlikte getirir: sözleşmeyi, `.kcad`'ın `kentos.xyz`
-      uzantısını ve köprüleri.
+    - **İlk dilimde sözleşme değişmedi.** Köprüler (sahne sorgusu, biçimlerin bloğu, sunucunun CAD izdüşümü)
+      sözleşmeden çekirdeğe `z: None` yazıyor, çekirdekten sözleşmeye düzlem Z'sini bırakıyordu: sözleşmede alan yoktu,
+      hiçbir nesne Z'siyle gelmezdi. İkinci dilim üçünü birlikte getirdi (aşağıda “Sözleşme, `.kcad` ve köprüler”).
     - **Sınamalar** (`tests/all/plane_z.rs`). Hepsi TM koordinatında, Z 1043,25 ile koşar:
       - dokuz türün JSON'u;
       - dört dönüşüm;
@@ -696,7 +695,73 @@ uygulamada (3 Aralık 2026) verildi.
       | | Var / yok | Gerekçe |
       |---|---|---|
       | CBS, Harita, Yol (CAD), Mimari | var | çekirdeğin işlemleridir, dört modülde aynıdır. Mimari'nin yapı öğeleri Z'yi türetir; düzlem Z'si çizim nesnelerinindir |
-      | MCP, Python, eklenti, yapay zekâ ajanı | var | aynı komutlar çekirdeği çağırır, kanal kendi hesabını yazmaz. Düzlem Z'si tele sözleşmeyle girer (sonraki dilim) |
+      | MCP, Python, eklenti, yapay zekâ ajanı | var | aynı komutlar çekirdeği çağırır, kanal kendi hesabını yazmaz. Düzlem Z'si tele sözleşmeyle girer (ikinci dilim) |
+    - **Sözleşme, `.kcad` ve köprüler** (GM-27'nin ikinci dilimi, 4 Aralık 2026; §5).
+      - **Sözleşme.** Dokuz türün nesnesi ve düzenlemenin geometrisi (`EntityGeometry`) `z` taşır: düzlemin Z'si, sonlu
+        bir sayı. Yoksa yazılmaz, nesne XY'dir. Spline'ın noktaları, NURBS'ün denetim noktaları (`ctrl`) ve uydurma
+        noktaları (`fit`) karar 16'nın listeleridir (`{x, y, z?}`; tel `entity/curve_wire.rs`).
+        - Eski biçim (Z'ler noktaların yanında: `zs`, `fitZs`) okunur ve noktalara çevrilir. Değişmeden kalması gereken
+          metin onu yine yazar (`zs_beside`).
+        - `fit`'siz `fitZs` okunmaz (`FIT_ZS_ALONE`: “Eğrinin uydurma noktası (fit) yok ama uydurma noktalarının
+          kotları (fitZs) verildi…”). Komut onu `invalid_elevations` ile, `.fitZs` yolunda reddeder.
+        - Z sayısı noktaları tutmayan ya da sonlu olmayan Z nesneyi bozar (`zs_problem`).
+      - **Düzenlemenin kuralı** (karar 11'in sürmesi). Düzenlemenin geometrisinde `z` ya da eğrinin Z'si yoksa nesne
+        düzlemdedir.
+        - Nesnenin kendi noktalarını yerinde taşıyan düzenleme (tutamaç, Esnet, Özellikler, Ötele, kenar kaydırma)
+          nesnenin düzlem Z'sini ve eğrinin Z'lerini korur (`arch/elevation.rs`, `keep`). Spline'ınkiler nokta sayısı
+          aynıyken kalır. NURBS'ün denetim ve uydurma noktalarınınkiler ayrı ayrı, sayıları aynıyken kalır.
+        - Koruyamayan düzenleme `elevation_lost` uyarısı verir; hiçbir iş Z'yi söylemeden bırakmaz. Z'li blok
+          yerleştirmenin Patlat'ı GM-27b'ye kadar bu uyarıyı verir.
+      - **Karışım ve eksik kot.** `Entity::mixes_z` spline'ın noktalarını, NURBS'ün denetim noktalarını ve Z'si verilmiş
+        uydurma noktalarını sayar. Çizim denetiminin `missing_z` bulgusu bu yüzden eksik kotlu spline'ı ve NURBS'ü de
+        listeler. Kot ver'in bu türlerde çalışması GM-27b'dedir.
+      - **`.kcad`.** Zorunlu uzantı `kentos.xyz` (belirtim §3.6.1): dokuz türün `z`'si, spline'ın `zs`'i, NURBS'ün `zs`'i
+        ve `fitZs`'i.
+        - Yazıcı adı yalnız bir nesne bu alanlardan birini yazarken başlığa koyar. Z'siz çizim uzantısız kalır, eski
+          sürümler onu açar.
+        - Ad yokken bu alanlar bilinmeyen alandır; ad varken de çizginin `z`'si öyledir.
+        - Kaydın doğrulaması (sütunlar, `first_difference`) düzlem Z'sini ve eğrinin Z'lerini de karşılaştırır.
+        - Python okuyucusu (`tools/kcad/kcad.py`) aynı kuralla okur. Örnek `xyz.kcad` ile altı bozuk dosyayı bağımsız
+          başvuru (`scripts/fixtures/kcad_v2_reference.py`) yazar; Rust yazıcısı aynı baytları verir.
+      - **Köprüler.** Sahne sorgusu, biçimlerin bloğu, çizim motorunun sahnesi ve sunucunun resim köprüsü düzlem Z'sini
+        ve eğrinin Z'lerini iki yönde taşır.
+        - Biçimlerin blok köprüsü çekirdekten sözleşmeye çizginin uçlarının, yolun, deliğin ve parçanın Z'sini de artık
+          bırakmaz. Bu yön Mimari nesnesinin parçalarınındır; parçalar Z'siz olduğu için bugünkü sonuç değişmez.
+        - Nesneye geri yazımda (`with_shape`) işlemin vermediği düzlem Z'si nesnenin kendisininki kalır (çizginin
+          kuralı).
+      - **Bu dilimde Z'siz kalanlar.**
+        - DXF ve NCZ okuyucularının bu türleri (GM-29).
+        - Mimari'nin sembol geometrisi ve dolapları: Z'yi türetir.
+        - Sunucunun CAD izdüşümü (GM-31).
+        - Dizinin örneksiz kurulan öğesi; örnekli öğe örneğin Z'sini alır.
+        - GM-27b'nin listesi plandadır.
+      - **Yapılan nesne kaynağın düzlemindedir.** Taramanın sınırını yeniden oluştur sınırın nesnelerini (alan, delik,
+        çoklu çizgi, elips, NURBS) taramanın Z'sinde kurar. Karolu taramanın DXF'e yazılan sınırı ve karoların
+        yerleştirmeleri de taramanın düzlemindedir (`hatch_tiles_export.rs`).
+      - **Çizimi temizle düzlem Z'sine bakar** (`cad.entities.cleanup`): başka Z'deki daire ve yay tekrar sayılmaz,
+        Z'siz ile Z'li ayrı nesnedir; aynı düzlemdekilerin Z'si de toleransla karşılaştırılır. Çekirdeğin bulgusu ilk
+        dilimde böyleydi. Komutun kendi karşılaştırması daireyi ve yayı düzlemde karşılaştırıyordu; sözleşme Z'yi
+        getirince başka Z'deki daireyi silerdi. İki yeni ortak durum düzeltmeden önce kırmızıydı.
+      - **Sınamalar.**
+        - Sözleşme: `tests/all/plane_z_wire.rs`. Dokuz türün `z`'si; eğrinin Z'leri noktalarda; eski biçimin yanında
+          yazımı; karışık liste, iki kez verilen kot, `fit`'siz `fitZs`; sayı ve sonluluk. Nesneler `xyz.json`'dandır.
+        - `.kcad`: `xyz.kcad`'ın okunuşu, Rust yazıcısının Python başvurusuyla aynı baytları, altı bozuk dosya,
+          sütunların düzlem Z'si ve eğri Z'leri (`columns/tests.rs`).
+        - Köprüler: biçimlerin bloğu her türü Z'leriyle gidip getirir (`blocks.rs`). Sahne sorgusu düzenlemenin
+          geometrisini Z'leriyle nesneye yazar; çekirdeğin düzlemde bıraktığı şekil nesnenin Z'sini korur, verdiği Z
+          yazılır (`geometry.rs`).
+        - Uygulama: `tests/all/xyz_planes.rs` (tutamaç, taşıma, Özellikler, eğri düzenleme, `elevation_lost`, `fit`'siz
+          `fitZs`); Çizimi temizle'nin iki yeni ortak durumu; taramanın sınırı (`hatches_edit.rs`); karolu taramanın
+          DXF'i (`hatch_tiles_export.rs`); kodda kurulan `fit`'siz `fitZs` (`edit/geometry_checks.rs`).
+        - Python: `python/tests/test_old_zs.py`.
+        - Her yeni sınamanın yakaladığı denendi: korunan kod 17 yerde (sözleşme, `.kcad`, köprüler, düzenleme kuralı,
+          tarama) ve Python'un çevirisi birer kez bozuldu, her seferinde sınama kırmızıya döndü.
+      - **Modüller ve kanallar.**
+
+        | | Var / yok | Gerekçe |
+        |---|---|---|
+        | CBS, Harita, Yol (CAD), Mimari | var | sözleşme ve `.kcad` her modülündür. Mimari'nin yapı öğeleri Z'yi türetir; düzlem Z'si çizim nesnelerinindir |
+        | MCP, Python, eklenti, yapay zekâ ajanı | var | sözleşmenin teliyle okur ve yazar; aynı komutlar aynı kuralı uygular. Python'un tipli katmanı eski `zs`'i ve `fitZs`'i okur (`_runtime._old_zs`) |
 
 ## Doğrulama
 

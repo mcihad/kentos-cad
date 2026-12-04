@@ -15,6 +15,7 @@ mod identity;
 mod layer_mobile;
 mod levels;
 mod network_rules;
+mod plane_z_wire;
 mod service_rules;
 mod table_styles;
 mod temporal_rules;

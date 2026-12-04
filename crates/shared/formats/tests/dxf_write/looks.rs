@@ -739,6 +739,7 @@ fn a_hatch_boundary_goes_out_and_comes_back_exact() {
         assoc: None,
         boundary: Some(boundary.clone()),
         annotative: None,
+        z: None,
     });
     let (text, _) = write(&input(vec![hatch]));
     let r = read(&text);
@@ -1167,6 +1168,7 @@ fn a_text_in_kentos_s_own_face_is_as_wide_in_arial_as_kentos_draws_it() {
             }
             .into(),
             path: None,
+            z: None,
         })
     };
     let table: Entity = serde_json::from_value(serde_json::json!({
@@ -1429,6 +1431,7 @@ fn a_hatch_s_background_goes_out_as_autocad_keeps_it_and_comes_back() {
             assoc: None,
             boundary: None,
             annotative: None,
+            z: None,
         })
     };
     let (text, _) = write(&input(vec![hatch(Some("#A8D08D")), hatch(None)]));

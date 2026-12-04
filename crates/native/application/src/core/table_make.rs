@@ -61,6 +61,7 @@ pub fn new_table(
         face: look.face.clone(),
         source,
         table_style: None,
+        z: None,
     };
     fit(doc, &mut geometry);
     if cells.cells.iter().all(|r| r.iter().all(String::is_empty))

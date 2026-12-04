@@ -323,6 +323,7 @@ fn named_point_gives_the_running_tool_its_place_as_if_clicked() {
             paragraph: Default::default(),
             face: Default::default(),
             path: None,
+            z: None,
         }))
         .expect("a slot");
     b.start("line");

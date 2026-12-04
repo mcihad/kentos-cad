@@ -73,7 +73,11 @@ blocks?: Array<EntityId>,
 /**
  * The leader style it follows (docs/adr/0326 §4), by its id.
  */
-leaderStyle?: string, id: number, layerId: string, 
+leaderStyle?: string, 
+/**
+ * Its plane's Z (docs/adr/9407 decision 18): the level its points lie at; absent: an XY object.
+ */
+z?: number, id: number, layerId: string, 
 /**
  * Colour override; absent = the layer's colour ("katmana göre").
  */

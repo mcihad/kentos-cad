@@ -129637,6 +129637,15 @@
             }
           ],
           "description": "An area's mask: it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
+        },
+        "z": {
+          "description": "Its plane's Z (docs/adr/9407 decision 18): the level its points lie at; absent: an XY object.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ],
+          "x-unit": "elevation"
         }
       },
       "required": [
@@ -139309,6 +139318,15 @@
             }
           ],
           "description": "An area's mask: it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
+        },
+        "z": {
+          "description": "Its plane's Z (docs/adr/9407 decision 18): the level its points lie at; absent: an XY object.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ],
+          "x-unit": "elevation"
         }
       },
       "required": [
@@ -154183,6 +154201,15 @@
             }
           ],
           "description": "An area's mask: it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
+        },
+        "z": {
+          "description": "Its plane's Z (docs/adr/9407 decision 18): the level its points lie at; absent: an XY object.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ],
+          "x-unit": "elevation"
         }
       },
       "required": [
@@ -155132,6 +155159,15 @@
               "format": "double",
               "type": "number",
               "x-unit": "length"
+            },
+            "z": {
+              "description": "Its plane's Z (docs/adr/9407 decision 18). Absent: in plan, but an edit that moves the object's own points\nkeeps its Z (decision 11).",
+              "format": "double",
+              "type": [
+                "number",
+                "null"
+              ],
+              "x-unit": "elevation"
             }
           },
           "required": [
@@ -155166,6 +155202,15 @@
               "format": "double",
               "type": "number",
               "x-unit": "length"
+            },
+            "z": {
+              "description": "Its plane's Z (docs/adr/9407 decision 18). Absent: in plan, but an edit that moves the object's own points\nkeeps its Z (decision 11).",
+              "format": "double",
+              "type": [
+                "number",
+                "null"
+              ],
+              "x-unit": "elevation"
             }
           },
           "required": [
@@ -155206,6 +155251,15 @@
               "format": "double",
               "type": "number",
               "x-unit": "rad"
+            },
+            "z": {
+              "description": "Its plane's Z (docs/adr/9407 decision 18). Absent: in plan, but an edit that moves the object's own points\nkeeps its Z (decision 11).",
+              "format": "double",
+              "type": [
+                "number",
+                "null"
+              ],
+              "x-unit": "elevation"
             }
           },
           "required": [
@@ -155219,6 +155273,7 @@
           "type": "object"
         },
         {
+          "description": "A spline through its points; their elevations are in its points, one list (docs/adr/9407 decision 18): a `z` on\neach, `null` for one without. No `z`: the spline is in plan, but an edit that moves the object's own points\nkeeps each one's (decision 11).",
           "properties": {
             "closed": {
               "type": "boolean"
@@ -155229,7 +155284,7 @@
             },
             "pts": {
               "items": {
-                "$ref": "#/$defs/Vec2"
+                "$ref": "#/$defs/Coord"
               },
               "type": "array",
               "x-unit": "length"
@@ -155243,14 +155298,14 @@
           "type": "object"
         },
         {
-          "description": "A general NURBS curve (docs/adr/0259): its source numbers as `NurbsEntity` holds them.",
+          "description": "A general NURBS curve (docs/adr/0259): its source numbers as `NurbsEntity` holds them. Its control points' and\nfit points' elevations are in its points, each list its own (docs/adr/9407 decision 18); no `z`: in plan, but\nan edit that moves the object's own points keeps each one's (decision 11).",
           "properties": {
             "closed": {
               "type": "boolean"
             },
             "ctrl": {
               "items": {
-                "$ref": "#/$defs/Vec2"
+                "$ref": "#/$defs/Coord"
               },
               "type": "array",
               "x-unit": "length"
@@ -155264,7 +155319,7 @@
             },
             "fit": {
               "items": {
-                "$ref": "#/$defs/Vec2"
+                "$ref": "#/$defs/Coord"
               },
               "type": [
                 "array",
@@ -155531,6 +155586,15 @@
                 "null"
               ],
               "x-unit": "1"
+            },
+            "z": {
+              "description": "Its plane's Z (docs/adr/9407 decision 18). Absent: in plan, but an edit that moves the object's own points\nkeeps its Z (decision 11).",
+              "format": "double",
+              "type": [
+                "number",
+                "null"
+              ],
+              "x-unit": "elevation"
             }
           },
           "required": [
@@ -155919,6 +155983,15 @@
               },
               "type": "array",
               "x-unit": "length"
+            },
+            "z": {
+              "description": "Its plane's Z (docs/adr/9407 decision 18). Absent: in plan, but an edit that moves the object's own points\nkeeps its Z (decision 11).",
+              "format": "double",
+              "type": [
+                "number",
+                "null"
+              ],
+              "x-unit": "elevation"
             }
           },
           "required": [
@@ -155973,6 +156046,15 @@
                 "null"
               ],
               "x-unit": "1"
+            },
+            "z": {
+              "description": "Its plane's Z (docs/adr/9407 decision 18). Absent: in plan, but an edit that moves the object's own points\nkeeps its Z (decision 11).",
+              "format": "double",
+              "type": [
+                "number",
+                "null"
+              ],
+              "x-unit": "elevation"
             }
           },
           "required": [
@@ -156064,6 +156146,15 @@
                 "string",
                 "null"
               ]
+            },
+            "z": {
+              "description": "Its plane's Z (docs/adr/9407 decision 18). Absent: in plan, but an edit that moves the object's own points\nkeeps its Z (decision 11).",
+              "format": "double",
+              "type": [
+                "number",
+                "null"
+              ],
+              "x-unit": "elevation"
             }
           },
           "required": [
@@ -156248,6 +156339,15 @@
                 "string",
                 "null"
               ]
+            },
+            "z": {
+              "description": "Its plane's Z (docs/adr/9407 decision 18). Absent: in plan, but an edit that moves the object's own points\nkeeps its Z (decision 11).",
+              "format": "double",
+              "type": [
+                "number",
+                "null"
+              ],
+              "x-unit": "elevation"
             }
           },
           "required": [
@@ -163732,6 +163832,15 @@
             }
           ],
           "description": "An area's mask: it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
+        },
+        "z": {
+          "description": "Its plane's Z (docs/adr/9407 decision 18): the level its points lie at; absent: an XY object.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ],
+          "x-unit": "elevation"
         }
       },
       "required": [
@@ -166832,6 +166941,15 @@
             }
           ],
           "description": "An area's mask: it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
+        },
+        "z": {
+          "description": "Its plane's Z (docs/adr/9407 decision 18): the level its points lie at; absent: an XY object.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ],
+          "x-unit": "elevation"
         }
       },
       "required": [
@@ -166908,6 +167026,15 @@
           "format": "double",
           "type": "number",
           "x-unit": "length"
+        },
+        "z": {
+          "description": "Its plane's Z (docs/adr/9407 decision 18): the level its points lie at; absent: an XY object.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ],
+          "x-unit": "elevation"
         }
       },
       "required": [
@@ -168164,6 +168291,15 @@
             "null"
           ],
           "x-unit": "1"
+        },
+        "z": {
+          "description": "Its plane's Z (docs/adr/9407 decision 18): the level its points lie at; absent: an XY object.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ],
+          "x-unit": "elevation"
         }
       },
       "required": [
@@ -172966,6 +173102,15 @@
             }
           ],
           "description": "An area's mask: it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
+        },
+        "z": {
+          "description": "Its plane's Z (docs/adr/9407 decision 18): the level its points lie at; absent: an XY object.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ],
+          "x-unit": "elevation"
         }
       },
       "required": [
@@ -183248,7 +183393,7 @@
       ]
     },
     "NurbsEntity": {
-      "description": "Fields every object has. `id` is the object's local id inside a v1 file.\nv1 keeps no persistent id: it is derived from the file's content when the\nfile is opened (`identity`, docs/adr/0014); the server's is a UUID in\nPostgreSQL (`feature.id`).",
+      "description": "Its points' elevations are in its points on the wire (docs/adr/9407 decision 18, `curve_wire.rs`): the control\npoints' and the fit points', each list its own.",
       "properties": {
         "attachments": {
           "description": "The photos and documents it carries, in their order (docs/adr/0225\n§1); none on a block's objects.",
@@ -183290,9 +183435,9 @@
           ]
         },
         "ctrl": {
-          "description": "The control points, at least `degree + 1`.",
+          "description": "The control points, at least `degree + 1`, each with its elevation when the curve has any (`null` for a point\nwithout one).",
           "items": {
-            "$ref": "#/$defs/Vec2"
+            "$ref": "#/$defs/Coord"
           },
           "type": "array",
           "x-unit": "length"
@@ -183306,9 +183451,9 @@
           "x-unit": "count"
         },
         "fit": {
-          "description": "The points it was drawn through, kept with it; the control points are the source.",
+          "description": "The points it was drawn through, kept with it, each with its elevation when they have any; the control points\nare the source.",
           "items": {
-            "$ref": "#/$defs/Vec2"
+            "$ref": "#/$defs/Coord"
           },
           "type": [
             "array",
@@ -222390,7 +222535,7 @@
       ]
     },
     "SplineEntity": {
-      "description": "Fields every object has. `id` is the object's local id inside a v1 file.\nv1 keeps no persistent id: it is derived from the file's content when the\nfile is opened (`identity`, docs/adr/0014); the server's is a UUID in\nPostgreSQL (`feature.id`).",
+      "description": "A spline through its points. Their elevations are in its points on the wire (docs/adr/9407 decision 18,\n`curve_wire.rs`).",
       "properties": {
         "attachments": {
           "description": "The photos and documents it carries, in their order (docs/adr/0225\n§1); none on a block's objects.",
@@ -222500,8 +222645,9 @@
           "x-unit": "count"
         },
         "pts": {
+          "description": "Its points, each with its elevation when the spline has any (`null` for a point without one).",
           "items": {
-            "$ref": "#/$defs/Vec2"
+            "$ref": "#/$defs/Coord"
           },
           "type": "array",
           "x-unit": "length"
@@ -230670,6 +230816,15 @@
             }
           ],
           "description": "An area's mask: it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
+        },
+        "z": {
+          "description": "Its plane's Z (docs/adr/9407 decision 18): the level its points lie at; absent: an XY object.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ],
+          "x-unit": "elevation"
         }
       },
       "required": [
@@ -234363,6 +234518,15 @@
             }
           ],
           "description": "An area's mask: it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
+        },
+        "z": {
+          "description": "Its plane's Z (docs/adr/9407 decision 18): the level its points lie at; absent: an XY object.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ],
+          "x-unit": "elevation"
         }
       },
       "required": [

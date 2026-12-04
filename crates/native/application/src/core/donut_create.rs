@@ -63,6 +63,7 @@ fn made(input: &DonutCreate) -> Result<EntitiesCreate, Stop> {
                 pattern: HatchPattern::user(HatchPatternType::Solid, 0.0, 1.0),
                 assoc: None,
                 annotative: None,
+                z: None,
             },
             color: input.color.clone(),
             line_weight: input.line_weight,

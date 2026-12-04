@@ -189,7 +189,7 @@ pub(super) fn check_resolved(doc: &Document, input: &EntitiesEdit) -> Result<Che
     let mut separator_error = None;
     let mut elevate = |mut entity: Entity, from: &Entity, geometry: &EntityGeometry| -> Entity {
         if !written(geometry)
-            && elevation::elevated(&elevation::paths(from))
+            && elevation::holds_z(from)
             && !(by_place && elevation::keep(&mut entity, from))
             && !keeps
         {

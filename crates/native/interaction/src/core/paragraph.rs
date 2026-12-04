@@ -381,6 +381,7 @@ impl Tool for ParagraphText {
                     runs,
                     face: styles::text_face(cx),
                     path: None,
+                    z: None,
                 };
                 if let Some(out) = points::write_objects(vec![geometry], None, cx)
                     && let Some(&id) = out.ids.first()

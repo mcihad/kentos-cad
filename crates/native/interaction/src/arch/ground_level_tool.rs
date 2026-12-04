@@ -130,6 +130,7 @@ impl GroundLevelTool {
                 EntityGeometry::Circle {
                     c: p(0.0, 0.0),
                     r: 0.4 * h,
+                    z: None,
                 },
                 "simge",
             ),
@@ -162,6 +163,7 @@ impl GroundLevelTool {
                     runs: Vec::new(),
                     face: crate::styles::text_face(cx),
                     path: None,
+                    z: None,
                 },
                 &what,
             ));

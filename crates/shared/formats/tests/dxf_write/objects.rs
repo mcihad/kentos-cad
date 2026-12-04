@@ -370,6 +370,7 @@ fn what_another_program_changed_wins_over_stale_kentos_data() {
         r: 5.0,
         a0: atan2(3.0, 4.0),
         a1: 2.5,
+        z: None,
     });
     let (text, _) = write(&input(vec![arc.clone()]));
     // As written, the radians come back exactly.
@@ -467,11 +468,13 @@ fn names_and_attributes_that_dxf_cannot_hold_as_they_are() {
             paragraph: Default::default(),
             face: Default::default(),
             path: None,
+            z: None,
         }),
         Entity::Circle(CircleEntity {
             base: base("parsel"),
             c: tm(0.0, 0.0),
             r: 0.0,
+            z: None,
         }),
     ];
     let (text, report) = write(&DxfWriteInput {

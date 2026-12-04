@@ -141,6 +141,7 @@ fn check(
                 runs: Vec::new(),
                 face: TextFace::default(),
                 path: None,
+                z: None,
             }));
         }
     }

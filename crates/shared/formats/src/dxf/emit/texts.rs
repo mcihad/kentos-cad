@@ -323,6 +323,7 @@ impl<'l> Emitter<'l> {
             .into(),
             face: Default::default(),
             path: None,
+            z: None,
         }));
     }
 

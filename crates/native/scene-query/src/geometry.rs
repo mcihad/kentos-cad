@@ -194,7 +194,7 @@ pub fn core_table(t: &TableEntity) -> Shape {
             })
             .map(Box::new),
         face: Box::new(core_face(&t.face)),
-        z: None,
+        z: t.z,
     }
 }
 
@@ -684,7 +684,7 @@ pub fn core_image(i: &ImageFields) -> Shape {
         file: i.file.clone(),
         clip: i.clip.as_deref().map(points),
         opacity: i.opacity,
-        z: None,
+        z: i.z,
     }
 }
 
@@ -701,7 +701,7 @@ pub fn contract_image(shape: Shape) -> Option<ImageFields> {
             file,
             clip,
             opacity,
-            z: _,
+            z,
         } => Some(ImageFields {
             p: p(at),
             width,
@@ -712,6 +712,7 @@ pub fn contract_image(shape: Shape) -> Option<ImageFields> {
             file,
             clip: clip.map(back),
             opacity,
+            z,
         }),
         _ => None,
     }
@@ -915,7 +916,7 @@ pub fn shape(entity: &Entity) -> Shape {
         Entity::Circle(c) => Shape::Circle {
             c: v(&c.c),
             r: c.r,
-            z: None,
+            z: c.z,
         },
         Entity::Leader(l) => Shape::Leader {
             blocks: (!l.blocks.is_empty()).then(|| {
@@ -939,7 +940,7 @@ pub fn shape(entity: &Entity) -> Shape {
             arrow: l.arrow.map(|a| a.name().to_owned()),
             arrow_size: l.arrow_size,
             mask: l.mask.then_some(true),
-            z: None,
+            z: l.z,
         },
         Entity::Table(t) => core_table(t),
         Entity::Image(i) => core_image(&i.image),
@@ -966,7 +967,7 @@ pub fn shape(entity: &Entity) -> Shape {
             r: a.r,
             a0: a.a0,
             a1: a.a1,
-            z: None,
+            z: a.z,
         },
         Entity::Ellipse(e) => Shape::Ellipse {
             c: v(&e.c),
@@ -974,20 +975,23 @@ pub fn shape(entity: &Entity) -> Shape {
             ratio: e.ratio,
             t0: e.t0,
             t1: e.t1,
-            z: None,
+            z: e.z,
         },
         Entity::Spline(s) => Shape::Spline {
-            pts: Coords::plane(points(&s.pts)),
+            pts: Coords::read_or_plane(points(&s.pts), s.zs.as_deref()),
             closed: s.closed,
         },
         Entity::Nurbs(n) => Shape::Nurbs {
             degree: n.degree as usize,
-            ctrl: Coords::plane(points(&n.ctrl)),
+            ctrl: Coords::read_or_plane(points(&n.ctrl), n.zs.as_deref()),
             knots: n.knots.clone(),
             weights: n.weights.clone(),
             closed: n.closed,
             periodic: n.periodic,
-            fit: n.fit.as_deref().map(|f| Coords::plane(points(f))),
+            fit: n
+                .fit
+                .as_deref()
+                .map(|f| Coords::read_or_plane(points(f), n.fit_zs.as_deref())),
             fit_tolerance: n.fit_tolerance,
             tangents: n
                 .tangents
@@ -1015,7 +1019,7 @@ pub fn shape(entity: &Entity) -> Shape {
             flow: core_layout(t.paragraph.layout.as_deref()),
             face: core_face(&t.face),
             path: t.path.as_deref().map(core_curve),
-            z: None,
+            z: t.z,
         },
         Entity::Dimension(d) => Shape::Dimension {
             a: v(&d.a),
@@ -1043,7 +1047,7 @@ pub fn shape(entity: &Entity) -> Shape {
                 .boundary
                 .as_deref()
                 .and_then(kentos_formats::blocks::core_boundary),
-            z: None,
+            z: h.z,
         },
         // Its attributes too: what its block's attribute texts show (docs/adr/0144 §7).
         Entity::Insert(i) => Shape::Insert {
@@ -1071,7 +1075,7 @@ pub fn shape(entity: &Entity) -> Shape {
                         .collect(),
                 )
             }),
-            z: None,
+            z: i.z,
         },
     }
 }
@@ -1384,27 +1388,34 @@ pub fn edit_geometry(shape: Shape) -> Option<EntityGeometry> {
                 parts: parts_with_z(parts),
             }
         }
-        Shape::Circle { c, r, z: _ } => EntityGeometry::Circle { c: p(c), r },
-        Shape::Arc { c, r, a0, a1, z: _ } => EntityGeometry::Arc { c: p(c), r, a0, a1 },
+        // A plane's Z and a curve's points' Zs, the ones the operation gave them (docs/adr/9407 decision 18).
+        Shape::Circle { c, r, z } => EntityGeometry::Circle { c: p(c), r, z },
+        Shape::Arc { c, r, a0, a1, z } => EntityGeometry::Arc {
+            c: p(c),
+            r,
+            a0,
+            a1,
+            z,
+        },
         Shape::Ellipse {
             c,
             major,
             ratio,
             t0,
             t1,
-            z: _,
+            z,
         } => EntityGeometry::Ellipse {
             c: p(c),
             major: p(major),
             ratio,
             t0,
             t1,
+            z,
         },
-        // A spline's and a NURBS curve's Zs are not in the contract yet (plan/geometri.md GM-27).
-        Shape::Spline { pts, closed } => EntityGeometry::Spline {
-            pts: back(pts.into_parts().0),
-            closed,
-        },
+        Shape::Spline { pts, closed } => {
+            let (pts, zs) = written(pts);
+            EntityGeometry::Spline { pts, closed, zs }
+        }
         Shape::Nurbs {
             degree,
             ctrl,
@@ -1415,17 +1426,26 @@ pub fn edit_geometry(shape: Shape) -> Option<EntityGeometry> {
             fit,
             fit_tolerance,
             tangents,
-        } => EntityGeometry::Nurbs {
-            degree: degree as u32,
-            ctrl: back(ctrl.into_parts().0),
-            knots,
-            weights,
-            closed,
-            periodic,
-            fit: fit.map(|f| back(f.into_parts().0)),
-            tangents: tangents.map(|[a, b]| [a.map(p), b.map(p)]),
-            fit_tolerance,
-        },
+        } => {
+            let (ctrl, zs) = written(ctrl);
+            let (fit, fit_zs) = match fit.map(written) {
+                Some((fit, zs)) => (Some(fit), zs),
+                None => (None, None),
+            };
+            EntityGeometry::Nurbs {
+                degree: degree as u32,
+                ctrl,
+                knots,
+                weights,
+                closed,
+                periodic,
+                fit,
+                tangents: tangents.map(|[a, b]| [a.map(p), b.map(p)]),
+                fit_tolerance,
+                zs,
+                fit_zs,
+            }
+        }
         Shape::Xline { p: at, dir } => EntityGeometry::Xline {
             p: p(at),
             dir: p(dir),
@@ -1448,7 +1468,7 @@ pub fn edit_geometry(shape: Shape) -> Option<EntityGeometry> {
             flow,
             face,
             path,
-            z: _,
+            z,
         } => EntityGeometry::Text {
             annotative: None,
             layout: contract_layout(flow.as_deref()),
@@ -1464,6 +1484,7 @@ pub fn edit_geometry(shape: Shape) -> Option<EntityGeometry> {
             runs: contract_runs(runs),
             face: contract_face(face),
             path: path.map(contract_curve),
+            z,
         },
         Shape::Dimension {
             a,
@@ -1510,7 +1531,7 @@ pub fn edit_geometry(shape: Shape) -> Option<EntityGeometry> {
             pattern,
             assoc,
             boundary,
-            z: _,
+            z,
         } => EntityGeometry::Hatch {
             boundary: boundary
                 .as_deref()
@@ -1523,6 +1544,7 @@ pub fn edit_geometry(shape: Shape) -> Option<EntityGeometry> {
                 None => None,
             },
             annotative: None,
+            z,
         },
         // An arrowhead the contract does not name is none of a leader's (docs/adr/0146 §1).
         Shape::Leader {
@@ -1535,7 +1557,7 @@ pub fn edit_geometry(shape: Shape) -> Option<EntityGeometry> {
             arrow,
             arrow_size,
             mask,
-            z: _,
+            z,
         } => EntityGeometry::Leader {
             arms: arms.map(|list| list.into_iter().map(|a| back(a.pts)).collect()),
             annotative: None,
@@ -1549,6 +1571,7 @@ pub fn edit_geometry(shape: Shape) -> Option<EntityGeometry> {
             },
             arrow_size,
             mask: mask == Some(true),
+            z,
         },
         // A block's id the contract does not read is none of the drawing's.
         Shape::Insert {
@@ -1558,6 +1581,7 @@ pub fn edit_geometry(shape: Shape) -> Option<EntityGeometry> {
             y_scale,
             rotation,
             mirror,
+            z,
             ..
         } => EntityGeometry::Insert {
             block: BlockId::parse(&block)?,
@@ -1567,6 +1591,7 @@ pub fn edit_geometry(shape: Shape) -> Option<EntityGeometry> {
             rotation,
             mirror: mirror == Some(true),
             annotative: None,
+            z,
         },
         // A table's alignment or lines the contract does not name are none of its (docs/adr/0184 §1).
         Shape::Table {
@@ -1585,7 +1610,7 @@ pub fn edit_geometry(shape: Shape) -> Option<EntityGeometry> {
             source,
             breaks: _,
             face,
-            z: _,
+            z,
         } => EntityGeometry::Table {
             styles: None,
             formulas: None,
@@ -1618,6 +1643,7 @@ pub fn edit_geometry(shape: Shape) -> Option<EntityGeometry> {
             face: contract_face(*face),
             source: contract_source(source.map(|s| *s)),
             table_style: None,
+            z,
         },
         s @ Shape::Image { .. } => EntityGeometry::Image(contract_image(s)?),
         s @ Shape::Raster { .. } => EntityGeometry::Raster(contract_raster(s)?),
@@ -1721,6 +1747,42 @@ mod tests {
         assert!(p.p.y == 0.0 && p.p.y.is_sign_negative());
     }
 
+    /// A plane's Z and a curve's points' Zs (docs/adr/9407 decision 18) to the core and back, −0 as −0. A shape the
+    /// operation left in plan leaves the object's own (a curve's while its points are as many, the line's rule); a
+    /// plane's Z the shape gives is written.
+    #[test]
+    fn a_planes_z_and_a_curves_zs_go_to_the_core_and_back() {
+        let objects = [
+            r#"{"kind":"circle","id":1,"layerId":"a","attrs":{},"c":{"x":486512.34,"y":4412334.5},"r":2.5,"z":1043.25}"#,
+            r#"{"kind":"arc","id":2,"layerId":"a","attrs":{},"c":{"x":1,"y":2},"r":3,"a0":0.5,"a1":2,"z":-0.0}"#,
+            r#"{"kind":"ellipse","id":3,"layerId":"a","attrs":{},"c":{"x":1,"y":2},"major":{"x":3,"y":0},"ratio":0.5,"t0":0,"t1":1,"z":1043.25}"#,
+            r#"{"kind":"text","id":4,"layerId":"a","attrs":{},"p":{"x":1,"y":2},"text":"Kot","height":2,"rotation":0,"z":1043.25}"#,
+            r#"{"kind":"hatch","id":5,"layerId":"a","attrs":{},"ring":[{"x":0,"y":0},{"x":4,"y":0},{"x":4,"y":4}],"pattern":{"type":"cross","angle":30,"spacing":0.5},"z":1043.25}"#,
+            r#"{"kind":"leader","id":6,"layerId":"a","attrs":{},"pts":[{"x":0,"y":0},{"x":4,"y":3}],"height":2.5,"rotation":0,"z":1043.25}"#,
+            r#"{"kind":"spline","id":7,"layerId":"a","attrs":{},"pts":[{"x":0,"y":0,"z":1043.25},{"x":1,"y":1,"z":null},{"x":2,"y":0,"z":1044}],"closed":false}"#,
+            r#"{"kind":"nurbs","id":8,"layerId":"a","attrs":{},"degree":2,"ctrl":[{"x":0,"y":0,"z":1},{"x":1,"y":2,"z":2},{"x":3,"y":0,"z":3}],"knots":[0,0,0,1,1,1],"closed":false,"periodic":false,"fit":[{"x":0,"y":0,"z":1},{"x":3,"y":0,"z":null}]}"#,
+        ];
+        let json = |e: &Entity| serde_json::to_string(e).unwrap();
+        for text in objects {
+            let e = entity(text);
+            let again = with_shape(&e, shape(&e)).expect("the same kind");
+            assert_eq!(json(&again), json(&e), "{text}");
+            let mut plan = e.clone();
+            match &mut plan {
+                Entity::Spline(s) => s.zs = None,
+                Entity::Nurbs(n) => (n.zs, n.fit_zs) = (None, None),
+                other => *other.plane_z_mut().expect("a plane") = None,
+            }
+            let kept = with_shape(&e, shape(&plan)).expect("the same kind");
+            assert_eq!(json(&kept), json(&e), "{text}: in plan");
+            if let Some(z) = plan.plane_z_mut() {
+                *z = Some(7.5);
+                let other = with_shape(&e, shape(&plan)).expect("the same kind");
+                assert_eq!(other.plane_z(), Some(7.5), "{text}: another");
+            }
+        }
+    }
+
     /// Every kind's geometry as the edit command takes it, written back
     /// onto its object, is that object (Esnet writes dimensions and
     /// hatches too); a name the contract does not know is no geometry.
@@ -1737,6 +1799,15 @@ mod tests {
             r#"{"kind":"hatch","id":13,"layerId":"a","attrs":{},"ring":[{"x":0,"y":0},{"x":4,"y":0},{"x":4,"y":4}],"holes":[[{"x":1,"y":1},{"x":2,"y":1},{"x":2,"y":2}]],"pattern":{"type":"cross","angle":30,"spacing":0.5}}"#,
             r#"{"kind":"leader","id":15,"layerId":"a","attrs":{},"pts":[{"x":0,"y":0},{"x":4,"y":3},{"x":9,"y":3}],"text":"Ø150 PVC","height":2,"rotation":-15,"arrow":"open","mask":true}"#,
             r#"{"kind":"leader","id":16,"layerId":"a","attrs":{},"pts":[{"x":0,"y":0},{"x":4,"y":3}],"height":2.5,"rotation":0}"#,
+            // A plane's Z and a curve's points' Zs (docs/adr/9407 decision 18), −0 as −0.
+            r#"{"kind":"circle","id":17,"layerId":"a","attrs":{},"c":{"x":486512.34,"y":4412334.5},"r":2.5,"z":1043.25}"#,
+            r#"{"kind":"arc","id":18,"layerId":"a","attrs":{},"c":{"x":1,"y":2},"r":3,"a0":0.5,"a1":2,"z":-0.0}"#,
+            r#"{"kind":"ellipse","id":19,"layerId":"a","attrs":{},"c":{"x":1,"y":2},"major":{"x":3,"y":0},"ratio":0.5,"t0":0,"t1":1,"z":1043.25}"#,
+            r#"{"kind":"text","id":20,"layerId":"a","attrs":{},"p":{"x":1,"y":2},"text":"Kot","height":2,"rotation":0,"z":1043.25}"#,
+            r#"{"kind":"hatch","id":21,"layerId":"a","attrs":{},"ring":[{"x":0,"y":0},{"x":4,"y":0},{"x":4,"y":4}],"pattern":{"type":"cross","angle":30,"spacing":0.5},"z":1043.25}"#,
+            r#"{"kind":"leader","id":22,"layerId":"a","attrs":{},"pts":[{"x":0,"y":0},{"x":4,"y":3}],"height":2.5,"rotation":0,"z":1043.25}"#,
+            r#"{"kind":"spline","id":23,"layerId":"a","attrs":{},"pts":[{"x":0,"y":0,"z":1043.25},{"x":1,"y":1,"z":null},{"x":2,"y":0,"z":1044}],"closed":false}"#,
+            r#"{"kind":"nurbs","id":24,"layerId":"a","attrs":{},"degree":2,"ctrl":[{"x":0,"y":0,"z":1},{"x":1,"y":2,"z":2},{"x":3,"y":0,"z":3}],"knots":[0,0,0,1,1,1],"closed":false,"periodic":false,"fit":[{"x":0,"y":0,"z":1},{"x":3,"y":0,"z":null}]}"#,
         ];
         for text in objects {
             let e = entity(text);

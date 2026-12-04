@@ -208,6 +208,7 @@ impl PlaceTextFile {
                     // Yazı's style (docs/adr/0183 §4).
                     face: face.clone(),
                     path: None,
+                    z: None,
                 }
             })
             .collect();

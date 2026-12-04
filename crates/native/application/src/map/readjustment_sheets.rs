@@ -225,6 +225,7 @@ fn number_text(number: &str, at: [f64; 2], rotation: f64, height: f64) -> kentos
         face: Default::default(),
         path: None,
         annotative: None,
+        z: None,
     })
 }
 
@@ -552,6 +553,7 @@ fn part_objects(
                     mask: false,
                     annotative: None,
                     arms: None,
+                    z: None,
                 },
                 None,
             ));
@@ -578,6 +580,7 @@ fn part_objects(
                     path: None,
                     layout: None,
                     annotative: None,
+                    z: None,
                 },
                 None,
             )),

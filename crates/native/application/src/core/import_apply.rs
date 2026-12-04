@@ -1549,6 +1549,7 @@ mod tests {
             mirror: false,
             clipping: None,
             annotative: None,
+            z: None,
         })
     }
 
@@ -1779,6 +1780,7 @@ mod tests {
             }
             .into(),
             path: None,
+            z: None,
         })
     }
 

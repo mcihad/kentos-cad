@@ -2016,6 +2016,17 @@ KINDS = {
         "leaderStyle": (text, False),
     },
 }
+# The extension `kentos.xyz` (ADR 9407 decision 18): the plane's Z of nine kinds, `z`; a spline's Zs beside its points,
+# `zs`; a NURBS curve's control points' and fit points' Zs, `zs` and `fitZs`, one per point, `null` a point without.
+PLANE_Z_KINDS = ("circle", "arc", "ellipse", "text", "hatch", "insert", "leader", "table", "image")
+CURVE_ZS = {"spline": (("pts", "zs"),), "nurbs": (("ctrl", "zs"), ("fit", "fitZs"))}
+# Whether the Z rules hold while encoding: off only for a broken fixture (`xyz_unchecked`).
+XYZ_RULES = [True]
+for _kind in PLANE_Z_KINDS:
+    KINDS[_kind]["z"] = (f64, False)
+for _kind, _lists in CURVE_ZS.items():
+    for _, _zs in _lists:
+        KINDS[_kind][_zs] = (elevations, False)
 
 
 def pattern_line(l):
@@ -2140,7 +2151,9 @@ def entity(e, uid, index):
         # A wall that does not say its justification is centred (the drawing contract's default); the file always holds it.
         e = {**e, "justify": "center"}
     assert e["id"] == index + 1, f"nesne {index}: kimlik {e['id']}, dosya sırası {index + 1} vermeli"
-    assert "zs" not in e or len(e["zs"]) == len(e["pts"]), f"nesne {index} ({kind}): kot sayısı köşe sayısına eşit olmalı"
+    for pts, zs in CURVE_ZS.get(kind, (("pts", "zs"),)):
+        assert not XYZ_RULES[0] or zs not in e or (pts in e and len(e[zs]) == len(e[pts])), \
+            f"nesne {index} ({kind}): {zs} sayısı {pts} sayısına eşit olmalı"
     assert "ms" not in e or len(e["ms"]) == len(e["pts"]), f"nesne {index} ({kind}): ölçü sayısı köşe sayısına eşit olmalı"
     table = {
         "layerId": (text, True),
@@ -2173,6 +2186,8 @@ def entity(e, uid, index):
         "symbolPlace": (lambda s: cmap({"size": f64(s["size"]), "unit": text(s["unit"]),
                                         **({"angle": f64(s["angle"])} if "angle" in s else {})}), False),
         **KINDS[kind],
+        # A broken fixture's `z` on a kind whose file has none (ADR 9407 decision 18).
+        **({"z": (f64, False)} if not XYZ_RULES[0] else {}),
     }
     look_rule(e, uid is None)
     assert "labelPins" not in e or uid is not None, "blok tanımının nesnesinde etiket iğnesi olmaz"
@@ -2566,6 +2581,16 @@ def arch_data_version(d):
         (1, performance),
     ]
     return next((version for version, holds in rules if holds()), 0)
+
+
+def xyz_unchecked(d):
+    """`document` without the Z rules (ADR 9407 decision 18): a broken fixture breaks one of them. The object's own
+    fields are encoded as given, a line's `z` too (the file's line has none)."""
+    XYZ_RULES[0] = False
+    try:
+        return document(d)
+    finally:
+        XYZ_RULES[0] = True
 
 
 def document_unchecked(d):
@@ -6785,6 +6810,59 @@ def build():
     assert working_data.count(b"\x70workingElevation") == 1
     out["working-elevation.kcad"] = container(working_data, extensions=("kentos.working-elevation",))
     out["broken/working-elevation-without-extension.kcad"] = container(working_data)
+    # The extension `kentos.xyz` (ADR 9407 decision 18): the plane's Z of the nine kinds, a spline's Zs (one point
+    # without), a NURBS curve's control points' and fit points' Zs, and a block definition's circle with its plane's Z,
+    # the header naming `kentos.xyz`. Without the name `z`, `zs` and `fitZs` are unknown fields; Zs not one per point,
+    # fit points' Zs without fit points and a `z` on a line (whose Zs are its ends') are refused.
+    raised = copy.deepcopy(minimal)
+    raised["name"] = "Düzlem kotları"
+    at = lambda x, y: {"x": 500000.0 + x, "y": 4400000.0 + y}
+    block = "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d3e60"
+    raised["blocks"] = [{"id": block, "name": "ROGAR", "base": {"x": 0.0, "y": 0.0}, "entities": [
+        {"kind": "circle", "id": 1, "layerId": "0", "attrs": {}, "c": {"x": 0.0, "y": 0.0}, "r": 0.6, "z": -1.5}]}]
+    base = {"layerId": "0", "attrs": {}}
+    raised["entities"] = [
+        {"kind": "circle", **base, "c": at(0, 0), "r": 2.5, "z": 1012.25},
+        {"kind": "arc", **base, "c": at(10, 0), "r": 3.0, "a0": 0.0, "a1": 1.5707963267948966, "z": 1012.5},
+        {"kind": "ellipse", **base, "c": at(20, 0), "major": {"x": 4.0, "y": 0.0}, "ratio": 0.5, "t0": 0.0,
+         "t1": 6.283185307179586, "z": -0.0},
+        {"kind": "text", **base, "p": at(0, 10), "text": "Kot 1013.00", "height": 2.0, "rotation": 0.0, "z": 1013.0},
+        {"kind": "hatch", **base, "ring": [at(0, 20), at(10, 20), at(10, 30), at(0, 30)],
+         "pattern": {"type": "lines", "angle": 45.0, "spacing": 3.0}, "z": 1011.75},
+        {"kind": "insert", **base, "block": block, "p": at(20, 20), "scale": 1.0, "rotation": 0.0, "z": 1010.0},
+        {"kind": "leader", **base, "pts": [at(30, 0), at(34, 4)], "text": "Rögar", "height": 1.5, "rotation": 0.0,
+         "z": 1012.0},
+        {"kind": "table", **base, "p": at(40, 40), "rotation": 0.0, "height": 1.25, "rows": [2.5, 2.5],
+         "columns": [8.0, 8.0], "cells": [["Nokta", "Z"], ["R1", "1010.00"]], "z": 1014.5},
+        {"kind": "image", **base, "p": at(40, 0), "width": 8.0, "height": 6.0, "rotation": 0.0,
+         "asset": "resim-00c1f77f23c38466", "z": 1009.0},
+        {"kind": "spline", **base, "pts": [at(0, 50), at(5, 55), at(10, 50), at(15, 55)], "closed": False,
+         "zs": [1010.0, 1010.5, None, 1011.5]},
+        {"kind": "nurbs", **base, "degree": 2, "ctrl": [at(20, 50), at(25, 55), at(30, 50)],
+         "knots": [0.0, 0.0, 0.0, 1.0, 1.0, 1.0], "fit": [at(20, 50), at(30, 50)], "zs": [1008.0, 1009.0, 1010.0],
+         "fitZs": [1008.0, 1010.0]},
+        {"kind": "circle", **base, "c": at(50, 50), "r": 1.0},
+    ]
+    for i, e in enumerate(raised["entities"]):
+        e["id"] = i + 1
+    raised["uids"] = [f"0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d3e{70 + i}" for i in range(len(raised["entities"]))]
+    out["xyz.json"] = json_text(raised).encode("utf-8")
+    raised_data = document(raised)
+    out["xyz.kcad"] = container(raised_data, extensions=("kentos.xyz",))
+    out["broken/xyz-without-extension.kcad"] = container(raised_data)
+    spline, nurbs = raised["entities"][9]["zs"], raised["entities"][10]
+    for name, change in (
+            ("spline-zs-short", lambda es: es[9].update({"zs": spline[:3]})),
+            ("nurbs-zs-long", lambda es: es[10].update({"zs": nurbs["zs"] + [1011.0]})),
+            ("fit-zs-short", lambda es: es[10].update({"fitZs": [1008.0]})),
+            ("fit-zs-without-fit", lambda es: es[10].pop("fit")),
+            ("z-on-a-line", lambda es: es[11].update({"kind": "line", "a": at(50, 50), "b": at(55, 50), "z": 3.0}))):
+        broken_raised = copy.deepcopy(raised)
+        change(broken_raised["entities"])
+        if name == "z-on-a-line":
+            line = broken_raised["entities"][11]
+            del line["c"], line["r"]
+        out[f"broken/xyz-{name}.kcad"] = container(xyz_unchecked(broken_raised), extensions=("kentos.xyz",))
     # The extension `kentos.symbol-places` (ADR 9377): points placed with their own symbol size and turn, one in a block
     # definition too, the header naming `kentos.symbol-places`; without the name `symbolPlace` is an unknown field, and
     # one on a line, one on a point without a symbol, a size of 0, an unknown unit and an angle of 0 written are refused.
@@ -8631,8 +8709,11 @@ def extensions_of(content):
     """The required extensions a drawing's header names (spec §3.6.1): `kentos.pens` when it names a pen (ADR 9369),
     `kentos.symbol-places` when a point has its own symbol size (ADR 9377), `kentos.symbol-of` when a drawing's point
     reads another object (ADR 9378), `kentos.hatch-backgrounds` when a hatch has a background (ADR 9382),
-    `kentos.working-elevation` when the project names its working elevation (ADR 9407 §4)."""
+    `kentos.working-elevation` when the project names its working elevation (ADR 9407 §4), `kentos.xyz` when an object
+    of the drawing or a block has a plane's Z or a curve's Zs (ADR 9407 decision 18)."""
     objects = list(content["entities"]) + [e for b in content.get("blocks", []) for e in b.get("entities", [])]
+    # The file's own fields: a curve's Zs beside its points.
+    flat = [xyz_wire.unwire(e) for e in objects]
     return ((("kentos.pens",) if content["settings"].get("pens") else ())
             + (("kentos.symbol-places",) if any("symbolPlace" in e for e in objects) else ())
             + (("kentos.symbol-of",) if any("symbolOf" in e for e in content["entities"]) else ())
@@ -8643,7 +8724,9 @@ def extensions_of(content):
                if any("category" in d for d in content["settings"].get("hatchPatterns", [])) else ())
             + (("kentos.annotative-inserts",) if any(e["kind"] == "insert" and "annotative" in e for e in objects)
                else ())
-            + (("kentos.working-elevation",) if "workingElevation" in content["settings"] else ()))
+            + (("kentos.working-elevation",) if "workingElevation" in content["settings"] else ())
+            + (("kentos.xyz",) if any((e["kind"] in PLANE_Z_KINDS and "z" in e)
+                                      or any(zs in e for _, zs in CURVE_ZS.get(e["kind"], ())) for e in flat) else ()))
 
 
 def normalized(content):

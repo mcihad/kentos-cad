@@ -168,11 +168,14 @@ struct Fields {
     table_style: Option<String>,
     /// A NURBS curve's own fields (docs/adr/0259).
     degree: Option<u32>,
-    ctrl: Option<Vec<Vec2>>,
+    /// Its control points and fit points with their Zs (docs/adr/9407 decision 18), and the old field of the fit
+    /// points' Zs beside them.
+    ctrl: Option<Vec<Coord>>,
     knots: Option<Vec<f64>>,
     weights: Option<Vec<f64>>,
     periodic: Option<bool>,
-    fit: Option<Vec<Vec2>>,
+    fit: Option<Vec<Coord>>,
+    fit_zs: Option<Vec<Option<f64>>>,
     tangents: Option<[Option<Vec2>; 2]>,
     fit_tolerance: Option<f64>,
 }
@@ -292,7 +295,8 @@ impl Fields {
                     pts: Option<Vec<Coord>>,
                     bulges,
                     holes,
-                    parts|
+                    parts,
+                    zs|
          -> Result<PathEntity, E> {
             let (pts, zs) = path_in(&need(pts, "pts")?, zs).map_err(E::custom)?;
             Ok(PathEntity {
@@ -346,6 +350,7 @@ impl Fields {
                 self.bulges,
                 self.holes,
                 path_parts(parts)?,
+                zs,
             )?),
             "polygon" => Entity::Polygon(path(
                 base,
@@ -353,11 +358,14 @@ impl Fields {
                 self.bulges,
                 self.holes,
                 path_parts(parts)?,
+                zs,
             )?),
+            // A kind in a plane: its plane's Z (docs/adr/9407 decision 18), as every one below.
             "circle" => Entity::Circle(CircleEntity {
                 base,
                 c: need(self.c, "c")?,
                 r: need(self.r, "r")?,
+                z: self.z,
             }),
             "arc" => Entity::Arc(ArcEntity {
                 base,
@@ -365,6 +373,7 @@ impl Fields {
                 r: need(self.r, "r")?,
                 a0: need(self.a0, "a0")?,
                 a1: need(self.a1, "a1")?,
+                z: self.z,
             }),
             "ellipse" => Entity::Ellipse(EllipseEntity {
                 base,
@@ -373,24 +382,43 @@ impl Fields {
                 ratio: need(self.ratio, "ratio")?,
                 t0: need(self.t0, "t0")?,
                 t1: need(self.t1, "t1")?,
+                z: self.z,
             }),
-            "spline" => Entity::Spline(SplineEntity {
-                base,
-                pts: need(places(self.pts), "pts")?,
-                closed: need(self.closed, "closed")?,
-            }),
-            "nurbs" => Entity::Nurbs(NurbsEntity {
-                base,
-                degree: need(self.degree, "degree")?,
-                ctrl: need(self.ctrl, "ctrl")?,
-                knots: need(self.knots, "knots")?,
-                weights: self.weights,
-                closed: self.closed.unwrap_or(false),
-                periodic: self.periodic.unwrap_or(false),
-                fit: self.fit,
-                tangents: self.tangents,
-                fit_tolerance: self.fit_tolerance,
-            }),
+            // A spline's points and a NURBS curve's control and fit points, each list with its Zs as a path's.
+            "spline" => {
+                let (pts, zs) = path_in(&need(self.pts, "pts")?, zs).map_err(E::custom)?;
+                Entity::Spline(SplineEntity {
+                    base,
+                    pts,
+                    closed: need(self.closed, "closed")?,
+                    zs,
+                })
+            }
+            "nurbs" => {
+                let (ctrl, zs) = path_in(&need(self.ctrl, "ctrl")?, zs).map_err(E::custom)?;
+                let (fit, fit_zs) = match (self.fit, self.fit_zs) {
+                    (Some(fit), old) => {
+                        let (fit, zs) = path_in(&fit, old).map_err(E::custom)?;
+                        (Some(fit), zs)
+                    }
+                    (None, Some(_)) => return Err(E::custom(kentos_contracts::FIT_ZS_ALONE)),
+                    (None, None) => (None, None),
+                };
+                Entity::Nurbs(NurbsEntity {
+                    base,
+                    degree: need(self.degree, "degree")?,
+                    ctrl,
+                    knots: need(self.knots, "knots")?,
+                    weights: self.weights,
+                    closed: self.closed.unwrap_or(false),
+                    periodic: self.periodic.unwrap_or(false),
+                    fit,
+                    tangents: self.tangents,
+                    fit_tolerance: self.fit_tolerance,
+                    zs,
+                    fit_zs,
+                })
+            }
             "xline" => Entity::Xline(construction(base, place(self.p), self.dir)?),
             "ray" => Entity::Ray(construction(base, place(self.p), self.dir)?),
             "text" => Entity::Text(TextEntity {
@@ -424,6 +452,7 @@ impl Fields {
                 }
                 .into(),
                 path: self.path.map(Box::new),
+                z: self.z,
             }),
             "dimension" => {
                 let (a, b, za, zb) = ends(self.a, self.b)?;
@@ -486,6 +515,7 @@ impl Fields {
                 assoc: self.assoc.map(Box::new),
                 boundary: self.boundary,
                 annotative: None,
+                z: self.z,
             }),
             "insert" => Entity::Insert(InsertEntity {
                 arch: Default::default(),
@@ -500,6 +530,7 @@ impl Fields {
                 rotation: need(self.rotation, "rotation")?,
                 mirror: self.mirror.unwrap_or(false),
                 annotative: None,
+                z: self.z,
             }),
             "leader" => Entity::Leader(LeaderEntity {
                 tip: None,
@@ -523,6 +554,7 @@ impl Fields {
                 },
                 arrow_size: self.arrow_size,
                 mask: self.mask.unwrap_or(false),
+                z: self.z,
             }),
             "table" => Entity::Table(Box::new(TableEntity {
                 styles: Vec::new(),
@@ -551,6 +583,7 @@ impl Fields {
                 source: self.source,
                 breaks: self.breaks,
                 table_style: self.table_style,
+                z: self.z,
             })),
             other => {
                 return Err(E::unknown_variant(
@@ -693,6 +726,7 @@ impl<'de> Deserialize<'de> for Wire {
                         "weights" => f.weights = map.next_value()?,
                         "periodic" => f.periodic = map.next_value()?,
                         "fit" => f.fit = map.next_value()?,
+                        "fitZs" => f.fit_zs = map.next_value()?,
                         "tangents" => f.tangents = map.next_value()?,
                         "fitTolerance" => f.fit_tolerance = map.next_value()?,
                         _ => {

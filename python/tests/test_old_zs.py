@@ -1,7 +1,8 @@
-"""The typed layer reads the old fields beside the places as the contract does (docs/adr/9407 decision 16): a path's
-``zs``, a line's and a dimension's ``za`` and ``zb``, a geometry's line's two ``zs``, a point's ``z`` with a
-multi-point's other points'. They are turned into the points' ``z`` and never written; a Z given both ways is refused.
-Zs that are not one per vertex are no path's (decision 6): an object's are left out, an edit's geometry's refused."""
+"""The typed layer reads the old fields beside the places as the contract does (docs/adr/9407 decisions 16 and 18): a
+path's ``zs``, a line's and a dimension's ``za`` and ``zb``, a geometry's line's two ``zs``, a point's ``z`` with a
+multi-point's other points', a spline's ``zs``, a NURBS curve's ``zs`` and ``fitZs``. They are turned into the
+points' ``z`` and never written; a Z given both ways is refused. Zs that are not one per vertex are no path's (decision
+6): an object's are left out, an edit's geometry's refused."""
 
 import unittest
 
@@ -68,11 +69,55 @@ class OldZsTest(unittest.TestCase):
         one = cad.EntityGeometry.from_json({"kind": "polygon", "pts": square, "zs": [1.0, None, 3.0, 4.0]}).to_json()
         self.assertEqual([p["z"] for p in one["pts"]], [1.0, None, 3.0, 4.0])
 
+    def test_a_curves_zs_go_into_its_points(self):
+        # Decision 18: a spline's points, a NURBS curve's control points and its fit points, each its own list.
+        spline = cad.Entity.from_json({"kind": "spline", **BASE, "pts": [pt(0, 0), pt(1, 1), pt(2, 0)], "closed": False,
+                                       "zs": [1043.25, None, 1044.0]}).to_json()
+        self.assertEqual([p.get("z") for p in spline["pts"]], [1043.25, None, 1044.0])
+        self.assertNotIn("zs", spline)
+        nurbs = cad.Entity.from_json({"kind": "nurbs", **BASE, "degree": 2, "ctrl": [pt(0, 0), pt(1, 2), pt(3, 0)],
+                                      "knots": [0, 0, 0, 1, 1, 1], "closed": False, "periodic": False,
+                                      "fit": [pt(0, 0), pt(3, 0)], "zs": [1.0, 2.0, 3.0], "fitZs": [1.0, None]}).to_json()
+        self.assertEqual([p["z"] for p in nurbs["ctrl"]], [1.0, 2.0, 3.0])
+        self.assertEqual([p["z"] for p in nurbs["fit"]], [1.0, None])
+        self.assertFalse({"zs", "fitZs"} & nurbs.keys())
+        # Zs that are not one per point are no curve's (decision 6): an object's are left out, a geometry's refused.
+        short = cad.Entity.from_json({"kind": "spline", **BASE, "pts": [pt(0, 0), pt(1, 1)], "closed": False,
+                                      "zs": [5.0]}).to_json()
+        self.assertEqual(short["pts"], [pt(0.0, 0.0), pt(1.0, 1.0)])
+        for old in (
+            {"kind": "spline", "pts": [pt(0, 0), pt(1, 1)], "closed": False, "zs": [5.0]},
+            {"kind": "nurbs", "degree": 1, "ctrl": [pt(0, 0), pt(1, 1)], "knots": [0, 0, 1, 1], "zs": [1.0]},
+            {"kind": "nurbs", "degree": 1, "ctrl": [pt(0, 0), pt(1, 1)], "knots": [0, 0, 1, 1],
+             "fit": [pt(0, 0), pt(1, 1)], "fitZs": [1.0, 2.0, 3.0]},
+        ):
+            with self.subTest(old=old), self.assertRaises(cad.DecodeError) as e:
+                cad.EntityGeometry.from_json(old)
+            self.assertIn("köşeye", str(e.exception))
+
+    def test_fit_zs_without_fit_points_are_refused(self):
+        alone = {"kind": "nurbs", **BASE, "degree": 1, "ctrl": [pt(0, 0), pt(1, 1)], "knots": [0, 0, 1, 1],
+                 "closed": False, "periodic": False, "fitZs": [1.0, 2.0]}
+        for read in (cad.Entity.from_json, cad.EntityGeometry.from_json):
+            with self.subTest(read=read), self.assertRaises(cad.DecodeError) as e:
+                read(alone)
+            self.assertIn("fitZs", str(e.exception))
+
+    def test_a_planes_z_is_the_objects_own_field(self):
+        # Decision 18: a circle's, a text's plane; no old field, read and written as it is.
+        circle = {"kind": "circle", **BASE, "c": pt(486512.34, 4412334.5), "r": 2.5, "z": 1043.25}
+        self.assertEqual(cad.Entity.from_json(circle).to_json(), circle)
+        flat = {"kind": "circle", **BASE, "c": pt(0.0, 0.0), "r": 1.0}
+        self.assertNotIn("z", cad.Entity.from_json(flat).to_json())
+
     def test_a_z_given_twice_is_refused(self):
         for old in (
             {"kind": "polyline", **BASE, "pts": [pt(0, 0, z=1.0), pt(1, 0, z=None)], "zs": [1.0, None]},
             {"kind": "line", **BASE, "a": pt(0, 0, z=1.0), "b": pt(1, 0, z=None), "zb": 4.0},
             {"kind": "point", **BASE, "p": pt(0, 0, z=1.0), "z": 1.0},
+            {"kind": "spline", **BASE, "pts": [pt(0, 0, z=1.0), pt(1, 1, z=None)], "closed": False, "zs": [1.0, None]},
+            {"kind": "nurbs", **BASE, "degree": 1, "ctrl": [pt(0, 0), pt(1, 1)], "knots": [0, 0, 1, 1],
+             "closed": False, "periodic": False, "fit": [pt(0, 0, z=1.0), pt(1, 1, z=2.0)], "fitZs": [1.0, 2.0]},
         ):
             with self.assertRaises(cad.DecodeError) as e:
                 cad.Entity.from_json(old)

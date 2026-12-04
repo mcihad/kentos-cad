@@ -11,8 +11,9 @@ are sqrt(dx·dx + dy·dy), rounded at each step, in the ADR's order:
 - empty objects (a line, an arc's radius, a circle's radius, a path's reach from its first vertex within the tolerance;
   a text of no words) go;
 - duplicates: an object of the kind, own properties (but the ignored) and data of a kept one whose points match it
-  within the tolerance (a point; a line's ends either way, elevations and measures with them; a circle's centre and
-  radius; an arc's centre, radius and ends; a path's vertices in order, reversed or, closed, from any start, its
+  within the tolerance (a point; a line's ends either way, elevations and measures with them; a circle's centre,
+  radius and plane Z; an arc's centre, radius, ends and plane Z, one without a Z never the same as one with: docs/adr/9407
+  decision 18; a path's vertices in order, reversed or, closed, from any start, its
   bulges matching under that turn, elevations, measures and widths only in order) goes; the first match is looked
   for among the kept ones whose found points (a line's ends, an open path's ends, a closed path's vertices, a point, a
   centre) lie in the probe's cell (2·tolerance wide, at least 1 µm) or a neighbour, the kept ones in their order; the
@@ -99,6 +100,10 @@ ENTITIES = [
     {"kind": "point", **base(26), "p": p(60, 0.0001)},
     line(27, (100, 0), (100.0004, 0)),
     line(28, (3, 0), (4, 0)),
+    # 8's and 10's places in a plane 1043.25 m up (docs/adr/9407 decision 18), and a circle 0.4 mm from 29.
+    {"kind": "circle", **base(29), "c": p(30, 0), "r": 2, "z": 1043.25},
+    {"kind": "arc", **base(30), "c": p(40, 0), "r": 3, "a0": 0, "a1": 1.5, "z": 1043.25},
+    {"kind": "circle", **base(31), "c": p(30, 0.0004), "r": 2.0003, "z": 1043.2504},
 ]
 BY_ID = {e["id"]: e for e in ENTITIES}
 IDS = [e["id"] for e in ENTITIES]
@@ -407,13 +412,13 @@ def same(a, b, tol):
         return None
     if k == "circle":
         d = max(far(pt(a["c"]), pt(b["c"])), abs(a["r"] - b["r"]))
-        return d if d <= tol else None
+        return d if d <= tol and same_opt(a.get("z"), b.get("z"), tol) else None
     if k == "arc":
         def end(e, ang):
             return (e["c"]["x"] + e["r"] * math.cos(ang), e["c"]["y"] + e["r"] * math.sin(ang))
         d = max(max(far(pt(a["c"]), pt(b["c"])), abs(a["r"] - b["r"])),
                 max(far(end(a, a["a0"]), end(b, b["a0"])), far(end(a, a["a1"]), end(b, b["a1"]))))
-        return d if d <= tol else None
+        return d if d <= tol and same_opt(a.get("z"), b.get("z"), tol) else None
     if k in ("polyline", "polygon"):
         return same_path(a, b, k == "polygon", tol)
     return 0.0 if rest(a) == rest(b) else None
@@ -659,6 +664,9 @@ def cases():
         case("Öznitelikleri farklı nesne yinelenen sayılmaz (veri kaybolmaz)", on(1, 23, ignore=["color"], overlaps=False)),
         case("Daireler: merkez ve yarıçap tolerans içinde", on(8, 9, tolerance=0.001)),
         case("Yaylar: merkez, yarıçap ve uçlar", on(10, 11)),
+        case("Başka Z'deki daire ve yay yinelenen değil: Z'siz ile Z'li iki ayrı nesnedir", on(8, 29, 10, 30)),
+        case("Aynı düzlemdeki daireler tolerans içinde yinelenir: Z de toleransla karşılaştırılır",
+             on(29, 31, tolerance=0.001)),
         case("Ters çizilmiş yinelenen çoklu çizgi silinir; kalanın tekrarlanan ve doğrudaki köşeleri atılır", on(12, 13)),
         case("Doğrudaki köşeler kalsın: yalnız tekrarlanan köşe atılır", on(12, straightVertices=False)),
         case("Başka köşeden başlayan ters yönlü kapalı alan yinelenendir", on(14, 15)),

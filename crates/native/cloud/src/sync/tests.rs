@@ -293,6 +293,7 @@ fn arrayed(doc: &mut Document, array: bool) -> kentos_contracts::AssocArray {
             rotation: 0.0,
             mirror: false,
             annotative: None,
+            z: None,
         })
     };
     doc.transact("İlişkili dizi", |doc| {

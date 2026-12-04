@@ -101,6 +101,7 @@ impl ImageInsert {
             file: if links { file.path.clone() } else { None },
             clip: None,
             opacity: None,
+            z: None,
         });
         if points::write_objects(vec![geometry], Some(CreateOperation::Image), cx).is_none() {
             return;

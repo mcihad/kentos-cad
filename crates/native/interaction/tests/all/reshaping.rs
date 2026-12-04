@@ -318,6 +318,7 @@ fn circle() -> Entity {
             y: common::N + 30.0,
         },
         r: 3.0,
+        z: None,
     })
 }
 

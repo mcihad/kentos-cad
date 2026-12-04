@@ -549,6 +549,7 @@ fn texts_dimensions_and_hatches_take_what_the_web_takes() {
             paragraph: Default::default(),
             face: Default::default(),
             path: None,
+            z: None,
         }),
     );
     let s = Slot(text);
@@ -625,6 +626,7 @@ fn texts_dimensions_and_hatches_take_what_the_web_takes() {
             pattern: Box::new(HatchPattern::user(HatchPatternType::Lines, 45.0, 3.0)),
             assoc: None,
             annotative: None,
+            z: None,
         }),
     );
     let s = Slot(hatch);
@@ -690,6 +692,7 @@ fn a_linked_text_names_its_object_and_bagi_kopar_breaks_the_link() {
             paragraph: Default::default(),
             face: Default::default(),
             path: None,
+            z: None,
         })
     };
     let linked = add(&mut app, text(Some(parcel), "12"));

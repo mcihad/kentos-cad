@@ -265,6 +265,8 @@ fn entity(input: NurbsCreate, curve: Curve) -> Entity {
         fit: curve.fit,
         tangents: None,
         fit_tolerance: None,
+        zs: None,
+        fit_zs: None,
     })
 }
 

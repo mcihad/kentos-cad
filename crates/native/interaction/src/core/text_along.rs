@@ -254,6 +254,7 @@ impl TextAlong {
             paragraph: Default::default(),
             face: face.into(),
             path: Some(Box::new(path)),
+            z: None,
         })
     }
 

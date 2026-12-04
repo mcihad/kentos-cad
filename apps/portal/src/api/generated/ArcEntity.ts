@@ -11,7 +11,11 @@ import type { Wipeout } from "./Wipeout";
 /**
  * Arc from `a0` to `a1` (radians), always counter-clockwise.
  */
-export type ArcEntity = { c: Vec2, r: number, a0: number, a1: number, id: number, layerId: string, 
+export type ArcEntity = { c: Vec2, r: number, a0: number, a1: number, 
+/**
+ * Its plane's Z (docs/adr/9407 decision 18): the level its points lie at; absent: an XY object.
+ */
+z?: number, id: number, layerId: string, 
 /**
  * Colour override; absent = the layer's colour ("katmana göre").
  */

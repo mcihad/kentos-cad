@@ -214,6 +214,7 @@ pub(crate) fn labels(
                     pts: pts.iter().map(|p| wire(*p)).collect(),
                     bulges: None,
                 }),
+                z: None,
             };
             (geometry, link)
         })

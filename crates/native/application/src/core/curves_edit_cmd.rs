@@ -112,7 +112,8 @@ fn built(result: Result<OwnedNurbs, BuildError>, path: &str) -> Result<OwnedNurb
     })
 }
 
-/// A NURBS geometry from a curve the core built.
+/// A NURBS geometry from a curve the core built, in plan: the core builds a curve in plan, so the edit says the Zs it
+/// could not keep (`elevation_lost`, docs/adr/9407 decision 18).
 fn nurbs_geometry(
     c: &OwnedNurbs,
     closed: bool,
@@ -129,6 +130,8 @@ fn nurbs_geometry(
         fit,
         tangents,
         fit_tolerance: None,
+        zs: None,
+        fit_zs: None,
     }
 }
 
@@ -403,6 +406,9 @@ fn nurbs_edit(c: &NurbsEntity, edit: &CurveEdit) -> Result<EntityGeometry, Stop>
                 fit: None,
                 tangents: None,
                 fit_tolerance: None,
+                // The same control points: each keeps its Z, the moved one too (docs/adr/9407 decision 11).
+                zs: c.zs.clone(),
+                fit_zs: None,
             })
         }
         CurveEdit::Weight { index, weight } => {
@@ -424,6 +430,8 @@ fn nurbs_edit(c: &NurbsEntity, edit: &CurveEdit) -> Result<EntityGeometry, Stop>
                 fit: None,
                 tangents: None,
                 fit_tolerance: None,
+                zs: c.zs.clone(),
+                fit_zs: None,
             })
         }
         CurveEdit::RemoveControl { index } => {

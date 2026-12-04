@@ -118,6 +118,7 @@ fn checked(
         fields: Vec::new(),
         breaks: None,
         table_style: None,
+        z: None,
     };
     doc.take_rows(&mut t, worked.report.cells.clone());
     fit_merged(doc, &mut t);

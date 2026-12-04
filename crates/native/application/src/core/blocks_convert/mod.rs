@@ -273,6 +273,7 @@ fn check(
             clipping: None,
             arch: Default::default(),
             annotative: None,
+            z: None,
         });
         placements.push(RepeatPlacement {
             uid: first.clone(),

@@ -5,7 +5,8 @@ so the cases say the contract as it is; one that reads another fixture as its in
 reference reads the Zs beside the places. The rule is written here from the contract's text, without KentOS code.
 
 A list of points is one: a path's vertices (a polyline's or an area's, a hole's, a part's, each its own list), a line's
-or a dimension's two points, a point's place with a multi-point's other points.
+or a dimension's two points, a point's place with a multi-point's other points, a spline's points, a NURBS curve's
+control points and its fit points (decision 18: the old fields `zs` and `fitZs`).
 
 - A list with a Z gives every one of its points a `z`: a number, or null for a point without one.
 - A list without any gives none. A geometry's `zs` written with only nulls is a list with Zs, every one null (the edit's
@@ -27,7 +28,9 @@ one)."""
 
 import re
 
-KINDS = ("point", "line", "polyline", "polygon", "dimension")
+KINDS = ("point", "line", "polyline", "polygon", "dimension", "spline", "nurbs")
+# A curve's lists of points and their Zs' old fields beside them (docs/adr/9407 decision 18).
+CURVES = {"spline": (("pts", "zs"),), "nurbs": (("ctrl", "zs"), ("fit", "fitZs"))}
 OLD_Z = re.compile(r"\.(zs|za|zb|z)(\[\d+\])?$")
 
 
@@ -54,6 +57,20 @@ def _path(d):
     for key in ("holes", "parts"):
         if isinstance(out.get(key), list):
             out[key] = [_path(r) for r in out[key]]
+    return out
+
+
+def _curve(d, lists):
+    """A spline's or a NURBS curve's Zs beside its lists (`zs`, `fitZs`) into their points, each list its own."""
+    out = dict(d)
+    for pts_key, zs_key in lists:
+        if zs_key in out:
+            zs = out.pop(zs_key)
+            if zs is not None:
+                pts = out.get(pts_key)
+                if not isinstance(pts, list) or len(zs) != len(pts):
+                    raise _Kept(f"{len(zs)} {zs_key} for {pts_key} {pts!r}")
+                out[pts_key] = [_with_z(p, z) for p, z in zip(pts, zs)]
     return out
 
 
@@ -114,6 +131,8 @@ def _object(d):
         if kind in ("polyline", "polygon") and isinstance(d.get("pts"), list):
             if all(isinstance(r, list) and _contracts(r) for r in _rings(d)):
                 return _path(d)
+        if kind in CURVES and all(isinstance(d.get(k), list) and _contracts(d[k]) for k, _ in CURVES[kind] if k in d):
+            return _curve(d, CURVES[kind])
     except _Kept:
         pass
     return d
@@ -206,6 +225,18 @@ def _unpath(d):
     return out
 
 
+def _uncurve(d, lists):
+    out = dict(d)
+    for pts_key, zs_key in lists:
+        pts = out.get(pts_key)
+        if isinstance(pts, list) and any(isinstance(p, dict) and "z" in p for p in pts):
+            if zs_key in out:
+                raise ValueError(f"a curve's {zs_key} beside its points' z: {d!r}")
+            out[zs_key] = [p.get("z") for p in pts]
+            out[pts_key] = [_bare(p) for p in pts]
+    return out
+
+
 def _unends(d):
     out = dict(d)
     if any(isinstance(out.get(k), dict) and "z" in out[k] for k in ("a", "b")):
@@ -237,8 +268,8 @@ def _unpoint(d):
 
 def unwire(value):
     """`value` with every drawing object's Zs in the fields beside its places, as the objects wrote them before
-    (`zs`, `za` and `zb` when there is one, a point's and a part's `z` when there is one): for a reader of that form,
-    such as `.kcad` v2's own fields. An object already so is left as it is."""
+    (`zs`, `za` and `zb` when there is one, a point's and a part's `z` when there is one, a NURBS curve's `fitZs`): for
+    a reader of that form, such as `.kcad` v2's own fields. An object already so is left as it is."""
     if isinstance(value, list):
         return [unwire(v) for v in value]
     if isinstance(value, dict):
@@ -250,6 +281,8 @@ def unwire(value):
             return _unends(out)
         if kind in ("polyline", "polygon") and isinstance(out.get("pts"), list):
             return _unpath(out)
+        if kind in CURVES:
+            return _uncurve(out, CURVES[kind])
         return out
     return value
 
@@ -294,7 +327,16 @@ if __name__ == "__main__":
                                       "8": {"pts": [{"x": 0, "y": 0, "z": 2.0}]}, "9": {"pts.z": [None, 3.0]},
                                       "10": {"p": {"x": 1, "y": 2, "z": 5.0}, "attrs": {}},
                                       "11": {"kind": "polyline", "a": None, "b.z": None}}}, wire(named)
+    # A spline's points and a NURBS curve's control and fit points, each list its own (decision 18).
+    spline = {"kind": "spline", "pts": [{"x": 0, "y": 0}, {"x": 1, "y": 1}, {"x": 2, "y": 0}], "closed": False,
+              "zs": [1.0, None, 3.0]}
+    assert wire(spline)["pts"] == [{"x": 0, "y": 0, "z": 1.0}, {"x": 1, "y": 1, "z": None}, {"x": 2, "y": 0, "z": 3.0}]
+    nurbs = {"kind": "nurbs", "degree": 1, "ctrl": [{"x": 0, "y": 0}, {"x": 4, "y": 0}], "knots": [0, 0, 1, 1],
+             "fit": [{"x": 0, "y": 0}, {"x": 4, "y": 0}], "fitZs": [7.0, 8.0]}
+    assert wire(nurbs)["ctrl"] == nurbs["ctrl"] and wire(nurbs)["fit"][1] == {"x": 4, "y": 0, "z": 8.0}
+    plain = {"kind": "spline", "pts": [{"x": 0, "y": 0}, {"x": 1, "y": 1}], "closed": True}
+    assert wire(plain) == plain
     # Back to the old fields: the inverse on objects (a geometry's line takes `za`, `zb` as an object's does).
-    for old in (path, line, point, single, alone, area, dimension, short):
+    for old in (path, line, point, single, alone, area, dimension, short, spline, nurbs, plain):
         assert unwire(wire(old)) == {k: v for k, v in old.items() if v is not None}, old
     print("xyz_wire: örnekler doğru")

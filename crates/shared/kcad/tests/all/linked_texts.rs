@@ -58,6 +58,7 @@ fn text(label_of: Option<EntityId>, label_scale: Option<f64>) -> Entity {
         paragraph: Default::default(),
         face: Default::default(),
         path: None,
+        z: None,
     })
 }
 

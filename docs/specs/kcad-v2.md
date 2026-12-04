@@ -120,6 +120,7 @@ ya da bir eklentinin yeni verisi kendi **modül sürümünü** yükseltir (§6.1
 | `kentos.hatch-tiles` | karolu desenin çizimi, taramanın deseninin ve projenin deseninin `tile`'ı ([ADR 9388](../adr/9388-svg-and-raster-tile-hatch-patterns.md)) | KentOS, 1 Aralık 2026 |
 | `kentos.hatch-pattern-categories` | projenin deseninin kategorisi, `category` ([ADR 9389](../adr/9389-hatch-pattern-categories-and-personal-library.md)) | KentOS, 1 Aralık 2026 |
 | `kentos.working-elevation` | projenin çalışma kotu, `settings.workingElevation` ([ADR 9407](../adr/9407-xyz-geometry.md) §4) | KentOS, 3 Aralık 2026 |
+| `kentos.xyz` | dokuz türün düzlem kotu `z`; spline'ın noktalarının, NURBS eğrisinin denetim ve uydurma noktalarının kotları `zs`, `fitZs` ([ADR 9407](../adr/9407-xyz-geometry.md) karar 18) | KentOS, 4 Aralık 2026 |
 
 **`kentos.pens`:** ayarların `pens`'i projenin kalem kalınlıklarıdır: 1 ile 64 arası kalem, her biri `name` (1–64
 karakter, başında ve sonunda boşluk yok; harf büyüklüğü dışında, Türkçe I ile, tek) ve `weight` (kâğıtta mm,
@@ -184,6 +185,17 @@ float64'tür; yokken 0'dır (`cad.settings.set` 0'ı ayarı kaldırarak yazar). 
 `secondCustomCrs`'ten sonra, `monitoringReviews`'tan önce. Yazıcı adı listeye yalnız proje çalışma kotunu adlandırırken yazar. Ad listede
 değilken `workingElevation` bilinmeyen alandır (`broken/working-elevation-without-extension.kcad`). Örnek
 `working-elevation.kcad`.
+
+**`kentos.xyz`:** daire, yay, elips, yazı, tarama, blok yerleştirme, kılavuz, tablo ve resim kendi düzleminin Z'sini
+taşır: nesnenin `z`'si, sonlu bir float64, çizimin biriminde. Merkez, yerleştirme noktası, köşeler ve sınır o
+düzlemdedir; `z` yokken nesne XY'dir. Spline'ın noktalarının kotları `zs`, NURBS eğrisinin denetim noktalarınınki `zs`,
+uydurma noktalarınınki `fitZs`'tir: her biri noktaları kadar öğeli bir listedir, kotu olmayan nokta `null`'dur (§6.6'nın
+yol kotları gibi). `fitZs` yalnız `fit` ile yazılır. Kurallar çizimin ve blok tanımlarının nesnelerinde aynıdır.
+Yazıcı adı listeye yalnız bir nesne düzlem kotu ya da eğri kotu taşırken yazar. Ad listede değilken `z` (noktanınki
+dışında), `zs` (yolunki dışında) ve `fitZs` bilinmeyen alandır (`broken/xyz-without-extension.kcad`). Ad listedeyken de
+çizginin `z`'si bilinmeyen alandır, çünkü çizginin kotları uçlarınındır (`-z-on-a-line`). Noktalarından az ya da çok
+kot `bad_value`'dur (`-spline-zs-short`, `-nurbs-zs-long`, `-fit-zs-short`); `fit`'siz `fitZs` de öyledir
+(`-fit-zs-without-fit`). Örnek `xyz.kcad`; bloktaki dairenin `z`'si −1,5, elipsin `z`'si −0'dır.
 
 `scripts/dev/kcad_frozen.py` (`make guard`) Rust kodlayıcısında ya da bağımsız okuyucuda 257'den yeni bir şema
 sabitini reddeder.

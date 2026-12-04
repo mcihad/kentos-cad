@@ -56,6 +56,17 @@ impl Packer {
 
     /// A list of elevations: its length, then the numbers; NaN stands for a
     /// vertex without one.
+    /// A kind's plane's Z when it has one (docs/adr/9407 decision 18): its float, and its option's bit to set.
+    pub(super) fn plane_z(&mut self, z: Option<f64>, bit: u32) -> u32 {
+        match z {
+            Some(z) => {
+                self.float(z);
+                bit
+            }
+            None => 0,
+        }
+    }
+
     pub(super) fn elevations(&mut self, list: &[Option<f64>]) {
         self.int(count(list.len()));
         self.out
@@ -342,9 +353,11 @@ impl Packer {
                     self.text(&serde_json::to_string(role).unwrap_or_default());
                 }
             }
-            Entity::Circle(CircleEntity { base: _, c, r }) => {
+            // A kind's plane's Z (docs/adr/9407 decision 18) is its last float, a spline's Zs its last list.
+            Entity::Circle(CircleEntity { base: _, c, r, z }) => {
                 self.point(c);
                 self.float(*r);
+                flags |= self.plane_z(*z, OPT[0]);
             }
             Entity::Arc(ArcEntity {
                 base: _,
@@ -352,9 +365,11 @@ impl Packer {
                 r,
                 a0,
                 a1,
+                z,
             }) => {
                 self.point(c);
                 self.out.floats.extend([*r, *a0, *a1]);
+                flags |= self.plane_z(*z, OPT[0]);
             }
             Entity::Ellipse(EllipseEntity {
                 base: _,
@@ -363,18 +378,25 @@ impl Packer {
                 ratio,
                 t0,
                 t1,
+                z,
             }) => {
                 self.point(c);
                 self.point(major);
                 self.out.floats.extend([*ratio, *t0, *t1]);
+                flags |= self.plane_z(*z, OPT[0]);
             }
             Entity::Spline(SplineEntity {
                 base: _,
                 pts,
                 closed,
+                zs,
             }) => {
                 self.points(pts);
                 self.int(u32::from(*closed));
+                if let Some(zs) = zs {
+                    flags |= OPT[0];
+                    self.elevations(zs);
+                }
             }
             // Every field named, as the base's (docs/adr/0259).
             Entity::Nurbs(kentos_contracts::NurbsEntity {
@@ -388,6 +410,8 @@ impl Packer {
                 fit,
                 tangents,
                 fit_tolerance,
+                zs,
+                fit_zs,
             }) => {
                 let [start, end] = tangents.unwrap_or([None, None]);
                 let flags = [
@@ -398,6 +422,8 @@ impl Packer {
                     (16, fit_tolerance.is_some()),
                     (32, start.is_some()),
                     (64, end.is_some()),
+                    (128, zs.is_some()),
+                    (256, fit_zs.is_some()),
                 ]
                 .iter()
                 .filter(|(_, on)| *on)
@@ -417,6 +443,10 @@ impl Packer {
                 }
                 for t in [start, end].into_iter().flatten() {
                     self.point(&t);
+                }
+                // The control points' and the fit points' Zs (docs/adr/9407 decision 18).
+                for zs in [zs, fit_zs].into_iter().flatten() {
+                    self.elevations(zs);
                 }
             }
             Entity::Xline(line) | Entity::Ray(line) => {
@@ -439,6 +469,7 @@ impl Packer {
                 paragraph,
                 face,
                 path,
+                z,
             }) => {
                 self.point(p);
                 self.out.floats.extend([*height, *rotation]);
@@ -535,6 +566,7 @@ impl Packer {
                     flags |= OPT[17];
                     self.text(&serde_json::to_string(&paragraph.fields).unwrap_or_default());
                 }
+                flags |= self.plane_z(*z, OPT[18]);
             }
             Entity::Dimension(dimension) => {
                 let DimensionEntity {
@@ -778,6 +810,7 @@ impl Packer {
                 assoc,
                 boundary,
                 annotative,
+                z,
             }) => {
                 let HatchPattern {
                     kind,
@@ -889,6 +922,7 @@ impl Packer {
                     }
                     self.text(&serde_json::Value::Object(more).to_string());
                 }
+                flags |= self.plane_z(*z, OPT[7]);
             }
             // The rest are packed by geometry_more (plan/bakim.md BK-40: one function each half of the kinds).
             Entity::Insert(_)
@@ -933,6 +967,7 @@ impl Packer {
                 clipping,
                 arch,
                 annotative,
+                z,
             }) => {
                 self.point(p);
                 self.out.floats.extend([*scale, *rotation]);
@@ -973,6 +1008,7 @@ impl Packer {
                     flags |= OPT[6];
                     self.text(&serde_json::to_string(a).unwrap_or_default());
                 }
+                flags |= self.plane_z(*z, OPT[7]);
             }
             Entity::Image(ImageEntity {
                 base: _,
@@ -987,6 +1023,7 @@ impl Packer {
                         file,
                         clip,
                         opacity,
+                        z,
                     },
             }) => {
                 self.point(p);
@@ -1010,6 +1047,7 @@ impl Packer {
                     flags |= OPT[4];
                     self.float(*o);
                 }
+                flags |= self.plane_z(*z, OPT[5]);
             }
             Entity::Raster(RasterEntity { base: _, raster }) => {
                 let RasterFields {
@@ -1325,6 +1363,7 @@ impl Packer {
                 arrow,
                 arrow_size,
                 mask,
+                z,
             }) => {
                 self.points(pts);
                 self.out.floats.extend([*height, *rotation]);
@@ -1360,6 +1399,7 @@ impl Packer {
                         leader_style.as_deref(),
                     ));
                 }
+                flags |= self.plane_z(*z, OPT[6]);
             }
             Entity::Table(table) => {
                 let TableEntity {
@@ -1382,6 +1422,7 @@ impl Packer {
                     source,
                     breaks,
                     table_style,
+                    z,
                 } = &**table;
                 self.point(p);
                 self.out.floats.extend([*rotation, *height]);
@@ -1493,6 +1534,7 @@ impl Packer {
                     flags |= OPT[11];
                     self.text(&j);
                 }
+                flags |= self.plane_z(*z, OPT[12]);
             }
             // Packed by geometry.
             Entity::Point(_)

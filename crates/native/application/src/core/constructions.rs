@@ -366,7 +366,11 @@ fn objects(c: &Construction) -> Result<(Vec<EntityGeometry>, Option<CreateOperat
             let mut out: Vec<EntityGeometry> = rings
                 .radii
                 .iter()
-                .map(|r| EntityGeometry::Circle { c: w(c), r: *r })
+                .map(|r| EntityGeometry::Circle {
+                    c: w(c),
+                    r: *r,
+                    z: None,
+                })
                 .collect();
             out.extend(rings.rays.iter().map(|end| line(c, *end)));
             Ok((out, Some(CreateOperation::RangeRings)))

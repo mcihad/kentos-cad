@@ -53,6 +53,7 @@ fn text(layer: &str, x: f64, y: f64, s: &str) -> Entity {
         paragraph: Default::default(),
         face: Default::default(),
         path: None,
+        z: None,
     })
 }
 

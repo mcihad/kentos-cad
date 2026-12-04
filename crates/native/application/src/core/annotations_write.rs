@@ -178,6 +178,7 @@ fn text(
         runs: Vec::new(),
         face: face.clone(),
         path: None,
+        z: None,
     }
 }
 
@@ -496,6 +497,7 @@ fn along_of(
         runs: Vec::new(),
         face,
         path: Some(path),
+        z: None,
     };
     Ok(Laid {
         objects: vec![(geometry, None)],

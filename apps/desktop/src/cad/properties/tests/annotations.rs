@@ -265,6 +265,7 @@ pub(super) fn two_texts(app: &mut App) -> (u32, u32) {
         paragraph: Default::default(),
         face: Default::default(),
         path: None,
+        z: None,
     };
     let a = add(
         app,
@@ -488,6 +489,7 @@ pub(super) fn two_leaders(app: &mut App) -> (u32, u32) {
         arrow,
         arrow_size: None,
         mask,
+        z: None,
     };
     let a = add(app, Entity::Leader(leader(0.0, "Mevcut bina", None, false)));
     let b = add(

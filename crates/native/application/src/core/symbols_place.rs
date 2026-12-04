@@ -221,6 +221,7 @@ fn objects(
                         assoc: None,
                         boundary: None,
                         annotative: None,
+                        z: None,
                     };
                     out.push(new(geometry, &piece.color, None));
                 }
@@ -247,6 +248,7 @@ fn objects(
                     path: None,
                     layout: None,
                     annotative: None,
+                    z: None,
                 };
                 out.push(new(geometry, &piece.color, None));
             }
@@ -449,6 +451,7 @@ fn check(
                         rotation: input.angle.to_radians(),
                         mirror: false,
                         annotative: None,
+                        z: None,
                     })
                 })
                 .collect();

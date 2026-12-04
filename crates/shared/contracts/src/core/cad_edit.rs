@@ -202,8 +202,8 @@ pub enum EditOperation {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(tag = "kind", rename_all = "lowercase")]
-// The variants whose points carry their Zs on the wire (point, line, polyline, polygon, dimension) are written and read
-// by `entity::wire`. Their fields give the schema alone, the input's: a Z field is out of it by `skip_deserializing`
+// The variants whose points carry their Zs on the wire (point, line, polyline, polygon, dimension, spline, NURBS) are
+// written and read by `entity::wire` and `entity::curve_wire`. Their fields give the schema alone, the input's: a Z field is out of it by `skip_deserializing`
 // (`skip` and `skip_serializing_if` are refused beside a variant's own writer), an optional one is optional by its
 // type, and a flag or a list by `default`, its value kept out of the schema (`no_default`) as the field's own
 // `skip_serializing_if` kept it: a typed client given a default writes it on every call.
@@ -329,6 +329,11 @@ pub enum EntityGeometry {
         c: Vec2,
         #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
         r: f64,
+        /// Its plane's Z (docs/adr/9407 decision 18). Absent: in plan, but an edit that moves the object's own points
+        /// keeps its Z (decision 11).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "elevation")))]
+        z: Option<f64>,
     },
     /// Counter-clockwise from `a0` to `a1`.
     Arc {
@@ -340,6 +345,11 @@ pub enum EntityGeometry {
         a0: f64,
         #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "rad")))]
         a1: f64,
+        /// Its plane's Z (docs/adr/9407 decision 18). Absent: in plan, but an edit that moves the object's own points
+        /// keeps its Z (decision 11).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "elevation")))]
+        z: Option<f64>,
     },
     /// Centre, major axis vector, minor/major ratio, parameters `t0` → `t1`.
     Ellipse {
@@ -353,38 +363,70 @@ pub enum EntityGeometry {
         t0: f64,
         #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "rad")))]
         t1: f64,
+        /// Its plane's Z (docs/adr/9407 decision 18). Absent: in plan, but an edit that moves the object's own points
+        /// keeps its Z (decision 11).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "elevation")))]
+        z: Option<f64>,
     },
+    /// A spline through its points; their elevations are in its points, one list (docs/adr/9407 decision 18): a `z` on
+    /// each, `null` for one without. No `z`: the spline is in plan, but an edit that moves the object's own points
+    /// keeps each one's (decision 11).
+    #[serde(
+        serialize_with = "crate::entity::curve_wire::spline_out",
+        deserialize_with = "crate::entity::curve_wire::spline_in"
+    )]
     Spline {
-        #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
+        #[cfg_attr(
+            feature = "schema",
+            schemars(with = "Vec<Coord>", extend("x-unit" = "length"))
+        )]
         pts: Vec<Vec2>,
         closed: bool,
+        /// The points' elevations as written; on the wire each point's `z`.
+        #[cfg_attr(feature = "schema", schemars(skip_deserializing))]
+        zs: Option<Vec<Option<f64>>>,
     },
-    /// A general NURBS curve (docs/adr/0259): its source numbers as `NurbsEntity` holds them.
-    #[serde(rename_all = "camelCase")]
+    /// A general NURBS curve (docs/adr/0259): its source numbers as `NurbsEntity` holds them. Its control points' and
+    /// fit points' elevations are in its points, each list its own (docs/adr/9407 decision 18); no `z`: in plan, but
+    /// an edit that moves the object's own points keeps each one's (decision 11).
+    #[serde(
+        rename_all = "camelCase",
+        serialize_with = "crate::entity::curve_wire::nurbs_out",
+        deserialize_with = "crate::entity::curve_wire::nurbs_in"
+    )]
     Nurbs {
         #[cfg_attr(feature = "schema", schemars(range(min = 1, max = 11)))]
         #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
         degree: u32,
-        #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
+        #[cfg_attr(
+            feature = "schema",
+            schemars(with = "Vec<Coord>", extend("x-unit" = "length"))
+        )]
         ctrl: Vec<Vec2>,
         #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "1")))]
         knots: Vec<f64>,
-        #[serde(default, skip_serializing_if = "Option::is_none")]
         #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "1")))]
         weights: Option<Vec<f64>>,
-        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        #[cfg_attr(feature = "schema", schemars(default, transform = no_default))]
         closed: bool,
-        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        #[cfg_attr(feature = "schema", schemars(default, transform = no_default))]
         periodic: bool,
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
+        #[cfg_attr(
+            feature = "schema",
+            schemars(with = "Option<Vec<Coord>>", extend("x-unit" = "length"))
+        )]
         fit: Option<Vec<Vec2>>,
-        #[serde(default, skip_serializing_if = "Option::is_none")]
         #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "1")))]
         tangents: Option<[Option<Vec2>; 2]>,
-        #[serde(default, skip_serializing_if = "Option::is_none")]
         #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
         fit_tolerance: Option<f64>,
+        /// The control points' elevations as written; on the wire each control point's `z`.
+        #[cfg_attr(feature = "schema", schemars(skip_deserializing))]
+        zs: Option<Vec<Option<f64>>>,
+        /// The fit points' elevations as written; on the wire each fit point's `z`.
+        #[cfg_attr(feature = "schema", schemars(skip_deserializing))]
+        fit_zs: Option<Vec<Option<f64>>>,
     },
     /// A construction line through `p` along the unit direction `dir`.
     Xline {
@@ -446,6 +488,11 @@ pub enum EntityGeometry {
         /// The curve its letters stand on, in its own frame (docs/adr/0196 §1); absent: straight.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         path: Option<crate::TextPath>,
+        /// Its plane's Z (docs/adr/9407 decision 18). Absent: in plan, but an edit that moves the object's own points
+        /// keeps its Z (decision 11).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "elevation")))]
+        z: Option<f64>,
         /// Its indents, tab stops and columns (docs/adr/0324 §1); absent: an object updated keeps its own, a new one
         /// has none; an empty layout (`{}`) takes it away.
         #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -527,6 +574,11 @@ pub enum EntityGeometry {
         /// drawn from it and may be left empty.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         boundary: Option<Vec<crate::HatchLoop>>,
+        /// Its plane's Z (docs/adr/9407 decision 18). Absent: in plan, but an edit that moves the object's own points
+        /// keeps its Z (decision 11).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "elevation")))]
+        z: Option<f64>,
         /// Its scales (docs/adr/0331 §3): an annotative hatch's pattern as large on paper at each.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         annotative: Option<Box<crate::Annotative>>,
@@ -549,6 +601,11 @@ pub enum EntityGeometry {
         rotation: f64,
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         mirror: bool,
+        /// Its plane's Z (docs/adr/9407 decision 18). Absent: in plan, but an edit that moves the object's own points
+        /// keeps its Z (decision 11).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "elevation")))]
+        z: Option<f64>,
         /// Its scales (Ölçekli, docs/adr/9385); absent: one size at every scale.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         annotative: Option<Box<crate::Annotative>>,
@@ -589,6 +646,11 @@ pub enum EntityGeometry {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
         arms: Option<Vec<Vec<Vec2>>>,
+        /// Its plane's Z (docs/adr/9407 decision 18). Absent: in plan, but an edit that moves the object's own points
+        /// keeps its Z (decision 11).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "elevation")))]
+        z: Option<f64>,
     },
     /// A table (docs/adr/0184 §1): rows and columns of one-line cells
     /// hanging from `p`, its top left corner, turned by `rotation` (degrees
@@ -646,6 +708,11 @@ pub enum EntityGeometry {
         )]
         #[cfg_attr(feature = "schema", schemars(with = "Option<String>"))]
         table_style: Option<Option<String>>,
+        /// Its plane's Z (docs/adr/9407 decision 18). Absent: in plan, but an edit that moves the object's own points
+        /// keeps its Z (decision 11).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "elevation")))]
+        z: Option<f64>,
     },
     /// A picture (docs/adr/0192 §1): its lower left corner `p`, its width
     /// and height (metres, over 0), turned by `rotation` (radians,

@@ -242,6 +242,7 @@ fn the_path_is_a_line_an_arc_a_circle_or_a_polyline_and_not_a_copied_object() {
                 y: common::N,
             },
             r: 10.0,
+            z: None,
         }))
         .expect("a slot");
     b.add_path("cizim", &[[30.0, 0.0], [40.0, 0.0], [40.0, 10.0]], true);

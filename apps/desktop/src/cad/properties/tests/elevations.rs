@@ -451,6 +451,7 @@ fn several_objects_show_their_elevation_only_when_every_vertex_has_the_same() {
                 base: base("cizim"),
                 c: wire(x, 70.0),
                 r: 1.0,
+                z: None,
             }),
         )
     };

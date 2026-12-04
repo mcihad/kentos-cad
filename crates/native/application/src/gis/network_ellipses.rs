@@ -82,6 +82,7 @@ pub(crate) fn ellipse(
         ratio,
         t0: 0.0,
         t1: TAU,
+        z: None,
     })
 }
 
@@ -218,6 +219,7 @@ pub(crate) fn label(
         face: Default::default(),
         path: None,
         annotative: None,
+        z: None,
     })
 }
 

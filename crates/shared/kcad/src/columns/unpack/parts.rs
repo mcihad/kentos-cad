@@ -173,6 +173,7 @@ pub(super) fn geometry_b(
                 assoc: assoc.map(Box::new),
                 boundary,
                 annotative: hatch_annotative,
+                z: c.plane_z(has(7))?,
             })
         }
         15 => {
@@ -358,6 +359,7 @@ pub(super) fn geometry_b(
                     oblique,
                 },
                 source,
+                z: c.plane_z(has(12))?,
             }))
         }
         16 => {
@@ -387,6 +389,7 @@ pub(super) fn geometry_b(
                     file,
                     clip,
                     opacity,
+                    z: c.plane_z(has(5))?,
                 },
             })
         }
@@ -587,6 +590,9 @@ fn geometry_c(
             let fit_tolerance = if on(16) { Some(c.float()?) } else { None };
             let start = if on(32) { Some(c.point()?) } else { None };
             let end = if on(64) { Some(c.point()?) } else { None };
+            // The control points' and the fit points' Zs (docs/adr/9407 decision 18).
+            let zs = if on(128) { Some(c.elevations()?) } else { None };
+            let fit_zs = if on(256) { Some(c.elevations()?) } else { None };
             let e = kentos_contracts::NurbsEntity {
                 base,
                 degree,
@@ -598,6 +604,8 @@ fn geometry_c(
                 fit,
                 tangents: (start.is_some() || end.is_some()).then_some([start, end]),
                 fit_tolerance,
+                zs,
+                fit_zs,
             };
             if let Some(problem) = e.problem() {
                 return Err(broken(&problem));
@@ -1002,6 +1010,7 @@ fn geometry_c(
                 y_scale,
                 rotation,
                 mirror: has(0),
+                z: c.plane_z(has(7))?,
             })
         }
         _ => {
@@ -1049,6 +1058,7 @@ fn geometry_c(
                 arrow,
                 arrow_size,
                 mask: has(2),
+                z: c.plane_z(has(6))?,
             })
         }
     })

@@ -597,6 +597,7 @@ mod tests {
             base: base(),
             c: Vec2 { x: 0.06, y: 0.04 },
             r: 0.025,
+            z: None,
         });
         let model = &mut app.document.as_mut().expect("open").model;
         let slot = model.add(plate).expect("a slot");

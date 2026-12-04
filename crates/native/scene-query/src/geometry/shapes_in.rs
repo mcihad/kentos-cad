@@ -82,9 +82,12 @@ pub fn with_shape(entity: &Entity, shape: Shape) -> Option<Entity> {
             let was = e.parts.take();
             e.parts = parts_back(Some(parts), was.as_deref());
         }
-        (Entity::Circle(e), Shape::Circle { c, r, .. }) => {
+        // A plane's Z as the operation gave it; an object the operation left in plan keeps its own (the line's rule,
+        // docs/adr/9407 decision 18).
+        (Entity::Circle(e), Shape::Circle { c, r, z }) => {
             e.c = p(c);
             e.r = r;
+            e.z = z.or(e.z);
         }
         // A transform keeps the block and composes the rest (docs/adr/0144 §3).
         (
@@ -94,6 +97,7 @@ pub fn with_shape(entity: &Entity, shape: Shape) -> Option<Entity> {
                 scale,
                 rotation,
                 mirror,
+                z,
                 ..
             },
         ) => {
@@ -101,12 +105,14 @@ pub fn with_shape(entity: &Entity, shape: Shape) -> Option<Entity> {
             e.scale = scale;
             e.rotation = rotation;
             e.mirror = mirror.unwrap_or(false);
+            e.z = z.or(e.z);
         }
-        (Entity::Arc(e), Shape::Arc { c, r, a0, a1, .. }) => {
+        (Entity::Arc(e), Shape::Arc { c, r, a0, a1, z }) => {
             e.c = p(c);
             e.r = r;
             e.a0 = a0;
             e.a1 = a1;
+            e.z = z.or(e.z);
         }
         (
             Entity::Ellipse(e),
@@ -116,7 +122,7 @@ pub fn with_shape(entity: &Entity, shape: Shape) -> Option<Entity> {
                 ratio,
                 t0,
                 t1,
-                ..
+                z,
             },
         ) => {
             e.c = p(c);
@@ -124,9 +130,11 @@ pub fn with_shape(entity: &Entity, shape: Shape) -> Option<Entity> {
             e.ratio = ratio;
             e.t0 = t0;
             e.t1 = t1;
+            e.z = z.or(e.z);
         }
+        // A curve's points with the Zs the operation gave them, else its own while they are as many (`zs_back`).
         (Entity::Spline(e), Shape::Spline { pts, closed }) => {
-            e.pts = back(pts.into_parts().0);
+            (e.pts, e.zs) = zs_back(pts, e.zs.as_deref());
             e.closed = closed;
         }
         (
@@ -144,12 +152,18 @@ pub fn with_shape(entity: &Entity, shape: Shape) -> Option<Entity> {
             },
         ) => {
             e.degree = degree as u32;
-            e.ctrl = back(ctrl.into_parts().0);
+            (e.ctrl, e.zs) = zs_back(ctrl, e.zs.as_deref());
             e.knots = knots;
             e.weights = weights;
             e.closed = closed;
             e.periodic = periodic;
-            e.fit = fit.map(|f| back(f.into_parts().0));
+            (e.fit, e.fit_zs) = match fit {
+                Some(f) => {
+                    let (f, zs) = zs_back(f, e.fit_zs.as_deref());
+                    (Some(f), zs)
+                }
+                None => (None, None),
+            };
             e.fit_tolerance = fit_tolerance;
             e.tangents = tangents.map(|[a, b]| [a.map(p), b.map(p)]);
         }
@@ -174,11 +188,12 @@ pub fn with_shape(entity: &Entity, shape: Shape) -> Option<Entity> {
                 flow,
                 face: _,
                 path,
-                ..
+                z,
             },
         ) => {
             // The face is the object's own (docs/adr/0183): the core carries it through unchanged.
             e.p = p(at);
+            e.z = z.or(e.z);
             e.text = text;
             e.height = height;
             e.rotation = rotation;
@@ -233,12 +248,13 @@ pub fn with_shape(entity: &Entity, shape: Shape) -> Option<Entity> {
                 pattern,
                 assoc,
                 boundary,
-                ..
+                z,
             },
         ) => {
             // The core carries the pattern's type through; it turns, scales and reflects
             // its definition, and moves the point it follows from (docs/adr/0186 §8).
             e.ring = back(ring);
+            e.z = z.or(e.z);
             e.holes = holes.map(|hs| hs.into_iter().map(back).collect());
             if let Some(p) = contract_pattern(*pattern) {
                 *e.pattern = p;
@@ -261,9 +277,10 @@ pub fn with_shape(entity: &Entity, shape: Shape) -> Option<Entity> {
                 arrow: _,
                 arrow_size: _,
                 mask,
-                ..
+                z,
             },
         ) => {
+            e.z = z.or(e.z);
             // The arrowhead is the object's own: the core carries its name and size through unchanged.
             // Its arms' points; each arm keeps what its tip follows (docs/adr/0326 §1).
             let tips: Vec<Option<kentos_commands::SubRef>> =
@@ -301,9 +318,10 @@ pub fn with_shape(entity: &Entity, shape: Shape) -> Option<Entity> {
                 source: _,
                 breaks,
                 face: _,
-                z: _,
+                z,
             },
         ) => {
+            e.z = z.or(e.z);
             // Its face and source are the object's own: the core carries them through unchanged; its parts' sizes
             // as the core scaled them (docs/adr/1030 §7).
             e.breaks = breaks.map(|b| kentos_commands::TableBreaks {
@@ -327,7 +345,11 @@ pub fn with_shape(entity: &Entity, shape: Shape) -> Option<Entity> {
             e.grid = grid.as_deref().and_then(TableGrid::from_name);
             e.frame = frame;
         }
-        (Entity::Image(e), s @ Shape::Image { .. }) => e.image = contract_image(s)?,
+        (Entity::Image(e), s @ Shape::Image { .. }) => {
+            let own = e.image.z;
+            e.image = contract_image(s)?;
+            e.image.z = e.image.z.or(own);
+        }
         (Entity::Raster(e), s @ Shape::Raster { .. }) => *e.raster = contract_raster(s)?,
         (Entity::PointCloud(e), s @ Shape::PointCloud { .. }) => *e.cloud = contract_cloud(s)?,
         (Entity::Wall(e), s @ Shape::Wall { .. }) => {

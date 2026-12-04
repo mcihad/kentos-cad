@@ -26,6 +26,7 @@ impl<'l> Emitter<'l> {
                         base: b,
                         c: center,
                         r,
+                        z: None,
                     })),
                     Some((a0, a1)) => {
                         let (a0, a1) = (rad(a0), rad(a1));
@@ -40,6 +41,7 @@ impl<'l> Emitter<'l> {
                             r,
                             a0: norm_angle(s),
                             a1: norm_angle(t),
+                            z: None,
                         }));
                     }
                 }
@@ -63,6 +65,7 @@ impl<'l> Emitter<'l> {
                             ratio: el.ratio,
                             t0: el.t0,
                             t1: el.t1,
+                            z: None,
                         }));
                         self.note(
                             &e.name,
@@ -110,6 +113,7 @@ impl<'l> Emitter<'l> {
                 ratio,
                 t0,
                 t1,
+                z: None,
             }));
         }
         // The minor axis is the normal × major (both in world coordinates); only their plan views count.
@@ -134,6 +138,7 @@ impl<'l> Emitter<'l> {
                 ratio: el.ratio,
                 t0: el.t0,
                 t1: el.t1,
+                z: None,
             })),
             None => self.edge_on(xy(ctx.full.point(c)), u, w, t0, t1, full, b, e),
         }
@@ -293,6 +298,8 @@ impl<'l> Emitter<'l> {
                         fit: None,
                         tangents: None,
                         fit_tolerance: None,
+                        zs: None,
+                        fit_zs: None,
                     }));
                 }
                 let ring = bulge_path_points(&pts, &bulges, closed);
@@ -522,6 +529,8 @@ impl<'l> Emitter<'l> {
                     fit_tolerance: fit_tolerance
                         .filter(|t| t.is_finite() && *t >= 0.0)
                         .map(|t| t * ctx.tf.similarity().map_or(1.0, |s| s.scale)),
+                    zs: None,
+                    fit_zs: None,
                 };
                 if n.problem().is_none() {
                     return self.push(Entity::Nurbs(n));
@@ -596,6 +605,7 @@ impl<'l> Emitter<'l> {
                 base: b,
                 pts: fit_pts(closed),
                 closed,
+                zs: None,
             }));
         }
         self.skip("Eğri (SPLINE)", "denetim ve geçiş noktası yok", e.line);

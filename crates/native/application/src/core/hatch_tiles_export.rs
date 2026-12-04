@@ -59,7 +59,8 @@ pub fn for_export(
                     pts: ring.clone(),
                     bulges: None,
                     holes: None,
-                    zs: None,
+                    // In the hatch's plane (docs/adr/9407 decision 18), as its tiles.
+                    zs: h.z.map(|z| vec![Some(z); ring.len()]),
                     ms: None,
                     parts: None,
                     closed: true,
@@ -120,6 +121,7 @@ pub fn for_export(
                 rotation: h.pattern.angle.to_radians(),
                 mirror: false,
                 annotative: None,
+                z: h.z,
             }));
             next += 1;
         }
@@ -295,6 +297,7 @@ fn tile_block(
                     assoc: None,
                     boundary: None,
                     annotative: None,
+                    z: None,
                 }));
             }
             _ => {}
@@ -330,4 +333,60 @@ fn tile_block(
         dynamic: None,
         xref: None,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn doc() -> Document {
+        let snapshot = kentos_kcad::decode(include_bytes!(
+            "../../../../../fixtures/kcad/v2/minimal.kcad"
+        ))
+        .expect("the example");
+        Document::from_snapshot_v2(snapshot).expect("opens")
+    }
+
+    /// KentOS's tree in 2 m tiles over a 10 m square in TM coordinates, in a plane or in plan.
+    fn hatch(z: Option<f64>) -> Entity {
+        let at = |x: f64, y: f64| json!({"x": 486_512.0 + x, "y": 4_412_334.0 + y});
+        let mut v = json!({"kind": "hatch", "id": 1, "layerId": "0", "attrs": {},
+            "ring": [at(0.0, 0.0), at(10.0, 0.0), at(10.0, 10.0), at(0.0, 10.0)],
+            "pattern": {"type": "pattern", "angle": 0, "spacing": 1, "name": "AGACLIK", "scale": 1,
+                "tile": {"kind": "svg", "asset": "genel.svg.agac", "size": 2}}});
+        if let Some(z) = z {
+            v["z"] = json!(z);
+        }
+        serde_json::from_value(v).expect("a tile hatch")
+    }
+
+    /// A tile hatch in a plane is written there (docs/adr/9407 decision 18): its boundary's vertices and its tiles'
+    /// inserts at its Z; one in plan stays in plan.
+    #[test]
+    fn a_tile_hatch_is_written_in_its_plane() {
+        let doc = doc();
+        for z in [Some(1043.25), None] {
+            let mut entities = vec![hatch(z)];
+            let mut blocks = Vec::new();
+            let notes = for_export(&doc, &mut entities, &mut blocks);
+            assert_eq!(notes.len(), 1, "said once");
+            assert_eq!(blocks.len(), 1, "the tree's block");
+            let (mut rings, mut tiles) = (0, 0);
+            for e in &entities {
+                match e {
+                    Entity::Polyline(p) => {
+                        rings += 1;
+                        assert_eq!(p.zs, z.map(|z| vec![Some(z); p.pts.len()]));
+                    }
+                    Entity::Insert(i) => {
+                        tiles += 1;
+                        assert_eq!(i.z, z);
+                    }
+                    other => panic!("a boundary or a tile, not {other:?}"),
+                }
+            }
+            assert_eq!(rings, 1);
+            assert!(tiles >= 16, "a tree a tile: {tiles}");
+        }
+    }
 }

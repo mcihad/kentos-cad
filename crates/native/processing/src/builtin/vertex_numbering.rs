@@ -339,6 +339,7 @@ fn run(v: &Resolved<'_>, ctx: &RunContext<'_>, _feedback: &mut dyn Feedback) -> 
                 paragraph: Default::default(),
                 face: Default::default(),
                 path: None,
+                z: None,
             }));
         }
     }

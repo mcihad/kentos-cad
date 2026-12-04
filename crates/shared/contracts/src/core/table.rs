@@ -100,6 +100,11 @@ pub struct TableEntity {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "ts", ts(optional))]
     pub breaks: Option<TableBreaks>,
+    /// Its plane's Z (docs/adr/9407 decision 18): the level its points lie at; absent: an XY object.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "ts", ts(optional))]
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "elevation")))]
+    pub z: Option<f64>,
     /// The project's table style it follows, by its id (docs/adr/1126 §3, `.kcad` schema 185): what the table does
     /// not set itself the style gives its drawing (`styled`); absent: none.
     #[serde(default, skip_serializing_if = "Option::is_none")]

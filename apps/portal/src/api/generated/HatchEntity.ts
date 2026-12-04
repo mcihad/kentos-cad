@@ -24,6 +24,10 @@ assoc?: HatchAssoc,
  */
 boundary?: Array<HatchLoop>, 
 /**
+ * Its plane's Z (docs/adr/9407 decision 18): the level its points lie at; absent: an XY object.
+ */
+z?: number, 
+/**
  * Its scales (docs/adr/0331 §3): an annotative hatch's pattern is drawn at each scale it takes part in as large
  * on paper as at its own; absent: one pattern for every scale.
  */

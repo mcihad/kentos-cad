@@ -171,6 +171,7 @@ fn check(doc: &Document, input: &ArchEscapes) -> Result<Checked, Stop> {
             runs: Vec::new(),
             face: TextFace::default(),
             path: None,
+            z: None,
         }));
     }
     Ok(Checked {

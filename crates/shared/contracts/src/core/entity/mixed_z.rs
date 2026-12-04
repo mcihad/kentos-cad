@@ -1,7 +1,9 @@
 //! Vertices with Zs and vertices without in one object (docs/adr/9407 §4, §6): the one rule its readers ask. They are
 //! a command that would join them (`mixedDimensions`), the drawing check's `missing_z` and Kot ver's Yol boyunca
-//! doldur. Only the kinds with Zs in the contract are counted: a point (and a multi-point's parts), a
-//! line's two ends, a polyline's and an area's paths (their parts and holes too). The others have none yet (GM-27).
+//! doldur. The kinds whose points carry Zs are counted: a point (and a multi-point's parts), a line's two ends, a
+//! polyline's and an area's paths (their parts and holes too), a spline's points and a NURBS curve's control points, its
+//! fit points too when they have Zs (they are kept with it, the control points are the source). A kind in a plane has
+//! one Z and never mixes (docs/adr/9407 decision 18); its Z is read and written here too (`plane_z`).
 
 use super::{AreaPart, Entity, PointPart, RingGeometry, Vec2};
 use crate::EntityGeometry;
@@ -50,6 +52,20 @@ impl Tally {
         }
     }
 
+    /// A NURBS curve's `n` control points, and its fit points when they have Zs: fit points without are no vertices
+    /// without, they are kept with the curve, not its source.
+    fn curve(
+        &mut self,
+        zs: &Option<Vec<Option<f64>>>,
+        n: usize,
+        fit_zs: &Option<Vec<Option<f64>>>,
+    ) {
+        self.path(zs, n);
+        for z in fit_zs.iter().flatten() {
+            self.one(*z);
+        }
+    }
+
     fn mixed(&self) -> bool {
         self.with && self.without
     }
@@ -70,6 +86,8 @@ impl Entity {
                 t.rings(&p.holes);
                 t.parts(&p.parts);
             }
+            Entity::Spline(s) => t.path(&s.zs, s.pts.len()),
+            Entity::Nurbs(n) => t.curve(&n.zs, n.ctrl.len(), &n.fit_zs),
             _ => {}
         }
         t.mixed()
@@ -118,6 +136,14 @@ impl Entity {
                     }
                 }
             }
+            Entity::Spline(s) => run(&mut out, &s.pts, &s.zs),
+            // The control points, then the fit points when they have Zs.
+            Entity::Nurbs(n) => {
+                run(&mut out, &n.ctrl, &n.zs);
+                if let (Some(fit), Some(_)) = (&n.fit, &n.fit_zs) {
+                    run(&mut out, fit, &n.fit_zs);
+                }
+            }
             _ => {}
         }
         out
@@ -146,9 +172,84 @@ impl EntityGeometry {
                 t.rings(holes);
                 t.parts(parts);
             }
+            EntityGeometry::Spline { pts, zs, .. } => t.path(zs, pts.len()),
+            EntityGeometry::Nurbs {
+                ctrl, zs, fit_zs, ..
+            } => t.curve(zs, ctrl.len(), fit_zs),
             _ => {}
         }
         t.mixed()
+    }
+}
+
+/// What is wrong with a list of points' Zs (docs/adr/9407 decision 18): not one for each of its `points` points
+/// (`what` names them: “nokta”, “denetim noktası”), or one not a finite number; none: it holds.
+pub fn zs_problem(zs: Option<&[Option<f64>]>, points: usize, what: &str) -> Option<String> {
+    let zs = zs?;
+    if zs.len() != points {
+        return Some(format!(
+            "{points} {what} için {} kot verildi; her noktaya bir kot verin, kotsuz noktaya null.",
+            zs.len()
+        ));
+    }
+    zs.iter()
+        .flatten()
+        .any(|z| !z.is_finite())
+        .then(|| "Kotlar sonlu sayı olmalı.".into())
+}
+
+// ── A kind in a plane (docs/adr/9407 decision 18) ──
+
+impl Entity {
+    /// Its plane's Z: a circle's, an arc's, an ellipse's, a text's, a hatch's, a block placing's, a leader's, a
+    /// table's or an image's (docs/adr/9407 decision 18); none for an XY one and for the other kinds.
+    pub fn plane_z(&self) -> Option<f64> {
+        match self {
+            Entity::Circle(e) => e.z,
+            Entity::Arc(e) => e.z,
+            Entity::Ellipse(e) => e.z,
+            Entity::Text(e) => e.z,
+            Entity::Hatch(e) => e.z,
+            Entity::Insert(e) => e.z,
+            Entity::Leader(e) => e.z,
+            Entity::Table(e) => e.z,
+            Entity::Image(e) => e.image.z,
+            _ => None,
+        }
+    }
+
+    /// Its plane's Z to write: the kinds of [`Entity::plane_z`]; none for the other kinds.
+    pub fn plane_z_mut(&mut self) -> Option<&mut Option<f64>> {
+        match self {
+            Entity::Circle(e) => Some(&mut e.z),
+            Entity::Arc(e) => Some(&mut e.z),
+            Entity::Ellipse(e) => Some(&mut e.z),
+            Entity::Text(e) => Some(&mut e.z),
+            Entity::Hatch(e) => Some(&mut e.z),
+            Entity::Insert(e) => Some(&mut e.z),
+            Entity::Leader(e) => Some(&mut e.z),
+            Entity::Table(e) => Some(&mut e.z),
+            Entity::Image(e) => Some(&mut e.image.z),
+            _ => None,
+        }
+    }
+}
+
+impl EntityGeometry {
+    /// Its plane's Z, a kind in a plane's as [`Entity::plane_z`]; none for the other kinds.
+    pub fn plane_z(&self) -> Option<f64> {
+        match self {
+            EntityGeometry::Circle { z, .. }
+            | EntityGeometry::Arc { z, .. }
+            | EntityGeometry::Ellipse { z, .. }
+            | EntityGeometry::Text { z, .. }
+            | EntityGeometry::Hatch { z, .. }
+            | EntityGeometry::Insert { z, .. }
+            | EntityGeometry::Leader { z, .. }
+            | EntityGeometry::Table { z, .. } => *z,
+            EntityGeometry::Image(image) => image.z,
+            _ => None,
+        }
     }
 }
 

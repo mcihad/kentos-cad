@@ -1,9 +1,6 @@
-//! A drawing's objects as typed columns (docs/adr/0030, TODOS.md FILE-15): how the browser hands a drawing between its
-//! page and its formats worker. A JSON text of a large drawing, or a structured copy of every object, took seconds and
-//! held the page; these are six typed arrays the two sides pass without copying (transferable buffers), written and
-//! read by one loop on each side. The page's side is which follows the same layout; the fixtures hold the two to each
-//! other. The desktop compares a written drawing with the one read back through the same packing (`first_difference`),
-//! every float bit for bit.
+//! A drawing's objects as typed columns (docs/adr/0030): six typed arrays, written and read by one loop each. A written
+//! drawing is compared with the one read back through this packing (`first_difference`, `encode_verified`), every
+//! float bit for bit, so every field of every object is packed.
 //!
 //! Everything but the objects (name, settings, layers, styles …) stays the
 //! contract's JSON: it is small, and the style engine's parts are JSON anyway.
@@ -30,11 +27,11 @@
 //! | point | | p, z? | |
 //! | line | | a, b, za?, zb?, ma?, mb? | |
 //! | polyline, polygon | n; m if bulges; e if elevations; v if measures; h if holes, then per hole: hole flags, k, j if bulges, d if elevations; q if parts, then per part: part flags, n, m if bulges, e if elevations, v if measures, h if holes and its holes as above; 2w if widths | pts (2n), bulges (m), zs (e), ms (v), per hole: pts (2k), bulges (j), zs (d); per part: pts, bulges, zs, ms, its holes'; widths (2w: each edge's start, end) | |
-//! | circle | | c, r | |
-//! | arc | | c, r, a0, a1 | |
-//! | ellipse | | c, major, ratio, t0, t1 | |
-//! | spline | n, closed (0 or 1) | pts (2n) | |
-//! | nurbs | degree, n, m, curve flags (1 weights, 2 closed, 4 periodic, 8 fit, 16 fit tolerance, 32 start tangent, 64 end tangent), k if fit | ctrl (2n), knots (m), weights (n) if any, fit (2k) if any, fit tolerance if any, start and end tangents (2 each) if any | |
+//! | circle | | c, r, z if any | |
+//! | arc | | c, r, a0, a1, z if any | |
+//! | ellipse | | c, major, ratio, t0, t1, z if any | |
+//! | spline | n, closed (0 or 1), e if elevations | pts (2n), zs (e) if any | |
+//! | nurbs | degree, n, m, curve flags (1 weights, 2 closed, 4 periodic, 8 fit, 16 fit tolerance, 32 start tangent, 64 end tangent, 128 elevations, 256 fit elevations), k if fit, e if elevations, d if fit elevations | ctrl (2n), knots (m), weights (n) if any, fit (2k) if any, fit tolerance if any, start and end tangents (2 each) if any, zs (e) if any, fit zs (d) if any | |
 //! | xline, ray | | p, dir | |
 //! | text | align if any (its place in `TextAlign::ALL`); r if runs, then per run: start, end, run flags; font if any (its place in `DrawingFont::ALL`, one past them for a fonts folder's family, docs/adr/9313); k if curved; b if its curve bends | p, height, rotation, width factor if any, label scale if linked, box width if any, line spacing if any, oblique if any, the curve's pts (2k) if curved, its bulges (b) if it bends | text, label's object if linked, each run's colour if it has one, text style if any, its overrides as a JSON list if any (option 14), its scales as JSON if any (option 15) |
 //! | dimension | style if any; arrow if any (its place in `DimensionArrow::ALL`), decimals if any, unit if any (mm, cm, m), font if any; line flags if lines, then the dimension line's type and the extension lines' type if any (their places in `LINE_TYPES`); refs' mask if refs (bits 0–2 a, b, c; 3 the curve rule, 4 the edges rule, 3 and 4 the pair rule), then per reference its place's kind (`PLACE_KINDS`), its numbers and broken (0 or 1); its options, moved value, breaks, overrides and scales as one JSON text if more (bit 29) | a, b, offset, height, angle if any, c if any, za if any, zb if any, arrow size, ext offset, ext beyond, text gap if any; the dimension line's and the extension lines' weights if any | text if any, dimension style if any, prefix if any, suffix if any; the dimension line's, the extension lines' and the value's colours if any; per reference its object's id (UUID text) and why it broke if it did |
@@ -79,7 +76,13 @@
 //! (docs/adr/0192); raster: asset, file, opacity (docs/adr/0204), url
 //! (docs/adr/0207); pointcloud: opacity (docs/adr/0207)). A
 //! hole's flags: 1 bulges, 2 elevations; a part's: 1 bulges, 2 elevations, 4
-//! holes, 8 measures. Dimension styles and hatch pattern types are numbered in the
+//! holes, 8 measures.
+//!
+//! A plane's Z and a curve's Zs (docs/adr/9407 decision 18): a circle, an arc, an ellipse, a text, a hatch, an insert, a
+//! leader, a table and an image have their plane's Z as their last option (circle, arc and ellipse bit 8, text 26,
+//! hatch and insert 15, leader 14, table 20, image 13) and their last float; a spline its points' Zs as its option bit
+//! 8, a list after `closed`; a NURBS curve its control points' and fit points' Zs as its curve flags 128 and 256, two
+//! lists after its tangents. Dimension styles and hatch pattern types are numbered in the
 //! contract's order.
 //!
 //! Block definitions (docs/adr/0144) are not objects of the drawing: they

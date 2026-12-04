@@ -54,6 +54,10 @@ labelScale?: number,
  */
 path?: TextPath, 
 /**
+ * Its plane's Z (docs/adr/9407 decision 18): the level its points lie at; absent: an XY object.
+ */
+z?: number, 
+/**
  * Its scales: drawn at the paper height it was given at every scale it takes part in, hidden
  * at others (docs/adr/0323); absent: one height.
  */

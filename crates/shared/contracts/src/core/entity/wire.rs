@@ -26,7 +26,7 @@ use crate::{
     Annotative, ArchInfo, DimensionBreak, DimensionLevel, DimensionLook, DimensionRefs, TextShift,
 };
 
-fn none<T>(v: &&Option<T>) -> bool {
+pub(super) fn none<T>(v: &&Option<T>) -> bool {
     v.is_none()
 }
 
@@ -34,11 +34,11 @@ fn empty<T>(v: &&[T]) -> bool {
     v.is_empty()
 }
 
-fn not(v: &&bool) -> bool {
+pub(super) fn not(v: &&bool) -> bool {
     !**v
 }
 
-type Zs = Option<Vec<Option<f64>>>;
+pub(super) type Zs = Option<Vec<Option<f64>>>;
 
 thread_local! {
     /// Whether the Zs are written beside their places (`zs_beside`).
@@ -66,7 +66,7 @@ fn beside() -> bool {
 }
 
 /// A list's Zs where they are written: in its points, or beside them.
-fn zs_at(zs: &Zs) -> (&Zs, &Zs) {
+pub(super) fn zs_at(zs: &Zs) -> (&Zs, &Zs) {
     if beside() { (NO_ZS, zs) } else { (zs, NO_ZS) }
 }
 

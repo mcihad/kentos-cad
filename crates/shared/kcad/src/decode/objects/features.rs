@@ -321,6 +321,9 @@ pub(crate) struct Features {
     pub(crate) pattern_categories: bool,
     /// The extension `kentos.working-elevation` (docs/adr/9407 §4): the project's working elevation; from the header.
     pub(crate) working_elevation: bool,
+    /// The extension `kentos.xyz` (docs/adr/9407 decision 18): a plane's Z, a spline's and a NURBS curve's Zs; from the
+    /// header.
+    pub(crate) xyz: bool,
     /// Schema 209: a road drawing's record with its version and revision (docs/adr/2840).
     pub(crate) drawing_provenance: bool,
     /// Schema 210: a map work approval's objects' digests (docs/adr/2880).
@@ -703,6 +706,7 @@ impl Features {
             hatch_tiles: false,
             pattern_categories: false,
             working_elevation: false,
+            xyz: false,
             drawing_provenance: schema >= crate::SCHEMA_WITH_DRAWING_PROVENANCE,
             approved_objects: schema >= crate::SCHEMA_WITH_APPROVED_OBJECTS,
             approved_parts: schema >= crate::SCHEMA_WITH_APPROVED_PARTS,
@@ -807,6 +811,7 @@ pub(super) fn allowed(kind: Kind, key: &str, has: Features) -> bool {
         || (has.symbol_of && has.uids && key == "symbolOf")
         || (has.hatch_backgrounds && key == "background")
         || (has.patterns && key == "linePattern")
+        || (has.xyz && xyz_allowed(kind, key))
         || match kind {
             Kind::Point => matches!(key, "p" | "z") || (has.line_parts && key == "parts"),
             Kind::Line => {
@@ -991,4 +996,23 @@ pub(super) fn allowed(kind: Kind, key: &str, has: Features) -> bool {
             // A record has no fields of its own (docs/adr/0410 §2).
             Kind::Record => false,
         }
+}
+
+/// The keys the extension `kentos.xyz` adds (docs/adr/9407 decision 18): a kind in a plane its plane's Z, a spline its
+/// points' Zs, a NURBS curve its control points' and fit points'.
+fn xyz_allowed(kind: Kind, key: &str) -> bool {
+    match kind {
+        Kind::Circle
+        | Kind::Arc
+        | Kind::Ellipse
+        | Kind::Text
+        | Kind::Hatch
+        | Kind::Insert
+        | Kind::Leader
+        | Kind::Table
+        | Kind::Image => key == "z",
+        Kind::Spline => key == "zs",
+        Kind::Nurbs => matches!(key, "zs" | "fitZs"),
+        _ => false,
+    }
 }

@@ -373,6 +373,7 @@ fn body(
         .extensions
         .iter()
         .any(|n| n == crate::header::WORKING_ELEVATION);
+    has.xyz = r.extensions.iter().any(|n| n == crate::header::XYZ);
     has.gis = gis;
     let body_at = r.position();
     let mut name = None;

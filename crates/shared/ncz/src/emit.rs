@@ -543,6 +543,7 @@ impl Emitter {
                         base: b,
                         c: v(c),
                         r: e.radius,
+                        z: None,
                     }),
                 );
             }
@@ -573,6 +574,7 @@ impl Emitter {
                         paragraph: Default::default(),
                         face: Default::default(),
                         path: None,
+                        z: None,
                     }),
                 );
             }
@@ -756,6 +758,7 @@ impl Emitter {
                     base: b,
                     c: centre,
                     r,
+                    z: None,
                 }),
             );
             return Ok(());
@@ -774,6 +777,7 @@ impl Emitter {
                 r,
                 a0,
                 a1,
+                z: None,
             }),
         );
         Ok(())
@@ -847,7 +851,15 @@ impl Emitter {
                         y: c.y + r,
                     });
                     let base = next_base();
-                    self.push_smart(layer, Entity::Circle(CircleEntity { base, c, r }));
+                    self.push_smart(
+                        layer,
+                        Entity::Circle(CircleEntity {
+                            base,
+                            c,
+                            r,
+                            z: None,
+                        }),
+                    );
                 }
                 Stroke::Polyline { points, closed } => {
                     let pts: Vec<Vec2> = points.iter().map(|p| place.apply(*p)).collect();
@@ -930,6 +942,7 @@ impl Emitter {
                                 paragraph: Default::default(),
                                 face: Default::default(),
                                 path: None,
+                                z: None,
                             }),
                         );
                     }
@@ -1628,6 +1641,7 @@ fn parcel_numbers(entities: &[Entity]) -> (Vec<Entity>, usize, usize) {
                 paragraph: Default::default(),
                 face: Default::default(),
                 path: None,
+                z: None,
             }));
         }
     }

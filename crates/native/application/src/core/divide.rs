@@ -222,6 +222,7 @@ fn check(doc: &Document, input: &EntitiesDivide) -> Result<kentos_commands::Enti
                     rotation: b.rotation + if b.align { place.direction } else { 0.0 },
                     mirror: false,
                     annotative: None,
+                    z: None,
                 },
                 None => EntityGeometry::Point {
                     p,

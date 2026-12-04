@@ -43,6 +43,7 @@ fn picture(fields: impl FnOnce(&mut ImageFields)) -> Entity {
         file: None,
         clip: None,
         opacity: None,
+        z: None,
     };
     fields(&mut image);
     Entity::Image(ImageEntity {

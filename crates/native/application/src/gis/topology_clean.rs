@@ -244,13 +244,15 @@ pub fn geometry_of(e: &Entity, paths: &[TopoPath]) -> Option<EntityGeometry> {
                 parts: (!parts.is_empty()).then_some(parts),
             })
         }
-        Entity::Arc(_) => {
+        // An arc stays in its plane (docs/adr/9407 decision 18).
+        Entity::Arc(own) => {
             let arc = path_arc(paths.first()?)?;
             Some(EntityGeometry::Arc {
                 c: w(arc.c),
                 r: arc.r,
                 a0: arc.a0,
                 a1: arc.a1,
+                z: own.z,
             })
         }
         _ => None,

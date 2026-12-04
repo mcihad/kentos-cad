@@ -531,6 +531,7 @@ fn annotations(doc: &kentos_domain::Document, out: &TerrainsCutFilled) -> Vec<Ne
                 runs: Vec::new(),
                 face: Default::default(),
                 path: None,
+                z: None,
             })
         })
         .collect();
@@ -562,6 +563,7 @@ fn annotations(doc: &kentos_domain::Document, out: &TerrainsCutFilled) -> Vec<Ne
             runs: Vec::new(),
             face: Default::default(),
             path: None,
+            z: None,
         }));
     }
     if out.table.is_empty() {
@@ -616,6 +618,7 @@ fn annotations(doc: &kentos_domain::Document, out: &TerrainsCutFilled) -> Vec<Ne
         fields: Vec::new(),
         breaks: None,
         table_style: None,
+        z: None,
     };
     doc.take_rows(&mut t, out.table.clone());
     objects.push(bare(EntityGeometry::Table {
@@ -636,6 +639,7 @@ fn annotations(doc: &kentos_domain::Document, out: &TerrainsCutFilled) -> Vec<Ne
         formulas: None,
         fields: None,
         table_style: None,
+        z: None,
     }));
     objects
 }
@@ -687,6 +691,7 @@ fn objects(out: &TerrainsCutFilled, names: &(String, String)) -> Vec<NewObject> 
                 assoc: None,
                 boundary: None,
                 annotative: None,
+                z: None,
             };
             let area = EntityGeometry::Polygon {
                 pts: pts(&z.ring),

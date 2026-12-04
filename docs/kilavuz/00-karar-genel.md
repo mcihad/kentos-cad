@@ -43,8 +43,14 @@
   sonraki gibi sürer ya da biter, soran pencere kapanır; kart açık pencerenin üstündedir. Bağlı çizgiler izler Z'siz
   nesneye Z getirmez (ADR 9407 karar 17). Çekirdekte daire, yay, elips, yazı, tarama, blok yerleştirme, kılavuz,
   tablo ve resim kendi düzleminin Z'sini taşır (`z`). Dönüşümler onu korur, kesilen parçalar düzlemde kalır.
-  Birleştir yalnız bir düzlemin yaylarını birleştirir, Çizimi temizle başka Z'deki nesneyi tekrar saymaz. Sözleşme ve
-  `.kcad` sonraki dilimdir (GM-27'nin ilk dilimi, ADR 9407 karar 18).
+  Birleştir yalnız bir düzlemin yaylarını birleştirir, Çizimi temizle başka Z'deki nesneyi tekrar saymaz (GM-27'nin
+  ilk dilimi, ADR 9407 karar 18). Sözleşme dokuz türün `z`'sini taşır; spline'ın noktaları ve NURBS'ün denetim ve
+  uydurma noktaları `{x, y, z?}` listeleridir, eski `zs` ve `fitZs` okunur, `fit`'siz `fitZs` reddedilir. `.kcad`
+  onları `kentos.xyz` uzantısıyla yazar, yalnız bir nesne Z taşırken. Köprüler (sahne sorgusu, biçimlerin bloğu,
+  çizim motoru) Z'yi iki yönde taşır; nesnenin noktalarını yerinde taşıyan düzenleme düzlem Z'sini ve eğrinin
+  Z'lerini korur, koruyamayan `elevation_lost` der. Taramanın yeniden oluşturulan sınırı taramanın düzlemindedir. DXF
+  ve NCZ'deki Z GM-29'a, alan işlemleri ve eğrilerin öbür işlemleri GM-27b'ye kalır (GM-27'nin ikinci dilimi, ADR
+  9407 karar 18).
   - Boyut nesnenindir: XY ya da XYZ. XYZ nesnenin her köşesinin gerçek bir Z'si vardır.
   - Karışım sessiz olmaz: çalışma kotu verilir ya da `mixed_dimensions` ile reddedilir. Eski verinin eksik Z'si
     “eksik kot” denetimiyle bulunur, Kot ver'in “yol boyunca doldur” biçimiyle onarılır.

@@ -15,6 +15,11 @@ pub(super) fn key_b(
         "knots" => f.knots = Some(floats(r)?),
         "weights" => f.weights = Some(floats(r)?),
         "fit" => f.fit = Some(points(r)?),
+        // `kentos.xyz` (docs/adr/9407 decision 18): the fit points' Zs.
+        "fitZs" => {
+            f.fit_zs_at = r.position();
+            f.fit_zs = Some(elevations(r)?);
+        }
         "fitTolerance" => f.fit_tolerance = Some(r.float()?),
         "tangents" => {
             let at = r.position();

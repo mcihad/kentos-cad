@@ -136,6 +136,7 @@ fn what_the_commands_refuse_is_said_and_not_written() {
             paragraph: Default::default(),
             face: Default::default(),
             path: None,
+            z: None,
         }),
     );
     event(

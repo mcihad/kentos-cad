@@ -69,6 +69,7 @@ fn text(align: Option<TextAlign>, width_factor: Option<f64>, mask: bool) -> Enti
         paragraph: Default::default(),
         face: Default::default(),
         path: None,
+        z: None,
     })
 }
 

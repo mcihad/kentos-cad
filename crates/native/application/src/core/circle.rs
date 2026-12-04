@@ -106,6 +106,7 @@ fn circle(input: CircleCreate, id: u32) -> Entity {
         },
         c: input.c,
         r: input.r,
+        z: None,
     })
 }
 

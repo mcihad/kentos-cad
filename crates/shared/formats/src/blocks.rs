@@ -113,6 +113,7 @@ impl Placing {
                     flow,
                     face: _,
                     path,
+                    z,
                     ..
                 } = piece.shape
                 else {
@@ -154,6 +155,7 @@ impl Placing {
                         .into(),
                         face: Default::default(),
                         path: path.map(contract_curve).map(Box::new),
+                        z,
                     },
                 ))
             })
@@ -269,7 +271,7 @@ pub fn core_table(t: &TableEntity) -> Shape {
             })
             .map(Box::new),
         face: Box::new(core_face(&t.face)),
-        z: None,
+        z: t.z,
     }
 }
 
@@ -499,7 +501,7 @@ fn ring_back(r: &Ring) -> RingGeometry {
     RingGeometry {
         pts: points_back(&r.pts),
         bulges: r.bulges.clone(),
-        zs: None,
+        zs: r.pts.zs(),
     }
 }
 
@@ -617,7 +619,7 @@ pub(crate) fn shape(e: &Entity) -> Shape {
         Entity::Circle(c) => Shape::Circle {
             c: core(c.c),
             r: c.r,
-            z: None,
+            z: c.z,
         },
         Entity::Leader(l) => Shape::Leader {
             blocks: (!l.blocks.is_empty())
@@ -637,14 +639,14 @@ pub(crate) fn shape(e: &Entity) -> Shape {
             arrow: l.arrow.map(|a| a.name().to_owned()),
             arrow_size: l.arrow_size,
             mask: l.mask.then_some(true),
-            z: None,
+            z: l.z,
         },
         Entity::Arc(a) => Shape::Arc {
             c: core(a.c),
             r: a.r,
             a0: a.a0,
             a1: a.a1,
-            z: None,
+            z: a.z,
         },
         Entity::Ellipse(e) => Shape::Ellipse {
             c: core(e.c),
@@ -652,20 +654,23 @@ pub(crate) fn shape(e: &Entity) -> Shape {
             ratio: e.ratio,
             t0: e.t0,
             t1: e.t1,
-            z: None,
+            z: e.z,
         },
         Entity::Spline(s) => Shape::Spline {
-            pts: Coords::plane(points(&s.pts)),
+            pts: Coords::read_or_plane(points(&s.pts), s.zs.as_deref()),
             closed: s.closed,
         },
         Entity::Nurbs(n) => Shape::Nurbs {
             degree: n.degree as usize,
-            ctrl: Coords::plane(points(&n.ctrl)),
+            ctrl: Coords::read_or_plane(points(&n.ctrl), n.zs.as_deref()),
             knots: n.knots.clone(),
             weights: n.weights.clone(),
             closed: n.closed,
             periodic: n.periodic,
-            fit: n.fit.as_deref().map(|f| Coords::plane(points(f))),
+            fit: n
+                .fit
+                .as_deref()
+                .map(|f| Coords::read_or_plane(points(f), n.fit_zs.as_deref())),
             fit_tolerance: n.fit_tolerance,
             tangents: n.tangents.map(|[a, b]| [a.map(core), b.map(core)]),
         },
@@ -691,7 +696,7 @@ pub(crate) fn shape(e: &Entity) -> Shape {
             flow: core_layout(t.paragraph.layout.as_deref()),
             face: core_face(&t.face),
             path: t.path.as_deref().map(core_curve),
-            z: None,
+            z: t.z,
         },
         Entity::Dimension(d) => Shape::Dimension {
             a: core(d.a),
@@ -717,7 +722,7 @@ pub(crate) fn shape(e: &Entity) -> Shape {
             // A block's hatch follows nothing (docs/adr/0186 §6).
             assoc: None,
             boundary: h.boundary.as_deref().and_then(core_boundary),
-            z: None,
+            z: h.z,
         },
         Entity::Table(t) => core_table(t),
         // A picture is no block's piece (docs/adr/0192 §1); its frame for what it covers.
@@ -735,7 +740,7 @@ pub(crate) fn shape(e: &Entity) -> Shape {
                 .as_ref()
                 .map(|c| c.iter().map(|q| core(*q)).collect()),
             opacity: i.image.opacity,
-            z: None,
+            z: i.image.z,
         },
         // A point cloud is no block's piece either (docs/adr/0207 §3); its plan for what it covers.
         Entity::PointCloud(c) => {
@@ -826,7 +831,7 @@ pub(crate) fn shape(e: &Entity) -> Shape {
                         .collect(),
                 )
             }),
-            z: None,
+            z: i.z,
         },
     }
 }
@@ -851,14 +856,14 @@ fn entity(s: &Shape) -> Option<Entity> {
         attachments: Vec::new(),
     };
     let path =
-        |base, pts: &[CoreVec2], bulges: &Option<Vec<f64>>, holes: &Option<Vec<Ring>>| PathEntity {
+        |base, pts: &Coords, bulges: &Option<Vec<f64>>, holes: &Option<Vec<Ring>>| PathEntity {
             space_separator: None,
             ms: None,
             base,
             pts: points_back(pts),
             bulges: bulges.clone(),
             holes: holes.as_ref().map(|hs| hs.iter().map(ring_back).collect()),
-            zs: None,
+            zs: pts.zs(),
             parts: None,
             closed: false,
             widths: None,
@@ -877,14 +882,14 @@ fn entity(s: &Shape) -> Option<Entity> {
                     .collect()
             }),
         }),
-        Shape::Line { a, b, .. } => Entity::Line(LineEntity {
+        Shape::Line { a, b, za, zb } => Entity::Line(LineEntity {
             ma: None,
             mb: None,
             base,
             a: back(*a),
             b: back(*b),
-            za: None,
-            zb: None,
+            za: *za,
+            zb: *zb,
         }),
         Shape::Polyline {
             pts,
@@ -903,7 +908,7 @@ fn entity(s: &Shape) -> Option<Entity> {
                         pts: points_back(&part.pts),
                         bulges: part.bulges.clone(),
                         holes: None,
-                        zs: None,
+                        zs: part.pts.zs(),
                     })
                     .collect()
             }),
@@ -925,23 +930,25 @@ fn entity(s: &Shape) -> Option<Entity> {
                             .holes
                             .as_ref()
                             .map(|hs| hs.iter().map(ring_back).collect()),
-                        zs: None,
+                        zs: part.pts.zs(),
                     })
                     .collect()
             }),
             ..path(base, pts, bulges, holes)
         }),
-        Shape::Circle { c, r, z: _ } => Entity::Circle(CircleEntity {
+        Shape::Circle { c, r, z } => Entity::Circle(CircleEntity {
             base,
             c: back(*c),
             r: *r,
+            z: *z,
         }),
-        Shape::Arc { c, r, a0, a1, z: _ } => Entity::Arc(ArcEntity {
+        Shape::Arc { c, r, a0, a1, z } => Entity::Arc(ArcEntity {
             base,
             c: back(*c),
             r: *r,
             a0: *a0,
             a1: *a1,
+            z: *z,
         }),
         Shape::Ellipse {
             c,
@@ -949,7 +956,7 @@ fn entity(s: &Shape) -> Option<Entity> {
             ratio,
             t0,
             t1,
-            z: _,
+            z,
         } => Entity::Ellipse(EllipseEntity {
             base,
             c: back(*c),
@@ -957,6 +964,7 @@ fn entity(s: &Shape) -> Option<Entity> {
             ratio: *ratio,
             t0: *t0,
             t1: *t1,
+            z: *z,
         }),
         Shape::Xline { p, dir } => Entity::Xline(ConstructionEntity {
             base,
@@ -972,6 +980,7 @@ fn entity(s: &Shape) -> Option<Entity> {
             base,
             pts: points_back(pts),
             closed: *closed,
+            zs: pts.zs(),
         }),
         Shape::Nurbs {
             degree,
@@ -994,6 +1003,8 @@ fn entity(s: &Shape) -> Option<Entity> {
             fit: fit.as_deref().map(points_back),
             tangents: tangents.map(|[a, b]| [a.map(back), b.map(back)]),
             fit_tolerance: *fit_tolerance,
+            zs: ctrl.zs(),
+            fit_zs: fit.as_ref().and_then(Coords::zs),
         }),
         // The arms' points; what their tips follow, the blocks and the style are the object's, not the shape's.
         Shape::Leader {
@@ -1006,7 +1017,7 @@ fn entity(s: &Shape) -> Option<Entity> {
             arrow,
             arrow_size,
             mask,
-            z: _,
+            z,
         } => Entity::Leader(LeaderEntity {
             tip: None,
             leader_style: None,
@@ -1028,6 +1039,7 @@ fn entity(s: &Shape) -> Option<Entity> {
             arrow: arrow.as_deref().and_then(LeaderArrow::from_name),
             arrow_size: *arrow_size,
             mask: *mask == Some(true),
+            z: *z,
         }),
         Shape::Text {
             p,
@@ -1043,7 +1055,7 @@ fn entity(s: &Shape) -> Option<Entity> {
             flow,
             face,
             path,
-            z: _,
+            z,
         } => Entity::Text(TextEntity {
             annotative: None,
             base,
@@ -1066,6 +1078,7 @@ fn entity(s: &Shape) -> Option<Entity> {
             }
             .into(),
             face: contract_face(face).into(),
+            z: *z,
         }),
         Shape::Dimension {
             a,
@@ -1105,6 +1118,7 @@ fn entity(s: &Shape) -> Option<Entity> {
             holes,
             pattern,
             boundary,
+            z,
             ..
         } => Entity::Hatch(HatchEntity {
             base,
@@ -1116,6 +1130,7 @@ fn entity(s: &Shape) -> Option<Entity> {
             assoc: None,
             boundary: boundary.as_deref().and_then(contract_boundary),
             annotative: None,
+            z: *z,
         }),
         // A block holds no table (docs/adr/0184 §1); the core opens inserts.
         Shape::Insert { .. }
@@ -1248,7 +1263,9 @@ mod tests {
         serde_json::from_str(json).expect("an object")
     }
 
-    /// Every kind crosses to the core and back unchanged (a placed piece is flat: no elevations but a point's).
+    /// Every kind crosses to the core and back unchanged, flat or with its elevations: a line's ends, a path's
+    /// vertices (a missing one too, `null` in a list with Zs), a plane's Z, a spline's points and a NURBS curve's
+    /// control and fit points (docs/adr/9407 decisions 16, 18).
     #[test]
     fn every_kind_crosses_and_comes_back() {
         for json in [
@@ -1265,6 +1282,16 @@ mod tests {
             r#"{"kind":"text","id":0,"layerId":"","attrs":{},"p":{"x":1,"y":2},"text":"Ağaç","height":2.5,"rotation":30}"#,
             r#"{"kind":"dimension","id":0,"layerId":"","attrs":{},"a":{"x":0,"y":0},"b":{"x":5,"y":0},"offset":1,"height":0.5,"text":"5.00","style":"linear","angle":0}"#,
             r#"{"kind":"hatch","id":0,"layerId":"","attrs":{},"ring":[{"x":0,"y":0},{"x":4,"y":0},{"x":4,"y":4}],"holes":[[{"x":1,"y":1},{"x":2,"y":1},{"x":2,"y":2}]],"pattern":{"type":"cross","angle":45,"spacing":0.75}}"#,
+            r#"{"kind":"line","id":0,"layerId":"","attrs":{},"a":{"x":1,"y":2,"z":1043.25},"b":{"x":3,"y":4,"z":1044.5}}"#,
+            r#"{"kind":"polyline","id":0,"layerId":"","attrs":{},"pts":[{"x":0,"y":0,"z":1043.25},{"x":1,"y":0,"z":null},{"x":2,"y":1,"z":-0.5}]}"#,
+            r#"{"kind":"polygon","id":0,"layerId":"","attrs":{},"pts":[{"x":0,"y":0,"z":1},{"x":4,"y":0,"z":1},{"x":4,"y":4,"z":1}],"holes":[{"pts":[{"x":1,"y":1,"z":2},{"x":2,"y":1,"z":2},{"x":2,"y":2,"z":2}]}],"parts":[{"pts":[{"x":9,"y":0,"z":3},{"x":10,"y":0,"z":3},{"x":10,"y":1,"z":3}]}]}"#,
+            r#"{"kind":"circle","id":0,"layerId":"","attrs":{},"c":{"x":1,"y":2},"r":3,"z":1043.25}"#,
+            r#"{"kind":"arc","id":0,"layerId":"","attrs":{},"c":{"x":1,"y":2},"r":3,"a0":0.5,"a1":2,"z":-0.0}"#,
+            r#"{"kind":"ellipse","id":0,"layerId":"","attrs":{},"c":{"x":1,"y":2},"major":{"x":3,"y":0},"ratio":0.5,"t0":0,"t1":1,"z":-1.5}"#,
+            r#"{"kind":"spline","id":0,"layerId":"","attrs":{},"pts":[{"x":0,"y":0,"z":1043.25},{"x":1,"y":1,"z":null},{"x":2,"y":0,"z":1044}],"closed":false}"#,
+            r#"{"kind":"nurbs","id":0,"layerId":"","attrs":{},"degree":2,"ctrl":[{"x":0,"y":0,"z":1},{"x":1,"y":2,"z":2},{"x":3,"y":0,"z":3}],"knots":[0,0,0,1,1,1],"closed":false,"periodic":false,"fit":[{"x":0,"y":0,"z":1},{"x":3,"y":0,"z":null}]}"#,
+            r#"{"kind":"text","id":0,"layerId":"","attrs":{},"p":{"x":1,"y":2},"text":"Ağaç","height":2.5,"rotation":30,"z":1043.25}"#,
+            r#"{"kind":"hatch","id":0,"layerId":"","attrs":{},"ring":[{"x":0,"y":0},{"x":4,"y":0},{"x":4,"y":4}],"pattern":{"type":"solid","angle":0,"spacing":1},"z":1043.25}"#,
         ] {
             let e = object(json);
             assert_eq!(entity(&shape(&e)), Some(e), "{json}");
@@ -1320,6 +1347,7 @@ mod tests {
                     rotation: 0.0,
                     mirror: false,
                     annotative: None,
+                    z: None,
                 }),
             ],
         );
@@ -1339,6 +1367,7 @@ mod tests {
             rotation: std::f64::consts::FRAC_PI_2,
             mirror: true,
             annotative: None,
+            z: None,
         };
         // (1, 3) is (0, 1) from the base: mirrored (0, −1), scaled (0, −3), a quarter turn (3, 0).
         // The nested line (0, 0)–(2, 0) from the base: mirrored and scaled (0, 0)–(6, 0), turned (0, 0)–(0, 6).

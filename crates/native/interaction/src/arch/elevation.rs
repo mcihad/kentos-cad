@@ -620,6 +620,7 @@ mod tests {
             base: base(),
             c: pt(0.0, 0.0),
             r: 1.0,
+            z: None,
         });
         assert!(geometry_with(&circle, Change::Set(Some(1.0))).is_none());
         assert!(!takes(&circle));
@@ -683,6 +684,7 @@ mod tests {
             base: base(),
             c: pt(0.0, 0.0),
             r: 1.0,
+            z: None,
         });
         // The one value, though three objects say it: and a circle has no vertex.
         assert_eq!(

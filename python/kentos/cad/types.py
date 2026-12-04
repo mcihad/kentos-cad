@@ -17333,6 +17333,7 @@ class ArcEntity(Entity):
         transparency: How transparent it is, 0 to 0.9; absent: its source's (none for a layer). Unit: 1.
         wipeout: An area's mask: it fills with the drawing's background and covers
             what is drawn before it; only an area has it.
+        z: Its plane's Z (docs/adr/9407 decision 18): the level its points lie at; absent: an XY object. Unit: elevation.
     """
     TAG_VALUE: ClassVar[str] = "arc"
     id: int
@@ -17358,6 +17359,7 @@ class ArcEntity(Entity):
     symbol_place: SymbolPlace | None | Unset = UNSET
     transparency: float | None | Unset = UNSET
     wipeout: Wipeout | None | Unset = UNSET
+    z: float | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {"kind": "arc"}
@@ -17400,6 +17402,8 @@ class ArcEntity(Entity):
             out["transparency"] = None if self.transparency is None else float(self.transparency)
         if self.wipeout is not UNSET:
             out["wipeout"] = None if self.wipeout is None else self.wipeout.to_json()
+        if self.z is not UNSET:
+            out["z"] = None if self.z is None else float(self.z)
         return out
 
     @classmethod
@@ -17428,6 +17432,7 @@ class ArcEntity(Entity):
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
             transparency=UNSET if "transparency" not in data else None if data["transparency"] is None else float(data["transparency"]),
             wipeout=UNSET if "wipeout" not in data else None if data["wipeout"] is None else Wipeout.from_json(data["wipeout"]),
+            z=UNSET if "z" not in data else None if data["z"] is None else float(data["z"]),
         )
 
 
@@ -26201,6 +26206,7 @@ class CircleEntity(Entity):
         transparency: How transparent it is, 0 to 0.9; absent: its source's (none for a layer). Unit: 1.
         wipeout: An area's mask: it fills with the drawing's background and covers
             what is drawn before it; only an area has it.
+        z: Its plane's Z (docs/adr/9407 decision 18): the level its points lie at; absent: an XY object. Unit: elevation.
     """
     TAG_VALUE: ClassVar[str] = "circle"
     id: int
@@ -26224,6 +26230,7 @@ class CircleEntity(Entity):
     symbol_place: SymbolPlace | None | Unset = UNSET
     transparency: float | None | Unset = UNSET
     wipeout: Wipeout | None | Unset = UNSET
+    z: float | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {"kind": "circle"}
@@ -26264,6 +26271,8 @@ class CircleEntity(Entity):
             out["transparency"] = None if self.transparency is None else float(self.transparency)
         if self.wipeout is not UNSET:
             out["wipeout"] = None if self.wipeout is None else self.wipeout.to_json()
+        if self.z is not UNSET:
+            out["z"] = None if self.z is None else float(self.z)
         return out
 
     @classmethod
@@ -26290,6 +26299,7 @@ class CircleEntity(Entity):
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
             transparency=UNSET if "transparency" not in data else None if data["transparency"] is None else float(data["transparency"]),
             wipeout=UNSET if "wipeout" not in data else None if data["wipeout"] is None else Wipeout.from_json(data["wipeout"]),
+            z=UNSET if "z" not in data else None if data["z"] is None else float(data["z"]),
         )
 
 
@@ -37658,6 +37668,7 @@ class EllipseEntity(Entity):
         transparency: How transparent it is, 0 to 0.9; absent: its source's (none for a layer). Unit: 1.
         wipeout: An area's mask: it fills with the drawing's background and covers
             what is drawn before it; only an area has it.
+        z: Its plane's Z (docs/adr/9407 decision 18): the level its points lie at; absent: an XY object. Unit: elevation.
     """
     TAG_VALUE: ClassVar[str] = "ellipse"
     id: int
@@ -37684,6 +37695,7 @@ class EllipseEntity(Entity):
     symbol_place: SymbolPlace | None | Unset = UNSET
     transparency: float | None | Unset = UNSET
     wipeout: Wipeout | None | Unset = UNSET
+    z: float | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {"kind": "ellipse"}
@@ -37727,6 +37739,8 @@ class EllipseEntity(Entity):
             out["transparency"] = None if self.transparency is None else float(self.transparency)
         if self.wipeout is not UNSET:
             out["wipeout"] = None if self.wipeout is None else self.wipeout.to_json()
+        if self.z is not UNSET:
+            out["z"] = None if self.z is None else float(self.z)
         return out
 
     @classmethod
@@ -37756,6 +37770,7 @@ class EllipseEntity(Entity):
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
             transparency=UNSET if "transparency" not in data else None if data["transparency"] is None else float(data["transparency"]),
             wipeout=UNSET if "wipeout" not in data else None if data["wipeout"] is None else Wipeout.from_json(data["wipeout"]),
+            z=UNSET if "z" not in data else None if data["z"] is None else float(data["z"]),
         )
 
 
@@ -49403,6 +49418,7 @@ class HatchEntity(Entity):
         transparency: How transparent it is, 0 to 0.9; absent: its source's (none for a layer). Unit: 1.
         wipeout: An area's mask: it fills with the drawing's background and covers
             what is drawn before it; only an area has it.
+        z: Its plane's Z (docs/adr/9407 decision 18): the level its points lie at; absent: an XY object. Unit: elevation.
     """
     TAG_VALUE: ClassVar[str] = "hatch"
     id: int
@@ -49430,6 +49446,7 @@ class HatchEntity(Entity):
     symbol_place: SymbolPlace | None | Unset = UNSET
     transparency: float | None | Unset = UNSET
     wipeout: Wipeout | None | Unset = UNSET
+    z: float | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {"kind": "hatch"}
@@ -49478,6 +49495,8 @@ class HatchEntity(Entity):
             out["transparency"] = None if self.transparency is None else float(self.transparency)
         if self.wipeout is not UNSET:
             out["wipeout"] = None if self.wipeout is None else self.wipeout.to_json()
+        if self.z is not UNSET:
+            out["z"] = None if self.z is None else float(self.z)
         return out
 
     @classmethod
@@ -49508,6 +49527,7 @@ class HatchEntity(Entity):
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
             transparency=UNSET if "transparency" not in data else None if data["transparency"] is None else float(data["transparency"]),
             wipeout=UNSET if "wipeout" not in data else None if data["wipeout"] is None else Wipeout.from_json(data["wipeout"]),
+            z=UNSET if "z" not in data else None if data["z"] is None else float(data["z"]),
         )
 
 
@@ -52384,6 +52404,7 @@ class ImageEntity(Entity):
         transparency: How transparent it is, 0 to 0.9; absent: its source's (none for a layer). Unit: 1.
         wipeout: An area's mask: it fills with the drawing's background and covers
             what is drawn before it; only an area has it.
+        z: Its plane's Z (docs/adr/9407 decision 18): the level its points lie at; absent: an XY object. Unit: elevation.
     """
     TAG_VALUE: ClassVar[str] = "image"
     id: int
@@ -52414,6 +52435,7 @@ class ImageEntity(Entity):
     symbol_place: SymbolPlace | None | Unset = UNSET
     transparency: float | None | Unset = UNSET
     wipeout: Wipeout | None | Unset = UNSET
+    z: float | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {"kind": "image"}
@@ -52466,6 +52488,8 @@ class ImageEntity(Entity):
             out["transparency"] = None if self.transparency is None else float(self.transparency)
         if self.wipeout is not UNSET:
             out["wipeout"] = None if self.wipeout is None else self.wipeout.to_json()
+        if self.z is not UNSET:
+            out["z"] = None if self.z is None else float(self.z)
         return out
 
     @classmethod
@@ -52499,6 +52523,7 @@ class ImageEntity(Entity):
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
             transparency=UNSET if "transparency" not in data else None if data["transparency"] is None else float(data["transparency"]),
             wipeout=UNSET if "wipeout" not in data else None if data["wipeout"] is None else Wipeout.from_json(data["wipeout"]),
+            z=UNSET if "z" not in data else None if data["z"] is None else float(data["z"]),
         )
 
 
@@ -52519,6 +52544,7 @@ class ImageFields(_Model):
         file: The file it shows (linked): absolute, or relative to the drawing's folder.
         mirror: The picture mirrored in its own x axis (Aynala), before the turn.
         opacity: 0.1 to 1; absent: opaque. Unit: 1.
+        z: Its plane's Z (docs/adr/9407 decision 18): the level its points lie at; absent: an XY object. Unit: elevation.
     """
     p: Vec2
     width: float
@@ -52529,6 +52555,7 @@ class ImageFields(_Model):
     file: str | None | Unset = UNSET
     mirror: bool | Unset = UNSET
     opacity: float | None | Unset = UNSET
+    z: float | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
@@ -52546,6 +52573,8 @@ class ImageFields(_Model):
             out["mirror"] = self.mirror
         if self.opacity is not UNSET:
             out["opacity"] = None if self.opacity is None else float(self.opacity)
+        if self.z is not UNSET:
+            out["z"] = None if self.z is None else float(self.z)
         return out
 
     @classmethod
@@ -52560,6 +52589,7 @@ class ImageFields(_Model):
             file=data.get("file", UNSET),
             mirror=data.get("mirror", UNSET),
             opacity=UNSET if "opacity" not in data else None if data["opacity"] is None else float(data["opacity"]),
+            z=UNSET if "z" not in data else None if data["z"] is None else float(data["z"]),
         )
 
 
@@ -54527,6 +54557,7 @@ class InsertEntity(Entity):
             what is drawn before it; only an area has it.
         y_scale: The factor along the definition's y axis when it is not `scale` (docs/adr/0315 §3), positive and finite;
             absent: `scale`. A negative factor of a DXF is a mirror and a turn here. Unit: 1.
+        z: Its plane's Z (docs/adr/9407 decision 18): the level its points lie at; absent: an XY object. Unit: elevation.
     """
     TAG_VALUE: ClassVar[str] = "insert"
     id: int
@@ -54559,6 +54590,7 @@ class InsertEntity(Entity):
     transparency: float | None | Unset = UNSET
     wipeout: Wipeout | None | Unset = UNSET
     y_scale: float | None | Unset = UNSET
+    z: float | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {"kind": "insert"}
@@ -54615,6 +54647,8 @@ class InsertEntity(Entity):
             out["wipeout"] = None if self.wipeout is None else self.wipeout.to_json()
         if self.y_scale is not UNSET:
             out["yScale"] = None if self.y_scale is None else float(self.y_scale)
+        if self.z is not UNSET:
+            out["z"] = None if self.z is None else float(self.z)
         return out
 
     @classmethod
@@ -54650,6 +54684,7 @@ class InsertEntity(Entity):
             transparency=UNSET if "transparency" not in data else None if data["transparency"] is None else float(data["transparency"]),
             wipeout=UNSET if "wipeout" not in data else None if data["wipeout"] is None else Wipeout.from_json(data["wipeout"]),
             y_scale=UNSET if "yScale" not in data else None if data["yScale"] is None else float(data["yScale"]),
+            z=UNSET if "z" not in data else None if data["z"] is None else float(data["z"]),
         )
 
 
@@ -61438,6 +61473,7 @@ class LeaderEntity(Entity):
         transparency: How transparent it is, 0 to 0.9; absent: its source's (none for a layer). Unit: 1.
         wipeout: An area's mask: it fills with the drawing's background and covers
             what is drawn before it; only an area has it.
+        z: Its plane's Z (docs/adr/9407 decision 18): the level its points lie at; absent: an XY object. Unit: elevation.
     """
     TAG_VALUE: ClassVar[str] = "leader"
     id: int
@@ -61471,6 +61507,7 @@ class LeaderEntity(Entity):
     tip: SubRef | None | Unset = UNSET
     transparency: float | None | Unset = UNSET
     wipeout: Wipeout | None | Unset = UNSET
+    z: float | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {"kind": "leader"}
@@ -61530,6 +61567,8 @@ class LeaderEntity(Entity):
             out["transparency"] = None if self.transparency is None else float(self.transparency)
         if self.wipeout is not UNSET:
             out["wipeout"] = None if self.wipeout is None else self.wipeout.to_json()
+        if self.z is not UNSET:
+            out["z"] = None if self.z is None else float(self.z)
         return out
 
     @classmethod
@@ -61566,6 +61605,7 @@ class LeaderEntity(Entity):
             tip=UNSET if "tip" not in data else None if data["tip"] is None else SubRef.from_json(data["tip"]),
             transparency=UNSET if "transparency" not in data else None if data["transparency"] is None else float(data["transparency"]),
             wipeout=UNSET if "wipeout" not in data else None if data["wipeout"] is None else Wipeout.from_json(data["wipeout"]),
+            z=UNSET if "z" not in data else None if data["z"] is None else float(data["z"]),
         )
 
 
@@ -69611,15 +69651,14 @@ class NurbsCreated(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class NurbsEntity(Entity):
-    """Fields every object has. `id` is the object's local id inside a v1 file.
-    v1 keeps no persistent id: it is derived from the file's content when the
-    file is opened (`identity`, docs/adr/0014); the server's is a UUID in
-    PostgreSQL (`feature.id`).
+    """Its points' elevations are in its points on the wire (docs/adr/9407 decision 18, `curve_wire.rs`): the control
+    points' and the fit points', each list its own.
     Attributes:
         id: Unit: id.
         attrs: GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).
         degree: The polynomial degree, 1 to 11. Unit: count.
-        ctrl: The control points, at least `degree + 1`. Unit: length.
+        ctrl: The control points, at least `degree + 1`, each with its elevation when the curve has any (`null` for a point
+            without one). Unit: length.
         knots: The knot vector: `ctrl.len() + degree + 1` numbers, never decreasing;
             the curve runs over `knots[degree] .. knots[ctrl.len()]`, which is not empty. Unit: 1.
         attachments: The photos and documents it carries, in their order (docs/adr/0225
@@ -69632,7 +69671,8 @@ class NurbsEntity(Entity):
             never one with a value of its own.
         closed: Its ends meet; the source's word, kept as written.
         color: Colour override; absent = the layer's colour ("katmana göre").
-        fit: The points it was drawn through, kept with it; the control points are the source. Unit: length.
+        fit: The points it was drawn through, kept with it, each with its elevation when they have any; the control points
+            are the source. Unit: length.
         fit_tolerance: How far the curve may pass from its fit points, ≥ 0. Unit: length.
         label_pins: Its labels moved, turned, pinned or hidden by hand (docs/adr/0212
             §3.7), one a class at most.
@@ -69665,14 +69705,14 @@ class NurbsEntity(Entity):
     layer_id: str
     attrs: dict[str, str]
     degree: int
-    ctrl: list[Vec2]
+    ctrl: list[Coord]
     knots: list[float]
     attachments: list[Attachment] | Unset = UNSET
     background: str | None | Unset = UNSET
     by_layer: list[LookPart | LookPartName] | Unset = UNSET
     closed: bool | Unset = UNSET
     color: str | None | Unset = UNSET
-    fit: list[Vec2] | None | Unset = UNSET
+    fit: list[Coord] | None | Unset = UNSET
     fit_tolerance: float | None | Unset = UNSET
     label: str | None | Unset = UNSET
     label_pins: list[LabelPin] | Unset = UNSET
@@ -69696,7 +69736,7 @@ class NurbsEntity(Entity):
         out["layerId"] = self.layer_id
         out["attrs"] = dict(self.attrs)
         out["degree"] = self.degree
-        out["ctrl"] = [_vec2_out(e0) for e0 in self.ctrl]
+        out["ctrl"] = [_coord_out(e0) for e0 in self.ctrl]
         out["knots"] = [float(e0) for e0 in self.knots]
         if self.attachments is not UNSET:
             out["attachments"] = [e0.to_json() for e0 in self.attachments]
@@ -69709,7 +69749,7 @@ class NurbsEntity(Entity):
         if self.color is not UNSET:
             out["color"] = self.color
         if self.fit is not UNSET:
-            out["fit"] = None if self.fit is None else [_vec2_out(e0) for e0 in self.fit]
+            out["fit"] = None if self.fit is None else [_coord_out(e0) for e0 in self.fit]
         if self.fit_tolerance is not UNSET:
             out["fitTolerance"] = None if self.fit_tolerance is None else float(self.fit_tolerance)
         if self.label is not UNSET:
@@ -69746,19 +69786,20 @@ class NurbsEntity(Entity):
 
     @classmethod
     def from_json(cls, data: Mapping[str, Any]) -> NurbsEntity:
+        data = _old_zs(data, "curve")
         return cls(
             id=data["id"],
             layer_id=data["layerId"],
             attrs=dict(data["attrs"]),
             degree=data["degree"],
-            ctrl=[Vec2.from_json(e0) for e0 in data["ctrl"]],
+            ctrl=[Coord.from_json(e0) for e0 in data["ctrl"]],
             knots=[float(e0) for e0 in data["knots"]],
             attachments=[Attachment.from_json(e0) for e0 in data["attachments"]] if "attachments" in data else UNSET,
             background=data.get("background", UNSET),
             by_layer=[_enum_in(LookPart, e0) for e0 in data["byLayer"]] if "byLayer" in data else UNSET,
             closed=data.get("closed", UNSET),
             color=data.get("color", UNSET),
-            fit=UNSET if "fit" not in data else None if data["fit"] is None else [Vec2.from_json(e0) for e0 in data["fit"]],
+            fit=UNSET if "fit" not in data else None if data["fit"] is None else [Coord.from_json(e0) for e0 in data["fit"]],
             fit_tolerance=UNSET if "fitTolerance" not in data else None if data["fitTolerance"] is None else float(data["fitTolerance"]),
             label=data.get("label", UNSET),
             label_pins=[LabelPin.from_json(e0) for e0 in data["labelPins"]] if "labelPins" in data else UNSET,
@@ -107385,14 +107426,12 @@ class SpacesSeparators(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class SplineEntity(Entity):
-    """Fields every object has. `id` is the object's local id inside a v1 file.
-    v1 keeps no persistent id: it is derived from the file's content when the
-    file is opened (`identity`, docs/adr/0014); the server's is a UUID in
-    PostgreSQL (`feature.id`).
+    """A spline through its points. Their elevations are in its points on the wire (docs/adr/9407 decision 18,
+    `curve_wire.rs`).
     Attributes:
         id: Unit: id.
         attrs: GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).
-        pts: Unit: length.
+        pts: Its points, each with its elevation when the spline has any (`null` for a point without one). Unit: length.
         attachments: The photos and documents it carries, in their order (docs/adr/0225
             §1); none on a block's objects.
         background: A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region
@@ -107429,7 +107468,7 @@ class SplineEntity(Entity):
     id: int
     layer_id: str
     attrs: dict[str, str]
-    pts: list[Vec2]
+    pts: list[Coord]
     closed: bool
     attachments: list[Attachment] | Unset = UNSET
     background: str | None | Unset = UNSET
@@ -107453,7 +107492,7 @@ class SplineEntity(Entity):
         out["id"] = self.id
         out["layerId"] = self.layer_id
         out["attrs"] = dict(self.attrs)
-        out["pts"] = [_vec2_out(e0) for e0 in self.pts]
+        out["pts"] = [_coord_out(e0) for e0 in self.pts]
         out["closed"] = self.closed
         if self.attachments is not UNSET:
             out["attachments"] = [e0.to_json() for e0 in self.attachments]
@@ -107491,11 +107530,12 @@ class SplineEntity(Entity):
 
     @classmethod
     def from_json(cls, data: Mapping[str, Any]) -> SplineEntity:
+        data = _old_zs(data, "spline")
         return cls(
             id=data["id"],
             layer_id=data["layerId"],
             attrs=dict(data["attrs"]),
-            pts=[Vec2.from_json(e0) for e0 in data["pts"]],
+            pts=[Coord.from_json(e0) for e0 in data["pts"]],
             closed=data["closed"],
             attachments=[Attachment.from_json(e0) for e0 in data["attachments"]] if "attachments" in data else UNSET,
             background=data.get("background", UNSET),
@@ -114954,6 +114994,7 @@ class TableEntity(Entity):
         transparency: How transparent it is, 0 to 0.9; absent: its source's (none for a layer). Unit: 1.
         wipeout: An area's mask: it fills with the drawing's background and covers
             what is drawn before it; only an area has it.
+        z: Its plane's Z (docs/adr/9407 decision 18): the level its points lie at; absent: an XY object. Unit: elevation.
     """
     TAG_VALUE: ClassVar[str] = "table"
     id: int
@@ -114998,6 +115039,7 @@ class TableEntity(Entity):
     text_style: str | None | Unset = UNSET
     transparency: float | None | Unset = UNSET
     wipeout: Wipeout | None | Unset = UNSET
+    z: float | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {"kind": "table"}
@@ -115076,6 +115118,8 @@ class TableEntity(Entity):
             out["transparency"] = None if self.transparency is None else float(self.transparency)
         if self.wipeout is not UNSET:
             out["wipeout"] = None if self.wipeout is None else self.wipeout.to_json()
+        if self.z is not UNSET:
+            out["z"] = None if self.z is None else float(self.z)
         return out
 
     @classmethod
@@ -115123,6 +115167,7 @@ class TableEntity(Entity):
             text_style=data.get("textStyle", UNSET),
             transparency=UNSET if "transparency" not in data else None if data["transparency"] is None else float(data["transparency"]),
             wipeout=UNSET if "wipeout" not in data else None if data["wipeout"] is None else Wipeout.from_json(data["wipeout"]),
+            z=UNSET if "z" not in data else None if data["z"] is None else float(data["z"]),
         )
 
 
@@ -119822,6 +119867,7 @@ class TextEntity(Entity):
         width_factor: The letters' width times this, the height kept (DXF's group 41); absent: 1. Finite, over 0, at most `MAX_WIDTH_FACTOR`. Unit: 1.
         wipeout: An area's mask: it fills with the drawing's background and covers
             what is drawn before it; only an area has it.
+        z: Its plane's Z (docs/adr/9407 decision 18): the level its points lie at; absent: an XY object. Unit: elevation.
     """
     TAG_VALUE: ClassVar[str] = "text"
     id: int
@@ -119865,6 +119911,7 @@ class TextEntity(Entity):
     transparency: float | None | Unset = UNSET
     width_factor: float | None | Unset = UNSET
     wipeout: Wipeout | None | Unset = UNSET
+    z: float | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {"kind": "text"}
@@ -119943,6 +119990,8 @@ class TextEntity(Entity):
             out["widthFactor"] = None if self.width_factor is None else float(self.width_factor)
         if self.wipeout is not UNSET:
             out["wipeout"] = None if self.wipeout is None else self.wipeout.to_json()
+        if self.z is not UNSET:
+            out["z"] = None if self.z is None else float(self.z)
         return out
 
     @classmethod
@@ -119989,6 +120038,7 @@ class TextEntity(Entity):
             transparency=UNSET if "transparency" not in data else None if data["transparency"] is None else float(data["transparency"]),
             width_factor=UNSET if "widthFactor" not in data else None if data["widthFactor"] is None else float(data["widthFactor"]),
             wipeout=UNSET if "wipeout" not in data else None if data["wipeout"] is None else Wipeout.from_json(data["wipeout"]),
+            z=UNSET if "z" not in data else None if data["z"] is None else float(data["z"]),
         )
 
 
@@ -135230,15 +135280,20 @@ class CircleEntityGeometry(EntityGeometry):
     Attributes:
         c: Unit: length.
         r: Unit: length.
+        z: Its plane's Z (docs/adr/9407 decision 18). Absent: in plan, but an edit that moves the object's own points
+            keeps its Z (decision 11). Unit: elevation.
     """
     TAG_VALUE: ClassVar[str] = "circle"
     c: Vec2
     r: float
+    z: float | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {"kind": "circle"}
         out["c"] = _vec2_out(self.c)
         out["r"] = float(self.r)
+        if self.z is not UNSET:
+            out["z"] = None if self.z is None else float(self.z)
         return out
 
     @classmethod
@@ -135246,6 +135301,7 @@ class CircleEntityGeometry(EntityGeometry):
         return cls(
             c=Vec2.from_json(data["c"]),
             r=float(data["r"]),
+            z=UNSET if "z" not in data else None if data["z"] is None else float(data["z"]),
         )
 
 
@@ -135257,12 +135313,15 @@ class ArcEntityGeometry(EntityGeometry):
         r: Unit: length.
         a0: Unit: rad.
         a1: Unit: rad.
+        z: Its plane's Z (docs/adr/9407 decision 18). Absent: in plan, but an edit that moves the object's own points
+            keeps its Z (decision 11). Unit: elevation.
     """
     TAG_VALUE: ClassVar[str] = "arc"
     c: Vec2
     r: float
     a0: float
     a1: float
+    z: float | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {"kind": "arc"}
@@ -135270,6 +135329,8 @@ class ArcEntityGeometry(EntityGeometry):
         out["r"] = float(self.r)
         out["a0"] = float(self.a0)
         out["a1"] = float(self.a1)
+        if self.z is not UNSET:
+            out["z"] = None if self.z is None else float(self.z)
         return out
 
     @classmethod
@@ -135279,6 +135340,7 @@ class ArcEntityGeometry(EntityGeometry):
             r=float(data["r"]),
             a0=float(data["a0"]),
             a1=float(data["a1"]),
+            z=UNSET if "z" not in data else None if data["z"] is None else float(data["z"]),
         )
 
 
@@ -135291,6 +135353,8 @@ class EllipseEntityGeometry(EntityGeometry):
         ratio: Unit: 1.
         t0: Unit: rad.
         t1: Unit: rad.
+        z: Its plane's Z (docs/adr/9407 decision 18). Absent: in plan, but an edit that moves the object's own points
+            keeps its Z (decision 11). Unit: elevation.
     """
     TAG_VALUE: ClassVar[str] = "ellipse"
     c: Vec2
@@ -135298,6 +135362,7 @@ class EllipseEntityGeometry(EntityGeometry):
     ratio: float
     t0: float
     t1: float
+    z: float | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {"kind": "ellipse"}
@@ -135306,6 +135371,8 @@ class EllipseEntityGeometry(EntityGeometry):
         out["ratio"] = float(self.ratio)
         out["t0"] = float(self.t0)
         out["t1"] = float(self.t1)
+        if self.z is not UNSET:
+            out["z"] = None if self.z is None else float(self.z)
         return out
 
     @classmethod
@@ -135316,36 +135383,42 @@ class EllipseEntityGeometry(EntityGeometry):
             ratio=float(data["ratio"]),
             t0=float(data["t0"]),
             t1=float(data["t1"]),
+            z=UNSET if "z" not in data else None if data["z"] is None else float(data["z"]),
         )
 
 
 @dataclass(kw_only=True, slots=True)
 class SplineEntityGeometry(EntityGeometry):
-    """
+    """A spline through its points; their elevations are in its points, one list (docs/adr/9407 decision 18): a `z` on
+    each, `null` for one without. No `z`: the spline is in plan, but an edit that moves the object's own points
+    keeps each one's (decision 11).
     Attributes:
         pts: Unit: length.
     """
     TAG_VALUE: ClassVar[str] = "spline"
-    pts: list[Vec2]
+    pts: list[Coord]
     closed: bool
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {"kind": "spline"}
-        out["pts"] = [_vec2_out(e0) for e0 in self.pts]
+        out["pts"] = [_coord_out(e0) for e0 in self.pts]
         out["closed"] = self.closed
         return out
 
     @classmethod
     def from_json(cls, data: Mapping[str, Any]) -> SplineEntityGeometry:
+        data = _old_zs(data, "spline_geometry")
         return cls(
-            pts=[Vec2.from_json(e0) for e0 in data["pts"]],
+            pts=[Coord.from_json(e0) for e0 in data["pts"]],
             closed=data["closed"],
         )
 
 
 @dataclass(kw_only=True, slots=True)
 class NurbsEntityGeometry(EntityGeometry):
-    """A general NURBS curve (docs/adr/0259): its source numbers as `NurbsEntity` holds them.
+    """A general NURBS curve (docs/adr/0259): its source numbers as `NurbsEntity` holds them. Its control points' and
+    fit points' elevations are in its points, each list its own (docs/adr/9407 decision 18); no `z`: in plan, but
+    an edit that moves the object's own points keeps each one's (decision 11).
     Attributes:
         degree: Unit: count.
         ctrl: Unit: length.
@@ -135357,10 +135430,10 @@ class NurbsEntityGeometry(EntityGeometry):
     """
     TAG_VALUE: ClassVar[str] = "nurbs"
     degree: int
-    ctrl: list[Vec2]
+    ctrl: list[Coord]
     knots: list[float]
     closed: bool | Unset = UNSET
-    fit: list[Vec2] | None | Unset = UNSET
+    fit: list[Coord] | None | Unset = UNSET
     fit_tolerance: float | None | Unset = UNSET
     periodic: bool | Unset = UNSET
     tangents: list[Vec2 | None] | None | Unset = UNSET
@@ -135369,12 +135442,12 @@ class NurbsEntityGeometry(EntityGeometry):
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {"kind": "nurbs"}
         out["degree"] = self.degree
-        out["ctrl"] = [_vec2_out(e0) for e0 in self.ctrl]
+        out["ctrl"] = [_coord_out(e0) for e0 in self.ctrl]
         out["knots"] = [float(e0) for e0 in self.knots]
         if self.closed is not UNSET:
             out["closed"] = self.closed
         if self.fit is not UNSET:
-            out["fit"] = None if self.fit is None else [_vec2_out(e0) for e0 in self.fit]
+            out["fit"] = None if self.fit is None else [_coord_out(e0) for e0 in self.fit]
         if self.fit_tolerance is not UNSET:
             out["fitTolerance"] = None if self.fit_tolerance is None else float(self.fit_tolerance)
         if self.periodic is not UNSET:
@@ -135387,12 +135460,13 @@ class NurbsEntityGeometry(EntityGeometry):
 
     @classmethod
     def from_json(cls, data: Mapping[str, Any]) -> NurbsEntityGeometry:
+        data = _old_zs(data, "curve_geometry")
         return cls(
             degree=data["degree"],
-            ctrl=[Vec2.from_json(e0) for e0 in data["ctrl"]],
+            ctrl=[Coord.from_json(e0) for e0 in data["ctrl"]],
             knots=[float(e0) for e0 in data["knots"]],
             closed=data.get("closed", UNSET),
-            fit=UNSET if "fit" not in data else None if data["fit"] is None else [Vec2.from_json(e0) for e0 in data["fit"]],
+            fit=UNSET if "fit" not in data else None if data["fit"] is None else [Coord.from_json(e0) for e0 in data["fit"]],
             fit_tolerance=UNSET if "fitTolerance" not in data else None if data["fitTolerance"] is None else float(data["fitTolerance"]),
             periodic=data.get("periodic", UNSET),
             tangents=UNSET if "tangents" not in data else None if data["tangents"] is None else [None if e0 is None else Vec2.from_json(e0) for e0 in data["tangents"]],
@@ -135473,6 +135547,8 @@ class TextEntityGeometry(EntityGeometry):
         runs: Its letters' formats (`TextRun`), in order, not overlapping; absent: none.
         text_style: The project's text style it follows, by its id; absent: Standart.
         width_factor: The letters' width times this, the height kept; absent: 1. Over 0, at most 100. Unit: 1.
+        z: Its plane's Z (docs/adr/9407 decision 18). Absent: in plan, but an edit that moves the object's own points
+            keeps its Z (decision 11). Unit: elevation.
     """
     TAG_VALUE: ClassVar[str] = "text"
     p: Vec2
@@ -135494,6 +135570,7 @@ class TextEntityGeometry(EntityGeometry):
     runs: list[TextRun] | Unset = UNSET
     text_style: str | None | Unset = UNSET
     width_factor: float | None | Unset = UNSET
+    z: float | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {"kind": "text"}
@@ -135531,6 +135608,8 @@ class TextEntityGeometry(EntityGeometry):
             out["textStyle"] = self.text_style
         if self.width_factor is not UNSET:
             out["widthFactor"] = None if self.width_factor is None else float(self.width_factor)
+        if self.z is not UNSET:
+            out["z"] = None if self.z is None else float(self.z)
         return out
 
     @classmethod
@@ -135555,6 +135634,7 @@ class TextEntityGeometry(EntityGeometry):
             runs=[TextRun.from_json(e0) for e0 in data["runs"]] if "runs" in data else UNSET,
             text_style=data.get("textStyle", UNSET),
             width_factor=UNSET if "widthFactor" not in data else None if data["widthFactor"] is None else float(data["widthFactor"]),
+            z=UNSET if "z" not in data else None if data["z"] is None else float(data["z"]),
         )
 
 
@@ -135766,6 +135846,8 @@ class HatchEntityGeometry(EntityGeometry):
         boundary: Its boundary exact (docs/adr/0328 §1): the outer loop, then the holes'; `ring` and `holes` are then
             drawn from it and may be left empty.
         holes: Unit: length.
+        z: Its plane's Z (docs/adr/9407 decision 18). Absent: in plan, but an edit that moves the object's own points
+            keeps its Z (decision 11). Unit: elevation.
     """
     TAG_VALUE: ClassVar[str] = "hatch"
     ring: list[Vec2]
@@ -135774,6 +135856,7 @@ class HatchEntityGeometry(EntityGeometry):
     assoc: HatchAssoc | None | Unset = UNSET
     boundary: list[HatchLoop] | None | Unset = UNSET
     holes: list[list[Vec2]] | None | Unset = UNSET
+    z: float | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {"kind": "hatch"}
@@ -135787,6 +135870,8 @@ class HatchEntityGeometry(EntityGeometry):
             out["boundary"] = None if self.boundary is None else [e0.to_json() for e0 in self.boundary]
         if self.holes is not UNSET:
             out["holes"] = None if self.holes is None else [[_vec2_out(e1) for e1 in e0] for e0 in self.holes]
+        if self.z is not UNSET:
+            out["z"] = None if self.z is None else float(self.z)
         return out
 
     @classmethod
@@ -135798,6 +135883,7 @@ class HatchEntityGeometry(EntityGeometry):
             assoc=UNSET if "assoc" not in data else None if data["assoc"] is None else HatchAssoc.from_json(data["assoc"]),
             boundary=UNSET if "boundary" not in data else None if data["boundary"] is None else [HatchLoop.from_json(e0) for e0 in data["boundary"]],
             holes=UNSET if "holes" not in data else None if data["holes"] is None else [[Vec2.from_json(e1) for e1 in e0] for e0 in data["holes"]],
+            z=UNSET if "z" not in data else None if data["z"] is None else float(data["z"]),
         )
 
 
@@ -135814,6 +135900,8 @@ class InsertEntityGeometry(EntityGeometry):
         rotation: Unit: rad.
         annotative: Its scales (Ölçekli, docs/adr/9385); absent: one size at every scale.
         y_scale: Unit: 1.
+        z: Its plane's Z (docs/adr/9407 decision 18). Absent: in plan, but an edit that moves the object's own points
+            keeps its Z (decision 11). Unit: elevation.
     """
     TAG_VALUE: ClassVar[str] = "insert"
     block: str
@@ -135823,6 +135911,7 @@ class InsertEntityGeometry(EntityGeometry):
     annotative: Annotative | None | Unset = UNSET
     mirror: bool | Unset = UNSET
     y_scale: float | None | Unset = UNSET
+    z: float | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {"kind": "insert"}
@@ -135836,6 +135925,8 @@ class InsertEntityGeometry(EntityGeometry):
             out["mirror"] = self.mirror
         if self.y_scale is not UNSET:
             out["yScale"] = None if self.y_scale is None else float(self.y_scale)
+        if self.z is not UNSET:
+            out["z"] = None if self.z is None else float(self.z)
         return out
 
     @classmethod
@@ -135848,6 +135939,7 @@ class InsertEntityGeometry(EntityGeometry):
             annotative=UNSET if "annotative" not in data else None if data["annotative"] is None else Annotative.from_json(data["annotative"]),
             mirror=data.get("mirror", UNSET),
             y_scale=UNSET if "yScale" not in data else None if data["yScale"] is None else float(data["yScale"]),
+            z=UNSET if "z" not in data else None if data["z"] is None else float(data["z"]),
         )
 
 
@@ -135871,6 +135963,8 @@ class LeaderEntityGeometry(EntityGeometry):
             §7); absent: 1. From `MIN_LEADER_ARROW` to `MAX_LEADER_ARROW`. Unit: 1.
         mask: The note's box filled with the drawing area's colour before it is drawn.
         text: The note, one line; absent: the arrow alone. Never empty.
+        z: Its plane's Z (docs/adr/9407 decision 18). Absent: in plan, but an edit that moves the object's own points
+            keeps its Z (decision 11). Unit: elevation.
     """
     TAG_VALUE: ClassVar[str] = "leader"
     pts: list[Vec2]
@@ -135882,6 +135976,7 @@ class LeaderEntityGeometry(EntityGeometry):
     arrow_size: float | None | Unset = UNSET
     mask: bool | Unset = UNSET
     text: str | None | Unset = UNSET
+    z: float | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {"kind": "leader"}
@@ -135900,6 +135995,8 @@ class LeaderEntityGeometry(EntityGeometry):
             out["mask"] = self.mask
         if self.text is not UNSET:
             out["text"] = self.text
+        if self.z is not UNSET:
+            out["z"] = None if self.z is None else float(self.z)
         return out
 
     @classmethod
@@ -135914,6 +136011,7 @@ class LeaderEntityGeometry(EntityGeometry):
             arrow_size=UNSET if "arrowSize" not in data else None if data["arrowSize"] is None else float(data["arrowSize"]),
             mask=data.get("mask", UNSET),
             text=data.get("text", UNSET),
+            z=UNSET if "z" not in data else None if data["z"] is None else float(data["z"]),
         )
 
 
@@ -135944,6 +136042,8 @@ class TableEntityGeometry(EntityGeometry):
         table_style: The table style it follows, by its id among the project's (`ProjectSettings.table_styles`, docs/adr/1127
             §3); null: none. Absent in an edit: the table's kept.
         text_style: The project's text style it follows, by its id; absent: Standart.
+        z: Its plane's Z (docs/adr/9407 decision 18). Absent: in plan, but an edit that moves the object's own points
+            keeps its Z (decision 11). Unit: elevation.
     """
     TAG_VALUE: ClassVar[str] = "table"
     p: Vec2
@@ -135968,6 +136068,7 @@ class TableEntityGeometry(EntityGeometry):
     styles: list[CellStyle] | None | Unset = UNSET
     table_style: str | None | Unset = UNSET
     text_style: str | None | Unset = UNSET
+    z: float | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {"kind": "table"}
@@ -136009,6 +136110,8 @@ class TableEntityGeometry(EntityGeometry):
             out["tableStyle"] = self.table_style
         if self.text_style is not UNSET:
             out["textStyle"] = self.text_style
+        if self.z is not UNSET:
+            out["z"] = None if self.z is None else float(self.z)
         return out
 
     @classmethod
@@ -136036,6 +136139,7 @@ class TableEntityGeometry(EntityGeometry):
             styles=UNSET if "styles" not in data else None if data["styles"] is None else [CellStyle.from_json(e0) for e0 in data["styles"]],
             table_style=data.get("tableStyle", UNSET),
             text_style=data.get("textStyle", UNSET),
+            z=UNSET if "z" not in data else None if data["z"] is None else float(data["z"]),
         )
 
 

@@ -147,6 +147,7 @@ pub fn plain_pieces(base: &EntityBase, o: &OpeningFields, view: View) -> Vec<Ent
                     r,
                     a0,
                     a1,
+                    z: None,
                 }),
                 Shape::Polyline {
                     pts,
@@ -170,6 +171,7 @@ pub fn plain_pieces(base: &EntityBase, o: &OpeningFields, view: View) -> Vec<Ent
                     base: b,
                     c: back(c),
                     r,
+                    z: None,
                 }),
                 _ => return None,
             })

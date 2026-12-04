@@ -58,6 +58,7 @@ fn hatch(pattern: HatchPattern, assoc: Option<HatchAssoc>) -> Entity {
         pattern: Box::new(pattern),
         assoc: assoc.map(Box::new),
         annotative: None,
+        z: None,
     })
 }
 

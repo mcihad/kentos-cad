@@ -85,6 +85,7 @@ fn text(at: Vec2, words: String, height: f64, align: TextAlign) -> EntityGeometr
         runs: Vec::new(),
         face: Default::default(),
         path: None,
+        z: None,
     }
 }
 
@@ -185,6 +186,7 @@ fn check(doc: &Document, input: &LegendsColors) -> Result<Checked, Stop> {
                 assoc: None,
                 boundary: None,
                 annotative: None,
+                z: None,
             };
             objects.push(object(fill, Some(color), &r.label));
         }

@@ -37,6 +37,7 @@ fn scene() -> Bench {
                 paragraph: Default::default(),
                 face: Default::default(),
                 path: None,
+                z: None,
             }))
             .expect("a slot");
     }

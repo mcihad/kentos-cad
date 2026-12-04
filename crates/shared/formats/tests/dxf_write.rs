@@ -241,6 +241,7 @@ fn objects() -> Vec<Entity> {
             base: base("parsel"),
             c: tm(100.0, 100.0),
             r: 2.5 + third,
+            z: None,
         }),
         Entity::Arc(ArcEntity {
             base: base("parsel"),
@@ -248,6 +249,7 @@ fn objects() -> Vec<Entity> {
             r: 7.25,
             a0: atan2(3.0, 4.0),
             a1: 2.5,
+            z: None,
         }),
         Entity::Arc(ArcEntity {
             base: base("parsel"),
@@ -255,6 +257,7 @@ fn objects() -> Vec<Entity> {
             r: 1.0,
             a0: 30.0 * std::f64::consts::PI / 180.0,
             a1: 0.0,
+            z: None,
         }),
         Entity::Ellipse(EllipseEntity {
             base: base("yapi"),
@@ -263,6 +266,7 @@ fn objects() -> Vec<Entity> {
             ratio: 0.4,
             t0: 0.5,
             t1: 4.0,
+            z: None,
         }),
         Entity::Ellipse(EllipseEntity {
             base: base("yapi"),
@@ -271,6 +275,7 @@ fn objects() -> Vec<Entity> {
             ratio: third,
             t0: 0.0,
             t1: 0.0,
+            z: None,
         }),
         Entity::Spline(SplineEntity {
             base: with("yol", |b| {
@@ -286,6 +291,7 @@ fn objects() -> Vec<Entity> {
                 tm(41.0, 0.1 + 0.2),
             ],
             closed: false,
+            zs: None,
         }),
         Entity::Spline(SplineEntity {
             base: base("yol"),
@@ -296,6 +302,7 @@ fn objects() -> Vec<Entity> {
                 tm(-3.0, 60.0),
             ],
             closed: true,
+            zs: None,
         }),
         // NURBS curves as they are (docs/adr/0259 §4): a rational quarter circle with its fit points,
         // end tangents and tolerance, and a closed periodic cubic.
@@ -310,6 +317,8 @@ fn objects() -> Vec<Entity> {
             fit: Some(vec![tm(20.0, 0.0), tm(10.0, 10.0)]),
             tangents: Some([Some(v(0.0, 1.0)), None]),
             fit_tolerance: Some(1e-10),
+            zs: None,
+            fit_zs: None,
         }),
         Entity::Nurbs(NurbsEntity {
             base: base("yol"),
@@ -330,6 +339,8 @@ fn objects() -> Vec<Entity> {
             fit: None,
             tangents: None,
             fit_tolerance: None,
+            zs: None,
+            fit_zs: None,
         }),
         Entity::Xline(ConstructionEntity {
             base: base("yol"),
@@ -356,6 +367,7 @@ fn objects() -> Vec<Entity> {
             paragraph: Default::default(),
             face: Default::default(),
             path: None,
+            z: None,
         }),
         Entity::Text(TextEntity {
             annotative: None,
@@ -372,6 +384,7 @@ fn objects() -> Vec<Entity> {
             paragraph: Default::default(),
             face: Default::default(),
             path: None,
+            z: None,
         }),
         Entity::Hatch(HatchEntity {
             boundary: None,
@@ -384,6 +397,7 @@ fn objects() -> Vec<Entity> {
             pattern: Box::new(HatchPattern::user(HatchPatternType::Cross, 30.0, 2.0)),
             assoc: None,
             annotative: None,
+            z: None,
         }),
         Entity::Hatch(HatchEntity {
             boundary: None,
@@ -393,6 +407,7 @@ fn objects() -> Vec<Entity> {
             pattern: Box::new(HatchPattern::user(HatchPatternType::Lines, 37.5, 0.75)),
             assoc: None,
             annotative: None,
+            z: None,
         }),
         Entity::Hatch(HatchEntity {
             boundary: None,
@@ -402,6 +417,7 @@ fn objects() -> Vec<Entity> {
             pattern: Box::new(HatchPattern::user(HatchPatternType::Solid, 12.0, 3.0)),
             assoc: None,
             annotative: None,
+            z: None,
         }),
         Entity::Hatch(HatchEntity {
             boundary: None,
@@ -411,6 +427,7 @@ fn objects() -> Vec<Entity> {
             pattern: Box::new(HatchPattern::user(HatchPatternType::Lines, 0.0, 1.0)),
             assoc: None,
             annotative: None,
+            z: None,
         }),
     ]
     .into_iter()
@@ -772,6 +789,7 @@ fn insert(layer: &str, block: u8, p: Vec2, scale: f64, rotation: f64, mirror: bo
         rotation,
         mirror,
         annotative: None,
+        z: None,
     })
 }
 
@@ -807,6 +825,7 @@ fn lights() -> DxfWriteInput {
         base: with("", |b| b.color = Some("#F5D90A".into())),
         c: v(0.0, 0.0),
         r: 0.4,
+        z: None,
     });
     let arm = Entity::Line(LineEntity {
         ma: None,

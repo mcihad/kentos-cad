@@ -403,6 +403,7 @@ impl Emitter<'_> {
             arrow,
             arrow_size,
             mask: false,
+            z: None,
         };
         // Made with an MTEXT (73 = 0, or not said): its note is the MTEXT 340 names.
         let Some(h) = annotation.filter(|_| made_with.unwrap_or(0) == 0) else {
@@ -578,6 +579,7 @@ impl Emitter<'_> {
             arrow,
             arrow_size,
             mask: false,
+            z: None,
         };
         if let Some(text) = m.text.as_deref().filter(|_| !m.block) {
             // The content as an MTEXT at 12, its lines from the top down.

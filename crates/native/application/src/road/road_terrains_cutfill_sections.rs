@@ -206,6 +206,7 @@ fn text(p: [f64; 2], words: &str, height: f64, rotation: f64, align: TextAlign) 
         runs: Vec::new(),
         face: Default::default(),
         path: None,
+        z: None,
     })
 }
 
@@ -254,6 +255,7 @@ fn table(doc: &kentos_domain::Document, p: [f64; 2], cells: Vec<Vec<String>>) ->
         fields: Vec::new(),
         breaks: None,
         table_style: None,
+        z: None,
     };
     doc.take_rows(&mut t, cells);
     let tall = t.rows.iter().sum::<f64>();
@@ -275,6 +277,7 @@ fn table(doc: &kentos_domain::Document, p: [f64; 2], cells: Vec<Vec<String>>) ->
         formulas: None,
         fields: None,
         table_style: None,
+        z: None,
     });
     (object, tall)
 }

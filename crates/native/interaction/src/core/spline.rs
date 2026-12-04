@@ -74,6 +74,7 @@ impl Spline {
         let geometry = EntityGeometry::Spline {
             pts: wire_all(&self.d.pts),
             closed,
+            zs: None,
         };
         if let Some(out) = points::write_objects(vec![geometry], None, cx)
             && let Some(&id) = out.ids.first()

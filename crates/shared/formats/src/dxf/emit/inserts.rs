@@ -501,6 +501,7 @@ impl<'l> Emitter<'l> {
             rotation: exact.unwrap_or_else(|| turn_of(degrees)),
             mirror,
             annotative: None,
+            z: None,
         }));
         true
     }
@@ -716,6 +717,7 @@ impl<'l> Emitter<'l> {
                 assoc: None,
                 boundary,
                 annotative: None,
+                z: None,
             }));
         }
         if tied {
