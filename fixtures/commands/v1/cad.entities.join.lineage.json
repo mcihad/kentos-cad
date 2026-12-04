@@ -3226,6 +3226,1154 @@
    ]
   },
   {
+   "name": "Soy kaydı: Birleştir: Z'li çizgiyle Z'siz çizgi uç uca birleşecekse sorulur, hiçbir şey yazılmaz",
+   "setup": {
+    "format": "kentos.document",
+    "version": 1,
+    "name": "Karışık boyut",
+    "settings": {
+     "srid": 5256,
+     "lengthDecimals": 3,
+     "areaDecimals": 2,
+     "areaUnit": "m2",
+     "angleUnit": "grad",
+     "plotScale": 1000,
+     "workspace": "gis",
+     "drawingFont": "barlow",
+     "workingElevation": 12.5
+    },
+    "origin": {
+     "x": 487000,
+     "y": 4420000
+    },
+    "layers": [
+     {
+      "id": "yapi",
+      "name": "Yapı",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     }
+    ],
+    "activeLayer": "yapi",
+    "entities": [
+     {
+      "kind": "line",
+      "id": 1,
+      "layerId": "yapi",
+      "attrs": {},
+      "a": {
+       "x": 487000,
+       "y": 4420000,
+       "z": 10
+      },
+      "b": {
+       "x": 487020,
+       "y": 4420000,
+       "z": 20
+      }
+     },
+     {
+      "kind": "line",
+      "id": 2,
+      "layerId": "yapi",
+      "attrs": {},
+      "a": {
+       "x": 487000,
+       "y": 4420010
+      },
+      "b": {
+       "x": 487020,
+       "y": 4420010
+      }
+     },
+     {
+      "kind": "polyline",
+      "id": 3,
+      "layerId": "yapi",
+      "attrs": {},
+      "pts": [
+       {
+        "x": 487000,
+        "y": 4420020,
+        "z": 1
+       },
+       {
+        "x": 487010,
+        "y": 4420020,
+        "z": 2
+       },
+       {
+        "x": 487010,
+        "y": 4420030,
+        "z": 3
+       }
+      ]
+     },
+     {
+      "kind": "polyline",
+      "id": 4,
+      "layerId": "yapi",
+      "attrs": {},
+      "pts": [
+       {
+        "x": 487030,
+        "y": 4420020,
+        "z": 1
+       },
+       {
+        "x": 487040,
+        "y": 4420020,
+        "z": null
+       },
+       {
+        "x": 487040,
+        "y": 4420030,
+        "z": 3
+       }
+      ]
+     },
+     {
+      "kind": "point",
+      "id": 5,
+      "layerId": "yapi",
+      "attrs": {},
+      "p": {
+       "x": 487050,
+       "y": 4420000,
+       "z": 50
+      }
+     },
+     {
+      "kind": "point",
+      "id": 6,
+      "layerId": "yapi",
+      "attrs": {},
+      "p": {
+       "x": 487055,
+       "y": 4420000
+      }
+     },
+     {
+      "kind": "polygon",
+      "id": 7,
+      "layerId": "yapi",
+      "attrs": {},
+      "pts": [
+       {
+        "x": 487060,
+        "y": 4420000,
+        "z": 5
+       },
+       {
+        "x": 487070,
+        "y": 4420000,
+        "z": 5
+       },
+       {
+        "x": 487070,
+        "y": 4420010,
+        "z": 5
+       },
+       {
+        "x": 487060,
+        "y": 4420010,
+        "z": 5
+       }
+      ]
+     },
+     {
+      "kind": "polygon",
+      "id": 8,
+      "layerId": "yapi",
+      "attrs": {},
+      "pts": [
+       {
+        "x": 487080,
+        "y": 4420000
+       },
+       {
+        "x": 487090,
+        "y": 4420000
+       },
+       {
+        "x": 487090,
+        "y": 4420010
+       },
+       {
+        "x": 487080,
+        "y": 4420010
+       }
+      ]
+     },
+     {
+      "kind": "line",
+      "id": 9,
+      "layerId": "yapi",
+      "attrs": {},
+      "a": {
+       "x": 487000,
+       "y": 4420040,
+       "z": 10
+      },
+      "b": {
+       "x": 487010,
+       "y": 4420040,
+       "z": 20
+      }
+     },
+     {
+      "kind": "line",
+      "id": 10,
+      "layerId": "yapi",
+      "attrs": {},
+      "a": {
+       "x": 487010,
+       "y": 4420040
+      },
+      "b": {
+       "x": 487010,
+       "y": 4420050
+      }
+     },
+     {
+      "kind": "polyline",
+      "id": 11,
+      "layerId": "yapi",
+      "attrs": {},
+      "pts": [
+       {
+        "x": 487100,
+        "y": 4420000,
+        "z": 12.5
+       },
+       {
+        "x": 487110,
+        "y": 4420000,
+        "z": 12.5
+       },
+       {
+        "x": 487110,
+        "y": 4420010,
+        "z": 12.5
+       }
+      ]
+     },
+     {
+      "kind": "polyline",
+      "id": 12,
+      "layerId": "yapi",
+      "attrs": {},
+      "pts": [
+       {
+        "x": 487110,
+        "y": 4420010
+       },
+       {
+        "x": 487100,
+        "y": 4420010
+       },
+       {
+        "x": 487100,
+        "y": 4420000
+       }
+      ]
+     },
+     {
+      "kind": "insert",
+      "id": 13,
+      "layerId": "yapi",
+      "attrs": {},
+      "block": "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d9407",
+      "p": {
+       "x": 487120,
+       "y": 4420000
+      },
+      "scale": 1,
+      "rotation": 0
+     }
+    ],
+    "styles": {
+     "items": [],
+     "categories": []
+    },
+    "blocks": [
+     {
+      "id": "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d9407",
+      "name": "Direk",
+      "base": {
+       "x": 0,
+       "y": 0
+      },
+      "entities": [
+       {
+        "kind": "line",
+        "id": 1,
+        "layerId": "yapi",
+        "attrs": {},
+        "a": {
+         "x": -1,
+         "y": 0,
+         "z": 5
+        },
+        "b": {
+         "x": 1,
+         "y": 0,
+         "z": null
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "uids": [
+       "$uidOf:9",
+       "$uidOf:10"
+      ]
+     },
+     "result": {
+      "status": "needs_input",
+      "error": {
+       "code": "mixed_dimensions",
+       "message": "1 nesnede Z'li ve Z'siz köşeler birleşiyor; sonuç sessizce seçilmez. Z'siz köşelere projenin çalışma kotunu (12.5) vermek için mixedDimensions: \"work\", nesneyi Z'siz yazmak için \"drop\" verin.",
+       "path": "mixedDimensions",
+       "uids": [
+        "$uidOf:9"
+       ]
+      }
+     },
+     "expect": {
+      "ids": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13
+      ],
+      "canUndo": false,
+      "canRedo": false,
+      "dirty": false,
+      "revision": "same",
+      "settings": {
+       "lineage": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Soy kaydı: Birleştir (work): Z'siz uç çalışma kotunu alır, buluşma köşesi Z'li ucun kotunda",
+   "setup": {
+    "format": "kentos.document",
+    "version": 1,
+    "name": "Karışık boyut",
+    "settings": {
+     "srid": 5256,
+     "lengthDecimals": 3,
+     "areaDecimals": 2,
+     "areaUnit": "m2",
+     "angleUnit": "grad",
+     "plotScale": 1000,
+     "workspace": "gis",
+     "drawingFont": "barlow",
+     "workingElevation": 12.5
+    },
+    "origin": {
+     "x": 487000,
+     "y": 4420000
+    },
+    "layers": [
+     {
+      "id": "yapi",
+      "name": "Yapı",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     }
+    ],
+    "activeLayer": "yapi",
+    "entities": [
+     {
+      "kind": "line",
+      "id": 1,
+      "layerId": "yapi",
+      "attrs": {},
+      "a": {
+       "x": 487000,
+       "y": 4420000,
+       "z": 10
+      },
+      "b": {
+       "x": 487020,
+       "y": 4420000,
+       "z": 20
+      }
+     },
+     {
+      "kind": "line",
+      "id": 2,
+      "layerId": "yapi",
+      "attrs": {},
+      "a": {
+       "x": 487000,
+       "y": 4420010
+      },
+      "b": {
+       "x": 487020,
+       "y": 4420010
+      }
+     },
+     {
+      "kind": "polyline",
+      "id": 3,
+      "layerId": "yapi",
+      "attrs": {},
+      "pts": [
+       {
+        "x": 487000,
+        "y": 4420020,
+        "z": 1
+       },
+       {
+        "x": 487010,
+        "y": 4420020,
+        "z": 2
+       },
+       {
+        "x": 487010,
+        "y": 4420030,
+        "z": 3
+       }
+      ]
+     },
+     {
+      "kind": "polyline",
+      "id": 4,
+      "layerId": "yapi",
+      "attrs": {},
+      "pts": [
+       {
+        "x": 487030,
+        "y": 4420020,
+        "z": 1
+       },
+       {
+        "x": 487040,
+        "y": 4420020,
+        "z": null
+       },
+       {
+        "x": 487040,
+        "y": 4420030,
+        "z": 3
+       }
+      ]
+     },
+     {
+      "kind": "point",
+      "id": 5,
+      "layerId": "yapi",
+      "attrs": {},
+      "p": {
+       "x": 487050,
+       "y": 4420000,
+       "z": 50
+      }
+     },
+     {
+      "kind": "point",
+      "id": 6,
+      "layerId": "yapi",
+      "attrs": {},
+      "p": {
+       "x": 487055,
+       "y": 4420000
+      }
+     },
+     {
+      "kind": "polygon",
+      "id": 7,
+      "layerId": "yapi",
+      "attrs": {},
+      "pts": [
+       {
+        "x": 487060,
+        "y": 4420000,
+        "z": 5
+       },
+       {
+        "x": 487070,
+        "y": 4420000,
+        "z": 5
+       },
+       {
+        "x": 487070,
+        "y": 4420010,
+        "z": 5
+       },
+       {
+        "x": 487060,
+        "y": 4420010,
+        "z": 5
+       }
+      ]
+     },
+     {
+      "kind": "polygon",
+      "id": 8,
+      "layerId": "yapi",
+      "attrs": {},
+      "pts": [
+       {
+        "x": 487080,
+        "y": 4420000
+       },
+       {
+        "x": 487090,
+        "y": 4420000
+       },
+       {
+        "x": 487090,
+        "y": 4420010
+       },
+       {
+        "x": 487080,
+        "y": 4420010
+       }
+      ]
+     },
+     {
+      "kind": "line",
+      "id": 9,
+      "layerId": "yapi",
+      "attrs": {},
+      "a": {
+       "x": 487000,
+       "y": 4420040,
+       "z": 10
+      },
+      "b": {
+       "x": 487010,
+       "y": 4420040,
+       "z": 20
+      }
+     },
+     {
+      "kind": "line",
+      "id": 10,
+      "layerId": "yapi",
+      "attrs": {},
+      "a": {
+       "x": 487010,
+       "y": 4420040
+      },
+      "b": {
+       "x": 487010,
+       "y": 4420050
+      }
+     },
+     {
+      "kind": "polyline",
+      "id": 11,
+      "layerId": "yapi",
+      "attrs": {},
+      "pts": [
+       {
+        "x": 487100,
+        "y": 4420000,
+        "z": 12.5
+       },
+       {
+        "x": 487110,
+        "y": 4420000,
+        "z": 12.5
+       },
+       {
+        "x": 487110,
+        "y": 4420010,
+        "z": 12.5
+       }
+      ]
+     },
+     {
+      "kind": "polyline",
+      "id": 12,
+      "layerId": "yapi",
+      "attrs": {},
+      "pts": [
+       {
+        "x": 487110,
+        "y": 4420010
+       },
+       {
+        "x": 487100,
+        "y": 4420010
+       },
+       {
+        "x": 487100,
+        "y": 4420000
+       }
+      ]
+     },
+     {
+      "kind": "insert",
+      "id": 13,
+      "layerId": "yapi",
+      "attrs": {},
+      "block": "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d9407",
+      "p": {
+       "x": 487120,
+       "y": 4420000
+      },
+      "scale": 1,
+      "rotation": 0
+     }
+    ],
+    "styles": {
+     "items": [],
+     "categories": []
+    },
+    "blocks": [
+     {
+      "id": "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d9407",
+      "name": "Direk",
+      "base": {
+       "x": 0,
+       "y": 0
+      },
+      "entities": [
+       {
+        "kind": "line",
+        "id": 1,
+        "layerId": "yapi",
+        "attrs": {},
+        "a": {
+         "x": -1,
+         "y": 0,
+         "z": 5
+        },
+        "b": {
+         "x": 1,
+         "y": 0,
+         "z": null
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "steps": [
+    {
+     "op": "captureUid",
+     "id": 10,
+     "as": "u10"
+    },
+    {
+     "op": "execute",
+     "input": {
+      "uids": [
+       "$uidOf:9",
+       "$uidOf:10"
+      ],
+      "mixedDimensions": "work"
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "changed": [
+        "$uidOf:9"
+       ],
+       "created": [],
+       "removed": [
+        "$uid:u10"
+       ],
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "ids": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       11,
+       12,
+       13
+      ],
+      "entities": {
+       "9": {
+        "kind": "polyline",
+        "id": 9,
+        "layerId": "yapi",
+        "attrs": {},
+        "pts": [
+         {
+          "x": 487000,
+          "y": 4420040,
+          "z": 10
+         },
+         {
+          "x": 487010,
+          "y": 4420040,
+          "z": 20
+         },
+         {
+          "x": 487010,
+          "y": 4420050,
+          "z": 12.5
+         }
+        ]
+       }
+      },
+      "revision": "changed",
+      "canUndo": true,
+      "settings": {
+       "lineage": [
+        {
+         "child": "$uidOf:9",
+         "parents": [
+          "$uid:u10"
+         ],
+         "operation": "merge",
+         "step": "Birleştir"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Soy kaydı: Birleştir (drop): çoklu çizgi Z'siz yazılır ve söylenir",
+   "setup": {
+    "format": "kentos.document",
+    "version": 1,
+    "name": "Karışık boyut",
+    "settings": {
+     "srid": 5256,
+     "lengthDecimals": 3,
+     "areaDecimals": 2,
+     "areaUnit": "m2",
+     "angleUnit": "grad",
+     "plotScale": 1000,
+     "workspace": "gis",
+     "drawingFont": "barlow",
+     "workingElevation": 12.5
+    },
+    "origin": {
+     "x": 487000,
+     "y": 4420000
+    },
+    "layers": [
+     {
+      "id": "yapi",
+      "name": "Yapı",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     }
+    ],
+    "activeLayer": "yapi",
+    "entities": [
+     {
+      "kind": "line",
+      "id": 1,
+      "layerId": "yapi",
+      "attrs": {},
+      "a": {
+       "x": 487000,
+       "y": 4420000,
+       "z": 10
+      },
+      "b": {
+       "x": 487020,
+       "y": 4420000,
+       "z": 20
+      }
+     },
+     {
+      "kind": "line",
+      "id": 2,
+      "layerId": "yapi",
+      "attrs": {},
+      "a": {
+       "x": 487000,
+       "y": 4420010
+      },
+      "b": {
+       "x": 487020,
+       "y": 4420010
+      }
+     },
+     {
+      "kind": "polyline",
+      "id": 3,
+      "layerId": "yapi",
+      "attrs": {},
+      "pts": [
+       {
+        "x": 487000,
+        "y": 4420020,
+        "z": 1
+       },
+       {
+        "x": 487010,
+        "y": 4420020,
+        "z": 2
+       },
+       {
+        "x": 487010,
+        "y": 4420030,
+        "z": 3
+       }
+      ]
+     },
+     {
+      "kind": "polyline",
+      "id": 4,
+      "layerId": "yapi",
+      "attrs": {},
+      "pts": [
+       {
+        "x": 487030,
+        "y": 4420020,
+        "z": 1
+       },
+       {
+        "x": 487040,
+        "y": 4420020,
+        "z": null
+       },
+       {
+        "x": 487040,
+        "y": 4420030,
+        "z": 3
+       }
+      ]
+     },
+     {
+      "kind": "point",
+      "id": 5,
+      "layerId": "yapi",
+      "attrs": {},
+      "p": {
+       "x": 487050,
+       "y": 4420000,
+       "z": 50
+      }
+     },
+     {
+      "kind": "point",
+      "id": 6,
+      "layerId": "yapi",
+      "attrs": {},
+      "p": {
+       "x": 487055,
+       "y": 4420000
+      }
+     },
+     {
+      "kind": "polygon",
+      "id": 7,
+      "layerId": "yapi",
+      "attrs": {},
+      "pts": [
+       {
+        "x": 487060,
+        "y": 4420000,
+        "z": 5
+       },
+       {
+        "x": 487070,
+        "y": 4420000,
+        "z": 5
+       },
+       {
+        "x": 487070,
+        "y": 4420010,
+        "z": 5
+       },
+       {
+        "x": 487060,
+        "y": 4420010,
+        "z": 5
+       }
+      ]
+     },
+     {
+      "kind": "polygon",
+      "id": 8,
+      "layerId": "yapi",
+      "attrs": {},
+      "pts": [
+       {
+        "x": 487080,
+        "y": 4420000
+       },
+       {
+        "x": 487090,
+        "y": 4420000
+       },
+       {
+        "x": 487090,
+        "y": 4420010
+       },
+       {
+        "x": 487080,
+        "y": 4420010
+       }
+      ]
+     },
+     {
+      "kind": "line",
+      "id": 9,
+      "layerId": "yapi",
+      "attrs": {},
+      "a": {
+       "x": 487000,
+       "y": 4420040,
+       "z": 10
+      },
+      "b": {
+       "x": 487010,
+       "y": 4420040,
+       "z": 20
+      }
+     },
+     {
+      "kind": "line",
+      "id": 10,
+      "layerId": "yapi",
+      "attrs": {},
+      "a": {
+       "x": 487010,
+       "y": 4420040
+      },
+      "b": {
+       "x": 487010,
+       "y": 4420050
+      }
+     },
+     {
+      "kind": "polyline",
+      "id": 11,
+      "layerId": "yapi",
+      "attrs": {},
+      "pts": [
+       {
+        "x": 487100,
+        "y": 4420000,
+        "z": 12.5
+       },
+       {
+        "x": 487110,
+        "y": 4420000,
+        "z": 12.5
+       },
+       {
+        "x": 487110,
+        "y": 4420010,
+        "z": 12.5
+       }
+      ]
+     },
+     {
+      "kind": "polyline",
+      "id": 12,
+      "layerId": "yapi",
+      "attrs": {},
+      "pts": [
+       {
+        "x": 487110,
+        "y": 4420010
+       },
+       {
+        "x": 487100,
+        "y": 4420010
+       },
+       {
+        "x": 487100,
+        "y": 4420000
+       }
+      ]
+     },
+     {
+      "kind": "insert",
+      "id": 13,
+      "layerId": "yapi",
+      "attrs": {},
+      "block": "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d9407",
+      "p": {
+       "x": 487120,
+       "y": 4420000
+      },
+      "scale": 1,
+      "rotation": 0
+     }
+    ],
+    "styles": {
+     "items": [],
+     "categories": []
+    },
+    "blocks": [
+     {
+      "id": "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d9407",
+      "name": "Direk",
+      "base": {
+       "x": 0,
+       "y": 0
+      },
+      "entities": [
+       {
+        "kind": "line",
+        "id": 1,
+        "layerId": "yapi",
+        "attrs": {},
+        "a": {
+         "x": -1,
+         "y": 0,
+         "z": 5
+        },
+        "b": {
+         "x": 1,
+         "y": 0,
+         "z": null
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "steps": [
+    {
+     "op": "captureUid",
+     "id": 10,
+     "as": "u10"
+    },
+    {
+     "op": "execute",
+     "input": {
+      "uids": [
+       "$uidOf:9",
+       "$uidOf:10"
+      ],
+      "mixedDimensions": "drop"
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "changed": [
+        "$uidOf:9"
+       ],
+       "created": [],
+       "removed": [
+        "$uid:u10"
+       ],
+       "revision": "$current"
+      },
+      "warnings": [
+       {
+        "code": "elevation_lost",
+        "path": "mixedDimensions",
+        "message": "1 nesne Z'siz yazıldı: Z'li ve Z'siz köşeleri birleşiyordu (mixedDimensions: drop)."
+       }
+      ]
+     },
+     "expect": {
+      "ids": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       11,
+       12,
+       13
+      ],
+      "entities": {
+       "9": {
+        "kind": "polyline",
+        "id": 9,
+        "layerId": "yapi",
+        "attrs": {},
+        "pts": [
+         {
+          "x": 487000,
+          "y": 4420040
+         },
+         {
+          "x": 487010,
+          "y": 4420040
+         },
+         {
+          "x": 487010,
+          "y": 4420050
+         }
+        ]
+       }
+      },
+      "revision": "changed",
+      "canUndo": true,
+      "settings": {
+       "lineage": [
+        {
+         "child": "$uidOf:9",
+         "parents": [
+          "$uid:u10"
+         ],
+         "operation": "merge",
+         "step": "Birleştir"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
    "name": "Soy kaydı: İlişkili ölçünün uçları birleşen çizgiyi izler: silinen nesnedeki uç da",
    "setup": {
     "format": "kentos.document",
