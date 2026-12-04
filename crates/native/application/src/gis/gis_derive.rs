@@ -1157,34 +1157,12 @@ pub(crate) fn text_at(row: &gpkg::Row, i: Option<usize>) -> Option<String> {
 /// A geometry with the Z and M the file wrote as NaN (a vertex without one in a geometry that has them) as none, as
 /// the derivation holds them.
 fn clean(g: &Geometry) -> Geometry {
-    let coord = |c: &Coord| Coord {
+    g.map_coords(&|c: &Coord| Coord {
         x: c.x,
         y: c.y,
         z: c.z.filter(|v| v.is_finite()),
         m: c.m.filter(|v| v.is_finite()),
-    };
-    fn curve(c: &Curve, f: &dyn Fn(&Coord) -> Coord) -> Curve {
-        match c {
-            Curve::Line(p) => Curve::Line(p.iter().map(f).collect()),
-            Curve::Arc(p) => Curve::Arc(p.iter().map(f).collect()),
-            Curve::Compound(parts) => Curve::Compound(parts.iter().map(|c| curve(c, f)).collect()),
-        }
-    }
-    match g {
-        Geometry::Point(p) => Geometry::Point(p.as_ref().map(coord)),
-        Geometry::Curve(c) => Geometry::Curve(curve(c, &coord)),
-        Geometry::Polygon(r) => Geometry::Polygon(r.iter().map(|c| curve(c, &coord)).collect()),
-        Geometry::MultiPoint(p) => Geometry::MultiPoint(p.iter().map(coord).collect()),
-        Geometry::MultiCurve(c) => {
-            Geometry::MultiCurve(c.iter().map(|c| curve(c, &coord)).collect())
-        }
-        Geometry::MultiPolygon(p) => Geometry::MultiPolygon(
-            p.iter()
-                .map(|r| r.iter().map(|c| curve(c, &coord)).collect())
-                .collect(),
-        ),
-        Geometry::Collection(g) => Geometry::Collection(g.iter().map(clean).collect()),
-    }
+    })
 }
 
 /// A geometry column's Z flag of a container that writes a vertex without an elevation as 0 (a Shapefile's Z type,
@@ -1194,7 +1172,7 @@ pub const Z_AS_ZERO: u8 = 3;
 /// `g` as a column of these dimensions holds it: without its Z (`z` 0) or its M (`m` 0); a vertex without an elevation
 /// at 0 where the container writes it so (`z` [`Z_AS_ZERO`]).
 fn within_dims(g: &Geometry, z: u8, m: u8) -> Geometry {
-    map_coords(g, &|c: &Coord| Coord {
+    g.map_coords(&|c: &Coord| Coord {
         x: c.x,
         y: c.y,
         z: match z {
@@ -1204,31 +1182,6 @@ fn within_dims(g: &Geometry, z: u8, m: u8) -> Geometry {
         },
         m: if m == 0 { None } else { c.m },
     })
-}
-
-fn map_coords(g: &Geometry, f: &dyn Fn(&Coord) -> Coord) -> Geometry {
-    fn curve(c: &Curve, f: &dyn Fn(&Coord) -> Coord) -> Curve {
-        match c {
-            Curve::Line(p) => Curve::Line(p.iter().map(f).collect()),
-            Curve::Arc(p) => Curve::Arc(p.iter().map(f).collect()),
-            Curve::Compound(parts) => Curve::Compound(parts.iter().map(|c| curve(c, f)).collect()),
-        }
-    }
-    match g {
-        Geometry::Point(p) => Geometry::Point(p.as_ref().map(f)),
-        Geometry::Curve(c) => Geometry::Curve(curve(c, f)),
-        Geometry::Polygon(r) => Geometry::Polygon(r.iter().map(|c| curve(c, f)).collect()),
-        Geometry::MultiPoint(p) => Geometry::MultiPoint(p.iter().map(f).collect()),
-        Geometry::MultiCurve(c) => Geometry::MultiCurve(c.iter().map(|c| curve(c, f)).collect()),
-        Geometry::MultiPolygon(p) => Geometry::MultiPolygon(
-            p.iter()
-                .map(|r| r.iter().map(|c| curve(c, f)).collect())
-                .collect(),
-        ),
-        Geometry::Collection(g) => {
-            Geometry::Collection(g.iter().map(|g| map_coords(g, f)).collect())
-        }
-    }
 }
 
 /// An area's rings in one form whatever way a writer ran them: the outer ring counter-clockwise, the holes

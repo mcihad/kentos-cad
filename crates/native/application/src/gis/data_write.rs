@@ -961,32 +961,7 @@ fn with_dims(g: Geometry, column: &GeometryField, fill_z: bool) -> Geometry {
         },
         m: m.then(|| c.m.unwrap_or(0.0)),
     };
-    map_coords(&g, &fix)
-}
-
-fn map_coords(g: &Geometry, f: &dyn Fn(&Coord) -> Coord) -> Geometry {
-    fn curve(c: &Curve, f: &dyn Fn(&Coord) -> Coord) -> Curve {
-        match c {
-            Curve::Line(p) => Curve::Line(p.iter().map(f).collect()),
-            Curve::Arc(p) => Curve::Arc(p.iter().map(f).collect()),
-            Curve::Compound(parts) => Curve::Compound(parts.iter().map(|c| curve(c, f)).collect()),
-        }
-    }
-    match g {
-        Geometry::Point(p) => Geometry::Point(p.as_ref().map(f)),
-        Geometry::MultiPoint(ps) => Geometry::MultiPoint(ps.iter().map(f).collect()),
-        Geometry::Curve(c) => Geometry::Curve(curve(c, f)),
-        Geometry::Polygon(r) => Geometry::Polygon(r.iter().map(|c| curve(c, f)).collect()),
-        Geometry::MultiCurve(cs) => Geometry::MultiCurve(cs.iter().map(|c| curve(c, f)).collect()),
-        Geometry::MultiPolygon(ps) => Geometry::MultiPolygon(
-            ps.iter()
-                .map(|r| r.iter().map(|c| curve(c, f)).collect())
-                .collect(),
-        ),
-        Geometry::Collection(gs) => {
-            Geometry::Collection(gs.iter().map(|g| map_coords(g, f)).collect())
-        }
-    }
+    g.map_coords(&fix)
 }
 
 /// `g` with its arcs made chords, none spanning more than [`CHORD_DEGREES`].

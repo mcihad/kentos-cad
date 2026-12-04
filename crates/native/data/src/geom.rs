@@ -159,6 +159,39 @@ impl Geometry {
         Some(b)
     }
 
+    /// The geometry with every position as `f` makes it, its form kept: a column's dimensions given, a file's NaN Z
+    /// made none.
+    pub fn map_coords(&self, f: &dyn Fn(&Coord) -> Coord) -> Geometry {
+        fn curve(c: &Curve, f: &dyn Fn(&Coord) -> Coord) -> Curve {
+            match c {
+                Curve::Line(p) => Curve::Line(p.iter().map(f).collect()),
+                Curve::Arc(p) => Curve::Arc(p.iter().map(f).collect()),
+                Curve::Compound(parts) => {
+                    Curve::Compound(parts.iter().map(|c| curve(c, f)).collect())
+                }
+            }
+        }
+        match self {
+            Geometry::Point(p) => Geometry::Point(p.as_ref().map(f)),
+            Geometry::MultiPoint(ps) => Geometry::MultiPoint(ps.iter().map(f).collect()),
+            Geometry::Curve(c) => Geometry::Curve(curve(c, f)),
+            Geometry::Polygon(rings) => {
+                Geometry::Polygon(rings.iter().map(|c| curve(c, f)).collect())
+            }
+            Geometry::MultiCurve(cs) => {
+                Geometry::MultiCurve(cs.iter().map(|c| curve(c, f)).collect())
+            }
+            Geometry::MultiPolygon(ps) => Geometry::MultiPolygon(
+                ps.iter()
+                    .map(|rings| rings.iter().map(|c| curve(c, f)).collect())
+                    .collect(),
+            ),
+            Geometry::Collection(gs) => {
+                Geometry::Collection(gs.iter().map(|g| g.map_coords(f)).collect())
+            }
+        }
+    }
+
     /// The WKB type name, as `gpkg_geometry_columns` names it.
     pub fn type_name(&self) -> &'static str {
         match self {
@@ -646,5 +679,40 @@ mod tests {
         let back = read_blob(&write_blob(0, &g)).expect("read").geometry;
         assert_eq!(back, g);
         assert_eq!(back.type_name(), "COMPOUNDCURVE");
+    }
+
+    /// Every position of every kind is mapped, in place and in order; the form stays.
+    #[test]
+    fn map_coords_reaches_every_position() {
+        let c = |x: f64| Coord {
+            x,
+            y: -x,
+            z: Some(x * 10.0),
+            m: None,
+        };
+        let ring = Curve::Line(vec![c(0.0), c(1.0), c(2.0), c(0.0)]);
+        let g = Geometry::Collection(vec![
+            Geometry::Point(Some(c(1.0))),
+            Geometry::Point(None),
+            Geometry::MultiPoint(vec![c(2.0), c(3.0)]),
+            Geometry::Curve(Curve::Compound(vec![
+                Curve::Arc(vec![c(0.0), c(1.0), c(2.0)]),
+                Curve::Line(vec![c(2.0), c(4.0)]),
+            ])),
+            Geometry::Polygon(vec![ring.clone()]),
+            Geometry::MultiCurve(vec![Curve::Line(vec![c(5.0), c(6.0)])]),
+            Geometry::MultiPolygon(vec![vec![ring.clone(), ring]]),
+        ]);
+        let flat = g.map_coords(&|p| Coord { z: None, ..*p });
+        assert_eq!(flat.dims_of_all()[0], (false, false));
+        assert_eq!(g.dims_of_all()[0], (true, true));
+        // Back up by the same rule, it is the geometry it was.
+        assert_eq!(
+            flat.map_coords(&|p| Coord {
+                z: Some(p.x * 10.0),
+                ..*p
+            }),
+            g
+        );
     }
 }
