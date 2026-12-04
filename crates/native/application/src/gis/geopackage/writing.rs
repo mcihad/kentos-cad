@@ -195,8 +195,12 @@ pub(crate) fn row_of(e: &Entity) -> Row {
                 _ => Row::Geometry(Geometry::Polygon(first), false),
             }
         }
+        // A circle, an arc and an ellipse lie in their plane: every position at its Z (docs/adr/9407 decision 28).
         E::Circle(c) => {
-            let p = |dx: f64, dy: f64| Coord::xy(c.c.x + dx, c.c.y + dy);
+            let p = |dx: f64, dy: f64| Coord {
+                z: c.z,
+                ..Coord::xy(c.c.x + dx, c.c.y + dy)
+            };
             let r = c.r;
             Row::Geometry(
                 Geometry::Polygon(vec![Curve::Arc(vec![
@@ -214,8 +218,9 @@ pub(crate) fn row_of(e: &Entity) -> Row {
             if sweep == 0.0 {
                 sweep = std::f64::consts::TAU;
             }
-            let q = |t: f64| {
-                Coord::xy(
+            let q = |t: f64| Coord {
+                z: a.z,
+                ..Coord::xy(
                     a.c.x + a.r * kentos_num::cos(t),
                     a.c.y + a.r * kentos_num::sin(t),
                 )
@@ -231,22 +236,39 @@ pub(crate) fn row_of(e: &Entity) -> Row {
         }
         E::Ellipse(_) | E::Spline(_) | E::Nurbs(_) => {
             let shape = crate::geometry::shape(e);
+            // Each position at the curve's Z there: an ellipse's plane, a spline's and a NURBS curve's along it
+            // (docs/adr/9407 decision 28); an XY curve's without one.
+            let at = |(p, z): (kentos_geometry_core::Vec2, Option<f64>)| Coord {
+                z,
+                ..Coord::xy(p.x, p.y)
+            };
             let areas = kentos_geometry_core::ops::areas::areas_of_entity(&shape);
             if let Some(a) = areas.first() {
-                let mut ring: Vec<Coord> =
-                    a.outer.pts.iter().map(|p| Coord::xy(p.x, p.y)).collect();
+                let mut ring: Vec<Coord> = a.outer.pts.with_z().map(at).collect();
                 if let Some(f) = ring.first().copied() {
                     ring.push(f);
                 }
                 return Row::Geometry(Geometry::Polygon(vec![Curve::Line(ring)]), true);
             }
-            let edges = kentos_geometry_core::ops::edges::entity_edges(&shape);
             let mut line: Vec<Coord> = Vec::new();
-            for ed in &edges {
-                for t in [0.0, 1.0] {
-                    let p = kentos_geometry_core::geom::intersect::point_at(ed, t);
-                    if line.last().is_none_or(|q| q.x != p.x || q.y != p.y) {
-                        line.push(Coord::xy(p.x, p.y));
+            let mut add = |c: Coord| {
+                if line
+                    .last()
+                    .is_none_or(|q| q.x != c.x || q.y != c.y || q.z != c.z)
+                {
+                    line.push(c);
+                }
+            };
+            match kentos_geometry_core::ops::edges::curve_chords(&shape) {
+                // An open spline's or NURBS curve's chords with its Zs.
+                Some((pts, _)) if pts.has_z() => pts.with_z().map(at).for_each(&mut add),
+                _ => {
+                    let plane = shape.plane_z();
+                    for ed in &kentos_geometry_core::ops::edges::entity_edges(&shape) {
+                        for t in [0.0, 1.0] {
+                            let p = kentos_geometry_core::geom::intersect::point_at(ed, t);
+                            add(at((p, plane)));
+                        }
                     }
                 }
             }

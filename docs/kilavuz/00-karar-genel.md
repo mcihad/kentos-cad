@@ -88,7 +88,9 @@
   DXF'e Z ölçeği 1'le yazılır, çünkü KentOS'un ölçeği Z'yi ölçeklemez; Z'si ters çevrilmiş kotlu blok da açılarak
   alınır (GM-29'un düzeltmesi, 4 Aralık 2026; ADR 9407 karar 27). NCZ'nin dairesi, yayı ve yazısı kaydındaki
   yüksekliğin düzlemindedir; 0 ve yazının kalem kalınlığı kot değildir (GM-29'un NCZ kısmı, 4 Aralık 2026; ADR 9407
-  karar 27).
+  karar 27). Tabloya yazılan daire, yay ve elips düzleminin Z'sini, spline ve NURBS eğrinin Z'sini taşır (GeoPackage,
+  CSV'nin WKT'si, veri katmanının kaydı); önce bu Z'ler düşüyordu (GM-30'un düzeltmesi, 4 Aralık 2026; ADR 9407 karar
+  28).
   - Boyut nesnenindir: XY ya da XYZ. XYZ nesnenin her köşesinin gerçek bir Z'si vardır.
   - Karışım sessiz olmaz: çalışma kotu verilir ya da `mixed_dimensions` ile reddedilir. Eski verinin eksik Z'si
     “eksik kot” denetimiyle bulunur, Kot ver'in “yol boyunca doldur” biçimiyle onarılır.

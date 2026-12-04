@@ -1357,6 +1357,26 @@ uygulamada (3 Aralık 2026) verildi.
 
       Kanallarda NCZ'yi var olan bir çizime almak bu dilimden önce de yoktu: `file.import.ncz` anlamsal komut
       değildir (`catalog/v1/operations.json`: `none`). Bu, Z'den ayrı bir eksiktir ve sahibe bildirildi.
+28. **Tabloya yazılan nesne Z'sini taşır** (GM-30, 4 Aralık 2026; §4, karar 18, 21).
+    - **Nesnenin satırı** (`geopackage::row_of`): GeoPackage'a ve CSV'ye (WKT) dışa aktarım ile veri katmanının
+      kaydı nesneyi bu dönüşümle tablonun geometrisine çevirir.
+      - Daire, yay ve elips her konumunu düzleminin Z'sine koyar.
+      - Spline ve NURBS'ün kirişleri eğrinin oradaki Z'sindedir (`curve_chords`, `areas_of_entity`).
+      - Z'siz nesnenin konumları önceki gibi Z'sizdir.
+    - **Kusur:** daire ve yay `Coord::xy` ile, elips, spline ve NURBS düzlem noktalarıyla yazılıyordu. Karar 18 ve
+      21'den beri taşınan Z'ler tabloya giderken düşüyordu. Ayrı commit'le düzeldi. Sınama düzeltmeden önce
+      kırmızıydı: `crates/native/application/tests/all/row_zs.rs`, bütün konumlar `None`. Uygulamanın bütünleşik
+      sınamaları, bütün ortak durumlar dahil, yeşil kaldı: Z'siz nesnenin satırı değişmedi.
+    - **Modüller ve kanallar.**
+
+      | | Var / yok | Gerekçe |
+      |---|---|---|
+      | CBS | var | veri katmanının kaydı ve GeoPackage'a, CSV'ye dışa aktarım aynı dönüşümdür |
+      | Harita | var | GeoPackage'a ve CSV'ye dışa aktarım aynı dönüşümdür |
+      | Mimari, Yol | yok | GeoPackage'a ve CSV'ye dışa aktarım bu modüllerin profilinde yoktur |
+      | MCP, yapay zekâ ajanı | var | `file.export.gpkg`, `file.export.csv` ve `cad.layers.session` aynı dönüşümü çağırır |
+      | Python | var | aynı komutlar; kanal Z hesaplamaz |
+      | eklenti | yok | dosya işleri eklentiye kapalıdır |
 
 ## Doğrulama
 

@@ -1350,11 +1350,15 @@ Aşama A'nın GM-01 ve GM-02'sinden sonra başlar (`Vec3`, `hypot3`).
     ayrı bir eksik, ADR'de).
   - Shapefile, GeoJSON, KML, GPX, LandXML ve koordinat dosyaları noktanın ve yolun Z'sini ADR 0142'den beri taşır;
     düzlem türleri bu biçimlerde yoktur. GeoPackage GM-30'dadır.
-- [ ] **GM-30 — CBS.**
+- [~] **GM-30 — CBS.**
   - Çizime çevirme Z'yi `Coords`'ta tutar, `zs`'e bölmez (`gis/gis_set.rs:496` ve kardeşleri). Düzenleme oturumu Z'yi
     geri yazar.
   - Katmanın boyutu yeni nesnenin boyutudur. M ayrı kalır (ADR 0224).
   - Kabul: GeoPackage ve PostGIS'te Z'li katman açılır, düzenlenir, kaydedilir; Z değişmez.
+  - [x] **Nesnenin satırı** (4 Aralık 2026; ADR 9407 karar 28, düzeltme). Daire, yay ve elips düzleminin Z'siyle,
+    spline ve NURBS eğrinin Z'siyle tabloya yazılır (GeoPackage, CSV'nin WKT'si, veri katmanının kaydı); önce Z'leri
+    düşüyordu.
+  - [ ] **Veri katmanının kaydı:** sütunun boyutu (Z yok, her köşede, satıra göre); Z uydurulmaz, sessizce atılmaz.
 - [ ] **GM-31 — Sunucu.**
   - CAD izdüşümü XYZ nesnede `geometry(…Z)` yazar. Tek WKB kodeği kalır: veri sürücüsününki; `geometry-core/src/ewkb.rs`
     kalkar.
