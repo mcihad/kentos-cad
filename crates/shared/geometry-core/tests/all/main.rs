@@ -21,6 +21,7 @@ mod crs_ntv2;
 mod crs_text;
 mod curve_cuts_z;
 mod curve_z;
+mod curve_z_exact;
 mod data_search;
 mod delaunay;
 mod derive;

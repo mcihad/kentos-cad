@@ -1292,6 +1292,9 @@ Aşama A'nın GM-01 ve GM-02'sinden sonra başlar (`Vec3`, `hypot3`).
         nokta Z'sizdir; uyarı yok. Sınırlı Ötele'nin kopyası elipste düzleminde, spline ve NURBS'te eğrinin oradaki
         Z'sinde. Oturt, Kauçuk levha ve bloğun eşit olmayan ölçeği eğrinin noktalarının Z'sini korur.
         `curve_cuts_z.rs`'in 10 sınaması; `break_z_cases.py`'nin 25 durumu (mpmath).
+      - [x] **Z'nin son basamağı** (4 Aralık 2026; ADR 9407 karar 24). NURBS'ün Z'si ilk Z'sine göre taşınır: tek kotlu
+        eğri, parçaları ve sınırlı kopyası o Z'de, bit bit. Düğüm eklemenin dokunmadığı denetim noktaları yerini ve
+        Z'sini korur. `curve_z_exact.rs`'in dört sınaması düzeltmeden önce kırmızıydı.
       - [ ] Eğri düzenlemenin eğriyi yeniden kuran işleri (uydurma noktası ekle, taşı, sil; kapat, aç; düğüm ekle).
       - [x] **Kot ver'in Yol boyunca doldur'u eğride** (4 Aralık 2026; ADR 9407 karar 22). Spline'ın noktaları eğri
         boyunca (aralığın düzlemdeki boyu), NURBS'ün denetim noktaları çokgen boyunca, Z'li uydurma noktaları kendi

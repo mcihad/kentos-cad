@@ -56,38 +56,43 @@ enum Zs {
     Plane,
     /// An ellipse in its plane, a curve at a level: the copy at that level.
     Level(f64),
-    /// A curve with a Z per point: each span's Z beside it, in the spans' order.
-    Spans(Vec<ZSpan>),
+    /// A curve with a Z per point: each span's Z beside it, in the spans' order, relative to `base`. A NURBS curve's
+    /// base is its first Z (decision 24: weighted Zs of a curve at one Z carry 0s, and its copy is at that Z bit for
+    /// bit); a spline's is 0.
+    Spans { base: f64, spans: Vec<ZSpan> },
 }
 
-/// A span's Z beside its place: per control point its Z times its weight, and the weight of a point without a Z
-/// counted apart. Halved with the span, the Z at a control point is there where nothing is counted apart (a place
-/// built from a point without a Z has none, §6).
+/// A span's Z beside its place: per control point its Z (less the base) times its weight, and the weight of a point
+/// without a Z counted apart. Halved with the span, the Z at a control point is there where nothing is counted apart
+/// (a place built from a point without a Z has none, §6).
 type ZSpan = Vec<[f64; 2]>;
 
-/// The Z beside `b` from its control points' Zs, weighted as `b`'s places are.
-fn z_span(b: &Bezier, zs: &[Option<f64>]) -> ZSpan {
+/// The Z beside `b` from its control points' Zs, relative to `base`, weighted as `b`'s places are.
+fn z_span(b: &Bezier, zs: &[Option<f64>], base: f64) -> ZSpan {
     b.0.iter()
         .zip(zs)
         .map(|(q, z)| match z {
-            Some(z) => [z * q[2], 0.0],
+            Some(z) => [(z - base) * q[2], 0.0],
             None => [0.0, q[2]],
         })
         .collect()
 }
 
-/// The Z at control point `i` of `b`, from the Z beside it.
-fn z_at(b: &Bezier, z: &ZSpan, i: usize) -> Option<f64> {
-    (z[i][1] == 0.0).then(|| z[i][0] / b.0[i][2])
+/// The Z at control point `i` of `b`, from the Z beside it relative to `base`.
+fn z_at(b: &Bezier, z: &ZSpan, i: usize, base: f64) -> Option<f64> {
+    (z[i][1] == 0.0).then(|| z[i][0] / b.0[i][2] + base)
 }
 
-/// A curve's Zs as the copy takes them: its level, or a Z per point (`each`, made from the points' own); in plan
-/// without.
-fn zs_of(z: &Z, each: impl FnOnce() -> Vec<ZSpan>) -> Zs {
+/// A curve's Zs as the copy takes them: its level, or a Z per point relative to `base` (`each`, made from the points'
+/// own); in plan without.
+fn zs_of(z: &Z, base: f64, each: impl FnOnce() -> Vec<ZSpan>) -> Zs {
     match z {
         Z::None => Zs::Plane,
         Z::Level(z) => Zs::Level(*z),
-        Z::Each(_) | Z::Gaps(_) => Zs::Spans(each()),
+        Z::Each(_) | Z::Gaps(_) => Zs::Spans {
+            base,
+            spans: each(),
+        },
     }
 }
 fn point_distance(a: Vec2, b: Vec2) -> f64 {
@@ -192,6 +197,7 @@ fn source(s: &Shape, d: f64, through: Vec2) -> Result<Source, String> {
             owned = owned.curve.view().insert(&owned.zs, u, n.degree);
         }
         let (c, zs) = (&owned.curve, &owned.zs);
+        let base = nurbs::z_base(zs);
         let mut spans = Vec::new();
         let mut z_spans = Vec::new();
         for k in n.degree..c.ctrl.len() {
@@ -201,12 +207,12 @@ fn source(s: &Shape, d: f64, through: Vec2) -> Result<Source, String> {
                     &c.ctrl[range.clone()],
                     c.weights.as_ref().map(|w| &w[range.clone()]),
                 );
-                z_spans.push(z_span(&b, &zs[range]));
+                z_spans.push(z_span(&b, &zs[range], base));
                 spans.push(b);
             }
         }
         let closed = matches!(s, Shape::Nurbs { closed: true, .. });
-        let zs = zs_of(&ctrl_z, || z_spans);
+        let zs = zs_of(&ctrl_z, base, || z_spans);
         (
             spans,
             origin,
@@ -226,8 +232,9 @@ fn source(s: &Shape, d: f64, through: Vec2) -> Result<Source, String> {
         }
         let (z, own) = (pts.z(), pts.with_z().map(|(_, z)| z).collect::<Vec<_>>());
         let pts: Vec<_> = pts.iter().map(|p| local(*p, origin)).collect();
-        // The spans' Zs on the same knots as their places (a weight of 1 each).
-        let zs = zs_of(z, || {
+        // The spans' Zs on the same knots as their places, whole (base 0): with a weight of 1 each, halving keeps equal
+        // Zs equal and a span's ends its points' own Zs, bit for bit.
+        let zs = zs_of(z, 0.0, || {
             catmull_rom_z(&pts, &own, *closed)
                 .into_iter()
                 .map(|z| {
@@ -293,8 +300,9 @@ struct Builder {
     tolerance: f64,
     roundoff: f64,
     points: Vec<Vec2>,
-    /// Each point's Z, when the source has one per point ([`Zs::Spans`]).
+    /// Each point's Z, when the source has one per point ([`Zs::Spans`]), and the base its spans' Zs are relative to.
     zs: Vec<Option<f64>>,
+    base: f64,
     bound: f64,
     visits: usize,
 }
@@ -319,10 +327,11 @@ impl Builder {
                     }
                 } else {
                     self.points.push(start);
-                    self.zs.push(z.and_then(|z| z_at(b, z, 0)));
+                    self.zs.push(z.and_then(|z| z_at(b, z, 0, self.base)));
                 }
                 self.points.push(end);
-                self.zs.push(z.and_then(|z| z_at(b, z, b.0.len() - 1)));
+                self.zs
+                    .push(z.and_then(|z| z_at(b, z, b.0.len() - 1, self.base)));
                 self.bound = maximum(self.bound, bound);
                 return Ok(());
             }
@@ -354,21 +363,22 @@ pub fn offset(s: &Shape, d: f64, through: Vec2, tolerance: f64) -> Result<Bounde
     if !src.roundoff.is_finite() || src.roundoff >= tolerance * 0.5 {
         return Err("Tolerans bu koordinat ve ağırlıklarda sayısal güvenlik payından küçük; toleransı büyütün.".into());
     }
+    let (z_spans, base) = match &src.zs {
+        Zs::Spans { base, spans } => (Some(spans), *base),
+        Zs::Plane | Zs::Level(_) => (None, 0.0),
+    };
     let mut b = Builder {
         signed: src.signed,
         tolerance,
         roundoff: src.roundoff,
         points: Vec::new(),
         zs: Vec::new(),
+        base,
         bound: 0.,
         visits: 0,
     };
     for (i, span) in src.spans.iter().enumerate() {
-        let z = match &src.zs {
-            Zs::Spans(z) => z.get(i),
-            Zs::Plane | Zs::Level(_) => None,
-        };
-        b.append(span, z, 0)?;
+        b.append(span, z_spans.and_then(|z| z.get(i)), 0)?;
     }
     if src.closed {
         if point_distance(b.points[0], b.points.last().copied().ok_or(SINGULAR)?) > src.roundoff {
@@ -391,7 +401,7 @@ pub fn offset(s: &Shape, d: f64, through: Vec2, tolerance: f64) -> Result<Bounde
     let pts = match src.zs {
         Zs::Plane => Coords::plane(b.points),
         Zs::Level(z) => Coords::level_or_plane(b.points, Some(z)),
-        Zs::Spans(_) => Coords::read_or_plane(b.points, Some(&b.zs)),
+        Zs::Spans { .. } => Coords::read_or_plane(b.points, Some(&b.zs)),
     };
     let shape = if src.area {
         Shape::Polygon {

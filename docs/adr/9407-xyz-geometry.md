@@ -1061,6 +1061,41 @@ uygulamada (3 Aralık 2026) verildi.
       | Mimari, Harita, Yol (CAD) | var | Kır, Buda, Ötele, Oturt, Kauçuk levha ve blok Patlat üç modülde aynı çekirdeği çağırır |
       | CBS | var | çizim nesnelerinin eğrileri aynı işleri alır. Veri katmanının geometrisi köşelerdir, eğrisi yoktur |
       | MCP, Python, eklenti, yapay zekâ ajanı | var | aynı komutlar (`cad.entities.break`, `trim`, `offset`, `transform`) aynı çekirdeği çağırır; sözleşme değişmedi. Kanal Z hesaplamaz |
+24. **Eğrinin Z'si son basamağında oynamaz** (GM-27b'nin düzeltmesi, 4 Aralık 2026; karar 21, 23; ADR 9403 §7).
+    - **Kusur.** NURBS'ün Z'si homojen koordinatta bütün olarak taşınıyordu (w·z), ağırlıkların toplamıyla birlikte
+      yuvarlanıyordu.
+      - Tek kotlu eğri o Z'de kalmıyordu. Her denetim noktası aynı Z'de olsa da (dosyanın listesi `Each`'tir)
+        1043,37 m'lik eğrinin yerlerinin yaklaşık %40'ı 1043,3700000000001 ya da 1043,3699999999997'ydi; Kır'ın
+        parçalarının denetim noktaları ve sınırlı Ötele'nin köşeleri de öyle.
+      - Düğüm eklemenin dokunmadığı denetim noktası ağırlığıyla çarpılıp bölünüyordu, son basamağını yitirebiliyordu.
+        1,5 ağırlıkta Z 900,01 m 900,0099999999999, Y 486 560,1 m 486 560,0999999999 oluyordu.
+    - **Kural.**
+      - NURBS'ün Z'si eğrinin Z'li ilk denetim noktasının Z'sine göre taşınır (`nurbs::z_base`): kanalda (z − taban)·w,
+        sonuçta taban eklenir. Tek kotlu eğride kanal sıfırdır: yerleri, parçaları ve sınırlı kopyası o Z'dedir, bit
+        bit. Öbür Z'ler bütün taşınandan kötü yuvarlanmaz.
+      - Kuralın yeri: `Nurbs::point_z` (yer ve kirişler; Böl, Patlat, alan, Ötele, kesim çizgisi), `Nurbs::insert`
+        (Kır, Buda, sınırlı Ötele'nin aralıkları) ve sınırlı Ötele'nin Z kanalı.
+      - Düğüm eklemenin dokunmadığı denetim noktaları (A5.1'in kopyaladıkları) yerlerini ve Z'lerini verildiği gibi
+        korur. Bu, düzlemdeki çağıranlarda da böyledir: taramanın sınırında ve Düğüm ekle'de bu noktalar bit bit
+        kaynağınkidir. Karar 23'teki “x ve y bit bit eskisi” bu noktalarda kaynağın kendisi oldu.
+      - Spline'ın Z kanalı bütün kalır. Ağırlıkları 1'dir: ikiye bölmek eşit Z'leri eşit bırakır, aralığın uçları
+        noktaların kendi Z'leridir.
+    - **Sınamalar.** `tests/all/curve_z_exact.rs`'in dört sınaması düzeltmeden önce kırmızıydı:
+      - tek kotlu eğrinin 1001 yeri ve kirişleri;
+      - Kır'ın beş yerdeki parçaları;
+      - sınırlı kopyanın köşeleri;
+      - kesmenin dokunmadığı denetim noktalarının yeri ve Z'si.
+
+      Beş bozma ayrı ayrı denendi, her birinde sınaması kırmızıya döndü: yerin tabanı, eklemenin tabanı, kopyaların
+      geri konması, yerin geri konması, kopyanın tabanı. Bütün ortak durumlar (`fixtures/commands/v1`) ve çekirdeğin
+      sınamaları değişmeden geçti.
+    - **Modüller ve kanallar.**
+
+      | | Var / yok | Gerekçe |
+      |---|---|---|
+      | Mimari, Harita, Yol (CAD) | var | kural çekirdektedir; eğriyi kullanan bütün işler onu alır |
+      | CBS | var | çizim nesnelerinin eğrileri aynı çekirdekten geçer |
+      | MCP, Python, eklenti, yapay zekâ ajanı | var | aynı komutlar aynı çekirdeği çağırır; sözleşme değişmedi. Kanal Z hesaplamaz |
 
 ## Doğrulama
 

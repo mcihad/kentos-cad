@@ -287,20 +287,25 @@ impl<'a> Nurbs<'a> {
     /// The point at `u` ([`Self::point`]'s, bit for bit) and the curve's Z there, from the control points' Zs `zs`
     /// (docs/adr/9407 decision 21): weighted as their places are, so the curve in space is the one whose plan is
     /// [`Self::point`]'s. None where a control point that weighs there has no Z (§6: no Z is made up): inside a span
-    /// every one it is built from, at a clamped end only the end's own.
+    /// every one it is built from, at a clamped end only the end's own. The Zs are carried from the curve's first
+    /// ([`z_base`], decision 24): a curve at one Z is at it everywhere, bit for bit.
     pub fn point_z(&self, u: f64, zs: &[Option<f64>]) -> (Vec2, Option<f64>) {
+        let base = z_base(zs);
         let (first, [x, y, zw, gone, w]) = self.de_boor(u, |i, first| {
             let (c, o, w) = (self.ctrl[i], self.ctrl[first], self.w(i));
             // A point without a Z: its weight counted apart, nothing in the Z. De Boor's steps mix the points by
             // shares in [0, 1], so what is counted apart stays 0 exactly where no such point weighs.
             let (z, gone) = match zs.get(i).copied().flatten() {
-                Some(z) => (z * w, 0.0),
+                Some(z) => ((z - base) * w, 0.0),
                 None => (0.0, w),
             };
             [(c.x - o.x) * w, (c.y - o.y) * w, z, gone, w]
         });
         let o = self.ctrl[first];
-        (v(x / w + o.x, y / w + o.y), (gone == 0.0).then(|| zw / w))
+        (
+            v(x / w + o.x, y / w + o.y),
+            (gone == 0.0).then(|| zw / w + base),
+        )
     }
 
     /// The distinct knots inside the domain, both ends included: the spans the curve is smooth on.
@@ -584,7 +589,9 @@ impl<'a> Nurbs<'a> {
     /// The curve with `u` inserted `r` times (A5.1, in homogeneous coordinates), its control points' Zs `zs` carried
     /// (docs/adr/9407 decision 23): a new control point's Z is made as its place is, from the weighted Zs of the points
     /// it is made from, so the curve in space is the same ([`Self::point_z`]'s). A new point made from one without a Z
-    /// has none (§6: no Z is made up). Empty `zs`: a curve in plan, its points without one.
+    /// has none (§6: no Z is made up). Empty `zs`: a curve in plan, its points without one. The Zs are carried from
+    /// the curve's first ([`z_base`]), and the points the insertion leaves keep their places and Zs as given (decision
+    /// 24): a number weighted and unweighted again can lose its last bit.
     pub fn insert(&self, zs: &[Option<f64>], u: f64, r: usize) -> WithZs {
         let p = self.degree;
         let np = self.ctrl.len() - 1;
@@ -607,11 +614,12 @@ impl<'a> Nurbs<'a> {
         // Each point's place and Z weighted, its weight, and the weight of a point without a Z counted apart (as in
         // `point_z`): the steps mix points by shares in [0, 1], so what is counted apart stays 0 exactly where no
         // such point is mixed in.
+        let base = z_base(zs);
         let pw: Vec<[f64; 5]> = (0..=np)
             .map(|i| {
                 let w = self.w(i);
                 let (z, gone) = match zs.get(i).copied().flatten() {
-                    Some(z) => (z * w, 0.0),
+                    Some(z) => ((z - base) * w, 0.0),
                     None => (0.0, w),
                 };
                 [self.ctrl[i].x * w, self.ctrl[i].y * w, w, z, gone]
@@ -640,7 +648,15 @@ impl<'a> Nurbs<'a> {
         if l + 1 < k - s {
             qw[l + 1..k - s].copy_from_slice(&rw[1..k - s - l]);
         }
-        from_homogeneous(p, uq, &qw, self.weights.is_some())
+        let mut out = from_homogeneous(p, uq, &qw, self.weights.is_some(), base);
+        // The points before the change and after it, as they were (their weights are copied whole).
+        let left = (0..=(k - p)).map(|i| (i, i));
+        let right = (k - s..=np).map(|i| (i + r, i));
+        for (to, from) in left.chain(right) {
+            out.curve.ctrl[to] = self.ctrl[from];
+            out.zs[to] = zs.get(from).copied().flatten();
+        }
+        out
     }
 
     /// The curve as it is, a Z for each control point from `zs` (none past its end).
@@ -736,9 +752,22 @@ impl<'a> Nurbs<'a> {
     }
 }
 
-/// The curve of [`Nurbs::insert`]'s homogeneous points: a point's Z where none of its weight came from a point without
-/// one.
-fn from_homogeneous(p: usize, knots: Vec<f64>, qw: &[[f64; 5]], rational: bool) -> WithZs {
+/// The Z a curve's Zs are carried relative to (docs/adr/9407 decision 24): its first control point's that has one, 0
+/// when none has. A curve at one Z then carries 0s, and its places, pieces and copies come out at that Z bit for bit;
+/// any other Z is rounded no worse than carried whole.
+pub fn z_base(zs: &[Option<f64>]) -> f64 {
+    zs.iter().flatten().copied().next().unwrap_or(0.0)
+}
+
+/// The curve of [`Nurbs::insert`]'s homogeneous points, their Zs relative to `base`: a point's Z where none of its
+/// weight came from a point without one.
+fn from_homogeneous(
+    p: usize,
+    knots: Vec<f64>,
+    qw: &[[f64; 5]],
+    rational: bool,
+    base: f64,
+) -> WithZs {
     let ctrl = qw.iter().map(|q| v(q[0] / q[2], q[1] / q[2])).collect();
     let weights = rational.then(|| qw.iter().map(|q| q[2]).collect());
     WithZs {
@@ -750,7 +779,7 @@ fn from_homogeneous(p: usize, knots: Vec<f64>, qw: &[[f64; 5]], rational: bool) 
         },
         zs: qw
             .iter()
-            .map(|q| (q[4] == 0.0).then(|| q[3] / q[2]))
+            .map(|q| (q[4] == 0.0).then(|| q[3] / q[2] + base))
             .collect(),
     }
 }
