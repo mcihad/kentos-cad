@@ -114,7 +114,7 @@ fn number(text: &str) -> Option<f64> {
 
 /// A road's place for finding its plan (docs/adr/2240): the middle of its longest edge (by the chord of its ends, the
 /// first of equals), on its curve.
-fn middle_of(paths: &[Vec<Edge>]) -> Option<Vec2> {
+fn middle_of(paths: &[kentos_geometry_core::ops::geoprocess::Run]) -> Option<Vec2> {
     let mut best: Option<(f64, &Edge)> = None;
     for e in paths.iter().flatten() {
         let (a, b) = (point_at(e, 0.0), point_at(e, 1.0));

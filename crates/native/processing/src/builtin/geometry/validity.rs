@@ -1,8 +1,9 @@
-//! Geçerliliği denetle and Onar (the web's `builtin/geometry/validity.ts`;
-//! docs/adr/0201 §6): what is wrong with areas and paths as written, found by
-//! the core (`ops::geoprocess::validity`) at its first place; and each area
-//! rebuilt from its own rings in the core's overlay, each path without its
-//! repeated vertices, written to the output layer with a report.
+//! Geçerliliği denetle and Onar (docs/adr/0201 §6): what is wrong with areas
+//! and paths as written, found by the core (`ops::geoprocess::validity`) at
+//! its first place; and each area rebuilt from its own rings in the core's
+//! overlay, each path without its repeated vertices, written to the output
+//! layer with a report. A kept vertex keeps its Z and a crossing takes the
+//! edge's there (docs/adr/9407 §3).
 
 use kentos_domain::Slot;
 use kentos_geometry_core::ops::geoprocess::calls::{kinds_of, validity_run};
@@ -185,7 +186,7 @@ pub fn repair_tool() -> Tool {
 
 fn run_repair(v: &Resolved<'_>, ctx: &RunContext<'_>, feedback: &mut dyn Feedback) -> RunResult {
     let input = &v.features("input").entities;
-    input_notes(feedback, input, &[], false);
+    input_notes(feedback, input, &[], true);
     feedback.progress(0.0, "Geometriler onarılıyor");
     let layer = &v.layer("layer").id;
     let mut add = Vec::new();

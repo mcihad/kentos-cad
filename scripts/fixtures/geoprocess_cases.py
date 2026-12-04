@@ -14,7 +14,12 @@ Two files come out of it:
   denetle (docs/adr/1980) on topology.kcad, five parcels and two rules: each pair of rectangles that overlap, the
   overlap's area and centroid; each edge shorter than the rule's length, its length and middle; in the rules' order.
   Asked to (docs/adr/2200), the findings go to an error layer as points: the drawing is in the v2 form, so the
-  objects' lasting ids are known, and each finding's key is ADR 0524 §1's FNV-1a written again here.
+  objects' lasting ids are known, and each finding's key is ADR 0524 §1's FNV-1a written again here. On geometry-z.kcad
+  the tools meet objects with Zs (docs/adr/9407 §3, §4).
+
+Zs (docs/adr/9407 §3): a kept vertex keeps its own; one on an edge takes its share of the edge's plan length between
+the edge's two (fractions); another object's vertex inside an area is on none of its edges and has none, and a result
+that joins vertices with Zs and vertices without is written without them by the processing tools.
 
 Closed forms in mpmath at 50 digits; distances of sample places from a shape in mpmath (a point's, a segment's, an
 arc's, a ring's boundary; inside by crossing number). A sample place stands at least 1 mm inside or outside.
@@ -105,6 +110,52 @@ def circle(c, r):
 def arc(c, r, a0, a1):
     """An arc counter-clockwise from a0 to a1 (radians, as doubles)."""
     return {"kind": "arc", "c": jp(c), "r": num(r), "a0": float(a0), "a1": float(a1)}
+
+
+# ── Zs (docs/adr/9407 §3, §5) ──────────────────────────────────────────
+# A point carries its Z, null for one without when another of its list has one. The reference for a Z on an edge is
+# its share of the edge's plan length, in fractions; a vertex of another object inside an area is on none of its
+# edges and has none.
+
+def jpz(p, z):
+    return {"x": num(p[0]), "y": num(p[1]), "z": None if z is None else num(z)}
+
+
+def zpts(points, zs):
+    return [jpz(p, z) for p, z in zip(points, zs, strict=True)]
+
+
+def zpolygon(pts, zs):
+    return {"kind": "polygon", "pts": zpts(pts, zs)}
+
+
+def zpolyline(pts, zs):
+    return {"kind": "polyline", "pts": zpts(pts, zs)}
+
+
+def zline(a, za, b, zb):
+    return {"kind": "line", "a": jpz(a, za), "b": jpz(b, zb)}
+
+
+def zpoint(p, z, more=()):
+    out = {"kind": "point", "p": jpz(p, z)}
+    if more:
+        out["parts"] = [{"p": jpz(q, zq)} for q, zq in more]
+    return out
+
+
+def z_on(a, za, b, zb, p):
+    """The Z at `p` on the straight edge a→b: its share of the edge's plan length (the cases' edges are axis-parallel,
+    so the share is a fraction of one coordinate)."""
+    t = (p[0] - a[0]) / (b[0] - a[0]) if b[0] != a[0] else (p[1] - a[1]) / (b[1] - a[1])
+    check(0 <= t <= 1 and (p[1] - a[1]) * (b[0] - a[0]) == (p[0] - a[0]) * (b[1] - a[1]), "kenarın üstünde")
+    return F(za) + (F(zb) - F(za)) * t
+
+
+def corners(items):
+    """A result's vertices with their Zs, in no order (an overlay's ring starts where it starts): (place, Z or None),
+    or a bare place for a result written without Zs."""
+    return [jp(i) if not isinstance(i[0], tuple) else jpz(*i) for i in items]
 
 
 # ── Distances (mpmath) ─────────────────────────────────────────────────
@@ -366,6 +417,36 @@ def build_clips():
          "expect": [None]},
         {"id": "joined", "title": "Kesen alanlar önce birleşir: örtüşen iki alan tek kesen", "shapes": [polygon(rect(0, 0, 30, 10))],
          "cut": [polygon(rect(0, 0, 15, 10)), polygon(rect(10, 0, 20, 10))], "expect": [measure("polygon", 1, area=200)]},
+    ] + build_clips_z()
+
+
+def build_clips_z():
+    road, rz = [P(-5, 5), P(5, 5), P(35, 5)], [100, 110, 140]
+    sq, sz = rect(0, 0, 10, 10), [10, 20, 30, 20]
+
+    def on_road(x):
+        i = 0 if x <= 5 else 1
+        return P(x, 5), z_on(road[i], rz[i], road[i + 1], rz[i + 1], P(x, 5))
+
+    def on_sq(i, p):
+        return p, z_on(sq[i], sz[i], sq[(i + 1) % 4], sz[(i + 1) % 4], p)
+
+    return [
+        {"id": "path-z", "title": "Kotlu yol: tutulan köşe kendi Z'sini, kesim noktası kenarın Z'sini alır",
+         "shapes": [zpolyline(road, rz)], "cut": [polygon(sq), polygon(rect(20, 0, 30, 10))],
+         "expect": [{**measure("polyline", 2, length=20), "corners": corners([on_road(0), (P(5, 5), 110), on_road(10), on_road(20), on_road(30)])}]},
+        {"id": "area-z", "title": "Kotlu alan, kesim kenarlarında: bütün köşeler Z'li",
+         "shapes": [zpolygon(sq, sz)], "cut": [polygon(rect(5, -5, 15, 15))],
+         "expect": [{**measure("polygon", 1, area=50), "corners": corners([on_sq(0, P(5, 0)), (P(10, 0), 20), (P(10, 10), 30), on_sq(2, P(5, 10))])}]},
+        {"id": "area-z-corner", "title": "Kotlu alan: içine düşen kesen köşesinin Z'si yok (karışık sonuç)",
+         "shapes": [zpolygon(sq, sz)], "cut": [polygon(rect(5, -5, 15, 5))],
+         "expect": [{**measure("polygon", 1, area=25), "corners": corners([on_sq(0, P(5, 0)), (P(10, 0), 20), on_sq(1, P(10, 5)), (P(5, 5), None)])}]},
+        {"id": "arc-z", "title": "Düzlemi kotlu yayın parçası: her köşe düzlemin Z'sinde",
+         "shapes": [{**arc(P(0, 0), 5, 0, math.pi), "z": 12}], "cut": [polygon(sq)],
+         "expect": [{**measure("polyline", 1, length=5 * PI / 2), "corners": corners([(P(5, 0), 12), (P(0, 5), 12)])}]},
+        {"id": "points-z", "title": "Kotlu noktalar Z'leriyle kalır",
+         "shapes": [zpoint(P(5, 5), 7, [(P(15, 5), 8), (P(10, 5), 9)])], "cut": [polygon(sq)],
+         "expect": [{**measure("point", 2, points=[P(5, 5), P(10, 5)]), "corners": corners([(P(5, 5), 7), (P(10, 5), 9)])}]},
     ]
 
 
@@ -395,6 +476,39 @@ def build_overlays():
          "expect": [{"a": 0, "b": 0, "share": 0.25, **measure("polygon", 1, area=25)}, {"a": 0, "b": 1, "share": 0.04, **measure("polygon", 1, area=4)}]},
         {"id": "difference-covered", "title": "Fark, B'nin örttüğü A'dan parça kalmaz", "a": [polygon(rect(1, 1, 2, 2))], "b": [polygon(rect(0, 0, 10, 10))],
          "mode": "difference", "expect": []},
+    ] + build_overlays_z(b)
+
+
+def build_overlays_z(b):
+    sq, sz = rect(0, 0, 10, 10), [10, 20, 30, 20]
+    bz = [0, 0, 10, 10]  # B's ring (5,−5), (25,−5), (25,5), (5,5)
+    br = rect(5, -5, 25, 5)
+
+    def on_sq(i, p):
+        return p, z_on(sq[i], sz[i], sq[(i + 1) % 4], sz[(i + 1) % 4], p)
+
+    def on_b(i, p):
+        return p, z_on(br[i], bz[i], br[(i + 1) % 4], bz[(i + 1) % 4], p)
+
+    path, pz = [P(-5, 2), P(35, 2)], [0, 40]
+    return [
+        {"id": "intersection-z", "title": "Kesişim, kotlu A: B'nin A içindeki köşesinin Z'si yok", "a": [zpolygon(sq, sz)], "b": b,
+         "mode": "intersection", "expect": [{"a": 0, "b": 0, "share": 0.25, **measure("polygon", 1, area=25),
+                                             "corners": corners([on_sq(0, P(5, 0)), (P(10, 0), 20), on_sq(1, P(10, 5)), (P(5, 5), None)])}]},
+        {"id": "intersection-z-second", "title": "Kesişim, kotlu B: Z'siz A'nın kenarındaki köşe B'nin Z'sini alır, B içindeki A köşesi almaz",
+         "a": [polygon(sq)], "b": [zpolygon(br, bz)], "mode": "intersection",
+         "expect": [{"a": 0, "b": 0, "share": 0.25, **measure("polygon", 1, area=25),
+                     "corners": corners([on_b(3, P(5, 0)), (P(10, 0), None), on_b(2, P(10, 5)), (P(5, 5), 10)])}]},
+        {"id": "difference-z", "title": "Fark, kotlu A: kalan köşeler Z'leriyle, B'nin köşesi Z'siz", "a": [zpolygon(sq, sz)], "b": b,
+         "mode": "difference", "expect": [{"a": 0, "b": None, "share": 0.75, **measure("polygon", 1, area=75),
+                                           "corners": corners([(P(0, 0), 10), on_sq(0, P(5, 0)), (P(5, 5), None), on_sq(1, P(10, 5)),
+                                                               (P(10, 10), 30), (P(0, 10), 20)])}]},
+        {"id": "intersection-path-z", "title": "Kesişim, kotlu yol: uçları kenarın Z'sinde", "a": [zpolyline(path, pz)], "b": b,
+         "mode": "intersection", "expect": [{"a": 0, "b": 0, "share": 0.5, **measure("polyline", 1, length=20),
+                                             "corners": corners([(P(5, 2), z_on(path[0], 0, path[1], 40, P(5, 2))),
+                                                                 (P(25, 2), z_on(path[0], 0, path[1], 40, P(25, 2)))])}]},
+        {"id": "intersection-points-z", "title": "Kesişim, kotlu noktalar: içerideki Z'siyle", "a": [zpoint(P(6, 2), 3, [(P(30, 30), 4)])], "b": b,
+         "mode": "intersection", "expect": [{"a": 0, "b": 0, "share": 0.5, **measure("point", 1, points=[P(6, 2)]), "corners": corners([(P(6, 2), 3)])}]},
     ]
 
 
@@ -417,6 +531,18 @@ def build_dissolves():
          "expect": [{"group": 0, **measure("polyline", 2, length=15)}]},
         {"id": "lines-single", "title": "Çizgiler, çok parçalı değil: sırasıyla ayrı", "shapes": lines, "groups": [0, 0], "multi": False,
          "expect": [{"group": 0, **measure("polyline", 1, length=10)}, {"group": 0, **measure("polyline", 1, length=5)}]},
+        # Zs: the joined ring's vertices keep theirs, the first object's where two give one (docs/adr/9407 §3).
+        {"id": "areas-z", "title": "Kotlu iki alan: ortak köşede ilk nesnenin Z'si", "groups": [0, 0], "multi": True,
+         "shapes": [zpolygon(rect(0, 0, 10, 10), [1, 2, 3, 4]), zpolygon(rect(10, 0, 20, 10), [7, 5, 6, 8])],
+         "expect": [{"group": 0, **measure("polygon", 1, area=200),
+                     "corners": corners([(P(0, 0), 1), (P(10, 0), 2), (P(20, 0), 5), (P(20, 10), 6), (P(10, 10), 3), (P(0, 10), 4)])}]},
+        {"id": "points-z", "title": "Kotlu ve kotsuz nokta tek nesnede: Z'siz olan null (karışık sonuç)", "groups": [0, 0], "multi": True,
+         "shapes": [zpoint(P(0, 0), 1), point(P(5, 5))],
+         "expect": [{"group": 0, **measure("point", 2, points=[P(0, 0), P(5, 5)]), "corners": corners([(P(0, 0), 1), (P(5, 5), None)])}]},
+        {"id": "lines-z", "title": "Kotlu çizgiler: parçalar uçlarının Z'leriyle", "groups": [0, 0], "multi": True,
+         "shapes": [zline(P(0, 0), 0, P(10, 0), 10), zline(P(10, 0), 10, P(10, 5), 15)],
+         "expect": [{"group": 0, **measure("polyline", 2, length=15),
+                     "corners": corners([(P(0, 0), 0), (P(10, 0), 10), (P(10, 0), 10), (P(10, 5), 15)])}]},
     ]
 
 
@@ -532,6 +658,11 @@ def build_repairs():
             measure("polyline", 1, length=10)),
         rep("path-crossing", "Kendini kesen yol onarılmaz, olduğu gibi", polyline([P(0, 0), P(10, 0), P(10, 10), P(5, -5)]), [1, 1], [0, 0], [4, 4], None,
             ["pathCrossing"], measure("polyline", 1, length=10 + 10 + mp.sqrt(250))),
+        # Zs: the halves keep their vertices' and the crossing takes its edges' (both 5 there, docs/adr/9407 §3).
+        rep("bow-tie-z", "Kotlu papyon: üçgenler köşelerinin Z'leriyle, kesişme kenarların Z'sinde", zpolygon(bow_at(0), [0, 10, 0, 10]), [1, 2], [0, 0],
+            [4, 6], (0, 50), ["ringCrossing"],
+            {**measure("polygon", 2, area=50), "corners": corners([(P(0, 0), 0), (P(5, 5), z_on(P(0, 0), 0, P(10, 10), 10, P(5, 5))), (P(0, 10), 10),
+                                                                    (P(10, 0), 0), (P(10, 10), 10), (P(5, 5), z_on(P(10, 0), 0, P(0, 10), 10, P(5, 5)))])}),
     ]
 
 
@@ -590,6 +721,9 @@ def build_simplify():
          "expect": {"changed": True, "vertices": [4, 3], "area": None, "deviation": num(dev_z), "after": [jp(p) for p in kept_z]}},
         {"id": "tight", "title": "Toleranstan büyük sapma kalır: değişmez", "shape": polygon(dent), "tolerance": 0.01,
          "expect": {"changed": False, "vertices": [5, 5], "area": [num(ring_area(dent)), num(ring_area(dent))], "deviation": 0, "after": None}},
+        {"id": "path-z", "title": "Kotlu yol: kalan köşeler Z'leriyle", "shape": zpolyline(zig, [1, 2, 3, 4]), "tolerance": 0.05,
+         "expect": {"changed": True, "vertices": [4, 3], "area": None, "deviation": num(dev_z),
+                    "after": zpts(kept_z, [{zig[0]: 1, zig[2]: 3, zig[3]: 4}[p] for p in kept_z])}},
     ]
 
 
@@ -613,11 +747,15 @@ def build_reprojections():
     reg = registry()
     out = []
 
-    def case(cid, title, shape, src, dst, pts, chorded):
+    def case(cid, title, shape, src, dst, pts, chorded, zs=None):
+        """`zs`: the vertices' Zs, which go through as they are (a change of height datum is plan/geometri.md GM-32's)."""
         t, _, _ = crs_transformer(reg[src], reg[dst])
         moved = [t.transform(float(x), float(y)) for x, y in pts]
+        points = [{"x": x, "y": y} for x, y in moved]
+        if zs is not None:
+            points = [{**p, "z": num(z)} for p, z in zip(points, zs, strict=True)]
         out.append({"id": cid, "title": title, "shape": shape, "from": crs_system(reg[src]), "to": crs_system(reg[dst]),
-                    "expect": {"points": [{"x": x, "y": y} for x, y in moved], "chorded": chorded}})
+                    "expect": {"points": points, "chorded": chorded}})
 
     # TUREF / TM30 → TUREF / TM33 (one datum: the projections alone).
     sq = [(F(470000), F(4420000)), (F(470100), F(4420000)), (F(470100), F(4420100)), (F(470000), F(4420100))]
@@ -633,6 +771,11 @@ def build_reprojections():
     case("circle-datum", "ED50 / TM30'daki daire TUREF / TM30'a: iki yarım daire 1 mm içinde doğru parçaları",
          {"kind": "circle", "c": {"x": c[0], "y": c[1]}, "r": r}, 2320, 5254, ring, 2)
     check(len(ring) == n1 + n2, "dairenin köşeleri")
+    # Zs (docs/adr/9407 §3): each vertex keeps its own; a circle's chords stand in its plane.
+    road, rz = sq[:3], [F("900.5"), F("905.25"), 910]
+    case("tm-zone-z", "Kotlu yol TM30'dan TM33'e: Z'ler olduğu gibi", zpolyline(road, rz), 5254, 5255, road, 0, rz)
+    case("circle-datum-z", "Düzlemi kotlu daire: her doğru parçası ucu düzlemin Z'sinde",
+         {"kind": "circle", "c": {"x": c[0], "y": c[1]}, "r": r, "z": 12.5}, 2320, 5254, ring, 2, [F("12.5")] * len(ring))
     return out
 
 
@@ -754,6 +897,48 @@ DOCUMENT = {
     "activeLayer": "cizim",
     "entities": ENTITIES,
     "styles": {"items": [], "categories": []},
+}
+
+
+# ── The drawing with Zs (fixtures/processing/v1/geometry-z.kcad; docs/adr/9407 §3, §4) ─────────
+# Parcels without Zs cut and meet objects with them: a road, an area whose cut stands on its own edges, one a parcel's
+# corner stands inside (its result joins vertices with Zs and without and is written without), two areas of one
+# block sharing an edge, a point with a Z and one without, a kinked boundary, a bow tie, an old road in ED50 and a road
+# that already mixes (old data: its result is left as it comes, docs/adr/9407 decision 12).
+
+Z_ROAD, Z_ROAD_Z = [P(-5, 15), P(10, 15), P(65, 15)], [100, 115, 126]
+Z_UP, Z_UP_Z = rect(40, 5, 50, 25), [10, 20, 30, 20]
+Z_OVER, Z_OVER_Z = rect(40, 25, 50, 35), [1, 2, 3, 4]
+Z_BLOCK = [(rect(80, 0, 90, 10), [1, 2, 3, 4]), (rect(90, 0, 100, 10), [7, 5, 6, 8])]
+Z_ZIG, Z_ZIG_Z = [P(20, 100), P(25, F("100.01")), P(30, 100), P(35, 105)], [1, 2, 3, 4]
+Z_BOW, Z_BOW_Z = bow_at(110), [0, 10, 0, 10]
+Z_OLD, Z_OLD_Z = OLD_SQUARE[:3], [F("900.5"), F("905.25"), 910]
+Z_MIXED, Z_MIXED_Z = [P(-5, 20), P(10, 20), P(30, 20)], [100, None, 120]  # already mixed: old data (ADR 9407 decision 12)
+
+Z_ENTITIES = [
+    ent(1, "polygon", "parsel", {"Parsel": "1"}, pts=pts(rect(0, 0, 20, 30))),
+    ent(2, "polygon", "parsel", {"Parsel": "2"}, pts=pts(rect(20, 0, 45, 30))),
+    ent(3, "polyline", "kotlu", {"Ad": "Kotlu yol"}, pts=zpts(Z_ROAD, Z_ROAD_Z)),
+    ent(4, "polygon", "kotlu", {"Ad": "Kesimi kenarında"}, pts=zpts(Z_UP, Z_UP_Z)),
+    ent(5, "polygon", "kotlu", {"Ad": "Parsel köşesi içinde"}, pts=zpts(Z_OVER, Z_OVER_Z)),
+    ent(6, "polygon", "ada", {"Ada": "A"}, pts=zpts(*Z_BLOCK[0])),
+    ent(7, "polygon", "ada", {"Ada": "A"}, pts=zpts(*Z_BLOCK[1])),
+    ent(8, "point", "ada", {"Ada": "B"}, p=jpz(P(70, 0), 5)),
+    ent(9, "point", "ada", {"Ada": "B"}, p=jp(P(75, 0))),
+    ent(10, "polyline", "sinir", {"Ad": "Kotlu kırık"}, pts=zpts(Z_ZIG, Z_ZIG_Z)),
+    ent(11, "polygon", "hatali", {"Ad": "Kotlu papyon"}, pts=zpts(Z_BOW, Z_BOW_Z)),
+    ent(12, "polyline", "eski", {"Ad": "Eski yol"}, pts=zpts(Z_OLD, Z_OLD_Z)),
+    ent(13, "polyline", "karisik", {"Ad": "Eksik kotlu yol"}, pts=zpts(Z_MIXED, Z_MIXED_Z)),
+]
+
+Z_DOCUMENT = {
+    **DOCUMENT,
+    "name": "İşlem durumları: kotlu nesneler",
+    "layers": [layer("cizim", "Çizim", style("fg")), layer("parsel", "Parsel", style("#E5484D", 0.35, fill="#E5484D1F")),
+               layer("kotlu", "Kotlu", style("#3E63DD", 0.25, fill="#3E63DD1F")), layer("ada", "Kotlu ada", style("#30A46C", 0.25, fill="#30A46C1F")),
+               layer("sinir", "Sınır", style("#8C9AAA")), layer("hatali", "Hatalı", style("#FFC53D")),
+               layer("eski", "Eski pafta (ED50)", style("#AD7F58")), layer("karisik", "Eksik kotlu", style("#E93D82"))],
+    "entities": Z_ENTITIES,
 }
 
 
@@ -888,7 +1073,9 @@ def buffer_layer(rings=False):
     return layer
 
 
-def shape(kind, layer_name, attrs, parts=1, holes=0, area=None, length=None, points=None, vertices=None):
+def shape(kind, layer_name, attrs, parts=1, holes=0, area=None, length=None, points=None, vertices=None, corners=None):
+    """`vertices` in order, `corners` in no order (an overlay's ring starts where it starts), each with its Z when it
+    has one."""
     out = {"kind": kind, "layerId": layer_id(layer_name), "attrs": attrs, "parts": parts, "holes": holes}
     if area is not None:
         out["area"] = num(area)
@@ -898,6 +1085,8 @@ def shape(kind, layer_name, attrs, parts=1, holes=0, area=None, length=None, poi
         out["points"] = [jp(p) for p in points]
     if vertices is not None:
         out["vertices"] = vertices
+    if corners is not None:
+        out["corners"] = corners
     return out
 
 
@@ -905,8 +1094,8 @@ ATTRS = {e["id"]: e["attrs"] for e in ENTITIES}
 LAY = lambda i: {"scope": "layer", "layerId": i}  # noqa: E731
 
 
-def proc_case(cid, title, tool, values, expect, selection=None):
-    out = {"id": cid, "title": title, "document": "geometry.kcad", "run": {"tool": tool}, "values": values, "expect": expect}
+def proc_case(cid, title, tool, values, expect, selection=None, document="geometry.kcad"):
+    out = {"id": cid, "title": title, "document": document, "run": {"tool": tool}, "values": values, "expect": expect}
     if selection is not None:
         out["selection"] = selection
     return out
@@ -929,6 +1118,74 @@ def share_text(value, area, whole):
 
 
 HEIGHTS = "1 nesnenin kotları sonuca taşınmadı."
+UNMIXED = "1 sonuç Z'siz yazıldı: Z'li ve Z'siz köşeleri birleşiyordu."
+
+
+def build_processing_z():
+    """The tools on the drawing with Zs: a kept vertex keeps its Z, one on an edge takes the edge's there (the core
+    cases' rule); a result that joins vertices with Zs and vertices without is written without them and said."""
+    zc = lambda name, values, expect, tool, title: proc_case(name, title, tool, values, expect, document="geometry-z.kcad")  # noqa: E731
+    a = {e["id"]: e["attrs"] for e in Z_ENTITIES}
+    road = lambda x: (P(x, 15), z_on(Z_ROAD[0], Z_ROAD_Z[0], Z_ROAD[1], Z_ROAD_Z[1], P(x, 15)) if x <= 10  # noqa: E731
+                      else z_on(Z_ROAD[1], Z_ROAD_Z[1], Z_ROAD[2], Z_ROAD_Z[2], P(x, 15)))
+    up = lambda i, p: (p, z_on(Z_UP[i], Z_UP_Z[i], Z_UP[(i + 1) % 4], Z_UP_Z[(i + 1) % 4], p))  # noqa: E731
+    up_kept = corners([(P(40, 5), 10), up(0, P(45, 5)), up(2, P(45, 25)), (P(40, 25), 20)])
+    over_plane = corners([P(40, 25), P(45, 25), P(45, 30), P(40, 30)])
+    kesim = new_layer("Kırpılan", "#30A46C")
+    meet = new_layer("Kesişim", "#F76B15")
+    zig_kept, zig_dev = dp(Z_ZIG, F(5, 100), False)
+    zig_z = dict(zip(Z_ZIG, Z_ZIG_Z))
+    reg = registry()
+    t, _, _ = crs_transformer(reg[2320], reg[5254])
+    old_moved = [{"x": x, "y": y, "z": num(z)} for (x, y), z in
+                 zip((t.transform(float(px), float(py)) for px, py in Z_OLD), Z_OLD_Z, strict=True)]
+    bow = lambda q, r, p: (p, z_on(Z_BOW[q], Z_BOW_Z[q], Z_BOW[r], Z_BOW_Z[r], p))  # noqa: E731
+    return [
+        zc("clip-z", {"input": LAY("kotlu"), "cut": LAY("parsel")},
+           ok("3 nesne kırpılarak yazıldı.", "Kırp", [kesim],
+              [shape("polyline", "Kırpılan", a[3], length=45, corners=corners([road(0), (P(10, 15), 115), road(45)])),
+               shape("polygon", "Kırpılan", a[4], area=100, corners=up_kept),
+               shape("polygon", "Kırpılan", a[5], area=25, corners=over_plane)], [UNMIXED], {"count": 3}),
+           "geometry.clip", "Kırp, kotlu nesneler Z'siz parsellerle: kesim kenarın Z'sinde; parsel köşesi içine düşen alan Z'siz yazılır"),
+        zc("clip-mixed", {"input": LAY("karisik"), "cut": LAY("parsel")},
+           ok("1 nesne kırpılarak yazıldı.", "Kırp", [kesim],
+              [shape("polyline", "Kırpılan", a[13], length=30, corners=corners([(P(0, 20), None), (P(10, 20), None), (P(30, 20), 120)]))],
+              [], {"count": 1}),
+           "geometry.clip", "Kırp, zaten eksik kotlu yol: sonucu olduğu gibi karışık, Z'si eksik köşenin yanındaki kesim Z'siz (eski veri)"),
+        zc("intersection-z", {"input": LAY("kotlu"), "overlay": LAY("parsel"), "prefix": ""},
+           ok("4 kesişim parçası yazıldı.", "Kesişim", [meet],
+              [shape("polyline", "Kesişim", {**a[3], **a[1]}, length=20, corners=corners([road(0), (P(10, 15), 115), road(20)])),
+               shape("polyline", "Kesişim", {**a[3], **a[2]}, length=25, corners=corners([road(20), road(45)])),
+               shape("polygon", "Kesişim", {**a[4], **a[2]}, area=100, corners=up_kept),
+               shape("polygon", "Kesişim", {**a[5], **a[2]}, area=25, corners=over_plane)], [UNMIXED], {"count": 4}),
+           "geometry.intersection", "Kesişim, kotlu nesneler Z'siz parsellerle: parçalar Z'leriyle; karışan parça Z'siz"),
+        zc("dissolve-z", {"input": LAY("ada"), "group": "Ada"},
+           ok("4 nesne 2 grupta birleştirildi; 2 nesne yazıldı.", "Gruplayarak birleştir", [new_layer("Birleştirilen", "#6E56CF")],
+              [shape("polygon", "Birleştirilen", {"Ada": "A", "Nesne sayısı": "2"}, area=200,
+                     corners=corners([(P(80, 0), 1), (P(90, 0), 2), (P(100, 0), 5), (P(100, 10), 6), (P(90, 10), 3), (P(80, 10), 4)])),
+               shape("point", "Birleştirilen", {"Ada": "B", "Nesne sayısı": "2"}, parts=2, points=[P(70, 0), P(75, 0)],
+                     corners=corners([P(70, 0), P(75, 0)]))], [UNMIXED], {"count": 2}),
+           "geometry.dissolve", "Gruplayarak birleştir: kotlu ada Z'leriyle, ortak köşede ilk nesneninki; kotlu ve kotsuz nokta Z'siz"),
+        zc("simplify-z", {"input": LAY("sinir"), "tolerance": 0.05},
+           ok(f"1 nesne yazıldı; 1 nesnede 1 köşe atıldı, en büyük sapma {float(zig_dev):.3f} m.", "Sadeleştir",
+              [new_layer("Sadeleştirilen", "#AD7F58")],
+              [shape("polyline", "Sadeleştirilen", a[10], length=sum(d_pt(p, q) for p, q in zip(zig_kept, zig_kept[1:])),
+                     vertices=zpts(zig_kept, [zig_z[p] for p in zig_kept]))],
+              [], {"count": 1, "report": {"columns": ["Nesne", "Köşe (önce)", "Köşe (sonra)", "Alan değişimi (m²)", "Alan değişimi (%)",
+                                                       "En büyük sapma (m)"], "rows": [["#10", "4", "3", "", "", f"{float(zig_dev):.3f}"]]}}),
+           "geometry.simplify", "Sadeleştir, kotlu kırık: kalan köşeler Z'leriyle"),
+        zc("repair-z", {"input": LAY("hatali")},
+           ok("1 nesne yazıldı; 1 nesne onarıldı.", "Onar", [new_layer("Onarılan", "#12A594")],
+              [shape("polygon", "Onarılan", a[11], parts=2, area=50,
+                     corners=corners([(Z_BOW[0], 0), bow(0, 1, P(115, 5)), (Z_BOW[3], 10), (Z_BOW[2], 0), (Z_BOW[1], 10), bow(2, 3, P(115, 5))]))],
+              [], {"count": 1, "report": {"columns": ["Nesne", "Önce", "Sonra", "Değişiklik"],
+                                          "rows": [["#11", "1 parça, 0 delik, 0.00 m²", "2 parça, 0 delik, 50.00 m²", "Kendini kesen halka"]]}}),
+           "geometry.repair", "Onar, kotlu papyon: üçgenler Z'leriyle, kesişme kenarların Z'sinde"),
+        zc("reproject-z", {"input": LAY("eski"), "source": "2320"},
+           ok("1 nesne dönüştürüldü: EPSG:2320 → EPSG:5254.", "Koordinat sistemine dönüştür", [new_layer("Dönüştürülen", "#AB4ABA")],
+              [shape("polyline", "Dönüştürülen", a[12], vertices=old_moved)], [], {"count": 1}),
+           "geometry.reproject", "Koordinat sistemine dönüştür, kotlu eski yol: köşeler PROJ'la, Z'ler olduğu gibi"),
+    ]
 
 
 def build_processing():
@@ -970,11 +1227,12 @@ def build_processing():
                   {"input": LAY("yol"), "cut": LAY("parsel")},
                   ok("1 nesne kırpılarak yazıldı.", "Kırp", [new_layer("Kırpılan", "#30A46C")],
                      [shape("polyline", "Kırpılan", a[8], length=30)], ["1 nesnenin sonucu boş; yazılmadı."], {"count": 1})),
-        proc_case("clip-trees", "Kırp, ağaçlar parsellerle: içerideki iki ağaç, kotu söylenir", "geometry.clip",
+        proc_case("clip-trees", "Kırp, ağaçlar parsellerle: içerideki iki ağaç, kotlu olan Z'siyle (docs/adr/9407 §3)", "geometry.clip",
                   {"input": LAY("agac"), "cut": LAY("parsel")},
                   ok("2 nesne kırpılarak yazıldı.", "Kırp", [new_layer("Kırpılan", "#30A46C")],
-                     [shape("point", "Kırpılan", a[9], parts=1, points=[P(5, 25)]), shape("point", "Kırpılan", a[10], parts=1, points=[P(30, 5)])],
-                     [HEIGHTS, "1 nesnenin sonucu boş; yazılmadı."], {"count": 2})),
+                     [shape("point", "Kırpılan", a[9], parts=1, points=[P(5, 25)], vertices=[jpz(P(5, 25), F("1203.5"))]),
+                      shape("point", "Kırpılan", a[10], parts=1, points=[P(30, 5)], vertices=[jp(P(30, 5))])],
+                     ["1 nesnenin sonucu boş; yazılmadı."], {"count": 2})),
         proc_case("dissolve-ada", "Gruplayarak birleştir, Ada'ya göre: komşu parseller tek alan, Değer toplanır", "geometry.dissolve",
                   {"input": LAY("parsel"), "group": "Ada", "sums": "Değer"},
                   ok("4 nesne 2 grupta birleştirildi; 2 nesne yazıldı.", "Gruplayarak birleştir", [new_layer("Birleştirilen", "#6E56CF")],
@@ -1140,12 +1398,14 @@ def build_processing():
                   "run": {"tool": "topology.check"}, "values": {"rules": "r9"},
                   "expect": {"status": "error", "message": "Projede “r9” kimlikli topoloji kuralı yok."}})
     topo_defaults = {**defaults, "activeLayer": "parsel"}
+    cases.extend(build_processing_z())
     return {
         "format": "kentos.processing-cases",
         "version": 1,
         "tolerance": 1e-6,
         "measureTolerance": 1e-6,
         "documents": {"geometry.kcad": {"defaults": defaults, "tools": tools},
+                      "geometry-z.kcad": {"defaults": defaults, "tools": {}},
                       "topology.kcad": {"defaults": topo_defaults, "tools": {"topology.check": {"rules": "", "exceptions": False,
                                                                                                "write": False,
                                                                                                "layer": {"newName": "Topoloji bulguları"}}}}},
@@ -1158,15 +1418,16 @@ def main():
     proc = json.dumps(build_processing(), ensure_ascii=False, indent=1) + "\n"
     doc = json.dumps(DOCUMENT, ensure_ascii=False, indent=1) + "\n"
     topo = json.dumps(TOPO_DOCUMENT, ensure_ascii=False, indent=1) + "\n"
+    zdoc = json.dumps(Z_DOCUMENT, ensure_ascii=False, indent=1) + "\n"
     outs = [(CORE_OUT, core), (PROC_DIR / "geometry.json", proc), (PROC_DIR / "geometry.kcad", doc),
-            (PROC_DIR / "topology.kcad", topo)]
+            (PROC_DIR / "geometry-z.kcad", zdoc), (PROC_DIR / "topology.kcad", topo)]
     if "--check" in sys.argv[1:]:
         bad = [p for p, t in outs if not p.exists() or p.read_text() != t]
         for p in bad:
             print(f"{p.relative_to(ROOT)} yeniden üretilenle aynı değil (betiği --check olmadan çalıştırın)", file=sys.stderr)
         if bad:
             return 1
-        print("geometri işlemlerinin durumları tutarlı: fixtures/geoprocess/v1/cases.json, fixtures/processing/v1/geometry.*")
+        print("geometri işlemlerinin durumları tutarlı: fixtures/geoprocess/v1/cases.json, fixtures/processing/v1/geometry*")
         return 0
     for p, t in outs:
         p.parent.mkdir(parents=True, exist_ok=True)

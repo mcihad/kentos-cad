@@ -1,13 +1,15 @@
 //! Kırp (docs/adr/0201 §3): each object's parts inside the cutting areas, which
 //! are joined first; an area meets them in the core's overlay, a path is cut where it crosses their boundary and keeps
-//! the pieces inside or on it, a point stays when it is inside or on it. The objects keep their attributes.
+//! the pieces inside or on it, a point stays when it is inside or on it. The objects keep their attributes and their
+//! vertices' Zs, a cut the edge's there (docs/adr/9407 §3); an area's result that joins vertices with Zs and vertices
+//! without is written without them (§4).
 
 use kentos_geometry_core::ops::geoprocess::calls::clip_run;
 use serde_json::json;
 
 use super::{
     AREA_KINDS, GEO_KINDS, attrs_of, empty_note, features_param, geo_scopes, input_notes,
-    layer_param, new_object, shapes,
+    layer_param, new_object, shapes, unmixed, unmixed_note,
 };
 use crate::types::{
     ChangeSet, Feedback, OutputDef, OutputKind, Resolved, RunContext, RunResult, ScopeKind, Target,
@@ -68,15 +70,23 @@ pub fn tool() -> Tool {
 fn run(v: &Resolved<'_>, _ctx: &RunContext<'_>, feedback: &mut dyn Feedback) -> RunResult {
     let input = &v.features("input").entities;
     let cut = &v.features("cut").entities;
-    input_notes(feedback, input, cut, false);
+    input_notes(feedback, input, cut, true);
     feedback.progress(0.0, "Nesneler kırpılıyor");
     let layer = &v.layer("layer").id;
+    // A result comes from its object and the cut areas together.
+    let cut_mixed = cut.iter().any(|e| e.mixes_z());
+    let mut unz = 0;
     let add: Vec<_> = clip_run(&shapes(input), &shapes(cut))
         .into_iter()
         .zip(input)
-        .filter_map(|(s, e)| new_object(s?, layer, attrs_of(e)))
+        .filter_map(|(s, e)| {
+            let mut n = new_object(s?, layer, attrs_of(e))?;
+            unz += usize::from(unmixed(&mut n, cut_mixed || e.mixes_z()));
+            Some(n)
+        })
         .collect();
     empty_note(input.len() - add.len(), feedback);
+    unmixed_note(unz, feedback);
     let count = add.len();
     RunResult {
         changes: Some(ChangeSet {

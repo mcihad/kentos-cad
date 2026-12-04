@@ -1,7 +1,8 @@
 //! Geometri işlemleri (docs/adr/0201) against the independent reference in `fixtures/geoprocess/v1/cases.json`
 //! (`scripts/fixtures/geoprocess_cases.py`, no KentOS code): Tampon's pieces (closed-form areas, places inside and
 //! outside), Kes, the overlays, Birleştir, the problems Geçerliliği denetle finds and where, Onar, Sadeleştir,
-//! Koordinat sistemine dönüştür (PROJ's vertices) and Alan oranıyla paylaştır; by name.
+//! Koordinat sistemine dönüştür (PROJ's vertices) and Alan oranıyla paylaştır; by name. A result's vertices carry their
+//! Zs as the reference gives them (docs/adr/9407 §3): `corners` in no order, a vertex list in order.
 
 use kentos_geometry_core::api::json::{FromJson, Json};
 use kentos_geometry_core::api::run_named;
@@ -39,7 +40,68 @@ fn entity(v: &Value) -> Entity {
     Entity::from_json(&Json::parse(&v.to_string()).expect("JSON")).expect("an entity")
 }
 
-/// An object's kind, parts, holes and area, length or points against the reference's.
+/// Whether two points' Zs agree: neither has one, both are null (a vertex without one beside vertices with), or both
+/// are within `tolerance`.
+fn same_z(a: &Value, b: &Value, tolerance: f64) -> bool {
+    match (a.get("z"), b.get("z")) {
+        (None, None) => true,
+        (Some(Value::Null), Some(Value::Null)) => true,
+        (Some(x), Some(y)) => match (x.as_f64(), y.as_f64()) {
+            (Some(x), Some(y)) => (x - y).abs() <= tolerance,
+            _ => false,
+        },
+        _ => false,
+    }
+}
+
+/// Whether two points are one: the place within `tolerance`, the Z as [`same_z`] says.
+fn same_point(a: &Value, b: &Value, tolerance: f64) -> bool {
+    let (p, q) = (pt(a), pt(b));
+    (p.x - q.x).abs() <= tolerance && (p.y - q.y).abs() <= tolerance && same_z(a, b, tolerance)
+}
+
+/// Every point of an object as its JSON writes it: an area's or a path's vertices, its holes', its parts' (and their
+/// holes'); a line's two; a point's and its other points'.
+fn corners_of(shape: &Value) -> Vec<Value> {
+    let list = |v: &Value| v.as_array().cloned().unwrap_or_default();
+    match shape["kind"].as_str() {
+        Some("point") => {
+            let mut out = vec![shape["p"].clone()];
+            out.extend(list(&shape["parts"]).iter().map(|q| q["p"].clone()));
+            out
+        }
+        Some("line") => vec![shape["a"].clone(), shape["b"].clone()],
+        _ => {
+            let mut out = list(&shape["pts"]);
+            for h in list(&shape["holes"]) {
+                out.extend(list(&h["pts"]));
+            }
+            for q in list(&shape["parts"]) {
+                out.extend(list(&q["pts"]));
+                for h in list(&q["holes"]) {
+                    out.extend(list(&h["pts"]));
+                }
+            }
+            out
+        }
+    }
+}
+
+/// An object's points against the reference's, in no order: each wanted one matched by its own got one.
+fn same_corners(name: &str, got: &Value, want: &Value, tolerance: f64) {
+    let mut left = corners_of(got);
+    let want = want.as_array().expect("corners");
+    assert_eq!(left.len(), want.len(), "{name}: köşe sayısı {left:?}");
+    for w in want {
+        let at = left.iter().position(|g| same_point(g, w, tolerance));
+        let Some(at) = at else {
+            panic!("{name}: {w} yok; kalanlar {left:?}");
+        };
+        left.swap_remove(at);
+    }
+}
+
+/// An object's kind, parts, holes and area, length or points against the reference's, and its corners with their Zs.
 fn same_measures(name: &str, f: &Value, got: &Value, want: &Value) {
     assert_eq!(got["kind"], want["kind"], "{name}: tür");
     let m = &call("geoMeasure", json!([[got]]))[0];
@@ -64,6 +126,9 @@ fn same_measures(name: &str, f: &Value, got: &Value, want: &Value) {
                 "{name}: {a:?}, beklenen {b:?}"
             );
         }
+    }
+    if !want["corners"].is_null() {
+        same_corners(name, got, &want["corners"], tol(f, "point"));
     }
 }
 
@@ -234,41 +299,19 @@ fn repair_rebuilds_from_the_rings() {
     }
 }
 
-/// An object's vertices in order: an area's ring then its holes, a path's, a point's.
-fn vertices(shape: &Value) -> Vec<Vec2> {
-    let list = |v: &Value| -> Vec<Vec2> {
-        v.as_array()
-            .map(|a| a.iter().map(pt).collect())
-            .unwrap_or_default()
-    };
+/// An object's vertices in order with their Zs: an area's ring then its holes, a path's, a point's.
+fn vertices(shape: &Value) -> Vec<Value> {
     match shape["kind"].as_str() {
-        Some("polygon") => {
-            let mut out = list(&shape["pts"]);
-            for h in shape["holes"].as_array().into_iter().flatten() {
-                out.extend(list(&h["pts"]));
-            }
-            out
-        }
-        Some("polyline") => list(&shape["pts"]),
-        Some("point") => {
-            let mut out = vec![pt(&shape["p"])];
-            for q in shape["parts"].as_array().into_iter().flatten() {
-                out.push(pt(&q["p"]));
-            }
-            out
-        }
+        Some("polygon" | "polyline" | "point") => corners_of(shape),
         _ => Vec::new(),
     }
 }
 
-fn same_points(name: &str, got: &[Vec2], want: &Value, tolerance: f64) {
-    let want: Vec<Vec2> = want.as_array().expect("points").iter().map(pt).collect();
+fn same_points(name: &str, got: &[Value], want: &Value, tolerance: f64) {
+    let want = want.as_array().expect("points");
     assert_eq!(got.len(), want.len(), "{name}: köşe sayısı");
-    for (a, b) in got.iter().zip(&want) {
-        assert!(
-            (a.x - b.x).abs() <= tolerance && (a.y - b.y).abs() <= tolerance,
-            "{name}: {a:?}, beklenen {b:?}"
-        );
+    for (a, b) in got.iter().zip(want) {
+        assert!(same_point(a, b, tolerance), "{name}: {a}, beklenen {b}");
     }
 }
 

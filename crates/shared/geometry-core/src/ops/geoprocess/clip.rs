@@ -2,9 +2,13 @@
 //! §3–§5): an object's parts inside or outside a set of areas. Areas meet
 //! areas in the core's overlay; a path is cut where it crosses the set's
 //! boundary and its pieces are kept by where their middles stand (on the
-//! boundary is inside); a point by where it stands.
+//! boundary is inside); a point by where it stands. A kept vertex keeps its
+//! Z and a cut takes the edge's Z there (docs/adr/9407 §3).
 
-use super::{Class, Place, Region, chain, intersect_all, subtract_all, union_all};
+use super::{
+    Class, Place, Region, Run, chain_rising, gathered, intersect_all, subtract_all, union_all,
+};
+use crate::coords::Coords;
 use crate::geom::arrangement::edge_box;
 use crate::geom::arrangement::{Area, TOL, WindingIndex};
 use crate::geom::intersect::{Edge, intersect_edges, point_at};
@@ -26,8 +30,8 @@ fn sub_edge(e: &Edge, t0: f64, t1: f64, p0: Vec2, p1: Vec2) -> Edge {
     }
 }
 
-/// An edge cut where it crosses `boundary`: its pieces in order.
-fn split_edge(e: &Edge, boundary: &[Edge], boxes: &[Bounds]) -> Vec<Edge> {
+/// An edge cut where it crosses `boundary`: its pieces in order, each with the fractions of the edge it runs between.
+fn split_edge(e: &Edge, boundary: &[Edge], boxes: &[Bounds]) -> Vec<(Edge, f64, f64)> {
     let bx = edge_box(e);
     let mut cuts: Vec<(f64, Vec2)> = Vec::new();
     for (b, bb) in boundary.iter().zip(boxes) {
@@ -51,34 +55,34 @@ fn split_edge(e: &Edge, boundary: &[Edge], boxes: &[Bounds]) -> Vec<Edge> {
     let (mut t0, mut p0) = (0.0, start);
     for (t, p) in cuts {
         if hypot(p.x - p0.x, p.y - p0.y) > TOL {
-            out.push(sub_edge(e, t0, t, p0, p));
+            out.push((sub_edge(e, t0, t, p0, p), t0, t));
             t0 = t;
             p0 = p;
         }
     }
     if hypot(end.x - p0.x, end.y - p0.y) > TOL || out.is_empty() {
-        out.push(sub_edge(e, t0, 1.0, p0, end));
+        out.push((sub_edge(e, t0, 1.0, p0, end), t0, 1.0));
     }
     out
 }
 
-/// The paths' pieces inside (and on) the areas, or outside them.
-fn paths_in(paths: &[Vec<Edge>], region: &Region, inside: bool) -> Vec<Vec<Edge>> {
+/// The paths' pieces inside (and on) the areas, or outside them, each with the Zs of its path there.
+fn paths_in(paths: &[Run], region: &Region, inside: bool) -> Vec<Run> {
     let boundary = region.edges();
     let boxes: Vec<Bounds> = boundary.iter().map(edge_box).collect();
     let index = WindingIndex::new(boundary);
     let mut out = Vec::new();
     for path in paths {
         let mut kept = Vec::new();
-        for e in path {
-            for piece in split_edge(e, boundary, &boxes) {
+        for (i, e) in path.edges.iter().enumerate() {
+            for (piece, t0, t1) in split_edge(e, boundary, &boxes) {
                 let place = region.place(&index, point_at(&piece, 0.5));
                 if (place != Place::Outside) == inside {
-                    kept.push(piece);
+                    kept.push((piece, path.zs_of(i, t0, t1)));
                 }
             }
         }
-        out.extend(chain(kept));
+        out.extend(chain_rising(kept, &path.rise));
     }
     out
 }
@@ -104,20 +108,17 @@ pub fn within(c: &Class, cut: &[Area], inside: bool) -> Class {
         Class::Points(points) => {
             if cut.is_empty() {
                 return if inside {
-                    Class::Points(Vec::new())
+                    Class::Points(Coords::default())
                 } else {
                     c.clone()
                 };
             }
             let region = Region::of(cut);
             let index = WindingIndex::new(region.edges());
-            Class::Points(
-                points
-                    .iter()
-                    .copied()
-                    .filter(|&p| (region.place(&index, p) != Place::Outside) == inside)
-                    .collect(),
-            )
+            let kept: Vec<usize> = (0..points.len())
+                .filter(|&i| (region.place(&index, points[i]) != Place::Outside) == inside)
+                .collect();
+            Class::Points(points.pick(&kept))
         }
         Class::None => Class::None,
     }
@@ -127,7 +128,7 @@ pub fn within(c: &Class, cut: &[Area], inside: bool) -> Class {
 pub fn is_empty(c: &Class) -> bool {
     match c {
         Class::Areas(a) => a.is_empty(),
-        Class::Paths(p) => p.iter().all(Vec::is_empty),
+        Class::Paths(p) => p.iter().all(|r| r.edges.is_empty()),
         Class::Points(p) => p.is_empty(),
         Class::None => true,
     }
@@ -274,8 +275,8 @@ pub fn union(a: &[Class], b: &[Class]) -> Vec<Piece> {
 }
 
 /// Birleştir (§4): each group's objects as one (areas joined, paths and
-/// points gathered), or, not `multi`, each joined part on its own. Groups
-/// by their first object's place.
+/// points gathered with their Zs), or, not `multi`, each joined part on its
+/// own. Groups by their first object's place.
 pub fn dissolve(classes: &[Class], groups: &[usize], multi: bool) -> Vec<(usize, Class)> {
     let mut order: Vec<usize> = Vec::new();
     for &g in groups {
@@ -298,20 +299,17 @@ pub fn dissolve(classes: &[Class], groups: &[usize], multi: bool) -> Vec<(usize,
                 _ => Vec::new(),
             })
             .collect();
-        let paths: Vec<Vec<Edge>> = members
+        let paths: Vec<Run> = members
             .iter()
             .flat_map(|c| match c {
                 Class::Paths(p) => p.clone(),
                 _ => Vec::new(),
             })
             .collect();
-        let points: Vec<Vec2> = members
-            .iter()
-            .flat_map(|c| match c {
-                Class::Points(p) => p.clone(),
-                _ => Vec::new(),
-            })
-            .collect();
+        let points = gathered(members.iter().flat_map(|c| match c {
+            Class::Points(p) => p.with_z().collect::<Vec<_>>(),
+            _ => Vec::new(),
+        }));
         let joined = union_all(&areas);
         let mut parts = Vec::new();
         if multi {
@@ -330,7 +328,7 @@ pub fn dissolve(classes: &[Class], groups: &[usize], multi: bool) -> Vec<(usize,
             joined.sort_by(|a, b| net_area(b).total_cmp(&net_area(a)));
             parts.extend(joined.into_iter().map(|a| Class::Areas(vec![a])));
             parts.extend(paths.into_iter().map(|p| Class::Paths(vec![p])));
-            parts.extend(points.into_iter().map(|p| Class::Points(vec![p])));
+            parts.extend((0..points.len()).map(|i| Class::Points(points.pick(&[i]))));
         }
         out.extend(parts.into_iter().map(|c| (g, c)));
     }

@@ -12,12 +12,12 @@ use crate::geom::intersect::{Edge, closest_on_edge, point_at};
 use crate::geometry::Bounds;
 use crate::ops::edges::entity_edges;
 use crate::ops::geoprocess::validity::{Kind as Problem, problems, repair};
-use crate::ops::geoprocess::{Class, boundary_edges};
+use crate::ops::geoprocess::{Class, Run, boundary_edges};
 use crate::store::rtree::{Nearer, NearestQueue, PackedTree};
 use crate::vec2::Vec2;
 use kentos_num::{atan2, cos, maximum, sign, sin};
 
-fn paths_of(taken: &[Taken], i: usize) -> &[Vec<Edge>] {
+fn paths_of(taken: &[Taken], i: usize) -> &[Run] {
     match &taken[i].class {
         Class::Paths(p) => p,
         _ => &[],
@@ -26,7 +26,7 @@ fn paths_of(taken: &[Taken], i: usize) -> &[Vec<Edge>] {
 
 fn points_of(taken: &[Taken], i: usize) -> &[Vec2] {
     match &taken[i].class {
-        Class::Points(p) => p,
+        Class::Points(p) => p.xy(),
         _ => &[],
     }
 }

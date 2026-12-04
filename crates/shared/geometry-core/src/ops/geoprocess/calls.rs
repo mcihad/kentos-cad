@@ -1,6 +1,6 @@
 //! The tools' calls (docs/adr/0201): whole objects in, what each tool
-//! writes out. The desktop's tools call the functions with shapes; the web's
-//! (`model/ops/geoprocess.ts`) call the operations below with objects.
+//! writes out. The desktop's tools call the functions with shapes; the
+//! shared cases call the operations below with objects.
 
 use super::buffer::{Side, buffer};
 use super::clip::{Piece, difference, dissolve, intersection, sym_difference, union, within};
@@ -348,7 +348,7 @@ pub fn measured(s: &Shape) -> Measured {
             holes: 0,
             area: None,
             length: None,
-            points: Some(p),
+            points: Some(p.to_vec()),
         },
         Class::None => Measured {
             parts: 0,
@@ -360,7 +360,7 @@ pub fn measured(s: &Shape) -> Measured {
     }
 }
 
-// ── The web's operations ───────────────────────────────────────────────
+// ── The operations ─────────────────────────────────────────────────────
 
 fn shapes(entities: &[Entity]) -> Vec<Shape> {
     entities.iter().map(|e| e.shape.clone()).collect()
@@ -394,7 +394,7 @@ impl ToJson for BufferedOut {
     }
 }
 
-/// An overlay's piece for the web.
+/// An overlay's piece as the operation writes it.
 struct PieceOut {
     a: Option<usize>,
     b: Option<usize>,
@@ -404,7 +404,7 @@ struct PieceOut {
 
 crate::json_struct!(out PieceOut { a, b, share, shape });
 
-/// A dissolved group's object for the web.
+/// A dissolved group's object as the operation writes it.
 struct GroupOut {
     group: usize,
     shape: Entity,
@@ -412,7 +412,7 @@ struct GroupOut {
 
 crate::json_struct!(out GroupOut { group, shape });
 
-/// A problem for the web: the object, its kind, its text, its place.
+/// A problem as the operation writes it: the object, its kind, its text, its place.
 struct ProblemOut {
     index: usize,
     problem: &'static str,

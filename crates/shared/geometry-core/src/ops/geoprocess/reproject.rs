@@ -2,15 +2,18 @@
 //! from the system its coordinates are in to the project's, the project's
 //! datum choices taken (`crs::transform_in`); arcs and circles first become
 //! chords within 1 mm of the curve (a projection does not keep a circle a
-//! circle), ellipses and curves enter as their 0.1 mm chords. The result is in
-//! plan: what a transformation does to Z is plan/geometri.md GM-32's.
+//! circle), ellipses and curves enter as their 0.1 mm chords. Each vertex
+//! keeps its Z and a chord's end takes the arc's Z there, by its angle
+//! (docs/adr/9407 §3); what a change of height datum does to Z is
+//! plan/geometri.md GM-32's.
 
-use super::{Class, shape_of};
+use super::{Class, Run, shape_of};
 use crate::coords::Coords;
 use crate::crs::{Choice, System, Unreached, transform_in};
 use crate::entity::Shape;
 use crate::geom::arrangement::{Area, Ring};
 use crate::geom::intersect::{Edge, point_at};
+use crate::ops::path::Rise;
 use crate::vec2::Vec2;
 use kentos_num::{acos, maximum};
 
@@ -26,10 +29,11 @@ pub struct Projected {
     pub chorded: usize,
 }
 
-/// An edge's points after its start: a segment's end, an arc's chords' ends within `SAGITTA`.
-fn edge_points(e: &Edge, chorded: &mut usize, out: &mut Vec<Vec2>) {
+/// An edge's points after its start, each with the edge's Z there (`z_on` at its fraction): a segment's end, an arc's
+/// chords' ends within `SAGITTA`.
+fn edge_points(e: &Edge, z_on: impl Fn(f64) -> Option<f64>, chorded: &mut usize, out: &mut Coords) {
     match *e {
-        Edge::Seg { b, .. } => out.push(b),
+        Edge::Seg { b, .. } => out.push(b, z_on(1.0)),
         Edge::Arc { r, sweep, .. } => {
             *chorded += 1;
             let step = if r > SAGITTA {
@@ -39,24 +43,72 @@ fn edge_points(e: &Edge, chorded: &mut usize, out: &mut Vec<Vec2>) {
             };
             let n = maximum((sweep.abs() / step).ceil(), 1.0) as usize;
             for k in 1..=n {
-                out.push(point_at(e, k as f64 / n as f64));
+                let t = k as f64 / n as f64;
+                out.push(point_at(e, t), z_on(t));
             }
         }
     }
 }
 
-fn ring_points(r: &Ring, chorded: &mut usize) -> Vec<Vec2> {
+/// A ring's vertices and chords' ends with their Zs, its first not repeated.
+fn ring_points(r: &Ring, chorded: &mut usize) -> Coords {
     let edges = crate::geom::region::ring_edges(r);
-    let mut pts = Vec::with_capacity(edges.len() + 1);
+    let n = r.pts.len();
+    let mut pts = Coords::begin(r.pts.z(), edges.len() + 1);
     if let Some(first) = edges.first() {
-        pts.push(point_at(first, 0.0));
+        pts.push(point_at(first, 0.0), r.pts.z_at(0));
     }
-    for e in &edges {
-        edge_points(e, chorded, &mut pts);
+    for (i, e) in edges.iter().enumerate() {
+        let (za, zb) = (r.pts.z_at(i), r.pts.z_at((i + 1) % n));
+        edge_points(e, |t| crate::coords::between(za, zb, t), chorded, &mut pts);
     }
     // A closed ring does not repeat its first point.
-    pts.pop();
+    if !pts.is_empty() {
+        pts.truncate(pts.len() - 1);
+    }
     pts
+}
+
+/// A path's vertices and chords' ends with their Zs.
+fn run_points(run: &Run, chorded: &mut usize) -> Coords {
+    let mut pts = Coords::begin(&run.rise.column(), run.edges.len() + 1);
+    if let Some(first) = run.edges.first() {
+        pts.push(point_at(first, 0.0), run.rise.z_on(0, 0.0));
+    }
+    for (i, e) in run.edges.iter().enumerate() {
+        edge_points(e, |t| run.rise.z_on(i, t), chorded, &mut pts);
+    }
+    pts
+}
+
+/// Every place moved by `moved`, each keeping its Z.
+fn moved_coords(
+    pts: &Coords,
+    moved: &mut dyn FnMut(Vec2) -> Result<Vec2, Unreached>,
+) -> Result<Coords, Unreached> {
+    let mut out = pts.clone();
+    for p in out.xy_mut() {
+        *p = moved(*p)?;
+    }
+    Ok(out)
+}
+
+/// A path of straight edges through `pts`, the Zs beside them.
+fn straight_run(pts: &Coords) -> Run {
+    let edges = pts
+        .windows(2)
+        .map(|w| Edge::Seg { a: w[0], b: w[1] })
+        .collect();
+    let rise = match pts.z() {
+        crate::coords::Z::None => Rise::None,
+        crate::coords::Z::Level(z) => Rise::Level(*z),
+        _ => Rise::Ends(
+            (1..pts.len())
+                .map(|i| [pts.z_at(i - 1), pts.z_at(i)])
+                .collect(),
+        ),
+    };
+    Run { edges, rise }
 }
 
 /// The object in the system `to`, its coordinates read in `from`.
@@ -69,23 +121,16 @@ pub fn reproject(s: &Shape, from: &System, to: &System, choices: &[Choice]) -> P
             Class::Areas(areas) => {
                 let mut out = Vec::with_capacity(areas.len());
                 for a in areas {
-                    let ring = |r: &Ring,
-                                chorded: &mut usize,
-                                moved: &mut dyn FnMut(Vec2) -> Result<Vec2, Unreached>|
-                     -> Result<Ring, Unreached> {
-                        let pts = ring_points(r, chorded)
-                            .into_iter()
-                            .map(&mut *moved)
-                            .collect::<Result<Vec<Vec2>, Unreached>>()?;
+                    let mut ring = |r: &Ring| -> Result<Ring, Unreached> {
                         Ok(Ring {
-                            pts: Coords::plane(pts),
+                            pts: moved_coords(&ring_points(r, &mut chorded), &mut moved)?,
                             bulges: None,
                         })
                     };
-                    let outer = ring(&a.outer, &mut chorded, &mut moved)?;
+                    let outer = ring(&a.outer)?;
                     let mut holes = Vec::with_capacity(a.holes.len());
                     for h in &a.holes {
-                        holes.push(ring(h, &mut chorded, &mut moved)?);
+                        holes.push(ring(h)?);
                     }
                     out.push(Area { outer, holes });
                 }
@@ -93,39 +138,19 @@ pub fn reproject(s: &Shape, from: &System, to: &System, choices: &[Choice]) -> P
             }
             Class::Paths(paths) => {
                 let mut out = Vec::with_capacity(paths.len());
-                for path in paths {
-                    let mut pts = Vec::with_capacity(path.len() + 1);
-                    if let Some(first) = path.first() {
-                        pts.push(point_at(first, 0.0));
-                    }
-                    for e in path {
-                        edge_points(e, &mut chorded, &mut pts);
-                    }
-                    let pts = pts
-                        .into_iter()
-                        .map(&mut moved)
-                        .collect::<Result<Vec<Vec2>, Unreached>>()?;
-                    out.push(
-                        pts.windows(2)
-                            .map(|w| Edge::Seg { a: w[0], b: w[1] })
-                            .collect(),
-                    );
+                for run in paths {
+                    let pts = moved_coords(&run_points(run, &mut chorded), &mut moved)?;
+                    out.push(straight_run(&pts));
                 }
                 Class::Paths(out)
             }
-            Class::Points(points) => Class::Points(
-                points
-                    .iter()
-                    .copied()
-                    .map(&mut moved)
-                    .collect::<Result<Vec<Vec2>, Unreached>>()?,
-            ),
+            Class::Points(points) => Class::Points(moved_coords(points, &mut moved)?),
             Class::None => Class::None,
         })
     })();
     match result {
         Ok(c) => Projected {
-            shape: keep_heights(s, shape_of(&c)),
+            shape: shape_of(&c),
             error: None,
             chorded,
         },
@@ -134,27 +159,5 @@ pub fn reproject(s: &Shape, from: &System, to: &System, choices: &[Choice]) -> P
             error: Some(why),
             chorded,
         },
-    }
-}
-
-/// A point's height stays with it (a path's and an area's vertices are written anew).
-fn keep_heights(s: &Shape, out: Option<Shape>) -> Option<Shape> {
-    match (s, out) {
-        (
-            Shape::Point { z, parts, .. },
-            Some(Shape::Point {
-                p, parts: moved, ..
-            }),
-        ) => Some(Shape::Point {
-            p,
-            z: *z,
-            parts: moved.map(|m| {
-                m.into_iter()
-                    .zip(parts.iter().flatten())
-                    .map(|(q, old)| crate::entity::PointPart { p: q.p, z: old.z })
-                    .collect()
-            }),
-        }),
-        (_, out) => out,
     }
 }

@@ -211,10 +211,38 @@ fn vertices_of(e: &Value) -> Value {
     Value::Array(out)
 }
 
+/// Every point of an object in no order: [`vertices_of`]'s and its parts' (with their holes').
+fn corners_of(e: &Value) -> Vec<Value> {
+    let list = |v: &Value| v.as_array().cloned().unwrap_or_default();
+    let mut out = list(&vertices_of(e));
+    if e["kind"] != "point" {
+        for q in list(&e["parts"]) {
+            out.extend(list(&q["pts"]));
+            for h in list(&q["holes"]) {
+                out.extend(list(&h["pts"]));
+            }
+        }
+    }
+    out
+}
+
+/// Whether the object's points are the case's `corners` in some order, each with its Z as the case gives it
+/// (docs/adr/9407 §3: an overlay's ring starts where it starts).
+fn same_corners(have: &Value, want: &Value, tol: f64) -> bool {
+    let mut left = corners_of(have);
+    let want = want.as_array().cloned().unwrap_or_default();
+    left.len() == want.len()
+        && want.iter().all(|w| {
+            let at = left.iter().position(|g| close(g, w, tol));
+            at.map(|i| left.swap_remove(i)).is_some()
+        })
+}
+
 /// A geometry tool's new object against the case (`addedShapes`, docs/adr/0201):
 /// its kind, layer and attributes exactly, no other fields, and its measures
-/// (the core's `measured`: parts, holes, area, length, points) and vertices
-/// within the tolerances; why not, when it is not.
+/// (the core's `measured`: parts, holes, area, length, points), vertices in
+/// order and corners in no order (each with its Z) within the tolerances; why
+/// not, when it is not.
 fn same_shape(have: &Value, want: &Value, tol: f64, measure_tol: f64) -> Option<String> {
     use kentos_geometry_core::api::json::{FromJson, Json};
     use kentos_geometry_core::ops::geoprocess::calls::measured;
@@ -255,6 +283,9 @@ fn same_shape(have: &Value, want: &Value, tol: f64, measure_tol: f64) -> Option<
     }
     if !want["vertices"].is_null() && !close(&vertices_of(have), &want["vertices"], tol) {
         return Some("köşeler".to_owned());
+    }
+    if !want["corners"].is_null() && !same_corners(have, &want["corners"], tol) {
+        return Some(format!("köşeler (sırasız) {}", json!(corners_of(have))));
     }
     None
 }

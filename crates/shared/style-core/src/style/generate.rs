@@ -13,8 +13,8 @@ use kentos_geometry_core::geom::arrangement::{Area, Ring};
 use kentos_geometry_core::geom::intersect::Edge;
 use kentos_geometry_core::geom::offset::offset_path;
 use kentos_geometry_core::ops::generate::bounding::convex_hull;
-use kentos_geometry_core::ops::geoprocess::Class;
 use kentos_geometry_core::ops::geoprocess::buffer::{Side, buffer};
+use kentos_geometry_core::ops::geoprocess::{Class, Run};
 use kentos_num::{PI, TAU, acos, atan, atan2, cos, hypot, maximum, minimum, round_half_up, sin};
 
 use super::compile::{Env, Geom, Values, dd_number, to_world};
@@ -578,7 +578,7 @@ fn buffered(g: &Gen, d: f64, side: &str, tol: f64) -> Gen {
         _ => Side::Both,
     };
     let class = match g {
-        Gen::Points(p) => Class::Points(p.clone()),
+        Gen::Points(p) => Class::Points(Coords::plane(p.clone())),
         Gen::Lines(paths) => Class::Paths(
             paths
                 .iter()
@@ -594,6 +594,7 @@ fn buffered(g: &Gen, d: f64, side: &str, tol: f64) -> Gen {
                         .collect::<Vec<Edge>>()
                 })
                 .filter(|edges| !edges.is_empty())
+                .map(Run::plane)
                 .collect(),
         ),
         Gen::Areas(parts) => Class::Areas(

@@ -88,11 +88,17 @@ fn held(zs: Option<&Vec<Option<f64>>>) -> bool {
 }
 
 /// Whether an object has elevations: a point's, a line's ends', a path's or
-/// an area's vertices' (docs/adr/0142).
+/// an area's vertices' (docs/adr/0142), a circle's, an arc's or an
+/// ellipse's plane, a curve's points' (docs/adr/9407 decisions 18 and 21).
 pub fn has_elevation(e: &Entity) -> bool {
     match e {
         Entity::Point(p) => p.z.is_some() || p.parts.iter().flatten().any(|q| q.z.is_some()),
         Entity::Line(l) => l.za.is_some() || l.zb.is_some(),
+        Entity::Circle(c) => c.z.is_some(),
+        Entity::Arc(a) => a.z.is_some(),
+        Entity::Ellipse(e) => e.z.is_some(),
+        Entity::Spline(s) => held(s.zs.as_ref()),
+        Entity::Nurbs(n) => held(n.zs.as_ref()) || held(n.fit_zs.as_ref()),
         Entity::Polyline(p) | Entity::Polygon(p) => {
             held(p.zs.as_ref())
                 || p.holes.iter().flatten().any(|h| held(h.zs.as_ref()))
@@ -106,13 +112,15 @@ pub fn has_elevation(e: &Entity) -> bool {
 
 /// The notes about a run's inputs (§1): ellipses and curves that entered as
 /// chords within 0.1 mm (the inputs' and the other side's, each object once),
-/// and inputs whose elevations the results do not carry (`points`: a
-/// point's elevation is carried, as Koordinat sistemine dönüştür does).
+/// and, when the results do not carry the inputs' elevations (`carried`
+/// false: Tampon, whose places stand off the object, and the generalizing
+/// tools), the inputs that have them. A tool that keeps a vertex or puts one
+/// on an edge carries them (docs/adr/9407 §3).
 pub fn input_notes(
     feedback: &mut dyn Feedback,
     inputs: &[&Entity],
     others: &[&Entity],
-    points: bool,
+    carried: bool,
 ) {
     let mut seen = std::collections::BTreeSet::new();
     let chorded = inputs
@@ -126,10 +134,10 @@ pub fn input_notes(
             "{chorded} elips ya da eğri 0,1 mm içinde doğru parçalarına çevrildi."
         ));
     }
-    let heights = inputs
-        .iter()
-        .filter(|e| has_elevation(e) && !(points && matches!(e, Entity::Point(_))))
-        .count();
+    if carried {
+        return;
+    }
+    let heights = inputs.iter().filter(|e| has_elevation(e)).count();
     if heights > 0 {
         feedback.warn(format!("{heights} nesnenin kotları sonuca taşınmadı."));
     }
@@ -163,6 +171,31 @@ pub fn invalid_note(feedback: &mut dyn Feedback, inputs: &[&Entity], what: &str)
             "{count} nesnenin geometrisi geçersiz ({}): {what} çizildiği hâliyle alındı, onarılmadı. Geçerliliği \
              denetle ile yerlerini görün; gerekiyorsa Onar ile düzeltip yeniden çalıştırın.",
             kinds.join(", ")
+        ));
+    }
+}
+
+/// A result that joins vertices with Zs and vertices without (docs/adr/9407 §4: the other side's vertex inside an
+/// area stands on none of its edges, so it has no Z there), written without Zs, as the run has no choice to ask by;
+/// `true` when so. A result of objects that `already` mixed is left as it came: that is old data, which the drawing
+/// check lists (decision 12).
+pub fn unmixed(e: &mut Entity, already: bool) -> bool {
+    if already || !e.mixes_z() {
+        return false;
+    }
+    kentos_native_application::mixed_dimensions::settle(
+        e,
+        kentos_commands::MixedDimensions::Drop,
+        0.0,
+    );
+    true
+}
+
+/// The note about results written without Zs ([`unmixed`]).
+pub fn unmixed_note(count: usize, feedback: &mut dyn Feedback) {
+    if count > 0 {
+        feedback.warn(format!(
+            "{count} sonuç Z'siz yazıldı: Z'li ve Z'siz köşeleri birleşiyordu."
         ));
     }
 }

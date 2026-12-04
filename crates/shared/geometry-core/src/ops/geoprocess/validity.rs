@@ -3,14 +3,15 @@
 //! at its first place; and the area rebuilt from its own rings by the
 //! core's overlay (a ring that crosses itself falls into its parts, a hole
 //! out of its ring is cut back, overlapping holes are one), repeated
-//! vertices dropped.
+//! vertices dropped; a kept vertex keeps its Z, a crossing takes the edge's
+//! there (docs/adr/9407 §3).
 
 use super::{Class, path_shape, shape_of, union_all};
 use crate::entity::{Shape, area_parts};
 use crate::geom::arrangement::{Area, Ring, Rule, Source, TOL, WindingIndex, edge_box};
 use crate::geom::intersect::{Edge, closest_on_edge, intersect_edges, param_on, point_at};
 use crate::geom::overlay::overlay;
-use crate::geom::region::{orient_ring, ring_area, ring_edges};
+use crate::geom::region::{orient_ring, ring_area, ring_edges, ring_rise};
 use crate::geometry::Bounds;
 use crate::ops::areas::areas_of_entity;
 use crate::ops::edges::entity_edges;
@@ -398,19 +399,24 @@ pub struct Repaired {
     pub area: Option<(f64, f64)>,
 }
 
-/// The rings as one overlay source, each as written.
+/// The rings as one overlay source, each as written, with their vertices' Zs (docs/adr/9407 §3: a kept vertex keeps
+/// its own, a crossing takes the edge's there).
 fn source(rings: &[Ring]) -> Source {
     let mut edges = Vec::new();
     let mut points = Vec::new();
+    let mut rise = Vec::new();
+    let mut has_z = false;
     for r in rings {
         edges.extend(ring_edges(r));
         points.extend_from_slice(&r.pts);
+        has_z |= r.pts.has_z();
+        rise.extend(ring_rise(r));
     }
     Source {
         edges,
         points: Some(points),
         cut: None,
-        rise: None,
+        rise: has_z.then_some(rise),
     }
 }
 
@@ -481,7 +487,7 @@ pub fn repair(s: &Shape) -> Repaired {
         }
         Class::Paths(paths) => {
             // The paths as the tools take them: without their repeated vertices.
-            let shapes: Vec<Shape> = paths.iter().filter_map(|p| path_shape(p)).collect();
+            let shapes: Vec<Shape> = paths.iter().filter_map(path_shape).collect();
             let shape = crate::entity::join_parts(&shapes);
             Repaired {
                 parts: (area_parts(s).len(), shapes.len()),

@@ -113,7 +113,7 @@ pub fn outline_points(s: &Shape) -> Vec<Vec2> {
                     edge_points(e, &mut out);
                 }
             }
-            Class::Points(points) => out.extend(points),
+            Class::Points(points) => out.extend(points.iter().copied()),
             Class::None => {}
         },
     }

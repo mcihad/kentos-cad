@@ -33,7 +33,7 @@ pub fn orient_ring(r: &Ring, ccw: bool) -> Ring {
 }
 
 /// A ring's edges' two ends' Zs (docs/adr/9407 §3), one pair per edge as [`ring_edges`] gives them.
-fn ring_rise(r: &Ring) -> impl Iterator<Item = [Option<f64>; 2]> + '_ {
+pub(crate) fn ring_rise(r: &Ring) -> impl Iterator<Item = [Option<f64>; 2]> + '_ {
     let n = r.pts.len();
     (0..n).map(move |i| [r.pts.z_at(i), r.pts.z_at((i + 1) % n)])
 }

@@ -531,6 +531,7 @@ pub(super) fn covered_by(
                 };
                 let runs: Vec<Vec<Edge>> = runs
                     .into_iter()
+                    .map(|r| r.edges)
                     .filter(|r| r.iter().map(edge_len).sum::<f64>() > t)
                     .collect();
                 if runs.is_empty() {

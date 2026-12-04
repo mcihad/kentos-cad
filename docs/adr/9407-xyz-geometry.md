@@ -1563,6 +1563,82 @@ uygulamada (3 Aralık 2026) verildi.
 
       Modüller ve kanallar: dışa aktarım ve taşıma için yukarıdaki tabloyla aynıdır.
 
+29. **İşlem araçlarının yeni nesneleri Z'yi taşır** (GM-30, 4 Aralık 2026; §3, §4, karar 12; ADR 0201).
+    - **Kusur.** Geometri işlemlerinin çekirdeği (`ops::geoprocess`) yolu `Vec<Edge>`, noktaları `Vec<Vec2>` olarak
+      tutuyordu:
+      - Kırp'ın, bindirmelerin (Kesişim, Fark, Simetrik fark, Birleşim) ve Birleştir'in yol ve nokta sonuçları düzlemde
+        kuruluyordu (`path_shape`). Yolun parçaları, toplanan noktalar ve kesişen noktalar Z'lerini yitiriyordu.
+      - Onar alanı Z'siz kaynaktan yeniden kuruyordu. Koordinat sistemine dönüştür yalnız noktanın Z'sini koruyordu.
+      - Alanların bindirmesi GM-22'den beri Z'yi taşıyordu. Araç yine de “n nesnenin kotları sonuca taşınmadı.”
+        diyordu; Z'leri koruyan Sadeleştir de öyle.
+      - Bindirmede karşı tarafın köşesi alanın içine düşünce sonuç Z'li ve Z'siz köşeyi birleştiriyordu. Araç onu sessizce
+        karışık yazıyordu (§4).
+    - **Karar.**
+      - **Çekirdek.** Yolun Z'leri kenarlarının yanındadır: `Run { edges, rise }`, `Rise` yolun kenar uçlarının Z'leri
+        (`edges_and_rise`). Noktalar `Coords`'tadır.
+        - Kesilen parça kenarın oradaki Z'sini alır (`Run::zs_of`, `chain_rising`). Toplanan noktalar Z'leriyle
+          toplanır; bir kısmının Z'si yoksa onlarınki `null`'dur.
+        - Onar'ın kaynağı halkaların Z'lerini taşır (`ring_rise`): tutulan köşe kendi Z'sini, kesişme kenarın Z'sini
+          alır.
+        - Yeniden izdüşürmede her köşe Z'sini korur, yayın kirişinin ucu yayın oradaki Z'sini açısıyla alır. Düşey datum
+          değişince Z'ye ne olacağı GM-32'dedir.
+      - **Tampon düzlemdedir.** Yerleri nesneden uzaktadır; onlara verilecek Z uydurma olurdu (§3). Sıfır uzaklıkta alan
+        kendisidir, Z'leriyle. “n nesnenin kotları sonuca taşınmadı.” notu yalnız Tampon'da ve genelleştirme araçlarında
+        (Alanları kümele, Bina sadeleştir, Küçükleri komşuya kat) kalır.
+      - **Karışık sonuç Z'siz yazılır ve söylenir.** İşlem aracının girdisinde `mixedDimensions` yoktur, araç soramaz:
+        - Z'li ve Z'siz köşeyi birleştiren sonuç Z'siz yazılır: “n sonuç Z'siz yazıldı: Z'li ve Z'siz köşeleri
+          birleşiyordu.” Bu, aracın eski davranışının (bütün Z'leri düşürmek) yalnız karışan sonuca sınırlanmasıdır;
+          karışık nesne yazılmaz.
+        - Zaten karışık girdiden gelen sonuç olduğu gibi kalır (karar 12'nin eski verisi; çizim denetimi ve Kot ver
+          onu onarır).
+        - Sonucun geldiği nesneler: Kırp'ta nesnesi ve bütün kesen alanlar (önce birleşirler); bindirmede parçanın iki
+          tarafın nesnesi, Fark parçasında karşı tarafın bütün nesneleri; Birleştir'de grubun nesneleri.
+        - `work` ve `drop` seçimi işlem araçlarında yoktur; sonraya kalan açıktır.
+    - **Araştırma: tamponun ve bindirmenin Z'si.**
+      - PostGIS'in `ST_Buffer`'ı Z'yi hesaba katmaz (https://postgis.net/docs/ST_Buffer.html).
+      - GEOS'un OverlayNG'si bindirme sonucunun Z'sini girdilerden kurar (`ElevationModel`;
+        https://libgeos.org/doxygen/classgeos_1_1operation_1_1overlayng_1_1ElevationModel.html,
+        https://lists.osgeo.org/pipermail/geos-commits/2020-November/003359.html). PostGIS'in `ST_Intersection`'ı Z'yi
+        girdilerden verir (https://lists.osgeo.org/pipermail/postgis-users/2023-April/045942.html,
+        https://trac.osgeo.org/postgis/ticket/2825).
+      - ArcGIS Pro'da sonucun Z'li olup olmadığı ortam ayarıdır, Z'siz köşeye verilecek değer de öyle; ayar yoksa 0'dır
+        (https://pro.arcgis.com/en/pro-app/tool-reference/environment-settings/output-has-z-values.htm,
+        https://doc.esri.com/en/arcgis-pro/latest/tool-reference/environment-settings/default-output-z-value.html).
+        Düzenleme sekmesinin Tampon'u değişen Z'leri tutmaz, sonucun bütün köşelerine girdinin en büyük Z'sini verir;
+        üretici bunu tasarım gereği saymıştır (BUG-000160402,
+        https://support.esri.com/en-us/bug/in-the-tools-group-of-the-edit-tab-the-buffer-tool-unde-bug-000160402).
+      - QGIS'te alan sadeleştirmesi Z'yi ve M'yi düşürür (https://github.com/qgis/QGIS/issues/50742); işlem araçlarının
+        Z ve M açığı ayrı kayıttadır (https://issues.qgis.org/issues/15667).
+      - KentOS kararı: bindirme, Kırp, Birleştir, Onar ve dönüştürme §3'ü izler: tutulan köşe kendi Z'sini, kenarda
+        yaratılan köşe kenarın Z'sini alır. Ayardan ya da en büyük Z'den köşe kotu verilmez. Tampon düzlemdedir.
+    - **Sınama.**
+      - **Çekirdeğin ortak durumları** (`fixtures/geoprocess/v1/cases.json`, bağımsız başvuru
+        `scripts/fixtures/geoprocess_cases.py`, kesirlerle): Kes 8'den 13'e, bindirme 8'den 13'e, Birleştir 6'dan 9'a,
+        Onar 8'den 9'a, Sadeleştir 3'ten 4'e, dönüştür 4'ten 6'ya.
+        - Sonucun köşeleri Z'leriyle beklenir: `corners` sırasız, çünkü bindirmenin halkası nereden başlarsa oradan
+          başlar; sıralı köşelerin Z'si de denetlenir.
+        - Eski kodda Kes'in, bindirmenin (yol), Birleştir'in (noktalar), Onar'ın ve dönüştürmenin sınaması kırmızıydı.
+          Alanların bindirmesi ve Sadeleştir önceden de doğruydu; gerilemeye karşı dururlar.
+      - **İşlem araçlarının ortak durumları** (`fixtures/processing/v1/geometry.json`): yeni çizim `geometry-z.kcad`.
+        - Z'siz parsellerle kesilen ve bindirilen Z'li yol ve alanlar, kotlu ada, kotlu ve kotsuz nokta, kotlu kırık,
+          kotlu papyon, ED50'de kotlu eski yol, zaten eksik kotlu yol.
+        - Yedi durum eklendi, `clip-trees` kotlu ağacı Z'siyle bekler. Eski kodda yedisi de kırmızıydı (eklenen
+          `clip-mixed` sonradan; o bilerek bozmayla sınandı).
+        - Pencerenin çalıştırması ile `cad.processing.run` her durumda aynıdır (`the_window_and_the_command_run_the_same`).
+      - **Bilerek bozmalar:**
+        - Zaten karışık girdi sayılmayınca yalnız `clip-mixed` kırmızıya döndü.
+        - Karışık sonuç Z'siz yazılmayınca `clip-z`, `intersection-z`, `dissolve-z` kırmızıya döndü.
+        - Kesimin Z'si kenarın öbür ucundan alınınca çekirdeğin Kes ve bindirme sınamaları kırmızıya döndü.
+    - **Modüller ve kanallar.**
+
+      | | Var / yok | Gerekçe |
+      |---|---|---|
+      | CBS, Harita, Yol | var | Geometri işlemleri bu üç modülün araç kutusundadır (`processing/src/modules.rs`); araç modüle göre dallanmaz |
+      | Mimari | yok | Mimari'nin araç kutusu yoktur; geometri işlemleri onun profilinde yoktur |
+      | MCP, yapay zekâ ajanı | var | `cad.processing.run` aynı aracı çalıştırır |
+      | Python | var | aynı komut; kanal Z hesaplamaz |
+      | eklenti | var | `ctx.run_tool` `cad.processing.run`'ı çağırır ([ADR 8057](8057-phase-3-extension-packages.md) §46), `document.write` izniyle |
+
 ## Doğrulama
 
 - **Bağımsız başvuru:** `scripts/fixtures/xyz_cases.py` yalnız Python'un `fractions`'ını kullanır ve

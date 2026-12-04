@@ -1,7 +1,8 @@
 //! Gruplayarak birleştir (docs/adr/0201 §4): the objects grouped by a field's
 //! value (all one group without one), each group's areas joined in the core's overlay, its paths and points gathered;
 //! one object a group, or each joined part on its own. A group's object carries the group's value, how many objects it
-//! joined and the sums of the fields asked for (`kentos.statistics/1`).
+//! joined and the sums of the fields asked for (`kentos.statistics/1`). It keeps its vertices' Zs (docs/adr/9407 §3);
+//! one that joins vertices with Zs and vertices without is written without them (§4).
 
 use std::collections::BTreeMap;
 
@@ -9,7 +10,10 @@ use kentos_geometry_core::ops::geoprocess::calls::dissolve_run;
 use kentos_geometry_core::ops::statistics::{Stat, statistic};
 use serde_json::json;
 
-use super::{GEO_KINDS, features_param, geo_scopes, input_notes, layer_param, new_object, shapes};
+use super::{
+    GEO_KINDS, features_param, geo_scopes, input_notes, layer_param, new_object, shapes, unmixed,
+    unmixed_note,
+};
 use crate::builtin::queries::attr;
 use crate::text::trim_white;
 use crate::types::{
@@ -88,7 +92,7 @@ fn run(v: &Resolved<'_>, _ctx: &RunContext<'_>, feedback: &mut dyn Feedback) -> 
     let input = &v.features("input").entities;
     let group = v.text("group");
     let sums = field_names(v.text("sums"));
-    input_notes(feedback, input, &[], false);
+    input_notes(feedback, input, &[], true);
     // Groups by their first object's place; a missing value is the empty one.
     let mut keys: Vec<String> = Vec::new();
     let groups: Vec<usize> = input
@@ -140,6 +144,15 @@ fn run(v: &Resolved<'_>, _ctx: &RunContext<'_>, feedback: &mut dyn Feedback) -> 
         ));
     }
     let layer = &v.layer("layer").id;
+    let mixed: Vec<bool> = (0..keys.len())
+        .map(|k| {
+            input
+                .iter()
+                .zip(&groups)
+                .any(|(e, g)| *g == k && e.mixes_z())
+        })
+        .collect();
+    let mut unz = 0;
     let add: Vec<_> = parts
         .into_iter()
         .filter_map(|(g, s)| {
@@ -153,9 +166,12 @@ fn run(v: &Resolved<'_>, _ctx: &RunContext<'_>, feedback: &mut dyn Feedback) -> 
                     attrs.insert((*name).to_owned(), total.clone());
                 }
             }
-            new_object(s, layer, attrs)
+            let mut n = new_object(s, layer, attrs)?;
+            unz += usize::from(unmixed(&mut n, mixed[g]));
+            Some(n)
         })
         .collect();
+    unmixed_note(unz, feedback);
     let count = add.len();
     let summary = if group.is_empty() {
         format!(

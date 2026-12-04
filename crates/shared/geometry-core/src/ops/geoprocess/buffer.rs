@@ -4,7 +4,9 @@
 //! disc at each end; an area with them all around its boundary, or less
 //! them inward. A one-sided buffer of a path is its strips on that side,
 //! rectangles and arc bands, with a disc's wedge where the path turns away
-//! from that side; its ends are flat.
+//! from that side; its ends are flat. A buffer is in plan: its places stand
+//! off the object, and a Z given them would be made up (docs/adr/9407
+//! decision 29); an area at a nought distance is itself, with its Zs.
 
 use super::{Class, subtract_all, union_all};
 use crate::coords::Coords;

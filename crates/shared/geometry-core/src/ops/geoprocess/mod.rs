@@ -3,8 +3,11 @@
 //! reprojecting of whole layers, over the core's overlay (areas exact with
 //! their arcs, `geom::overlay`). An object is taken as areas, paths or points
 //! (`class_of`); what the tools get back are shapes for their output layer.
-//! The web calls the operations below (`OPS`) with whole objects; the
-//! desktop's tools call the functions. The independent reference is
+//! The tools work in plan and keep the Zs (docs/adr/9407 §3): a vertex they
+//! keep has its own, a place they put on an edge the edge's there; a path's
+//! Zs go beside its edges (`Run`), a point set's in its column (`Coords`).
+//! The desktop's tools call the functions; the shared cases call the
+//! operations (`OPS`) with whole objects. The independent reference is
 //! scripts/fixtures/geoprocess_cases.py.
 
 pub mod buffer;
@@ -21,20 +24,20 @@ use crate::geom::intersect::{Edge, closest_on_edge, point_at};
 use crate::geom::overlay::{overlay, overlay_buffers};
 use crate::geom::region::{area_source, net_area, ring_edges};
 use crate::ops::areas::areas_of_entity;
-use crate::ops::edges::entity_edges;
 use crate::ops::parts::one_area;
+use crate::ops::path::{Rise, edges_and_rise};
 use crate::vec2::Vec2;
 use kentos_num::hypot;
 
-/// An object as the geometry tools take it (docs/adr/0201 §1).
+/// An object as the geometry tools take it (docs/adr/0201 §1), its Zs with it (docs/adr/9407 §3).
 #[derive(Clone, Debug, PartialEq)]
 pub enum Class {
     /// Its areas with their holes: a multi-part area's parts, a circle, a whole ellipse, a closed curve.
     Areas(Vec<Area>),
-    /// Its paths, each a run of edges end to start: a line, a polyline's parts, an arc, an ellipse's arc, an open curve.
-    Paths(Vec<Vec<Edge>>),
-    /// Its points (a multi-point object's every point).
-    Points(Vec<Vec2>),
+    /// Its paths: a line, a polyline's parts, an arc, an ellipse's arc, an open curve.
+    Paths(Vec<Run>),
+    /// Its points (a multi-point object's every point) with their Zs.
+    Points(Coords),
     /// Not taken: a text, a dimension, a block, a hatch, a construction line …
     None,
 }
@@ -45,26 +48,97 @@ impl Class {
     }
 }
 
-/// A path's edges as the tools take them: a straight edge whose ends are
-/// one point (a repeated vertex) is no edge.
-fn path_of(edges: Vec<Edge>) -> Vec<Edge> {
-    edges
-        .into_iter()
-        .filter(|e| match *e {
-            Edge::Seg { a, b } => hypot(b.x - a.x, b.y - a.y) > TOL,
-            Edge::Arc { .. } => true,
-        })
-        .collect()
+/// A path as the geometry tools take it: a run of edges end to start and the Zs along them, as its object has them
+/// (docs/adr/9407 §3; [`Rise::Ends`] one pair per edge). A place the tools put on an edge takes the edge's Z there
+/// ([`Rise::z_on`]): by length on a straight edge, by angle on an arc.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Run {
+    pub edges: Vec<Edge>,
+    pub rise: Rise,
+}
+
+impl Run {
+    /// A path in plan.
+    pub fn plane(edges: Vec<Edge>) -> Run {
+        Run {
+            edges,
+            rise: Rise::None,
+        }
+    }
+
+    /// Edge `i`'s Zs at its fractions `t0` and `t1`: a piece of it.
+    pub fn zs_of(&self, i: usize, t0: f64, t1: f64) -> [Option<f64>; 2] {
+        [self.rise.z_on(i, t0), self.rise.z_on(i, t1)]
+    }
+}
+
+/// The edges alone, as the plane's algorithms read them.
+impl std::ops::Deref for Run {
+    type Target = [Edge];
+
+    fn deref(&self) -> &[Edge] {
+        &self.edges
+    }
+}
+
+impl<'a> IntoIterator for &'a Run {
+    type Item = &'a Edge;
+    type IntoIter = std::slice::Iter<'a, Edge>;
+
+    fn into_iter(self) -> Self::IntoIter {
+        self.edges.iter()
+    }
+}
+
+/// A path as the tools take it: a straight edge whose ends are one point in plan (a repeated vertex) is no edge, and
+/// its Zs go with it; the place keeps the Z of the vertex before (`path_shape`).
+fn run_of((edges, rise): (Vec<Edge>, Rise)) -> Run {
+    let keep = |e: &Edge| match *e {
+        Edge::Seg { a, b } => hypot(b.x - a.x, b.y - a.y) > TOL,
+        Edge::Arc { .. } => true,
+    };
+    let rise = match rise {
+        // The Zs are the edges' when they are as many, as every path kind gives them (`edges_and_rise`).
+        Rise::Ends(ends) if ends.len() == edges.len() => Rise::Ends(
+            edges
+                .iter()
+                .zip(ends)
+                .filter(|(e, _)| keep(e))
+                .map(|(_, z)| z)
+                .collect(),
+        ),
+        Rise::Ends(_) => Rise::None,
+        other => other,
+    };
+    Run {
+        edges: edges.into_iter().filter(keep).collect(),
+        rise,
+    }
 }
 
 /// Paths without the empty ones.
-fn paths(list: impl IntoIterator<Item = Vec<Edge>>) -> Class {
+fn paths(list: impl IntoIterator<Item = (Vec<Edge>, Rise)>) -> Class {
     Class::Paths(
         list.into_iter()
-            .map(path_of)
-            .filter(|p| !p.is_empty())
+            .map(run_of)
+            .filter(|r| !r.edges.is_empty())
             .collect(),
     )
+}
+
+/// A (multi-)point object's points with their Zs: one without a Z among points with Zs misses it (docs/adr/9407 §6).
+fn points_of(s: &Shape) -> Coords {
+    gathered(area_parts(s).iter().filter_map(|part| match part {
+        Shape::Point { p, z, .. } => Some((*p, *z)),
+        _ => None,
+    }))
+}
+
+/// Points with their Zs as one set: XY when none has a Z, else a Z each, a missing one marked.
+pub(crate) fn gathered(points: impl Iterator<Item = (Vec2, Option<f64>)>) -> Coords {
+    let (xy, zs): (Vec<Vec2>, Vec<Option<f64>>) = points.unzip();
+    let any = zs.iter().any(Option::is_some);
+    Coords::read_or_plane(xy, any.then_some(zs.as_slice()))
 }
 
 /// How the geometry tools take an object.
@@ -74,22 +148,14 @@ pub fn class_of(s: &Shape) -> Class {
         Shape::Ellipse { .. } | Shape::Spline { .. } | Shape::Nurbs { .. } => {
             let areas = areas_of_entity(s);
             if areas.is_empty() {
-                paths([entity_edges(s)])
+                paths([edges_and_rise(s)])
             } else {
                 Class::Areas(areas)
             }
         }
-        Shape::Line { .. } | Shape::Arc { .. } => paths([entity_edges(s)]),
-        Shape::Polyline { .. } => paths(area_parts(s).iter().map(entity_edges)),
-        Shape::Point { .. } => Class::Points(
-            area_parts(s)
-                .iter()
-                .filter_map(|p| match p {
-                    Shape::Point { p, .. } => Some(*p),
-                    _ => None,
-                })
-                .collect(),
-        ),
+        Shape::Line { .. } | Shape::Arc { .. } => paths([edges_and_rise(s)]),
+        Shape::Polyline { .. } => paths(area_parts(s).iter().map(edges_and_rise)),
+        Shape::Point { .. } => Class::Points(points_of(s)),
         _ => Class::None,
     }
 }
@@ -157,8 +223,8 @@ pub fn areas_measure(areas: &[Area]) -> f64 {
     areas.iter().map(net_area).sum()
 }
 
-/// The paths' length (m).
-pub fn paths_measure(paths: &[Vec<Edge>]) -> f64 {
+/// The paths' length in plan (m).
+pub fn paths_measure(paths: &[Run]) -> f64 {
     paths.iter().flatten().map(edge_len).sum()
 }
 
@@ -185,23 +251,19 @@ pub fn boundary_edges(areas: &[Area]) -> Vec<Edge> {
 }
 
 /// A class as the shape the tools write: areas as one (multi-part) area,
-/// paths as one (multi-part) polyline, points as one (multi-)point; none
-/// when it is empty.
+/// paths as one (multi-part) polyline, points as one (multi-)point, each
+/// with its Zs; none when it is empty.
 pub fn shape_of(c: &Class) -> Option<Shape> {
     match c {
         Class::Areas(areas) => one_area(areas).map(|e| e.shape),
         Class::Paths(paths) => {
-            let shapes: Vec<Shape> = paths.iter().filter_map(|p| path_shape(p)).collect();
+            let shapes: Vec<Shape> = paths.iter().filter_map(path_shape).collect();
             join_parts(&shapes)
         }
         Class::Points(points) => {
             let shapes: Vec<Shape> = points
-                .iter()
-                .map(|&p| Shape::Point {
-                    p,
-                    z: None,
-                    parts: None,
-                })
+                .with_z()
+                .map(|(p, z)| Shape::Point { p, z, parts: None })
                 .collect();
             join_parts(&shapes)
         }
@@ -209,22 +271,24 @@ pub fn shape_of(c: &Class) -> Option<Shape> {
     }
 }
 
-/// One path as a polyline: its vertices and, for arc edges, their bulges.
-pub fn path_shape(path: &[Edge]) -> Option<Shape> {
-    let first = path.first()?;
-    let mut pts = vec![point_at(first, 0.0)];
-    let mut bulges = Vec::with_capacity(path.len());
-    for e in path {
-        pts.push(point_at(e, 1.0));
+/// One path as a polyline: its vertices with their Zs and, for arc edges, their bulges. A vertex where the edges
+/// before and after it end and start at Zs that differ (a vertical edge between them was no edge in plan, `run_of`)
+/// keeps the first.
+pub fn path_shape(run: &Run) -> Option<Shape> {
+    let first = run.edges.first()?;
+    let mut pts = Coords::begin(&run.rise.column(), run.edges.len() + 1);
+    pts.push(point_at(first, 0.0), run.rise.z_on(0, 0.0));
+    let mut bulges = Vec::with_capacity(run.edges.len());
+    for (i, e) in run.edges.iter().enumerate() {
+        pts.push(point_at(e, 1.0), run.rise.z_on(i, 1.0));
         bulges.push(match *e {
             Edge::Seg { .. } => 0.0,
             Edge::Arc { sweep, .. } => bulge_of_sweep(sweep),
         });
     }
     let curved = bulges.iter().any(|b| *b != 0.0);
-    // The edges are in plan: a geoprocessed object's Zs are plan/geometri.md GM-30's.
     Some(Shape::Polyline {
-        pts: Coords::plane(pts),
+        pts,
         bulges: curved.then_some(bulges),
         holes: None,
         parts: None,
@@ -233,24 +297,45 @@ pub fn path_shape(path: &[Edge]) -> Option<Shape> {
     })
 }
 
-/// Edges in their order cut into runs where one does not start at the end of the one before.
-pub fn chain(edges: Vec<Edge>) -> Vec<Vec<Edge>> {
-    let mut out: Vec<Vec<Edge>> = Vec::new();
-    for e in edges {
+/// Edges in their order cut into runs where one does not start at the end of the one before; in plan.
+pub fn chain(edges: Vec<Edge>) -> Vec<Run> {
+    chain_rising(edges.into_iter().map(|e| (e, [None, None])), &Rise::None)
+}
+
+/// Pieces of one path in their order, each with its two ends' Zs, cut into runs as [`chain`] cuts them. The runs' Zs
+/// are of the kind of `rise`, the path's: a level path's pieces stay at its level, an XY path's in plan.
+pub(crate) fn chain_rising(
+    pieces: impl IntoIterator<Item = (Edge, [Option<f64>; 2])>,
+    rise: &Rise,
+) -> Vec<Run> {
+    // A run's edges and their ends' Zs, as they are chained.
+    type Chained = (Vec<Edge>, Vec<[Option<f64>; 2]>);
+    let mut out: Vec<Chained> = Vec::new();
+    for (e, zs) in pieces {
         let start = point_at(&e, 0.0);
         match out.last_mut() {
-            Some(run)
+            Some((run, ends))
                 if run.last().is_some_and(|l| {
                     let end = point_at(l, 1.0);
                     hypot(end.x - start.x, end.y - start.y) <= TOL
                 }) =>
             {
                 run.push(e);
+                ends.push(zs);
             }
-            _ => out.push(vec![e]),
+            _ => out.push((vec![e], vec![zs])),
         }
     }
-    out
+    out.into_iter()
+        .map(|(edges, ends)| Run {
+            edges,
+            rise: match rise {
+                Rise::None => Rise::None,
+                Rise::Level(z) => Rise::Level(*z),
+                Rise::Ends(_) => Rise::Ends(ends),
+            },
+        })
+        .collect()
 }
 
 /// Where a point stands to a set of areas: inside, on its boundary (within the overlay's tolerance) or outside.

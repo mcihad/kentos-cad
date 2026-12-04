@@ -102,7 +102,11 @@
   düzeltmesi, 4 Aralık 2026; ADR 9407 karar 28, ADR 9114 §8). Var olan tabloya ekleme satırları sütununun Z'siyle
   yazar: Z almayan sütuna Z'li, Z isteyene Z'siz nesneyi dışa aktarım `unfit_elevations` ile sorar, taşıma reddeder.
   Önce PostGIS Z'leri sessizce düşürüyor ya da 0 veriyor, GeoPackage bayrağa uymayan satır yazıyordu (GM-30'un
-  beşinci düzeltmesi, 4 Aralık 2026; ADR 9407 karar 28, ADR 9339).
+  beşinci düzeltmesi, 4 Aralık 2026; ADR 9407 karar 28, ADR 9339). İşlem araçlarının yeni nesneleri Z'yi taşır:
+  Kırp, bindirmeler, Birleştir, Onar ve Koordinat sistemine dönüştür'de tutulan köşe kendi Z'sini, kenarda yaratılan
+  köşe kenarın Z'sini alır; Tampon düzlemdedir. Z'li ve Z'siz köşeyi birleştiren sonuç Z'siz yazılır ve söylenir,
+  zaten eksik kotlu girdininki olduğu gibi kalır. Önce yol ve nokta sonuçları düzlemde kuruluyor, karışık alan
+  sessizce yazılıyordu (GM-30'un altıncı düzeltmesi, 4 Aralık 2026; ADR 9407 karar 29, ADR 0201).
   - Boyut nesnenindir: XY ya da XYZ. XYZ nesnenin her köşesinin gerçek bir Z'si vardır.
   - Karışım sessiz olmaz: çalışma kotu verilir ya da `mixed_dimensions` ile reddedilir. Eski verinin eksik Z'si
     “eksik kot” denetimiyle bulunur, Kot ver'in “yol boyunca doldur” biçimiyle onarılır.

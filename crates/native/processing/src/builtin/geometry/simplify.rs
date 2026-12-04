@@ -83,7 +83,7 @@ pub fn tool() -> Tool {
 
 fn run(v: &Resolved<'_>, ctx: &RunContext<'_>, feedback: &mut dyn Feedback) -> RunResult {
     let input = &v.features("input").entities;
-    input_notes(feedback, input, &[], false);
+    input_notes(feedback, input, &[], true);
     feedback.progress(0.0, "Köşeler atılıyor");
     let tolerance = v.number("tolerance").unwrap_or(0.1);
     let (ld, ad) = (ctx.units.length_decimals, ctx.units.area_decimals);

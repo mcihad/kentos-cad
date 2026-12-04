@@ -1379,10 +1379,13 @@ Aşama A'nın GM-01 ve GM-02'sinden sonra başlar (`Vec3`, `hypot3`).
     Önce satırlar katmanın Z'siyle yazılıyordu: PostGIS sürücüsü onları sütuna zorlayıp Z'leri sessizce düşürüyor ya
     da 0 veriyor, GeoPackage bayrağa uymayan satır yazıyordu. Ortak durumlar: dışa aktarım 55'ten 59'a, taşıma 39'dan
     44'e; 103 durumdan 6'sı düzeltmeden önce kırmızıydı.
-  - [ ] **İşlem araçlarının yeni nesneleri** (GM-23'ün üçüncü kısmı buraya bıraktı: “katmanın boyutu GM-30'dadır”;
-    `geoprocess/mod.rs`'in `path_shape`'i). Alanların bindirmesi Z'yi çekirdekten alır (GM-22); çizgi çıktıları
-    (`path_shape`), tampon, noktalar ve yeniden izdüşürmenin yolu düzlemde kalıyor. Kural ADR 9407 §3'ündür: tutulan
-    köşe kendi Z'sini, kenarda yaratılan doğrusal Z'yi alır; tamponun Z'si araştırılıp karara bağlanacak.
+  - [x] **İşlem araçlarının yeni nesneleri** (4 Aralık 2026; ADR 9407 karar 29, düzeltme; ADR 0201). Çekirdekte yolun
+    Z'leri kenarlarının yanındadır (`Run`), noktalarınki `Coords`'ta. Kırp, bindirmeler, Birleştir, Onar ve Koordinat
+    sistemine dönüştür'de tutulan köşe kendi Z'sini, kenarda yaratılan köşe kenarın Z'sini alır. Tampon araştırıldı ve
+    düzlemde kaldı: yerleri nesneden uzaktadır, Z uydurulmaz. Z'li ve Z'siz köşeyi birleştiren sonuç Z'siz yazılır ve
+    söylenir; zaten eksik kotlu girdininki olduğu gibi kalır. Önce yol ve nokta sonuçları düzlemde kuruluyor, karışık
+    alan sessizce yazılıyordu. Ortak durumlar: çekirdek 17, işlem araçları 7 yeni durum (`geometry-z.kcad`); düzeltilen
+    gruplar eski kodda kırmızıydı. İşlem araçlarında `work`/`drop` seçimi yoktur (açık, ADR'de).
   - [ ] **Rota oluştur** (`lrs/create.rs`; GM-23'ün yedinci kısmı buraya bıraktı). Parçalar ve rotalar düzlemde
     kuruluyor: parçaların Z'si rotaya geçmeli; ölçü düzlem uzunluğundan kalır (ADR 0224).
   - [x] **Çizime çevirme** Z'yi taşır: alınan satırın Z'leri nesnenin noktalarındadır, kaydedince geri yazılır

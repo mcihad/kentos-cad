@@ -147,6 +147,18 @@
     }
    }
   },
+  "geometry-z.kcad": {
+   "defaults": {
+    "lengthDecimals": 3,
+    "areaDecimals": 2,
+    "angleUnit": "grad",
+    "plotScale": 1000,
+    "drawingFont": "barlow",
+    "activeLayer": "cizim",
+    "measureHeightMm": 2
+   },
+   "tools": {}
+  },
   "topology.kcad": {
    "defaults": {
     "lengthDecimals": 3,
@@ -711,7 +723,7 @@
   },
   {
    "id": "clip-trees",
-   "title": "Kırp, ağaçlar parsellerle: içerideki iki ağaç, kotu söylenir",
+   "title": "Kırp, ağaçlar parsellerle: içerideki iki ağaç, kotlu olan Z'siyle (docs/adr/9407 §3)",
    "document": "geometry.kcad",
    "run": {
     "tool": "geometry.clip"
@@ -757,6 +769,13 @@
         "x": 487005,
         "y": 4420025
        }
+      ],
+      "vertices": [
+       {
+        "x": 487005,
+        "y": 4420025,
+        "z": 1203.5
+       }
       ]
      },
      {
@@ -773,14 +792,16 @@
         "x": 487030,
         "y": 4420005
        }
+      ],
+      "vertices": [
+       {
+        "x": 487030,
+        "y": 4420005
+       }
       ]
      }
     ],
     "log": [
-     {
-      "level": "warn",
-      "text": "1 nesnenin kotları sonuca taşınmadı."
-     },
      {
       "level": "warn",
       "text": "1 nesnenin sonucu boş; yazılmadı."
@@ -3030,6 +3051,723 @@
    "expect": {
     "status": "error",
     "message": "Projede “r9” kimlikli topoloji kuralı yok."
+   }
+  },
+  {
+   "id": "clip-z",
+   "title": "Kırp, kotlu nesneler Z'siz parsellerle: kesim kenarın Z'sinde; parsel köşesi içine düşen alan Z'siz yazılır",
+   "document": "geometry-z.kcad",
+   "run": {
+    "tool": "geometry.clip"
+   },
+   "values": {
+    "input": {
+     "scope": "layer",
+     "layerId": "kotlu"
+    },
+    "cut": {
+     "scope": "layer",
+     "layerId": "parsel"
+    }
+   },
+   "expect": {
+    "status": "ok",
+    "summary": "3 nesne kırpılarak yazıldı.",
+    "undo": "Kırp",
+    "layers": [
+     {
+      "id": "islem-kirpilan",
+      "name": "Kırpılan",
+      "style": {
+       "color": "#30A46C",
+       "lineType": "continuous",
+       "lineWeight": 0.25,
+       "fill": "#30A46C26"
+      }
+     }
+    ],
+    "addedShapes": [
+     {
+      "kind": "polyline",
+      "layerId": "islem-kirpilan",
+      "attrs": {
+       "Ad": "Kotlu yol"
+      },
+      "parts": 1,
+      "holes": 0,
+      "length": 45,
+      "corners": [
+       {
+        "x": 487000,
+        "y": 4420015,
+        "z": 105
+       },
+       {
+        "x": 487010,
+        "y": 4420015,
+        "z": 115
+       },
+       {
+        "x": 487045,
+        "y": 4420015,
+        "z": 122
+       }
+      ]
+     },
+     {
+      "kind": "polygon",
+      "layerId": "islem-kirpilan",
+      "attrs": {
+       "Ad": "Kesimi kenarında"
+      },
+      "parts": 1,
+      "holes": 0,
+      "area": 100,
+      "corners": [
+       {
+        "x": 487040,
+        "y": 4420005,
+        "z": 10
+       },
+       {
+        "x": 487045,
+        "y": 4420005,
+        "z": 15
+       },
+       {
+        "x": 487045,
+        "y": 4420025,
+        "z": 25
+       },
+       {
+        "x": 487040,
+        "y": 4420025,
+        "z": 20
+       }
+      ]
+     },
+     {
+      "kind": "polygon",
+      "layerId": "islem-kirpilan",
+      "attrs": {
+       "Ad": "Parsel köşesi içinde"
+      },
+      "parts": 1,
+      "holes": 0,
+      "area": 25,
+      "corners": [
+       {
+        "x": 487040,
+        "y": 4420025
+       },
+       {
+        "x": 487045,
+        "y": 4420025
+       },
+       {
+        "x": 487045,
+        "y": 4420030
+       },
+       {
+        "x": 487040,
+        "y": 4420030
+       }
+      ]
+     }
+    ],
+    "log": [
+     {
+      "level": "warn",
+      "text": "1 sonuç Z'siz yazıldı: Z'li ve Z'siz köşeleri birleşiyordu."
+     }
+    ],
+    "outputs": {
+     "count": 3
+    }
+   }
+  },
+  {
+   "id": "clip-mixed",
+   "title": "Kırp, zaten eksik kotlu yol: sonucu olduğu gibi karışık, Z'si eksik köşenin yanındaki kesim Z'siz (eski veri)",
+   "document": "geometry-z.kcad",
+   "run": {
+    "tool": "geometry.clip"
+   },
+   "values": {
+    "input": {
+     "scope": "layer",
+     "layerId": "karisik"
+    },
+    "cut": {
+     "scope": "layer",
+     "layerId": "parsel"
+    }
+   },
+   "expect": {
+    "status": "ok",
+    "summary": "1 nesne kırpılarak yazıldı.",
+    "undo": "Kırp",
+    "layers": [
+     {
+      "id": "islem-kirpilan",
+      "name": "Kırpılan",
+      "style": {
+       "color": "#30A46C",
+       "lineType": "continuous",
+       "lineWeight": 0.25,
+       "fill": "#30A46C26"
+      }
+     }
+    ],
+    "addedShapes": [
+     {
+      "kind": "polyline",
+      "layerId": "islem-kirpilan",
+      "attrs": {
+       "Ad": "Eksik kotlu yol"
+      },
+      "parts": 1,
+      "holes": 0,
+      "length": 30,
+      "corners": [
+       {
+        "x": 487000,
+        "y": 4420020,
+        "z": null
+       },
+       {
+        "x": 487010,
+        "y": 4420020,
+        "z": null
+       },
+       {
+        "x": 487030,
+        "y": 4420020,
+        "z": 120
+       }
+      ]
+     }
+    ],
+    "outputs": {
+     "count": 1
+    }
+   }
+  },
+  {
+   "id": "intersection-z",
+   "title": "Kesişim, kotlu nesneler Z'siz parsellerle: parçalar Z'leriyle; karışan parça Z'siz",
+   "document": "geometry-z.kcad",
+   "run": {
+    "tool": "geometry.intersection"
+   },
+   "values": {
+    "input": {
+     "scope": "layer",
+     "layerId": "kotlu"
+    },
+    "overlay": {
+     "scope": "layer",
+     "layerId": "parsel"
+    },
+    "prefix": ""
+   },
+   "expect": {
+    "status": "ok",
+    "summary": "4 kesişim parçası yazıldı.",
+    "undo": "Kesişim",
+    "layers": [
+     {
+      "id": "islem-kesisim",
+      "name": "Kesişim",
+      "style": {
+       "color": "#F76B15",
+       "lineType": "continuous",
+       "lineWeight": 0.25,
+       "fill": "#F76B1526"
+      }
+     }
+    ],
+    "addedShapes": [
+     {
+      "kind": "polyline",
+      "layerId": "islem-kesisim",
+      "attrs": {
+       "Ad": "Kotlu yol",
+       "Parsel": "1"
+      },
+      "parts": 1,
+      "holes": 0,
+      "length": 20,
+      "corners": [
+       {
+        "x": 487000,
+        "y": 4420015,
+        "z": 105
+       },
+       {
+        "x": 487010,
+        "y": 4420015,
+        "z": 115
+       },
+       {
+        "x": 487020,
+        "y": 4420015,
+        "z": 117
+       }
+      ]
+     },
+     {
+      "kind": "polyline",
+      "layerId": "islem-kesisim",
+      "attrs": {
+       "Ad": "Kotlu yol",
+       "Parsel": "2"
+      },
+      "parts": 1,
+      "holes": 0,
+      "length": 25,
+      "corners": [
+       {
+        "x": 487020,
+        "y": 4420015,
+        "z": 117
+       },
+       {
+        "x": 487045,
+        "y": 4420015,
+        "z": 122
+       }
+      ]
+     },
+     {
+      "kind": "polygon",
+      "layerId": "islem-kesisim",
+      "attrs": {
+       "Ad": "Kesimi kenarında",
+       "Parsel": "2"
+      },
+      "parts": 1,
+      "holes": 0,
+      "area": 100,
+      "corners": [
+       {
+        "x": 487040,
+        "y": 4420005,
+        "z": 10
+       },
+       {
+        "x": 487045,
+        "y": 4420005,
+        "z": 15
+       },
+       {
+        "x": 487045,
+        "y": 4420025,
+        "z": 25
+       },
+       {
+        "x": 487040,
+        "y": 4420025,
+        "z": 20
+       }
+      ]
+     },
+     {
+      "kind": "polygon",
+      "layerId": "islem-kesisim",
+      "attrs": {
+       "Ad": "Parsel köşesi içinde",
+       "Parsel": "2"
+      },
+      "parts": 1,
+      "holes": 0,
+      "area": 25,
+      "corners": [
+       {
+        "x": 487040,
+        "y": 4420025
+       },
+       {
+        "x": 487045,
+        "y": 4420025
+       },
+       {
+        "x": 487045,
+        "y": 4420030
+       },
+       {
+        "x": 487040,
+        "y": 4420030
+       }
+      ]
+     }
+    ],
+    "log": [
+     {
+      "level": "warn",
+      "text": "1 sonuç Z'siz yazıldı: Z'li ve Z'siz köşeleri birleşiyordu."
+     }
+    ],
+    "outputs": {
+     "count": 4
+    }
+   }
+  },
+  {
+   "id": "dissolve-z",
+   "title": "Gruplayarak birleştir: kotlu ada Z'leriyle, ortak köşede ilk nesneninki; kotlu ve kotsuz nokta Z'siz",
+   "document": "geometry-z.kcad",
+   "run": {
+    "tool": "geometry.dissolve"
+   },
+   "values": {
+    "input": {
+     "scope": "layer",
+     "layerId": "ada"
+    },
+    "group": "Ada"
+   },
+   "expect": {
+    "status": "ok",
+    "summary": "4 nesne 2 grupta birleştirildi; 2 nesne yazıldı.",
+    "undo": "Gruplayarak birleştir",
+    "layers": [
+     {
+      "id": "islem-birlestirilen",
+      "name": "Birleştirilen",
+      "style": {
+       "color": "#6E56CF",
+       "lineType": "continuous",
+       "lineWeight": 0.25,
+       "fill": "#6E56CF26"
+      }
+     }
+    ],
+    "addedShapes": [
+     {
+      "kind": "polygon",
+      "layerId": "islem-birlestirilen",
+      "attrs": {
+       "Ada": "A",
+       "Nesne sayısı": "2"
+      },
+      "parts": 1,
+      "holes": 0,
+      "area": 200,
+      "corners": [
+       {
+        "x": 487080,
+        "y": 4420000,
+        "z": 1
+       },
+       {
+        "x": 487090,
+        "y": 4420000,
+        "z": 2
+       },
+       {
+        "x": 487100,
+        "y": 4420000,
+        "z": 5
+       },
+       {
+        "x": 487100,
+        "y": 4420010,
+        "z": 6
+       },
+       {
+        "x": 487090,
+        "y": 4420010,
+        "z": 3
+       },
+       {
+        "x": 487080,
+        "y": 4420010,
+        "z": 4
+       }
+      ]
+     },
+     {
+      "kind": "point",
+      "layerId": "islem-birlestirilen",
+      "attrs": {
+       "Ada": "B",
+       "Nesne sayısı": "2"
+      },
+      "parts": 2,
+      "holes": 0,
+      "points": [
+       {
+        "x": 487070,
+        "y": 4420000
+       },
+       {
+        "x": 487075,
+        "y": 4420000
+       }
+      ],
+      "corners": [
+       {
+        "x": 487070,
+        "y": 4420000
+       },
+       {
+        "x": 487075,
+        "y": 4420000
+       }
+      ]
+     }
+    ],
+    "log": [
+     {
+      "level": "warn",
+      "text": "1 sonuç Z'siz yazıldı: Z'li ve Z'siz köşeleri birleşiyordu."
+     }
+    ],
+    "outputs": {
+     "count": 2
+    }
+   }
+  },
+  {
+   "id": "simplify-z",
+   "title": "Sadeleştir, kotlu kırık: kalan köşeler Z'leriyle",
+   "document": "geometry-z.kcad",
+   "run": {
+    "tool": "geometry.simplify"
+   },
+   "values": {
+    "input": {
+     "scope": "layer",
+     "layerId": "sinir"
+    },
+    "tolerance": 0.05
+   },
+   "expect": {
+    "status": "ok",
+    "summary": "1 nesne yazıldı; 1 nesnede 1 köşe atıldı, en büyük sapma 0.010 m.",
+    "undo": "Sadeleştir",
+    "layers": [
+     {
+      "id": "islem-sadelestirilen",
+      "name": "Sadeleştirilen",
+      "style": {
+       "color": "#AD7F58",
+       "lineType": "continuous",
+       "lineWeight": 0.25,
+       "fill": "#AD7F5826"
+      }
+     }
+    ],
+    "addedShapes": [
+     {
+      "kind": "polyline",
+      "layerId": "islem-sadelestirilen",
+      "attrs": {
+       "Ad": "Kotlu kırık"
+      },
+      "parts": 1,
+      "holes": 0,
+      "length": 17.071067811865476,
+      "vertices": [
+       {
+        "x": 487020,
+        "y": 4420100,
+        "z": 1
+       },
+       {
+        "x": 487030,
+        "y": 4420100,
+        "z": 3
+       },
+       {
+        "x": 487035,
+        "y": 4420105,
+        "z": 4
+       }
+      ]
+     }
+    ],
+    "outputs": {
+     "count": 1,
+     "report": {
+      "columns": [
+       "Nesne",
+       "Köşe (önce)",
+       "Köşe (sonra)",
+       "Alan değişimi (m²)",
+       "Alan değişimi (%)",
+       "En büyük sapma (m)"
+      ],
+      "rows": [
+       [
+        "#10",
+        "4",
+        "3",
+        "",
+        "",
+        "0.010"
+       ]
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "repair-z",
+   "title": "Onar, kotlu papyon: üçgenler Z'leriyle, kesişme kenarların Z'sinde",
+   "document": "geometry-z.kcad",
+   "run": {
+    "tool": "geometry.repair"
+   },
+   "values": {
+    "input": {
+     "scope": "layer",
+     "layerId": "hatali"
+    }
+   },
+   "expect": {
+    "status": "ok",
+    "summary": "1 nesne yazıldı; 1 nesne onarıldı.",
+    "undo": "Onar",
+    "layers": [
+     {
+      "id": "islem-onarilan",
+      "name": "Onarılan",
+      "style": {
+       "color": "#12A594",
+       "lineType": "continuous",
+       "lineWeight": 0.25,
+       "fill": "#12A59426"
+      }
+     }
+    ],
+    "addedShapes": [
+     {
+      "kind": "polygon",
+      "layerId": "islem-onarilan",
+      "attrs": {
+       "Ad": "Kotlu papyon"
+      },
+      "parts": 2,
+      "holes": 0,
+      "area": 50,
+      "corners": [
+       {
+        "x": 487110,
+        "y": 4420000,
+        "z": 0
+       },
+       {
+        "x": 487115,
+        "y": 4420005,
+        "z": 5
+       },
+       {
+        "x": 487110,
+        "y": 4420010,
+        "z": 10
+       },
+       {
+        "x": 487120,
+        "y": 4420000,
+        "z": 0
+       },
+       {
+        "x": 487120,
+        "y": 4420010,
+        "z": 10
+       },
+       {
+        "x": 487115,
+        "y": 4420005,
+        "z": 5
+       }
+      ]
+     }
+    ],
+    "outputs": {
+     "count": 1,
+     "report": {
+      "columns": [
+       "Nesne",
+       "Önce",
+       "Sonra",
+       "Değişiklik"
+      ],
+      "rows": [
+       [
+        "#11",
+        "1 parça, 0 delik, 0.00 m²",
+        "2 parça, 0 delik, 50.00 m²",
+        "Kendini kesen halka"
+       ]
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "reproject-z",
+   "title": "Koordinat sistemine dönüştür, kotlu eski yol: köşeler PROJ'la, Z'ler olduğu gibi",
+   "document": "geometry-z.kcad",
+   "run": {
+    "tool": "geometry.reproject"
+   },
+   "values": {
+    "input": {
+     "scope": "layer",
+     "layerId": "eski"
+    },
+    "source": "2320"
+   },
+   "expect": {
+    "status": "ok",
+    "summary": "1 nesne dönüştürüldü: EPSG:2320 → EPSG:5254.",
+    "undo": "Koordinat sistemine dönüştür",
+    "layers": [
+     {
+      "id": "islem-donusturulen",
+      "name": "Dönüştürülen",
+      "style": {
+       "color": "#AB4ABA",
+       "lineType": "continuous",
+       "lineWeight": 0.25,
+       "fill": "#AB4ABA26"
+      }
+     }
+    ],
+    "addedShapes": [
+     {
+      "kind": "polyline",
+      "layerId": "islem-donusturulen",
+      "attrs": {
+       "Ad": "Eski yol"
+      },
+      "parts": 1,
+      "holes": 0,
+      "vertices": [
+       {
+        "x": 469965.5408390072,
+        "y": 4419814.601675226,
+        "z": 900.5
+       },
+       {
+        "x": 470065.5402849972,
+        "y": 4419814.601830168,
+        "z": 905.25
+       },
+       {
+        "x": 470065.5401300342,
+        "y": 4419914.601273539,
+        "z": 910
+       }
+      ]
+     }
+    ],
+    "outputs": {
+     "count": 1
+    }
    }
   }
  ]

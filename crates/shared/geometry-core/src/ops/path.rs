@@ -98,7 +98,7 @@ fn rise_of(e: &Shape) -> Rise {
 
 /// An object's edges ([`entity_edges`]) and the Zs along them: a spline's and a NURBS curve's both from its one set of
 /// chords, each vertex at the curve's Z there (docs/adr/9407 decision 21); any other kind's by [`rise_of`].
-fn edges_and_rise(e: &Shape) -> (Vec<Edge>, Rise) {
+pub(crate) fn edges_and_rise(e: &Shape) -> (Vec<Edge>, Rise) {
     match curve_chords(e) {
         Some((chords, ring)) => (path_edges(&chords, ring), rings_rise(&[(&chords, ring)])),
         None => (entity_edges(e), rise_of(e)),

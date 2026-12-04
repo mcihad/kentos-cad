@@ -34,8 +34,11 @@ adı aynı kaldı; takma adları ayrıdır.
 - **Eğriler.** Yaylar ve daireler kesin kalır (merkez ve yarıçap; çekirdeğin örtüşmesi yaylarla çalışır). Elips ve eğri, ADR 0149'un
   0,1 mm'lik sınırıyla doğru parçalarına çevrilerek girer; böyle bir girdi varsa (iki taraftakiler de, her nesne bir kez) söylenir:
   “n elips ya da eğri 0,1 mm içinde doğru parçalarına çevrildi.”
-- **Kotlar.** Sonucun köşeleri yenidir; çizgi ve alanların köşe kotları, noktanın kotu sonuca taşınmaz ve söylenir: “n nesnenin kotları
-  sonuca taşınmadı.” (Koordinat sistemine dönüştür noktanın kotunu korur.)
+- **Kotlar** ([ADR 9407](9407-xyz-geometry.md) karar 29; önce sonucun köşe kotları taşınmıyor ve söyleniyordu). Tutulan köşe kendi
+  Z'sini, kenarda yaratılan köşe kenarın oradaki Z'sini alır; başka nesnenin alanın içine düşen köşesinin Z'si yoktur. Z'li ve Z'siz
+  köşeyi birleştiren sonuç Z'siz yazılır ve söylenir: “n sonuç Z'siz yazıldı: Z'li ve Z'siz köşeleri birleşiyordu.” Zaten eksik
+  kotlu girdinin sonucu olduğu gibi kalır. Tampon düzlemdedir: yerleri nesneden uzaktadır, kotlu girdiler söylenir: “n nesnenin
+  kotları sonuca taşınmadı.”
 - **Çıktı.** Sonuç, aracın Çıktı katmanına yazılır (yeni katman varsayılandır, adı aracın: Tampon, Kırpılan, Birleştirilen, Kesişim, Fark,
   Simetrik fark, Birleşim, Onarılan, Sadeleştirilen, Dönüştürülen; rengi aracın, 0,25 mm çizgi, alanlarda rengin %15'i dolgu); girdi
   değişmez. Alan sonucu kapalı alandır (yaylar büküm olarak), birden çok parçası olan sonuç tek nesnedir, parçaları büyükten küçüğe
@@ -144,7 +147,8 @@ adı aynı kaldı; takma adları ayrıdır.
   projenin sistemidir (kayıttaki ya da projenin tanımı); projenin datum seçimleri uygulanır (ADR 0168, `crs::transform_in`). Projenin
   tanımları kaynak olarak sunulmaz (kaynak, verinin geldiği bilinen sistemdir).
 - Köşeler tek tek dönüştürülür; yay ve daire kenarları önce, her kiriş yaydan en çok 1 mm sapacak en az sayıda eşit parçaya bölünür
-  (n = ⌈|süpürme| / 2 acos(1 − 0,001/r)⌉) ve yayları böyle çevrilen nesneler söylenir. Noktanın kotu korunur. Bir köşesi dönüştürülemeyen
+  (n = ⌈|süpürme| / 2 acos(1 − 0,001/r)⌉) ve yayları böyle çevrilen nesneler söylenir. Her köşe Z'sini korur, kirişin ucu yayın oradaki
+  Z'sini alır (ADR 9407 karar 29; düşey datum değişince Z'ye ne olacağı plan/geometri.md GM-32'dedir). Bir köşesi dönüştürülemeyen
   nesne yazılmaz, nedeniyle sayılır: izdüşümün dışında, datumlar arasında yol yok, datum seçiminin ızgarası bu cihazda yok, ızgaranın
   dışında. Projenin sistemi yoksa araç çalışmaz (“Projenin koordinat sistemi yok; önce Proje ayarları'nda sistem seçin.”); kaynak
   projenin sistemiyle aynıysa da (“Kaynak sistem projenin sistemiyle aynı; dönüştürülecek bir şey yok.”). Özet: “n nesne dönüştürüldü:

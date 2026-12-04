@@ -1,9 +1,10 @@
-//! Kesişim, Fark, Simetrik fark and Birleşim (the web's
-//! `builtin/geometry/overlay.ts`; docs/adr/0201 §5): two sets of objects
-//! overlaid in the core's overlay, each piece written with the attributes of
-//! the objects it is of: the first side's as they are (Alan oranıyla
-//! paylaştır's fields times the piece's share), the second side's with Önek
-//! before their names, “ad (2)” where the first side has the name already.
+//! Kesişim, Fark, Simetrik fark and Birleşim (docs/adr/0201 §5): two sets of
+//! objects overlaid in the core's overlay, each piece written with the
+//! attributes of the objects it is of: the first side's as they are (Alan
+//! oranıyla paylaştır's fields times the piece's share), the second side's
+//! with Önek before their names, “ad (2)” where the first side has the name
+//! already. A piece keeps its vertices' Zs (docs/adr/9407 §3); one that joins
+//! vertices with Zs and vertices without is written without them (§4).
 
 use std::collections::BTreeMap;
 
@@ -15,7 +16,7 @@ use serde_json::json;
 use super::dissolve::field_names;
 use super::{
     AREA_KINDS, GEO_KINDS, empty_note, features_param, geo_scopes, input_notes, layer_param,
-    new_object, shapes,
+    new_object, shapes, unmixed, unmixed_note,
 };
 use crate::types::{
     ChangeSet, Feedback, OutputDef, OutputKind, ParamDef, ParamKind, Resolved, RunContext,
@@ -92,7 +93,7 @@ fn overlay(
 ) -> (Vec<Entity>, Counts) {
     let a = &v.features("input").entities;
     let b = &v.features("overlay").entities;
-    input_notes(feedback, a, b, false);
+    input_notes(feedback, a, b, true);
     feedback.progress(0.0, "Alanlar bindiriliyor");
     let pieces = overlay_run(&shapes(a), &shapes(b), mode);
     let mut skipped = 0;
@@ -130,11 +131,25 @@ fn overlay(
             .count(),
         second: pieces.iter().filter(|p| p.a.is_none()).count(),
     };
+    // A piece of one side's object less the other side comes from all of the other side's objects.
+    let (a_mixed, b_mixed) = (a.iter().any(|e| e.mixes_z()), b.iter().any(|e| e.mixes_z()));
+    let mut unz = 0;
     let add = pieces
         .into_iter()
         .zip(attrs)
-        .filter_map(|(p, attrs)| new_object(p.shape, layer, attrs))
+        .filter_map(|(p, attrs)| {
+            let already = match (p.a, p.b) {
+                (Some(i), Some(j)) => a[i].mixes_z() || b[j].mixes_z(),
+                (Some(i), None) => a[i].mixes_z() || b_mixed,
+                (None, Some(j)) => b[j].mixes_z() || a_mixed,
+                (None, None) => false,
+            };
+            let mut n = new_object(p.shape, layer, attrs)?;
+            unz += usize::from(unmixed(&mut n, already));
+            Some(n)
+        })
         .collect();
+    unmixed_note(unz, feedback);
     (add, counts)
 }
 

@@ -17,7 +17,7 @@ use crate::geometry::{Bounds, empty_bounds};
 use crate::ops::areas::polygon_of_area;
 use crate::ops::convert::{Elevations, Zs, paths};
 use crate::ops::elevation::ON;
-use crate::ops::geoprocess::{Class, chain, class_of, path_shape};
+use crate::ops::geoprocess::{Class, Run, chain, class_of, path_shape};
 use crate::store::rtree::PackedTree;
 use crate::vec2::Vec2;
 use kentos_num::{hypot, maximum, minimum};
@@ -205,7 +205,9 @@ fn split_path(
             }
         }
     }
-    (chain(low), chain(high))
+    // In plan: the pieces' elevations are the walk's (`zs`).
+    let edges = |list: Vec<Edge>| chain(list).into_iter().map(|r| r.edges).collect();
+    (edges(low), edges(high))
 }
 
 fn recurse(piece: Piece, max: usize, depth: u32, out: &mut Vec<Piece>) {
@@ -389,7 +391,7 @@ pub fn subdivide(s: &Shape, zs: Option<&Zs>, max: usize) -> Vec<Elevations> {
         }
         Class::Paths(list) => {
             for p in list {
-                recurse(Piece::Path(p), max, 0, &mut pieces);
+                recurse(Piece::Path(p.edges), max, 0, &mut pieces);
             }
         }
         _ => {}
@@ -400,7 +402,7 @@ pub fn subdivide(s: &Shape, zs: Option<&Zs>, max: usize) -> Vec<Elevations> {
             let b = p.bounds();
             let shape = match p {
                 Piece::Area(a) => Some(polygon_of_area(&settled_area(&a)).shape),
-                Piece::Path(edges) => path_shape(&edges),
+                Piece::Path(edges) => path_shape(&Run::plane(edges)),
             }?;
             Some((b, shape))
         })
