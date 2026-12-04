@@ -975,8 +975,9 @@ pub(crate) fn check_blocks<'a>(
 }
 
 /// Whether the geometry carries its Zs (docs/adr/0142, 9407 decision 11): its own list, a hole's, a part's or a
-/// part's hole's (docs/adr/0143, 0174), a spline's or a NURBS curve's, or a kind's in a plane its plane's (decision
-/// 18). A geometry that carries them is written as it is.
+/// part's hole's (docs/adr/0143, 0174), a spline's or a NURBS curve's, a dimension's points' (a block's dimension
+/// raised by its insert's plane, decision 19), or a kind's in a plane its plane's (decision 18). A geometry that
+/// carries them is written as it is.
 fn written(g: &EntityGeometry) -> bool {
     let holes = |h: &Option<Vec<RingGeometry>>| h.iter().flatten().any(|r| r.zs.is_some());
     let parts = |p: &Option<Vec<AreaPart>>| {
@@ -995,6 +996,7 @@ fn written(g: &EntityGeometry) -> bool {
         } => zs.is_some() || holes(h) || parts(p),
         EntityGeometry::Spline { zs, .. } => zs.is_some(),
         EntityGeometry::Nurbs { zs, fit_zs, .. } => zs.is_some() || fit_zs.is_some(),
+        EntityGeometry::Dimension { za, zb, .. } => za.is_some() || zb.is_some(),
         _ => g.plane_z().is_some(),
     }
 }

@@ -1,6 +1,6 @@
 //! What a command puts down lies at its source's Z there (docs/adr/9407 decision 19): Köşe yuvarla's arc lies in the
 //! plane of two level lines and, between graded ones, is in plan and says so; Patlat's pieces of a block lie in its
-//! insert's plane; Tara's hatch lies in its region's plane when the boundary has one; Böl's points on a curve with Zs
+//! insert's plane, a dimension with Zs raised by it and not said lost; Tara's hatch lies in its region's plane when the boundary has one; Böl's points on a curve with Zs
 //! lie at the curve's Z there (decision 21). Kır's pieces of a NURBS curve keep its Zs, and a bounded Ötele's copy of
 //! an ellipse lies in its plane (decision 23). TM coordinates, Z 1043.25.
 
@@ -161,6 +161,54 @@ fn patlat_puts_a_blocks_pieces_in_its_inserts_plane() {
     );
     assert!(
         matches!(pieces[1], Entity::Line(l) if l.za == Some(Z) && l.zb == Some(Z + 3.0)),
+        "{:?}",
+        pieces[1]
+    );
+}
+
+/// A block of two dimensions placed at Z: a slope with Zs from its base point and an aligned one without.
+fn measured_block() -> Document {
+    const MEASURED: &str = "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d5502";
+    let s = json!({"format":"kentos.document","version":1,"name":"Ölçülü",
+    "settings":{"srid":5254,"lengthDecimals":3,"areaDecimals":2,"areaUnit":"m2","angleUnit":"deg","plotScale":1000},
+    "origin":{"x":0,"y":0},
+    "layers":[{"id":"cizim","name":"cizim","type":"layer","visible":true,"locked":false,"expanded":true,
+        "style":{"color":"fg","lineType":"continuous","lineWeight":0.18},"children":[]}],
+    "activeLayer":"cizim",
+    "entities":[{"kind":"insert","id":1,"layerId":"cizim","attrs":{},"block":MEASURED,"p":at(0.0, 0.0),
+        "scale":1,"rotation":0,"z":Z}],
+    "styles":{"items":[],"categories":[]},
+    "blocks":[{"id":MEASURED,"name":"Ölçülü","base":{"x":0,"y":0},"entities":[
+        {"kind":"dimension","id":1,"layerId":"","attrs":{},"style":"slope","offset":1,"height":1,
+            "a":{"x":0,"y":0,"z":1},"b":{"x":40,"y":0,"z":2}},
+        {"kind":"dimension","id":2,"layerId":"","attrs":{},"offset":3,"height":1,
+            "a":{"x":0,"y":10},"b":{"x":10,"y":10}}
+    ]}]});
+    Document::from_snapshot(DocumentSnapshotV1::from_json(&s.to_string()).expect("reads"))
+        .expect("opens")
+}
+
+/// A block's dimension stays a dimension (one level opens): one with Zs rises by the insert's plane and keeps them, one
+/// without cannot take a plane and is said lost, it alone (decision 19).
+#[test]
+fn patlat_raises_a_blocks_dimension_with_zs_and_says_only_the_one_without() {
+    let mut doc = measured_block();
+    let insert = uid(&doc, 1);
+    let answer = run(&mut doc, "cad.entities.explode", json!({"uids": [insert]}));
+    assert_eq!(completed(&answer), vec!["elevation_lost".to_owned()]);
+    assert_eq!(
+        answer["warnings"][0]["message"], "1 nesnenin kotu bu işlemde korunmadı.",
+        "{answer}"
+    );
+    let pieces: Vec<&Entity> = doc.entities().collect();
+    assert_eq!(pieces.len(), 2, "{pieces:?}");
+    assert!(
+        matches!(pieces[0], Entity::Dimension(d) if d.za == Some(Z + 1.0) && d.zb == Some(Z + 2.0)),
+        "{:?}",
+        pieces[0]
+    );
+    assert!(
+        matches!(pieces[1], Entity::Dimension(d) if d.za.is_none() && d.zb.is_none()),
         "{:?}",
         pieces[1]
     );

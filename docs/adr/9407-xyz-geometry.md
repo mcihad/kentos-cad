@@ -799,6 +799,10 @@ uygulamada (3 Aralık 2026) verildi.
         yazıları da yerleştirmenin düzlemindedir.
       - Yerleştirmenin Z'si yoksa parçalar kendi Z'lerini korur. Düzlem alamayan tür (Z'siz ölçü, yardımcı çizgi,
         ışın) Z'siz kalır ve `elevation_lost` onu sayar.
+      - Z'li ölçü yerleştirmenin Z'siyle yükselir ve kayıp sayılmaz. 4 Aralık 2026'ya kadar düzenlemenin yazım
+        denetimi (`edit::written`) ölçünün geometrisindeki Z'leri görmüyor, yükselen ölçüyü de “kotu korunmadı” diye
+        sayıyordu. Düzeltme ayrı commit'tir; sınaması (`xyz_made.rs`, Z'li ve Z'siz iki ölçülü blok) düzeltmeden önce
+        kırmızıydı (“2 nesnenin kotu…”, beklenen 1).
       - Karar 12'deki “Z'li yerleştirmeyle Z'siz tanım nesnesinin karışımı” böyle kapanır: Z'siz tanım nesnesi
         yerleştirmenin düzlemindedir, sorulmaz.
     - **Tara.** Bölgenin sınırının bütün köşeleri (dış halka ve delikler) aynı Z'deyse tarama o düzlemdedir, değilse
