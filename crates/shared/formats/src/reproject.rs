@@ -57,6 +57,17 @@ fn path_positions(pts: &mut [Vec2], zs: &mut Option<Vec<Option<f64>>>, f: &mut P
     }
 }
 
+/// Whether a path, its holes and its parts have straight edges only (no bulge): what a move takes exactly.
+fn straight(p: &kentos_contracts::PathEntity) -> bool {
+    let flat = |b: &Option<Vec<f64>>| b.as_ref().is_none_or(|b| b.iter().all(|x| *x == 0.0));
+    flat(&p.bulges)
+        && p.holes.iter().flatten().all(|h| flat(&h.bulges))
+        && p.parts
+            .iter()
+            .flatten()
+            .all(|q| flat(&q.bulges) && q.holes.iter().flatten().all(|h| flat(&h.bulges)))
+}
+
 /// Every position of an object with its Z's slot, mutably, in a fixed order; false for a kind that is not points and
 /// straight paths.
 fn positions(e: &mut Entity, f: &mut Positions<'_>) -> bool {
@@ -74,14 +85,7 @@ fn positions(e: &mut Entity, f: &mut Positions<'_>) -> bool {
             true
         }
         Entity::Polyline(p) | Entity::Polygon(p) => {
-            let straight =
-                |b: &Option<Vec<f64>>| b.as_ref().is_none_or(|b| b.iter().all(|x| *x == 0.0));
-            let arcs = !straight(&p.bulges)
-                || p.holes.iter().flatten().any(|h| !straight(&h.bulges))
-                || p.parts.iter().flatten().any(|q| {
-                    !straight(&q.bulges) || q.holes.iter().flatten().any(|h| !straight(&h.bulges))
-                });
-            if arcs {
+            if !straight(p) {
                 return false;
             }
             path_positions(&mut p.pts, &mut p.zs, f);
@@ -107,12 +111,27 @@ fn vertices(e: &mut Entity, f: &mut dyn FnMut(&mut Vec2)) -> bool {
 }
 
 /// Whether one of the object's positions has a Z (docs/adr/9407 decision 32: what a move asks about); false for a
-/// kind it does not move.
+/// kind it does not move. Read in place, as [`positions`] walks them: a path's column only when it has a Z for each
+/// vertex's place.
 pub fn has_z(e: &Entity) -> bool {
-    let mut copy = e.clone();
-    let mut any = false;
-    positions(&mut copy, &mut |_, z| any |= z.is_some_and(|z| z.is_some()));
-    any
+    let column = |pts: &[Vec2], zs: &Option<Vec<Option<f64>>>| {
+        zs.as_ref()
+            .is_some_and(|zs| zs.len() == pts.len() && zs.iter().any(Option::is_some))
+    };
+    match e {
+        Entity::Point(p) => p.z.is_some() || p.parts.iter().flatten().any(|q| q.z.is_some()),
+        Entity::Line(l) => l.za.is_some() || l.zb.is_some(),
+        Entity::Polyline(p) | Entity::Polygon(p) => {
+            straight(p)
+                && (column(&p.pts, &p.zs)
+                    || p.holes.iter().flatten().any(|h| column(&h.pts, &h.zs))
+                    || p.parts.iter().flatten().any(|q| {
+                        column(&q.pts, &q.zs)
+                            || q.holes.iter().flatten().any(|h| column(&h.pts, &h.zs))
+                    }))
+        }
+        _ => false,
+    }
 }
 
 /// The object without its Zs (docs/adr/9407 decision 32, `z: drop`): its points', its line's ends' and its paths'
