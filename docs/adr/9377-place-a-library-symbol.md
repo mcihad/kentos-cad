@@ -35,7 +35,8 @@ nesnelerine ya da bloğa çevirip düzenlenebilir olarak koymanın yolu da yoktu
    (`kentos_contracts::SymbolPlace`). `unit` `paper` (kâğıtta mm, en çok 1000; çizim ölçeği yere çevirir, 1:1000'de
    3 mm 3 m) ya da `world` (metre, en çok 100 000); `angle` derece, saat yönünün tersine, sembolün kendi dönüşüne eklenir
    (0 ise yazılmaz). Yalnız kendi sembolü olan noktada olur (`symbol_place_problem`); başka nesnede ve sembolsüz noktada
-   reddedilir.
+   reddedilir. Bulut veritabanı projesinde sunucu onu nesnenin `look` sütununda saklar ve aynı kuralla denetler
+   (7 Aralık 2026, plan/bakim.md BK-91; o güne dek kaydedilen noktada yitiyordu, yitmiş olan geri gelmez).
 2. **`.kcad`:** ikinci adlı zorunlu uzantı **`kentos.symbol-places`** (spec §3.6.1): nesnenin `symbolPlace`'i
    `{size, unit, angle?}` olarak yazılır, yazıcı adı yalnız bir nesne onu taşırken listeye yazar; başka her çizim bayt
    bayt eskisi gibi. Görünüşün öbür parçalarından farklı olarak şema 48'i istemez (`ObjectLook::is_empty_in_schema`).

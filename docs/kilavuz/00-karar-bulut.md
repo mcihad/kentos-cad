@@ -2,6 +2,10 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Bulutun ve sunucunun kararları: roller, paylaşım, portal, imza. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **Noktanın sembol boyu ve bağlı nesnesi sunucuda kalır (7 Aralık 2026; [ADR 9400](../../docs/adr/9400-maintenance-plan.md) BK-91).**
+  Bulut veritabanı projesinde geometrisi kaynak olan nokta kaydedilince `symbolPlace`'ini (ADR 9377) ve `symbolOf`'unu
+  (ADR 9378) yitiriyordu. İkisi görünüşün öbür parçaları gibi `look` sütunundadır; şema değişmedi. Sunucu ikisini ve
+  taramanın arka planını (ADR 9382) dosyanın kurallarıyla denetler. Önceden kaydedilen noktada yitmiş bilgi geri gelmez.
 - **Nesne deposu S3 uyumlu bir kovada (30 Kasım 2026; [ADR 0885](../../docs/adr/0885-object-store-in-an-s3-bucket.md)).**
   `KENTOS_S3_BUCKET` verilince saklanan her nesne (revizyon, denetim noktası, ek ve saha fotoğrafı, iş dosyası, portal
   dosyası, paket, önizleme) kovadadır; yüklemeler klasörde gelir. `Blobs`'un çağrıları aynı, kullanan kod değişmedi.

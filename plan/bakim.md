@@ -1066,7 +1066,7 @@ o işin içinde yapılır (bir not bir commit, main'de, ardından push). Yalnız
 
 ### Beklemez (sahibin kararı: öbür işlerden önce)
 
-- **BK-91 — Sunucuda noktanın sembol bilgisi kayboluyor** (veri kaybı; main'de kırmızı sınama).
+- [x] **BK-91 — Sunucuda noktanın sembol bilgisi kayboluyor** (veri kaybı; main'de kırmızı sınama).
   - Bugün: bulut veritabanı projesinde geometrisi kaynak olan nokta (`source_kind = 'geom'`) kaydedilince
     `symbolPlace`'ini (`54cdfb663`, G30-38; ADR 9377) ve `symbolOf`'unu (`1e7c6c608`, G30-41; ADR 9378) yitirir.
     `crates/server/application/src/cad.rs:54` `LOOK_KEYS`'te `symbolPlace` yok; `geometry_is_source` (`:552`)
@@ -1076,6 +1076,8 @@ o işin içinde yapılır (bir not bir commit, main'de, ardından push). Yalnız
   - Karar: ikisi de nesnenin `look` sütununa yazılır (`LOOK_KEYS`); nokta geometriden kaynaklı kalır, şema değişmez.
   - Kabul: sınama gerçek PostGIS'te yeşil (`sunucu-db-sinamasi` becerisi). Önceden kaydedilmiş satırlarda yitmiş bilgi
     geri gelmez; bu ADR'ye yazılır.
+  - Yapıldı (7 Aralık 2026): ikisi `LOOK_KEYS`'te; sunucu ikisini ve taramanın arka planını dosyanın kurallarıyla
+    denetler. `kentos-application` gerçek PostGIS'te yeşil. Ayrıntı ADR 9400 “Yapılanlar”, ADR 9377, 9378 ve 9382.
 - **BK-92 — Köşe noktalarını numarala'nın sınamaları 12 bekler** (main'de kırmızı).
   - Bugün: araç 6 noktayla 6 bağlı ad yazısı yazar (`ba4570c88`; ADR 9314: nokta adı noktaya bağlı yazıdır).
     `apps/api/tests/job_run.rs:117` `(delta.added, delta.changed, delta.removed) == (6, 0, 0)`,

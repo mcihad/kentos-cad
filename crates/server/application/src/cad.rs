@@ -30,7 +30,7 @@ pub use projection::{PROJECTION_TOLERANCE, PROJECTION_VERSION, projected};
 /// Coordinates and sizes beyond this are refused as garbage (TM coordinates reach 4.5·10⁶ m).
 const MAX_ABS: f64 = 1e9;
 const MAX_POINTS: usize = 1_000_000;
-const BASE_KEYS: [&str; 16] = [
+const BASE_KEYS: [&str; 18] = [
     "kind",
     "id",
     "layerId",
@@ -47,17 +47,22 @@ const BASE_KEYS: [&str; 16] = [
     "order",
     "wipeout",
     "linePattern",
+    "symbolPlace",
+    "symbolOf",
 ];
 
-/// An object's look's keys (docs/adr/0260, an area's mask docs/adr/0310, a pattern docs/adr/0313): a column of their
-/// own, `look`.
-const LOOK_KEYS: [&str; 6] = [
+/// An object's look's keys (docs/adr/0260, an area's mask docs/adr/0310, a pattern docs/adr/0313, a placed symbol's
+/// size and turn docs/adr/9377, the object its symbol reads docs/adr/9378): a column of their own, `look`. A point
+/// keeps its geometry as source, so what its geometry cannot hold is here or nowhere (plan/bakim.md BK-91).
+const LOOK_KEYS: [&str; 8] = [
     "lineType",
     "lineTypeScale",
     "transparency",
     "order",
     "wipeout",
     "linePattern",
+    "symbolPlace",
+    "symbolOf",
 ];
 
 /// A feature row's content (without ids, versions and audit columns).
@@ -216,6 +221,15 @@ fn validate(e: &Entity, in_block: bool) -> Result<(), String> {
         return Err(problem);
     }
     if let Some(problem) = kentos_contracts::wipeout_problem(&base.look, e.kind()) {
+        return Err(problem);
+    }
+    // A placed symbol, a bound symbol (docs/adr/9377, 9378) and a hatch's background (docs/adr/9382) by the file's
+    // rules: the project's snapshot is written as the file, whose writer refuses what breaks them.
+    let has_symbol = base.symbol.is_some();
+    if let Some(problem) = kentos_contracts::symbol_place_problem(&base.look, e.kind(), has_symbol)
+        .or_else(|| kentos_contracts::symbol_of_problem(&base.look, e.kind(), has_symbol, in_block))
+        .or_else(|| kentos_contracts::background_problem(&base.look, e.kind()))
+    {
         return Err(problem);
     }
     // Photos and documents (docs/adr/0225 §1): the drawing's objects only, by the contract's rules.
@@ -1029,6 +1043,71 @@ mod tests {
             "a": { "x": 0, "y": 0 }, "b": { "x": 1, "y": 0 }, "transparency": 0.95 }),
         );
         assert!(to_stored(&wrong, &none()).is_err());
+    }
+
+    #[test]
+    fn a_points_placed_and_bound_symbol_are_in_its_look() {
+        // plan/bakim.md BK-91: the point keeps its geometry as source; its symbol's size and turn (docs/adr/9377) and
+        // the object its symbol reads (docs/adr/9378) are lost unless `look` keeps them.
+        let of = "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d3e20";
+        let place = serde_json::json!({ "size": 2.5, "unit": "world", "angle": -90.0 });
+        let point = entity(
+            serde_json::json!({ "kind": "point", "id": 1, "layerId": "a", "attrs": {},
+            "p": { "x": 500021.25, "y": 4400002.5 }, "symbol": "genel.nokta.altyapi.elektrik-diregi",
+            "symbolPlace": place, "symbolOf": of }),
+        );
+        let s = to_stored(&point, &none()).unwrap();
+        assert_eq!((s.source_kind, &s.cad_definition), ("geom", &None));
+        assert_eq!(
+            s.look,
+            Some(serde_json::json!({ "symbolPlace": place, "symbolOf": of }))
+        );
+        assert_eq!(from_stored(&s).unwrap().base().look, point.base().look);
+        // A row written before keeps them in its definition (a point with elevated parts): it still reads.
+        let parts = entity(
+            serde_json::json!({ "kind": "point", "id": 1, "layerId": "a", "attrs": {},
+            "p": { "x": 1, "y": 2 }, "z": 3, "parts": [{ "p": { "x": 4, "y": 5 }, "z": 6 }],
+            "symbol": "genel.nokta.doga.agac", "symbolPlace": place }),
+        );
+        let mut s = to_stored(&parts, &none()).unwrap();
+        assert_eq!(s.source_kind, "cad");
+        let def = s
+            .cad_definition
+            .as_mut()
+            .and_then(Value::as_object_mut)
+            .unwrap();
+        assert!(def.get("symbolPlace").is_none());
+        def.insert("symbolPlace".into(), place.clone());
+        s.look = None;
+        assert_eq!(from_stored(&s).unwrap().base().look, parts.base().look);
+        // The file's rules: only a point with its own symbol has either; a background is a hatch's.
+        for (mut wrong, why) in [
+            (
+                serde_json::json!({ "kind": "line", "a": { "x": 0, "y": 0 }, "b": { "x": 1, "y": 0 },
+                    "symbol": "genel.nokta.doga.agac", "symbolPlace": place }),
+                "yalnız noktada olur",
+            ),
+            (
+                serde_json::json!({ "kind": "point", "p": { "x": 0, "y": 0 }, "symbolOf": of }),
+                "kendi sembolü yok",
+            ),
+            (
+                serde_json::json!({ "kind": "point", "p": { "x": 0, "y": 0 }, "symbol": "genel.nokta.doga.agac",
+                    "symbolPlace": { "size": 0.0, "unit": "paper" } }),
+                "0'dan büyük",
+            ),
+            (
+                serde_json::json!({ "kind": "polygon", "pts": [{ "x": 0, "y": 0 }, { "x": 1, "y": 0 },
+                    { "x": 0, "y": 1 }], "background": "#FFFFFF" }),
+                "yalnız taramada olur",
+            ),
+        ] {
+            wrong["id"] = 1.into();
+            wrong["layerId"] = "a".into();
+            wrong["attrs"] = serde_json::json!({});
+            let err = to_stored(&entity(wrong), &none()).unwrap_err();
+            assert!(err.contains(why), "{err}");
+        }
     }
 
     #[test]

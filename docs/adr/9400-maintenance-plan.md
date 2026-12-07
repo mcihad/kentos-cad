@@ -694,6 +694,19 @@ Zemin (Aşama 0) hiçbir komutu, aracı ya da arayüz yüzeyini değiştirmez.
   Kalkanlar: `example_inputs.rs` (1 568 satır), çıktı eşlemesi (1 240), `DESKTOP_COMMANDS` (2 089), `FILE_COMMANDS`
   listesi, dağıtımdaki türler (1 645), kaydın ve koşucunun içe aktarma listeleri (443), koşucunun dağıtımı (1 345)
   ve `impl Input`'ları (4 841), tanımlardaki beş alan ve konak (yaklaşık 2 500 satır).
+- **BK-91 (7 Aralık 2026): noktanın sembol boyu ve bağlı nesnesi sunucuda kalır.** Bulut veritabanı projesinde
+  geometrisi kaynak olan nokta (`source_kind = 'geom'`) kaydedilince `symbolPlace`'ini (ADR 9377) ve `symbolOf`'unu
+  (ADR 9378) yitiriyordu: satırın sütunları ikisini tutmuyordu, geometrisi kaynak olan nesnenin tanımı da yazılmaz.
+  `carriage` sınaması bu yüzden main'de kırmızıydı (örneklerin dört noktası).
+  - **Karar.** İkisi görünüşün öbür parçaları gibi `look` sütunundadır (`cad.rs` `LOOK_KEYS`); nokta geometriden
+    kaynaklı kalır, şema değişmedi (sütun yalnız biçimini denetler). İkisini tanımında tutan eski satır (Z'li parçalı
+    nokta) okunmaya devam eder. Önceden kaydedilen noktada yitmiş bilgi geri gelmez.
+  - **Denetim.** Sunucu ikisini ve taramanın arka planını (ADR 9382) dosyanın kurallarıyla denetler
+    (`symbol_place_problem`, `symbol_of_problem`, `background_problem`): projenin görüntüsü dosya olarak yazılır
+    (`encode_verified`), yazıcı kuralı bozan değeri reddeder; böyle bir değer görüntüyü yazdırmazdı.
+  - **Modüller ve kanallar** değişmedi (ADR 9377 ve 9378'in tabloları): sunucu her kanalın yazdığını aynı yoldan saklar.
+  - **Sınama.** `carriage` ve `cad::tests::a_points_placed_and_bound_symbol_are_in_its_look` (denetim kapatılınca
+    kırmızı); `kentos-application`'ın tamamı gerçek PostGIS'te yeşil (kitaplık 100, bütünleşik 190 sınama).
 
 ## Doğrulama
 

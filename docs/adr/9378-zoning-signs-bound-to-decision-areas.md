@@ -35,6 +35,8 @@ tutuluyor, karar değişince işaret değişmiyordu. Pafta, gösterim ve karar b
    sembolü olan, çizimin (blok tanımının değil) noktasında olur (`symbol_of_problem`). `.kcad`'de üçüncü adlı zorunlu
    uzantı **`kentos.symbol-of`** (16 baytlık kimlik); yazıcı adı yalnız bir nokta onu taşırken yazar, şema 48'i istemez.
    Bağımsız Python okuyucusu ve örnek yazıcısı aynı adı öğrendi (`symbol-of.kcad`, `broken/symbol-of-*`).
+   Bulut veritabanı projesinde sunucu onu nesnenin `look` sütununda saklar ve aynı kuralla denetler (7 Aralık 2026,
+   plan/bakim.md BK-91; o güne dek kaydedilen noktada yitiyordu, yitmiş olan geri gelmez).
 2. **İzleme:** belgenin adım sonu izleyicilerine `follow_symbols` eklendi (`domain symbol_follow.rs`, bağlı yazıların
    hemen ardından): adımın eklediği ya da değiştirdiği nesneye bağlı noktalar onun özniteliklerini alır; adımın sildiği
    nesneye bağlı noktalar silinir; adımın kendisinin değiştirdiği bağlı nokta (taşınan, döndürülen, elle değer verilen)

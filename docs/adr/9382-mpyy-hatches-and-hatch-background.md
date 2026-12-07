@@ -54,6 +54,8 @@ ADR 9372'den sonra G30-36'nın iki parçası kalmıştı:
    - DXF'e AutoCAD'in verisiyle yazılır: `1001 HATCHBACKGROUNDCOLOR`, `1071` 0xC2RRGGBB (işaretli). Uygulama APPID
      tablosuna yalnız arka planlı tarama olan dosyada eklenir. Okurken 0xC2 renk, 0xC3 paletin rengi olarak alınır;
      başka yöntem arka plan vermez.
+   - Bulut veritabanı projesinde taramanın tanımıyla saklanır; sunucu onu aynı kuralla denetler (7 Aralık 2026,
+     plan/bakim.md BK-91): kuralı bozan değer projenin görüntüsünü yazdırmazdı.
 4. **Komutlar:**
    - `cad.entities.hatch` ve `cad.entities.create`'in yeni nesnesi `background` alır: `#RRGGBB` ya da renk adı.
      Taramadan başka nesnede ya da renk olmayan değerde ret `invalid_color`'dır.
