@@ -1086,7 +1086,7 @@ o işin içinde yapılır (bir not bir commit, main'de, ardından push). Yalnız
   - Kabul: `kentos-api --test job_run` ve `--test job_run_db` yeşil (ikincisi gerçek PostGIS'te).
   - Yapıldı (7 Aralık 2026): iki sınama 12 nesne bekler (`objects + 12`); aracın davranışı değişmedi. İkisi yeşil,
     `job_run_db` gerçek PostGIS'te.
-- **BK-100 — Python sınama bağımlılıkları.**
+- [x] **BK-100 — Python sınama bağımlılıkları.**
   - Bugün: `scripts/python/test.sh:13` ortamı `maturin develop --extras test` ile, `python/pyproject.toml:22`'nin
     `test` ekleriyle kurar; orada yalnız `ezdxf` var. `mpmath` ve `pypdf` olmadığından `test_approx_arc` ve
     `test_atlas_update_pdf`'in iki sınaması hata verir. Betik bu hatada durduğu için `kentos-python`'ın clippy'si de
@@ -1095,6 +1095,8 @@ o işin içinde yapılır (bir not bir commit, main'de, ardından push). Yalnız
     (ikisi de BSD) ve gerekçe ADR 9400'e yazılır.
   - Kabul: temiz bir `.run/py` ile `scripts/python/test.sh` bu üç hatayı vermez. GDAL'ı Parquet sürücüsüz makinede
     `test_geoparquet` ve `test_package_exchange`'in Parquet okuması yine hata verir; o ortamın işidir, bu notun değil.
+  - Yapıldı (7 Aralık 2026): `mpmath==1.4.1`, `pypdf==7.1.1`. Temiz `.run/py` ile 903 sınama; üç hata gitti, kalan iki
+    hata bu makinenin GDAL'ında Parquet sürücüsü olmamasından. Betiğin durduğu clippy adımı elle koştu, yeşil.
 
 ### Dokunulunca
 

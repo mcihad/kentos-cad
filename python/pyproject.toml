@@ -18,8 +18,9 @@ classifiers = [
 ]
 
 [project.optional-dependencies]
-# Independent CAD interoperability acceptance reader; never required by the shipped SDK.
-test = ["ezdxf==1.4.5"]
+# The tests' own: never required by the shipped SDK. ezdxf the independent CAD interoperability acceptance reader;
+# mpmath the independent references' high precision (scripts/fixtures); pypdf reads the pages an atlas wrote.
+test = ["ezdxf==1.4.5", "mpmath==1.4.1", "pypdf==7.1.1"]
 
 [tool.maturin]
 manifest-path = "../crates/native/python/Cargo.toml"

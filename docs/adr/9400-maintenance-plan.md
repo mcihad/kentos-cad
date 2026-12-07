@@ -710,6 +710,19 @@ Zemin (Aşama 0) hiçbir komutu, aracı ya da arayüz yüzeyini değiştirmez.
 - **BK-92 (7 Aralık 2026): Köşe noktalarını numarala'nın sunucu sınamaları.** Araç 26 Kasım'dan beri her köşeye bir
   nokta ve noktaya bağlı ad yazısı yazar (`ba4570c88`, ADR 9314); `kentos-api`'nin iki iş sınaması hâlâ 6 nesne
   bekliyordu. 12 beklerler; aracın davranışı değişmedi. `job_run` ve gerçek PostGIS'te `job_run_db` yeşil.
+- **BK-100 (7 Aralık 2026): Python sınamalarının iki bağımlılığı.** `scripts/python/test.sh` ortamı
+  `python/pyproject.toml`'un `test` ekleriyle kurar; orada yalnız `ezdxf` vardı. `mpmath` (bağımsız başvuruların yüksek
+  duyarlığı, `scripts/fixtures`; `test_approx_arc`) ve `pypdf` (atlasın yazdığı sayfaları okur; `test_atlas_update_pdf`'in
+  iki sınaması) yoktu; betik bu hatada durduğundan `kentos-python`'ın clippy'si de koşmuyordu.
+  - **Karar.** İkisi sürümüyle `test` eklerindedir: `mpmath==1.4.1` (15 Mart 2026), `pypdf==7.1.1` (18 Kasım 2026;
+    pypdf'in 10 Kasım – 6 Aralık arasında beş sürümü çıktı, en az iki haftalık en yenisi seçildi). Yalnız sınamanın
+    bağımlılığıdır: SDK'nın çalışma zamanına ve kurulum paketine girmez.
+  - **Gerekçe.** Lisans: ikisi de BSD-3-Clause (tekerleklerin `License-Expression`'ı). Platform: ikisi de saf Python
+    (`py3-none-any`), derleme istemez; pypdf Python ≥ 3.10 ister, SDK'nın alt sınırı da odur; zorunlu bağımlılıkları
+    yok (pypdf'in `typing_extensions`'ı yalnız 3.10'da). Bakım: ikisinin de 2026'da sürümü var.
+  - **Sınama.** Temiz bir `.run/py` ile `scripts/python/test.sh`: 903 sınama, üç hata gitti. Kalan iki hata bu makinenin
+    GDAL'ında Parquet sürücüsü olmamasındandır (`test_geoparquet`, `test_package_exchange`); bir sınama
+    `KENTOS_DATA_PG` olmadan atlanır. Betik bu hatada durduğu için clippy adımı elle koştu, yeşil.
 
 ## Doğrulama
 
