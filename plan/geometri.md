@@ -1604,7 +1604,7 @@ kısım yapılmaz.
   - Kabul: sürücünün sınaması üç bayrakta Z'li ve Z'siz satırla.
   - Yapıldı (7 Aralık 2026). Sürücü uymayan Z'yi ve M'yi nedeniyle reddeder, eklemede ve değiştirmede; yalnız bazı
     köşeleri değerli geometri her bayrakta reddedilir. Ayrıntı ADR 9407 karar 42.
-- **GM-55 — Sunucunun ve PostGIS kataloğunun okuması** (düşük).
+- [x] **GM-55 — Sunucunun ve PostGIS kataloğunun okuması** (düşük).
   - Bugün: sunucunun nesne satırı okuması (`crates/server/application/src/projects.rs:907` `FEATURE_COLUMNS`) her
     satırın geometrisini okur; tanımı kaynak olan satırda (`source_kind = 'cad'`) okunan baytlar kullanılmaz. Tipsiz
     `geometry` sütununda eski tür CHECK kısıtının “2 boyut”u isteğe bağlı Z sayılır
@@ -1614,6 +1614,8 @@ kısım yapılmaz.
     §6). 2B kısıt `pg_constraint`'ten okunur, Z yasak sayılır.
   - Tetik: sunucunun proje okuması; PostGIS kataloğu.
   - Kabul: büyük projede önce ve sonra ölçüm; kısıtlı tipsiz sütunda gerçek PostGIS sınaması (`sunucu-db-sinamasi`).
+  - Yapıldı (7 Aralık 2026). 200 000 satırda okuma %24 kısaldı; geometri yalnız kaynak olduğu satırda okunur.
+    Sürücü `st_ndims` kısıtını `pg_constraint`'ten okur. Ayrıntı ADR 9407 karar 43.
 - **GM-52 — Soru sırası ve önizlemenin zinciri** (düşük).
   - Bugün: dışa aktarım Z sorusunu hedefin var olduğu iletisinden önce sorar: kullanıcı önce Z'leri yanıtlar, sonra
     “dosya var”ı alır (`gis/layer_export_z.rs:158` `written_z`, `gis/layer_export_sinks.rs:86` `sink_for`'dan önce

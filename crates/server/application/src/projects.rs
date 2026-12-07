@@ -904,7 +904,10 @@ pub(crate) type FeatureRow = (
     Option<Value>,
 );
 
-pub(crate) const FEATURE_COLUMNS: &str = "id, version, layer_id, kind, source_kind, public.st_asbinary(geom), cad_definition, properties, label, color, symbol, line_weight, label_pins, attachments, look";
+/// A stored object's columns, as [`record`] reads them. The geometry's bytes only where it is the source: a CAD object's
+/// stored geometry is its projection, made again from its definition, and is not read (plan/geometri.md GM-55; on
+/// 200 000 objects half of them CAD circles, 24% less time and 112 MB less read).
+pub(crate) const FEATURE_COLUMNS: &str = "id, version, layer_id, kind, source_kind, case when source_kind = 'geom' then public.st_asbinary(geom) end, cad_definition, properties, label, color, symbol, line_weight, label_pins, attachments, look";
 
 pub(crate) fn record(
     (

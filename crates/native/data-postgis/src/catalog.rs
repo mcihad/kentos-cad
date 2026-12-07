@@ -120,13 +120,17 @@ pub async fn tables(conn: &mut PgConnection) -> Result<Vec<TableInfo>, DataError
                 srid::int4 AS srid, coord_dimension::int4 AS dims, (SELECT a.atttypmod >= 0 FROM pg_attribute a
                   JOIN pg_class c ON c.oid = a.attrelid JOIN pg_namespace n ON n.oid = c.relnamespace
                   WHERE n.nspname = f_table_schema AND c.relname = f_table_name
-                    AND a.attname = f_geometry_column) AS typed FROM geometry_columns
+                    AND a.attname = f_geometry_column) AS typed, EXISTS (SELECT 1 FROM pg_constraint k
+                  JOIN pg_class c ON c.oid = k.conrelid JOIN pg_namespace n ON n.oid = c.relnamespace
+                  WHERE n.nspname = f_table_schema AND c.relname = f_table_name AND k.contype = 'c'
+                    AND pg_get_constraintdef(k.oid) ILIKE '%ndims(' || quote_ident(f_geometry_column) || ')%') AS held
+           FROM geometry_columns
          UNION ALL
          SELECT f_table_schema::text, f_table_name::text, f_geography_column::text, type::text, srid::int4,
                 coord_dimension::int4, (SELECT a.atttypmod >= 0 FROM pg_attribute a
                   JOIN pg_class c ON c.oid = a.attrelid JOIN pg_namespace n ON n.oid = c.relnamespace
                   WHERE n.nspname = f_table_schema AND c.relname = f_table_name
-                    AND a.attname = f_geography_column) FROM geography_columns",
+                    AND a.attname = f_geography_column), false FROM geography_columns",
     )
     .fetch_all(&mut *conn)
     .await
@@ -160,12 +164,13 @@ pub async fn tables(conn: &mut PgConnection) -> Result<Vec<TableInfo>, DataError
             let srid: i32 = g.try_get("srid").ok()?;
             let dims: i32 = g.try_get("dims").ok()?;
             let typed = g.try_get::<Option<bool>, _>("typed").ok().flatten() != Some(false);
+            let held = g.try_get::<bool, _>("held").unwrap_or(false);
             Some(geometry_field(
                 g.try_get("col").ok()?,
                 &t,
                 srid,
                 dims,
-                typed,
+                typed || held,
             ))
         });
         let int_key = keys.iter().any(|k| {
@@ -199,15 +204,16 @@ pub async fn tables(conn: &mut PgConnection) -> Result<Vec<TableInfo>, DataError
     Ok(out)
 }
 
-/// A geometry column from `geometry_columns`' type (`MULTIPOLYGON`, `POINTM` …), system and dimensions; `typed`: its
-/// type says them (`geometry(PolygonZ, 5256)`). An untyped `geometry` takes any Z (docs/adr/0584 §2), unless a
-/// constraint of the old kind holds its dimensions at 3 or 4 (`geometry_columns` reads it).
+/// A geometry column from `geometry_columns`' type (`MULTIPOLYGON`, `POINTM` …), system and dimensions; `said`: its
+/// type says them (`geometry(PolygonZ, 5256)`) or a check constraint of the old kind holds them (`st_ndims(geom) = 2`,
+/// whose number `geometry_columns` reads). An untyped `geometry` with no such constraint takes any Z (docs/adr/0584
+/// §2): `geometry_columns` says 2 of it too, so a 2 is a prohibited Z only when it is said (plan/geometri.md GM-55).
 pub(crate) fn geometry_field(
     name: String,
     type_name: &str,
     srid: i32,
     dims: i32,
-    typed: bool,
+    said: bool,
 ) -> GeometryField {
     let t = type_name.to_ascii_uppercase();
     let m_only = t.ends_with('M') && !t.ends_with("ZM");
@@ -221,7 +227,7 @@ pub(crate) fn geometry_field(
         4 => (Presence::Mandatory, true),
         3 if m_only => (Presence::Prohibited, true),
         3 => (Presence::Mandatory, false),
-        _ if typed => (Presence::Prohibited, false),
+        _ if said => (Presence::Prohibited, false),
         _ => (Presence::Optional, false),
     };
     GeometryField {
@@ -292,9 +298,13 @@ pub async fn shape(conn: &mut PgConnection, table: &str) -> Result<Shape, DataEr
     .and_then(|r| r.try_get("name").ok());
     let geom_info = sqlx::query(
         "SELECT f_geometry_column::text AS col, type::text AS t, srid::int4 AS srid, coord_dimension::int4 AS dims,
-                false AS geography FROM geometry_columns WHERE f_table_schema = $1 AND f_table_name = $2
+                false AS geography, EXISTS (SELECT 1 FROM pg_constraint k
+                  JOIN pg_class c ON c.oid = k.conrelid JOIN pg_namespace n ON n.oid = c.relnamespace
+                  WHERE n.nspname = $1 AND c.relname = $2 AND k.contype = 'c'
+                    AND pg_get_constraintdef(k.oid) ILIKE '%ndims(' || quote_ident(f_geometry_column) || ')%') AS held
+           FROM geometry_columns WHERE f_table_schema = $1 AND f_table_name = $2
          UNION ALL
-         SELECT f_geography_column::text, type::text, srid::int4, coord_dimension::int4, true
+         SELECT f_geography_column::text, type::text, srid::int4, coord_dimension::int4, true, false
            FROM geography_columns WHERE f_table_schema = $1 AND f_table_name = $2",
     )
     .bind(&ns)
@@ -317,19 +327,20 @@ pub async fn shape(conn: &mut PgConnection, table: &str) -> Result<Shape, DataEr
                 let info = geom_info
                     .iter()
                     .find(|g| g.try_get::<String, _>("col").ok().as_deref() == Some(name.as_str()));
-                let (t, srid, dims) = info
+                let (t, srid, dims, held) = info
                     .map(|g| {
                         (
                             g.try_get::<String, _>("t")
                                 .unwrap_or_else(|_| "GEOMETRY".into()),
                             g.try_get::<i32, _>("srid").unwrap_or(0),
                             g.try_get::<i32, _>("dims").unwrap_or(2),
+                            g.try_get::<bool, _>("held").unwrap_or(false),
                         )
                     })
-                    .unwrap_or(("GEOMETRY".into(), 0, 2));
+                    .unwrap_or(("GEOMETRY".into(), 0, 2, false));
                 // `geometry(PolygonZ,5256)` has a type, `geometry` none.
                 let typed = formatted.contains('(');
-                geometry = Some(geometry_field(name.clone(), &t, srid, dims, typed));
+                geometry = Some(geometry_field(name.clone(), &t, srid, dims, typed || held));
                 geography = typ == "geography";
             }
             continue;

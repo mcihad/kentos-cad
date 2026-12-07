@@ -2556,6 +2556,37 @@ uygulamada (3 Aralık 2026) verildi.
       | Harita, Yol | var | katman menüsünün Farklı kaydet…'i GeoPackage tablosuna bu sürücüyle yazar |
       | Mimari | yok | GeoPackage'a yazan bir yüzeyi yoktur |
       | MCP, yapay zekâ ajanı, Python, eklenti | var | aynı komutlar aynı sürücüyü çağırır; kanal geometriyi kendisi yazmaz |
+43. **Sunucu CAD nesnesinin izdüşümünü okumaz; PostGIS kataloğu eski boyut kısıtını okur** (GM-55, 7 Aralık 2026; karar
+    28, [ADR 0006](0006-cad-postgis-source.md), [ADR 9100](9100-data-drivers.md)).
+    - **Sunucunun okuması.** Nesne satırının sütunları (`projects.rs` `FEATURE_COLUMNS`) her satırın geometrisini WKB
+      olarak okuyordu. Tanımı kaynak olan satırda (`source_kind = 'cad'`) bu baytlar kullanılmaz: nesne tanımından
+      yeniden kurulur (`cad.rs` `from_stored`). Bütün okumalar (`record`) bundan geçer.
+      - **Ölçüm** (bu makine, PostGIS 18 / 3.6 geçici kabı, `kentos.feature` biçiminde 200 000 satır): yarısı 4 köşeli
+        çizgi, yarısı 73 köşeli CAD dairesi; CAD satırlarının WKB'si 112 MB. İkili `COPY` ile altı koşunun en iyi
+        dördünde bugünkü okuma 0,262–0,268 sn, `case when source_kind = 'geom' then st_asbinary(geom) end` ile
+        0,199–0,201 sn. Yaklaşık %24 daha az süre, 112 MB daha az veri.
+      - **Karar.** Kazanç olduğu için yapıldı: geometri yalnız kaynak olduğu satırda okunur.
+    - **PostGIS kataloğu.** Tipsiz `geometry` sütununda eski tür CHECK kısıtı (`st_ndims(geom) = 2`) “2 boyut”
+      diyordu, ama `geometry_columns` kısıtsız tipsiz sütuna da 2 der. Bu yüzden sürücü yalnız 3 ve 4'ü kısıt sayıyordu,
+      kısıtlı 2B sütunu Z'si isteğe bağlı okuyordu. Z'li satırı PostGIS kısıtla reddediyordu: sessiz değildi, ama
+      iletisi geneldi.
+      - **Karar.** Sürücü sütunun boyut kısıtını `pg_constraint`'ten okur: tanımı `ndims(<sütun>)` geçen bir CHECK varsa
+        `geometry_columns`'un sayısı söylenmiş sayılır, 2 Z yasaktır. Yalnız sistemi tutan kısıt boyutu söylemez. Hem
+        tablo listesi hem tablonun şekli böyle okur. Uygulama Z'li satırı artık kendi iletisiyle reddeder.
+    - **Sınama.**
+      - `data-postgis/tests/conformance.rs`
+        `a_columns_z_is_read_from_its_type_or_its_constraint_and_an_untyped_one_keeps_each_rows`: beş sütun okunur.
+        Kısıtlı tipsiz sütun Z'yi yasak, yalnız sistemi kısıtlı olan isteğe bağlı okunur; tablo listesi de aynı şeyi
+        söyler. Kısıtı okuma geri alınınca kısıtlı sütun `Optional` okundu (kırmızı).
+      - Sürücünün bütün sınamaları ve sunucunun `kentos-application` sınamaları (100 + 190, `KENTOS_TEST_DB=required`)
+        geçici kapta yeşil.
+    - **Modüller ve kanallar.**
+
+      | | Var / yok | Gerekçe |
+      |---|---|---|
+      | CBS | var | PostGIS veri katmanları bu kataloğu okur; bulut projesinin nesneleri sunucudan okunur |
+      | Harita, Yol, Mimari | yok | bulutta projeleri dosya revizyonudur (CLAUDE.md §25 kural 5), nesne satırı okunmaz; PostGIS veri katmanı yoktur |
+      | MCP, yapay zekâ ajanı, Python, eklenti | var | aynı sürücü ve aynı sunucu okuması; kanal okumayı kendisi yapmaz |
 
 ## Doğrulama
 

@@ -342,7 +342,7 @@ fn a_column_is_added_by_the_tables_owner_alone() {
 /// and the catalog say the same. An untyped column keeps each row's: one written with Zs is read with them, one without
 /// without; a typed one with Z keeps a row's Zs.
 #[test]
-fn a_columns_z_is_read_from_its_type_and_an_untyped_one_keeps_each_rows() {
+fn a_columns_z_is_read_from_its_type_or_its_constraint_and_an_untyped_one_keeps_each_rows() {
     use kentos_data::{Cancel, Coord, Curve, Geometry, NewFeature, Presence, Request};
     let Some(address) = address() else {
         eprintln!("KENTOS_DATA_PG yok: sütunların Z'si atlandı");
@@ -353,11 +353,17 @@ fn a_columns_z_is_read_from_its_type_and_an_untyped_one_keeps_each_rows() {
         format!("public.kentos_kotlu_{id}"),
         format!("public.kentos_duz_{id}"),
         format!("public.kentos_serbest_{id}"),
+        format!("public.kentos_kisitli_{id}"),
+        format!("public.kentos_sistemli_{id}"),
     ];
+    // An untyped column whose old kind of constraint holds it at two dimensions takes no Z (plan/geometri.md GM-55);
+    // one whose constraint holds only its system keeps each row's.
     let columns = [
         "geometry(PolygonZ, 5256)",
         "geometry(Polygon, 5256)",
         "geometry",
+        "geometry CONSTRAINT enforce_dims_geom CHECK (st_ndims(geom) = 2)",
+        "geometry CONSTRAINT enforce_srid_geom CHECK (st_srid(geom) = 5256)",
     ];
     // The tables are made over a plain connection of the test: the driver makes no untyped column.
     let rt = tokio::runtime::Builder::new_current_thread()
@@ -395,6 +401,8 @@ fn a_columns_z_is_read_from_its_type_and_an_untyped_one_keeps_each_rows() {
     let source = PostGis.open(&address).expect("open");
     let want = [
         Presence::Mandatory,
+        Presence::Prohibited,
+        Presence::Optional,
         Presence::Prohibited,
         Presence::Optional,
     ];

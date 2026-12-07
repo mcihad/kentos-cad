@@ -2,6 +2,10 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Bulutun ve sunucunun kararları: roller, paylaşım, portal, imza. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **Sunucu nesne satırının geometrisini yalnız kaynak olduğu satırda okur; CAD nesnesinin izdüşümü okunmaz (7 Aralık
+  2026; [ADR 9407](../adr/9407-xyz-geometry.md) karar 43, plan/geometri.md GM-55).** 200 000 satırda okuma %24
+  kısaldı.
+
 - **Noktanın sembol boyu ve bağlı nesnesi sunucuda kalır (7 Aralık 2026; [ADR 9400](../../docs/adr/9400-maintenance-plan.md) BK-91).**
   Bulut veritabanı projesinde geometrisi kaynak olan nokta kaydedilince `symbolPlace`'ini (ADR 9377) ve `symbolOf`'unu
   (ADR 9378) yitiriyordu. İkisi görünüşün öbür parçaları gibi `look` sütunundadır; şema değişmedi. Sunucu ikisini ve
