@@ -408,8 +408,9 @@ fn a_dxfs_blocks_go_out_to_dxf_as_blocks() {
     run(&mut app, "file.import.dxf");
     send(&mut app, Event::DrawingImport(drawing_import::Event::Run));
     let had = blocks_of(&app).len();
-    // DAIRE's, kept with its own y factor (docs/adr/0315 §3), and KENDI's; KAPI's opened for its height (docs/adr/2100).
-    assert_eq!(inserts(&app), 2);
+    // KAPI's, standing at 100 and a block still (docs/adr/9407 decision 27), DAIRE's, kept with its own y factor
+    // (docs/adr/0315 §3), and KENDI's.
+    assert_eq!(inserts(&app), 3);
     let dir = scratch("export-dxf-blocks");
     let path = dir.join("bloklar.dxf");
     app.picker = Picker::File(path.clone());
@@ -423,17 +424,20 @@ fn a_dxfs_blocks_go_out_to_dxf_as_blocks() {
     let back =
         kentos_formats::dxf::read(&std::fs::read(&path).expect("written"), &Default::default())
             .expect("reads");
-    // The blocks the inserts place, in the order the objects place them; DAIRE's stretched insert is kept now
-    // (docs/adr/0315 §3). KAPI (and NO inside it) came in opened for KAPI's height (docs/adr/2100 §2): no insert
-    // places them, so they are not written.
+    // The blocks the inserts place, in the order the objects place them, a nested one before the block holding it (NO
+    // inside KAPI); DAIRE's stretched insert is kept (docs/adr/0315 §3).
     let names: Vec<&str> = back.blocks.iter().map(|b| b.name.as_str()).collect();
-    assert_eq!(names, ["DAIRE", "KENDI"]);
-    let placed = back
+    assert_eq!(names, ["NO", "KAPI", "DAIRE", "KENDI"]);
+    let placed: Vec<Option<f64>> = back
         .entities
         .iter()
-        .filter(|e| matches!(e, Entity::Insert(_)))
-        .count();
-    assert_eq!(placed, 2);
+        .filter_map(|e| match e {
+            Entity::Insert(i) => Some(i.z),
+            _ => None,
+        })
+        .collect();
+    // KAPI's goes out at its Z; the others have none (docs/adr/9407 decision 27).
+    assert_eq!(placed, [Some(100.0), None, None]);
     assert_eq!(had, 4, "every block the file defines came in");
     let _ = std::fs::remove_dir_all(&dir);
 }
@@ -1176,9 +1180,18 @@ fn a_dxfs_blocks_go_in_as_definitions_and_blokları_patlat_opens_them() {
         blocks_of(&app)[had.len()..],
         ["NO", "KAPI", "DAIRE", "KENDI"]
     );
-    // DAIRE's, kept with its own y factor (docs/adr/0315 §3), and KENDI's; KAPI carries a height and stands at 100:
-    // opened, its point at 101.5 as the file puts it (docs/adr/2100 §2).
-    assert_eq!(inserts(&app), 2);
+    // KAPI's carries a height and stands at 100: a block still, its point 1.5 above it at 101.5 as the file puts it
+    // (docs/adr/9407 decision 27); DAIRE's, kept with its own y factor (docs/adr/0315 §3), and KENDI's.
+    assert_eq!(inserts(&app), 3);
+    let model = &app.document.as_ref().expect("open").model;
+    let raised: Vec<f64> = model
+        .entities()
+        .filter_map(|e| match e {
+            Entity::Insert(i) => i.z,
+            _ => None,
+        })
+        .collect();
+    assert_eq!(raised, [100.0]);
     assert!(
         app.log.lines().any(|l| l
             .text
@@ -1199,7 +1212,7 @@ fn a_dxfs_blocks_go_in_as_definitions_and_blokları_patlat_opens_them() {
         &app,
         "“blocks.dxf” içindeki 4 bloğun adı çizimde vardı; yeni adla alındı: “NO” → “NO (2)”, “KAPI” → “KAPI (2)”"
     ));
-    assert_eq!(inserts(&app), 4);
+    assert_eq!(inserts(&app), 6);
 
     // Each import is one step; then Blokları patlat: no definition, no insert.
     let _ = app.update(Message::Run("edit.undo"));
