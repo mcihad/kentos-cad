@@ -137,6 +137,10 @@
   Masaüstünde Farklı kaydet… ile GeoJSON, KML/KMZ ve GPX dışa aktar pencereleri aynı kuralı komutun çekirdeğinden
   sorar: soru pencerede kalır, Z'ler (Çevrilsin, Bırakılsın) açılır, yanıtsız hiçbir şey yazılmaz. Önce pencereler
   Z'leri olduğu gibi yazıyor, Farklı kaydet soruyu yanıtlayamıyordu (GM-32'nin yedinci düzeltmesi, 7 Aralık 2026).
+  3B uzunlukta düz kenar `hypot3` ile tek yuvarlanır. Önce düzlem uzunluğu ve yükseliş ayrı yuvarlanıyordu, √3 son
+  basamağında kayıyordu. Taşı (`cad.entities.transform`, `move`) isteğe bağlı `dz` alır ve nesnenin tuttuğu her Z'yi
+  yükseltir. Z'siz nesne düzlemde taşınır ve `z_not_moved` ile sayılarak söylenir. Masaüstünün Taşı ve Kopyala
+  araçları `dY,dX,dZ` yazılışını alır. Ölçekle Z'yi ölçeklemez (GM-33, 7 Aralık 2026; ADR 9407 karar 34).
   - Boyut nesnenindir: XY ya da XYZ. XYZ nesnenin her köşesinin gerçek bir Z'si vardır.
   - Karışım sessiz olmaz: çalışma kotu verilir ya da `mixed_dimensions` ile reddedilir. Eski verinin eksik Z'si
     “eksik kot” denetimiyle bulunur, Kot ver'in “yol boyunca doldur” biçimiyle onarılır.

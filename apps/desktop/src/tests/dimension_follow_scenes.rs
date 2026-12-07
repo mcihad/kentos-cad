@@ -131,9 +131,17 @@ fn bonds(app: &mut App) {
 /// objects are.
 fn followed(app: &mut App) {
     bonds(app);
-    change(app, &[1], Transform::Move { dx: 0.5, dy: 0.5 });
+    change(app, &[1], Transform::Move {
+            dx: 0.5,
+            dy: 0.5,
+            dz: None,
+        });
     change(app, &[2], Transform::Rotate { center: p(7.0, 1.0), angle: std::f64::consts::FRAC_PI_2 });
-    change(app, &[4], Transform::Move { dx: 1.5, dy: 0.0 });
+    change(app, &[4], Transform::Move {
+            dx: 1.5,
+            dy: 0.0,
+            dz: None,
+        });
     change(app, &[5], Transform::Scale { center: p(0.0, 7.0), factor: 1.25 });
     app.selection.set([Slot(6), Slot(9)]);
     hover(app, [20.0, 12.0]);
@@ -143,7 +151,11 @@ fn followed(app: &mut App) {
 fn chained(app: &mut App) {
     drawing(app);
     dimensions(app);
-    change(app, &[5], Transform::Move { dx: 0.0, dy: 0.75 });
+    change(app, &[5], Transform::Move {
+            dx: 0.0,
+            dy: 0.75,
+            dz: None,
+        });
     app.selection.set([Slot(10), Slot(11), Slot(12)]);
     hover(app, [20.0, 12.0]);
 }

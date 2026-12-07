@@ -304,6 +304,17 @@ impl Coords {
         }
     }
 
+    /// Whether every Z is finite: a raise may carry one past the largest double (Taşı's `dz`, docs/adr/9407 decision
+    /// 34). An XY path has none to lose.
+    pub fn z_finite(&self) -> bool {
+        match &self.z {
+            Z::None => true,
+            Z::Level(z) => z.is_finite(),
+            Z::Each(zs) => zs.iter().all(|z| z.is_finite()),
+            Z::Gaps(zs) => zs.iter().flatten().all(|z| z.is_finite()),
+        }
+    }
+
     /// The one Z every vertex has (a ring in a level plane, docs/adr/9407 decision 19): none for an XY path, an empty
     /// one, one with a missing Z or with two Zs that differ.
     pub fn level_z(&self) -> Option<f64> {

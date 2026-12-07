@@ -1,9 +1,8 @@
 //! The modify commands of the product command catalog (docs/adr/0037,
 //! 0047): objects named by their persistent ids moved, rotated, scaled,
 //! mirrored or aligned, in place or as copies. The move, copy, rotate,
-//! scale, mirror and align tools write through `cad.entities.transform` on
-//! the web and on the desktop
-//! (`crates/native/application`); both pass the shared cases in
+//! scale, mirror and align tools write through `cad.entities.transform`
+//! (`crates/native/application`), which passes the shared cases in
 //! `fixtures/commands/v1`.
 //!
 //! The transform is typed by what the tools ask for (a displacement, a
@@ -46,12 +45,18 @@ pub enum MirrorText {
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(tag = "kind", rename_all = "camelCase")]
 pub enum Transform {
-    /// Move (taşı) by a displacement: `dx` east, `dy` north.
+    /// Move (taşı) by a displacement: `dx` east, `dy` north, and `dz` up (docs/adr/9407 §7, decision 34): every Z an
+    /// object holds rises by it (a vertex's, a point's, a line's ends', a curve's points', a dimension's points', a
+    /// kind in a plane its plane's); a missing Z stays missing. An object without any Z moves in plan and stays
+    /// without; the answer counts them (`z_not_moved`). Absent or 0: the Zs stay.
     Move {
         #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
         dx: f64,
         #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
         dy: f64,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
+        dz: Option<f64>,
     },
     /// Rotate (döndür) about `center` by `angle` radians, counter-clockwise.
     Rotate {
@@ -232,6 +237,10 @@ pub struct RubberLink {
 /// `not_finite` again (path `transform`) when the transform would carry a
 /// coordinate past the largest float64; on the desktop also
 /// `slots_exhausted` for copies.
+///
+/// A move's `dz` raises every Z the objects hold; the objects without any are
+/// counted in a `z_not_moved` warning (they move in plan only). A Z carried
+/// past the largest float64 is the `not_finite` above.
 ///
 /// The undo step of the similarity, affine and projective transforms is
 /// “Oturt”, of the rubber sheet “Kauçuk levha”. When the transform is not a

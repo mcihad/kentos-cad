@@ -40902,6 +40902,10 @@ class EntitiesTransform(_Model):
     coordinate past the largest float64; on the desktop also
     `slots_exhausted` for copies.
 
+    A move's `dz` raises every Z the objects hold; the objects without any are
+    counted in a `z_not_moved` warning (they move in plan only). A Z carried
+    past the largest float64 is the `not_finite` above.
+
     The undo step of the similarity, affine and projective transforms is
     “Oturt”, of the rubber sheet “Kauçuk levha”. When the transform is not a
     similarity the output warns with `warp_curves` (objects whose curves
@@ -150130,19 +150134,26 @@ class StraightenTextEdit(TextEdit):
 
 @dataclass(kw_only=True, slots=True)
 class MoveTransform(Transform):
-    """Move (taşı) by a displacement: `dx` east, `dy` north.
+    """Move (taşı) by a displacement: `dx` east, `dy` north, and `dz` up (docs/adr/9407 §7, decision 34): every Z an
+    object holds rises by it (a vertex's, a point's, a line's ends', a curve's points', a dimension's points', a
+    kind in a plane its plane's); a missing Z stays missing. An object without any Z moves in plan and stays
+    without; the answer counts them (`z_not_moved`). Absent or 0: the Zs stay.
     Attributes:
         dx: Unit: length.
         dy: Unit: length.
+        dz: Unit: length.
     """
     TAG_VALUE: ClassVar[str] = "move"
     dx: float
     dy: float
+    dz: float | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {"kind": "move"}
         out["dx"] = float(self.dx)
         out["dy"] = float(self.dy)
+        if self.dz is not UNSET:
+            out["dz"] = None if self.dz is None else float(self.dz)
         return out
 
     @classmethod
@@ -150150,6 +150161,7 @@ class MoveTransform(Transform):
         return cls(
             dx=float(data["dx"]),
             dy=float(data["dy"]),
+            dz=UNSET if "dz" not in data else None if data["dz"] is None else float(data["dz"]),
         )
 
 

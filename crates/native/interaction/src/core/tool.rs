@@ -927,8 +927,9 @@ pub struct Memory {
     pub arc_drawn_back: Option<u32>,
     /// Kopyala's Kip (docs/adr/0291): one copy, then the tool leaves; kept for the session.
     pub copy_single: bool,
-    /// The last displacement Taşı or Kopyala used (docs/adr/0291): Yer değiştirme's Enter.
-    pub last_displacement: Option<[f64; 2]>,
+    /// The last displacement Taşı or Kopyala used (docs/adr/0291), east, north and up (0 when none was typed, docs/adr/9407
+    /// decision 34): Yer değiştirme's Enter.
+    pub last_displacement: Option<[f64; 3]>,
     /// Aynala's Yazılar (docs/adr/0292; DXF's MIRRTEXT): the texts turn with the mirror instead of staying
     /// readable; the tool and the grip mode share it for the session.
     pub mirror_text_mirrored: bool,

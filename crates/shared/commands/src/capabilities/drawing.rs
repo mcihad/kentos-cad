@@ -642,6 +642,7 @@ pub(super) const ENTRIES: &[Entry] = &[
             "rubber_bends",
             "constraints_not_copied",
             "room_sources_not_copied",
+            "z_not_moved",
         ],
         targets: || {
             vec![

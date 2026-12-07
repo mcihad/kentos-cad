@@ -12,9 +12,8 @@
 //! (12.5+3*2)            a sum in brackets wherever a number goes (docs/adr/0266 §2)
 //! ```
 //!
-//! The web keeps its regular expressions; the desktop reads with this module
-//! (docs/adr/0021). The shared cases in `fixtures/point-input/v1/cases.json`
-//! hold both readers to the same answers, so they cannot drift. The grammar
+//! The shared cases in `fixtures/point-input/v1/cases.json` hold this reader
+//! to its answers (docs/adr/0021). The grammar
 //! itself (units, grads, expressions, the decimal comma) is TODOS.md UX-05;
 //! this is today's, kept to the character:
 //!
@@ -72,7 +71,7 @@ pub enum PointText {
 }
 
 /// Reads point text; `None` when it is none of the forms. The forms are tried
-/// in the web's order: relative, polar, absolute, distance.
+/// in this order: relative, polar, absolute, distance.
 pub fn parse_point_text(text: &str) -> Option<PointText> {
     let t = trim_white(text);
     // A semicolon separates the two coordinates, or '<' separates distance and angle:
@@ -116,7 +115,7 @@ pub fn point_from_text(
 /// [`point_from_text`] in a project's way: the typed lengths and
 /// coordinates turned into metres by `metres` (a local project's drawing
 /// unit, docs/adr/0165 §2), a polar angle in its type's way and its angle
-/// unit (`angles`, §4); the web's `parsePointInput`'s `metres` and `angles`.
+/// unit (`angles`, §4).
 pub fn point_from_text_in(
     text: &str,
     last: Option<Vec2>,
@@ -372,21 +371,47 @@ fn whole_len(s: &str) -> Option<Len> {
 /// separator; a plain space can be that separator.
 fn pair(s: &str) -> Option<(Len, Len)> {
     let (a, rest) = length(s)?;
+    whole_len(separated(rest)?).map(|b| (a, b))
+}
+
+/// What follows the gap after a number, `\s*[,; ]\s*`: white space and exactly one separator, a plain space being one;
+/// none when the gap is not that.
+fn separated(rest: &str) -> Option<&str> {
     let between = rest.len()
         - rest
             .trim_start_matches(|c| is_white(c) || c == ',' || c == ';')
             .len();
     let (gap, rest) = rest.split_at(between);
     let marks = gap.chars().filter(|&c| c == ',' || c == ';').count();
-    let separated = match marks {
+    let one = match marks {
         0 => gap.contains(' '),
         1 => true,
         _ => false,
     };
-    if !separated {
+    one.then_some(rest)
+}
+
+/// A displacement typed with its rise, `dY,dX,dZ` or `@dY,dX,dZ` (Taşı's Yer değiştirme, docs/adr/9407 decision 34):
+/// the text of its two plan lengths, a pair as [`parse_point_text`] reads it, and the rise. The three are separated as
+/// a pair's two are; with a semicolon a comma is a decimal mark. None for any other text: a pair has no rise, and a
+/// polar form's comma is its angle's decimal mark.
+pub fn split_rise(text: &str) -> Option<(&str, Len)> {
+    let t = trim_white(text);
+    if t.contains('<') {
         return None;
     }
-    whole_len(rest).map(|b| (a, b))
+    // A comma and a point are one byte each: the places in the localized text are the text's.
+    let localized;
+    let s = if t.contains(';') {
+        localized = t.replace(',', ".");
+        localized.as_str()
+    } else {
+        t
+    };
+    let (_, rest) = length(s.strip_prefix('@').unwrap_or(s))?;
+    let (_, rest) = length(separated(rest)?)?;
+    let rise = whole_len(separated(rest)?)?;
+    Some((&t[..t.len() - rest.len()], rise))
 }
 
 /// `^NUM\s*<\s*NUM$`.
@@ -410,8 +435,41 @@ mod tests {
         point_from_text(text, last, cursor, |_| None)
     }
 
+    /// Taşı's Yer değiştirme with its rise (docs/adr/9407 decision 34): the plan pair's text and the third length.
     #[test]
-    fn the_four_forms_in_the_web_order() {
+    fn a_displacement_s_rise_is_its_third_length() {
+        assert_eq!(
+            split_rise("12.5,-7.25,1.5"),
+            Some(("12.5,-7.25", Len::Unit(1.5)))
+        );
+        assert_eq!(
+            split_rise(" @12.5,-7.25,-0.5 "),
+            Some(("@12.5,-7.25", Len::Unit(-0.5)))
+        );
+        // With semicolons a comma is a decimal mark; spaces separate too; a length keeps its unit.
+        assert_eq!(
+            split_rise("12,5;-7,25;1,5"),
+            Some(("12,5;-7,25", Len::Unit(1.5)))
+        );
+        assert_eq!(
+            split_rise("12.5 -7.25 250cm"),
+            Some(("12.5 -7.25", Len::Metres(2.5)))
+        );
+        // A pair has no rise; a polar form's comma is its angle's; four numbers, or two separators in a gap, are none.
+        assert_eq!(split_rise("12.5,-7.25"), None);
+        assert_eq!(split_rise("@10<45,5"), None);
+        assert_eq!(split_rise("1,2,3,4"), None);
+        assert_eq!(split_rise("1,,2,3"), None);
+        // The pair's text reads as the pair it is.
+        let (pair, _) = split_rise("12,5;-7,25;1,5").unwrap();
+        assert_eq!(
+            parse_point_text(pair),
+            Some(PointText::Absolute(Len::Unit(12.5), Len::Unit(-7.25)))
+        );
+    }
+
+    #[test]
+    fn the_four_forms_in_their_order() {
         assert_eq!(
             parse_point_text("486512.34,4420118.9"),
             Some(PointText::Absolute(

@@ -209,6 +209,9 @@ codes! {
     /// path's. A warning when the work could still be done: Böl put points without a Z where the object has none
     /// (decision 19).
     MISSING_Z = "missing_z", FailedOrWarning, false, "Nesnenin kotu eksik: Z'li ve Z'siz köşe bir arada. Kot ver › Yol boyunca doldur ile doldurun.";
+    /// A warning: Taşı's `dz` (`cad.entities.transform`, docs/adr/9407 §7, decision 34) left objects without any Z
+    /// where they were in height: they moved in plan and stay without; counted.
+    Z_NOT_MOVED = "z_not_moved", Warning, false, "Z'si olmayan nesneler düşeyde taşınmadı (dz): düzlemde taşındılar, Z'siz kaldılar.";
     /// Elevations written with a geometry that are not one for each vertex (docs/adr/0142).
     INVALID_ELEVATIONS = "invalid_elevations", Failed, false, "Geometriyle yazılan kotlar her köşeye bir tane değil.";
     /// A warning: an edit could not carry the measures (M) of a route's

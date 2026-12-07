@@ -1,13 +1,13 @@
-//! Taşı and Kopyala: the web's `MoveTool`
-//! on its `SelectionFirstTool` base ([`crate::modify`]), step for step
+//! Taşı and Kopyala on the selection-first base ([`crate::modify`])
 //! (docs/adr/0037), with the rules of docs/adr/0291:
 //!
 //! - the objects (the selection, or picked first), a base point, then the
 //!   target: clicked, or typed (`@dY,dX` from the base, a distance along the
 //!   cursor);
 //! - Yer değiştirme (Y), or Enter at the base point: the displacement typed
-//!   at once (`dY,dX` or `@dY,dX`, a polar `@d<a` in the project's way), Enter
-//!   the last one used; Enter with none the tool leaves;
+//!   at once (`dY,dX` or `@dY,dX`, a polar `@d<a` in the project's way; a
+//!   third number its rise, `dY,dX,dZ`, docs/adr/9407 decision 34), Enter the
+//!   last one used; Enter with none the tool leaves;
 //! - Taşı moves the selection there and leaves; Kopyala leaves a copy at
 //!   every point until a confirm (Bitir, Enter), or one only with Kip (P)
 //!   Tek, which stays for the next copies;
@@ -15,15 +15,16 @@
 //!   point: the copies a displacement apart along it, or with Sığdır (S)
 //!   sharing it, the last on the point (`cad.entities.array`'s line).
 //!
-//! Written through `cad.entities.transform` (a displacement), one undo step
-//! per move or copy, “Taşı” or “Kopyala”; says “2 nesne taşındı: ΔY 12.500
-//! ΔX -7.250”. The ghosts and the length beside the cursor are the web's.
+//! Written through `cad.entities.transform` (a displacement, its `dz` the
+//! rise), one undo step per move or copy, “Taşı” or “Kopyala”; says “2 nesne
+//! taşındı: ΔY 12.500  ΔX -7.250” (and “ΔZ 1.500” with a rise). The ghosts
+//! and the length beside the cursor show the plan's move.
 
 use kentos_commands::{ArrayLayout, Transform};
 use kentos_geometry_core::geom::affine::{Affine, translation};
 use kentos_geometry_core::geometry::dist;
 use kentos_geometry_core::tools::editing::line_array_transforms;
-use kentos_geometry_core::tools::point_text::trim_white;
+use kentos_geometry_core::tools::point_text::{split_rise, trim_white};
 
 use crate::Vec2;
 use crate::format::Format;
@@ -57,8 +58,8 @@ pub struct Move {
     array: Option<Array>,
     /// Kip: one copy, then the tool leaves (the session remembers it).
     single: bool,
-    /// The last displacement used (the session's), offered at Enter.
-    last: Option<[f64; 2]>,
+    /// The last displacement used (the session's), offered at Enter: east, north and up.
+    last: Option<[f64; 3]>,
     /// The project's units, as of the last event.
     format: Option<Format>,
 }
@@ -77,9 +78,9 @@ impl Move {
         })
     }
 
-    /// Moves or copies the selection by (`dx`, `dy`); with Dizi, the line of copies. Leaves after a move, a
-    /// single copy or a displacement typed; a copy goes on.
-    fn apply(&mut self, dx: f64, dy: f64, cx: &mut Context<'_>) -> Flow {
+    /// Moves or copies the selection by (`dx`, `dy`) and `dz` up (0: the Zs stay); with Dizi, the line of copies in
+    /// plan. Leaves after a move, a single copy or a displacement typed; a copy goes on.
+    fn apply(&mut self, dx: f64, dy: f64, dz: f64, cx: &mut Context<'_>) -> Flow {
         let f = cx.format();
         if let Some(Array {
             count: Some(count),
@@ -89,7 +90,7 @@ impl Move {
             let layout = ArrayLayout::Line { count, dx, dy, fit };
             // Kopyala's Dizi stays independent copies (docs/adr/0302).
             if let Some(n) = array_selection(layout, false, cx) {
-                cx.memory.last_displacement = Some([dx, dy]);
+                cx.memory.last_displacement = Some([dx, dy, 0.0]);
                 let line = format!(
                     "{n} kopya diziye yerleştirildi: {count} yer, Δ{} {}  Δ{} {}{}",
                     f.east_label(),
@@ -107,15 +108,18 @@ impl Move {
                 Flow::Stay
             };
         }
-        if let Some(n) = transform_selection(Transform::Move { dx, dy }, self.copy, cx) {
-            cx.memory.last_displacement = Some([dx, dy]);
+        let rise = (dz != 0.0).then_some(dz);
+        let transform = Transform::Move { dx, dy, dz: rise };
+        if let Some(n) = transform_selection(transform, self.copy, cx) {
+            cx.memory.last_displacement = Some([dx, dy, dz]);
             let done = if self.copy {
                 "kopyalandı"
             } else {
                 "taşındı"
             };
+            let up = rise.map_or(String::new(), |dz| format!("  ΔZ {}", f.length_bare(dz)));
             let line = format!(
-                "{n} nesne {done}: Δ{} {}  Δ{} {}",
+                "{n} nesne {done}: Δ{} {}  Δ{} {}{up}",
                 f.east_label(),
                 f.length_bare(dx),
                 f.north_label(),
@@ -130,13 +134,21 @@ impl Move {
         }
     }
 
-    /// A displacement typed as `dY,dX`, `@dY,dX` or `@d<a`: the vector from the origin.
-    fn typed_displacement(text: &str, cx: &mut Context<'_>) -> Option<[f64; 2]> {
-        let t = trim_white(text);
+    /// A displacement typed as `dY,dX`, `@dY,dX` or `@d<a`: the vector from the origin; with a third number, `dY,dX,dZ`,
+    /// its rise in the project's unit (docs/adr/9407 decision 34), else 0.
+    fn typed_displacement(text: &str, cx: &mut Context<'_>) -> Option<[f64; 3]> {
+        let (plan, dz) = match split_rise(text) {
+            Some((pair, rise)) => {
+                let f = cx.format();
+                (pair, rise.metres(|n| f.to_metres(n)))
+            }
+            None => (text, 0.0),
+        };
+        let t = trim_white(plan);
         let t = t.strip_prefix('@').unwrap_or(t);
         let origin = Vec2::new(0.0, 0.0);
         let p = cx.typed_point(&format!("@{t}"), Some(origin), None)?;
-        Some([p.x, p.y])
+        Some([p.x, p.y, dz])
     }
 }
 
@@ -171,12 +183,21 @@ impl Stages for Move {
         let label = self.label();
         if self.displacement {
             let last = match (self.last, self.format) {
-                (Some([x, y]), Some(f)) => {
-                    format!(" (Enter: {},{})", f.length_bare(x), f.length_bare(y))
+                (Some([x, y, z]), Some(f)) => {
+                    let up = if z != 0.0 {
+                        format!(",{}", f.length_bare(z))
+                    } else {
+                        String::new()
+                    };
+                    format!(" (Enter: {},{}{up})", f.length_bare(x), f.length_bare(y))
                 }
                 _ => String::new(),
             };
-            return Prompt::new(label, format!("yer değiştirmeyi yazın: dY,dX{last}")).option(
+            return Prompt::new(
+                label,
+                format!("yer değiştirmeyi yazın: dY,dX ya da dY,dX,dZ{last}"),
+            )
+            .option(
                 if self.last.is_some() {
                     "Son yer değiştirmeyi uygula"
                 } else {
@@ -231,14 +252,14 @@ impl Stages for Move {
         if dist(base, p) < 1e-12 && self.array.is_some() {
             return Flow::Stay;
         }
-        self.apply(p.x - base.x, p.y - base.y, cx)
+        self.apply(p.x - base.x, p.y - base.y, 0.0, cx)
     }
 
     fn typed(&mut self, text: &str, cx: &mut Context<'_>) -> Option<Flow> {
         let key = upper_tr(trim_white(text));
         if self.displacement {
-            let [dx, dy] = Self::typed_displacement(text, cx)?;
-            return Some(self.apply(dx, dy, cx));
+            let [dx, dy, dz] = Self::typed_displacement(text, cx)?;
+            return Some(self.apply(dx, dy, dz, cx));
         }
         if let Some(a) = &mut self.array {
             if a.count.is_none() {
@@ -286,7 +307,7 @@ impl Stages for Move {
         }
         if self.displacement {
             return match self.last {
-                Some([dx, dy]) => self.apply(dx, dy, cx),
+                Some([dx, dy, dz]) => self.apply(dx, dy, dz, cx),
                 None => Flow::Exit,
             };
         }

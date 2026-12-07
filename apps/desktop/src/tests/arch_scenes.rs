@@ -417,7 +417,11 @@ fn following(app: &mut App) {
             &mut kentos_native_application::ExecutionContext::new(&mut doc.model),
             kentos_commands::EntitiesTransform {
                 uids,
-                transform: kentos_commands::Transform::Move { dx: 1.0, dy: 0.0 },
+                transform: kentos_commands::Transform::Move {
+                    dx: 1.0,
+                    dy: 0.0,
+                    dz: None,
+                },
                 copy: None,
                 layer_id: None,
                 expected_revision: None,

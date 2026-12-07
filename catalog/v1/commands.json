@@ -3950,7 +3950,7 @@
       "cost": "instant",
       "input": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "description": "Input of `cad.entities.transform` v1: objects named by their persistent\nids (docs/adr/0014) moved by one transform as one undo step, in place or\nas copies. The modify tools make the selection explicit here (TODOS.md\nCMD-07): they give the selected objects' ids; the command reads no\nselection, layer or view.\n\nIn place, each object keeps its slot, its persistent id and every other\nfield; only its geometry changes. As copies, each new object takes every\nfield of its original (layer, colour, attributes, label, symbol) and a new\npersistent id; the originals stay. The undo step is the tool's name:\n“Taşı” (a move), “Kopyala” (a move as copies), “Döndür”, “Ölçekle”,\n“Aynala”, “Hizala”; of an arrangement the mode's name (“Sola hizala”,\n“Ortala”, “Sağa hizala”, “Üste hizala”, “Ortaya hizala”, “Alta hizala”,\n“Yatay dağıt”, “Dikey dağıt”).\n\nObjects on a locked layer (by itself or a group above it) stay where they\nare and are not copied: with others to transform they are named in the\noutput's `locked` with a `layer_locked` warning; when every one is locked\nnothing is written and the answer is `layer_locked`. A repeated id counts\nonce.\n\nRefusals (`CommandError.code`), checked in this order: `no_entities`,\n`invalid_uid` (each id in order), `not_finite` (the transform's numbers,\nin their order), `invalid_factor` (a scale not above zero),\n`invalid_axis` (a mirror axis without a direction), `invalid_align` (an\nalignment's second pair given by half, or its source or target points\nwithin a nanometre of the first's), `invalid_transform` (an affine or\nprojective transform whose linear part squashes the plane: its\ndeterminant under 1e-12 of its columns' lengths' product; an\narrangement's `at` missing for an alignment or given for a spread),\n`invalid_links` (Kauçuk levha's links: fewer than 3 or more than 1000,\ntwo from one point, all their sources on one line, or equations with no\nsingle solution; path `transform.links`),\n`invalid_revision`, `revision_conflict` (status `conflict`),\n`entity_not_found` (each id in order), `layer_locked`, `too_few_objects`\n(a spread with fewer than three objects off locked layers), `beyond_horizon`\n(a point of an object beyond a projective transform's horizon), then\n`not_finite` again (path `transform`) when the transform would carry a\ncoordinate past the largest float64; on the desktop also\n`slots_exhausted` for copies.\n\nThe undo step of the similarity, affine and projective transforms is\n“Oturt”, of the rubber sheet “Kauçuk levha”. When the transform is not a\nsimilarity the output warns with `warp_curves` (objects whose curves\nbecame straight vertices) and `warp_shapes` (texts, notes, blocks,\ndimensions and hatch patterns that kept their shape), each with its\ncount; a rubber sheet with `rubber_bends` (objects whose kept edges or\ncurves lie over 0.1 mm from their true image, and the largest, mm).",
+        "description": "Input of `cad.entities.transform` v1: objects named by their persistent\nids (docs/adr/0014) moved by one transform as one undo step, in place or\nas copies. The modify tools make the selection explicit here (TODOS.md\nCMD-07): they give the selected objects' ids; the command reads no\nselection, layer or view.\n\nIn place, each object keeps its slot, its persistent id and every other\nfield; only its geometry changes. As copies, each new object takes every\nfield of its original (layer, colour, attributes, label, symbol) and a new\npersistent id; the originals stay. The undo step is the tool's name:\n“Taşı” (a move), “Kopyala” (a move as copies), “Döndür”, “Ölçekle”,\n“Aynala”, “Hizala”; of an arrangement the mode's name (“Sola hizala”,\n“Ortala”, “Sağa hizala”, “Üste hizala”, “Ortaya hizala”, “Alta hizala”,\n“Yatay dağıt”, “Dikey dağıt”).\n\nObjects on a locked layer (by itself or a group above it) stay where they\nare and are not copied: with others to transform they are named in the\noutput's `locked` with a `layer_locked` warning; when every one is locked\nnothing is written and the answer is `layer_locked`. A repeated id counts\nonce.\n\nRefusals (`CommandError.code`), checked in this order: `no_entities`,\n`invalid_uid` (each id in order), `not_finite` (the transform's numbers,\nin their order), `invalid_factor` (a scale not above zero),\n`invalid_axis` (a mirror axis without a direction), `invalid_align` (an\nalignment's second pair given by half, or its source or target points\nwithin a nanometre of the first's), `invalid_transform` (an affine or\nprojective transform whose linear part squashes the plane: its\ndeterminant under 1e-12 of its columns' lengths' product; an\narrangement's `at` missing for an alignment or given for a spread),\n`invalid_links` (Kauçuk levha's links: fewer than 3 or more than 1000,\ntwo from one point, all their sources on one line, or equations with no\nsingle solution; path `transform.links`),\n`invalid_revision`, `revision_conflict` (status `conflict`),\n`entity_not_found` (each id in order), `layer_locked`, `too_few_objects`\n(a spread with fewer than three objects off locked layers), `beyond_horizon`\n(a point of an object beyond a projective transform's horizon), then\n`not_finite` again (path `transform`) when the transform would carry a\ncoordinate past the largest float64; on the desktop also\n`slots_exhausted` for copies.\n\nA move's `dz` raises every Z the objects hold; the objects without any are\ncounted in a `z_not_moved` warning (they move in plan only). A Z carried\npast the largest float64 is the `not_finite` above.\n\nThe undo step of the similarity, affine and projective transforms is\n“Oturt”, of the rubber sheet “Kauçuk levha”. When the transform is not a\nsimilarity the output warns with `warp_curves` (objects whose curves\nbecame straight vertices) and `warp_shapes` (texts, notes, blocks,\ndimensions and hatch patterns that kept their shape), each with its\ncount; a rubber sheet with `rubber_bends` (objects whose kept edges or\ncurves lie over 0.1 mm from their true image, and the largest, mm).",
         "properties": {
           "copy": {
             "description": "True: copies are made and the originals stay (Kopyala, Kopya (K),\nAynala keeping its source). Absent or false: the objects themselves change.",
@@ -4141,6 +4141,7 @@
           "rubber_bends",
           "constraints_not_copied",
           "room_sources_not_copied",
+          "z_not_moved",
           "hatch_association_lost"
         ]
       },
@@ -117324,6 +117325,12 @@
       "kind": "failedOrWarning",
       "retryable": false,
       "meaning": "Nesnenin kotu eksik: Z'li ve Z'siz köşe bir arada. Kot ver › Yol boyunca doldur ile doldurun."
+    },
+    {
+      "code": "z_not_moved",
+      "kind": "warning",
+      "retryable": false,
+      "meaning": "Z'si olmayan nesneler düşeyde taşınmadı (dz): düzlemde taşındılar, Z'siz kaldılar."
     },
     {
       "code": "invalid_elevations",
@@ -236604,7 +236611,7 @@
       "description": "One transform of the plane: a similarity as the modify tools ask for it\n(docs/adr/0037, 0047), Vektör oturtma's similarity, affine or projective\ntransform in centred form (docs/adr/0156 §6), or Kauçuk levha's links\n(docs/adr/0158). Coordinates are x east (Y), y north (X), in the\nproject's units (m), float64.",
       "oneOf": [
         {
-          "description": "Move (taşı) by a displacement: `dx` east, `dy` north.",
+          "description": "Move (taşı) by a displacement: `dx` east, `dy` north, and `dz` up (docs/adr/9407 §7, decision 34): every Z an\nobject holds rises by it (a vertex's, a point's, a line's ends', a curve's points', a dimension's points', a\nkind in a plane its plane's); a missing Z stays missing. An object without any Z moves in plan and stays\nwithout; the answer counts them (`z_not_moved`). Absent or 0: the Zs stay.",
           "properties": {
             "dx": {
               "format": "double",
@@ -236614,6 +236621,14 @@
             "dy": {
               "format": "double",
               "type": "number",
+              "x-unit": "length"
+            },
+            "dz": {
+              "format": "double",
+              "type": [
+                "number",
+                "null"
+              ],
               "x-unit": "length"
             },
             "kind": {

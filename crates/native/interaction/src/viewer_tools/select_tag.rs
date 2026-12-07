@@ -51,7 +51,7 @@ impl Select {
                 .filter_map(|g| cx.doc.uid(g.slot))
                 .map(|u| u.to_string())
                 .collect(),
-            transform: Transform::Move { dx, dy },
+            transform: Transform::Move { dx, dy, dz: None },
             copy: copy.then_some(true),
             layer_id: None,
             expected_revision: None,

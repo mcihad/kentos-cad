@@ -908,6 +908,39 @@ impl Shape {
         }
     }
 
+    /// Whether every Z the shape holds ([`Shape::has_z`]'s) is finite: [`Shape::raise_z`] may carry one past the
+    /// largest double (Taşı's `dz`, docs/adr/9407 decision 34).
+    pub fn z_finite(&self) -> bool {
+        let finite = |z: &Option<f64>| z.is_none_or(f64::is_finite);
+        let ring = |h: &Ring| h.pts.z_finite();
+        match self {
+            Shape::Point { z, parts, .. } => {
+                finite(z) && parts.iter().flatten().all(|q| finite(&q.z))
+            }
+            Shape::Line { za, zb, .. } | Shape::Dimension { za, zb, .. } => {
+                finite(za) && finite(zb)
+            }
+            Shape::Polyline {
+                pts, holes, parts, ..
+            }
+            | Shape::Polygon {
+                pts, holes, parts, ..
+            } => {
+                pts.z_finite()
+                    && holes.iter().flatten().all(ring)
+                    && parts
+                        .iter()
+                        .flatten()
+                        .all(|q| q.pts.z_finite() && q.holes.iter().flatten().all(ring))
+            }
+            Shape::Spline { pts, .. } => pts.z_finite(),
+            Shape::Nurbs { ctrl, fit, .. } => {
+                ctrl.z_finite() && fit.as_ref().is_none_or(Coords::z_finite)
+            }
+            other => finite(&other.plane_z()),
+        }
+    }
+
     /// The shape put in the level plane at `z`, as a piece of an object in that plane is (a circle's arc, an
     /// ellipse's parallel, an exploded text's line, a block's piece): a kind that lies in a plane takes it as its own;
     /// a line, a point (a multi-point's every point), a spline, a NURBS curve (its fit points too) and a path (its

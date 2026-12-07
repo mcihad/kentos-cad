@@ -36,7 +36,7 @@ fn input(uids: Vec<String>, transform: Transform, copy: bool) -> EntitiesTransfo
 
 /// A mirror turns a zero bulge into −0 (the core negates every bulge) and
 /// the document keeps it; a move then carries the −0 bulges over as they
-/// are. The web's handler keeps them too, packed; JSON would write 0.
+/// are; JSON would write 0.
 #[test]
 fn negative_zero_stays_negative_zero() {
     let mut doc = drawing(|setup| {
@@ -74,7 +74,15 @@ fn negative_zero_stays_negative_zero() {
     assert!(negative_zeros(&doc), "mirrored");
     let result = transform::execute(
         &mut ExecutionContext::new(&mut doc),
-        input(vec![area], Transform::Move { dx: 1.0, dy: 2.0 }, false),
+        input(
+            vec![area],
+            Transform::Move {
+                dx: 1.0,
+                dy: 2.0,
+                dz: None,
+            },
+            false,
+        ),
     );
     assert!(
         matches!(result, CommandResult::Completed { .. }),
@@ -93,7 +101,15 @@ fn copies_in_a_document_out_of_slots_take_nothing_and_say_so() {
     let line = uid(&doc, 10);
     let result = transform::execute(
         &mut ExecutionContext::new(&mut doc),
-        input(vec![line], Transform::Move { dx: 0.0, dy: 20.0 }, true),
+        input(
+            vec![line],
+            Transform::Move {
+                dx: 0.0,
+                dy: 20.0,
+                dz: None,
+            },
+            true,
+        ),
     );
     let CommandResult::Failed { error } = result else {
         panic!("refused, not {result:?}");
@@ -115,7 +131,11 @@ fn inside_a_transaction_the_transforms_join_it() {
                 &mut cx,
                 input(
                     vec![line.clone()],
-                    Transform::Move { dx: 1.0, dy: 2.0 },
+                    Transform::Move {
+                        dx: 1.0,
+                        dy: 2.0,
+                        dz: None,
+                    },
                     false,
                 ),
             );
@@ -160,7 +180,11 @@ fn inside_a_transaction_the_transforms_join_it() {
 #[test]
 fn the_undo_step_is_the_tools_name() {
     let c = Vec2 { x: 0.0, y: 0.0 };
-    let m = Transform::Move { dx: 1.0, dy: 0.0 };
+    let m = Transform::Move {
+        dx: 1.0,
+        dy: 0.0,
+        dz: None,
+    };
     assert_eq!(transform::label(&m, false), "Taşı");
     assert_eq!(transform::label(&m, true), "Kopyala");
     let r = Transform::Rotate {

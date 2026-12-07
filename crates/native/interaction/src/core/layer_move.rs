@@ -1,5 +1,4 @@
-//! Katmanı eşle and Katmana kopyala (docs/adr/0177 §2; the web's
-//! `tools/layerMoveTool.ts`), on the selection-first base
+//! Katmanı eşle and Katmana kopyala (docs/adr/0177 §2), on the selection-first base
 //! ([`crate::modify`]): the selected objects (picked first when nothing is
 //! selected) go to, or are copied to, a target layer: the layer of an object
 //! clicked, or the active one (Etkin katman, E).
@@ -202,7 +201,11 @@ fn copy_to(objects: &[Slot], layer: &str, name: &str, cx: &mut Context<'_>) {
             .filter_map(|s| cx.doc.uid(*s))
             .map(|u| u.to_string())
             .collect(),
-        transform: kentos_commands::Transform::Move { dx: 0.0, dy: 0.0 },
+        transform: kentos_commands::Transform::Move {
+            dx: 0.0,
+            dy: 0.0,
+            dz: None,
+        },
         copy: Some(true),
         layer_id: Some(layer.to_owned()),
         expected_revision: None,

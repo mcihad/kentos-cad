@@ -1,5 +1,6 @@
-//! Taşı, Kopyala, Döndür and Ölçekle with AutoCAD's MOVE, COPY, ROTATE and SCALE rules (docs/adr/0291):
-//! Yer değiştirme (typed, or Enter at the base point, Enter again the last one), Kopyala's Kip (one copy) and Dizi
+//! Taşı, Kopyala, Döndür and Ölçekle with the rules of docs/adr/0291:
+//! Yer değiştirme (typed, or Enter at the base point, Enter again the last one; a third number its rise, docs/adr/9407
+//! decision 34), Kopyala's Kip (one copy) and Dizi
 //! (a count along the displacement, Sığdır sharing it), a turn typed in the project's way (a CAD project's degrees
 //! counter-clockwise, a CBS project's grads clockwise; Referans's directions a semt there), Referans's Noktalar for
 //! the new direction and the new length. The drawing is the traces' `objects.kcad` (a CBS project, grads): line 1
@@ -65,7 +66,7 @@ fn a_displacement_is_typed_or_taken_again_with_enter() {
     assert!(b.type_text("yer"));
     assert_eq!(
         b.session.prompt().text(),
-        "Taşı: yer değiştirmeyi yazın: dY,dX [İşlem yapmadan bitir (Enter)]"
+        "Taşı: yer değiştirmeyi yazın: dY,dX ya da dY,dX,dZ [İşlem yapmadan bitir (Enter)]"
     );
     let before = b.log.len();
     assert!(b.type_text("12.5,-7.25"));
@@ -81,7 +82,7 @@ fn a_displacement_is_typed_or_taken_again_with_enter() {
     b.confirm();
     assert_eq!(
         b.session.prompt().text(),
-        "Taşı: yer değiştirmeyi yazın: dY,dX (Enter: 12.500,-7.250) [Son yer değiştirmeyi uygula (Enter)]"
+        "Taşı: yer değiştirmeyi yazın: dY,dX ya da dY,dX,dZ (Enter: 12.500,-7.250) [Son yer değiştirmeyi uygula (Enter)]"
     );
     b.confirm();
     assert!(near(line(&b, 1), [[1.0, -26.5], [17.0, -26.5]]));
@@ -90,6 +91,56 @@ fn a_displacement_is_typed_or_taken_again_with_enter() {
     assert!(b.type_text("Y"));
     assert!(b.type_text("@4<100"));
     assert!(near(line(&b, 1), [[5.0, -26.5], [21.0, -26.5]]));
+}
+
+/// A third number is the rise (docs/adr/9407 decision 34): every Z of the line rises by it, the plan move as before; an
+/// object without a Z moves in plan and the command's warning says it. Enter takes the rise again.
+#[test]
+fn a_typed_rise_raises_the_zs_and_says_the_objects_without() {
+    let mut b = bench(&[1, 5]);
+    let Some(Entity::Line(mut l)) = b.doc.get(Slot(1)).cloned() else {
+        panic!("line 1");
+    };
+    (l.za, l.zb) = (Some(1043.25), Some(1044.5));
+    assert!(b.doc.update(Slot(1), Entity::Line(l)));
+    b.start("move");
+    assert!(b.type_text("Y"));
+    let before = b.log.len();
+    assert!(b.type_text("12.5,-7.25,1.5"));
+    assert!(near(line(&b, 1), [[-11.5, -19.25], [4.5, -19.25]]));
+    let Some(Entity::Line(l)) = b.doc.get(Slot(1)) else {
+        panic!("line 1");
+    };
+    assert_eq!((l.za, l.zb), (Some(1044.75), Some(1046.0)));
+    let Some(Entity::Point(p)) = b.doc.get(Slot(5)) else {
+        panic!("point 5");
+    };
+    assert_eq!((rel(p.p), p.z), ([32.5, -15.25], None));
+    assert_eq!(
+        b.said(before),
+        [
+            (
+                Level::Warn,
+                "1 nesnenin Z'si yok: dz uygulanmadı, yalnız düzlemde taşındı."
+            ),
+            (
+                Level::Success,
+                "2 nesne taşındı: ΔY 12.500  ΔX -7.250  ΔZ 1.500"
+            )
+        ]
+    );
+    // Enter offers it again, the rise with it.
+    b.start("move");
+    b.confirm();
+    assert_eq!(
+        b.session.prompt().text(),
+        "Taşı: yer değiştirmeyi yazın: dY,dX ya da dY,dX,dZ (Enter: 12.500,-7.250,1.500) [Son yer değiştirmeyi uygula (Enter)]"
+    );
+    b.confirm();
+    let Some(Entity::Line(l)) = b.doc.get(Slot(1)) else {
+        panic!("line 1");
+    };
+    assert_eq!((l.za, l.zb), (Some(1046.25), Some(1047.5)));
 }
 
 #[test]

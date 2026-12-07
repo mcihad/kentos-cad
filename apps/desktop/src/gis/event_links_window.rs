@@ -708,7 +708,11 @@ mod tests {
             &mut kentos_native_application::ExecutionContext::new(&mut doc.model),
             kentos_commands::EntitiesTransform {
                 uids: vec![uid.to_string()],
-                transform: kentos_commands::Transform::Move { dx: 0.0, dy: 10.0 },
+                transform: kentos_commands::Transform::Move {
+                    dx: 0.0,
+                    dy: 10.0,
+                    dz: None,
+                },
                 copy: None,
                 layer_id: None,
                 expected_revision: None,

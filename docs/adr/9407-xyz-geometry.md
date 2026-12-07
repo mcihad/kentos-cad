@@ -2101,6 +2101,77 @@ uygulamada (3 Aralık 2026) verildi.
       | Mimari | yok | bina yerel sistemde çizilir, WGS 84'e yol yoktur |
       | MCP, Python, yapay zekâ ajanı | var | aynı iş `cad.layers.export`'la (`zMove`, `z_move`); pencere ile komut kuralı aynı çekirdekten sorar (`ExportZs`) |
       | eklenti | yok | dosya işleri eklentiye kapalıdır |
+34. **3B uzunluk köşe köşe ve tek yuvarlamayla; Taşı'nın isteğe bağlı `dz`'si** (GM-33, 7 Aralık 2026; §7, karar 3,
+    19; [ADR 0142](0142-vertex-elevation.md), [ADR 0149](0149-measurement-accuracy-and-display-rounding.md)).
+    - **Kusur.** `elevation::length_3d` düz kenarın 3B uzunluğunu iki kez yuvarlıyordu: önce düzlem uzunluğu
+      (`hypot(Δx, Δy)`), sonra onunla yükseliş. (0,0,0)–(1,1,1) kenarı √3'e en yakın çift duyarlıklı sayı olan
+      1,7320508075688772 yerine 1,7320508075688774 çıkıyordu; harita koordinatındaki kotlu kenarda da aynısı oluyordu.
+      Ölçü durumlarının uzunluk sınırı (1e-9 m + göreli 1e-12) farkı örtüyordu.
+    - **Karar.**
+      - **3B uzunluk köşe köşe hesaplanır.** Düz kenar `kentos_num::hypot3(Δx, Δy, Δz)` ile bir kez yuvarlanır. Yayda
+        düzlemdeki yay uzunluğu ve iki ucun yükselişi kullanılır (`hypot(r·|θ|, Δz)`). Farklar önce, kullanıcının
+        koordinatlarından alınır. Düzlem uzunluğu ve alan kayıt ölçüsü olarak kalır (ADR 0142 §4).
+      - **Taşı'nın `dz`'si.** `cad.entities.transform` komutunda `Transform::Move { dx, dy, dz? }` biçimindedir; birimi
+        uzunluktur (`x-unit length`). Nesnenin tuttuğu her Z `dz` kadar yükselir (`Shape::raise_z`):
+        - noktanın ve parçalarının Z'si;
+        - çizginin ve ölçünün iki ucu;
+        - yolun köşeleri, delikleri ve parçaları dahil;
+        - spline ve NURBS noktaları;
+        - düzlemdeki türün düzlemi.
+
+        Bu, blok parçasını yerleştirmesinin düzlemiyle kaldıran kuralın aynısıdır (karar 19). Eksik Z eksik kalır
+        (§6).
+      - **Z'siz nesne** düzlemde taşınır ve Z'siz kalır. Komut bunları sayar ve söyler (`z_not_moved` uyarısı, yolu
+        `transform.dz`). Mimari'nin yapı öğeleri de bunlardandır: Z'leri kat kotundan türetilir (§2), `dz` onları
+        kaldırmaz.
+      - **Sınırlar:**
+        - `dz` 0 ya da verilmemişse Z'ler kalır, uyarı yoktur.
+        - Sonlu olmayan `dz` `not_finite`'tir, yolu `transform.dz`'dir; önce `dx` ve `dy` denetlenir.
+        - `dz` bir Z'yi en büyük çift duyarlıklı sayının ötesine taşırsa hiçbir şey yazılmaz (taşma denetimi).
+      - **Kopyala** aynı girdiyi alır: kopyaların Z'si yükselir, asıllar yerinde kalır.
+      - **Ölçekle, Döndür ve Aynala Z'ye dokunmaz** (§7, karar 3). Bugünkü davranış bir ortak durumla sabitlendi.
+      - **Masaüstünün Taşı ve Kopyala araçları** yer değiştirmenin yazılışında üçüncü uzunluğu alır: `dY,dX,dZ`
+        (`point_text::split_rise`). Ayırıcılar koordinat girişininkilerdir.
+        - İstem: “yer değiştirmeyi yazın: dY,dX ya da dY,dX,dZ”.
+        - Enter'ın önerisi son yazılanı üç bileşeniyle verir.
+        - Başarı satırı yükselişi `ΔZ` diye söyler.
+        - Kutupsal yazılış (`<`) düzlemdedir.
+    - **Sınama.**
+      - Çekirdek:
+        - `elevation::a_straight_edge_in_space_is_rounded_once`: √200, √3, 13 ve harita koordinatında √3;
+        - `point_text::a_displacement_s_rise_is_its_third_length`.
+      - Ölçü durumları (`scripts/fixtures/measure_cases.py`, mpmath, 50 basamak, iki başlangıçta). Sayı 224'ten 236'ya
+        çıktı.
+        - El hesabıyla dört kenar sınırsızdır: sonuç en yakın çift duyarlıklı sayı olmalıdır.
+        - İnip çıkan kapalı karenin çevresi ve 5π yükselen yarım daire uzunluk sınırıyla sınanır.
+      - Ortak durumlar (`cad.entities.transform.json`, `scripts/fixtures/transform_command_cases.py`). Sayı 64'ten
+        72'ye çıktı:
+        - `dz`'li Taşı: nokta, çizgi, yol, eksik kotlu alan ve deliği, daire, yazı, eğimli ölçü. Z'siz çizgi söylenir,
+          kilitli katmandaki nesne kalır, iş tek adımda geri alınır.
+        - `dz`'li Kopyala.
+        - `dz` 0 ya da verilmemiş.
+        - Yalnız Z'siz nesneler.
+        - Sonlu olmayan `dz`.
+        - Z taşması.
+        - Plan.
+        - Ölçekle, Döndür ve Aynala Z'ye dokunmaz.
+
+        Python koşucusu aynı dosyayı oynar.
+      - Araç: `transform_rules::a_typed_rise_raises_the_zs_and_says_the_objects_without`.
+    - **Bilerek bozmalar:**
+      - `length_3d` iki kez yuvarlayınca birim sınaması ve dört ölçü durumu (√3 ve kotlu kısa kenar, iki başlangıçta)
+        kırmızıya döndü.
+      - `raise_z` kaldırılınca dört ortak durum kırmızıya döndü.
+      - Araç yükselişi yok sayınca aracın sınaması kırmızıya döndü.
+      - `split_rise`'ın sonucu bozulunca birim sınaması kırmızıya döndü.
+    - **Modüller ve kanallar.**
+
+      | | Var / yok | Gerekçe |
+      |---|---|---|
+      | Mimari, Harita, Yol, CBS | var | Taşı ve Kopyala (`tool.move`, `tool.copy`) dört modülün komut kümesindedir (`catalog/v1/modules.json`). Mimari'nin yapı öğeleri `dz` almaz ve sayılarak söylenir (Z'leri kat kotundan gelir) |
+      | MCP, yapay zekâ ajanı | var | `cad.entities.transform` aynı girdiyle (`dz`) |
+      | Python | var | `MoveTransform(dx=…, dy=…, dz=…)`; SDK yeniden üretildi, kanal Z hesaplamaz |
+      | eklenti | var | aynı komut, `run` ile ve `document.write` izniyle |
 
 ## Doğrulama
 
@@ -2110,8 +2181,10 @@ uygulamada (3 Aralık 2026) verildi.
   - karışık girdi;
   - eksik kot onarımı;
   - büyük koordinat (4,4·10⁶ m) ve küçük ayrıntı;
-  - yay boyunca Z;
-  - 3B uzunluk.
+  - yay boyunca Z.
+
+  3B uzunluğun başvurusu ölçülerinkidir: `scripts/fixtures/measure_cases.py` (mpmath, 50 basamak) →
+  `fixtures/measure/v1/cases.json` (karar 34).
 - **Değişim biçimleri:** DXF, Shapefile, GeoJSON, NCZ, LandXML, GeoPackage, PostGIS gidiş-dönüşü bağımsız okuyucularla
   (`tools/formats/gis.py`, `tools/kcad/kcad.py`).
 - **Modül matrisi:** CBS, Harita, Yol ve Mimari'de; kanallarda (Python, MCP, eklenti, ajan) aynı ortak durumlar.

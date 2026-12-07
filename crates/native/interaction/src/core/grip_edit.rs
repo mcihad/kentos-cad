@@ -1,4 +1,4 @@
-//! Grip editing's modes (docs/adr/0280; plan/cad.md CAD-INPUT-16), as AutoCAD's grip modes in KentOS's words: a hot
+//! Grip editing's modes (docs/adr/0280; plan/cad.md CAD-INPUT-16): a hot
 //! grip stretches its vertex by default; its letters turn it into Taşı, Döndür, Ölçekle or Aynala of the whole
 //! selection, with Taban noktası (another base point than the grip), Kopya (each placement adds copies and the grip
 //! stays hot for the next) and Referans (Döndür's reference direction, Ölçekle's reference length, shown with two
@@ -317,6 +317,7 @@ impl GripModes {
             GripMode::Move => (dist(base, at) > SAME).then_some(Transform::Move {
                 dx: at.x - base.x,
                 dy: at.y - base.y,
+                dz: None,
             }),
             GripMode::Rotate => (dist(base, at) > SAME).then(|| Transform::Rotate {
                 center: wire(base),
@@ -340,7 +341,7 @@ impl GripModes {
             return None;
         }
         match self.transform(at, grip, unit)? {
-            Transform::Move { dx, dy } => Some(translation(dx, dy)),
+            Transform::Move { dx, dy, .. } => Some(translation(dx, dy)),
             Transform::Rotate { center, angle } => {
                 Some(rotation(angle, Vec2::new(center.x, center.y)))
             }
@@ -362,7 +363,7 @@ impl GripModes {
         match self.transform(at, grip, unit)? {
             Transform::Rotate { angle, .. } => Some(format!("Açı {}°", fixed(degrees(angle), 2))),
             Transform::Scale { factor, .. } => Some(format!("Ölçek {}", fixed(factor, 4))),
-            Transform::Move { dx, dy } => {
+            Transform::Move { dx, dy, .. } => {
                 Some(format.length(dist(Vec2::new(0.0, 0.0), Vec2::new(dx, dy))))
             }
             _ => None,

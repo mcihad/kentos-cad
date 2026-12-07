@@ -1443,10 +1443,19 @@ Aşama A'nın GM-01 ve GM-02'sinden sonra başlar (`Vec3`, `hypot3`).
         `wgs84::with_z`). Soruda hiçbir şey yazılmaz. Önce pencereler Z'leri olduğu gibi yazıyor, Farklı kaydet soruyu
         yanıtlayamıyordu. Dört pencere sınaması ortak durumların çizimiyle (`exchange::zs_export_tests`); resimler
         `.run/gui-evidence/gm-32-disa/`.
-- [ ] **GM-33 — 3B uzunluk ve dönüşümler.**
+- [x] **GM-33 — 3B uzunluk ve dönüşümler** (7 Aralık 2026; ADR 9407 karar 34).
   - `length_3d` köşe köşe `hypot3` ile hesaplanır; yayda düzlem yay uzunluğu ve yükselişle.
   - Taşı'ya isteğe bağlı `dz` eklenir. Ölçekle Z'yi ölçeklemez.
   - Kabul: el hesabı durumları, ör. (0,0,10)–(10,0,20) kenarı √200.
+  - [x] **3B uzunluk** (düzeltme). Düz kenar `hypot3` ile tek yuvarlanır. Önce düzlem uzunluğu ve yükseliş ayrı
+    yuvarlanıyordu: (0,0,0)–(1,1,1) kenarı 1,7320508075688774 çıkıyordu, √3'e en yakın sayı 1,7320508075688772'dir.
+    Ölçü durumları 224'ten 236'ya çıktı: el hesabıyla dört kenar (√200, √3, 13, kotlu kısa kenar) iki başlangıçta
+    sınırsız, kapalı kare ve yükselen yarım daire uzunluk sınırıyla. Düzeltmeden önce dördü kırmızıydı.
+  - [x] **Taşı'nın `dz`'si.** `cad.entities.transform`'un `move`'u `dz` alır. Nesnenin tuttuğu her Z yükselir
+    (`Shape::raise_z`), eksik Z eksik kalır. Z'siz nesne düzlemde taşınır ve sayılarak söylenir (`z_not_moved`);
+    Mimari'nin yapı öğeleri de öyledir. Kopyala aynı girdiyi alır. Ölçekle, Döndür ve Aynala'nın Z'ye dokunmadığı
+    ortak durumla sabitlendi. Masaüstünün Taşı ve Kopyala araçları `dY,dX,dZ` yazılışını alır. Ortak durumlar
+    64'ten 72'ye çıktı; Python koşucusu da aynı dosyayı oynar. Katalog ve SDK yeniden üretildi.
 - [ ] **GM-34 — Arayüz.**
   - Koordinat satırları Y, X, Z (Harita, CBS) ve X, Y, Z (Mimari, Yol) olur. Alan araçlarında “kot” sözcüğü kalır.
   - “(bazı köşeler kotsuz)” yerine “eksik kot” yazılır.

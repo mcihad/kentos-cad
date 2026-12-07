@@ -4,9 +4,10 @@
 //!
 //! The modify tools (Taşı, Kopyala, Döndür, Ölçekle, Aynala, Hizala) make
 //! the selection explicit here (TODOS.md CMD-07): they give the selected
-//! objects' ids. The geometry is the shared core's, as on the web: the
-//! matrix of the transform (`similarity`) and what it does to each kind of
-//! object (`transform_shape`); nothing is computed here.
+//! objects' ids. The geometry is the shared core's: the matrix of the
+//! transform (`similarity`) and what it does to each kind of object
+//! (`transform_shape`); Taşı's `dz` raises the objects' Zs by the core's rule
+//! (`Shape::raise_z`, docs/adr/9407 decision 34). Nothing is computed here.
 //!
 //! Oturt's similarity, affine and projective transforms (docs/adr/0156)
 //! are the core's warp (`ops::warp`): what it does to each kind, with the
@@ -33,10 +34,9 @@
 //!    spread with at least three objects off locked layers;
 //! 6. no raster under a projective transform or a rubber sheet (docs/adr/0204 §7);
 //!    no point of an object beyond a projective transform's horizon;
-//! 7. no coordinate carried past the largest float64 by the transform.
+//! 7. no coordinate or Z carried past the largest float64 by the transform.
 //!
-//! Objects on a locked layer are neither changed nor copied. The web's tools
-//! used to copy them onto their locked layer; ADR 0037 records the change.
+//! Objects on a locked layer are neither changed nor copied (ADR 0037).
 
 use kentos_commands::{
     ArrangeMode, CommandError, CommandResult, CommandWarning, EntitiesTransform,
@@ -291,7 +291,7 @@ pub fn affine(transform: &Transform) -> Option<Affine> {
         | Transform::Projective { .. }
         | Transform::Rubbersheet { .. }
         | Transform::Arrange { .. } => None,
-        Transform::Move { dx, dy } => similarity("move", &[dx, dy]),
+        Transform::Move { dx, dy, .. } => similarity("move", &[dx, dy]),
         Transform::Rotate { center, angle } => similarity("rotate", &[center.x, center.y, angle]),
         Transform::Scale { center, factor } => similarity("scale", &[center.x, center.y, factor]),
         Transform::Mirror { a, b, .. } => similarity("mirror", &[a.x, a.y, b.x, b.y]),
@@ -578,10 +578,13 @@ fn check_transform(transform: &Transform) -> Result<How, Stop> {
     let finite =
         |value: f64, what: &str, fix: &str, path: &str| checks::finite(value, what, fix, path);
     match *transform {
-        Transform::Move { dx, dy } => {
+        Transform::Move { dx, dy, dz } => {
             let fix = "Kaydırmayı sonlu bir sayıyla verin.";
             finite(dx, "Doğu (Y) yönündeki kaydırma", fix, "transform.dx")?;
             finite(dy, "Kuzey (X) yönündeki kaydırma", fix, "transform.dy")?;
+            if let Some(dz) = dz {
+                finite(dz, "Düşey (Z) kaydırma", fix, "transform.dz")?;
+            }
         }
         Transform::Rotate { center, angle } => {
             checks::point(center, "Merkezin", "transform.center")?;
@@ -680,6 +683,13 @@ fn check(doc: &Document, input: &EntitiesTransform) -> Result<Checked, Stop> {
     };
     // A mirror's texts (docs/adr/0292): readable unless asked otherwise.
     let policy = text_policy(&input.transform);
+    // Taşı's dz (docs/adr/9407 §7, decision 34): every Z the objects hold rises by it, the core's rule for a block's
+    // pieces lifted by its insert (`Shape::raise_z`); 0 changes nothing. The objects without any are counted.
+    let rise = match input.transform {
+        Transform::Move { dz: Some(dz), .. } if dz != 0.0 => Some(dz),
+        _ => None,
+    };
+    let mut flat = 0usize;
     checks::revision(doc, input.expected_revision.as_deref())?;
     // Katmana kopyala: the copies' layer, checked as a drawing tool's (docs/adr/0177 §2, 0622 §9).
     let mut onto = Vec::new();
@@ -739,12 +749,20 @@ fn check(doc: &Document, input: &EntitiesTransform) -> Result<Checked, Stop> {
                 continue;
             }
             How::Matrix(m) => {
-                let after = transform_shape_in(
+                let mut after = transform_shape_in(
                     &before,
                     m,
                     policy,
                     drawing_font(doc.settings().drawing_font),
                 );
+                if let Some(dz) = rise {
+                    if after.has_z() {
+                        after.raise_z(dz);
+                        overflow |= before.z_finite() && !after.z_finite();
+                    } else {
+                        flat += 1;
+                    }
+                }
                 overflow |= finite_shape(&before) && !finite_shape(&after);
                 with_shape(entity, after).map(|e| carry_scales(entity, e, m))
             }
@@ -908,6 +926,13 @@ fn check(doc: &Document, input: &EntitiesTransform) -> Result<Checked, Stop> {
             path: Some("transform".into()),
         });
     }
+    if flat > 0 {
+        warnings.push(CommandWarning {
+            code: codes::Z_NOT_MOVED.into(),
+            message: format!("{flat} nesnenin Z'si yok: dz uygulanmadı, yalnız düzlemde taşındı."),
+            path: Some("transform.dz".into()),
+        });
+    }
     if let Some(layer) = &input.layer_id {
         for e in &mut moved {
             e.base_mut().layer_id = layer.clone();
@@ -935,9 +960,6 @@ fn check(doc: &Document, input: &EntitiesTransform) -> Result<Checked, Stop> {
     })
 }
 
-/// Every number of a shape's geometry is finite (the fields the web's
-/// handler walks: points, radii, angles, bulges, heights, offsets, the
-/// hatch pattern's angle and spacing).
 /// An annotative object's other scales moved with it (docs/adr/0323 §4): their points by the
 /// affine, their directions by the turn its own took, a dimension's offset and value shift by
 /// the affine's length scale. A rubber sheet or a warp keeps them as they were.
@@ -987,6 +1009,8 @@ fn carry_scales(before: &Entity, mut after: Entity, m: &Affine) -> Entity {
     after
 }
 
+/// Every number of a shape's geometry in plan is finite: points, radii, angles, bulges, heights, offsets, the hatch
+/// pattern's angle and spacing (a raise's Zs: `Shape::z_finite`).
 pub(crate) fn finite_shape(s: &Shape) -> bool {
     fn pt(p: &Vec2) -> bool {
         p.x.is_finite() && p.y.is_finite()

@@ -151,8 +151,11 @@ def locked_warning(n):
 untouched = {"ids": IDS, "canUndo": False, "canRedo": False, "dirty": False, "revision": "same"}
 
 
-def move(dx, dy):
-    return {"kind": "move", "dx": dx, "dy": dy}
+def move(dx, dy, dz=None):
+    out = {"kind": "move", "dx": dx, "dy": dy}
+    if dz is not None:
+        out["dz"] = dz
+    return out
 
 
 def rotate(cx, cy, angle):
@@ -1243,6 +1246,161 @@ cases.append({"name": "Katmana kopyala: hedef katman yalnız kopyayla", "steps":
     {"op": "execute", "input": {"uids": [UID(10)], "transform": move(0, 0), "layerId": "sinir"},
      "result": failed("invalid_input", "Hedef katman yalnız kopyayla verilir; copy'yi de verin.", "layerId"),
      "expect": {"ids": IDS, "dirty": False, "revision": "same"}}]})
+
+
+# ── Taşı's dz (docs/adr/9407 §7, decision 34): every Z an object holds rises by it, the plan move as before; an
+# object without any moves in plan, stays without and is counted. By definition: each Z plus dz in IEEE double
+# arithmetic; a missing Z stays missing. Ölçekle, Döndür and Aynala leave the Zs as they are. Their own drawing: a point,
+# a line, a polyline, an area with a missing Z (old data) and a hole, a circle and a text in their planes, a slope
+# dimension, a line without Zs, one on a locked layer, and a point at the largest Zs.
+def raised(e, dz):
+    """`e` with every Z it holds plus `dz`: a point's, a line's or a dimension's ends', a path's vertices' (its holes'
+    and parts' too), a curve's points', a kind in a plane its plane's; a missing Z stays missing."""
+    e = json.loads(json.dumps(e))
+    up = lambda z: None if z is None else z + dz
+    for key in ("z", "za", "zb"):
+        if e.get(key) is not None:
+            e[key] = up(e[key])
+
+    def ring(r):
+        if r.get("zs") is not None:
+            r["zs"] = [up(z) for z in r["zs"]]
+        for inner in (r.get("holes") or []) + (r.get("parts") or []):
+            ring(inner)
+
+    ring(e)
+    return e
+
+
+def holds_z(e):
+    def ring(r):
+        return any(z is not None for z in r.get("zs") or []) or any(ring(i) for i in (r.get("holes") or []) + (r.get("parts") or []))
+
+    return any(e.get(k) is not None for k in ("z", "za", "zb")) or ring(e)
+
+
+Z_ENTITIES = [
+    {"kind": "point", "id": 1, "layerId": "yapi", "attrs": {"Ad": "K1"}, "p": P(487001, 4420001), "z": 1043.25},
+    {"kind": "line", "id": 2, "layerId": "yapi", "attrs": {}, "a": P(487010, 4420010), "b": P(487020, 4420010), "za": 1043.25, "zb": 1044.5},
+    {"kind": "polyline", "id": 3, "layerId": "yapi", "attrs": {}, "pts": [P(487000, 4420020), P(487010, 4420020), P(487010, 4420030)],
+     "zs": [1040.1, 1040.2, 1040.3]},
+    {"kind": "polygon", "id": 4, "layerId": "yapi", "attrs": {}, "pts": [P(487030, 4420000), P(487040, 4420000), P(487040, 4420010)],
+     "zs": [1041.5, None, 1042.5],
+     "holes": [{"pts": [P(487037, 4420001), P(487039, 4420001), P(487039, 4420003)], "zs": [1041.0, 1041.0, 1041.0]}]},
+    {"kind": "circle", "id": 5, "layerId": "yapi", "attrs": {}, "c": P(487050, 4420050), "r": 2.5, "z": 1045.0},
+    {"kind": "text", "id": 6, "layerId": "yapi", "attrs": {}, "p": P(487005, 4420025), "text": "Ada 101", "height": 2, "rotation": 0, "z": 1046.0},
+    {"kind": "dimension", "id": 7, "layerId": "yapi", "attrs": {}, "a": P(487040, 4420060), "b": P(487080, 4420060), "offset": 1.5, "height": 2,
+     "style": "slope", "za": 105.25, "zb": 104.75},
+    {"kind": "line", "id": 8, "layerId": "yapi", "attrs": {}, "a": P(487005, 4420005), "b": P(487015, 4420005)},
+    {"kind": "line", "id": 9, "layerId": "kilitli", "attrs": {}, "a": P(487005, 4420015), "b": P(487015, 4420015), "za": 1.0, "zb": 2.0},
+    {"kind": "point", "id": 10, "layerId": "yapi", "attrs": {}, "p": P(487002, 4420002), "z": 1e308},
+]
+Z_SETUP = {**SETUP, "entities": Z_ENTITIES}
+Z_BY_ID = {e["id"]: e for e in Z_ENTITIES}
+Z_IDS = [e["id"] for e in Z_ENTITIES]
+Z_UP = 1.5
+Z_MOVED = [1, 2, 3, 4, 5, 6, 7, 8]
+Z_FREE = 11  # the drawing's first free slot
+z_untouched = {"ids": Z_IDS, "canUndo": False, "canRedo": False, "dirty": False, "revision": "same"}
+
+
+def Z_NOT_MOVED(n):
+    return {"code": "z_not_moved", "message": f"{n} nesnenin Z'si yok: dz uygulanmadı, yalnız düzlemde taşındı.", "path": "transform.dz"}
+
+
+def lifted(i, m, dz, new_id=None):
+    return raised(moved(Z_BY_ID[i], m, new_id), dz)
+
+
+assert [i for i in Z_MOVED if not holds_z(Z_BY_ID[i])] == [8]
+cases.append({
+    "name": "Taşı dz ile (ADR 9407 karar 34): her Z dz kadar yükselir, eksik Z eksik kalır, düzlemdeki türün düzlemi de yükselir; Z'siz çizgi düzlemde taşınır ve söylenir (z_not_moved); kilitli katmandaki kalır; tek adımda geri alınır",
+    "setup": Z_SETUP,
+    "steps": [
+        {"op": "execute", "input": {"uids": [U(i) for i in Z_MOVED + [9]], "transform": move(12.5, -7.25, Z_UP)},
+         "result": done(changed=[U(i) for i in Z_MOVED], locked=[U(9)], warnings=[locked_warning(1), Z_NOT_MOVED(1)]),
+         "expect": {"ids": Z_IDS, "entities": entities(*((i, lifted(i, M_MOVE, Z_UP)) for i in Z_MOVED), (9, Z_BY_ID[9])),
+                    "canUndo": True, "dirty": True, "revision": "changed"}},
+        {"op": "undo", "returns": "Taşı", "expect": {"entities": entities(*((i, Z_BY_ID[i]) for i in Z_MOVED)), "canUndo": False, "canRedo": True}},
+    ],
+})
+cases.append({
+    "name": "Kopyala dz ile: kopyaların Z'si yükselir, asıllar yerinde kalır; adım Kopyala",
+    "setup": Z_SETUP,
+    "steps": [
+        {"op": "execute", "input": {"uids": [U(1), U(2)], "transform": move(0, 20, -2.25), "copy": True},
+         "result": done(created=[U(Z_FREE), U(Z_FREE + 1)]),
+         "expect": {"ids": Z_IDS + [Z_FREE, Z_FREE + 1],
+                    "entities": entities((1, Z_BY_ID[1]), (2, Z_BY_ID[2]), (Z_FREE, lifted(1, M_UP, -2.25, Z_FREE)), (Z_FREE + 1, lifted(2, M_UP, -2.25, Z_FREE + 1))),
+                    "canUndo": True, "dirty": True, "revision": "changed"}},
+        {"op": "undo", "returns": "Kopyala", "expect": {"ids": Z_IDS, "canUndo": False, "canRedo": True}},
+    ],
+})
+cases.append({
+    "name": "dz 0 ya da verilmemiş: Z'ler kalır, Z'siz nesne için uyarı yok",
+    "setup": Z_SETUP,
+    "steps": [
+        {"op": "execute", "input": {"uids": [U(2), U(8)], "transform": move(12.5, -7.25, 0)}, "result": done(changed=[U(2), U(8)]),
+         "expect": {"entities": entities((2, moved(Z_BY_ID[2], M_MOVE)), (8, moved(Z_BY_ID[8], M_MOVE))), "revision": "changed"}},
+        {"op": "undo", "returns": "Taşı"},
+        {"op": "execute", "input": {"uids": [U(2), U(8)], "transform": move(12.5, -7.25)}, "result": done(changed=[U(2), U(8)]),
+         "expect": {"entities": entities((2, moved(Z_BY_ID[2], M_MOVE)), (8, moved(Z_BY_ID[8], M_MOVE))), "revision": "changed"}},
+    ],
+})
+cases.append({
+    "name": "yalnız Z'siz nesneler dz ile: düzlemde taşınır, hepsi sayılarak söylenir",
+    "setup": Z_SETUP,
+    "steps": [
+        {"op": "execute", "input": {"uids": [U(8)], "transform": move(0, 20, Z_UP)}, "result": done(changed=[U(8)], warnings=[Z_NOT_MOVED(1)]),
+         "expect": {"entities": entities((8, moved(Z_BY_ID[8], M_UP))), "revision": "changed"}},
+    ],
+})
+cases.append({
+    "name": "dz sonlu değilse yazılmaz: yolu transform.dz; önce dx ve dy denetlenir",
+    "setup": Z_SETUP,
+    "steps": [
+        {"op": "execute", "input": {"uids": [U(2)], "transform": move(1, 1, 1)}, "nonFinite": {"transform.dz": "NaN"},
+         "result": failed("not_finite", NFV("Düşey (Z) kaydırma", MOVE_FIX), "transform.dz"), "expect": z_untouched},
+        {"op": "execute", "input": {"uids": [U(2)], "transform": move(1, 1, 1)}, "nonFinite": {"transform.dy": "Infinity", "transform.dz": "-Infinity"},
+         "result": failed("not_finite", NFV("Kuzey (X) yönündeki kaydırma", MOVE_FIX), "transform.dy"), "expect": z_untouched},
+    ],
+})
+assert not math.isfinite(Z_BY_ID[10]["z"] + 1e308) and math.isfinite(Z_BY_ID[10]["z"] + Z_UP)
+cases.append({
+    "name": "Z taşması: dz bir Z'yi en büyük sayının ötesine taşırsa hiçbir şey yazılmaz",
+    "setup": Z_SETUP,
+    "steps": [
+        {"op": "execute", "input": {"uids": [U(10)], "transform": move(0, 0, 1e308)}, "result": failed("not_finite", OVERFLOW, "transform"), "expect": z_untouched},
+        {"op": "plan", "input": {"uids": [U(10)], "transform": move(0, 0, Z_UP)}, "result": planned([U(10)], [raised(Z_BY_ID[10], Z_UP)]),
+         "note": "1e308'e 1,5 eklemek sonludur: taşma yok.", "expect": z_untouched},
+    ],
+})
+cases.append({
+    "name": "planı dz'yi gösterir; hiçbir şey yazmaz",
+    "setup": Z_SETUP,
+    "steps": [
+        {"op": "plan", "input": {"uids": [U(2), U(8)], "transform": move(12.5, -7.25, Z_UP)},
+         "result": planned([U(2), U(8)], [lifted(2, M_MOVE, Z_UP), lifted(8, M_MOVE, Z_UP)], warnings=[Z_NOT_MOVED(1)]), "expect": z_untouched},
+        {"op": "validate", "input": {"uids": [U(2), U(8)], "transform": move(12.5, -7.25, Z_UP)}, "result": valid(warnings=[Z_NOT_MOVED(1)]), "expect": z_untouched},
+    ],
+})
+Z_KEPT = [1, 2, 3, 4, 5, 6, 7]
+cases.append({
+    "name": "Ölçekle, Döndür ve Aynala Z'ye dokunmaz (ADR 9407 §7): noktanın, çizginin, yolun, eksik kotlu alanın ve deliğinin, düzlemdeki türlerin ve ölçünün Z'leri kalır",
+    "setup": Z_SETUP,
+    "steps": [
+        {"op": "execute", "input": {"uids": [U(i) for i in Z_KEPT], "transform": scale(487000, 4420000, 2)}, "result": done(changed=[U(i) for i in Z_KEPT]),
+         "expect": {"entities": entities(*((i, moved(Z_BY_ID[i], M_SCALE2)) for i in Z_KEPT)), "revision": "changed"}},
+        {"op": "undo", "returns": "Ölçekle"},
+        {"op": "execute", "input": {"uids": [U(i) for i in Z_KEPT], "transform": rotate(487010, 4420010, HALF_PI)}, "result": done(changed=[U(i) for i in Z_KEPT]),
+         "expect": {"entities": entities(*((i, moved(Z_BY_ID[i], M_ROT)) for i in Z_KEPT)), "revision": "changed"}},
+        {"op": "undo", "returns": "Döndür"},
+        {"op": "execute", "input": {"uids": [U(i) for i in Z_KEPT], "transform": mirror_t(*AX)}, "result": done(changed=[U(i) for i in Z_KEPT]),
+         "expect": {"entities": entities(*((i, moved(Z_BY_ID[i], M_MIRROR)) for i in Z_KEPT)), "revision": "changed"}},
+    ],
+})
+for c in cases:
+    assert_no_negative_zero(c, c["name"])
 
 
 write(

@@ -908,6 +908,7 @@ impl App {
                 transform: Transform::Move {
                     dx: m.at.x - from.x,
                     dy: m.at.y - from.y,
+                    dz: None,
                 },
                 copy: None,
                 layer_id: None,
