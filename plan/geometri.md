@@ -1413,7 +1413,11 @@ Aşama A'nın GM-01 ve GM-02'sinden sonra başlar (`Vec3`, `hypot3`).
     yoldan), `z: drop` Z'siz ve söylenerek. Nesnelerin kotları `fromHeights`'tir. Önce Z her durumda olduğu gibi
     kalıyordu. Ortak durumlar 24'ten 29'a ve yeni dosya 22 durum (PROJ'un ızgaralı boru hattı ve ikinci yol);
     pencerede Nesnelerin kotları ve Z'ler seçimi.
-  - [ ] **İşlem araçlarının Koordinat sistemine dönüştür'ü** aynı kuralla.
+  - [x] **İşlem araçlarının Koordinat sistemine dönüştür'ü** aynı kuralla (7 Aralık 2026; ADR 9407 karar 32, düzeltme).
+    Araç iki seçenek alır: Nesnelerin kotları (Belirtilmemiş, Elipsoit, Projeninki) ve Z'ler (Sorulsun, Çevrilsin,
+    Bırakılsın). Sorulsun'da kuralın sorusu ret iletisidir. Konum ve Z `crs_heights::move_point`'tan, çekirdeğin
+    `reproject_with`'iyle geçer. Önce Z her durumda olduğu gibi kalıyordu. İşlem durumları 31'den 37'ye, yeni çizim
+    `geometry-z-kot.kcad`; geoitle çevirme PROJ'un ızgaralı boru hattıyla ve ikinci yoldan.
   - [ ] **Alımın açık dönüşümü** aynı kuralla. WGS 84'e dışa aktarımın Z'si değerlendirilir.
 - [ ] **GM-33 — 3B uzunluk ve dönüşümler.**
   - `length_3d` köşe köşe `hypot3` ile hesaplanır; yayda düzlem yay uzunluğu ve yükselişle.

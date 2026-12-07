@@ -1,14 +1,14 @@
 //! The shared processing cases (fixtures/processing/v1, the format in
 //! fixtures/processing/README.md): each case runs a built-in tool or model
 //! on a drawing through the native runner, and what the run did is compared
-//! with what the case says. The web plays the same files:
-//! cases.json, queries.json
+//! with what the case says: cases.json, queries.json
 //! (docs/adr/0200), whose file values name files beside it, read through the
 //! formats core as the dialog reads a chosen file, geometry.json
 //! (docs/adr/0201), whose new objects are measured (`addedShapes`), and
 //! surface.json (docs/adr/0231), interpolation.json (docs/adr/0232) and
 //! raster-ops.json (docs/adr/0233; cases/surface.rs), the raster tools run
-//! with files that read the cases' rasters.
+//! with files that read the cases' rasters. The geoid models a drawing's
+//! heights name are fixtures/geoid/v1's, as a device's grid library gives them.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
@@ -42,8 +42,30 @@ fn fixture(name: &str) -> String {
         .unwrap_or_else(|e| panic!("fixtures/processing/v1/{name}: {e}"))
 }
 
-/// A case's drawing: the v1 form, or the v2 form with its objects' lasting ids (topology.kcad, docs/adr/2200).
+/// Reads `fixtures/geoid/v1`'s grids into the core under their SHA-256, once: the geoid models the drawings' heights
+/// name (geometry-z-kot.kcad, docs/adr/9407 decision 32).
+fn register_grids() {
+    static ONCE: std::sync::Once = std::sync::Once::new();
+    ONCE.call_once(|| {
+        let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../fixtures/geoid/v1");
+        for entry in std::fs::read_dir(&dir).into_iter().flatten().flatten() {
+            let Ok(bytes) = std::fs::read(entry.path()) else {
+                continue;
+            };
+            if let Ok(model) = kentos_native_application::crs_models::read(&bytes) {
+                kentos_geometry_core::crs::geoid::register(
+                    &kentos_native_application::crs_models::sha256(&bytes),
+                    model.grid,
+                );
+            }
+        }
+    });
+}
+
+/// A case's drawing: the v1 form, or the v2 form with its objects' lasting ids (topology.kcad, docs/adr/2200); the
+/// grids its heights name read first.
 fn load(name: &str) -> Document {
+    register_grids();
     let text = fixture(name);
     let version = serde_json::from_str::<serde_json::Value>(&text)
         .ok()
@@ -927,7 +949,7 @@ impl Feedback for Online<'_> {
     }
 }
 
-/// The scene of Veri aktar's timing (docs/adr/0216 §7), the web's too:
+/// The scene of Veri aktar's timing (docs/adr/0216 §7):
 /// 10 000 parcels on a layer with
 /// typed fields, and a deed list of 10 000 rows, 9 900 of them the parcels'
 /// and 100 new ones with their east and north.
@@ -1195,8 +1217,7 @@ mod environment;
 mod equivalence;
 
 /// Ten star-shaped areas of 10 000 vertices each (100 000 in all), for Alt
-/// bölümlere ayır's timing (docs/adr/0220 §7); the web's `sampling.test.ts`
-/// builds the same.
+/// bölümlere ayır's timing (docs/adr/0220 §7).
 pub fn stars_scene() -> Document {
     let (e0, n0) = (487_000.0, 4_420_000.0);
     let mut entities = Vec::with_capacity(10);
@@ -1266,7 +1287,7 @@ fn wobble(a: usize, b: usize, k: usize) -> f64 {
 
 /// A coverage of `cols` × `rows` parcels of 20 m, each side with three inner
 /// vertices that wobble (16 vertices a parcel), neighbours sharing them
-/// exactly (docs/adr/0221 §10); the web's `generalize.test.ts` builds the same.
+/// exactly (docs/adr/0221 §10).
 pub fn coverage_scene(cols: usize, rows: usize) -> Document {
     let mut polygons = Vec::with_capacity(cols * rows);
     for r in 0..rows {
@@ -1299,8 +1320,7 @@ pub fn coverage_scene(cols: usize, rows: usize) -> Document {
 
 /// `blocks` blocks of four buildings 3 m apart, 40 m from the next block:
 /// each a 12 × 8 m building with a 0.8 m step on its top side, its corners
-/// off by up to 0.15 m and the whole turned up to 1.2° (docs/adr/0221 §10);
-/// the web's `generalize.test.ts` builds the same.
+/// off by up to 0.15 m and the whole turned up to 1.2° (docs/adr/0221 §10).
 pub fn buildings_scene(blocks: usize) -> Document {
     let shape = [
         (0.0, 0.0),
@@ -1341,8 +1361,7 @@ pub fn buildings_scene(blocks: usize) -> Document {
 }
 
 /// Rows of parcels 20 m deep, nineteen 20 m wide then a 2 m sliver (40 m²,
-/// 5 % of them), neighbours sharing their sides (docs/adr/0221 §10); the
-/// web's `generalize.test.ts` builds the same.
+/// 5 % of them), neighbours sharing their sides (docs/adr/0221 §10).
 pub fn slivers_scene(cols: usize, rows: usize) -> Document {
     let mut polygons = Vec::with_capacity(cols * rows);
     for r in 0..rows {

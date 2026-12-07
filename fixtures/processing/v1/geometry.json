@@ -159,6 +159,18 @@
    },
    "tools": {}
   },
+  "geometry-z-kot.kcad": {
+   "defaults": {
+    "lengthDecimals": 3,
+    "areaDecimals": 2,
+    "angleUnit": "grad",
+    "plotScale": 1000,
+    "drawingFont": "barlow",
+    "activeLayer": "cizim",
+    "measureHeightMm": 2
+   },
+   "tools": {}
+  },
   "topology.kcad": {
    "defaults": {
     "lengthDecimals": 3,
@@ -3709,7 +3721,7 @@
   },
   {
    "id": "reproject-z",
-   "title": "Koordinat sistemine dönüştür, kotlu eski yol: köşeler PROJ'la, Z'ler olduğu gibi",
+   "title": "Koordinat sistemine dönüştür, kotlu eski yol, kotlar söylenmemiş: datum değişiyor, araç Z'leri sormak için durur",
    "document": "geometry-z.kcad",
    "run": {
     "tool": "geometry.reproject"
@@ -3720,6 +3732,132 @@
      "layerId": "eski"
     },
     "source": "2320"
+   },
+   "expect": {
+    "status": "error",
+    "message": "1 nesnenin Z'si var ve datum değişiyor; ne nesnelerin Z'lerinin ne de projenin kotlarının ne olduğu söylenmedi. Projenin kotlarını Proje ayarları › Kotlar ve epok'ta, nesnelerinkini “Nesnelerin kotları” ile söyleyin ya da Z'leri bırakın (Z'ler › Bırakılsın). Z'ler bir varsayımla taşınmaz."
+   }
+  },
+  {
+   "id": "reproject-z-drop",
+   "title": "Koordinat sistemine dönüştür, Z'ler › Bırakılsın: köşeler PROJ'la, yol Z'siz ve söylenerek",
+   "document": "geometry-z.kcad",
+   "run": {
+    "tool": "geometry.reproject"
+   },
+   "values": {
+    "input": {
+     "scope": "layer",
+     "layerId": "eski"
+    },
+    "source": "2320",
+    "z": "drop"
+   },
+   "expect": {
+    "status": "ok",
+    "summary": "1 nesne dönüştürüldü: EPSG:2320 → EPSG:5254.",
+    "undo": "Koordinat sistemine dönüştür",
+    "layers": [
+     {
+      "id": "islem-donusturulen",
+      "name": "Dönüştürülen",
+      "style": {
+       "color": "#AB4ABA",
+       "lineType": "continuous",
+       "lineWeight": 0.25,
+       "fill": "#AB4ABA26"
+      }
+     }
+    ],
+    "addedShapes": [
+     {
+      "kind": "polyline",
+      "layerId": "islem-donusturulen",
+      "attrs": {
+       "Ad": "Eski yol"
+      },
+      "parts": 1,
+      "holes": 0,
+      "vertices": [
+       {
+        "x": 469965.5408390072,
+        "y": 4419814.601675226
+       },
+       {
+        "x": 470065.5402849972,
+        "y": 4419814.601830168
+       },
+       {
+        "x": 470065.5401300342,
+        "y": 4419914.601273539
+       }
+      ]
+     }
+    ],
+    "log": [
+     {
+      "level": "warn",
+      "text": "1 nesnenin Z'leri bırakılır (Z'ler › Bırakılsın); nesneler Z'siz yazılır."
+     }
+    ],
+    "outputs": {
+     "count": 1
+    }
+   }
+  },
+  {
+   "id": "reproject-z-geoid-unsaid",
+   "title": "Koordinat sistemine dönüştür, Z'ler › Çevrilsin, kotlar söylenmemiş: çevrilemez, varsayım yok",
+   "document": "geometry-z.kcad",
+   "run": {
+    "tool": "geometry.reproject"
+   },
+   "values": {
+    "input": {
+     "scope": "layer",
+     "layerId": "eski"
+    },
+    "source": "2320",
+    "z": "geoid"
+   },
+   "expect": {
+    "status": "error",
+    "message": "Z'ler çevrilemiyor: ne nesnelerin Z'lerinin ne de projenin kotlarının ne olduğu söylenmedi. Projenin kotlarını Proje ayarları › Kotlar ve epok'ta, nesnelerinkini “Nesnelerin kotları” ile söyleyin ya da Z'leri bırakın (Z'ler › Bırakılsın)."
+   }
+  },
+  {
+   "id": "reproject-z-unsaid",
+   "title": "Koordinat sistemine dönüştür, projenin kotları söylenmiş, nesnelerinki söylenmemiş: araç projenin kotlarını anarak durur",
+   "document": "geometry-z-kot.kcad",
+   "run": {
+    "tool": "geometry.reproject"
+   },
+   "values": {
+    "input": {
+     "scope": "layer",
+     "layerId": "eski"
+    },
+    "source": "2320"
+   },
+   "expect": {
+    "status": "error",
+    "message": "1 nesnenin Z'si var ve datum değişiyor; nesnelerin Z'lerinin ne olduğu söylenmedi (projenin kotları: ortometrik, Antalya height (EPSG:5775), geoit TG-20 (sentetik)). Z'lerin ne olduğunu söyleyin (“Nesnelerin kotları”; projeninkiyle aynıysa olduğu gibi geçer, değilse çevrilir) ya da Z'leri bırakın (Z'ler › Bırakılsın). Z'ler bir varsayımla taşınmaz."
+   }
+  },
+  {
+   "id": "reproject-z-same",
+   "title": "Koordinat sistemine dönüştür, nesnelerin kotları projeninkiyle aynı: datum değişse de Z'ler olduğu gibi",
+   "document": "geometry-z-kot.kcad",
+   "run": {
+    "tool": "geometry.reproject"
+   },
+   "values": {
+    "input": {
+     "scope": "layer",
+     "layerId": "eski"
+    },
+    "source": "2320",
+    "heights": "project"
    },
    "expect": {
     "status": "ok",
@@ -3767,7 +3905,104 @@
     ],
     "outputs": {
      "count": 1
-    }
+    },
+    "log": [
+     {
+      "level": "info",
+      "text": "1 nesnenin Z'si olduğu gibi kaldı: düşey datum değişmiyor."
+     }
+    ]
+   }
+  },
+  {
+   "id": "reproject-z-asks",
+   "title": "Koordinat sistemine dönüştür, elipsoit yükseklikleri, Z'ler › Sorulsun: düşey datum değişiyor, araç durur",
+   "document": "geometry-z-kot.kcad",
+   "run": {
+    "tool": "geometry.reproject"
+   },
+   "values": {
+    "input": {
+     "scope": "layer",
+     "layerId": "eski"
+    },
+    "source": "2320",
+    "heights": "ellipsoidal"
+   },
+   "expect": {
+    "status": "error",
+    "message": "1 nesnenin Z'si var ve Z'lerin düşey datumu değişiyor: elipsoit yüksekliği → ortometrik, Antalya height (EPSG:5775), geoit TG-20 (sentetik). Z'ler sessizce taşınmaz: çevrilsin (Z'ler › Çevrilsin; ortometrik kot geoit modeliyle, elipsoit yüksekliği datum kaymasıyla) ya da bırakılsın (Z'ler › Bırakılsın)."
+   }
+  },
+  {
+   "id": "reproject-z-geoid",
+   "title": "Koordinat sistemine dönüştür, elipsoit yükseklikleri, Z'ler › Çevrilsin: datum kaymasıyla TUREF'in elipsoidine, TG-20 geoidiyle Antalya kotuna; köşeler PROJ'un 3B yoluyla",
+   "document": "geometry-z-kot.kcad",
+   "run": {
+    "tool": "geometry.reproject"
+   },
+   "values": {
+    "input": {
+     "scope": "layer",
+     "layerId": "eski"
+    },
+    "source": "2320",
+    "heights": "ellipsoidal",
+    "z": "geoid"
+   },
+   "expect": {
+    "status": "ok",
+    "summary": "1 nesne dönüştürüldü: EPSG:2320 → EPSG:5254.",
+    "undo": "Koordinat sistemine dönüştür",
+    "layers": [
+     {
+      "id": "islem-donusturulen",
+      "name": "Dönüştürülen",
+      "style": {
+       "color": "#AB4ABA",
+       "lineType": "continuous",
+       "lineWeight": 0.25,
+       "fill": "#AB4ABA26"
+      }
+     }
+    ],
+    "addedShapes": [
+     {
+      "kind": "polyline",
+      "layerId": "islem-donusturulen",
+      "attrs": {
+       "Ad": "Eski yol"
+      },
+      "parts": 1,
+      "holes": 0,
+      "vertices": [
+       {
+        "x": 469965.54751007864,
+        "y": 4419814.617231336,
+        "z": 919.3970476527854
+       },
+       {
+        "x": 470065.54699068866,
+        "y": 4419814.617468323,
+        "z": 924.1461846340333
+       },
+       {
+        "x": 470065.5468709093,
+        "y": 4419914.616993409,
+        "z": 928.8970900693054
+       }
+      ]
+     }
+    ],
+    "outputs": {
+     "count": 1
+    },
+    "log": [
+     {
+      "level": "info",
+      "text": "1 nesnenin Z'si çevrildi: ortometrik kot geoit modeliyle, elipsoit yüksekliği datum kaymasıyla."
+     }
+    ]
    }
   }
  ]

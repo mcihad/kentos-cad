@@ -2,13 +2,14 @@
 //! from the system its coordinates are in to the project's, the project's
 //! datum choices taken (`crs::transform_in`); arcs and circles first become
 //! chords within 1 mm of the curve (a projection does not keep a circle a
-//! circle), ellipses and curves enter as their 0.1 mm chords. Each vertex
-//! keeps its Z and a chord's end takes the arc's Z there, by its angle
-//! (docs/adr/9407 §3); what a change of height datum does to Z is
-//! plan/geometri.md GM-32's.
+//! circle), ellipses and curves enter as their 0.1 mm chords. A chord's end
+//! takes the arc's Z there, by its angle (docs/adr/9407 §3). Each vertex's Z
+//! goes as the mover says (`reproject_with`, docs/adr/9407 decision 32: kept
+//! where the vertical datum stays, else turned or left behind); `reproject`
+//! keeps it.
 
 use super::{Class, Run, shape_of};
-use crate::coords::Coords;
+use crate::coords::{Coords, Z};
 use crate::crs::{Choice, System, Unreached, transform_in};
 use crate::entity::Shape;
 use crate::geom::arrangement::{Area, Ring};
@@ -81,14 +82,21 @@ fn run_points(run: &Run, chorded: &mut usize) -> Coords {
     pts
 }
 
-/// Every place moved by `moved`, each keeping its Z.
-fn moved_coords(
-    pts: &Coords,
-    moved: &mut dyn FnMut(Vec2) -> Result<Vec2, Unreached>,
-) -> Result<Coords, Unreached> {
-    let mut out = pts.clone();
-    for p in out.xy_mut() {
-        *p = moved(*p)?;
+/// What moves a vertex from one system into another: its place and its Z (none when it has none).
+pub type Mover<'a> = dyn FnMut(Vec2, Option<f64>) -> Result<(Vec2, Option<f64>), Unreached> + 'a;
+
+/// Every place moved by `moved` with its Z, or without the Zs when `drop`. A level path stays level while its Zs go
+/// one way (kept, or into another unit).
+fn moved_coords(pts: &Coords, moved: &mut Mover<'_>, drop: bool) -> Result<Coords, Unreached> {
+    let like = if drop { &Z::None } else { pts.z() };
+    let mut out = Coords::begin(like, pts.len());
+    for (p, z) in pts.with_z() {
+        let (q, z) = moved(p, z.filter(|_| !drop))?;
+        out.push(q, z);
+    }
+    if let (Z::Level(_), Some(z)) = (like, out.level_z()) {
+        let (xy, _) = out.into_parts();
+        return Ok(Coords::level_or_plane(xy, Some(z)));
     }
     Ok(out)
 }
@@ -111,11 +119,18 @@ fn straight_run(pts: &Coords) -> Run {
     Run { edges, rise }
 }
 
-/// The object in the system `to`, its coordinates read in `from`.
+/// The object in the system `to`, its coordinates read in `from`; each vertex keeps its Z.
 pub fn reproject(s: &Shape, from: &System, to: &System, choices: &[Choice]) -> Projected {
+    let mut plane =
+        |p: Vec2, z: Option<f64>| transform_in(from, to, p, choices).map(|t| (t.point, z));
+    reproject_with(s, &mut plane, false)
+}
+
+/// The object with each vertex moved by `moved`, its Z as `moved` gives it; written without Zs when `drop` (the Zs
+/// left behind, docs/adr/9407 decision 32).
+pub fn reproject_with(s: &Shape, moved: &mut Mover<'_>, drop: bool) -> Projected {
     let mut chorded = 0;
     let class = super::class_of(s);
-    let mut moved = |p: Vec2| transform_in(from, to, p, choices).map(|t| t.point);
     let result: Result<Class, Unreached> = (|| {
         Ok(match &class {
             Class::Areas(areas) => {
@@ -123,7 +138,7 @@ pub fn reproject(s: &Shape, from: &System, to: &System, choices: &[Choice]) -> P
                 for a in areas {
                     let mut ring = |r: &Ring| -> Result<Ring, Unreached> {
                         Ok(Ring {
-                            pts: moved_coords(&ring_points(r, &mut chorded), &mut moved)?,
+                            pts: moved_coords(&ring_points(r, &mut chorded), moved, drop)?,
                             bulges: None,
                         })
                     };
@@ -139,12 +154,12 @@ pub fn reproject(s: &Shape, from: &System, to: &System, choices: &[Choice]) -> P
             Class::Paths(paths) => {
                 let mut out = Vec::with_capacity(paths.len());
                 for run in paths {
-                    let pts = moved_coords(&run_points(run, &mut chorded), &mut moved)?;
+                    let pts = moved_coords(&run_points(run, &mut chorded), moved, drop)?;
                     out.push(straight_run(&pts));
                 }
                 Class::Paths(out)
             }
-            Class::Points(points) => Class::Points(moved_coords(points, &mut moved)?),
+            Class::Points(points) => Class::Points(moved_coords(points, moved, drop)?),
             Class::None => Class::None,
         })
     })();

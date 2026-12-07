@@ -1805,6 +1805,18 @@ uygulamada (3 Aralık 2026) verildi.
         - Nesnelerin kotları: Belirtilmemiş, Elipsoit yüksekliği; proje ortometrikse Projeninkiyle aynı.
         - Z'ler: Çevrilsin, Bırakılsın.
         - Her seçim planı yeniden alır. Komutun sözleri pencerenin seçimleriyle söylenir (“Z'ler › Bırakılsın”).
+      - **İşlem aracı** (İşlemler › Koordinat sistemine dönüştür, `geometry.reproject`; 7 Aralık 2026) aynı kuralı
+        sorar, araç kendi hesabını yazmaz:
+        - İki seçenek: `heights` (Nesnelerin kotları: Belirtilmemiş, Elipsoit, Projeninki) ve `z` (Z'ler: Sorulsun,
+          Çevrilsin, Bırakılsın). Üç kısa ad yan yanadır, her birinin tam cümlesi ipucundadır.
+        - Araç soru soramaz: Sorulsun'da kuralın sorusu aracın ret iletisidir (`tool_failed`), sözler aracın
+          seçimleriyle söylenir. Hiçbir şey yazılmaz.
+        - Konum ve Z kuralın yolundan geçer (`crs_heights::move_point`); çekirdeğin `reproject_with`'i köşeyi Z'siyle
+          taşır ya da Z'leri bırakır, düzlem yolu (`reproject`) Z'yi korur. Düz bir kotta duran yol aynı yolla
+          giderse düz kalır.
+        - Yazılan Z'li nesnelerin yolu bilgi satırıyla, bırakılan Z'ler uyarıyla sayılarak söylenir.
+        - Önce araç Z'yi her durumda olduğu gibi bırakıyordu; yardım metni de çizginin köşe kotlarının taşınmadığını
+          söylüyordu.
     - **Araştırma.**
       - PROJ 2B sistemler arası Helmert'te yüksekliği `push +v_3` ve `pop +v_3` ile yolun dışında tutar; çıktının
         üçüncü bileşeni girdininkidir (https://proj.org/en/stable/operations/conversions/push.html). Gerekçe:
@@ -1838,9 +1850,23 @@ uygulamada (3 Aralık 2026) verildi.
       - Masaüstü (`reproject_window_tests`): pencerenin sorusu ve Bırakılsın'ın planı ortak durumunkidir.
         Projeninkiyle aynı izin kontrolüyle seçilir, Uygula durumun nesnelerini yazar. Resimler açık ve koyu temada
         (`.run/gui-evidence/yeniden-izdusur-2500/2-…`, `4-…`).
+      - İşlem aracı: `fixtures/processing/v1/geometry.json` (`scripts/fixtures/geoprocess_cases.py`), 31'den 37'ye.
+        - `geometry-z.kcad`'de (kotlar söylenmemiş) eski yol: araç sorar, Bırakılsın Z'siz yazar, Çevrilsin
+          reddedilir.
+        - Yeni `geometry-z-kot.kcad` aynı çizimdir, projenin kotları Antalya kotu ve sentetik TG geoidi. Durumları:
+          - nesnelerinki söylenmemişken araç projenin kotlarını anarak sorar;
+          - Projeninki'nde Z'ler olduğu gibi kalır;
+          - Elipsoit'te araç sorar;
+          - Elipsoit ve Çevrilsin'de köşeler PROJ'un ızgaralı boru hattıyla gider, ikinci yol PROJ'un 3B işlemi ve
+            betiğin kendi N'idir (1e-6 m). Sonuç 1e-6 m içinde tutar.
+        - İşlem sınamaları `fixtures/geoid/v1`'in ızgaralarını cihazın kitaplığı gibi kaydeder. Pencere ve komut
+          eşdeğerliği her durumu iki yoldan oynar.
+        - Pencerenin resmi açık ve koyu temada: `.run/gui-evidence/isleme-donustur-z/`.
     - **Bilerek bozmalar:**
       - Bilinmeyen yanda datum kayarken Z geçirilince altı soru durumu kırmızıya döndü.
       - Deliğin Z'leri kopyada taşınınca kotlu delikli alanın durumu kırmızıya döndü.
+      - Araç Bırakılsın'da Z'leri bırakmayınca Bırakılsın durumu iki koşuda da (pencere ve kopya) kırmızıya döndü.
+        Çekirdekte Z sütununu bırakmamak bir şey değiştirmedi: Z'leri hep eksik sütun Z'siz yazılır.
     - **Modüller ve kanallar.**
 
       | | Var / yok | Gerekçe |
@@ -1850,8 +1876,18 @@ uygulamada (3 Aralık 2026) verildi.
       | MCP, yapay zekâ ajanı | var | `cad.layers.reproject` aynı girdiyle (`fromHeights`, `z`); kanal soruyu yanıtla yeniden çağırır |
       | Python | var | `layers.reproject(from_heights=…, z=…)`; SDK yeniden üretildi, kanal Z hesaplamaz |
       | eklenti | var | eklenti API'si aynı komutu çağırır |
-    - **Kalan** (aynı kural, sonraki dilimler): işlem araçlarının Koordinat sistemine dönüştür'ü ve alımın açık
-      dönüşümü. WGS 84'e dışa aktarımın Z'si ayrıca değerlendirilir.
+
+      İşlem aracı (`geometry.reproject`):
+
+      | | Var / yok | Gerekçe |
+      |---|---|---|
+      | CBS, Harita, Yol | var | aracın modül kümesi `SHARED`'dır |
+      | Mimari | yok | bina yerel sistemde çizilir; araç Mimari'nin araç kutusunda yoktur |
+      | MCP, Python, yapay zekâ ajanı | var | `cad.processing.run` aynı aracı aynı seçeneklerle (`heights`, `z`) koşar; eşdeğerlik sınaması pencereninkiyle aynı çizimi ister |
+      | eklenti | var | eklenti `cad.processing.run`'ı çağırır |
+      | sunucu işi | var | araç `Target::Worker`'dır; ızgara sunucunun kitaplığında değilse Çevrilsin `geoid_missing` ile durur |
+    - **Kalan** (aynı kural, sonraki dilim): alımın açık dönüşümü. WGS 84'e dışa aktarımın Z'si ayrıca
+      değerlendirilir.
 
 ## Doğrulama
 

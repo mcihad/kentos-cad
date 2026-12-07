@@ -119,7 +119,9 @@
   birimle çevrilir; öbür durumda komut sorar (`vertical_datum`): `z: geoid` geoit modeliyle ve datum kaymasıyla
   çevirir, `z: drop` Z'siz yazar ve söyler. Nesnelerin kotları `fromHeights`'tir; bilinmeyen kot datum kayarken
   varsayımla taşınmaz. Önce Z her durumda olduğu gibi kalıyordu (GM-32'nin ilk düzeltmesi, 4 Aralık 2026; ADR 9407
-  karar 32).
+  karar 32). İşlemler'in Koordinat sistemine dönüştür'ü aynı kuralı sorar: Nesnelerin kotları ve Z'ler (Sorulsun,
+  Çevrilsin, Bırakılsın) seçenekleriyle; Sorulsun'da kuralın sorusu aracın ret iletisidir (GM-32'nin ikinci
+  düzeltmesi, 7 Aralık 2026).
   - Boyut nesnenindir: XY ya da XYZ. XYZ nesnenin her köşesinin gerçek bir Z'si vardır.
   - Karışım sessiz olmaz: çalışma kotu verilir ya da `mixed_dimensions` ile reddedilir. Eski verinin eksik Z'si
     “eksik kot” denetimiyle bulunur, Kot ver'in “yol boyunca doldur” biçimiyle onarılır.

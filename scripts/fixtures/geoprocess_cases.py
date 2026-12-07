@@ -15,11 +15,15 @@ Two files come out of it:
   overlap's area and centroid; each edge shorter than the rule's length, its length and middle; in the rules' order.
   Asked to (docs/adr/2200), the findings go to an error layer as points: the drawing is in the v2 form, so the
   objects' lasting ids are known, and each finding's key is ADR 0524 §1's FNV-1a written again here. On geometry-z.kcad
-  the tools meet objects with Zs (docs/adr/9407 §3, §4).
+  the tools meet objects with Zs (docs/adr/9407 §3, §4); geometry-z-kot.kcad is the same drawing with the project's
+  heights said (Antalya height, the synthetic TG geoid of fixtures/geoid/v1).
 
 Zs (docs/adr/9407 §3): a kept vertex keeps its own; one on an edge takes its share of the edge's plan length between
 the edge's two (fractions); another object's vertex inside an area is on none of its edges and has none, and a result
-that joins vertices with Zs and vertices without is written without them by the processing tools.
+that joins vertices with Zs and vertices without is written without them by the processing tools. Koordinat sistemine
+dönüştür moves them by the heights' rule (docs/adr/9407 decision 32): they pass where the vertical datum stays; otherwise
+the tool stops with the question unless they are turned (PROJ's 3D way through the geoid, geoid_cases.record's
+pipeline with the grid under its SHA-256 name, checked a second way) or left behind.
 
 Closed forms in mpmath at 50 digits; distances of sample places from a shape in mpmath (a point's, a segment's, an
 arc's, a ring's boundary; inside by crossing number). A sample place stands at least 1 mm inside or outside.
@@ -30,7 +34,9 @@ arc's, a ring's boundary; inside by crossing number). A sample place stands at l
 
 import json
 import math
+import shutil
 import sys
+import tempfile
 from fractions import Fraction as F
 from pathlib import Path
 
@@ -38,6 +44,10 @@ import mpmath as mp
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from crs_transform_cases import REGISTRY, system as crs_system, transformer as crs_transformer  # noqa: E402
+import crs_vertical_cases as cv  # noqa: E402
+import geoid_cases as G  # noqa: E402
+import pyproj  # noqa: E402
+from pyproj import Transformer  # noqa: E402
 
 mp.mp.dps = 50
 
@@ -1181,10 +1191,92 @@ def build_processing_z():
               [], {"count": 1, "report": {"columns": ["Nesne", "Önce", "Sonra", "Değişiklik"],
                                           "rows": [["#11", "1 parça, 0 delik, 0.00 m²", "2 parça, 0 delik, 50.00 m²", "Kendini kesen halka"]]}}),
            "geometry.repair", "Onar, kotlu papyon: üçgenler Z'leriyle, kesişme kenarların Z'sinde"),
+        # The road's Zs by the heights' rule (docs/adr/9407 decision 32): ED50 to TUREF shifts the datum, and neither the
+        # objects' heights nor the project's are said.
         zc("reproject-z", {"input": LAY("eski"), "source": "2320"},
+           {"status": "error", "message": f"1 nesnenin Z'si var ve datum değişiyor; {NEITHER_SAID} ya da Z'leri bırakın "
+                                          f"({ZS_DROP}). Z'ler bir varsayımla taşınmaz."},
+           "geometry.reproject", "Koordinat sistemine dönüştür, kotlu eski yol, kotlar söylenmemiş: datum değişiyor, araç "
+                                 "Z'leri sormak için durur"),
+        zc("reproject-z-drop", {"input": LAY("eski"), "source": "2320", "z": "drop"},
            ok("1 nesne dönüştürüldü: EPSG:2320 → EPSG:5254.", "Koordinat sistemine dönüştür", [new_layer("Dönüştürülen", "#AB4ABA")],
-              [shape("polyline", "Dönüştürülen", a[12], vertices=old_moved)], [], {"count": 1}),
-           "geometry.reproject", "Koordinat sistemine dönüştür, kotlu eski yol: köşeler PROJ'la, Z'ler olduğu gibi"),
+              [shape("polyline", "Dönüştürülen", a[12], vertices=[{"x": v["x"], "y": v["y"]} for v in old_moved])],
+              [f"1 nesnenin Z'leri bırakılır ({ZS_DROP}); nesneler Z'siz yazılır."], {"count": 1}),
+           "geometry.reproject", "Koordinat sistemine dönüştür, Z'ler › Bırakılsın: köşeler PROJ'la, yol Z'siz ve söylenerek"),
+        zc("reproject-z-geoid-unsaid", {"input": LAY("eski"), "source": "2320", "z": "geoid"},
+           {"status": "error", "message": f"Z'ler çevrilemiyor: {NEITHER_SAID} ya da Z'leri bırakın ({ZS_DROP})."},
+           "geometry.reproject", "Koordinat sistemine dönüştür, Z'ler › Çevrilsin, kotlar söylenmemiş: çevrilemez, varsayım yok"),
+    ]
+
+
+# The rule's words as the tool says them (docs/adr/9407 decision 32): its choices by their names.
+ZS_DROP = "Z'ler › Bırakılsın"
+NEITHER_SAID = ("ne nesnelerin Z'lerinin ne de projenin kotlarının ne olduğu söylenmedi. Projenin kotlarını Proje ayarları "
+                "› Kotlar ve epok'ta, nesnelerinkini “Nesnelerin kotları” ile söyleyin")
+# The drawing with Zs whose project says its heights: Antalya height by the synthetic TG geoid (fixtures/geoid/v1/tg.gtx,
+# geoid_cases.py).
+Z_HEIGHTS_DOCUMENT = {**Z_DOCUMENT, "name": "İşlem durumları: kotlu nesneler, projenin kotları",
+                      "settings": {**DOCUMENT["settings"], "heights": G.PROJECT_HEIGHTS}}
+HEIGHTS_TITLE = "ortometrik, Antalya height (EPSG:5775), geoit TG-20 (sentetik)"
+
+
+def through_tg(points, zs):
+    """ED50 / TM30's ellipsoidal heights into the project's Antalya heights: PROJ's pipeline of the transformation's
+    record (the 3D Helmert in Earth-centred coordinates, `vgridshift` with the TG grid under its SHA-256 name), checked
+    a second way (PROJ's 3D operation, the script's own bilinear N, H = h − N) within 1e-6 m."""
+    pipeline = Transformer.from_pipeline(G.record(2320, 5254, False, None, G.TG, None)["pipeline"])
+    t3 = cv.proj_3d(2320, 5254)
+    out = []
+    for (x, y), z in zip(points, zs, strict=True):
+        px, py, pz = pipeline.transform(float(x), float(y), float(z))
+        ox, oy, oh = t3(float(x), float(y), float(z))
+        lon, lat = G.geographic(5254, ox, oy)
+        oh -= G.own_n("tg.gtx", lon, lat)
+        assert abs(ox - px) < 1e-6 and abs(oy - py) < 1e-6 and abs(oh - pz) < 1e-6, (ox - px, oy - py, oh - pz)
+        out.append({"x": px, "y": py, "z": pz})
+    return out
+
+
+def build_reproject_heights():
+    """Koordinat sistemine dönüştür on the drawing whose project says its heights (docs/adr/9407 decision 32): the
+    objects' heights unsaid asks; said as the project's, the Zs pass; ellipsoidal, the run asks, and turned, the road's
+    points and heights go PROJ's 3D way through the geoid."""
+    zc = lambda name, values, expect, title: proc_case(name, title, "geometry.reproject", values, expect,  # noqa: E731
+                                                       document="geometry-z-kot.kcad")
+    a = {e["id"]: e["attrs"] for e in Z_ENTITIES}
+    reg = registry()
+    t, _, _ = crs_transformer(reg[2320], reg[5254])
+    kept = [{"x": x, "y": y, "z": num(z)} for (x, y), z in
+            zip((t.transform(float(px), float(py)) for px, py in Z_OLD), Z_OLD_Z, strict=True)]
+    layer = [new_layer("Dönüştürülen", "#AB4ABA")]
+    done = "1 nesne dönüştürüldü: EPSG:2320 → EPSG:5254."
+    undo = "Koordinat sistemine dönüştür"
+    old = {"input": LAY("eski"), "source": "2320"}
+    return [
+        zc("reproject-z-unsaid", old,
+           {"status": "error", "message": "1 nesnenin Z'si var ve datum değişiyor; nesnelerin Z'lerinin ne olduğu "
+                                          f"söylenmedi (projenin kotları: {HEIGHTS_TITLE}). Z'lerin ne olduğunu söyleyin "
+                                          "(“Nesnelerin kotları”; projeninkiyle aynıysa olduğu gibi geçer, değilse çevrilir) "
+                                          f"ya da Z'leri bırakın ({ZS_DROP}). Z'ler bir varsayımla taşınmaz."},
+           "Koordinat sistemine dönüştür, projenin kotları söylenmiş, nesnelerinki söylenmemiş: araç projenin kotlarını "
+           "anarak durur"),
+        zc("reproject-z-same", {**old, "heights": "project"},
+           ok(done, undo, layer, [shape("polyline", "Dönüştürülen", a[12], vertices=kept)], [], {"count": 1}) | {
+               "log": [{"level": "info", "text": "1 nesnenin Z'si olduğu gibi kaldı: düşey datum değişmiyor."}]},
+           "Koordinat sistemine dönüştür, nesnelerin kotları projeninkiyle aynı: datum değişse de Z'ler olduğu gibi"),
+        zc("reproject-z-asks", {**old, "heights": "ellipsoidal"},
+           {"status": "error", "message": "1 nesnenin Z'si var ve Z'lerin düşey datumu değişiyor: elipsoit yüksekliği → "
+                                          f"{HEIGHTS_TITLE}. Z'ler sessizce taşınmaz: çevrilsin (Z'ler › Çevrilsin; "
+                                          "ortometrik kot geoit modeliyle, elipsoit yüksekliği datum kaymasıyla) ya da "
+                                          f"bırakılsın ({ZS_DROP})."},
+           "Koordinat sistemine dönüştür, elipsoit yükseklikleri, Z'ler › Sorulsun: düşey datum değişiyor, araç durur"),
+        zc("reproject-z-geoid", {**old, "heights": "ellipsoidal", "z": "geoid"},
+           ok(done, undo, layer, [shape("polyline", "Dönüştürülen", a[12], vertices=through_tg(Z_OLD, Z_OLD_Z))], [],
+              {"count": 1}) | {
+               "log": [{"level": "info", "text": "1 nesnenin Z'si çevrildi: ortometrik kot geoit modeliyle, elipsoit "
+                                                 "yüksekliği datum kaymasıyla."}]},
+           "Koordinat sistemine dönüştür, elipsoit yükseklikleri, Z'ler › Çevrilsin: datum kaymasıyla TUREF'in "
+           "elipsoidine, TG-20 geoidiyle Antalya kotuna; köşeler PROJ'un 3B yoluyla"),
     ]
 
 
@@ -1399,6 +1491,7 @@ def build_processing():
                   "expect": {"status": "error", "message": "Projede “r9” kimlikli topoloji kuralı yok."}})
     topo_defaults = {**defaults, "activeLayer": "parsel"}
     cases.extend(build_processing_z())
+    cases.extend(build_reproject_heights())
     return {
         "format": "kentos.processing-cases",
         "version": 1,
@@ -1406,6 +1499,7 @@ def build_processing():
         "measureTolerance": 1e-6,
         "documents": {"geometry.kcad": {"defaults": defaults, "tools": tools},
                       "geometry-z.kcad": {"defaults": defaults, "tools": {}},
+                      "geometry-z-kot.kcad": {"defaults": defaults, "tools": {}},
                       "topology.kcad": {"defaults": topo_defaults, "tools": {"topology.check": {"rules": "", "exceptions": False,
                                                                                                "write": False,
                                                                                                "layer": {"newName": "Topoloji bulguları"}}}}},
@@ -1413,14 +1507,27 @@ def build_processing():
     }
 
 
+def built_with_grids():
+    """The processing cases, PROJ reading the TG grid by the name the transformation's record gives it: its SHA-256."""
+    tmp = Path(tempfile.mkdtemp(prefix="kentos-geoprocess-z-"))
+    shutil.copy(G.GRIDS / "tg.gtx", tmp / f"{G.sha(G.GRIDS / 'tg.gtx')}.gtx")
+    pyproj.datadir.append_data_dir(str(tmp))
+    try:
+        return build_processing()
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 def main():
     core = json.dumps(build_core(), ensure_ascii=False, indent=1) + "\n"
-    proc = json.dumps(build_processing(), ensure_ascii=False, indent=1) + "\n"
+    proc = json.dumps(built_with_grids(), ensure_ascii=False, indent=1) + "\n"
     doc = json.dumps(DOCUMENT, ensure_ascii=False, indent=1) + "\n"
     topo = json.dumps(TOPO_DOCUMENT, ensure_ascii=False, indent=1) + "\n"
     zdoc = json.dumps(Z_DOCUMENT, ensure_ascii=False, indent=1) + "\n"
+    zkot = json.dumps(Z_HEIGHTS_DOCUMENT, ensure_ascii=False, indent=1) + "\n"
     outs = [(CORE_OUT, core), (PROC_DIR / "geometry.json", proc), (PROC_DIR / "geometry.kcad", doc),
-            (PROC_DIR / "geometry-z.kcad", zdoc), (PROC_DIR / "topology.kcad", topo)]
+            (PROC_DIR / "geometry-z.kcad", zdoc), (PROC_DIR / "geometry-z-kot.kcad", zkot),
+            (PROC_DIR / "topology.kcad", topo)]
     if "--check" in sys.argv[1:]:
         bad = [p for p, t in outs if not p.exists() or p.read_text() != t]
         for p in bad:

@@ -19776,6 +19776,18 @@
           "optional": false
         },
         {
+          "name": "heights",
+          "type": "enum",
+          "label": "Nesnelerin kotları",
+          "optional": false
+        },
+        {
+          "name": "z",
+          "type": "enum",
+          "label": "Z'ler",
+          "optional": false
+        },
+        {
           "name": "layer",
           "type": "layer",
           "label": "Çıktı katmanı",

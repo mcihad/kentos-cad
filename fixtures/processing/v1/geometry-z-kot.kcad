@@ -1,0 +1,483 @@
+{
+ "format": "kentos.document",
+ "version": 1,
+ "name": "İşlem durumları: kotlu nesneler, projenin kotları",
+ "settings": {
+  "srid": 5254,
+  "lengthDecimals": 3,
+  "areaDecimals": 2,
+  "areaUnit": "m2",
+  "angleUnit": "grad",
+  "plotScale": 1000,
+  "workspace": "gis",
+  "drawingFont": "barlow",
+  "heights": {
+   "kind": "orthometric",
+   "verticalSrid": 5775,
+   "geoid": {
+    "name": "TG-20 (sentetik)",
+    "sha256": "25956004773d9d08ff496a2ee7f27ba02aad4bd00d7d7203afdbe619e95c35f8"
+   }
+  }
+ },
+ "origin": {
+  "x": 487000,
+  "y": 4420000
+ },
+ "layers": [
+  {
+   "id": "cizim",
+   "name": "Çizim",
+   "type": "layer",
+   "visible": true,
+   "locked": false,
+   "expanded": true,
+   "style": {
+    "color": "fg",
+    "lineType": "continuous",
+    "lineWeight": 0.25
+   },
+   "children": []
+  },
+  {
+   "id": "parsel",
+   "name": "Parsel",
+   "type": "layer",
+   "visible": true,
+   "locked": false,
+   "expanded": true,
+   "style": {
+    "color": "#E5484D",
+    "lineType": "continuous",
+    "lineWeight": 0.35,
+    "fill": "#E5484D1F"
+   },
+   "children": []
+  },
+  {
+   "id": "kotlu",
+   "name": "Kotlu",
+   "type": "layer",
+   "visible": true,
+   "locked": false,
+   "expanded": true,
+   "style": {
+    "color": "#3E63DD",
+    "lineType": "continuous",
+    "lineWeight": 0.25,
+    "fill": "#3E63DD1F"
+   },
+   "children": []
+  },
+  {
+   "id": "ada",
+   "name": "Kotlu ada",
+   "type": "layer",
+   "visible": true,
+   "locked": false,
+   "expanded": true,
+   "style": {
+    "color": "#30A46C",
+    "lineType": "continuous",
+    "lineWeight": 0.25,
+    "fill": "#30A46C1F"
+   },
+   "children": []
+  },
+  {
+   "id": "sinir",
+   "name": "Sınır",
+   "type": "layer",
+   "visible": true,
+   "locked": false,
+   "expanded": true,
+   "style": {
+    "color": "#8C9AAA",
+    "lineType": "continuous",
+    "lineWeight": 0.25
+   },
+   "children": []
+  },
+  {
+   "id": "hatali",
+   "name": "Hatalı",
+   "type": "layer",
+   "visible": true,
+   "locked": false,
+   "expanded": true,
+   "style": {
+    "color": "#FFC53D",
+    "lineType": "continuous",
+    "lineWeight": 0.25
+   },
+   "children": []
+  },
+  {
+   "id": "eski",
+   "name": "Eski pafta (ED50)",
+   "type": "layer",
+   "visible": true,
+   "locked": false,
+   "expanded": true,
+   "style": {
+    "color": "#AD7F58",
+    "lineType": "continuous",
+    "lineWeight": 0.25
+   },
+   "children": []
+  },
+  {
+   "id": "karisik",
+   "name": "Eksik kotlu",
+   "type": "layer",
+   "visible": true,
+   "locked": false,
+   "expanded": true,
+   "style": {
+    "color": "#E93D82",
+    "lineType": "continuous",
+    "lineWeight": 0.25
+   },
+   "children": []
+  }
+ ],
+ "activeLayer": "cizim",
+ "entities": [
+  {
+   "kind": "polygon",
+   "id": 1,
+   "layerId": "parsel",
+   "attrs": {
+    "Parsel": "1"
+   },
+   "pts": [
+    {
+     "x": 487000,
+     "y": 4420000
+    },
+    {
+     "x": 487020,
+     "y": 4420000
+    },
+    {
+     "x": 487020,
+     "y": 4420030
+    },
+    {
+     "x": 487000,
+     "y": 4420030
+    }
+   ]
+  },
+  {
+   "kind": "polygon",
+   "id": 2,
+   "layerId": "parsel",
+   "attrs": {
+    "Parsel": "2"
+   },
+   "pts": [
+    {
+     "x": 487020,
+     "y": 4420000
+    },
+    {
+     "x": 487045,
+     "y": 4420000
+    },
+    {
+     "x": 487045,
+     "y": 4420030
+    },
+    {
+     "x": 487020,
+     "y": 4420030
+    }
+   ]
+  },
+  {
+   "kind": "polyline",
+   "id": 3,
+   "layerId": "kotlu",
+   "attrs": {
+    "Ad": "Kotlu yol"
+   },
+   "pts": [
+    {
+     "x": 486995,
+     "y": 4420015,
+     "z": 100
+    },
+    {
+     "x": 487010,
+     "y": 4420015,
+     "z": 115
+    },
+    {
+     "x": 487065,
+     "y": 4420015,
+     "z": 126
+    }
+   ]
+  },
+  {
+   "kind": "polygon",
+   "id": 4,
+   "layerId": "kotlu",
+   "attrs": {
+    "Ad": "Kesimi kenarında"
+   },
+   "pts": [
+    {
+     "x": 487040,
+     "y": 4420005,
+     "z": 10
+    },
+    {
+     "x": 487050,
+     "y": 4420005,
+     "z": 20
+    },
+    {
+     "x": 487050,
+     "y": 4420025,
+     "z": 30
+    },
+    {
+     "x": 487040,
+     "y": 4420025,
+     "z": 20
+    }
+   ]
+  },
+  {
+   "kind": "polygon",
+   "id": 5,
+   "layerId": "kotlu",
+   "attrs": {
+    "Ad": "Parsel köşesi içinde"
+   },
+   "pts": [
+    {
+     "x": 487040,
+     "y": 4420025,
+     "z": 1
+    },
+    {
+     "x": 487050,
+     "y": 4420025,
+     "z": 2
+    },
+    {
+     "x": 487050,
+     "y": 4420035,
+     "z": 3
+    },
+    {
+     "x": 487040,
+     "y": 4420035,
+     "z": 4
+    }
+   ]
+  },
+  {
+   "kind": "polygon",
+   "id": 6,
+   "layerId": "ada",
+   "attrs": {
+    "Ada": "A"
+   },
+   "pts": [
+    {
+     "x": 487080,
+     "y": 4420000,
+     "z": 1
+    },
+    {
+     "x": 487090,
+     "y": 4420000,
+     "z": 2
+    },
+    {
+     "x": 487090,
+     "y": 4420010,
+     "z": 3
+    },
+    {
+     "x": 487080,
+     "y": 4420010,
+     "z": 4
+    }
+   ]
+  },
+  {
+   "kind": "polygon",
+   "id": 7,
+   "layerId": "ada",
+   "attrs": {
+    "Ada": "A"
+   },
+   "pts": [
+    {
+     "x": 487090,
+     "y": 4420000,
+     "z": 7
+    },
+    {
+     "x": 487100,
+     "y": 4420000,
+     "z": 5
+    },
+    {
+     "x": 487100,
+     "y": 4420010,
+     "z": 6
+    },
+    {
+     "x": 487090,
+     "y": 4420010,
+     "z": 8
+    }
+   ]
+  },
+  {
+   "kind": "point",
+   "id": 8,
+   "layerId": "ada",
+   "attrs": {
+    "Ada": "B"
+   },
+   "p": {
+    "x": 487070,
+    "y": 4420000,
+    "z": 5
+   }
+  },
+  {
+   "kind": "point",
+   "id": 9,
+   "layerId": "ada",
+   "attrs": {
+    "Ada": "B"
+   },
+   "p": {
+    "x": 487075,
+    "y": 4420000
+   }
+  },
+  {
+   "kind": "polyline",
+   "id": 10,
+   "layerId": "sinir",
+   "attrs": {
+    "Ad": "Kotlu kırık"
+   },
+   "pts": [
+    {
+     "x": 487020,
+     "y": 4420100,
+     "z": 1
+    },
+    {
+     "x": 487025,
+     "y": 4420100.01,
+     "z": 2
+    },
+    {
+     "x": 487030,
+     "y": 4420100,
+     "z": 3
+    },
+    {
+     "x": 487035,
+     "y": 4420105,
+     "z": 4
+    }
+   ]
+  },
+  {
+   "kind": "polygon",
+   "id": 11,
+   "layerId": "hatali",
+   "attrs": {
+    "Ad": "Kotlu papyon"
+   },
+   "pts": [
+    {
+     "x": 487110,
+     "y": 4420000,
+     "z": 0
+    },
+    {
+     "x": 487120,
+     "y": 4420010,
+     "z": 10
+    },
+    {
+     "x": 487120,
+     "y": 4420000,
+     "z": 0
+    },
+    {
+     "x": 487110,
+     "y": 4420010,
+     "z": 10
+    }
+   ]
+  },
+  {
+   "kind": "polyline",
+   "id": 12,
+   "layerId": "eski",
+   "attrs": {
+    "Ad": "Eski yol"
+   },
+   "pts": [
+    {
+     "x": 470000,
+     "y": 4420000,
+     "z": 900.5
+    },
+    {
+     "x": 470100,
+     "y": 4420000,
+     "z": 905.25
+    },
+    {
+     "x": 470100,
+     "y": 4420100,
+     "z": 910
+    }
+   ]
+  },
+  {
+   "kind": "polyline",
+   "id": 13,
+   "layerId": "karisik",
+   "attrs": {
+    "Ad": "Eksik kotlu yol"
+   },
+   "pts": [
+    {
+     "x": 486995,
+     "y": 4420020,
+     "z": 100
+    },
+    {
+     "x": 487010,
+     "y": 4420020,
+     "z": null
+    },
+    {
+     "x": 487030,
+     "y": 4420020,
+     "z": 120
+    }
+   ]
+  }
+ ],
+ "styles": {
+  "items": [],
+  "categories": []
+ }
+}
