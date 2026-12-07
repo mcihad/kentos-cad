@@ -30,6 +30,20 @@
     "lineWeight": 0.25
    },
    "children": []
+  },
+  {
+   "id": "rotaz",
+   "name": "Kotlu rotalar",
+   "type": "layer",
+   "visible": true,
+   "locked": false,
+   "expanded": true,
+   "style": {
+    "color": "#E5484D",
+    "lineType": "continuous",
+    "lineWeight": 0.25
+   },
+   "children": []
   }
  ],
  "activeLayer": "yolz",
@@ -220,6 +234,84 @@
     "y": 4420010,
     "z": 50
    }
+  },
+  {
+   "id": 11,
+   "kind": "line",
+   "layerId": "yolz",
+   "attrs": {
+    "Yol": "Z6"
+   },
+   "a": {
+    "x": 487600,
+    "y": 4420000,
+    "z": 1
+   },
+   "b": {
+    "x": 487600,
+    "y": 4420000,
+    "z": 3
+   }
+  },
+  {
+   "id": 20,
+   "kind": "polyline",
+   "layerId": "rotaz",
+   "attrs": {
+    "Rota": "RZ1"
+   },
+   "pts": [
+    {
+     "x": 487700,
+     "y": 4420000,
+     "z": 100
+    },
+    {
+     "x": 487800,
+     "y": 4420000,
+     "z": 110
+    },
+    {
+     "x": 487800,
+     "y": 4420050,
+     "z": 105
+    }
+   ],
+   "ms": [
+    0,
+    100,
+    150
+   ]
+  },
+  {
+   "id": 21,
+   "kind": "polyline",
+   "layerId": "rotaz",
+   "attrs": {
+    "Rota": "RZ2"
+   },
+   "pts": [
+    {
+     "x": 487900,
+     "y": 4420000,
+     "z": 10
+    },
+    {
+     "x": 487900,
+     "y": 4420000,
+     "z": 12
+    },
+    {
+     "x": 488000,
+     "y": 4420000,
+     "z": 12
+    }
+   ],
+   "ms": [
+    0,
+    0,
+    100
+   ]
   }
  ],
  "styles": {

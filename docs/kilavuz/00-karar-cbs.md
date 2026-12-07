@@ -2,6 +2,10 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). CBS modülünün ve ortak CBS çekirdeğinin kararları: veri katmanları, tablolar, formlar, stiller ve etiketler, analiz ve işlem araçları. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **Doğrusal referansta Z: Olayları rotada göster'in nokta ve çizgi olayı rotanın oradaki Z'sini alır, taşınan olay
+  da; düşey kenar komşu kenarın yönündedir (NaN yok); Rota oluştur düzlemde uzunluğu olmayan parçayı nedeniyle almaz
+  (7 Aralık 2026; [ADR 9407](../adr/9407-xyz-geometry.md) karar 40, plan/geometri.md GM-50).**
+
 - **Düşey kenar (aynı yerde iki kotta iki köşe) yinelenen köşe değildir: Geçerliliği denetle onu sorun saymaz, Onar
   iki Z'sini de tutar; yeniden kurulan alana halkanın yönüne göre geri konur (7 Aralık 2026;
   [ADR 9407](../adr/9407-xyz-geometry.md) karar 39, plan/geometri.md GM-46).**

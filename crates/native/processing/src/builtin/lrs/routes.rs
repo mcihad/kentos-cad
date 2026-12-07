@@ -262,6 +262,7 @@ fn run_create(v: &Resolved<'_>, _ctx: &RunContext<'_>, feedback: &mut dyn Feedba
                 cell_reason(bad, &cell(e, bad))
             }
             PieceFault::NoPath => "İki köşesi yok".into(),
+            PieceFault::NoLength => "Düzlemde uzunluğu yok (köşeleri üst üste)".into(),
         };
         report.push(json!([format!("#{}", e.base().id), why]));
     }

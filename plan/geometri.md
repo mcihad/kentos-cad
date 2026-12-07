@@ -1696,7 +1696,7 @@ kısım yapılmaz.
     Z'li ve Z'siz hâli aynı köşeleri bırakır.
   - Tetik: o araçlardan birine dokunulunca, yalnız onunki.
   - Kabul: Z'li girdiyle işlem durumları; uyarı kalkar.
-- **GM-50 — Olayları rotada göster Z'li; sıfır uzunluklu parça** (dokunulunca; NaN).
+- [x] **GM-50 — Olayları rotada göster Z'li; sıfır uzunluklu parça** (dokunulunca; NaN).
   - Bugün: olayın noktası ve çizgisi Z'siz yazılır (`crates/native/processing/src/builtin/lrs/events.rs:223`
     `z: None`; çizgi `polyline_of`; masaüstünün bağlı olayları `crates/native/application/src/gis/lrs_events.rs:116`,
     `:124`, `:238`). Tek alan ve İki alan'da düzlemde uzunluğu sıfır parça (düşey kenar) NaN ölçü verir (`value / 0`,
@@ -1707,6 +1707,9 @@ kısım yapılmaz.
   - Tetik: doğrusal referanslama (ADR 0224).
   - Kabul: düzeltmeden önce kırmızı durumlar (düşey kenarla başlayan rota, sıfır uzunluklu parça); Z'li rota
     durumları.
+  - Yapıldı (7 Aralık 2026): nokta ve çizgi olayı rotanın Z'sini alır, taşınan olay da; düşey kenar sonraki (ya da
+    önceki) kenarın yönündedir; düzlemde uzunluğu olmayan parça her yöntemde nedeniyle alınmaz (`noLength`). Çekirdeğin
+    ve aracın durumları düzeltmeden önce kırmızıydı. Ayrıntı ADR 9407 karar 40.
 - **GM-47 — Bloğun kırpılması, bağlı GeoPackage katmanının taşınması, deliğin iletisi** (düşük).
   - Bugün: bloğun kırpma sınırı düzlemde kurulur (`crates/shared/geometry-core/src/block_clip.rs:19` `placed_ring`,
     `:73` `clipped`). Bağlı GeoPackage katmanının (`fresh`) satırları projenin sistemine taşınırken Z'leri olduğu gibi

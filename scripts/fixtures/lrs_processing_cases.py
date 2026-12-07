@@ -181,6 +181,8 @@ def PZ(x, y, z):
 Z_LAYERS = [
     {"id": "yolz", "name": "Kotlu yol parçaları", "type": "layer", "visible": True, "locked": False, "expanded": True,
      "style": style("#0D74CE"), "children": []},
+    {"id": "rotaz", "name": "Kotlu rotalar", "type": "layer", "visible": True, "locked": False, "expanded": True,
+     "style": style("#E5484D"), "children": []},
 ]
 Z_ENTITIES = [
     # Z1: a sloping line and a polyline meeting at one Z: one vertex; the measure the length in plan.
@@ -199,6 +201,13 @@ Z_ENTITIES = [
     # Z5: an arc in its plane at 50 and a line at 50.
     {"id": 9, "kind": "arc", "layerId": "yolz", "attrs": {"Yol": "Z5"}, "c": P(487500, 4420000), "r": 10, "a0": 0, "a1": QUARTER, "z": 50},
     {"id": 10, "kind": "line", "layerId": "yolz", "attrs": {"Yol": "Z5"}, "a": PZ(487500, 4420010, 50), "b": PZ(487480, 4420010, 50)},
+    # Z6: a vertical line, no length in plan: no measure to spread, left out and said (plan/geometri.md GM-50).
+    {"id": 11, "kind": "line", "layerId": "yolz", "attrs": {"Yol": "Z6"}, "a": PZ(487600, 4420000, 1), "b": PZ(487600, 4420000, 3)},
+    # Routes with Zs (plan/geometri.md GM-50): RZ1 rises along it; RZ2 starts with a vertical edge, two Zs at its start.
+    {"id": 20, "kind": "polyline", "layerId": "rotaz", "attrs": {"Rota": "RZ1"},
+     "pts": [PZ(487700, 4420000, 100), PZ(487800, 4420000, 110), PZ(487800, 4420050, 105)], "ms": [0, 100, 150]},
+    {"id": 21, "kind": "polyline", "layerId": "rotaz", "attrs": {"Rota": "RZ2"},
+     "pts": [PZ(487900, 4420000, 10), PZ(487900, 4420000, 12), PZ(488000, 4420000, 12)], "ms": [0, 0, 100]},
 ]
 Z_DOCUMENT = {**DOCUMENT, "name": "İşlem durumları: Doğrusal referans, kotlu parçalar", "layers": Z_LAYERS, "activeLayer": "yolz",
               "entities": Z_ENTITIES}
@@ -225,6 +234,18 @@ FILES = {
         "D-300,990,920,parke\n"
         "D-500,50,150,stabilize\n"
         "D-100,60,60,aynı\n"
+    ),
+    "lrs-z-noktalar.csv": (
+        "Rota;Km;Ofset\n"
+        "RZ1;40;\n"
+        "RZ1;125;2\n"
+        "RZ2;0;5\n"
+        "RZ2;50;\n"
+    ),
+    "lrs-z-cizgiler.csv": (
+        "Rota,Bas,Son\n"
+        "RZ1,40,125\n"
+        "RZ2,0,50\n"
     ),
     "lrs-hizlar.csv": (
         "Rota,Bas,Son,Hiz,Kaplama\n"
@@ -253,7 +274,8 @@ def objects_table(objs):
 
 
 def route_parts(e):
-    """A line's or a polyline's parts as lrs_cases reads them: pts as pairs, bulges, ms (None for none)."""
+    """A line's or a polyline's parts as lrs_cases reads them: pts as pairs, bulges, ms (None for none), and zs when
+    its vertices have Zs."""
     if e["kind"] == "line":
         return [{"pts": [[e["a"]["x"], e["a"]["y"]], [e["b"]["x"], e["b"]["y"]]], "ms": [e.get("ma"), e.get("mb")]}]
     out = []
@@ -262,14 +284,21 @@ def route_parts(e):
         part = {"pts": [[p["x"], p["y"]] for p in q["pts"]], "ms": q.get("ms", [None] * n)}
         if "bulges" in q:
             part["bulges"] = q["bulges"]
+        if any("z" in p for p in q["pts"]):
+            part["zs"] = [p.get("z") for p in q["pts"]]
         out.append(part)
     return out
 
 
-def routes_of(layer, field):
+def route_zs(parts):
+    """Each part's Zs when every part has them (lrs_cases' `zs`), else none."""
+    return [q["zs"] for q in parts] if all("zs" in q for q in parts) else None
+
+
+def routes_of(layer, field, entities=ENTITIES):
     """The routes of a layer by id (the first object of an id), in object order, and how many ids came again."""
     by_id, again = {}, 0
-    for e in ENTITIES:
+    for e in entities:
         if e["layerId"] != layer or e["kind"] not in ("line", "polyline"):
             continue
         rid = js_trim(e["attrs"].get(field, ""))
@@ -398,6 +427,8 @@ def create_run(values, entities=ENTITIES):
             why = f"“{idf}” boş"
         elif f["why"] == "noValue":
             why = cell_reason(values["lengthField"], a.get(values["lengthField"], ""))
+        elif f["why"] == "noLength":
+            why = "Düzlemde uzunluğu yok (köşeleri üst üste)"
         else:
             bad = values["fromField"] if read_number(a.get(values["fromField"], "")) is None else values["toField"]
             why = cell_reason(bad, a.get(bad, ""))
@@ -504,7 +535,7 @@ def fault_text(f):
     return FAULTS[f["fault"]]
 
 
-def events_run(values, file=None, objects=None):
+def events_run(values, file=None, objects=None, entities=ENTITIES):
     header, rows, labels = table_of(file) if file else objects_table(objects)
     kind = values["eventKind"]
     cols = [values["eventRoute"]] + ([values["measure"]] if kind == "point" else [values["from"], values["to"]]) + ([values["offset"]] if values.get("offset") else [])
@@ -512,7 +543,7 @@ def events_run(values, file=None, objects=None):
         if c not in header:
             names = [h for h in header if h]
             return {"status": "error", "message": f"Kaynakta “{c}” alanı yok; alanları: {', '.join(names)}."}
-    routes, again = routes_of("rota", values["routeField"])
+    routes, again = routes_of(values["routes"]["layerId"], values["routeField"], entities)
     turn = -1 if values.get("side") == "left" else 1
     lid, layer = new_layer("Olaylar", "#8E4EC6")
     added, report = [], []
@@ -538,20 +569,25 @@ def events_run(values, file=None, objects=None):
         if why is not None:
             report.append([labels[i], why])
             continue
-        route = L.route_of(route_parts(routes[rid]))
+        parts = route_parts(routes[rid])
+        route, zs = L.route_of(parts), route_zs(parts)
         attrs = {h: r[k] for k, h in enumerate(header) if k < len(r) and js_trim(r[k])}
         if kind == "point":
-            got = L.point_at(route, nums[0], off * turn)
+            # The route's Z there (plan/geometri.md GM-50).
+            got = L.point_at(route, nums[0], off * turn, zs)
             if "fault" in got:
                 report.append([labels[i], fault_text(got)])
                 continue
-            added.append({"kind": "point", "layerId": lid, "attrs": attrs, "p": P(float(got["p"][0]), float(got["p"][1]))})
+            x, y = float(got["p"][0]), float(got["p"][1])
+            at = PZ(x, y, num(got["z"])) if got.get("z") is not None else P(x, y)
+            added.append({"kind": "point", "layerId": lid, "attrs": attrs, "p": at})
         else:
-            got = L.stretch(route, nums[0], nums[1], off * turn)
+            got = L.stretch(route, nums[0], nums[1], off * turn, zs)
             if "fault" in got:
                 report.append([labels[i], fault_text(got)])
                 continue
-            added.append(polyline_of([{"pts": q["pts"], "bulges": q["bulges"], "ms": q["ms"]} for q in got["parts"]], lid, attrs))
+            added.append(polyline_of([{"pts": q["pts"], "bulges": q["bulges"], "ms": q["ms"]} | ({"zs": q["zs"]} if "zs" in q else {})
+                                      for q in got["parts"]], lid, attrs))
     expect = {"status": "ok", "summary": f"{len(rows)} satırdan {len(added)} olay yazıldı.", "undo": "Olayları rotada göster" if added else None}
     log = again_log(again)
     if report:
@@ -873,9 +909,22 @@ def z_cases(create):
     with an edge straight up, the measures the plane route's; a route joining an XY piece written without Zs and said,
     one of old data's mixed pieces left as it comes."""
     v = {**create, "input": {"scope": "layer", "layerId": "yolz"}}
+    rotaz = {"scope": "layer", "layerId": "rotaz"}
+    z_points = {"routes": rotaz, "routeField": "Rota", "sourceKind": "file", "file": "lrs-z-noktalar.csv", "eventRoute": "Rota",
+                "eventKind": "point", "measure": "Km", "offset": "Ofset", "side": "right"}
+    z_lines = {"routes": rotaz, "routeField": "Rota", "sourceKind": "file", "file": "lrs-z-cizgiler.csv", "eventRoute": "Rota",
+               "eventKind": "line", "from": "Bas", "to": "Son", "side": "right"}
     return [case("create-z", "Rota oluştur, kotlu parçalar: köşeler Z'lerini korur, farklı Z'de buluşan uçlar düşey kenarla "
                  "kalır, ölçü düzlemdeki uzunluktan; Z'siz parçayla birleşen rota Z'siz yazılır, eksik kotlu parçanın "
-                 "rotası olduğu gibi kalır", "linearRef.createRoutes", v, create_run(v, Z_ENTITIES), document="lrs-z.kcad")]
+                 "rotası olduğu gibi kalır; düzlemde uzunluğu olmayan düşey çizgi alınmaz, nedeni söylenir",
+                 "linearRef.createRoutes", v, create_run(v, Z_ENTITIES), document="lrs-z.kcad"),
+            # Events on routes with Zs (plan/geometri.md GM-50): a point at the route's Z there, a line's vertices too; a
+            # route that starts with a vertical edge offsets its start the way of its next edge.
+            case("events-z-point", "Olayları rotada göster, kotlu rota, nokta: olay rotanın oradaki Z'siyle, öteleme düzlemde; "
+                 "düşey kenarla başlayan rotanın başında sağa öteleme sonraki kenarın yönünde",
+                 "linearRef.routeEvents", z_points, events_run(z_points, file="lrs-z-noktalar.csv", entities=Z_ENTITIES), document="lrs-z.kcad"),
+            case("events-z-line", "Olayları rotada göster, kotlu rota, çizgi: köşeler rotanın oradaki Z'siyle; düşey kenar iki Z'siyle",
+                 "linearRef.routeEvents", z_lines, events_run(z_lines, file="lrs-z-cizgiler.csv", entities=Z_ENTITIES), document="lrs-z.kcad")]
 
 
 def more_cases(create, calibrate, points, overlay, drift, olay):

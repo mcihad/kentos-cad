@@ -79,7 +79,8 @@ pub fn cell_reason(field: &str, cell: &str) -> String {
     }
 }
 
-/// A route's parts as a polyline on `layer_id` with `attrs` (a part's bulges only when one bends).
+/// A route's parts as a polyline on `layer_id` with `attrs` (a part's bulges only when one bends), its vertices with
+/// their Zs when the route has them (plan/geometri.md GM-50).
 pub fn polyline_of(parts: &[RoutePart], layer_id: &str, attrs: BTreeMap<String, String>) -> Entity {
     let bends = |q: &RoutePart| {
         q.bulges
@@ -113,7 +114,7 @@ pub fn polyline_of(parts: &[RoutePart], layer_id: &str, attrs: BTreeMap<String, 
         pts: first.pts.iter().copied().map(p).collect(),
         bulges: bends(first),
         holes: None,
-        zs: None,
+        zs: first.pts.zs(),
         ms: Some(first.ms.clone()),
         parts: (!rest.is_empty()).then(|| {
             rest.iter()
@@ -121,7 +122,7 @@ pub fn polyline_of(parts: &[RoutePart], layer_id: &str, attrs: BTreeMap<String, 
                     pts: q.pts.iter().copied().map(p).collect(),
                     bulges: bends(q),
                     holes: None,
-                    zs: None,
+                    zs: q.pts.zs(),
                     ms: Some(q.ms.clone()),
                 })
                 .collect()
@@ -216,11 +217,13 @@ pub fn drift_of(e: &Entity, out: &EventOut) -> Option<f64> {
 }
 
 /// The object moved to its place, of its own kind (its other fields stay its own); none when a line cannot take a
-/// bent path.
+/// bent path. On a route with Zs it takes the route's there; on one without, a point or a line is moved in plan and
+/// keeps its own (docs/adr/9407 §3, plan/geometri.md GM-50).
 pub fn moved(e: &Entity, out: &EventOut) -> Option<Entity> {
     let shape = match (e, out.p, out.parts.as_deref()) {
         (Entity::Point(q), Some(at), _) => Entity::Point(PointEntity {
             p: p(at),
+            z: out.z.or(q.z),
             ..q.clone()
         }),
         (Entity::Line(l), _, Some([one])) => {
@@ -231,11 +234,16 @@ pub fn moved(e: &Entity, out: &EventOut) -> Option<Entity> {
             if one.pts.len() != 2 || !straight {
                 return None;
             }
+            let (za, zb) = if one.pts.has_z() {
+                (one.pts.z_at(0), one.pts.z_at(1))
+            } else {
+                (l.za, l.zb)
+            };
             Entity::Line(LineEntity {
                 a: p(one.pts[0]),
                 b: p(one.pts[1]),
-                za: None,
-                zb: None,
+                za,
+                zb,
                 ma: one.ms.first().copied().flatten(),
                 mb: one.ms.get(1).copied().flatten(),
                 ..l.clone()
@@ -263,5 +271,91 @@ pub fn fault_words(f: &Fault) -> &'static str {
         Fault::NoRoute => "rota yok",
         Fault::NoMeasure => "ölçü yok",
         Fault::FewPoints => "ikiden az nokta",
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use kentos_geometry_core::coords::Coords;
+    use serde_json::json;
+
+    fn point(z: Option<f64>) -> Entity {
+        let mut p = json!({"x": 0.0, "y": 0.0});
+        if let Some(z) = z {
+            p["z"] = json!(z);
+        }
+        serde_json::from_value(
+            json!({"kind": "point", "id": 1, "layerId": "olay", "attrs": {}, "p": p}),
+        )
+        .expect("a point")
+    }
+
+    fn z_of(e: &Entity) -> Option<f64> {
+        match e {
+            Entity::Point(q) => q.z,
+            _ => None,
+        }
+    }
+
+    /// A point event the follow moves takes its route's Z there; on a route without Zs it moves in plan and keeps its
+    /// own (plan/geometri.md GM-50).
+    #[test]
+    fn a_point_event_takes_the_routes_z_and_keeps_its_own_on_a_plane_route() {
+        let at = Some(Vec2::new(3.0, 4.0));
+        let on_z = EventOut {
+            p: at,
+            z: Some(104.0),
+            ..EventOut::default()
+        };
+        let plane = EventOut {
+            p: at,
+            ..EventOut::default()
+        };
+        assert_eq!(z_of(&point(Some(5.0))), Some(5.0));
+        assert_eq!(
+            moved(&point(Some(5.0)), &on_z).as_ref().and_then(z_of),
+            Some(104.0)
+        );
+        assert_eq!(
+            moved(&point(None), &on_z).as_ref().and_then(z_of),
+            Some(104.0)
+        );
+        assert_eq!(
+            moved(&point(Some(5.0)), &plane).as_ref().and_then(z_of),
+            Some(5.0)
+        );
+    }
+
+    /// A line event moved and a polyline event written take the route's Zs along it.
+    #[test]
+    fn a_line_event_takes_the_routes_zs() {
+        let line: Entity = serde_json::from_value(json!({
+            "kind": "line", "id": 2, "layerId": "olay", "attrs": {},
+            "a": {"x": 0.0, "y": 0.0}, "b": {"x": 1.0, "y": 0.0}
+        }))
+        .expect("a line");
+        let part = RoutePart {
+            pts: Coords::ends(
+                Vec2::new(0.0, 0.0),
+                Vec2::new(10.0, 0.0),
+                Some(100.0),
+                Some(110.0),
+            ),
+            bulges: None,
+            ms: vec![Some(0.0), Some(10.0)],
+        };
+        let out = EventOut {
+            parts: Some(vec![part.clone()]),
+            ..EventOut::default()
+        };
+        match moved(&line, &out) {
+            Some(Entity::Line(l)) => assert_eq!((l.za, l.zb), (Some(100.0), Some(110.0))),
+            other => panic!("bir çizgi bekleniyordu: {other:?}"),
+        }
+        match polyline_of(&[part], "olay", BTreeMap::new()) {
+            Entity::Polyline(l) => assert_eq!(l.zs, Some(vec![Some(100.0), Some(110.0)])),
+            other => panic!("bir çoklu çizgi bekleniyordu: {other:?}"),
+        }
     }
 }

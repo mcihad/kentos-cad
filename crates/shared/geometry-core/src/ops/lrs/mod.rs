@@ -8,7 +8,11 @@
 //! right of the measure direction (Km yaz's way; a tool may turn it).
 //!
 //! A vertex holds its Z with its place (docs/adr/9407 §2); a vertex an
-//! operation makes on an edge takes the edge's Z there, as it takes its M.
+//! operation makes on an edge takes the edge's Z there, as it takes its M,
+//! and so does a point event. An edge with no length in plan (a vertical
+//! edge, as Birleştir and Rota oluştur join two Zs) runs the way of its
+//! part's next edge with a length, or else its last one: a place on it has a
+//! side and an offset (plan/geometri.md GM-50).
 //!
 //! The independent reference is `scripts/fixtures/lrs_cases.py`
 //! (`fixtures/lrs/v1/cases.json`).
@@ -119,17 +123,22 @@ impl Step {
         }
     }
 
-    /// The unit direction of travel at `t`.
-    fn tangent(&self, t: f64) -> Vec2 {
+    /// Whether the edge has no length in plan: a straight edge whose ends are one place.
+    fn flat(&self) -> bool {
+        matches!(self.edge, Edge::Seg { .. }) && self.len <= ON
+    }
+
+    /// The unit direction of travel at `t`; none on an edge with no length in plan ([`Walk::tangent`] lends it one).
+    fn tangent(&self, t: f64) -> Option<Vec2> {
         match self.edge {
             Edge::Seg { a, b } => {
                 let l = hypot(b.x - a.x, b.y - a.y);
-                Vec2::new((b.x - a.x) / l, (b.y - a.y) / l)
+                (l > ON).then(|| Vec2::new((b.x - a.x) / l, (b.y - a.y) / l))
             }
             Edge::Arc { a0, sweep, .. } => {
                 let ang = a0 + sweep * t;
                 let s = if sweep > 0.0 { 1.0 } else { -1.0 };
-                Vec2::new(-sin(ang) * s, cos(ang) * s)
+                Some(Vec2::new(-sin(ang) * s, cos(ang) * s))
             }
         }
     }
@@ -283,6 +292,29 @@ impl Walk {
         }
     }
 
+    /// The unit direction of travel on step `k` at `t`. A step with no length in plan has the direction of the next
+    /// step of its part with a length at its start, or else of the one before at its end; a part with no length has
+    /// none, and the place no side (plan/geometri.md GM-50).
+    fn tangent(&self, k: usize, t: f64) -> Vec2 {
+        if let Some(d) = self.steps[k].tangent(t) {
+            return d;
+        }
+        let part = self.at[k].0;
+        let same = |j: &usize| self.at[*j].0 == part && !self.steps[*j].flat();
+        (k + 1..self.steps.len())
+            .take_while(|j| self.at[*j].0 == part)
+            .find(same)
+            .and_then(|j| self.steps[j].tangent(0.0))
+            .or_else(|| {
+                (0..k)
+                    .rev()
+                    .take_while(|j| self.at[*j].0 == part)
+                    .find(same)
+                    .and_then(|j| self.steps[j].tangent(1.0))
+            })
+            .unwrap_or(Vec2::new(0.0, 0.0))
+    }
+
     fn outside(&self) -> Fault {
         match self.range {
             Some((least, most)) => Fault::Outside { least, most },
@@ -297,7 +329,7 @@ impl Walk {
         let foot = s.at(t);
         let d = hypot(p.x - foot.x, p.y - foot.y);
         let (part, edge, along) = self.at[k];
-        let rn = right_of(s.tangent(t));
+        let rn = right_of(self.tangent(k, t));
         let side = ((p.x - foot.x) * rn.x + (p.y - foot.y) * rn.y) * self.dir;
         (
             d,
@@ -356,7 +388,13 @@ impl Walk {
     /// equal ends, its start), moved square to the route by `offset` (+
     /// right of the measure direction).
     pub fn point_at(&self, m: f64, offset: f64) -> Result<Vec2, Fault> {
-        for s in &self.steps {
+        self.place_at(m, offset).map(|(p, _)| p)
+    }
+
+    /// [`Walk::point_at`] with the route's Z there (docs/adr/9407 §3; none unless the edge's ends both have one): the
+    /// offset moves the place in plan (plan/geometri.md GM-50).
+    pub fn place_at(&self, m: f64, offset: f64) -> Result<(Vec2, Option<f64>), Fault> {
+        for (k, s) in self.steps.iter().enumerate() {
             let (Some(ma), Some(mb)) = (s.ma, s.mb) else {
                 continue;
             };
@@ -364,11 +402,11 @@ impl Walk {
                 let t = if ma == mb { 0.0 } else { (m - ma) / (mb - ma) };
                 let foot = s.at(t);
                 if offset == 0.0 {
-                    return Ok(foot);
+                    return Ok((foot, s.z(t)));
                 }
-                let rn = right_of(s.tangent(t));
+                let rn = right_of(self.tangent(k, t));
                 let d = offset * self.dir;
-                return Ok(Vec2::new(foot.x + rn.x * d, foot.y + rn.y * d));
+                return Ok((Vec2::new(foot.x + rn.x * d, foot.y + rn.y * d), s.z(t)));
             }
         }
         Err(self.outside())
@@ -385,7 +423,7 @@ impl Walk {
             };
             if minimum(ma, mb) <= m && m <= maximum(ma, mb) {
                 let t = if ma == mb { 0.0 } else { (m - ma) / (mb - ma) };
-                let tan = s.tangent(t);
+                let tan = self.tangent(k, t);
                 let along = self.at[k].2 + s.len * t;
                 return Some((
                     s.at(t),

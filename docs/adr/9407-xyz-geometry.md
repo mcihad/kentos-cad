@@ -2437,6 +2437,52 @@ uygulamada (3 Aralık 2026) verildi.
       | MCP, yapay zekâ ajanı | var | `cad.processing.run` aynı aracı çalıştırır |
       | Python | var | aynı komut; kanal Z hesaplamaz |
       | eklenti | var | `ctx.run_tool` `cad.processing.run`'ı çağırır, `document.write` izniyle |
+40. **Olay rotanın Z'siyle; düşey kenarın yönü; düzlemde uzunluğu olmayan parça alınmaz** (GM-50, 7 Aralık 2026; §3,
+    karar 30; [ADR 0224](0224-linear-referencing.md)).
+    - **Kusurlar.**
+      - Olayları rotada göster'in nokta olayı Z'siz yazılıyordu (`events.rs`, `z: None`); çizgi olayının köşeleri de
+        (`lrs_events::polyline_of`, `zs: None`), oysa çekirdeğin parçası Z'leri taşıyordu. Olayları rotalarında tut ve
+        Olay kaymasını denetle'nin Yerine taşı'sı çizginin Z'sini siliyordu (`za: None`, `zb: None`).
+      - Düzlemde uzunluğu olmayan kenarın (düşey kenar; Birleştir ve Rota oluştur iki Z'yi böyle tutar) teğeti NaN'dı
+        (`Step::tangent`, `0 / 0`). Düşey kenarla başlayan rotada konumlamanın yanı ve ölçüdeki noktanın ötelemesi
+        yanlıştı ya da NaN'dı.
+      - Rota oluştur'un Tek alan ve İki alan yöntemlerinde düzlemde uzunluğu olmayan parça ölçüyü sıfıra bölüyordu
+        (`value / total`, `w / total`).
+    - **Karar.**
+      - **Olay rotanın Z'sini alır.** Nokta olayı ölçünün yerindeki Z'yi alır (kenarın iki ucunun Z'si varsa doğrusal;
+        düşey kenarda ölçü yerinin ilki, kenarın başı). Öteleme yeri düzlemde kaydırır, Z aynı kalır. Çizgi olayının
+        her köşesi rotanın oradaki Z'sini alır; düşey kenar iki Z'siyle kalır. Z'siz rotada olay Z'sizdir.
+      - **Taşınan olay:** Z'li rotada rotanınkini alır. Z'siz rotada nokta ve çizgi düzlemde taşınır, kendi Z'sini
+        tutar (§3: düzlemde taşıma Z'yi korur); çoklu çizgi rotanın parçalarıyla yeniden yazıldığından Z'sizdir.
+      - **Düşey kenarın yönü:** parçasının uzunluğu olan sonraki kenarının başındaki yöndür; yoksa öncekinin sonundaki.
+        Parçanın hiç uzunluğu yoksa yön yoktur, yer yansız sayılır.
+      - **Düzlemde uzunluğu olmayan parça** her yöntemde alınmaz, nedeni söylenir (`noLength`, “Düzlemde uzunluğu yok
+        (köşeleri üst üste)”): yayacağı ölçü yoktur. Yanındaki parçalar onun yerinde yine buluşur; Z'leri farklıysa
+        düşey kenarla (karar 30).
+      - `EventOut` `z` alanını taşır (`lrsEvents`); `PieceFault`'a `noLength` eklendi.
+    - **Sınama.**
+      - **Çekirdeğin ortak durumları** (`scripts/fixtures/lrs_cases.py`, `fixtures/lrs/v1/cases.json`; mpmath ile
+        bağımsız): konumlamada düşey kenarla başlayan rotanın iki yanı; ölçüde Z'li rotada olayın Z'si, sağa ötelemede
+        Z aynı, düşey kenarla başlayan rotada başın ötelemesi ve kenarın ortası; parçada Z'li rotanın köşeleri, ters ve
+        ötelemeli parça, düşey kenar iki Z'siyle; Rota oluştur'da Tek alan, İki alan ve Uzunluk'ta uzunluğu olmayan
+        parça.
+      - **İşlem araçları** (`scripts/fixtures/lrs_processing_cases.py`, `lrs-z.kcad`'e kotlu rotalar ve düşey çizgi,
+        `lrs-z-noktalar.csv`, `lrs-z-cizgiler.csv`): `events-z-point`, `events-z-line`; `create-z` düşey çizgiyi
+        nedeniyle atlar. Masaüstü aynı durumları pencereden koşar (`lrs_tests`).
+      - **Taşıma:** `lrs_events::tests` (Z'li rotada nokta ve çizgi rotanın Z'sini alır, Z'siz rotada nokta kendininkini
+        tutar, çoklu çizgi olayı Z'leriyle yazılır).
+      - **Düzeltmeden önce kırmızı:** çekirdeğin, aracın ve uygulamanın değişikliği geri alınınca üç çekirdek sınaması
+        (konum, ölçü ve parça, Rota oluştur) ve üç araç durumu (`create-z`, `events-z-point`, `events-z-line`) kırmızıya
+        döndü.
+    - **Modüller ve kanallar.**
+
+      | | Var / yok | Gerekçe |
+      |---|---|---|
+      | CBS, Harita, Yol | var | Rota oluştur ve Olayları rotada göster bu üç modülün araç kutusundadır (`processing/src/modules.rs`, `SHARED`); olayları rotalarında tutan bağ (`cad.linearref.define`) aynı taşıma kuralını kullanır (`lrs_events::moved`) |
+      | Mimari | yok | Mimari'nin araç kutusu ve doğrusal referansı yoktur |
+      | MCP, yapay zekâ ajanı | var | `cad.processing.run` aynı aracı çalıştırır |
+      | Python | var | aynı komut; kanal Z hesaplamaz |
+      | eklenti | var | `ctx.run_tool` `cad.processing.run`'ı çağırır, `document.write` izniyle |
 
 ## Doğrulama
 

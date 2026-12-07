@@ -220,7 +220,8 @@ fn run_events(v: &Resolved<'_>, ctx: &RunContext<'_>, feedback: &mut dyn Feedbac
                     attachments: Vec::new(),
                 },
                 p: Point { x: p.x, y: p.y },
-                z: None,
+                // The route's Z there (plan/geometri.md GM-50): none on a route without.
+                z: out.z,
                 parts: None,
             })),
             (None, Some(parts)) => add.push(polyline_of(parts, layer, attrs)),

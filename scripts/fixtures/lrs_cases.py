@@ -123,7 +123,8 @@ class Edge:
             return p, (-mp.sin(ang) * s, mp.cos(ang) * s)
         dx, dy = self.b[0] - self.a[0], self.b[1] - self.a[1]
         l = mp.sqrt(dx * dx + dy * dy)
-        return (self.a[0] + dx * t, self.a[1] + dy * t), (dx / l, dy / l)
+        # An edge with no length in plan (a vertical edge) has no direction of its own (`tangent_of`).
+        return (self.a[0] + dx * t, self.a[1] + dy * t), ((dx / l, dy / l) if l > ON else None)
 
     def closest(self, p):
         """The fraction of the closest point of the edge to p."""
@@ -142,6 +143,8 @@ class Edge:
             return mp.mpf(0) if da <= db else mp.mpf(1)
         dx, dy = self.b[0] - self.a[0], self.b[1] - self.a[1]
         l2 = dx * dx + dy * dy
+        if l2 == 0:
+            return mp.mpf(0)
         t = ((p[0] - self.a[0]) * dx + (p[1] - self.a[1]) * dy) / l2
         return min(mp.mpf(1), max(mp.mpf(0), t))
 
@@ -182,6 +185,35 @@ def edges(part):
     return [Edge(pts[i], pts[i + 1], bulges[i] if i < len(bulges) else 0, ms[i], ms[i + 1]) for i in range(len(pts) - 1)]
 
 
+def tangent_of(es, i, t):
+    """The direction of travel on edge i of a part at t. An edge with no length in plan (a vertical edge) runs the way
+    of the part's next edge with a length at its start, or else of the last one before it at its end; a part with no
+    length has none (plan/geometri.md GM-50)."""
+    own = es[i].at(t)[1]
+    if own is not None:
+        return own
+    for j in list(range(i + 1, len(es))):
+        d = es[j].at(0)[1]
+        if d is not None:
+            return d
+    for j in range(i - 1, -1, -1):
+        d = es[j].at(1)[1]
+        if d is not None:
+            return d
+    return (mp.mpf(0), mp.mpf(0))
+
+
+def z_between(za, zb, t):
+    """The Z at fraction t of an edge (docs/adr/9407 §3): an end's own at its end, else linear; none unless both."""
+    if t == 0:
+        return za
+    if t == 1:
+        return zb
+    if za is None or zb is None:
+        return None
+    return za + (zb - za) * t
+
+
 def direction(route):
     """+1 when the route's measures grow along the drawing, -1 when they fall."""
     measured = [m for _, _, ms in route for m in ms if m is not None]
@@ -202,9 +234,11 @@ def locate(route, p):
     best = None
     along = mp.mpf(0)
     for k, part in enumerate(route):
-        for i, e in enumerate(edges(part)):
+        es = edges(part)
+        for i, e in enumerate(es):
             t = e.closest(p)
-            foot, tangent = e.at(t)
+            foot, _ = e.at(t)
+            tangent = tangent_of(es, i, t)
             d = dist(p, foot)
             if best is None or d < best["d"]:
                 best = {"d": d, "foot": foot, "tangent": tangent, "t": t, "m": e.m(t), "along": along + e.length() * t, "part": k, "edge": i}
@@ -230,20 +264,26 @@ def measure_range(route):
     return (min(ms), max(ms)) if ms else None
 
 
-def point_at(route, m, offset):
+def point_at(route, m, offset, zs=None):
+    """The place of measure m moved square by offset, and the route's Z there when its parts have Zs (`zs`, a list
+    of each part's; plan/geometri.md GM-50)."""
     m = mp.mpf(m)
     sign = direction(route)
-    for part in route:
-        for e in edges(part):
+    for k, part in enumerate(route):
+        es = edges(part)
+        for i, e in enumerate(es):
             if e.ma is None or e.mb is None:
                 continue
             lo, hi = min(e.ma, e.mb), max(e.ma, e.mb)
             if lo <= m <= hi:
                 t = mp.mpf(0) if e.ma == e.mb else (m - e.ma) / (e.mb - e.ma)
-                foot, tangent = e.at(t)
-                rn = right_of(tangent)
+                foot, _ = e.at(t)
+                rn = right_of(tangent_of(es, i, t))
                 d = mp.mpf(offset) * sign
-                return {"p": (foot[0] + rn[0] * d, foot[1] + rn[1] * d)}
+                out = {"p": (foot[0] + rn[0] * d, foot[1] + rn[1] * d)}
+                if zs is not None:
+                    out["z"] = z_between(mval(zs[k][i]), mval(zs[k][i + 1]), t)
+                return out
     rng = measure_range(route)
     if rng is None:
         return {"fault": "noMeasures"}
@@ -293,17 +333,20 @@ def cross_lines(a, b, c, d):
     return (a[0] + r[0] * t, a[1] + r[1] * t)
 
 
-def stretch(route, frm, to, offset):
+def stretch(route, frm, to, offset, zs=None):
+    """The route's places between two measures, offset; with each part's Zs (`zs`) every vertex has the route's Z
+    there (plan/geometri.md GM-50)."""
     frm, to = mp.mpf(frm), mp.mpf(to)
     if frm == to:
         return {"fault": "same"}
     lo, hi = min(frm, to), max(frm, to)
     sign = direction(route)
     parts = []
-    for part in route:
+    for k, part in enumerate(route):
         open_path = None
         last_end = None
         for i, e in enumerate(edges(part)):
+            z_at = (lambda t, k=k, i=i: z_between(mval(zs[k][i]), mval(zs[k][i + 1]), t)) if zs is not None else None
             if e.ma is None or e.mb is None:
                 open_path = None
                 continue
@@ -325,8 +368,12 @@ def stretch(route, frm, to, offset):
                 open_path["pts"].append(p1)
                 open_path["bulges"].append(bulge)
                 open_path["ms"].append(m1)
+                if z_at is not None:
+                    open_path["zs"].append(z_at(t1))
             else:
                 open_path = {"pts": [p0, p1], "bulges": [bulge], "ms": [m0, m1]}
+                if z_at is not None:
+                    open_path["zs"] = [z_at(t0), z_at(t1)]
                 parts.append(open_path)
             last_end = i if t1 == 1 else None
             if t1 != 1:
@@ -345,7 +392,7 @@ def stretch(route, frm, to, offset):
                 "pts": list(reversed(q["pts"])),
                 "bulges": [-b for b in reversed(q["bulges"])],
                 "ms": list(reversed(q["ms"])),
-            }
+            } | ({"zs": list(reversed(q["zs"]))} if "zs" in q else {})
             for q in reversed(parts)
         ]
     return {"parts": parts}
@@ -417,13 +464,17 @@ def create(pieces, rules):
         if method == "twoFields" and (piece.get("from") is None or piece.get("to") is None):
             faults.append({"piece": k, "why": "noFromTo"})
             continue
-        if rid not in by_id:
-            by_id[rid] = []
-            order.append(rid)
         pts = [P(v[0], v[1]) for v in piece["pts"]]
         # A piece's vertices with Zs are [x, y, z] (z None: a missing one); an XY piece's are [x, y].
         zs = [mval(v[2]) for v in piece["pts"]] if len(piece["pts"][0]) == 3 else None
         bulges = [mp.mpf(b) for b in piece.get("bulges", [0] * (len(pts) - 1))]
+        # No length in plan: no measure to spread (plan/geometri.md GM-50).
+        if piece_length(pts, bulges) <= ON:
+            faults.append({"piece": k, "why": "noLength"})
+            continue
+        if rid not in by_id:
+            by_id[rid] = []
+            order.append(rid)
         by_id[rid].append({"k": k, "pts": pts, "zs": zs, "bulges": bulges, "value": piece.get("value"), "from": piece.get("from"), "to": piece.get("to")})
     routes = []
     for rid in order:
@@ -760,6 +811,9 @@ FLAT = [{"pts": [[0, 0], [100, 0], [100, 50], [200, 50]], "ms": [0, 100, 100, 20
 BACK = [{"pts": [[0, 0], [100, 0], [100, 50]], "ms": [0, 100, 50]}]
 MAP = [{"pts": [[487120.25, 4420310.5], [487220.25, 4420310.5], [487220.25, 4420410.5]], "ms": [1000, 1100, 1200]}]
 UNMEASURED = [{"pts": [[0, 0], [100, 0], [100, 100]], "ms": [None, None, None]}]
+# Zs (plan/geometri.md GM-50): a route rising along it, and one that starts with a vertical edge (two Zs at (0, 0)).
+RISING = [{"pts": [[0, 0], [100, 0], [100, 50]], "zs": [100, 110, 105], "ms": [0, 100, 150]}]
+STANDING = [{"pts": [[0, 0], [0, 0], [100, 0]], "zs": [10, 12, 12], "ms": [0, 0, 100]}]
 
 
 def num(v):
@@ -793,7 +847,10 @@ def piece_pts(pts):
 def route_json(parts):
     out = []
     for q in parts:
-        o = {"pts": [{"x": x, "y": y} for x, y in q["pts"]]}
+        if "zs" in q:
+            o = {"pts": [{"x": x, "y": y, "z": z} for (x, y), z in zip(q["pts"], q["zs"], strict=True)]}
+        else:
+            o = {"pts": [{"x": x, "y": y} for x, y in q["pts"]]}
         if "bulges" in q:
             o["bulges"] = q["bulges"]
         o["ms"] = q["ms"]
@@ -821,6 +878,8 @@ def build():
         ("Bir ucu ölçüsüz kenar: ölçü yok", GAP_M, (150, 5)),
         ("İki parça: ikincisi daha yakın", TWO_PARTS, (50, 40)),
         ("Harita koordinatları", MAP, (487170.75, 4420305.25)),
+        ("Düşey kenarla başlayan rota: kenar sonrakinin yönünde, nokta sağda", STANDING, (-5, -3)),
+        ("Düşey kenarla başlayan rota: solda", STANDING, (-5, 3)),
     ]:
         r = locate(route_of(parts), P(*p))
         locates.append({
@@ -841,9 +900,14 @@ def build():
         ("Geri dönen ölçü: ilk geçtiği yer", BACK, 75, 0),
         ("Ölçüsüz rota", UNMEASURED, 10, 0),
         ("Harita koordinatları, sola 2,5", MAP, 1150.5, -2.5),
+        ("Z'li rota: olay rotanın oradaki Z'siyle", RISING, 40, 0),
+        ("Z'li rota, sağa 2: öteleme düzlemde, Z aynı", RISING, 125, 2),
+        ("Düşey kenarla başlayan rota, sağa 5: kenarın başı, sonraki kenarın yönünde", STANDING, 0, 5),
+        ("Düşey kenarla başlayan rota, ilk kenarın ortası", STANDING, 50, 0),
     ]:
-        r = point_at(route_of(parts), m, off)
-        expect = {"p": pt(r["p"])} if "p" in r else fault_json(r)
+        zs = [q["zs"] for q in parts] if all("zs" in q for q in parts) else None
+        r = point_at(route_of(parts), m, off, zs)
+        expect = ({"p": pt(r["p"])} | ({"z": num(r["z"])} if "z" in r else {})) if "p" in r else fault_json(r)
         points.append({"title": title, "route": route_json(parts), "m": m, "offset": off, "expect": expect})
     stretches = []
     for title, parts, frm, to, off in [
@@ -856,8 +920,12 @@ def build():
         ("Aynı ölçüler", STRAIGHT, 50, 50, 0),
         ("Rotanın dışında", STRAIGHT, 200, 300, 0),
         ("İki parçalı rota", TWO_PARTS, 50, 150, 0),
+        ("Z'li rota: köşeler rotanın oradaki Z'siyle", RISING, 40, 125, 0),
+        ("Z'li rota, ters ve sağa 2: Z'ler öteleme düzlemde", RISING, 125, 40, 2),
+        ("Düşey kenarla başlayan rota: kenar iki Z'siyle", STANDING, 0, 50, 0),
     ]:
-        r = stretch(route_of(parts), frm, to, off)
+        zs = [q["zs"] for q in parts] if all("zs" in q for q in parts) else None
+        r = stretch(route_of(parts), frm, to, off, zs)
         expect = {"parts": [part_json(q) for q in r["parts"]]} if "parts" in r else fault_json(r)
         stretches.append({"title": title, "route": route_json(parts), "from": frm, "to": to, "offset": off, "expect": expect})
     creates = []
@@ -935,6 +1003,23 @@ def build():
         (
             "Z: yaylı parça Z'leriyle, ölçü yay boyunca düzlemde",
             [{"id": "A", "pts": [[0, 0, 0], [100, 0, 10]], "bulges": [BULGE_HALF]}],
+            {"method": "length", "priority": "lowerLeft"},
+        ),
+        # A piece with no length in plan (plan/geometri.md GM-50): no measure to spread, left out in every method.
+        (
+            "Tek alan: düzlemde uzunluğu olmayan parça alınmaz, öbürleri yine birleşir",
+            [{"id": "A", "pts": [[0, 0, 10], [100, 0, 10]], "value": 2.5}, {"id": "A", "pts": [[100, 0, 10], [100, 0, 14]], "value": 1},
+             {"id": "A", "pts": [[100, 0, 14], [300, 0, 14]], "value": 5}],
+            {"method": "oneField", "priority": "lowerLeft"},
+        ),
+        (
+            "İki alan: düzlemde uzunluğu olmayan parça alınmaz",
+            [{"id": "A", "pts": [[0, 0, 10], [100, 0, 10]], "from": 0, "to": 10}, {"id": "A", "pts": [[100, 0, 10], [100, 0, 14]], "from": 10, "to": 12}],
+            {"method": "twoFields"},
+        ),
+        (
+            "Uzunluk: tek noktada parça alınmaz",
+            [{"id": "A", "pts": [[0, 0], [0, 0]]}, {"id": "A", "pts": [[0, 0], [50, 0]]}],
             {"method": "length", "priority": "lowerLeft"},
         ),
         (

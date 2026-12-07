@@ -72,15 +72,17 @@ crate::json_struct!(EventIn {
     offset
 });
 
-/// An event placed: a point, a line's parts, or why not.
+/// An event placed: a point with the route's Z there (none on a route or an edge without), a line's parts with their
+/// Zs, or why not (plan/geometri.md GM-50).
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct EventOut {
     pub p: Option<Vec2>,
+    pub z: Option<f64>,
     pub parts: Option<Vec<RoutePart>>,
     pub fault: Option<Fault>,
 }
 
-crate::json_struct!(EventOut { p, parts, fault });
+crate::json_struct!(EventOut { p, z, parts, fault });
 
 /// Olayları rotada göster: each event on its route, every route made ready
 /// once, when an event first names it.
@@ -98,8 +100,9 @@ pub fn events_run(routes: &[Route], events: &[EventIn]) -> Vec<EventOut> {
             let walk = walks[r].get_or_insert_with(|| Walk::new(&routes[r]));
             let offset = e.offset.unwrap_or(0.0);
             let placed = match (e.m, e.from, e.to) {
-                (Some(m), _, _) => walk.point_at(m, offset).map(|p| EventOut {
+                (Some(m), _, _) => walk.place_at(m, offset).map(|(p, z)| EventOut {
                     p: Some(p),
+                    z,
                     ..EventOut::default()
                 }),
                 (None, Some(from), Some(to)) => {

@@ -80,6 +80,10 @@ fn a_measure_and_a_stretch_of_measures_are_placed() {
             same(&out["fault"], want, title);
         } else {
             same(&out["p"], &want["p"], title);
+            // The route's Z there (plan/geometri.md GM-50).
+            if let Some(z) = want.get("z") {
+                same(&out["z"], z, title);
+            }
         }
     }
     for c in each("stretch") {

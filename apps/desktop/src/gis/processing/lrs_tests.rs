@@ -18,11 +18,11 @@ use crate::app::{App, Message};
 use crate::document::Document;
 
 const DRAWING: &str = include_str!("../../../../../fixtures/processing/v1/lrs.kcad");
-/// Rota oluştur's pieces with Zs (docs/adr/9407 decision 30).
+/// Rota oluştur's pieces with Zs (docs/adr/9407 decision 30) and routes with Zs for the events on them (GM-50).
 const Z_DRAWING: &str = include_str!("../../../../../fixtures/processing/v1/lrs-z.kcad");
 const CASES: &str = include_str!("../../../../../fixtures/processing/v1/lrs.json");
 /// The event tables the cases choose, by name.
-const FILES: [(&str, &[u8]); 3] = [
+const FILES: [(&str, &[u8]); 5] = [
     (
         "lrs-noktalar.csv",
         include_bytes!("../../../../../fixtures/processing/v1/lrs-noktalar.csv"),
@@ -34,6 +34,14 @@ const FILES: [(&str, &[u8]); 3] = [
     (
         "lrs-hizlar.csv",
         include_bytes!("../../../../../fixtures/processing/v1/lrs-hizlar.csv"),
+    ),
+    (
+        "lrs-z-noktalar.csv",
+        include_bytes!("../../../../../fixtures/processing/v1/lrs-z-noktalar.csv"),
+    ),
+    (
+        "lrs-z-cizgiler.csv",
+        include_bytes!("../../../../../fixtures/processing/v1/lrs-z-cizgiler.csv"),
     ),
 ];
 /// What a value's field depends on comes first: the objects, then where the rows come from, then the files.

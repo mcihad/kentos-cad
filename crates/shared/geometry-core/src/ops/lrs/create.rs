@@ -6,7 +6,9 @@
 //! pieces' ends that meet are one vertex when their Zs are one (or one has
 //! none); at two Zs both stay, an edge straight up between them, as
 //! Birleştir joins. That edge has no length in plan: its second vertex takes
-//! the first's measure, so the measures are the plane route's.
+//! the first's measure, so the measures are the plane route's. A piece with
+//! no length in plan is left out (`NoLength`): it has no measure to spread,
+//! and the pieces either side of it still meet at its place.
 
 use super::{ON, RoutePart, dist, steps};
 use crate::coords::Coords;
@@ -87,9 +89,12 @@ pub enum PieceFault {
     NoFromTo,
     /// Fewer than two vertices.
     NoPath,
+    /// No length in plan (its vertices at one place, one above the other): it gives the route no measure to spread
+    /// (plan/geometri.md GM-50).
+    NoLength,
 }
 
-words!(PieceFault { NoId => "noId", NoValue => "noValue", NoFromTo => "noFromTo", NoPath => "noPath" });
+words!(PieceFault { NoId => "noId", NoValue => "noValue", NoFromTo => "noFromTo", NoPath => "noPath", NoLength => "noLength" });
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct LeftOut {
@@ -179,6 +184,8 @@ pub fn create(pieces: &[Piece], rules: &CreateRules) -> Created {
         } else if rules.method == Method::TwoFields && (piece.from.is_none() || piece.to.is_none())
         {
             Some(PieceFault::NoFromTo)
+        } else if path_of(piece).walked().last().is_none_or(|&l| l <= ON) {
+            Some(PieceFault::NoLength)
         } else {
             None
         };

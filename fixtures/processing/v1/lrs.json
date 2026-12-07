@@ -14,6 +14,8 @@
  "files": {
   "lrs-noktalar.csv": "lrs-noktalar.csv",
   "lrs-cizgiler.csv": "lrs-cizgiler.csv",
+  "lrs-z-noktalar.csv": "lrs-z-noktalar.csv",
+  "lrs-z-cizgiler.csv": "lrs-z-cizgiler.csv",
   "lrs-hizlar.csv": "lrs-hizlar.csv"
  },
  "cases": [
@@ -3169,7 +3171,7 @@
   },
   {
    "id": "create-z",
-   "title": "Rota oluştur, kotlu parçalar: köşeler Z'lerini korur, farklı Z'de buluşan uçlar düşey kenarla kalır, ölçü düzlemdeki uzunluktan; Z'siz parçayla birleşen rota Z'siz yazılır, eksik kotlu parçanın rotası olduğu gibi kalır",
+   "title": "Rota oluştur, kotlu parçalar: köşeler Z'lerini korur, farklı Z'de buluşan uçlar düşey kenarla kalır, ölçü düzlemdeki uzunluktan; Z'siz parçayla birleşen rota Z'siz yazılır, eksik kotlu parçanın rotası olduğu gibi kalır; düzlemde uzunluğu olmayan düşey çizgi alınmaz, nedeni söylenir",
    "document": "lrs-z.kcad",
    "run": {
     "tool": "linearRef.createRoutes"
@@ -3188,7 +3190,7 @@
    },
    "expect": {
     "status": "ok",
-    "summary": "10 nesneden 5 rota yazıldı.",
+    "summary": "11 nesneden 5 rota yazıldı.",
     "undo": "Rota oluştur",
     "layers": [
      {
@@ -3366,10 +3368,230 @@
      {
       "level": "warn",
       "text": "1 sonuç Z'siz yazıldı: Z'li ve Z'siz köşeleri birleşiyordu."
+     },
+     {
+      "level": "warn",
+      "text": "1 nesne atlandı; nedenleri tabloda."
      }
     ],
     "outputs": {
-     "count": 5
+     "count": 5,
+     "table": {
+      "columns": [
+       "Nesne",
+       "Neden"
+      ],
+      "rows": [
+       [
+        "#11",
+        "Düzlemde uzunluğu yok (köşeleri üst üste)"
+       ]
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "events-z-point",
+   "title": "Olayları rotada göster, kotlu rota, nokta: olay rotanın oradaki Z'siyle, öteleme düzlemde; düşey kenarla başlayan rotanın başında sağa öteleme sonraki kenarın yönünde",
+   "document": "lrs-z.kcad",
+   "run": {
+    "tool": "linearRef.routeEvents"
+   },
+   "values": {
+    "routes": {
+     "scope": "layer",
+     "layerId": "rotaz"
+    },
+    "routeField": "Rota",
+    "sourceKind": "file",
+    "file": "lrs-z-noktalar.csv",
+    "eventRoute": "Rota",
+    "eventKind": "point",
+    "measure": "Km",
+    "offset": "Ofset",
+    "side": "right"
+   },
+   "expect": {
+    "status": "ok",
+    "summary": "4 satırdan 4 olay yazıldı.",
+    "undo": "Olayları rotada göster",
+    "layers": [
+     {
+      "id": "islem-olaylar",
+      "name": "Olaylar",
+      "style": {
+       "color": "#8E4EC6",
+       "lineType": "continuous",
+       "lineWeight": 0.25,
+       "fill": "#8E4EC626"
+      }
+     }
+    ],
+    "added": [
+     {
+      "kind": "point",
+      "layerId": "islem-olaylar",
+      "attrs": {
+       "Rota": "RZ1",
+       "Km": "40"
+      },
+      "p": {
+       "x": 487740.0,
+       "y": 4420000.0,
+       "z": 104.0
+      }
+     },
+     {
+      "kind": "point",
+      "layerId": "islem-olaylar",
+      "attrs": {
+       "Rota": "RZ1",
+       "Km": "125",
+       "Ofset": "2"
+      },
+      "p": {
+       "x": 487802.0,
+       "y": 4420025.0,
+       "z": 107.5
+      }
+     },
+     {
+      "kind": "point",
+      "layerId": "islem-olaylar",
+      "attrs": {
+       "Rota": "RZ2",
+       "Km": "0",
+       "Ofset": "5"
+      },
+      "p": {
+       "x": 487900.0,
+       "y": 4419995.0,
+       "z": 10.0
+      }
+     },
+     {
+      "kind": "point",
+      "layerId": "islem-olaylar",
+      "attrs": {
+       "Rota": "RZ2",
+       "Km": "50"
+      },
+      "p": {
+       "x": 487950.0,
+       "y": 4420000.0,
+       "z": 12.0
+      }
+     }
+    ],
+    "outputs": {
+     "count": 4
+    }
+   }
+  },
+  {
+   "id": "events-z-line",
+   "title": "Olayları rotada göster, kotlu rota, çizgi: köşeler rotanın oradaki Z'siyle; düşey kenar iki Z'siyle",
+   "document": "lrs-z.kcad",
+   "run": {
+    "tool": "linearRef.routeEvents"
+   },
+   "values": {
+    "routes": {
+     "scope": "layer",
+     "layerId": "rotaz"
+    },
+    "routeField": "Rota",
+    "sourceKind": "file",
+    "file": "lrs-z-cizgiler.csv",
+    "eventRoute": "Rota",
+    "eventKind": "line",
+    "from": "Bas",
+    "to": "Son",
+    "side": "right"
+   },
+   "expect": {
+    "status": "ok",
+    "summary": "2 satırdan 2 olay yazıldı.",
+    "undo": "Olayları rotada göster",
+    "layers": [
+     {
+      "id": "islem-olaylar",
+      "name": "Olaylar",
+      "style": {
+       "color": "#8E4EC6",
+       "lineType": "continuous",
+       "lineWeight": 0.25,
+       "fill": "#8E4EC626"
+      }
+     }
+    ],
+    "added": [
+     {
+      "kind": "polyline",
+      "layerId": "islem-olaylar",
+      "attrs": {
+       "Rota": "RZ1",
+       "Bas": "40",
+       "Son": "125"
+      },
+      "pts": [
+       {
+        "x": 487740.0,
+        "y": 4420000.0,
+        "z": 104.0
+       },
+       {
+        "x": 487800.0,
+        "y": 4420000.0,
+        "z": 110.0
+       },
+       {
+        "x": 487800.0,
+        "y": 4420025.0,
+        "z": 107.5
+       }
+      ],
+      "ms": [
+       40.0,
+       100.0,
+       125.0
+      ]
+     },
+     {
+      "kind": "polyline",
+      "layerId": "islem-olaylar",
+      "attrs": {
+       "Rota": "RZ2",
+       "Bas": "0",
+       "Son": "50"
+      },
+      "pts": [
+       {
+        "x": 487900.0,
+        "y": 4420000.0,
+        "z": 10.0
+       },
+       {
+        "x": 487900.0,
+        "y": 4420000.0,
+        "z": 12.0
+       },
+       {
+        "x": 487950.0,
+        "y": 4420000.0,
+        "z": 12.0
+       }
+      ],
+      "ms": [
+       0.0,
+       0.0,
+       50.0
+      ]
+     }
+    ],
+    "outputs": {
+     "count": 2
     }
    }
   }
