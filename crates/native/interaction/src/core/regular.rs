@@ -17,6 +17,9 @@
 //! `regular_radius_point`); the ring, for the preview too, is the command's
 //! (`shapes::regular_ring`). With the overlap control or Topoloji changing the
 //! area, it is written as any new area is (`points::write_area_by`).
+//!
+//! Z ile çiz (Z, before the first point) where the program offers it (docs/adr/9407 decision 47): every corner takes
+//! the Z of the first of the points given that snapped to one, else the working elevation.
 
 use kentos_commands::{RegularFrame, RegularPolygonCreate};
 use kentos_geometry_core::entity::tessellate_circle;
@@ -26,6 +29,7 @@ use kentos_geometry_core::tools::point_text::trim_white;
 use kentos_native_application::{ExecutionContext, shapes};
 
 use crate::Vec2;
+use crate::draw_z::{self, Snapped, ZMode};
 use crate::format::Format;
 use crate::log::Level;
 use crate::points::{self, Taken};
@@ -46,6 +50,12 @@ pub struct RegularPolygon {
     ask_sides: bool,
     /// What the session remembered and the project's units, as of the last call.
     seen: Option<(Memory, Format)>,
+    /// Who decides whether the polygon has Zs, as of the last call.
+    z_mode: ZMode,
+    /// The Zs the points snapped to.
+    snapped: Snapped,
+    /// The point that finished the polygon, while it is written: its snap counts for the polygon's level.
+    end: Option<Vec2>,
 }
 
 impl RegularPolygon {
@@ -55,6 +65,7 @@ impl RegularPolygon {
 
     fn see(&mut self, cx: &Context<'_>) {
         self.seen = Some((*cx.memory, cx.format()));
+        self.z_mode = ZMode::of(cx);
     }
 
     fn memory(&self) -> Memory {
@@ -88,6 +99,10 @@ impl RegularPolygon {
             layer_id: cx.doc.layers().active().to_owned(),
             sides: self.memory().polygon_sides,
             frame,
+            z: {
+                let given: Vec<Vec2> = self.d.pts.iter().copied().chain(self.end).collect();
+                draw_z::level(&given, ZMode::of(cx), &self.snapped, cx)
+            },
             color: cx.draft.color_text(),
             line_weight: cx.draft.line_weight,
             line_type: cx.draft.line_type,
@@ -105,6 +120,7 @@ impl RegularPolygon {
             layer_id: String::new(),
             sides: self.memory().polygon_sides,
             frame: self.frame(p)?,
+            z: None,
             color: None,
             line_weight: None,
             line_type: None,
@@ -120,6 +136,9 @@ impl RegularPolygon {
     fn option(&mut self, key: &str, cx: &mut Context<'_>) -> bool {
         if !self.d.pts.is_empty() {
             return false;
+        }
+        if draw_z::toggle(key, cx) {
+            return true;
         }
         match key {
             "S" => self.ask_sides = true,
@@ -152,7 +171,9 @@ impl RegularPolygon {
         }
         self.see(cx);
         let frame = self.frame(p);
+        self.end = Some(p);
         self.commit(frame, cx);
+        self.end = None;
     }
 
     fn commit(&mut self, frame: Option<RegularFrame>, cx: &mut Context<'_>) {
@@ -188,6 +209,7 @@ impl RegularPolygon {
             cx.say(Level::Success, line);
         }
         self.d.pts.clear();
+        self.snapped.clear();
     }
 
     /// Typed text: an option, the side count, a radius, or a point.
@@ -273,9 +295,11 @@ impl Tool for RegularPolygon {
         }
         if self.by_edge {
             return if n == 0 {
-                Prompt::new(LABEL, "kenarın ilk ucunu belirtin")
-                    .option_with("Kenar sayısı", "S", sides)
-                    .option("Merkezden", "M")
+                self.z_mode.chip(
+                    Prompt::new(LABEL, "kenarın ilk ucunu belirtin")
+                        .option_with("Kenar sayısı", "S", sides)
+                        .option("Merkezden", "M"),
+                )
             } else {
                 Prompt::new(LABEL, "kenarın ikinci ucunu belirtin")
             };
@@ -286,10 +310,12 @@ impl Tool for RegularPolygon {
             } else {
                 "kenarlara teğet"
             };
-            return Prompt::new(LABEL, "merkezi belirtin ya da kenar sayısını yazın")
-                .option_with("Kenar sayısı", "S", sides)
-                .option_with("Çember", "Ç", circle)
-                .option("Kenardan", "K");
+            return self.z_mode.chip(
+                Prompt::new(LABEL, "merkezi belirtin ya da kenar sayısını yazın")
+                    .option_with("Kenar sayısı", "S", sides)
+                    .option_with("Çember", "Ç", circle)
+                    .option("Kenardan", "K"),
+            );
         }
         Prompt::new(
             LABEL,
@@ -319,8 +345,9 @@ impl Tool for RegularPolygon {
     }
 
     fn pointer_down(&mut self, p: &Pointer, cx: &mut Context<'_>) {
-        let p = self.d.constrain(p, cx);
-        self.accept(p, cx);
+        let at = self.d.constrain(p, cx);
+        self.snapped.note(at, draw_z::snapped(at, p.snap, cx));
+        self.accept(at, cx);
         self.see(cx);
     }
 
@@ -335,6 +362,7 @@ impl Tool for RegularPolygon {
             Flow::Exit
         } else {
             self.d.reset();
+            self.snapped.clear();
             Flow::Stay
         };
         self.see(cx);

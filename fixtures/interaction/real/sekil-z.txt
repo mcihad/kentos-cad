@@ -1,0 +1,44 @@
+# GM-40 (docs/adr/9407 decision 47): Daire and Nokta with Z ile çiz in KentOS Harita's real window, with the real
+# mouse and keyboard, at 1440 × 900 with the owner's settings, on fixtures/interaction/real/cizgi-z.kcad (the working
+# elevation 810 m; a metre is 18.8 px, (487000, 4420000) at (281, 757); the point 102, Z 813.15, at (732, 635)).
+#
+#   scripts/usage/real/session.sh fixtures/interaction/real/sekil-z.txt OUT --modul harita fixtures/interaction/real/cizgi-z.kcad
+#
+# Daire from the ribbon; Z before the centre turns Z ile çiz on (the chip lit). The centre snapped on 102 and a point on
+# the circle write a circle on 102's level: its Öznitelikler show Z 813.150. Nokta then follows the choice: a free
+# click writes a point on the working elevation (810.000).
+fit KentOS Harita — cizgi-z.kcad
+wait 3000
+click 217 75   # araç: Daire
+wait 800
+type Z
+wait 800
+shot gm40-01-daire-z-acik
+move 732 635
+wait 600
+click 732 635   # the centre on 102
+wait 600
+move 790 635
+wait 400
+click 790 635
+wait 800
+shot gm40-02-daire-yazildi
+key Escape
+wait 400
+click 790 635   # the circle, on its edge
+wait 800
+click 1141 590   # Genel closed by its chevron: Geometri with the Z in view
+wait 600
+shot gm40-03-daire-oznitelikler
+key Escape
+wait 400
+click 161 75   # araç: Nokta
+wait 800
+shot gm40-04-nokta-istem
+click 600 520   # a free place
+wait 800
+key Escape
+wait 400
+click 600 520   # the point
+wait 800
+shot gm40-05-nokta-oznitelikler

@@ -66,7 +66,7 @@ fn arc_centre_start_chord() {
     // The method chosen says itself in the first prompt (docs/adr/9364).
     assert_eq!(
         b.session.prompt().text(),
-        "Yay: Merkez, başlangıç, uzunluk: yayın merkezini belirtin"
+        "Yay: Merkez, başlangıç, uzunluk: yayın merkezini belirtin [Z ile çiz (Z)]"
     );
     b.click(0.0, 0.0);
     b.click(10.0, 0.0);

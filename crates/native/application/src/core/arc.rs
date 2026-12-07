@@ -6,8 +6,8 @@
 //! core (`kentos-geometry-core`) and gives the result here.
 //!
 //! The checks, in order (the first that fails answers):
-//! 1. the centre finite (x before y), the radius, `a0` and `a1` finite, the
-//!    radius above zero; then the line weight from 0 to 100 mm when given;
+//! 1. the centre finite (x before y), the radius, `a0` and `a1` finite, the Z when given (docs/adr/9407
+//!    decision 47), the radius above zero; then the line weight from 0 to 100 mm when given;
 //! 2. the expected revision, 3. the layer: every create command's
 //!    (`checks.rs`), for the reasons `polygon.rs` gives.
 //!
@@ -88,6 +88,7 @@ fn check(doc: &Document, input: &ArcCreate) -> Result<Vec<CommandWarning>, Stop>
         "Açıyı sonlu bir sayıyla verin.",
         "a1",
     )?;
+    checks::level(input.z)?;
     checks::radius(input.r)?;
     checks::line_weight(input.line_weight, "lineWeight")?;
     checks::revision(doc, input.expected_revision.as_deref())?;
@@ -119,7 +120,7 @@ fn arc(input: ArcCreate, id: u32) -> Entity {
         r: input.r,
         a0: input.a0,
         a1: input.a1,
-        z: None,
+        z: input.z,
     })
 }
 

@@ -959,6 +959,14 @@ pub(crate) fn finite(value: f64, what: &str, fix: &str, path: &str) -> Result<()
     )))
 }
 
+/// A new shape's Z (`z`, the level of its plane; docs/adr/9407 decision 47), when given: finite.
+pub(crate) fn level(z: Option<f64>) -> Result<(), Stop> {
+    match z {
+        Some(z) => finite(z, "Z", "Z'yi sonlu bir sayıyla verin.", "z"),
+        None => Ok(()),
+    }
+}
+
 /// A circle's or an arc's radius: above zero (`invalid_radius`), once it is finite.
 pub(crate) fn radius(r: f64) -> Result<(), Stop> {
     if r > 0.0 {

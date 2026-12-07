@@ -58,6 +58,7 @@ class _CircleCreate(LocalCommand[CircleCreate, CircleCreated, CirclePlan]):
         line_type: LineType | LineTypeName | None | Unset = UNSET,
         line_weight: float | None | Unset = UNSET,
         symbol: str | None | Unset = UNSET,
+        z: float | None | Unset = UNSET,
         request_id: str | None = None,
         expected: Expected | None = None,
     ) -> CircleCreated:
@@ -90,6 +91,7 @@ class _CircleCreate(LocalCommand[CircleCreate, CircleCreated, CirclePlan]):
                 instead of its layer's style: an object template's (docs/adr/0176).
                 The id is not looked up: the libraries are the host's. Absent: the
                 layer's style.
+            z: Its Z, metres: the level of the plane it lies in (docs/adr/9407 decision 47). Absent: none (an XY object). Unit: elevation.
             request_id: Names this write: sent again with the same call it is answered as
                 before and applied once (docs/adr/0253 §6).
             expected: What must still hold (:class:`Expected`: the revision, stamps, a plan's
@@ -113,6 +115,7 @@ class _CircleCreate(LocalCommand[CircleCreate, CircleCreated, CirclePlan]):
             line_type=line_type,
             line_weight=line_weight,
             symbol=symbol,
+            z=z,
         ), request_id=request_id, expected=expected)
 
     def plan(
@@ -130,6 +133,7 @@ class _CircleCreate(LocalCommand[CircleCreate, CircleCreated, CirclePlan]):
         line_type: LineType | LineTypeName | None | Unset = UNSET,
         line_weight: float | None | Unset = UNSET,
         symbol: str | None | Unset = UNSET,
+        z: float | None | Unset = UNSET,
     ) -> CirclePlan:
         """What it would write, with nothing written; the plan's ``revision``, given as
         ``expected_revision``, writes exactly this plan or nothing.
@@ -145,6 +149,7 @@ class _CircleCreate(LocalCommand[CircleCreate, CircleCreated, CirclePlan]):
             line_type=line_type,
             line_weight=line_weight,
             symbol=symbol,
+            z=z,
         ))
 
     def validate(
@@ -162,6 +167,7 @@ class _CircleCreate(LocalCommand[CircleCreate, CircleCreated, CirclePlan]):
         line_type: LineType | LineTypeName | None | Unset = UNSET,
         line_weight: float | None | Unset = UNSET,
         symbol: str | None | Unset = UNSET,
+        z: float | None | Unset = UNSET,
     ) -> list[CommandNote]:
         """Checks the input against the drawing, writing nothing; its warnings.
         A refusal raises as for the call.
@@ -177,6 +183,7 @@ class _CircleCreate(LocalCommand[CircleCreate, CircleCreated, CirclePlan]):
             line_type=line_type,
             line_weight=line_weight,
             symbol=symbol,
+            z=z,
         ))
 
     def answer(
@@ -194,6 +201,7 @@ class _CircleCreate(LocalCommand[CircleCreate, CircleCreated, CirclePlan]):
         line_type: LineType | LineTypeName | None | Unset = UNSET,
         line_weight: float | None | Unset = UNSET,
         symbol: str | None | Unset = UNSET,
+        z: float | None | Unset = UNSET,
         op: str = "execute",
         request_id: str | None = None,
         expected: Expected | None = None,
@@ -214,6 +222,7 @@ class _CircleCreate(LocalCommand[CircleCreate, CircleCreated, CirclePlan]):
             line_type=line_type,
             line_weight=line_weight,
             symbol=symbol,
+            z=z,
         ), op=op, request_id=request_id, expected=expected)
 
 

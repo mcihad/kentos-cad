@@ -13,10 +13,10 @@ use kentos_commands::{Entity, LineEntity, PathEntity};
 use kentos_interaction::{Format, Level, Offers, ToolOption};
 
 /// The drawing's working elevation.
-const LEVEL: f64 = 3.25;
+pub(super) const LEVEL: f64 = 3.25;
 
 /// A layer of a GeoPackage's lines, its column with Z or without: the drawing's active layer, being edited.
-fn data_layer(z: bool) -> String {
+pub(super) fn data_layer(z: bool) -> String {
     let mut drawing: serde_json::Value =
         serde_json::from_str(common::EMPTY).expect("the drawing reads");
     let layer = serde_json::json!({
@@ -36,7 +36,7 @@ fn data_layer(z: bool) -> String {
 }
 
 /// `drawing` with the objects and the working elevation, snapping on, the program's options but `left_out`.
-fn bench_on(drawing: &str, left_out: &[ToolOption]) -> Bench {
+pub(super) fn bench_on(drawing: &str, left_out: &[ToolOption]) -> Bench {
     let mut b = Bench::on(drawing);
     let mut settings = b.doc.settings().clone();
     settings.working_elevation = Some(LEVEL);
@@ -67,7 +67,7 @@ fn bench_on(drawing: &str, left_out: &[ToolOption]) -> Bench {
 }
 
 /// The empty drawing in a program leaving `left_out` out.
-fn bench(left_out: &[ToolOption]) -> Bench {
+pub(super) fn bench(left_out: &[ToolOption]) -> Bench {
     bench_on(common::EMPTY, left_out)
 }
 
@@ -80,7 +80,7 @@ fn newest_line(b: &Bench) -> LineEntity {
 }
 
 /// The newest object as a polyline or an area: its vertices and Zs.
-fn newest_path(b: &Bench) -> (Vec<[f64; 2]>, Option<Vec<Option<f64>>>) {
+pub(super) fn newest_path(b: &Bench) -> (Vec<[f64; 2]>, Option<Vec<Option<f64>>>) {
     match b.newest() {
         Entity::Polyline(p) | Entity::Polygon(p) => {
             (p.pts.iter().map(|q| rel(*q)).collect(), p.zs.clone())
@@ -329,7 +329,7 @@ fn only_the_points_steps_list_it() {
 }
 
 /// `text` with the bench's offset: a point typed at (`x`, `y`) of the drawing, its third number as written.
-fn at(x: f64, y: f64, z: &str) -> String {
+pub(super) fn at(x: f64, y: f64, z: &str) -> String {
     format!("{},{},{z}", common::E + x, common::N + y)
 }
 

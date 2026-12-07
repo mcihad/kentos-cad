@@ -91,6 +91,7 @@ fn request(input: &WallsRectangle) -> Result<WallsCreate, Box<CommandError>> {
         frame: input.frame.clone(),
         rotation: input.rotation,
         corners: None,
+        z: None,
         color: None,
         line_weight: None,
         line_type: None,

@@ -7,7 +7,7 @@
 //!
 //! The checks, in order (the first that fails answers):
 //! 1. the centre finite (x before y), then the radius finite, then above zero;
-//!    then the line weight from 0 to 100 mm when given;
+//!    then the Z when given (docs/adr/9407 decision 47); then the line weight from 0 to 100 mm when given;
 //! 2. the expected revision, 3. the layer: every create command's
 //!    (`checks.rs`), for the reasons `polygon.rs` gives.
 
@@ -77,6 +77,7 @@ fn write_execute(
 fn check(doc: &Document, input: &CircleCreate) -> Result<Vec<CommandWarning>, Stop> {
     checks::point(input.c, "Merkezin", "c")?;
     checks::finite(input.r, "Yarıçap", "Yarıçapı sonlu bir sayıyla verin.", "r")?;
+    checks::level(input.z)?;
     checks::radius(input.r)?;
     checks::line_weight(input.line_weight, "lineWeight")?;
     checks::revision(doc, input.expected_revision.as_deref())?;
@@ -106,7 +107,7 @@ fn circle(input: CircleCreate, id: u32) -> Entity {
         },
         c: input.c,
         r: input.r,
-        z: None,
+        z: input.z,
     })
 }
 

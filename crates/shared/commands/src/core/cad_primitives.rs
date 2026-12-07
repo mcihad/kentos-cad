@@ -131,7 +131,7 @@ pub const CAD_CIRCLE_CREATE_VERSION: u32 = 1;
 /// the current colour; the command reads neither.
 ///
 /// Refusals (`CommandError.code`), checked in this order: `not_finite` (`c`,
-/// x before y, then `r`), `invalid_radius` (not above zero),
+/// x before y, then `r`, then `z`), `invalid_radius` (not above zero),
 /// `invalid_line_weight` (not from 0 to 100 mm), `invalid_revision`, `revision_conflict` (status `conflict`),
 /// `layer_not_found`, `not_a_layer`, `layer_locked`; on the desktop also
 /// `slots_exhausted`. Warning: `layer_hidden` (it is written all the same).
@@ -147,6 +147,10 @@ pub struct CircleCreate {
     /// Its radius, in the project's units; above zero.
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub r: f64,
+    /// Its Z, metres: the level of the plane it lies in (docs/adr/9407 decision 47). Absent: none (an XY object).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "elevation")))]
+    pub z: Option<f64>,
     /// Colour override (`EntityBase.color`). Absent: the layer's colour (katmana göre).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub color: Option<String>,
@@ -225,7 +229,7 @@ pub const CAD_ARC_CREATE_VERSION: u32 = 1;
 /// from the active layer and `color` from the current colour.
 ///
 /// Refusals (`CommandError.code`), checked in this order: `not_finite` (`c`,
-/// x before y, then `r`, `a0`, `a1`), `invalid_radius` (not above zero),
+/// x before y, then `r`, `a0`, `a1`, then `z`), `invalid_radius` (not above zero),
 /// `invalid_line_weight` (not from 0 to 100 mm), `invalid_revision`, `revision_conflict` (status `conflict`),
 /// `layer_not_found`, `not_a_layer`, `layer_locked`; on the desktop also
 /// `slots_exhausted`. Warning: `layer_hidden` (it is written all the same).
@@ -250,6 +254,10 @@ pub struct ArcCreate {
     /// Where it ends: the arc runs counter-clockwise from `a0` to `a1`.
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "rad")))]
     pub a1: f64,
+    /// Its Z, metres: the level of the plane it lies in (docs/adr/9407 decision 47). Absent: none (an XY object).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "elevation")))]
+    pub z: Option<f64>,
     /// Colour override (`EntityBase.color`). Absent: the layer's colour (katmana göre).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub color: Option<String>,

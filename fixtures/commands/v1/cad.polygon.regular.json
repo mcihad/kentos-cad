@@ -1382,6 +1382,100 @@
       ]
     },
     {
+      "name": "Z ile: her köşe düzlemin Z'sini alır (ADR 9407 karar 47)",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "yapi",
+            "sides": 6,
+            "frame": {
+              "kind": "inscribed",
+              "center": {
+                "x": 487020,
+                "y": 4420020
+              },
+              "corner": {
+                "x": 487025,
+                "y": 4420020
+              }
+            },
+            "z": -2.5
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "uid": "$uid",
+              "id": 10,
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              4,
+              9,
+              10
+            ],
+            "entities": {
+              "10": {
+                "kind": "polygon",
+                "id": 10,
+                "layerId": "yapi",
+                "attrs": {},
+                "pts": [
+                  {
+                    "x": 487025,
+                    "y": 4420020,
+                    "z": -2.5
+                  },
+                  {
+                    "x": 487022.5,
+                    "y": 4420024.3301270185,
+                    "z": -2.5
+                  },
+                  {
+                    "x": 487017.5,
+                    "y": 4420024.3301270185,
+                    "z": -2.5
+                  },
+                  {
+                    "x": 487015,
+                    "y": 4420020,
+                    "z": -2.5
+                  },
+                  {
+                    "x": 487017.5,
+                    "y": 4420015.6698729815,
+                    "z": -2.5
+                  },
+                  {
+                    "x": 487022.5,
+                    "y": 4420015.6698729815,
+                    "z": -2.5
+                  }
+                ]
+              }
+            },
+            "canUndo": true,
+            "dirty": true
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Ekle",
+          "expect": {
+            "ids": [
+              4,
+              9
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
       "name": "Merkez sonlu değil",
       "steps": [
         {
@@ -1494,6 +1588,92 @@
               "code": "not_finite",
               "message": "Kenarın başının doğu (Y) değeri sonlu bir sayı değil (NaN ya da sonsuz). Koordinatı sonlu bir sayıyla verin.",
               "path": "frame.a.x"
+            }
+          },
+          "expect": {
+            "ids": [
+              4,
+              9
+            ],
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Z sonlu değil",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "yapi",
+            "sides": 6,
+            "frame": {
+              "kind": "inscribed",
+              "center": {
+                "x": 487020,
+                "y": 4420020
+              },
+              "corner": {
+                "x": 487025,
+                "y": 4420020
+              }
+            },
+            "z": 0
+          },
+          "nonFinite": {
+            "z": "Infinity"
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "not_finite",
+              "message": "Z sonlu bir sayı değil (NaN ya da sonsuz). Z'yi sonlu bir sayıyla verin.",
+              "path": "z"
+            }
+          },
+          "expect": {
+            "ids": [
+              4,
+              9
+            ],
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Z, kenar sayısından önce denetlenir",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "yapi",
+            "sides": 2,
+            "frame": {
+              "kind": "inscribed",
+              "center": {
+                "x": 487020,
+                "y": 4420020
+              },
+              "corner": {
+                "x": 487025,
+                "y": 4420020
+              }
+            },
+            "z": 0
+          },
+          "nonFinite": {
+            "z": "NaN"
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "not_finite",
+              "message": "Z sonlu bir sayı değil (NaN ya da sonsuz). Z'yi sonlu bir sayıyla verin.",
+              "path": "z"
             }
           },
           "expect": {

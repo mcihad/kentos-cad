@@ -226,6 +226,16 @@
       "steps": [
         { "op": "execute", "input": { "layerId": "yapi", "c": { "x": 487020, "y": 4420015 }, "r": 7.5, "lineType": "dashdot" }, "result": { "status": "completed", "output": { "uid": "$uid", "id": 10, "revision": "$current" }, "warnings": [] }, "expect": { "ids": [4, 9, 10], "entities": { "10": { "kind": "circle", "id": 10, "layerId": "yapi", "attrs": {}, "lineType": "dashdot", "c": { "x": 487020, "y": 4420015 }, "r": 7.5 } }, "revision": "changed" } }
       ]
+    },
+    {
+      "name": "Z ile yazılır: düzlemin Z'si dairenin Z'sidir (ADR 9407 karar 47), verilmezse Z'siz; NaN ya da sonsuz Z yazılmaz (yol z), yarıçaptan sonra, yarıçapın sıfırlığından önce denetlenir",
+      "steps": [
+        {"op": "execute", "input": {"layerId": "yapi", "c": {"x": 487020, "y": 4420015}, "r": 7.5, "z": 812.25}, "result": {"status": "completed", "output": {"uid": "$uid", "id": 10, "revision": "$current"}, "warnings": []}, "expect": {"ids": [4, 9, 10], "entities": {"10": {"kind": "circle", "id": 10, "layerId": "yapi", "attrs": {}, "c": {"x": 487020, "y": 4420015}, "r": 7.5, "z": 812.25}}, "revision": "changed"}},
+        {"op": "undo", "returns": "Ekle", "expect": {"ids": [4, 9]}},
+        {"op": "execute", "input": {"layerId": "yapi", "c": {"x": 487020, "y": 4420015}, "r": 7.5, "z": 0}, "nonFinite": {"z": "NaN"}, "result": {"status": "failed", "error": {"code": "not_finite", "message": "Z sonlu bir sayı değil (NaN ya da sonsuz). Z'yi sonlu bir sayıyla verin.", "path": "z"}}, "expect": {"ids": [4, 9], "canUndo": false, "canRedo": true, "revision": "same"}},
+        {"op": "validate", "input": {"layerId": "yapi", "c": {"x": 487020, "y": 4420015}, "r": 0, "z": 0}, "nonFinite": {"z": "-Infinity"}, "result": {"status": "failed", "error": {"code": "not_finite", "message": "Z sonlu bir sayı değil (NaN ya da sonsuz). Z'yi sonlu bir sayıyla verin.", "path": "z"}}, "expect": {"ids": [4, 9], "revision": "same"}},
+        {"op": "execute", "input": {"layerId": "yapi", "c": {"x": 487020, "y": 4420015}, "r": 7.5, "z": 0}, "nonFinite": {"z": "Infinity", "r": "NaN"}, "result": {"status": "failed", "error": {"code": "not_finite", "message": "Yarıçap sonlu bir sayı değil (NaN ya da sonsuz). Yarıçapı sonlu bir sayıyla verin.", "path": "r"}}, "expect": {"ids": [4, 9], "revision": "same"}}
+      ]
     }
   ]
 }

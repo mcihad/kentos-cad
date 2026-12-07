@@ -8,9 +8,9 @@
 //! makes a revision cloud round a rectangle, a polygon's corners or a closed object (`cloud_of`).
 
 use kentos_commands::{
-    CommandResult, PolygonCreate, PolygonCreated, PolygonPlan, RectangleCorners, RectangleCreate,
-    RectangleFrame, RegularFrame, RegularPolygonCreate, RevcloudCreate, RevcloudFrame,
-    SectorCreate, Vec2 as Wire,
+    CommandResult, Coord, PolygonCreate, PolygonCreated, PolygonPlan, RectangleCorners,
+    RectangleCreate, RectangleFrame, RegularFrame, RegularPolygonCreate, RevcloudCreate,
+    RevcloudFrame, SectorCreate, Vec2 as Wire,
 };
 use kentos_geometry_core::geom::shapes::{
     closed_outline, cloud_arcs, cloud_of, rect_from_corners, rect_from_edge, rect_from_size,
@@ -98,6 +98,7 @@ fn rectangle_ring_in(input: &RectangleCreate) -> Result<Ring, Stop> {
         }
         _ => {}
     }
+    checks::level(input.z)?;
     // Then what must be above zero.
     match &input.frame {
         RectangleFrame::Size {
@@ -189,6 +190,7 @@ fn regular_ring_in(input: &RegularPolygonCreate) -> Result<Vec<Vec2>, Stop> {
     };
     checks::point(*a, which.0, &format!("frame.{}", which.2))?;
     checks::point(*b, which.1, &format!("frame.{}", which.3))?;
+    checks::level(input.z)?;
     if !(3..=kentos_commands::MOST_SIDES).contains(&input.sides) {
         return Err(refuse(
             codes::INVALID_COUNT,
@@ -230,7 +232,7 @@ pub fn regular_ring(
 fn rectangle_polygon(input: &RectangleCreate, (pts, bulges): Ring) -> PolygonCreate {
     PolygonCreate {
         layer_id: input.layer_id.clone(),
-        pts: pts.into_iter().map(|p| w(p).into()).collect(),
+        pts: on_level(pts, input.z),
         bulges,
         holes: None,
         color: input.color.clone(),
@@ -245,10 +247,17 @@ fn rectangle_polygon(input: &RectangleCreate, (pts, bulges): Ring) -> PolygonCre
     }
 }
 
+/// A shape's corners on its plane: each with the shape's Z when it has one (docs/adr/9407 decision 47).
+fn on_level(pts: Vec<Vec2>, z: Option<f64>) -> Vec<Coord> {
+    pts.into_iter()
+        .map(|p| Coord::at(w(p), z.map(Some)))
+        .collect()
+}
+
 fn regular_polygon_input(input: &RegularPolygonCreate, pts: Vec<Vec2>) -> PolygonCreate {
     PolygonCreate {
         layer_id: input.layer_id.clone(),
-        pts: pts.into_iter().map(|p| w(p).into()).collect(),
+        pts: on_level(pts, input.z),
         bulges: None,
         holes: None,
         color: input.color.clone(),

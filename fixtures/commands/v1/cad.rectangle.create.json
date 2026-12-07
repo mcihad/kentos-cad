@@ -1436,6 +1436,206 @@
       ]
     },
     {
+      "name": "Z ile: her köşe düzlemin Z'sini alır (ADR 9407 karar 47)",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "yapi",
+            "frame": {
+              "kind": "corners",
+              "a": {
+                "x": 487010,
+                "y": 4420010
+              },
+              "b": {
+                "x": 487030,
+                "y": 4420022.5
+              }
+            },
+            "z": 812.25
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "uid": "$uid",
+              "id": 10,
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              4,
+              9,
+              10
+            ],
+            "entities": {
+              "10": {
+                "kind": "polygon",
+                "id": 10,
+                "layerId": "yapi",
+                "attrs": {},
+                "pts": [
+                  {
+                    "x": 487010,
+                    "y": 4420010,
+                    "z": 812.25
+                  },
+                  {
+                    "x": 487030,
+                    "y": 4420010,
+                    "z": 812.25
+                  },
+                  {
+                    "x": 487030,
+                    "y": 4420022.5,
+                    "z": 812.25
+                  },
+                  {
+                    "x": 487010,
+                    "y": 4420022.5,
+                    "z": 812.25
+                  }
+                ]
+              }
+            },
+            "canUndo": true,
+            "dirty": true
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Ekle",
+          "expect": {
+            "ids": [
+              4,
+              9
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Z ile yuvarlak köşeler: yayların uçları da aynı Z'de",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "yapi",
+            "frame": {
+              "kind": "corners",
+              "a": {
+                "x": 487010,
+                "y": 4420010
+              },
+              "b": {
+                "x": 487030,
+                "y": 4420022.5
+              }
+            },
+            "corners": {
+              "kind": "fillet",
+              "radius": 2
+            },
+            "z": -1.5
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "uid": "$uid",
+              "id": 10,
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              4,
+              9,
+              10
+            ],
+            "entities": {
+              "10": {
+                "kind": "polygon",
+                "id": 10,
+                "layerId": "yapi",
+                "attrs": {},
+                "pts": [
+                  {
+                    "x": 487010,
+                    "y": 4420012,
+                    "z": -1.5
+                  },
+                  {
+                    "x": 487012,
+                    "y": 4420010,
+                    "z": -1.5
+                  },
+                  {
+                    "x": 487028,
+                    "y": 4420010,
+                    "z": -1.5
+                  },
+                  {
+                    "x": 487030,
+                    "y": 4420012,
+                    "z": -1.5
+                  },
+                  {
+                    "x": 487030,
+                    "y": 4420020.5,
+                    "z": -1.5
+                  },
+                  {
+                    "x": 487028,
+                    "y": 4420022.5,
+                    "z": -1.5
+                  },
+                  {
+                    "x": 487012,
+                    "y": 4420022.5,
+                    "z": -1.5
+                  },
+                  {
+                    "x": 487010,
+                    "y": 4420020.5,
+                    "z": -1.5
+                  }
+                ],
+                "bulges": [
+                  0.41421356237309503,
+                  0,
+                  0.41421356237309503,
+                  0,
+                  0.41421356237309503,
+                  0,
+                  0.41421356237309503,
+                  0
+                ]
+              }
+            },
+            "canUndo": true,
+            "dirty": true
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Ekle",
+          "expect": {
+            "ids": [
+              4,
+              9
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
       "name": "Sağa açılan kenarın köşeleri yuvarlak: yaylar halkanın yönünde",
       "steps": [
         {
@@ -1847,6 +2047,94 @@
               "code": "not_finite",
               "message": "Dönüş sonlu bir sayı değil (NaN ya da sonsuz). Sonlu bir sayı verin.",
               "path": "rotation"
+            }
+          },
+          "expect": {
+            "ids": [
+              4,
+              9
+            ],
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Z sonlu değil",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "yapi",
+            "frame": {
+              "kind": "corners",
+              "a": {
+                "x": 487010,
+                "y": 4420010
+              },
+              "b": {
+                "x": 487030,
+                "y": 4420022.5
+              }
+            },
+            "z": 0
+          },
+          "nonFinite": {
+            "z": "NaN"
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "not_finite",
+              "message": "Z sonlu bir sayı değil (NaN ya da sonsuz). Z'yi sonlu bir sayıyla verin.",
+              "path": "z"
+            }
+          },
+          "expect": {
+            "ids": [
+              4,
+              9
+            ],
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Z, köşe yarıçapının sıfırlığından önce denetlenir",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "yapi",
+            "frame": {
+              "kind": "corners",
+              "a": {
+                "x": 487010,
+                "y": 4420010
+              },
+              "b": {
+                "x": 487030,
+                "y": 4420022.5
+              }
+            },
+            "corners": {
+              "kind": "fillet",
+              "radius": 0
+            },
+            "z": 0
+          },
+          "nonFinite": {
+            "z": "-Infinity"
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "not_finite",
+              "message": "Z sonlu bir sayı değil (NaN ya da sonsuz). Z'yi sonlu bir sayıyla verin.",
+              "path": "z"
             }
           },
           "expect": {

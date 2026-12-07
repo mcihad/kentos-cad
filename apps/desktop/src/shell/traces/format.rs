@@ -504,8 +504,8 @@ pub struct Newest {
     /// comes back through radians.
     pub(super) angle: Option<f64>,
     /// The text beside it (a survey point's name), `null` none; its
-    /// attributes, all of them; a point's elevation, `null` none
-    /// (docs/adr/0152). Exact; absent, not compared.
+    /// attributes, all of them; a point's elevation, a circle's or an arc's Z, `null` none
+    /// (docs/adr/0152, 9407 decision 47). Exact; absent, not compared.
     #[serde(default, deserialize_with = "present")]
     pub(super) label: Option<Option<String>>,
     pub(super) attrs: Option<std::collections::BTreeMap<String, String>>,

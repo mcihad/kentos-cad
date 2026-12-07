@@ -112,7 +112,7 @@ pub enum RectangleCorners {
 /// rectangle's own.
 ///
 /// Refusals (`CommandError.code`), checked in this order: `not_finite` (a point, a size, the rotation, a corner
-/// size), `invalid_distance` (a size, an area, a width, a radius or a chamfer not above zero: none of them may be
+/// size, then `z`), `invalid_distance` (a size, an area, a width, a radius or a chamfer not above zero: none of them may be
 /// zero but a sharp rectangle's), `degenerate_shape` (a side of no length: two corners on a line along the
 /// rotation, an edge of no length), `invalid_corners` (the radius or the chamfer does not fit the sides), then
 /// `cad.polygon.create`'s: `invalid_line_weight`, `invalid_revision`, `revision_conflict`, `layer_not_found`,
@@ -132,6 +132,10 @@ pub struct RectangleCreate {
     /// Sharp when absent.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub corners: Option<RectangleCorners>,
+    /// Its Z, metres: every corner's, the level of the plane it lies in (docs/adr/9407 decision 47). Absent: none (an XY object).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "elevation")))]
+    pub z: Option<f64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub color: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -186,7 +190,7 @@ pub enum RegularFrame {
 /// Input of `cad.polygon.regular` v1. The ring is the shared core's (`regular_polygon`, `regular_polygon_on_edge`);
 /// it is written as `cad.polygon.create` writes.
 ///
-/// Refusals, in this order: `not_finite` (a point), `invalid_count` (sides out of 3–1024), `degenerate_shape` (the
+/// Refusals, in this order: `not_finite` (a point, then `z`), `invalid_count` (sides out of 3–1024), `degenerate_shape` (the
 /// two points meet), then `cad.polygon.create`'s.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -197,6 +201,10 @@ pub struct RegularPolygonCreate {
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
     pub sides: u32,
     pub frame: RegularFrame,
+    /// Its Z, metres: every corner's, the level of the plane it lies in (docs/adr/9407 decision 47). Absent: none (an XY object).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "elevation")))]
+    pub z: Option<f64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub color: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]

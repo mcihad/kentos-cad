@@ -28,6 +28,12 @@
 //!
 //! Nothing else is drawn while they run but the cursor, the snap marker and
 //! the name Nokta's next point takes, as on the web.
+//!
+//! Nokta and Z ile çiz (docs/adr/9407 decision 47): where the new point has a Z (Z ile çiz on, or a data layer whose
+//! column has Z) it takes the Z of what it snapped to, else Kot when given, else the working elevation. Otherwise it
+//! takes Kot, as before. Its key is Kot's, so Nokta does not turn Z ile çiz over: the choice is the drawing tools'. A
+//! point typed `Y,X,Z` takes that Z wherever Kot could be given, but a data layer without Z and KentOS Mimari
+//! (decision 46).
 
 use std::collections::BTreeMap;
 
@@ -41,6 +47,7 @@ use kentos_native_application::{ExecutionContext, edit, point, set};
 use kentos_num::hypot;
 
 use crate::Vec2;
+use crate::draw_z::{self, ZMode};
 use crate::format::{Format, fixed};
 use crate::log::Level;
 use crate::points::{self, Taken, wire};
@@ -188,9 +195,18 @@ enum Stage {
     /// A point is where the new one goes: Düzelt, Ekle or Atla.
     Question {
         at: Vec2,
+        /// The Z Ekle writes the new point with.
+        z: Option<f64>,
         there: Slot,
         name: Option<String>,
     },
+}
+
+/// What gave a new point's place: a click with the Z of what it snapped to, if any, or text with its own Z.
+#[derive(Clone, Copy, Debug)]
+enum Given {
+    Snap(Option<f64>),
+    Typed(f64),
 }
 
 /// The point tool, or with `spot` the spot elevation tool.
@@ -212,6 +228,8 @@ pub struct Point {
     /// The options the program offers, when last seen: Ad, Kod and the question are a survey's
     /// (docs/adr/0802).
     offers: Offers,
+    /// Who decides whether the next point has a Z, when last seen: the prompt says when it takes the snap's.
+    z_mode: ZMode,
 }
 
 impl Point {
@@ -236,6 +254,7 @@ impl Point {
             .get(&id)
             .map_or_else(|| id.clone(), |n| n.name.clone());
         self.target = Some((name, layers.get(POINT_LAYER).is_some()));
+        self.z_mode = ZMode::on_layer(&id, cx);
     }
 
     /// The layer a point goes to (docs/adr/9364): the drawing's standard Nokta layer where it has one, unless the
@@ -257,19 +276,39 @@ impl Point {
 
     /// The web's `accept`: the point is echoed, and a new point makes what
     /// was written before the drawing's to undo (its name no longer given back).
-    fn accept(&mut self, p: Vec2, cx: &mut Context<'_>) {
+    fn accept(&mut self, p: Vec2, given: Given, cx: &mut Context<'_>) {
         self.given_back = None;
         self.d.begin(p, cx);
+        let z = Self::z_of(given, cx);
         if self.spot {
             self.pending_z = Some(p);
         } else if Self::named(cx)
             && let Some((there, name)) = point_at(cx.doc, p)
         {
-            self.stage = Stage::Question { at: p, there, name };
+            self.stage = Stage::Question {
+                at: p,
+                z,
+                there,
+                name,
+            };
         } else {
-            self.write_point(p, cx);
+            self.write_point(p, z, cx);
         }
         self.see(cx);
+    }
+
+    /// The new point's Z (docs/adr/9407 decision 47): a typed one; where the point has a Z, the snap's, else Kot,
+    /// else the working elevation; elsewhere Kot.
+    fn z_of(given: Given, cx: &Context<'_>) -> Option<f64> {
+        let kot = cx.memory.point_z;
+        match given {
+            Given::Typed(z) => Some(z),
+            Given::Snap(snap) if ZMode::on_layer(&Self::target(cx), cx).on() => Some(
+                snap.or(kot)
+                    .unwrap_or_else(|| cx.doc.settings().working_elevation()),
+            ),
+            Given::Snap(_) => kot,
+        }
     }
 
     fn back(&mut self) {
@@ -281,10 +320,10 @@ impl Point {
     fn option(&mut self, key: &str, cx: &mut Context<'_>) -> bool {
         match (&self.stage, key) {
             (Stage::Question { .. }, "D") => self.correct(cx),
-            (Stage::Question { at, .. }, "E") => {
-                let at = *at;
+            (Stage::Question { at, z, .. }, "E") => {
+                let (at, z) = (*at, *z);
                 self.back();
-                self.write_point(at, cx);
+                self.write_point(at, z, cx);
             }
             (Stage::Points, "A" | "K") if Self::named(cx) => {
                 let Some(field) = Field::of_key(key) else {
@@ -310,7 +349,7 @@ impl Point {
     /// explicit in its input (CMD-07), and an object template's symbol,
     /// attributes and label (its name before the label; docs/adr/0176 §3b);
     /// then the name moves on.
-    fn write_point(&mut self, p: Vec2, cx: &mut Context<'_>) {
+    fn write_point(&mut self, p: Vec2, z: Option<f64>, cx: &mut Context<'_>) {
         let m = *cx.memory;
         // Without Ad and Kod (docs/adr/0802) the session's are not written.
         let named = Self::named(cx);
@@ -322,7 +361,7 @@ impl Point {
         let input = PointCreate {
             layer_id: Self::target(cx),
             p: wire(p),
-            z: m.point_z,
+            z,
             label: (!name.is_empty())
                 .then(|| name.to_owned())
                 .or_else(|| cx.template_label()),
@@ -342,6 +381,23 @@ impl Point {
                 self.advance(cx);
             }
         }
+    }
+
+    /// A point typed `Y,X,Z` (docs/adr/9407 decisions 46, 47): written with that Z where Kot could be given, its
+    /// reason said where not (a relative point, a data layer without Z, KentOS Mimari). False for text without a
+    /// third number.
+    fn typed_with_z(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
+        // Kot gives a point its Z whether or not Z ile çiz is on: so does the typed one.
+        let mode = match ZMode::on_layer(&Self::target(cx), cx) {
+            ZMode::Choice(_) => ZMode::Choice(true),
+            other => other,
+        };
+        match draw_z::typed(text, mode, self.d.last(), self.d.hover, cx) {
+            Some(Ok((p, z))) => self.accept(p, Given::Typed(z), cx),
+            Some(Err(why)) => cx.say(Level::Warn, why),
+            None => return false,
+        }
+        true
     }
 
     /// Düzelt: the point already there takes the name, code and elevation
@@ -518,7 +574,7 @@ impl Tool for Point {
         if self.stage != Stage::Points || self.pending_z.is_some() {
             return false;
         }
-        self.accept(p, cx);
+        self.accept(p, Given::Snap(None), cx);
         true
     }
 
@@ -572,6 +628,12 @@ impl Tool for Point {
                     prompt
                 };
                 let prompt = prompt.option_with("Kot", "Z", z);
+                // Z ile çiz is the drawing tools' choice; Nokta says when it follows it.
+                let prompt = match self.z_mode {
+                    ZMode::Choice(true) => prompt.note("Z ile çiz açık: nokta kenetin Z'sini alır"),
+                    ZMode::Layer(true) => prompt.note("Z'li katman: nokta Z alır"),
+                    _ => prompt,
+                };
                 // Where the points go, where there is a choice (docs/adr/9364).
                 match &self.target {
                     Some((name, true)) => prompt.option_with("Katman", "T", name.clone()),
@@ -598,8 +660,9 @@ impl Tool for Point {
         if self.pending_z.is_some() || self.stage != Stage::Points {
             return;
         }
-        let p = self.d.constrain(p, cx);
-        self.accept(p, cx);
+        let at = self.d.constrain(p, cx);
+        let snap = draw_z::snapped(at, p.snap, cx);
+        self.accept(at, Given::Snap(snap), cx);
     }
 
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
@@ -625,9 +688,10 @@ impl Tool for Point {
             Stage::Question { .. } => self.option(&key, cx),
             Stage::Points => {
                 (!self.spot && self.option(&key, cx))
+                    || (!self.spot && self.typed_with_z(text, cx))
                     || match cx.typed_point(text, self.d.last(), self.d.hover) {
                         Some(p) => {
-                            self.accept(p, cx);
+                            self.accept(p, Given::Snap(None), cx);
                             true
                         }
                         None => false,

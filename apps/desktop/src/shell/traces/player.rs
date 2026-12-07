@@ -303,6 +303,8 @@ impl Seen {
             attrs: e.base().attrs.clone(),
             z: match e {
                 Entity::Point(p) => p.z,
+                Entity::Circle(c) => c.z,
+                Entity::Arc(a) => a.z,
                 _ => None,
             },
             zs: match e {

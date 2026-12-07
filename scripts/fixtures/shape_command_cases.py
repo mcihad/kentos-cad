@@ -271,16 +271,20 @@ def not_finite_number(what):
     return f"{what} sonlu bir sayı değil (NaN ya da sonsuz). Sonlu bir sayı verin."
 
 
-def polygon_entity(pts, bulges, layer="yapi", extra=None, id_=NEXT):
+# A shape's Z, the level of its plane (docs/adr/9407 decision 47): every corner's.
+NOT_FINITE_Z = "Z sonlu bir sayı değil (NaN ya da sonsuz). Z'yi sonlu bir sayıyla verin."
+
+
+def polygon_entity(pts, bulges, layer="yapi", extra=None, id_=NEXT, z=None):
     e = {"kind": "polygon", "id": id_, "layerId": layer, **(extra or {}), "attrs": dict((extra or {}).get("attrs", {})),
-         "pts": [W(p) for p in pts]}
+         "pts": [W(p) if z is None else {**W(p), "z": num(z)} for p in pts]}
     if bulges is not None:
         e["bulges"] = [num(b) for b in bulges]
     return e
 
 
-def written(name, inp, pts, bulges=None, warnings=(), extra=None, layer="yapi"):
-    entity = polygon_entity(pts, bulges, layer, extra)
+def written(name, inp, pts, bulges=None, warnings=(), extra=None, layer="yapi", z=None):
+    entity = polygon_entity(pts, bulges, layer, extra, z=z)
     return {"name": name, "steps": [
         {"op": "execute", "input": inp,
          "result": {"status": "completed", "output": {"uid": "$uid", "id": NEXT, "revision": "$current"}, "warnings": list(warnings)},
@@ -370,6 +374,12 @@ def rectangle_cases():
     out.append(written("Köşelere 1.5 m pah", rect({"kind": "corners", "a": W(a), "b": W(b)}, corners={"kind": "chamfer", "distance": 1.5}),
                        pts, bulges))
     out.append(written("Keskin köşe açıkça", rect({"kind": "corners", "a": W(a), "b": W(b)}, corners={"kind": "sharp"}), ring))
+    out.append(written("Z ile: her köşe düzlemin Z'sini alır (ADR 9407 karar 47)",
+                       rect({"kind": "corners", "a": W(a), "b": W(b)}, z=812.25), ring, z=812.25))
+    pts, bulges = corners(ring, "fillet", 2.0)
+    out.append(written("Z ile yuvarlak köşeler: yayların uçları da aynı Z'de",
+                       rect({"kind": "corners", "a": W(a), "b": W(b)}, corners={"kind": "fillet", "radius": 2}, z=-1.5), pts, bulges,
+                       z=-1.5))
     edge = rect_edge(at(0, 0), at(20, 0), -5.0)
     pts, bulges = corners(edge, "fillet", 1.0)
     out.append(written("Sağa açılan kenarın köşeleri yuvarlak: yaylar halkanın yönünde",
@@ -385,6 +395,10 @@ def rectangle_cases():
     out += [
         refused("İlk köşe sonlu değil", base, "not_finite", not_finite_point("İlk köşenin", "x"), "frame.a.x", {"frame.a.x": "NaN"}),
         refused("Dönüş sonlu değil", base, "not_finite", not_finite_number("Dönüş"), "rotation", {"rotation": "Infinity"}),
+        refused("Z sonlu değil", {**base, "z": 0}, "not_finite", NOT_FINITE_Z, "z", {"z": "NaN"}),
+        refused("Z, köşe yarıçapının sıfırlığından önce denetlenir",
+                rect({"kind": "corners", "a": W(a), "b": W(b)}, corners={"kind": "fillet", "radius": 0}, z=0), "not_finite",
+                NOT_FINITE_Z, "z", {"z": "-Infinity"}),
         refused("Boy sıfır olamaz", rect({"kind": "size", "corner": W(a), "length": 0, "width": 12.5, "toward": P(15, 15)}),
                 "invalid_distance", "Uzunluk sıfırdan büyük olmalı.", "frame.length"),
         refused("Alan eksi olamaz", rect({"kind": "area", "corner": W(a), "area": -5, "length": 20, "toward": P(15, 15)}),
@@ -441,6 +455,8 @@ def regular_cases():
                 regular(c, 4, at(25, 20), True), warnings=[{"code": "layer_hidden", "message": HIDDEN, "path": "layerId"}], layer="gizli"),
         planned("Plan: çokgen olacağı gibi, yuvası 0", reg(6, {"kind": "inscribed", "center": W(c), "corner": P(25, 20)}),
                 regular(c, 6, at(25, 20), True)),
+        written("Z ile: her köşe düzlemin Z'sini alır (ADR 9407 karar 47)",
+                reg(6, {"kind": "inscribed", "center": W(c), "corner": P(25, 20)}, z=-2.5), regular(c, 6, at(25, 20), True), z=-2.5),
     ]
     base = reg(6, {"kind": "inscribed", "center": W(c), "corner": P(25, 20)})
     out += [
@@ -449,6 +465,8 @@ def regular_cases():
                 {"frame.corner.y": "-Infinity"}),
         refused("Kenarın başı sonlu değil", reg(4, {"kind": "edge", "a": P(0, 0), "b": P(10, 0)}), "not_finite",
                 not_finite_point("Kenarın başının", "x"), "frame.a.x", {"frame.a.x": "NaN"}),
+        refused("Z sonlu değil", {**base, "z": 0}, "not_finite", NOT_FINITE_Z, "z", {"z": "Infinity"}),
+        refused("Z, kenar sayısından önce denetlenir", reg(2, base["frame"], z=0), "not_finite", NOT_FINITE_Z, "z", {"z": "NaN"}),
         refused("İki kenar çokgen değildir", reg(2, base["frame"]), "invalid_count", "Kenar sayısı 3 ile 1024 arasında olmalı.", "sides"),
         refused("1024'ten çok kenar", reg(1025, base["frame"]), "invalid_count", "Kenar sayısı 3 ile 1024 arasında olmalı.", "sides"),
         refused("Köşe merkezde", reg(6, {"kind": "inscribed", "center": W(c), "corner": W(c)}), "degenerate_shape", REGULAR_DEGENERATE,

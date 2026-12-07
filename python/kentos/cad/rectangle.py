@@ -61,6 +61,7 @@ class _RectangleCreate(LocalCommand[RectangleCreate, PolygonCreated, PolygonPlan
         rotation: float | None | Unset = UNSET,
         rules: AreaRules | None | Unset = UNSET,
         symbol: str | None | Unset = UNSET,
+        z: float | None | Unset = UNSET,
         request_id: str | None = None,
         expected: Expected | None = None,
     ) -> PolygonCreated:
@@ -88,6 +89,7 @@ class _RectangleCreate(LocalCommand[RectangleCreate, PolygonCreated, PolygonPlan
             rules: The document revision the input was prepared against, as decimal text.
                 Çakışma and Topoloji, as `cad.polygon.create`'s (docs/adr/0622 §9). Absent: written as made.
             symbol:
+            z: Its Z, metres: every corner's, the level of the plane it lies in (docs/adr/9407 decision 47). Absent: none (an XY object). Unit: elevation.
             request_id: Names this write: sent again with the same call it is answered as
                 before and applied once (docs/adr/0253 §6).
             expected: What must still hold (:class:`Expected`: the revision, stamps, a plan's
@@ -113,6 +115,7 @@ class _RectangleCreate(LocalCommand[RectangleCreate, PolygonCreated, PolygonPlan
             rotation=rotation,
             rules=rules,
             symbol=symbol,
+            z=z,
         ), request_id=request_id, expected=expected)
 
     def plan(
@@ -132,6 +135,7 @@ class _RectangleCreate(LocalCommand[RectangleCreate, PolygonCreated, PolygonPlan
         rotation: float | None | Unset = UNSET,
         rules: AreaRules | None | Unset = UNSET,
         symbol: str | None | Unset = UNSET,
+        z: float | None | Unset = UNSET,
     ) -> PolygonPlan:
         """What it would write, with nothing written; the plan's ``revision``, given as
         ``expected_revision``, writes exactly this plan or nothing.
@@ -149,6 +153,7 @@ class _RectangleCreate(LocalCommand[RectangleCreate, PolygonCreated, PolygonPlan
             rotation=rotation,
             rules=rules,
             symbol=symbol,
+            z=z,
         ))
 
     def validate(
@@ -168,6 +173,7 @@ class _RectangleCreate(LocalCommand[RectangleCreate, PolygonCreated, PolygonPlan
         rotation: float | None | Unset = UNSET,
         rules: AreaRules | None | Unset = UNSET,
         symbol: str | None | Unset = UNSET,
+        z: float | None | Unset = UNSET,
     ) -> list[CommandNote]:
         """Checks the input against the drawing, writing nothing; its warnings.
         A refusal raises as for the call.
@@ -185,6 +191,7 @@ class _RectangleCreate(LocalCommand[RectangleCreate, PolygonCreated, PolygonPlan
             rotation=rotation,
             rules=rules,
             symbol=symbol,
+            z=z,
         ))
 
     def answer(
@@ -204,6 +211,7 @@ class _RectangleCreate(LocalCommand[RectangleCreate, PolygonCreated, PolygonPlan
         rotation: float | None | Unset = UNSET,
         rules: AreaRules | None | Unset = UNSET,
         symbol: str | None | Unset = UNSET,
+        z: float | None | Unset = UNSET,
         op: str = "execute",
         request_id: str | None = None,
         expected: Expected | None = None,
@@ -226,6 +234,7 @@ class _RectangleCreate(LocalCommand[RectangleCreate, PolygonCreated, PolygonPlan
             rotation=rotation,
             rules=rules,
             symbol=symbol,
+            z=z,
         ), op=op, request_id=request_id, expected=expected)
 
 

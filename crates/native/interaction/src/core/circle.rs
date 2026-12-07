@@ -10,7 +10,9 @@
 //!   touch them, then a typed radius, or Enter for the last circle's;
 //! - Teğet-teğet-teğet (TTT): three objects picked the same way.
 //!
-//! A method is chosen before the first point and stays for the next circles.
+//! A method is chosen before the first point and stays for the next circles. So is Z ile çiz (Z) where the program
+//! offers it (docs/adr/9407 decision 47): the circle lies on the level of the first of its points that snapped to a
+//! Z, else on the working elevation.
 //! Tangent picks take the nearest edge of the object under the pointer
 //! (lines, polylines, closed areas, arcs, circles, construction lines) from
 //! the geometry store; snaps are off while picking. Every circle is written
@@ -31,6 +33,7 @@ use kentos_native_application::curves_construct::{curve, curve_at};
 use kentos_native_application::{ExecutionContext, circle};
 
 use crate::Vec2;
+use crate::draw_z::{self, Snapped, ZMode};
 use crate::format::Format;
 use crate::log::Level;
 use crate::points::{self, Taken, wire};
@@ -104,6 +107,10 @@ pub struct Circle {
     /// What the session remembered and the project's units, as of the last
     /// call: the prompt offers the last radius.
     seen: Option<(Memory, Format)>,
+    /// Who decides whether the circle has a Z, as of the last call.
+    z_mode: ZMode,
+    /// The Zs the points snapped to.
+    snapped: Snapped,
 }
 
 impl Default for Circle {
@@ -114,6 +121,8 @@ impl Default for Circle {
             tangents: Vec::new(),
             diameter: false,
             seen: None,
+            z_mode: ZMode::Off,
+            snapped: Snapped::default(),
         }
     }
 }
@@ -125,6 +134,7 @@ impl Circle {
 
     fn see(&mut self, cx: &Context<'_>) {
         self.seen = Some((*cx.memory, cx.format()));
+        self.z_mode = ZMode::of(cx);
     }
 
     fn last_radius(&self) -> f64 {
@@ -174,7 +184,11 @@ impl Circle {
     /// Option letters: Ç/C and R after the centre; 2N, 3N, TTY, TTT and M
     /// (back to the centre) before the first point. False when the key is
     /// none of those now.
-    fn option(&mut self, key: &str) -> bool {
+    fn option(&mut self, key: &str, cx: &mut Context<'_>) -> bool {
+        // Z ile çiz before the first point, as a method is chosen.
+        if self.d.pts.is_empty() && self.tangents.is_empty() && draw_z::toggle(key, cx) {
+            return true;
+        }
         if self.mode == Mode::Center && self.d.pts.len() == 1 && matches!(key, "Ç" | "C" | "R") {
             self.diameter = key != "R";
             return true;
@@ -298,6 +312,7 @@ impl Circle {
             cx.say(Level::Success, line);
         }
         self.d.pts.clear();
+        self.snapped.clear();
     }
 
     /// One circle through the product command: the active layer and the
@@ -308,6 +323,7 @@ impl Circle {
             layer_id: cx.doc.layers().active().to_owned(),
             c: wire(c),
             r,
+            z: draw_z::level(&self.d.pts, ZMode::of(cx), &self.snapped, cx),
             color: cx.draft.color_text(),
             line_weight: cx.draft.line_weight,
             attrs: cx.template_attrs(None),
@@ -352,7 +368,7 @@ impl Tool for Circle {
 
     fn prompt(&self) -> Prompt {
         let n = self.d.pts.len();
-        match self.mode {
+        let prompt = match self.mode {
             Mode::Two if n == 0 => Prompt::new(LABEL, "çapın ilk ucunu belirtin"),
             Mode::Two => Prompt::new(LABEL, "çapın ikinci ucunu belirtin"),
             Mode::Three => Prompt::new(
@@ -395,6 +411,12 @@ impl Tool for Circle {
                 Prompt::new(LABEL, "çapı gösterin ya da yazın").option("Yarıçap", "R")
             }
             Mode::Center => Prompt::new(LABEL, "yarıçapı gösterin ya da yazın").option("Çap", "Ç"),
+        };
+        // Z ile çiz before the first point.
+        if n == 0 && self.tangents.is_empty() {
+            self.z_mode.chip(prompt)
+        } else {
+            prompt
         }
     }
 
@@ -422,8 +444,9 @@ impl Tool for Circle {
 
     fn pointer_down(&mut self, p: &Pointer, cx: &mut Context<'_>) {
         if !self.tangent_modes() {
-            let p = self.d.constrain(p, cx);
-            self.accept(p, cx);
+            let at = self.d.constrain(p, cx);
+            self.snapped.note(at, draw_z::snapped(at, p.snap, cx));
+            self.accept(at, cx);
         } else if self.tangents.len() < if self.mode == Mode::Ttt { 3 } else { 2 } {
             self.pick_tangent(p, cx);
         }
@@ -465,7 +488,7 @@ impl Tool for Circle {
         } else if let (Mode::Center, Some(centre), Some(r)) = (self.mode, self.d.last(), radius) {
             self.commit(centre, if self.diameter { r / 2.0 } else { r }, cx);
             true
-        } else if self.option(&upper_tr(trim_white(text))) {
+        } else if self.option(&upper_tr(trim_white(text)), cx) {
             true
         } else {
             match cx.typed_point(text, self.d.last(), self.d.hover) {

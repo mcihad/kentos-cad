@@ -2,10 +2,12 @@
 //! turned on by its key, the line's start snapped on the point 101 and the pointer on 102, the prompt's chip saying
 //! the choice is on and the pointer's tag the Z the end takes (102's); the same with the choice off, no Z on the tag;
 //! the first with the text size at 16 px; and Çizgi on a CBS project's data layer whose geometry has Z, the prompt
-//! saying the layer gives the corners Zs. `tools_screens` takes them in both themes at 1440×900 and 1100×650:
+//! saying the layer gives the corners Zs. Those of GM-40 (decision 47): Daire with the choice turned on before its
+//! centre, the chip lit beside the methods; Nokta following it, its prompt saying the point takes the snap's Z.
+//! `tools_screens` takes them in both themes at 1440×900 and 1100×650:
 //!
 //! ```text
-//! KENTOS_SHOTS_ONLY=cizgi-z,cizgi-z-kapali,cizgi-z-yazi,cizgi-z-katman KENTOS_DIAG_TEXT=canvas cargo test -p kentos-desktop --lib tools_screens -- --ignored --nocapture
+//! KENTOS_SHOTS_ONLY=cizgi-z,cizgi-z-kapali,cizgi-z-yazi,cizgi-z-katman,daire-z,nokta-z KENTOS_DIAG_TEXT=canvas cargo test -p kentos-desktop --lib tools_screens -- --ignored --nocapture
 //! ```
 //!
 //! Test code only.
@@ -97,6 +99,33 @@ fn larger(app: &mut App) {
     drawn(app, true);
 }
 
+/// The ground in the Harita project with `tool` running, Z ile çiz on and the pointer on 102.
+fn shape(app: &mut App, tool: &'static str) {
+    open_edited(app, ground(), |d| {
+        let s = &mut d["settings"];
+        s["workspace"] = json!(Workspace::Cad.id());
+        s["cadWork"] = json!(CadWork::Map.id());
+        s["plotScale"] = json!(500.0);
+        s["workingElevation"] = json!(810.0);
+    });
+    app.tab = "home";
+    fitted(app);
+    run(app, "tool.line");
+    typed(app, "Z");
+    run(app, tool);
+    hover(app, POINTS[1].0);
+}
+
+/// Daire before its centre, Z ile çiz on: the chip lit beside the methods.
+fn circle(app: &mut App) {
+    shape(app, "tool.circle");
+}
+
+/// Nokta with Z ile çiz on: the prompt says the point takes the snap's Z.
+fn point(app: &mut App) {
+    shape(app, "tool.point");
+}
+
 /// A GeoPackage with a table of roads whose geometry has Z (a LINESTRING Z), one road in it.
 fn roads() -> PathBuf {
     let dir = std::env::temp_dir().join("kentos-desktop-draw-z");
@@ -176,5 +205,7 @@ pub(crate) fn scenes() -> Vec<Scene> {
         ("cizgi-z-kapali", off),
         ("cizgi-z-yazi", larger),
         ("cizgi-z-katman", data_layer),
+        ("daire-z", circle),
+        ("nokta-z", point),
     ]
 }

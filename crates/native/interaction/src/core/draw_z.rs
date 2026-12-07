@@ -1,5 +1,6 @@
 //! Z ile çiz (docs/adr/9407 §4, decision 35): whether a new object of Çizgi, Çoklu çizgi and Kapalı alan has Zs, and
-//! the Z each of its vertices takes.
+//! the Z each of its vertices takes. Dikdörtgen, Düzgün çokgen, Daire and Yay offer it too, their shape on one level
+//! ([`level`]); Nokta follows it (decision 47).
 //!
 //! - On a data layer its geometry column decides, whatever the program: a column with Z gives every new object Zs,
 //!   one without none.
@@ -43,9 +44,16 @@ impl ZMode {
     /// Who decides now: the active layer's geometry column when it is a data layer's, else the user where the program
     /// offers the choice.
     pub(crate) fn of(cx: &Context<'_>) -> ZMode {
-        let layers = cx.doc.layers();
-        let column = layers
-            .get(layers.active())
+        Self::on_layer(cx.doc.layers().active(), cx)
+    }
+
+    /// Who decides for an object written on `layer`: its geometry column when it is a data layer's, else the user
+    /// where the program offers the choice (Nokta writes to the standard Nokta layer where the drawing has one).
+    pub(crate) fn on_layer(layer: &str, cx: &Context<'_>) -> ZMode {
+        let column = cx
+            .doc
+            .layers()
+            .get(layer)
             .and_then(|l| l.data.as_ref())
             .and_then(|d| d.geometry.as_ref());
         match column {
@@ -169,6 +177,22 @@ pub(crate) fn vertex(p: Vec2, snapped: &Snapped, cx: &Context<'_>) -> f64 {
     snapped
         .at(p)
         .unwrap_or_else(|| cx.doc.settings().working_elevation())
+}
+
+/// The Z of a shape that lies in a plane (Dikdörtgen, Düzgün çokgen, Daire, Yay; plan/geometri.md GM-40) when `mode`
+/// gives Zs: the Z of the first of its `given` points that snapped to one, else the working elevation. None otherwise.
+pub(crate) fn level(
+    given: &[Vec2],
+    mode: ZMode,
+    snapped: &Snapped,
+    cx: &Context<'_>,
+) -> Option<f64> {
+    mode.on().then(|| {
+        given
+            .iter()
+            .find_map(|p| snapped.at(*p))
+            .unwrap_or_else(|| cx.doc.settings().working_elevation())
+    })
 }
 
 /// A new object's points as the drawing commands take them: each with its vertex's Z when `mode` gives Zs, none

@@ -2696,6 +2696,45 @@ uygulamada (3 Aralık 2026) verildi.
       | Mimari | yok | Z katın kotundan gelir; üçüncü sayı nedeniyle reddedilir (sahibin yanıtı) |
       | MCP, Python, yapay zekâ ajanı, eklenti | var | yazılan nokta etkileşimin girişidir; kanallar Z'yi zaten oluşturma komutlarının köşe Z'leriyle verir (`cad.line.create`'in `z`'si, karar 35). Yeni komut ya da girdi yoktur |
 
+47. **Şekiller Z ile çiz'i sunar, Nokta seçime uyar** (GM-40, 8 Aralık 2026; karar 35, karar 46).
+    - **Bugün.** Z ile çiz yalnız Çizgi, Çoklu çizgi ve Kapalı alan'daydı. Dikdörtgen, Düzgün çokgen, Daire ve Yay
+      seçeneği sunmuyordu, Z'siz çiziyordu; komutlarının Z girdisi yoktu. Nokta kenetin Z'sini almıyordu: Z'si yalnız
+      Kot'tan (Z) geliyordu.
+    - **Karar: şekiller.** Dört araç seçeneği ilk noktadan önce sunar (Z tuşu, istemdeki seçenek); seçim Çizgi'ninkiyle
+      aynıdır ve araçlar arasında kalır. Şekil düzlemdedir, tek Z'si vardır: verilen noktalardan Z'ye kenetlenen
+      ilkinin Z'si, yoksa çalışma kotu. Yay'ın Devam'ı sürdürdüğü nesnenin ucundaki Z'yi alır. Veri katmanında sütun
+      karar verir (karar 35).
+      - Komutlar yeni bir `z` alır: `cad.circle.create`, `cad.arc.create` (nesnenin Z'si), `cad.rectangle.create`,
+        `cad.polygon.regular` (her köşenin Z'si). Verilmezse nesne Z'sizdir, eskisi gibi. NaN ya da sonsuz Z
+        `not_finite` ile reddedilir (yol `z`): şeklin sayılarından sonra, sıfırlık ve sayı denetimlerinden önce.
+      - Yazılan noktanın üçüncü sayısı şekillerde nokta sayılmaz, eskisi gibi (karar 46 yalnız yol araçları içindir).
+      - Kapsam dışı kalanlar: Döndürülmüş dikdörtgen, Elips, Daire dilimi, Revizyon bulutu ve Halka Z'siz çizer. Not
+        dört aracı andı; öbürlerine o araçlara dokunulunca bakılır.
+    - **Karar: Nokta.** Yeni noktanın Z'si olduğu yerde (Z ile çiz açık ya da Z'li veri sütunu) nokta kenetin Z'sini
+      alır, kenet Z vermezse Kot'u, Kot da yoksa çalışma kotunu. Başka yerde Kot'u alır, eskisi gibi. Z tuşu Nokta'da
+      Kot'undur: seçimi Nokta çevirmez, çizim araçları çevirir. İstem uyduğunu söyler (“Z ile çiz açık: nokta kenetin
+      Z'sini alır”). Seçim noktanın yazıldığı katmana göre okunur (standart Nokta katmanı varsa o).
+      - Yazılan `Y,X,Z`: Kot'un verilebildiği her yerde Z ile çiz açık ya da kapalı alınır; Kot da Z'yi seçimden bağımsız
+        verir. Göreli giriş, Z'siz veri sütunu ve Mimari nedeniyle reddedilir (karar 46).
+    - **Sınama.**
+      - `kentos-interaction`'da `draw_z_shapes`: seçimin ilk noktadan önce sunulması, dört şeklin el hesabıyla Z'si
+        (ilk kenet, çalışma kotu, kapalıyken Z'siz, Devam), Mimari ve veri katmanı, Nokta'nın kenet, Kot ve çalışma kotu
+        sırası, yazılan Z. Şekillerin ve Nokta'nın kararı geri alınınca beş sınama kırmızıya döndü.
+      - Ortak durumlar: dört komutta Z'li yazım ve `not_finite` sırası. Komutlarda Z yazılmayınca ve denetlenmeyince
+        dokuz durum kırmızıya döndü. Dikdörtgen ve çokgen üreteçle (`shape_command_cases.py`) eklendi, fark yalnız ekti.
+      - `kentos-cad`'in ortak izi `shapes-z` üç varyantta geçer; beklenen Z bozulunca kırmızıya döner. İz oynatıcısı
+        dairenin ve yayın Z'sini de karşılaştırır. Yay, Daire ve Dikdörtgen izlerinin seçenek listelerine Z eklendi.
+      - Resim: `daire-z` ve `nokta-z` sahneleri. Gerçek pencere (`fixtures/interaction/real/sekil-z.txt`, Harita):
+        102'ye kenetli merkezle daire, Öznitelikler'de Z 813,150; boş yere Nokta, Kot 810,000.
+    - **Modüller ve kanallar.**
+
+      | | Var / yok | Gerekçe |
+      |---|---|---|
+      | Harita, Yol | var | dört şekil seçeneği sunar; Nokta seçime uyar |
+      | CBS | var | seçenek yoktur (karar 35); Z'li veri sütununda şekil ve nokta Z alır, Z'siz sütunda almaz |
+      | Mimari | yok | seçenek yoktur; şekiller Z'siz, Nokta'nın Kot'u eskisi gibi; yazılan Z nedeniyle reddedilir |
+      | MCP, Python, yapay zekâ ajanı, eklenti | var | dört komutun `z` girdisi kataloğa ve SDK'ya geçti (`make catalog`, `sdk.py`); `cad.point.create`'in `z`'si zaten vardı. Kanal kendi hesabını yapmaz |
+
 ## Doğrulama
 
 - **Bağımsız başvuru:** `scripts/fixtures/xyz_cases.py` yalnız Python'un `fractions`'ını kullanır ve

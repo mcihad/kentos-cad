@@ -3523,7 +3523,7 @@
       "cost": "instant",
       "input": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "description": "Input of `cad.circle.create` v1: one circle by its centre and radius on a\nnamed layer, written as one undo step. The circle tool computes the circle\nof each of its methods (centre and radius or diameter, two points, three\npoints, tangent-tangent-radius, three tangents) through the shared core\nand gives it here. Everything the command depends on is here (TODOS.md\nCMD-07): the tool fills `layerId` from the active layer and `color` from\nthe current colour; the command reads neither.\n\nRefusals (`CommandError.code`), checked in this order: `not_finite` (`c`,\nx before y, then `r`), `invalid_radius` (not above zero),\n`invalid_line_weight` (not from 0 to 100 mm), `invalid_revision`, `revision_conflict` (status `conflict`),\n`layer_not_found`, `not_a_layer`, `layer_locked`; on the desktop also\n`slots_exhausted`. Warning: `layer_hidden` (it is written all the same).",
+        "description": "Input of `cad.circle.create` v1: one circle by its centre and radius on a\nnamed layer, written as one undo step. The circle tool computes the circle\nof each of its methods (centre and radius or diameter, two points, three\npoints, tangent-tangent-radius, three tangents) through the shared core\nand gives it here. Everything the command depends on is here (TODOS.md\nCMD-07): the tool fills `layerId` from the active layer and `color` from\nthe current colour; the command reads neither.\n\nRefusals (`CommandError.code`), checked in this order: `not_finite` (`c`,\nx before y, then `r`, then `z`), `invalid_radius` (not above zero),\n`invalid_line_weight` (not from 0 to 100 mm), `invalid_revision`, `revision_conflict` (status `conflict`),\n`layer_not_found`, `not_a_layer`, `layer_locked`; on the desktop also\n`slots_exhausted`. Warning: `layer_hidden` (it is written all the same).",
         "properties": {
           "attrs": {
             "additionalProperties": {
@@ -3600,6 +3600,15 @@
               "string",
               "null"
             ]
+          },
+          "z": {
+            "description": "Its Z, metres: the level of the plane it lies in (docs/adr/9407 decision 47). Absent: none (an XY object).",
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ],
+            "x-unit": "elevation"
           }
         },
         "required": [
@@ -3728,7 +3737,7 @@
       "cost": "instant",
       "input": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "description": "Input of `cad.arc.create` v1: one circular arc on a named layer, as the\ndocument stores it (centre, radius, and the angles it runs between counter-\nclockwise), written as one undo step. The arc tool computes the arc of each\nof its methods (three points; start, centre and end, angle or chord; start,\nend and centre, angle, direction or radius; centre first; continuing the\nlast object) through the shared core and gives it here. Everything the\ncommand depends on is here (TODOS.md CMD-07): the tool fills `layerId`\nfrom the active layer and `color` from the current colour.\n\nRefusals (`CommandError.code`), checked in this order: `not_finite` (`c`,\nx before y, then `r`, `a0`, `a1`), `invalid_radius` (not above zero),\n`invalid_line_weight` (not from 0 to 100 mm), `invalid_revision`, `revision_conflict` (status `conflict`),\n`layer_not_found`, `not_a_layer`, `layer_locked`; on the desktop also\n`slots_exhausted`. Warning: `layer_hidden` (it is written all the same).\nThe angles are stored as given: equal angles are a full turn, as the\ndocument reads them; no angle is refused for its size.",
+        "description": "Input of `cad.arc.create` v1: one circular arc on a named layer, as the\ndocument stores it (centre, radius, and the angles it runs between counter-\nclockwise), written as one undo step. The arc tool computes the arc of each\nof its methods (three points; start, centre and end, angle or chord; start,\nend and centre, angle, direction or radius; centre first; continuing the\nlast object) through the shared core and gives it here. Everything the\ncommand depends on is here (TODOS.md CMD-07): the tool fills `layerId`\nfrom the active layer and `color` from the current colour.\n\nRefusals (`CommandError.code`), checked in this order: `not_finite` (`c`,\nx before y, then `r`, `a0`, `a1`, then `z`), `invalid_radius` (not above zero),\n`invalid_line_weight` (not from 0 to 100 mm), `invalid_revision`, `revision_conflict` (status `conflict`),\n`layer_not_found`, `not_a_layer`, `layer_locked`; on the desktop also\n`slots_exhausted`. Warning: `layer_hidden` (it is written all the same).\nThe angles are stored as given: equal angles are a full turn, as the\ndocument reads them; no angle is refused for its size.",
         "properties": {
           "a0": {
             "description": "Where it starts: radians, counter-clockwise from east (a geometry\nangle, not a surveying bearing).",
@@ -3817,6 +3826,15 @@
               "string",
               "null"
             ]
+          },
+          "z": {
+            "description": "Its Z, metres: the level of the plane it lies in (docs/adr/9407 decision 47). Absent: none (an XY object).",
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ],
+            "x-unit": "elevation"
           }
         },
         "required": [
@@ -102305,7 +102323,7 @@
       "cost": "instant",
       "input": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "description": "Input of `cad.rectangle.create` v1. The ring is the shared core's (`rect_from_corners`, `rect_from_size`,\n`rect_from_edge`, `corners_of_ring`); it is written as `cad.polygon.create` writes, its checks after the\nrectangle's own.\n\nRefusals (`CommandError.code`), checked in this order: `not_finite` (a point, a size, the rotation, a corner\nsize), `invalid_distance` (a size, an area, a width, a radius or a chamfer not above zero: none of them may be\nzero but a sharp rectangle's), `degenerate_shape` (a side of no length: two corners on a line along the\nrotation, an edge of no length), `invalid_corners` (the radius or the chamfer does not fit the sides), then\n`cad.polygon.create`'s: `invalid_line_weight`, `invalid_revision`, `revision_conflict`, `layer_not_found`,\n`not_a_layer`, `layer_locked`.",
+        "description": "Input of `cad.rectangle.create` v1. The ring is the shared core's (`rect_from_corners`, `rect_from_size`,\n`rect_from_edge`, `corners_of_ring`); it is written as `cad.polygon.create` writes, its checks after the\nrectangle's own.\n\nRefusals (`CommandError.code`), checked in this order: `not_finite` (a point, a size, the rotation, a corner\nsize, then `z`), `invalid_distance` (a size, an area, a width, a radius or a chamfer not above zero: none of them may be\nzero but a sharp rectangle's), `degenerate_shape` (a side of no length: two corners on a line along the\nrotation, an edge of no length), `invalid_corners` (the radius or the chamfer does not fit the sides), then\n`cad.polygon.create`'s: `invalid_line_weight`, `invalid_revision`, `revision_conflict`, `layer_not_found`,\n`not_a_layer`, `layer_locked`.",
         "properties": {
           "attrs": {
             "additionalProperties": {
@@ -102398,6 +102416,15 @@
               "string",
               "null"
             ]
+          },
+          "z": {
+            "description": "Its Z, metres: every corner's, the level of the plane it lies in (docs/adr/9407 decision 47). Absent: none (an XY object).",
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ],
+            "x-unit": "elevation"
           }
         },
         "required": [
@@ -102528,7 +102555,7 @@
       "cost": "instant",
       "input": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "description": "Input of `cad.polygon.regular` v1. The ring is the shared core's (`regular_polygon`, `regular_polygon_on_edge`);\nit is written as `cad.polygon.create` writes.\n\nRefusals, in this order: `not_finite` (a point), `invalid_count` (sides out of 3–1024), `degenerate_shape` (the\ntwo points meet), then `cad.polygon.create`'s.",
+        "description": "Input of `cad.polygon.regular` v1. The ring is the shared core's (`regular_polygon`, `regular_polygon_on_edge`);\nit is written as `cad.polygon.create` writes.\n\nRefusals, in this order: `not_finite` (a point, then `z`), `invalid_count` (sides out of 3–1024), `degenerate_shape` (the\ntwo points meet), then `cad.polygon.create`'s.",
         "properties": {
           "attrs": {
             "additionalProperties": {
@@ -102607,6 +102634,15 @@
               "string",
               "null"
             ]
+          },
+          "z": {
+            "description": "Its Z, metres: every corner's, the level of the plane it lies in (docs/adr/9407 decision 47). Absent: none (an XY object).",
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ],
+            "x-unit": "elevation"
           }
         },
         "required": [

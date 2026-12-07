@@ -1653,7 +1653,7 @@ kısım yapılmaz.
   - Yapıldı (7 Aralık 2026). Çizgi, Çoklu çizgi ve Kapalı alan'da mutlak girişin üçüncü sayısı Z'dir; Z'yi
     almayan yerde (göreli giriş, Z ile çiz kapalı, Z'siz sütun, Mimari) nokta verilmez, neden söylenir. Ayrıntı ADR
     9407 karar 46.
-- **GM-40 — Nokta aracında kenetin Z'si; şekil araçlarında Z ile çiz.**
+- [x] **GM-40 — Nokta aracında kenetin Z'si; şekil araçlarında Z ile çiz.**
   - Bugün: “Z ile çiz” (`ToolOption::DrawZ`, `crates/native/interaction/src/core/draw_z.rs`) yalnız Çizgi, Çoklu çizgi
     ve Kapalı alan'dadır (karar 35). Nokta aracı kenetin Z'sini almaz. Dikdörtgen, Düzgün çokgen, Daire ve Yay
     seçeneği sunmaz, Z'siz çizer.
@@ -1664,6 +1664,9 @@ kısım yapılmaz.
   - Tetik: Nokta aracı; şekil araçları.
   - Kabul: ortak izler üç varyantta (`kentos-cad`), modül matrisi, resim (`draw_z_scenes`, `KENTOS_DIAG_TEXT=canvas`),
     gerçek pencere.
+  - Yapıldı (8 Aralık 2026). Dört şekil seçeneği ilk noktadan önce sunar; şekil ilk kenetin ya da çalışma kotunun
+    düzlemindedir, dört komut `z` alır. Nokta seçime uyar: kenetin Z'si, yoksa Kot, yoksa çalışma kotu; yazılan
+    `Y,X,Z`'yi alır. Ayrıntı ADR 9407 karar 47.
 - **GM-44 — İzle, Akış, Sürdür ve Biçim değiştir'de Z** (dokunulunca).
   - Bugün: İzle ve Akış'ın kurduğu köşeler izlenen nesnenin Z'sini değil çalışma kotunu alır; kenet yalnız tıkın
     yerindedir. Sürdür ve Biçim değiştir'in taslağındaki yeni noktalar Z ile çiz'i almaz (karar 10 “çizimin Z'si

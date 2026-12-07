@@ -17213,7 +17213,7 @@ class ArcCreate(_Model):
     from the active layer and `color` from the current colour.
 
     Refusals (`CommandError.code`), checked in this order: `not_finite` (`c`,
-    x before y, then `r`, `a0`, `a1`), `invalid_radius` (not above zero),
+    x before y, then `r`, `a0`, `a1`, then `z`), `invalid_radius` (not above zero),
     `invalid_line_weight` (not from 0 to 100 mm), `invalid_revision`, `revision_conflict` (status `conflict`),
     `layer_not_found`, `not_a_layer`, `layer_locked`; on the desktop also
     `slots_exhausted`. Warning: `layer_hidden` (it is written all the same).
@@ -17241,6 +17241,7 @@ class ArcCreate(_Model):
             instead of its layer's style: an object template's (docs/adr/0176).
             The id is not looked up: the libraries are the host's. Absent: the
             layer's style.
+        z: Its Z, metres: the level of the plane it lies in (docs/adr/9407 decision 47). Absent: none (an XY object). Unit: elevation.
     """
     layer_id: str
     c: Vec2
@@ -17254,6 +17255,7 @@ class ArcCreate(_Model):
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_weight: float | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
+    z: float | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
@@ -17276,6 +17278,8 @@ class ArcCreate(_Model):
             out["lineWeight"] = None if self.line_weight is None else float(self.line_weight)
         if self.symbol is not UNSET:
             out["symbol"] = self.symbol
+        if self.z is not UNSET:
+            out["z"] = None if self.z is None else float(self.z)
         return out
 
     @classmethod
@@ -17293,6 +17297,7 @@ class ArcCreate(_Model):
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
             symbol=data.get("symbol", UNSET),
+            z=UNSET if "z" not in data else None if data["z"] is None else float(data["z"]),
         )
 
 
@@ -26096,7 +26101,7 @@ class CircleCreate(_Model):
     the current colour; the command reads neither.
 
     Refusals (`CommandError.code`), checked in this order: `not_finite` (`c`,
-    x before y, then `r`), `invalid_radius` (not above zero),
+    x before y, then `r`, then `z`), `invalid_radius` (not above zero),
     `invalid_line_weight` (not from 0 to 100 mm), `invalid_revision`, `revision_conflict` (status `conflict`),
     `layer_not_found`, `not_a_layer`, `layer_locked`; on the desktop also
     `slots_exhausted`. Warning: `layer_hidden` (it is written all the same).
@@ -26119,6 +26124,7 @@ class CircleCreate(_Model):
             instead of its layer's style: an object template's (docs/adr/0176).
             The id is not looked up: the libraries are the host's. Absent: the
             layer's style.
+        z: Its Z, metres: the level of the plane it lies in (docs/adr/9407 decision 47). Absent: none (an XY object). Unit: elevation.
     """
     layer_id: str
     c: Vec2
@@ -26130,6 +26136,7 @@ class CircleCreate(_Model):
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_weight: float | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
+    z: float | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
@@ -26150,6 +26157,8 @@ class CircleCreate(_Model):
             out["lineWeight"] = None if self.line_weight is None else float(self.line_weight)
         if self.symbol is not UNSET:
             out["symbol"] = self.symbol
+        if self.z is not UNSET:
+            out["z"] = None if self.z is None else float(self.z)
         return out
 
     @classmethod
@@ -26165,6 +26174,7 @@ class CircleCreate(_Model):
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
             symbol=data.get("symbol", UNSET),
+            z=UNSET if "z" not in data else None if data["z"] is None else float(data["z"]),
         )
 
 
@@ -93846,7 +93856,7 @@ class RectangleCreate(_Model):
     rectangle's own.
 
     Refusals (`CommandError.code`), checked in this order: `not_finite` (a point, a size, the rotation, a corner
-    size), `invalid_distance` (a size, an area, a width, a radius or a chamfer not above zero: none of them may be
+    size, then `z`), `invalid_distance` (a size, an area, a width, a radius or a chamfer not above zero: none of them may be
     zero but a sharp rectangle's), `degenerate_shape` (a side of no length: two corners on a line along the
     rotation, an edge of no length), `invalid_corners` (the radius or the chamfer does not fit the sides), then
     `cad.polygon.create`'s: `invalid_line_weight`, `invalid_revision`, `revision_conflict`, `layer_not_found`,
@@ -93859,6 +93869,7 @@ class RectangleCreate(_Model):
             Not read for `edge`. Unit: rad.
         rules: The document revision the input was prepared against, as decimal text.
             Çakışma and Topoloji, as `cad.polygon.create`'s (docs/adr/0622 §9). Absent: written as made.
+        z: Its Z, metres: every corner's, the level of the plane it lies in (docs/adr/9407 decision 47). Absent: none (an XY object). Unit: elevation.
     """
     layer_id: str
     frame: RectangleFrame
@@ -93872,6 +93883,7 @@ class RectangleCreate(_Model):
     rotation: float | None | Unset = UNSET
     rules: AreaRules | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
+    z: float | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
@@ -93897,6 +93909,8 @@ class RectangleCreate(_Model):
             out["rules"] = None if self.rules is None else self.rules.to_json()
         if self.symbol is not UNSET:
             out["symbol"] = self.symbol
+        if self.z is not UNSET:
+            out["z"] = None if self.z is None else float(self.z)
         return out
 
     @classmethod
@@ -93914,6 +93928,7 @@ class RectangleCreate(_Model):
             rotation=UNSET if "rotation" not in data else None if data["rotation"] is None else float(data["rotation"]),
             rules=UNSET if "rules" not in data else None if data["rules"] is None else AreaRules.from_json(data["rules"]),
             symbol=data.get("symbol", UNSET),
+            z=UNSET if "z" not in data else None if data["z"] is None else float(data["z"]),
         )
 
 
@@ -94145,12 +94160,13 @@ class RegularPolygonCreate(_Model):
     """Input of `cad.polygon.regular` v1. The ring is the shared core's (`regular_polygon`, `regular_polygon_on_edge`);
     it is written as `cad.polygon.create` writes.
 
-    Refusals, in this order: `not_finite` (a point), `invalid_count` (sides out of 3–1024), `degenerate_shape` (the
+    Refusals, in this order: `not_finite` (a point, then `z`), `invalid_count` (sides out of 3–1024), `degenerate_shape` (the
     two points meet), then `cad.polygon.create`'s.
     Attributes:
         sides: How many sides, 3–1024. Unit: count.
         line_weight: Unit: paper-mm.
         rules: Çakışma and Topoloji, as `cad.polygon.create`'s (docs/adr/0622 §9). Absent: written as made.
+        z: Its Z, metres: every corner's, the level of the plane it lies in (docs/adr/9407 decision 47). Absent: none (an XY object). Unit: elevation.
     """
     layer_id: str
     sides: int
@@ -94163,6 +94179,7 @@ class RegularPolygonCreate(_Model):
     line_weight: float | None | Unset = UNSET
     rules: AreaRules | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
+    z: float | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
@@ -94185,6 +94202,8 @@ class RegularPolygonCreate(_Model):
             out["rules"] = None if self.rules is None else self.rules.to_json()
         if self.symbol is not UNSET:
             out["symbol"] = self.symbol
+        if self.z is not UNSET:
+            out["z"] = None if self.z is None else float(self.z)
         return out
 
     @classmethod
@@ -94201,6 +94220,7 @@ class RegularPolygonCreate(_Model):
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
             rules=UNSET if "rules" not in data else None if data["rules"] is None else AreaRules.from_json(data["rules"]),
             symbol=data.get("symbol", UNSET),
+            z=UNSET if "z" not in data else None if data["z"] is None else float(data["z"]),
         )
 
 
