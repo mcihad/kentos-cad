@@ -180,7 +180,9 @@ impl ModuleProfile for Gis {
     }
 
     fn left_out(&self) -> &'static [ToolOption] {
-        &[ToolOption::Blocks, ToolOption::Widths]
+        // Z ile çiz too: a data layer's objects take their dimension from its geometry column (docs/adr/9407 §4,
+        // decision 35).
+        &[ToolOption::Blocks, ToolOption::Widths, ToolOption::DrawZ]
     }
 
     fn thematic(&self) -> bool {

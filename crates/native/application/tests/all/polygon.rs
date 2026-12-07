@@ -23,7 +23,7 @@ fn triangle() -> PolygonCreate {
         line_type: None,
         wipeout: None,
         layer_id: "yapi".into(),
-        pts: vec![
+        pts: [
             Vec2 {
                 x: 487010.0,
                 y: 4420010.0,
@@ -36,7 +36,10 @@ fn triangle() -> PolygonCreate {
                 x: 487030.0,
                 y: 4420022.5,
             },
-        ],
+        ]
+        .into_iter()
+        .map(Into::into)
+        .collect(),
         bulges: None,
         holes: None,
         color: None,

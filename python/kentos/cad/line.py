@@ -11,13 +11,13 @@ from typing import TYPE_CHECKING, Any  # noqa: F401
 from ._runtime import CommandNote, LocalCommand, Outcome, UNSET, Unset, _opt  # noqa: F401
 from .protocol import Expected  # noqa: F401
 from .types import (  # noqa: F401
+    Coord,
+    CoordLike,
     LineCreate,
     LineCreated,
     LinePlan,
     LineType,
     LineTypeName,
-    Vec2,
-    Vec2Like,
 )
 
 if TYPE_CHECKING:
@@ -48,8 +48,8 @@ class _LineCreate(LocalCommand[LineCreate, LineCreated, LinePlan]):
         /,
         *,
         layer_id: str,
-        a: Vec2Like,
-        b: Vec2Like,
+        a: CoordLike,
+        b: CoordLike,
         attrs: Mapping[str, str] | None | Unset = UNSET,
         color: str | None | Unset = UNSET,
         expected_revision: str | None | Unset = UNSET,
@@ -70,7 +70,8 @@ class _LineCreate(LocalCommand[LineCreate, LineCreated, LinePlan]):
         Args:
             doc: The drawing it works on.
             layer_id: The layer it goes on: a layer's id (`LayerNode.id`), not a group's.
-            a: Where it starts: x east (Y), y north (X), in the project's units (m), float64. Unit: length.
+            a: Where it starts: x east (Y), y north (X), z up, in the project's units (m), float64. A line with Zs gives both
+                ends a finite `z`, one without gives neither (docs/adr/9407 §1, decision 35). Unit: length.
             b: Where it ends. Unit: length.
             attrs: GIS attributes, text in v1. Absent: none.
             color: Colour override (`EntityBase.color`). Absent: the layer's colour (katmana göre).
@@ -101,8 +102,8 @@ class _LineCreate(LocalCommand[LineCreate, LineCreated, LinePlan]):
         """
         return self.execute_input(doc, LineCreate(
             layer_id=layer_id,
-            a=Vec2.of(a),
-            b=Vec2.of(b),
+            a=a,
+            b=b,
             attrs=_opt(attrs, lambda x: dict(x)),
             color=color,
             expected_revision=expected_revision,
@@ -118,8 +119,8 @@ class _LineCreate(LocalCommand[LineCreate, LineCreated, LinePlan]):
         /,
         *,
         layer_id: str,
-        a: Vec2Like,
-        b: Vec2Like,
+        a: CoordLike,
+        b: CoordLike,
         attrs: Mapping[str, str] | None | Unset = UNSET,
         color: str | None | Unset = UNSET,
         expected_revision: str | None | Unset = UNSET,
@@ -133,8 +134,8 @@ class _LineCreate(LocalCommand[LineCreate, LineCreated, LinePlan]):
         """
         return self.plan_input(doc, LineCreate(
             layer_id=layer_id,
-            a=Vec2.of(a),
-            b=Vec2.of(b),
+            a=a,
+            b=b,
             attrs=_opt(attrs, lambda x: dict(x)),
             color=color,
             expected_revision=expected_revision,
@@ -150,8 +151,8 @@ class _LineCreate(LocalCommand[LineCreate, LineCreated, LinePlan]):
         /,
         *,
         layer_id: str,
-        a: Vec2Like,
-        b: Vec2Like,
+        a: CoordLike,
+        b: CoordLike,
         attrs: Mapping[str, str] | None | Unset = UNSET,
         color: str | None | Unset = UNSET,
         expected_revision: str | None | Unset = UNSET,
@@ -165,8 +166,8 @@ class _LineCreate(LocalCommand[LineCreate, LineCreated, LinePlan]):
         """
         return self.validate_input(doc, LineCreate(
             layer_id=layer_id,
-            a=Vec2.of(a),
-            b=Vec2.of(b),
+            a=a,
+            b=b,
             attrs=_opt(attrs, lambda x: dict(x)),
             color=color,
             expected_revision=expected_revision,
@@ -182,8 +183,8 @@ class _LineCreate(LocalCommand[LineCreate, LineCreated, LinePlan]):
         /,
         *,
         layer_id: str,
-        a: Vec2Like,
-        b: Vec2Like,
+        a: CoordLike,
+        b: CoordLike,
         attrs: Mapping[str, str] | None | Unset = UNSET,
         color: str | None | Unset = UNSET,
         expected_revision: str | None | Unset = UNSET,
@@ -202,8 +203,8 @@ class _LineCreate(LocalCommand[LineCreate, LineCreated, LinePlan]):
         """
         return self.answer_input(doc, LineCreate(
             layer_id=layer_id,
-            a=Vec2.of(a),
-            b=Vec2.of(b),
+            a=a,
+            b=b,
             attrs=_opt(attrs, lambda x: dict(x)),
             color=color,
             expected_revision=expected_revision,

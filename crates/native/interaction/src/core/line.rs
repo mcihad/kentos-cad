@@ -1,5 +1,4 @@
-//! Çizgi: the web's `LineTool` on its
-//! `PointInputTool` base, step for step (docs/adr/0027):
+//! Çizgi (docs/adr/0027):
 //!
 //! - points come from clicks (ortho and polar tracking applied) and from
 //!   typed text (the shared grammar, `point_text`); a second point on the
@@ -15,10 +14,11 @@
 //! - a confirm ends the chain (saying how many lines it wrote) and the tool
 //!   stays for the next one; with no point it leaves;
 //! - Ctrl+Z takes back the newest step (ADR 0018): the chain's last line,
-//!   else the draft's first point, else the drawing's undo.
+//!   else the draft's first point, else the drawing's undo;
+//! - Z ile çiz (Z, docs/adr/9407 decision 35, `draw_z.rs`): the lines are written with Zs, each end the Z of what it
+//!   snapped to or the working elevation; on a data layer its geometry column decides.
 //!
-//! The web's messages are kept word for word. Every calculation is the
-//! shared core's (`kentos-geometry-core`); none is written here.
+//! Every calculation is the shared core's (`kentos-geometry-core`); none is written here.
 
 use kentos_commands::{EntitiesDelete, LineCreate};
 use kentos_domain::Slot;
@@ -29,9 +29,10 @@ use kentos_geometry_core::tools::point_text::trim_white;
 use kentos_native_application::{ExecutionContext, delete, line};
 
 use crate::Vec2;
+use crate::draw_z::{self, Snapped, ZMode};
 use crate::format::Format;
 use crate::log::Level;
-use crate::points::{self, SAME, wire};
+use crate::points::{self, SAME};
 use crate::prompt::{Prompt, upper_tr};
 use crate::tool::{Context, Flow, Pointer, Preview, Tag, Tool, ToolOption};
 
@@ -58,6 +59,12 @@ pub struct Line {
     /// The text a point was typed as, while it is being accepted; none for a
     /// click (Kayıtlı ölçüler, docs/adr/0180 §2).
     typed: Option<String>,
+    /// Who decides whether the lines have Zs, as last seen (docs/adr/9407 decision 35).
+    z_mode: ZMode,
+    /// The Zs the chain's points snapped to.
+    snapped: Snapped,
+    /// The Z the cursor's point would take, when the lines have Zs.
+    hover_z: Option<f64>,
 }
 
 impl Line {
@@ -93,9 +100,9 @@ impl Line {
     }
 
     /// Writes one segment through the product command `cad.line.create`
-    /// (docs/adr/0027): its own object and undo step. What the web's tool
-    /// knows implicitly is explicit in its input (CMD-07): the active layer
-    /// and the current colour. The new line's slot, or `None` with the
+    /// (docs/adr/0027): its own object and undo step. Everything it depends on
+    /// is explicit in its input (CMD-07): the active layer, the current colour
+    /// and the ends' Zs when it has them (docs/adr/9407 decision 35). The new line's slot, or `None` with the
     /// command's message when it refused.
     fn create(&mut self, a: Vec2, b: Vec2, cx: &mut Context<'_>) -> Option<Slot> {
         // A polar point typed as `d<a` records its values as the line's Kayıtlı
@@ -118,11 +125,13 @@ impl Line {
             cogo::record(text, convention, unit, format.length_unit_label())
                 .map(|attrs| attrs.0.into_iter().collect())
         });
+        let [a, b] =
+            <[_; 2]>::try_from(draw_z::coords(&[a, b], ZMode::of(cx), &self.snapped, cx)).ok()?;
         let input = LineCreate {
             line_type: cx.draft.line_type,
             layer_id: cx.doc.layers().active().to_owned(),
-            a: wire(a),
-            b: wire(b),
+            a,
+            b,
             color: cx.draft.color_text(),
             line_weight: cx.draft.line_weight,
             attrs: cx.template_attrs(recorded),
@@ -175,6 +184,10 @@ impl Line {
     /// Option letters: G (Geri) while the chain has a line, K (Kapat) with
     /// three points or more. False when the key is neither now.
     fn option(&mut self, key: &str, cx: &mut Context<'_>) -> bool {
+        if draw_z::toggle(key, cx) {
+            self.z_mode = ZMode::of(cx);
+            return true;
+        }
         if key == "G"
             && let Some(&slot) = self.created.last()
         {
@@ -210,6 +223,7 @@ impl Line {
     fn reset(&mut self) {
         self.pts.clear();
         self.made.clear();
+        self.snapped.clear();
     }
 }
 
@@ -247,7 +261,7 @@ impl Tool for Line {
     fn prompt(&self) -> Prompt {
         let n = self.pts.len();
         if n == 0 {
-            return Prompt::new(LABEL, "ilk noktayı belirtin");
+            return self.z_mode.chip(Prompt::new(LABEL, "ilk noktayı belirtin"));
         }
         let mut prompt = Prompt::new(LABEL, "sonraki noktayı belirtin");
         if !self.created.is_empty() {
@@ -256,22 +270,33 @@ impl Tool for Line {
         if n >= CLOSE_MIN {
             prompt = prompt.option("Kapat", "K");
         }
-        prompt.option("Bitir", "Enter")
+        self.z_mode.chip(prompt.option("Bitir", "Enter"))
     }
 
     fn point_count(&self) -> usize {
         self.pts.len()
     }
 
+    fn activate(&mut self, cx: &mut Context<'_>) -> Flow {
+        self.z_mode = ZMode::of(cx);
+        Flow::Stay
+    }
+
     fn pointer_move(&mut self, p: &Pointer, cx: &mut Context<'_>) {
         let (point, tracking) = points::constrain(self.last(), p, cx);
         self.tracking = tracking;
         self.hover = Some(point);
+        self.z_mode = ZMode::of(cx);
+        self.hover_z = self.z_mode.on().then(|| {
+            draw_z::snapped(point, p.snap, cx)
+                .unwrap_or_else(|| cx.doc.settings().working_elevation())
+        });
     }
 
     fn pointer_down(&mut self, p: &Pointer, cx: &mut Context<'_>) {
         let (point, tracking) = points::constrain(self.last(), p, cx);
         self.tracking = tracking;
+        self.snapped.note(point, draw_z::snapped(point, p.snap, cx));
         self.accept(point, cx);
     }
 
@@ -305,8 +330,7 @@ impl Tool for Line {
 
     /// Ctrl+Z while the tool runs (ADR 0018): newest first, its own Geri (G),
     /// then a line written for the chain (as an undo), then the draft's point.
-    /// The web's line tool does not step back a point at a time: with no line
-    /// left, the chain starts over (`stepsFromPoints` is false).
+    /// It does not step back a point at a time: with no line left, the chain starts over.
     fn undo_step(&mut self, cx: &mut Context<'_>) -> bool {
         if !self.pts.is_empty() && self.option("G", cx) {
             return true;
@@ -323,17 +347,26 @@ impl Tool for Line {
 
     fn preview(&self, format: &Format) -> Preview {
         let path = self.pts.iter().copied().chain(self.hover).collect();
+        // The Z the cursor's point takes, when the lines have Zs (docs/adr/9407 decision 35).
+        let z = self.hover_z.map(|z| format!("Z {}", format.length_bare(z)));
         let tag = match (self.last(), self.hover) {
             (Some(last), Some(hover)) => Some(Tag {
                 at: hover,
-                lines: vec![
+                lines: [
                     format.length(dist(last, hover)),
                     format!(
                         "{} {}",
                         format.direction_name(),
                         format.direction(bearing_grad(last, hover))
                     ),
-                ],
+                ]
+                .into_iter()
+                .chain(z)
+                .collect(),
+            }),
+            (None, Some(hover)) => z.map(|z| Tag {
+                at: hover,
+                lines: vec![z],
             }),
             _ => None,
         };

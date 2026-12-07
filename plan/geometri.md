@@ -1206,11 +1206,27 @@ Aşama A'nın GM-01 ve GM-02'sinden sonra başlar (`Vec3`, `hypot3`).
       köşesine Z vermek her Z düzenlemesinde kartı açardı.
     - İzleme oynatıcısında kartın adımı var (`mixedNotice`); `continue`, `reshape`, `topology` ve `usage-line-parts`
       izleri soruyu ve yanıtı oynatır.
-- [ ] **GM-25 — Yeni nesnenin boyutu.**
+- [x] **GM-25 — Yeni nesnenin boyutu** (7 Aralık 2026; ADR 9407 karar 35).
   - CBS'de katmanın boyutundan gelir (GeoPackage z bayrağı, PostGIS türü).
   - Harita ve Yol'da çizim aracında “Z ile çiz” seçilir; kenetin Z'si köşeye geçer.
   - Mimari'de türetilir.
   - Kabul: resimler (`screens`), gerçek pencerede fare ve klavyeyle sınama, modül matrisi.
+  - Yapıldı:
+    - Çizgi, Çoklu çizgi ve Kapalı alan'ın nokta adımlarında “Z ile çiz (Z)” vardır (`ToolOption::DrawZ`). Harita, Yol
+      ve modülsüz proje sunar; Mimari ve CBS'nin profili dışarıda bırakır. Seçim açılışta kapalıdır, araçlar arasında
+      hatırlanır; Z tuşu çevirir ve ne yapacağını söyler.
+    - Köşe kenetin yerindeyse kenetin Z'sini, değilse çalışma kotunu alır; imleç etiketi Z'yi gösterir. Veri
+      katmanında geometri sütunu karar verir: Z'li sütunda istem “Z'li katman: köşeler Z alır” der.
+    - `cad.line.create`, `cad.polyline.create` ve `cad.polygon.create` noktanın `z`'sini alır. Karışık liste ve `null`
+      Z `invalid_input`'tur, sonlu olmayan Z `not_finite`'tir; Z'li alanda katman ve komşu kuralları reddedilir.
+    - ADR §4'ün “ilk kenetin Z'sinden gelir”i yapılmadı: boyut sessizce değişmez, seçim istemde görünür. Sürdür ve
+      Biçim değiştir'in taslağı düzlemde kaldı (karar 35, “Kalan”).
+    - Sınama: `draw_z`'nin sekiz araç sınaması; üç yeni ortak durum dosyası (68 durum, `create_z_cases.py`), Python
+      koşucusu onları oynar; MCP `new_zs`; modül matrisi (`module_surface_tests`); istemleri değişen dört iz (CBS
+      zeminli üç izde seçenek yoktur).
+    - Resimler `draw_z_scenes` (açık ve koyu tema, iki genişlik, 16 px yazı, CBS'nin Z'li veri katmanı). Gerçek
+      pencere: `fixtures/interaction/real/cizgi-z.txt`, KentOS Harita'da. Z'li çizginin kotları 812.400 ve 813.150,
+      3B uzunluğu 24.876 m; seçim kapalıyken çizilen çizgide “kot yok”.
 - [x] **GM-26 — Sözleşme `Coord {x, y, z?}`** (3 Aralık 2026).
   - Eski `zs`, `za`, `zb` ve noktanın ayrı `z`'si okunur ve çevrilir, yazılmaz. Karışık nokta listesi reddedilir
     (`invalid_input`: telin bozukluğudur, sorulacak seçim yoktur; ADR 9407 karar 16).

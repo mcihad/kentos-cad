@@ -426,6 +426,8 @@ pub mod walk_tool;
 pub use kentos_native_application::style_tables;
 #[path = "core/bond_refusal.rs"]
 pub mod bond_refusal;
+#[path = "core/draw_z.rs"]
+mod draw_z;
 #[path = "core/extract_place.rs"]
 pub mod extract_place;
 #[path = "core/kept.rs"]

@@ -126,7 +126,7 @@ fn base(input: &ParcelsCreate, number: &str) -> PolygonCreate {
     attrs.insert("Parsel".into(), number.to_owned());
     PolygonCreate {
         layer_id: PARCEL_LAYER.to_owned(),
-        pts: input.pts.clone(),
+        pts: input.pts.iter().copied().map(Into::into).collect(),
         bulges: input.bulges.clone(),
         holes: None,
         color: input.color.clone(),
@@ -183,7 +183,7 @@ fn ruled(
         expected_revision: None,
         ..base(input, &number)
     };
-    let area = crate::area_rules::area_of(&base.pts, base.bulges.as_deref(), None);
+    let area = crate::area_rules::area_of(&input.pts, base.bulges.as_deref(), None);
     let opened = doc.layers().get(PARCEL_LAYER).is_none();
     let mut ruled = if opened {
         let mut scratch = doc.clone();
@@ -263,7 +263,7 @@ pub fn execute(
                 expected_revision: None,
                 ..base(&input, &number)
             };
-            let area = crate::area_rules::area_of(&base.pts, base.bulges.as_deref(), None);
+            let area = crate::area_rules::area_of(&input.pts, base.bulges.as_deref(), None);
             let ruled = match polygon::ruled_areas(cx.doc, cx.store, &base, vec![area]) {
                 Ok(mut ruled) => {
                     keep_blanks(&mut ruled);

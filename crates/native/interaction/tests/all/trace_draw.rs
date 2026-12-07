@@ -56,7 +56,7 @@ fn a_new_parcel_closes_along_its_neighbours_boundary() {
     assert!(b.type_text("İ"));
     assert_eq!(
         b.session.prompt().text(),
-        "Kapalı alan: sonraki noktayı belirtin [Yay (Y) / Uzunluk (U) / İzle (İ): açık / Akış (A) / Geri (G)]"
+        "Kapalı alan: sonraki noktayı belirtin [Yay (Y) / Uzunluk (U) / İzle (İ): açık / Akış (A) / Geri (G) / Z ile çiz (Z)]"
     );
     // Free corners: no line within the aperture, straight edges.
     b.click(40.0, 20.0);

@@ -131,6 +131,7 @@ mod network_confidence_region;
 mod network_ellipses;
 mod network_height_bars;
 mod network_label_places;
+mod new_zs;
 mod office_standard;
 mod opening_array;
 mod opening_placement;

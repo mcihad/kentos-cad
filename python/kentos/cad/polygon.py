@@ -12,6 +12,8 @@ from ._runtime import CommandNote, LocalCommand, Outcome, UNSET, Unset, _opt  # 
 from .protocol import Expected  # noqa: F401
 from .types import (  # noqa: F401
     AreaRules,
+    Coord,
+    CoordLike,
     LineType,
     LineTypeName,
     PolygonCreate,
@@ -20,8 +22,6 @@ from .types import (  # noqa: F401
     RegularFrame,
     RegularPolygonCreate,
     RingGeometry,
-    Vec2,
-    Vec2Like,
     Wipeout,
 )
 
@@ -52,7 +52,7 @@ class _PolygonCreate(LocalCommand[PolygonCreate, PolygonCreated, PolygonPlan]):
         /,
         *,
         layer_id: str,
-        pts: Sequence[Vec2Like],
+        pts: Sequence[CoordLike],
         attrs: Mapping[str, str] | None | Unset = UNSET,
         bulges: Sequence[float] | None | Unset = UNSET,
         color: str | None | Unset = UNSET,
@@ -78,7 +78,8 @@ class _PolygonCreate(LocalCommand[PolygonCreate, PolygonCreated, PolygonPlan]):
             doc: The drawing it works on.
             layer_id: The layer it goes on: a layer's id (`LayerNode.id`), not a group's.
             pts: Corners of the outer ring in order: x east (Y), y north (X), in the
-                project's units (m), float64. At least 3; the first is not repeated. Unit: length.
+                project's units (m), float64. At least 3; the first is not repeated. An area with Zs gives every corner a
+                finite `z` and its holes theirs, one without gives none (docs/adr/9407 §1, decision 35). Unit: length.
             attrs: GIS attributes, text in v1. Absent: none.
             bulges: One bulge per edge, the closing edge (last corner → first) last:
                 tan(θ/4) of the edge's included angle, positive counter-clockwise, 0
@@ -87,7 +88,8 @@ class _PolygonCreate(LocalCommand[PolygonCreate, PolygonCreated, PolygonPlan]):
             expected_revision: The document revision the input was prepared against, as decimal text
                 (from a plan, or the document). When given and the document is no
                 longer at it, nothing is written and the answer is `conflict`.
-            holes: Holes: closed rings of at least 3 corners, each with one bulge per edge when it has bulges.
+            holes: Holes: closed rings of at least 3 corners, each with one bulge per edge when it has bulges, every corner with a
+                finite `z` when the area has Zs.
             label: The text shown beside it (`EntityBase.label`). Absent: none.
             line_type: Its own line type (docs/adr/0260 §2): what the tools give a new object
                 from the current line type. Absent: its layer's (katmana göre).
@@ -116,7 +118,7 @@ class _PolygonCreate(LocalCommand[PolygonCreate, PolygonCreated, PolygonPlan]):
         """
         return self.execute_input(doc, PolygonCreate(
             layer_id=layer_id,
-            pts=[Vec2.of(p) for p in pts],
+            pts=list(pts),
             attrs=_opt(attrs, lambda x: dict(x)),
             bulges=_opt(bulges, lambda x: list(x)),
             color=color,
@@ -136,7 +138,7 @@ class _PolygonCreate(LocalCommand[PolygonCreate, PolygonCreated, PolygonPlan]):
         /,
         *,
         layer_id: str,
-        pts: Sequence[Vec2Like],
+        pts: Sequence[CoordLike],
         attrs: Mapping[str, str] | None | Unset = UNSET,
         bulges: Sequence[float] | None | Unset = UNSET,
         color: str | None | Unset = UNSET,
@@ -154,7 +156,7 @@ class _PolygonCreate(LocalCommand[PolygonCreate, PolygonCreated, PolygonPlan]):
         """
         return self.plan_input(doc, PolygonCreate(
             layer_id=layer_id,
-            pts=[Vec2.of(p) for p in pts],
+            pts=list(pts),
             attrs=_opt(attrs, lambda x: dict(x)),
             bulges=_opt(bulges, lambda x: list(x)),
             color=color,
@@ -174,7 +176,7 @@ class _PolygonCreate(LocalCommand[PolygonCreate, PolygonCreated, PolygonPlan]):
         /,
         *,
         layer_id: str,
-        pts: Sequence[Vec2Like],
+        pts: Sequence[CoordLike],
         attrs: Mapping[str, str] | None | Unset = UNSET,
         bulges: Sequence[float] | None | Unset = UNSET,
         color: str | None | Unset = UNSET,
@@ -192,7 +194,7 @@ class _PolygonCreate(LocalCommand[PolygonCreate, PolygonCreated, PolygonPlan]):
         """
         return self.validate_input(doc, PolygonCreate(
             layer_id=layer_id,
-            pts=[Vec2.of(p) for p in pts],
+            pts=list(pts),
             attrs=_opt(attrs, lambda x: dict(x)),
             bulges=_opt(bulges, lambda x: list(x)),
             color=color,
@@ -212,7 +214,7 @@ class _PolygonCreate(LocalCommand[PolygonCreate, PolygonCreated, PolygonPlan]):
         /,
         *,
         layer_id: str,
-        pts: Sequence[Vec2Like],
+        pts: Sequence[CoordLike],
         attrs: Mapping[str, str] | None | Unset = UNSET,
         bulges: Sequence[float] | None | Unset = UNSET,
         color: str | None | Unset = UNSET,
@@ -235,7 +237,7 @@ class _PolygonCreate(LocalCommand[PolygonCreate, PolygonCreated, PolygonPlan]):
         """
         return self.answer_input(doc, PolygonCreate(
             layer_id=layer_id,
-            pts=[Vec2.of(p) for p in pts],
+            pts=list(pts),
             attrs=_opt(attrs, lambda x: dict(x)),
             bulges=_opt(bulges, lambda x: list(x)),
             color=color,

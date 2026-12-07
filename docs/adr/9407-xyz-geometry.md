@@ -136,7 +136,7 @@ da sütunun) boyutu sayar. Eksik Z, Z'li geometride ayrıca işaretlenen ve onar
 | Açık yolun uzayan ucu (uzat, uzat-kısalt) | uç kenarın eğimi sürer |
 | Ötele | her yeni köşe, kaynağının yolunda karşılık gelen noktanın Z'si (işlem o noktayı bilir; arama yok) |
 | Tutamaç, Esnet, yazılan koordinat | kullanıcının verdiği XYZ. Z'yi yazmayan düzlem tutamacı köşenin Z'sini korur; orta tutamacın yeni köşesi kenarın üstündeyse kenarın oradaki Z'sini alır, dışındaysa Z'siz kalır (karar 8); köşe ortaklığının taşıdığı köşe ve Kenarı kaydır'ın iki köşesi de düzlemde taşınır, Z'sini korur |
-| Çizilen nokta (Sürdür'ün ve Biçim değiştir'in taslağı) | yok: Z'li yolda eksik Z'li köşe olur. Çizimin Z'si GM-25'in, karışımın kararı GM-24'ün (karar 10) |
+| Çizilen nokta (Sürdür'ün ve Biçim değiştir'in taslağı) | yok: Z'li yolda eksik Z'li köşe olur; karışımın kararı GM-24'ün (karar 10). Yeni nesnenin Z'si karar 35'indir (Z ile çiz); bu iki taslak onu almaz |
 
 Bugünkü ortak durumlar (kural 1–5) yeşil kalır. Sonucun değiştiği yerler tek tek yazılır; ör. aynı sıradaki köşeye
 güvenen kural 2'nin yerini köşenin kendisi alır.
@@ -266,7 +266,7 @@ uygulamada (3 Aralık 2026) verildi.
 10. **Çizilen noktanın Z'si yoktur** (GM-23). Sürdür'ün ve Biçim değiştir'in taslağı düzlemde çizilir. Noktası Z'li
     yolda eksik Z'li köşe olur (`Gaps`). Ona komşu köşeden ya da kenardan Z verilmez: çizilen nokta yolun üstünde
     değildir, verilen Z uydurma olurdu (§6). Çizimin Z'si (yakalanan noktanın Z'si, çalışma kotu) GM-25'te gelir,
-    karışımın sorusu GM-24'te.
+    karışımın sorusu GM-24'te. GM-25 onu yeni nesneye getirdi; bu iki taslak düzlemde kaldı (karar 35, “Kalan”).
 11. **Z'siz geometri düzlemdedir; sonradan Z yapıştırılmaz** (GM-23).
     - Komut, işlemin verdiği Z'yi geometriyle yazar.
     - Z'siz gelen geometri düzlemdedir. Nesnenin kendi köşelerini taşıyan düzenleme köşenin Z'sini yerinde tutar
@@ -2172,6 +2172,88 @@ uygulamada (3 Aralık 2026) verildi.
       | MCP, yapay zekâ ajanı | var | `cad.entities.transform` aynı girdiyle (`dz`) |
       | Python | var | `MoveTransform(dx=…, dy=…, dz=…)`; SDK yeniden üretildi, kanal Z hesaplamaz |
       | eklenti | var | aynı komut, `run` ile ve `document.write` izniyle |
+35. **Yeni nesnenin boyutu: “Z ile çiz”, veri katmanının sütunu, Mimari'de türetme** (GM-25, 7 Aralık 2026; §4,
+    karar 16).
+    - **Önce.** Çizgi, Çoklu çizgi ve Kapalı alan yeni nesneyi her zaman Z'siz yazıyordu. Kotlu noktaya kenetlenen uç
+      Z almıyordu, Z'li veri katmanına çizilen nesne de Z'siz kalıyordu. `cad.line.create`, `cad.polyline.create` ve
+      `cad.polygon.create` noktanın `z`'sini almıyordu.
+    - **Karar.**
+      - **Kim karar verir** (`ZMode`, `crates/native/interaction/src/core/draw_z.rs`):
+        - **Veri katmanı.** Etkin katman veri katmanıysa onun geometri sütunu karar verir; program ne olursa olsun
+          böyledir (GeoPackage z bayrağı, PostGIS türü). Z'li sütunda her yeni nesne Z'lidir ve istem “Z'li katman:
+          köşeler Z alır” der. Z'siz sütunda nesne Z'sizdir.
+        - **Kullanıcının seçimi.** Öbür katmanlarda kullanıcı “Z ile çiz (Z)”i seçer. Seçenek yalnız onu sunan
+          programda vardır: Harita, Yol ve modülü henüz belli olmayan proje (`ToolOption::DrawZ`, profilin
+          `left_out`'u). Açılışta kapalıdır ve araçlar arasında hatırlanır (`Memory.draw_z`). Z tuşu seçimi çevirir
+          ve ne olacağını söyler: “Z ile çiz açık: her köşe kenetlendiği noktanın Z'sini, kenet Z vermezse çalışma
+          kotunu (810.000) alır.”
+        - **Sunmayan program Z'siz çizer.** Mimari'de yapı öğelerinin Z'si kat kotundan türetilir (§2). CBS'de veri
+          katmanı dışındaki katmanlar Z'siz kalır.
+      - **Köşenin Z'si.** Köşe kenetin yerindeyse kenetlenen nesnenin oradaki Z'sini alır: köşeninkini, noktanınkini
+        ya da düzlemdeki türünkini (`elevation::elevation_at`). Öbür köşeler çalışma kotunu alır: serbest tık,
+        yazılan nokta ve aracın kurduğu nokta (İzle, Akış). Köşenin yerinde arama yapılarak Z okunmaz.
+      - **Seçenek yalnız nokta adımlarında görünür.** Yay, uzunluk, genişlik ve akış adımı sorularında yoktur. Z
+        açıkken imleç etiketi sıradaki köşenin alacağı Z'yi gösterir: “Z 813.150”.
+      - **§4'ün “ilk kenetin Z'sinden gelir”i yapılmadı.** Boyut ilk kenete göre kendiliğinden değişseydi kullanıcı
+        Z'li mi çizdiğini istemden okuyamazdı. Bu, §4'ün ilk ilkesine (sessiz sonuç olmaz) aykırıdır. plan/geometri.md
+        GM-25 de seçimi yazar: seçim istemde görünür, Z tuşuyla değişir.
+      - **Komutlar.** `cad.line.create` (`a`, `b`), `cad.polyline.create` ve `cad.polygon.create` (`pts`,
+        `holes[].pts`) noktanın `z`'sini alır (karar 16'nın `Coord`'u). Ya her nokta Z taşır ya hiçbiri:
+        - Z'si `null` olan nokta ya da karışık liste `invalid_input`'tur; yolu eksik Z'ninkidir (`pts[1].z`).
+        - Sonlu olmayan Z `not_finite`'tir; köşenin önce x'i ve y'si, sonra z'si denetlenir.
+        - Alanın delikleri dış halkanın boyutundadır.
+        - Z'li alanda katmandan kaçınan ya da komşuya bağlanan `rules` reddedilir (`invalid_input`), çünkü bu
+          kuralların Z kuralı yoktur. Hiçbir şeyi değiştirmeyen boş kurallar yazılır.
+        - Eski biçimde deliğin `zs`'i köşe sayısını tutmazsa reddedilir.
+
+        Masaüstünün araçları, Python, MCP ve ajan aynı komutu yazar; kanal Z hesaplamaz.
+    - **Kalan.** Sürdür'ün ve Biçim değiştir'in çizdiği noktalar Z ile çiz'i almaz; karar 10 geçerlidir, Z'li yolda
+      eksik Z'li köşe olurlar. Plan maddesi yeni nesnenin boyutunu yazar; düzenlenen nesneye çizilen noktanın Z'si
+      ayrı karardır.
+    - **Sınama.**
+      - Araç (`draw_z`, `kentos-interaction --test all`), sekiz sınama:
+        - seçimin çevrilmesi ve iletisi;
+        - kenetin ve çalışma kotunun Z'si, etiketlerle (“Z 12.500”, “Z 7.000”);
+        - kapalıyken Z'siz çizim;
+        - Çoklu çizgi ve alanın köşelerin Z'sini alması;
+        - yazılan noktanın çalışma kotunu alması;
+        - sunmayan programın Z'siz çizmesi;
+        - veri katmanının sütununun kararı;
+        - seçeneğin yalnız nokta adımlarında görünmesi.
+
+        İstemleri sabitleyen araç sınamaları ve dört iz dosyası (13 istem) seçimle güncellendi. Zemini CBS projesi olan
+        üç iz (`point-calc-extras`, `template-draw`, `template-group`) değişmedi: `kentos-cad`'de CBS'nin profili
+        seçeneği sunmaz.
+      - Ortak durumlar (`scripts/fixtures/create_z_cases.py`, `--check`): `cad.line.create.z.json` 22,
+        `cad.polyline.create.z.json` 21, `cad.polygon.create.z.json` 25 durum. Kapsananlar: sıra, geri al ve yinele,
+        kilitli ve gizli katman, karışık liste, `null` Z, sonlu olmayan Z, delikler ve kurallar. Python koşucusu aynı
+        dosyaları oynar.
+      - MCP: `new_zs::an_agent_draws_a_line_a_polyline_and_an_area_with_zs`.
+      - Modül matrisi (`kentos-cad`, `module_surface_tests`): Harita, Yol ve modülsüz proje seçeneği sunar; Mimari ve
+        CBS sunmaz. Çizgi'nin istemi bunu her programda gösterir.
+      - Resimler (`draw_z_scenes`, `tools_screens`): `cizgi-z`, `cizgi-z-kapali`, `cizgi-z-yazi` (yazı 16 px),
+        `cizgi-z-katman`; `.run/gui-evidence/gm-25/`.
+      - Gerçek pencere (`fixtures/interaction/real/cizgi-z.txt`, KentOS Harita, 1440 × 900, sahibin ayarlarıyla):
+        - Z tuşu seçimi hemen açar; Enter gerekmez.
+        - 101'e kenetlenen uçtan 102'ye giderken etikette Z 813.150 görünür; boş yerde Z 810.000 (çalışma kotu).
+        - Yazılan çizginin Öznitelikler'inde kotlar 812.400 ve 813.150, 3B uzunluk 24.876 m'dir.
+        - Seçim kapalıyken 103'ten çizilen çizgide iki uç da “kot yok”tur.
+    - **Bilerek bozmalar:**
+      - Kenetin Z'si yok sayıldı, seçim her programda sunuldu, nesne hep Z'li yazıldı ya da seçenek her adımda
+        gösterildi. Her biri `draw_z` sınamalarını kırmızıya döndürdü; sekizinin her biri en az bir kez kırmızı oldu.
+      - Karışık liste denetimi kapatılıp Z'ler bırakılınca 33 ortak durum kırmızıya döndü. Sonlu olmayan Z denetimi
+        ve kuralların reddi kapatılınca 13 ortak durum kırmızıya döndü.
+      - Komut Z'leri bırakınca MCP sınaması kırmızıya döndü.
+    - **Modüller ve kanallar.**
+
+      | | Var / yok | Gerekçe |
+      |---|---|---|
+      | Harita, Yol | var | “Z ile çiz (Z)” Çizgi, Çoklu çizgi ve Kapalı alan'ın nokta adımlarında; kenetin Z'si ya da çalışma kotu |
+      | CBS | var | veri katmanının geometri sütunu karar verir, seçim sunulmaz; öbür katmanlar Z'siz |
+      | Mimari | yok | yapı öğelerinin Z'si kat kotundan türetilir (§2); seçenek profilin `left_out`'undadır |
+      | MCP, yapay zekâ ajanı | var | `cad.line.create`, `cad.polyline.create`, `cad.polygon.create` noktanın `z`'siyle |
+      | Python | var | `CoordLike` (`{"x", "y", "z"}`); ortak durumlar Python koşucusunda oynanır, kanal Z hesaplamaz |
+      | eklenti | var | aynı komutlar, `run` ile ve `document.write` izniyle |
 
 ## Doğrulama
 

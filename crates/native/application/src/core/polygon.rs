@@ -4,8 +4,9 @@
 //!
 //! The checks, in order (the first that fails answers):
 //! 1. the outer ring, then each hole: at least 3 corners, every coordinate
-//!    finite, one bulge per edge when bulges are given, every bulge finite;
-//!    then the line weight from 0 to 100 mm when given (docs/adr/0139);
+//!    finite (x, y, then z), every corner with a `z` or none, one bulge per edge when bulges are given, every bulge
+//!    finite; the holes of the outer ring's dimension and no `rules` on an area with Zs (docs/adr/9407 decision 35,
+//!    `new_zs.rs`); then the line weight from 0 to 100 mm when given (docs/adr/0139);
 //! 2. the expected revision: decimal text, then the document's own
 //!    (`conflict` when not);
 //! 3. the layer: known, a layer and not a group, not locked (by itself or a
@@ -23,8 +24,8 @@
 //! reader do not check it either.
 
 use kentos_commands::{
-    CommandResult, CommandWarning, Entity, EntityBase, PathEntity, PolygonCreate, PolygonCreated,
-    PolygonPlan, Vec2,
+    CommandResult, CommandWarning, Coord, Entity, EntityBase, PathEntity, PolygonCreate,
+    PolygonCreated, PolygonPlan,
 };
 use kentos_domain::Document;
 
@@ -32,6 +33,7 @@ use crate::ExecutionContext;
 use crate::checks::{self, Stop, error};
 /// The stable codes of the answers (`CommandError.code`, `CommandWarning.code`).
 pub use crate::codes;
+use crate::new_zs;
 
 /// Corners a ring needs.
 const MIN_CORNERS: usize = 3;
@@ -104,8 +106,8 @@ pub(crate) fn ruled(
     store: Option<&kentos_geometry_core::store::Store>,
     input: &PolygonCreate,
 ) -> Result<Ruled, Stop> {
-    let area =
-        crate::area_rules::area_of(&input.pts, input.bulges.as_deref(), input.holes.as_deref());
+    let pts: Vec<_> = input.pts.iter().map(Coord::place).collect();
+    let area = crate::area_rules::area_of(&pts, input.bulges.as_deref(), input.holes.as_deref());
     ruled_areas(doc, store, input, vec![area])
 }
 
@@ -125,6 +127,14 @@ pub(crate) fn ruled_areas(
     areas: Vec<kentos_geometry_core::geom::arrangement::Area>,
 ) -> Result<Ruled, Stop> {
     let mut warnings = check(doc, input)?;
+    // An area with Zs takes no rules (refused above): it is written as given, each Z with its corner.
+    if has_zs(input) {
+        return Ok((
+            warnings,
+            polygon(settled(doc, input.clone()), 0),
+            Vec::new(),
+        ));
+    }
     crate::area_rules::check(doc, input.rules.as_ref())?;
     let rules = crate::area_rules::apply(doc, store, areas.clone(), input.rules.as_ref())?;
     let mut entity = polygon(settled(doc, input.clone()), 0);
@@ -176,7 +186,23 @@ pub(crate) fn write_ruled(
 fn check(doc: &Document, input: &PolygonCreate) -> Result<Vec<CommandWarning>, Stop> {
     check_ring(Ring::Outer, &input.pts, input.bulges.as_deref())?;
     for (h, hole) in input.holes.iter().flatten().enumerate() {
-        check_ring(Ring::Hole(h), &hole.pts, hole.bulges.as_deref())?;
+        new_zs::ring_count(hole, h)?;
+        check_ring(
+            Ring::Hole(h),
+            &new_zs::ring_coords(hole),
+            hole.bulges.as_deref(),
+        )?;
+    }
+    new_zs::holes_alike(input.holes.as_deref().unwrap_or_default(), has_zs(input))?;
+    // Rules that change nothing (no layer to avoid, no topology) are no rules (the shared cases).
+    if has_zs(input) && input.rules.as_ref().is_some_and(|r| !r.is_empty()) {
+        return Err(Stop::failed(error(
+            codes::INVALID_INPUT,
+            "Çakışma ve topoloji kuralları Z'li alana uygulanmaz: kırpılan ya da komşuya bağlanan alanın yeni \
+             köşelerinin Z'si yoktur. Kuralları kapatın (Çakışma: izin ver, Topoloji kapalı) ya da alanı Z'siz çizin."
+                .into(),
+            Some("rules".into()),
+        )));
     }
     checks::line_weight(input.line_weight, "lineWeight")?;
     checks::revision(doc, input.expected_revision.as_deref())?;
@@ -218,7 +244,12 @@ impl Ring {
     }
 }
 
-fn check_ring(ring: Ring, pts: &[Vec2], bulges: Option<&[f64]>) -> Result<(), Stop> {
+/// Whether the area's corners have Zs (its first corner says, docs/adr/9407 decision 35).
+fn has_zs(input: &PolygonCreate) -> bool {
+    input.pts.first().is_some_and(|c| c.z.is_some())
+}
+
+fn check_ring(ring: Ring, pts: &[Coord], bulges: Option<&[f64]>) -> Result<(), Stop> {
     let n = pts.len();
     if n < MIN_CORNERS {
         let message = match ring {
@@ -236,17 +267,11 @@ fn check_ring(ring: Ring, pts: &[Vec2], bulges: Option<&[f64]>) -> Result<(), St
             Some(ring.path("pts")),
         )));
     }
-    for (i, p) in pts.iter().enumerate() {
-        for (axis, value) in [("x", p.x), ("y", p.y)] {
-            if !value.is_finite() {
-                return Err(checks::not_finite(
-                    &ring.corner(i),
-                    axis,
-                    format!("{}[{i}].{axis}", ring.path("pts")),
-                ));
-            }
-        }
-    }
+    // A corner's Z is in its point on the wire: `pts[1].z`, `holes[0].pts[1].z`.
+    let at = |i: usize| format!("{}[{i}]", ring.path("pts"));
+    let z_at = |i: usize| format!("{}.z", at(i));
+    new_zs::finite(pts, |i| ring.corner(i), at, z_at)?;
+    new_zs::placed(pts, |i| ring.corner(i), z_at)?;
     let Some(bulges) = bulges else {
         return Ok(());
     };
@@ -282,6 +307,7 @@ fn check_ring(ring: Ring, pts: &[Vec2], bulges: Option<&[f64]>) -> Result<(), St
 /// The polygon `input` describes, as the document stores it; `id` is the
 /// document's to give (0 in a plan).
 fn polygon(input: PolygonCreate, id: u32) -> Entity {
+    let (pts, zs) = new_zs::split(&input.pts);
     Entity::Polygon(PathEntity {
         space_separator: None,
         ms: None,
@@ -301,10 +327,10 @@ fn polygon(input: PolygonCreate, id: u32) -> Entity {
             label_pins: Vec::new(),
             attachments: Vec::new(),
         },
-        pts: input.pts,
+        pts,
         bulges: input.bulges,
         holes: input.holes,
-        zs: None,
+        zs,
         parts: None,
         closed: false,
         widths: None,

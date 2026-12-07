@@ -5,8 +5,8 @@
 //! is its own object and its own undo step, as the tool always wrote them.
 //!
 //! The checks, in order (the first that fails answers):
-//! 1. both ends finite: `a` then `b`, x before y; then the line weight, when
-//!    given, from 0 to 100 mm (`checks::line_weight`, docs/adr/0139);
+//! 1. both ends finite: `a` then `b`; x, y, then z; both ends with a `z` or neither (docs/adr/9407 decision 35,
+//!    `new_zs.rs`); then the line weight, when given, from 0 to 100 mm (`checks::line_weight`, docs/adr/0139);
 //! 2. the expected revision, 3. the layer: every create command's
 //!    (`checks.rs`), for the reasons `polygon.rs` gives.
 //!
@@ -24,6 +24,7 @@ use crate::ExecutionContext;
 use crate::checks::{self, Stop};
 /// The stable codes of the answers (`CommandError.code`, `CommandWarning.code`).
 pub use crate::codes;
+use crate::new_zs;
 
 /// Checks `input` against the document, writing nothing.
 pub fn validate(cx: &ExecutionContext<'_>, input: &LineCreate) -> CommandResult<()> {
@@ -75,16 +76,12 @@ fn write_execute(cx: &mut ExecutionContext<'_>, input: LineCreate) -> CommandRes
 
 /// The checks in the contract's order; the warnings when the line may be written.
 fn check(doc: &Document, input: &LineCreate) -> Result<Vec<CommandWarning>, Stop> {
-    for (end, p, whose) in [
-        ("a", input.a, "Başlangıç noktasının"),
-        ("b", input.b, "Bitiş noktasının"),
-    ] {
-        for (axis, value) in [("x", p.x), ("y", p.y)] {
-            if !value.is_finite() {
-                return Err(checks::not_finite(whose, axis, format!("{end}.{axis}")));
-            }
-        }
-    }
+    let ends = [input.a, input.b];
+    let whose = |i: usize| ["Başlangıç noktasının", "Bitiş noktasının"][i].to_owned();
+    let at = |i: usize| ["a", "b"][i].to_owned();
+    let z_at = |i: usize| format!("{}.z", at(i));
+    new_zs::finite(&ends, whose, at, z_at)?;
+    new_zs::placed(&ends, whose, z_at)?;
     checks::line_weight(input.line_weight, "lineWeight")?;
     checks::revision(doc, input.expected_revision.as_deref())?;
     let warnings = checks::layer(doc, &input.layer_id)?;
@@ -95,6 +92,7 @@ fn check(doc: &Document, input: &LineCreate) -> Result<Vec<CommandWarning>, Stop
 /// The line `input` describes, as the document stores it; `id` is the
 /// document's to give (0 in a plan).
 fn line(input: LineCreate, id: u32) -> Entity {
+    let (za, zb) = (input.a.z.flatten(), input.b.z.flatten());
     Entity::Line(LineEntity {
         ma: None,
         mb: None,
@@ -113,10 +111,10 @@ fn line(input: LineCreate, id: u32) -> Entity {
             label_pins: Vec::new(),
             attachments: Vec::new(),
         },
-        a: input.a,
-        b: input.b,
-        za: None,
-        zb: None,
+        a: input.a.place(),
+        b: input.b.place(),
+        za,
+        zb,
     })
 }
 

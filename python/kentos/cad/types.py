@@ -62682,14 +62682,16 @@ class LineCreate(_Model):
     `color` from the current colour; the command reads neither.
 
     Refusals (`CommandError.code`), checked in this order: `not_finite` (`a`,
-    then `b`, x before y), `invalid_line_weight` (not from 0 to 100 mm), `invalid_revision`, `revision_conflict` (status
+    then `b`; x, y, then z), `invalid_input` (one end with a `z` and the other without, a `z` null; docs/adr/9407
+    decision 35), `invalid_line_weight` (not from 0 to 100 mm), `invalid_revision`, `revision_conflict` (status
     `conflict`), `layer_not_found`, `not_a_layer`, `layer_locked`; on the
     desktop also `slots_exhausted`. Warning: `layer_hidden` (it is written
     all the same). A line whose ends coincide is not refused: geometric
     validity is not checked, as for `cad.polygon.create`.
     Attributes:
         layer_id: The layer it goes on: a layer's id (`LayerNode.id`), not a group's.
-        a: Where it starts: x east (Y), y north (X), in the project's units (m), float64. Unit: length.
+        a: Where it starts: x east (Y), y north (X), z up, in the project's units (m), float64. A line with Zs gives both
+            ends a finite `z`, one without gives neither (docs/adr/9407 §1, decision 35). Unit: length.
         b: Where it ends. Unit: length.
         attrs: GIS attributes, text in v1. Absent: none.
         color: Colour override (`EntityBase.color`). Absent: the layer's colour (katmana göre).
@@ -62708,8 +62710,8 @@ class LineCreate(_Model):
             layer's style.
     """
     layer_id: str
-    a: Vec2
-    b: Vec2
+    a: Coord
+    b: Coord
     attrs: dict[str, str] | None | Unset = UNSET
     color: str | None | Unset = UNSET
     expected_revision: str | None | Unset = UNSET
@@ -62721,8 +62723,8 @@ class LineCreate(_Model):
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
         out["layerId"] = self.layer_id
-        out["a"] = _vec2_out(self.a)
-        out["b"] = _vec2_out(self.b)
+        out["a"] = _coord_out(self.a)
+        out["b"] = _coord_out(self.b)
         if self.attrs is not UNSET:
             out["attrs"] = None if self.attrs is None else dict(self.attrs)
         if self.color is not UNSET:
@@ -62743,8 +62745,8 @@ class LineCreate(_Model):
     def from_json(cls, data: Mapping[str, Any]) -> LineCreate:
         return cls(
             layer_id=data["layerId"],
-            a=Vec2.from_json(data["a"]),
-            b=Vec2.from_json(data["b"]),
+            a=Coord.from_json(data["a"]),
+            b=Coord.from_json(data["b"]),
             attrs=UNSET if "attrs" not in data else None if data["attrs"] is None else dict(data["attrs"]),
             color=data.get("color", UNSET),
             expected_revision=data.get("expectedRevision", UNSET),
@@ -83228,8 +83230,12 @@ class PolygonCreate(_Model):
     CMD-07): the closed-area tool fills `layerId` from the active layer and
     `color` from the current colour; the command reads neither.
 
-    Refusals (`CommandError.code`), checked in this order: `too_few_corners`,
-    `not_finite`, `bulge_count` (the outer ring, then each hole),
+    Refusals (`CommandError.code`), checked in this order. The outer ring, then each hole: a hole's Zs given beside its
+    corners (the old `zs`) not one per corner (`invalid_input`), `too_few_corners`, `not_finite` (each corner's x, y,
+    then z), `invalid_input` (a corner's `z` null, or some corners with a `z` and some without), `bulge_count`, a
+    bulge's `not_finite`. Then
+    `invalid_input`: holes not of the outer ring's dimension, `rules` that avoid a layer or join neighbours on an area
+    with Zs (docs/adr/9407 decision 35);
     `invalid_line_weight` (not from 0 to 100 mm), `invalid_revision`, `revision_conflict` (status `conflict`),
     `layer_not_found`, `not_a_layer`, `layer_locked`; on the desktop also
     `slots_exhausted`; with `rules`, an avoided layer's `layer_not_found` and `not_a_layer` (path `rules.avoid[i]`)
@@ -83240,7 +83246,8 @@ class PolygonCreate(_Model):
     Attributes:
         layer_id: The layer it goes on: a layer's id (`LayerNode.id`), not a group's.
         pts: Corners of the outer ring in order: x east (Y), y north (X), in the
-            project's units (m), float64. At least 3; the first is not repeated. Unit: length.
+            project's units (m), float64. At least 3; the first is not repeated. An area with Zs gives every corner a
+            finite `z` and its holes theirs, one without gives none (docs/adr/9407 §1, decision 35). Unit: length.
         attrs: GIS attributes, text in v1. Absent: none.
         bulges: One bulge per edge, the closing edge (last corner → first) last:
             tan(θ/4) of the edge's included angle, positive counter-clockwise, 0
@@ -83249,7 +83256,8 @@ class PolygonCreate(_Model):
         expected_revision: The document revision the input was prepared against, as decimal text
             (from a plan, or the document). When given and the document is no
             longer at it, nothing is written and the answer is `conflict`.
-        holes: Holes: closed rings of at least 3 corners, each with one bulge per edge when it has bulges.
+        holes: Holes: closed rings of at least 3 corners, each with one bulge per edge when it has bulges, every corner with a
+            finite `z` when the area has Zs.
         label: The text shown beside it (`EntityBase.label`). Absent: none.
         line_type: Its own line type (docs/adr/0260 §2): what the tools give a new object
             from the current line type. Absent: its layer's (katmana göre).
@@ -83266,7 +83274,7 @@ class PolygonCreate(_Model):
             what is drawn before it, its frame drawn or not. Absent: an ordinary area.
     """
     layer_id: str
-    pts: list[Vec2]
+    pts: list[Coord]
     attrs: dict[str, str] | None | Unset = UNSET
     bulges: list[float] | None | Unset = UNSET
     color: str | None | Unset = UNSET
@@ -83282,7 +83290,7 @@ class PolygonCreate(_Model):
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
         out["layerId"] = self.layer_id
-        out["pts"] = [_vec2_out(e0) for e0 in self.pts]
+        out["pts"] = [_coord_out(e0) for e0 in self.pts]
         if self.attrs is not UNSET:
             out["attrs"] = None if self.attrs is None else dict(self.attrs)
         if self.bulges is not UNSET:
@@ -83311,7 +83319,7 @@ class PolygonCreate(_Model):
     def from_json(cls, data: Mapping[str, Any]) -> PolygonCreate:
         return cls(
             layer_id=data["layerId"],
-            pts=[Vec2.from_json(e0) for e0 in data["pts"]],
+            pts=[Coord.from_json(e0) for e0 in data["pts"]],
             attrs=UNSET if "attrs" not in data else None if data["attrs"] is None else dict(data["attrs"]),
             bulges=UNSET if "bulges" not in data else None if data["bulges"] is None else [float(e0) for e0 in data["bulges"]],
             color=data.get("color", UNSET),
@@ -83389,7 +83397,8 @@ class PolylineCreate(_Model):
     layer and `color` from the current colour; the command reads neither.
 
     Refusals (`CommandError.code`), checked in this order: `too_few_points`,
-    `not_finite` (points, x before y), `bulge_count`, `not_finite` (bulges),
+    `not_finite` (points; x, y, then z), `invalid_input` (a point's `z` null, some points with a `z` and some without;
+    docs/adr/9407 decision 35), `bulge_count`, `not_finite` (bulges),
     `invalid_polyline` (widths not one pair per edge; docs/adr/0258),
     `not_finite` and `invalid_polyline` (each edge's widths, NaN or ±∞, then
     below 0), `invalid_line_weight` (not from 0 to 100 mm),
@@ -83400,8 +83409,9 @@ class PolylineCreate(_Model):
     checked, as for `cad.polygon.create`.
     Attributes:
         layer_id: The layer it goes on: a layer's id (`LayerNode.id`), not a group's.
-        pts: Its points in order: x east (Y), y north (X), in the project's units
-            (m), float64. At least 2. Unit: length.
+        pts: Its points in order: x east (Y), y north (X), z up, in the project's units
+            (m), float64. At least 2. A polyline with Zs gives every point a finite `z`, one without gives none
+            (docs/adr/9407 §1, decision 35). Unit: length.
         attrs: GIS attributes, text in v1. Absent: none.
         bulges: One bulge per edge (`pts[i]` → `pts[i + 1]`, and a closed line's last
             point back to its first), so one fewer than the points, or as many on
@@ -83431,7 +83441,7 @@ class PolylineCreate(_Model):
             its line weight. Unit: length.
     """
     layer_id: str
-    pts: list[Vec2]
+    pts: list[Coord]
     attrs: dict[str, str] | None | Unset = UNSET
     bulges: list[float] | None | Unset = UNSET
     closed: bool | Unset = UNSET
@@ -83446,7 +83456,7 @@ class PolylineCreate(_Model):
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
         out["layerId"] = self.layer_id
-        out["pts"] = [_vec2_out(e0) for e0 in self.pts]
+        out["pts"] = [_coord_out(e0) for e0 in self.pts]
         if self.attrs is not UNSET:
             out["attrs"] = None if self.attrs is None else dict(self.attrs)
         if self.bulges is not UNSET:
@@ -83473,7 +83483,7 @@ class PolylineCreate(_Model):
     def from_json(cls, data: Mapping[str, Any]) -> PolylineCreate:
         return cls(
             layer_id=data["layerId"],
-            pts=[Vec2.from_json(e0) for e0 in data["pts"]],
+            pts=[Coord.from_json(e0) for e0 in data["pts"]],
             attrs=UNSET if "attrs" not in data else None if data["attrs"] is None else dict(data["attrs"]),
             bulges=UNSET if "bulges" not in data else None if data["bulges"] is None else [float(e0) for e0 in data["bulges"]],
             closed=data.get("closed", UNSET),

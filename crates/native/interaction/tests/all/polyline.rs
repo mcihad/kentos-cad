@@ -1,8 +1,8 @@
 //! The polyline tool through the session, over the native document: the
-//! open form of the closed-area tool (the web's `PathTool` with `closed:
-//! false`), one rule per test (docs/adr/0027). What both shapes share (arc
-//! options, typed values, Uzunluk) is tested with the closed area
-//! (tests/polygon.rs); here is what differs.
+//! open form of the closed-area tool (path.rs's `Shape::Open`), one rule per
+//! test (docs/adr/0027). What both shapes share (arc options, typed values,
+//! Uzunluk) is tested with the closed area (tests/polygon.rs); here is what
+//! differs. Z ile çiz is draw_z.rs's.
 
 use crate::common;
 
@@ -21,24 +21,24 @@ fn newest(b: &Bench) -> (Vec<[f64; 2]>, Option<Vec<f64>>) {
     )
 }
 
-/// The shared record's text and options, and Genişlik (E) and Kapat (K)
-/// since docs/adr/0258.
+/// The shared record's text and options, Genişlik (E) and Kapat (K) since docs/adr/0258, and Z ile çiz (Z) last
+/// where points are given, every program's here (docs/adr/9407 decision 35); an arc's steps have none.
 #[test]
-fn prompts_are_the_web_s_text_and_options() {
+fn prompts_say_the_step_and_its_options() {
     let mut b = Bench::new("polyline");
     assert_eq!(
         b.session.prompt().text(),
-        "Çoklu çizgi: ilk noktayı belirtin [Genişlik (E): 0.000 m]"
+        "Çoklu çizgi: ilk noktayı belirtin [Genişlik (E): 0.000 m / Z ile çiz (Z)]"
     );
     b.click(0.0, 0.0);
     assert_eq!(
         b.session.prompt().text(),
-        "Çoklu çizgi: sonraki noktayı belirtin [Geri (G) / Yay (Y) / Uzunluk (U) / İzle (İ) / Akış (A) / Genişlik (E): 0.000 m]"
+        "Çoklu çizgi: sonraki noktayı belirtin [Geri (G) / Yay (Y) / Uzunluk (U) / İzle (İ) / Akış (A) / Genişlik (E): 0.000 m / Z ile çiz (Z)]"
     );
     b.click(10.0, 0.0);
     assert_eq!(
         b.options(),
-        ["K", "G", "Enter", "Y", "U", "İ", "A", "E"],
+        ["K", "G", "Enter", "Y", "U", "İ", "A", "E", "Z"],
         "two points finish, or close: first (docs/adr/9366)"
     );
     assert!(b.type_text("Y"));
@@ -84,11 +84,7 @@ fn an_arc_segment_is_kept_with_one_bulge_per_point() {
     let (pts, bulges) = newest(&b);
     assert_eq!(pts.len(), 4);
     let bulges = bulges.expect("an arc");
-    assert_eq!(
-        bulges.len(),
-        4,
-        "the document's per-point form, as the web writes it"
-    );
+    assert_eq!(bulges.len(), 4, "the document's per-point form");
     assert!((bulges[1] - 1.0).abs() < 1e-12, "a tangent half circle");
     assert_eq!([bulges[0], bulges[2], bulges[3]], [0.0, 0.0, 0.0]);
 }

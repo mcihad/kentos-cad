@@ -11,13 +11,13 @@ from typing import TYPE_CHECKING, Any  # noqa: F401
 from ._runtime import CommandNote, LocalCommand, Outcome, UNSET, Unset, _opt  # noqa: F401
 from .protocol import Expected  # noqa: F401
 from .types import (  # noqa: F401
+    Coord,
+    CoordLike,
     LineType,
     LineTypeName,
     PolylineCreate,
     PolylineCreated,
     PolylinePlan,
-    Vec2,
-    Vec2Like,
 )
 
 if TYPE_CHECKING:
@@ -49,7 +49,7 @@ class _PolylineCreate(LocalCommand[PolylineCreate, PolylineCreated, PolylinePlan
         /,
         *,
         layer_id: str,
-        pts: Sequence[Vec2Like],
+        pts: Sequence[CoordLike],
         attrs: Mapping[str, str] | None | Unset = UNSET,
         bulges: Sequence[float] | None | Unset = UNSET,
         closed: bool | Unset = UNSET,
@@ -75,8 +75,9 @@ class _PolylineCreate(LocalCommand[PolylineCreate, PolylineCreated, PolylinePlan
         Args:
             doc: The drawing it works on.
             layer_id: The layer it goes on: a layer's id (`LayerNode.id`), not a group's.
-            pts: Its points in order: x east (Y), y north (X), in the project's units
-                (m), float64. At least 2. Unit: length.
+            pts: Its points in order: x east (Y), y north (X), z up, in the project's units
+                (m), float64. At least 2. A polyline with Zs gives every point a finite `z`, one without gives none
+                (docs/adr/9407 §1, decision 35). Unit: length.
             attrs: GIS attributes, text in v1. Absent: none.
             bulges: One bulge per edge (`pts[i]` → `pts[i + 1]`, and a closed line's last
                 point back to its first), so one fewer than the points, or as many on
@@ -118,7 +119,7 @@ class _PolylineCreate(LocalCommand[PolylineCreate, PolylineCreated, PolylinePlan
         """
         return self.execute_input(doc, PolylineCreate(
             layer_id=layer_id,
-            pts=[Vec2.of(p) for p in pts],
+            pts=list(pts),
             attrs=_opt(attrs, lambda x: dict(x)),
             bulges=_opt(bulges, lambda x: list(x)),
             closed=closed,
@@ -137,7 +138,7 @@ class _PolylineCreate(LocalCommand[PolylineCreate, PolylineCreated, PolylinePlan
         /,
         *,
         layer_id: str,
-        pts: Sequence[Vec2Like],
+        pts: Sequence[CoordLike],
         attrs: Mapping[str, str] | None | Unset = UNSET,
         bulges: Sequence[float] | None | Unset = UNSET,
         closed: bool | Unset = UNSET,
@@ -154,7 +155,7 @@ class _PolylineCreate(LocalCommand[PolylineCreate, PolylineCreated, PolylinePlan
         """
         return self.plan_input(doc, PolylineCreate(
             layer_id=layer_id,
-            pts=[Vec2.of(p) for p in pts],
+            pts=list(pts),
             attrs=_opt(attrs, lambda x: dict(x)),
             bulges=_opt(bulges, lambda x: list(x)),
             closed=closed,
@@ -173,7 +174,7 @@ class _PolylineCreate(LocalCommand[PolylineCreate, PolylineCreated, PolylinePlan
         /,
         *,
         layer_id: str,
-        pts: Sequence[Vec2Like],
+        pts: Sequence[CoordLike],
         attrs: Mapping[str, str] | None | Unset = UNSET,
         bulges: Sequence[float] | None | Unset = UNSET,
         closed: bool | Unset = UNSET,
@@ -190,7 +191,7 @@ class _PolylineCreate(LocalCommand[PolylineCreate, PolylineCreated, PolylinePlan
         """
         return self.validate_input(doc, PolylineCreate(
             layer_id=layer_id,
-            pts=[Vec2.of(p) for p in pts],
+            pts=list(pts),
             attrs=_opt(attrs, lambda x: dict(x)),
             bulges=_opt(bulges, lambda x: list(x)),
             closed=closed,
@@ -209,7 +210,7 @@ class _PolylineCreate(LocalCommand[PolylineCreate, PolylineCreated, PolylinePlan
         /,
         *,
         layer_id: str,
-        pts: Sequence[Vec2Like],
+        pts: Sequence[CoordLike],
         attrs: Mapping[str, str] | None | Unset = UNSET,
         bulges: Sequence[float] | None | Unset = UNSET,
         closed: bool | Unset = UNSET,
@@ -231,7 +232,7 @@ class _PolylineCreate(LocalCommand[PolylineCreate, PolylineCreated, PolylinePlan
         """
         return self.answer_input(doc, PolylineCreate(
             layer_id=layer_id,
-            pts=[Vec2.of(p) for p in pts],
+            pts=list(pts),
             attrs=_opt(attrs, lambda x: dict(x)),
             bulges=_opt(bulges, lambda x: list(x)),
             closed=closed,

@@ -88,6 +88,7 @@ use kentos_num::{PI, hypot};
 use crate::Vec2;
 use crate::adjoin;
 use crate::continuation;
+use crate::draw_z::{self, Snapped, ZMode};
 use crate::faces;
 use crate::format::Format;
 use crate::ground;
@@ -338,6 +339,13 @@ pub struct Path {
     pressed_at: Option<[f64; 2]>,
     /// What the session remembered, as of the last call (the prompt sees no context).
     memory: Memory,
+    /// Who decides whether Çoklu çizgi's and Kapalı alan's object has Zs, as of the last call; off for the other
+    /// shapes (docs/adr/9407 decision 35).
+    z_mode: ZMode,
+    /// The Zs the shape's points snapped to.
+    snapped: Snapped,
+    /// The Z the cursor's point would take, when the object has Zs.
+    hover_z: Option<f64>,
     /// The options the program offers, as of the last call: Genişlik is a CAD's (docs/adr/0802).
     offers: Offers,
     /// The project's units, as of the last call (Adım boyu's value in the prompt).
@@ -417,6 +425,9 @@ impl Path {
             closing: 0.0,
             pressed_at: None,
             memory: Memory::default(),
+            z_mode: ZMode::Off,
+            snapped: Snapped::default(),
+            hover_z: None,
             offers: Offers::ALL,
             format: Format::default(),
             geographic: None,
@@ -489,6 +500,9 @@ impl Path {
         }
         self.memory = *cx.memory;
         self.offers = cx.draft.offers;
+        let drawn =
+            matches!(self.shape, Shape::Open | Shape::Closed) && self.separator_level.is_none();
+        self.z_mode = if drawn { ZMode::of(cx) } else { ZMode::Off };
         self.format = cx.format();
         self.geographic = matches!(self.shape, Shape::MeasureLength | Shape::MeasureArea)
             .then(|| ground::geographic_system(cx.doc.settings()))
@@ -1071,139 +1085,15 @@ impl Path {
     }
 }
 
-impl Tool for Path {
-    /// Duvar writes on its style's layer (docs/adr/8008).
-    fn layer_kind(&self, cx: &Context<'_>) -> Option<crate::arch_layer::Kind> {
-        (self.separator_level.is_none() && self.shape == Shape::Wall)
-            .then(|| crate::wall::layer_kind(cx, self.curtain))
+impl Path {
+    /// Whether the step takes the points the user gives, where Z ile çiz is offered (docs/adr/9407 decision 35): the
+    /// first and the next points of straight edges, not a question for a typed value nor an arc's steps.
+    pub(super) fn z_step(&self) -> bool {
+        !(self.ask_length || self.ask_step || self.ask_width || self.arc_mode)
     }
 
-    /// Mahal ayırıcı's Kat follows the new active level at once while it has walls (docs/adr/0720 §4).
-    fn level_changed(&mut self, cx: &mut Context<'_>) {
-        self.see(cx);
-    }
-
-    /// A point computed by the point calculator, as if clicked.
-    fn accepts_points(&self) -> bool {
-        true
-    }
-
-    fn accept_point(&mut self, p: Vec2, cx: &mut Context<'_>) -> bool {
-        self.accept(p, cx);
-        true
-    }
-    fn id(&self) -> &'static str {
-        if self.separator_level.is_some() {
-            SPACE_SEPARATOR_ID
-        } else if self.curtain {
-            wall::CURTAIN_ID
-        } else {
-            self.shape.id()
-        }
-    }
-
-    /// Perpendicular and tangent snaps are taken from the last point;
-    /// with Sabit ilk nokta, from the first.
-    fn snap_from(&self) -> Option<Vec2> {
-        self.base()
-    }
-
-    /// The tangent at the last corner (docs/adr/0166 §1); Sabit ilk nokta's
-    /// rays travel nowhere.
-    fn travel(&self) -> Option<Vec2> {
-        // Rays from a fixed first point, and an arc being drawn, have no edge
-        // for Sapma and Dik açı to turn from.
-        if self.fixed() || self.arc_mode {
-            return None;
-        }
-        self.tangent()
-            .and_then(|t| t.try_unit(kentos_num::tol::SAME_PLACE))
-    }
-
-    /// The path so far, for snapping to it (the web's `draftPath`,
-    /// docs/adr/0163 §3); Sabit ilk nokta's rays are no path, and İçine
-    /// tıkla has no points.
-    fn draft_path(&self) -> Option<kentos_geometry_core::entity::Shape> {
-        (!self.pts.is_empty() && !self.fixed()).then(|| {
-            kentos_geometry_core::entity::Shape::Polyline {
-                pts: Coords::plane(self.pts.clone()),
-                bulges: has_bulges(Some(&self.bulges)).then(|| self.bulges.clone()),
-                holes: None,
-                parts: None,
-                closed: false,
-                widths: None,
-            }
-        })
-    }
-
-    fn activate(&mut self, cx: &mut Context<'_>) -> Flow {
-        self.see(cx);
-        // Sürdür: an object selected beforehand is the one continued, from
-        // the end nearer the pointer until the first new point.
-        let selected = match cx.selection.ids() {
-            [one] => Some(*one),
-            _ => None,
-        };
-        if self.shape == Shape::Continue
-            && self.cont.is_none()
-            && let Some(one) = selected
-        {
-            match continuation::Target::of(one, cx) {
-                Ok(mut t) => {
-                    t.open = true;
-                    if let Some(h) = self.hover {
-                        t.nearer(h);
-                    }
-                    self.pts = vec![t.end()];
-                    self.bulges.clear();
-                    self.cont = Some(t);
-                }
-                Err(Some(why)) => cx.say(Level::Warn, why),
-                Err(None) => {}
-            }
-        }
-        // Biçim değiştir: the object selected beforehand, one alone; Topoloji
-        // leaves the neighbours as they are (docs/adr/0173 §6).
-        if self.shape == Shape::Reshape && self.reshape_target.is_none() {
-            if cx.draft.topology {
-                cx.say(Level::Info, reshape_by::TOPOLOGY);
-            }
-            match (cx.selection.len(), selected) {
-                (0, _) => {}
-                (_, Some(one)) => match reshape_by::Target::of(one, cx) {
-                    Ok(t) => self.reshape_target = Some(t),
-                    Err(Some(why)) => cx.say(Level::Warn, why),
-                    Err(None) => {}
-                },
-                _ => cx.say(Level::Warn, reshape_by::MANY),
-            }
-        }
-        Flow::Stay
-    }
-
-    /// The card wrote what Biçim değiştir, Sürdür or Bitişik alan asked: they start over as after their own write,
-    /// the reshaped object kept for the next line, Sürdür picking one again (docs/adr/9407 decision 17).
-    fn answered(&mut self, _cx: &mut Context<'_>) -> Flow {
-        self.reset();
-        Flow::Stay
-    }
-
-    /// İçine tıkla clicks inside a region, not on a point: nothing to snap to.
-    fn snaps(&self) -> bool {
-        !self.inside_mode()
-    }
-
-    fn label(&self) -> &'static str {
-        if self.separator_level.is_some() {
-            SPACE_SEPARATOR_LABEL
-        } else if self.curtain {
-            wall::CURTAIN_LABEL
-        } else {
-            self.shape.label()
-        }
-    }
-
-    fn prompt(&self) -> Prompt {
+    /// The shape's own prompt, before Z ile çiz's chip.
+    fn shape_prompt(&self) -> Prompt {
         let label = self.label();
         let n = self.pts.len();
         if self.inside_mode() {
@@ -1387,6 +1277,148 @@ impl Tool for Path {
         };
         self.arc_options(Prompt::new(label, step), done)
     }
+}
+
+impl Tool for Path {
+    /// Duvar writes on its style's layer (docs/adr/8008).
+    fn layer_kind(&self, cx: &Context<'_>) -> Option<crate::arch_layer::Kind> {
+        (self.separator_level.is_none() && self.shape == Shape::Wall)
+            .then(|| crate::wall::layer_kind(cx, self.curtain))
+    }
+
+    /// Mahal ayırıcı's Kat follows the new active level at once while it has walls (docs/adr/0720 §4).
+    fn level_changed(&mut self, cx: &mut Context<'_>) {
+        self.see(cx);
+    }
+
+    /// A point computed by the point calculator, as if clicked.
+    fn accepts_points(&self) -> bool {
+        true
+    }
+
+    fn accept_point(&mut self, p: Vec2, cx: &mut Context<'_>) -> bool {
+        self.accept(p, cx);
+        true
+    }
+    fn id(&self) -> &'static str {
+        if self.separator_level.is_some() {
+            SPACE_SEPARATOR_ID
+        } else if self.curtain {
+            wall::CURTAIN_ID
+        } else {
+            self.shape.id()
+        }
+    }
+
+    /// Perpendicular and tangent snaps are taken from the last point;
+    /// with Sabit ilk nokta, from the first.
+    fn snap_from(&self) -> Option<Vec2> {
+        self.base()
+    }
+
+    /// The tangent at the last corner (docs/adr/0166 §1); Sabit ilk nokta's
+    /// rays travel nowhere.
+    fn travel(&self) -> Option<Vec2> {
+        // Rays from a fixed first point, and an arc being drawn, have no edge
+        // for Sapma and Dik açı to turn from.
+        if self.fixed() || self.arc_mode {
+            return None;
+        }
+        self.tangent()
+            .and_then(|t| t.try_unit(kentos_num::tol::SAME_PLACE))
+    }
+
+    /// The path so far, for snapping to it (the web's `draftPath`,
+    /// docs/adr/0163 §3); Sabit ilk nokta's rays are no path, and İçine
+    /// tıkla has no points.
+    fn draft_path(&self) -> Option<kentos_geometry_core::entity::Shape> {
+        (!self.pts.is_empty() && !self.fixed()).then(|| {
+            kentos_geometry_core::entity::Shape::Polyline {
+                pts: Coords::plane(self.pts.clone()),
+                bulges: has_bulges(Some(&self.bulges)).then(|| self.bulges.clone()),
+                holes: None,
+                parts: None,
+                closed: false,
+                widths: None,
+            }
+        })
+    }
+
+    fn activate(&mut self, cx: &mut Context<'_>) -> Flow {
+        self.see(cx);
+        // Sürdür: an object selected beforehand is the one continued, from
+        // the end nearer the pointer until the first new point.
+        let selected = match cx.selection.ids() {
+            [one] => Some(*one),
+            _ => None,
+        };
+        if self.shape == Shape::Continue
+            && self.cont.is_none()
+            && let Some(one) = selected
+        {
+            match continuation::Target::of(one, cx) {
+                Ok(mut t) => {
+                    t.open = true;
+                    if let Some(h) = self.hover {
+                        t.nearer(h);
+                    }
+                    self.pts = vec![t.end()];
+                    self.bulges.clear();
+                    self.cont = Some(t);
+                }
+                Err(Some(why)) => cx.say(Level::Warn, why),
+                Err(None) => {}
+            }
+        }
+        // Biçim değiştir: the object selected beforehand, one alone; Topoloji
+        // leaves the neighbours as they are (docs/adr/0173 §6).
+        if self.shape == Shape::Reshape && self.reshape_target.is_none() {
+            if cx.draft.topology {
+                cx.say(Level::Info, reshape_by::TOPOLOGY);
+            }
+            match (cx.selection.len(), selected) {
+                (0, _) => {}
+                (_, Some(one)) => match reshape_by::Target::of(one, cx) {
+                    Ok(t) => self.reshape_target = Some(t),
+                    Err(Some(why)) => cx.say(Level::Warn, why),
+                    Err(None) => {}
+                },
+                _ => cx.say(Level::Warn, reshape_by::MANY),
+            }
+        }
+        Flow::Stay
+    }
+
+    /// The card wrote what Biçim değiştir, Sürdür or Bitişik alan asked: they start over as after their own write,
+    /// the reshaped object kept for the next line, Sürdür picking one again (docs/adr/9407 decision 17).
+    fn answered(&mut self, _cx: &mut Context<'_>) -> Flow {
+        self.reset();
+        Flow::Stay
+    }
+
+    /// İçine tıkla clicks inside a region, not on a point: nothing to snap to.
+    fn snaps(&self) -> bool {
+        !self.inside_mode()
+    }
+
+    fn label(&self) -> &'static str {
+        if self.separator_level.is_some() {
+            SPACE_SEPARATOR_LABEL
+        } else if self.curtain {
+            wall::CURTAIN_LABEL
+        } else {
+            self.shape.label()
+        }
+    }
+
+    /// The shape's prompt with Z ile çiz's chip where the object's Zs are the user's (docs/adr/9407 decision 35).
+    fn prompt(&self) -> Prompt {
+        if self.z_step() {
+            self.z_mode.chip(self.shape_prompt())
+        } else {
+            self.shape_prompt()
+        }
+    }
 
     fn point_count(&self) -> usize {
         self.pts.len()
@@ -1522,6 +1554,10 @@ impl Tool for Path {
         }
         let point = self.constrain(p, cx);
         self.hover = Some(point);
+        self.hover_z = self.z_mode.on().then(|| {
+            draw_z::snapped(point, p.snap, cx)
+                .unwrap_or_else(|| cx.doc.settings().working_elevation())
+        });
         // Akış: the pointer leaves a vertex every step it goes, where it is.
         if self.streaming()
             && let Some(last) = self.last()
@@ -1563,6 +1599,7 @@ impl Tool for Path {
         self.see(cx);
         self.pressed_at = Some(p.screen);
         let point = self.constrain(p, cx);
+        self.snapped.note(point, draw_z::snapped(point, p.snap, cx));
         self.accept(point, cx);
         self.pressed_at = None;
     }
@@ -1824,6 +1861,10 @@ impl Tool for Path {
                 // Duvar: why the wall to the cursor cannot be drawn.
                 if let Some(why) = &self.wall_drawn.why {
                     lines.push(why.clone());
+                }
+                // The Z the cursor's point takes, when the object has Zs (docs/adr/9407 decision 35).
+                if let Some(z) = self.hover_z {
+                    lines.push(format!("Z {}", format.length_bare(z)));
                 }
                 // Bitişik alan: the path's length and the region's area.
                 if self.shape == Shape::Adjoin {

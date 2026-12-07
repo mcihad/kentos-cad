@@ -185,7 +185,7 @@ impl Path {
     ) {
         let input = PolygonCreate {
             layer_id: cx.doc.layers().active().to_owned(),
-            pts: pts.iter().copied().map(wire).collect(),
+            pts: pts.iter().map(|p| wire(*p).into()).collect(),
             bulges,
             holes: None,
             color: cx.draft.color_text(),
@@ -292,7 +292,8 @@ impl Path {
             line_type: cx.draft.line_type,
             wipeout: None,
             layer_id: layer,
-            pts: pts.iter().copied().map(wire).collect(),
+            // Its corners' Zs when it has them (docs/adr/9407 decision 35).
+            pts: draw_z::coords(pts, self.z_mode, &self.snapped, cx),
             bulges,
             holes: None,
             color: cx.draft.color_text(),
@@ -423,7 +424,8 @@ impl Path {
         let input = PolylineCreate {
             line_type: cx.draft.line_type,
             layer_id: cx.doc.layers().active().to_owned(),
-            pts: pts.iter().copied().map(wire).collect(),
+            // Its points' Zs when it has them (docs/adr/9407 decision 35).
+            pts: draw_z::coords(pts, self.z_mode, &self.snapped, cx),
             bulges: has_bulges(Some(&bulges)).then_some(bulges),
             color: cx.draft.color_text(),
             line_weight: cx.draft.line_weight,
@@ -516,6 +518,7 @@ impl Path {
 
     pub(super) fn reset(&mut self) {
         self.pts.clear();
+        self.snapped.clear();
         self.bulges.clear();
         self.arc_via = None;
         self.arc_mode = false;

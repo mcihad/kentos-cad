@@ -332,7 +332,8 @@ pub struct Draft {
 
 /// A tool option only some programs offer (docs/adr/0802): KentOS Mimari, a
 /// building on its own coordinates, has no survey's; KentOS GIS no blocks'
-/// and no polyline widths'. The desktop leaves its program's out of
+/// and no polyline widths'; neither has Z ile çiz (docs/adr/9407 decision
+/// 35). The desktop leaves its program's out of
 /// [`Draft::offers`] (module_surfaces.rs); kentos-cad, the headless server,
 /// Python, MCP and the shared traces offer every one.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -350,15 +351,20 @@ pub enum ToolOption {
     /// A polyline's widths: Çoklu çizgi's Genişlik (E, docs/adr/0258) and the
     /// grip menu's Kenar genişliği… (docs/adr/0288).
     Widths,
+    /// Çizgi's, Çoklu çizgi's and Kapalı alan's Z ile çiz (Z, docs/adr/9407 §4, decision 35): the new object's
+    /// dimension is the user's choice. A building's elements take their Zs from the storey; a data layer's objects
+    /// take theirs from its geometry column, whatever the program.
+    DrawZ,
 }
 
 impl ToolOption {
-    pub const ALL: [ToolOption; 5] = [
+    pub const ALL: [ToolOption; 6] = [
         ToolOption::Bearing,
         ToolOption::PointNames,
         ToolOption::Recorded,
         ToolOption::Blocks,
         ToolOption::Widths,
+        ToolOption::DrawZ,
     ];
 
     const fn bit(self) -> u8 {

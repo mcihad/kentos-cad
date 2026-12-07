@@ -1,6 +1,6 @@
 //! The line tool through the session, over the native document: the
-//! behaviour of the web's `LineTool` that the interaction traces
-//! (`line-chain`) and ADR 0018 fix, one rule per test (docs/adr/0027).
+//! behaviour the interaction traces (`line-chain`) and ADR 0018 fix, one rule
+//! per test (docs/adr/0027). Z ile çiz is draw_z.rs's.
 
 use crate::common;
 
@@ -16,26 +16,30 @@ fn newest(b: &Bench) -> [[f64; 2]; 2] {
     [rel(line.a), rel(line.b)]
 }
 
+/// The prompts and their options; Z ile çiz (Z) last, every program's here (docs/adr/9407 decision 35).
 #[test]
-fn prompts_are_the_web_s_text_and_options() {
+fn prompts_say_the_step_and_its_options() {
     let mut b = Bench::new("line");
-    assert_eq!(b.session.prompt().text(), "Çizgi: ilk noktayı belirtin");
+    assert_eq!(
+        b.session.prompt().text(),
+        "Çizgi: ilk noktayı belirtin [Z ile çiz (Z)]"
+    );
     b.click(0.0, 0.0);
     assert_eq!(
         b.session.prompt().text(),
-        "Çizgi: sonraki noktayı belirtin [Bitir (Enter)]"
+        "Çizgi: sonraki noktayı belirtin [Bitir (Enter) / Z ile çiz (Z)]"
     );
     b.click(10.0, 0.0);
     assert_eq!(
         b.session.prompt().text(),
-        "Çizgi: sonraki noktayı belirtin [Geri (G) / Bitir (Enter)]"
+        "Çizgi: sonraki noktayı belirtin [Geri (G) / Bitir (Enter) / Z ile çiz (Z)]"
     );
     b.click(10.0, 10.0);
     assert_eq!(
         b.session.prompt().text(),
-        "Çizgi: sonraki noktayı belirtin [Geri (G) / Kapat (K) / Bitir (Enter)]"
+        "Çizgi: sonraki noktayı belirtin [Geri (G) / Kapat (K) / Bitir (Enter) / Z ile çiz (Z)]"
     );
-    assert_eq!(b.options(), ["G", "K", "Enter"]);
+    assert_eq!(b.options(), ["G", "K", "Enter", "Z"]);
 }
 
 #[test]
@@ -53,7 +57,7 @@ fn every_segment_is_its_own_object_and_undo_step() {
     assert_eq!(
         b.said(before),
         [(Level::Success, "2 çizgi eklendi.")],
-        "the web's message"
+        "the chain's count"
     );
     // Bitir ends the tool (UR2-001): the next click selects, Enter in the idle drawing opens Çizgi again.
     assert!(!b.session.is_running(), "back to selecting");
@@ -124,8 +128,7 @@ fn geri_leaves_a_line_on_a_layer_locked_since() {
 
 /// Once G has deleted a line (not undone it), the chain's earlier lines can
 /// only be deleted too: a new line, then G twice, takes the new line back
-/// and deletes the first one; the deleted line never comes back (the web's
-/// lineGeri.test.ts).
+/// and deletes the first one; the deleted line never comes back.
 #[test]
 fn geri_after_a_deletion_deletes_the_earlier_lines_too() {
     let mut b = Bench::new("line");

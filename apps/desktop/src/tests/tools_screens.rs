@@ -579,6 +579,7 @@ fn scenes() -> Vec<Scene> {
     all.extend(crate::quality_scenes::scenes());
     all.extend(crate::opening_scenes::scenes());
     all.extend(crate::derived_elevation_scenes::scenes());
+    all.extend(crate::draw_z_scenes::scenes());
     all.extend(crate::recess_scenes::scenes());
     all.extend(crate::level_state_scenes::scenes());
     all.extend(crate::symbols_scenes::scenes());

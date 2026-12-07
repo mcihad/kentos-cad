@@ -11,7 +11,7 @@
   "prefs": {"cursorInput": true},
   "clickTolerance": 0.125,
   "steps": [
-    {"run": "tool.line", "expect": {"tool": "line", "points": 0, "prompt": "Çizgi: ilk noktayı belirtin"}},
+    {"run": "tool.line", "expect": {"tool": "line", "points": 0, "prompt": "Çizgi: ilk noktayı belirtin [Z ile çiz (Z)]"}},
     {"click": [-24, -12], "note": "Çizginin ilk noktası 1'in ucuna kenetlenir.", "expect": {"points": 1, "entities": 7}},
     {"focus": "commandLine"},
     {"text": "YAN"},
@@ -29,7 +29,7 @@
         "tool": "line",
         "points": 2,
         "entities": 8,
-        "prompt": "Çizgi: sonraki noktayı belirtin [Geri (G) / Bitir (Enter)]",
+        "prompt": "Çizgi: sonraki noktayı belirtin [Geri (G) / Bitir (Enter) / Z ile çiz (Z)]",
         "newest": {"kind": "line", "points": [[-24, -12], [-11.5, -15]]},
         "logged": ["Hesaplanan nokta: Y 486988.500  X 4419985.000"]
       }
@@ -65,7 +65,7 @@
         "tool": "line",
         "points": 3,
         "entities": 9,
-        "prompt": "Çizgi: sonraki noktayı belirtin [Geri (G) / Kapat (K) / Bitir (Enter)]",
+        "prompt": "Çizgi: sonraki noktayı belirtin [Geri (G) / Kapat (K) / Bitir (Enter) / Z ile çiz (Z)]",
         "newest": {"kind": "line", "points": [[-11.5, -15], [8, 10]]}
       }
     },
@@ -97,7 +97,7 @@
         "tool": "line",
         "points": 4,
         "entities": 10,
-        "prompt": "Çizgi: sonraki noktayı belirtin [Geri (G) / Kapat (K) / Bitir (Enter)]",
+        "prompt": "Çizgi: sonraki noktayı belirtin [Geri (G) / Kapat (K) / Bitir (Enter) / Z ile çiz (Z)]",
         "newest": {"kind": "line", "points": [[8, 10], [-12, -12]]}
       }
     },
@@ -137,7 +137,7 @@
         "tool": "line",
         "points": 7,
         "entities": 13,
-        "prompt": "Çizgi: sonraki noktayı belirtin [Geri (G) / Kapat (K) / Bitir (Enter)]",
+        "prompt": "Çizgi: sonraki noktayı belirtin [Geri (G) / Kapat (K) / Bitir (Enter) / Z ile çiz (Z)]",
         "newest": {"kind": "line", "points": [[6, 4], [-18, 9]]}
       }
     },
@@ -169,7 +169,7 @@
     {
       "key": "Esc",
       "note": "Esc hesaplayıcıdan çıkar; Çizgi kaldığı yerden sürer, çizgi eklenmez.",
-      "expect": {"tool": "line", "points": 8, "entities": 14, "prompt": "Çizgi: sonraki noktayı belirtin [Geri (G) / Kapat (K) / Bitir (Enter)]"}
+      "expect": {"tool": "line", "points": 8, "entities": 14, "prompt": "Çizgi: sonraki noktayı belirtin [Geri (G) / Kapat (K) / Bitir (Enter) / Z ile çiz (Z)]"}
     },
     {"focus": "commandLine"},
     {"text": "HAT"},
@@ -185,7 +185,7 @@
       "note": "Geri alınacak referans yoksa hiçbir şey olmaz; Esc hesaplayıcıdan çıkar.",
       "expect": {"points": 0, "entities": 14, "canUndo": true, "prompt": "Hat üzerinde nokta: hattın başlangıcı (A) gösterin"}
     },
-    {"key": "Esc", "expect": {"tool": "line", "points": 8, "entities": 14, "prompt": "Çizgi: sonraki noktayı belirtin [Geri (G) / Kapat (K) / Bitir (Enter)]"}},
+    {"key": "Esc", "expect": {"tool": "line", "points": 8, "entities": 14, "prompt": "Çizgi: sonraki noktayı belirtin [Geri (G) / Kapat (K) / Bitir (Enter) / Z ile çiz (Z)]"}},
     {"key": "Enter", "note": "Enter zinciri bitirir ve aracı kapatır: her hesaplanan nokta bir çizgi verdi.", "expect": {"tool": "select", "entities": 14, "log": "success"}}
   ]
 }

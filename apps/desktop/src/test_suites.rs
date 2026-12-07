@@ -857,6 +857,9 @@ pub mod opening_scenes;
 #[path = "tests/derived_elevation_scenes.rs"]
 mod derived_elevation_scenes;
 #[cfg(test)]
+#[path = "tests/draw_z_scenes.rs"]
+mod draw_z_scenes;
+#[cfg(test)]
 #[path = "tests/recess_scenes.rs"]
 mod recess_scenes;
 #[cfg(test)]

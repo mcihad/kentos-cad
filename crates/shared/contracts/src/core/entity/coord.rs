@@ -66,6 +66,13 @@ impl Coord {
     }
 }
 
+/// A place without a Z: a point of a list without any.
+impl From<Vec2> for Coord {
+    fn from(p: Vec2) -> Coord {
+        Coord::at(p, None)
+    }
+}
+
 /// The words of a list whose points' Zs are given twice.
 pub const TWICE: &str = "Bir noktanın kotu iki kez verildi: noktanın z'si ile eski alan (zs, za, zb ya da \
                                 noktanın ayrı z'si) birlikte. Kotu yalnız noktaların z'siyle verin.";

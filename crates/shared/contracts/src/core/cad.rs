@@ -1,7 +1,6 @@
 //! Drawing commands of the product command catalog (docs/adr/0013, 0022,
-//! 0027, 0029): their names, versions and typed input and output. The web's
-//! handlers are TypeScript, the desktop's Rust
-//! (`crates/native/application`); both pass the shared cases in
+//! 0027, 0029): their names, versions and typed input and output. The
+//! handlers are the desktop's (`crates/native/application`) and pass the shared cases in
 //! `fixtures/commands/v1`. Each command has its own input, output and plan
 //! types, even where two look alike: a command's version covers its own
 //! schemas, and a shared type would tie the versions of every command using it.
@@ -10,7 +9,7 @@ use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 
-use crate::entity::{Entity, RingGeometry, Vec2};
+use crate::entity::{Coord, Entity, RingGeometry};
 
 /// Writes one closed area (kapalı alan) on a named layer.
 pub const CAD_POLYGON_CREATE: &str = "cad.polygon.create";
@@ -21,8 +20,12 @@ pub const CAD_POLYGON_CREATE_VERSION: u32 = 1;
 /// CMD-07): the closed-area tool fills `layerId` from the active layer and
 /// `color` from the current colour; the command reads neither.
 ///
-/// Refusals (`CommandError.code`), checked in this order: `too_few_corners`,
-/// `not_finite`, `bulge_count` (the outer ring, then each hole),
+/// Refusals (`CommandError.code`), checked in this order. The outer ring, then each hole: a hole's Zs given beside its
+/// corners (the old `zs`) not one per corner (`invalid_input`), `too_few_corners`, `not_finite` (each corner's x, y,
+/// then z), `invalid_input` (a corner's `z` null, or some corners with a `z` and some without), `bulge_count`, a
+/// bulge's `not_finite`. Then
+/// `invalid_input`: holes not of the outer ring's dimension, `rules` that avoid a layer or join neighbours on an area
+/// with Zs (docs/adr/9407 decision 35);
 /// `invalid_line_weight` (not from 0 to 100 mm), `invalid_revision`, `revision_conflict` (status `conflict`),
 /// `layer_not_found`, `not_a_layer`, `layer_locked`; on the desktop also
 /// `slots_exhausted`; with `rules`, an avoided layer's `layer_not_found` and `not_a_layer` (path `rules.avoid[i]`)
@@ -37,16 +40,18 @@ pub struct PolygonCreate {
     /// The layer it goes on: a layer's id (`LayerNode.id`), not a group's.
     pub layer_id: String,
     /// Corners of the outer ring in order: x east (Y), y north (X), in the
-    /// project's units (m), float64. At least 3; the first is not repeated.
+    /// project's units (m), float64. At least 3; the first is not repeated. An area with Zs gives every corner a
+    /// finite `z` and its holes theirs, one without gives none (docs/adr/9407 §1, decision 35).
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
-    pub pts: Vec<Vec2>,
+    pub pts: Vec<Coord>,
     /// One bulge per edge, the closing edge (last corner → first) last:
     /// tan(θ/4) of the edge's included angle, positive counter-clockwise, 0
     /// straight. Absent: every edge is straight.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "1")))]
     pub bulges: Option<Vec<f64>>,
-    /// Holes: closed rings of at least 3 corners, each with one bulge per edge when it has bulges.
+    /// Holes: closed rings of at least 3 corners, each with one bulge per edge when it has bulges, every corner with a
+    /// finite `z` when the area has Zs.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub holes: Option<Vec<RingGeometry>>,
     /// Colour override (`EntityBase.color`). Absent: the layer's colour (katmana göre).
@@ -171,7 +176,8 @@ pub const CAD_LINE_CREATE_VERSION: u32 = 1;
 /// `color` from the current colour; the command reads neither.
 ///
 /// Refusals (`CommandError.code`), checked in this order: `not_finite` (`a`,
-/// then `b`, x before y), `invalid_line_weight` (not from 0 to 100 mm), `invalid_revision`, `revision_conflict` (status
+/// then `b`; x, y, then z), `invalid_input` (one end with a `z` and the other without, a `z` null; docs/adr/9407
+/// decision 35), `invalid_line_weight` (not from 0 to 100 mm), `invalid_revision`, `revision_conflict` (status
 /// `conflict`), `layer_not_found`, `not_a_layer`, `layer_locked`; on the
 /// desktop also `slots_exhausted`. Warning: `layer_hidden` (it is written
 /// all the same). A line whose ends coincide is not refused: geometric
@@ -182,12 +188,13 @@ pub const CAD_LINE_CREATE_VERSION: u32 = 1;
 pub struct LineCreate {
     /// The layer it goes on: a layer's id (`LayerNode.id`), not a group's.
     pub layer_id: String,
-    /// Where it starts: x east (Y), y north (X), in the project's units (m), float64.
+    /// Where it starts: x east (Y), y north (X), z up, in the project's units (m), float64. A line with Zs gives both
+    /// ends a finite `z`, one without gives neither (docs/adr/9407 §1, decision 35).
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
-    pub a: Vec2,
+    pub a: Coord,
     /// Where it ends.
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
-    pub b: Vec2,
+    pub b: Coord,
     /// Colour override (`EntityBase.color`). Absent: the layer's colour (katmana göre).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub color: Option<String>,
@@ -262,7 +269,8 @@ pub const CAD_POLYLINE_CREATE_VERSION: u32 = 1;
 /// layer and `color` from the current colour; the command reads neither.
 ///
 /// Refusals (`CommandError.code`), checked in this order: `too_few_points`,
-/// `not_finite` (points, x before y), `bulge_count`, `not_finite` (bulges),
+/// `not_finite` (points; x, y, then z), `invalid_input` (a point's `z` null, some points with a `z` and some without;
+/// docs/adr/9407 decision 35), `bulge_count`, `not_finite` (bulges),
 /// `invalid_polyline` (widths not one pair per edge; docs/adr/0258),
 /// `not_finite` and `invalid_polyline` (each edge's widths, NaN or ±∞, then
 /// below 0), `invalid_line_weight` (not from 0 to 100 mm),
@@ -277,10 +285,11 @@ pub const CAD_POLYLINE_CREATE_VERSION: u32 = 1;
 pub struct PolylineCreate {
     /// The layer it goes on: a layer's id (`LayerNode.id`), not a group's.
     pub layer_id: String,
-    /// Its points in order: x east (Y), y north (X), in the project's units
-    /// (m), float64. At least 2.
+    /// Its points in order: x east (Y), y north (X), z up, in the project's units
+    /// (m), float64. At least 2. A polyline with Zs gives every point a finite `z`, one without gives none
+    /// (docs/adr/9407 §1, decision 35).
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
-    pub pts: Vec<Vec2>,
+    pub pts: Vec<Coord>,
     /// One bulge per edge (`pts[i]` → `pts[i + 1]`, and a closed line's last
     /// point back to its first), so one fewer than the points, or as many on
     /// a closed line: tan(θ/4) of the edge's included angle, positive

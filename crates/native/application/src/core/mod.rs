@@ -148,6 +148,8 @@ pub mod match_props;
 /// Vertices with Zs and vertices without in one object: the input's choice or a refusal (docs/adr/9407 §4).
 pub mod mixed_dimensions;
 pub mod navigator;
+/// A new object's Zs from its input's points: all or none (docs/adr/9407 decision 35).
+pub(crate) mod new_zs;
 pub mod nurbs;
 pub mod objects_derive;
 pub mod offset;

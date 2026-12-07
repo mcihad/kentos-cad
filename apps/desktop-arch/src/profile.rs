@@ -184,10 +184,12 @@ impl ModuleProfile for Architecture {
     }
 
     fn left_out(&self) -> &'static [ToolOption] {
+        // Z ile çiz too: a building's elements take their Zs from the storey (docs/adr/9407 §4, decision 35).
         &[
             ToolOption::Bearing,
             ToolOption::PointNames,
             ToolOption::Recorded,
+            ToolOption::DrawZ,
         ]
     }
 

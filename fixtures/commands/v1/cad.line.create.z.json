@@ -1,0 +1,977 @@
+{
+ "format": "kentos.command-cases",
+ "version": 1,
+ "command": "cad.line.create",
+ "commandVersion": 1,
+ "title": "Çizgi oluştur: uçların Z'leri",
+ "note": "ADR 9407 §1 ve karar 35: yeni nesne XY ya da XYZ'dir; her noktası sonlu bir z taşır ya da hiçbiri. Kural ve beklenenler scripts/fixtures/create_z_cases.py'de KentOS kodu olmadan yazılmıştır.",
+ "setup": {
+  "format": "kentos.document",
+  "version": 1,
+  "name": "Z'li çizim",
+  "settings": {
+   "srid": 5256,
+   "lengthDecimals": 3,
+   "areaDecimals": 2,
+   "areaUnit": "m2",
+   "angleUnit": "grad",
+   "plotScale": 1000,
+   "workspace": "cad",
+   "drawingFont": "barlow"
+  },
+  "origin": {
+   "x": 487000,
+   "y": 4420000
+  },
+  "layers": [
+   {
+    "id": "yapi",
+    "name": "Yapı",
+    "type": "layer",
+    "visible": true,
+    "locked": false,
+    "expanded": true,
+    "style": {
+     "color": "ink",
+     "lineType": "continuous",
+     "lineWeight": 0.25
+    },
+    "children": []
+   },
+   {
+    "id": "kilitli",
+    "name": "Kilitli katman",
+    "type": "layer",
+    "visible": true,
+    "locked": true,
+    "expanded": true,
+    "style": {
+     "color": "ink",
+     "lineType": "continuous",
+     "lineWeight": 0.25
+    },
+    "children": []
+   },
+   {
+    "id": "gizli",
+    "name": "Gizli katman",
+    "type": "layer",
+    "visible": false,
+    "locked": false,
+    "expanded": true,
+    "style": {
+     "color": "ink",
+     "lineType": "continuous",
+     "lineWeight": 0.25
+    },
+    "children": []
+   },
+   {
+    "id": "komsu",
+    "name": "Komşu",
+    "type": "layer",
+    "visible": true,
+    "locked": false,
+    "expanded": true,
+    "style": {
+     "color": "ink",
+     "lineType": "continuous",
+     "lineWeight": 0.25
+    },
+    "children": []
+   }
+  ],
+  "activeLayer": "yapi",
+  "entities": [],
+  "styles": {
+   "items": [],
+   "categories": []
+  }
+ },
+ "cases": [
+  {
+   "name": "iki ucu z'li çizgi Z'leriyle yazılır, tek adımda geri alınır ve yinelenir",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layerId": "yapi",
+      "a": {
+       "x": 487010,
+       "y": 4420010,
+       "z": 12.5
+      },
+      "b": {
+       "x": 487030,
+       "y": 4420022.5,
+       "z": 3.25
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "uid": "$uid",
+       "id": 1,
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "ids": [
+       1
+      ],
+      "fields": {
+       "1": {
+        "a.z": 12.5,
+        "b.z": 3.25
+       }
+      },
+      "canUndo": true,
+      "canRedo": false,
+      "dirty": true,
+      "revision": "changed"
+     }
+    },
+    {
+     "op": "captureUid",
+     "id": 1,
+     "as": "created"
+    },
+    {
+     "op": "undo",
+     "returns": "Ekle",
+     "expect": {
+      "ids": [],
+      "canUndo": false,
+      "canRedo": true,
+      "dirty": true,
+      "revision": "changed"
+     }
+    },
+    {
+     "op": "redo",
+     "returns": "Ekle",
+     "expect": {
+      "ids": [
+       1
+      ],
+      "fields": {
+       "1": {
+        "a.z": 12.5,
+        "b.z": 3.25
+       }
+      },
+      "uids": {
+       "1": "created"
+      },
+      "canUndo": true,
+      "canRedo": false,
+      "revision": "changed"
+     }
+    }
+   ]
+  },
+  {
+   "name": "z'siz çizgi önceki gibi XY yazılır",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layerId": "yapi",
+      "a": {
+       "x": 487010,
+       "y": 4420010
+      },
+      "b": {
+       "x": 487030,
+       "y": 4420022.5
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "uid": "$uid",
+       "id": 1,
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "ids": [
+       1
+      ],
+      "fields": {
+       "1": {
+        "a.z": null,
+        "b.z": null
+       }
+      },
+      "canUndo": true,
+      "canRedo": false,
+      "dirty": true,
+      "revision": "changed"
+     }
+    }
+   ]
+  },
+  {
+   "name": "sıfır ve eksi z de Z'dir",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layerId": "yapi",
+      "a": {
+       "x": 487010,
+       "y": 4420010,
+       "z": 0
+      },
+      "b": {
+       "x": 487030,
+       "y": 4420022.5,
+       "z": -2.5
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "uid": "$uid",
+       "id": 1,
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "ids": [
+       1
+      ],
+      "fields": {
+       "1": {
+        "a.z": 0,
+        "b.z": -2.5
+       }
+      },
+      "canUndo": true,
+      "canRedo": false,
+      "dirty": true,
+      "revision": "changed"
+     }
+    }
+   ]
+  },
+  {
+   "name": "büyük ve küçük Z'ler olduğu gibi",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layerId": "yapi",
+      "a": {
+       "x": 487010,
+       "y": 4420010,
+       "z": 8848.86
+      },
+      "b": {
+       "x": 487030,
+       "y": 4420022.5,
+       "z": -430.5
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "uid": "$uid",
+       "id": 1,
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "ids": [
+       1
+      ],
+      "fields": {
+       "1": {
+        "a.z": 8848.86,
+        "b.z": -430.5
+       }
+      },
+      "canUndo": true,
+      "canRedo": false,
+      "dirty": true,
+      "revision": "changed"
+     }
+    }
+   ]
+  },
+  {
+   "name": "iki ucu aynı Z'li çizgi",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layerId": "yapi",
+      "a": {
+       "x": 487010,
+       "y": 4420010,
+       "z": 5
+      },
+      "b": {
+       "x": 487030,
+       "y": 4420022.5,
+       "z": 5
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "uid": "$uid",
+       "id": 1,
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "ids": [
+       1
+      ],
+      "fields": {
+       "1": {
+        "a.z": 5,
+        "b.z": 5
+       }
+      },
+      "canUndo": true,
+      "canRedo": false,
+      "dirty": true,
+      "revision": "changed"
+     }
+    }
+   ]
+  },
+  {
+   "name": "başlangıcı z'li bitişi z'siz çizgi reddedilir",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layerId": "yapi",
+      "a": {
+       "x": 487010,
+       "y": 4420010,
+       "z": 5
+      },
+      "b": {
+       "x": 487030,
+       "y": 4420022.5
+      }
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "invalid_input",
+       "message": "Bitiş noktasının z'si yok, ilk noktanınki var: yeni nesnenin ya her noktası z taşır ya hiçbiri. Eksik z'leri verin ya da hepsini kaldırın.",
+       "path": "b.z"
+      }
+     },
+     "expect": {
+      "ids": [],
+      "canUndo": false,
+      "dirty": false,
+      "revision": "same"
+     }
+    }
+   ]
+  },
+  {
+   "name": "başlangıcı z'siz bitişi z'li çizgi reddedilir",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layerId": "yapi",
+      "a": {
+       "x": 487010,
+       "y": 4420010
+      },
+      "b": {
+       "x": 487030,
+       "y": 4420022.5,
+       "z": 5
+      }
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "invalid_input",
+       "message": "Bitiş noktasının z'si var, ilk noktanınki yok: yeni nesnenin ya her noktası z taşır ya hiçbiri. Eksik z'leri verin ya da hepsini kaldırın.",
+       "path": "b.z"
+      }
+     },
+     "expect": {
+      "ids": [],
+      "canUndo": false,
+      "dirty": false,
+      "revision": "same"
+     }
+    }
+   ]
+  },
+  {
+   "name": "z'si null uç reddedilir",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layerId": "yapi",
+      "a": {
+       "x": 487010,
+       "y": 4420010,
+       "z": null
+      },
+      "b": {
+       "x": 487030,
+       "y": 4420022.5,
+       "z": 5
+      }
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "invalid_input",
+       "message": "Başlangıç noktasının z'si boş (null). Yeni nesnenin noktası Z'siz olamaz: Z'li nesnede her nokta sonlu bir z taşır. Z'yi verin ya da bütün noktaların z'sini kaldırın.",
+       "path": "a.z"
+      }
+     },
+     "expect": {
+      "ids": [],
+      "canUndo": false,
+      "dirty": false,
+      "revision": "same"
+     }
+    }
+   ]
+  },
+  {
+   "name": "bitişin z'si null olan çizgi reddedilir",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layerId": "yapi",
+      "a": {
+       "x": 487010,
+       "y": 4420010,
+       "z": 5
+      },
+      "b": {
+       "x": 487030,
+       "y": 4420022.5,
+       "z": null
+      }
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "invalid_input",
+       "message": "Bitiş noktasının z'si boş (null). Yeni nesnenin noktası Z'siz olamaz: Z'li nesnede her nokta sonlu bir z taşır. Z'yi verin ya da bütün noktaların z'sini kaldırın.",
+       "path": "b.z"
+      }
+     },
+     "expect": {
+      "ids": [],
+      "canUndo": false,
+      "dirty": false,
+      "revision": "same"
+     }
+    }
+   ]
+  },
+  {
+   "name": "iki ucun da z'si null: önce başlangıç",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layerId": "yapi",
+      "a": {
+       "x": 487010,
+       "y": 4420010,
+       "z": null
+      },
+      "b": {
+       "x": 487030,
+       "y": 4420022.5,
+       "z": null
+      }
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "invalid_input",
+       "message": "Başlangıç noktasının z'si boş (null). Yeni nesnenin noktası Z'siz olamaz: Z'li nesnede her nokta sonlu bir z taşır. Z'yi verin ya da bütün noktaların z'sini kaldırın.",
+       "path": "a.z"
+      }
+     },
+     "expect": {
+      "ids": [],
+      "canUndo": false,
+      "dirty": false,
+      "revision": "same"
+     }
+    }
+   ]
+  },
+  {
+   "name": "başlangıcın z'si null, bitiş z'siz: önce null",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layerId": "yapi",
+      "a": {
+       "x": 487010,
+       "y": 4420010,
+       "z": null
+      },
+      "b": {
+       "x": 487030,
+       "y": 4420022.5
+      }
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "invalid_input",
+       "message": "Başlangıç noktasının z'si boş (null). Yeni nesnenin noktası Z'siz olamaz: Z'li nesnede her nokta sonlu bir z taşır. Z'yi verin ya da bütün noktaların z'sini kaldırın.",
+       "path": "a.z"
+      }
+     },
+     "expect": {
+      "ids": [],
+      "canUndo": false,
+      "dirty": false,
+      "revision": "same"
+     }
+    }
+   ]
+  },
+  {
+   "name": "sonsuz z not_finite",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layerId": "yapi",
+      "a": {
+       "x": 487010,
+       "y": 4420010,
+       "z": 1
+      },
+      "b": {
+       "x": 487030,
+       "y": 4420022.5,
+       "z": 0
+      }
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "not_finite",
+       "message": "Bitiş noktasının Z değeri sonlu bir sayı değil (NaN ya da sonsuz). Koordinatı sonlu bir sayıyla verin.",
+       "path": "b.z"
+      }
+     },
+     "expect": {
+      "ids": [],
+      "canUndo": false,
+      "dirty": false,
+      "revision": "same"
+     },
+     "nonFinite": {
+      "b.z": "Infinity"
+     }
+    }
+   ]
+  },
+  {
+   "name": "NaN z not_finite",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layerId": "yapi",
+      "a": {
+       "x": 487010,
+       "y": 4420010,
+       "z": 0
+      },
+      "b": {
+       "x": 487030,
+       "y": 4420022.5,
+       "z": 1
+      }
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "not_finite",
+       "message": "Başlangıç noktasının Z değeri sonlu bir sayı değil (NaN ya da sonsuz). Koordinatı sonlu bir sayıyla verin.",
+       "path": "a.z"
+      }
+     },
+     "expect": {
+      "ids": [],
+      "canUndo": false,
+      "dirty": false,
+      "revision": "same"
+     },
+     "nonFinite": {
+      "a.z": "NaN"
+     }
+    }
+   ]
+  },
+  {
+   "name": "bir uçta önce x, sonra z",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layerId": "yapi",
+      "a": {
+       "x": 487010,
+       "y": 4420010,
+       "z": 0
+      },
+      "b": {
+       "x": 487030,
+       "y": 4420022.5,
+       "z": 1
+      }
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "not_finite",
+       "message": "Başlangıç noktasının doğu (Y) değeri sonlu bir sayı değil (NaN ya da sonsuz). Koordinatı sonlu bir sayıyla verin.",
+       "path": "a.x"
+      }
+     },
+     "expect": {
+      "ids": [],
+      "canUndo": false,
+      "dirty": false,
+      "revision": "same"
+     },
+     "nonFinite": {
+      "a.z": "NaN",
+      "a.x": "NaN"
+     }
+    }
+   ]
+  },
+  {
+   "name": "başlangıcın z'si bitişin x'inden önce",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layerId": "yapi",
+      "a": {
+       "x": 487010,
+       "y": 4420010,
+       "z": 0
+      },
+      "b": {
+       "x": 487030,
+       "y": 4420022.5,
+       "z": 1
+      }
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "not_finite",
+       "message": "Başlangıç noktasının Z değeri sonlu bir sayı değil (NaN ya da sonsuz). Koordinatı sonlu bir sayıyla verin.",
+       "path": "a.z"
+      }
+     },
+     "expect": {
+      "ids": [],
+      "canUndo": false,
+      "dirty": false,
+      "revision": "same"
+     },
+     "nonFinite": {
+      "b.x": "NaN",
+      "a.z": "NaN"
+     }
+    }
+   ]
+  },
+  {
+   "name": "sonlu olmayan z, karışık uçlardan önce söylenir",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layerId": "yapi",
+      "a": {
+       "x": 487010,
+       "y": 4420010,
+       "z": 0
+      },
+      "b": {
+       "x": 487030,
+       "y": 4420022.5
+      }
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "not_finite",
+       "message": "Başlangıç noktasının Z değeri sonlu bir sayı değil (NaN ya da sonsuz). Koordinatı sonlu bir sayıyla verin.",
+       "path": "a.z"
+      }
+     },
+     "expect": {
+      "ids": [],
+      "canUndo": false,
+      "dirty": false,
+      "revision": "same"
+     },
+     "nonFinite": {
+      "a.z": "-Infinity"
+     }
+    }
+   ]
+  },
+  {
+   "name": "uçların Z'si kalınlıktan önce denetlenir",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layerId": "yapi",
+      "a": {
+       "x": 487010,
+       "y": 4420010,
+       "z": 1
+      },
+      "b": {
+       "x": 487030,
+       "y": 4420022.5
+      },
+      "lineWeight": 200
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "invalid_input",
+       "message": "Bitiş noktasının z'si yok, ilk noktanınki var: yeni nesnenin ya her noktası z taşır ya hiçbiri. Eksik z'leri verin ya da hepsini kaldırın.",
+       "path": "b.z"
+      }
+     },
+     "expect": {
+      "ids": [],
+      "canUndo": false,
+      "dirty": false,
+      "revision": "same"
+     }
+    }
+   ]
+  },
+  {
+   "name": "uçların Z'si sürümden önce denetlenir",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layerId": "yapi",
+      "a": {
+       "x": 487010,
+       "y": 4420010,
+       "z": 1
+      },
+      "b": {
+       "x": 487030,
+       "y": 4420022.5
+      },
+      "expectedRevision": "012"
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "invalid_input",
+       "message": "Bitiş noktasının z'si yok, ilk noktanınki var: yeni nesnenin ya her noktası z taşır ya hiçbiri. Eksik z'leri verin ya da hepsini kaldırın.",
+       "path": "b.z"
+      }
+     },
+     "expect": {
+      "ids": [],
+      "canUndo": false,
+      "dirty": false,
+      "revision": "same"
+     }
+    }
+   ]
+  },
+  {
+   "name": "z'li çizginin kalınlığı yine denetlenir",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layerId": "yapi",
+      "a": {
+       "x": 487010,
+       "y": 4420010,
+       "z": 1
+      },
+      "b": {
+       "x": 487030,
+       "y": 4420022.5,
+       "z": 2
+      },
+      "lineWeight": 200
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "invalid_line_weight",
+       "message": "Çizgi kalınlığı 0 ile 100 mm arasında bir sayı olmalı (0 en ince çizgidir). Bir kalınlık ya da “Katmana göre” seçin.",
+       "path": "lineWeight"
+      }
+     },
+     "expect": {
+      "ids": [],
+      "canUndo": false,
+      "dirty": false,
+      "revision": "same"
+     }
+    }
+   ]
+  },
+  {
+   "name": "uçların Z'si katmandan önce denetlenir",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layerId": "kilitli",
+      "a": {
+       "x": 487010,
+       "y": 4420010
+      },
+      "b": {
+       "x": 487030,
+       "y": 4420022.5,
+       "z": 1
+      }
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "invalid_input",
+       "message": "Bitiş noktasının z'si var, ilk noktanınki yok: yeni nesnenin ya her noktası z taşır ya hiçbiri. Eksik z'leri verin ya da hepsini kaldırın.",
+       "path": "b.z"
+      }
+     },
+     "expect": {
+      "ids": [],
+      "canUndo": false,
+      "dirty": false,
+      "revision": "same"
+     }
+    }
+   ]
+  },
+  {
+   "name": "z'li çizgi kilitli katmana yazılmaz",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layerId": "kilitli",
+      "a": {
+       "x": 487010,
+       "y": 4420010,
+       "z": 1
+      },
+      "b": {
+       "x": 487030,
+       "y": 4420022.5,
+       "z": 2
+      }
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "layer_locked",
+       "message": "“Kilitli katman” katmanı kilitli. Kilidi Katmanlar panelinden açın ya da başka bir katmanı etkinleştirin.",
+       "path": "layerId"
+      }
+     },
+     "expect": {
+      "ids": [],
+      "canUndo": false,
+      "dirty": false,
+      "revision": "same"
+     }
+    }
+   ]
+  },
+  {
+   "name": "z'li çizgi gizli katmana uyarıyla yazılır",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layerId": "gizli",
+      "a": {
+       "x": 487010,
+       "y": 4420010,
+       "z": 1
+      },
+      "b": {
+       "x": 487030,
+       "y": 4420022.5,
+       "z": 2
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "uid": "$uid",
+       "id": 1,
+       "revision": "$current"
+      },
+      "warnings": [
+       {
+        "code": "layer_hidden",
+        "message": "“Gizli katman” katmanı gizli; çizilen nesne görünmeyecek.",
+        "path": "layerId"
+       }
+      ]
+     },
+     "expect": {
+      "ids": [
+       1
+      ],
+      "fields": {
+       "1": {
+        "a.z": 1,
+        "b.z": 2
+       }
+      },
+      "canUndo": true,
+      "canRedo": false,
+      "dirty": true,
+      "revision": "changed"
+     }
+    }
+   ]
+  }
+ ]
+}

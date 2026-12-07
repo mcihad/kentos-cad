@@ -1,6 +1,5 @@
-//! Nokta hesapla on the desktop (docs/adr/0083, 0188): the web's `calcMenu.ts`,
-//! the command line's alias and chip (`CommandLine.ts`) and the strip's
-//! button (`CommandBar.ts`). While a command waits for a point, one of
+//! Nokta hesapla on the desktop (docs/adr/0083, 0188): its menu, the command
+//! line's alias and chip and the strip's button. While a command waits for a point, one of
 //! kentos_interaction's eleven constructions runs over it
 //! (`kentos_interaction::point_calc`). It starts from:
 //!
@@ -124,7 +123,10 @@ mod tests {
         assert!(!app.session.can_calc_point());
         let _ = app.update(Message::Run("tool.cancel"));
         assert!(!app.session.nested());
-        assert_eq!(app.session.prompt().text(), "Çizgi: ilk noktayı belirtin");
+        assert_eq!(
+            app.session.prompt().text(),
+            "Çizgi: ilk noktayı belirtin [Z ile çiz (Z)]"
+        );
     }
 
     /// The command line's chip opens the calculator's menu above it, and a

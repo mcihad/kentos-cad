@@ -5,6 +5,11 @@ use super::*;
 impl Path {
     /// Option letters: Y, D, U, G and the arc options. False when the key is none of them now.
     pub(super) fn option(&mut self, key: &str, cx: &mut Context<'_>) -> bool {
+        // Z ile çiz, where the object's Zs are the user's and the step takes points (docs/adr/9407 decision 35).
+        if self.z_step() && matches!(self.z_mode, ZMode::Choice(_)) && draw_z::toggle(key, cx) {
+            self.see(cx);
+            return true;
+        }
         // Rays have no arcs and no direction to go on in: only Geri applies.
         if self.fixed() && key != "G" {
             return false;

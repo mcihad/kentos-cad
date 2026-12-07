@@ -206,7 +206,7 @@ fn base(input: &EntitiesAdjoin, region: &[Area]) -> PolygonCreate {
     let (pts, bulges, holes, _) = crate::area_rules::fields(region).unwrap_or_default();
     PolygonCreate {
         layer_id: input.layer_id.clone(),
-        pts,
+        pts: pts.into_iter().map(Into::into).collect(),
         bulges,
         holes,
         color: input.color.clone(),

@@ -3,7 +3,8 @@
 //! `fixtures/commands/v1/cad.polyline.create.json`.
 //!
 //! The checks, in order (the first that fails answers):
-//! 1. at least 2 points, every coordinate finite (x before y), one bulge per
+//! 1. at least 2 points, every coordinate finite (x, y, then z), every point with a `z` or none (docs/adr/9407
+//!    decision 35, `new_zs.rs`), one bulge per
 //!    edge when bulges are given (one fewer than the points, as many on a
 //!    closed line), every bulge finite; one width pair per edge when widths
 //!    are given, finite and 0 or above; then the line weight from 0 to 100 mm
@@ -27,6 +28,7 @@ use crate::ExecutionContext;
 use crate::checks::{self, Stop, error};
 /// The stable codes of the answers (`CommandError.code`, `CommandWarning.code`).
 pub use crate::codes;
+use crate::new_zs;
 
 /// Points a polyline needs.
 const MIN_POINTS: usize = 2;
@@ -102,17 +104,11 @@ fn check(doc: &Document, input: &PolylineCreate) -> Result<Vec<CommandWarning>, 
             Some("pts".into()),
         )));
     }
-    for (i, p) in input.pts.iter().enumerate() {
-        for (axis, value) in [("x", p.x), ("y", p.y)] {
-            if !value.is_finite() {
-                return Err(checks::not_finite(
-                    &format!("{}. noktanın", i + 1),
-                    axis,
-                    format!("pts[{i}].{axis}"),
-                ));
-            }
-        }
-    }
+    let whose = |i: usize| format!("{}. noktanın", i + 1);
+    let at = |i: usize| format!("pts[{i}]");
+    let z_at = |i: usize| format!("pts[{i}].z");
+    new_zs::finite(&input.pts, whose, at, z_at)?;
+    new_zs::placed(&input.pts, whose, z_at)?;
     // A closed line has the closing edge too (docs/adr/0258 §1).
     let edges = if input.closed { n } else { n - 1 };
     if let Some(bulges) = &input.bulges {
@@ -183,6 +179,7 @@ fn check(doc: &Document, input: &PolylineCreate) -> Result<Vec<CommandWarning>, 
 /// The polyline `input` describes, as the document stores it (bulges one per
 /// point, see the module); `id` is the document's to give (0 in a plan).
 fn polyline(input: PolylineCreate, id: u32) -> Entity {
+    let (pts, zs) = new_zs::split(&input.pts);
     Entity::Polyline(PathEntity {
         space_separator: None,
         ms: None,
@@ -201,7 +198,7 @@ fn polyline(input: PolylineCreate, id: u32) -> Entity {
             label_pins: Vec::new(),
             attachments: Vec::new(),
         },
-        pts: input.pts,
+        pts,
         bulges: input.bulges.map(|mut bulges| {
             if !input.closed {
                 bulges.push(0.0);
@@ -209,7 +206,7 @@ fn polyline(input: PolylineCreate, id: u32) -> Entity {
             bulges
         }),
         holes: None,
-        zs: None,
+        zs,
         parts: None,
         closed: input.closed,
         widths: input

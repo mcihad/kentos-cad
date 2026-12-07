@@ -72,7 +72,7 @@ fn check(doc: &Document, input: &SpacesSeparators) -> Result<Work, Stop> {
                 spaces::level_known(doc, &arch, &format!("{at}.arch.level"))?;
                 let polyline = PolylineCreate {
                     layer_id: layer_id.clone(),
-                    pts: path.pts.clone(),
+                    pts: path.pts.iter().copied().map(Into::into).collect(),
                     bulges: path.bulges.clone(),
                     closed: path.closed,
                     widths: None,

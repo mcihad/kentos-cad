@@ -1,7 +1,7 @@
 //! The closed-area tool through the session, over the native document: the
-//! behaviour of the web's `PathTool` (closed) that the interaction traces and
-//! ADR 0018 fix, one rule per test. The traces themselves are played by the
-//! desktop (apps/desktop/src/traces).
+//! behaviour the interaction traces and ADR 0018 fix, one rule per test. The
+//! traces themselves are played by the desktop (apps/desktop/src/traces). Z
+//! ile çiz is draw_z.rs's.
 
 use crate::common;
 
@@ -20,23 +20,25 @@ fn newest(b: &Bench) -> (Vec<[f64; 2]>, Option<Vec<f64>>) {
     )
 }
 
+/// The prompts and their options; Z ile çiz (Z) last where corners are given, every program's here
+/// (docs/adr/9407 decision 35), none in an arc's steps nor a typed value's.
 #[test]
-fn prompts_are_the_web_s_text_and_options() {
+fn prompts_say_the_step_and_its_options() {
     let mut b = Bench::new("polygon");
     assert_eq!(
         b.session.prompt().text(),
-        "Kapalı alan: ilk noktayı belirtin"
+        "Kapalı alan: ilk noktayı belirtin [Z ile çiz (Z)]"
     );
-    assert!(b.options().is_empty());
+    assert_eq!(b.options(), ["Z"]);
     b.click(0.0, 0.0);
     assert_eq!(
         b.session.prompt().text(),
-        "Kapalı alan: sonraki noktayı belirtin [Yay (Y) / Uzunluk (U) / İzle (İ) / Akış (A) / Geri (G)]"
+        "Kapalı alan: sonraki noktayı belirtin [Yay (Y) / Uzunluk (U) / İzle (İ) / Akış (A) / Geri (G) / Z ile çiz (Z)]"
     );
     b.click(10.0, 0.0);
     b.click(10.0, 10.0);
     // A ring of three corners offers Dik kapat (docs/adr/0166 §4).
-    assert_eq!(b.options(), ["Y", "U", "İ", "A", "D", "G", "Enter"]);
+    assert_eq!(b.options(), ["Y", "U", "İ", "A", "D", "G", "Enter", "Z"]);
     assert!(b.type_text("y"));
     assert_eq!(
         b.session.prompt().text(),

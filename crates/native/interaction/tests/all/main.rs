@@ -31,6 +31,7 @@ mod dimension;
 mod dimension_chains;
 mod dimension_marks;
 mod dimension_values;
+mod draw_z;
 mod drawing;
 mod drawing_unit;
 mod edits;

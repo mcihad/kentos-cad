@@ -301,6 +301,9 @@ pub struct Memory {
     /// The path tools' İzle: the next segments follow the visible line work
     /// (docs/adr/0161 §1).
     pub trace: bool,
+    /// Z ile çiz (docs/adr/9407 §4, decision 35): Çizgi, Çoklu çizgi and Kapalı alan write their new objects with Zs,
+    /// each vertex the Z of what it snapped to or the working elevation; off at start, the objects as before.
+    pub draw_z: bool,
     /// The path tools' Akış and its step, metres: the pointer leaves a vertex
     /// every step it goes (docs/adr/0161 §3).
     pub stream: bool,
@@ -643,6 +646,7 @@ impl Default for Memory {
             polygon_select: kentos_geometry_core::store::polygon::PolygonMode::Inside,
             similar: crate::select_similar::Criteria::ALL,
             trace: false,
+            draw_z: false,
             stream: false,
             stream_step: 1.0,
             polyline_width: 0.0,

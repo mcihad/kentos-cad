@@ -2030,7 +2030,7 @@
       "cost": "instant",
       "input": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "description": "Input of `cad.polygon.create` v1: one closed area on a named layer, written\nas one undo step. Everything the command depends on is here (TODOS.md\nCMD-07): the closed-area tool fills `layerId` from the active layer and\n`color` from the current colour; the command reads neither.\n\nRefusals (`CommandError.code`), checked in this order: `too_few_corners`,\n`not_finite`, `bulge_count` (the outer ring, then each hole),\n`invalid_line_weight` (not from 0 to 100 mm), `invalid_revision`, `revision_conflict` (status `conflict`),\n`layer_not_found`, `not_a_layer`, `layer_locked`; on the desktop also\n`slots_exhausted`; with `rules`, an avoided layer's `layer_not_found` and `not_a_layer` (path `rules.avoid[i]`)\nand `area_covered`. Warning: `layer_hidden` (it is written all the same); with `rules`, `area_clipped`,\n`corners_joined`, `neighbours_locked`.\nGeometric validity (self-intersection, zero area, a hole outside the\nring) is not checked, as the drawing tools and the file reader do not.",
+        "description": "Input of `cad.polygon.create` v1: one closed area on a named layer, written\nas one undo step. Everything the command depends on is here (TODOS.md\nCMD-07): the closed-area tool fills `layerId` from the active layer and\n`color` from the current colour; the command reads neither.\n\nRefusals (`CommandError.code`), checked in this order. The outer ring, then each hole: a hole's Zs given beside its\ncorners (the old `zs`) not one per corner (`invalid_input`), `too_few_corners`, `not_finite` (each corner's x, y,\nthen z), `invalid_input` (a corner's `z` null, or some corners with a `z` and some without), `bulge_count`, a\nbulge's `not_finite`. Then\n`invalid_input`: holes not of the outer ring's dimension, `rules` that avoid a layer or join neighbours on an area\nwith Zs (docs/adr/9407 decision 35);\n`invalid_line_weight` (not from 0 to 100 mm), `invalid_revision`, `revision_conflict` (status `conflict`),\n`layer_not_found`, `not_a_layer`, `layer_locked`; on the desktop also\n`slots_exhausted`; with `rules`, an avoided layer's `layer_not_found` and `not_a_layer` (path `rules.avoid[i]`)\nand `area_covered`. Warning: `layer_hidden` (it is written all the same); with `rules`, `area_clipped`,\n`corners_joined`, `neighbours_locked`.\nGeometric validity (self-intersection, zero area, a hole outside the\nring) is not checked, as the drawing tools and the file reader do not.",
         "properties": {
           "attrs": {
             "additionalProperties": {
@@ -2070,7 +2070,7 @@
             ]
           },
           "holes": {
-            "description": "Holes: closed rings of at least 3 corners, each with one bulge per edge when it has bulges.",
+            "description": "Holes: closed rings of at least 3 corners, each with one bulge per edge when it has bulges, every corner with a\nfinite `z` when the area has Zs.",
             "items": {
               "$ref": "#/$defs/RingGeometry"
             },
@@ -2113,9 +2113,9 @@
             "x-unit": "paper-mm"
           },
           "pts": {
-            "description": "Corners of the outer ring in order: x east (Y), y north (X), in the\nproject's units (m), float64. At least 3; the first is not repeated.",
+            "description": "Corners of the outer ring in order: x east (Y), y north (X), in the\nproject's units (m), float64. At least 3; the first is not repeated. An area with Zs gives every corner a\nfinite `z` and its holes theirs, one without gives none (docs/adr/9407 §1, decision 35).",
             "items": {
-              "$ref": "#/$defs/Vec2"
+              "$ref": "#/$defs/Coord"
             },
             "type": "array",
             "x-unit": "length"
@@ -2341,11 +2341,11 @@
       "cost": "instant",
       "input": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "description": "Input of `cad.line.create` v1: one straight line from `a` to `b` on a\nnamed layer, written as one undo step. The line tool calls it once per\nsegment of its chain, so each segment stays its own object and its own\nundo step (docs/adr/0027). Everything the command depends on is here\n(TODOS.md CMD-07): the tool fills `layerId` from the active layer and\n`color` from the current colour; the command reads neither.\n\nRefusals (`CommandError.code`), checked in this order: `not_finite` (`a`,\nthen `b`, x before y), `invalid_line_weight` (not from 0 to 100 mm), `invalid_revision`, `revision_conflict` (status\n`conflict`), `layer_not_found`, `not_a_layer`, `layer_locked`; on the\ndesktop also `slots_exhausted`. Warning: `layer_hidden` (it is written\nall the same). A line whose ends coincide is not refused: geometric\nvalidity is not checked, as for `cad.polygon.create`.",
+        "description": "Input of `cad.line.create` v1: one straight line from `a` to `b` on a\nnamed layer, written as one undo step. The line tool calls it once per\nsegment of its chain, so each segment stays its own object and its own\nundo step (docs/adr/0027). Everything the command depends on is here\n(TODOS.md CMD-07): the tool fills `layerId` from the active layer and\n`color` from the current colour; the command reads neither.\n\nRefusals (`CommandError.code`), checked in this order: `not_finite` (`a`,\nthen `b`; x, y, then z), `invalid_input` (one end with a `z` and the other without, a `z` null; docs/adr/9407\ndecision 35), `invalid_line_weight` (not from 0 to 100 mm), `invalid_revision`, `revision_conflict` (status\n`conflict`), `layer_not_found`, `not_a_layer`, `layer_locked`; on the\ndesktop also `slots_exhausted`. Warning: `layer_hidden` (it is written\nall the same). A line whose ends coincide is not refused: geometric\nvalidity is not checked, as for `cad.polygon.create`.",
         "properties": {
           "a": {
-            "$ref": "#/$defs/Vec2",
-            "description": "Where it starts: x east (Y), y north (X), in the project's units (m), float64.",
+            "$ref": "#/$defs/Coord",
+            "description": "Where it starts: x east (Y), y north (X), z up, in the project's units (m), float64. A line with Zs gives both\nends a finite `z`, one without gives neither (docs/adr/9407 §1, decision 35).",
             "x-unit": "length"
           },
           "attrs": {
@@ -2359,7 +2359,7 @@
             ]
           },
           "b": {
-            "$ref": "#/$defs/Vec2",
+            "$ref": "#/$defs/Coord",
             "description": "Where it ends.",
             "x-unit": "length"
           },
@@ -2553,7 +2553,7 @@
       "cost": "instant",
       "input": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "description": "Input of `cad.polyline.create` v1: one open polyline on a named layer,\nwritten as one undo step. Everything the command depends on is here\n(TODOS.md CMD-07): the polyline tool fills `layerId` from the active\nlayer and `color` from the current colour; the command reads neither.\n\nRefusals (`CommandError.code`), checked in this order: `too_few_points`,\n`not_finite` (points, x before y), `bulge_count`, `not_finite` (bulges),\n`invalid_polyline` (widths not one pair per edge; docs/adr/0258),\n`not_finite` and `invalid_polyline` (each edge's widths, NaN or ±∞, then\nbelow 0), `invalid_line_weight` (not from 0 to 100 mm),\n`invalid_revision`, `revision_conflict` (status `conflict`),\n`layer_not_found`, `not_a_layer`, `layer_locked`; on the desktop also\n`slots_exhausted`. Warning: `layer_hidden` (it is written all the same).\nGeometric validity (a path crossing itself, zero-length edges) is not\nchecked, as for `cad.polygon.create`.",
+        "description": "Input of `cad.polyline.create` v1: one open polyline on a named layer,\nwritten as one undo step. Everything the command depends on is here\n(TODOS.md CMD-07): the polyline tool fills `layerId` from the active\nlayer and `color` from the current colour; the command reads neither.\n\nRefusals (`CommandError.code`), checked in this order: `too_few_points`,\n`not_finite` (points; x, y, then z), `invalid_input` (a point's `z` null, some points with a `z` and some without;\ndocs/adr/9407 decision 35), `bulge_count`, `not_finite` (bulges),\n`invalid_polyline` (widths not one pair per edge; docs/adr/0258),\n`not_finite` and `invalid_polyline` (each edge's widths, NaN or ±∞, then\nbelow 0), `invalid_line_weight` (not from 0 to 100 mm),\n`invalid_revision`, `revision_conflict` (status `conflict`),\n`layer_not_found`, `not_a_layer`, `layer_locked`; on the desktop also\n`slots_exhausted`. Warning: `layer_hidden` (it is written all the same).\nGeometric validity (a path crossing itself, zero-length edges) is not\nchecked, as for `cad.polygon.create`.",
         "properties": {
           "attrs": {
             "additionalProperties": {
@@ -2630,9 +2630,9 @@
             "x-unit": "paper-mm"
           },
           "pts": {
-            "description": "Its points in order: x east (Y), y north (X), in the project's units\n(m), float64. At least 2.",
+            "description": "Its points in order: x east (Y), y north (X), z up, in the project's units\n(m), float64. At least 2. A polyline with Zs gives every point a finite `z`, one without gives none\n(docs/adr/9407 §1, decision 35).",
             "items": {
-              "$ref": "#/$defs/Vec2"
+              "$ref": "#/$defs/Coord"
             },
             "type": "array",
             "x-unit": "length"

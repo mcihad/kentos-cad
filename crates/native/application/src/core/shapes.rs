@@ -230,7 +230,7 @@ pub fn regular_ring(
 fn rectangle_polygon(input: &RectangleCreate, (pts, bulges): Ring) -> PolygonCreate {
     PolygonCreate {
         layer_id: input.layer_id.clone(),
-        pts: pts.into_iter().map(w).collect(),
+        pts: pts.into_iter().map(|p| w(p).into()).collect(),
         bulges,
         holes: None,
         color: input.color.clone(),
@@ -248,7 +248,7 @@ fn rectangle_polygon(input: &RectangleCreate, (pts, bulges): Ring) -> PolygonCre
 fn regular_polygon_input(input: &RegularPolygonCreate, pts: Vec<Vec2>) -> PolygonCreate {
     PolygonCreate {
         layer_id: input.layer_id.clone(),
-        pts: pts.into_iter().map(w).collect(),
+        pts: pts.into_iter().map(|p| w(p).into()).collect(),
         bulges: None,
         holes: None,
         color: input.color.clone(),
@@ -370,7 +370,7 @@ pub fn sector_ring(input: &SectorCreate) -> Result<Ring, Box<kentos_commands::Co
 fn sector_polygon(input: &SectorCreate, (pts, bulges): Ring) -> PolygonCreate {
     PolygonCreate {
         layer_id: input.layer_id.clone(),
-        pts: pts.into_iter().map(w).collect(),
+        pts: pts.into_iter().map(|p| w(p).into()).collect(),
         bulges,
         holes: None,
         color: input.color.clone(),
@@ -612,7 +612,7 @@ pub fn revcloud_ring(
 pub(crate) fn revcloud_polygon(input: &RevcloudCreate, (pts, bulges): Ring) -> PolygonCreate {
     PolygonCreate {
         layer_id: input.layer_id.clone(),
-        pts: pts.into_iter().map(w).collect(),
+        pts: pts.into_iter().map(|p| w(p).into()).collect(),
         bulges,
         holes: None,
         color: input.color.clone(),

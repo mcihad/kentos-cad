@@ -1,0 +1,65 @@
+# GM-25 (docs/adr/9407 decision 35): Çizgi's Z ile çiz in KentOS Harita, in the real window with the real mouse and
+# keyboard, at 1440 × 900 with the owner's settings, on fixtures/interaction/real/cizgi-z.kcad: the survey points 101
+# (812.40), 102 (813.15) and 103 (811.90) and a parcel without Z, the working elevation 810 m. The view as it opens: a
+# metre is 18.8 px, 101 at (281, 757), 102 at (733, 635), 103 at (997, 362).
+#
+#   scripts/usage/real/session.sh fixtures/interaction/real/cizgi-z.txt OUT --modul harita fixtures/interaction/real/cizgi-z.kcad
+#
+# Çizgi from the ribbon: its prompt offers Z ile çiz (Z), off. The key Z turns it on at once and says what it does.
+# The start on 101, the pointer on 102: the tag's Z 813.150; the next end on empty ground: Z 810.000 (the working
+# elevation). Enter writes the two lines; the first one's Öznitelikler shows its ends' Kot. Çizgi again, Z turns it
+# off: a line from 103 without Zs, though 103 has one.
+fit KentOS Harita — cizgi-z.kcad
+wait 3000
+click 32 75   # araç: Çizgi
+wait 800
+shot gm25-00-cizgi
+type Z
+wait 600
+shot gm25-01-z-acik
+move 281 757
+wait 500
+click 281 757
+wait 500
+move 733 635
+wait 700
+shot gm25-02-kenetin-z
+click 733 635
+wait 500
+move 600 300
+wait 700
+shot gm25-03-calisma-kotu
+click 600 300
+wait 500
+key Return
+wait 800
+click 507 696   # the first line: 101 to 102
+wait 800
+click 1170 590   # Genel closed: Geometri with the ends' Kot in view
+wait 600
+shot gm25-04-oznitelikler
+key Escape
+wait 400
+click 32 75   # araç: Çizgi
+wait 800
+type Z
+wait 600
+move 997 362
+wait 500
+click 997 362
+wait 500
+move 900 200
+wait 700
+shot gm25-05-z-kapali
+click 900 200
+wait 500
+key Return
+wait 800
+click 949 281   # the line from 103
+wait 800
+shot gm25-06-zsiz-cizgi
+key Escape
+wait 400
+click 1083 852   # Geçmiş: the log
+wait 800
+shot gm25-07-gecmis

@@ -1200,16 +1200,18 @@ fn the_status_bar_shows_the_lamps_at_1440() {
 // ── The tools' options and the windows' choices (docs/adr/0802, 2. kısım) ─────────
 
 /// The tools' options each program offers: KentOS Mimari none of a survey's, KentOS GIS no blocks' nor a polyline's
-/// widths, kentos-cad and KentOS Harita every one; the drafting aids carry them to the tools, a program set after
-/// the settings were applied followed after the next message.
+/// widths, neither Z ile çiz (docs/adr/9407 decision 35), kentos-cad, KentOS Harita and KentOS Yol every one; the
+/// drafting aids carry them to the tools, a program set after the settings were applied followed after the next
+/// message.
 #[test]
 fn each_program_offers_its_own_tool_options() {
     use kentos_interaction::{Offers, ToolOption::*};
     for (program, left_out) in [
         (None, &[][..]),
-        (MIMARI, &[Bearing, PointNames, Recorded][..]),
+        (MIMARI, &[Bearing, PointNames, Recorded, DrawZ][..]),
         (HARITA, &[][..]),
-        (GIS, &[Blocks, Widths][..]),
+        (Some(Module::Road), &[][..]),
+        (GIS, &[Blocks, Widths, DrawZ][..]),
     ] {
         with(started, program, |app| {
             assert_eq!(app.draft.offers, Offers::without(left_out), "{program:?}");
@@ -1269,12 +1271,28 @@ fn the_tools_started_in_a_program_offer_its_options() {
                     offers.has(kentos_interaction::ToolOption::Widths),
                     "{program:?}"
                 );
+                assert_eq!(
+                    keys(app).contains(&"Z"),
+                    offers.has(kentos_interaction::ToolOption::DrawZ),
+                    "{program:?}"
+                );
+            }
+            let _ = app.update(Message::Run("tool.line"));
+            if app.session.tool_id() == "line" {
+                assert_eq!(
+                    keys(app).contains(&"Z"),
+                    offers.has(kentos_interaction::ToolOption::DrawZ),
+                    "{program:?}"
+                );
             }
         });
     }
     // The commands the programs offer: each tool is somewhere it was asked about above.
     assert!(with(drawn, MIMARI, |app| app.offers("tool.dimension")
-        && app.offers("tool.point")));
+        && app.offers("tool.point")
+        && app.offers("tool.line")));
+    assert!(with(drawn, HARITA, |app| app.offers("tool.line")
+        && app.offers("tool.polyline")));
     assert!(with(drawn, GIS, |app| app.offers("tool.divide")
         && app.offers("tool.polyline")));
 }

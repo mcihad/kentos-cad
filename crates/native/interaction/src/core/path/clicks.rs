@@ -359,7 +359,10 @@ impl Path {
             line_type: cx.draft.line_type,
             wipeout: None,
             layer_id: layer,
-            pts: wire_all(&region.outer.pts),
+            pts: wire_all(&region.outer.pts)
+                .into_iter()
+                .map(Into::into)
+                .collect(),
             bulges: region.outer.bulges.clone(),
             holes: (!region.holes.is_empty()).then(|| region.holes.iter().map(ring).collect()),
             color: cx.draft.color_text(),

@@ -920,12 +920,12 @@ pub(crate) fn field_values(
     Ok(out)
 }
 
-/// A value that is NaN or ±∞, as a message names it: “2. noktanın doğu (Y)”.
+/// A value that is NaN or ±∞, as a message names it: “2. noktanın doğu (Y)”, “2. noktanın Z”.
 pub(crate) fn not_finite(whose: &str, axis: &str, path: String) -> Stop {
-    let name = if axis == "x" {
-        "doğu (Y)"
-    } else {
-        "kuzey (X)"
+    let name = match axis {
+        "x" => "doğu (Y)",
+        "z" => "Z",
+        _ => "kuzey (X)",
     };
     Stop::failed(error(
         codes::NOT_FINITE,

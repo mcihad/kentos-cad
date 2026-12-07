@@ -1,5 +1,4 @@
-//! Drawing with an object template (docs/adr/0176 §3; the web's
-//! `tools/objectTemplates.ts`). Choosing a template makes its layer active
+//! Drawing with an object template (docs/adr/0176 §3). Choosing a template makes its layer active
 //! (opened under its path, one undo step “Katman ekle”, when the drawing lacks
 //! it), takes its colour and line weight into the draft and starts its tool,
 //! with its method; every object the tool writes takes its symbol, attributes
@@ -212,8 +211,7 @@ impl App {
         Task::none()
     }
 
-    /// `template.apply` (Şablonu uygula, docs/adr/0176 §6; the web's
-    /// `applyTemplate`): the selected objects of the template's kind take its
+    /// `template.apply` (Şablonu uygula, docs/adr/0176 §6): the selected objects of the template's kind take its
     /// layer (found, or opened in the same step), look, attributes and label,
     /// one undo step “Şablonu uygula” through `cad.entities.set`
     /// (`object_template::application`). The others stay as they are and are
@@ -596,7 +594,7 @@ mod tests {
         assert_eq!(app.session.tool_id(), "polygon");
         assert_eq!(
             app.prompt().text(),
-            "Parsel sınırı · Kapalı alan: ilk noktayı belirtin"
+            "Parsel sınırı · Kapalı alan: ilk noktayı belirtin [Z ile çiz (Z)]"
         );
         // Another template while the first runs: its colour, no weight (the layer's).
         let _ = app.update(Message::DrawTemplate("p-bina".into()));
@@ -619,7 +617,10 @@ mod tests {
         let _ = app.update(Message::Run("tool.line"));
         assert_eq!(app.session.tool_id(), "line");
         assert_eq!(draft(&app), (None, None));
-        assert_eq!(app.prompt().text(), "Çizgi: ilk noktayı belirtin");
+        assert_eq!(
+            app.prompt().text(),
+            "Çizgi: ilk noktayı belirtin [Z ile çiz (Z)]"
+        );
         // Çizgi is now the last command; the template comes back when started again.
         let _ = app.update(Message::Run("tool.cancel"));
         let _ = app.update(Message::Run("tool.repeat"));

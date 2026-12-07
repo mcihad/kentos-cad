@@ -1,0 +1,1665 @@
+{
+ "format": "kentos.command-cases",
+ "version": 1,
+ "command": "cad.polygon.create",
+ "commandVersion": 1,
+ "title": "Kapalı alan oluştur: köşelerin ve deliklerin Z'leri",
+ "note": "ADR 9407 §1 ve karar 35: yeni nesne XY ya da XYZ'dir; her noktası sonlu bir z taşır ya da hiçbiri. Kural ve beklenenler scripts/fixtures/create_z_cases.py'de KentOS kodu olmadan yazılmıştır.",
+ "setup": {
+  "format": "kentos.document",
+  "version": 1,
+  "name": "Z'li çizim",
+  "settings": {
+   "srid": 5256,
+   "lengthDecimals": 3,
+   "areaDecimals": 2,
+   "areaUnit": "m2",
+   "angleUnit": "grad",
+   "plotScale": 1000,
+   "workspace": "cad",
+   "drawingFont": "barlow"
+  },
+  "origin": {
+   "x": 487000,
+   "y": 4420000
+  },
+  "layers": [
+   {
+    "id": "yapi",
+    "name": "Yapı",
+    "type": "layer",
+    "visible": true,
+    "locked": false,
+    "expanded": true,
+    "style": {
+     "color": "ink",
+     "lineType": "continuous",
+     "lineWeight": 0.25
+    },
+    "children": []
+   },
+   {
+    "id": "kilitli",
+    "name": "Kilitli katman",
+    "type": "layer",
+    "visible": true,
+    "locked": true,
+    "expanded": true,
+    "style": {
+     "color": "ink",
+     "lineType": "continuous",
+     "lineWeight": 0.25
+    },
+    "children": []
+   },
+   {
+    "id": "gizli",
+    "name": "Gizli katman",
+    "type": "layer",
+    "visible": false,
+    "locked": false,
+    "expanded": true,
+    "style": {
+     "color": "ink",
+     "lineType": "continuous",
+     "lineWeight": 0.25
+    },
+    "children": []
+   },
+   {
+    "id": "komsu",
+    "name": "Komşu",
+    "type": "layer",
+    "visible": true,
+    "locked": false,
+    "expanded": true,
+    "style": {
+     "color": "ink",
+     "lineType": "continuous",
+     "lineWeight": 0.25
+    },
+    "children": []
+   }
+  ],
+  "activeLayer": "yapi",
+  "entities": [],
+  "styles": {
+   "items": [],
+   "categories": []
+  }
+ },
+ "cases": [
+  {
+   "name": "her köşesi z'li alan Z'leriyle yazılır, tek adımda geri alınır ve yinelenir",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layerId": "yapi",
+      "pts": [
+       {
+        "x": 487000,
+        "y": 4420000,
+        "z": 10
+       },
+       {
+        "x": 487040,
+        "y": 4420000,
+        "z": 10
+       },
+       {
+        "x": 487040,
+        "y": 4420030,
+        "z": 12
+       },
+       {
+        "x": 487000,
+        "y": 4420030,
+        "z": 12
+       }
+      ]
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "uid": "$uid",
+       "id": 1,
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "ids": [
+       1
+      ],
+      "fields": {
+       "1": {
+        "pts.z": [
+         10,
+         10,
+         12,
+         12
+        ]
+       }
+      },
+      "canUndo": true,
+      "canRedo": false,
+      "dirty": true,
+      "revision": "changed"
+     }
+    },
+    {
+     "op": "captureUid",
+     "id": 1,
+     "as": "created"
+    },
+    {
+     "op": "undo",
+     "returns": "Ekle",
+     "expect": {
+      "ids": [],
+      "canUndo": false,
+      "canRedo": true,
+      "dirty": true,
+      "revision": "changed"
+     }
+    },
+    {
+     "op": "redo",
+     "returns": "Ekle",
+     "expect": {
+      "ids": [
+       1
+      ],
+      "fields": {
+       "1": {
+        "pts.z": [
+         10,
+         10,
+         12,
+         12
+        ]
+       }
+      },
+      "uids": {
+       "1": "created"
+      },
+      "canUndo": true,
+      "canRedo": false,
+      "revision": "changed"
+     }
+    }
+   ]
+  },
+  {
+   "name": "z'siz alan önceki gibi XY yazılır",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layerId": "yapi",
+      "pts": [
+       {
+        "x": 487000,
+        "y": 4420000
+       },
+       {
+        "x": 487040,
+        "y": 4420000
+       },
+       {
+        "x": 487040,
+        "y": 4420030
+       },
+       {
+        "x": 487000,
+        "y": 4420030
+       }
+      ]
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "uid": "$uid",
+       "id": 1,
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "ids": [
+       1
+      ],
+      "fields": {
+       "1": {
+        "pts.z": null
+       }
+      },
+      "canUndo": true,
+      "canRedo": false,
+      "dirty": true,
+      "revision": "changed"
+     }
+    }
+   ]
+  },
+  {
+   "name": "z'li alanın z'li deliği Z'leriyle yazılır",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layerId": "yapi",
+      "pts": [
+       {
+        "x": 487000,
+        "y": 4420000,
+        "z": 10
+       },
+       {
+        "x": 487040,
+        "y": 4420000,
+        "z": 10
+       },
+       {
+        "x": 487040,
+        "y": 4420030,
+        "z": 12
+       },
+       {
+        "x": 487000,
+        "y": 4420030,
+        "z": 12
+       }
+      ],
+      "holes": [
+       {
+        "pts": [
+         {
+          "x": 487010,
+          "y": 4420010,
+          "z": 11
+         },
+         {
+          "x": 487020,
+          "y": 4420010,
+          "z": 11
+         },
+         {
+          "x": 487020,
+          "y": 4420020,
+          "z": 11
+         }
+        ]
+       }
+      ]
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "uid": "$uid",
+       "id": 1,
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "ids": [
+       1
+      ],
+      "fields": {
+       "1": {
+        "pts.z": [
+         10,
+         10,
+         12,
+         12
+        ],
+        "holes": [
+         {
+          "pts": [
+           {
+            "x": 487010,
+            "y": 4420010,
+            "z": 11
+           },
+           {
+            "x": 487020,
+            "y": 4420010,
+            "z": 11
+           },
+           {
+            "x": 487020,
+            "y": 4420020,
+            "z": 11
+           }
+          ]
+         }
+        ]
+       }
+      },
+      "canUndo": true,
+      "canRedo": false,
+      "dirty": true,
+      "revision": "changed"
+     }
+    }
+   ]
+  },
+  {
+   "name": "z'siz alanın z'siz deliği",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layerId": "yapi",
+      "pts": [
+       {
+        "x": 487000,
+        "y": 4420000
+       },
+       {
+        "x": 487040,
+        "y": 4420000
+       },
+       {
+        "x": 487040,
+        "y": 4420030
+       },
+       {
+        "x": 487000,
+        "y": 4420030
+       }
+      ],
+      "holes": [
+       {
+        "pts": [
+         {
+          "x": 487010,
+          "y": 4420010
+         },
+         {
+          "x": 487020,
+          "y": 4420010
+         },
+         {
+          "x": 487020,
+          "y": 4420020
+         }
+        ]
+       }
+      ]
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "uid": "$uid",
+       "id": 1,
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "ids": [
+       1
+      ],
+      "fields": {
+       "1": {
+        "pts.z": null,
+        "holes": [
+         {
+          "pts": [
+           {
+            "x": 487010,
+            "y": 4420010
+           },
+           {
+            "x": 487020,
+            "y": 4420010
+           },
+           {
+            "x": 487020,
+            "y": 4420020
+           }
+          ]
+         }
+        ]
+       }
+      },
+      "canUndo": true,
+      "canRedo": false,
+      "dirty": true,
+      "revision": "changed"
+     }
+    }
+   ]
+  },
+  {
+   "name": "yaylı kenarlı z'li alan",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layerId": "yapi",
+      "pts": [
+       {
+        "x": 487000,
+        "y": 4420000,
+        "z": 10
+       },
+       {
+        "x": 487040,
+        "y": 4420000,
+        "z": 10
+       },
+       {
+        "x": 487040,
+        "y": 4420030,
+        "z": 12
+       },
+       {
+        "x": 487000,
+        "y": 4420030,
+        "z": 12
+       }
+      ],
+      "bulges": [
+       0,
+       0.25,
+       0,
+       0
+      ]
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "uid": "$uid",
+       "id": 1,
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "ids": [
+       1
+      ],
+      "fields": {
+       "1": {
+        "pts.z": [
+         10,
+         10,
+         12,
+         12
+        ]
+       }
+      },
+      "canUndo": true,
+      "canRedo": false,
+      "dirty": true,
+      "revision": "changed"
+     }
+    }
+   ]
+  },
+  {
+   "name": "z'li alanın z'siz deliği reddedilir",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layerId": "yapi",
+      "pts": [
+       {
+        "x": 487000,
+        "y": 4420000,
+        "z": 10
+       },
+       {
+        "x": 487040,
+        "y": 4420000,
+        "z": 10
+       },
+       {
+        "x": 487040,
+        "y": 4420030,
+        "z": 12
+       },
+       {
+        "x": 487000,
+        "y": 4420030,
+        "z": 12
+       }
+      ],
+      "holes": [
+       {
+        "pts": [
+         {
+          "x": 487010,
+          "y": 4420010
+         },
+         {
+          "x": 487020,
+          "y": 4420010
+         },
+         {
+          "x": 487020,
+          "y": 4420020
+         }
+        ]
+       }
+      ]
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "invalid_input",
+       "message": "1. deliğin z'si yok, dış halkanınki var: alanın delikleri dış halkayla aynı boyuttadır. Deliğe de z verin ya da hepsini kaldırın.",
+       "path": "holes[0].pts"
+      }
+     },
+     "expect": {
+      "ids": [],
+      "canUndo": false,
+      "dirty": false,
+      "revision": "same"
+     }
+    }
+   ]
+  },
+  {
+   "name": "z'siz alanın z'li deliği reddedilir",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layerId": "yapi",
+      "pts": [
+       {
+        "x": 487000,
+        "y": 4420000
+       },
+       {
+        "x": 487040,
+        "y": 4420000
+       },
+       {
+        "x": 487040,
+        "y": 4420030
+       },
+       {
+        "x": 487000,
+        "y": 4420030
+       }
+      ],
+      "holes": [
+       {
+        "pts": [
+         {
+          "x": 487010,
+          "y": 4420010,
+          "z": 11
+         },
+         {
+          "x": 487020,
+          "y": 4420010,
+          "z": 11
+         },
+         {
+          "x": 487020,
+          "y": 4420020,
+          "z": 11
+         }
+        ]
+       }
+      ]
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "invalid_input",
+       "message": "1. deliğin z'si var, dış halkanınki yok: alanın delikleri dış halkayla aynı boyuttadır. Deliğe de z verin ya da hepsini kaldırın.",
+       "path": "holes[0].pts"
+      }
+     },
+     "expect": {
+      "ids": [],
+      "canUndo": false,
+      "dirty": false,
+      "revision": "same"
+     }
+    }
+   ]
+  },
+  {
+   "name": "ikinci deliği z'siz alan reddedilir",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layerId": "yapi",
+      "pts": [
+       {
+        "x": 487000,
+        "y": 4420000,
+        "z": 10
+       },
+       {
+        "x": 487040,
+        "y": 4420000,
+        "z": 10
+       },
+       {
+        "x": 487040,
+        "y": 4420030,
+        "z": 12
+       },
+       {
+        "x": 487000,
+        "y": 4420030,
+        "z": 12
+       }
+      ],
+      "holes": [
+       {
+        "pts": [
+         {
+          "x": 487010,
+          "y": 4420010,
+          "z": 11
+         },
+         {
+          "x": 487020,
+          "y": 4420010,
+          "z": 11
+         },
+         {
+          "x": 487020,
+          "y": 4420020,
+          "z": 11
+         }
+        ]
+       },
+       {
+        "pts": [
+         {
+          "x": 487010,
+          "y": 4420010
+         },
+         {
+          "x": 487020,
+          "y": 4420010
+         },
+         {
+          "x": 487020,
+          "y": 4420020
+         }
+        ]
+       }
+      ]
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "invalid_input",
+       "message": "2. deliğin z'si yok, dış halkanınki var: alanın delikleri dış halkayla aynı boyuttadır. Deliğe de z verin ya da hepsini kaldırın.",
+       "path": "holes[1].pts"
+      }
+     },
+     "expect": {
+      "ids": [],
+      "canUndo": false,
+      "dirty": false,
+      "revision": "same"
+     }
+    }
+   ]
+  },
+  {
+   "name": "üçüncü köşesi z'siz alan reddedilir",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layerId": "yapi",
+      "pts": [
+       {
+        "x": 487000,
+        "y": 4420000,
+        "z": 10
+       },
+       {
+        "x": 487040,
+        "y": 4420000,
+        "z": 10
+       },
+       {
+        "x": 487040,
+        "y": 4420030
+       },
+       {
+        "x": 487000,
+        "y": 4420030,
+        "z": 12
+       }
+      ]
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "invalid_input",
+       "message": "3. köşenin z'si yok, ilk noktanınki var: yeni nesnenin ya her noktası z taşır ya hiçbiri. Eksik z'leri verin ya da hepsini kaldırın.",
+       "path": "pts[2].z"
+      }
+     },
+     "expect": {
+      "ids": [],
+      "canUndo": false,
+      "dirty": false,
+      "revision": "same"
+     }
+    }
+   ]
+  },
+  {
+   "name": "köşenin z'si null",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layerId": "yapi",
+      "pts": [
+       {
+        "x": 487000,
+        "y": 4420000,
+        "z": 10
+       },
+       {
+        "x": 487040,
+        "y": 4420000,
+        "z": null
+       },
+       {
+        "x": 487040,
+        "y": 4420030,
+        "z": 12
+       },
+       {
+        "x": 487000,
+        "y": 4420030,
+        "z": 12
+       }
+      ]
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "invalid_input",
+       "message": "2. köşenin z'si boş (null). Yeni nesnenin noktası Z'siz olamaz: Z'li nesnede her nokta sonlu bir z taşır. Z'yi verin ya da bütün noktaların z'sini kaldırın.",
+       "path": "pts[1].z"
+      }
+     },
+     "expect": {
+      "ids": [],
+      "canUndo": false,
+      "dirty": false,
+      "revision": "same"
+     }
+    }
+   ]
+  },
+  {
+   "name": "deliğin köşesinin z'si null",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layerId": "yapi",
+      "pts": [
+       {
+        "x": 487000,
+        "y": 4420000,
+        "z": 10
+       },
+       {
+        "x": 487040,
+        "y": 4420000,
+        "z": 10
+       },
+       {
+        "x": 487040,
+        "y": 4420030,
+        "z": 12
+       },
+       {
+        "x": 487000,
+        "y": 4420030,
+        "z": 12
+       }
+      ],
+      "holes": [
+       {
+        "pts": [
+         {
+          "x": 487010,
+          "y": 4420010,
+          "z": 11
+         },
+         {
+          "x": 487020,
+          "y": 4420010,
+          "z": 11
+         },
+         {
+          "x": 487020,
+          "y": 4420020,
+          "z": null
+         }
+        ]
+       }
+      ]
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "invalid_input",
+       "message": "1. deliğin 3. köşesinin z'si boş (null). Yeni nesnenin noktası Z'siz olamaz: Z'li nesnede her nokta sonlu bir z taşır. Z'yi verin ya da bütün noktaların z'sini kaldırın.",
+       "path": "holes[0].pts[2].z"
+      }
+     },
+     "expect": {
+      "ids": [],
+      "canUndo": false,
+      "dirty": false,
+      "revision": "same"
+     }
+    }
+   ]
+  },
+  {
+   "name": "deliğin sonsuz z'si not_finite",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layerId": "yapi",
+      "pts": [
+       {
+        "x": 487000,
+        "y": 4420000,
+        "z": 10
+       },
+       {
+        "x": 487040,
+        "y": 4420000,
+        "z": 10
+       },
+       {
+        "x": 487040,
+        "y": 4420030,
+        "z": 12
+       },
+       {
+        "x": 487000,
+        "y": 4420030,
+        "z": 12
+       }
+      ],
+      "holes": [
+       {
+        "pts": [
+         {
+          "x": 487010,
+          "y": 4420010,
+          "z": 11
+         },
+         {
+          "x": 487020,
+          "y": 4420010,
+          "z": 11
+         },
+         {
+          "x": 487020,
+          "y": 4420020,
+          "z": 11
+         }
+        ]
+       }
+      ]
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "not_finite",
+       "message": "1. deliğin 2. köşesinin Z değeri sonlu bir sayı değil (NaN ya da sonsuz). Koordinatı sonlu bir sayıyla verin.",
+       "path": "holes[0].pts[1].z"
+      }
+     },
+     "expect": {
+      "ids": [],
+      "canUndo": false,
+      "dirty": false,
+      "revision": "same"
+     },
+     "nonFinite": {
+      "holes[0].pts[1].z": "Infinity"
+     }
+    }
+   ]
+  },
+  {
+   "name": "köşenin NaN z'si not_finite",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layerId": "yapi",
+      "pts": [
+       {
+        "x": 487000,
+        "y": 4420000,
+        "z": 10
+       },
+       {
+        "x": 487040,
+        "y": 4420000,
+        "z": 10
+       },
+       {
+        "x": 487040,
+        "y": 4420030,
+        "z": 12
+       },
+       {
+        "x": 487000,
+        "y": 4420030,
+        "z": 12
+       }
+      ]
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "not_finite",
+       "message": "4. köşenin Z değeri sonlu bir sayı değil (NaN ya da sonsuz). Koordinatı sonlu bir sayıyla verin.",
+       "path": "pts[3].z"
+      }
+     },
+     "expect": {
+      "ids": [],
+      "canUndo": false,
+      "dirty": false,
+      "revision": "same"
+     },
+     "nonFinite": {
+      "pts[3].z": "NaN"
+     }
+    }
+   ]
+  },
+  {
+   "name": "dış halkanın sonsuz z'si deliğin boyutundan önce",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layerId": "yapi",
+      "pts": [
+       {
+        "x": 487000,
+        "y": 4420000,
+        "z": 10
+       },
+       {
+        "x": 487040,
+        "y": 4420000,
+        "z": 10
+       },
+       {
+        "x": 487040,
+        "y": 4420030,
+        "z": 12
+       },
+       {
+        "x": 487000,
+        "y": 4420030,
+        "z": 12
+       }
+      ],
+      "holes": [
+       {
+        "pts": [
+         {
+          "x": 487010,
+          "y": 4420010
+         },
+         {
+          "x": 487020,
+          "y": 4420010
+         },
+         {
+          "x": 487020,
+          "y": 4420020
+         }
+        ]
+       }
+      ]
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "not_finite",
+       "message": "1. köşenin Z değeri sonlu bir sayı değil (NaN ya da sonsuz). Koordinatı sonlu bir sayıyla verin.",
+       "path": "pts[0].z"
+      }
+     },
+     "expect": {
+      "ids": [],
+      "canUndo": false,
+      "dirty": false,
+      "revision": "same"
+     },
+     "nonFinite": {
+      "pts[0].z": "Infinity"
+     }
+    }
+   ]
+  },
+  {
+   "name": "iki köşe: önce köşe sayısı, sonra Z",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layerId": "yapi",
+      "pts": [
+       {
+        "x": 487000,
+        "y": 4420000,
+        "z": 10
+       },
+       {
+        "x": 487040,
+        "y": 4420000
+       }
+      ]
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "too_few_corners",
+       "message": "Kapalı alanın en az 3 köşesi olmalı; 2 köşe verildi. Eksik köşeleri ekleyin.",
+       "path": "pts"
+      }
+     },
+     "expect": {
+      "ids": [],
+      "canUndo": false,
+      "dirty": false,
+      "revision": "same"
+     }
+    }
+   ]
+  },
+  {
+   "name": "deliğin iki köşesi: önce sayısı",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layerId": "yapi",
+      "pts": [
+       {
+        "x": 487000,
+        "y": 4420000,
+        "z": 10
+       },
+       {
+        "x": 487040,
+        "y": 4420000,
+        "z": 10
+       },
+       {
+        "x": 487040,
+        "y": 4420030,
+        "z": 12
+       },
+       {
+        "x": 487000,
+        "y": 4420030,
+        "z": 12
+       }
+      ],
+      "holes": [
+       {
+        "pts": [
+         {
+          "x": 487010,
+          "y": 4420010,
+          "z": 11
+         },
+         {
+          "x": 487020,
+          "y": 4420010,
+          "z": 11
+         }
+        ]
+       }
+      ]
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "too_few_corners",
+       "message": "1. deliğin en az 3 köşesi olmalı; 2 köşe verildi. Eksik köşeleri ekleyin ya da deliği çıkarın.",
+       "path": "holes[0].pts"
+      }
+     },
+     "expect": {
+      "ids": [],
+      "canUndo": false,
+      "dirty": false,
+      "revision": "same"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Z'ler yay sayısından önce denetlenir",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layerId": "yapi",
+      "pts": [
+       {
+        "x": 487000,
+        "y": 4420000,
+        "z": 10
+       },
+       {
+        "x": 487040,
+        "y": 4420000
+       },
+       {
+        "x": 487040,
+        "y": 4420030,
+        "z": 12
+       },
+       {
+        "x": 487000,
+        "y": 4420030,
+        "z": 12
+       }
+      ],
+      "bulges": [
+       0
+      ]
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "invalid_input",
+       "message": "2. köşenin z'si yok, ilk noktanınki var: yeni nesnenin ya her noktası z taşır ya hiçbiri. Eksik z'leri verin ya da hepsini kaldırın.",
+       "path": "pts[1].z"
+      }
+     },
+     "expect": {
+      "ids": [],
+      "canUndo": false,
+      "dirty": false,
+      "revision": "same"
+     }
+    }
+   ]
+  },
+  {
+   "name": "z'li alanda çakışma kuralı reddedilir",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layerId": "yapi",
+      "pts": [
+       {
+        "x": 487000,
+        "y": 4420000,
+        "z": 10
+       },
+       {
+        "x": 487040,
+        "y": 4420000,
+        "z": 10
+       },
+       {
+        "x": 487040,
+        "y": 4420030,
+        "z": 12
+       },
+       {
+        "x": 487000,
+        "y": 4420030,
+        "z": 12
+       }
+      ],
+      "rules": {
+       "avoid": [
+        "komsu"
+       ]
+      }
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "invalid_input",
+       "message": "Çakışma ve topoloji kuralları Z'li alana uygulanmaz: kırpılan ya da komşuya bağlanan alanın yeni köşelerinin Z'si yoktur. Kuralları kapatın (Çakışma: izin ver, Topoloji kapalı) ya da alanı Z'siz çizin.",
+       "path": "rules"
+      }
+     },
+     "expect": {
+      "ids": [],
+      "canUndo": false,
+      "dirty": false,
+      "revision": "same"
+     }
+    }
+   ]
+  },
+  {
+   "name": "z'li alanda topoloji reddedilir",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layerId": "yapi",
+      "pts": [
+       {
+        "x": 487000,
+        "y": 4420000,
+        "z": 10
+       },
+       {
+        "x": 487040,
+        "y": 4420000,
+        "z": 10
+       },
+       {
+        "x": 487040,
+        "y": 4420030,
+        "z": 12
+       },
+       {
+        "x": 487000,
+        "y": 4420030,
+        "z": 12
+       }
+      ],
+      "rules": {
+       "topology": true
+      }
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "invalid_input",
+       "message": "Çakışma ve topoloji kuralları Z'li alana uygulanmaz: kırpılan ya da komşuya bağlanan alanın yeni köşelerinin Z'si yoktur. Kuralları kapatın (Çakışma: izin ver, Topoloji kapalı) ya da alanı Z'siz çizin.",
+       "path": "rules"
+      }
+     },
+     "expect": {
+      "ids": [],
+      "canUndo": false,
+      "dirty": false,
+      "revision": "same"
+     }
+    }
+   ]
+  },
+  {
+   "name": "z'siz alanın kuralı önceki gibi uygulanır",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layerId": "yapi",
+      "pts": [
+       {
+        "x": 487000,
+        "y": 4420000
+       },
+       {
+        "x": 487040,
+        "y": 4420000
+       },
+       {
+        "x": 487040,
+        "y": 4420030
+       },
+       {
+        "x": 487000,
+        "y": 4420030
+       }
+      ],
+      "rules": {
+       "avoid": [
+        "komsu"
+       ]
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "uid": "$uid",
+       "id": 1,
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "ids": [
+       1
+      ],
+      "fields": {
+       "1": {
+        "pts.z": null
+       }
+      },
+      "canUndo": true,
+      "canRedo": false,
+      "dirty": true,
+      "revision": "changed"
+     }
+    }
+   ]
+  },
+  {
+   "name": "z'li alanda boş kural hiçbir şeyi değiştirmez",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layerId": "yapi",
+      "pts": [
+       {
+        "x": 487000,
+        "y": 4420000,
+        "z": 10
+       },
+       {
+        "x": 487040,
+        "y": 4420000,
+        "z": 10
+       },
+       {
+        "x": 487040,
+        "y": 4420030,
+        "z": 12
+       },
+       {
+        "x": 487000,
+        "y": 4420030,
+        "z": 12
+       }
+      ],
+      "rules": {}
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "uid": "$uid",
+       "id": 1,
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "ids": [
+       1
+      ],
+      "fields": {
+       "1": {
+        "pts.z": [
+         10,
+         10,
+         12,
+         12
+        ]
+       }
+      },
+      "canUndo": true,
+      "canRedo": false,
+      "dirty": true,
+      "revision": "changed"
+     }
+    }
+   ]
+  },
+  {
+   "name": "z'li alanda topolojisiz köşe paylaşımı da boş kuraldır",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layerId": "yapi",
+      "pts": [
+       {
+        "x": 487000,
+        "y": 4420000,
+        "z": 10
+       },
+       {
+        "x": 487040,
+        "y": 4420000,
+        "z": 10
+       },
+       {
+        "x": 487040,
+        "y": 4420030,
+        "z": 12
+       },
+       {
+        "x": 487000,
+        "y": 4420030,
+        "z": 12
+       }
+      ],
+      "rules": {
+       "points": true
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "uid": "$uid",
+       "id": 1,
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "ids": [
+       1
+      ],
+      "fields": {
+       "1": {
+        "pts.z": [
+         10,
+         10,
+         12,
+         12
+        ]
+       }
+      },
+      "canUndo": true,
+      "canRedo": false,
+      "dirty": true,
+      "revision": "changed"
+     }
+    }
+   ]
+  },
+  {
+   "name": "kural reddi katmandan önce",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layerId": "kilitli",
+      "pts": [
+       {
+        "x": 487000,
+        "y": 4420000,
+        "z": 10
+       },
+       {
+        "x": 487040,
+        "y": 4420000,
+        "z": 10
+       },
+       {
+        "x": 487040,
+        "y": 4420030,
+        "z": 12
+       },
+       {
+        "x": 487000,
+        "y": 4420030,
+        "z": 12
+       }
+      ],
+      "rules": {
+       "topology": true
+      }
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "invalid_input",
+       "message": "Çakışma ve topoloji kuralları Z'li alana uygulanmaz: kırpılan ya da komşuya bağlanan alanın yeni köşelerinin Z'si yoktur. Kuralları kapatın (Çakışma: izin ver, Topoloji kapalı) ya da alanı Z'siz çizin.",
+       "path": "rules"
+      }
+     },
+     "expect": {
+      "ids": [],
+      "canUndo": false,
+      "dirty": false,
+      "revision": "same"
+     }
+    }
+   ]
+  },
+  {
+   "name": "z'li alan kilitli katmana yazılmaz",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layerId": "kilitli",
+      "pts": [
+       {
+        "x": 487000,
+        "y": 4420000,
+        "z": 10
+       },
+       {
+        "x": 487040,
+        "y": 4420000,
+        "z": 10
+       },
+       {
+        "x": 487040,
+        "y": 4420030,
+        "z": 12
+       },
+       {
+        "x": 487000,
+        "y": 4420030,
+        "z": 12
+       }
+      ]
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "layer_locked",
+       "message": "“Kilitli katman” katmanı kilitli. Kilidi Katmanlar panelinden açın ya da başka bir katmanı etkinleştirin.",
+       "path": "layerId"
+      }
+     },
+     "expect": {
+      "ids": [],
+      "canUndo": false,
+      "dirty": false,
+      "revision": "same"
+     }
+    }
+   ]
+  },
+  {
+   "name": "z'li alan gizli katmana uyarıyla yazılır",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layerId": "gizli",
+      "pts": [
+       {
+        "x": 487000,
+        "y": 4420000,
+        "z": 10
+       },
+       {
+        "x": 487040,
+        "y": 4420000,
+        "z": 10
+       },
+       {
+        "x": 487040,
+        "y": 4420030,
+        "z": 12
+       },
+       {
+        "x": 487000,
+        "y": 4420030,
+        "z": 12
+       }
+      ]
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "uid": "$uid",
+       "id": 1,
+       "revision": "$current"
+      },
+      "warnings": [
+       {
+        "code": "layer_hidden",
+        "message": "“Gizli katman” katmanı gizli; çizilen nesne görünmeyecek.",
+        "path": "layerId"
+       }
+      ]
+     },
+     "expect": {
+      "ids": [
+       1
+      ],
+      "fields": {
+       "1": {
+        "pts.z": [
+         10,
+         10,
+         12,
+         12
+        ]
+       }
+      },
+      "canUndo": true,
+      "canRedo": false,
+      "dirty": true,
+      "revision": "changed"
+     }
+    }
+   ]
+  }
+ ]
+}
