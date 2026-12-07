@@ -1580,12 +1580,15 @@ class _LayersExport(LocalCommand[LayersExport, LayersExported, LayersExported]):
     olduğunu söyler. existing hedef varken ne olacağıdır: refuse (target_exists),
     overwriteFile, replaceLayer, append (tabloda olmayan alan field_left_out ile
     bırakılır; Z tablonun sütununkidir: Z almayan sütuna Z'li, Z isteyene Z'siz nesne ve
-    sütunun tutamadığı z sorulur, unfit_elevations). options biçime özel seçeneklerdir:
-    description, key, geometryColumn, noSpatialIndex (tablolar), separator ve xy (CSV; Z
-    yazılınca z sütunu da), projectCoordinates (GeoJSON). encoding Shapefile ve CSV'nin
-    kodlaması (utf8, windows1254). metadata GeoPackage tablosuna katmanın veri kümesi
-    bilgisini yazar; addToMap yazılan tabloyu veri katmanı olarak ekler (tek geri alma
-    adımı). plan hiçbir şey yazmadan yazılacak satırları sayar.
+    sütunun tutamadığı z sorulur, unfit_elevations; satırlar sütunun türüyle, sisteminde
+    ve M'siyle yazılır: uymayan nesne export_skipped ile sayılır, sütunun tutmadığı
+    geometry, m ya da srid geometry_mismatch ile reddedilir). options biçime özel
+    seçeneklerdir: description, key, geometryColumn, noSpatialIndex (tablolar),
+    separator ve xy (CSV; Z yazılınca z sütunu da), projectCoordinates (GeoJSON).
+    encoding Shapefile ve CSV'nin kodlaması (utf8, windows1254). metadata GeoPackage
+    tablosuna katmanın veri kümesi bilgisini yazar; addToMap yazılan tabloyu veri
+    katmanı olarak ekler (tek geri alma adımı). plan hiçbir şey yazmadan yazılacak
+    satırları sayar.
     """
     __slots__ = ()
     id = "cad.layers.export"
@@ -1650,12 +1653,15 @@ class _LayersExport(LocalCommand[LayersExport, LayersExported, LayersExported]):
         olduğunu söyler. existing hedef varken ne olacağıdır: refuse (target_exists),
         overwriteFile, replaceLayer, append (tabloda olmayan alan field_left_out ile
         bırakılır; Z tablonun sütununkidir: Z almayan sütuna Z'li, Z isteyene Z'siz nesne ve
-        sütunun tutamadığı z sorulur, unfit_elevations). options biçime özel seçeneklerdir:
-        description, key, geometryColumn, noSpatialIndex (tablolar), separator ve xy (CSV; Z
-        yazılınca z sütunu da), projectCoordinates (GeoJSON). encoding Shapefile ve CSV'nin
-        kodlaması (utf8, windows1254). metadata GeoPackage tablosuna katmanın veri kümesi
-        bilgisini yazar; addToMap yazılan tabloyu veri katmanı olarak ekler (tek geri alma
-        adımı). plan hiçbir şey yazmadan yazılacak satırları sayar.
+        sütunun tutamadığı z sorulur, unfit_elevations; satırlar sütunun türüyle, sisteminde
+        ve M'siyle yazılır: uymayan nesne export_skipped ile sayılır, sütunun tutmadığı
+        geometry, m ya da srid geometry_mismatch ile reddedilir). options biçime özel
+        seçeneklerdir: description, key, geometryColumn, noSpatialIndex (tablolar),
+        separator ve xy (CSV; Z yazılınca z sütunu da), projectCoordinates (GeoJSON).
+        encoding Shapefile ve CSV'nin kodlaması (utf8, windows1254). metadata GeoPackage
+        tablosuna katmanın veri kümesi bilgisini yazar; addToMap yazılan tabloyu veri
+        katmanı olarak ekler (tek geri alma adımı). plan hiçbir şey yazmadan yazılacak
+        satırları sayar.
 
         Args:
             doc: The drawing it works on.

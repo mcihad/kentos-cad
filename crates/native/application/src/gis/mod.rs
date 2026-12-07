@@ -114,6 +114,9 @@ pub mod joins_query;
 pub mod layer_classes;
 #[cfg(feature = "mod-gis")]
 pub mod layer_export;
+// An export added to a table there: its column's type, M, system and name (plan/geometri.md GM-38).
+#[cfg(feature = "mod-gis")]
+pub(crate) mod layer_export_append;
 #[cfg(feature = "mod-gis")]
 pub(crate) mod layer_export_kml;
 #[cfg(feature = "mod-gis")]

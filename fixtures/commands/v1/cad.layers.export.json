@@ -270,6 +270,27 @@
     ]
    },
    {
+    "id": "cok",
+    "name": "Çok parçalı",
+    "type": "layer",
+    "visible": true,
+    "locked": false,
+    "expanded": true,
+    "style": {
+     "color": "ink",
+     "lineType": "continuous",
+     "lineWeight": 0.25
+    },
+    "children": [],
+    "geometry": "point",
+    "fields": [
+     {
+      "name": "ad",
+      "kind": "text"
+     }
+    ]
+   },
+   {
     "id": "serbest",
     "name": "Serbest",
     "type": "layer",
@@ -603,6 +624,38 @@
       "y": 4410610.0
      }
     ]
+   },
+   {
+    "kind": "point",
+    "id": 70,
+    "layerId": "cok",
+    "attrs": {
+     "ad": "Çift"
+    },
+    "p": {
+     "x": 600700.0,
+     "y": 4410700.0
+    },
+    "parts": [
+     {
+      "p": {
+       "x": 600710.0,
+       "y": 4410700.0
+      }
+     }
+    ]
+   },
+   {
+    "kind": "point",
+    "id": 71,
+    "layerId": "cok",
+    "attrs": {
+     "ad": "Tek"
+    },
+    "p": {
+     "x": 600720.0,
+     "y": 4410700.0
+    }
    }
   ],
   "styles": {
@@ -2571,6 +2624,27 @@
       ]
      },
      {
+      "id": "cok",
+      "name": "Çok parçalı",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": [],
+      "geometry": "point",
+      "fields": [
+       {
+        "name": "ad",
+        "kind": "text"
+       }
+      ]
+     },
+     {
       "id": "serbest",
       "name": "Serbest",
       "type": "layer",
@@ -2904,6 +2978,38 @@
         "y": 4410610.0
        }
       ]
+     },
+     {
+      "kind": "point",
+      "id": 70,
+      "layerId": "cok",
+      "attrs": {
+       "ad": "Çift"
+      },
+      "p": {
+       "x": 600700.0,
+       "y": 4410700.0
+      },
+      "parts": [
+       {
+        "p": {
+         "x": 600710.0,
+         "y": 4410700.0
+        }
+       }
+      ]
+     },
+     {
+      "kind": "point",
+      "id": 71,
+      "layerId": "cok",
+      "attrs": {
+       "ad": "Tek"
+      },
+      "p": {
+       "x": 600720.0,
+       "y": 4410700.0
+      }
      }
     ],
     "styles": {
@@ -3342,6 +3448,27 @@
       ]
      },
      {
+      "id": "cok",
+      "name": "Çok parçalı",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": [],
+      "geometry": "point",
+      "fields": [
+       {
+        "name": "ad",
+        "kind": "text"
+       }
+      ]
+     },
+     {
       "id": "serbest",
       "name": "Serbest",
       "type": "layer",
@@ -3675,6 +3802,38 @@
         "y": 4410610.0
        }
       ]
+     },
+     {
+      "kind": "point",
+      "id": 70,
+      "layerId": "cok",
+      "attrs": {
+       "ad": "Çift"
+      },
+      "p": {
+       "x": 600700.0,
+       "y": 4410700.0
+      },
+      "parts": [
+       {
+        "p": {
+         "x": 600710.0,
+         "y": 4410700.0
+        }
+       }
+      ]
+     },
+     {
+      "kind": "point",
+      "id": 71,
+      "layerId": "cok",
+      "attrs": {
+       "ad": "Tek"
+      },
+      "p": {
+       "x": 600720.0,
+       "y": 4410700.0
+      }
      }
     ],
     "styles": {
@@ -5577,6 +5736,577 @@
        "message": "“serbest” tablosunun satırları Z'li de Z'siz de olabilir; “ekle” tablosunun geometri sütunu her satırda Z ister. Z'yi yazın (z: true; Z'siz satırlar 0 alır) ya da Z'siz bir tabloya yazın.",
        "path": "z"
       }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Ekle: nokta tablosuna çizgi yazılmaz, nedeniyle söylenir; çizgi olarak eklenemez",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "kotlu",
+      "format": "gpkg",
+      "path": "$tmp:disa/ekle-tur.gpkg",
+      "name": "ekle",
+      "z": false
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "format": "gpkg",
+       "files": [
+        "$tmp:disa/ekle-tur.gpkg"
+       ],
+       "table": "ekle",
+       "written": 2,
+       "fields": [
+        "ad"
+       ],
+       "geometry": "POINT",
+       "srid": 5256,
+       "revision": "$current"
+      },
+      "warnings": []
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "layer": "rotalar",
+      "format": "gpkg",
+      "path": "$tmp:disa/ekle-tur.gpkg",
+      "name": "ekle",
+      "existing": "append",
+      "m": false
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "nothing_to_export",
+       "message": "Yazılacak nesne kalmadı: 2 nesne yazılamadı (LINESTRING geometrisi nokta tutan bir sütuna yazılmaz).",
+       "path": "layer"
+      }
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "layer": "rotalar",
+      "format": "gpkg",
+      "path": "$tmp:disa/ekle-tur.gpkg",
+      "name": "ekle",
+      "existing": "append",
+      "geometry": "line"
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "geometry_mismatch",
+       "message": "“ekle” tablosunun geometri sütunu nokta tutar (POINT); çizgi olarak eklenemez. Geometriyi sütunun türünde yazın ya da başka bir tabloya yazın.",
+       "path": "geometry"
+      }
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "layer": "cok",
+      "format": "gpkg",
+      "path": "$tmp:disa/ekle-tur.gpkg",
+      "name": "ekle",
+      "existing": "append",
+      "addToMap": true
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "format": "gpkg",
+       "files": [
+        "$tmp:disa/ekle-tur.gpkg"
+       ],
+       "table": "ekle",
+       "written": 1,
+       "fields": [
+        "ad"
+       ],
+       "geometry": "POINT",
+       "srid": 5256,
+       "layer": "layer-1",
+       "revision": "$current"
+      },
+      "warnings": [
+       {
+        "code": "export_skipped",
+        "message": "1 nesne yazılamadı; ilki: çok parçalı geometri tek parçalı POINT tutan bir sütuna yazılmaz; nesneyi parçalarına ayırın ya da çok parçalı bir tabloya yazın."
+       }
+      ]
+     }
+    },
+    {
+     "op": "execute",
+     "command": "cad.layers.rows",
+     "input": {
+      "layer": "layer-1",
+      "count": true,
+      "limit": 1000,
+      "geometry": true
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "fields": [
+        "ad"
+       ],
+       "rows": [
+        {
+         "key": 1,
+         "attrs": {
+          "ad": "K1"
+         },
+         "wkt": "POINT (600200 4410200)"
+        },
+        {
+         "key": 2,
+         "attrs": {
+          "ad": "K2"
+         },
+         "wkt": "POINT (600210 4410200)"
+        },
+        {
+         "key": 3,
+         "attrs": {
+          "ad": "Tek"
+         },
+         "wkt": "POINT (600720 4410700)"
+        }
+       ],
+       "offset": 0,
+       "total": 3,
+       "checked": "source"
+      },
+      "warnings": []
+     }
+    }
+   ]
+  },
+  {
+   "name": "Ekle: ölçüsüz tabloya ölçülü rota yazılmaz (M düşürülmez); m: true reddedilir",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "yari-rota",
+      "format": "gpkg",
+      "path": "$tmp:disa/ekle-m-yok.gpkg",
+      "name": "ekle"
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "format": "gpkg",
+       "files": [
+        "$tmp:disa/ekle-m-yok.gpkg"
+       ],
+       "table": "ekle",
+       "written": 2,
+       "fields": [
+        "ad"
+       ],
+       "geometry": "LINESTRING",
+       "srid": 5256,
+       "revision": "$current"
+      },
+      "warnings": []
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "layer": "rotalar",
+      "format": "gpkg",
+      "path": "$tmp:disa/ekle-m-yok.gpkg",
+      "name": "ekle",
+      "existing": "append"
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "nothing_to_export",
+       "message": "Yazılacak nesne kalmadı: 2 nesne yazılamadı (nesnenin ölçüleri (M) var, tablonun geometri sütunu M almaz; M'li bir tabloya yazın).",
+       "path": "layer"
+      }
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "layer": "rotalar",
+      "format": "gpkg",
+      "path": "$tmp:disa/ekle-m-yok.gpkg",
+      "name": "ekle",
+      "existing": "append",
+      "m": true
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "geometry_mismatch",
+       "message": "“ekle” tablosunun geometri sütunu ölçü (M) almaz; ölçülü (m: true) eklenemez. M'yi yazmayın (m: false) ya da M'li bir tabloya yazın.",
+       "path": "m"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Ekle: ölçülü tabloya ölçüsüz rota yazılmaz (M uydurulmaz); m: false reddedilir",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "rotalar",
+      "format": "gpkg",
+      "path": "$tmp:disa/ekle-m.gpkg",
+      "name": "ekle"
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "format": "gpkg",
+       "files": [
+        "$tmp:disa/ekle-m.gpkg"
+       ],
+       "table": "ekle",
+       "written": 2,
+       "fields": [
+        "ad"
+       ],
+       "geometry": "LINESTRING M",
+       "srid": 5256,
+       "revision": "$current"
+      },
+      "warnings": []
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "layer": "yari-rota",
+      "format": "gpkg",
+      "path": "$tmp:disa/ekle-m.gpkg",
+      "name": "ekle",
+      "existing": "append",
+      "m": false
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "geometry_mismatch",
+       "message": "“ekle” tablosunun geometri sütunu her satırda ölçü (M) ister; ölçüsüz (m: false) eklenemez. M'yi yazın (m: true) ya da ölçüsüz bir tabloya yazın.",
+       "path": "m"
+      }
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "layer": "yari-rota",
+      "format": "gpkg",
+      "path": "$tmp:disa/ekle-m.gpkg",
+      "name": "ekle",
+      "existing": "append",
+      "addToMap": true
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "format": "gpkg",
+       "files": [
+        "$tmp:disa/ekle-m.gpkg"
+       ],
+       "table": "ekle",
+       "written": 1,
+       "fields": [
+        "ad"
+       ],
+       "geometry": "LINESTRING M",
+       "srid": 5256,
+       "layer": "layer-1",
+       "revision": "$current"
+      },
+      "warnings": [
+       {
+        "code": "export_skipped",
+        "message": "1 nesne yazılamadı; ilki: nesnenin ölçüsü (M) yok, tablonun geometri sütunu her köşede M ister; rotayı kalibre edin."
+       }
+      ]
+     }
+    },
+    {
+     "op": "execute",
+     "command": "cad.layers.rows",
+     "input": {
+      "layer": "layer-1",
+      "count": true,
+      "limit": 1000,
+      "geometry": true
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "fields": [
+        "ad"
+       ],
+       "rows": [
+        {
+         "key": 1,
+         "attrs": {
+          "ad": "R1"
+         },
+         "wkt": "LINESTRING M (600500 4410500 0, 600530 4410500 30, 600530 4410540 70)"
+        },
+        {
+         "key": 2,
+         "attrs": {
+          "ad": "R2"
+         },
+         "wkt": "LINESTRING M (600500 4410550 100, 600520 4410550 120)"
+        },
+        {
+         "key": 3,
+         "attrs": {
+          "ad": "Ölçülü"
+         },
+         "wkt": "LINESTRING M (600600 4410600 0, 600620 4410600 20)"
+        }
+       ],
+       "offset": 0,
+       "total": 3,
+       "checked": "source"
+      },
+      "warnings": []
+     }
+    }
+   ]
+  },
+  {
+   "name": "Ekle: başka sistemdeki tabloya satırlar onun sistemine çevrilerek yazılır; başka srid reddedilir",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "noktalar",
+      "format": "gpkg",
+      "path": "$tmp:disa/ekle-4326.gpkg",
+      "name": "ekle",
+      "srid": 4326
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "format": "gpkg",
+       "files": [
+        "$tmp:disa/ekle-4326.gpkg"
+       ],
+       "table": "ekle",
+       "written": 5,
+       "fields": [
+        "kullanim",
+        "alan",
+        "durum"
+       ],
+       "geometry": "POINT",
+       "srid": 4326,
+       "revision": "$current"
+      },
+      "warnings": []
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "layer": "noktalar",
+      "format": "gpkg",
+      "path": "$tmp:disa/ekle-4326.gpkg",
+      "name": "ekle",
+      "existing": "append"
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "format": "gpkg",
+       "files": [
+        "$tmp:disa/ekle-4326.gpkg"
+       ],
+       "table": "ekle",
+       "written": 5,
+       "fields": [
+        "kullanim",
+        "alan",
+        "durum"
+       ],
+       "geometry": "POINT",
+       "srid": 4326,
+       "revision": "$current"
+      },
+      "warnings": []
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "layer": "noktalar",
+      "format": "gpkg",
+      "path": "$tmp:disa/ekle-4326.gpkg",
+      "name": "ekle",
+      "existing": "append",
+      "srid": 5256
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "geometry_mismatch",
+       "message": "“ekle” tablosunun koordinat sistemi EPSG:4326; EPSG:5256 olarak eklenemez. Sistemi vermeyin (satırlar tablonunkine çevrilir) ya da başka bir tabloya yazın.",
+       "path": "srid"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Ekle: eklenen katman tablonun geometri sütununun adını okur",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "kotlu",
+      "format": "gpkg",
+      "path": "$tmp:disa/ekle-sekil.gpkg",
+      "name": "ekle",
+      "z": false,
+      "options": {
+       "geometryColumn": "sekil"
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "format": "gpkg",
+       "files": [
+        "$tmp:disa/ekle-sekil.gpkg"
+       ],
+       "table": "ekle",
+       "written": 2,
+       "fields": [
+        "ad"
+       ],
+       "geometry": "POINT",
+       "srid": 5256,
+       "revision": "$current"
+      },
+      "warnings": []
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "layer": "kotlu",
+      "format": "gpkg",
+      "path": "$tmp:disa/ekle-sekil.gpkg",
+      "name": "ekle",
+      "existing": "append",
+      "z": false,
+      "addToMap": true
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "format": "gpkg",
+       "files": [
+        "$tmp:disa/ekle-sekil.gpkg"
+       ],
+       "table": "ekle",
+       "written": 2,
+       "fields": [
+        "ad"
+       ],
+       "geometry": "POINT",
+       "srid": 5256,
+       "layer": "layer-1",
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "nodes": {
+       "layer-1": {
+        "data": {
+         "driver": "gpkg",
+         "address": "$any",
+         "table": "ekle",
+         "key": "fid",
+         "geometry": {
+          "column": "sekil",
+          "typeName": "POINT",
+          "srid": 5256
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "op": "execute",
+     "command": "cad.layers.rows",
+     "input": {
+      "layer": "layer-1",
+      "count": true,
+      "limit": 1000,
+      "geometry": true
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "fields": [
+        "ad"
+       ],
+       "rows": [
+        {
+         "key": 1,
+         "attrs": {
+          "ad": "K1"
+         },
+         "wkt": "POINT (600200 4410200)"
+        },
+        {
+         "key": 2,
+         "attrs": {
+          "ad": "K2"
+         },
+         "wkt": "POINT (600210 4410200)"
+        },
+        {
+         "key": 3,
+         "attrs": {
+          "ad": "K1"
+         },
+         "wkt": "POINT (600200 4410200)"
+        },
+        {
+         "key": 4,
+         "attrs": {
+          "ad": "K2"
+         },
+         "wkt": "POINT (600210 4410200)"
+        }
+       ],
+       "offset": 0,
+       "total": 4,
+       "checked": "source"
+      },
+      "warnings": []
      }
     }
    ]

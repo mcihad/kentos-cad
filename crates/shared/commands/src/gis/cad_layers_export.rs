@@ -149,7 +149,8 @@ pub struct ExportOptions {
 /// `path`, PostGIS without `address`), `invalid_option` (a choice the format does not have: the message says which),
 /// `invalid_name` (a table or field name that is empty or longer than the format takes), `layer_not_found`,
 /// `not_a_layer` (a group), `service_layer`, `field_not_found` (in `fields`), `invalid_expression` (`filter`),
-/// `unknown_srid` (a system this project cannot write), `mixed_elevations` (status `needs_input`: no `z`, some objects
+/// `unknown_srid` (a system this project cannot write, or a table added to's), `geometry_mismatch` (an `append` asking a
+/// `geometry`, `m` or `srid` the table's column does not hold), `mixed_elevations` (status `needs_input`: no `z`, some objects
 /// with Zs and some without, or a data layer's column whose Z each row has or not, written to a Shapefile or a PostGIS
 /// table, which holds one kind; `z` says which), `unfit_elevations` (status `needs_input`: an `append` to a table whose
 /// column's Z what is written does not fit without `z`, Zs into a column without Z or objects or rows without Zs into
@@ -161,8 +162,9 @@ pub struct ExportOptions {
 /// has no geoid model for: KML's EGM96), then `target_exists` (the file or table is there and `existing` is
 /// `refuse`), `source_unreachable` (the layer's source or the target could not be read or written; the message says
 /// why), `nothing_to_export` (no object or row was kept). Warnings: `export_skipped` (objects that could not be
-/// written as the geometry asked, or with missing Zs into a table with Z, counted), `field_left_out` (`append` to a
-/// table without the field), `z_dropped` (`zMove: drop`, the rows with Zs counted).
+/// written as the geometry asked, or with missing Zs into a table with Z, counted; an `append` writes as the table's
+/// column holds rows: its type, its M without `m` neither made up nor dropped, its system the rows are moved into, its
+/// name), `field_left_out` (`append` to a table without the field), `z_dropped` (`zMove: drop`, the rows with Zs counted).
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]

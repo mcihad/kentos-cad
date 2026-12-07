@@ -81,6 +81,9 @@ pub(crate) struct Plan<'d> {
     /// The Z of the column of the table there the rows are added to (`append`): the layer reading it reads that, not
     /// what was written (layer_export_z.rs). None when a table is made.
     pub appended: Option<Presence>,
+    /// The rows are made as the geometry column of a table there holds them (`append`, layer_export_append.rs): its
+    /// type, M, system and name.
+    pub into_table: bool,
     /// GeoJSON (unless the project's coordinates are asked) and KML: written into WGS 84 by their writers, the Zs as
     /// the rule of docs/adr/9407 decision 33 says (`zs`).
     pub wgs84: bool,
@@ -496,6 +499,7 @@ pub(crate) fn planned<'d>(doc: &'d Document, input: &'d LayersExport) -> Result<
         texts_apart: false,
         moving: false,
         appended: None,
+        into_table: false,
         wgs84,
         zs: ExportZs::kept(),
     })
@@ -814,10 +818,13 @@ pub(crate) fn run(
         None => Some(drawing_objects(doc, plan)?),
         Some(_) => None,
     };
+    crate::layer_export_append::into_table(plan)?;
     let with = crate::layer_export_z::written_z(plan, objects.as_deref())?;
     // A drawing layer has no column to say its M (plan/geometri.md GM-37): without `m`, a table that holds measures
     // takes them when every object with a geometry has them on every vertex (a calibrated route); else none, as before.
+    // A table there added to has its own.
     if plan.input.m.is_none()
+        && !plan.into_table
         && matches!(
             plan.input.format,
             ExportFormat::Gpkg | ExportFormat::Postgis
@@ -852,7 +859,10 @@ pub(crate) fn run(
     let plan = &*plan;
     let system = TableSystem::of(plan.settings, plan.srid).map_err(unreachable)?;
     let curves = false;
-    let rows = Rows::new(&plan.schema, curves, system.as_ref());
+    let mut rows = Rows::new(&plan.schema, curves, system.as_ref());
+    if plan.into_table && plan.input.m.is_none() {
+        rows = rows.exact_m();
+    }
     let mut sink: Box<dyn Sink> = sink_for(doc, plan, write)?;
     let mut run = Run {
         written: 0,

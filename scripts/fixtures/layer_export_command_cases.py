@@ -91,6 +91,10 @@ def entities():
         if any(m is not None for _, _, m in points):
             line["ms"] = [m for _, _, m in points]
         out.append(line)
+    # A point of two parts and one of one (plan/geometri.md GM-38): the first is no row of a single point's column.
+    out.append({"kind": "point", "id": 70, "layerId": "cok", "attrs": {"ad": "Çift"}, "p": {"x": 600700.0, "y": 4410700.0},
+                "parts": [{"p": {"x": 600710.0, "y": 4410700.0}}]})
+    out.append({"kind": "point", "id": 71, "layerId": "cok", "attrs": {"ad": "Tek"}, "p": {"x": 600720.0, "y": 4410700.0}})
     return out
 
 
@@ -152,6 +156,7 @@ SETUP = {
         layer("eksik", "Eksik", geometry="line", fields=[{"name": "ad", "kind": "text"}]),
         layer("rotalar", "Rotalar", geometry="line", fields=[{"name": "ad", "kind": "text"}]),
         layer("yari-rota", "Yarı rota", geometry="line", fields=[{"name": "ad", "kind": "text"}]),
+        layer("cok", "Çok parçalı", geometry="point", fields=[{"name": "ad", "kind": "text"}]),
         layer("serbest", "Serbest", geometry="area",
               data={"driver": "gpkg", "address": KOT_ADDRESS, "table": "serbest", "key": "fid",
                     "geometry": {"column": "geom", "typeName": "POLYGON", "srid": 5256, "z": True}},
@@ -684,6 +689,73 @@ def z_cases(tmp):
                needs_input("unfit_elevations", "“serbest” tablosunun satırları Z'li de Z'siz de olabilir; “ekle” "
                            "tablosunun geometri sütunu her satırda Z ister. Z'yi yazın (z: true; Z'siz satırlar 0 "
                            "alır) ya da Z'siz bir tabloya yazın.", "z")),
+    ]))
+    # A table there added to is written as its column holds rows (plan/geometri.md GM-38): its type, its M (without `m`
+    # neither made up nor dropped), its system and its column's name. What does not fit is left out with why; a
+    # `geometry`, `m` or `srid` it does not hold is refused.
+    no_m = "nesnenin ölçüleri (M) var, tablonun geometri sütunu M almaz; M'li bir tabloya yazın"
+    out.append(case("Ekle: nokta tablosuna çizgi yazılmaz, nedeniyle söylenir; çizgi olarak eklenemez", [
+        export({"layer": "kotlu", "format": "gpkg", "path": tmp("ekle-tur.gpkg"), "name": "ekle", "z": False},
+               exported("gpkg", [tmp("ekle-tur.gpkg")], "ekle", 2, ["ad"], "POINT", 5256)),
+        export(appended("rotalar", "ekle-tur.gpkg", m=False),
+               refused("nothing_to_export", "Yazılacak nesne kalmadı: 2 nesne yazılamadı (LINESTRING geometrisi nokta "
+                       "tutan bir sütuna yazılmaz).", "layer")),
+        export(appended("rotalar", "ekle-tur.gpkg", geometry="line"),
+               refused("geometry_mismatch", "“ekle” tablosunun geometri sütunu nokta tutar (POINT); çizgi olarak "
+                       "eklenemez. Geometriyi sütunun türünde yazın ya da başka bir tabloya yazın.", "geometry")),
+        export(appended("cok", "ekle-tur.gpkg", addToMap=True),
+               exported("gpkg", [tmp("ekle-tur.gpkg")], "ekle", 1, ["ad"], "POINT", 5256, "layer-1", [
+                   {"code": "export_skipped", "message": "1 nesne yazılamadı; ilki: çok parçalı geometri tek parçalı "
+                    "POINT tutan bir sütuna yazılmaz; nesneyi parçalarına ayırın ya da çok parçalı bir tabloya yazın."}])),
+        rows_step("layer-1", ["ad"], point_rows(kotlu, None) + [
+            {"key": 3, "attrs": {"ad": "Tek"}, "wkt": point_wkt(600720.0, 4410700.0, None)}], geometry=True),
+    ]))
+    out.append(case("Ekle: ölçüsüz tabloya ölçülü rota yazılmaz (M düşürülmez); m: true reddedilir", [
+        export({"layer": "yari-rota", "format": "gpkg", "path": tmp("ekle-m-yok.gpkg"), "name": "ekle"},
+               exported("gpkg", [tmp("ekle-m-yok.gpkg")], "ekle", 2, ["ad"], "LINESTRING", 5256)),
+        export(appended("rotalar", "ekle-m-yok.gpkg"),
+               refused("nothing_to_export", f"Yazılacak nesne kalmadı: 2 nesne yazılamadı ({no_m}).", "layer")),
+        export(appended("rotalar", "ekle-m-yok.gpkg", m=True),
+               refused("geometry_mismatch", "“ekle” tablosunun geometri sütunu ölçü (M) almaz; ölçülü (m: true) "
+                       "eklenemez. M'yi yazmayın (m: false) ya da M'li bir tabloya yazın.", "m")),
+    ]))
+    measured = [r for r in ROUTES if r[0] == "rotalar"] + [r for r in ROUTES if r[2] == "Ölçülü"]
+    out.append(case("Ekle: ölçülü tabloya ölçüsüz rota yazılmaz (M uydurulmaz); m: false reddedilir", [
+        export({"layer": "rotalar", "format": "gpkg", "path": tmp("ekle-m.gpkg"), "name": "ekle"},
+               exported("gpkg", [tmp("ekle-m.gpkg")], "ekle", 2, ["ad"], "LINESTRING M", 5256)),
+        export(appended("yari-rota", "ekle-m.gpkg", m=False),
+               refused("geometry_mismatch", "“ekle” tablosunun geometri sütunu her satırda ölçü (M) ister; ölçüsüz "
+                       "(m: false) eklenemez. M'yi yazın (m: true) ya da ölçüsüz bir tabloya yazın.", "m")),
+        export(appended("yari-rota", "ekle-m.gpkg", addToMap=True),
+               exported("gpkg", [tmp("ekle-m.gpkg")], "ekle", 1, ["ad"], "LINESTRING M", 5256, "layer-1", [
+                   {"code": "export_skipped", "message": "1 nesne yazılamadı; ilki: nesnenin ölçüsü (M) yok, tablonun "
+                    "geometri sütunu her köşede M ister; rotayı kalibre edin."}])),
+        rows_step("layer-1", ["ad"], [{"key": i + 1, "attrs": {"ad": ad}, "wkt": line_m_wkt(points)}
+                                      for i, (_, _, ad, points) in enumerate(measured)], geometry=True),
+    ]))
+    noktalar = ["kullanim", "alan", "durum"]
+    out.append(case("Ekle: başka sistemdeki tabloya satırlar onun sistemine çevrilerek yazılır; başka srid reddedilir", [
+        export({"layer": "noktalar", "format": "gpkg", "path": tmp("ekle-4326.gpkg"), "name": "ekle", "srid": 4326},
+               exported("gpkg", [tmp("ekle-4326.gpkg")], "ekle", 5, noktalar, "POINT", 4326)),
+        export({"layer": "noktalar", "format": "gpkg", "path": tmp("ekle-4326.gpkg"), "name": "ekle",
+                "existing": "append"},
+               exported("gpkg", [tmp("ekle-4326.gpkg")], "ekle", 5, noktalar, "POINT", 4326)),
+        export({"layer": "noktalar", "format": "gpkg", "path": tmp("ekle-4326.gpkg"), "name": "ekle",
+                "existing": "append", "srid": 5256},
+               refused("geometry_mismatch", "“ekle” tablosunun koordinat sistemi EPSG:4326; EPSG:5256 olarak "
+                       "eklenemez. Sistemi vermeyin (satırlar tablonunkine çevrilir) ya da başka bir tabloya yazın.",
+                       "srid")),
+    ]))
+    sekil = {"driver": "gpkg", "address": "$any", "table": "ekle", "key": "fid",
+             "geometry": {"column": "sekil", "typeName": "POINT", "srid": 5256}}
+    out.append(case("Ekle: eklenen katman tablonun geometri sütununun adını okur", [
+        export({"layer": "kotlu", "format": "gpkg", "path": tmp("ekle-sekil.gpkg"), "name": "ekle", "z": False,
+                "options": {"geometryColumn": "sekil"}},
+               exported("gpkg", [tmp("ekle-sekil.gpkg")], "ekle", 2, ["ad"], "POINT", 5256)),
+        {**export(appended("kotlu", "ekle-sekil.gpkg", z=False, addToMap=True),
+                  exported("gpkg", [tmp("ekle-sekil.gpkg")], "ekle", 2, ["ad"], "POINT", 5256, "layer-1")),
+         "expect": {"nodes": {"layer-1": {"data": sekil}}}},
+        rows_step("layer-1", ["ad"], point_rows(kotlu + kotlu, None), geometry=True),
     ]))
     # A drawing layer has no column to say its M (plan/geometri.md GM-37): `m` not given, a table that holds measures
     # takes them when every line has them on every vertex (calibrated routes); a layer of some only is written without.

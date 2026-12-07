@@ -2483,6 +2483,49 @@ uygulamada (3 Aralık 2026) verildi.
       | MCP, yapay zekâ ajanı | var | `cad.processing.run` aynı aracı çalıştırır |
       | Python | var | aynı komut; kanal Z hesaplamaz |
       | eklenti | var | `ctx.run_tool` `cad.processing.run`'ı çağırır, `document.write` izniyle |
+41. **Var olan tabloya ekleme tablonun geometri sütununa uyar** (GM-38, 7 Aralık 2026; karar 28 ve 38,
+    [ADR 9106](9106-layer-export.md) §4).
+    - **Kusur.** `cad.layers.export`'un `append`'i satırları katmanın türü, M'si ve sistemiyle yapıyordu; tablodan
+      yalnız alanlarını ve (GM-32'den beri) Z'sini alıyordu.
+      - Nokta tablosuna çizgi yazılıyordu (GeoPackage türü denetlemez).
+      - M'siz tabloya ölçülü rota M'siyle yazılıyor, M'li tabloya ölçüsüz çizgi M'siz yazılıyordu (karar 38'in çizim
+        katmanı kuralı tablonunkine bakmıyordu); PostGIS M'yi sütuna zorlayarak uyduruyor ya da düşürüyordu.
+      - Başka sistemdeki tabloya (EPSG:4326) proje koordinatları çevrilmeden, tablonun SRID'iyle yazılıyordu.
+      - Eklenen katman sütunun adını `geom` sanıyordu. İki sürücü de satırı tablonun sütununa yazıyordu, bu yüzden
+        ad yalnız katmanda yanlıştı.
+    - **Karar.** Ekleme tablonun geometri sütununu okur, satırları ona göre yapar (`layer_export_append.rs`). Z karar
+      28'deki gibi sütunundur.
+      - **Tür.** Satırın türü sütununkidir. Başka türdeki nesne dışa aktarımın çevirdiği gibi çevrilir (alanın çevresi
+        çizgi olur); çevrilemeyen nedeniyle yazılmaz ve sayılır (`export_skipped`). Sütunun tutmadığı `geometry`
+        reddedilir (`geometry_mismatch`).
+      - **Çok parçalı.** Birden çok parçalı geometri tek parçalı sütuna yazılmaz. Bu, yeni tabloya dışa aktarımda ve
+        oturumun kaydında da geçerlidir (`data_write::Rows::shape`); önceden GeoPackage onu sessizce yazıyordu.
+      - **M.** M sütununkidir, karar 38'in kuralıyla. `m` verilmezse ölçülü nesne M'siz tabloya, ölçüsüz nesne M'li
+        tabloya yazılmaz; nedeni kaydınkiyle aynıdır. Sütunun tutmadığı `m` reddedilir.
+      - **Sistem.** Satırlar projenin sisteminden tablonunkine çevrilir; Z'ler olduğu gibi kalır (karar 37). Başka bir
+        `srid` reddedilir. Projenin yazamadığı sistem `unknown_srid` ile reddedilir.
+      - **Sütun.** Eklenen katman sütunun adını, türünü, sistemini ve M'sini tablodan okur.
+    - **Sınama.**
+      - **Ortak durumlar:** `cad.layers.export` 61'den 66'ya (`layer_export_command_cases.py`). Bir durumda nokta
+        tablosuna çizgi yazılmaz; çizgi olarak ekleme reddedilir; iki parçalı nokta yazılmaz, tek parçalısı eklenir.
+        İki durum M'yi sınar: uydurulmaz, düşürülmez, ters `m` reddedilir. Bir durumda EPSG:4326 tablosuna eklemenin
+        çıktısı 4326'dır ve başka `srid` reddedilir. Son durumda eklenen katman `sekil` sütununu okur.
+      - **Rust:** `tests/all/export_append.rs`. Aynı noktalar 4326'ya yazılır, sonra sistem verilmeden eklenir; iki
+        yarı bayt bayt aynıdır, dereceyle yazılmıştır ve Z'leri durur. Bu sınama GeoPackage'ta her zaman koşar, PostGIS'te
+        `KENTOS_DATA_PG` ile. PostGIS sınaması türü, M'nin iki yönünü ve sütun adını da sınar. Geçici PostGIS 18 / 3.6
+        kabında yeşildir.
+      - **Düzeltmeden önce kırmızı:** uygulamanın değişikliği geri alınınca beş yeni ortak durum ve iki Rust sınaması
+        kırmızıya döndü. Çok parçalının denetimi kapatılınca da tür durumu kırmızıya döndü.
+    - **Modüller ve kanallar** (karar 38'in tablosuyla aynı yerler):
+
+      | | Var / yok | Gerekçe |
+      |---|---|---|
+      | CBS | var | Dışa aktar ▸ Farklı kaydet…'in var olan tabloya eklemesi ve düzenleme oturumunun kaydı CBS'nin profilindedir |
+      | Harita, Yol | var | katman menüsünün Farklı kaydet…'i GeoPackage ve PostGIS tablosuna ekler; düzenleme oturumu bu modüllerde yoktur |
+      | Mimari | yok | katman menüsünde dışa aktarım ve veri katmanı yoktur |
+      | MCP, yapay zekâ ajanı | var | `cad.layers.export` aynı girdiyle; `geometry_mismatch` yeteneklerde ve komut kataloğundadır |
+      | Python | var | `layers.export`; SDK yeniden üretildi, kanal satır yapmaz |
+      | eklenti | var | aynı komut, `run` ile ve `document.write` izniyle |
 
 ## Doğrulama
 

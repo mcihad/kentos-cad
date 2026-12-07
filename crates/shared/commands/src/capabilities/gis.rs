@@ -186,6 +186,8 @@ pub(super) const ENTRIES: &[Entry] = &[
             &[
                 "invalid_expression",
                 "unknown_srid",
+                // plan/geometri.md GM-38: a kind, M or system asked that the column of a table added to does not hold.
+                "geometry_mismatch",
                 // docs/adr/9407 decision 28: rows with Zs and without, to a target that holds one kind; asked. Rows
                 // whose Z the column of a table added to does not fit; asked.
                 "mixed_elevations",

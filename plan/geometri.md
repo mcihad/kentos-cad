@@ -1581,7 +1581,7 @@ kısım yapılmaz.
   - Yapıldı (7 Aralık 2026): kayıt uymayan M'yi `data_save_failed` ile reddeder; kiriş karışık uçta değer vermez;
     `m` verilmeyen GeoPackage ve PostGIS dışa aktarımı, çizim katmanının her nesnesi ölçülüyse M'yi yazar. Ortak
     durumlar `cad.layers.session` 50, `cad.layers.export` 61; birim sınaması kirişin. Ayrıntı ADR 9407 karar 38.
-- **GM-38 — Var olan tabloya ekleme tablonun sütununa uyar** (dokunulunca; önce doğrulanır).
+- [x] **GM-38 — Var olan tabloya ekleme tablonun sütununa uyar** (dokunulunca; önce doğrulanır).
   - Bugün (doğrulanmadı): dışa aktarımın var olan tabloya eklemesi satırları katmanınkine göre kurar; `Table::open`
     (`gis/layer_export_sinks.rs:162`) yalnız alanları tablonun sütunlarına göre süzer. Z GM-32'de düzeldi. M, geometri
     türü (çizgi nokta tablosuna), sistem (tablonun SRID'i projeninkinden başka) ve sütun adı (`geom` varsayılır)
@@ -1591,6 +1591,9 @@ kısım yapılmaz.
     gibi yazılır (karar 37).
   - Tetik: `layer_export_sinks.rs`, GeoPackage ya da PostGIS yazıcısı. Karar ADR 9106'ya da yazılır.
   - Kabul: önce her açığın kırmızı durumu (doğrulama), sonra GeoPackage ve PostGIS'te ortak durumlar.
+  - Yapıldı (7 Aralık 2026). Doğrulamada tür, M ve sistem açığı gerçek çıktı. Sütun adını iki sürücü zaten tablodan
+    alıyordu; yalnız eklenen katman `geom` okuyordu. Ekleme artık sütunun türünü, M'sini, sistemini ve adını alır. Çok
+    parçalı geometri tek parçalı sütuna yazılmaz. Ayrıntı ADR 9407 karar 41.
 - **GM-39 — GeoPackage sürücüsü Z bayrağını denetler** (düşük; savunma).
   - Bugün: `kentos-data-gpkg`'nin yazımı (`crates/native/data-gpkg/src/write.rs`) satırı sütunun Z bayrağına
     (`gpkg_geometry_columns.z`: 0 yasak, 1 zorunlu, 2 isteğe bağlı) bakmadan yazar. Uygulama yazmadan önce denetler

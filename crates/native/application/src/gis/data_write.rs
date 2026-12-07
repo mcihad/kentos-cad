@@ -385,6 +385,7 @@ fn plan_group<'a>(
                 system: system.as_ref(),
                 text: w.data.text.as_ref(),
                 fill_z: false,
+                exact_m: true,
             };
             let mut inserts = Vec::with_capacity(w.changes.added.len());
             for (uid, e) in &w.changes.added {
@@ -766,6 +767,9 @@ pub(crate) struct Rows<'a> {
     /// Z, Zs dropped in one without, each object's own in one whose Z is optional; an object with missing Zs left out of
     /// a column with Z. Else as the object has it, refused where the column cannot hold it (a save).
     fill_z: bool,
+    /// M as the column holds it, neither made up nor dropped (a save's, and an export's added to a table there without
+    /// `m`, plan/geometri.md GM-38): what does not fit it is refused.
+    exact_m: bool,
 }
 
 impl<'a> Rows<'a> {
@@ -782,6 +786,15 @@ impl<'a> Rows<'a> {
             system,
             text: None,
             fill_z: true,
+            exact_m: false,
+        }
+    }
+
+    /// The rows given M exactly as the column holds it: an object that does not fit it is refused.
+    pub(crate) fn exact_m(self) -> Rows<'a> {
+        Rows {
+            exact_m: true,
+            ..self
         }
     }
 }
@@ -865,7 +878,7 @@ impl Rows<'_> {
         }
         // M as Z (docs/adr/0584 §2, plan/geometri.md GM-37): a save neither makes one up nor drops one; an export
         // writes M as asked, but an object with missing measures is not given made-up ones.
-        let refused = !self.fill_z || (any_m && !all_m && column.m);
+        let refused = !self.fill_z || self.exact_m || (any_m && !all_m && column.m);
         if refused && let Some(why) = crate::geopackage::m_problem(&g, u8::from(column.m)) {
             return Err(format!("{why}."));
         }
@@ -882,10 +895,23 @@ impl Rows<'_> {
                 .ok_or_else(|| "geometri tablonun koordinat sistemine çevrilemedi".to_owned())?,
             None => g,
         };
-        Ok(Some(kentos_data::fit::fit(
-            with_dims(g, column, self.fill_z),
-            &column.type_name,
-        )))
+        let g = kentos_data::fit::fit(with_dims(g, column, self.fill_z), &column.type_name);
+        // A multi of more than one part is no row of a single part's column (plan/geometri.md GM-38).
+        let multi = matches!(
+            g,
+            Geometry::MultiPoint(_)
+                | Geometry::MultiCurve(_)
+                | Geometry::MultiPolygon(_)
+                | Geometry::Collection(_)
+        );
+        if multi && !column.is_multi() && column.family() != Family::Any {
+            return Err(format!(
+                "çok parçalı geometri tek parçalı {} tutan bir sütuna yazılmaz; nesneyi parçalarına ayırın ya da çok \
+                 parçalı bir tabloya yazın",
+                column.type_name
+            ));
+        }
+        Ok(Some(g))
     }
 }
 

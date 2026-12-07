@@ -302,5 +302,6 @@ mod xyz_planes;
 mod xyz_made;
 // An object as a table's row keeps its Zs (docs/adr/9407 decision 28).
 mod data_save_zs;
+mod export_append;
 mod export_zs;
 mod row_zs;

@@ -114,6 +114,10 @@ kurulu programın ekranları `.run/gui-evidence/veri/qgis/08`, `11`, `12`):
     `geopackage.rs::srs_of` ile aynı kaynak). Önceden `EPSG:5256` adı ve `undefined` tanımıyla yazılıyordu. PostGIS
     kendi kataloğunu kullanır, bu alanı okumaz.
   - **Üst veri:** işlemden sonra yazılır (`gpkg_profile::DATASET_STANDARD`).
+  - **Var olan tabloya ekleme** (`append`) satırları tablonun geometri sütununa göre yapar: türü, M'si, sistemi ve adı
+    onundur. Başka sistemdeki tabloya satırlar çevrilerek yazılır. Uymayan nesne nedeniyle yazılmaz ve sayılır.
+    Sütunun tutmadığı `geometry`, `m` ya da `srid` `geometry_mismatch` ile reddedilir (plan/geometri.md GM-38,
+    [ADR 9407](9407-xyz-geometry.md) karar 41).
 - **CSV** satırlar geldikçe yazılır; o da `.part` dosyasıyla yazılır ve sonunda yerine konur.
 - **GeoJSON, Shapefile, KML** biçim çekirdeğinin yazıcılarıyla yazılır:
   - GeoJSON RFC 7946 (WGS 84) ya da proje koordinatlarıyla;
