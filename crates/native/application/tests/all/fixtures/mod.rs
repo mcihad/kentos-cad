@@ -900,7 +900,13 @@ fn run_step(
                 ),
             };
             let want = &step["returns"];
-            if !same(&got, want) {
+            // With `within`, its numbers within it: a position the reference moves by another pipeline (docs/adr/9407
+            // decision 33).
+            let ok = match step.get("within").and_then(Value::as_f64) {
+                Some(w) => close(&got, want, w),
+                None => same(&got, want),
+            };
+            if !ok {
                 return Err(format!(
                     "{at}: dosya beklenenle aynı değil:\n  okunan   {got}\n  beklenen {want}"
                 ));

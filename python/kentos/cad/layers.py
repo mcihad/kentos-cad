@@ -1571,16 +1571,21 @@ class _LayersExport(LocalCommand[LayersExport, LayersExported, LayersExported]):
     her nesne kendi Z'siyle; Shapefile ve PostGIS tablosu bunu tutamaz, sorulur:
     mixed_elevations). z: true Z'siz nesneye 0 verir, eksik kotlu nesneyi yazmaz
     (export_skipped); z: false Z yazmaz. srid yazılan sistemdir (GeoJSON,
-    projectCoordinates verilmezse, ve KML her zaman WGS 84). existing hedef varken ne
-    olacağıdır: refuse (target_exists), overwriteFile, replaceLayer, append (tabloda
-    olmayan alan field_left_out ile bırakılır; Z tablonun sütununkidir: Z almayan sütuna
-    Z'li, Z isteyene Z'siz nesne ve sütunun tutamadığı z sorulur, unfit_elevations).
-    options biçime özel seçeneklerdir: description, key, geometryColumn, noSpatialIndex
-    (tablolar), separator ve xy (CSV; Z yazılınca z sütunu da), projectCoordinates
-    (GeoJSON). encoding Shapefile ve CSV'nin kodlaması (utf8, windows1254). metadata
-    GeoPackage tablosuna katmanın veri kümesi bilgisini yazar; addToMap yazılan tabloyu
-    veri katmanı olarak ekler (tek geri alma adımı). plan hiçbir şey yazmadan yazılacak
-    satırları sayar.
+    projectCoordinates verilmezse, ve KML her zaman WGS 84). WGS 84'e yazılan GeoJSON'un
+    kotları WGS 84 elipsoit yüksekliği, KML'ninkiler EGM96 kotudur: projenin kotları
+    ancak düşey datumları aynı kalıyorsa olduğu gibi yazılır; değilse ya da projenin
+    kotları söylenmemişken datumu kayıyorsa sorulur (vertical_datum): zMove: geoid
+    kotları biçiminkine çevirir (geoit modeliyle ya da datum kaymasıyla), zMove: drop
+    Z'siz yazar (z_dropped). Çıktının z'si Z'lerin ne olduğunu ve kaç satırın Z'li
+    olduğunu söyler. existing hedef varken ne olacağıdır: refuse (target_exists),
+    overwriteFile, replaceLayer, append (tabloda olmayan alan field_left_out ile
+    bırakılır; Z tablonun sütununkidir: Z almayan sütuna Z'li, Z isteyene Z'siz nesne ve
+    sütunun tutamadığı z sorulur, unfit_elevations). options biçime özel seçeneklerdir:
+    description, key, geometryColumn, noSpatialIndex (tablolar), separator ve xy (CSV; Z
+    yazılınca z sütunu da), projectCoordinates (GeoJSON). encoding Shapefile ve CSV'nin
+    kodlaması (utf8, windows1254). metadata GeoPackage tablosuna katmanın veri kümesi
+    bilgisini yazar; addToMap yazılan tabloyu veri katmanı olarak ekler (tek geri alma
+    adımı). plan hiçbir şey yazmadan yazılacak satırları sayar.
     """
     __slots__ = ()
     id = "cad.layers.export"
@@ -1617,6 +1622,7 @@ class _LayersExport(LocalCommand[LayersExport, LayersExported, LayersExported]):
         srid: int | None | Unset = UNSET,
         uids: Sequence[str] | None | Unset = UNSET,
         z: bool | None | Unset = UNSET,
+        z_move: ZMove | ZMoveName | None | Unset = UNSET,
         request_id: str | None = None,
         expected: Expected | None = None,
     ) -> LayersExported:
@@ -1635,16 +1641,21 @@ class _LayersExport(LocalCommand[LayersExport, LayersExported, LayersExported]):
         kendi Z'siyle; Shapefile ve PostGIS tablosu bunu tutamaz, sorulur:
         mixed_elevations). z: true Z'siz nesneye 0 verir, eksik kotlu nesneyi yazmaz
         (export_skipped); z: false Z yazmaz. srid yazılan sistemdir (GeoJSON,
-        projectCoordinates verilmezse, ve KML her zaman WGS 84). existing hedef varken ne
-        olacağıdır: refuse (target_exists), overwriteFile, replaceLayer, append (tabloda
-        olmayan alan field_left_out ile bırakılır; Z tablonun sütununkidir: Z almayan sütuna
-        Z'li, Z isteyene Z'siz nesne ve sütunun tutamadığı z sorulur, unfit_elevations).
-        options biçime özel seçeneklerdir: description, key, geometryColumn, noSpatialIndex
-        (tablolar), separator ve xy (CSV; Z yazılınca z sütunu da), projectCoordinates
-        (GeoJSON). encoding Shapefile ve CSV'nin kodlaması (utf8, windows1254). metadata
-        GeoPackage tablosuna katmanın veri kümesi bilgisini yazar; addToMap yazılan tabloyu
-        veri katmanı olarak ekler (tek geri alma adımı). plan hiçbir şey yazmadan yazılacak
-        satırları sayar.
+        projectCoordinates verilmezse, ve KML her zaman WGS 84). WGS 84'e yazılan GeoJSON'un
+        kotları WGS 84 elipsoit yüksekliği, KML'ninkiler EGM96 kotudur: projenin kotları
+        ancak düşey datumları aynı kalıyorsa olduğu gibi yazılır; değilse ya da projenin
+        kotları söylenmemişken datumu kayıyorsa sorulur (vertical_datum): zMove: geoid
+        kotları biçiminkine çevirir (geoit modeliyle ya da datum kaymasıyla), zMove: drop
+        Z'siz yazar (z_dropped). Çıktının z'si Z'lerin ne olduğunu ve kaç satırın Z'li
+        olduğunu söyler. existing hedef varken ne olacağıdır: refuse (target_exists),
+        overwriteFile, replaceLayer, append (tabloda olmayan alan field_left_out ile
+        bırakılır; Z tablonun sütununkidir: Z almayan sütuna Z'li, Z isteyene Z'siz nesne ve
+        sütunun tutamadığı z sorulur, unfit_elevations). options biçime özel seçeneklerdir:
+        description, key, geometryColumn, noSpatialIndex (tablolar), separator ve xy (CSV; Z
+        yazılınca z sütunu da), projectCoordinates (GeoJSON). encoding Shapefile ve CSV'nin
+        kodlaması (utf8, windows1254). metadata GeoPackage tablosuna katmanın veri kümesi
+        bilgisini yazar; addToMap yazılan tabloyu veri katmanı olarak ekler (tek geri alma
+        adımı). plan hiçbir şey yazmadan yazılacak satırları sayar.
 
         Args:
             doc: The drawing it works on.
@@ -1673,6 +1684,10 @@ class _LayersExport(LocalCommand[LayersExport, LayersExported, LayersExported]):
                 without; every one: with; some: each object its own, which a Shapefile or a PostGIS table cannot hold:
                 `mixed_elevations`). A table there added to (`append`) is written as its column has Z: what does not fit it,
                 and a `z` it cannot take, is asked about (`unfit_elevations`).
+            z_move: GeoJSON (unless `options.projectCoordinates`) and KML, the answer when the Zs written would change vertical
+                datum, or the project's heights are not said and its datum shifts into WGS 84 (`vertical_datum`; docs/adr/9407
+                decision 33): turned into the format's heights (`geoid`; GeoJSON's are WGS 84 ellipsoidal heights, KML's EGM96
+                heights) or dropped (`drop`). Another target refuses it (`invalid_option`).
             request_id: Names this write: sent again with the same call it is answered as
                 before and applied once (docs/adr/0253 §6).
             expected: What must still hold (:class:`Expected`: the revision, stamps, a plan's
@@ -1707,6 +1722,7 @@ class _LayersExport(LocalCommand[LayersExport, LayersExported, LayersExported]):
             srid=srid,
             uids=_opt(uids, lambda x: list(x)),
             z=z,
+            z_move=z_move,
         ), request_id=request_id, expected=expected)
 
     def plan(
@@ -1735,6 +1751,7 @@ class _LayersExport(LocalCommand[LayersExport, LayersExported, LayersExported]):
         srid: int | None | Unset = UNSET,
         uids: Sequence[str] | None | Unset = UNSET,
         z: bool | None | Unset = UNSET,
+        z_move: ZMove | ZMoveName | None | Unset = UNSET,
     ) -> LayersExported:
         """What it would write, with nothing written; the plan's ``revision``, given as
         ``expected_revision``, writes exactly this plan or nothing.
@@ -1761,6 +1778,7 @@ class _LayersExport(LocalCommand[LayersExport, LayersExported, LayersExported]):
             srid=srid,
             uids=_opt(uids, lambda x: list(x)),
             z=z,
+            z_move=z_move,
         ))
 
     def validate(
@@ -1789,6 +1807,7 @@ class _LayersExport(LocalCommand[LayersExport, LayersExported, LayersExported]):
         srid: int | None | Unset = UNSET,
         uids: Sequence[str] | None | Unset = UNSET,
         z: bool | None | Unset = UNSET,
+        z_move: ZMove | ZMoveName | None | Unset = UNSET,
     ) -> list[CommandNote]:
         """Checks the input against the drawing, writing nothing; its warnings.
         A refusal raises as for the call.
@@ -1815,6 +1834,7 @@ class _LayersExport(LocalCommand[LayersExport, LayersExported, LayersExported]):
             srid=srid,
             uids=_opt(uids, lambda x: list(x)),
             z=z,
+            z_move=z_move,
         ))
 
     def answer(
@@ -1843,6 +1863,7 @@ class _LayersExport(LocalCommand[LayersExport, LayersExported, LayersExported]):
         srid: int | None | Unset = UNSET,
         uids: Sequence[str] | None | Unset = UNSET,
         z: bool | None | Unset = UNSET,
+        z_move: ZMove | ZMoveName | None | Unset = UNSET,
         op: str = "execute",
         request_id: str | None = None,
         expected: Expected | None = None,
@@ -1874,6 +1895,7 @@ class _LayersExport(LocalCommand[LayersExport, LayersExported, LayersExported]):
             srid=srid,
             uids=_opt(uids, lambda x: list(x)),
             z=z,
+            z_move=z_move,
         ), op=op, request_id=request_id, expected=expected)
 
 

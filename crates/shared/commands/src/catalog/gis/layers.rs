@@ -265,6 +265,7 @@ pub(super) fn cad_layers_export() -> CommandDescriptor {
         summary: "Bir katmanın nesnelerini (veri katmanında kaynaktaki satırlarını) bir GeoPackage ya da PostGIS tablosuna, bir GeoJSON, Shapefile, CSV ya da KML dosyasına yazar (Dışa aktar › Farklı kaydet…). Veri katmanının satırları kaynaktan parça parça okunur ve geldikçe yazılır. \
                   Ne yazılır: katmanın bütün nesneleri; uids (çizim katmanı) ya da keys (veri katmanı) yalnız seçilenleri, bbox kutuya değenleri, filter İfadeyle seç'in dilindeki koşulu sağlayanları bırakır. fields alanları sırasıyla seçer, to ile yeniden adlandırır, labels ile listeli değerlerin etiketlerini yazar (görünen değer). \
                   geometry nesneleri bir türe çevirir (alanın çevresi çizgi, kapalı çizgi alan olur; çevrilemeyen yazılmaz ve export_skipped ile sayılır), multi çok parçalı yazar, m ölçüyü ekler ya da atar. z verilmezse Z katmandaki gibidir: veri katmanında sütununki, çizim katmanında nesnelerinki (hepsi Z'liyse Z'li, hiçbiri değilse Z'siz, bazısı Z'liyse her nesne kendi Z'siyle; Shapefile ve PostGIS tablosu bunu tutamaz, sorulur: mixed_elevations). z: true Z'siz nesneye 0 verir, eksik kotlu nesneyi yazmaz (export_skipped); z: false Z yazmaz. srid yazılan sistemdir (GeoJSON, projectCoordinates verilmezse, ve KML her zaman WGS 84). \
+                  WGS 84'e yazılan GeoJSON'un kotları WGS 84 elipsoit yüksekliği, KML'ninkiler EGM96 kotudur: projenin kotları ancak düşey datumları aynı kalıyorsa olduğu gibi yazılır; değilse ya da projenin kotları söylenmemişken datumu kayıyorsa sorulur (vertical_datum): zMove: geoid kotları biçiminkine çevirir (geoit modeliyle ya da datum kaymasıyla), zMove: drop Z'siz yazar (z_dropped). Çıktının z'si Z'lerin ne olduğunu ve kaç satırın Z'li olduğunu söyler. \
                   existing hedef varken ne olacağıdır: refuse (target_exists), overwriteFile, replaceLayer, append (tabloda olmayan alan field_left_out ile bırakılır; Z tablonun sütununkidir: Z almayan sütuna Z'li, Z isteyene Z'siz nesne ve sütunun tutamadığı z sorulur, unfit_elevations). options biçime özel seçeneklerdir: description, key, geometryColumn, noSpatialIndex (tablolar), separator ve xy (CSV; Z yazılınca z sütunu da), projectCoordinates (GeoJSON). encoding Shapefile ve CSV'nin kodlaması (utf8, windows1254). metadata GeoPackage tablosuna katmanın veri kümesi bilgisini yazar; addToMap yazılan tabloyu veri katmanı olarak ekler (tek geri alma adımı). plan hiçbir şey yazmadan yazılacak satırları sayar."
             .into(),
         aliases: vec!["disaaktar".into(), "farklikaydet".into(), "export".into(), "geopackageyaz".into()],
@@ -524,7 +525,6 @@ pub(super) fn cad_layers_reproject() -> CommandDescriptor {
 }
 
 // Koşullu biçim (docs/adr/0413), held together by fixtures/commands/v1/cad.layers.table.json.
-// The web is paused (docs/adr/0228).
 pub(super) fn cad_layers_table() -> CommandDescriptor {
     CommandDescriptor {
         title: "Koşullu biçim".into(),
@@ -937,7 +937,6 @@ pub(super) fn cad_layers_renderer() -> CommandDescriptor {
 }
 
 // The layer tree (docs/adr/0248 §1), held together by fixtures/commands/v1/cad.layers.edit.json.
-// The web is paused (docs/adr/0228): the desktop's host alone runs these five for now.
 pub(super) fn cad_layers_edit() -> CommandDescriptor {
     CommandDescriptor {
         title: "Katman düzenle".into(),

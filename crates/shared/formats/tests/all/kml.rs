@@ -399,3 +399,93 @@ fn an_object_the_move_does_not_reach_is_left_out_and_said() {
     let text = String::from_utf8(bytes).expect("UTF-8");
     assert_eq!(text.matches("<Placemark>").count(), 1);
 }
+
+/// Every tuple of a KML file's `<coordinates>`, in order: longitude, latitude and the altitude when written.
+fn tuples(text: &str) -> Vec<(String, String, Option<f64>)> {
+    let mut out = Vec::new();
+    for part in text.split("<coordinates>").skip(1) {
+        let list = part.split("</coordinates>").next().expect("closed");
+        for t in list.split_whitespace() {
+            let n: Vec<&str> = t.split(',').collect();
+            let alt = n.get(2).map(|a| a.parse::<f64>().expect("an altitude"));
+            out.push((n[0].to_owned(), n[1].to_owned(), alt));
+        }
+    }
+    out
+}
+
+/// What the writer does with the Zs it is told (docs/adr/9407 decision 33), each write case written three ways as
+/// KML: as they are; dropped (no altitude, no `absolute`, the objects that had one counted); moved by a mover that takes
+/// each vertex the plane's way and its Z ten metres up (an object some of whose vertices lack one stays on the ground).
+#[test]
+fn the_writer_drops_or_turns_the_zs_it_is_told() {
+    let write = dir().join("write");
+    for name in ["ed50", "mercator", "tm33"] {
+        let case: Value = serde_json::from_str(
+            &std::fs::read_to_string(write.join(format!("{name}.case.json"))).expect("the case"),
+        )
+        .expect("JSON");
+        let mut input: KmlWriteInput =
+            serde_json::from_value::<kml::write::WriteInput>(case["input"].clone())
+                .map(|w| w.0)
+                .unwrap_or_else(|e| panic!("{name}: {e}"));
+        // The text read here, not a KMZ's archive.
+        input.kmz = false;
+        let from = system_of(&case["system"]);
+        let choices: Vec<Choice> =
+            Vec::<Choice>::from_json(&Json::parse(&case["choices"].to_string()).expect("JSON"))
+                .expect("choices");
+        let (system, datum) = (from.clone(), choices.clone());
+        let up = Zs::Moved(std::sync::Arc::new(move |p, z| {
+            kentos_geometry_core::crs::transform_in(
+                &system,
+                &kentos_formats::wgs84::WGS84,
+                p,
+                &datum,
+            )
+            .map(|t| (t.point, z + 10.0))
+        }));
+        let written = |zs: &Zs| {
+            let (bytes, report) = kml::write(&input, &from, &choices, zs);
+            let count = |what: &str| {
+                report
+                    .notes
+                    .iter()
+                    .find(|n| n.what == what)
+                    .map_or(0, |n| n.count)
+            };
+            let text = String::from_utf8(bytes).expect("UTF-8");
+            let with = (
+                count("Kot"),
+                count("Kotsuz köşe"),
+                count(kentos_formats::wgs84::DROPPED_Z),
+            );
+            (tuples(&text), text.contains("<altitudeMode>absolute"), with)
+        };
+        let (kept, absolute, (heights, mixed, none)) = written(&Zs::Kept);
+        assert!(heights > 0 && mixed > 0 && none == 0 && absolute, "{name}");
+        let (dropped, absolute, (h, m, count)) = written(&Zs::Dropped);
+        assert!(!absolute && h == 0 && m == 0, "{name}");
+        assert_eq!(
+            count,
+            heights + mixed,
+            "{name}: the objects whose Zs were left out"
+        );
+        let (moved, _, (h, m, none)) = written(&up);
+        assert_eq!((h, m, none), (heights, mixed, 0), "{name}");
+        assert_eq!(kept.len(), dropped.len(), "{name}");
+        assert_eq!(kept.len(), moved.len(), "{name}");
+        for ((k, d), m) in kept.iter().zip(&dropped).zip(&moved) {
+            assert_eq!((&k.0, &k.1), (&d.0, &d.1), "{name}: a dropped Z's position");
+            assert_eq!((&k.0, &k.1), (&m.0, &m.1), "{name}: a moved Z's position");
+            assert_eq!(d.2, None, "{name}: an altitude left out");
+            match (k.2, m.2) {
+                (Some(k), Some(m)) => assert!((k + 10.0 - m).abs() < 1e-9, "{name}: {k} → {m}"),
+                (None, None) => {}
+                other => panic!(
+                    "{name}: an altitude where there was none, or none where there was: {other:?}"
+                ),
+            }
+        }
+    }
+}

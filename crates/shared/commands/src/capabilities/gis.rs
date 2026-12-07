@@ -190,12 +190,18 @@ pub(super) const ENTRIES: &[Entry] = &[
                 // whose Z the column of a table added to does not fit; asked.
                 "mixed_elevations",
                 "unfit_elevations",
-                "target_exists",
-                "source_unreachable",
-                "nothing_to_export",
             ],
+            // docs/adr/9407 decision 33: the Zs a WGS 84 writer turns into its format's heights; asked.
+            &[
+                "vertical_datum",
+                "heights_unknown",
+                "geoid_required",
+                "geoid_missing",
+                "vertical_unsupported",
+            ],
+            &["target_exists", "source_unreachable", "nothing_to_export"],
         ],
-        warnings: &["export_skipped", "field_left_out"],
+        warnings: &["export_skipped", "field_left_out", "z_dropped"],
         targets: none,
     },
     // docs/adr/9107 §8: a drawing layer moved into a data source.

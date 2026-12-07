@@ -222,12 +222,14 @@ impl ObjectZs {
         Some(ZsMoved { how, objects: with })
     }
 
-    /// The warning of Zs dropped, as a command says it.
-    pub fn warning(&self, with: u32, path: &str) -> Option<kentos_commands::CommandWarning> {
+    /// The warning of Zs dropped, as a command says it: `answer` the input that dropped them (`z`, `zMove`).
+    pub fn warning(&self, with: u32, answer: &str) -> Option<kentos_commands::CommandWarning> {
         matches!(self, ObjectZs::Dropped).then(|| kentos_commands::CommandWarning {
             code: codes::Z_DROPPED.into(),
-            message: format!("{with} nesnenin Z'leri bırakılır (z: drop); nesneler Z'siz yazılır."),
-            path: Some(path.to_owned()),
+            message: format!(
+                "{with} nesnenin Z'leri bırakılır ({answer}: drop); nesneler Z'siz yazılır."
+            ),
+            path: Some(answer.to_owned()),
         })
     }
 }

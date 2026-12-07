@@ -151,16 +151,22 @@ impl Own {
     }
 }
 
-/// The Z of what is written, put in the plan's geometry (a table added to: its column's, kept in `appended` too).
-pub(crate) fn written_z(plan: &mut Plan<'_>, objects: Option<&[Entity]>) -> Result<(), Stop> {
+/// The Z of what is written, put in the plan's geometry (a table added to: its column's, kept in `appended` too). For a
+/// WGS 84 writer, what its heights' rule asks about (docs/adr/9407 decision 33): how many objects are written with Zs,
+/// and they in words; none when no row is. A data layer's rows are not counted before they are read: its column's Z
+/// stands for them (one).
+pub(crate) fn written_z(
+    plan: &mut Plan<'_>,
+    objects: Option<&[Entity]>,
+) -> Result<Option<(u32, String)>, Stop> {
     if plan.schema.geometry.is_none() {
-        return Ok(());
+        return Ok(None);
     }
     let own = match plan.input.z {
-        Some(_) => None,
-        None => own_z(plan, objects)?,
+        Some(_) if !plan.wgs84 => None,
+        _ => own_z(plan, objects)?,
     };
-    let z = match appended_column(plan)? {
+    let written = match appended_column(plan)? {
         Some((table, column)) => {
             plan.appended = Some(column);
             into_column(plan, own.as_ref(), &table, column)?
@@ -168,13 +174,20 @@ pub(crate) fn written_z(plan: &mut Plan<'_>, objects: Option<&[Entity]>) -> Resu
         None => match (plan.input.z, &own) {
             (Some(z), _) => Presence::of(z),
             (None, Some(own)) => of_one_kind(plan, own)?,
-            (None, None) => return Ok(()),
+            (None, None) => return Ok(None),
         },
     };
     if let Some(g) = plan.schema.geometry.as_mut() {
-        g.z = z;
+        g.z = written;
     }
-    Ok(())
+    Ok(match &own {
+        _ if written == Presence::Prohibited => None,
+        Some(Own::Objects(zs)) if zs.with > 0 => {
+            Some((u32::try_from(zs.with).unwrap_or(u32::MAX), zs.said()))
+        }
+        Some(own @ Own::Column { z, .. }) if z.allowed() => Some((1, own.said())),
+        _ => None,
+    })
 }
 
 /// The layer's own Z: a drawing layer's objects' (counted), a data layer's column's.

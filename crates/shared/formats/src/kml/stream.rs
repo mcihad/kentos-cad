@@ -8,7 +8,7 @@ use std::fmt::Write as _;
 use kentos_contracts::{Entity, ExportReport};
 use kentos_geometry_core::crs::{Choice, System, Unreached};
 
-use super::write::{KML, TEXT, name_of, three_d, write_geometry};
+use super::write::{KML, TEXT, name_of, say_heights, three_d, write_geometry};
 use crate::blocks::Placing;
 use crate::export_geom::{Geometry, geometry};
 use crate::num::decimals;
@@ -75,6 +75,7 @@ pub struct LayerStream<W: std::io::Write> {
     unreached: Vec<(Unreached, u32)>,
     heights: u32,
     mixed: u32,
+    dropped: u32,
     buf: String,
     failed: Option<std::io::Error>,
 }
@@ -104,6 +105,7 @@ impl<W: std::io::Write> LayerStream<W> {
             unreached: Vec::new(),
             heights: 0,
             mixed: 0,
+            dropped: 0,
             buf: String::with_capacity(256),
             failed: None,
         };
@@ -147,6 +149,7 @@ impl<W: std::io::Write> LayerStream<W> {
                 None => return,
             },
         };
+        let had = g.has_z();
         if let Err(why) = moved(&mut g, Some((&self.from, &self.choices)), &self.zs) {
             if let Some(u) = why {
                 tally(&mut self.unreached, u);
@@ -158,6 +161,8 @@ impl<W: std::io::Write> LayerStream<W> {
             self.heights += 1;
         } else if g.has_z() {
             self.mixed += 1;
+        } else if had {
+            self.dropped += 1;
         }
         let mut out = std::mem::take(&mut self.buf);
         out.clear();
@@ -193,17 +198,12 @@ impl<W: std::io::Write> LayerStream<W> {
     pub fn finish(mut self) -> (Result<W, std::io::Error>, ExportReport) {
         self.emit("</Folder>\n</Document>\n</kml>\n");
         say_unreached(&mut self.rep, std::mem::take(&mut self.unreached));
-        self.rep.note_n(
-            "Kot",
-            "kotları deniz seviyesinden yükseklik (absolute) olarak, olduğu gibi yazıldı",
-            0,
+        say_heights(
+            &mut self.rep,
+            &self.zs,
             self.heights,
-        );
-        self.rep.note_n(
-            "Kotsuz köşe",
-            "bir kısım köşesi kotsuz nesne yere oturtularak, kotsuz yazıldı",
-            0,
             self.mixed,
+            self.dropped,
         );
         let report = self.rep.export();
         match self.failed {

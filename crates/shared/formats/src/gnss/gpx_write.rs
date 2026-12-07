@@ -9,7 +9,9 @@
 //! line's name is the object's label, else its Ad attribute; its description
 //! its Açıklama attribute and its type its Kod attribute; other attributes
 //! are not written (GPX holds them only in a program's own extensions). A
-//! vertex's elevation is its `ele`, as it is. Latitudes and longitudes take
+//! vertex's elevation is its `ele`: metres, no vertical datum named, so the
+//! project's heights as they are or in metres (docs/adr/9407 decision 33),
+//! or none when the export drops them. Latitudes and longitudes take
 //! ten decimals (about 0.01 mm). The schema's order is kept: waypoints, then
 //! routes, then tracks.
 
@@ -24,7 +26,7 @@ use crate::export_geom::{Geometry, Words, geometry};
 use crate::gis::Ring;
 use crate::num::{decimals, plain};
 use crate::report::Report;
-use crate::wgs84::{DEGREE_DECIMALS, Zs, escape, moved, say_unreached, tally};
+use crate::wgs84::{DEGREE_DECIMALS, DROPPED_Z, Zs, escape, moved, say_unreached, tally};
 use crate::wire::{Definitions, Objects};
 
 /// GPX's words for what it cannot hold.
@@ -204,7 +206,7 @@ pub fn write(
     let blocks = Placing::new(&input.blocks);
     let mut lists = Lists::default();
     let mut unreached: Vec<(Unreached, u32)> = Vec::new();
-    let (mut heights, mut areas, mut others) = (0u32, 0u32, 0u32);
+    let (mut heights, mut dropped, mut areas, mut others) = (0u32, 0u32, 0u32, 0u32);
     for e in &input.entities {
         let mut g = match e {
             Entity::Text(t) => {
@@ -216,6 +218,7 @@ pub fn write(
                 None => continue,
             },
         };
+        let had = g.has_z();
         if let Err(why) = moved(&mut g, Some((from, choices)), zs) {
             if let Some(u) = why {
                 tally(&mut unreached, u);
@@ -225,7 +228,9 @@ pub fn write(
         let s = said(e);
         let mut area = false;
         add(&g, &s, input.routes, &mut lists, &mut area);
-        heights += u32::from(g.has_z());
+        let z = g.has_z();
+        heights += u32::from(z);
+        dropped += u32::from(had && !z);
         areas += u32::from(area);
         let kept = ["Ad", "Açıklama", "Kod"];
         others += u32::from(e.base().attrs.keys().any(|k| !kept.contains(&k.as_str())));
@@ -233,11 +238,18 @@ pub fn write(
     }
     say_unreached(&mut rep, unreached);
     rep.note_n("Alan", AREA, 0, areas);
+    // GPX's elevation is metres and names no vertical datum: the project's heights, a unit other than the metre turned
+    // into it (docs/adr/9407 decision 33).
+    let kept = match zs {
+        Zs::Moved(_) => "köşelerin kotları metreye çevrilerek yükseklik (ele) olarak yazıldı",
+        _ => "köşelerin kotları yükseklik (ele) olarak, olduğu gibi yazıldı",
+    };
+    rep.note_n("Kot", kept, 0, heights);
     rep.note_n(
-        "Kot",
-        "köşelerin kotları yükseklik (ele) olarak, olduğu gibi yazıldı",
+        DROPPED_Z,
+        "Z'leri bırakıldı: köşeler yüksekliksiz (ele'siz) yazıldı",
         0,
-        heights,
+        dropped,
     );
     rep.note_n(
         "Öznitelik",

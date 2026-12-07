@@ -59863,11 +59863,16 @@ class LayersExport(_Model):
     with Zs and some without, or a data layer's column whose Z each row has or not, written to a Shapefile or a PostGIS
     table, which holds one kind; `z` says which), `unfit_elevations` (status `needs_input`: an `append` to a table whose
     column's Z what is written does not fit without `z`, Zs into a column without Z or objects or rows without Zs into
-    one with, or a `z` the column cannot take; `z` says which), `target_exists` (the file or table is there and
-    `existing` is `refuse`), `source_unreachable` (the layer's source or the target could not be read or written; the
-    message says why), `nothing_to_export` (no object or row was kept). Warnings: `export_skipped` (objects that could not be written
-    as the geometry asked, or with missing Zs into a table with Z, counted), `field_left_out` (`append` to a table without
-    the field).
+    one with, or a `z` the column cannot take; `z` says which), the WGS 84 writers' Zs (docs/adr/9407 decision 33):
+    `vertical_datum` (status `needs_input`: no `zMove`, the Zs' vertical datum changes into the format's or the
+    project's heights are not said and its datum shifts), `heights_unknown` (`zMove: geoid` and the project's heights
+    not said), `geoid_required` (`geoid`, the project's orthometric heights without their geoid model's SHA-256),
+    `geoid_missing` (the geoid grid not on this device), `vertical_unsupported` (`geoid` into a vertical datum KentOS
+    has no geoid model for: KML's EGM96), then `target_exists` (the file or table is there and `existing` is
+    `refuse`), `source_unreachable` (the layer's source or the target could not be read or written; the message says
+    why), `nothing_to_export` (no object or row was kept). Warnings: `export_skipped` (objects that could not be
+    written as the geometry asked, or with missing Zs into a table with Z, counted), `field_left_out` (`append` to a
+    table without the field), `z_dropped` (`zMove: drop`, the rows with Zs counted).
     Attributes:
         layer: The layer (its id).
         add_to_map: GeoPackage, PostGIS: the written table added to the layer tree as a data layer (one undo step).
@@ -59892,6 +59897,10 @@ class LayersExport(_Model):
             without; every one: with; some: each object its own, which a Shapefile or a PostGIS table cannot hold:
             `mixed_elevations`). A table there added to (`append`) is written as its column has Z: what does not fit it,
             and a `z` it cannot take, is asked about (`unfit_elevations`).
+        z_move: GeoJSON (unless `options.projectCoordinates`) and KML, the answer when the Zs written would change vertical
+            datum, or the project's heights are not said and its datum shifts into WGS 84 (`vertical_datum`; docs/adr/9407
+            decision 33): turned into the format's heights (`geoid`; GeoJSON's are WGS 84 ellipsoidal heights, KML's EGM96
+            heights) or dropped (`drop`). Another target refuses it (`invalid_option`).
     """
     layer: str
     format: ExportFormat | ExportFormatName
@@ -59914,6 +59923,7 @@ class LayersExport(_Model):
     srid: int | None | Unset = UNSET
     uids: list[str] | None | Unset = UNSET
     z: bool | None | Unset = UNSET
+    z_move: ZMove | ZMoveName | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
@@ -59957,6 +59967,8 @@ class LayersExport(_Model):
             out["uids"] = None if self.uids is None else list(self.uids)
         if self.z is not UNSET:
             out["z"] = self.z
+        if self.z_move is not UNSET:
+            out["zMove"] = None if self.z_move is None else _enum_out(self.z_move)
         return out
 
     @classmethod
@@ -59983,6 +59995,7 @@ class LayersExport(_Model):
             srid=data.get("srid", UNSET),
             uids=UNSET if "uids" not in data else None if data["uids"] is None else list(data["uids"]),
             z=data.get("z", UNSET),
+            z_move=UNSET if "zMove" not in data else None if data["zMove"] is None else _enum_in(ZMove, data["zMove"]),
         )
 
 
@@ -59999,6 +60012,8 @@ class LayersExported(_Model):
         layer: `addToMap`: the data layer added (its id).
         srid: The system written, an EPSG code; none: none written (a CSV, a local project). Unit: id.
         table: The table written (GeoPackage, PostGIS: `schema.table`).
+        z: GeoJSON and KML in WGS 84: what became of the Zs (docs/adr/9407 decision 33), how many rows written had one;
+            absent when none had.
     """
     format: ExportFormat | ExportFormatName
     files: list[str]
@@ -60009,6 +60024,7 @@ class LayersExported(_Model):
     layer: str | None | Unset = UNSET
     srid: int | None | Unset = UNSET
     table: str | None | Unset = UNSET
+    z: ZsMoved | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
@@ -60025,6 +60041,8 @@ class LayersExported(_Model):
             out["srid"] = self.srid
         if self.table is not UNSET:
             out["table"] = self.table
+        if self.z is not UNSET:
+            out["z"] = None if self.z is None else self.z.to_json()
         return out
 
     @classmethod
@@ -60039,6 +60057,7 @@ class LayersExported(_Model):
             layer=data.get("layer", UNSET),
             srid=data.get("srid", UNSET),
             table=data.get("table", UNSET),
+            z=UNSET if "z" not in data else None if data["z"] is None else ZsMoved.from_json(data["z"]),
         )
 
 

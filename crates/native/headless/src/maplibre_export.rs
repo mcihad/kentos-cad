@@ -1,5 +1,6 @@
 //! `file.export.maplibre` (docs/adr/0560): a layer's look, or the visible layers', as a MapLibre GL style, with each
-//! layer's objects as a WGS 84 GeoJSON beside it (or a source URL given instead). The bytes are made first (`plan`
+//! layer's objects as a WGS 84 GeoJSON beside it, without their Zs (MapLibre draws none; docs/adr/9407 decision 33),
+//! or a source URL given instead. The bytes are made first (`plan`
 //! stops there); `execute` writes the GeoJSON files and then the style, each whole or not at all
 //! (`files::write_bytes`), so a style is never there without its data.
 
@@ -149,15 +150,27 @@ pub fn make(doc: &Document, input: &ExportMaplibre) -> Result<Made, Refused> {
                     name: p.name.clone(),
                     blocks: blocks.clone(),
                 };
+                // MapLibre makes a GeoJSON source two-dimensional tiles and draws no height: the Zs are left out, and
+                // said (docs/adr/9407 decision 33), not written as WGS 84 ellipsoidal heights they are not.
+                let zs = kentos_formats::wgs84::Zs::Dropped;
                 let (bytes, report) = match &from {
-                    Some((system, choices)) => kentos_formats::geojson::write_wgs84(
-                        &write_input,
-                        system,
-                        choices,
-                        &kentos_formats::wgs84::Zs::Kept,
-                    ),
-                    None => kentos_formats::geojson::write(&write_input),
+                    Some((system, choices)) => {
+                        kentos_formats::geojson::write_wgs84(&write_input, system, choices, &zs)
+                    }
+                    None => kentos_formats::geojson::write_as(&write_input, &zs),
                 };
+                let dropped: u32 = report
+                    .notes
+                    .iter()
+                    .filter(|n| n.what == kentos_formats::wgs84::DROPPED_Z)
+                    .map(|n| n.count)
+                    .sum();
+                if dropped > 0 {
+                    data_lost.push(format!(
+                        "“{}” katmanı: {dropped} nesnenin Z'leri yazılmadı; MapLibre GeoJSON kaynağını iki boyutlu karolara çevirir, kotu çizmez",
+                        p.name
+                    ));
+                }
                 let file = if picked.len() == 1 {
                     format!("{stem}.geojson")
                 } else {

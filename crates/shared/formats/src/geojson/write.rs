@@ -46,7 +46,7 @@ use crate::gis::Ring;
 use crate::json::quote;
 use crate::num::{plain, rounded};
 use crate::report::Report;
-use crate::wgs84::{DEGREE_DECIMALS, Zs, moved, say_unreached, tally};
+use crate::wgs84::{DEGREE_DECIMALS, DROPPED_Z, Zs, moved, say_unreached, tally};
 use crate::wire::{Definitions, Objects};
 
 fn position(p: Vec2, z: Option<f64>, out: &mut String) {
@@ -183,6 +183,12 @@ pub fn write(input: &GeoJsonWriteInput) -> (Vec<u8>, ExportReport) {
     write_with(input, None, Zs::Kept)
 }
 
+/// [`write`] with the Zs the way `zs` says (docs/adr/9407 decision 33): a WGS 84 project's heights turned into RFC
+/// 7946's or left out.
+pub fn write_as(input: &GeoJsonWriteInput, zs: &Zs) -> (Vec<u8>, ExportReport) {
+    write_with(input, None, zs.clone())
+}
+
 /// Writes the objects as RFC 7946 GeoJSON: moved from the project's system
 /// `from` into WGS 84 longitude and latitude, `choices` the project's datum
 /// choices (docs/adr/0222 §7), the Zs the way `zs` says (docs/adr/9407
@@ -241,6 +247,8 @@ pub struct Stream<W: std::io::Write> {
     rep: Report,
     first: bool,
     unreached: Vec<(Unreached, u32)>,
+    /// The objects whose Zs were left out.
+    dropped: u32,
     /// A feature's text before it is written.
     buf: String,
     failed: Option<std::io::Error>,
@@ -274,20 +282,30 @@ impl<W: std::io::Write> Stream<W> {
             rep: Report::default(),
             first: true,
             unreached: Vec::new(),
+            dropped: 0,
             buf: String::with_capacity(256),
             failed: None,
         };
         let mut head = String::with_capacity(160);
         head.push_str("{\"type\":\"FeatureCollection\",\"name\":");
         quote(name, &mut head);
+        // RFC 7946's heights are WGS 84 ellipsoidal heights: what became of the project's (docs/adr/9407 decision 33).
+        let heights = match &s.zs {
+            Zs::Kept => "kotlar olduğu gibi yazıldı",
+            Zs::Moved(_) => "kotlar WGS 84 elipsoit yüksekliğine çevrilerek yazıldı",
+            Zs::Dropped => "kotlar yazılmadı",
+        };
         if s.wgs84.is_some() {
             s.rep.note(
                 "Koordinat sistemi",
                 &format!(
-                    "EPSG:{srid} koordinatları WGS 84 boylam ve enlemine çevrilip on basamağa yuvarlandı (RFC 7946); kotlar olduğu gibi yazıldı"
+                    "EPSG:{srid} koordinatları WGS 84 boylam ve enlemine çevrilip on basamağa yuvarlandı (RFC 7946); {heights}"
                 ),
                 0,
             );
+        } else if srid == 4326 && !matches!(s.zs, Zs::Kept) {
+            // A WGS 84 project's positions stay; only its heights are said.
+            s.rep.note("Kot", &format!("{heights} (RFC 7946)"), 0);
         } else if srid == 0 {
             // A local project's coordinates are bound to no place (docs/adr/0165 §2): no crs member.
             s.rep.note(
@@ -340,12 +358,14 @@ impl<W: std::io::Write> Stream<W> {
         if let Some(g) = g.as_mut()
             && (from.is_some() || !matches!(self.zs, Zs::Kept))
         {
+            let had = g.has_z();
             if let Err(why) = moved(g, from, &self.zs) {
                 if let Some(u) = why {
                     tally(&mut self.unreached, u);
                 }
                 return;
             }
+            self.dropped += u32::from(had && !g.has_z());
             if from.is_some() {
                 g.map(&mut |p, z| Some((to_degrees(p), z)));
             }
@@ -410,6 +430,12 @@ impl<W: std::io::Write> Stream<W> {
     pub fn finish(mut self) -> (Result<W, std::io::Error>, ExportReport) {
         self.emit_text("\n]}\n");
         say_unreached(&mut self.rep, std::mem::take(&mut self.unreached));
+        self.rep.note_n(
+            DROPPED_Z,
+            "Z'leri bırakıldı: nesne kotsuz yazıldı",
+            0,
+            self.dropped,
+        );
         let report = self.rep.export();
         match self.failed {
             Some(e) => (Err(e), report),

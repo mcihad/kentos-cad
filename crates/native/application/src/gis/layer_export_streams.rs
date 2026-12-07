@@ -90,7 +90,7 @@ pub(crate) fn open(plan: &Plan<'_>, path: PathBuf) -> Result<Box<dyn Sink>, Stop
                 }],
                 Placing::new(&[]),
                 wgs84,
-                kentos_formats::wgs84::Zs::Kept,
+                plan.zs.writer(),
             );
             Ok(Box::new(GeoJson {
                 stream: Some(stream),
@@ -112,7 +112,7 @@ pub(crate) fn open(plan: &Plan<'_>, path: PathBuf) -> Result<Box<dyn Sink>, Stop
                 &symbols.styles,
                 system,
                 choices,
-                kentos_formats::wgs84::Zs::Kept,
+                plan.zs.writer(),
                 Placing::new(&[]),
             );
             Ok(Box::new(Kml {

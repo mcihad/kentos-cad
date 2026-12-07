@@ -1,0 +1,3245 @@
+{
+ "format": "kentos.command-cases",
+ "version": 1,
+ "command": "cad.layers.export",
+ "commandVersion": 1,
+ "title": "Katmanı dışa aktar: WGS 84'e yazılan Z'ler ve biçimin düşey datumu",
+ "note": "ADR 9407 karar 33. GeoJSON'un kotları WGS 84 elipsoit yüksekliği (RFC 7946 §4), KML'ninkiler EGM96 kotu (OGC KML 2.2). Proje TUREF / TM36, Antalya kotu (sentetik TG geoidi, fixtures/geoid/v1). Z düşey datum aynı kalıyorsa olduğu gibi yazılır, değişiyorsa komut sorar: geoid yanıtında konum ve kot PROJ'un yoluyla (vgridshift, ızgara SHA-256 adıyla; ED50'de 3B Helmert) ve ikinci yoldan (betiğin kendi N'i), drop yanıtında Z'siz. GeoJSON geri okunur, sayılar 1e-8 içinde. Bağımsız başvuru: scripts/fixtures/layer_export_wgs84_z_cases.py.",
+ "grids": {
+  "tg.gtx": "25956004773d9d08ff496a2ee7f27ba02aad4bd00d7d7203afdbe619e95c35f8"
+ },
+ "setup": {
+  "format": "kentos.document",
+  "version": 1,
+  "name": "Kotlar WGS 84'e",
+  "settings": {
+   "srid": 5256,
+   "lengthDecimals": 3,
+   "areaDecimals": 2,
+   "areaUnit": "m2",
+   "angleUnit": "grad",
+   "plotScale": 1000,
+   "workspace": "gis",
+   "drawingFont": "barlow",
+   "heights": {
+    "kind": "orthometric",
+    "verticalSrid": 5775,
+    "geoid": {
+     "name": "TG-20 (sentetik)",
+     "sha256": "25956004773d9d08ff496a2ee7f27ba02aad4bd00d7d7203afdbe619e95c35f8"
+    }
+   }
+  },
+  "origin": {
+   "x": 600000,
+   "y": 4410000
+  },
+  "layers": [
+   {
+    "id": "kotlu",
+    "name": "Kotlu",
+    "type": "layer",
+    "visible": true,
+    "locked": false,
+    "expanded": true,
+    "style": {
+     "color": "ink",
+     "lineType": "continuous",
+     "lineWeight": 0.25
+    },
+    "children": [],
+    "geometry": "point",
+    "fields": [
+     {
+      "name": "ad",
+      "kind": "text"
+     }
+    ]
+   },
+   {
+    "id": "karma",
+    "name": "Karma",
+    "type": "layer",
+    "visible": true,
+    "locked": false,
+    "expanded": true,
+    "style": {
+     "color": "ink",
+     "lineType": "continuous",
+     "lineWeight": 0.25
+    },
+    "children": [],
+    "geometry": "point",
+    "fields": [
+     {
+      "name": "ad",
+      "kind": "text"
+     }
+    ]
+   },
+   {
+    "id": "duz",
+    "name": "Düz",
+    "type": "layer",
+    "visible": true,
+    "locked": false,
+    "expanded": true,
+    "style": {
+     "color": "ink",
+     "lineType": "continuous",
+     "lineWeight": 0.25
+    },
+    "children": [],
+    "geometry": "point",
+    "fields": [
+     {
+      "name": "ad",
+      "kind": "text"
+     }
+    ]
+   },
+   {
+    "id": "serbest",
+    "name": "Serbest",
+    "type": "layer",
+    "visible": true,
+    "locked": false,
+    "expanded": true,
+    "style": {
+     "color": "ink",
+     "lineType": "continuous",
+     "lineWeight": 0.25
+    },
+    "children": [],
+    "geometry": "area",
+    "data": {
+     "driver": "gpkg",
+     "address": "$fixture:data/v1/oturum-kot.gpkg",
+     "table": "serbest",
+     "key": "fid",
+     "geometry": {
+      "column": "geom",
+      "typeName": "POLYGON",
+      "srid": 5256,
+      "z": true
+     }
+    },
+    "fields": [
+     {
+      "name": "ad",
+      "kind": "text"
+     }
+    ]
+   }
+  ],
+  "activeLayer": "kotlu",
+  "entities": [
+   {
+    "kind": "point",
+    "id": 1,
+    "layerId": "kotlu",
+    "attrs": {
+     "ad": "K1"
+    },
+    "p": {
+     "x": 600200.0,
+     "y": 4410200.0,
+     "z": 1043.25
+    }
+   },
+   {
+    "kind": "point",
+    "id": 2,
+    "layerId": "kotlu",
+    "attrs": {
+     "ad": "K2"
+    },
+    "p": {
+     "x": 600210.0,
+     "y": 4410200.0,
+     "z": 1043.5
+    }
+   },
+   {
+    "kind": "point",
+    "id": 10,
+    "layerId": "karma",
+    "attrs": {
+     "ad": "Z1"
+    },
+    "p": {
+     "x": 600300.0,
+     "y": 4410300.0,
+     "z": 1044.0
+    }
+   },
+   {
+    "kind": "point",
+    "id": 11,
+    "layerId": "karma",
+    "attrs": {
+     "ad": "D1"
+    },
+    "p": {
+     "x": 600310.0,
+     "y": 4410300.0
+    }
+   },
+   {
+    "kind": "point",
+    "id": 20,
+    "layerId": "duz",
+    "attrs": {
+     "ad": "P1"
+    },
+    "p": {
+     "x": 600400.0,
+     "y": 4410400.0
+    }
+   }
+  ],
+  "styles": {
+   "items": [],
+   "categories": []
+  }
+ },
+ "cases": [
+  {
+   "name": "GeoJSON, proje Antalya kotunda: Z'li katman sorar, plan da",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "kotlu",
+      "format": "geojson",
+      "path": "$tmp:wgs84/sorar.geojson"
+     },
+     "result": {
+      "status": "needs_input",
+      "error": {
+       "code": "vertical_datum",
+       "message": "Katmanın 2 nesnesi Z'li; GeoJSON kotları WGS 84 elipsoit yüksekliği olarak yazar ve Z'lerin düşey datumu değişiyor: ortometrik, Antalya height (EPSG:5775), geoit TG-20 (sentetik) → WGS 84 elipsoit yüksekliği. Z'ler sessizce yazılmaz: çevrilsin (zMove: geoid; ortometrik kot geoit modeliyle, elipsoit yüksekliği datum kaymasıyla) ya da bırakılsın (zMove: drop).",
+       "path": "zMove"
+      }
+     }
+    },
+    {
+     "op": "plan",
+     "input": {
+      "layer": "kotlu",
+      "format": "geojson",
+      "path": "$tmp:wgs84/sorar.geojson"
+     },
+     "result": {
+      "status": "needs_input",
+      "error": {
+       "code": "vertical_datum",
+       "message": "Katmanın 2 nesnesi Z'li; GeoJSON kotları WGS 84 elipsoit yüksekliği olarak yazar ve Z'lerin düşey datumu değişiyor: ortometrik, Antalya height (EPSG:5775), geoit TG-20 (sentetik) → WGS 84 elipsoit yüksekliği. Z'ler sessizce yazılmaz: çevrilsin (zMove: geoid; ortometrik kot geoit modeliyle, elipsoit yüksekliği datum kaymasıyla) ya da bırakılsın (zMove: drop).",
+       "path": "zMove"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "GeoJSON, zMove: geoid: konum ve kot TG geoidiyle WGS 84 elipsoit yüksekliğine",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "kotlu",
+      "format": "geojson",
+      "path": "$tmp:wgs84/geoid.geojson",
+      "zMove": "geoid"
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "format": "geojson",
+       "files": [
+        "$tmp:wgs84/geoid.geojson"
+       ],
+       "written": 2,
+       "fields": [
+        "ad"
+       ],
+       "geometry": "POINT Z",
+       "srid": 4326,
+       "revision": "$current",
+       "z": {
+        "how": "geoid",
+        "objects": 2
+       }
+      },
+      "warnings": []
+     }
+    },
+    {
+     "op": "readFile",
+     "from": "$tmp:wgs84/geoid.geojson",
+     "as": "json",
+     "returns": {
+      "type": "FeatureCollection",
+      "name": "Kotlu",
+      "features": [
+       {
+        "type": "Feature",
+        "properties": {
+         "ad": "K1"
+        },
+        "geometry": {
+         "type": "Point",
+         "coordinates": [
+          37.17030479364363,
+          39.82001375106619,
+          1073.1876275722232
+         ]
+        },
+        "kentos": {
+         "layer": "Kotlu"
+        }
+       },
+       {
+        "type": "Feature",
+        "properties": {
+         "ad": "K2"
+        },
+        "geometry": {
+         "type": "Point",
+         "coordinates": [
+          37.17042156758401,
+          39.82001257302763,
+          1073.4377495243489
+         ]
+        },
+        "kentos": {
+         "layer": "Kotlu"
+        }
+       }
+      ]
+     },
+     "within": 1e-08
+    }
+   ]
+  },
+  {
+   "name": "GeoJSON, zMove: drop: konumlar Z'siz, söylenir",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "kotlu",
+      "format": "geojson",
+      "path": "$tmp:wgs84/drop.geojson",
+      "zMove": "drop"
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "format": "geojson",
+       "files": [
+        "$tmp:wgs84/drop.geojson"
+       ],
+       "written": 2,
+       "fields": [
+        "ad"
+       ],
+       "geometry": "POINT",
+       "srid": 4326,
+       "revision": "$current",
+       "z": {
+        "how": "dropped",
+        "objects": 2
+       }
+      },
+      "warnings": [
+       {
+        "code": "z_dropped",
+        "message": "2 nesnenin Z'leri bırakılır (zMove: drop); nesneler Z'siz yazılır.",
+        "path": "zMove"
+       }
+      ]
+     }
+    },
+    {
+     "op": "readFile",
+     "from": "$tmp:wgs84/drop.geojson",
+     "as": "json",
+     "returns": {
+      "type": "FeatureCollection",
+      "name": "Kotlu",
+      "features": [
+       {
+        "type": "Feature",
+        "properties": {
+         "ad": "K1"
+        },
+        "geometry": {
+         "type": "Point",
+         "coordinates": [
+          37.17030479364363,
+          39.82001375106619
+         ]
+        },
+        "kentos": {
+         "layer": "Kotlu"
+        }
+       },
+       {
+        "type": "Feature",
+        "properties": {
+         "ad": "K2"
+        },
+        "geometry": {
+         "type": "Point",
+         "coordinates": [
+          37.17042156758401,
+          39.82001257302763
+         ]
+        },
+        "kentos": {
+         "layer": "Kotlu"
+        }
+       }
+      ]
+     },
+     "within": 1e-08
+    }
+   ]
+  },
+  {
+   "name": "GeoJSON, Z'li ve Z'siz noktalar, zMove: geoid: yalnız Z'li olan çevrilir",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "karma",
+      "format": "geojson",
+      "path": "$tmp:wgs84/karma.geojson"
+     },
+     "result": {
+      "status": "needs_input",
+      "error": {
+       "code": "vertical_datum",
+       "message": "Katmanın 1 nesnesi Z'li, 1 nesnesi Z'siz; GeoJSON kotları WGS 84 elipsoit yüksekliği olarak yazar ve Z'lerin düşey datumu değişiyor: ortometrik, Antalya height (EPSG:5775), geoit TG-20 (sentetik) → WGS 84 elipsoit yüksekliği. Z'ler sessizce yazılmaz: çevrilsin (zMove: geoid; ortometrik kot geoit modeliyle, elipsoit yüksekliği datum kaymasıyla) ya da bırakılsın (zMove: drop).",
+       "path": "zMove"
+      }
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "layer": "karma",
+      "format": "geojson",
+      "path": "$tmp:wgs84/karma.geojson",
+      "zMove": "geoid"
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "format": "geojson",
+       "files": [
+        "$tmp:wgs84/karma.geojson"
+       ],
+       "written": 2,
+       "fields": [
+        "ad"
+       ],
+       "geometry": "POINT",
+       "srid": 4326,
+       "revision": "$current",
+       "z": {
+        "how": "geoid",
+        "objects": 1
+       }
+      },
+      "warnings": []
+     }
+    },
+    {
+     "op": "readFile",
+     "from": "$tmp:wgs84/karma.geojson",
+     "as": "json",
+     "returns": {
+      "type": "FeatureCollection",
+      "name": "Karma",
+      "features": [
+       {
+        "type": "Feature",
+        "properties": {
+         "ad": "Z1"
+        },
+        "geometry": {
+         "type": "Point",
+         "coordinates": [
+          37.171487824664595,
+          39.82090242457628,
+          1073.9400746594486
+         ]
+        },
+        "kentos": {
+         "layer": "Karma"
+        }
+       },
+       {
+        "type": "Feature",
+        "properties": {
+         "ad": "D1"
+        },
+        "geometry": {
+         "type": "Point",
+         "coordinates": [
+          37.17160460005973,
+          39.82090124532533
+         ]
+        },
+        "kentos": {
+         "layer": "Karma"
+        }
+       }
+      ]
+     },
+     "within": 1e-08
+    }
+   ]
+  },
+  {
+   "name": "GeoJSON, veri katmanı Z'si isteğe bağlı satırlar: sütunu adıyla sorar; zMove: geoid, Z'li satır sayılır",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "serbest",
+      "format": "geojson",
+      "path": "$tmp:wgs84/serbest.geojson"
+     },
+     "result": {
+      "status": "needs_input",
+      "error": {
+       "code": "vertical_datum",
+       "message": "“serbest” tablosunun satırları Z'li de Z'siz de olabilir; GeoJSON kotları WGS 84 elipsoit yüksekliği olarak yazar ve Z'lerin düşey datumu değişiyor: ortometrik, Antalya height (EPSG:5775), geoit TG-20 (sentetik) → WGS 84 elipsoit yüksekliği. Z'ler sessizce yazılmaz: çevrilsin (zMove: geoid; ortometrik kot geoit modeliyle, elipsoit yüksekliği datum kaymasıyla) ya da bırakılsın (zMove: drop).",
+       "path": "zMove"
+      }
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "layer": "serbest",
+      "format": "geojson",
+      "path": "$tmp:wgs84/serbest.geojson",
+      "zMove": "geoid"
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "format": "geojson",
+       "files": [
+        "$tmp:wgs84/serbest.geojson"
+       ],
+       "written": 2,
+       "fields": [
+        "ad"
+       ],
+       "geometry": "POLYGON",
+       "srid": 4326,
+       "revision": "$current",
+       "z": {
+        "how": "geoid",
+        "objects": 1
+       }
+      },
+      "warnings": []
+     }
+    }
+   ]
+  },
+  {
+   "name": "GeoJSON, proje TUREF'te elipsoit yüksekliğinde: datum kaymıyor, Z'ler olduğu gibi",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "kotlu",
+      "format": "geojson",
+      "path": "$tmp:wgs84/elipsoit.geojson"
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "format": "geojson",
+       "files": [
+        "$tmp:wgs84/elipsoit.geojson"
+       ],
+       "written": 2,
+       "fields": [
+        "ad"
+       ],
+       "geometry": "POINT Z",
+       "srid": 4326,
+       "revision": "$current",
+       "z": {
+        "how": "kept",
+        "objects": 2
+       }
+      },
+      "warnings": []
+     }
+    },
+    {
+     "op": "readFile",
+     "from": "$tmp:wgs84/elipsoit.geojson",
+     "as": "json",
+     "returns": {
+      "type": "FeatureCollection",
+      "name": "Kotlu",
+      "features": [
+       {
+        "type": "Feature",
+        "properties": {
+         "ad": "K1"
+        },
+        "geometry": {
+         "type": "Point",
+         "coordinates": [
+          37.17030479364363,
+          39.82001375106619,
+          1043.25
+         ]
+        },
+        "kentos": {
+         "layer": "Kotlu"
+        }
+       },
+       {
+        "type": "Feature",
+        "properties": {
+         "ad": "K2"
+        },
+        "geometry": {
+         "type": "Point",
+         "coordinates": [
+          37.17042156758401,
+          39.82001257302763,
+          1043.5
+         ]
+        },
+        "kentos": {
+         "layer": "Kotlu"
+        }
+       }
+      ]
+     },
+     "within": 1e-08
+    }
+   ],
+   "setup": {
+    "format": "kentos.document",
+    "version": 1,
+    "name": "Kotlar WGS 84'e",
+    "settings": {
+     "srid": 5256,
+     "lengthDecimals": 3,
+     "areaDecimals": 2,
+     "areaUnit": "m2",
+     "angleUnit": "grad",
+     "plotScale": 1000,
+     "workspace": "gis",
+     "drawingFont": "barlow",
+     "heights": {
+      "kind": "ellipsoidal"
+     }
+    },
+    "origin": {
+     "x": 600000,
+     "y": 4410000
+    },
+    "layers": [
+     {
+      "id": "kotlu",
+      "name": "Kotlu",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": [],
+      "geometry": "point",
+      "fields": [
+       {
+        "name": "ad",
+        "kind": "text"
+       }
+      ]
+     },
+     {
+      "id": "karma",
+      "name": "Karma",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": [],
+      "geometry": "point",
+      "fields": [
+       {
+        "name": "ad",
+        "kind": "text"
+       }
+      ]
+     },
+     {
+      "id": "duz",
+      "name": "Düz",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": [],
+      "geometry": "point",
+      "fields": [
+       {
+        "name": "ad",
+        "kind": "text"
+       }
+      ]
+     },
+     {
+      "id": "serbest",
+      "name": "Serbest",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": [],
+      "geometry": "area",
+      "data": {
+       "driver": "gpkg",
+       "address": "$fixture:data/v1/oturum-kot.gpkg",
+       "table": "serbest",
+       "key": "fid",
+       "geometry": {
+        "column": "geom",
+        "typeName": "POLYGON",
+        "srid": 5256,
+        "z": true
+       }
+      },
+      "fields": [
+       {
+        "name": "ad",
+        "kind": "text"
+       }
+      ]
+     }
+    ],
+    "activeLayer": "kotlu",
+    "entities": [
+     {
+      "kind": "point",
+      "id": 1,
+      "layerId": "kotlu",
+      "attrs": {
+       "ad": "K1"
+      },
+      "p": {
+       "x": 600200.0,
+       "y": 4410200.0,
+       "z": 1043.25
+      }
+     },
+     {
+      "kind": "point",
+      "id": 2,
+      "layerId": "kotlu",
+      "attrs": {
+       "ad": "K2"
+      },
+      "p": {
+       "x": 600210.0,
+       "y": 4410200.0,
+       "z": 1043.5
+      }
+     },
+     {
+      "kind": "point",
+      "id": 10,
+      "layerId": "karma",
+      "attrs": {
+       "ad": "Z1"
+      },
+      "p": {
+       "x": 600300.0,
+       "y": 4410300.0,
+       "z": 1044.0
+      }
+     },
+     {
+      "kind": "point",
+      "id": 11,
+      "layerId": "karma",
+      "attrs": {
+       "ad": "D1"
+      },
+      "p": {
+       "x": 600310.0,
+       "y": 4410300.0
+      }
+     },
+     {
+      "kind": "point",
+      "id": 20,
+      "layerId": "duz",
+      "attrs": {
+       "ad": "P1"
+      },
+      "p": {
+       "x": 600400.0,
+       "y": 4410400.0
+      }
+     }
+    ],
+    "styles": {
+     "items": [],
+     "categories": []
+    }
+   }
+  },
+  {
+   "name": "GeoJSON, projenin kotları söylenmemiş, TUREF: datum kaymıyor, Z'ler olduğu gibi",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "kotlu",
+      "format": "geojson",
+      "path": "$tmp:wgs84/soylenmemis.geojson"
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "format": "geojson",
+       "files": [
+        "$tmp:wgs84/soylenmemis.geojson"
+       ],
+       "written": 2,
+       "fields": [
+        "ad"
+       ],
+       "geometry": "POINT Z",
+       "srid": 4326,
+       "revision": "$current",
+       "z": {
+        "how": "kept",
+        "objects": 2
+       }
+      },
+      "warnings": []
+     }
+    },
+    {
+     "op": "readFile",
+     "from": "$tmp:wgs84/soylenmemis.geojson",
+     "as": "json",
+     "returns": {
+      "type": "FeatureCollection",
+      "name": "Kotlu",
+      "features": [
+       {
+        "type": "Feature",
+        "properties": {
+         "ad": "K1"
+        },
+        "geometry": {
+         "type": "Point",
+         "coordinates": [
+          37.17030479364363,
+          39.82001375106619,
+          1043.25
+         ]
+        },
+        "kentos": {
+         "layer": "Kotlu"
+        }
+       },
+       {
+        "type": "Feature",
+        "properties": {
+         "ad": "K2"
+        },
+        "geometry": {
+         "type": "Point",
+         "coordinates": [
+          37.17042156758401,
+          39.82001257302763,
+          1043.5
+         ]
+        },
+        "kentos": {
+         "layer": "Kotlu"
+        }
+       }
+      ]
+     },
+     "within": 1e-08
+    }
+   ],
+   "setup": {
+    "format": "kentos.document",
+    "version": 1,
+    "name": "Kotlar WGS 84'e",
+    "settings": {
+     "srid": 5256,
+     "lengthDecimals": 3,
+     "areaDecimals": 2,
+     "areaUnit": "m2",
+     "angleUnit": "grad",
+     "plotScale": 1000,
+     "workspace": "gis",
+     "drawingFont": "barlow"
+    },
+    "origin": {
+     "x": 600000,
+     "y": 4410000
+    },
+    "layers": [
+     {
+      "id": "kotlu",
+      "name": "Kotlu",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": [],
+      "geometry": "point",
+      "fields": [
+       {
+        "name": "ad",
+        "kind": "text"
+       }
+      ]
+     },
+     {
+      "id": "karma",
+      "name": "Karma",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": [],
+      "geometry": "point",
+      "fields": [
+       {
+        "name": "ad",
+        "kind": "text"
+       }
+      ]
+     },
+     {
+      "id": "duz",
+      "name": "Düz",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": [],
+      "geometry": "point",
+      "fields": [
+       {
+        "name": "ad",
+        "kind": "text"
+       }
+      ]
+     },
+     {
+      "id": "serbest",
+      "name": "Serbest",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": [],
+      "geometry": "area",
+      "data": {
+       "driver": "gpkg",
+       "address": "$fixture:data/v1/oturum-kot.gpkg",
+       "table": "serbest",
+       "key": "fid",
+       "geometry": {
+        "column": "geom",
+        "typeName": "POLYGON",
+        "srid": 5256,
+        "z": true
+       }
+      },
+      "fields": [
+       {
+        "name": "ad",
+        "kind": "text"
+       }
+      ]
+     }
+    ],
+    "activeLayer": "kotlu",
+    "entities": [
+     {
+      "kind": "point",
+      "id": 1,
+      "layerId": "kotlu",
+      "attrs": {
+       "ad": "K1"
+      },
+      "p": {
+       "x": 600200.0,
+       "y": 4410200.0,
+       "z": 1043.25
+      }
+     },
+     {
+      "kind": "point",
+      "id": 2,
+      "layerId": "kotlu",
+      "attrs": {
+       "ad": "K2"
+      },
+      "p": {
+       "x": 600210.0,
+       "y": 4410200.0,
+       "z": 1043.5
+      }
+     },
+     {
+      "kind": "point",
+      "id": 10,
+      "layerId": "karma",
+      "attrs": {
+       "ad": "Z1"
+      },
+      "p": {
+       "x": 600300.0,
+       "y": 4410300.0,
+       "z": 1044.0
+      }
+     },
+     {
+      "kind": "point",
+      "id": 11,
+      "layerId": "karma",
+      "attrs": {
+       "ad": "D1"
+      },
+      "p": {
+       "x": 600310.0,
+       "y": 4410300.0
+      }
+     },
+     {
+      "kind": "point",
+      "id": 20,
+      "layerId": "duz",
+      "attrs": {
+       "ad": "P1"
+      },
+      "p": {
+       "x": 600400.0,
+       "y": 4410400.0
+      }
+     }
+    ],
+    "styles": {
+     "items": [],
+     "categories": []
+    }
+   }
+  },
+  {
+   "name": "GeoJSON, ED50 / UTM 36N projesi elipsoit yüksekliğinde: datum kayıyor, sorar; zMove: geoid 3B Helmert'le",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "kotlu",
+      "format": "geojson",
+      "path": "$tmp:wgs84/ed50.geojson"
+     },
+     "result": {
+      "status": "needs_input",
+      "error": {
+       "code": "vertical_datum",
+       "message": "Katmanın 2 nesnesi Z'li; GeoJSON kotları WGS 84 elipsoit yüksekliği olarak yazar ve Z'lerin düşey datumu değişiyor: projenin datumunda elipsoit yüksekliği → WGS 84 elipsoit yüksekliği. Z'ler sessizce yazılmaz: çevrilsin (zMove: geoid; ortometrik kot geoit modeliyle, elipsoit yüksekliği datum kaymasıyla) ya da bırakılsın (zMove: drop).",
+       "path": "zMove"
+      }
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "layer": "kotlu",
+      "format": "geojson",
+      "path": "$tmp:wgs84/ed50.geojson",
+      "zMove": "geoid"
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "format": "geojson",
+       "files": [
+        "$tmp:wgs84/ed50.geojson"
+       ],
+       "written": 2,
+       "fields": [
+        "ad"
+       ],
+       "geometry": "POINT Z",
+       "srid": 4326,
+       "revision": "$current",
+       "z": {
+        "how": "geoid",
+        "objects": 2
+       }
+      },
+      "warnings": []
+     }
+    },
+    {
+     "op": "readFile",
+     "from": "$tmp:wgs84/ed50.geojson",
+     "as": "json",
+     "returns": {
+      "type": "FeatureCollection",
+      "name": "Kotlu",
+      "features": [
+       {
+        "type": "Feature",
+        "properties": {
+         "ad": "K1"
+        },
+        "geometry": {
+         "type": "Point",
+         "coordinates": [
+          34.17067634731537,
+          39.83424663246109,
+          1083.1014578389004
+         ]
+        },
+        "kentos": {
+         "layer": "Kotlu"
+        }
+       },
+       {
+        "type": "Feature",
+        "properties": {
+         "ad": "K2"
+        },
+        "geometry": {
+         "type": "Point",
+         "coordinates": [
+          34.17079319148096,
+          39.83424545338002,
+          1083.3514024056494
+         ]
+        },
+        "kentos": {
+         "layer": "Kotlu"
+        }
+       }
+      ]
+     },
+     "within": 1e-08
+    }
+   ],
+   "setup": {
+    "format": "kentos.document",
+    "version": 1,
+    "name": "Kotlar WGS 84'e",
+    "settings": {
+     "srid": 23036,
+     "lengthDecimals": 3,
+     "areaDecimals": 2,
+     "areaUnit": "m2",
+     "angleUnit": "grad",
+     "plotScale": 1000,
+     "workspace": "gis",
+     "drawingFont": "barlow",
+     "heights": {
+      "kind": "ellipsoidal"
+     }
+    },
+    "origin": {
+     "x": 600000,
+     "y": 4410000
+    },
+    "layers": [
+     {
+      "id": "kotlu",
+      "name": "Kotlu",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": [],
+      "geometry": "point",
+      "fields": [
+       {
+        "name": "ad",
+        "kind": "text"
+       }
+      ]
+     },
+     {
+      "id": "karma",
+      "name": "Karma",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": [],
+      "geometry": "point",
+      "fields": [
+       {
+        "name": "ad",
+        "kind": "text"
+       }
+      ]
+     },
+     {
+      "id": "duz",
+      "name": "Düz",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": [],
+      "geometry": "point",
+      "fields": [
+       {
+        "name": "ad",
+        "kind": "text"
+       }
+      ]
+     },
+     {
+      "id": "serbest",
+      "name": "Serbest",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": [],
+      "geometry": "area",
+      "data": {
+       "driver": "gpkg",
+       "address": "$fixture:data/v1/oturum-kot.gpkg",
+       "table": "serbest",
+       "key": "fid",
+       "geometry": {
+        "column": "geom",
+        "typeName": "POLYGON",
+        "srid": 5256,
+        "z": true
+       }
+      },
+      "fields": [
+       {
+        "name": "ad",
+        "kind": "text"
+       }
+      ]
+     }
+    ],
+    "activeLayer": "kotlu",
+    "entities": [
+     {
+      "kind": "point",
+      "id": 1,
+      "layerId": "kotlu",
+      "attrs": {
+       "ad": "K1"
+      },
+      "p": {
+       "x": 600200.0,
+       "y": 4410200.0,
+       "z": 1043.25
+      }
+     },
+     {
+      "kind": "point",
+      "id": 2,
+      "layerId": "kotlu",
+      "attrs": {
+       "ad": "K2"
+      },
+      "p": {
+       "x": 600210.0,
+       "y": 4410200.0,
+       "z": 1043.5
+      }
+     },
+     {
+      "kind": "point",
+      "id": 10,
+      "layerId": "karma",
+      "attrs": {
+       "ad": "Z1"
+      },
+      "p": {
+       "x": 600300.0,
+       "y": 4410300.0,
+       "z": 1044.0
+      }
+     },
+     {
+      "kind": "point",
+      "id": 11,
+      "layerId": "karma",
+      "attrs": {
+       "ad": "D1"
+      },
+      "p": {
+       "x": 600310.0,
+       "y": 4410300.0
+      }
+     },
+     {
+      "kind": "point",
+      "id": 20,
+      "layerId": "duz",
+      "attrs": {
+       "ad": "P1"
+      },
+      "p": {
+       "x": 600400.0,
+       "y": 4410400.0
+      }
+     }
+    ],
+    "styles": {
+     "items": [],
+     "categories": []
+    }
+   }
+  },
+  {
+   "name": "GeoJSON, ED50 projesinin kotları söylenmemiş: sorar; zMove: geoid reddedilir (heights_unknown)",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "kotlu",
+      "format": "geojson",
+      "path": "$tmp:wgs84/ed50-soylenmemis.geojson"
+     },
+     "result": {
+      "status": "needs_input",
+      "error": {
+       "code": "vertical_datum",
+       "message": "Katmanın 2 nesnesi Z'li; projenin datumu WGS 84'e kaydırılıyor ve kotlarının ne olduğu söylenmedi (GeoJSON kotları WGS 84 elipsoit yüksekliği olarak yazar). Projenin kotlarını Proje ayarları › Kotlar ve epok'ta söyleyin ya da Z'leri bırakın (zMove: drop). Z'ler bir varsayımla yazılmaz.",
+       "path": "zMove"
+      }
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "layer": "kotlu",
+      "format": "geojson",
+      "path": "$tmp:wgs84/ed50-soylenmemis.geojson",
+      "zMove": "geoid"
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "heights_unknown",
+       "message": "Z'ler çevrilemiyor: projenin kotlarının ne olduğu söylenmedi. Projenin kotlarını Proje ayarları › Kotlar ve epok'ta söyleyin ya da Z'leri bırakın (zMove: drop).",
+       "path": "zMove"
+      }
+     }
+    }
+   ],
+   "setup": {
+    "format": "kentos.document",
+    "version": 1,
+    "name": "Kotlar WGS 84'e",
+    "settings": {
+     "srid": 23036,
+     "lengthDecimals": 3,
+     "areaDecimals": 2,
+     "areaUnit": "m2",
+     "angleUnit": "grad",
+     "plotScale": 1000,
+     "workspace": "gis",
+     "drawingFont": "barlow"
+    },
+    "origin": {
+     "x": 600000,
+     "y": 4410000
+    },
+    "layers": [
+     {
+      "id": "kotlu",
+      "name": "Kotlu",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": [],
+      "geometry": "point",
+      "fields": [
+       {
+        "name": "ad",
+        "kind": "text"
+       }
+      ]
+     },
+     {
+      "id": "karma",
+      "name": "Karma",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": [],
+      "geometry": "point",
+      "fields": [
+       {
+        "name": "ad",
+        "kind": "text"
+       }
+      ]
+     },
+     {
+      "id": "duz",
+      "name": "Düz",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": [],
+      "geometry": "point",
+      "fields": [
+       {
+        "name": "ad",
+        "kind": "text"
+       }
+      ]
+     },
+     {
+      "id": "serbest",
+      "name": "Serbest",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": [],
+      "geometry": "area",
+      "data": {
+       "driver": "gpkg",
+       "address": "$fixture:data/v1/oturum-kot.gpkg",
+       "table": "serbest",
+       "key": "fid",
+       "geometry": {
+        "column": "geom",
+        "typeName": "POLYGON",
+        "srid": 5256,
+        "z": true
+       }
+      },
+      "fields": [
+       {
+        "name": "ad",
+        "kind": "text"
+       }
+      ]
+     }
+    ],
+    "activeLayer": "kotlu",
+    "entities": [
+     {
+      "kind": "point",
+      "id": 1,
+      "layerId": "kotlu",
+      "attrs": {
+       "ad": "K1"
+      },
+      "p": {
+       "x": 600200.0,
+       "y": 4410200.0,
+       "z": 1043.25
+      }
+     },
+     {
+      "kind": "point",
+      "id": 2,
+      "layerId": "kotlu",
+      "attrs": {
+       "ad": "K2"
+      },
+      "p": {
+       "x": 600210.0,
+       "y": 4410200.0,
+       "z": 1043.5
+      }
+     },
+     {
+      "kind": "point",
+      "id": 10,
+      "layerId": "karma",
+      "attrs": {
+       "ad": "Z1"
+      },
+      "p": {
+       "x": 600300.0,
+       "y": 4410300.0,
+       "z": 1044.0
+      }
+     },
+     {
+      "kind": "point",
+      "id": 11,
+      "layerId": "karma",
+      "attrs": {
+       "ad": "D1"
+      },
+      "p": {
+       "x": 600310.0,
+       "y": 4410300.0
+      }
+     },
+     {
+      "kind": "point",
+      "id": 20,
+      "layerId": "duz",
+      "attrs": {
+       "ad": "P1"
+      },
+      "p": {
+       "x": 600400.0,
+       "y": 4410400.0
+      }
+     }
+    ],
+    "styles": {
+     "items": [],
+     "categories": []
+    }
+   }
+  },
+  {
+   "name": "GeoJSON, WGS 84 projesi Antalya kotunda: zMove: geoid, konum aynı, yalnız kot geoitle",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "kotlu",
+      "format": "geojson",
+      "path": "$tmp:wgs84/wgs84.geojson"
+     },
+     "result": {
+      "status": "needs_input",
+      "error": {
+       "code": "vertical_datum",
+       "message": "Katmanın 1 nesnesi Z'li; GeoJSON kotları WGS 84 elipsoit yüksekliği olarak yazar ve Z'lerin düşey datumu değişiyor: ortometrik, Antalya height (EPSG:5775), geoit TG-20 (sentetik) → WGS 84 elipsoit yüksekliği. Z'ler sessizce yazılmaz: çevrilsin (zMove: geoid; ortometrik kot geoit modeliyle, elipsoit yüksekliği datum kaymasıyla) ya da bırakılsın (zMove: drop).",
+       "path": "zMove"
+      }
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "layer": "kotlu",
+      "format": "geojson",
+      "path": "$tmp:wgs84/wgs84.geojson",
+      "zMove": "geoid"
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "format": "geojson",
+       "files": [
+        "$tmp:wgs84/wgs84.geojson"
+       ],
+       "written": 1,
+       "fields": [
+        "ad"
+       ],
+       "geometry": "POINT Z",
+       "srid": 4326,
+       "revision": "$current",
+       "z": {
+        "how": "geoid",
+        "objects": 1
+       }
+      },
+      "warnings": []
+     }
+    },
+    {
+     "op": "readFile",
+     "from": "$tmp:wgs84/wgs84.geojson",
+     "as": "json",
+     "returns": {
+      "type": "FeatureCollection",
+      "name": "Kotlu",
+      "features": [
+       {
+        "type": "Feature",
+        "properties": {
+         "ad": "S1"
+        },
+        "geometry": {
+         "type": "Point",
+         "coordinates": [
+          37.0179,
+          39.7477,
+          1329.687808093498
+         ]
+        },
+        "kentos": {
+         "layer": "Kotlu"
+        }
+       }
+      ]
+     },
+     "within": 1e-08
+    }
+   ],
+   "setup": {
+    "format": "kentos.document",
+    "version": 1,
+    "name": "Kotlar WGS 84'e",
+    "settings": {
+     "srid": 4326,
+     "lengthDecimals": 3,
+     "areaDecimals": 2,
+     "areaUnit": "m2",
+     "angleUnit": "grad",
+     "plotScale": 1000,
+     "workspace": "gis",
+     "drawingFont": "barlow",
+     "heights": {
+      "kind": "orthometric",
+      "verticalSrid": 5775,
+      "geoid": {
+       "name": "TG-20 (sentetik)",
+       "sha256": "25956004773d9d08ff496a2ee7f27ba02aad4bd00d7d7203afdbe619e95c35f8"
+      }
+     }
+    },
+    "origin": {
+     "x": 37,
+     "y": 39
+    },
+    "layers": [
+     {
+      "id": "kotlu",
+      "name": "Kotlu",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": [],
+      "geometry": "point",
+      "fields": [
+       {
+        "name": "ad",
+        "kind": "text"
+       }
+      ]
+     }
+    ],
+    "activeLayer": "kotlu",
+    "entities": [
+     {
+      "kind": "point",
+      "id": 1,
+      "layerId": "kotlu",
+      "attrs": {
+       "ad": "S1"
+      },
+      "p": {
+       "x": 37.0179,
+       "y": 39.7477,
+       "z": 1300.0
+      }
+     }
+    ],
+    "styles": {
+     "items": [],
+     "categories": []
+    }
+   }
+  },
+  {
+   "name": "ret: projenin ortometrik kotunun geoidi yok (geoid_required)",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "kotlu",
+      "format": "geojson",
+      "path": "$tmp:wgs84/geoitsiz.geojson"
+     },
+     "result": {
+      "status": "needs_input",
+      "error": {
+       "code": "vertical_datum",
+       "message": "Katmanın 2 nesnesi Z'li; GeoJSON kotları WGS 84 elipsoit yüksekliği olarak yazar ve Z'lerin düşey datumu değişiyor: ortometrik, Antalya height (EPSG:5775) → WGS 84 elipsoit yüksekliği. Z'ler sessizce yazılmaz: çevrilsin (zMove: geoid; ortometrik kot geoit modeliyle, elipsoit yüksekliği datum kaymasıyla) ya da bırakılsın (zMove: drop).",
+       "path": "zMove"
+      }
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "layer": "kotlu",
+      "format": "geojson",
+      "path": "$tmp:wgs84/geoitsiz.geojson",
+      "zMove": "geoid"
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "geoid_required",
+       "message": "Z'ler çevrilemiyor (ortometrik, Antalya height (EPSG:5775) → WGS 84 elipsoit yüksekliği): projenin ortometrik kotlarının geoit modeli SHA-256'sıyla söylenmedi. Geoit modelini Proje ayarları › Kotlar ve epok'ta seçin ya da Z'leri bırakın (zMove: drop).",
+       "path": "zMove"
+      }
+     }
+    }
+   ],
+   "setup": {
+    "format": "kentos.document",
+    "version": 1,
+    "name": "Kotlar WGS 84'e",
+    "settings": {
+     "srid": 5256,
+     "lengthDecimals": 3,
+     "areaDecimals": 2,
+     "areaUnit": "m2",
+     "angleUnit": "grad",
+     "plotScale": 1000,
+     "workspace": "gis",
+     "drawingFont": "barlow",
+     "heights": {
+      "kind": "orthometric",
+      "verticalSrid": 5775
+     }
+    },
+    "origin": {
+     "x": 600000,
+     "y": 4410000
+    },
+    "layers": [
+     {
+      "id": "kotlu",
+      "name": "Kotlu",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": [],
+      "geometry": "point",
+      "fields": [
+       {
+        "name": "ad",
+        "kind": "text"
+       }
+      ]
+     },
+     {
+      "id": "karma",
+      "name": "Karma",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": [],
+      "geometry": "point",
+      "fields": [
+       {
+        "name": "ad",
+        "kind": "text"
+       }
+      ]
+     },
+     {
+      "id": "duz",
+      "name": "Düz",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": [],
+      "geometry": "point",
+      "fields": [
+       {
+        "name": "ad",
+        "kind": "text"
+       }
+      ]
+     },
+     {
+      "id": "serbest",
+      "name": "Serbest",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": [],
+      "geometry": "area",
+      "data": {
+       "driver": "gpkg",
+       "address": "$fixture:data/v1/oturum-kot.gpkg",
+       "table": "serbest",
+       "key": "fid",
+       "geometry": {
+        "column": "geom",
+        "typeName": "POLYGON",
+        "srid": 5256,
+        "z": true
+       }
+      },
+      "fields": [
+       {
+        "name": "ad",
+        "kind": "text"
+       }
+      ]
+     }
+    ],
+    "activeLayer": "kotlu",
+    "entities": [
+     {
+      "kind": "point",
+      "id": 1,
+      "layerId": "kotlu",
+      "attrs": {
+       "ad": "K1"
+      },
+      "p": {
+       "x": 600200.0,
+       "y": 4410200.0,
+       "z": 1043.25
+      }
+     },
+     {
+      "kind": "point",
+      "id": 2,
+      "layerId": "kotlu",
+      "attrs": {
+       "ad": "K2"
+      },
+      "p": {
+       "x": 600210.0,
+       "y": 4410200.0,
+       "z": 1043.5
+      }
+     },
+     {
+      "kind": "point",
+      "id": 10,
+      "layerId": "karma",
+      "attrs": {
+       "ad": "Z1"
+      },
+      "p": {
+       "x": 600300.0,
+       "y": 4410300.0,
+       "z": 1044.0
+      }
+     },
+     {
+      "kind": "point",
+      "id": 11,
+      "layerId": "karma",
+      "attrs": {
+       "ad": "D1"
+      },
+      "p": {
+       "x": 600310.0,
+       "y": 4410300.0
+      }
+     },
+     {
+      "kind": "point",
+      "id": 20,
+      "layerId": "duz",
+      "attrs": {
+       "ad": "P1"
+      },
+      "p": {
+       "x": 600400.0,
+       "y": 4410400.0
+      }
+     }
+    ],
+    "styles": {
+     "items": [],
+     "categories": []
+    }
+   }
+  },
+  {
+   "name": "ret: projenin geoit ızgarası bu cihazda yok (geoid_missing)",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "kotlu",
+      "format": "geojson",
+      "path": "$tmp:wgs84/izgarasiz.geojson",
+      "zMove": "geoid"
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "geoid_missing",
+       "message": "“EGM2008 (bu cihazda yok)” geoit modelinin ızgarası (abababababab…) bu cihazın ızgara kitaplığında yok. Izgarayı Proje ayarları › Izgaralar'a ekleyin; daha düşük doğruluklu bir yola geçilmez.",
+       "path": "zMove"
+      }
+     }
+    }
+   ],
+   "setup": {
+    "format": "kentos.document",
+    "version": 1,
+    "name": "Kotlar WGS 84'e",
+    "settings": {
+     "srid": 5256,
+     "lengthDecimals": 3,
+     "areaDecimals": 2,
+     "areaUnit": "m2",
+     "angleUnit": "grad",
+     "plotScale": 1000,
+     "workspace": "gis",
+     "drawingFont": "barlow",
+     "heights": {
+      "kind": "orthometric",
+      "verticalSrid": 3855,
+      "geoid": {
+       "name": "EGM2008 (bu cihazda yok)",
+       "sha256": "abababababababababababababababababababababababababababababababab"
+      }
+     }
+    },
+    "origin": {
+     "x": 600000,
+     "y": 4410000
+    },
+    "layers": [
+     {
+      "id": "kotlu",
+      "name": "Kotlu",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": [],
+      "geometry": "point",
+      "fields": [
+       {
+        "name": "ad",
+        "kind": "text"
+       }
+      ]
+     },
+     {
+      "id": "karma",
+      "name": "Karma",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": [],
+      "geometry": "point",
+      "fields": [
+       {
+        "name": "ad",
+        "kind": "text"
+       }
+      ]
+     },
+     {
+      "id": "duz",
+      "name": "Düz",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": [],
+      "geometry": "point",
+      "fields": [
+       {
+        "name": "ad",
+        "kind": "text"
+       }
+      ]
+     },
+     {
+      "id": "serbest",
+      "name": "Serbest",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": [],
+      "geometry": "area",
+      "data": {
+       "driver": "gpkg",
+       "address": "$fixture:data/v1/oturum-kot.gpkg",
+       "table": "serbest",
+       "key": "fid",
+       "geometry": {
+        "column": "geom",
+        "typeName": "POLYGON",
+        "srid": 5256,
+        "z": true
+       }
+      },
+      "fields": [
+       {
+        "name": "ad",
+        "kind": "text"
+       }
+      ]
+     }
+    ],
+    "activeLayer": "kotlu",
+    "entities": [
+     {
+      "kind": "point",
+      "id": 1,
+      "layerId": "kotlu",
+      "attrs": {
+       "ad": "K1"
+      },
+      "p": {
+       "x": 600200.0,
+       "y": 4410200.0,
+       "z": 1043.25
+      }
+     },
+     {
+      "kind": "point",
+      "id": 2,
+      "layerId": "kotlu",
+      "attrs": {
+       "ad": "K2"
+      },
+      "p": {
+       "x": 600210.0,
+       "y": 4410200.0,
+       "z": 1043.5
+      }
+     },
+     {
+      "kind": "point",
+      "id": 10,
+      "layerId": "karma",
+      "attrs": {
+       "ad": "Z1"
+      },
+      "p": {
+       "x": 600300.0,
+       "y": 4410300.0,
+       "z": 1044.0
+      }
+     },
+     {
+      "kind": "point",
+      "id": 11,
+      "layerId": "karma",
+      "attrs": {
+       "ad": "D1"
+      },
+      "p": {
+       "x": 600310.0,
+       "y": 4410300.0
+      }
+     },
+     {
+      "kind": "point",
+      "id": 20,
+      "layerId": "duz",
+      "attrs": {
+       "ad": "P1"
+      },
+      "p": {
+       "x": 600400.0,
+       "y": 4410400.0
+      }
+     }
+    ],
+    "styles": {
+     "items": [],
+     "categories": []
+    }
+   }
+  },
+  {
+   "name": "KML, proje Antalya kotunda: sorar; zMove: geoid reddedilir (EGM96'ya geoit modeli yok); zMove: drop",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "kotlu",
+      "format": "kml",
+      "path": "$tmp:wgs84/antalya.kml"
+     },
+     "result": {
+      "status": "needs_input",
+      "error": {
+       "code": "vertical_datum",
+       "message": "Katmanın 2 nesnesi Z'li; KML kotları EGM96 kotu olarak yazar ve Z'lerin düşey datumu değişiyor: ortometrik, Antalya height (EPSG:5775), geoit TG-20 (sentetik) → ortometrik, EGM96 height (EPSG:5773). Z'ler sessizce yazılmaz: çevrilsin (zMove: geoid; ortometrik kot geoit modeliyle, elipsoit yüksekliği datum kaymasıyla) ya da bırakılsın (zMove: drop).",
+       "path": "zMove"
+      }
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "layer": "kotlu",
+      "format": "kml",
+      "path": "$tmp:wgs84/antalya.kml",
+      "zMove": "geoid"
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "vertical_unsupported",
+       "message": "Z'ler çevrilemiyor (ortometrik, Antalya height (EPSG:5775), geoit TG-20 (sentetik) → ortometrik, EGM96 height (EPSG:5773)): KML kotları EGM96 kotu olarak yazar ve KentOS'ta bu düşey datuma çeviren bir geoit modeli yok; kotlar yaklaşık bir yolla çevrilmez. Z'leri bırakın (zMove: drop) ya da kotları WGS 84 elipsoit yüksekliği olarak yazan GeoJSON'a aktarın.",
+       "path": "zMove"
+      }
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "layer": "kotlu",
+      "format": "kml",
+      "path": "$tmp:wgs84/antalya.kml",
+      "zMove": "drop"
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "format": "kml",
+       "files": [
+        "$tmp:wgs84/antalya.kml"
+       ],
+       "written": 2,
+       "fields": [
+        "ad"
+       ],
+       "geometry": "POINT",
+       "srid": 4326,
+       "revision": "$current",
+       "z": {
+        "how": "dropped",
+        "objects": 2
+       }
+      },
+      "warnings": [
+       {
+        "code": "z_dropped",
+        "message": "2 nesnenin Z'leri bırakılır (zMove: drop); nesneler Z'siz yazılır.",
+        "path": "zMove"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "KML, proje EGM96 kotunda: KML'nin kotu, Z'ler olduğu gibi",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "kotlu",
+      "format": "kml",
+      "path": "$tmp:wgs84/egm96.kml"
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "format": "kml",
+       "files": [
+        "$tmp:wgs84/egm96.kml"
+       ],
+       "written": 2,
+       "fields": [
+        "ad"
+       ],
+       "geometry": "POINT Z",
+       "srid": 4326,
+       "revision": "$current",
+       "z": {
+        "how": "kept",
+        "objects": 2
+       }
+      },
+      "warnings": []
+     }
+    }
+   ],
+   "setup": {
+    "format": "kentos.document",
+    "version": 1,
+    "name": "Kotlar WGS 84'e",
+    "settings": {
+     "srid": 5256,
+     "lengthDecimals": 3,
+     "areaDecimals": 2,
+     "areaUnit": "m2",
+     "angleUnit": "grad",
+     "plotScale": 1000,
+     "workspace": "gis",
+     "drawingFont": "barlow",
+     "heights": {
+      "kind": "orthometric",
+      "verticalSrid": 5773
+     }
+    },
+    "origin": {
+     "x": 600000,
+     "y": 4410000
+    },
+    "layers": [
+     {
+      "id": "kotlu",
+      "name": "Kotlu",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": [],
+      "geometry": "point",
+      "fields": [
+       {
+        "name": "ad",
+        "kind": "text"
+       }
+      ]
+     },
+     {
+      "id": "karma",
+      "name": "Karma",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": [],
+      "geometry": "point",
+      "fields": [
+       {
+        "name": "ad",
+        "kind": "text"
+       }
+      ]
+     },
+     {
+      "id": "duz",
+      "name": "Düz",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": [],
+      "geometry": "point",
+      "fields": [
+       {
+        "name": "ad",
+        "kind": "text"
+       }
+      ]
+     },
+     {
+      "id": "serbest",
+      "name": "Serbest",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": [],
+      "geometry": "area",
+      "data": {
+       "driver": "gpkg",
+       "address": "$fixture:data/v1/oturum-kot.gpkg",
+       "table": "serbest",
+       "key": "fid",
+       "geometry": {
+        "column": "geom",
+        "typeName": "POLYGON",
+        "srid": 5256,
+        "z": true
+       }
+      },
+      "fields": [
+       {
+        "name": "ad",
+        "kind": "text"
+       }
+      ]
+     }
+    ],
+    "activeLayer": "kotlu",
+    "entities": [
+     {
+      "kind": "point",
+      "id": 1,
+      "layerId": "kotlu",
+      "attrs": {
+       "ad": "K1"
+      },
+      "p": {
+       "x": 600200.0,
+       "y": 4410200.0,
+       "z": 1043.25
+      }
+     },
+     {
+      "kind": "point",
+      "id": 2,
+      "layerId": "kotlu",
+      "attrs": {
+       "ad": "K2"
+      },
+      "p": {
+       "x": 600210.0,
+       "y": 4410200.0,
+       "z": 1043.5
+      }
+     },
+     {
+      "kind": "point",
+      "id": 10,
+      "layerId": "karma",
+      "attrs": {
+       "ad": "Z1"
+      },
+      "p": {
+       "x": 600300.0,
+       "y": 4410300.0,
+       "z": 1044.0
+      }
+     },
+     {
+      "kind": "point",
+      "id": 11,
+      "layerId": "karma",
+      "attrs": {
+       "ad": "D1"
+      },
+      "p": {
+       "x": 600310.0,
+       "y": 4410300.0
+      }
+     },
+     {
+      "kind": "point",
+      "id": 20,
+      "layerId": "duz",
+      "attrs": {
+       "ad": "P1"
+      },
+      "p": {
+       "x": 600400.0,
+       "y": 4410400.0
+      }
+     }
+    ],
+    "styles": {
+     "items": [],
+     "categories": []
+    }
+   }
+  },
+  {
+   "name": "KML, proje TUREF'te elipsoit yüksekliğinde: EGM96 kotuna çevrilmeli, sorar; zMove: geoid reddedilir",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "kotlu",
+      "format": "kml",
+      "path": "$tmp:wgs84/elipsoit.kml"
+     },
+     "result": {
+      "status": "needs_input",
+      "error": {
+       "code": "vertical_datum",
+       "message": "Katmanın 2 nesnesi Z'li; KML kotları EGM96 kotu olarak yazar ve Z'lerin düşey datumu değişiyor: projenin datumunda elipsoit yüksekliği → ortometrik, EGM96 height (EPSG:5773). Z'ler sessizce yazılmaz: çevrilsin (zMove: geoid; ortometrik kot geoit modeliyle, elipsoit yüksekliği datum kaymasıyla) ya da bırakılsın (zMove: drop).",
+       "path": "zMove"
+      }
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "layer": "kotlu",
+      "format": "kml",
+      "path": "$tmp:wgs84/elipsoit.kml",
+      "zMove": "geoid"
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "vertical_unsupported",
+       "message": "Z'ler çevrilemiyor (projenin datumunda elipsoit yüksekliği → ortometrik, EGM96 height (EPSG:5773)): KML kotları EGM96 kotu olarak yazar ve KentOS'ta bu düşey datuma çeviren bir geoit modeli yok; kotlar yaklaşık bir yolla çevrilmez. Z'leri bırakın (zMove: drop) ya da kotları WGS 84 elipsoit yüksekliği olarak yazan GeoJSON'a aktarın.",
+       "path": "zMove"
+      }
+     }
+    }
+   ],
+   "setup": {
+    "format": "kentos.document",
+    "version": 1,
+    "name": "Kotlar WGS 84'e",
+    "settings": {
+     "srid": 5256,
+     "lengthDecimals": 3,
+     "areaDecimals": 2,
+     "areaUnit": "m2",
+     "angleUnit": "grad",
+     "plotScale": 1000,
+     "workspace": "gis",
+     "drawingFont": "barlow",
+     "heights": {
+      "kind": "ellipsoidal"
+     }
+    },
+    "origin": {
+     "x": 600000,
+     "y": 4410000
+    },
+    "layers": [
+     {
+      "id": "kotlu",
+      "name": "Kotlu",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": [],
+      "geometry": "point",
+      "fields": [
+       {
+        "name": "ad",
+        "kind": "text"
+       }
+      ]
+     },
+     {
+      "id": "karma",
+      "name": "Karma",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": [],
+      "geometry": "point",
+      "fields": [
+       {
+        "name": "ad",
+        "kind": "text"
+       }
+      ]
+     },
+     {
+      "id": "duz",
+      "name": "Düz",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": [],
+      "geometry": "point",
+      "fields": [
+       {
+        "name": "ad",
+        "kind": "text"
+       }
+      ]
+     },
+     {
+      "id": "serbest",
+      "name": "Serbest",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": [],
+      "geometry": "area",
+      "data": {
+       "driver": "gpkg",
+       "address": "$fixture:data/v1/oturum-kot.gpkg",
+       "table": "serbest",
+       "key": "fid",
+       "geometry": {
+        "column": "geom",
+        "typeName": "POLYGON",
+        "srid": 5256,
+        "z": true
+       }
+      },
+      "fields": [
+       {
+        "name": "ad",
+        "kind": "text"
+       }
+      ]
+     }
+    ],
+    "activeLayer": "kotlu",
+    "entities": [
+     {
+      "kind": "point",
+      "id": 1,
+      "layerId": "kotlu",
+      "attrs": {
+       "ad": "K1"
+      },
+      "p": {
+       "x": 600200.0,
+       "y": 4410200.0,
+       "z": 1043.25
+      }
+     },
+     {
+      "kind": "point",
+      "id": 2,
+      "layerId": "kotlu",
+      "attrs": {
+       "ad": "K2"
+      },
+      "p": {
+       "x": 600210.0,
+       "y": 4410200.0,
+       "z": 1043.5
+      }
+     },
+     {
+      "kind": "point",
+      "id": 10,
+      "layerId": "karma",
+      "attrs": {
+       "ad": "Z1"
+      },
+      "p": {
+       "x": 600300.0,
+       "y": 4410300.0,
+       "z": 1044.0
+      }
+     },
+     {
+      "kind": "point",
+      "id": 11,
+      "layerId": "karma",
+      "attrs": {
+       "ad": "D1"
+      },
+      "p": {
+       "x": 600310.0,
+       "y": 4410300.0
+      }
+     },
+     {
+      "kind": "point",
+      "id": 20,
+      "layerId": "duz",
+      "attrs": {
+       "ad": "P1"
+      },
+      "p": {
+       "x": 600400.0,
+       "y": 4410400.0
+      }
+     }
+    ],
+    "styles": {
+     "items": [],
+     "categories": []
+    }
+   }
+  },
+  {
+   "name": "KML, Z'li ve Z'siz noktalar, zMove: drop: yalnız Z'li olan sayılıp söylenir",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "karma",
+      "format": "kml",
+      "path": "$tmp:wgs84/karma.kml",
+      "zMove": "drop"
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "format": "kml",
+       "files": [
+        "$tmp:wgs84/karma.kml"
+       ],
+       "written": 2,
+       "fields": [
+        "ad"
+       ],
+       "geometry": "POINT",
+       "srid": 4326,
+       "revision": "$current",
+       "z": {
+        "how": "dropped",
+        "objects": 1
+       }
+      },
+      "warnings": [
+       {
+        "code": "z_dropped",
+        "message": "1 nesnenin Z'leri bırakılır (zMove: drop); nesneler Z'siz yazılır.",
+        "path": "zMove"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "GeoJSON, projenin kotları söylenmemiş, TUREF, zMove: geoid: datum kaymıyor, çevrilecek bir şey yok",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "kotlu",
+      "format": "geojson",
+      "path": "$tmp:wgs84/soylenmemis-geoid.geojson",
+      "zMove": "geoid"
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "format": "geojson",
+       "files": [
+        "$tmp:wgs84/soylenmemis-geoid.geojson"
+       ],
+       "written": 2,
+       "fields": [
+        "ad"
+       ],
+       "geometry": "POINT Z",
+       "srid": 4326,
+       "revision": "$current",
+       "z": {
+        "how": "kept",
+        "objects": 2
+       }
+      },
+      "warnings": []
+     }
+    },
+    {
+     "op": "readFile",
+     "from": "$tmp:wgs84/soylenmemis-geoid.geojson",
+     "as": "json",
+     "returns": {
+      "type": "FeatureCollection",
+      "name": "Kotlu",
+      "features": [
+       {
+        "type": "Feature",
+        "properties": {
+         "ad": "K1"
+        },
+        "geometry": {
+         "type": "Point",
+         "coordinates": [
+          37.17030479364363,
+          39.82001375106619,
+          1043.25
+         ]
+        },
+        "kentos": {
+         "layer": "Kotlu"
+        }
+       },
+       {
+        "type": "Feature",
+        "properties": {
+         "ad": "K2"
+        },
+        "geometry": {
+         "type": "Point",
+         "coordinates": [
+          37.17042156758401,
+          39.82001257302763,
+          1043.5
+         ]
+        },
+        "kentos": {
+         "layer": "Kotlu"
+        }
+       }
+      ]
+     },
+     "within": 1e-08
+    }
+   ],
+   "setup": {
+    "format": "kentos.document",
+    "version": 1,
+    "name": "Kotlar WGS 84'e",
+    "settings": {
+     "srid": 5256,
+     "lengthDecimals": 3,
+     "areaDecimals": 2,
+     "areaUnit": "m2",
+     "angleUnit": "grad",
+     "plotScale": 1000,
+     "workspace": "gis",
+     "drawingFont": "barlow"
+    },
+    "origin": {
+     "x": 600000,
+     "y": 4410000
+    },
+    "layers": [
+     {
+      "id": "kotlu",
+      "name": "Kotlu",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": [],
+      "geometry": "point",
+      "fields": [
+       {
+        "name": "ad",
+        "kind": "text"
+       }
+      ]
+     },
+     {
+      "id": "karma",
+      "name": "Karma",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": [],
+      "geometry": "point",
+      "fields": [
+       {
+        "name": "ad",
+        "kind": "text"
+       }
+      ]
+     },
+     {
+      "id": "duz",
+      "name": "Düz",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": [],
+      "geometry": "point",
+      "fields": [
+       {
+        "name": "ad",
+        "kind": "text"
+       }
+      ]
+     },
+     {
+      "id": "serbest",
+      "name": "Serbest",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": [],
+      "geometry": "area",
+      "data": {
+       "driver": "gpkg",
+       "address": "$fixture:data/v1/oturum-kot.gpkg",
+       "table": "serbest",
+       "key": "fid",
+       "geometry": {
+        "column": "geom",
+        "typeName": "POLYGON",
+        "srid": 5256,
+        "z": true
+       }
+      },
+      "fields": [
+       {
+        "name": "ad",
+        "kind": "text"
+       }
+      ]
+     }
+    ],
+    "activeLayer": "kotlu",
+    "entities": [
+     {
+      "kind": "point",
+      "id": 1,
+      "layerId": "kotlu",
+      "attrs": {
+       "ad": "K1"
+      },
+      "p": {
+       "x": 600200.0,
+       "y": 4410200.0,
+       "z": 1043.25
+      }
+     },
+     {
+      "kind": "point",
+      "id": 2,
+      "layerId": "kotlu",
+      "attrs": {
+       "ad": "K2"
+      },
+      "p": {
+       "x": 600210.0,
+       "y": 4410200.0,
+       "z": 1043.5
+      }
+     },
+     {
+      "kind": "point",
+      "id": 10,
+      "layerId": "karma",
+      "attrs": {
+       "ad": "Z1"
+      },
+      "p": {
+       "x": 600300.0,
+       "y": 4410300.0,
+       "z": 1044.0
+      }
+     },
+     {
+      "kind": "point",
+      "id": 11,
+      "layerId": "karma",
+      "attrs": {
+       "ad": "D1"
+      },
+      "p": {
+       "x": 600310.0,
+       "y": 4410300.0
+      }
+     },
+     {
+      "kind": "point",
+      "id": 20,
+      "layerId": "duz",
+      "attrs": {
+       "ad": "P1"
+      },
+      "p": {
+       "x": 600400.0,
+       "y": 4410400.0
+      }
+     }
+    ],
+    "styles": {
+     "items": [],
+     "categories": []
+    }
+   }
+  },
+  {
+   "name": "GeoJSON, z: false: Z yazılmaz, sorulmaz",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "kotlu",
+      "format": "geojson",
+      "path": "$tmp:wgs84/zsiz.geojson",
+      "z": false
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "format": "geojson",
+       "files": [
+        "$tmp:wgs84/zsiz.geojson"
+       ],
+       "written": 2,
+       "fields": [
+        "ad"
+       ],
+       "geometry": "POINT",
+       "srid": 4326,
+       "revision": "$current"
+      },
+      "warnings": []
+     }
+    },
+    {
+     "op": "readFile",
+     "from": "$tmp:wgs84/zsiz.geojson",
+     "as": "json",
+     "returns": {
+      "type": "FeatureCollection",
+      "name": "Kotlu",
+      "features": [
+       {
+        "type": "Feature",
+        "properties": {
+         "ad": "K1"
+        },
+        "geometry": {
+         "type": "Point",
+         "coordinates": [
+          37.17030479364363,
+          39.82001375106619
+         ]
+        },
+        "kentos": {
+         "layer": "Kotlu"
+        }
+       },
+       {
+        "type": "Feature",
+        "properties": {
+         "ad": "K2"
+        },
+        "geometry": {
+         "type": "Point",
+         "coordinates": [
+          37.17042156758401,
+          39.82001257302763
+         ]
+        },
+        "kentos": {
+         "layer": "Kotlu"
+        }
+       }
+      ]
+     },
+     "within": 1e-08
+    }
+   ]
+  },
+  {
+   "name": "Z'siz katman: sorulmaz, zMove verilse de bir şey söylemez",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "duz",
+      "format": "geojson",
+      "path": "$tmp:wgs84/duz.geojson"
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "format": "geojson",
+       "files": [
+        "$tmp:wgs84/duz.geojson"
+       ],
+       "written": 1,
+       "fields": [
+        "ad"
+       ],
+       "geometry": "POINT",
+       "srid": 4326,
+       "revision": "$current"
+      },
+      "warnings": []
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "layer": "duz",
+      "format": "geojson",
+      "path": "$tmp:wgs84/duz-drop.geojson",
+      "zMove": "drop"
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "format": "geojson",
+       "files": [
+        "$tmp:wgs84/duz-drop.geojson"
+       ],
+       "written": 1,
+       "fields": [
+        "ad"
+       ],
+       "geometry": "POINT",
+       "srid": 4326,
+       "revision": "$current"
+      },
+      "warnings": []
+     }
+    }
+   ]
+  },
+  {
+   "name": "projenin koordinatlarıyla GeoJSON: kotlar projeninkiyle, sorulmaz; zMove reddedilir",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "kotlu",
+      "format": "geojson",
+      "path": "$tmp:wgs84/proje.geojson",
+      "options": {
+       "projectCoordinates": true
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "format": "geojson",
+       "files": [
+        "$tmp:wgs84/proje.geojson"
+       ],
+       "written": 2,
+       "fields": [
+        "ad"
+       ],
+       "geometry": "POINT Z",
+       "srid": 5256,
+       "revision": "$current"
+      },
+      "warnings": []
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "layer": "kotlu",
+      "format": "geojson",
+      "path": "$tmp:wgs84/proje-zmove.geojson",
+      "options": {
+       "projectCoordinates": true
+      },
+      "zMove": "geoid"
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "invalid_option",
+       "message": "Z'lerin sorusu (zMove) yalnız WGS 84'e yazılan GeoJSON'da ve KML'de vardır; projenin koordinatlarıyla yazılan GeoJSON kotları projenin kotlarıyla yazar, zMove verilmez.",
+       "path": "zMove"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Shapefile: zMove reddedilir",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "kotlu",
+      "format": "shapefile",
+      "path": "$tmp:wgs84/kotlu.shp",
+      "zMove": "drop"
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "invalid_option",
+       "message": "Z'lerin sorusu (zMove) yalnız WGS 84'e yazılan GeoJSON'da ve KML'de vardır; Shapefile kotları projenin kotlarıyla yazar, zMove verilmez.",
+       "path": "zMove"
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

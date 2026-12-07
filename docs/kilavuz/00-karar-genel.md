@@ -129,7 +129,11 @@
   7 Aralık 2026). Masaüstünün alım pencereleri soruyu katman penceresinin iki seçimiyle (Nesnelerin kotları, Z'ler)
   sorar; önce yanıtsız taşıyor, soruyu hata ya da “okunamadı” diye gösteriyordu (GM-32'nin dördüncü düzeltmesi,
   7 Aralık 2026). DXF ve DWG penceresi “Projenin sistemine çevir”i gösterir: okuma dosyanın kapsamını verir; önce kutu
-  yalnız NCZ'de çıkıyordu (GM-32'nin beşinci düzeltmesi, 7 Aralık 2026; ADR 1109).
+  yalnız NCZ'de çıkıyordu (GM-32'nin beşinci düzeltmesi, 7 Aralık 2026; ADR 1109). WGS 84'e dışa aktarımda biçimin
+  kotu kuralın hedefidir: GeoJSON'unki WGS 84 elipsoit yüksekliği, KML'inki EGM96 kotu; düşey datum değişiyorsa
+  `cad.layers.export` sorar (yanıt `zMove`: `geoid`, `drop`). EGM96'ya geoit modeli olmadığından KML'de `geoid`
+  reddedilir. GPX projenin kotunu metre yazar; MapLibre'nin GeoJSON'u Z'siz yazılır ve söylenir. Önce Z'ler biçimin
+  kotu sayılarak olduğu gibi yazılıyordu (GM-32'nin altıncı düzeltmesi, 7 Aralık 2026; ADR 9407 karar 33).
   - Boyut nesnenindir: XY ya da XYZ. XYZ nesnenin her köşesinin gerçek bir Z'si vardır.
   - Karışım sessiz olmaz: çalışma kotu verilir ya da `mixed_dimensions` ile reddedilir. Eski verinin eksik Z'si
     “eksik kot” denetimiyle bulunur, Kot ver'in “yol boyunca doldur” biçimiyle onarılır.

@@ -261,7 +261,8 @@ class Case:
                     got = kml_styles(data.decode("utf-8"))
                 else:
                     got = data.decode("utf-8")
-                same(got, step["returns"], f"{at}: {step['from']}")
+                # With `within`, its numbers within it (a position the reference moves by another pipeline).
+                same(got, step["returns"], f"{at}: {step['from']}", step.get("within"))
             elif op == "captureBlock":
                 block = self.block_named(step["name"])
                 assert block is not None, f"{at}: no block {step['name']}"

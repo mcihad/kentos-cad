@@ -81204,7 +81204,7 @@
       "id": "cad.layers.export",
       "version": 1,
       "title": "Katmanı dışa aktar",
-      "summary": "Bir katmanın nesnelerini (veri katmanında kaynaktaki satırlarını) bir GeoPackage ya da PostGIS tablosuna, bir GeoJSON, Shapefile, CSV ya da KML dosyasına yazar (Dışa aktar › Farklı kaydet…). Veri katmanının satırları kaynaktan parça parça okunur ve geldikçe yazılır. Ne yazılır: katmanın bütün nesneleri; uids (çizim katmanı) ya da keys (veri katmanı) yalnız seçilenleri, bbox kutuya değenleri, filter İfadeyle seç'in dilindeki koşulu sağlayanları bırakır. fields alanları sırasıyla seçer, to ile yeniden adlandırır, labels ile listeli değerlerin etiketlerini yazar (görünen değer). geometry nesneleri bir türe çevirir (alanın çevresi çizgi, kapalı çizgi alan olur; çevrilemeyen yazılmaz ve export_skipped ile sayılır), multi çok parçalı yazar, m ölçüyü ekler ya da atar. z verilmezse Z katmandaki gibidir: veri katmanında sütununki, çizim katmanında nesnelerinki (hepsi Z'liyse Z'li, hiçbiri değilse Z'siz, bazısı Z'liyse her nesne kendi Z'siyle; Shapefile ve PostGIS tablosu bunu tutamaz, sorulur: mixed_elevations). z: true Z'siz nesneye 0 verir, eksik kotlu nesneyi yazmaz (export_skipped); z: false Z yazmaz. srid yazılan sistemdir (GeoJSON, projectCoordinates verilmezse, ve KML her zaman WGS 84). existing hedef varken ne olacağıdır: refuse (target_exists), overwriteFile, replaceLayer, append (tabloda olmayan alan field_left_out ile bırakılır; Z tablonun sütununkidir: Z almayan sütuna Z'li, Z isteyene Z'siz nesne ve sütunun tutamadığı z sorulur, unfit_elevations). options biçime özel seçeneklerdir: description, key, geometryColumn, noSpatialIndex (tablolar), separator ve xy (CSV; Z yazılınca z sütunu da), projectCoordinates (GeoJSON). encoding Shapefile ve CSV'nin kodlaması (utf8, windows1254). metadata GeoPackage tablosuna katmanın veri kümesi bilgisini yazar; addToMap yazılan tabloyu veri katmanı olarak ekler (tek geri alma adımı). plan hiçbir şey yazmadan yazılacak satırları sayar.",
+      "summary": "Bir katmanın nesnelerini (veri katmanında kaynaktaki satırlarını) bir GeoPackage ya da PostGIS tablosuna, bir GeoJSON, Shapefile, CSV ya da KML dosyasına yazar (Dışa aktar › Farklı kaydet…). Veri katmanının satırları kaynaktan parça parça okunur ve geldikçe yazılır. Ne yazılır: katmanın bütün nesneleri; uids (çizim katmanı) ya da keys (veri katmanı) yalnız seçilenleri, bbox kutuya değenleri, filter İfadeyle seç'in dilindeki koşulu sağlayanları bırakır. fields alanları sırasıyla seçer, to ile yeniden adlandırır, labels ile listeli değerlerin etiketlerini yazar (görünen değer). geometry nesneleri bir türe çevirir (alanın çevresi çizgi, kapalı çizgi alan olur; çevrilemeyen yazılmaz ve export_skipped ile sayılır), multi çok parçalı yazar, m ölçüyü ekler ya da atar. z verilmezse Z katmandaki gibidir: veri katmanında sütununki, çizim katmanında nesnelerinki (hepsi Z'liyse Z'li, hiçbiri değilse Z'siz, bazısı Z'liyse her nesne kendi Z'siyle; Shapefile ve PostGIS tablosu bunu tutamaz, sorulur: mixed_elevations). z: true Z'siz nesneye 0 verir, eksik kotlu nesneyi yazmaz (export_skipped); z: false Z yazmaz. srid yazılan sistemdir (GeoJSON, projectCoordinates verilmezse, ve KML her zaman WGS 84). WGS 84'e yazılan GeoJSON'un kotları WGS 84 elipsoit yüksekliği, KML'ninkiler EGM96 kotudur: projenin kotları ancak düşey datumları aynı kalıyorsa olduğu gibi yazılır; değilse ya da projenin kotları söylenmemişken datumu kayıyorsa sorulur (vertical_datum): zMove: geoid kotları biçiminkine çevirir (geoit modeliyle ya da datum kaymasıyla), zMove: drop Z'siz yazar (z_dropped). Çıktının z'si Z'lerin ne olduğunu ve kaç satırın Z'li olduğunu söyler. existing hedef varken ne olacağıdır: refuse (target_exists), overwriteFile, replaceLayer, append (tabloda olmayan alan field_left_out ile bırakılır; Z tablonun sütununkidir: Z almayan sütuna Z'li, Z isteyene Z'siz nesne ve sütunun tutamadığı z sorulur, unfit_elevations). options biçime özel seçeneklerdir: description, key, geometryColumn, noSpatialIndex (tablolar), separator ve xy (CSV; Z yazılınca z sütunu da), projectCoordinates (GeoJSON). encoding Shapefile ve CSV'nin kodlaması (utf8, windows1254). metadata GeoPackage tablosuna katmanın veri kümesi bilgisini yazar; addToMap yazılan tabloyu veri katmanı olarak ekler (tek geri alma adımı). plan hiçbir şey yazmadan yazılacak satırları sayar.",
       "aliases": [
         "disaaktar",
         "farklikaydet",
@@ -81225,7 +81225,7 @@
       "input": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
-        "description": "Input of `cad.layers.export` v1: `layer`'s objects or rows written as `format`.\n\nWhat is written: the layer's objects (a data layer's rows read from its source), those of `uids` (a drawing layer)\nor `keys` (a data layer) only, those whose box meets `bbox`, those `filter` holds for; the texts and dimensions of a\ndrawing layer are left out of a table with geometry. Fields: `fields` in their order (none: every field of the\nlayer). The system: `srid` (none: a data layer's table's own, a drawing layer's the project's); GeoJSON (unless\n`options.projectCoordinates`) and KML are always WGS 84.\n\nRefusals (`CommandError.code`), checked in this order: `no_layer` (`layer` empty), `no_target` (a file format without\n`path`, PostGIS without `address`), `invalid_option` (a choice the format does not have: the message says which),\n`invalid_name` (a table or field name that is empty or longer than the format takes), `layer_not_found`,\n`not_a_layer` (a group), `service_layer`, `field_not_found` (in `fields`), `invalid_expression` (`filter`),\n`unknown_srid` (a system this project cannot write), `mixed_elevations` (status `needs_input`: no `z`, some objects\nwith Zs and some without, or a data layer's column whose Z each row has or not, written to a Shapefile or a PostGIS\ntable, which holds one kind; `z` says which), `unfit_elevations` (status `needs_input`: an `append` to a table whose\ncolumn's Z what is written does not fit without `z`, Zs into a column without Z or objects or rows without Zs into\none with, or a `z` the column cannot take; `z` says which), `target_exists` (the file or table is there and\n`existing` is `refuse`), `source_unreachable` (the layer's source or the target could not be read or written; the\nmessage says why), `nothing_to_export` (no object or row was kept). Warnings: `export_skipped` (objects that could not be written\nas the geometry asked, or with missing Zs into a table with Z, counted), `field_left_out` (`append` to a table without\nthe field).",
+        "description": "Input of `cad.layers.export` v1: `layer`'s objects or rows written as `format`.\n\nWhat is written: the layer's objects (a data layer's rows read from its source), those of `uids` (a drawing layer)\nor `keys` (a data layer) only, those whose box meets `bbox`, those `filter` holds for; the texts and dimensions of a\ndrawing layer are left out of a table with geometry. Fields: `fields` in their order (none: every field of the\nlayer). The system: `srid` (none: a data layer's table's own, a drawing layer's the project's); GeoJSON (unless\n`options.projectCoordinates`) and KML are always WGS 84.\n\nRefusals (`CommandError.code`), checked in this order: `no_layer` (`layer` empty), `no_target` (a file format without\n`path`, PostGIS without `address`), `invalid_option` (a choice the format does not have: the message says which),\n`invalid_name` (a table or field name that is empty or longer than the format takes), `layer_not_found`,\n`not_a_layer` (a group), `service_layer`, `field_not_found` (in `fields`), `invalid_expression` (`filter`),\n`unknown_srid` (a system this project cannot write), `mixed_elevations` (status `needs_input`: no `z`, some objects\nwith Zs and some without, or a data layer's column whose Z each row has or not, written to a Shapefile or a PostGIS\ntable, which holds one kind; `z` says which), `unfit_elevations` (status `needs_input`: an `append` to a table whose\ncolumn's Z what is written does not fit without `z`, Zs into a column without Z or objects or rows without Zs into\none with, or a `z` the column cannot take; `z` says which), the WGS 84 writers' Zs (docs/adr/9407 decision 33):\n`vertical_datum` (status `needs_input`: no `zMove`, the Zs' vertical datum changes into the format's or the\nproject's heights are not said and its datum shifts), `heights_unknown` (`zMove: geoid` and the project's heights\nnot said), `geoid_required` (`geoid`, the project's orthometric heights without their geoid model's SHA-256),\n`geoid_missing` (the geoid grid not on this device), `vertical_unsupported` (`geoid` into a vertical datum KentOS\nhas no geoid model for: KML's EGM96), then `target_exists` (the file or table is there and `existing` is\n`refuse`), `source_unreachable` (the layer's source or the target could not be read or written; the message says\nwhy), `nothing_to_export` (no object or row was kept). Warnings: `export_skipped` (objects that could not be\nwritten as the geometry asked, or with missing Zs into a table with Z, counted), `field_left_out` (`append` to a\ntable without the field), `z_dropped` (`zMove: drop`, the rows with Zs counted).",
         "properties": {
           "addToMap": {
             "description": "GeoPackage, PostGIS: the written table added to the layer tree as a data layer (one undo step).",
@@ -81402,6 +81402,17 @@
               "boolean",
               "null"
             ]
+          },
+          "zMove": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ZMove"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "GeoJSON (unless `options.projectCoordinates`) and KML, the answer when the Zs written would change vertical\ndatum, or the project's heights are not said and its datum shifts into WGS 84 (`vertical_datum`; docs/adr/9407\ndecision 33): turned into the format's heights (`geoid`; GeoJSON's are WGS 84 ellipsoidal heights, KML's EGM96\nheights) or dropped (`drop`). Another target refuses it (`invalid_option`)."
           }
         },
         "required": [
@@ -81473,6 +81484,17 @@
             "minimum": 0,
             "type": "integer",
             "x-unit": "count"
+          },
+          "z": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ZsMoved"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "GeoJSON and KML in WGS 84: what became of the Zs (docs/adr/9407 decision 33), how many rows written had one;\nabsent when none had."
           }
         },
         "required": [
@@ -81547,6 +81569,17 @@
             "minimum": 0,
             "type": "integer",
             "x-unit": "count"
+          },
+          "z": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ZsMoved"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "GeoJSON and KML in WGS 84: what became of the Zs (docs/adr/9407 decision 33), how many rows written had one;\nabsent when none had."
           }
         },
         "required": [
@@ -81573,13 +81606,19 @@
           "unknown_srid",
           "mixed_elevations",
           "unfit_elevations",
+          "vertical_datum",
+          "heights_unknown",
+          "geoid_required",
+          "geoid_missing",
+          "vertical_unsupported",
           "target_exists",
           "source_unreachable",
           "nothing_to_export"
         ],
         "warnings": [
           "export_skipped",
-          "field_left_out"
+          "field_left_out",
+          "z_dropped"
         ]
       },
       "examples": [
@@ -113929,7 +113968,7 @@
       "id": "file.export.maplibre",
       "version": 1,
       "title": "Görünüşü MapLibre stili olarak dışa aktar",
-      "summary": "Bir katmanın (layer) ya da görünen bütün katmanların görünüşünü MapLibre GL stili (sürüm 8) olarak path'e (.json) yazar; MapLibre okuyucuları ve CBS yazılımlarının vektör karo stili açar. Her katmanın nesneleri sourceUrl verilmezse WGS 84 GeoJSON olarak stilin yanına yazılır (tek katmanda <ad>.geojson, birden çokta <ad>.<katman kimliği>.geojson) ve stilin kaynağı o dosyadır; sourceUrl verilirse kaynak o adrestir (vektör karo ya da GeoJSON adresi), katman adı source-layer olur. Katmanlar alan, çizgi ve daire (circle) katmanlarına yazılır: tek simge sabit değerlerle, kategorili görünüş `match` ile, aralıklı görünüş `step` ile (sınıflar aynı yapıdaysa her simge katmanı için tek stil katmanı, değilse sınıf başına katman ve süzgeç), kurallar MapLibre'nin ifade süzgeciyle (iç içe kurallar üst kuralın süzgeciyle, ELSE öncekilerin değili, ölçek aralıkları yakınlaştırma düzeyi olarak); etiketler yazı (symbol) katmanı olarak, metin şablonu `concat` ile. Birimler: mm 96 dpi'de CSS pikseline çevrilir (1 mm = 96/25,4 px), piksel kalır, metre ekvatordaki ölçüyle yakınlaştırmayla büyüyen piksel olur; simgenin ve katmanın saydamlığı katılır, katman görünürlüğü yalnız görünen katmanları seçer. Daire dışındaki işaret şekilleri, tarama, degrade, desen ve resim dolgusu, işaretli çizgi, SVG ve yazı işareti, veriye göre değer, efektler ve etiketin çağrı çizgisi, zemini, gölgesi gibi ayarları MapLibre'de yoktur; export_losses ile söylenir. Çizimi değiştirmez ve geri alma adımı değildir.",
+      "summary": "Bir katmanın (layer) ya da görünen bütün katmanların görünüşünü MapLibre GL stili (sürüm 8) olarak path'e (.json) yazar; MapLibre okuyucuları ve CBS yazılımlarının vektör karo stili açar. Her katmanın nesneleri sourceUrl verilmezse WGS 84 GeoJSON olarak stilin yanına yazılır (tek katmanda <ad>.geojson, birden çokta <ad>.<katman kimliği>.geojson) ve stilin kaynağı o dosyadır; sourceUrl verilirse kaynak o adrestir (vektör karo ya da GeoJSON adresi), katman adı source-layer olur. Nesnelerin Z'leri GeoJSON'a yazılmaz: MapLibre GeoJSON kaynağını iki boyutlu karolara çevirir ve kotu çizmez; Z'si bırakılan nesneler export_losses ile sayılır. Katmanlar alan, çizgi ve daire (circle) katmanlarına yazılır: tek simge sabit değerlerle, kategorili görünüş `match` ile, aralıklı görünüş `step` ile (sınıflar aynı yapıdaysa her simge katmanı için tek stil katmanı, değilse sınıf başına katman ve süzgeç), kurallar MapLibre'nin ifade süzgeciyle (iç içe kurallar üst kuralın süzgeciyle, ELSE öncekilerin değili, ölçek aralıkları yakınlaştırma düzeyi olarak); etiketler yazı (symbol) katmanı olarak, metin şablonu `concat` ile. Birimler: mm 96 dpi'de CSS pikseline çevrilir (1 mm = 96/25,4 px), piksel kalır, metre ekvatordaki ölçüyle yakınlaştırmayla büyüyen piksel olur; simgenin ve katmanın saydamlığı katılır, katman görünürlüğü yalnız görünen katmanları seçer. Daire dışındaki işaret şekilleri, tarama, degrade, desen ve resim dolgusu, işaretli çizgi, SVG ve yazı işareti, veriye göre değer, efektler ve etiketin çağrı çizgisi, zemini, gölgesi gibi ayarları MapLibre'de yoktur; export_losses ile söylenir. Çizimi değiştirmez ve geri alma adımı değildir.",
       "aliases": [
         "maplibreout"
       ],

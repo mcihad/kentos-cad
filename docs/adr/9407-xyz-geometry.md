@@ -1979,7 +1979,93 @@ uygulamada (3 Aralık 2026) verildi.
         Başka datumda Z'li sınama dosyaları yoktur; yolları CSV'nin sınamasıyla sınanır.
       - DXF'in `plan`'ı ve `validate`'i taşımayı koşmaz (önceden de); soru `execute`'ta gelir.
       - Bağlı katman (`fresh`) satırlarını sonra satır satır taşıdığından Z'leri düzlemde kalır.
-      - WGS 84'e dışa aktarımın Z'si ayrıca değerlendirilir.
+      - WGS 84'e dışa aktarımın Z'si: karar 33.
+33. **WGS 84'e dışa aktarımda Z: biçimin kotu kuralın hedefidir** (GM-32, 7 Aralık 2026; karar 32;
+    [ADR 0222](0222-kml-gpx-and-explicit-transformation.md) §5, §7, [ADR 0560](0560-maplibre-style-exchange.md)).
+    - **Kusur.** Katmanı dışa aktar (`cad.layers.export`) GeoJSON'u ve KML'i WGS 84'e yazarken konumu taşıyor, Z'yi
+      olduğu gibi yazıyordu. GeoJSON'un yüksekliği WGS 84 elipsoit yüksekliği, KML'inki EGM96 kotudur. Antalya
+      kotundaki bir proje Z'sini elipsoit yüksekliği diye yazıyordu: örnek noktada 1043,25 m'lik kot elipsoit
+      yüksekliği olarak 1073,19 m'dir (N = 29,94 m). MapLibre stilinin yanına yazılan GeoJSON da kotu olduğu gibi
+      yazıyordu.
+    - **Karar.**
+      - **Biçimin kotu kuralın hedefidir** (`export_zs::ExportZs`, karar 32'nin çekirdeği `crs_heights::between`).
+        Kaynak projenin kotlarıdır; komut kendi hesabını yazmaz.
+        - GeoJSON: WGS 84 elipsoit yüksekliği.
+        - KML: EGM96 kotu (EPSG:5773). KentOS'ta EGM96'ya çeviren geoit modeli yoktur: `geoid` yanıtı
+          `vertical_unsupported` ile reddedilir, ileti GeoJSON'u önerir. EGM96 kotundaki proje aynı düşey sistemdedir,
+          Z'leri olduğu gibi yazılır.
+        - GPX 1.1 `ele`: metredir, düşey datum söylemez. Projenin kotları olduğu gibi yazılır; başka birimdeyse
+          metreye çevrilir. Soru yoktur.
+      - **Z olduğu gibi geçer** karar 32'nin koşullarında: aynı düşey sistem; datum kaymıyorsa kotlar söylenmese de.
+        TUREF'ten WGS 84'e yol boş dönüşümdür: elipsoit yüksekliğindeki TUREF projesi GeoJSON'a olduğu gibi yazılır.
+      - **Öbür durumda komut sorar** (`vertical_datum`, `needs_input`, yanıt `zMove`); hiçbir şey yazılmaz.
+        - `geoid`: konum ve kot kotların yoluyla (geoit modeli; ED50'de 3B Helmert). WGS 84 projesinde konum aynı
+          kalır, yalnız kot çevrilir.
+        - `drop`: nesneler Z'siz yazılır ve sayılarak söylenir (`z_dropped`).
+        - Retler karar 32'ninkilerdir: `heights_unknown`, `geoid_required`, `geoid_missing`,
+          `vertical_unsupported`. Yolu `zMove`'dur.
+        - Yanıtın adı `zMove`'dur: dışa aktarımda `z` Z'nin yazılıp yazılmayacağıdır (`z: false` sormaz).
+        - `zMove` yalnız WGS 84'e yazan hedefte vardır. Projenin koordinatlarıyla GeoJSON, Shapefile, GeoPackage,
+          PostGIS ve CSV kotları projenin kotlarıyla yazar ve `zMove`'u reddeder (`invalid_option`).
+      - **Sayım.** Çizim katmanında Z'li nesneler okunarak sayılır. Veri katmanının satırları sorudan önce
+        okunmaz: Z'si isteğe bağlı sütun sorunun konusudur (“tablosunun satırları Z'li de Z'siz de olabilir”).
+        Sonucun `z`'si (`how`: `kept`, `unit`, `geoid`, `dropped`; `objects`) yazılan Z'li satırları sayar.
+      - **Yazıcılar Z'yi tek adımda taşır** (`kentos_formats::wgs84::Zs`: `Kept`, `Moved`, `Dropped`). Yazıcı
+        köşeyi Z'siyle çağıranın yolundan (`crs_heights::move_point`) geçirir; bırakılan Z'ler raporun “Bırakılan Z”
+        notuyla sayılır.
+      - **MapLibre** (`file.export.maplibre`): Z'ler yazılmaz ve katman başına sayılarak `export_losses` ile söylenir.
+        MapLibre GeoJSON kaynağını iki boyutlu karolara çevirir, kotu çizmez. Soru yoktur: bu GeoJSON stilin
+        kaynağıdır, veri değişimi değildir.
+      - **Masaüstü** (Farklı kaydet'in ve GeoJSON, KML, GPX pencerelerinin Z'ler seçimi) sonraki dilimdedir.
+    - **Araştırma.**
+      - RFC 7946 §4: üçüncü konum öğesi WGS 84 başvuru elipsoidinin üstündeki ya da altındaki metre cinsinden
+        yüksekliktir (https://www.rfc-editor.org/rfc/rfc7946#section-4). 7261 numaralı düzeltme önerisi (2022)
+        EGM2008 geoidini önerir; durumu “Reported”dır, kabul edilmedi (https://rfc-editor.org/errata/eid7261).
+        KentOS yayımlanmış metni izler.
+      - OGC KML 2.2 (07-147r2): koordinatların sistemi `LonLat84_5773`'tür; yükseklik WGS 84 EGM96 geoidinden ölçülür
+        (https://portal.ogc.org/files/27811). `absolute` deniz seviyesinden yüksekliktir.
+      - GPX 1.1: `ele` noktanın metre cinsinden yüksekliğidir; şema düşey datum söylemez
+        (https://www.topografix.com/GPX/1/1/#type_wptType).
+      - MapLibre: GeoJSON kaynağı yüksekliği olmayan vektör karoya çevrilir
+        (https://github.com/maplibre/maplibre-style-spec/issues/62). Yeni karo biçimi 3B koordinatı araştırır, henüz
+        stilin kaynağı değildir (https://github.com/maplibre/maplibre-tile-spec).
+    - **Sınama.**
+      - `cad.layers.export.wgs84.json` (yeni, `scripts/fixtures/layer_export_wgs84_z_cases.py`, 21 durum). Proje
+        TUREF / TM36, Antalya kotu, sentetik TG geoidi:
+        - GeoJSON sorar, plan da sorar; `geoid` PROJ'un ızgaralı boru hattıyla ve betiğin kendi N'iyle (1e-9 m);
+          `drop` Z'siz ve uyarıyla; Z'li ve Z'siz noktalarda yalnız Z'li olan sayılır;
+        - veri katmanının Z'si isteğe bağlı sütunu adıyla sorulur;
+        - elipsoit yüksekliğindeki ve kotları söylenmemiş TUREF projesi sorulmadan olduğu gibi;
+        - ED50 projesinin elipsoit yüksekliği 3B Helmert'le (PROJ'un 3B işlemi); kotları söylenmemiş ED50 sorar,
+          `geoid` reddedilir;
+        - WGS 84 projesinde konum aynı, kot geoitle;
+        - `geoid_required`, `geoid_missing`; KML'de Antalya kotu ve elipsoit yüksekliği sorar, `geoid` reddedilir,
+          `drop` yazar; EGM96 kotundaki proje olduğu gibi;
+        - `z: false`, Z'siz katman, projenin koordinatlarıyla GeoJSON ve Shapefile (`invalid_option`).
+        - GeoJSON geri okunur, sayılar 1e-8 içinde (derecede yaklaşık bir milimetre). Python koşucusu aynı dosyayı
+          oynar.
+      - Biçimler: `wgs84_write::a_writer_drops_or_turns_the_zs_it_is_told` (GeoJSON, iki GPX) ve
+        `kml::the_writer_drops_or_turns_the_zs_it_is_told` (üç KML). Her girdi üç yoldan yazılır ve geri okunur;
+        bırakılan Z'lerin sayısı Z'li nesnelerinkidir.
+      - MapLibre: `maplibre::zs_are_left_out_of_the_geojson_and_said`.
+    - **Bilerek bozmalar:**
+      - Yazıcı `geoid` yanıtında Z'yi çevirmeyince dört durum kırmızıya döndü.
+      - `Dropped` Z'yi tutunca iki biçim sınaması kırmızıya döndü.
+      - MapLibre Z'yi tutunca sınaması kırmızıya döndü.
+      - Python koşucusu geri okunan Z'ye eklenen 1e-6'yı ve değiştirilen bir iletiyi yakaladı.
+    - **Modüller ve kanallar.**
+
+      | | Var / yok | Gerekçe |
+      |---|---|---|
+      | Harita, Yol, CBS | var | katman menüsünün Dışa aktar ▸ Farklı kaydet…'i bu üç modülün profilindedir |
+      | Mimari | yok | katman menüsünde Dışa aktar yoktur; bina yerel sistemde çizilir, WGS 84'e yol yoktur |
+      | MCP, yapay zekâ ajanı | var | `cad.layers.export` aynı girdiyle (`zMove`); kanal soruyu yanıtla yeniden çağırır |
+      | Python | var | `layers.export(z_move=…)`; SDK yeniden üretildi, kanal Z hesaplamaz |
+      | eklenti | yok | dosya işleri eklentiye kapalıdır |
+
+      MapLibre (`file.export.maplibre`): yalnız CBS'de (başka programların stil dosyaları CBS'nindir, ADR 9316);
+      MCP, yapay zekâ ajanı ve Python aynı komutla, eklenti yok (dosya işi).
+    - **Kalan:** Farklı kaydet'in ve GeoJSON, KML, GPX pencerelerinin Z'ler seçimi (masaüstü, sonraki dilim).
 
 ## Doğrulama
 

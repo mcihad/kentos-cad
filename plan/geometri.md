@@ -1431,7 +1431,13 @@ Aşama A'nın GM-01 ve GM-02'sinden sonra başlar (`Vec3`, `hypot3`).
       FlatGeobuf, GeoParquet, GML, DXF ve NCZ pencereleri katman penceresinin bileşeniyle (`exchange::zs`) sorar.
       Altı pencere sınaması durumların sonucunu verir; resimler `.run/gui-evidence/gm-32-alim/`. DXF ve DWG penceresi
       “Projenin sistemine çevir”i artık gösterir (okuma kapsamı verir; ADR 1109'un düzeltmesi).
-    - [ ] WGS 84'e dışa aktarımın Z'si.
+    - [~] WGS 84'e dışa aktarımın Z'si (ADR 9407 karar 33).
+      - [x] Komut (7 Aralık 2026, düzeltme): `cad.layers.export`'un GeoJSON'u ve KML'i biçimin kotunu kuralın hedefi
+        sayar (`export_zs`): GeoJSON'unki WGS 84 elipsoit yüksekliği, KML'inki EGM96 kotu. Düşey datum değişiyorsa
+        sorar (`vertical_datum`, yanıt `zMove`). GPX projenin kotunu metre yazar; MapLibre'nin GeoJSON'u Z'siz ve
+        söyleyerek. Önce Z'ler biçimin kotu sayılarak olduğu gibi yazılıyordu. Yeni ortak dosya 21 durum (PROJ'un
+        ızgaralı boru hattı ve ikinci yol); biçimlerin ve MapLibre'nin sınamaları.
+      - [ ] Masaüstü: Farklı kaydet'in ve GeoJSON, KML, GPX pencerelerinin Z'ler seçimi.
 - [ ] **GM-33 — 3B uzunluk ve dönüşümler.**
   - `length_3d` köşe köşe `hypot3` ile hesaplanır; yayda düzlem yay uzunluğu ve yükselişle.
   - Taşı'ya isteğe bağlı `dz` eklenir. Ölçekle Z'yi ölçeklemez.

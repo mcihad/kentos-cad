@@ -379,3 +379,44 @@ fn layer_looks_go_out_as_maplibre_styles_and_come_back() {
     assert_eq!(missing["error"]["code"], "layer_not_found", "{missing}");
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// A layer whose objects have Zs: MapLibre makes a GeoJSON source two-dimensional tiles and draws no height, so the
+/// GeoJSON beside the style is written without them, not as WGS 84 ellipsoidal heights they are not, and the export
+/// says how many objects lost theirs (docs/adr/9407 decision 33).
+#[test]
+fn zs_are_left_out_of_the_geojson_and_said() {
+    let dir = scratch("maplibre-z");
+    let mut s = new_drawing();
+    let layer = super::drawing_layer(&mut s);
+    let made = s
+        .call(json!({ "command": "cad.entities.create", "input": { "layerId": layer, "objects": [
+            { "geometry": { "kind": "point", "p": { "x": 423500.0, "y": 4512300.0, "z": 1043.25 } } },
+            { "geometry": { "kind": "point", "p": { "x": 423510.0, "y": 4512300.0, "z": 1043.5 } } },
+            { "geometry": { "kind": "point", "p": { "x": 423520.0, "y": 4512300.0 } } } ] } }))
+        .expect("answers");
+    assert_eq!(made["status"], "completed", "{made}");
+    let path = dir.join("kotlu.json");
+    let out = s
+        .call(json!({ "command": "file.export.maplibre",
+            "input": { "layer": layer, "path": path.display().to_string() } }))
+        .expect("answers");
+    assert_eq!(out["status"], "completed", "{out}");
+    let geo: Value =
+        serde_json::from_str(&std::fs::read_to_string(dir.join("kotlu.geojson")).expect("written"))
+            .expect("json");
+    let features = geo["features"].as_array().expect("features");
+    assert_eq!(features.len(), 3, "{geo}");
+    for f in features {
+        assert_eq!(
+            f["geometry"]["coordinates"].as_array().map(Vec::len),
+            Some(2),
+            "a position without its Z: {f}"
+        );
+    }
+    let lost = out["output"]["lost"].to_string();
+    assert!(
+        lost.contains("2 nesnenin Z'leri yazılmadı") && lost.contains("kotu çizmez"),
+        "{out}"
+    );
+    let _ = std::fs::remove_dir_all(&dir);
+}

@@ -11,13 +11,16 @@ use kentos_geometry_core::crs::{Choice, Datum, System, Unreached, transform_in};
 use crate::export_geom::Geometry;
 use crate::report::Report;
 
-/// WGS 84 longitude and latitude.
-pub(crate) const WGS84: System = System::Geographic {
+/// WGS 84 longitude and latitude: what the writers write, and what a [`Mover`] moves a vertex into.
+pub const WGS84: System = System::Geographic {
     datum: Datum::Wgs84,
 };
 
 /// Decimals of a longitude or latitude (1e-10° is about 0.01 mm).
 pub(crate) const DEGREE_DECIMALS: usize = 10;
+
+/// What a writer's report calls the objects whose Zs it left out (`Zs::Dropped`); the note counts them.
+pub const DROPPED_Z: &str = "Bırakılan Z";
 
 /// A vertex with its Z moved into WGS 84 by the heights' way (docs/adr/9407 decision 33): the caller's, which knows
 /// the project's heights and the grids (`crs_heights::move_point`); why not when it does not reach the vertex.

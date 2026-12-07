@@ -557,6 +557,7 @@ impl App {
             geometry: (w.geometry != ExportGeometry::Auto).then_some(w.geometry),
             multi: w.multi.then_some(true),
             z: w.z,
+            z_move: None,
             m: w.m.then_some(true),
             existing: (w.existing != ExportExisting::Refuse).then_some(w.existing),
             options: (!empty).then_some(options),

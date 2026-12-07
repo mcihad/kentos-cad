@@ -6,7 +6,8 @@
 //! `filter`. Each object, in the project's system, is made a row of the target as an edit session's save makes one
 //! (`data_write::Rows`): its fields renamed and given their listed values' labels, its values made the field's kind,
 //! its geometry made the kind asked (an area's outline for a line, a closed line for an area), arcs chorded, moved into
-//! the system written, Z and M as asked, multi-part when asked. An object that cannot be made one is left out and
+//! the system written, Z and M as asked (into WGS 84 the Zs as the heights' rule says, core/export_zs.rs),
+//! multi-part when asked. An object that cannot be made one is left out and
 //! counted (`export_skipped`). The rows go to the target as they come (layer_export_sinks.rs); `plan` makes them and
 //! writes nothing.
 
@@ -26,6 +27,7 @@ use crate::ExecutionContext;
 use crate::checks::{Stop, error};
 use crate::codes;
 use crate::data_write::Rows;
+use crate::export_zs::{self, ExportZs, Wgs84Format};
 use crate::geopackage::{attribute_text, geometry_of, object_of};
 use crate::layer_export_sinks::{Sink, sink_for};
 use crate::layer_filter::{CompiledFilter, compile_filter};
@@ -79,6 +81,11 @@ pub(crate) struct Plan<'d> {
     /// The Z of the column of the table there the rows are added to (`append`): the layer reading it reads that, not
     /// what was written (layer_export_z.rs). None when a table is made.
     pub appended: Option<Presence>,
+    /// GeoJSON (unless the project's coordinates are asked) and KML: written into WGS 84 by their writers, the Zs as
+    /// the rule of docs/adr/9407 decision 33 says (`zs`).
+    pub wgs84: bool,
+    /// What the WGS 84 writer does with the Zs, set by the run; kept for every other target.
+    pub zs: ExportZs,
 }
 
 /// The table name a layer's name makes: its letters and digits, others `_`, Turkish letters kept as their bare ones.
@@ -210,6 +217,19 @@ fn checked(input: &LayersExport) -> Result<(), Stop> {
     if input.format == ExportFormat::Kml && input.srid.is_some_and(|s| s != 4326) {
         option("WGS 84'ten başka bir sistem", "srid")?;
     }
+    if input.z_move.is_some() && !wgs84_writer(input) {
+        let target = match input.format {
+            ExportFormat::Geojson => "projenin koordinatlarıyla yazılan GeoJSON",
+            f => format_words(f),
+        };
+        return Err(fail(
+            codes::INVALID_OPTION,
+            format!(
+                "Z'lerin sorusu (zMove) yalnız WGS 84'e yazılan GeoJSON'da ve KML'de vardır; {target} kotları projenin kotlarıyla yazar, zMove verilmez."
+            ),
+            "zMove",
+        ));
+    }
     if let Some(name) = &input.name
         && (name.trim().is_empty() || name.chars().count() > 63)
     {
@@ -236,6 +256,18 @@ fn checked(input: &LayersExport) -> Result<(), Stop> {
         }
     }
     Ok(())
+}
+
+/// Whether the format's writer moves the rows into WGS 84 itself: KML, and GeoJSON unless the project's coordinates
+/// are asked.
+fn wgs84_writer(input: &LayersExport) -> bool {
+    match input.format {
+        ExportFormat::Kml => true,
+        ExportFormat::Geojson => {
+            input.options.as_ref().and_then(|o| o.project_coordinates) != Some(true)
+        }
+        _ => false,
+    }
 }
 
 /// The format's name in words.
@@ -401,20 +433,14 @@ pub(crate) fn planned<'d>(doc: &'d Document, input: &'d LayersExport) -> Result<
     };
     // The system written: GeoJSON (unless the project's coordinates are asked) and KML are moved into WGS 84 by their
     // writers from the project's own; the others from the given one, a data table's own or the project's.
-    let wgs84_writer = match input.format {
-        ExportFormat::Kml => true,
-        ExportFormat::Geojson => {
-            input.options.as_ref().and_then(|o| o.project_coordinates) != Some(true)
-        }
-        _ => false,
-    };
+    let wgs84 = wgs84_writer(input);
     let own = node
         .data
         .as_ref()
         .and_then(|d| d.geometry.as_ref())
         .and_then(|g| g.srid);
     let project = (settings.srid > 0).then_some(settings.srid);
-    let srid = if wgs84_writer {
+    let srid = if wgs84 {
         project
     } else {
         input.srid.or(own).or(project)
@@ -470,6 +496,8 @@ pub(crate) fn planned<'d>(doc: &'d Document, input: &'d LayersExport) -> Result<
         texts_apart: false,
         moving: false,
         appended: None,
+        wgs84,
+        zs: ExportZs::kept(),
     })
 }
 
@@ -532,6 +560,8 @@ pub(crate) struct Reading {
 
 pub(crate) struct Run {
     pub written: u64,
+    /// The rows written with a Z the WGS 84 writer's rule asked about (kept, turned or dropped there).
+    pub with_z: u64,
     pub skipped: u64,
     pub first_skip: Option<String>,
     /// The fields an `append` left out (the table lacks them).
@@ -558,6 +588,9 @@ fn feed(
         }
         match rows.new_row(&mapped(plan, e)) {
             Ok(row) => {
+                if plan.zs.asked() && row.geometry.as_ref().is_some_and(|g| g.dims_of_all()[0].0) {
+                    run.with_z += 1;
+                }
                 made.push(row);
                 from.push(e);
             }
@@ -767,7 +800,8 @@ fn data_rows(
 
 /// Reads what the export keeps and writes it (`write`: false, a plan: nothing is written), saying how far it is after
 /// each part. A stop or a failure takes back what it wrote: the transaction is rolled back, a file it made removed.
-/// The plan's Z is made the one written first (layer_export_z.rs).
+/// The plan's Z is made the one written first (layer_export_z.rs), and a WGS 84 writer's Zs asked about before a row
+/// is written (docs/adr/9407 decision 33).
 pub(crate) fn run(
     doc: &Document,
     plan: &mut Plan<'_>,
@@ -780,7 +814,23 @@ pub(crate) fn run(
         None => Some(drawing_objects(doc, plan)?),
         Some(_) => None,
     };
-    crate::layer_export_z::written_z(plan, objects.as_deref())?;
+    let with = crate::layer_export_z::written_z(plan, objects.as_deref())?;
+    if plan.wgs84
+        && let Some((with, what)) = with
+    {
+        let format = match plan.input.format {
+            ExportFormat::Kml => Wgs84Format::Kml,
+            _ => Wgs84Format::Geojson,
+        };
+        plan.zs = ExportZs::rule(
+            format,
+            plan.settings,
+            with,
+            &what,
+            plan.input.z_move,
+            export_zs::ANSWER,
+        )?;
+    }
     let plan = &*plan;
     let system = TableSystem::of(plan.settings, plan.srid).map_err(unreachable)?;
     let curves = false;
@@ -788,6 +838,7 @@ pub(crate) fn run(
     let mut sink: Box<dyn Sink> = sink_for(doc, plan, write)?;
     let mut run = Run {
         written: 0,
+        with_z: 0,
         skipped: 0,
         first_skip: None,
         left_out: sink.left_out(),
@@ -856,8 +907,9 @@ fn exported(
     revision: String,
 ) -> LayersExported {
     let geometry = plan.schema.geometry.as_ref().map(|g| {
-        // A type has Z when every row has it: rows each with their own Z (an optional Z) name none.
-        let dims = match (g.z == Presence::Mandatory, g.m) {
+        // A type has Z when every row has it: rows each with their own Z (an optional Z) name none, nor Zs the WGS 84
+        // writer drops.
+        let dims = match (g.z == Presence::Mandatory && !plan.zs.drops(), g.m) {
             (true, true) => " ZM",
             (true, false) => " Z",
             (false, true) => " M",
@@ -866,17 +918,7 @@ fn exported(
         format!("{}{dims}", g.type_name)
     });
     let srid = match plan.input.format {
-        ExportFormat::Kml => Some(4326),
-        ExportFormat::Geojson
-            if plan
-                .input
-                .options
-                .as_ref()
-                .and_then(|o| o.project_coordinates)
-                != Some(true) =>
-        {
-            Some(4326)
-        }
+        _ if plan.wgs84 => Some(4326),
         ExportFormat::Csv => None,
         _ => plan.srid,
     };
@@ -890,10 +932,16 @@ fn exported(
         srid,
         layer,
         revision,
+        z: plan.zs.said(with_z(run)),
     }
 }
 
-fn warnings_of(run: &Run) -> Vec<CommandWarning> {
+/// The rows written with a Z the WGS 84 writer's rule asked about.
+fn with_z(run: &Run) -> u32 {
+    u32::try_from(run.with_z).unwrap_or(u32::MAX)
+}
+
+fn warnings_of(plan: &Plan<'_>, run: &Run) -> Vec<CommandWarning> {
     let mut out: Vec<CommandWarning> = run
         .left_out
         .iter()
@@ -910,6 +958,7 @@ fn warnings_of(run: &Run) -> Vec<CommandWarning> {
             path: None,
         });
     }
+    out.extend(plan.zs.warning(with_z(run), export_zs::ANSWER));
     out
 }
 
@@ -958,7 +1007,7 @@ pub fn written(
         });
     Ok((
         exported(&plan, &run, files, None, doc.revision().to_string()),
-        warnings_of(&run),
+        warnings_of(&plan, &run),
         add,
     ))
 }
@@ -976,7 +1025,7 @@ pub fn plan(cx: &ExecutionContext<'_>, input: &LayersExport) -> CommandResult<La
     match run(cx.doc, &mut plan, false, &|| false, &|_| {}) {
         Ok((run, files)) => CommandResult::Completed {
             output: exported(&plan, &run, files, None, cx.doc.revision().to_string()),
-            warnings: warnings_of(&run),
+            warnings: warnings_of(&plan, &run),
         },
         Err(stop) => stop.into(),
     }
@@ -1001,7 +1050,7 @@ fn write_execute(
     cx: &mut ExecutionContext<'_>,
     input: LayersExport,
 ) -> CommandResult<LayersExported> {
-    let (run, files, add) = {
+    let (run, files, add, mut warnings) = {
         let mut plan = match planned(cx.doc, &input) {
             Ok(p) => p,
             Err(stop) => return stop.into(),
@@ -1015,10 +1064,10 @@ fn write_execute(
         let add = (input.add_to_map == Some(true))
             .then(|| crate::layer_export_sinks::data_layer_of(&plan));
         let out = exported(&plan, &run, files.clone(), None, String::new());
-        (run, out, add)
+        let warnings = warnings_of(&plan, &run);
+        (run, out, add, warnings)
     };
     let mut out = files;
-    let mut warnings = warnings_of(&run);
     if let Some(Some((data, mut fields, name))) = add {
         // An append's table keeps its own fields: the ones it lacks are not the layer's either.
         fields.retain(|f| !run.left_out.contains(&f.name));

@@ -7,6 +7,8 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::{ZMove, ZsMoved};
+
 pub const CAD_LAYERS_EXPORT: &str = "cad.layers.export";
 pub const CAD_LAYERS_EXPORT_VERSION: u32 = 1;
 
@@ -151,11 +153,16 @@ pub struct ExportOptions {
 /// with Zs and some without, or a data layer's column whose Z each row has or not, written to a Shapefile or a PostGIS
 /// table, which holds one kind; `z` says which), `unfit_elevations` (status `needs_input`: an `append` to a table whose
 /// column's Z what is written does not fit without `z`, Zs into a column without Z or objects or rows without Zs into
-/// one with, or a `z` the column cannot take; `z` says which), `target_exists` (the file or table is there and
-/// `existing` is `refuse`), `source_unreachable` (the layer's source or the target could not be read or written; the
-/// message says why), `nothing_to_export` (no object or row was kept). Warnings: `export_skipped` (objects that could not be written
-/// as the geometry asked, or with missing Zs into a table with Z, counted), `field_left_out` (`append` to a table without
-/// the field).
+/// one with, or a `z` the column cannot take; `z` says which), the WGS 84 writers' Zs (docs/adr/9407 decision 33):
+/// `vertical_datum` (status `needs_input`: no `zMove`, the Zs' vertical datum changes into the format's or the
+/// project's heights are not said and its datum shifts), `heights_unknown` (`zMove: geoid` and the project's heights
+/// not said), `geoid_required` (`geoid`, the project's orthometric heights without their geoid model's SHA-256),
+/// `geoid_missing` (the geoid grid not on this device), `vertical_unsupported` (`geoid` into a vertical datum KentOS
+/// has no geoid model for: KML's EGM96), then `target_exists` (the file or table is there and `existing` is
+/// `refuse`), `source_unreachable` (the layer's source or the target could not be read or written; the message says
+/// why), `nothing_to_export` (no object or row was kept). Warnings: `export_skipped` (objects that could not be
+/// written as the geometry asked, or with missing Zs into a table with Z, counted), `field_left_out` (`append` to a
+/// table without the field), `z_dropped` (`zMove: drop`, the rows with Zs counted).
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -212,6 +219,12 @@ pub struct LayersExport {
     /// and a `z` it cannot take, is asked about (`unfit_elevations`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub z: Option<bool>,
+    /// GeoJSON (unless `options.projectCoordinates`) and KML, the answer when the Zs written would change vertical
+    /// datum, or the project's heights are not said and its datum shifts into WGS 84 (`vertical_datum`; docs/adr/9407
+    /// decision 33): turned into the format's heights (`geoid`; GeoJSON's are WGS 84 ellipsoidal heights, KML's EGM96
+    /// heights) or dropped (`drop`). Another target refuses it (`invalid_option`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub z_move: Option<ZMove>,
     /// With M; none: as the layer has it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub m: Option<bool>,
@@ -257,4 +270,8 @@ pub struct LayersExported {
     pub layer: Option<String>,
     /// The document's revision after the export (it moves only when a layer was added), as decimal text.
     pub revision: String,
+    /// GeoJSON and KML in WGS 84: what became of the Zs (docs/adr/9407 decision 33), how many rows written had one;
+    /// absent when none had.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub z: Option<ZsMoved>,
 }

@@ -2193,16 +2193,18 @@ class _FileExportMaplibre(LocalCommand[ExportMaplibre, MaplibreExported, Maplibr
     stili açar. Her katmanın nesneleri sourceUrl verilmezse WGS 84 GeoJSON olarak stilin
     yanına yazılır (tek katmanda <ad>.geojson, birden çokta <ad>.<katman
     kimliği>.geojson) ve stilin kaynağı o dosyadır; sourceUrl verilirse kaynak o
-    adrestir (vektör karo ya da GeoJSON adresi), katman adı source-layer olur. Katmanlar
-    alan, çizgi ve daire (circle) katmanlarına yazılır: tek simge sabit değerlerle,
-    kategorili görünüş `match` ile, aralıklı görünüş `step` ile (sınıflar aynı yapıdaysa
-    her simge katmanı için tek stil katmanı, değilse sınıf başına katman ve süzgeç),
-    kurallar MapLibre'nin ifade süzgeciyle (iç içe kurallar üst kuralın süzgeciyle, ELSE
-    öncekilerin değili, ölçek aralıkları yakınlaştırma düzeyi olarak); etiketler yazı
-    (symbol) katmanı olarak, metin şablonu `concat` ile. Birimler: mm 96 dpi'de CSS
-    pikseline çevrilir (1 mm = 96/25,4 px), piksel kalır, metre ekvatordaki ölçüyle
-    yakınlaştırmayla büyüyen piksel olur; simgenin ve katmanın saydamlığı katılır,
-    katman görünürlüğü yalnız görünen katmanları seçer. Daire dışındaki işaret
+    adrestir (vektör karo ya da GeoJSON adresi), katman adı source-layer olur.
+    Nesnelerin Z'leri GeoJSON'a yazılmaz: MapLibre GeoJSON kaynağını iki boyutlu
+    karolara çevirir ve kotu çizmez; Z'si bırakılan nesneler export_losses ile sayılır.
+    Katmanlar alan, çizgi ve daire (circle) katmanlarına yazılır: tek simge sabit
+    değerlerle, kategorili görünüş `match` ile, aralıklı görünüş `step` ile (sınıflar
+    aynı yapıdaysa her simge katmanı için tek stil katmanı, değilse sınıf başına katman
+    ve süzgeç), kurallar MapLibre'nin ifade süzgeciyle (iç içe kurallar üst kuralın
+    süzgeciyle, ELSE öncekilerin değili, ölçek aralıkları yakınlaştırma düzeyi olarak);
+    etiketler yazı (symbol) katmanı olarak, metin şablonu `concat` ile. Birimler: mm 96
+    dpi'de CSS pikseline çevrilir (1 mm = 96/25,4 px), piksel kalır, metre ekvatordaki
+    ölçüyle yakınlaştırmayla büyüyen piksel olur; simgenin ve katmanın saydamlığı
+    katılır, katman görünürlüğü yalnız görünen katmanları seçer. Daire dışındaki işaret
     şekilleri, tarama, degrade, desen ve resim dolgusu, işaretli çizgi, SVG ve yazı
     işareti, veriye göre değer, efektler ve etiketin çağrı çizgisi, zemini, gölgesi gibi
     ayarları MapLibre'de yoktur; export_losses ile söylenir. Çizimi değiştirmez ve geri
@@ -2237,18 +2239,20 @@ class _FileExportMaplibre(LocalCommand[ExportMaplibre, MaplibreExported, Maplibr
         nesneleri sourceUrl verilmezse WGS 84 GeoJSON olarak stilin yanına yazılır (tek
         katmanda <ad>.geojson, birden çokta <ad>.<katman kimliği>.geojson) ve stilin kaynağı
         o dosyadır; sourceUrl verilirse kaynak o adrestir (vektör karo ya da GeoJSON
-        adresi), katman adı source-layer olur. Katmanlar alan, çizgi ve daire (circle)
-        katmanlarına yazılır: tek simge sabit değerlerle, kategorili görünüş `match` ile,
-        aralıklı görünüş `step` ile (sınıflar aynı yapıdaysa her simge katmanı için tek stil
-        katmanı, değilse sınıf başına katman ve süzgeç), kurallar MapLibre'nin ifade
-        süzgeciyle (iç içe kurallar üst kuralın süzgeciyle, ELSE öncekilerin değili, ölçek
-        aralıkları yakınlaştırma düzeyi olarak); etiketler yazı (symbol) katmanı olarak,
-        metin şablonu `concat` ile. Birimler: mm 96 dpi'de CSS pikseline çevrilir (1 mm =
-        96/25,4 px), piksel kalır, metre ekvatordaki ölçüyle yakınlaştırmayla büyüyen piksel
-        olur; simgenin ve katmanın saydamlığı katılır, katman görünürlüğü yalnız görünen
-        katmanları seçer. Daire dışındaki işaret şekilleri, tarama, degrade, desen ve resim
-        dolgusu, işaretli çizgi, SVG ve yazı işareti, veriye göre değer, efektler ve
-        etiketin çağrı çizgisi, zemini, gölgesi gibi ayarları MapLibre'de yoktur;
+        adresi), katman adı source-layer olur. Nesnelerin Z'leri GeoJSON'a yazılmaz:
+        MapLibre GeoJSON kaynağını iki boyutlu karolara çevirir ve kotu çizmez; Z'si
+        bırakılan nesneler export_losses ile sayılır. Katmanlar alan, çizgi ve daire
+        (circle) katmanlarına yazılır: tek simge sabit değerlerle, kategorili görünüş
+        `match` ile, aralıklı görünüş `step` ile (sınıflar aynı yapıdaysa her simge katmanı
+        için tek stil katmanı, değilse sınıf başına katman ve süzgeç), kurallar MapLibre'nin
+        ifade süzgeciyle (iç içe kurallar üst kuralın süzgeciyle, ELSE öncekilerin değili,
+        ölçek aralıkları yakınlaştırma düzeyi olarak); etiketler yazı (symbol) katmanı
+        olarak, metin şablonu `concat` ile. Birimler: mm 96 dpi'de CSS pikseline çevrilir (1
+        mm = 96/25,4 px), piksel kalır, metre ekvatordaki ölçüyle yakınlaştırmayla büyüyen
+        piksel olur; simgenin ve katmanın saydamlığı katılır, katman görünürlüğü yalnız
+        görünen katmanları seçer. Daire dışındaki işaret şekilleri, tarama, degrade, desen
+        ve resim dolgusu, işaretli çizgi, SVG ve yazı işareti, veriye göre değer, efektler
+        ve etiketin çağrı çizgisi, zemini, gölgesi gibi ayarları MapLibre'de yoktur;
         export_losses ile söylenir. Çizimi değiştirmez ve geri alma adımı değildir.
 
         Args:

@@ -8,9 +8,11 @@
 //! block's objects in a MultiGeometry), a text a Point named by its text; its
 //! name its label (else its Ad attribute), its attributes ExtendedData, its
 //! colour and line weight a shared Style. A geometry whose every vertex has an
-//! elevation is written with it, `absolute`; any other on the ground.
+//! elevation is written with it, `absolute` (KML's heights are EGM96 heights:
+//! the project's kept, turned or dropped as the export's rule says,
+//! docs/adr/9407 decision 33); any other on the ground.
 //! Longitudes and latitudes take ten decimals (a hundredth of a millimetre);
-//! elevations are written as they are (the shortest decimal of the value). A KMZ is the KML as `doc.kml` in a zip archive.
+//! elevations the shortest decimal of the value. A KMZ is the KML as `doc.kml` in a zip archive.
 
 use std::collections::HashMap;
 use std::fmt::Write as _;
@@ -25,7 +27,7 @@ use crate::export_geom::{Geometry, Words, geometry};
 use crate::gis::Ring;
 use crate::num::{decimals, plain};
 use crate::report::Report;
-use crate::wgs84::{DEGREE_DECIMALS, Zs, escape, moved, say_unreached, tally};
+use crate::wgs84::{DEGREE_DECIMALS, DROPPED_Z, Zs, escape, moved, say_unreached, tally};
 use crate::wire::{Definitions, Objects};
 use crate::zip;
 
@@ -72,6 +74,31 @@ pub(super) fn three_d(g: &Geometry) -> bool {
         Geometry::Areas(parts) => parts.iter().flatten().all(|r| all_heights(r).is_some()),
         Geometry::Collection(members) => members.iter().all(three_d),
     }
+}
+
+/// What became of the objects' heights (docs/adr/9407 decision 33): KML's are EGM96 heights, written `absolute`, the
+/// project's as they are (`Zs::Kept`) or turned (`Zs::Moved`); `heights` objects written with them, `mixed` set on the
+/// ground for a vertex without one, `dropped` written without them.
+pub(super) fn say_heights(rep: &mut Report, zs: &Zs, heights: u32, mixed: u32, dropped: u32) {
+    let kept = match zs {
+        Zs::Moved(_) => {
+            "kotları EGM96 kotuna çevrilerek, deniz seviyesinden yükseklik (absolute) olarak yazıldı"
+        }
+        _ => "kotları deniz seviyesinden yükseklik (absolute) olarak, olduğu gibi yazıldı",
+    };
+    rep.note_n("Kot", kept, 0, heights);
+    rep.note_n(
+        "Kotsuz köşe",
+        "bir kısım köşesi kotsuz nesne yere oturtularak, kotsuz yazıldı",
+        0,
+        mixed,
+    );
+    rep.note_n(
+        DROPPED_Z,
+        "Z'leri bırakıldı: nesne yere oturtularak, kotsuz yazıldı",
+        0,
+        dropped,
+    );
 }
 
 fn position(p: Vec2, z: Option<f64>, out: &mut String) {
@@ -228,7 +255,7 @@ pub fn write(
     let mut order: Vec<&str> = input.layers.iter().map(|l| l.id.as_str()).collect();
     let mut styles: Vec<StyleKey> = Vec::new();
     let mut unreached: Vec<(Unreached, u32)> = Vec::new();
-    let (mut mixed, mut heights) = (0u32, 0u32);
+    let (mut mixed, mut heights, mut dropped) = (0u32, 0u32, 0u32);
     for e in &input.entities {
         let mut g = match e {
             Entity::Text(t) => {
@@ -240,6 +267,7 @@ pub fn write(
                 None => continue,
             },
         };
+        let had = g.has_z();
         if let Err(why) = moved(&mut g, Some((from, choices)), zs) {
             if let Some(u) = why {
                 tally(&mut unreached, u);
@@ -251,6 +279,8 @@ pub fn write(
             heights += 1;
         } else if g.has_z() {
             mixed += 1;
+        } else if had {
+            dropped += 1;
         }
         let mut body = String::new();
         write_geometry(&g, z, &mut body);
@@ -299,18 +329,7 @@ pub fn write(
         rep.count(e.kind());
     }
     say_unreached(&mut rep, unreached);
-    rep.note_n(
-        "Kot",
-        "kotları deniz seviyesinden yükseklik (absolute) olarak, olduğu gibi yazıldı",
-        0,
-        heights,
-    );
-    rep.note_n(
-        "Kotsuz köşe",
-        "bir kısım köşesi kotsuz nesne yere oturtularak, kotsuz yazıldı",
-        0,
-        mixed,
-    );
+    say_heights(&mut rep, zs, heights, mixed, dropped);
     let mut out = String::with_capacity(256 + input.entities.len() * 200);
     out.push_str(
         "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<kml xmlns=\"http://www.opengis.net/kml/2.2\">\n<Document>\n<name>",
