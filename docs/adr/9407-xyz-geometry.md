@@ -154,7 +154,8 @@ güvenen kural 2'nin yerini köşenin kendisi alır.
   köşenin Z'si kenetten gelir.
 - **Yeni nesnenin boyutu:**
   - CBS'de katmanın boyutundan gelir (GeoPackage z bayrağı ve PostGIS türü).
-  - Harita ve Yol'da kullanıcının seçimidir (çizim aracında “Z ile çiz”) ya da ilk kenetin Z'sinden gelir.
+  - Harita ve Yol'da kullanıcının seçimidir (çizim aracında “Z ile çiz”) ya da ilk kenetin Z'sinden gelir. İlk
+    kenetin Z'si yapılmadı ve yapılmayacak (karar 35, 37).
   - Mimari'de türetilir (§2).
 
 ### 5. Dış görünüş: sözleşme ve `.kcad`
@@ -2335,6 +2336,29 @@ uygulamada (3 Aralık 2026) verildi.
       | MCP, yapay zekâ ajanı | yok | arayüz metnidir; komutların alanları `x`, `y`, `z`'dir (karar 16), değişmedi |
       | Python | yok | aynı; SDK'nın `CoordLike`'ı `x`, `y`, `z` |
       | eklenti | yok | aynı; eklenti komutları aynı alanlarla çağırır |
+37. **Plan dışı açıklar dokunuldukça yapılır; dört iş yapılmaz** (7 Aralık 2026, sahibin kararı; §4, karar 29, 33,
+    34, 35).
+    - **Bağlam.** Aşama B'nin dilimlerinde plana yazılmayan açıklar görüldü. Sahip önce hepsini madde olarak seçti,
+      sonra değerlendirmeyle kararını değiştirdi: “Bence bunlar şimdilik kalsın yapmayalım not alalım işimiz
+      değdikçe yapalım”. Kalanlar [plan/geometri.md](../../plan/geometri.md)'nin ve
+      [plan/bakim.md](../../plan/bakim.md)'nin “Bekleyen notlar (dokunuldukça)” bölümlerindedir. İlgili işe
+      dokunulunca yapılır; kararı o gün buraya, modül ve kanal tablosuyla yazılır.
+    - **Yapılmayacaklar.**
+      - **Başka sisteme dışa aktarımda Z sorusu.** Shapefile, GeoPackage, PostGIS ve CSV'nin projeninkinden başka
+        `srid`'e yazışında Z olduğu gibi yazılır. Olağan projede (TUREF TM, ortometrik kot) düşey sistem değişmez,
+        soru hiç çıkmaz; bu biçimler düşey sistem de taşımaz.
+      - **KML için EGM96 ızgarası.** KML'de Çevrilsin reddedilir, ileti GeoJSON'u önerir (karar 33). KML çoğunlukla
+        yere yapışık gösterilir; araştırmanın, ızgara tanımanın ve sınamanın maliyeti kullanımına değmez.
+      - **İlk kenetin Z'si.** Z ile çiz kapalıyken nesne ilk kenetin Z'siyle Z'li olmaz; boyut yalnız açık seçimle
+        değişir (karar 35). Yoksa boyut fark edilmeyen bir kenetle değişirdi. §4'ün “ya da ilk kenetin Z'sinden
+        gelir”i bu kararla düşer.
+      - **Taşı ve Kopyala'da dZ'nin öbür yolları.** İki tıklamada kenetlerin Z farkı, kutupsal yazılış, Dizi ve
+        tutamaçla taşıma dZ almaz; yükseliş `dY,dX,dZ` yazılışıyla ve komutun `dz`'siyle verilir (karar 34). İki
+        tık, düzlemde çalışırken Z'li bir noktaya kenetlenince istemeden kot değiştirirdi; öbürleri nadirdir.
+      - **İşlem araçlarında karışık Z için `work`/`drop`.** Kırp, bindirmeler ve Birleştir karışan sonucu Z'siz yazıp
+        söylemeye devam eder (karar 29). Gerekçe nadirliktir. `work` §4'ün kabul edilmiş, açık seçimle verilen
+        yoludur ve CAD komutlarında vardır; ihtiyaç doğarsa onların yoluyla eklenir.
+    - **Değişmeyen.** Bu karar davranış değiştirmez; modül ve kanal tablosu gerekmez.
 
 ## Doğrulama
 

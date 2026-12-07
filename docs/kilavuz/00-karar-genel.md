@@ -150,7 +150,11 @@
   “Z (başlangıç)”, “Z (bitiş)”, “Z”; tutamaç etiketi, üzerine gelme kartı, Koordinat oku, köşe tablosu ve nokta
   tabloları da Z der. Bazı köşesi Z'siz nesnenin Z'sinin altında “(eksik kot)” yazar. Kot alanın sözcüğü olarak
   kalır: Kot ver, Kot oku, kot ölçüsü, kat kotu, ölçü noktasının “Kot (Z)”'si (GM-34, 7 Aralık 2026; ADR 9407 karar
-  36).
+  36). Planın dışında kalan açıklar madde değil nottur: [plan/geometri.md](../../plan/geometri.md) ve
+  [plan/bakim.md](../../plan/bakim.md)'nin “Bekleyen notlar (dokunuldukça)” bölümlerinde durur, ilgili işe dokunulunca
+  yapılır. Yapılmayacaklar: başka sisteme dışa aktarımda Z sorusu, KML için EGM96 ızgarası, ilk kenetin Z'siyle
+  nesnenin Z'li olması, Taşı ve Kopyala'da dZ'nin öbür yolları, işlem araçlarında karışık Z için `work`/`drop`
+  (7 Aralık 2026; ADR 9407 karar 37).
   - Boyut nesnenindir: XY ya da XYZ. XYZ nesnenin her köşesinin gerçek bir Z'si vardır.
   - Karışım sessiz olmaz: çalışma kotu verilir ya da `mixed_dimensions` ile reddedilir. Eski verinin eksik Z'si
     “eksik kot” denetimiyle bulunur, Kot ver'in “yol boyunca doldur” biçimiyle onarılır.

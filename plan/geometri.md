@@ -16,6 +16,9 @@ Sahibin kararları (2 Aralık 2026):
 - **Noktalar `{x, y, z}`.** Sözleşmenin yeni nokta biçimi budur. Eski `zs`/`za`/`zb` okunur ve çevrilir. `.kcad`'in Z
   sütunu kalır; öbür türlerin Z'si adlı uzantıyla gelir.
 
+Sahibin kararı (7 Aralık 2026): planın dilimlerinde görülen açıklar madde değil nottur, ilgili işe dokunuldukça yapılır;
+dört iş yapılmaz. Bkz. “Bekleyen notlar (dokunuldukça)” ve ADR 9407 karar 37.
+
 Kural: refactor davranışı değiştirmez. Doğruluk düzeltmesi ayrı commit'tir ve düzeltmeden önce kırmızı olan bir
 sınamayla gelir. Her madde bir commit (büyük madde dilim dilim, her dilim bir commit); önce dokunulan crate'in hedefli
 sınaması, sonra `make guard`. Yürütme sırayla ve tek elden yapılır; alt ajan için ayrıca sorulur. Yeni komut ya da
@@ -1539,6 +1542,214 @@ Her madde ya da ilişkili madde kümesi bir commit'tir ve biten madde burada tar
   - elle kök 103 + 5 → okunan;
   - `carry_elevations` 86 → 0;
   - `zs` yalnız eski girdiyi okuyan yerde.
+
+## Bekleyen notlar (dokunuldukça)
+
+Aşama B'nin dilimlerinde görülüp plana yazılmayan açıklar (7 Aralık 2026). Sahip önce hepsini madde olarak seçti,
+sonra değerlendirmeyle kararını değiştirdi: “Bence bunlar şimdilik kalsın yapmayalım not alalım işimiz değdikçe
+yapalım”. Bunlar madde değil nottur: sırası ve aşaması yoktur; **Tetik**'teki işe dokunulunca o işin içinde yapılır
+(bir not bir commit, main'de, ardından push). Yapılmayacaklar bölümün sonunda gerekçesiyle durur
+([ADR 9407](../docs/adr/9407-xyz-geometry.md) karar 37). Metin, sınama ve temizlik notları plan/bakim.md'nin aynı adlı
+bölümündedir (BK-91 … BK-104). Satır numaraları `65dd30630`'ındır.
+
+Bir not yapılırken kararı ADR 9407'ye yazılır: modül (Harita, Yol, Mimari, CBS) × var/yok ve kanal (MCP, Python,
+eklenti, yapay zekâ ajanı) × var/yok tablosuyla (CLAUDE.md “Modül ve otomasyon denetimi”). Komut ya da girdisi
+değişirse §9.2'nin bütünlüğü gelir (`yeni-komut` becerisi). Araç seçeneği değişirse `kentos-cad`'in iz sınaması
+(`every_trace_passes_in_every_variant`) da koşulur; GM-25'te kaçmıştı. “Sahibe sorulur” denen alt soru yanıtlanmadan o
+kısım yapılmaz.
+
+Öncelik: **dokunulunca** (kusur ya da açık yarar) ya da **düşük** (yalnız ihtiyaç doğarsa).
+
+### Veri ve dışa aktarım
+
+- **GM-37 — M de Z gibi** (dokunulunca; sessiz bozulma).
+  - Bugün: veri katmanının kaydı M'yi sütuna uydurur: eksik M 0 olur, fazlası düşer
+    (`crates/native/application/src/gis/data_write.rs:952` `with_dims`). ADR 0584 §2 ise “Z'nin üç kuralı M için de
+    geçer” der. Yayın kirişleri (`data_write.rs:1012` `arc_chords`) bir ucu Z'li ya da M'li, öbürü değilse ara
+    noktalara o ucun değerini verir (`p.or(q)`, satır 1037). Dışa aktarımın M'si öntanımla kaynağın sütunundan gelir
+    (`gis/layer_export.rs:474`): çizim katmanının sütunu olmadığından ölçülü nesnelerin (kalibre rota) M'si düşer.
+  - Karar: kayıt M'yi uydurmaz ve düşürmez; sütuna uymayan nesne nedeniyle reddedilir (`geometry_mismatch`; karar
+    28'in Z kuralı; `gis/geopackage/writing.rs:1387` `z_problem`'in M iletileri). Kiriş karışık uçta ara noktaya
+    değer vermez, köşe eksik kalır. Ölçülü çizim katmanının dışa aktarımı M tutan biçimde ölçüleri öntanımla yazar.
+  - Tetik: veri katmanının yazımı (`data_write.rs`), doğrusal referanslama (ADR 0224) ya da Katmanı dışa aktar.
+  - Kabul: düzeltmeden önce kırmızı ortak durumlar: eksik ve fazla M'nin reddi, kirişte karışık uç, kalibre rotanın
+    dışa aktarımında M.
+- **GM-38 — Var olan tabloya ekleme tablonun sütununa uyar** (dokunulunca; önce doğrulanır).
+  - Bugün (doğrulanmadı): dışa aktarımın var olan tabloya eklemesi satırları katmanınkine göre kurar; `Table::open`
+    (`gis/layer_export_sinks.rs:162`) yalnız alanları tablonun sütunlarına göre süzer. Z GM-32'de düzeldi. M, geometri
+    türü (çizgi nokta tablosuna), sistem (tablonun SRID'i projeninkinden başka) ve sütun adı (`geom` varsayılır)
+    tablonunkine bakılmadan yazılır.
+  - Karar: ekleme M'yi (GM-37'nin kuralıyla), türü, SRID'i ve sütun adını tablodan alır; uymayan nesne nedeniyle
+    reddedilir. Tablonun sistemi başkaysa satırlar o sisteme taşınır; Z, başka sisteme dışa aktarımdaki gibi olduğu
+    gibi yazılır (karar 37).
+  - Tetik: `layer_export_sinks.rs`, GeoPackage ya da PostGIS yazıcısı. Karar ADR 9106'ya da yazılır.
+  - Kabul: önce her açığın kırmızı durumu (doğrulama), sonra GeoPackage ve PostGIS'te ortak durumlar.
+- **GM-39 — GeoPackage sürücüsü Z bayrağını denetler** (düşük; savunma).
+  - Bugün: `kentos-data-gpkg`'nin yazımı (`crates/native/data-gpkg/src/write.rs`) satırı sütunun Z bayrağına
+    (`gpkg_geometry_columns.z`: 0 yasak, 1 zorunlu, 2 isteğe bağlı) bakmadan yazar. Uygulama yazmadan önce denetler
+    (`z_problem`); sürücünün kendisi denetlemez. PostGIS sürücüsü sütuna zorlar
+    (`crates/native/data-postgis/src/write.rs:49`, `ST_Force3DZ`, `ST_Force2D`); bu not onu değiştirmez.
+  - Karar: sürücü uymayan satırı nedeniyle reddeder.
+  - Tetik: GeoPackage sürücüsü.
+  - Kabul: sürücünün sınaması üç bayrakta Z'li ve Z'siz satırla.
+- **GM-55 — Sunucunun ve PostGIS kataloğunun okuması** (düşük).
+  - Bugün: sunucunun nesne satırı okuması (`crates/server/application/src/projects.rs:907` `FEATURE_COLUMNS`) her
+    satırın geometrisini okur; tanımı kaynak olan satırda (`source_kind = 'cad'`) okunan baytlar kullanılmaz. Tipsiz
+    `geometry` sütununda eski tür CHECK kısıtının “2 boyut”u isteğe bağlı Z sayılır
+    (`crates/native/data-postgis/src/catalog.rs:220`: yalnız 3 ve 4 zorunludur; `geometry_columns` kısıtsız sütuna da
+    2 der). Z'li satırı PostGIS kısıtla reddeder: sessiz değildir, ama ileti genel kalır.
+  - Karar: `case when source_kind = 'geom' then st_asbinary(geom) end` önce ölçülür, kazanç varsa yapılır (CLAUDE.md
+    §6). 2B kısıt `pg_constraint`'ten okunur, Z yasak sayılır.
+  - Tetik: sunucunun proje okuması; PostGIS kataloğu.
+  - Kabul: büyük projede önce ve sonra ölçüm; kısıtlı tipsiz sütunda gerçek PostGIS sınaması (`sunucu-db-sinamasi`).
+- **GM-52 — Soru sırası ve önizlemenin zinciri** (düşük).
+  - Bugün: dışa aktarım Z sorusunu hedefin var olduğu iletisinden önce sorar: kullanıcı önce Z'leri yanıtlar, sonra
+    “dosya var”ı alır (`gis/layer_export_z.rs:158` `written_z`, `gis/layer_export_sinks.rs:86` `sink_for`'dan önce
+    koşar; varlık `:100` ve `:174`). Katmanın koordinat dönüşümünde Z geoitle çevrilince önizlemenin zincir kararı
+    (durum ve nedenler) yatay yolunkidir; geoit ızgarası anılmaz (`cad.crs.transform`'unki anar).
+  - Karar: “dosya var” önce, Z sorusu sonra gelir; önizlemenin zinciri geoit ızgarasını anar.
+  - Tetik: dışa aktarımın sırası; katman dönüşümünün önizlemesi.
+  - Kabul: var olan hedefte ilk iletinin ortak durumu; önizlemenin durumu.
+- **GM-51 — DXF alımının planı, doğrulaması ve yetenekleri** (düşük).
+  - Bugün: `file.import.dxf`'in planı ve doğrulaması açık dönüşümü koşmaz; Z sorusu ve çevrilemeyen nesnenin raporu
+    yalnız çalıştırmada gelir (`crates/native/application/src/core/file_import.rs`). CBS ve GeoPackage alımlarında plan
+    da sorar (`file_import_gis.rs`). Yeteneklerinde (`crates/shared/commands/src/capabilities/files.rs:59`)
+    `crs_mismatch` ve `unit_ignored` anılmaz; onları veren ortak durum olmadığından sınama yakalamaz.
+  - Karar: plan ve doğrulama dönüşümü ve Z sorusunu koşar; yetenekler iki kodu anar, onları veren ortak durum eklenir.
+  - Tetik: DXF alımı.
+  - Kabul: ortak durumlar: planda soru, `crs_mismatch`, `unit_ignored`.
+
+### Çizim ve düzenleme araçları (Harita, Yol)
+
+- **GM-42 — Yazılan nokta Y,X,Z** (dokunulunca; Harita'da gerçek yarar).
+  - Bugün: koordinat girişi (`crates/shared/geometry-core/src/tools/point_text.rs`) iki sayı okur; yazılan köşe
+    çalışma kotunu alır. Taşı'nın `dY,dX,dZ`'si üç sayı okur (GM-33).
+  - Karar: üçüncü sayı Z'dir: Harita'da `Y,X,Z`, Yol'da `X,Y,Z` (karar 36'nın sırası, `axes_text`). Noktalı ondalık
+    ve `Y,X` girişi korunur (CLAUDE.md §5).
+  - Sahibe sorulur: Mimari'de (Z kat kotundan gelir) ve CBS'de (veri katmanının sütunu karar verir) üçüncü sayı ne
+    olur: reddedilir mi, sütun Z'liyse alınır mı?
+  - Tetik: koordinat girişi ya da çizim araçları.
+  - Kabul: `point_text`'in sınamaları (iki ve üç sayı, iki sıra, boşluk, işaret), ortak izler (`kentos-cad`), gerçek
+    pencere.
+- **GM-40 — Nokta aracında kenetin Z'si; şekil araçlarında Z ile çiz.**
+  - Bugün: “Z ile çiz” (`ToolOption::DrawZ`, `crates/native/interaction/src/core/draw_z.rs`) yalnız Çizgi, Çoklu çizgi
+    ve Kapalı alan'dadır (karar 35). Nokta aracı kenetin Z'sini almaz. Dikdörtgen, Düzgün çokgen, Daire ve Yay
+    seçeneği sunmaz, Z'siz çizer.
+  - Karar: Nokta aracı Z ile çiz açıkken kenetin Z'sini, boş yerde çalışma kotunu alır (dokunulunca: Z'li çizginin
+    üstüne konan nokta). Dikdörtgen, Düzgün çokgen, Daire ve Yay Z ile çiz'i sunar; düzlemdeki türler düzlemin Z'sini
+    alır (düşük). Mimari ve CBS'de seçenek yoktur (`Offers`, `left_out`; `tool_offers_in`,
+    `apps/desktop/src/shell/module_surfaces.rs`).
+  - Tetik: Nokta aracı; şekil araçları.
+  - Kabul: ortak izler üç varyantta (`kentos-cad`), modül matrisi, resim (`draw_z_scenes`, `KENTOS_DIAG_TEXT=canvas`),
+    gerçek pencere.
+- **GM-44 — İzle, Akış, Sürdür ve Biçim değiştir'de Z** (dokunulunca).
+  - Bugün: İzle ve Akış'ın kurduğu köşeler izlenen nesnenin Z'sini değil çalışma kotunu alır; kenet yalnız tıkın
+    yerindedir. Sürdür ve Biçim değiştir'in taslağındaki yeni noktalar Z ile çiz'i almaz (karar 10 “çizimin Z'si
+    GM-25'te gelir” der; GM-25 yalnız yeni nesnenin boyutunu yazdı).
+  - Karar: İzle ve Akış'ın köşeleri izlenen kenarın oradaki Z'sini alır (izleme çekirdeğinin işi). Sürdür ve Biçim
+    değiştir'in yeni köşeleri Z ile çiz'e uyar: kenetin Z'si ya da çalışma kotu.
+  - Tetik: izleme ya da bu iki araç (`crates/native/interaction`).
+  - Kabul: el hesabıyla Z'li kenar boyunca izlenen köşeler; Z'li yolu Sürdür'le uzatma; ortak izler.
+- **GM-41 — Z ile çiz'in seçimi ayar olur; imleç etiketi** (düşük).
+  - Bugün: seçim araçlar arasında hatırlanır, program kapanınca unutulur
+    (`crates/native/interaction/src/core/tool_memory.rs`). 1100×650 pencerede 16 px yazıyla çizim alanı ~160 px
+    kalınca üç satırlı imleç etiketi (uzunluk, semt, Z) imlecin üstüne geçer ve kenetin adının (“Nokta · nokta”)
+    üstüne biner. Etiketi yerleştiren kod (`apps/desktop/src/shell/preview.rs:68` `layer`, `:174` `measurement`)
+    yalnız alanın kenarına bakar, kenet adını (`apps/desktop/src/cad/marks.rs:58` `snap_name`) bilmez.
+  - Karar: seçim bir `drafting.*` ayarı olur (ayar şeması; Harita ve Yol var, Mimari ve CBS yok). Etiket kenet adının
+    üstüne binmez.
+  - Tetik: çizim yardımlarının ayarları; imleç etiketi.
+  - Kabul: ayarın sınaması (yeniden açılışta kalır); küçük pencerede resim.
+  - “İlk kenetin Z'si” yapılmayacaklardadır.
+- **GM-45 — Z'li alanda katman kaçınma ve komşu bağlama** (düşük).
+  - Bugün: Z'li alanda bu kurallar (`crates/shared/geometry-core/src/ops/adjoin.rs:115` `avoid`) reddedilir; Z
+    kuralları yok.
+  - Karar: kurallar çalışır. Komşunun kenarına düşen köşe (bağlamanın ve kaçınmanın kurduğu) o kenarın oradaki Z'sini
+    alır.
+  - Tetik: alan kuralları.
+  - Kabul: el hesabıyla Z'li komşu kenarına bağlanan köşe; ortak durumlar.
+
+### Çekirdek ve işlem araçları
+
+- **GM-46 — Geçerliliği denetle ve Onar düşey kenarda** (dokunulunca; Z yitiriyor).
+  - Bugün: Geçerliliği denetle düşey kenarı (aynı yerde iki kotta iki köşe; Birleştir'in kararıyla meşru) “Yinelenen
+    köşe” sayar; Onar birini atar, bir Z'yi yitirir (`crates/native/processing/src/builtin/geometry/validity.rs`).
+  - Karar: aynı yerde Z'leri farklı iki köşe yinelenen değildir; Z'leri aynıysa yinelenendir. Onar Z yitirmez.
+  - Tetik: geçerlilik ya da Onar.
+  - Kabul: düzeltmeden önce kırmızı işlem durumu (`fixtures/processing/v1`).
+- **GM-49 — Z taşımayan işlem araçları** (dokunulunca; kayıp söyleniyor ama kayıptır).
+  - Bugün: üçgenleme, dönüştürme, üretme ve genelleştirme Z'yi sonuca taşımaz; uyarıları bunu söyler (“… nesnenin
+    kotları sonuca taşınmadı”: `crates/native/processing/src/builtin/generate/triangulation.rs:140`,
+    `generate/mod.rs:183`, `convert/points.rs:117`, `geometry/mod.rs:142`).
+  - Karar: Z'yi taşırlar.
+  - Sahibe sorulur: sadeleştirmenin toleransı düzlemde mi 3B'de mi ölçülür? Öneri: düzlemde; kalan köşe Z'sini tutar.
+  - Tetik: o araçlardan birine dokunulunca, yalnız onunki.
+  - Kabul: Z'li girdiyle işlem durumları; uyarı kalkar.
+- **GM-50 — Olayları rotada göster Z'li; sıfır uzunluklu parça** (dokunulunca; NaN).
+  - Bugün: olayın noktası ve çizgisi Z'siz yazılır (`crates/native/processing/src/builtin/lrs/events.rs:223`
+    `z: None`; çizgi `polyline_of`; masaüstünün bağlı olayları `crates/native/application/src/gis/lrs_events.rs:116`,
+    `:124`, `:238`). Tek alan ve İki alan'da düzlemde uzunluğu sıfır parça (düşey kenar) NaN ölçü verir (`value / 0`,
+    `w / total`). Rotanın adımında düzlemde uzunluğu sıfır kenar NaN teğet verir
+    (`crates/shared/geometry-core/src/ops/lrs/mod.rs:123` `Step::tangent`): rota düşey kenarla başlarsa `locate` NaN
+    uzaklıkla döner.
+  - Karar: Z'li rotada olay rotanın oradaki Z'siyle yazılır; sıfır uzunluklu parça NaN vermez (kuralı ADR'de).
+  - Tetik: doğrusal referanslama (ADR 0224).
+  - Kabul: düzeltmeden önce kırmızı durumlar (düşey kenarla başlayan rota, sıfır uzunluklu parça); Z'li rota
+    durumları.
+- **GM-47 — Bloğun kırpılması, bağlı GeoPackage katmanının taşınması, deliğin iletisi** (düşük).
+  - Bugün: bloğun kırpma sınırı düzlemde kurulur (`crates/shared/geometry-core/src/block_clip.rs:19` `placed_ring`,
+    `:73` `clipped`). Bağlı GeoPackage katmanının (`fresh`) satırları projenin sistemine taşınırken Z'leri olduğu gibi
+    kalır (`crates/native/application/src/core/file_import_gpkg.rs:190` `moved`, `plane`; çağrı `:610`). Deliğin
+    karışık nokta listesi (bazı köşede `z` var, bazısında yok) okuyucuda
+    (`crates/shared/contracts/src/core/entity/coord.rs:113` `Points`) genel “girdi okunamadı” iletisiyle reddedilir;
+    dış halkanınki komutun kendi iletisiyle ve yoluyla (`pts[1].z`).
+  - Karar: kırpma sınırı Z'li kurulur; bağlı katmanın taşıması Z'yi karar 32'nin kuralıyla taşır; delik kendi
+    iletisiyle ve yoluyla reddedilir.
+  - Tetik: blok kırpma; bağlı GeoPackage katmanı; komutların nokta okuyucusu.
+  - Kabul: her biri için ortak durum.
+
+### Temizlik
+
+- **GM-53 — Yinelenen yardımcılar** (dokunulunca; dokunulan yardımcı tek yere).
+  - Noktanın parçaya uzaklığı on iki yerde yazılı: `crates/shared/geometry-core/src/geometry.rs:187`,
+    `ops/derive.rs:177`, `tessellate.rs:181`, `geom/spline.rs:37`;
+    `crates/native/application/src/map/zoning_signs.rs:132`, `arch/arch_elements.rs:592`, `arch/roof_audit.rs:345`
+    (3B); `crates/native/domain/src/escape.rs:276`;
+    `crates/shared/sheet/src/hit.rs:133`; `crates/shared/svg-core/src/fit.rs:22`, `trace.rs:297`;
+    `crates/ui/src/spatial/query.rs:235` (f32, ekran hesabı; ayrı kalabilir).
+  - `has_elevation`'ın üç kopyası: `crates/native/processing/src/builtin/geometry/mod.rs:93`,
+    `crates/shared/formats/src/import.rs:132`, `crates/shared/kcad/src/encode/schema.rs:932`.
+    `kentos_formats::reproject::has_z` (`crates/shared/formats/src/reproject.rs:119`) nesneyi kopyalayıp yürür.
+  - Eğrinin iki örneklemesi: `tessellate::catmull_rom` (eşit bölme) ve `geom/curve_outline.rs` `spline_outline_tol`
+    (Bézier yarılama). Sunucunun izdüşümü Z'siz eğride birincisini, Z'li eğride ikincisinin Z'lisini kullanır: aynı
+    eğri Z'si olunca başka noktalarla yazılır.
+  - Karar: tek yere (ADR 9406 §4: yerel yardımcı eklenmez); eğri tek örneklemeyle.
+  - Kabul: refactor davranışı değiştirmez; saklı çıktılar bit bit aynıdır, değilse fark `ulp_diff.py` ile okunur ve
+    ADR'ye yazılır. Örneklemenin birleşmesi çıktıyı değiştirirse ayrı doğruluk commit'idir. `make guard`'ın sayımı
+    düşer.
+- **GM-54 — İletilerin sözleri** (dokunulunca; ucuz).
+  - `z_problem` (`gis/geopackage/writing.rs:1393`, `:1396`, `:1413`) nokta ve yazı için de “her köşede” der.
+  - Bir rapor geometri türünü Z'siz adla (POINT), dışa aktarımın raporu Z'yle (POINT Z; `gis/layer_export.rs:912`)
+    söyler. Z'siz adı yazan yer GM-30'un taşıma raporudur; satırı not yapılırken bulunur.
+  - Karar: noktada ve yazıda “köşe” denmez; tür her raporda Z'yle anılır.
+  - Ölçünün 8 / 8.000 farkı resimlerin yazı yoluyla ilgilidir: plan/bakim.md BK-104.
+
+### Yapılmayacaklar (sahibin kararı, 7 Aralık 2026; ADR 9407 karar 37)
+
+- **GM-35 — Başka sisteme dışa aktarımda Z sorusu.** Shapefile, GeoPackage, PostGIS ve CSV'nin projeninkinden başka
+  `srid`'e yazışında Z olduğu gibi yazılır. Gerekçe: olağan projede (TUREF TM, ortometrik kot) düşey sistem değişmez,
+  soru hiç çıkmaz; bu biçimler düşey sistem de taşımaz.
+- **GM-36 — KML için EGM96 ızgarası.** KML'de Çevrilsin reddedilir, ileti GeoJSON'u önerir (karar 33). Gerekçe: KML
+  çoğunlukla yere yapışık gösterilir; araştırmanın, ızgara tanımanın ve sınamanın maliyeti kullanımına değmez.
+- **GM-41'in ilk kenet kısmı.** Z ile çiz kapalıyken nesne ilk kenetin Z'siyle Z'li olmaz; boyut yalnız açık seçimle
+  değişir (karar 35). Gerekçe: boyut fark edilmeyen bir kenetle değişirdi.
+- **GM-43 — Taşı ve Kopyala'da dZ'nin öbür yolları.** İki tıklamada kenetlerin Z farkı, kutupsal yazılış, Dizi ve
+  tutamaçla taşıma dZ almaz; yükseliş `dY,dX,dZ` yazılışıyla ve komutun `dz`'siyle verilir (karar 34). Gerekçe: iki tık,
+  düzlemde çalışırken Z'li noktaya kenetlenince istemeden kot değiştirirdi; öbürleri nadirdir.
+- **GM-48 — İşlem araçlarında karışık Z için `work`/`drop`.** Kırp, bindirmeler ve Birleştir karışan sonucu Z'siz yazıp
+  söylemeye devam eder (karar 29). Gerekçe: nadirdir. `work` ADR 9407 §4'ün kabul edilmiş, açık seçimle verilen
+  yoludur ve CAD komutlarında vardır. Sahibe soruda gerekçe “Z uydurmaktır” diye yazılmıştı; bu eksik bir gerekçeydi.
+  İhtiyaç doğarsa CAD komutlarındaki yolla eklenir.
 
 ## Ek A — Ölçüm betiği
 

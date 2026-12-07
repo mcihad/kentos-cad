@@ -277,7 +277,8 @@ düzenlenir.
   - Gerekçesiyle bırakılan üç kopya ADR'de yazılı.
 - [x] **BK-18** (A11; ADR 9401 §7) Üç değil sekiz metin: bekçi arayüz kitlerinin crate'lerini taramıyordu. Metinler
   yeniden yazıldı; bekçi dört ad daha arar ve `crates/ui`, `crates/sheet-ui`, `crates/model-view-ui`'yi de tarar.
-  - Açık: “Excel (.xlsx)” 27 yerde biçim adı olarak duruyor (sahibin kararı).
+  - Açık: “Excel (.xlsx)” 27 yerde biçim adı olarak duruyor (sahibin kararı). Karar 7 Aralık 2026'da değişti:
+    arayüzde “XLSX”, bekçi Excel'i arar (BK-96, “Bekleyen notlar”).
   - Sözleşmelerin belge yorumlarındaki kitaplık adı BK-16'da temizlendi.
   - İkinci tur (§7.1): bekçi artık bütün programların ve crate'lerin metin sabitlerini tarıyor (31 ad; ADR atfı
     uygulama, etkileşim ve işlem katmanlarında da). Çıkan yedi ad ve beş ADR atfı düzeltildi; dosya imzaları ve
@@ -1054,3 +1055,154 @@ sonunda derleme, ilgili sınamalar, portalın tür denetimi ve `make guard`.
 - Sayılar her aşamanın sonunda yeniden ölçülür: biçimsiz dosya 3 010 → 0; sınırı aşan dosya 88 → 0; 800 satırı aşan
   işlev 25 → 0; MCP sınama ikilisi 166 → 1; bir komutun elle yazıldığı yer 11–15 → 3; bir pencerenin dokunduğu merkezî
   dosya 7 → 0; `App` 236 alan, `Message` 187 kol, `Dialog` 88 kol.
+
+## Bekleyen notlar (dokunuldukça)
+
+Geometri planının ([plan/geometri.md](geometri.md)) dilimlerinde görülen metin, sınama ve temizlik açıkları (7 Aralık
+2026). Sahibin kararı: “not alalım işimiz değdikçe yapalım”. Bunlar madde değil nottur: **Tetik**'teki işe dokunulunca
+o işin içinde yapılır (bir not bir commit, main'de, ardından push). Yalnız “Beklemez” başlığındaki üçü öbür işlerden
+önce yapılır. Z ve M notları ile yapılmayacaklar plan/geometri.md'nin aynı adlı bölümündedir. Satır numaraları
+`65dd30630`'ındır.
+
+### Beklemez (sahibin kararı: öbür işlerden önce)
+
+- **BK-91 — Sunucuda noktanın sembol bilgisi kayboluyor** (veri kaybı; main'de kırmızı sınama).
+  - Bugün: bulut veritabanı projesinde geometrisi kaynak olan nokta (`source_kind = 'geom'`) kaydedilince
+    `symbolPlace`'ini (`54cdfb663`, G30-38; ADR 9377) ve `symbolOf`'unu (`1e7c6c608`, G30-41; ADR 9378) yitirir.
+    `crates/server/application/src/cad.rs:54` `LOOK_KEYS`'te `symbolPlace` yok; `geometry_is_source` (`:552`)
+    `symbolOf`'a bakmaz. Alanlar: `crates/shared/contracts/src/core/look.rs:105` ve `:111`. Kırmızı sınama:
+    `cargo test -p kentos-application --test all carriage::every_sample_object_crosses_the_stored_feature_and_back`
+    (`fixtures/kcad/v2/symbol-places.json` ve `symbol-of.json`'un dört noktası).
+  - Karar: ikisi de nesnenin `look` sütununa yazılır (`LOOK_KEYS`); nokta geometriden kaynaklı kalır, şema değişmez.
+  - Kabul: sınama gerçek PostGIS'te yeşil (`sunucu-db-sinamasi` becerisi). Önceden kaydedilmiş satırlarda yitmiş bilgi
+    geri gelmez; bu ADR'ye yazılır.
+- **BK-92 — Köşe noktalarını numarala'nın sınamaları 12 bekler** (main'de kırmızı).
+  - Bugün: araç 6 noktayla 6 bağlı ad yazısı yazar (`ba4570c88`; ADR 9314: nokta adı noktaya bağlı yazıdır).
+    `apps/api/tests/job_run.rs:117` `(delta.added, delta.changed, delta.removed) == (6, 0, 0)`,
+    `apps/api/tests/job_run_db.rs:292` `(6, 0, 0)` ve `objects + 6` bekler.
+  - Karar: 12 doğrudur; iki sınama güncellenir.
+  - Kabul: `kentos-api --test job_run` ve `--test job_run_db` yeşil (ikincisi gerçek PostGIS'te).
+- **BK-100 — Python sınama bağımlılıkları.**
+  - Bugün: `scripts/python/test.sh:13` ortamı `maturin develop --extras test` ile, `python/pyproject.toml:22`'nin
+    `test` ekleriyle kurar; orada yalnız `ezdxf` var. `mpmath` ve `pypdf` olmadığından `test_approx_arc` ve
+    `test_atlas_update_pdf`'in iki sınaması hata verir. Betik bu hatada durduğu için `kentos-python`'ın clippy'si de
+    koşmaz.
+  - Karar: ikisi sürümüyle `test` eklerine girer. Yalnız sınamanın bağımlılığıdır, çalışma zamanına girmez; lisansları
+    (ikisi de BSD) ve gerekçe ADR 9400'e yazılır.
+  - Kabul: temiz bir `.run/py` ile `scripts/python/test.sh` bu üç hatayı vermez. GDAL'ı Parquet sürücüsüz makinede
+    `test_geoparquet` ve `test_package_exchange`'in Parquet okuması yine hata verir; o ortamın işidir, bu notun değil.
+
+### Dokunulunca
+
+- **BK-93 — PostGIS sürücüsü, sınama panik edince süreci çökertir.**
+  - Bugün: bir sınama panik edince `kentos-data-postgis`'in kaynağı Tokio bağlamı dışında düşürülür (“requires a Tokio
+    context”, “panic in a destructor during cleanup”). Bütün sınama ikilisi SIGABRT ile kapanır, öbür sınamaların
+    sonucu görünmez.
+  - Karar: kaynağın düşürülmesi Tokio bağlamı istemez ya da bağlamı kendisi tutar; panik yalnız o sınamayı düşürür.
+  - Tetik: PostGIS sürücüsü ya da sınamaları.
+  - Kabul: kaynak açıkken bilerek panik eden bir sınama ikiliyi kapatmaz, öbürleri sonuç verir.
+- **BK-94 — WKB okuyucusu fazla baytı reddetmez.**
+  - Bugün: `kentos_data::geom::read_wkb` (`crates/native/data/src/geom.rs:439`) geometrinin sonundaki fazla baytı
+    reddetmez; çekirdeğin eski EWKB okuyucusu reddediyordu (GM-31'de kalktı). Sunucu baytları PostGIS'ten okuduğu için
+    orada etkisi yok; GeoPackage okuyucusu için bakılmalı.
+  - Karar: fazla bayt nedeniyle reddedilir.
+  - Tetik: WKB okuyucusu ya da GeoPackage okuması.
+  - Kabul: fazla baytlı blob'un sınaması; GeoPackage'ın ortak durumları değişmez.
+- **BK-95 — PROJ'la karşılaştırmalar** (CLAUDE.md'nin başka uygulama kuralı).
+  - Bugün: `cad.crs.transform`'un `vertical_unsupported` iletisi “PROJ'un yaptığı gibi kotları olduğu gibi bırakan
+    “kaba” bir yol kullanılmaz” der (`crates/native/application/src/core/crs_transform.rs:270`). Aynı metin
+    `fixtures/commands/v1/cad.crs.transform*.json` ve `road.terrains.cloud.json`'da, üreteçleri
+    `scripts/fixtures/crs_vertical_cases.py:581`, `geoid_cases.py:487`, `road_cloud_terrain_cases.py:586`. Proje
+    ayarları › Kotlar ve epok “Motorun PROJ'a göre en büyük farkı; doğruluk değil.” der
+    (`apps/desktop/src/shell/project/heights.rs:342`).
+  - Karar: biçim adı kalır (“PROJ dizesi”, “PROJ olarak kopyala”, “PROJ pipeline'ı”, “WKT ya da PROJ'dan al”). İki
+    karşılaştırma PROJ'u anmadan yeniden yazılır; ortak durumlar üreteçlerden yeniden üretilir.
+  - Tetik: bu dosyalardan birine dokunulunca (CLAUDE.md: dokunulan dosyada temizlenir).
+  - Kabul: ortak durumlar üreteçle aynı; `other_names` bekçisi yeşil.
+- **BK-96 — “Excel” yerine “XLSX”** (BK-18'in açığı; sahibin 7 Aralık 2026 kararı).
+  - Bugün: “Excel” 18 dosyada, 35 kadar arayüz metninde biçim adı olarak durur. Örnekler:
+    `crates/shared/formats/src/table_file/mod.rs:90` (“Eski Excel biçimi (.xls) okunmuyor. Dosyayı Excel'de XLSX ya da
+    CSV olarak kaydedip seçin.”), `crates/shared/formats/src/coords.rs:33` (`NOT_TEXT`), `catalog/v1/desktop.json`'un
+    açıklamaları, işlem araçları (`crates/native/processing/src/builtin/` `join_by_field.rs`, `transfer.rs`,
+    `convert/`, `lrs/mod.rs`, `address/geocode.rs`), `apps/desktop-arch/src/quantities/mod.rs`, `schedule_window.rs`,
+    `apps/desktop/src/cad/table_write.rs`, `cad/tables/insert.rs`, `gis/features/mod.rs`,
+    `crates/shared/commands/src/catalog/files.rs`, `crates/shared/extensions/src/python_names.rs`,
+    `crates/native/python-env/paketler.json`, `crates/shared/formats/src/workbook/mod.rs`. Bekçinin
+    (`apps/desktop/src/tests/other_names_tests.rs`) ad listesinde Excel yok.
+  - Karar: arayüz metinlerinde “XLSX”, eski biçim için “XLS”. `EXCELNOKTA` takma adı kalır (`catalog/v1/desktop.json`);
+    bekçi “Excel”i arar, takma adı izinli sayar. ADR 0223'ün alıntısı ve todos-new.md F4 buna göre düzelir.
+  - Tetik: bekçi bütün yerler değişmeden yeşil olmaz; bu yüzden tek seferde, ilk metin işinde yapılır.
+  - Kabul: `other_names` bekçisi Excel'le yeşil; katalog yeniden üretilir (`make catalog`).
+- **BK-97 — Kararsız üç arayüz sınaması.**
+  - Bugün: masaüstünün tam takımı (`cargo test -p kentos-desktop --lib`) koşudan koşuya bir ya da iki sınamayla
+    kırmızı çıkar; her biri tek başına geçer (7 Aralık 2026, 10 iş parçacığında da):
+    - `long_menu_tests::typing_into_a_long_panel_narrows_it` (`apps/desktop/src/tests/long_menu_tests.rs:90`);
+    - `long_menu_tests::the_row_under_the_pointer_lights` (`:268`, `:276`);
+    - `custom_crs::tests::a_definition_is_made_with_the_mouse_and_kaydet_assigns_it`
+      (`apps/desktop/src/shell/project/custom_crs.rs:1562`, `app.project.is_none()`).
+    Olası nedenler, doğrulanmadı: arayüz kitinin tıklama algısı gerçek saati okur (`iced_core` `mouse::Click`,
+    300 ms; `kentos_ui::clock` dondurulmuş olsa da); yazı tipi sistemi süreç genelindedir.
+  - Karar: neden bulunur ve giderilir; bekleme süresi uzatılmaz.
+  - Tetik: tam takım bu üç sınamadan biriyle kırmızı çıkınca önce buna bakılır.
+  - Kabul: tam takım arka arkaya üç kez yeşil; neden ADR 9391'e ya da ADR 9400'e yazılır.
+- **BK-98 — Masaüstünün clippy borcu.**
+  - Bugün: `cargo clippy -p kentos-desktop --all-targets -- -D warnings` 43 hatayla kırmızı (Rust 1.100, 4 Aralık
+    2026; ana dalın tabanında, `97e5ae393`). En çok `apps/desktop/src/cad/properties/commit_building.rs` (18 gereksiz
+    `return`), `shell/exchange/drawing_import_loss.rs` (4) ve `shell/asked.rs` (3). Birer tanesi şu dosyalarda:
+    after_list, block_editor, blocks_panel, blocks, photo_stage, view_commands, data_compare, data_journal, forms
+    inspector, pointclouds query, processing sink, rasters, app/commands, dialogs, numbers, attachments_tests,
+    form_scenes workflow, other_names_tests. Türleri büyük `Err` ve `items after a test module` gibidir.
+  - Karar: türüne göre ayrı commit'lerle temizlenir; davranış değişmez. Takımda clippy adımı olmazsa borç yeniden
+    birikir; adım sahibe sorulur.
+  - Tetik: bu dosyalardan birine dokunulunca o dosyanınki.
+  - Kabul: `-D warnings` yeşil.
+- **BK-99 — Bayat belgeler.**
+  - `docs/PROCESSING.md` kaldırılan web uygulamasının işlem altyapısını anlatır (`apps/web/src/processing/`,
+    “Tarayıcıda”; satır 19, 37, 67). Koddan atıf alır: `Cargo.toml:76` (“the web's tools”), `apps/desktop/Cargo.toml:60`,
+    `apps/desktop/src/gis/processing/mod.rs:1`, `crates/native/processing/Cargo.toml:3`,
+    `crates/native/processing/src/lib.rs:1`. Bugünkü altyapıyı (`crates/native/processing`, masaüstü
+    `apps/desktop/src/gis/processing`) anlatacak biçimde yeniden yazılır; web kısmı kalkar (ADR 9402).
+  - `fixtures/processing/v1/dialog.json`'u kaldırılan kaydedici yazmıştı. İki sınama onu okur
+    (`apps/desktop/src/gis/processing/plan.rs:359`, `crates/native/processing/src/field_map.rs:332`), yeniden yazan
+    yoktur: araçların yardım metni değişince eskir (Rota oluştur'unki GM-30'da değişti). Ya bugünkü araçlardan yazan
+    bir üreteç kurulur ya da sınamalar kullandıklarını araçlardan okur.
+  - `fixtures/commands/README.md`'nin durum sayılarının 66 satırından 37'si eskidir (ör. `cad.polygon.create` 23 yazar,
+    28'dir). Öneri: sütun kalkar (her seferinde eskir) ya da ortak durumları okuyan sınama onu karşılaştırır.
+  - `crates/shared/formats/src/units.rs:9`'un yorumu “the web's `toMetres`” der.
+  - `fixtures/formats/v1/dxf-write/README.md` web'in WASM sınamasını (satır 5, 58, 77) ve başka bir uygulamanın adını
+    (satır 51, 72, 88) anar.
+  - `docs/gis/coverage.json` GM-32'nin yeni seçenekleri (`fromHeights`/`z`, aracın `heights`/`z`) için yeniden
+    üretilmedi; SDK derlemesi ister.
+  - ADR 9103'ün “29 durum”u (bugün 46) değişmez: ADR o günün kaydıdır.
+  - Tetik: o dosyaya dokunulunca; PROCESSING.md işlem araçlarının bir işinde.
+- **BK-101 — NCZ alımı anlamsal komut olur** (düşük).
+  - Bugün: `file.import.ncz` anlamsal komut değildir (`catalog/v1/operations.json:536`, `"level": "none"`); yalnız
+    masaüstü yapar (`apps/desktop/src/shell/exchange/mod.rs:448`, çekirdek `crates/shared/ncz`). CLAUDE.md §9.2: araç
+    = komut.
+  - Karar: komut olur; Python ve MCP aynı komutla alır (`yeni-komut` becerisi: katalog, en az 20 ortak durum,
+    modüllerin kararı, Python, MCP, ajan, eklenti, manifest).
+  - Tetik: NCZ alımına bir iş geldiğinde.
+- **BK-102 — Dışa aktarım pencereleri gerçek pencere izinden sürülür** (düşük).
+  - Bugün: GeoJSON, KML/KMZ ve GPX dışa aktar pencerelerinin ve Farklı kaydet…'in iz denetimi yok.
+    `exchange_trace_control` (`apps/desktop/src/shell/exchange/mod.rs:969`) yalnız DXF alım (`drawing_import.rs:1800`)
+    ve DXF dışa aktar (`dxf_export.rs:895`) pencerelerini yanıtlar; `GisDialogKind::LayerExport`'un da denetimi yok.
+    Gerçek pencere izleri (`scripts/usage/real/`) Z'ler seçimini izden seçemez.
+  - Karar: dört pencere izden sürülür, Z'ler seçimi dahil.
+  - Tetik: bu pencerelerin gerçek pencere kabulü.
+- **BK-103 — İşlem penceresinin bölümlü seçiminde kesilen etiket.**
+  - Bugün: `apps/desktop/src/gis/processing/fields.rs:471` `choice` 3 seçenekte 22 harfe kadar etiketi bölümlü çizer.
+    Ayarlar sütununda bir bölüme ~12 harf sığar, uzun etiket kesilir (“Elipsoit yük…”). GM-32'de etiketler kısaltıldı;
+    kural kalmadı.
+  - Karar: sığmayan seçim açılır listeye döner; ölçü yazı ölçeğiyle yapılır.
+  - Tetik: işlem penceresinin alanları.
+  - Kabul: resim (iki tema, yazı ölçeği); uzun etiketli seçenekte açılır liste.
+- **BK-104 — Resimlerin yeri, GPU yazıları, ölçünün 8 / 8.000 farkı.**
+  - Bugün: işlem penceresinin resim sınamaları `.run/shots`'a yazar
+    (`apps/desktop/src/gis/processing/batch_tests.rs:265`, `convert_tests.rs:145`, `designer/tests.rs:566`,
+    `processing::geometry_tests::screens`); CLAUDE.md `.run/gui-evidence/` der. Resimlerde GPU'nun çizdiği yazılar
+    görünmez; `KENTOS_DIAG_TEXT=canvas` gerekir (`apps/desktop/src/shell/glyph_layer.rs:26`). Bir resimde ölçünün
+    değeri GPU yolunda “8”, tuval yolunda “8.000” göründü: biri projenin biçimine (`kentos_domain::format::Format`)
+    uymuyor.
+  - Karar: resimler `.run/gui-evidence/`'a yazılır; resimlerde yazılar öntanımla görünür. 8 / 8.000'de yanlış yol
+    bulunur ve düzeltilir. Gerçek pencere GPU yolunu kullanır; kusur oradaysa kullanıcıya da görünüyordur.
+  - Tetik: resim sınamalarına ya da ölçü yazısına dokunulunca.
