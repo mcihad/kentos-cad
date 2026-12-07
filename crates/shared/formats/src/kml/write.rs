@@ -74,18 +74,6 @@ pub(super) fn three_d(g: &Geometry) -> bool {
     }
 }
 
-pub(super) fn has_heights(g: &Geometry) -> bool {
-    let some = |r: &Ring| r.zs.iter().flatten().any(Option::is_some);
-    match g {
-        Geometry::Point(_, z) => z.is_some(),
-        Geometry::Points(ps) => ps.iter().any(|(_, z)| z.is_some()),
-        Geometry::Line(r) => some(r),
-        Geometry::Lines(rs) | Geometry::Area(rs) => rs.iter().any(some),
-        Geometry::Areas(parts) => parts.iter().flatten().any(some),
-        Geometry::Collection(members) => members.iter().any(has_heights),
-    }
-}
-
 fn position(p: Vec2, z: Option<f64>, out: &mut String) {
     out.push_str(&decimals(p.x, DEGREE_DECIMALS));
     out.push(',');
@@ -261,7 +249,7 @@ pub fn write(
         let z = three_d(&g);
         if z {
             heights += 1;
-        } else if has_heights(&g) {
+        } else if g.has_z() {
             mixed += 1;
         }
         let mut body = String::new();

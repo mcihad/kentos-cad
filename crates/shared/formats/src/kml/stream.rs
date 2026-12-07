@@ -8,7 +8,7 @@ use std::fmt::Write as _;
 use kentos_contracts::{Entity, ExportReport};
 use kentos_geometry_core::crs::{Choice, System, Unreached};
 
-use super::write::{KML, TEXT, has_heights, name_of, three_d, write_geometry};
+use super::write::{KML, TEXT, name_of, three_d, write_geometry};
 use crate::blocks::Placing;
 use crate::export_geom::{Geometry, geometry};
 use crate::num::decimals;
@@ -156,7 +156,7 @@ impl<W: std::io::Write> LayerStream<W> {
         let z = three_d(&g);
         if z {
             self.heights += 1;
-        } else if has_heights(&g) {
+        } else if g.has_z() {
             self.mixed += 1;
         }
         let mut out = std::mem::take(&mut self.buf);

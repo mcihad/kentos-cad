@@ -132,15 +132,8 @@ struct Lists {
 }
 
 /// What an object adds: its points as waypoints, its paths as routes or a
-/// track, its areas' rings as a track; whether it had an elevation and an area.
-fn add(
-    g: &Geometry,
-    s: &Said,
-    routes: bool,
-    lists: &mut Lists,
-    heights: &mut bool,
-    area: &mut bool,
-) {
+/// track, its areas' rings as a track; whether it had an area.
+fn add(g: &Geometry, s: &Said, routes: bool, lists: &mut Lists, area: &mut bool) {
     let mut paths: Vec<&Ring> = Vec::new();
     let mut rings: Vec<&Ring> = Vec::new();
     fn gather<'g>(
@@ -165,10 +158,6 @@ fn add(
     }
     let mut points = Vec::new();
     gather(g, &mut points, &mut paths, &mut rings);
-    let has_z = |r: &&Ring| r.zs.iter().flatten().any(Option::is_some);
-    *heights |= points.iter().any(|(_, z)| z.is_some())
-        || paths.iter().any(has_z)
-        || rings.iter().any(has_z);
     *area |= !rings.is_empty();
     for (p, z) in points {
         point("wpt", p, z, Some(s), &mut lists.waypoints);
@@ -234,9 +223,9 @@ pub fn write(
             continue;
         }
         let s = said(e);
-        let (mut z, mut area) = (false, false);
-        add(&g, &s, input.routes, &mut lists, &mut z, &mut area);
-        heights += u32::from(z);
+        let mut area = false;
+        add(&g, &s, input.routes, &mut lists, &mut area);
+        heights += u32::from(g.has_z());
         areas += u32::from(area);
         let kept = ["Ad", "Açıklama", "Kod"];
         others += u32::from(e.base().attrs.keys().any(|k| !kept.contains(&k.as_str())));

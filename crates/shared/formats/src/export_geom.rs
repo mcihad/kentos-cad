@@ -122,6 +122,19 @@ impl Geometry {
             Geometry::Collection(members) => members.iter_mut().all(|m| m.map(f)),
         }
     }
+
+    /// Whether a vertex of it has a Z.
+    pub(crate) fn has_z(&self) -> bool {
+        let some = |r: &Ring| r.zs.iter().flatten().any(Option::is_some);
+        match self {
+            Geometry::Point(_, z) => z.is_some(),
+            Geometry::Points(ps) => ps.iter().any(|(_, z)| z.is_some()),
+            Geometry::Line(r) => some(r),
+            Geometry::Lines(rs) | Geometry::Area(rs) => rs.iter().any(some),
+            Geometry::Areas(parts) => parts.iter().flatten().any(some),
+            Geometry::Collection(members) => members.iter().any(Geometry::has_z),
+        }
+    }
 }
 
 /// Segments per turn of a sampled curve: the app's own (72, the core's `DEFAULT_STEP`).
