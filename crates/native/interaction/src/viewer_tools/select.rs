@@ -1249,9 +1249,10 @@ fn grip_z(slot: Slot, index: usize, cx: &Context<'_>) -> Option<f64> {
         .and_then(|e| elevation::grip_elevation(e, index))
 }
 
-/// What the grip's tag says of a vertex's elevation: `Kot 104.000 m`.
+/// What the grip's tag says of a vertex's elevation: its Z, `Z 104.000 m` (the third axis is Z in every module,
+/// docs/adr/9407 decision 36).
 fn elevation_line(z: f64, format: &Format) -> String {
-    format!("Kot {}", format.length(z))
+    format!("Z {}", format.length(z))
 }
 
 /// A Ctrl click (docs/adr/0276): the objects it could mean, each with the sub-object it falls on

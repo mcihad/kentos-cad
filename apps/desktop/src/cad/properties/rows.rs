@@ -95,8 +95,8 @@ pub struct Row {
     pub numeric: bool,
     pub unit: Option<Cow<'static, str>>,
     pub editor: Option<Editor>,
-    /// A note under the row above it, quiet: no name, no cell (Kot's “(bazı
-    /// köşeler kotsuz)”, docs/adr/0142).
+    /// A note under the row above it, quiet: no name, no cell (the Z row's “(eksik
+    /// kot)”, docs/adr/0142, docs/adr/9407 decision 36).
     pub note: bool,
     /// The note warns (a value its layer's field refuses, docs/adr/0199 §5):
     /// in the warning colour.
@@ -365,11 +365,11 @@ impl Kit<'_> {
         self.len(label, value).unit(self.f.length_unit_label())
     }
 
-    /// A kind in a plane's or a curve's Kot row (docs/adr/9407 decision 20): its plane's Z, or its points' together,
-    /// written as Kot ver writes it; `kot yok` without one.
+    /// A kind in a plane's or a curve's Z row (docs/adr/9407 decisions 20 and 36): its plane's Z, or its points'
+    /// together, written as Kot ver writes it; `kot yok` without one.
     pub(super) fn plane_elevation(&self) -> Vec<Row> {
         entity::elevation_row(
-            "Kot",
+            "Z",
             Elevations::of_object(self.e),
             &self.f,
             self.number(Field::Elevation(self.slot, Spot::All)),

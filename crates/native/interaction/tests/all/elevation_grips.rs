@@ -99,11 +99,11 @@ fn resting_on_the_grip_of_a_vertex_with_an_elevation_shows_its_tag() {
     let slot = polyline(&mut b);
     selected(&mut b, slot);
     b.move_to(0.1, 22.1);
-    assert_eq!(preview_lines(&b), Some(vec!["Kot 1.500 m".to_owned()]));
+    assert_eq!(preview_lines(&b), Some(vec!["Z 1.500 m".to_owned()]));
     // The pointer is on the vertex, not on the object: nothing is hovered.
     assert_eq!(b.selection.hover(), None);
     b.move_to(12.0, 22.0);
-    assert_eq!(preview_lines(&b), Some(vec!["Kot 3.250 m".to_owned()]));
+    assert_eq!(preview_lines(&b), Some(vec!["Z 3.250 m".to_owned()]));
     // The vertex without one: nothing changes.
     b.move_to(6.0, 22.0);
     assert_eq!(preview_lines(&b), None);
@@ -127,9 +127,9 @@ fn a_hole_s_grip_and_a_line_s_end_show_theirs() {
     b.draft.snap = false;
     b.selection.set([a, l]);
     b.move_to(3.0, 33.0);
-    assert_eq!(preview_lines(&b), Some(vec!["Kot 7.000 m".to_owned()]));
+    assert_eq!(preview_lines(&b), Some(vec!["Z 7.000 m".to_owned()]));
     b.move_to(20.0, 22.0);
-    assert_eq!(preview_lines(&b), Some(vec!["Kot 100.000 m".to_owned()]));
+    assert_eq!(preview_lines(&b), Some(vec!["Z 100.000 m".to_owned()]));
     b.move_to(30.0, 22.0);
     assert_eq!(preview_lines(&b), None, "the end without one");
 }
@@ -149,14 +149,14 @@ fn the_tag_goes_when_the_grip_is_taken_and_comes_back_beside_the_distance() {
     let slot = polyline(&mut b);
     selected(&mut b, slot);
     b.move_to(0.0, 22.0);
-    assert_eq!(preview_lines(&b), Some(vec!["Kot 1.500 m".to_owned()]));
+    assert_eq!(preview_lines(&b), Some(vec!["Z 1.500 m".to_owned()]));
     // A click takes the grip: it is hot, and its tag has the distance and the elevation.
     b.click(0.0, 22.0);
     assert!(b.session.grip_active());
     b.move_to(0.0, 26.0);
     assert_eq!(
         preview_lines(&b),
-        Some(vec!["4.000 m".to_owned(), "Kot 1.500 m".to_owned()])
+        Some(vec!["4.000 m".to_owned(), "Z 1.500 m".to_owned()])
     );
     // A vertex without an elevation has the distance alone.
     b.run(|s, cx| s.cancel(cx));

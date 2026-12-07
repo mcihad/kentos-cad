@@ -133,7 +133,7 @@ impl App {
             ),
             col(
                 Key::Value(Column::Z),
-                "Z (kot)".into(),
+                "Z".into(),
                 true,
                 Length::FillPortion(2),
             ),

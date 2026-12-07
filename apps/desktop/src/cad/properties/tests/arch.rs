@@ -212,7 +212,7 @@ fn virtual_separator_property_role_phase_lock_and_single_undo_use_the_semantic_c
     event(&mut app, Event::SpaceSeparator(Slot(id), true));
     assert_eq!(value(&app, "Geometri", "Mahal ayırıcı"), "Evet");
     assert!(!row_editable(&app, "Geometri", "Genişlik"));
-    assert!(!row_editable(&app, "Geometri", "Kot"));
+    assert!(!row_editable(&app, "Geometri", "Z"));
     assert!(has_row(&app, "Geometri", "Kat") && has_row(&app, "Geometri", "Tadilat durumu"));
     assert_eq!(undo_label(&mut app).as_deref(), Some("Mahal ayırıcı"));
     assert_eq!(

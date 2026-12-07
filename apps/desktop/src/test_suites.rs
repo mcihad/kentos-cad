@@ -860,6 +860,9 @@ mod derived_elevation_scenes;
 #[path = "tests/draw_z_scenes.rs"]
 mod draw_z_scenes;
 #[cfg(test)]
+#[path = "tests/axis_z_scenes.rs"]
+mod axis_z_scenes;
+#[cfg(test)]
 #[path = "tests/recess_scenes.rs"]
 mod recess_scenes;
 #[cfg(test)]

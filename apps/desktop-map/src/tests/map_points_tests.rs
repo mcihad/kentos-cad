@@ -87,6 +87,20 @@ fn survey_coordinate_cells_edit_one_point_and_survive_reopening() {
             .unwrap()
             .center()
     };
+    // A table's Z header: the Z on the line of its Y (sağa). Öznitelikler names the selected point's Z too, on a row
+    // of its own (docs/adr/9407 decision 36).
+    let z_header = |s: &mut Snapshot, a: &App| {
+        let east = crate::files_testing::find_texts(s, a, "Y (sağa)");
+        crate::files_testing::find_texts(s, a, "Z")
+            .into_iter()
+            .filter(|z| {
+                east.iter()
+                    .any(|e| (e.center_y() - z.center_y()).abs() < 1.0)
+            })
+            .max_by(|a, b| a.y.total_cmp(&b.y))
+            .expect("a table's Z header")
+            .center()
+    };
     let name = find(&mut snap, &app, "P101");
     let second = find(&mut snap, &app, "P102");
     let code = find(&mut snap, &app, "SN");
@@ -190,7 +204,7 @@ fn survey_coordinate_cells_edit_one_point_and_survive_reopening() {
     );
 
     // The coordinate table edits one measured elevation, including zero and an explicit clear.
-    let header = find(&mut snap, &app, "Z (kot)");
+    let header = z_header(&mut snap, &app);
     let row = find(&mut snap, &app, "P102");
     let kot = Point::new(header.x - 36., row.y);
     for (typed, expected) in [("0", Some(0.)), ("-4,125", Some(-4.125)), ("", None)] {
@@ -224,7 +238,7 @@ fn survey_coordinate_cells_edit_one_point_and_survive_reopening() {
     ev(&mut app, Event::Sort(1));
     snap.settle(&mut app, App::view, &mut update);
     let row = find(&mut snap, &app, "P103");
-    let elevation_header = find(&mut snap, &app, "Z (kot)");
+    let elevation_header = z_header(&mut snap, &app);
     snap.input(
         &mut app,
         App::view,

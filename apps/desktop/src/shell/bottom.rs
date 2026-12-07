@@ -640,7 +640,7 @@ impl App {
                         .width(Length::FillPortion(2)),
                     number(east),
                     number(north),
-                    number("Z (kot)".to_owned()),
+                    number("Z".to_owned()),
                     TableColumn::new("Katman").width(Length::FillPortion(2)),
                 ];
                 if map {

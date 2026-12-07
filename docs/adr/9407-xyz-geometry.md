@@ -2254,6 +2254,85 @@ uygulamada (3 Aralık 2026) verildi.
       | MCP, yapay zekâ ajanı | var | `cad.line.create`, `cad.polyline.create`, `cad.polygon.create` noktanın `z`'siyle |
       | Python | var | `CoordLike` (`{"x", "y", "z"}`); ortak durumlar Python koşucusunda oynanır, kanal Z hesaplamaz |
       | eklenti | var | aynı komutlar, `run` ile ve `document.write` izniyle |
+36. **Arayüzde koordinatın üçüncü ekseni Z** (GM-34, 7 Aralık 2026; karar 1).
+    - **Önce.**
+      - Öznitelikler'de çizginin uçlarının satırları “Kot (başlangıç)” ve “Kot (bitiş)”, çoklu çizginin, alanın, çok
+        noktalı nesnenin, düzlemdeki türlerin ve birden çok nesnenin satırı “Kot”tu. Noktanınki “Z (kot)”tu.
+      - Tutamaç etiketi “Kot 104.000 m”, üzerine gelme kartı “Kot” diyordu.
+      - Koordinat oku'nun kutusu, köşe tablosu, Noktalar, alt panelin nokta listesi, koordinat listesi alımının sütun
+        rolleri ve CSV alımının sütunu “Z (kot)” diyordu.
+      - Bazı köşesi kotsuz nesnenin değerinin altında “(bazı köşeler kotsuz)” yazıyordu.
+      - Geçmiş `z`'yi “Kot” diye, Taşı'nın `dz`'sini ham adıyla (`dz`) yazıyordu.
+      - Koordinat oku'nun açıklaması “Y ve X'ini” diyordu. Açıklamalar projenin eksenlerine çevrilmez; Mimari ve
+        Yol'da sıra X, Y'dir.
+    - **Karar.**
+      - **Z, iki eksenden sonra.** Koordinatı gösteren ve alan her yerde üçüncü eksen “Z”dir ve modülün iki ekseninden
+        sonra gelir: Harita ve CBS'de Y, X, Z; Mimari ve Yol'da X, Y, Z (`Format::axes`, ADR 9397). Yerleri:
+        - Öznitelikler: “Z (başlangıç)”, “Z (bitiş)”, “Z”; birden çok nesnenin “Ortak özellikler”inde de “Z”.
+        - Tutamaç etiketi “Z 104.000 m”; üzerine gelme kartı “Z”.
+        - Koordinat oku'nun kutusu: Harita ve CBS'de “Y (doğu)”, “X (kuzey)”, “Z”; Mimari ve Yol'da “X (doğu)”,
+          “Y (kuzey)”, “Z”. İletisi zaten “Z=” yazıyordu. Açıklaması: “noktanın koordinatlarını projenin eksen
+          sırasıyla, Z'si varsa onu da …”.
+        - Tablolar ve alım pencereleri: köşe tablosu, Noktalar, alt panelin nokta listesi, koordinat listesi
+          alımının sütun rolü, CSV alımının sütunu.
+        - Geçmiş: `z` “Z”, `dz` “Z farkı” (`dx` “Doğu farkı”, `dy` “Kuzey farkı” gibi). Bir nesnenin alanları
+          parantez içinde küçük harfle yazılır (“doğu farkı 0”); eksenin harfi büyük kalır (“Z farkı 1.5”).
+        - CBS'nin yeni katman penceresi: “Z ile”.
+      - **Z'nin açıklaması yok.** Y ve X'in yanındaki “(sağa)”, “(yukarı)”, “(doğu)”, “(kuzey)” iki geleneğin
+        eksenleri değiştirmesinden doğar. Z hiçbir modülde yer değiştirmez, açıklama istemez.
+      - **Eksik kot.** Bazı köşesi Z'siz nesnenin Z satırının altında “(eksik kot)” yazar. Sağlık denetiminin “Eksik
+        kot”u (karar 14) aynı adı kullanır.
+      - **Koordinat girişi.** Taşı'nın istemi Harita ve CBS'de “dY,dX ya da dY,dX,dZ”, Mimari ve Yol'da “dX,dY ya
+        da dX,dY,dZ”dir: istem her gösterildiği yerde projenin eksenlerine çevrilir (`step_words`, `axes_text`). GM-33
+        sırasında yazılan “Mimari ve Yol'da da dY,dX der” notu yanlıştı; çevirme vardı, sınaması eklendi.
+      - **Kot alanın sözcüğüdür** ve kalır:
+        - araçlar ve değerler: Kot ver, Kot oku, kot ölçüsü ve kot işareti, kat kotu, Mimari'nin “Kot farkı”,
+          değerin “kot yok”u, iletiler;
+        - ölçü noktasının kimliği: Öznitelikler'in “Nokta bilgileri › Kot (Z)” satırı ve Nokta aracının “Kot (Z)”
+          seçeneği; parantezdeki Z eksenin ve tuşun adıdır;
+        - dışa aktarımın kayıp raporları (“Kot (Z)”) ve XYZ'nin “Kot 0 yaz” seçeneği.
+    - **Kalan.**
+      - Yazılan nokta “Y,X,Z” olarak okunmaz (karar 35): koordinat girişinin üçüncü sayısı yalnız Taşı'nın ve
+        Kopyala'nın yer değiştirmesindedir.
+      - Dosyaya yazılan başlıklar ve öznitelik adları değişmedi (CSV dışa aktarımının sütunları, `Z (m)` özniteliği):
+        veridir, okuyan programlar onlara göre okur.
+      - Nokta bulutunun “Kot aralığı”, yüzey çözümlemenin ve yol pencerelerinin “Kot (m)”si alanın sözcüğüdür.
+    - **Sınama.**
+      - Yeni:
+        - `measured::tests::a_point_s_rows_end_with_its_z_in_the_module_s_order`: Y, X, Z ve X, Y, Z; Z'siz nokta
+          iki satır;
+        - `format::tests::a_projects_type_names_its_axes`: Taşı'nın istemi Mimari ve Yol'da “dX,dY ya da dX,dY,dZ”;
+        - `history::text::tests::the_input_is_said_in_words`: “Z farkı: 1.5”, “Z: 812.4” ve Taşı'nın dönüşümünde
+          “taşı (doğu farkı 0, kuzey farkı 0, Z farkı 1.5)”.
+      - Güncellenen:
+        - tutamaç etiketi (`elevation_grips`, `topology_edit`) ve “(eksik kot)” (`elevation::tests`);
+        - Öznitelikler (`properties::tests`: elevations, annotations, arch, objects) ve üzerine gelme kartı;
+        - Noktalar ve Harita'nın nokta tablosu (`map_points_tests`): tablonun Z başlığı “Y (sağa)” ile aynı satırda
+          aranır, çünkü Öznitelikler de bir “Z” satırı gösterir;
+        - koordinat listesi okuyucusu (`kentos-formats`, `coords`).
+      - Resimler (`axis_z_scenes`, `tools_screens`; açık ve koyu tema, 1440 × 900 ve 1100 × 650, yazı 16 px dahil):
+        `.run/gui-evidence/gm-34/`. Köşe tablosu modülün alt sekmesidir; çekirdeğin sınama ikilisinde modül kayıtlı
+        olmadığından CAD projesinde çıkmaz, onu gerçek pencere çeker.
+      - Gerçek pencere (1440 × 900, sahibin ayarlarıyla):
+        - KentOS Harita (`fixtures/interaction/real/z-eksen.txt`): yol ekseninin satırları Başlangıç Y, Başlangıç X,
+          Z (başlangıç) 100.000 m, Bitiş Y, Bitiş X, Z (bitiş) 109.000 m; kaldırımın Z'si 100.000–104.000 m, altında
+          “(eksik kot)”; bordürün üçüncü tutamacında “Z 104.000 m”; noktanın kartında “Z 101.300 m”; Koordinat oku
+          Y (doğu), X (kuzey), Z 104.000, iletisi “Y=487026.000, X=4420022.000, Z=104.000”.
+        - KentOS Yol (`z-eksen-yol.txt`): Başlangıç X, Başlangıç Y, Z (başlangıç); Koordinat oku X (doğu), Y (kuzey),
+          Z; Taşı'nın istemi “dX,dY ya da dX,dY,dZ”, 0,0,1.5 bordürü yükseltir (“ΔX 0.000 ΔY 0.000 ΔZ 1.500”); köşe
+          tablosu X (sağa), Y (yukarı), Z (100.000, 102.750, 105.500); Komut geçmişi “taşı (doğu farkı 0, kuzey
+          farkı 0, Z farkı 1.5)”. İlk koşu parantezdeki “z farkı”nı gösterdi; düzeltildi (yukarıda).
+    - **Bilerek bozmalar:** Koordinat oku'nun satırı “Z (kot)”a, `axes_text` ilk eşleşmeyle yetinmeye (`replacen`),
+      Geçmiş'in `dz`'si “Kot farkı”na, parantezdeki eksen harfi küçüğe döndürüldü. Dört sınama da kırmızıya döndü.
+    - **Modüller ve kanallar.**
+
+      | | Var / yok | Gerekçe |
+      |---|---|---|
+      | Harita, CBS | var | Y, X, Z |
+      | Mimari, Yol | var | X, Y, Z |
+      | MCP, yapay zekâ ajanı | yok | arayüz metnidir; komutların alanları `x`, `y`, `z`'dir (karar 16), değişmedi |
+      | Python | yok | aynı; SDK'nın `CoordLike`'ı `x`, `y`, `z` |
+      | eklenti | yok | aynı; eklenti komutları aynı alanlarla çağırır |
 
 ## Doğrulama
 

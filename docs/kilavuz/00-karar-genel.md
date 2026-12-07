@@ -145,7 +145,12 @@
   çiz (Z)”. Seçim açıkken köşe kenetin Z'sini, kenet Z vermezse çalışma kotunu alır; imleç etiketi Z'yi gösterir.
   CBS'de veri katmanının geometri sütunu karar verir, Mimari'de Z kat kotundan türetilir. Boyut ilk kenete göre
   kendiliğinden değişmez. `cad.line.create`, `cad.polyline.create` ve `cad.polygon.create` noktanın `z`'sini alır;
-  karışık liste reddedilir (GM-25, 7 Aralık 2026; ADR 9407 karar 35).
+  karışık liste reddedilir (GM-25, 7 Aralık 2026; ADR 9407 karar 35). Arayüzde koordinatın üçüncü ekseni Z'dir ve
+  modülün iki ekseninden sonra gelir: Harita ve CBS'de Y, X, Z; Mimari ve Yol'da X, Y, Z. Öznitelikler'in satırları
+  “Z (başlangıç)”, “Z (bitiş)”, “Z”; tutamaç etiketi, üzerine gelme kartı, Koordinat oku, köşe tablosu ve nokta
+  tabloları da Z der. Bazı köşesi Z'siz nesnenin Z'sinin altında “(eksik kot)” yazar. Kot alanın sözcüğü olarak
+  kalır: Kot ver, Kot oku, kot ölçüsü, kat kotu, ölçü noktasının “Kot (Z)”'si (GM-34, 7 Aralık 2026; ADR 9407 karar
+  36).
   - Boyut nesnenindir: XY ya da XYZ. XYZ nesnenin her köşesinin gerçek bir Z'si vardır.
   - Karışım sessiz olmaz: çalışma kotu verilir ya da `mixed_dimensions` ile reddedilir. Eski verinin eksik Z'si
     “eksik kot” denetimiyle bulunur, Kot ver'in “yol boyunca doldur” biçimiyle onarılır.

@@ -267,15 +267,15 @@ fn the_tag_counts_the_objects_sharing_the_corner() {
     let mut b = bench(&[1], true);
     assert_eq!(
         tag(&mut b).expect("a tag"),
-        ["Kot 103.000 m", "4 nesnenin köşesi"]
+        ["Z 103.000 m", "4 nesnenin köşesi"]
     );
     b.draft.topology_points = true;
     assert_eq!(
         tag(&mut b).expect("a tag"),
-        ["Kot 103.000 m", "5 nesnenin köşesi"]
+        ["Z 103.000 m", "5 nesnenin köşesi"]
     );
     b.draft.topology = false;
-    assert_eq!(tag(&mut b).expect("a tag"), ["Kot 103.000 m"]);
+    assert_eq!(tag(&mut b).expect("a tag"), ["Z 103.000 m"]);
     // A corner nobody shares has no count, nor, without an elevation, a tag.
     b.draft.topology = true;
     b.move_to(-40.0, -20.0);

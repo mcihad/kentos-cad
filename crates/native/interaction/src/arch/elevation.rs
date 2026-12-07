@@ -69,8 +69,8 @@ pub enum Summary {
 
 /// What a row says when no vertex has an elevation.
 pub const NO_ELEVATION: &str = "kot yok";
-/// What it adds to the range when some vertices have none.
-const SOME_WITHOUT: &str = "(bazı köşeler kotsuz)";
+/// What it adds to the range when some vertices have none: the missing kot (docs/adr/9407 decision 36).
+const SOME_WITHOUT: &str = "(eksik kot)";
 
 /// What a run of elevations adds up to, without keeping them.
 #[derive(Default)]
@@ -214,14 +214,14 @@ impl Summary {
     }
 
     /// What follows the range when some vertices have no elevation:
-    /// `(bazı köşeler kotsuz)`. The panel puts it on a line under the value,
+    /// `(eksik kot)`. The panel puts it on a line under the value,
     /// which is too narrow to hold both.
     pub fn note(&self) -> Option<&'static str> {
         matches!(self, Summary::Partial(..)).then_some(SOME_WITHOUT)
     }
 
     /// The same as one text, as a message says it: `98.500–105.250 m
-    /// (bazı köşeler kotsuz)`.
+    /// (eksik kot)`.
     pub fn text(&self, f: &Format) -> String {
         let (text, unit) = self.shown(f);
         let mut out = match unit {
@@ -463,23 +463,17 @@ mod tests {
         assert_eq!(Summary::Range(98.5, 105.25).text(&f), "98.500–105.250 m");
         assert_eq!(
             Summary::Partial(98.5, 105.25).text(&f),
-            "98.500–105.250 m (bazı köşeler kotsuz)"
+            "98.500–105.250 m (eksik kot)"
         );
         // The row shows the range with its unit and puts the note on a line under it.
         assert_eq!(
             Summary::Partial(98.5, 105.25).shown(&f),
             ("98.500–105.250".into(), Some("m"))
         );
-        assert_eq!(
-            Summary::Partial(98.5, 105.25).note(),
-            Some("(bazı köşeler kotsuz)")
-        );
+        assert_eq!(Summary::Partial(98.5, 105.25).note(), Some("(eksik kot)"));
         assert_eq!(Summary::Range(98.5, 105.25).note(), None);
         assert_eq!(Summary::None.note(), None);
-        assert_eq!(
-            Summary::Partial(2.0, 2.0).text(&f),
-            "2.000 m (bazı köşeler kotsuz)"
-        );
+        assert_eq!(Summary::Partial(2.0, 2.0).text(&f), "2.000 m (eksik kot)");
     }
 
     /// 30 m in plan, rising 40 m: 50 m in space (a 3-4-5 triangle scaled by 10).

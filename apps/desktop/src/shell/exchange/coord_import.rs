@@ -49,7 +49,7 @@ fn role_label(c: CoordColumn) -> &'static str {
         CoordColumn::Name => "Ad",
         CoordColumn::Y => "Y (sağa)",
         CoordColumn::X => "X (yukarı)",
-        CoordColumn::Z => "Z (kot)",
+        CoordColumn::Z => "Z",
         CoordColumn::Code => "Kod",
         CoordColumn::Skip => "Alınmaz",
     }

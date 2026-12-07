@@ -491,7 +491,7 @@ fn a_local_project_reads_and_takes_its_unit() {
     assert_eq!(value(&app, "Geometri", "Y (sağa)"), "1500.000 mm");
     let line = line_z(&mut app, Some(0.1), None);
     select(&mut app, &[line]);
-    assert_eq!(value(&app, "Geometri", "Kot (başlangıç)"), "100.000 mm");
+    assert_eq!(value(&app, "Geometri", "Z (başlangıç)"), "100.000 mm");
     event(
         &mut app,
         Event::Commit(Field::Elevation(Slot(line), Spot::End), "250 mm".into()),

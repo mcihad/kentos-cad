@@ -1472,13 +1472,25 @@ Aşama A'nın GM-01 ve GM-02'sinden sonra başlar (`Vec3`, `hypot3`).
     Mimari'nin yapı öğeleri de öyledir. Kopyala aynı girdiyi alır. Ölçekle, Döndür ve Aynala'nın Z'ye dokunmadığı
     ortak durumla sabitlendi. Masaüstünün Taşı ve Kopyala araçları `dY,dX,dZ` yazılışını alır. Ortak durumlar
     64'ten 72'ye çıktı; Python koşucusu da aynı dosyayı oynar. Katalog ve SDK yeniden üretildi.
-- [ ] **GM-34 — Arayüz.**
+- [x] **GM-34 — Arayüz** (7 Aralık 2026; ADR 9407 karar 36).
   - Koordinat satırları Y, X, Z (Harita, CBS) ve X, Y, Z (Mimari, Yol) olur. Alan araçlarında “kot” sözcüğü kalır.
   - “(bazı köşeler kotsuz)” yerine “eksik kot” yazılır.
   - Öznitelikler, tutamaç etiketi ve Koordinat oku güncellenir.
   - Sorular karara bağlandı (ADR 9407 “Sonradan verilen kararlar”): koordinatın üçüncü ekseni “Z”dir; M `Coords`'a
     girmez; ayrı bir 3B ölçek komutu yoktur.
   - Kabul: resimler açık ve koyu temada, yazı ölçeğiyle; gerçek pencerede sınama (`scripts/usage/real/`).
+  - Yapıldı:
+    - Öznitelikler'in satırları “Z (başlangıç)”, “Z (bitiş)”, “Z” (çizgi, çoklu çizgi, alan, çok noktalı nesne,
+      düzlemdeki türler, birden çok nesne); tutamaç etiketi “Z 104.000 m”, üzerine gelme kartı “Z”. Koordinat oku'nun
+      kutusu, köşe tablosu, Noktalar, alt panelin nokta listesi ve alım pencerelerinin sütunu “Z”. Z açıklamasızdır:
+      Y ve X'in “(sağa)”, “(yukarı)”su iki geleneğin eksen değişiminden doğar, Z yer değiştirmez.
+    - Bazı köşesi Z'siz nesnenin Z'sinin altında “(eksik kot)”. Geçmiş `z`'yi “Z”, Taşı'nın `dz`'sini “Z farkı” diye
+      yazar; parantez içinde eksen harfi büyük kalır.
+    - Taşı'nın istemi Mimari ve Yol'da zaten “dX,dY ya da dX,dY,dZ” idi (`axes_text`); sınaması eklendi. Koordinat
+      oku'nun açıklaması eksen sırasını adlandırmaz.
+    - Kot alanın sözcüğü olarak kaldı: Kot ver, Kot oku, kot ölçüsü, kat kotu, “Kot farkı”, ölçü noktasının “Kot (Z)”'si.
+    - Resimler `axis_z_scenes` (11 sahne, iki tema, iki genişlik, 16 px yazı); gerçek pencere KentOS Harita
+      (`z-eksen.txt`) ve KentOS Yol (`z-eksen-yol.txt`).
 
 ## Sıra önerisi
 

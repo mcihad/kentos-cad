@@ -34,7 +34,7 @@ pub(super) fn polyline(kit: &Kit, shown: Shown) -> Vec<Row> {
         geo.push(Row::figure("Parça sayısı", (parts.len() + 1).to_string()));
     }
     geo.extend(elevation_row(
-        "Kot",
+        "Z",
         Elevations::of_object(e),
         &f,
         if p.space_separator.is_some() {

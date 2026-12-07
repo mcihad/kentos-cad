@@ -1,0 +1,54 @@
+# GM-34 (docs/adr/9407 decision 36): the third axis named Z in KentOS Yol, X, Y, Z, in the real window with the real
+# mouse and keyboard, at 1440 × 900 with the owner's settings, on fixtures/interaction/real/z-eksen-yol.kcad (the
+# ground of z-eksen.kcad in a Yol project). The view as it opens is the Harita one's.
+#
+#   scripts/usage/real/session.sh fixtures/interaction/real/z-eksen-yol.txt OUT --modul yol fixtures/interaction/real/z-eksen-yol.kcad
+#
+# The road selected: Başlangıç X, Başlangıç Y, Z (başlangıç). Koordinat oku on the kerb's third vertex: X (doğu),
+# Y (kuzey), Z. Taşı with the kerb selected, Enter for the displacement: the prompt says dX,dY ya da dX,dY,dZ;
+# 0,0,1.5 raises the kerb's Zs by 1.5 m (105.50 at the third vertex). The kerb in Köşe tablosu (KOSETABLOSU), last,
+# because the bottom panel takes the drawing's lower part: X (sağa), Y (yukarı), Z. Komut geçmişi says Taşı's
+# Z farkı. The kerb is clicked at (227, 566), off its edge's middle grip.
+fit KentOS Yol — z-eksen-yol.kcad
+wait 3000
+click 496 745   # the road axis
+wait 800
+click 1170 590   # Genel closed: Geometri in view
+wait 600
+shot gm34-yol-00-cizgi
+key Escape
+wait 400
+move 760 300
+wait 300
+type KOORDINATOKU
+key Return
+wait 600
+click 586 431   # the kerb's third vertex
+wait 900
+shot gm34-yol-01-koordinat-oku
+key Escape
+wait 400
+click 227 566   # the kerb's first edge
+wait 600
+click 197 75   # şerit: Taşı (the selection's own tab, Düzenle)
+wait 700
+key Return   # Koordinat farkı gir
+wait 600
+shot gm34-yol-02-tasi-istem
+type 0,0,1.5
+key Return
+wait 900
+shot gm34-yol-03-tasi-sonuc
+key Escape
+wait 400
+click 227 566   # the kerb, raised
+wait 600
+move 760 300
+wait 300
+type KOSETABLOSU
+key Return
+wait 1000
+shot gm34-yol-04-kose-tablosu
+click 67 658   # Komut geçmişi: Taşı's call with its Z farkı
+wait 800
+shot gm34-yol-05-gecmis

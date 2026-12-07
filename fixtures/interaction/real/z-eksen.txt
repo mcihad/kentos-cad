@@ -1,0 +1,49 @@
+# GM-34 (docs/adr/9407 decision 36): the third axis named Z in KentOS Harita, in the real window with the real mouse
+# and keyboard, at 1440 × 900 with the owner's settings, on fixtures/interaction/real/z-eksen.kcad: a road axis from
+# 100 m to 109 m, a kerb with a Z at every vertex (98.50, 101.25, 104.00, 105.25), a footpath measured at three of
+# its five corners and the point 101 at 101.30 m. The view as it opens: a metre is 22.4 px; the road at y 745, the
+# kerb's third vertex at (586, 431), its first edge at (227, 566), the footpath's second edge at (384, 252), the
+# point at (1080, 386).
+#
+#   scripts/usage/real/session.sh fixtures/interaction/real/z-eksen.txt OUT --modul harita fixtures/interaction/real/z-eksen.kcad
+#
+# The road selected: Öznitelikler's rows Başlangıç Y, Başlangıç X, Z (başlangıç), Bitiş Y, Bitiş X, Z (bitiş). The
+# footpath: its Z row's range with “(eksik kot)” under it. The kerb's third grip: the tag “Z 104.000 m”. The point's
+# hover card: “Z 101.300 m”. Koordinat oku on the kerb's third vertex: Y (doğu), X (kuzey), Z; the log Y=…, X=…, Z=….
+fit KentOS Harita — z-eksen.kcad
+wait 3000
+click 496 745   # the road axis
+wait 800
+click 1170 590   # Genel closed: Geometri in view
+wait 600
+shot gm34-00-cizgi
+key Escape
+wait 400
+click 384 252   # the footpath's second edge
+wait 800
+shot gm34-01-eksik-kot
+key Escape
+wait 400
+click 227 566   # the kerb's first edge, off its middle grip
+wait 600
+move 586 431   # its third grip
+wait 900
+shot gm34-02-tutamac
+key Escape
+wait 400
+move 1080 386   # the point 101
+wait 1800
+shot gm34-03-kart
+move 760 600
+wait 300
+type KOORDINATOKU
+key Return
+wait 600
+click 586 431   # the kerb's third vertex
+wait 900
+shot gm34-04-koordinat-oku
+key Escape
+wait 400
+click 1083 852   # Geçmiş: the log
+wait 800
+shot gm34-05-gecmis

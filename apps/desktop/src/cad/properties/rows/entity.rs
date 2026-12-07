@@ -314,7 +314,7 @@ pub(super) fn entity_sections(doc: &Document, e: &Entity, shown: Shown) -> Vec<S
                 Some(parts) => {
                     geo.push(Row::figure("Nokta sayısı", (parts.len() + 1).to_string()));
                     geo.extend(elevation_row(
-                        "Kot",
+                        "Z",
                         Elevations::of_object(e),
                         &f,
                         number(Field::Elevation(slot, Spot::All)),
@@ -322,7 +322,7 @@ pub(super) fn entity_sections(doc: &Document, e: &Entity, shown: Shown) -> Vec<S
                 }
                 None => {
                     if let Some(z) = p.z {
-                        geo.push(metres("Z (kot)", z));
+                        geo.push(metres("Z", z));
                     }
                 }
             }
@@ -335,7 +335,7 @@ pub(super) fn entity_sections(doc: &Document, e: &Entity, shown: Shown) -> Vec<S
                 len("Başlangıç X", l.a.y).editor(number(Field::Geometry(slot, Coord::StartNorth))),
             ]);
             geo.extend(elevation_row(
-                "Kot (başlangıç)",
+                "Z (başlangıç)",
                 Elevations::of(&[l.za]),
                 &f,
                 number(Field::Elevation(slot, Spot::Start)),
@@ -345,7 +345,7 @@ pub(super) fn entity_sections(doc: &Document, e: &Entity, shown: Shown) -> Vec<S
                 len("Bitiş X", l.b.y).editor(number(Field::Geometry(slot, Coord::EndNorth))),
             ]);
             geo.extend(elevation_row(
-                "Kot (bitiş)",
+                "Z (bitiş)",
                 Elevations::of(&[l.zb]),
                 &f,
                 number(Field::Elevation(slot, Spot::End)),

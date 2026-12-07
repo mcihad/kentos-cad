@@ -176,9 +176,9 @@ pub(super) fn many_sections(
         let editor = edit(Editor::Number(Field::Elevations(takers)));
         match summary {
             Elevations::Value(_) | Elevations::None => {
-                rows.extend(elevation_row("Kot", summary, &f, editor));
+                rows.extend(elevation_row("Z", summary, &f, editor));
             }
-            _ => rows.push(Row::text("Kot", "Çeşitli").editor(editor)),
+            _ => rows.push(Row::text("Z", "Çeşitli").editor(editor)),
         }
     }
     if locked_count > 0 {

@@ -813,6 +813,12 @@ mod tests {
             ),
             "Taban noktasına tıklayın ya da X,Y yazın; aralık dX,dY. X (sağa), Y (yukarı)"
         );
+        // Taşı's displacement with its rise: X, Y, Z in a Mimari or Yol project, Z last in every module
+        // (docs/adr/9407 decision 36).
+        assert_eq!(
+            cad.axes_text("yer değiştirmeyi yazın: dY,dX ya da dY,dX,dZ"),
+            "yer değiştirmeyi yazın: dX,dY ya da dX,dY,dZ"
+        );
         assert_eq!(
             cad.angles(),
             Angles {

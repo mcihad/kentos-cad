@@ -121,6 +121,8 @@ fn field_name(key: &str) -> Option<&'static str> {
         "drawingUnit" => "Çizim birimi",
         "dx" => "Doğu farkı",
         "dy" => "Kuzey farkı",
+        // The third axis is Z in every module (docs/adr/9407 decision 36): Taşı's rise.
+        "dz" => "Z farkı",
         "fields" => "Alanlar",
         "filter" => "Süzgeç",
         "geometry" => "Geometri",
@@ -180,7 +182,7 @@ fn field_name(key: &str) -> Option<&'static str> {
         "widths" => "Genişlikler",
         "window" => "Pencere",
         "wipeout" => "Maske",
-        "z" => "Kot",
+        "z" => "Z",
         // The fields Mimari's commands send, which the row said in English (docs/adr/8004).
         "adopt" => "Ortak duvar",
         "arch" => "Mimari",
@@ -281,7 +283,7 @@ fn value(key: &str, v: &Value, layer: &dyn Fn(&str) -> Option<String>, deep: boo
             if key == "fields"
                 && let Some(name) = field_name(s)
             {
-                return name.to_lowercase();
+                return inner_name(name);
             }
             // A temporary distance's reference and a length's fixed end (docs/adr/0728).
             match (key, s.as_str()) {
@@ -331,7 +333,7 @@ fn value(key: &str, v: &Value, layer: &dyn Fn(&str) -> Option<String>, deep: boo
                 .map(|(k, v)| {
                     format!(
                         "{} {}",
-                        label_of(k, v).to_lowercase(),
+                        inner_name(&label_of(k, v)),
                         value(k, v, layer, false)
                     )
                 })
@@ -342,6 +344,17 @@ fn value(key: &str, v: &Value, layer: &dyn Fn(&str) -> Option<String>, deep: boo
                 None => fields.join(", "),
             }
         }
+    }
+}
+
+/// A field's name inside a sentence, lowercased (“doğu farkı 0”), but an axis's letter keeps its case (“Z farkı 1.5”):
+/// the third axis is Z in every module (docs/adr/9407 decision 36).
+fn inner_name(name: &str) -> String {
+    let axis = |w: &str| matches!(w, "X" | "Y" | "Z");
+    match name.split_once(' ') {
+        Some((first, rest)) if axis(first) => format!("{first} {}", rest.to_lowercase()),
+        None if axis(name) => name.to_owned(),
+        _ => name.to_lowercase(),
     }
 }
 
@@ -697,6 +710,24 @@ mod tests {
                 &layer
             ),
             "Kapalı: evet · Noktalar: 3 nokta"
+        );
+        // A point's third coordinate and Taşı's rise are Z's, as every module names the axis (docs/adr/9407
+        // decision 36).
+        assert_eq!(
+            inputs(
+                &json!({"uids": ["a"], "dx": 3.0, "dy": 4.0, "dz": 1.5}),
+                &layer
+            ),
+            "Nesneler: 1 nesne · Doğu farkı: 3 · Kuzey farkı: 4 · Z farkı: 1.5"
+        );
+        assert_eq!(inputs(&json!({"z": 812.4}), &layer), "Z: 812.4");
+        // Inside Taşı's transform the names are lowercased, the axis's letter not.
+        assert_eq!(
+            inputs(
+                &json!({"uids": ["a"], "transform": {"kind": "move", "dx": 0, "dy": 0, "dz": 1.5}}),
+                &layer
+            ),
+            "Nesneler: 1 nesne · Dönüşüm: taşı (doğu farkı 0, kuzey farkı 0, Z farkı 1.5)"
         );
     }
 

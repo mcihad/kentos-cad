@@ -231,7 +231,7 @@ pub fn card_with(
             }
             let z = p.z.filter(|z| parts.iter().all(|q| q.z == Some(*z)));
             if let Some(z) = z {
-                rows.push(("Kot", format.length(z), true));
+                rows.push(("Z", format.length(z), true));
             }
         }
         _ => {}
@@ -562,7 +562,7 @@ mod tests {
         };
         assert_eq!(
             rows_of(&marks(Some(100.0))),
-            [("Nokta", "2".to_owned()), ("Kot", "100.000 m".to_owned())]
+            [("Nokta", "2".to_owned()), ("Z", "100.000 m".to_owned())]
         );
         assert_eq!(rows_of(&marks(None)), [("Nokta", "2".to_owned())]);
     }

@@ -494,7 +494,7 @@ impl App {
         if w.geometry != CreateGeometry::None {
             form = form
                 .row(Switch::new(w.multi, |b| message(Event::Multi(b))).label("Çok parçalı"))
-                .row(Switch::new(w.z, |b| message(Event::Z(b))).label("Z (kot) ile"))
+                .row(Switch::new(w.z, |b| message(Event::Z(b))).label("Z ile"))
                 .field(
                     "Koordinat sistemi",
                     container(self.layer_create_systems(w.srid)).width(420),

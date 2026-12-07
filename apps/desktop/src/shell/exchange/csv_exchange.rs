@@ -647,7 +647,7 @@ impl App {
                     .push(words::field("X (doğu)", pick(s.x, Event::X), None))
                     .push(words::field("Y (kuzey)", pick(s.y, Event::Y), None))
                     .push(words::field(
-                        "Z (kot)",
+                        "Z",
                         Select::new(
                             std::iter::once(Choice::new("Yok".to_owned()))
                                 .chain(s.columns.iter().map(|c| Choice::new(c.clone()))),

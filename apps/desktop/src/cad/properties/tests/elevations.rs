@@ -114,8 +114,8 @@ fn a_line_shows_the_elevation_of_each_end_and_its_length_in_space() {
     let mut app = objects();
     let line = line_z(&mut app, Some(100.0), Some(109.0));
     select(&mut app, &[line]);
-    assert_eq!(value(&app, "Geometri", "Kot (başlangıç)"), "100.000 m");
-    assert_eq!(value(&app, "Geometri", "Kot (bitiş)"), "109.000 m");
+    assert_eq!(value(&app, "Geometri", "Z (başlangıç)"), "100.000 m");
+    assert_eq!(value(&app, "Geometri", "Z (bitiş)"), "109.000 m");
     assert_eq!(value(&app, "Geometri", "Uzunluk"), "40.000 m");
     assert_eq!(value(&app, "Geometri", "3B uzunluk"), "41.000 m");
     // The order of the rows: each end's elevation after its coordinates, then the lengths.
@@ -129,10 +129,10 @@ fn a_line_shows_the_elevation_of_each_end_and_its_length_in_space() {
         [
             "Başlangıç Y",
             "Başlangıç X",
-            "Kot (başlangıç)",
+            "Z (başlangıç)",
             "Bitiş Y",
             "Bitiş X",
-            "Kot (bitiş)",
+            "Z (bitiş)",
             "Uzunluk",
             "3B uzunluk",
             "Semt"
@@ -141,12 +141,12 @@ fn a_line_shows_the_elevation_of_each_end_and_its_length_in_space() {
     // An end without one says so, and there is no length in space.
     let half = line_z(&mut app, Some(100.0), None);
     select(&mut app, &[half]);
-    assert_eq!(value(&app, "Geometri", "Kot (başlangıç)"), "100.000 m");
-    assert_eq!(value(&app, "Geometri", "Kot (bitiş)"), "kot yok");
+    assert_eq!(value(&app, "Geometri", "Z (başlangıç)"), "100.000 m");
+    assert_eq!(value(&app, "Geometri", "Z (bitiş)"), "kot yok");
     assert!(!has_row(&app, "Geometri", "3B uzunluk"));
     let bare = line_z(&mut app, None, None);
     select(&mut app, &[bare]);
-    assert_eq!(value(&app, "Geometri", "Kot (başlangıç)"), "kot yok");
+    assert_eq!(value(&app, "Geometri", "Z (başlangıç)"), "kot yok");
     assert!(!has_row(&app, "Geometri", "3B uzunluk"));
 }
 
@@ -161,13 +161,13 @@ fn a_polyline_shows_its_elevations_as_a_value_a_range_or_none() {
         (same, "5.000 m", None),
         (range, "98.500–105.250 m", None),
         // The range of those that have one; the note is a line under it, the column too narrow for both.
-        (partial, "98.500–105.250 m", Some("(bazı köşeler kotsuz)")),
+        (partial, "98.500–105.250 m", Some("(eksik kot)")),
         (none, "kot yok", None),
     ] {
         select(&mut app, &[slot]);
-        assert_eq!(value(&app, "Geometri", "Kot"), text, "#{slot}");
+        assert_eq!(value(&app, "Geometri", "Z"), text, "#{slot}");
         assert_eq!(
-            note_after(&app, "Geometri", "Kot").as_deref(),
+            note_after(&app, "Geometri", "Z").as_deref(),
             note,
             "#{slot}"
         );
@@ -191,29 +191,29 @@ fn an_area_says_its_perimeter_in_space_holes_included() {
     // Flat at 7 m: the plan perimeter is 60 m and the hole's 12 m.
     let flat = area_z(&mut app, some(&[7.0; 4]), some(&[7.0; 4]));
     select(&mut app, &[flat]);
-    assert_eq!(value(&app, "Geometri", "Kot"), "7.000 m");
+    assert_eq!(value(&app, "Geometri", "Z"), "7.000 m");
     assert_eq!(value(&app, "Geometri", "Çevre"), "72.000 m");
     assert_eq!(value(&app, "Geometri", "3B çevre"), "72.000 m");
     // A rise of 3 m along the two long sides.
     let sloped = area_z(&mut app, some(&[10.0, 13.0, 13.0, 10.0]), some(&[10.0; 4]));
     select(&mut app, &[sloped]);
-    assert_eq!(value(&app, "Geometri", "Kot"), "10.000–13.000 m");
+    assert_eq!(value(&app, "Geometri", "Z"), "10.000–13.000 m");
     // The ring: two sides of √(20² + 3²) and two flat ones of 10; the hole is flat, 12 m.
     let want = 2.0 * (400.0f64 + 9.0).sqrt() + 20.0 + 12.0;
     assert_eq!(value(&app, "Geometri", "3B çevre"), format!("{want:.3} m"));
     // One vertex of the hole without an elevation: the range of those that have one, and none in space.
     let missing = area_z(&mut app, some(&[7.0; 4]), None);
     select(&mut app, &[missing]);
-    assert_eq!(value(&app, "Geometri", "Kot"), "7.000 m");
+    assert_eq!(value(&app, "Geometri", "Z"), "7.000 m");
     assert_eq!(
-        note_after(&app, "Geometri", "Kot").as_deref(),
-        Some("(bazı köşeler kotsuz)")
+        note_after(&app, "Geometri", "Z").as_deref(),
+        Some("(eksik kot)")
     );
     assert!(!has_row(&app, "Geometri", "3B çevre"));
     // A polygon without any: no row of it.
     let bare = area_z(&mut app, None, None);
     select(&mut app, &[bare]);
-    assert_eq!(value(&app, "Geometri", "Kot"), "kot yok");
+    assert_eq!(value(&app, "Geometri", "Z"), "kot yok");
     assert!(!has_row(&app, "Geometri", "3B çevre"));
 }
 
@@ -230,9 +230,9 @@ fn a_point_keeps_its_row_as_it_was() {
         }),
     );
     select(&mut app, &[spot]);
-    assert_eq!(value(&app, "Geometri", "Z (kot)"), "12.500 m");
-    assert!(!has_row(&app, "Geometri", "Kot"));
-    assert!(!row_editable(&app, "Geometri", "Z (kot)"));
+    assert_eq!(value(&app, "Geometri", "Z"), "12.500 m");
+    assert!(!has_row(&app, "Geometri", "Kot"), "the old name is gone");
+    assert!(!row_editable(&app, "Geometri", "Z"));
 }
 
 /// A number sets the end: through Kot ver, one step each. An empty text clears it, and a line with one end's Z and not
@@ -243,7 +243,7 @@ fn a_line_s_cells_set_or_clear_one_end_in_a_step_named_kot_ver() {
     let mut app = objects();
     let line = line_z(&mut app, Some(100.0), Some(109.0));
     select(&mut app, &[line]);
-    assert!(row_editable(&app, "Geometri", "Kot (başlangıç)"));
+    assert!(row_editable(&app, "Geometri", "Z (başlangıç)"));
     event(
         &mut app,
         Event::Commit(Field::Elevation(Slot(line), Spot::End), "112,5".into()),
@@ -252,7 +252,7 @@ fn a_line_s_cells_set_or_clear_one_end_in_a_step_named_kot_ver() {
         panic!("a line");
     };
     assert_eq!((l.za, l.zb), (Some(100.0), Some(112.5)));
-    assert_eq!(value(&app, "Geometri", "Kot (bitiş)"), "112.500 m");
+    assert_eq!(value(&app, "Geometri", "Z (bitiş)"), "112.500 m");
     event(
         &mut app,
         Event::Commit(Field::Elevation(Slot(line), Spot::Start), String::new()),
@@ -273,7 +273,7 @@ fn a_line_s_cells_set_or_clear_one_end_in_a_step_named_kot_ver() {
         panic!("a line");
     };
     assert_eq!((l.za, l.zb), (Some(0.0), Some(112.5)));
-    assert_eq!(value(&app, "Geometri", "Kot (başlangıç)"), "0.000 m");
+    assert_eq!(value(&app, "Geometri", "Z (başlangıç)"), "0.000 m");
     // 0 is an elevation, and a negative one too; a trailing m is read as the unit.
     event(
         &mut app,
@@ -343,7 +343,7 @@ fn a_polyline_or_area_cell_sets_every_vertex_holes_included_or_clears_them_all()
         panic!("a polyline");
     };
     assert_eq!(p.zs, some(&[100.5; 3]));
-    assert_eq!(value(&app, "Geometri", "Kot"), "100.500 m");
+    assert_eq!(value(&app, "Geometri", "Z"), "100.500 m");
     select(&mut app, &[area]);
     event(
         &mut app,
@@ -368,7 +368,7 @@ fn a_polyline_or_area_cell_sets_every_vertex_holes_included_or_clears_them_all()
     };
     assert_eq!(p.zs, None);
     assert_eq!(p.holes.as_ref().and_then(|h| h[0].zs.clone()), None);
-    assert_eq!(value(&app, "Geometri", "Kot"), "kot yok");
+    assert_eq!(value(&app, "Geometri", "Z"), "kot yok");
     assert_eq!(undo_label(&mut app).as_deref(), Some("Kot ver"));
     assert_eq!(undo_label(&mut app).as_deref(), Some("Kot ver"));
     assert_eq!(undo_label(&mut app).as_deref(), Some("Kot ver"));
@@ -377,7 +377,7 @@ fn a_polyline_or_area_cell_sets_every_vertex_holes_included_or_clears_them_all()
 /// A kind in a plane shows its plane's Z in one Kot row, a curve its points' (docs/adr/9407 decision 20); the cell
 /// writes it, empty takes it away, each a step named Kot ver.
 #[test]
-fn a_kind_in_a_plane_and_a_curve_show_one_kot_row_and_take_a_typed_one() {
+fn a_kind_in_a_plane_and_a_curve_show_one_z_row_and_take_a_typed_one() {
     let mut app = objects();
     let circle = add(
         &mut app,
@@ -398,26 +398,26 @@ fn a_kind_in_a_plane_and_a_curve_show_one_kot_row_and_take_a_typed_one() {
         }),
     );
     select(&mut app, &[circle]);
-    assert_eq!(value(&app, "Geometri", "Kot"), "2.500 m");
-    assert!(row_editable(&app, "Geometri", "Kot"));
+    assert_eq!(value(&app, "Geometri", "Z"), "2.500 m");
+    assert!(row_editable(&app, "Geometri", "Z"));
     event(
         &mut app,
         Event::Commit(Field::Elevation(Slot(circle), Spot::All), "7".into()),
     );
     assert_eq!(entity(&app, circle).plane_z(), Some(7.0));
-    assert_eq!(value(&app, "Geometri", "Kot"), "7.000 m");
+    assert_eq!(value(&app, "Geometri", "Z"), "7.000 m");
     event(
         &mut app,
         Event::Commit(Field::Elevation(Slot(circle), Spot::All), String::new()),
     );
     assert_eq!(entity(&app, circle).plane_z(), None, "none, not 0");
-    assert_eq!(value(&app, "Geometri", "Kot"), "kot yok");
+    assert_eq!(value(&app, "Geometri", "Z"), "kot yok");
     // A spline's points: the range of those that have one, and the note.
     select(&mut app, &[spline]);
-    assert_eq!(value(&app, "Geometri", "Kot"), "1.000–3.000 m");
+    assert_eq!(value(&app, "Geometri", "Z"), "1.000–3.000 m");
     assert_eq!(
-        note_after(&app, "Geometri", "Kot").as_deref(),
-        Some("(bazı köşeler kotsuz)")
+        note_after(&app, "Geometri", "Z").as_deref(),
+        Some("(eksik kot)")
     );
     event(
         &mut app,
@@ -427,7 +427,7 @@ fn a_kind_in_a_plane_and_a_curve_show_one_kot_row_and_take_a_typed_one() {
         panic!("a spline");
     };
     assert_eq!(s.zs, some(&[4.25; 3]));
-    assert_eq!(value(&app, "Geometri", "Kot"), "4.250 m");
+    assert_eq!(value(&app, "Geometri", "Z"), "4.250 m");
     for _ in 0..3 {
         assert_eq!(undo_label(&mut app).as_deref(), Some("Kot ver"));
     }
@@ -449,10 +449,10 @@ fn an_object_on_a_locked_layer_names_its_elevations_without_a_cell_to_edit() {
         }),
     );
     select(&mut app, &[line]);
-    assert_eq!(value(&app, "Geometri", "Kot (bitiş)"), "109.000 m");
+    assert_eq!(value(&app, "Geometri", "Z (bitiş)"), "109.000 m");
     assert_eq!(value(&app, "Geometri", "3B uzunluk"), "41.000 m");
-    assert!(!row_editable(&app, "Geometri", "Kot (başlangıç)"));
-    assert!(!row_editable(&app, "Geometri", "Kot (bitiş)"));
+    assert!(!row_editable(&app, "Geometri", "Z (başlangıç)"));
+    assert!(!row_editable(&app, "Geometri", "Z (bitiş)"));
 }
 
 /// Several objects: a Kot row among what they share, over every vertex of them all as one list
@@ -475,16 +475,16 @@ fn several_objects_show_their_elevation_only_when_every_vertex_has_the_same() {
         }),
     );
     select(&mut app, &[a, b, c, line, spot]);
-    assert_eq!(value(&app, "Ortak özellikler", "Kot"), "5.000 m");
-    assert!(row_editable(&app, "Ortak özellikler", "Kot"));
+    assert_eq!(value(&app, "Ortak özellikler", "Z"), "5.000 m");
+    assert!(row_editable(&app, "Ortak özellikler", "Z"));
     // Another elevation among them: not the same.
     select(&mut app, &[a, b, d]);
-    assert_eq!(value(&app, "Ortak özellikler", "Kot"), "Çeşitli");
+    assert_eq!(value(&app, "Ortak özellikler", "Z"), "Çeşitli");
     // The same range on two objects is a range, not a value: Çeşitli.
     let r1 = path_z(&mut app, some(&[1.0, 2.0, 3.0]));
     let r2 = path_z(&mut app, some(&[1.0, 2.0, 3.0]));
     select(&mut app, &[r1, r2]);
-    assert_eq!(value(&app, "Ortak özellikler", "Kot"), "Çeşitli");
+    assert_eq!(value(&app, "Ortak özellikler", "Z"), "Çeşitli");
     // A vertex without one among vertices that have it: Çeşitli too, and a point without a z is one.
     let bare_spot = add(
         &mut app,
@@ -496,12 +496,12 @@ fn several_objects_show_their_elevation_only_when_every_vertex_has_the_same() {
         }),
     );
     select(&mut app, &[a, bare_spot]);
-    assert_eq!(value(&app, "Ortak özellikler", "Kot"), "Çeşitli");
+    assert_eq!(value(&app, "Ortak özellikler", "Z"), "Çeşitli");
     // None of them has one: `kot yok`, and it is the same for all.
     let bare = path_z(&mut app, None);
     let bare2 = path_z(&mut app, None);
     select(&mut app, &[bare, bare2]);
-    assert_eq!(value(&app, "Ortak özellikler", "Kot"), "kot yok");
+    assert_eq!(value(&app, "Ortak özellikler", "Z"), "kot yok");
     // Objects that take no elevation add nothing, and with only them there is no row: construction lines.
     let xline = |app: &mut App, x: f64| {
         add(
@@ -515,9 +515,9 @@ fn several_objects_show_their_elevation_only_when_every_vertex_has_the_same() {
     };
     let (x1, x2) = (xline(&mut app, 0.0), xline(&mut app, 5.0));
     select(&mut app, &[x1, x2]);
-    assert!(!has_row(&app, "Ortak özellikler", "Kot"));
+    assert!(!has_row(&app, "Ortak özellikler", "Z"));
     select(&mut app, &[a, b, x1]);
-    assert_eq!(value(&app, "Ortak özellikler", "Kot"), "5.000 m");
+    assert_eq!(value(&app, "Ortak özellikler", "Z"), "5.000 m");
     // A circle's plane takes one (docs/adr/9407 decision 20): at the same Z it is the one value, without one it is
     // one more without.
     let circle = |app: &mut App, z: Option<f64>| {
@@ -533,12 +533,12 @@ fn several_objects_show_their_elevation_only_when_every_vertex_has_the_same() {
     };
     let (level, bare_circle) = (circle(&mut app, Some(5.0)), circle(&mut app, None));
     select(&mut app, &[a, b, level]);
-    assert_eq!(value(&app, "Ortak özellikler", "Kot"), "5.000 m");
+    assert_eq!(value(&app, "Ortak özellikler", "Z"), "5.000 m");
     select(&mut app, &[a, bare_circle]);
-    assert_eq!(value(&app, "Ortak özellikler", "Kot"), "Çeşitli");
+    assert_eq!(value(&app, "Ortak özellikler", "Z"), "Çeşitli");
     // The drawing's own line 2 and point 5 have none.
     select(&mut app, &[5, 2]);
-    assert_eq!(value(&app, "Ortak özellikler", "Kot"), "kot yok");
+    assert_eq!(value(&app, "Ortak özellikler", "Z"), "kot yok");
 }
 
 #[test]
@@ -557,7 +557,7 @@ fn a_cell_of_several_objects_sets_every_vertex_of_each_of_them_in_one_step() {
         }),
     );
     select(&mut app, &[path, area, line, spot]);
-    assert_eq!(value(&app, "Ortak özellikler", "Kot"), "Çeşitli");
+    assert_eq!(value(&app, "Ortak özellikler", "Z"), "Çeşitli");
     event(
         &mut app,
         Event::Commit(
@@ -565,7 +565,7 @@ fn a_cell_of_several_objects_sets_every_vertex_of_each_of_them_in_one_step() {
             "250".into(),
         ),
     );
-    assert_eq!(value(&app, "Ortak özellikler", "Kot"), "250.000 m");
+    assert_eq!(value(&app, "Ortak özellikler", "Z"), "250.000 m");
     let Entity::Line(l) = entity(&app, line) else {
         panic!("a line");
     };
@@ -609,8 +609,8 @@ fn a_locked_layer_among_several_leaves_the_cell_to_the_others() {
         }),
     );
     select(&mut app, &[open, locked]);
-    assert_eq!(value(&app, "Ortak özellikler", "Kot"), "5.000 m");
-    assert!(row_editable(&app, "Ortak özellikler", "Kot"));
+    assert_eq!(value(&app, "Ortak özellikler", "Z"), "5.000 m");
+    assert!(row_editable(&app, "Ortak özellikler", "Z"));
     event(
         &mut app,
         Event::Commit(Field::Elevations(vec![Slot(open)]), "7".to_owned()),

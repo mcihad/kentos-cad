@@ -61,7 +61,7 @@ pub const COLUMNS: [(&str, Option<&str>, bool, Option<EditColumn>); 7] = [
     ("Ad", Some("name"), false, Some(EditColumn::Name)),
     ("Y (sağa)", Some("east"), true, Some(EditColumn::East)),
     ("X (yukarı)", Some("north"), true, Some(EditColumn::North)),
-    ("Z (kot)", Some("z"), true, Some(EditColumn::Z)),
+    ("Z", Some("z"), true, Some(EditColumn::Z)),
     ("Kod", Some("code"), false, Some(EditColumn::Code)),
     ("Katman", Some("layer"), false, None),
 ];

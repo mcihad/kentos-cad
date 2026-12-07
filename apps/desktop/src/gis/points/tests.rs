@@ -49,7 +49,7 @@ fn the_columns_are_the_adrs_sira_the_drawings_order() {
             ("Ad", Some("name")),
             ("Y (sağa)", Some("east")),
             ("X (yukarı)", Some("north")),
-            ("Z (kot)", Some("z")),
+            ("Z", Some("z")),
             ("Kod", Some("code")),
             ("Katman", Some("layer")),
         ]
@@ -1120,7 +1120,7 @@ fn a_double_click_anywhere_in_a_cell_edits_it() {
             .max_by(|a, b| a.y.total_cmp(&b.y))
             .unwrap_or_else(|| panic!("{caption} on screen"))
     };
-    let z = lowest(&mut shot, &app, "Z (kot)");
+    let z = lowest(&mut shot, &app, "Z");
     let code = lowest(&mut shot, &app, "Kod");
     let layer = lowest(&mut shot, &app, "Katman");
     let row_y = z.y + z.height + kentos_ui::widget::table::row_height() * 0.5 + 6.0;

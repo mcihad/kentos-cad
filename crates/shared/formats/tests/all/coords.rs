@@ -131,7 +131,7 @@ fn lines_that_are_not_points_are_named_with_their_numbers() {
         vec![
             "Satır 2: Y (sağa) değeri “abc” sayı değil.",
             "Satır 3: 2 alan var; X (yukarı) için en az 3 alan gerekiyor.",
-            "Satır 4: Z (kot) değeri “x12” sayı değil.",
+            "Satır 4: Z değeri “x12” sayı değil.",
         ]
     );
     same(

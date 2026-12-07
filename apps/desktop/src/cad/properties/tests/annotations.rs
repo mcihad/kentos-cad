@@ -87,7 +87,7 @@ fn multi_part_lines_and_points_count_every_part() {
     assert_eq!(value(&app, "Geometri", "Uzunluk"), "31.000 m");
     select(&mut app, &[5]);
     assert_eq!(value(&app, "Geometri", "Nokta sayısı"), "3");
-    assert_eq!(value(&app, "Geometri", "Kot"), "100.000–102.500 m");
+    assert_eq!(value(&app, "Geometri", "Z"), "100.000–102.500 m");
     // Typed into Kot, every point takes it.
     event(
         &mut app,
