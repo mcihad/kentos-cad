@@ -165,7 +165,7 @@ fn vazgec_writes_nothing_and_the_old_sheet_s_preview_is_the_case_s() {
     let asked = &case("ED50 / TM36'da sanılan eski pafta")["steps"][0]["result"]["error"];
     let r = refused(&app);
     assert_eq!((Value::from(r.code.clone()), Value::from(r.message.clone())), (asked["code"].clone(), asked["message"].clone()));
-    assert!(app.dialog_control(Control::Pick(crate::reproject_window::ZS, crate::reproject_window::DROP)).is_ok());
+    assert!(app.dialog_control(Control::Pick(crate::exchange::zs::ZS, crate::exchange::zs::DROP)).is_ok());
     // Z'ler › Bırakılsın: the case's plan, the point without its Z.
     let _ = app.update(Message::Gis(gis::Event::Reproject(R::Z(kentos_commands::ZMove::Drop))));
     let want = resolved(&app, &case("plan hiçbir şey yazmaz")["steps"][0]["result"]);
@@ -190,7 +190,7 @@ fn the_objects_heights_as_the_project_s_keep_their_zs() {
     let asked = &case_of(&cases, "ED50'den, nesnelerin kotları söylenmemiş")["steps"][0]["result"]["error"];
     assert_eq!(Value::from(refused(&app).message), asked["message"]);
     let pick = app
-        .dialog_control(Control::Pick(crate::reproject_window::HEIGHTS, "Projeninkiyle aynı"))
+        .dialog_control(Control::Pick(crate::exchange::zs::HEIGHTS, "Projeninkiyle aynı"))
         .expect("the choice")
         .expect("a message");
     let _ = app.update(pick);

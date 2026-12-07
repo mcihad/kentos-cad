@@ -116,6 +116,7 @@ pub(crate) mod shp_export;
 mod tests;
 mod wgs84_export;
 pub mod words;
+pub mod zs;
 
 pub(crate) use coord_export::TableRows;
 pub(crate) use dxf_export::dimension_text;

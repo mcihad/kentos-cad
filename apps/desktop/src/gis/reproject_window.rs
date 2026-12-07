@@ -8,21 +8,20 @@
 //! the command asks for (Z'ler: Çevrilsin, Bırakılsın; docs/adr/9407 decision 32); each choice plans the move again.
 
 use crate::gis;
-use iced::widget::{Column, container, row};
-use iced::{Element, Fill, Task};
+use iced::widget::Column;
+use iced::{Element, Task};
 use kentos_commands::{
-    ChainStatus, CommandResult, CommandWarning, HeightKind, HeightReference, LayersReproject,
-    LayersReprojected, ZMove, ZWay, ZsMoved,
+    ChainStatus, CommandResult, CommandWarning, LayersReproject, LayersReprojected, ZMove,
 };
 use kentos_domain::{Slot, Uuid};
 use kentos_interaction::Level;
 use kentos_native_application::ExecutionContext;
 use kentos_native_application::layers_crs::reproject;
 use kentos_ui::widget::Dialog as Frame;
-use kentos_ui::widget::select::{Choice, Select};
 
 use crate::app::{App, Dialog, Message};
 use crate::exchange::words::{self, Kind};
+use crate::exchange::zs;
 use crate::road_dialog::{col, num, sheet};
 use crate::traces::Control;
 
@@ -30,24 +29,6 @@ pub const TITLE: &str = "Katmanın koordinatlarını dönüştür";
 const APPLY: &str = "Uygula";
 const CANCEL: &str = "Vazgeç";
 const SELECT: &str = "Nesneleri seç";
-pub const HEIGHTS: &str = "Nesnelerin kotları";
-pub const ZS: &str = "Z'ler";
-pub const TURN: &str = "Çevrilsin";
-pub const DROP: &str = "Bırakılsın";
-const UNSAID: &str = "Belirtilmemiş";
-const ELLIPSOIDAL: &str = "Elipsoit yüksekliği";
-const AS_PROJECT: &str = "Projeninkiyle aynı";
-
-/// The refusals of the heights' rule (docs/adr/9407 decision 32): the window then offers what the Zs are and the
-/// answer.
-const Z_CODES: [&str; 6] = [
-    "vertical_datum",
-    "heights_unknown",
-    "geoid_required",
-    "geoid_missing",
-    "vertical_unsupported",
-    "invalid_heights",
-];
 
 /// The window: the layer, the system its objects are in (none: its record's), what their Zs are and the answer
 /// (docs/adr/9407 decision 32), and the plan or why it is refused.
@@ -56,8 +37,7 @@ pub struct State {
     pub layer: String,
     pub name: String,
     pub from: Option<u32>,
-    pub heights: Option<HeightReference>,
-    pub z: Option<ZMove>,
+    pub zs: zs::Answers,
     pub plan: Option<Result<(LayersReprojected, Vec<CommandWarning>), Refused>>,
 }
 
@@ -92,57 +72,14 @@ fn note_word(note: &str) -> &'static str {
     }
 }
 
-/// What Nesnelerin kotları offers: not said, ellipsoidal heights, and the project's own when they are orthometric
-/// (the Zs then pass as they are).
-pub fn height_choices(project: Option<&HeightReference>) -> Vec<(String, Option<HeightReference>)> {
-    let mut out = vec![
-        (UNSAID.to_owned(), None),
-        (
-            ELLIPSOIDAL.to_owned(),
-            Some(HeightReference {
-                kind: HeightKind::Ellipsoidal,
-                vertical_srid: None,
-                geoid: None,
-            }),
-        ),
-    ];
-    if let Some(p) = project.filter(|p| p.kind == HeightKind::Orthometric) {
-        out.push((format!("{AS_PROJECT}: {}", p.title()), Some(p.clone())));
-    }
-    out
-}
-
-/// A command's words as the window says them: its inputs by the window's choices.
-fn window_words(text: &str) -> String {
-    text.replace("(z: drop)", &format!("({ZS} › {DROP})"))
-        .replace("(z: geoid", &format!("({ZS} › {TURN}"))
-        .replace("fromHeights", &format!("“{HEIGHTS}”"))
-}
-
-/// What the move does to the Zs, before the move.
-fn z_line(z: ZsMoved) -> Option<String> {
-    let n = z.objects;
-    Some(match z.how {
-        ZWay::Kept => format!("{n} nesnenin Z'si olduğu gibi kalır: düşey datum değişmiyor."),
-        ZWay::Unit => {
-            format!("{n} nesnenin Z'si projenin kot birimine çevrilir: düşey datum aynı.")
-        }
-        ZWay::Geoid => format!(
-            "{n} nesnenin Z'si çevrilir: ortometrik kot geoit modeliyle, elipsoit yüksekliği datum kaymasıyla."
-        ),
-        // The command's warning says it.
-        ZWay::Dropped => return None,
-    })
-}
-
 impl App {
     fn reproject_input(&self) -> LayersReproject {
         let s = &self.gis.reproject;
         LayersReproject {
             layer: s.layer.clone(),
             from: s.from,
-            from_heights: s.heights.clone(),
-            z: s.z,
+            from_heights: s.zs.heights.clone(),
+            z: s.zs.z,
             expected_revision: None,
         }
     }
@@ -177,7 +114,7 @@ impl App {
     fn reproject_asks_z(&self) -> bool {
         match &self.gis.reproject.plan {
             Some(Ok((out, _))) => out.z.is_some(),
-            Some(Err(r)) => Z_CODES.contains(&r.code.as_str()),
+            Some(Err(r)) => zs::asks(&r.code),
             None => false,
         }
     }
@@ -266,13 +203,12 @@ impl App {
                     .document
                     .as_ref()
                     .and_then(|d| d.settings().heights.clone());
-                if let Some((_, h)) = height_choices(project.as_ref()).into_iter().nth(i) {
-                    self.gis.reproject.heights = h;
+                if self.gis.reproject.zs.pick_heights(project.as_ref(), i) {
                     self.reproject_replan();
                 }
             }
             Event::Z(z) => {
-                self.gis.reproject.z = Some(z);
+                self.gis.reproject.zs.z = Some(z);
                 self.reproject_replan();
             }
         }
@@ -281,50 +217,16 @@ impl App {
 
     /// Nesnelerin kotları and Z'ler, side by side.
     fn reproject_zs(&self) -> Element<'_, Message> {
-        let s = &self.gis.reproject;
         let project = self
             .document
             .as_ref()
             .and_then(|d| d.settings().heights.clone());
-        let choices = height_choices(project.as_ref());
-        let at = choices.iter().position(|(_, h)| *h == s.heights);
-        let heights = Select::new(
-            choices.iter().map(|(words, _)| Choice::new(words.clone())),
-            at,
+        zs::choices(
+            project.as_ref(),
+            &self.gis.reproject.zs,
             |i| msg(Event::Heights(i)),
+            |z| msg(Event::Z(z)),
         )
-        .searchable(false);
-        let z = Select::new(
-            [Choice::new(TURN), Choice::new(DROP)],
-            s.z.map(|z| match z {
-                ZMove::Geoid => 0,
-                ZMove::Drop => 1,
-            }),
-            |i| msg(Event::Z(if i == 0 { ZMove::Geoid } else { ZMove::Drop })),
-        )
-        .placeholder("Seçin")
-        .searchable(false);
-        row![
-            container(words::field(
-                HEIGHTS,
-                heights,
-                Some(
-                    "Z'lerin ölçüldüğü yüzey; projeninkiyle aynıysa Z'ler olduğu gibi geçer.".to_owned()
-                )
-            ))
-            .width(Fill),
-            container(words::field(
-                ZS,
-                z,
-                Some(
-                    "Düşey datum değişirken: geoit modeliyle ve datum kaymasıyla çevrilsin ya da bırakılsın."
-                        .to_owned()
-                )
-            ))
-            .width(Fill),
-        ]
-        .spacing(16)
-        .into()
     }
 
     /// The lines over the table and its rows.
@@ -336,7 +238,7 @@ impl App {
         let (out, warnings) = match &s.plan {
             Some(Ok(p)) => p,
             Some(Err(r)) => {
-                lines.push(words::text_line(Kind::Warn, window_words(&r.message)));
+                lines.push(words::text_line(Kind::Warn, zs::words(&r.message)));
                 if !r.uids.is_empty() {
                     lines.push(words::text_line(
                         Kind::Info,
@@ -369,7 +271,7 @@ impl App {
                 format!("Yol: {}.", out.via)
             },
         ));
-        if let Some(z) = out.z.and_then(z_line) {
+        if let Some(z) = out.z.and_then(zs::line) {
             lines.push(words::text_line(Kind::Info, z));
         }
         // A limited chain says its reasons in its warning, below.
@@ -380,7 +282,7 @@ impl App {
             ));
         }
         for w in warnings {
-            lines.push(words::text_line(Kind::Warn, window_words(&w.message)));
+            lines.push(words::text_line(Kind::Warn, zs::words(&w.message)));
         }
         if let (Some(mx), Some(my), Some(lo), Some(hi)) =
             (out.mean_dx, out.mean_dy, out.least, out.most)
@@ -480,19 +382,19 @@ impl App {
             Control::Press(APPLY) => Some(msg(Event::Apply)),
             Control::Press(CANCEL) => Some(msg(Event::Close)),
             Control::Press(SELECT) => Some(msg(Event::Select)),
-            Control::Pick(HEIGHTS, item) if self.reproject_asks_z() => {
+            Control::Pick(zs::HEIGHTS, item) if self.reproject_asks_z() => {
                 let project = self
                     .document
                     .as_ref()
                     .and_then(|d| d.settings().heights.clone());
-                let at = height_choices(project.as_ref())
-                    .iter()
-                    .position(|(words, _)| words == item || words.split(':').next() == Some(item))
-                    .ok_or_else(|| format!("“{HEIGHTS}” listesinde “{item}” yok"))?;
-                Some(msg(Event::Heights(at)))
+                Some(msg(Event::Heights(zs::heights_at(project.as_ref(), item)?)))
             }
-            Control::Pick(ZS, TURN) if self.reproject_asks_z() => Some(msg(Event::Z(ZMove::Geoid))),
-            Control::Pick(ZS, DROP) if self.reproject_asks_z() => Some(msg(Event::Z(ZMove::Drop))),
+            Control::Pick(zs::ZS, zs::TURN) if self.reproject_asks_z() => {
+                Some(msg(Event::Z(ZMove::Geoid)))
+            }
+            Control::Pick(zs::ZS, zs::DROP) if self.reproject_asks_z() => {
+                Some(msg(Event::Z(ZMove::Drop)))
+            }
             other => return Err(format!("“{TITLE}” penceresinde {other} yok")),
         })
     }
