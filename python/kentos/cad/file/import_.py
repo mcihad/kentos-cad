@@ -1187,17 +1187,19 @@ class _FileImportGeojson(LocalCommand[ImportGeojson, GisImported, GisImported]):
     üyesi, yoksa RFC 7946'nın WGS 84 boylam, enlemi), hiçbiri yoksa projeninkinden
     alınır (crs_undeclared); okunamayan ya da KentOS'ta tanımlı olmayan bildirim
     crs_unknown verir. Projeninkinden başka bir sistemdeki dosya yalnız reproject ile
-    projenin sistemine çevrilir (köşeler sistemden sisteme, kotlar olduğu gibi), yoksa
-    crs_mismatch; cevabın moved'ı çevirmenin yolunu ve doğruluğunu söyler (datum
-    işlemleri, ±metre, resmî mi), çevrilemeyen nesneler alınmaz ve raporda yazılır.
-    Yerel projede (sistemsiz) koordinatlar olduğu gibi alınır. Her kaynak katman
-    layers'ın adladığı katmana, yoksa layer'a, yoksa çizimdeki aynı adlı katmana, yoksa
-    dosyanın alanlarını taşıyan yeni katmana (group'ta) gider; kilitli ya da grup olan
-    hedef reddedilir. Alınamayanlar (okunamayan nesneler, tanınmayan türler, kısaltılan
-    değerler) uyarıda ve cevabın raporunda söylenir. plan dosyayı okur, hiçbir şey
-    yazmaz. merge var olan katmanın nesneleriyle anahtar sütunuyla birleştirir (bu
-    dosyaların satırlarının kalıcı kimliği yok; eşleşen güncellenir, eşleşmeyen eklenir
-    ya da atlanır), rejects reddedilen satırları nedenleriyle CSV'ye yazar.
+    projenin sistemine çevrilir (köşeler sistemden sisteme; Z'ler kotların kuralıyla:
+    düşey datum aynı kalırsa olduğu gibi, değişirse fromHeights ve z ile çevrilir ya da
+    bırakılır, yanıtsız sorulur), yoksa crs_mismatch; cevabın moved'ı çevirmenin yolunu
+    ve doğruluğunu söyler (datum işlemleri, ±metre, resmî mi), çevrilemeyen nesneler
+    alınmaz ve raporda yazılır. Yerel projede (sistemsiz) koordinatlar olduğu gibi
+    alınır. Her kaynak katman layers'ın adladığı katmana, yoksa layer'a, yoksa çizimdeki
+    aynı adlı katmana, yoksa dosyanın alanlarını taşıyan yeni katmana (group'ta) gider;
+    kilitli ya da grup olan hedef reddedilir. Alınamayanlar (okunamayan nesneler,
+    tanınmayan türler, kısaltılan değerler) uyarıda ve cevabın raporunda söylenir. plan
+    dosyayı okur, hiçbir şey yazmaz. merge var olan katmanın nesneleriyle anahtar
+    sütunuyla birleştirir (bu dosyaların satırlarının kalıcı kimliği yok; eşleşen
+    güncellenir, eşleşmeyen eklenir ya da atlanır), rejects reddedilen satırları
+    nedenleriyle CSV'ye yazar.
     """
     __slots__ = ()
     id = "file.import.geojson"
@@ -1241,17 +1243,18 @@ class _FileImportGeojson(LocalCommand[ImportGeojson, GisImported, GisImported]):
         boylam, enlemi), hiçbiri yoksa projeninkinden alınır (crs_undeclared); okunamayan ya
         da KentOS'ta tanımlı olmayan bildirim crs_unknown verir. Projeninkinden başka bir
         sistemdeki dosya yalnız reproject ile projenin sistemine çevrilir (köşeler sistemden
-        sisteme, kotlar olduğu gibi), yoksa crs_mismatch; cevabın moved'ı çevirmenin yolunu
-        ve doğruluğunu söyler (datum işlemleri, ±metre, resmî mi), çevrilemeyen nesneler
-        alınmaz ve raporda yazılır. Yerel projede (sistemsiz) koordinatlar olduğu gibi
-        alınır. Her kaynak katman layers'ın adladığı katmana, yoksa layer'a, yoksa çizimdeki
-        aynı adlı katmana, yoksa dosyanın alanlarını taşıyan yeni katmana (group'ta) gider;
-        kilitli ya da grup olan hedef reddedilir. Alınamayanlar (okunamayan nesneler,
-        tanınmayan türler, kısaltılan değerler) uyarıda ve cevabın raporunda söylenir. plan
-        dosyayı okur, hiçbir şey yazmaz. merge var olan katmanın nesneleriyle anahtar
-        sütunuyla birleştirir (bu dosyaların satırlarının kalıcı kimliği yok; eşleşen
-        güncellenir, eşleşmeyen eklenir ya da atlanır), rejects reddedilen satırları
-        nedenleriyle CSV'ye yazar.
+        sisteme; Z'ler kotların kuralıyla: düşey datum aynı kalırsa olduğu gibi, değişirse
+        fromHeights ve z ile çevrilir ya da bırakılır, yanıtsız sorulur), yoksa
+        crs_mismatch; cevabın moved'ı çevirmenin yolunu ve doğruluğunu söyler (datum
+        işlemleri, ±metre, resmî mi), çevrilemeyen nesneler alınmaz ve raporda yazılır.
+        Yerel projede (sistemsiz) koordinatlar olduğu gibi alınır. Her kaynak katman
+        layers'ın adladığı katmana, yoksa layer'a, yoksa çizimdeki aynı adlı katmana, yoksa
+        dosyanın alanlarını taşıyan yeni katmana (group'ta) gider; kilitli ya da grup olan
+        hedef reddedilir. Alınamayanlar (okunamayan nesneler, tanınmayan türler, kısaltılan
+        değerler) uyarıda ve cevabın raporunda söylenir. plan dosyayı okur, hiçbir şey
+        yazmaz. merge var olan katmanın nesneleriyle anahtar sütunuyla birleştirir (bu
+        dosyaların satırlarının kalıcı kimliği yok; eşleşen güncellenir, eşleşmeyen eklenir
+        ya da atlanır), rejects reddedilen satırları nedenleriyle CSV'ye yazar.
 
         Args:
             doc: The drawing it works on.
@@ -1835,18 +1838,19 @@ class _FileImportKml(LocalCommand[ImportKml, GisImported, GisImported]):
     yoksa dosyanın bildirdiğinden (KML 2.2'nin WGS 84 boylam, enlemi), hiçbiri yoksa
     projeninkinden alınır (crs_undeclared); okunamayan ya da KentOS'ta tanımlı olmayan
     bildirim crs_unknown verir. Projeninkinden başka bir sistemdeki dosya yalnız
-    reproject ile projenin sistemine çevrilir (köşeler sistemden sisteme, kotlar olduğu
-    gibi), yoksa crs_mismatch; cevabın moved'ı çevirmenin yolunu ve doğruluğunu söyler
-    (datum işlemleri, ±metre, resmî mi), çevrilemeyen nesneler alınmaz ve raporda
-    yazılır. Yerel projede (sistemsiz) koordinatlar olduğu gibi alınır. Her kaynak
-    katman layers'ın adladığı katmana, yoksa layer'a, yoksa çizimdeki aynı adlı katmana,
-    yoksa dosyanın alanlarını taşıyan yeni katmana (group'ta) gider; kilitli ya da grup
-    olan hedef reddedilir. Alınamayanlar (okunamayan nesneler, tanınmayan türler,
-    kısaltılan değerler) uyarıda ve cevabın raporunda söylenir. plan dosyayı okur,
-    hiçbir şey yazmaz. merge var olan katmanın nesneleriyle anahtar sütunuyla
-    birleştirir (bu dosyaların satırlarının kalıcı kimliği yok; eşleşen güncellenir,
-    eşleşmeyen eklenir ya da atlanır), rejects reddedilen satırları nedenleriyle CSV'ye
-    yazar.
+    reproject ile projenin sistemine çevrilir (köşeler sistemden sisteme; Z'ler kotların
+    kuralıyla: düşey datum aynı kalırsa olduğu gibi, değişirse fromHeights ve z ile
+    çevrilir ya da bırakılır, yanıtsız sorulur), yoksa crs_mismatch; cevabın moved'ı
+    çevirmenin yolunu ve doğruluğunu söyler (datum işlemleri, ±metre, resmî mi),
+    çevrilemeyen nesneler alınmaz ve raporda yazılır. Yerel projede (sistemsiz)
+    koordinatlar olduğu gibi alınır. Her kaynak katman layers'ın adladığı katmana, yoksa
+    layer'a, yoksa çizimdeki aynı adlı katmana, yoksa dosyanın alanlarını taşıyan yeni
+    katmana (group'ta) gider; kilitli ya da grup olan hedef reddedilir. Alınamayanlar
+    (okunamayan nesneler, tanınmayan türler, kısaltılan değerler) uyarıda ve cevabın
+    raporunda söylenir. plan dosyayı okur, hiçbir şey yazmaz. merge var olan katmanın
+    nesneleriyle anahtar sütunuyla birleştirir (bu dosyaların satırlarının kalıcı
+    kimliği yok; eşleşen güncellenir, eşleşmeyen eklenir ya da atlanır), rejects
+    reddedilen satırları nedenleriyle CSV'ye yazar.
     """
     __slots__ = ()
     id = "file.import.kml"
@@ -1888,17 +1892,19 @@ class _FileImportKml(LocalCommand[ImportKml, GisImported, GisImported]):
         WGS 84 boylam, enlemi), hiçbiri yoksa projeninkinden alınır (crs_undeclared);
         okunamayan ya da KentOS'ta tanımlı olmayan bildirim crs_unknown verir.
         Projeninkinden başka bir sistemdeki dosya yalnız reproject ile projenin sistemine
-        çevrilir (köşeler sistemden sisteme, kotlar olduğu gibi), yoksa crs_mismatch;
-        cevabın moved'ı çevirmenin yolunu ve doğruluğunu söyler (datum işlemleri, ±metre,
-        resmî mi), çevrilemeyen nesneler alınmaz ve raporda yazılır. Yerel projede
-        (sistemsiz) koordinatlar olduğu gibi alınır. Her kaynak katman layers'ın adladığı
-        katmana, yoksa layer'a, yoksa çizimdeki aynı adlı katmana, yoksa dosyanın alanlarını
-        taşıyan yeni katmana (group'ta) gider; kilitli ya da grup olan hedef reddedilir.
-        Alınamayanlar (okunamayan nesneler, tanınmayan türler, kısaltılan değerler) uyarıda
-        ve cevabın raporunda söylenir. plan dosyayı okur, hiçbir şey yazmaz. merge var olan
-        katmanın nesneleriyle anahtar sütunuyla birleştirir (bu dosyaların satırlarının
-        kalıcı kimliği yok; eşleşen güncellenir, eşleşmeyen eklenir ya da atlanır), rejects
-        reddedilen satırları nedenleriyle CSV'ye yazar.
+        çevrilir (köşeler sistemden sisteme; Z'ler kotların kuralıyla: düşey datum aynı
+        kalırsa olduğu gibi, değişirse fromHeights ve z ile çevrilir ya da bırakılır,
+        yanıtsız sorulur), yoksa crs_mismatch; cevabın moved'ı çevirmenin yolunu ve
+        doğruluğunu söyler (datum işlemleri, ±metre, resmî mi), çevrilemeyen nesneler
+        alınmaz ve raporda yazılır. Yerel projede (sistemsiz) koordinatlar olduğu gibi
+        alınır. Her kaynak katman layers'ın adladığı katmana, yoksa layer'a, yoksa çizimdeki
+        aynı adlı katmana, yoksa dosyanın alanlarını taşıyan yeni katmana (group'ta) gider;
+        kilitli ya da grup olan hedef reddedilir. Alınamayanlar (okunamayan nesneler,
+        tanınmayan türler, kısaltılan değerler) uyarıda ve cevabın raporunda söylenir. plan
+        dosyayı okur, hiçbir şey yazmaz. merge var olan katmanın nesneleriyle anahtar
+        sütunuyla birleştirir (bu dosyaların satırlarının kalıcı kimliği yok; eşleşen
+        güncellenir, eşleşmeyen eklenir ya da atlanır), rejects reddedilen satırları
+        nedenleriyle CSV'ye yazar.
 
         Args:
             doc: The drawing it works on.
@@ -2976,17 +2982,19 @@ class _FileImportShp(LocalCommand[ImportShp, GisImported, GisImported]):
     srid'den, yoksa dosyanın bildirdiğinden (.prj dosyası), hiçbiri yoksa projeninkinden
     alınır (crs_undeclared); okunamayan ya da KentOS'ta tanımlı olmayan bildirim
     crs_unknown verir. Projeninkinden başka bir sistemdeki dosya yalnız reproject ile
-    projenin sistemine çevrilir (köşeler sistemden sisteme, kotlar olduğu gibi), yoksa
-    crs_mismatch; cevabın moved'ı çevirmenin yolunu ve doğruluğunu söyler (datum
-    işlemleri, ±metre, resmî mi), çevrilemeyen nesneler alınmaz ve raporda yazılır.
-    Yerel projede (sistemsiz) koordinatlar olduğu gibi alınır. Her kaynak katman
-    layers'ın adladığı katmana, yoksa layer'a, yoksa çizimdeki aynı adlı katmana, yoksa
-    dosyanın alanlarını taşıyan yeni katmana (group'ta) gider; kilitli ya da grup olan
-    hedef reddedilir. Alınamayanlar (okunamayan nesneler, tanınmayan türler, kısaltılan
-    değerler) uyarıda ve cevabın raporunda söylenir. plan dosyayı okur, hiçbir şey
-    yazmaz. merge var olan katmanın nesneleriyle anahtar sütunuyla birleştirir (bu
-    dosyaların satırlarının kalıcı kimliği yok; eşleşen güncellenir, eşleşmeyen eklenir
-    ya da atlanır), rejects reddedilen satırları nedenleriyle CSV'ye yazar.
+    projenin sistemine çevrilir (köşeler sistemden sisteme; Z'ler kotların kuralıyla:
+    düşey datum aynı kalırsa olduğu gibi, değişirse fromHeights ve z ile çevrilir ya da
+    bırakılır, yanıtsız sorulur), yoksa crs_mismatch; cevabın moved'ı çevirmenin yolunu
+    ve doğruluğunu söyler (datum işlemleri, ±metre, resmî mi), çevrilemeyen nesneler
+    alınmaz ve raporda yazılır. Yerel projede (sistemsiz) koordinatlar olduğu gibi
+    alınır. Her kaynak katman layers'ın adladığı katmana, yoksa layer'a, yoksa çizimdeki
+    aynı adlı katmana, yoksa dosyanın alanlarını taşıyan yeni katmana (group'ta) gider;
+    kilitli ya da grup olan hedef reddedilir. Alınamayanlar (okunamayan nesneler,
+    tanınmayan türler, kısaltılan değerler) uyarıda ve cevabın raporunda söylenir. plan
+    dosyayı okur, hiçbir şey yazmaz. merge var olan katmanın nesneleriyle anahtar
+    sütunuyla birleştirir (bu dosyaların satırlarının kalıcı kimliği yok; eşleşen
+    güncellenir, eşleşmeyen eklenir ya da atlanır), rejects reddedilen satırları
+    nedenleriyle CSV'ye yazar.
     """
     __slots__ = ()
     id = "file.import.shp"
@@ -3030,17 +3038,19 @@ class _FileImportShp(LocalCommand[ImportShp, GisImported, GisImported]):
         yoksa dosyanın bildirdiğinden (.prj dosyası), hiçbiri yoksa projeninkinden alınır
         (crs_undeclared); okunamayan ya da KentOS'ta tanımlı olmayan bildirim crs_unknown
         verir. Projeninkinden başka bir sistemdeki dosya yalnız reproject ile projenin
-        sistemine çevrilir (köşeler sistemden sisteme, kotlar olduğu gibi), yoksa
-        crs_mismatch; cevabın moved'ı çevirmenin yolunu ve doğruluğunu söyler (datum
-        işlemleri, ±metre, resmî mi), çevrilemeyen nesneler alınmaz ve raporda yazılır.
-        Yerel projede (sistemsiz) koordinatlar olduğu gibi alınır. Her kaynak katman
-        layers'ın adladığı katmana, yoksa layer'a, yoksa çizimdeki aynı adlı katmana, yoksa
-        dosyanın alanlarını taşıyan yeni katmana (group'ta) gider; kilitli ya da grup olan
-        hedef reddedilir. Alınamayanlar (okunamayan nesneler, tanınmayan türler, kısaltılan
-        değerler) uyarıda ve cevabın raporunda söylenir. plan dosyayı okur, hiçbir şey
-        yazmaz. merge var olan katmanın nesneleriyle anahtar sütunuyla birleştirir (bu
-        dosyaların satırlarının kalıcı kimliği yok; eşleşen güncellenir, eşleşmeyen eklenir
-        ya da atlanır), rejects reddedilen satırları nedenleriyle CSV'ye yazar.
+        sistemine çevrilir (köşeler sistemden sisteme; Z'ler kotların kuralıyla: düşey datum
+        aynı kalırsa olduğu gibi, değişirse fromHeights ve z ile çevrilir ya da bırakılır,
+        yanıtsız sorulur), yoksa crs_mismatch; cevabın moved'ı çevirmenin yolunu ve
+        doğruluğunu söyler (datum işlemleri, ±metre, resmî mi), çevrilemeyen nesneler
+        alınmaz ve raporda yazılır. Yerel projede (sistemsiz) koordinatlar olduğu gibi
+        alınır. Her kaynak katman layers'ın adladığı katmana, yoksa layer'a, yoksa çizimdeki
+        aynı adlı katmana, yoksa dosyanın alanlarını taşıyan yeni katmana (group'ta) gider;
+        kilitli ya da grup olan hedef reddedilir. Alınamayanlar (okunamayan nesneler,
+        tanınmayan türler, kısaltılan değerler) uyarıda ve cevabın raporunda söylenir. plan
+        dosyayı okur, hiçbir şey yazmaz. merge var olan katmanın nesneleriyle anahtar
+        sütunuyla birleştirir (bu dosyaların satırlarının kalıcı kimliği yok; eşleşen
+        güncellenir, eşleşmeyen eklenir ya da atlanır), rejects reddedilen satırları
+        nedenleriyle CSV'ye yazar.
 
         Args:
             doc: The drawing it works on.

@@ -192,6 +192,8 @@ fn each_import_window_says_its_choices_as_the_work_it_asks() {
         path: PathBuf::from("/veri/ada.fgb"),
         reproject: true,
         merge: super::merge_form::MergeForm::new(&PathBuf::from("/veri/ada.fgb"), true),
+        zs: Default::default(),
+        asks_z: false,
         plan: Err(String::new()),
         status: None,
     };
@@ -221,6 +223,8 @@ fn each_import_window_says_its_choices_as_the_work_it_asks() {
         path: PathBuf::from("/veri/binalar.gml"),
         reproject: false,
         merge: super::merge_form::MergeForm::new(&PathBuf::from("/veri/binalar.gml"), true),
+        zs: Default::default(),
+        asks_z: false,
         plan: Err(String::new()),
         status: None,
     };

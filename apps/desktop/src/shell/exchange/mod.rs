@@ -4,8 +4,8 @@
 //! zip archive; GNSS (GPX, NMEA) in, moved from WGS 84 into the project's
 //! system (docs/adr/0169 §6); KML and KMZ in and out and GPX out
 //! (docs/adr/0222); geotagged photos in (docs/adr/0225 §3); through the shared
-//! readers and writers (`crates/shared/formats`, the ones the web runs in its
-//! formats worker; CLAUDE.md §9.7, docs/adr/0009). Files are read and
+//! readers and writers (`crates/shared/formats`; CLAUDE.md §9.7,
+//! docs/adr/0009). Files are read and
 //! written off the UI thread. The source coordinate system is always asked,
 //! never guessed, and nothing is reprojected silently (§5): a GeoJSON,
 //! Shapefile or KML import moves into the project's system only when the
@@ -117,6 +117,8 @@ mod tests;
 mod wgs84_export;
 pub mod words;
 pub mod zs;
+#[cfg(test)]
+mod zs_tests;
 
 pub(crate) use coord_export::TableRows;
 pub(crate) use dxf_export::dimension_text;
@@ -285,7 +287,7 @@ pub enum Event {
     Close,
 }
 
-/// The web command ids this module runs.
+/// The command ids this module runs.
 pub const COMMANDS: [&str; 45] = [
     "file.export.atlas",
     "file.publish.sheets",
@@ -803,7 +805,7 @@ impl App {
 
     /// Shows what an import added: its extent without far strays
     /// (`kentos_formats::import::view_bounds`), a lone point shown
-    /// in project-unit context without shrinking small but measurable CAD drawings (web `zoomToImported`).
+    /// in project-unit context without shrinking small but measurable CAD drawings.
     pub(crate) fn zoom_to(&mut self, slots: &[Slot]) {
         let Some(doc) = &self.document else { return };
         let boxes = kentos_formats::import::placed_boxes(
@@ -840,7 +842,7 @@ impl App {
         });
     }
 
-    /// Asks where to write an export and writes it (web `saveExport`). The
+    /// Asks where to write an export and writes it. The
     /// drawing is not affected: an export is not a save.
     fn save_export(
         &mut self,
@@ -896,7 +898,7 @@ impl App {
     }
 
     /// The file name an export suggests: the drawing's name without `.kcad`
-    /// and the format's extension (web `exportName`).
+    /// and the format's extension.
     fn export_name(&self, extension: &str) -> String {
         let name = self
             .document
@@ -967,7 +969,9 @@ impl App {
         control: crate::traces::Control<'_>,
     ) -> Result<Option<Message>, String> {
         match &self.exchange {
-            Some(Window::DrawingImport(s)) => s.trace_control(control),
+            Some(Window::DrawingImport(s)) => {
+                s.trace_control(control, self.project_heights().as_ref())
+            }
             Some(Window::DxfExport(s)) => s.trace_control(control),
             _ => Err("Bu dosya penceresi izden yanıtlanamıyor".into()),
         }

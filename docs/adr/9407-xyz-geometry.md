@@ -1829,6 +1829,22 @@ uygulamada (3 Aralık 2026) verildi.
         - Masaüstü GIS alımının pencere dışı taşıması (`file_import_gis::premove`) aynı kurala aynı yanıtlarla gider.
           Yanıt sonradan değişirse okunan dosya yeniden okunur (`import_unreadable`, `z`).
         - Önce alım Z'yi her durumda olduğu gibi bırakıyordu: biçimlerin `reproject`'i yalnız düzlemi taşıyordu.
+      - **Masaüstünün alım pencereleri** (7 Aralık 2026) aynı komutların yüzüdür. Soru ve iki seçim katman
+        penceresininkiyle aynı bileşendendir (`exchange::zs`):
+        - GeoJSON, Shapefile ve KML: taşıma pencere dışında yapılır (`premove`), seçimlerin yanıtlarıyla. Taşıma Z'li
+          nesne bulunca ya da kural sorunca iki seçim çevirme kutusunun altında görünür. Her seçim taşımayı yeniden
+          yapar; geç gelen eski yanıt bırakılır (okuma, sistem ve yanıtlar birlikte eşleşir). Soru özetin uyarı
+          satırıdır, İçe aktar bekler. Z'lerin ne olacağı bilgi satırıdır, bırakma da.
+        - CSV, FlatGeobuf, GeoParquet ve GML: komutun planı kopyada alınır (`zs::table_plan`). Tablonun `z`'si ya da
+          kuralın sorusu iki seçimi gösterir; planın uyarıları pencerenin sözleriyle söylenir.
+        - DXF ve NCZ: taşıma İçe aktar'dadır. Kuralın sorusu çevirme satırının altında, iki seçimle görünür; seçim
+          izin kontrolüyle de yapılır. Büyük DXF'in ve NCZ'nin taşıması (`moved_into_project`) komutun hatasını
+          koduyla verir. Bırakma uyarısı `warnings_of_move` ile büyük DXF'te komutun günlük satırına, NCZ'de ileti
+          satırına yazılır.
+        - Önce pencereler yanıtsız taşıyordu. Soru GIS'te alt satırda hata olarak, DXF'te `NeedsInput` dökümüyle
+          görünüyordu; tablo pencereleri “okunamadı” diyordu. Koordinat notu ve komut kataloğunun üç alım açıklaması
+          kotların olduğu gibi kaldığını söylüyordu; artık Z'lerin düşey datum aynıysa kaldığını, değilse sorulduğunu
+          söyler.
     - **Araştırma.**
       - PROJ 2B sistemler arası Helmert'te yüksekliği `push +v_3` ve `pop +v_3` ile yolun dışında tutar; çıktının
         üçüncü bileşeni girdininkidir (https://proj.org/en/stable/operations/conversions/push.html). Gerekçe:
@@ -1895,6 +1911,14 @@ uygulamada (3 Aralık 2026) verildi.
         - Yetenekler: on alım komutu altı Z kodunu (`capabilities::ZS`) ve `z_dropped`'u anar. Bir alımın durumunun
           vermediği kodun gerekçesi ortaktır (`UNREACHED_SHARED`): kural tek yoldur, kodları yukarıdaki dört komutun
           ve `cad.layers.reproject.z`'nin durumları verir.
+      - Alım pencereleri (`exchange::zs_tests`, altı sınama) durumların çizimlerinde, kullanıcı gibi sürülür; sonuç
+        durumun nesneleridir (alanlar bütün, 1e-6 m):
+        - GeoJSON: soru durumun kodu ve sözüdür, İçe aktar bekler; Bırakılsın Z'siz alır. Projeninkiyle aynı Z'leri
+          tutar. Elipsoit yüksekliği ve Çevrilsin geoitten geçer.
+        - CSV: yanına ED50 / TM36'yı söyleyen .prj konur. Soru pencerenin sözleriyle söylenir; Bırakılsın'ın planı
+          uyarısıyla gelir, İçe aktar durumun satırlarını alır.
+        - DXF: İçe aktar sorar ve yazmaz; Bırakılsın izin kontrolüyle seçilir. TM33'ten Z'ler sorulmadan kalır.
+        - Resimler açık ve koyu temada: `.run/gui-evidence/gm-32-alim/`.
     - **Bilerek bozmalar:**
       - Bilinmeyen yanda datum kayarken Z geçirilince altı soru durumu kırmızıya döndü.
       - Deliğin Z'leri kopyada taşınınca kotlu delikli alanın durumu kırmızıya döndü.
@@ -1902,6 +1926,12 @@ uygulamada (3 Aralık 2026) verildi.
         Çekirdekte Z sütununu bırakmamak bir şey değiştirmedi: Z'leri hep eksik sütun Z'siz yazılır.
       - Alımın geoit durumunda beklenen Z 1 mm değiştirilince durum kırmızıya döndü. Bulunan 885,1622414567 m,
         başvurunun 885,1622414632 m'sinden 6,5·10⁻⁹ m ayrıdır.
+      - Alım pencereleri:
+        - GIS penceresi Z'lerin yanıtını taşımaya vermeyince GeoJSON'un Bırakılsın ve geoit sınamaları kırmızıya döndü.
+        - Nesnelerin kotları verilmeyince Projeninkiyle aynı ve geoit sınamaları kırmızıya döndü. DXF penceresi
+          yanıtı vermeyince DXF sınaması kırmızıya döndü.
+        - Pencerenin sözleri komutunkine çevrilmeyince CSV ve DXF sınamaları kırmızıya döndü. İlk yazımda beklenen söz
+          de aynı işlevle kuruluyordu ve bozmayı yakalamadı; sınama sözü artık kendisi yazar.
     - **Modüller ve kanallar.**
 
       | | Var / yok | Gerekçe |
@@ -1933,8 +1963,8 @@ uygulamada (3 Aralık 2026) verildi.
       | Python | var | SDK'nın alım işlevleri `from_heights` ve `z` alır; kanal Z hesaplamaz |
       | eklenti | yok | dosya işleri eklentiye kapalıdır |
     - **Kalan** (aynı kural, sonraki dilimler):
-      - Masaüstünün alım pencereleri soruyu henüz göstermez: kuralın sorusu pencerenin hata satırındadır. Soru ve iki
-        seçim katman penceresininkilerle aynı bileşenden gelecek.
+      - FlatGeobuf, GeoParquet ve GML pencereleri CSV'ninkiyle aynı yoldan geçer (`zs::table_plan`, `zs::choices`).
+        Başka datumda Z'li sınama dosyaları yoktur; yolları CSV'nin sınamasıyla sınanır.
       - DXF'in `plan`'ı ve `validate`'i taşımayı koşmaz (önceden de); soru `execute`'ta gelir.
       - Bağlı katman (`fresh`) satırlarını sonra satır satır taşıdığından Z'leri düzlemde kalır.
       - WGS 84'e dışa aktarımın Z'si ayrıca değerlendirilir.

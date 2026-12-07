@@ -443,7 +443,7 @@ pub(crate) fn route_layers(
                     color: l.color.clone(),
                     line_type: l.line_type,
                     line_pattern: l.line_pattern.clone(),
-                    // None or 0 is the default weight, as the web's import reads it.
+                    // None or 0 is the default weight.
                     line_weight: l
                         .line_weight
                         .filter(|w| *w != 0.0)
@@ -874,18 +874,19 @@ impl<'a> MoveAsked<'a> {
 }
 
 /// [`move_into_project`] for the desktop's large import, written a frame at a time, and its window's own formats: what
-/// became of the Zs, or why not, as the command says it.
+/// became of the Zs, or why not, as the command says it (its code tells the Zs' question from a refusal).
 pub fn moved_into_project(
     doc: &Document,
     asked: MoveAsked<'_>,
     result: &mut ImportResult,
-) -> Result<Option<ZsMoved>, String> {
-    move_into_project(doc, asked, result).map_err(|stop| match CommandResult::<()>::from(stop) {
-        CommandResult::Failed { error }
-        | CommandResult::Conflict { error }
-        | CommandResult::NeedsInput { error } => error.message,
-        _ => "Koordinatlar projenin sistemine çevrilemedi.".to_owned(),
-    })
+) -> Result<Option<ZsMoved>, Box<kentos_commands::CommandError>> {
+    move_into_project(doc, asked, result).map_err(|stop| Box::new(stop.into_error()))
+}
+
+/// What the command says of the Zs [`moved_into_project`] moved, after the read's ([`warnings_of_read`]), for a host
+/// that writes the objects itself: Zs dropped (docs/adr/9407 decision 32).
+pub fn warnings_of_move(z: Option<&ZsMoved>) -> Vec<CommandWarning> {
+    import_zs::dropped(z).into_iter().collect()
 }
 
 /// The file's coordinates moved into the project's system (GIS-052, docs/adr/1109): from `asked.srid`, else the system

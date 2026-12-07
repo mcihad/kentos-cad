@@ -124,6 +124,8 @@
   düzeltmesi, 7 Aralık 2026). Dosya alımının açık dönüşümü (`reproject`) de aynı kuralı aynı girdilerle
   (`fromHeights`, `z`) sorar: DXF ve DWG, Shapefile, GeoJSON ve KML, GeoPackage ve onun yolundan geçen CSV,
   FlatGeobuf, Parquet ve GML. Önce alım Z'yi her durumda olduğu gibi bırakıyordu (GM-32'nin üçüncü düzeltmesi,
+  7 Aralık 2026). Masaüstünün alım pencereleri soruyu katman penceresinin iki seçimiyle (Nesnelerin kotları, Z'ler)
+  sorar; önce yanıtsız taşıyor, soruyu hata ya da “okunamadı” diye gösteriyordu (GM-32'nin dördüncü düzeltmesi,
   7 Aralık 2026).
   - Boyut nesnenindir: XY ya da XYZ. XYZ nesnenin her köşesinin gerçek bir Z'si vardır.
   - Karışım sessiz olmaz: çalışma kotu verilir ya da `mixed_dimensions` ile reddedilir. Eski verinin eksik Z'si

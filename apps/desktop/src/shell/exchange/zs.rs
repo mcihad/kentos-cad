@@ -1,13 +1,16 @@
 //! What a move into the project's system says of its objects' Zs (docs/adr/9407 decision 32), as a window offers it:
 //! Nesnelerin kotları and Z'ler side by side, the command's words by the window's choices, and a line of what becomes
-//! of the Zs. The command decides; the window only answers what it asks.
+//! of the Zs. The command decides; the window only answers what it asks. Katmanın koordinatlarını dönüştür and the
+//! import windows (GIS, drawing, CSV, FlatGeobuf, GeoParquet, GML) offer it alike.
 
 use iced::widget::{container, row};
 use iced::{Element, Fill};
-use kentos_commands::{HeightKind, HeightReference, ZMove, ZWay, ZsMoved};
+use kentos_commands::{
+    CommandResult, CommandWarning, GpkgImported, HeightKind, HeightReference, ZMove, ZWay, ZsMoved,
+};
 use kentos_ui::widget::select::{Choice, Select};
 
-use crate::app::Message;
+use crate::app::{App, Message};
 use crate::exchange::words;
 
 pub const HEIGHTS: &str = "Nesnelerin kotları";
@@ -102,6 +105,53 @@ pub fn line(z: ZsMoved) -> Option<String> {
         // The command's warning says it.
         ZWay::Dropped => return None,
     })
+}
+
+/// What the move does to the Zs, before an import: the drop too, since the window says no command warning before it.
+pub fn import_line(z: ZsMoved) -> String {
+    line(z).unwrap_or_else(|| {
+        format!(
+            "{} nesnenin Z'leri bırakılır ({ZS} › {DROP}); nesneler Z'siz alınır.",
+            z.objects
+        )
+    })
+}
+
+/// The plan of a table import (CSV, FlatGeobuf, GeoParquet, GML): what it would take and its warnings, or why not in
+/// the window's words.
+pub type TablePlan = Result<(GpkgImported, Vec<CommandWarning>), String>;
+
+/// A table import's answer as its window's plan, and whether it asks about the Zs: they move (a table's `z`), or the
+/// heights' rule refuses; `unread` says any other answer.
+pub fn table_plan(answer: CommandResult<GpkgImported>, unread: &str) -> (TablePlan, bool) {
+    match answer {
+        CommandResult::Completed { output, warnings } => {
+            let moved = output.tables.iter().any(|t| t.z.is_some());
+            (Ok((output, warnings)), moved)
+        }
+        CommandResult::Failed { error }
+        | CommandResult::Conflict { error }
+        | CommandResult::NeedsInput { error } => (Err(words(&error.message)), asks(&error.code)),
+        CommandResult::Queued { .. } | CommandResult::Cancelled => (Err(unread.to_owned()), false),
+    }
+}
+
+/// What the move does to the tables' Zs, summed (one file, one rule); none when no table has them or they are dropped
+/// (the plan's warning says it).
+pub fn tables_line(out: &GpkgImported) -> Option<String> {
+    let mut moved = out.tables.iter().filter_map(|t| t.z);
+    let first = moved.next()?;
+    let objects = first.objects + moved.map(|z| z.objects).sum::<u32>();
+    line(ZsMoved { objects, ..first })
+}
+
+impl App {
+    /// The open drawing's heights (Proje ayarları › Kotlar ve epok): what Projeninkiyle aynı offers.
+    pub(crate) fn project_heights(&self) -> Option<HeightReference> {
+        self.document
+            .as_ref()
+            .and_then(|d| d.settings().heights.clone())
+    }
 }
 
 /// Nesnelerin kotları and Z'ler side by side, each choice a message of the window's.

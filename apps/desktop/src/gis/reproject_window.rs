@@ -199,10 +199,7 @@ impl App {
                 self.dialog = None;
             }
             Event::Heights(i) => {
-                let project = self
-                    .document
-                    .as_ref()
-                    .and_then(|d| d.settings().heights.clone());
+                let project = self.project_heights();
                 if self.gis.reproject.zs.pick_heights(project.as_ref(), i) {
                     self.reproject_replan();
                 }
@@ -217,10 +214,7 @@ impl App {
 
     /// Nesnelerin kotları and Z'ler, side by side.
     fn reproject_zs(&self) -> Element<'_, Message> {
-        let project = self
-            .document
-            .as_ref()
-            .and_then(|d| d.settings().heights.clone());
+        let project = self.project_heights();
         zs::choices(
             project.as_ref(),
             &self.gis.reproject.zs,
@@ -383,10 +377,7 @@ impl App {
             Control::Press(CANCEL) => Some(msg(Event::Close)),
             Control::Press(SELECT) => Some(msg(Event::Select)),
             Control::Pick(zs::HEIGHTS, item) if self.reproject_asks_z() => {
-                let project = self
-                    .document
-                    .as_ref()
-                    .and_then(|d| d.settings().heights.clone());
+                let project = self.project_heights();
                 Some(msg(Event::Heights(zs::heights_at(project.as_ref(), item)?)))
             }
             Control::Pick(zs::ZS, zs::TURN) if self.reproject_asks_z() => {

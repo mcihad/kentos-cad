@@ -6,8 +6,8 @@
 //! ticks “Projenin sistemine çevir”, the way and its accuracy said first (docs/adr/0222 §2). The user may say the file
 //! is in the project's system after all (a file that claims WGS 84 but holds TM coordinates); the window then says what
 //! that means. Where the extent is known, coordinates that cannot be in the chosen system are pointed out. The systems
-//! are the web's registry (fixtures/crs/v1/registry.json), in its order and grouped by datum as the web's list is; a
-//! new project and the project settings choose from the same list.
+//! are the registry's (fixtures/crs/v1/registry.json), in its order and grouped by datum; a new project and the
+//! project settings choose from the same list.
 
 use iced::widget::{Column, button, column, container, row, scrollable, text};
 use iced::{Center, Element, Fill, Length};
@@ -366,7 +366,7 @@ impl CrsQuestion {
                     let how = kentos_interaction::second::accuracy_text(&t);
                     if self.convert {
                         let line = format!(
-                            "Koordinatlar içe aktarılırken {} sisteminden projenin sistemine ({project_name}) çevrilecek; dönüşüm: {how}. Kotlar olduğu gibi kalır.",
+                            "Koordinatlar içe aktarılırken {} sisteminden projenin sistemine ({project_name}) çevrilecek; dönüşüm: {how}. Z'ler düşey datum aynı kalırsa olduğu gibi kalır, değişirse sorulur.",
                             source.name
                         );
                         if t.unofficial { Note::Warn(line) } else { Note::Hint(line) }
@@ -601,7 +601,7 @@ pub fn picker<'a, Message: Clone + 'a>(
             if !changed {
                 return base;
             }
-            // About to change: the web's amber edge (“değişecek”).
+            // About to change: an amber edge (“değişecek”).
             iced::widget::container::Style {
                 border: iced::Border {
                     color: kentos_ui::theme::Tokens::of(theme).warning,
@@ -942,7 +942,7 @@ pub fn definition_details(d: &CrsDefinition) -> Vec<(&'static str, String)> {
     out
 }
 
-/// A whole number in Turkish grouping (`500000` → “500.000”, the web's `toLocaleString('tr-TR')`).
+/// A whole number in Turkish grouping (`500000` → “500.000”).
 pub fn grouped(v: f64) -> String {
     kentos_num::text::thousands_signed(v)
 }

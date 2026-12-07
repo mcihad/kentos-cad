@@ -12,7 +12,7 @@ use iced::widget::Column;
 use iced::{Element, Task};
 use kentos_commands::{
     CommandResult, CommandWarning, CsvExported, CsvGeometry, CsvGeometryIn, CsvSeparator,
-    ExportCsv, GpkgImported, ImportCsv, ImportFormat,
+    ExportCsv, ImportCsv, ImportFormat, ZMove,
 };
 use kentos_domain::Slot;
 use kentos_interaction::Level;
@@ -24,6 +24,7 @@ use kentos_ui::widget::{Dialog, overlay};
 use super::merge_form::{self, MergeEvent, MergeForm};
 use super::server_work;
 use super::words::{self, Kind as Line};
+use super::zs;
 use super::{Event as Exchange, Window, message, off_thread};
 use crate::app::{App, Message, Picker};
 
@@ -94,10 +95,14 @@ pub struct ImportState {
     pub y: usize,
     pub z: usize,
     pub reproject: bool,
+    /// What the objects' Zs are and the answer for them (docs/adr/9407 decision 32).
+    pub zs: zs::Answers,
+    /// Whether the plan asks about the Zs: they move, or the heights' rule refuses.
+    pub asks_z: bool,
     /// Var olan katmanla birleştir (docs/adr/0628 §8).
     pub merge: MergeForm,
     /// What the import would take, or why not.
-    pub plan: Result<(GpkgImported, Vec<CommandWarning>), String>,
+    pub plan: zs::TablePlan,
     pub status: Option<String>,
 }
 
@@ -116,6 +121,10 @@ pub enum Event {
     Y(usize),
     Z(usize),
     Reproject,
+    /// The n-th of Nesnelerin kotları's choices.
+    Heights(usize),
+    /// Z'ler's answer.
+    ZAnswer(ZMove),
     Merge(MergeEvent),
     Run,
 }
@@ -165,8 +174,9 @@ impl ImportState {
             layer: self.merge.layer(),
             srid: None,
             reproject: self.reproject,
-            from_heights: None,
-            z: None,
+            // The Zs' answers go with the move (docs/adr/9407 decision 32).
+            from_heights: self.zs.heights.clone().filter(|_| self.reproject),
+            z: self.zs.z.filter(|_| self.reproject),
             merge: self.merge.input(),
             rejects: self.merge.rejects(),
         }
@@ -233,19 +243,13 @@ impl App {
         let mut input = s.input();
         // The plan writes no file: the rows refused are written by İçe aktar.
         input.rejects = None;
-        let plan = match &self.document {
+        let (plan, asks_z) = match &self.document {
             // Executed on a copy: what the import would take, the drawing untouched.
-            Some(doc) => match file_import_csv::execute(
-                &mut ExecutionContext::new(&mut doc.model.clone()),
-                input,
-            ) {
-                CommandResult::Completed { output, warnings } => Ok((output, warnings)),
-                CommandResult::Failed { error } | CommandResult::Conflict { error } => {
-                    Err(error.message)
-                }
-                _ => Err("CSV okunamadı.".into()),
-            },
-            None => Err("Açık çizim yok.".into()),
+            Some(doc) => zs::table_plan(
+                file_import_csv::execute(&mut ExecutionContext::new(&mut doc.model.clone()), input),
+                "CSV okunamadı.",
+            ),
+            None => (Err("Açık çizim yok.".into()), false),
         };
         if let (Some(Window::CsvImport(s)), Some(doc)) = (&mut self.exchange, &self.document) {
             s.merge.offer(&doc.model);
@@ -258,6 +262,7 @@ impl App {
                 );
             }
             s.plan = plan;
+            s.asks_z = asks_z;
         }
     }
 
@@ -404,6 +409,8 @@ impl App {
                     y,
                     z,
                     reproject: false,
+                    zs: zs::Answers::default(),
+                    asks_z: false,
                     plan: Err(String::new()),
                     status: None,
                 }));
@@ -429,6 +436,22 @@ impl App {
             Event::Reproject => {
                 if let Some(Window::CsvImport(s)) = &mut self.exchange {
                     s.reproject = !s.reproject;
+                }
+                self.csv_import_replan();
+            }
+            Event::Heights(i) => {
+                let heights = self.project_heights();
+                let picked = match &mut self.exchange {
+                    Some(Window::CsvImport(s)) => s.zs.pick_heights(heights.as_ref(), i),
+                    _ => false,
+                };
+                if picked {
+                    self.csv_import_replan();
+                }
+            }
+            Event::ZAnswer(z) => {
+                if let Some(Window::CsvImport(s)) = &mut self.exchange {
+                    s.zs.z = Some(z);
                 }
                 self.csv_import_replan();
             }
@@ -488,9 +511,11 @@ impl App {
                     self.say(Level::Warn, w.message);
                 }
             }
-            CommandResult::Failed { error } | CommandResult::Conflict { error } => {
+            CommandResult::Failed { error }
+            | CommandResult::Conflict { error }
+            | CommandResult::NeedsInput { error } => {
                 if let Some(Window::CsvImport(s)) = &mut self.exchange {
-                    s.status = Some(error.message);
+                    s.status = Some(zs::words(&error.message));
                 }
             }
             _ => {}
@@ -639,6 +664,14 @@ impl App {
             "Başka sistemdeyse projenin sistemine çevir",
             Some(event(Event::Reproject)),
         ));
+        if s.reproject && s.asks_z {
+            body = body.push(zs::choices(
+                self.project_heights().as_ref(),
+                &s.zs,
+                |i| event(Event::Heights(i)),
+                |z| event(Event::ZAnswer(z)),
+            ));
+        }
         body = body.push(s.merge.view(|e| event(Event::Merge(e))));
         let mut lines = Vec::new();
         let ready = match &s.plan {
@@ -663,11 +696,14 @@ impl App {
                 lines.extend(merge_form::report_lines(&out.merged, |id| {
                     self.layer_path(id)
                 }));
+                if let Some(z) = zs::tables_line(out) {
+                    lines.push(words::text_line(Line::Info, z));
+                }
                 for w in warnings
                     .iter()
                     .filter(|w| !merge_form::said_by_merge(w, &out.merged))
                 {
-                    lines.push(words::text_line(Line::Warn, w.message.clone()));
+                    lines.push(words::text_line(Line::Warn, zs::words(&w.message)));
                 }
                 true
             }

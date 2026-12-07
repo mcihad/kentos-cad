@@ -10,8 +10,12 @@
 //! member, a .prj or KML's WGS 84. A file in the project's system goes in
 //! untouched; one in another system only when the user ticks “Projenin
 //! sistemine çevir”, its objects then moved off the UI thread by the
-//! command's own move (`file_import_gis::premove`, docs/adr/0222 §2; their Zs
-//! by docs/adr/9407 decision 32) before the window shows what will come in.
+//! command's own move (`file_import_gis::premove`, docs/adr/0222 §2) before the
+//! window shows what will come in. Objects with Zs move by the heights' rule
+//! (docs/adr/9407 decision 32): once the move finds them the window offers
+//! what they are (Nesnelerin kotları) and the answer the command asks for when
+//! their vertical datum changes (Z'ler: Çevrilsin, Bırakılsın); each choice
+//! moves them again.
 //! Nothing is transformed or guessed silently (CLAUDE.md §5); an import is one
 //! undo step.
 
@@ -41,6 +45,7 @@ use kentos_ui::widget::{Dialog, overlay, swatch};
 use super::apply;
 use super::merge_form::{self, MergeEvent, MergeForm};
 use super::words::{self, Kind as Line};
+use super::zs;
 use super::{Event as Exchange, Kind, Picked, Window, message, off_thread};
 use crate::app::{App, Message};
 use crate::crs::{CrsQuestion, Statement};
@@ -246,9 +251,15 @@ pub struct State {
     /// system they were moved from, their Zs' answers; docs/adr/0222 §2); none
     /// until the move is asked.
     pub(super) moved: Option<(Arc<ImportResult>, Premoved)>,
-    /// The move running: the read it moves and the source system it moves
-    /// from. Another system chosen meanwhile is not waiting for it.
-    pub(super) in_flight: Option<(u64, u32)>,
+    /// The move running: the read it moves, the source system it moves from
+    /// and the Zs' answers. Other choices made meanwhile are not waiting for it.
+    pub(super) in_flight: Option<(u64, u32, zs::Answers)>,
+    /// What the objects' Zs are and the answer for them (docs/adr/9407 decision 32).
+    pub(super) zs: zs::Answers,
+    /// Whether the move found objects with Zs: the window then offers Nesnelerin kotları and Z'ler.
+    pub(super) z_asked: bool,
+    /// Why the move for the choices made now does not go, as the command says it: its code and words.
+    pub(super) refused: Option<(String, String)>,
     /// What the footer says, and whether it is an error.
     pub(super) status: Option<(bool, String)>,
     /// Var olan katmanla birleştir (docs/adr/0628 §8), and while it is on what the import would do: its merges, or
@@ -274,12 +285,18 @@ pub enum Event {
     Crs(u32),
     /// “Projenin sistemine çevir” ticked or not.
     Convert(bool),
-    /// The objects moved from the system of `srid` (for the read `read`), or why not, as the command says it.
+    /// The objects moved from the system of `srid` with the Zs' `answers` (for the read `read`), or why not, as the
+    /// command says it: its code and words.
     Moved {
         read: u64,
         srid: u32,
-        result: Result<(Arc<ImportResult>, Premoved), String>,
+        answers: zs::Answers,
+        result: Result<(Arc<ImportResult>, Premoved), (String, String)>,
     },
+    /// The n-th of Nesnelerin kotları's choices.
+    Heights(usize),
+    /// Z'ler's answer.
+    Z(ZMove),
     Another,
     Merge(MergeEvent),
     Run,
@@ -307,18 +324,25 @@ impl State {
         }
     }
 
-    /// The objects that will come in: moved when the move is asked and done
-    /// for the system chosen now, else as read.
-    /// Whether the objects are being moved from the system chosen now.
+    /// Whether the objects are being moved from the system chosen now, with the Zs' answers given now.
     fn moving(&self) -> bool {
-        self.crs
-            .srid
-            .is_some_and(|at| self.in_flight == Some((self.read, at)))
+        self.crs.srid.is_some_and(|at| {
+            matches!(&self.in_flight, Some((read, srid, answers)) if *read == self.read && *srid == at && *answers == self.zs)
+        })
     }
 
+    /// The move made for the system and the Zs' answers chosen now, once it is done.
+    fn moved_now(&self) -> Option<&(Arc<ImportResult>, Premoved)> {
+        self.moved.as_ref().filter(|(_, p)| {
+            Some(p.from) == self.crs.srid && p.from_heights == self.zs.heights && p.z == self.zs.z
+        })
+    }
+
+    /// The objects that will come in: moved when the move is asked and done
+    /// for the choices made now, else as read.
     fn effective(&self) -> Option<&Arc<ImportResult>> {
-        match (&self.moved, self.crs.convert) {
-            (Some((moved, p)), true) if Some(p.from) == self.crs.srid => Some(moved),
+        match self.moved_now() {
+            Some((moved, _)) if self.crs.convert => Some(moved),
             _ => self.result.as_ref(),
         }
     }
@@ -529,6 +553,9 @@ impl App {
             crs: CrsQuestion::convertible(project),
             moved: None,
             in_flight: None,
+            zs: zs::Answers::default(),
+            z_asked: false,
+            refused: None,
             status: None,
             merge: MergeForm::new(&source_path, false),
             merged: None,
@@ -577,6 +604,7 @@ impl App {
 
     pub(super) fn gis_import_event(&mut self, e: Event) -> Task<Message> {
         let project = self.project_srid();
+        let heights = self.project_heights();
         let Some(Window::GisImport(s)) = &mut self.exchange else {
             return Task::none();
         };
@@ -652,6 +680,10 @@ impl App {
                 s.excluded.clear();
                 s.status = None;
                 s.moved = None;
+                // Another layer's Zs are asked about afresh.
+                s.zs = zs::Answers::default();
+                s.z_asked = false;
+                s.refused = None;
                 let state = (**s).clone();
                 return self.gis_read(&state);
             }
@@ -681,15 +713,41 @@ impl App {
                     return self.gis_move();
                 }
             }
-            Event::Moved { read, srid, result } => {
-                if s.in_flight == Some((read, srid)) {
+            Event::Moved {
+                read,
+                srid,
+                answers,
+                result,
+            } => {
+                if s.in_flight
+                    .as_ref()
+                    .is_some_and(|(r, at, a)| (*r, *at, a) == (read, srid, &answers))
+                {
                     s.in_flight = None;
                 }
-                if read == s.read && Some(srid) == s.crs.srid {
+                if read == s.read && Some(srid) == s.crs.srid && answers == s.zs {
                     match result {
-                        Ok(moved) => s.moved = Some(moved),
-                        Err(why) => s.status = Some((true, why)),
+                        Ok(moved) => {
+                            s.z_asked |= moved.1.zs.is_some();
+                            s.moved = Some(moved);
+                            s.refused = None;
+                        }
+                        Err((code, words)) => {
+                            s.z_asked |= zs::asks(&code);
+                            s.refused = Some((code, words));
+                        }
                     }
+                }
+            }
+            Event::Heights(i) => {
+                if s.zs.pick_heights(heights.as_ref(), i) && s.crs.convert {
+                    return self.gis_move();
+                }
+            }
+            Event::Z(z) => {
+                s.zs.z = Some(z);
+                if s.crs.convert {
+                    return self.gis_move();
                 }
             }
             Event::Merge(e) => s.merge.apply(e),
@@ -735,15 +793,15 @@ impl App {
         };
         match answer {
             CommandResult::Completed { output, .. } => Ok(output),
-            CommandResult::Failed { error } | CommandResult::Conflict { error } => {
-                Err(error.message)
-            }
+            CommandResult::Failed { error }
+            | CommandResult::Conflict { error }
+            | CommandResult::NeedsInput { error } => Err(zs::words(&error.message)),
             other => Err(format!("İçe aktarılamadı: {other:?}")),
         }
     }
 
     /// Moves the objects read into the project's system off the UI thread
-    /// (docs/adr/0222 §2), once for each source system chosen.
+    /// (docs/adr/0222 §2), once for each source system and Zs' answers chosen.
     fn gis_move(&mut self) -> Task<Message> {
         let own = self.project_system();
         let settings = self.document.as_ref().map(|d| d.settings().clone());
@@ -754,35 +812,38 @@ impl App {
         else {
             return Task::none();
         };
-        if s.moved.as_ref().is_some_and(|(_, p)| p.from == srid)
-            || s.in_flight == Some((s.read, srid))
-            || s.crs.move_between(&own).is_none()
-        {
+        if s.moved_now().is_some() || s.moving() || s.crs.move_between(&own).is_none() {
             return Task::none();
         }
         let read = s.read;
         let name = s.name();
-        s.in_flight = Some((read, srid));
+        let answers = s.zs.clone();
+        s.in_flight = Some((read, srid, answers.clone()));
+        s.refused = None;
+        let asked = answers.clone();
         off_thread(
             move || {
                 let mut moved = (*result).clone();
-                premove(&settings, &name, srid, None, None, &mut moved)
+                premove(&settings, &name, srid, asked.heights, asked.z, &mut moved)
                     .map(|p| (Arc::new(moved), p))
-                    .map_err(|e| e.message)
+                    .map_err(|e| (e.code, e.message))
             },
-            move |result| Exchange::GisImport(Event::Moved { read, srid, result }),
+            move |result| {
+                Exchange::GisImport(Event::Moved {
+                    read,
+                    srid,
+                    answers,
+                    result,
+                })
+            },
         )
     }
 
     fn gis_can_import(&self, s: &State) -> bool {
         let own = self.project_system();
         // Moved: the objects moved for the system chosen now.
-        let placed = s.crs.matches(&own)
-            || (s.crs.ready(&own)
-                && !s.moving()
-                && s.moved
-                    .as_ref()
-                    .is_some_and(|(_, p)| Some(p.from) == s.crs.srid));
+        let placed =
+            s.crs.matches(&own) || (s.crs.ready(&own) && !s.moving() && s.moved_now().is_some());
         !s.reading
             && s.result.is_some()
             && s.unusable.is_none()
@@ -839,8 +900,9 @@ impl App {
             entry,
             srid: s.crs.srid.filter(|chosen| Some(*chosen) != inferred),
             reproject: s.crs.convert,
-            from_heights: s.moved.as_ref().and_then(|(_, p)| p.from_heights.clone()),
-            z: s.moved.as_ref().and_then(|(_, p)| p.z),
+            // The answers the move was made with (`Premoved`): the command takes them with it.
+            from_heights: s.zs.heights.clone().filter(|_| s.crs.convert),
+            z: s.zs.z.filter(|_| s.crs.convert),
             skip_layers,
             layer: s.merge.layer(),
             merge: s.merge.input(),
@@ -860,8 +922,8 @@ impl App {
                 .ok()
                 .map_or_else(|| Arc::from(Vec::new()), |set| files[set.shp].bytes.clone()),
         };
-        let mut read = match (&s.moved, s.crs.convert) {
-            (Some((moved, p)), true) if Some(p.from) == s.crs.srid => {
+        let mut read = match (s.moved_now(), s.crs.convert) {
+            (Some((moved, p)), true) => {
                 let mut read = ReadGis::of(&name, &bytes, (**moved).clone());
                 read.premoved = Some(p.clone());
                 read
@@ -903,9 +965,11 @@ impl App {
         };
         let output = match answer {
             CommandResult::Completed { output, .. } => output,
-            CommandResult::Failed { error } | CommandResult::Conflict { error } => {
+            CommandResult::Failed { error }
+            | CommandResult::Conflict { error }
+            | CommandResult::NeedsInput { error } => {
                 if let Some(Window::GisImport(s)) = &mut self.exchange {
-                    s.status = Some((true, error.message));
+                    s.status = Some((true, zs::words(&error.message)));
                 }
                 return;
             }
@@ -1001,6 +1065,14 @@ impl App {
             }));
         if let Some(convert) = s.crs.convert_view(&project, |on| event(Event::Convert(on))) {
             body = body.push(convert);
+        }
+        if s.crs.convert && s.z_asked {
+            body = body.push(zs::choices(
+                self.project_heights().as_ref(),
+                &s.zs,
+                |i| event(Event::Heights(i)),
+                |z| event(Event::Z(z)),
+            ));
         }
         body = body.push(s.merge.view(|e| event(Event::Merge(e))));
         body = body.push(self.gis_summary(s));
@@ -1152,11 +1224,25 @@ impl App {
         }];
         let own = self.project_system();
         if s.crs.convert && s.crs.ready(&own) && !s.crs.matches(&own) {
-            lines.push(if s.moving() {
-                words::text_line(Line::Info, "Koordinatlar projenin sistemine çevriliyor…")
-            } else {
-                words::text_line(Line::Ok, "Koordinatlar projenin sistemine çevrildi; aşağıdaki sayılar çevrilmiş nesnelerindir.")
-            });
+            if s.moving() {
+                lines.push(words::text_line(
+                    Line::Info,
+                    "Koordinatlar projenin sistemine çevriliyor…",
+                ));
+            } else if let Some((code, why)) = &s.refused {
+                // The Zs' question is answered above (Nesnelerin kotları, Z'ler); another refusal is an error.
+                let kind = if zs::asks(code) {
+                    Line::Warn
+                } else {
+                    Line::Error
+                };
+                lines.push(words::text_line(kind, zs::words(why)));
+            } else if let Some((_, p)) = s.moved_now() {
+                lines.push(words::text_line(Line::Ok, "Koordinatlar projenin sistemine çevrildi; aşağıdaki sayılar çevrilmiş nesnelerindir."));
+                if let Some(z) = p.zs {
+                    lines.push(words::text_line(Line::Info, zs::import_line(z)));
+                }
+            }
         } else if !s.crs.matches(&own) {
             lines.push(words::text_line(
                 Line::Warn,
