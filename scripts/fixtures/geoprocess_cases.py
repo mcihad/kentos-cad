@@ -1486,7 +1486,8 @@ def build_processing():
         "geometry.validity": {"input": active},
         "geometry.repair": {"input": active, "layer": {"newName": "Onarılan"}},
         "geometry.simplify": {"input": active, "tolerance": 0.1, "layer": {"newName": "Sadeleştirilen"}},
-        "geometry.reproject": {"input": active, "source": "4326", "layer": {"newName": "Dönüştürülen"}},
+        "geometry.reproject": {"input": active, "source": "4326", "heights": "unknown", "z": "ask",
+                               "layer": {"newName": "Dönüştürülen"}},
     }
     defaults = {"lengthDecimals": 3, "areaDecimals": 2, "angleUnit": "grad", "plotScale": 1000, "drawingFont": "barlow", "activeLayer": "cizim", "measureHeightMm": 2}
     # Topolojiyi kurallarla denetle (docs/adr/1980): the project's rules from the toolbox, cad.topology.check's findings.

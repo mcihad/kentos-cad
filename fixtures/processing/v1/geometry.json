@@ -141,6 +141,8 @@
       "layerId": "cizim"
      },
      "source": "4326",
+     "heights": "unknown",
+     "z": "ask",
      "layer": {
       "newName": "Dönüştürülen"
      }
