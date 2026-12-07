@@ -1064,6 +1064,9 @@ o işin içinde yapılır (bir not bir commit, main'de, ardından push). Yalnız
 önce yapılır. Z ve M notları ile yapılmayacaklar plan/geometri.md'nin aynı adlı bölümündedir. Satır numaraları
 `65dd30630`'ındır.
 
+Sahibin ikinci kararı (7 Aralık 2026, “Beklemez”ler bitince): kalan notların hepsi sırayla yapılır; sıra
+plan/geometri.md'nin aynı adlı bölümündedir (kusurlar, kural ihlalleri, öbürleri).
+
 ### Beklemez (sahibin kararı: öbür işlerden önce)
 
 - [x] **BK-91 — Sunucuda noktanın sembol bilgisi kayboluyor** (veri kaybı; main'de kırmızı sınama).

@@ -2359,6 +2359,10 @@ uygulamada (3 Aralık 2026) verildi.
         söylemeye devam eder (karar 29). Gerekçe nadirliktir. `work` §4'ün kabul edilmiş, açık seçimle verilen
         yoludur ve CAD komutlarında vardır; ihtiyaç doğarsa onların yoluyla eklenir.
     - **Değişmeyen.** Bu karar davranış değiştirmez; modül ve kanal tablosu gerekmez.
+    - **Sonra (aynı gün).** Üç “Beklemez” not bitince sahip kalanların hepsinin sırayla yapılmasını istedi; yapılmayacaklar
+      yerinde kalır. İki alt soru yanıtlandı: koordinat girişinin üçüncü sayısı Mimari'de reddedilir, CBS'de veri
+      katmanının sütunu Z'liyse alınır (GM-42); sadeleştirmenin toleransı düzlemde ölçülür, kalan köşe Z'sini tutar
+      (GM-49).
 
 ## Doğrulama
 

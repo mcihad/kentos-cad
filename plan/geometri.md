@@ -1552,6 +1552,10 @@ yapalım”. Bunlar madde değil nottur: sırası ve aşaması yoktur; **Tetik**
 ([ADR 9407](../docs/adr/9407-xyz-geometry.md) karar 37). Metin, sınama ve temizlik notları plan/bakim.md'nin aynı adlı
 bölümündedir (BK-91 … BK-104). Satır numaraları `65dd30630`'ındır.
 
+Sahibin ikinci kararı (7 Aralık 2026, “Beklemez”ler bitince): kalan notların hepsi sırayla yapılır. Sıra: önce
+kusurlar (GM-37, GM-46, GM-50, BK-94, BK-93, GM-38), sonra kural ihlalleri (BK-95, BK-96), sonra öbürleri. Bir not
+bir commit, main'de, ardından push. “Sahibe sorulur” denen iki soru aynı gün yanıtlandı (GM-42, GM-49).
+
 Bir not yapılırken kararı ADR 9407'ye yazılır: modül (Harita, Yol, Mimari, CBS) × var/yok ve kanal (MCP, Python,
 eklenti, yapay zekâ ajanı) × var/yok tablosuyla (CLAUDE.md “Modül ve otomasyon denetimi”). Komut ya da girdisi
 değişirse §9.2'nin bütünlüğü gelir (`yeni-komut` becerisi). Araç seçeneği değişirse `kentos-cad`'in iz sınaması
@@ -1626,8 +1630,8 @@ kısım yapılmaz.
     çalışma kotunu alır. Taşı'nın `dY,dX,dZ`'si üç sayı okur (GM-33).
   - Karar: üçüncü sayı Z'dir: Harita'da `Y,X,Z`, Yol'da `X,Y,Z` (karar 36'nın sırası, `axes_text`). Noktalı ondalık
     ve `Y,X` girişi korunur (CLAUDE.md §5).
-  - Sahibe sorulur: Mimari'de (Z kat kotundan gelir) ve CBS'de (veri katmanının sütunu karar verir) üçüncü sayı ne
-    olur: reddedilir mi, sütun Z'liyse alınır mı?
+  - Sahibin yanıtı (7 Aralık 2026): Mimari'de üçüncü sayı nedeniyle reddedilir (Z kat kotundan gelir). CBS'de veri
+    katmanının sütunu Z'liyse alınır, Z'sizse nedeniyle reddedilir.
   - Tetik: koordinat girişi ya da çizim araçları.
   - Kabul: `point_text`'in sınamaları (iki ve üç sayı, iki sıra, boşluk, işaret), ortak izler (`kentos-cad`), gerçek
     pencere.
@@ -1682,7 +1686,8 @@ kısım yapılmaz.
     kotları sonuca taşınmadı”: `crates/native/processing/src/builtin/generate/triangulation.rs:140`,
     `generate/mod.rs:183`, `convert/points.rs:117`, `geometry/mod.rs:142`).
   - Karar: Z'yi taşırlar.
-  - Sahibe sorulur: sadeleştirmenin toleransı düzlemde mi 3B'de mi ölçülür? Öneri: düzlemde; kalan köşe Z'sini tutar.
+  - Sahibin yanıtı (7 Aralık 2026): sadeleştirmenin toleransı düzlemde ölçülür; kalan köşe Z'sini tutar. Aynı girdinin
+    Z'li ve Z'siz hâli aynı köşeleri bırakır.
   - Tetik: o araçlardan birine dokunulunca, yalnız onunki.
   - Kabul: Z'li girdiyle işlem durumları; uyarı kalkar.
 - **GM-50 — Olayları rotada göster Z'li; sıfır uzunluklu parça** (dokunulunca; NaN).
