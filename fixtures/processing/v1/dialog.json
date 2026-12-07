@@ -157,7 +157,7 @@
    "title": "Sonuç",
    "copy": "Panoya kopyala",
    "save": "Kaydet",
-   "saveHint": "Tabloyu Excel (XLSX), OpenDocument (ODS) ya da CSV dosyasına yazar; sayılar sayı olarak.",
+   "saveHint": "Tabloyu XLSX, ODS ya da CSV dosyasına yazar; sayılar sayı olarak.",
    "copied": "Tablo panoya kopyalandı.",
    "chart": "Grafik",
    "chartHint": "Tabloyu alt panelin Grafik sekmesinde gösterir: ROC eğrisi, kesit, zaman serisi ve histogram kendi grafikleriyle, öbürleri çubukla."
@@ -1424,7 +1424,7 @@
        {
         "value": "file",
         "label": "Dosya",
-        "hint": "CSV, TXT ya da Excel dosyası"
+        "hint": "CSV, TXT ya da XLSX dosyası"
        }
       ]
      }
@@ -1460,7 +1460,7 @@
     {
      "name": "file",
      "label": "Dosya",
-     "description": "İlk satırı sütun adları olan CSV, TXT, Excel (.xlsx) ya da ODS dosyası.",
+     "description": "İlk satırı sütun adları olan CSV, TXT, XLSX ya da ODS dosyası.",
      "optional": false,
      "stacked": false,
      "control": {
@@ -1539,11 +1539,11 @@
      "text": "Öznitelik"
     },
     "icon": "joinField",
-    "about": "Ortak bir anahtar alanla (parsel numarası, kimlik) başka bir katmandan ya da CSV, TXT, Excel dosyasından öznitelik aktarır.",
+    "about": "Ortak bir anahtar alanla (parsel numarası, kimlik) başka bir katmandan ya da CSV, TXT, XLSX dosyasından öznitelik aktarır.",
     "help": [
      "Örnek: tapu kayıtlarının malik ve hisse sütunlarını parsel numarasıyla parsellere aktarmak.",
      "Anahtarlar baştaki ve sondaki boşluklar atılarak karşılaştırılır; iki taraf da sayıysa sayı olarak (007 ile 7 aynı), değilse metin olarak tam. Kaynakta aynı anahtar birden çok kez varsa ilk satır alınır ve söylenir.",
-     "Dosyanın ilk satırı sütun adlarıdır; Excel dosyasının ilk sayfası okunur. Aktarılacak alanlar boş bırakılırsa anahtardan başka bütün alanlar aktarılır; önek yeni alanların adının başına eklenir. Kaynakta boş olan değer hedefte alanı boşaltır."
+     "Dosyanın ilk satırı sütun adlarıdır; XLSX dosyasının ilk sayfası okunur. Aktarılacak alanlar boş bırakılırsa anahtardan başka bütün alanlar aktarılır; önek yeni alanların adının başına eklenir. Kaynakta boş olan değer hedefte alanı boşaltır."
     ],
     "steps": null,
     "edit": null,
@@ -1596,7 +1596,7 @@
        {
         "value": "file",
         "label": "Dosya",
-        "hint": "CSV, TXT ya da Excel dosyası"
+        "hint": "CSV, TXT ya da XLSX dosyası"
        },
        {
         "value": "layer",
@@ -1609,7 +1609,7 @@
     {
      "name": "file",
      "label": "Dosya",
-     "description": "İlk satırı sütun adları olan CSV, TXT, Excel (.xlsx) ya da ODS dosyası.",
+     "description": "İlk satırı sütun adları olan CSV, TXT, XLSX ya da ODS dosyası.",
      "optional": false,
      "stacked": false,
      "control": {
@@ -1760,7 +1760,7 @@
      "text": "Öznitelik"
     },
     "icon": "dataTransfer",
-    "about": "Başka bir katmandan ya da CSV, TXT, Excel dosyasından ortak anahtarla öznitelikleri alan eşlemesiyle aktarır; isterse geometriyi günceller, eşleşmeyenleri ekler.",
+    "about": "Başka bir katmandan ya da CSV, TXT, XLSX dosyasından ortak anahtarla öznitelikleri alan eşlemesiyle aktarır; isterse geometriyi günceller, eşleşmeyenleri ekler.",
     "help": [
      "Örnekler: tapu listesindeki malik, hisse ve yüzölçümünü parsel numarasıyla parsellere aktarmak; başka bir ekibin güncel ölçümünü mevcut katmana geometrisiyle işlemek, yeni parselleri eklemek; koordinat listesinden noktaları adlarıyla güncellemek ve yenilerini eklemek.",
      "Anahtarlar baştaki ve sondaki boşluklar atılarak karşılaştırılır; iki taraf da sayıysa sayı olarak (002 ile 2 aynı). Kaynakta yinelenen anahtarın ilk satırı alınır; hedefte aynı anahtarlı nesnelerin hepsi güncellenir.",
@@ -3223,7 +3223,7 @@
        {
         "value": "file",
         "label": "Dosya",
-        "hint": "CSV, TXT, Excel ya da ODS dosyası"
+        "hint": "CSV, TXT, XLSX ya da ODS dosyası"
        },
        {
         "value": "layer",
@@ -3236,7 +3236,7 @@
     {
      "name": "file",
      "label": "Dosya",
-     "description": "İlk satırı sütun adları olan CSV, TXT, Excel (.xlsx) ya da ODS dosyası; her satır bir çizgi.",
+     "description": "İlk satırı sütun adları olan CSV, TXT, XLSX ya da ODS dosyası; her satır bir çizgi.",
      "optional": false,
      "stacked": false,
      "control": {
@@ -3393,7 +3393,7 @@
        {
         "value": "file",
         "label": "Dosya",
-        "hint": "CSV, TXT, Excel ya da ODS dosyası"
+        "hint": "CSV, TXT, XLSX ya da ODS dosyası"
        },
        {
         "value": "layer",
@@ -3406,7 +3406,7 @@
     {
      "name": "file",
      "label": "Dosya",
-     "description": "İlk satırı sütun adları olan CSV, TXT, Excel (.xlsx) ya da ODS dosyası; her satır bir çizgi.",
+     "description": "İlk satırı sütun adları olan CSV, TXT, XLSX ya da ODS dosyası; her satır bir çizgi.",
      "optional": false,
      "stacked": false,
      "control": {
@@ -3540,7 +3540,7 @@
        {
         "value": "file",
         "label": "Dosya",
-        "hint": "CSV, TXT, Excel ya da ODS dosyası"
+        "hint": "CSV, TXT, XLSX ya da ODS dosyası"
        },
        {
         "value": "layer",
@@ -3553,7 +3553,7 @@
     {
      "name": "file",
      "label": "Dosya",
-     "description": "İlk satırı sütun adları olan CSV, TXT, Excel (.xlsx) ya da ODS dosyası; her satır bir elips.",
+     "description": "İlk satırı sütun adları olan CSV, TXT, XLSX ya da ODS dosyası; her satır bir elips.",
      "optional": false,
      "stacked": false,
      "control": {
@@ -3721,7 +3721,7 @@
        {
         "value": "file",
         "label": "Dosya",
-        "hint": "CSV, TXT, Excel ya da ODS dosyası"
+        "hint": "CSV, TXT, XLSX ya da ODS dosyası"
        },
        {
         "value": "layer",
@@ -3734,7 +3734,7 @@
     {
      "name": "file",
      "label": "Dosya",
-     "description": "İlk satırı sütun adları olan CSV, TXT, Excel (.xlsx) ya da ODS dosyası; her satır bir nokta.",
+     "description": "İlk satırı sütun adları olan CSV, TXT, XLSX ya da ODS dosyası; her satır bir nokta.",
      "optional": false,
      "stacked": false,
      "control": {
@@ -3985,8 +3985,8 @@
     "icon": "tablePoints",
     "about": "Bir tablonun her satırındaki doğu ve kuzeyden (coğrafi sistemde boylam ve enlemden) nokta yazar.",
     "help": [
-     "Örnekler: bir Excel ya da ODS dosyasındaki nokta listesini (ad, Y, X, kot) çizime almak, GPS'ten ya da bir web haritasından gelen boylam ve enlemleri projenin sistemine çevirip nokta yapmak, bir katmanın özniteliklerindeki koordinatlardan nokta yazmak.",
-     "Kaynak bir dosya (CSV, TXT, Excel ya da ODS; ilk satırı sütun adları, çalışma kitabında seçilen sayfa) ya da nesneler olabilir; nesnelerde öznitelikler satırdır. Sayılar ondalık nokta ya da virgülle okunur; coğrafi sistemde boylam ve enlem derece, dakika ve saniye de olabilir (39 55 12,5 ya da 39°55′12.5″K).",
+     "Örnekler: bir XLSX ya da ODS dosyasındaki nokta listesini (ad, Y, X, kot) çizime almak, GPS'ten ya da bir web haritasından gelen boylam ve enlemleri projenin sistemine çevirip nokta yapmak, bir katmanın özniteliklerindeki koordinatlardan nokta yazmak.",
+     "Kaynak bir dosya (CSV, TXT, XLSX ya da ODS; ilk satırı sütun adları, çalışma kitabında seçilen sayfa) ya da nesneler olabilir; nesnelerde öznitelikler satırdır. Sayılar ondalık nokta ya da virgülle okunur; coğrafi sistemde boylam ve enlem derece, dakika ve saniye de olabilir (39 55 12,5 ya da 39°55′12.5″K).",
      "Koordinat sistemi tablonun sistemidir. Projeninkinden başkaysa noktalar projenin datum seçimleriyle projenin sistemine çevrilir; kot olduğu gibi kalır. Boş ya da sayı olmayan hücreli, sınır dışı ya da çevrilemeyen satır atlanır ve tabloda nedeniyle söylenir.",
      "Nokta satırın dolu hücrelerini öznitelik olarak alır; Ad sütunu verilirse Ad özniteliği onun değeridir (nokta #ad ile bulunur)."
     ],
@@ -8111,7 +8111,7 @@
        {
         "value": "file",
         "label": "Dosya",
-        "hint": "CSV, TXT, Excel ya da ODS dosyası"
+        "hint": "CSV, TXT, XLSX ya da ODS dosyası"
        },
        {
         "value": "layer",
@@ -8124,7 +8124,7 @@
     {
      "name": "file",
      "label": "Olay dosyası",
-     "description": "İlk satırı sütun adları olan CSV, TXT, Excel (.xlsx) ya da ODS dosyası; her satır bir olay.",
+     "description": "İlk satırı sütun adları olan CSV, TXT, XLSX ya da ODS dosyası; her satır bir olay.",
      "optional": false,
      "stacked": false,
      "control": {
@@ -8454,7 +8454,7 @@
        {
         "value": "file",
         "label": "Dosya",
-        "hint": "CSV, TXT, Excel ya da ODS dosyası"
+        "hint": "CSV, TXT, XLSX ya da ODS dosyası"
        },
        {
         "value": "layer",
@@ -8467,7 +8467,7 @@
     {
      "name": "aFile",
      "label": "Birinci tablo dosyası",
-     "description": "İlk satırı sütun adları olan CSV, TXT, Excel (.xlsx) ya da ODS dosyası; her satır bir olay.",
+     "description": "İlk satırı sütun adları olan CSV, TXT, XLSX ya da ODS dosyası; her satır bir olay.",
      "optional": false,
      "stacked": false,
      "control": {
@@ -8553,7 +8553,7 @@
        {
         "value": "file",
         "label": "Dosya",
-        "hint": "CSV, TXT, Excel ya da ODS dosyası"
+        "hint": "CSV, TXT, XLSX ya da ODS dosyası"
        },
        {
         "value": "layer",
@@ -8566,7 +8566,7 @@
     {
      "name": "bFile",
      "label": "İkinci tablo dosyası",
-     "description": "İlk satırı sütun adları olan CSV, TXT, Excel (.xlsx) ya da ODS dosyası; her satır bir olay.",
+     "description": "İlk satırı sütun adları olan CSV, TXT, XLSX ya da ODS dosyası; her satır bir olay.",
      "optional": false,
      "stacked": false,
      "control": {

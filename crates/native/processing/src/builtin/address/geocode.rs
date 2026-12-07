@@ -112,7 +112,7 @@ pub fn tool() -> Tool {
         modules: crate::modules::placed("address.geocode"),
         description: "Bir tablonun her satırındaki adresi bulur ve yerine nokta yazar.".into(),
         help: Some([
-            "Örnekler: ruhsat, şikâyet ya da abone listelerindeki adresleri haritaya koymak; bir Excel dosyasındaki adresleri numarataj verisiyle eşlemek.",
+            "Örnekler: ruhsat, şikâyet ya da abone listelerindeki adresleri haritaya koymak; bir XLSX dosyasındaki adresleri numarataj verisiyle eşlemek.",
             "Kaynak projenin adres verisiyse (kapı noktaları, yollar, mahalleler; Adres verisi penceresi) hiçbir veri cihazdan çıkmaz. Çevrimiçi bir sağlayıcı seçilirse her adres onun sunucusuna gider; sağlayıcının hız ve toplu iş sınırları uygulanır (Nominatim'de saniyede bir istek, en çok 1 000 adres).",
             "Eşleşen satır, adresin yerinde bir nokta olur: satırın dolu hücreleri ve Durum, Puan, Eşleşme türü, Eşleşen adres, Mahalle, Yol, Kapı no, İlçe, İl, Posta kodu, Kaynak, Girdi adresi öznitelikleri. Eşleşmeyenler tablodadır.",
         ]

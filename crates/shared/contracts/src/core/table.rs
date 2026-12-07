@@ -243,7 +243,7 @@ pub enum TableSource {
     Areas { objects: Vec<EntityId> },
     /// Öznitelik tablosu: these objects' attributes.
     Attributes { objects: Vec<EntityId> },
-    /// A CSV or Excel file by its name (and sheet). Linked (docs/adr/0327 §5): its path (absolute, or from the
+    /// A CSV, TXT, XLSX or ODS file by its name (and sheet). Linked (docs/adr/0327 §5): its path (absolute, or from the
     /// drawing's folder), the SHA-256 of the bytes last read, the cells they gave (the embedded copy: what a cell
     /// changed by hand differs from), what is done with such a cell, and an optional unique row key;
     /// unlinked, it is chosen again to update.
@@ -811,7 +811,7 @@ pub struct TableSheet {
 }
 
 /// A workbook to write (docs/adr/0223 §2): Öznitelik tablosu's, İşlemler's
-/// tables, as an Excel workbook, an OpenDocument spreadsheet or a CSV file.
+/// tables, as an XLSX workbook, an ODS spreadsheet or a CSV file.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct WorkbookWriteInput {

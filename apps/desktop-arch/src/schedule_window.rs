@@ -34,7 +34,7 @@ const PHASES: [ArchPhase; 4] = [
     ArchPhase::Temporary,
 ];
 const FORMATS: [(&str, &str); 3] = [
-    ("xlsx", "Excel (.xlsx)"),
+    ("xlsx", "XLSX (.xlsx)"),
     ("ods", "OpenDocument (.ods)"),
     ("csv", "CSV (.csv)"),
 ];

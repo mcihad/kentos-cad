@@ -230,3 +230,9 @@ XLSX ve ODS iki yönde; İşlemler'in dosyaları 250 000 satıra kadar ve sını
 dışa aktarılır; koordinatlı her tablodan (dosya ya da katman, düzlem ya da coğrafi) nokta yazılır. Kapsam dışı: eski Excel (.xls) ve
 XLSB; formüllerin hesaplanması (kaydedilmiş sonuçları okunur); birleştirilmiş hücrelerin yayılması (yalnız sol üst hücre değer taşır);
 çok sayfalı dışa aktarma (yazıcı birden çok sayfa alır, arayüz bir sayfa yazar); şifreli çalışma kitapları; Excel'e canlı bağlantı.
+
+**Sonradan (7 Aralık 2026, plan/bakim.md BK-96).** Bu ADR'deki program adı araştırma kaydıdır. Arayüz metinleri programı
+değil biçimi anar: “XLSX”, eski biçim için “XLS”. Okuyucunun iletisi: “Eski XLS biçimi (.xls) okunmuyor. Dosyayı XLSX ya da
+CSV olarak kaydedip seçin.” Tarih uyarısı: “XLSX'in gün sayımı o günlerde bir gün kayıktır”. `EXCELNOKTA` takma adı ve
+işlem araçlarının küçük harfli arama sözcükleri (“excel”) bulunabilirlik için kaldı. Ayrıntı
+[ADR 9400](9400-maintenance-plan.md).

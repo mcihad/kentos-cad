@@ -37,11 +37,11 @@ pub fn tool() -> Tool {
         label: "Anahtarla birleştir".into(),
         category: "attributes".into(),
         modules: crate::modules::placed("attributes.joinByField"),
-        description: "Ortak bir anahtar alanla (parsel numarası, kimlik) başka bir katmandan ya da CSV, TXT, Excel dosyasından öznitelik aktarır.".into(),
+        description: "Ortak bir anahtar alanla (parsel numarası, kimlik) başka bir katmandan ya da CSV, TXT, XLSX dosyasından öznitelik aktarır.".into(),
         help: Some([
             "Örnek: tapu kayıtlarının malik ve hisse sütunlarını parsel numarasıyla parsellere aktarmak.",
             "Anahtarlar baştaki ve sondaki boşluklar atılarak karşılaştırılır; iki taraf da sayıysa sayı olarak (007 ile 7 aynı), değilse metin olarak tam; boş anahtar eşleşmez. Kaynakta aynı anahtar birden çok kez varsa Yinelenen anahtar ne olacağını söyler: ilk satır alınır ve söylenir, bu anahtarlı hedeflere hiçbir şey aktarılmaz ya da araç çalışmaz.",
-            "Dosyanın ilk satırı sütun adlarıdır; Excel dosyasının ilk sayfası okunur. Aktarılacak alanlar boş bırakılırsa anahtardan başka bütün alanlar aktarılır; önek yeni alanların adının başına eklenir. Kaynakta boş olan değer hedefte alanı boşaltır.",
+            "Dosyanın ilk satırı sütun adlarıdır; XLSX dosyasının ilk sayfası okunur. Aktarılacak alanlar boş bırakılırsa anahtardan başka bütün alanlar aktarılır; önek yeni alanların adının başına eklenir. Kaynakta boş olan değer hedefte alanı boşaltır.",
         ]
         .join("\n\n")),
         keywords: [
@@ -84,7 +84,7 @@ pub fn tool() -> Tool {
                 ParamKind::Choice {
                     options: vec![
                         EnumOption::new("layer", "Katman").hint("Başka nesnelerin öznitelikleri"),
-                        EnumOption::new("file", "Dosya").hint("CSV, TXT ya da Excel dosyası"),
+                        EnumOption::new("file", "Dosya").hint("CSV, TXT ya da XLSX dosyası"),
                     ],
                 },
             )
@@ -113,7 +113,7 @@ pub fn tool() -> Tool {
                 },
             )
             .shown_when(|v| v.get("sourceKind").and_then(Value::as_str) == Some("file"))
-            .describe("İlk satırı sütun adları olan CSV, TXT, Excel (.xlsx) ya da ODS dosyası."),
+            .describe("İlk satırı sütun adları olan CSV, TXT, XLSX ya da ODS dosyası."),
             source_field("sourceKey", "Kaynak anahtar", false)
                 .describe("Boş bırakılırsa hedef anahtarla aynı ad."),
             source_field("fields", "Aktarılacak alanlar", true)

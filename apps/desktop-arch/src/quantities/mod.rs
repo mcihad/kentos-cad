@@ -1406,9 +1406,9 @@ impl QuantitiesApp for App {
             .push(table)
             .push(words::text_line(Kind::Info,
                 if q.materials.is_empty() {
-                    "CSV: gösterilen tablo. Excel ve ODS: bu kat süzgecindeki bütün tablolar ayrı sayfalarda."
+                    "CSV: gösterilen tablo. XLSX ve ODS: bu kat süzgecindeki bütün tablolar ayrı sayfalarda."
                 } else {
-                    "CSV: gösterilen tablo. Excel ve ODS: bu kat süzgecindeki sekiz tablo (Malzemeler de) ayrı sayfalarda."
+                    "CSV: gösterilen tablo. XLSX ve ODS: bu kat süzgecindeki sekiz tablo (Malzemeler de) ayrı sayfalarda."
                 }))
             .push(row![export].width(Fill));
         Frame::new(TITLE)

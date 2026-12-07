@@ -586,14 +586,14 @@ def read_archive(data, rows, columns):
         if kind == "" or kind.startswith("application/vnd.oasis.opendocument.spreadsheet"):
             return read_ods(z, rows, columns)
         return {"sheets": [], "problem": "Arşiv bir OpenDocument belgesi ama hesap tablosu değil. Tabloyu ODS, XLSX, CSV ya da TXT olarak seçin."}
-    return {"sheets": [], "problem": "Arşiv bir Excel (XLSX) ya da OpenDocument (ODS) çalışma kitabı değil. Tabloyu XLSX, ODS, CSV ya da TXT olarak seçin."}
+    return {"sheets": [], "problem": "Arşiv bir XLSX ya da ODS çalışma kitabı değil. Tabloyu XLSX, ODS, CSV ya da TXT olarak seçin."}
 
 
 def read(data, rows=ROWS, columns=COLUMNS):
     if len(data) > MAX_BYTES:
         return {"sheets": [], "problem": "Dosya 64 MB'tan büyük; bu kadar büyük tablo okunmuyor."}
     if data.startswith(b"\xd0\xcf\x11\xe0"):
-        return {"sheets": [], "problem": "Eski Excel biçimi (.xls) okunmuyor. Dosyayı Excel'de XLSX ya da CSV olarak kaydedip seçin."}
+        return {"sheets": [], "problem": "Eski XLS biçimi (.xls) okunmuyor. Dosyayı XLSX ya da CSV olarak kaydedip seçin."}
     if data[:4] in (b"PK\x03\x04", b"PK\x05\x06"):
         return read_archive(data, rows, columns)
     return read_text(data, rows, columns)

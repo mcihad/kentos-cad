@@ -480,7 +480,7 @@ ayrıntılı dökümü bu incelemenin kapsamında değil.
 | F1 | Python ve MCP'de yeni CBS projesi de boş mu açılsın (ADR 9302 §4)? Python'da yaklaşık 50 `Document.new` çağrısı etkilenir. |
 | F2 | Kurum şablonu “Şablondan yeni proje” komutu olarak dönsün mü (ADR 9302 §2.5)? |
 | F3 | Web iptali: web'in kodu, komutları, kılavuz bölümleri ve `Client::Web` silinsin mi, arşivlensin mi (A14)? **Karar (24 Kasım): dondur.** Web kuralları ve komutları belgelerden, package.json'dan ve Makefile'dan çıkar; `apps/web` kodu donmuş kalır; web istemcisi ileride web görüntüleyici için tanımda kalır. |
-| F4 | “ArcGIS REST” (servis türü) ve “AutoCAD 2007 DXF” (DXF sürüm adı) gibi adlar başka uygulama adı kuralına girer mi (A6)? **Karar (24 Kasım): sürüm adı değişir** (“DXF (2007 sürümü)”); servis protokolünün adı ve görünmeyen dosya imzaları kalır. |
+| F4 | “ArcGIS REST” (servis türü) ve “AutoCAD 2007 DXF” (DXF sürüm adı) gibi adlar başka uygulama adı kuralına girer mi (A6)? **Karar (24 Kasım): sürüm adı değişir** (“DXF (2007 sürümü)”); servis protokolünün adı ve görünmeyen dosya imzaları kalır. **7 Aralık 2026:** “Excel” de bu kurala girer; arayüzde “XLSX”, eski biçim “XLS”; `EXCELNOKTA` takma adı kalır (plan/bakim.md BK-96). |
 | F5 | Otomatik denetim: yerel bir kanca mı, sunucuda CI mı (A11)? **Karar (24 Kasım): şimdilik yok**; denetimler elle (`make arch`, üreteçler, bekçiler). |
 | F6 | Kadastronun teknik çıktıları (parsel alan çizelgesi, kroki) GIS-06/07 kararından ayrılsın mı (C2)? **Karar (24 Kasım): ayrılsın, şimdi yapılsın**; ifraz, tevhit, hisse ve kurum onayı sona kalır. |
 | F7 | Mobil: AY-08'in kalanları (mobil profiller, çevrimdışı düzenleme, mobil teknoloji). |

@@ -1,5 +1,5 @@
-//! Tables written as workbooks (docs/adr/0223 §2): an Excel workbook
-//! (XLSX), an OpenDocument spreadsheet (ODS) or a CSV file, from sheets of
+//! Tables written as workbooks (docs/adr/0223 §2): an XLSX workbook, an
+//! OpenDocument spreadsheet (ODS) or a CSV file, from sheets of
 //! named, typed columns and rows of words: Öznitelik tablosu's Dışa aktar
 //! and İşlemler's tables. The independent reference is
 //! scripts/fixtures/workbook_cases.py (fixtures/table/v1/written), which
@@ -8,7 +8,7 @@
 //! A word is written by its column's kind: a number when it is a decimal
 //! number's text with at most 15 significant digits (what a spreadsheet's
 //! number keeps; more stay text, and the report says so), a date when it is
-//! a day of the calendar YYYY-MM-DD (Excel's from 1 March 1900, the days
+//! a day of the calendar YYYY-MM-DD (an XLSX one's from 1 March 1900, the days
 //! before it text, its count being a day off there), yes or no for true and
 //! false, text otherwise; a column of no kind (`auto`) writes a plain
 //! number (no leading zero, no trailing zero after the point, not -0) as a
@@ -17,13 +17,13 @@
 //!
 //! The first row names the columns, bold, frozen, with filter buttons; the
 //! columns are as wide as their words (8 to 60 characters). A sheet's name
-//! keeps Excel's rule in both formats (1 to 31 characters, none of
+//! keeps the XLSX rule in both formats (1 to 31 characters, none of
 //! : \ / ? * [ ], no apostrophe at either end, not History, one per name
 //! whatever its case), a changed one said. XLSX and ODS take at most
 //! 1 048 575 rows and 16 384 columns a sheet; a bigger table is refused,
 //! with CSV offered. The same input gives the same bytes.
 //!
-//! CSV is Katman listesi's (Excel's in Turkish): a byte order mark, fields
+//! CSV is Katman listesi's (a Turkish spreadsheet's): a byte order mark, fields
 //! between semicolons (quoted when they hold one, a quote or a line break),
 //! lines ending in CR LF, every word as written.
 
@@ -94,7 +94,7 @@ fn is_plain(t: &str) -> bool {
 }
 
 /// Why a word was not written as its column says: a number with too many
-/// digits or not a number, a date not a day or before Excel's 1 March 1900,
+/// digits or not a number, a date not a day or before XLSX's 1 March 1900,
 /// a yes or no that is neither.
 #[derive(Default)]
 struct Fallbacks {
@@ -127,7 +127,7 @@ impl Fallbacks {
         );
         rep.note_n(
             "Eski tarih",
-            "1 Mart 1900'den önceki tarihler metin olarak yazıldı: Excel'in gün sayımı o günlerde bir gün kayıktır",
+            "1 Mart 1900'den önceki tarihler metin olarak yazıldı: XLSX'in gün sayımı o günlerde bir gün kayıktır",
             0,
             self.early_dates,
         );
@@ -140,9 +140,9 @@ impl Fallbacks {
     }
 }
 
-/// What `word` of a column of `kind` is written as; `excel` when its dates
-/// must be Excel's.
-fn cell<'a>(kind: CellKind, word: &'a str, excel: bool, fb: &mut Fallbacks) -> Cell<'a> {
+/// What `word` of a column of `kind` is written as; `xlsx` when its dates
+/// must be an XLSX workbook's.
+fn cell<'a>(kind: CellKind, word: &'a str, xlsx: bool, fb: &mut Fallbacks) -> Cell<'a> {
     if word.is_empty() {
         return Cell::Empty;
     }
@@ -170,7 +170,7 @@ fn cell<'a>(kind: CellKind, word: &'a str, excel: bool, fb: &mut Fallbacks) -> C
             if dates::iso_day(word).is_none() {
                 fb.not_dates += 1;
                 Cell::Text(word)
-            } else if excel && dates::serial(word).is_none() {
+            } else if xlsx && dates::serial(word).is_none() {
                 fb.early_dates += 1;
                 Cell::Text(word)
             } else {
@@ -205,7 +205,7 @@ fn width(sheet: &WorkbookSheet, j: usize) -> f64 {
     (name.max(widest) + 2).clamp(8, 60) as f64
 }
 
-/// The sheets' names by Excel's rule, each changed one said.
+/// The sheets' names by the XLSX rule, each changed one said.
 fn names(sheets: &[WorkbookSheet], rep: &mut Report) -> Vec<String> {
     let mut taken: HashSet<String> = HashSet::new();
     let mut out = Vec::with_capacity(sheets.len());
@@ -418,7 +418,7 @@ mod tests {
     }
 
     #[test]
-    fn sheet_names_keep_excels_rule() {
+    fn sheet_names_keep_the_xlsx_rule() {
         let sheet = |n: &str| WorkbookSheet {
             name: n.to_owned(),
             ..WorkbookSheet::default()

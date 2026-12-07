@@ -221,7 +221,7 @@ pub const SUGGESTED: &[(&str, &str)] = &[
     ("networkx", "ağ ve çizge analizi: en kısa yol, bağlılık"),
     ("pyogrio", "coğrafi veri dosyalarını okuma ve yazma"),
     ("rasterio", "raster okuma ve yazma"),
-    ("openpyxl", "Excel (.xlsx) okuma ve yazma"),
+    ("openpyxl", "XLSX okuma ve yazma"),
     ("python-docx", "Word (.docx) belgesi yazma"),
     ("reportlab", "PDF belgesi yazma"),
     ("matplotlib", "grafik ve şekil çizimi"),

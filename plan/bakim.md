@@ -1135,7 +1135,7 @@ plan/geometri.md'nin aynı adlı bölümündedir (kusurlar, kural ihlalleri, öb
   - Yapıldı (7 Aralık 2026). İleti, bütçe satırı ve katalog özetinin üç karşılaştırması PROJ'u anmadan yazıldı;
     üreteçler yeni metni yazar. Fixture'larda yalnız metin satırları değişti; sayılar bu makinenin PROJ'uyla yeniden
     üretilmedi. Ayrıntı ADR 9400.
-- **BK-96 — “Excel” yerine “XLSX”** (BK-18'in açığı; sahibin 7 Aralık 2026 kararı).
+- [x] **BK-96 — “Excel” yerine “XLSX”** (BK-18'in açığı; sahibin 7 Aralık 2026 kararı).
   - Bugün: “Excel” 18 dosyada, 35 kadar arayüz metninde biçim adı olarak durur. Örnekler:
     `crates/shared/formats/src/table_file/mod.rs:90` (“Eski Excel biçimi (.xls) okunmuyor. Dosyayı Excel'de XLSX ya da
     CSV olarak kaydedip seçin.”), `crates/shared/formats/src/coords.rs:33` (`NOT_TEXT`), `catalog/v1/desktop.json`'un
@@ -1149,6 +1149,8 @@ plan/geometri.md'nin aynı adlı bölümündedir (kusurlar, kural ihlalleri, öb
     bekçi “Excel”i arar, takma adı izinli sayar. ADR 0223'ün alıntısı ve todos-new.md F4 buna göre düzelir.
   - Tetik: bekçi bütün yerler değişmeden yeşil olmaz; bu yüzden tek seferde, ilk metin işinde yapılır.
   - Kabul: `other_names` bekçisi Excel'le yeşil; katalog yeniden üretilir (`make catalog`).
+  - Yapıldı (7 Aralık 2026). Arayüz metinleri “XLSX” ve “XLS” der; bekçi “Excel”i arar. Takma ad ve küçük harfli
+    arama sözcükleri kaldı. Ayrıntı ADR 9400.
 - **BK-97 — Kararsız üç arayüz sınaması.**
   - Bugün: masaüstünün tam takımı (`cargo test -p kentos-desktop --lib`) koşudan koşuya bir ya da iki sınamayla
     kırmızı çıkar; her biri tek başına geçer (7 Aralık 2026, 10 iş parçacığında da):

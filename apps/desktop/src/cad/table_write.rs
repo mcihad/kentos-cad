@@ -30,11 +30,11 @@ pub struct Choice {
 pub const FORMATS: [Choice; 3] = [
     Choice {
         format: WorkbookFormat::Xlsx,
-        label: "Excel çalışma kitabı (.xlsx)",
+        label: "XLSX çalışma kitabı (.xlsx)",
         icon: "exportXlsx",
         detail: "Sayılar sayı, tarihler tarih olarak; başlık satırı kalın ve donmuş, süzgeçli",
         extension: "xlsx",
-        filter: "Excel çalışma kitabı (.xlsx)",
+        filter: "XLSX çalışma kitabı (.xlsx)",
     },
     Choice {
         format: WorkbookFormat::Ods,

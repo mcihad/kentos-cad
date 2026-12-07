@@ -784,6 +784,33 @@ Zemin (Aşama 0) hiçbir komutu, aracı ya da arayüz yüzeyini değiştirmez.
     | Harita, Yol, CBS | var | Kotlar ve epok bu üç modülün proje ayarlarındadır; ileti ortak çekirdektedir |
     | Mimari | yok | Mimari'nin proje ayarlarında Kotlar ve epok yoktur (`desktop-arch/src/profile.rs`) |
     | MCP, yapay zekâ ajanı, Python, eklenti | var | `cad.crs.transform`'un iletisi ve kataloğu aynıdır; SDK yeniden üretildi |
+- **BK-96 (7 Aralık 2026): arayüz metinlerinde “Excel” yerine “XLSX”** (sahibin 7 Aralık 2026 kararı; BK-18'in açığı).
+  - **Kusur.** “Excel” 18 dosyada arayüz metni olarak duruyordu: tablo okuyucusunun iletileri, Tablo ekle, Çizelge ve
+    Metraj'ın biçim adı, Öznitelik tablosunun dışa aktarımı, işlem araçlarının açıklama ve ipuçları, Python paket
+    listesi, komut kataloğunun bir örneği ve sözleşmenin belge yorumu (SDK). Portalın İstatistikler sayfasının indirme
+    düğmesi de “Excel” diyordu. Bekçinin ad listesinde Excel yoktu.
+  - **Karar.** Arayüz metinleri biçimi anar: “XLSX”, eski biçim için “XLS”. Okuyucunun iletisi artık “Eski XLS biçimi
+    (.xls) okunmuyor. Dosyayı XLSX ya da CSV olarak kaydedip seçin.” der.
+    - Bekçi (`other_names_tests.rs`) “Excel”i büyük-küçük harfe duyarlı arar. `EXCELNOKTA` takma adı ve işlem
+      araçlarının küçük harfli arama sözcükleri (“excel”, “excel dosyası yükle”) bulunabilirlik için kaldı; bekçi onları
+      saymaz. Python paket listesinin arama sözcükleri de böyle kaldı.
+    - Dokunulan iki biçim dosyasının yorumları ve adları da temizlendi: `table_file/mod.rs`, `workbook/mod.rs`
+      (`excel` değişkeni `xlsx`, sınama adı `sheet_names_keep_the_xlsx_rule`). Portalın satıcı kodu
+      (`components/reui`) satıcınındır, dokunulmadı.
+    - ADR 0223'e sonradan notu, todos-new.md F4'e karar eklendi.
+  - **Ortak durumlar.** Beklenen iletiler üreteçlerde (`address_compare_cases.py`, `table_file_cases.py`) ve JSON'da
+    yerinde değişti: `cad.addresses.compare`, `cad.tables.edit`, `fixtures/table/v1/files.json`. İşlem penceresinin
+    kayıtlı metinleri (`fixtures/processing/v1/dialog.json`) aynı eşlemeyle değişti. Katalog ve SDK yeniden üretildi.
+  - **Sınama.** Masaüstünün `other_names`, `catalog`, `features`, `table_write`, `tables` ve `processing` sınamaları
+    yeşil (300). `kentos-formats`, `kentos-processing` ve `kentos-python-env` yeşil. Mimari'nin `schedule` ve
+    `quantities` sınamaları ile adres karşılaştırma, tablo ve nesne durumları da yeşil. Bekçinin yakaladığı denendi:
+    SDK'ya “Excel” yazılınca kırmızıya döndü.
+  - **Modüller ve kanallar.** Yalnız metin değişti; davranış aynı.
+
+    | | Var / yok | Gerekçe |
+    |---|---|---|
+    | CBS, Harita, Yol, Mimari | var | metinler ortak tablo okuyucusunda, işlem araçlarında ve pencerelerdedir (Çizelge ve Metraj Mimari'nin); bir pencere hangi modülde yer alıyorsa orada değişti, yerleşimi değişmedi |
+    | MCP, yapay zekâ ajanı, Python, eklenti | var | iletiler ve araç açıklamaları aynı çekirdekten gelir; katalog ve SDK yeniden üretildi |
 
 ## Doğrulama
 

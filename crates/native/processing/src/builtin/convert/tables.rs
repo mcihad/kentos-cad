@@ -276,8 +276,8 @@ pub fn table_points() -> Tool {
         modules: crate::modules::placed("convert.tablePoints"),
         description: "Bir tablonun her satırındaki doğu ve kuzeyden (coğrafi sistemde boylam ve enlemden) nokta yazar.".into(),
         help: Some([
-            "Örnekler: bir Excel ya da ODS dosyasındaki nokta listesini (ad, Y, X, kot) çizime almak, GPS'ten ya da bir web haritasından gelen boylam ve enlemleri projenin sistemine çevirip nokta yapmak, bir katmanın özniteliklerindeki koordinatlardan nokta yazmak.",
-            "Kaynak bir dosya (CSV, TXT, Excel ya da ODS; ilk satırı sütun adları, çalışma kitabında seçilen sayfa) ya da nesneler olabilir; nesnelerde öznitelikler satırdır. Sayılar ondalık nokta ya da virgülle okunur; coğrafi sistemde boylam ve enlem derece, dakika ve saniye de olabilir (39 55 12,5 ya da 39°55′12.5″K).",
+            "Örnekler: bir XLSX ya da ODS dosyasındaki nokta listesini (ad, Y, X, kot) çizime almak, GPS'ten ya da bir web haritasından gelen boylam ve enlemleri projenin sistemine çevirip nokta yapmak, bir katmanın özniteliklerindeki koordinatlardan nokta yazmak.",
+            "Kaynak bir dosya (CSV, TXT, XLSX ya da ODS; ilk satırı sütun adları, çalışma kitabında seçilen sayfa) ya da nesneler olabilir; nesnelerde öznitelikler satırdır. Sayılar ondalık nokta ya da virgülle okunur; coğrafi sistemde boylam ve enlem derece, dakika ve saniye de olabilir (39 55 12,5 ya da 39°55′12.5″K).",
             "Koordinat sistemi tablonun sistemidir. Projeninkinden başkaysa noktalar projenin datum seçimleriyle projenin sistemine çevrilir; kot olduğu gibi kalır. Boş ya da sayı olmayan hücreli, sınır dışı ya da çevrilemeyen satır atlanır ve tabloda nedeniyle söylenir.",
             "Nokta satırın dolu hücrelerini öznitelik olarak alır; Ad sütunu verilirse Ad özniteliği onun değeridir (nokta #ad ile bulunur).",
         ]

@@ -141,7 +141,7 @@ pub fn source_params(prefix: &str, label: &str) -> Vec<ParamDef> {
             &format!("{label} kaynağı"),
             ParamKind::Choice {
                 options: vec![
-                    EnumOption::new("file", "Dosya").hint("CSV, TXT, Excel ya da ODS dosyası"),
+                    EnumOption::new("file", "Dosya").hint("CSV, TXT, XLSX ya da ODS dosyası"),
                     EnumOption::new("layer", "Katman").hint("Nesnelerin öznitelikleri satırdır"),
                 ],
             },
@@ -155,7 +155,9 @@ pub fn source_params(prefix: &str, label: &str) -> Vec<ParamDef> {
             },
         )
         .shown_when(file_shown)
-        .describe("İlk satırı sütun adları olan CSV, TXT, Excel (.xlsx) ya da ODS dosyası; her satır bir olay."),
+        .describe(
+            "İlk satırı sütun adları olan CSV, TXT, XLSX ya da ODS dosyası; her satır bir olay.",
+        ),
         ParamDef::new(
             source,
             &format!("{label} nesneleri"),

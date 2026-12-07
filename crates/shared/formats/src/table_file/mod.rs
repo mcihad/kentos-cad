@@ -1,5 +1,5 @@
-//! A table file (docs/adr/0184 §4, 0223 §1): a CSV or text table, an Excel
-//! workbook (XLSX) or an OpenDocument spreadsheet (ODS), read as rows of
+//! A table file (docs/adr/0184 §4, 0223 §1): a CSV or text table, an XLSX
+//! workbook or an OpenDocument spreadsheet (ODS), read as rows of
 //! words per sheet. Tablo ekle's cells are the core's rule over them
 //! (`ops::table::from_rows`); İşlemler's file parameter takes a sheet's rows
 //! as a table whose first row names the columns. Nothing is computed: a
@@ -22,7 +22,7 @@
 //! - At most `limits.rows` rows and `limits.columns` columns are read (Tablo
 //!   ekle: one past a table's most, so that its rule says why; İşlemler: one
 //!   past its own); a sheet with more rows says it was cut, and its reading
-//!   stops there. An old Excel file (.xls) or another archive is refused
+//!   stops there. An old XLS file or another archive is refused
 //!   with what to do instead; nothing here panics on any input.
 
 pub(crate) mod dates;
@@ -87,7 +87,7 @@ pub fn read_with(bytes: &[u8], limits: Limits) -> TableFileRead {
     }
     if bytes.starts_with(&[0xD0, 0xCF, 0x11, 0xE0]) {
         return refused(
-            "Eski Excel biçimi (.xls) okunmuyor. Dosyayı Excel'de XLSX ya da CSV olarak kaydedip seçin.",
+            "Eski XLS biçimi (.xls) okunmuyor. Dosyayı XLSX ya da CSV olarak kaydedip seçin.",
         );
     }
     if zip::sniff(bytes) {
@@ -252,7 +252,7 @@ fn text_rows(text: &str, limits: Limits) -> (Vec<Vec<String>>, bool) {
 
 // ── Workbooks ───────────────────────────────────────────────────────────
 
-/// A workbook's sheets: an Excel workbook's, else an OpenDocument spreadsheet's.
+/// A workbook's sheets: an XLSX workbook's, else an OpenDocument spreadsheet's.
 fn workbook(bytes: &[u8], limits: Limits) -> Result<Vec<TableSheet>, String> {
     let listed = zip::list(bytes, &zip::Limits::default())?;
     let has = |name: &str| listed.iter().any(|l| l.name == name);
@@ -273,7 +273,7 @@ fn workbook(bytes: &[u8], limits: Limits) -> Result<Vec<TableSheet>, String> {
         );
     }
     Err(
-        "Arşiv bir Excel (XLSX) ya da OpenDocument (ODS) çalışma kitabı değil. Tabloyu XLSX, ODS, CSV ya da TXT olarak seçin."
+        "Arşiv bir XLSX ya da ODS çalışma kitabı değil. Tabloyu XLSX, ODS, CSV ya da TXT olarak seçin."
             .into(),
     )
 }

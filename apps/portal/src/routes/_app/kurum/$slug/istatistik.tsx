@@ -1,5 +1,5 @@
 // A municipality's figures for a period (docs/adr/9000 §22): what came in and was decided, how fast, what waits and
-// what is late, by month, kind and person in charge; its fees. The workbook (Excel, CSV) is the server's; the PDF is
+// what is late, by month, kind and person in charge; its fees. The workbook (XLSX, CSV) is the server's; the PDF is
 // this page printed (the print style leaves the portal's frame out), so Turkish letters need no font on the server.
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
@@ -154,7 +154,7 @@ function Statistics() {
           <div className="flex flex-wrap gap-2 print:hidden">
             <Button variant="outline" asChild>
               <a href={file('xlsx')}>
-                <Download /> Excel
+                <Download /> XLSX
               </a>
             </Button>
             <Button variant="outline" asChild>

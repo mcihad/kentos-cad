@@ -2429,7 +2429,7 @@
       "id": "processing.run.attributes.joinByField",
       "title": "Anahtarla birleştir…",
       "icon": "joinField",
-      "description": "Ortak bir anahtar alanla (parsel numarası, kimlik) başka bir katmandan ya da CSV, TXT, Excel dosyasından öznitelik aktarır.",
+      "description": "Ortak bir anahtar alanla (parsel numarası, kimlik) başka bir katmandan ya da CSV, TXT, XLSX dosyasından öznitelik aktarır.",
       "aliases": [
         "ANAHTARBIRLESTIR"
       ],
@@ -2441,7 +2441,7 @@
       "id": "processing.run.attributes.transfer",
       "title": "Veri aktar…",
       "icon": "dataTransfer",
-      "description": "Başka bir katmandan ya da CSV, TXT, Excel dosyasından ortak anahtarla öznitelikleri alan eşlemesiyle aktarır; isterse geometriyi günceller, eşleşmeyenleri ekler.",
+      "description": "Başka bir katmandan ya da CSV, TXT, XLSX dosyasından ortak anahtarla öznitelikleri alan eşlemesiyle aktarır; isterse geometriyi günceller, eşleşmeyenleri ekler.",
       "aliases": [
         "VERIAKTAR",
         "EKLEGUNCELLE"
@@ -5191,7 +5191,7 @@
       "id": "table.insert",
       "title": "Tablo ekle",
       "icon": "tableInsert",
-      "description": "Çizime tablo ekler: boş, Excel (.xlsx), ODS ya da CSV/TXT dosyasından, ya da seçili nesnelerin koordinat, alan veya öznitelik çizelgesi; yazı stili, yüksekliği, çizgileri ve kalın çerçevesiyle. Sol üst köşesine tıklanarak yerleştirilir.",
+      "description": "Çizime tablo ekler: boş, XLSX, ODS ya da CSV/TXT dosyasından, ya da seçili nesnelerin koordinat, alan veya öznitelik çizelgesi; yazı stili, yüksekliği, çizgileri ve kalın çerçevesiyle. Sol üst köşesine tıklanarak yerleştirilir.",
       "aliases": [
         "TABLO",
         "TABLE",
@@ -17296,7 +17296,7 @@
       "id": "attributes.joinByField",
       "label": "Anahtarla birleştir",
       "category": "Öznitelik",
-      "description": "Ortak bir anahtar alanla (parsel numarası, kimlik) başka bir katmandan ya da CSV, TXT, Excel dosyasından öznitelik aktarır.",
+      "description": "Ortak bir anahtar alanla (parsel numarası, kimlik) başka bir katmandan ya da CSV, TXT, XLSX dosyasından öznitelik aktarır.",
       "aliases": [
         "ANAHTARBIRLESTIR"
       ],
@@ -17376,7 +17376,7 @@
       "id": "attributes.transfer",
       "label": "Veri aktar",
       "category": "Öznitelik",
-      "description": "Başka bir katmandan ya da CSV, TXT, Excel dosyasından ortak anahtarla öznitelikleri alan eşlemesiyle aktarır; isterse geometriyi günceller, eşleşmeyenleri ekler.",
+      "description": "Başka bir katmandan ya da CSV, TXT, XLSX dosyasından ortak anahtarla öznitelikleri alan eşlemesiyle aktarır; isterse geometriyi günceller, eşleşmeyenleri ekler.",
       "aliases": [
         "VERIAKTAR",
         "EKLEGUNCELLE"

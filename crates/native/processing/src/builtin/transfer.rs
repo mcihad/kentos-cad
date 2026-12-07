@@ -38,7 +38,7 @@ pub fn tool() -> Tool {
         label: "Veri aktar".into(),
         category: "attributes".into(),
         modules: crate::modules::placed("attributes.transfer"),
-        description: "Başka bir katmandan ya da CSV, TXT, Excel dosyasından ortak anahtarla öznitelikleri alan eşlemesiyle aktarır; isterse geometriyi günceller, eşleşmeyenleri ekler.".into(),
+        description: "Başka bir katmandan ya da CSV, TXT, XLSX dosyasından ortak anahtarla öznitelikleri alan eşlemesiyle aktarır; isterse geometriyi günceller, eşleşmeyenleri ekler.".into(),
         help: Some([
             "Örnekler: tapu listesindeki malik, hisse ve yüzölçümünü parsel numarasıyla parsellere aktarmak; başka bir ekibin güncel ölçümünü mevcut katmana geometrisiyle işlemek, yeni parselleri eklemek; koordinat listesinden noktaları adlarıyla güncellemek ve yenilerini eklemek.",
             "Anahtarlar baştaki ve sondaki boşluklar atılarak karşılaştırılır; iki taraf da sayıysa sayı olarak (002 ile 2 aynı). Kaynakta yinelenen anahtarda Yinelenen anahtar ne olacağını söyler: ilk satırı alınır, bu anahtarlı hedeflere hiçbir şey aktarılmaz (satırları eklenmez) ya da araç çalışmaz; hedefte aynı anahtarlı nesnelerin hepsi güncellenir.",
@@ -81,7 +81,7 @@ pub fn tool() -> Tool {
                 "Kaynak",
                 ParamKind::Choice {
                     options: vec![
-                        EnumOption::new("file", "Dosya").hint("CSV, TXT ya da Excel dosyası"),
+                        EnumOption::new("file", "Dosya").hint("CSV, TXT ya da XLSX dosyası"),
                         EnumOption::new("layer", "Katman")
                             .hint("Başka nesnelerin öznitelikleri ve geometrisi"),
                     ],
@@ -96,7 +96,7 @@ pub fn tool() -> Tool {
                 },
             )
             .shown_when(|v| !from_layer(v))
-            .describe("İlk satırı sütun adları olan CSV, TXT, Excel (.xlsx) ya da ODS dosyası."),
+            .describe("İlk satırı sütun adları olan CSV, TXT, XLSX ya da ODS dosyası."),
             ParamDef::new(
                 "source",
                 "Kaynak nesneler",

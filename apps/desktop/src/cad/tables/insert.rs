@@ -91,7 +91,7 @@ impl Source {
                 "Satır ve sütun sayısı verilen boş tablo: hücreler Tabloyu düzenle ile yazılır."
             }
             Source::File => {
-                "Excel (.xlsx) ya da OpenDocument (.ods) çalışma kitabının bir sayfası ya da CSV/TXT dosyası; ayırıcı ve kodlama dosyadan anlaşılır."
+                "XLSX ya da ODS çalışma kitabının bir sayfası ya da CSV/TXT dosyası; ayırıcı ve kodlama dosyadan anlaşılır."
             }
             Source::Coordinates => {
                 "Koordinat çizelgesi: noktaların ve çizgi, çoklu çizgi ve alan köşelerinin adları, koordinatları ve kotları; ortak köşe bir kez."
@@ -341,7 +341,7 @@ impl App {
                 let Some((name, read)) = &w.file else {
                     return Now::Why(
                         Kind::Info,
-                        "Bir Excel (.xlsx), ODS, CSV ya da TXT dosyası seçin.".to_owned(),
+                        "Bir XLSX, ODS, CSV ya da TXT dosyası seçin.".to_owned(),
                     );
                 };
                 if let Some(problem) = &read.problem {

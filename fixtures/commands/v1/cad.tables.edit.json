@@ -6061,7 +6061,7 @@
       "status": "failed",
       "error": {
        "code": "source_unreadable",
-       "message": "“eski.xls”: Eski Excel biçimi (.xls) okunmuyor. Dosyayı Excel'de XLSX ya da CSV olarak kaydedip seçin.",
+       "message": "“eski.xls”: Eski XLS biçimi (.xls) okunmuyor. Dosyayı XLSX ya da CSV olarak kaydedip seçin.",
        "path": "operation.path"
       }
      },

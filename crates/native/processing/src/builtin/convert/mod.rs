@@ -75,7 +75,7 @@ pub fn source_params(what: &str) -> Vec<ParamDef> {
             "Kaynak",
             ParamKind::Choice {
                 options: vec![
-                    EnumOption::new("file", "Dosya").hint("CSV, TXT, Excel ya da ODS dosyası"),
+                    EnumOption::new("file", "Dosya").hint("CSV, TXT, XLSX ya da ODS dosyası"),
                     EnumOption::new("layer", "Katman").hint("Nesnelerin öznitelikleri satırdır"),
                 ],
             },
@@ -90,7 +90,7 @@ pub fn source_params(what: &str) -> Vec<ParamDef> {
         )
         .shown_when(|v| !from_layer(v))
         .describe(&format!(
-            "İlk satırı sütun adları olan CSV, TXT, Excel (.xlsx) ya da ODS dosyası; her satır bir {what}."
+            "İlk satırı sütun adları olan CSV, TXT, XLSX ya da ODS dosyası; her satır bir {what}."
         )),
         ParamDef::new(
             "source",
@@ -107,7 +107,9 @@ pub fn source_params(what: &str) -> Vec<ParamDef> {
             },
         )
         .shown_when(from_layer)
-        .describe(&format!("Öznitelikleri satır olan nesneler; her nesne bir {what}.")),
+        .describe(&format!(
+            "Öznitelikleri satır olan nesneler; her nesne bir {what}."
+        )),
     ]
 }
 

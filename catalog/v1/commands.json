@@ -112131,7 +112131,7 @@
       },
       "examples": [
         {
-          "title": "Kapı çizelgesini Excel'e, ara toplamlarıyla",
+          "title": "Kapı çizelgesini XLSX'e, ara toplamlarıyla",
           "input": {
             "overwrite": true,
             "path": "/veri/kapilar.xlsx",
@@ -231502,7 +231502,7 @@
           "type": "object"
         },
         {
-          "description": "A CSV or Excel file by its name (and sheet). Linked (docs/adr/0327 §5): its path (absolute, or from the\ndrawing's folder), the SHA-256 of the bytes last read, the cells they gave (the embedded copy: what a cell\nchanged by hand differs from), what is done with such a cell, and an optional unique row key;\nunlinked, it is chosen again to update.",
+          "description": "A CSV, TXT, XLSX or ODS file by its name (and sheet). Linked (docs/adr/0327 §5): its path (absolute, or from the\ndrawing's folder), the SHA-256 of the bytes last read, the cells they gave (the embedded copy: what a cell\nchanged by hand differs from), what is done with such a cell, and an optional unique row key;\nunlinked, it is chosen again to update.",
           "properties": {
             "copy": {
               "items": {

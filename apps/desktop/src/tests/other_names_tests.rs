@@ -16,7 +16,7 @@
 use std::path::{Path, PathBuf};
 
 /// Other programs' names, as written.
-const NAMES: [&str; 31] = [
+const NAMES: [&str; 32] = [
     "Netcad",
     "NETCAD",
     "AutoCAD",
@@ -48,6 +48,9 @@ const NAMES: [&str; 31] = [
     "Allplan",
     "Blender",
     "Autodesk",
+    // A spreadsheet program: its files are XLSX (XLS the old ones). Case counts: the alias EXCELNOKTA and the
+    // lowercase search words that find a table tool stay (owner, 7 December 2026, plan/bakim.md BK-96).
+    "Excel",
 ];
 
 /// (file ending, name, why): a name kept because it is a protocol, a service type or a file signature.

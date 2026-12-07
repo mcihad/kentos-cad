@@ -101,7 +101,7 @@ pub mod texts {
     pub const EXPORT: &str = "Dışa aktar";
     pub const MORE: &str = "Diğer";
     pub const MORE_HINT: &str = "Kayıt ekle, Çoğalt, Yapıştır ve Alanlar…";
-    pub const EXPORT_HINT: &str = "Tablonun gösterilen satırlarını Excel (XLSX), OpenDocument (ODS) ya da CSV dosyasına yazar; alanlar türleriyle (sayı, tarih, evet/hayır).";
+    pub const EXPORT_HINT: &str = "Tablonun gösterilen satırlarını XLSX, ODS ya da CSV dosyasına yazar; alanlar türleriyle (sayı, tarih, evet/hayır).";
     pub const NO_LAYERS: &str = "Çizimde katman yok.";
     pub const NONE: &str = "Katmanda nesne yok.";
     pub const NO_MATCH: &str = "Süzgece uyan nesne yok.";

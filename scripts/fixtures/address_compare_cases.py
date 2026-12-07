@@ -439,8 +439,8 @@ def cases():
                        "register.path"))
     out.append(refused("Boş dosya", {"register": reg("bos.csv")}, "register_unreadable", "Adres kaydında satır yok.",
                        "register.path"))
-    out.append(refused("Eski Excel dosyası", {"register": reg("eski.xls")}, "register_unreadable",
-                       "Eski Excel biçimi (.xls) okunmuyor. Dosyayı Excel'de XLSX ya da CSV olarak kaydedip seçin.",
+    out.append(refused("Eski XLS dosyası", {"register": reg("eski.xls")}, "register_unreadable",
+                       "Eski XLS biçimi (.xls) okunmuyor. Dosyayı XLSX ya da CSV olarak kaydedip seçin.",
                        "register.path"))
     out.append(refused("Metin tablosunda sayfa adı", {"register": {**reg(), "sheet": "Sayfa1"}}, "register_unreadable",
                        "Adres kaydı tek sayfalı bir metin tablosu; sayfa adı verilmez.", "register.sheet"))

@@ -2,6 +2,10 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Program genelinin kararları: modül ve istemci ayrımı, kabuk ve arayüz kiti, kurulum, eklentiler, kataloglar, bakım ve kaldırılanlar. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **Arayüz metinleri tablo dosyasını biçimiyle anar: “XLSX”, eski biçim “XLS”; başka uygulama bekçisi “Excel”i de
+  arar, `EXCELNOKTA` takma adı kalır (7 Aralık 2026; [ADR 9400](../adr/9400-maintenance-plan.md), plan/bakim.md
+  BK-96).**
+
 - **Koordinat dönüşümünün iletisi, Kotlar ve epok'un bütçe satırı ve komut kataloğu başka bir yazılımla
   karşılaştırmaz; biçim adı (“PROJ dizesi”) kalır (7 Aralık 2026; [ADR 9400](../adr/9400-maintenance-plan.md),
   plan/bakim.md BK-95).**

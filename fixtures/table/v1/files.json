@@ -40274,14 +40274,14 @@
    "file": "eski.xls",
    "want": {
     "sheets": [],
-    "problem": "Eski Excel biçimi (.xls) okunmuyor. Dosyayı Excel'de XLSX ya da CSV olarak kaydedip seçin."
+    "problem": "Eski XLS biçimi (.xls) okunmuyor. Dosyayı XLSX ya da CSV olarak kaydedip seçin."
    }
   },
   {
    "file": "baska.zip",
    "want": {
     "sheets": [],
-    "problem": "Arşiv bir Excel (XLSX) ya da OpenDocument (ODS) çalışma kitabı değil. Tabloyu XLSX, ODS, CSV ya da TXT olarak seçin."
+    "problem": "Arşiv bir XLSX ya da ODS çalışma kitabı değil. Tabloyu XLSX, ODS, CSV ya da TXT olarak seçin."
    }
   },
   {

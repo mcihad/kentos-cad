@@ -30,7 +30,7 @@ const SAMPLE: usize = 200;
 const ERRORS_KEPT: usize = 200;
 
 /// What the reader says of a workbook or another archive (docs/adr/0223 §6).
-pub const NOT_TEXT: &str = "Bu dosya metin değil: bir çalışma kitabı (Excel, ODS) ya da arşiv. Koordinat listesi NCN, TXT ya da CSV dosyasıdır; Excel ya da ODS tablosundaki noktaları İşlemler › Tablodan nokta ile alın.";
+pub const NOT_TEXT: &str = "Bu dosya metin değil: bir çalışma kitabı (XLSX, ODS) ya da arşiv. Koordinat listesi NCN, TXT ya da CSV dosyasıdır; XLSX ya da ODS tablosundaki noktaları İşlemler › Tablodan nokta ile alın.";
 /// How the preview names the encoding of a file that is no text.
 const NOT_TEXT_ENCODING: &str = "metin değil";
 

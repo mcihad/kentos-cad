@@ -3624,7 +3624,7 @@
    ]
   },
   {
-   "name": "Eski Excel dosyası",
+   "name": "Eski XLS dosyası",
    "steps": [
     {
      "op": "execute",
@@ -3644,7 +3644,7 @@
       "status": "failed",
       "error": {
        "code": "register_unreadable",
-       "message": "Eski Excel biçimi (.xls) okunmuyor. Dosyayı Excel'de XLSX ya da CSV olarak kaydedip seçin.",
+       "message": "Eski XLS biçimi (.xls) okunmuyor. Dosyayı XLSX ya da CSV olarak kaydedip seçin.",
        "path": "register.path"
       }
      },

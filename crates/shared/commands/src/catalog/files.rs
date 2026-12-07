@@ -451,7 +451,7 @@ fn file_export_table() -> CommandDescriptor {
         cost: CommandCost::Interactive,
         capabilities: None,
         examples: vec![CommandExample {
-            title: "Kapı çizelgesini Excel'e, ara toplamlarıyla".into(),
+            title: "Kapı çizelgesini XLSX'e, ara toplamlarıyla".into(),
             input: json!({ "path": "/veri/kapilar.xlsx", "uid": "01925f3e-7c1a-7d2b-9e4f-0a1b2c3d4e70", "overwrite": true }),
             output: None,
         }],
