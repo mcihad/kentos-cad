@@ -1298,6 +1298,13 @@ uygulamada (3 Aralık 2026) verildi.
       - **Z'si ters çevrilmiş kotlu blok da açılır** (ayrı commit'le düzeldi). Okuyucu Z ölçeğinin yalnız
         büyüklüğüne bakıyordu. 43 = −1 olan yerleştirme blok kalıyordu: dosyada aşağı inen kotlar KentOS'ta
         yükseliyordu. Artık 1'den başka her Z ölçeği kotlu bloğu açar.
+      - **Yerleştirmenin çizdiği parçalar da onun düzlemindedir** (7 Aralık 2026, ayrı commit'le düzeldi). Patlat
+        parçaları yerleştirmenin Z'siyle yükseltiyordu (karar 19), çekirdeğin yerleştirmeyi açması (`Blocks::expand`)
+        yükseltmiyordu: blok kalan KAPI'nın noktası GeoJSON'a 101,5 yerine 1,5 yazılıyordu. Aynı yoldan geçenler:
+        sahnenin açılımı (çizim, seçme, yakalama), nesnelerine açılarak yazılan dışa aktarımlar (GeoJSON, KML, GPX,
+        Shapefile), sunucunun izdüşümü ve blok yolunun nesnesi (`Blocks::piece`). İç içe yerleştirmenin Z'si de
+        tanımında uygulanır. Sınamalar: `plane_z.rs`, sunucunun `projection_tests.rs`'i ve masaüstünün GeoJSON blok
+        sınaması; üçü de düzeltmeden önce kırmızıydı.
       - KentOS'un bütün nesnesinin (kılavuz, ölçü) yerleştirmesinin Z'si nesneninkiyle tutmuyorsa nesne başka bir
         programda taşınmıştır: bloğunun çizgileri ve yazıları alınır.
       - Başka programın DIMENSION'ının noktalarının Z'si okunmaz; kalan iş.

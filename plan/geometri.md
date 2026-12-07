@@ -1344,6 +1344,9 @@ Aşama A'nın GM-01 ve GM-02'sinden sonra başlar (`Vec3`, `hypot3`).
     açılır. Kılavuzun köşeleri farklı kotlardaysa Z'siz alınır ve söylenir. Z'siz çizimin baytları değişmedi.
   - [x] **Kotlu bloğun yerleştirmesi** (4 Aralık 2026; ADR 9407 karar 27, düzeltme). Yazıcı Z ölçeğini 1 yazar, çünkü
     KentOS'un ölçeği Z'yi ölçeklemez; önce ölçeği yazıyordu. Okuyucu Z'si ters çevrilmiş (−1) kotlu bloğu da açar.
+  - [x] **Yerleştirmenin çizdiği parçalar** (7 Aralık 2026; ADR 9407 karar 27, düzeltme). Çekirdeğin açılımı
+    (`Blocks::expand`, `Blocks::piece`, iç içe yerleştirme) parçaları Patlat gibi yerleştirmenin Z'siyle yükseltir:
+    sahne, nesnelerine açılarak yazılan dışa aktarımlar ve sunucunun izdüşümü. Önce yalnız Patlat yükseltiyordu.
   - [x] **NCZ** (4 Aralık 2026; ADR 9407 karar 27). Dairenin, yayın ve yazının kaydındaki yükseklik düzlemin
     Z'sidir; 0 ve yazının kalem kalınlığı kot değildir. Yeni fixture `09-kotlar.ncz`; öbür sekizinin baytları
     değişmedi. Kanallar NCZ'yi aynı okuyucuyla açar; var olan çizime NCZ alımı kanallarda komut değildir (Z'den

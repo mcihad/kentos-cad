@@ -453,7 +453,7 @@ fn a_geojson_export_writes_an_insert_as_its_blocks_objects() {
         .count();
     // DAIRE's stretched insert (kept, docs/adr/0315 §3): its ellipse; KENDI draws nothing and is left out. KAPI's
     // stands at 100 and is a block still (docs/adr/9407 decision 27): its point and the nested NO's circle and line, the
-    // point and the circle on the insert's layer.
+    // point and the circle on the insert's layer, the point 1.5 above the insert as the file puts it.
     assert_eq!(back.entities.len(), plain + 4);
     assert!(
         back.entities
@@ -461,6 +461,14 @@ fn a_geojson_export_writes_an_insert_as_its_blocks_objects() {
             .filter(|e| e.base().layer_id == "KAPILAR")
             .count()
             >= 2
+    );
+    assert!(
+        back.entities.iter().any(|e| matches!(
+            e,
+            Entity::Point(p) if p.base.layer_id == "KAPILAR" && p.z == Some(101.5)
+        )),
+        "{:?}",
+        back.entities
     );
     let _ = std::fs::remove_dir_all(&dir);
 }

@@ -3,7 +3,8 @@
 //! Aynala and Ölçekle keep it (a scale does not scale Z, decision 3); the pieces Kır, Buda, Ötele and Patlat cut from
 //! such an object lie in its plane; Birleştir makes one circle only of arcs in one plane; and Çizimi temizle finds no
 //! repeat across two planes. What an operation puts down lies at its source's Z there (decision 19): Böl's places, a
-//! circle's and a full ellipse's area, and Patlat's pieces of a block in its insert's plane. Patlat's pieces of a
+//! circle's and a full ellipse's area, and Patlat's pieces of a block in its insert's plane, where the insert draws
+//! them and a block path's object lies too (decision 27). Patlat's pieces of a
 //! dimension lie in the plane its points share, a level mark's at its one Z; a dimension whose points share none
 //! explodes in plan (decision 26).
 
@@ -386,6 +387,84 @@ fn patlat_puts_a_blocks_pieces_in_its_inserts_plane() {
             vec![None],
         ]
     );
+}
+
+/// The pieces an insert draws, a text of its block marked as an annotation and the object a block path names in it
+/// lie where Patlat puts them (decision 19): the drawing and every export of an insert as its objects read them so
+/// (decision 27).
+#[test]
+fn an_inserts_pieces_and_a_block_paths_object_lie_in_its_plane() {
+    let insert = |z: &str| {
+        read(&format!(
+            r#"{{"kind":"insert","block":"0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d5402","p":{{"x":486500,"y":4412300}},"scale":2,"rotation":0.5{z}}}"#
+        ))
+        .shape
+    };
+    let blocks = lifting_blocks();
+    let zs = |s: &Shape| {
+        blocks
+            .expand(s)
+            .iter()
+            .map(|p| zs_of(&p.shape))
+            .collect::<Vec<_>>()
+    };
+    let s = Some(Z);
+    let raised = insert(r#","z":1043.25"#);
+    // The nested inserts' pieces are Direk's circles: the one without a Z in the insert's plane, the other 2 above it.
+    assert_eq!(
+        zs(&raised),
+        vec![
+            vec![s, s],
+            vec![s],
+            vec![s, s],
+            vec![s, Some(Z + 0.5)],
+            vec![s, s],
+            vec![s],
+            vec![Some(Z + 2.0)],
+            vec![s],
+        ]
+    );
+    assert_eq!(
+        zs(&insert("")),
+        vec![
+            vec![None, None],
+            vec![None],
+            vec![None, None],
+            vec![Some(0.0), Some(0.5)],
+            vec![None, None],
+            vec![None],
+            vec![Some(2.0)],
+            vec![None],
+        ]
+    );
+    let path = |insert: &Shape, path: &[u32]| blocks.piece(insert, path).map(|p| zs_of(&p));
+    assert_eq!(path(&raised, &[0]), Some(vec![s, s]));
+    assert_eq!(path(&raised, &[3]), Some(vec![s, Some(Z + 0.5)]));
+    assert_eq!(path(&raised, &[5, 0]), Some(vec![s]));
+    assert_eq!(path(&raised, &[6, 0]), Some(vec![Some(Z + 2.0)]));
+    assert_eq!(path(&insert(""), &[6, 0]), Some(vec![Some(2.0)]));
+
+    let noted = Blocks::from_json(
+        &Json::parse(
+            r#"[{"id":"0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d5403","name":"Not","base":{"x":0,"y":0},
+              "entities":[{"kind":"text","id":1,"layerId":"","attrs":{},"p":{"x":0,"y":0},"text":"A","height":1,
+                "rotation":0,"_annotationIndex":0}]}]"#,
+        )
+        .expect("JSON"),
+    )
+    .expect("the definition");
+    let mut seen = Vec::new();
+    let visited = noted.try_visit_annotations::<()>(
+        &read(
+            r#"{"kind":"insert","block":"0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d5403","p":{"x":486500,"y":4412300},"scale":1,"rotation":0,"z":1043.25}"#,
+        )
+        .shape,
+        |piece| {
+            seen.extend(piece.map(|p| zs_of(&p.shape)));
+            Ok(true)
+        },
+    );
+    assert_eq!((visited, seen), (Ok(true), vec![vec![s]]));
 }
 
 #[test]

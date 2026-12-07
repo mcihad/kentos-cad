@@ -202,6 +202,24 @@ fn a_block_inserts_pieces_keep_their_zs_only_when_all_have_them() {
         pieces.iter().map(zs_of).collect::<Vec<_>>(),
         vec![vec![Some(1.0), Some(1.5)], vec![Some(1.0), Some(2.0)]]
     );
+    // A raised insert's pieces rise by its Z (docs/adr/9407 decisions 19 and 27).
+    let raised = entity(
+        json!({ "kind": "insert", "id": 9, "layerId": "p", "attrs": {},
+        "block": "018f3a2b-0000-7000-8000-000000000031", "p": { "x": E, "y": N }, "scale": 1, "rotation": 0,
+        "z": 100.0 }),
+    );
+    let (code, g) = written(&raised, &Placing::new(&[block(json!(2.0))]));
+    assert_eq!(code, 1007, "GeometryCollection Z");
+    let Geometry::Collection(pieces) = &g else {
+        panic!("{g:?}")
+    };
+    assert_eq!(
+        pieces.iter().map(zs_of).collect::<Vec<_>>(),
+        vec![
+            vec![Some(101.0), Some(101.5)],
+            vec![Some(101.0), Some(102.0)]
+        ]
+    );
     // A piece in plan puts the whole collection in plan (PostGIS mixes no dimensions in one).
     let (code, g) = written(&insert, &Placing::new(&[block(json!(null))]));
     assert_eq!(code, 7);

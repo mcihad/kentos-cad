@@ -537,9 +537,9 @@ impl Blocks {
         self.by_id.get(id)
     }
 
-    /// An insert's pieces in the drawing's coordinates, an attribute's text
-    /// the value the insert shows (an empty text when it shows none); none
-    /// for an unknown block or a shape that is not an insert.
+    /// An insert's pieces in the drawing's coordinates, in its plane as Patlat puts them ([`lifted`]), an attribute's
+    /// text the value the insert shows (an empty text when it shows none); none for an unknown block or a shape that
+    /// is not an insert.
     pub fn expand(&self, insert: &Shape) -> Vec<Piece> {
         self.expand_parts(insert)
     }
@@ -559,6 +559,7 @@ impl Blocks {
             return Ok(true);
         };
         let (values, places) = insert_attrs(insert);
+        let plane = insert.plane_z();
         let clip = match insert {
             Shape::Insert { clip: Some(c), .. } => {
                 Some((crate::block_clip::placed_ring(c, flat.base, &m), c.inverted))
@@ -590,11 +591,14 @@ impl Blocks {
                 continue;
             }
             batch.push(Piece {
-                shape: place_in(
-                    &attribute_piece(&flat, piece, values, places),
-                    &m,
-                    similar,
-                    self.font,
+                shape: lifted(
+                    plane,
+                    place_in(
+                        &attribute_piece(&flat, piece, values, places),
+                        &m,
+                        similar,
+                        self.font,
+                    ),
                 ),
                 color: piece.color.clone(),
                 line_weight: piece.line_weight,
@@ -615,15 +619,19 @@ impl Blocks {
             return Vec::new();
         };
         let (values, places) = insert_attrs(insert);
+        let plane = insert.plane_z();
         let pieces = flat
             .pieces
             .iter()
             .map(|piece| {
-                let shape = place_in(
-                    &attribute_piece(&flat, piece, values, places),
-                    &m,
-                    similar,
-                    self.font,
+                let shape = lifted(
+                    plane,
+                    place_in(
+                        &attribute_piece(&flat, piece, values, places),
+                        &m,
+                        similar,
+                        self.font,
+                    ),
                 );
                 Piece {
                     shape,
@@ -657,9 +665,10 @@ impl Blocks {
         Some(crate::block_clip::placed_ring(c, flat.base, &m))
     }
 
-    /// The object a block path names inside an insert (docs/adr/0263 §3), placed in the drawing: each number its
-    /// object's place in that level's definition (`entities`), every one but the last an insert; none when the path
-    /// is empty, deeper than [`MAX_DEPTH`], leaves a definition or ends on an insert.
+    /// The object a block path names inside an insert (docs/adr/0263 §3), placed in the drawing and in the planes of
+    /// the inserts above it, the innermost first ([`lifted`]): each number its object's place in that level's
+    /// definition (`entities`), every one but the last an insert; none when the path is empty, deeper than
+    /// [`MAX_DEPTH`], leaves a definition or ends on an insert.
     pub fn piece(&self, insert: &Shape, path: &[u32]) -> Option<Shape> {
         if path.is_empty() || path.len() > MAX_DEPTH {
             return None;
@@ -667,9 +676,11 @@ impl Blocks {
         let mut cur = insert.clone();
         let mut m: Affine = [1.0, 0.0, 0.0, 1.0, 0.0, 0.0];
         let mut similar = true;
+        let mut planes = Vec::with_capacity(path.len());
         for (depth, &i) in path.iter().enumerate() {
             let (flat, placed, alike) = self.placed(&cur)?;
             similar &= alike;
+            planes.push(cur.plane_z());
             m = compose(
                 &m,
                 &compose(&placed, &translation(-flat.base.x, -flat.base.y)),
@@ -682,7 +693,10 @@ impl Blocks {
                 }
                 cur = e.shape.clone();
             } else {
-                return (!inner).then(|| place_in(&e.shape, &m, similar, self.font));
+                return (!inner).then(|| {
+                    let placed = place_in(&e.shape, &m, similar, self.font);
+                    planes.iter().rev().fold(placed, |s, z| lifted(*z, s))
+                });
             }
         }
         None
@@ -1003,7 +1017,8 @@ impl Blocks {
 /// A block's piece placed by an insert in the level plane at `plane` (docs/adr/9407 decision 19): its own Zs are its
 /// definition's, from the base point, so they rise by the insert's Z (a scale does not scale Z, decision 3); a piece
 /// without any lies in the insert's plane ([`Shape::put_in_plane`]). An insert without a Z leaves its pieces' Zs as they
-/// are.
+/// are. Patlat, the pieces an insert draws (a nested insert's in its definition too) and a block path's object alike
+/// (decision 27).
 fn lifted(plane: Option<f64>, mut piece: Shape) -> Shape {
     if let Some(z) = plane {
         if piece.has_z() {
@@ -1398,7 +1413,7 @@ fn flat_of(
             attrs,
             places,
             clip: _,
-            z: _,
+            z,
         } = &e.shape
         {
             flatten(block, sources, done, stack, font);
@@ -1432,12 +1447,16 @@ fn flat_of(
             // What the nested insert's own `byLayer` parts follow: its layer (docs/adr/0315 §2).
             let insert_mask = own_follows.as_ref().map_or(0, |(_, m)| *m);
             for piece in &inner.pieces {
-                // A nested insert's attribute shows its value where it put it, fixed in this definition.
-                let shape = place_in(
-                    &attribute_piece(&inner, piece, attrs.as_ref(), places.as_ref()),
-                    &m,
-                    similar,
-                    font,
+                // A nested insert's attribute shows its value where it put it, fixed in this definition; its pieces
+                // in its plane.
+                let shape = lifted(
+                    *z,
+                    place_in(
+                        &attribute_piece(&inner, piece, attrs.as_ref(), places.as_ref()),
+                        &m,
+                        similar,
+                        font,
+                    ),
                 );
                 if matches!(&shape, Shape::Text { text, .. } if text.is_empty()) {
                     continue;
