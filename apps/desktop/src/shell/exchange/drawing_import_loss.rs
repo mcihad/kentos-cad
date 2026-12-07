@@ -158,11 +158,12 @@ mod tests {
             "the approximation does not hold it"
         );
         assert!(
-            s.trace_control(Control::Press(RUN), None).is_err(),
+            s.trace_control(Control::Press(RUN), &app.project_system(), None)
+                .is_err(),
             "the button says the acceptance"
         );
         assert!(
-            s.trace_control(Control::Press(ACCEPT), None)
+            s.trace_control(Control::Press(ACCEPT), &app.project_system(), None)
                 .is_ok_and(|m| m.is_some())
         );
         send(&mut app, X::DrawingImport(Event::Run));
@@ -191,7 +192,8 @@ mod tests {
         let s = window(&app);
         assert_eq!(app.drawing_footer(s), None);
         assert!(
-            s.trace_control(Control::Press(ACCEPT), None).is_err(),
+            s.trace_control(Control::Press(ACCEPT), &app.project_system(), None)
+                .is_err(),
             "nothing to accept"
         );
         send(&mut app, X::DrawingImport(Event::ToggleAll));

@@ -28,6 +28,14 @@ Eğrilerin, yazıların ve blokların yaklaşık taşınması (yayın ara noktal
 meridyen yakınsamasıyla döndürülmesi) yapılmadı; bunlar şimdilik alınmaz ve sayılır. NCZ içe aktarımı komut değildir;
 komut olunca `srid`/`reproject` girdisini o da taşımalıdır.
 
+## Düzeltme (7 Aralık 2026)
+
+DXF ve DWG penceresi kutuyu göstermiyordu. Pencere dosyanın kapsamını yalnız NCZ'de, bildirimiyle alıyordu; dönüşümün
+yeri bilinmeyince kutu çıkmıyordu. Artık okuma DXF'te ve DWG'de de kapsamı verir (`CrsQuestion::extent`). Dosya sistemini
+söylemediği için seçim değişmez. İzin denetimi kutuyu pencere gösterdiğinde tanır (`Projenin sistemine çevir`).
+`exchange::zs_tests`'in iki DXF sınaması kutuyu bu denetimle işaretler; düzeltmeden önce kırmızıydılar
+([ADR 9407](9407-xyz-geometry.md) karar 32).
+
 ## Kanıt
 
 `apps/desktop/src/shell/exchange/tests.rs` `an_ncz_in_another_zone_goes_in_moved_when_asked`: TM36 projesine TM39

@@ -1852,6 +1852,11 @@ uygulamada (3 Aralık 2026) verildi.
           görünüyordu; tablo pencereleri “okunamadı” diyordu. Koordinat notu ve komut kataloğunun üç alım açıklaması
           kotların olduğu gibi kaldığını söylüyordu; artık Z'lerin düşey datum aynıysa kaldığını, değilse sorulduğunu
           söyler.
+        - **DXF ve DWG penceresi “Projenin sistemine çevir”i gösterir** (ayrı commit'le düzeldi; ADR 1109 karar 1).
+          Pencere dosyanın kapsamını yalnız NCZ'de, bildirimiyle alıyordu. Dönüşümün yeri bilinmeyince kutu çıkmıyor,
+          DXF'in sorusuna da pencereden varılamıyordu. Artık okuma DXF'te ve DWG'de de kapsamı verir
+          (`CrsQuestion::extent`); dosya sistemini söylemediği için seçim değişmez. İzin denetimi de kutuyu pencere
+          gösterdiğinde tanır. İki DXF sınaması kutuyu bu denetimle işaretler; düzeltmeden önce kırmızıydılar.
     - **Araştırma.**
       - PROJ 2B sistemler arası Helmert'te yüksekliği `push +v_3` ve `pop +v_3` ile yolun dışında tutar; çıktının
         üçüncü bileşeni girdininkidir (https://proj.org/en/stable/operations/conversions/push.html). Gerekçe:

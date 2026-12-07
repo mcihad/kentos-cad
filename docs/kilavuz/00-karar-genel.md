@@ -128,7 +128,8 @@
   FlatGeobuf, Parquet ve GML. Önce alım Z'yi her durumda olduğu gibi bırakıyordu (GM-32'nin üçüncü düzeltmesi,
   7 Aralık 2026). Masaüstünün alım pencereleri soruyu katman penceresinin iki seçimiyle (Nesnelerin kotları, Z'ler)
   sorar; önce yanıtsız taşıyor, soruyu hata ya da “okunamadı” diye gösteriyordu (GM-32'nin dördüncü düzeltmesi,
-  7 Aralık 2026).
+  7 Aralık 2026). DXF ve DWG penceresi “Projenin sistemine çevir”i gösterir: okuma dosyanın kapsamını verir; önce kutu
+  yalnız NCZ'de çıkıyordu (GM-32'nin beşinci düzeltmesi, 7 Aralık 2026; ADR 1109).
   - Boyut nesnenindir: XY ya da XYZ. XYZ nesnenin her köşesinin gerçek bir Z'si vardır.
   - Karışım sessiz olmaz: çalışma kotu verilir ya da `mixed_dimensions` ile reddedilir. Eski verinin eksik Z'si
     “eksik kot” denetimiyle bulunur, Kot ver'in “yol boyunca doldur” biçimiyle onarılır.

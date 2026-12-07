@@ -676,13 +676,16 @@ impl App {
                 s.reading = None;
                 match result {
                     Ok(r) => {
-                        // An NCZ says what its coordinates are in (its MPROJ); a DXF says nothing.
+                        // An NCZ says what its coordinates are in (its MPROJ); a DXF says nothing, the choice stays
+                        // and its extent tells where a move goes (Projenin sistemine çevir).
                         if s.source == Source::Ncz {
                             let statement = r
                                 .declared_crs
                                 .as_ref()
                                 .map(|d| Statement::of(Some(d), false));
                             s.crs.declare(project, statement, r.bounds);
+                        } else {
+                            s.crs.extent(r.bounds);
                         }
                         s.result = Some(r);
                     }
@@ -1792,10 +1795,12 @@ impl State {
     pub(crate) fn trace_title(&self) -> String {
         self.source.title().into()
     }
-    /// The window's control a trace names; `heights` the project's (what Nesnelerin kotları offers).
+    /// The window's control a trace names; `own` the project's system (whether the window offers Projenin sistemine
+    /// çevir) and `heights` its heights (what Nesnelerin kotları offers).
     pub(crate) fn trace_control(
         &self,
         control: crate::traces::Control<'_>,
+        own: &crate::crs::Project,
         heights: Option<&HeightReference>,
     ) -> Result<Option<Message>, String> {
         use crate::traces::Control;
@@ -1811,6 +1816,9 @@ impl State {
             Control::Press(loss::ACCEPT) if approximated => Ok(Some(event(Event::AcceptAndRun))),
             Control::Check(EXPLODE, checked) => {
                 Ok((self.explode != checked).then(|| event(Event::Explode)))
+            }
+            Control::Check(crate::crs::CONVERT, on) if self.crs.offers_convert(own) => {
+                Ok((self.crs.convert != on).then(|| event(Event::Convert(on))))
             }
             Control::Pick(FILE_UNIT, value) => {
                 let unit = if value.starts_with("Dosyaya göre") {

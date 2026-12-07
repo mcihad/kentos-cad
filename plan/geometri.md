@@ -1429,7 +1429,8 @@ Aşama A'nın GM-01 ve GM-02'sinden sonra başlar (`Vec3`, `hypot3`).
       bir eski durum Z'lerin kaldığını söyler.
     - [x] Masaüstünün alım pencerelerinde soru ve iki seçim (7 Aralık 2026): GeoJSON, Shapefile, KML, CSV,
       FlatGeobuf, GeoParquet, GML, DXF ve NCZ pencereleri katman penceresinin bileşeniyle (`exchange::zs`) sorar.
-      Altı pencere sınaması durumların sonucunu verir; resimler `.run/gui-evidence/gm-32-alim/`.
+      Altı pencere sınaması durumların sonucunu verir; resimler `.run/gui-evidence/gm-32-alim/`. DXF ve DWG penceresi
+      “Projenin sistemine çevir”i artık gösterir (okuma kapsamı verir; ADR 1109'un düzeltmesi).
     - [ ] WGS 84'e dışa aktarımın Z'si.
 - [ ] **GM-33 — 3B uzunluk ve dönüşümler.**
   - `length_3d` köşe köşe `hypot3` ile hesaplanır; yayda düzlem yay uzunluğu ve yükselişle.

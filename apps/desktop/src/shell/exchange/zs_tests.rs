@@ -297,10 +297,13 @@ fn dxf_moved(name: &str, srid: u32) -> (App, Value) {
         &mut app,
         Event::DrawingImport(drawing_import::Event::Crs(srid)),
     );
-    send(
-        &mut app,
-        Event::DrawingImport(drawing_import::Event::Convert(true)),
-    );
+    // The window offers the move once the file is read: its extent says where the move goes.
+    let convert = app
+        .dialog_control(Control::Check("Projenin sistemine çevir", true))
+        .expect("Projenin sistemine çevir offered")
+        .expect("a message");
+    let task = app.update(convert);
+    crate::files_testing::drive(&mut app, task);
     (app, c)
 }
 

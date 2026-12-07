@@ -969,9 +969,11 @@ impl App {
         control: crate::traces::Control<'_>,
     ) -> Result<Option<Message>, String> {
         match &self.exchange {
-            Some(Window::DrawingImport(s)) => {
-                s.trace_control(control, self.project_heights().as_ref())
-            }
+            Some(Window::DrawingImport(s)) => s.trace_control(
+                control,
+                &self.project_system(),
+                self.project_heights().as_ref(),
+            ),
             Some(Window::DxfExport(s)) => s.trace_control(control),
             _ => Err("Bu dosya penceresi izden yanıtlanamıyor".into()),
         }

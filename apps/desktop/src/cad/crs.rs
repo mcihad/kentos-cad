@@ -180,6 +180,9 @@ impl From<u32> for Project {
     }
 }
 
+/// The check box that moves the coordinates into the project's system.
+pub const CONVERT: &str = "Projenin sistemine çevir";
+
 /// The answer to the question: the source's system.
 #[derive(Debug, Clone, PartialEq)]
 pub struct CrsQuestion {
@@ -263,6 +266,12 @@ impl CrsQuestion {
             _ => Some(project),
         };
         self.statement = statement;
+        self.bounds = bounds;
+    }
+
+    /// The extent of the coordinates of a file that says nothing of its system (a DXF, a DWG): where the move into the
+    /// project's system goes, the choice left as it is.
+    pub fn extent(&mut self, bounds: Option<Bounds>) {
         self.bounds = bounds;
     }
 
@@ -477,14 +486,19 @@ impl CrsQuestion {
         parts.into()
     }
 
-    /// “Projenin sistemine çevir” under the question, when the window can move
-    /// the coordinates and the move reaches them (docs/adr/0222 §2).
+    /// Whether the window offers [`CONVERT`]: it can move the coordinates and the move reaches them.
+    pub fn offers_convert(&self, own: &Project) -> bool {
+        matches!(self.way(own), Some(Ok(_)))
+    }
+
+    /// “Projenin sistemine çevir” under the question, when the window offers it
+    /// (docs/adr/0222 §2).
     pub fn convert_view<'a, Message: Clone + 'a>(
         &self,
         own: &Project,
         on_toggle: impl Fn(bool) -> Message + 'a,
     ) -> Option<Element<'a, Message>> {
-        if !matches!(self.way(own), Some(Ok(_))) {
+        if !self.offers_convert(own) {
             return None;
         }
         let check = if self.convert {
@@ -495,7 +509,7 @@ impl CrsQuestion {
         Some(
             row![
                 kentos_ui::widget::tree_view::check_box(check, Some(on_toggle(!self.convert))),
-                label::body("Projenin sistemine çevir"),
+                label::body(CONVERT),
             ]
             .spacing(8)
             .align_y(Center)
