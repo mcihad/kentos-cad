@@ -23,7 +23,7 @@ use crate::geom::bulge::bulge_arc;
 use crate::geom::intersect::{Edge, closest_on_edge, param_on};
 use crate::op;
 use crate::vec2::Vec2;
-use kentos_num::hypot;
+use kentos_num::{hypot, hypot3};
 
 /// How near a vertex must be to lie on a source vertex or edge (m).
 pub const ON: f64 = kentos_num::tol::TOUCH.metres();
@@ -184,10 +184,10 @@ pub fn carry_measures(
         .collect()
 }
 
-/// A path's length in space (docs/adr/0142): each edge's plan length (an
-/// arc's along its curve) with the rise between its ends, `√(plan² + rise²)`;
-/// `None` unless every vertex has a Z. The plan length stays the
-/// measure of record (areas, perimeters, dimensions); this one is shown beside it.
+/// A path's length in space (docs/adr/0142, 9407 §7 and decision 34), edge by edge: a straight edge's is its length
+/// in space, `√(Δx² + Δy² + Δz²)` rounded once ([`hypot3`]); an arc's its length in plan along the curve with the
+/// rise between its ends, `√(plan² + rise²)`. `None` unless every vertex has a Z. The plan length stays the measure of
+/// record (areas, perimeters, dimensions); this one is shown beside it.
 pub fn length_3d(
     pts: &[Vec2],
     bulges: Option<&[f64]>,
@@ -203,15 +203,15 @@ pub fn length_3d(
     for i in 0..count {
         let j = (i + 1) % n;
         let (a, b) = (pts[i], pts[j]);
-        let plan = match bulges
+        let rise = zs[j]? - zs[i]?;
+        sum += match bulges
             .and_then(|v| v.get(i))
             .and_then(|&v| bulge_arc(a, b, v))
         {
-            Some(arc) => arc.r * arc.sweep.abs(),
-            None => hypot(b.x - a.x, b.y - a.y),
+            Some(arc) => hypot(arc.r * arc.sweep.abs(), rise),
+            // Not the plane's length first and the rise after: that rounds twice.
+            None => hypot3(b.x - a.x, b.y - a.y, rise),
         };
-        let rise = zs[j]? - zs[i]?;
-        sum += hypot(plan, rise);
     }
     Some(sum)
 }
@@ -368,6 +368,37 @@ mod tests {
         assert!(
             (arc - 5.0 * kentos_num::PI * std::f64::consts::SQRT_2).abs() < 1e-9,
             "{arc}"
+        );
+    }
+
+    /// A straight edge's length in space is rounded once, by hand (docs/adr/9407 decision 34): the double nearest to
+    /// the exact root.
+    #[test]
+    fn a_straight_edge_in_space_is_rounded_once() {
+        let edge = |a: Vec2, b: Vec2, za: f64, zb: f64| {
+            length_3d(&[a, b], None, false, &[Some(za), Some(zb)]).unwrap()
+        };
+        // (0,0,10)–(10,0,20): √200.
+        assert_eq!(
+            edge(v(0.0, 0.0), v(10.0, 0.0), 10.0, 20.0),
+            14.142_135_623_730_951
+        );
+        // (0,0,0)–(1,1,1): √3 is 1.7320508075688772; √2 first and the rise after give 1.7320508075688774.
+        assert_eq!(
+            edge(v(0.0, 0.0), v(1.0, 1.0), 0.0, 1.0),
+            1.732_050_807_568_877_2
+        );
+        // (0,0,0)–(3,4,12): 13, a whole box.
+        assert_eq!(edge(v(0.0, 0.0), v(3.0, 4.0), 0.0, 12.0), 13.0);
+        // At map size the differences are taken first, as the user's coordinates give them.
+        assert_eq!(
+            edge(
+                v(487_000.0, 4_420_000.0),
+                v(487_001.0, 4_420_001.0),
+                1043.25,
+                1044.25
+            ),
+            1.732_050_807_568_877_2
         );
     }
 

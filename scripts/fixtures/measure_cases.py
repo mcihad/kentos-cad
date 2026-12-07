@@ -65,6 +65,8 @@ TM = (487000.0, 4420000.0)
 
 # Bounds: what the computed value may differ from the exact one by (abs + rel·|exact|).
 LENGTH = (1e-9, 1e-12)
+# None: the double nearest to the exact value (a value rounded once, docs/adr/9407 decision 34).
+EXACT = (0.0, 0.0)
 AREA = (1e-6, 1e-12)
 ANGLE = (1e-12, 1e-12)
 PERCENT = (1e-10, 1e-12)
@@ -135,6 +137,16 @@ def edge_green(a, b, beta):
 
 def path_length(pts, bulges, closed):
     return sum((edge_length(*e) for e in edges(pts, bulges, closed)), mpf(0))
+
+
+def length_in_space(pts, bulges, closed, zs):
+    """Σ√(plan² + rise²) edge by edge: a straight edge's plan length and rise make its length in space, an arc's its
+    length along the curve and the rise between its ends."""
+    n = len(pts)
+    return sum(
+        (sqrt(edge_length(*e) ** 2 + (mpf(zs[(i + 1) % n]) - mpf(zs[i])) ** 2) for i, e in enumerate(edges(pts, bulges, closed))),
+        mpf(0),
+    )
 
 
 def ring_area(pts, bulges):
@@ -303,16 +315,27 @@ def hand(origin, name):
     c.append(case(f"{name}: iki nokta arası uzaklık", "dist", [a, b], "length", sqrt(dx * dx + dy * dy), LENGTH))
     c.append(case(f"{name}: semt (grad)", "bearingGrad", [a, b], "grad", (atan2(dx, dy) * 200 / pi) % 400, ANGLE))
     c.append(case(f"{name}: doğrultu açısı (derece)", "angleDeg", [a, b], "deg", atan2(dy, dx) * 180 / pi, ANGLE))
-    zs = [100.125, 101.5, None, 99.75]
     path = [at(o, 0, 0), at(o, 10, 0), at(o, 10, 10), at(o, 0, 10)]
-    exact3 = mpf(0)
-    plan = [edge_length(*e) for e in edges(path, None, False)]
-    full = all(z is not None for z in zs)
-    if full:
-        exact3 = sum(sqrt(p * p + (mpf(zs[i + 1]) - mpf(zs[i])) ** 2) for i, p in enumerate(plan))
     zs2 = [100.125, 101.5, 101.0, 99.75]
-    exact3 = sum((sqrt(p * p + (mpf(zs2[i + 1]) - mpf(zs2[i])) ** 2) for i, p in enumerate(plan)), mpf(0))
-    c.append(case(f"{name}: köşe kotlu çoklu çizginin 3B uzunluğu", "length3d", [path, None, False, zs2], "length", exact3, LENGTH))
+    c.append(case(f"{name}: köşe kotlu çoklu çizginin 3B uzunluğu", "length3d", [path, None, False, zs2], "length", length_in_space(path, None, False, zs2), LENGTH))
+    # A straight edge's length in space by hand (docs/adr/9407 decision 34): rounded once, so the double nearest to the
+    # exact root and no bound. The ends' differences are exact doubles at both origins.
+    for (x0, y0, z0), (x1, y1, z1), what in [
+        ((0, 0, 10), (10, 0, 20), "(0,0,10)–(10,0,20) kenarı √200"),
+        ((0, 0, 0), (1, 1, 1), "(0,0,0)–(1,1,1) kenarı √3"),
+        ((0, 0, 0), (3, 4, 12), "(0,0,0)–(3,4,12) kenarı 13"),
+        ((0.125, 0.25, 1043.25), (10.5, 3.75, 1047.5), "kotlu kısa kenar"),
+    ]:
+        edge = [at(o, x0, y0), at(o, x1, y1)]
+        zs = [float(z0), float(z1)]
+        c.append(case(f"{name}: {what}", "length3d", [edge, None, False, zs], "length", length_in_space(edge, None, False, zs), EXACT))
+    # A closed square rising and falling (20 + 2·√200), and a half circle rising 5π (5π·√2): sums and an arc, bounded.
+    square = [at(o, 0, 0), at(o, 10, 0), at(o, 10, 10), at(o, 0, 10)]
+    up_down = [0.0, 10.0, 10.0, 0.0]
+    c.append(case(f"{name}: inip çıkan kapalı karenin 3B çevresi", "length3d", [square, None, True, up_down], "length", length_in_space(square, None, True, up_down), LENGTH))
+    half = [at(o, 0, 0), at(o, 10, 0)]
+    rising = [0.0, float(5 * pi)]
+    c.append(case(f"{name}: 5π yükselen yarım dairenin 3B uzunluğu", "length3d", [half, [1.0, 0.0], False, rising], "length", length_in_space(half, [1.0, 0.0], False, rising), LENGTH))
     # The dimension kinds' values.
     pa, pb = at(o, 2.5, 3.25), at(o, 42.125, 21.0625)
     A, B = P(pa), P(pb)
