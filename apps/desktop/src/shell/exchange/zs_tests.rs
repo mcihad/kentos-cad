@@ -351,11 +351,22 @@ fn screens() {
     use kentos_ui::snapshot::Snapshot;
     let out = root().join(".run/gui-evidence/gm-32-alim");
     std::fs::create_dir_all(&out).expect("a folder");
-    for (theme, size, name) in [
-        ("light", Size::new(1440.0, 900.0), "acik-genis"),
-        ("dark", Size::new(1100.0, 760.0), "koyu-dar"),
+    // The DXF window is the longest: its question and two choices under the move need a taller window, scrolled.
+    for (theme, size, tall, name) in [
+        (
+            "light",
+            Size::new(1440.0, 900.0),
+            Size::new(1440.0, 1240.0),
+            "acik-genis",
+        ),
+        (
+            "dark",
+            Size::new(1100.0, 760.0),
+            Size::new(1100.0, 1240.0),
+            "koyu-dar",
+        ),
     ] {
-        let looked = |mut app: App| {
+        let looked = |mut app: App, size: Size| {
             let _ = app
                 .settings
                 .choose(&[("appearance.theme", Value::from(theme))]);
@@ -363,12 +374,22 @@ fn screens() {
             let _ = app.update(Message::WindowResized(size));
             app
         };
-        let picture = |app: &mut App, stem: &str| {
+        // `to_end`: the window's content scrolled to its end, the wheel over its middle.
+        let pictured = |app: &mut App, stem: &str, size: Size, to_end: bool| {
             let mut snapshot = Snapshot::new(size).expect("a renderer");
             let mut update = |app: &mut App, m: Message| {
                 let _ = app.update(m);
             };
             snapshot.settle(app, App::view, &mut update);
+            if to_end {
+                let middle = iced::Point::new(size.width / 2.0, size.height / 2.0);
+                snapshot.input(
+                    app,
+                    App::view,
+                    &mut update,
+                    kentos_ui::snapshot::Input::Scroll(middle, -200.0),
+                );
+            }
             let file = out.join(format!("{stem}-{name}.png"));
             snapshot
                 .render(app.view(), &app.theme())
@@ -376,32 +397,36 @@ fn screens() {
                 .expect("writes");
             println!("{}", file.display());
         };
+        let picture = |app: &mut App, stem: &str, size: Size| pictured(app, stem, size, false);
         let (app, _) = geojson_moved("kotlu-ed50.geojson, Z'ler bırakılır");
-        let mut app = looked(app);
-        picture(&mut app, "1-geojson-soru");
+        let mut app = looked(app, size);
+        picture(&mut app, "1-geojson-soru", size);
         gis(&mut app, gis_import::Event::Z(ZMove::Drop));
-        picture(&mut app, "2-geojson-birakilsin");
+        picture(&mut app, "2-geojson-birakilsin", size);
 
         let (app, _) = geojson_moved("kotlu-ed50.geojson, nesnelerin kotları projeninkiyle aynı");
-        let mut app = looked(app);
+        let mut app = looked(app, size);
         let at =
             zs::heights_at(app.project_heights().as_ref(), "Projeninkiyle aynı").expect("offered");
         gis(&mut app, gis_import::Event::Heights(at));
-        picture(&mut app, "3-geojson-projeninkiyle-ayni");
+        picture(&mut app, "3-geojson-projeninkiyle-ayni", size);
 
         let all = cases("file.import.csv");
-        let mut app = looked(opened(
-            &all,
-            &case(&all, "ED50 / TM36'daki satırlar Z'leri bırakılarak"),
-        ));
+        let mut app = looked(
+            opened(
+                &all,
+                &case(&all, "ED50 / TM36'daki satırlar Z'leri bırakılarak"),
+            ),
+            size,
+        );
         app.picker = Picker::File(csv_with_prj());
         run(&mut app, "file.import.csv");
         send(&mut app, Event::Csv(csv_exchange::Event::Reproject));
-        picture(&mut app, "4-csv-soru");
+        picture(&mut app, "4-csv-soru", size);
 
         let (app, _) = dxf_moved("Z'li DXF ED50 / TM36'dan, Z'ler bırakılır", 2322);
-        let mut app = looked(app);
+        let mut app = looked(app, tall);
         send(&mut app, Event::DrawingImport(drawing_import::Event::Run));
-        picture(&mut app, "5-dxf-soru");
+        pictured(&mut app, "5-dxf-soru", tall, true);
     }
 }
