@@ -187,6 +187,7 @@ color-plan-usage
 color-relief
 column
 columns
+compare
 concave-hull
 conflict
 constraint
@@ -694,6 +695,7 @@ mesh-add
 mesh-calculator
 mesh-query
 mirror
+mirror-vertical
 mode-cad
 mode-disaster
 mode-gis
@@ -928,6 +930,7 @@ room
 room-elevation
 room-modules
 rotate
+rotate-left
 route-calibrate
 route-create
 route-drift
@@ -991,6 +994,7 @@ service-info
 service-reload
 service-settings
 set-elevation
+set-elevation-fill
 set-elevation-increment
 set-elevation-reset
 settings
@@ -1172,6 +1176,7 @@ symbol-assign
 symbol-clear
 symbol-line
 symbol-marker
+symbol-place
 symbol-stroke
 symbols-plot
 symbols-screen
@@ -1376,7 +1381,9 @@ xref-attach
 xref-manager
 xy-line
 zonal-stats
+zoning-bind
 zoning-check
+zoning-sign
 zoning-table
 zoom-extents
 zoom-in
