@@ -1594,7 +1594,7 @@ kısım yapılmaz.
   - Yapıldı (7 Aralık 2026). Doğrulamada tür, M ve sistem açığı gerçek çıktı. Sütun adını iki sürücü zaten tablodan
     alıyordu; yalnız eklenen katman `geom` okuyordu. Ekleme artık sütunun türünü, M'sini, sistemini ve adını alır. Çok
     parçalı geometri tek parçalı sütuna yazılmaz. Ayrıntı ADR 9407 karar 41.
-- **GM-39 — GeoPackage sürücüsü Z bayrağını denetler** (düşük; savunma).
+- [x] **GM-39 — GeoPackage sürücüsü Z bayrağını denetler** (düşük; savunma).
   - Bugün: `kentos-data-gpkg`'nin yazımı (`crates/native/data-gpkg/src/write.rs`) satırı sütunun Z bayrağına
     (`gpkg_geometry_columns.z`: 0 yasak, 1 zorunlu, 2 isteğe bağlı) bakmadan yazar. Uygulama yazmadan önce denetler
     (`z_problem`); sürücünün kendisi denetlemez. PostGIS sürücüsü sütuna zorlar
@@ -1602,6 +1602,8 @@ kısım yapılmaz.
   - Karar: sürücü uymayan satırı nedeniyle reddeder.
   - Tetik: GeoPackage sürücüsü.
   - Kabul: sürücünün sınaması üç bayrakta Z'li ve Z'siz satırla.
+  - Yapıldı (7 Aralık 2026). Sürücü uymayan Z'yi ve M'yi nedeniyle reddeder, eklemede ve değiştirmede; yalnız bazı
+    köşeleri değerli geometri her bayrakta reddedilir. Ayrıntı ADR 9407 karar 42.
 - **GM-55 — Sunucunun ve PostGIS kataloğunun okuması** (düşük).
   - Bugün: sunucunun nesne satırı okuması (`crates/server/application/src/projects.rs:907` `FEATURE_COLUMNS`) her
     satırın geometrisini okur; tanımı kaynak olan satırda (`source_kind = 'cad'`) okunan baytlar kullanılmaz. Tipsiz

@@ -203,3 +203,132 @@ fn a_geopackage_keeps_projects_beside_its_tables() {
     drop(conn);
     let _ = std::fs::remove_file(&path);
 }
+
+/// plan/geometri.md GM-39: the driver writes a row's Z and M as its column's flag says. A column that takes none
+/// refuses a geometry with one, a column that asks for one refuses a geometry without, an optional one takes either;
+/// a geometry with it at some positions only is refused by all three. An insert and an update are asked alike, and a
+/// refused write leaves the table as it was.
+#[test]
+fn the_driver_refuses_a_z_or_an_m_its_column_does_not_hold() {
+    use kentos_data::{Change, Coord, Curve, Geometry, NewFeature, Presence, Request};
+    let path = fresh("bayrak");
+    let source = Gpkg.open(path.to_str().expect("utf-8")).expect("open");
+    let line = |z: [Option<f64>; 2], m: [Option<f64>; 2]| {
+        Geometry::Curve(Curve::Line(vec![
+            Coord {
+                x: 500_000.0,
+                y: 4_400_000.0,
+                z: z[0],
+                m: m[0],
+            },
+            Coord {
+                x: 500_010.0,
+                y: 4_400_000.0,
+                z: z[1],
+                m: m[1],
+            },
+        ]))
+    };
+    let flat = [None, None];
+    let full = [Some(10.0), Some(12.5)];
+    let half = [Some(10.0), None];
+    // (flag, a row with it at every position, without, at one position only) → written?
+    let expected = [
+        (Presence::Prohibited, false, true),
+        (Presence::Mandatory, true, false),
+        (Presence::Optional, true, true),
+    ];
+    for (dimension, of) in [("z", 0), ("m", 1)] {
+        for (flag, with_ok, without_ok) in expected {
+            let name = format!("{dimension}_{}", flag.flag());
+            let mut table = conformance::table(&name, 5256);
+            if let Some(g) = table.geometry.as_mut() {
+                g.type_name = "LINESTRING".into();
+                if of == 0 {
+                    g.z = flag;
+                } else {
+                    // M is a yes or no here; an optional M column is the GeoPackage's own flag 2, made below.
+                    g.m = flag != Presence::Prohibited;
+                }
+            }
+            let mut tx = source.begin().expect("begin");
+            tx.create_table(&table, false).expect("table");
+            tx.commit().expect("commit");
+            if of == 1 {
+                let conn = rusqlite::Connection::open(&path).expect("file");
+                conn.execute(
+                    "UPDATE gpkg_geometry_columns SET m = ?1 WHERE table_name = ?2",
+                    rusqlite::params![flag.flag(), name],
+                )
+                .expect("the M flag");
+                kentos_data::registry().forget(path.to_str().expect("utf-8"));
+            }
+            let source = Gpkg
+                .open(path.to_str().expect("utf-8"))
+                .expect("open again");
+            let row = |values: [Option<f64>; 2]| {
+                if of == 0 {
+                    line(values, flat)
+                } else {
+                    line(flat, values)
+                }
+            };
+            let insert = |g: Geometry| {
+                let mut tx = source.begin().expect("begin");
+                let done = tx.insert(
+                    &name,
+                    &[NewFeature {
+                        fid: None,
+                        geometry: Some(g),
+                        values: vec![],
+                    }],
+                );
+                match done {
+                    Ok(_) => tx.commit().map(|_| true).expect("commit"),
+                    Err(e) => {
+                        assert!(
+                            e.to_string().contains(&format!(
+                                "“{name}” tablosunun “geom” sütununa yazılamadı"
+                            )),
+                            "{e}"
+                        );
+                        let _ = tx.rollback();
+                        false
+                    }
+                }
+            };
+            assert_eq!(insert(row(full)), with_ok, "{name}: a row with {dimension}");
+            assert_eq!(
+                insert(row(flat)),
+                without_ok,
+                "{name}: a row without {dimension}"
+            );
+            assert!(
+                !insert(row(half)),
+                "{name}: a row with {dimension} at one position only"
+            );
+            // An update is asked as an insert: the row written first takes a geometry the column does not hold.
+            let written = source.count(&name, &Request::all(), false).expect("count");
+            assert_eq!(
+                written,
+                u64::from(with_ok) + u64::from(without_ok),
+                "{name}: refused writes leave nothing"
+            );
+            let mut tx = source.begin().expect("begin");
+            let changed = tx.update(
+                &name,
+                &[Change {
+                    fid: 1,
+                    geometry: Some(Some(row(half))),
+                    values: vec![],
+                }],
+            );
+            assert!(
+                changed.is_err(),
+                "{name}: an update with {dimension} at one position only"
+            );
+            let _ = tx.rollback();
+        }
+    }
+    let _ = std::fs::remove_file(&path);
+}

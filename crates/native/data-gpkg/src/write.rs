@@ -19,11 +19,56 @@ use rusqlite::types::Value as Sql;
 use crate::convert::{Bind, column_of, fields_of, sql_of};
 use crate::source::{GpkgSource, Shape, failed, prepare};
 
-/// A table as written: its key, geometry column (name, type, system) and fields.
+/// A table as written: its key, geometry column and fields.
 struct Target {
     key: String,
-    geometry: Option<(String, String, i32)>,
+    geometry: Option<Column>,
     fields: Vec<kentos_data::Field>,
+}
+
+/// A geometry column: its name, type, system and its Z and M flags (`gpkg_geometry_columns`: 0 prohibited, 1 mandatory,
+/// 2 optional).
+#[derive(Clone)]
+struct Column {
+    name: String,
+    type_name: String,
+    srs: i32,
+    z: u8,
+    m: u8,
+}
+
+impl Column {
+    /// The geometry as the column's blob; refused when its Z or M does not fit the column's flag (plan/geometri.md
+    /// GM-39): the driver writes no Z into a column that takes none, none into one that asks for it, and no geometry with
+    /// Z (or M) at some positions only. An empty geometry has no position to ask.
+    fn blob(&self, table: &str, g: &kentos_data::Geometry) -> Result<Vec<u8>, DataError> {
+        let g = fit(g.clone(), &self.type_name);
+        if !g.is_empty() {
+            let [z, m] = g.dims_of_all();
+            for ((any, all), flag, what) in [(z, self.z, "Z"), (m, self.m, "ölçü (M)")] {
+                let why = if any && !all {
+                    Some(format!(
+                        "geometrinin bazı köşelerinde {what} var, bazılarında yok; geometri ya her köşesiyle ya hiçbiriyle yazılır"
+                    ))
+                } else if any && flag == 0 {
+                    Some(format!("geometrinin {what} değeri var, sütun {what} almaz"))
+                } else if !any && flag == 1 {
+                    Some(format!(
+                        "geometrinin {what} değeri yok, sütun her köşede {what} ister"
+                    ))
+                } else {
+                    None
+                };
+                if let Some(why) = why {
+                    return Err(DataError::Invalid(format!(
+                        "“{table}” tablosunun “{}” sütununa yazılamadı: {why}. Geometriyi sütuna uydurun ya da uyan bir tabloya yazın.",
+                        self.name
+                    )));
+                }
+            }
+        }
+        Ok(write_blob(self.srs, &g))
+    }
 }
 
 pub struct GpkgTransaction {
@@ -120,12 +165,12 @@ impl GpkgTransaction {
                     "“{table}” tamsayı anahtarı olan bir öğe ya da öznitelik tablosu değil"
                 )));
             }
-            let geometry = layer.geometry.as_ref().map(|g| {
-                (
-                    g.name.clone(),
-                    g.type_name.clone(),
-                    layer.srs_id.unwrap_or(-1),
-                )
+            let geometry = layer.geometry.as_ref().map(|g| Column {
+                name: g.name.clone(),
+                type_name: g.type_name.clone(),
+                srs: layer.srs_id.unwrap_or(-1),
+                z: g.z,
+                m: g.m,
             });
             let fields = fields_of(&layer);
             self.targets.insert(
@@ -192,7 +237,7 @@ impl Transaction for GpkgTransaction {
         select.push(
             geometry
                 .as_ref()
-                .map_or_else(|| "NULL".to_owned(), |g| quote(&g.0)),
+                .map_or_else(|| "NULL".to_owned(), |g| quote(&g.name)),
         );
         select.extend(fields.iter().map(|f| quote(&f.name)));
         let keys = fids
@@ -254,9 +299,8 @@ impl Transaction for GpkgTransaction {
             if let Some(fid) = row.fid {
                 cols.push((quote(&key), Sql::Integer(fid)));
             }
-            if let (Some((name, type_name, srs)), Some(g)) = (&geometry, &row.geometry) {
-                let g = fit(g.clone(), type_name);
-                cols.push((quote(name), Sql::Blob(write_blob(*srs, &g))));
+            if let (Some(column), Some(g)) = (&geometry, &row.geometry) {
+                cols.push((quote(&column.name), Sql::Blob(column.blob(table, g)?)));
             }
             let sql = if cols.is_empty() {
                 format!("INSERT INTO {} DEFAULT VALUES", quote(table))
@@ -278,8 +322,8 @@ impl Transaction for GpkgTransaction {
                 .map_err(refused)?;
             keys.push(conn.last_insert_rowid());
         }
-        if let Some((name, ..)) = geometry {
-            self.touched.insert((table.to_owned(), name));
+        if let Some(column) = geometry {
+            self.touched.insert((table.to_owned(), column.name));
         }
         Ok(keys)
     }
@@ -297,11 +341,12 @@ impl Transaction for GpkgTransaction {
                 .ok_or_else(|| DataError::NoTable(table.to_owned()))?;
             let mut cols = Self::columns(target, table, &c.values)?;
             match (&geometry, &c.geometry) {
-                (Some((name, type_name, srs)), Some(g)) => cols.push((
-                    quote(name),
-                    g.as_ref().map_or(Sql::Null, |g| {
-                        Sql::Blob(write_blob(*srs, &fit(g.clone(), type_name)))
-                    }),
+                (Some(column), Some(g)) => cols.push((
+                    quote(&column.name),
+                    match g {
+                        Some(g) => Sql::Blob(column.blob(table, g)?),
+                        None => Sql::Null,
+                    },
                 )),
                 (None, Some(_)) => {
                     return Err(DataError::Unsupported(format!(
@@ -345,8 +390,8 @@ impl Transaction for GpkgTransaction {
                 )));
             }
         }
-        if let Some((name, ..)) = geometry {
-            self.touched.insert((table.to_owned(), name));
+        if let Some(column) = geometry {
+            self.touched.insert((table.to_owned(), column.name));
         }
         Ok(())
     }
@@ -388,8 +433,8 @@ impl Transaction for GpkgTransaction {
                 .map_err(failed)?;
             }
         }
-        if let Some((name, ..)) = geometry {
-            self.touched.insert((table.to_owned(), name));
+        if let Some(column) = geometry {
+            self.touched.insert((table.to_owned(), column.name));
         }
         Ok(())
     }

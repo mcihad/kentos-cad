@@ -2526,6 +2526,36 @@ uygulamada (3 Aralık 2026) verildi.
       | MCP, yapay zekâ ajanı | var | `cad.layers.export` aynı girdiyle; `geometry_mismatch` yeteneklerde ve komut kataloğundadır |
       | Python | var | `layers.export`; SDK yeniden üretildi, kanal satır yapmaz |
       | eklenti | var | aynı komut, `run` ile ve `document.write` izniyle |
+42. **GeoPackage sürücüsü satırın Z'sini ve M'sini sütunun bayrağına göre denetler** (GM-39, 7 Aralık 2026; karar 28 ve
+    38, [ADR 9100](9100-data-drivers.md) §5).
+    - **Açık.** `kentos-data-gpkg`'nin `insert` ve `update`'i geometriyi sütunun Z ve M bayrağına bakmadan yazıyordu.
+      Bayraklar `gpkg_geometry_columns.z` ve `.m`'dedir: 0 yasak, 1 zorunlu, 2 isteğe bağlı. Uygulama yazmadan önce
+      denetliyordu (`z_problem`, `m_problem`), sürücü denetlemiyordu. Sürücüyü doğrudan çağıran (Python, eklenti, yeni
+      bir yol) Z almayan sütuna Z'li, Z isteyen sütuna Z'siz geometri yazabiliyordu. PostGIS sürücüsü sütuna zorlar
+      (`ST_Force…`); bu karar onu değiştirmez.
+    - **Karar.** Sürücü uymayan satırı nedeniyle reddeder (`DataError::Invalid`), işlem hiçbir şey yazmaz:
+      - bayrak 0: Z'li (ya da M'li) geometri reddedilir;
+      - bayrak 1: Z'siz (M'siz) geometri reddedilir;
+      - üç bayrakta da yalnız bazı köşelerinde Z (M) olan geometri reddedilir.
+
+      Boş geometri ve NULL geometri sorulmaz. İleti tabloyu, sütunu ve nedeni söyler. Denetim Z ve M için aynıdır; M de
+      karar 38'den beri Z gibidir.
+    - **Sınama.** `data-gpkg/tests/conformance.rs` `the_driver_refuses_a_z_or_an_m_its_column_does_not_hold`. Üç Z
+      bayrağında ve üç M bayrağında her köşesi değerli, değersiz ve tek köşesi değerli çizgi eklenir; tablonun satır
+      sayısı yalnız kabul edilenleri tutar. Değiştirmede tek köşesi değerli geometri reddedilir. Sürücünün bütün
+      sınamaları yeşil. Uygulama crate'i (293 + 743) ve `kentos-data` de yeşil: uygulama zaten sütuna uyanı yazıyordu.
+      `kentos-processing`'in tek kırmızısı (`by_tool::the_defaults_the_tools_take_from_the_drawing`) bu değişiklikten
+      önce de kırmızıydı (GM-32'nin öntanım beklentisi); ayrı commit'le düzeldi.
+    - **Düzeltmeden önce kırmızı:** sürücünün değişikliği geri alınınca yeni sınama ilk durumda (Z almayan sütuna Z'li
+      satır yazıldı) kırmızıya döndü.
+    - **Modüller ve kanallar.**
+
+      | | Var / yok | Gerekçe |
+      |---|---|---|
+      | CBS | var | GeoPackage veri katmanları, düzenleme oturumunun kaydı ve dışa aktarım bu sürücüyle yazar |
+      | Harita, Yol | var | katman menüsünün Farklı kaydet…'i GeoPackage tablosuna bu sürücüyle yazar |
+      | Mimari | yok | GeoPackage'a yazan bir yüzeyi yoktur |
+      | MCP, yapay zekâ ajanı, Python, eklenti | var | aynı komutlar aynı sürücüyü çağırır; kanal geometriyi kendisi yazmaz |
 
 ## Doğrulama
 

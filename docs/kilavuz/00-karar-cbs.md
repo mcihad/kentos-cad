@@ -2,6 +2,9 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). CBS modülünün ve ortak CBS çekirdeğinin kararları: veri katmanları, tablolar, formlar, stiller ve etiketler, analiz ve işlem araçları. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **GeoPackage sürücüsü satırın Z'sini ve M'sini sütunun bayrağına göre denetler; uymayanı nedeniyle reddeder (7 Aralık
+  2026; [ADR 9407](../adr/9407-xyz-geometry.md) karar 42, plan/geometri.md GM-39).**
+
 - **Var olan GeoPackage ya da PostGIS tablosuna ekleme satırları tablonun geometri sütunuyla yazar: türü, M'si,
   sistemi (satırlar çevrilir) ve adı onundur. Uymayan nesne nedeniyle sayılır, tutulmayan seçim reddedilir
   (`geometry_mismatch`). Çok parçalı geometri tek parçalı sütuna yazılmaz (7 Aralık 2026;
