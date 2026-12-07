@@ -2363,6 +2363,49 @@ uygulamada (3 Aralık 2026) verildi.
       yerinde kalır. İki alt soru yanıtlandı: koordinat girişinin üçüncü sayısı Mimari'de reddedilir, CBS'de veri
       katmanının sütunu Z'liyse alınır (GM-42); sadeleştirmenin toleransı düzlemde ölçülür, kalan köşe Z'sini tutar
       (GM-49).
+38. **M de Z gibi: kayıt uydurmaz ve düşürmez, ölçülü katmanın dışa aktarımı M'yi yazar** (GM-37, 7 Aralık 2026;
+    karar 28, [ADR 0584](0584-commit-together-and-z-m-on-write.md) §2, [ADR 0224](0224-linear-referencing.md)).
+    - **Kusurlar.**
+      - Veri katmanının kaydı M'yi tablonun sütununa uyduruyordu (`data_write::with_dims`): M isteyen tabloya eksik M
+        0 olarak, M almayan tabloya ölçülü nesne ölçüleri düşürülerek yazılıyordu. ADR 0584 §2 “Z'nin üç kuralı M
+        için de geçer” der; karar 28 Z için bunu kaldırmıştı, M kalmıştı.
+      - Yay kirişi (`arc_chords`) bir ucu Z'li ya da M'li, öbürü değilse ara noktalara o ucun değerini veriyordu.
+      - `m` verilmeyen dışa aktarımın M'si kaynağın sütunundan geliyordu; çizim katmanının sütunu olmadığından kalibre
+        rotanın ölçüleri GeoPackage'a ve PostGIS'e giderken düşüyordu.
+    - **Karar.**
+      - **Kayıt M'yi uydurmaz ve düşürmez.** Sütuna uymayan nesne `data_save_failed` ile, nesnesi ve nedeniyle
+        reddedilir: M isteyen tabloya ölçüsüz ya da eksik ölçülü nesne, M almayan tabloya ölçülü nesne. İleti
+        onaran yolu söyler (Kalibre et; M'li ya da M'siz bir tabloya yazın). Z'nin iletileriyle aynı kaynaktandır
+        (`geopackage::m_problem`).
+      - **Dışa aktarım eksik ölçü uydurmaz.** M yazan dışa aktarımda bazı köşeleri ölçüsüz nesne yazılmaz, sayılır
+        (`export_skipped`, kayıtla aynı nedenle; Z'deki gibi). `m: true` ölçüsüz nesneye önceki gibi 0 verir
+        (`z: true` gibi). Sözleşmenin “`m` verilmezse katmanınki” sözü değişmedi; çizim katmanında katmanınki artık
+        nesnelerinkidir.
+      - **Kiriş karışık uçta değer vermez.** İki ucu da değerliyse ara noktalar doğrusal ara değer alır; biri
+        eksikse ara noktalar da eksik kalır. Kayıt sonra onları kendi kuralıyla reddeder.
+      - **`m` verilmeyen GeoPackage ve PostGIS dışa aktarımı** çizim katmanının her nesnesi ölçülüyse M'yi yazar
+        (`LINESTRING M`); biri bile ölçüsüzse M'siz yazar. Veri katmanının M'si önceki gibi sütunundandır.
+        Shapefile M'yi kendi yazar; GeoJSON, CSV ve KML M taşımaz (değişmedi).
+    - **Sınama.**
+      - **Ortak durumlar:** `cad.layers.session` 46'dan 50'ye (`scripts/fixtures/layer_session_command_cases.py`;
+        `oturum-kot.gpkg`'ye M isteyen `olculu` ve M almayan `cizgiler` tabloları): M'li satır alınır, taşınır,
+        kaydedilir, M'leri değişmez; ölçüsüz çizgi reddedilir, kalibre edilince yazılır; eksik ölçülü çizgi
+        reddedilir; M almayan tabloya ölçülü çizgi reddedilir, ölçüleri kaldırılınca yazılır. `cad.layers.export`
+        59'dan 61'e (`layer_export_command_cases.py`): kalibre rotalar `LINESTRING M` ve ölçüleriyle, ölçülü ve
+        ölçüsüz çizgili katman `LINESTRING` yazılır.
+      - **Birim:** `data_write::tests::an_arcs_chords_give_no_value_an_end_lacks`.
+      - **Düzeltmeden önce kırmızı:** Rust değişikliği geri alınınca üç dosyanın 157 durumundan 4'ü kırmızıya
+        döndü: kalibre rotaların dışa aktarımı ve kaydın üç reddi. Kirişin kuralını birim sınaması tutar.
+    - **Modüller ve kanallar** (karar 28'in tablolarıyla aynı yerler):
+
+      | | Var / yok | Gerekçe |
+      |---|---|---|
+      | CBS | var | düzenleme oturumunun kaydı ve Dışa aktar ▸ Farklı kaydet… CBS'nin profilindedir |
+      | Harita, Yol | var / yok | dışa aktarım katman menüsündedir (kalibre rota Harita'da çizilir); düzenleme oturumu bu modüllerde yoktur |
+      | Mimari | yok | veri katmanı ve katman menüsünde dışa aktarım yoktur |
+      | MCP, yapay zekâ ajanı | var | `cad.layers.session` ve `cad.layers.export` aynı kaydı ve yazmayı çağırır |
+      | Python | var | aynı komutlar; kanal M hesaplamaz |
+      | eklenti | var | aynı komutlar, `run` ile ve `document.write` izniyle |
 
 ## Doğrulama
 

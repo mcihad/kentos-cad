@@ -4,7 +4,7 @@
   "command": "cad.layers.session",
   "commandVersion": 1,
   "title": "Veri katmanının düzenleme oturumu",
-  "note": "ADR 9103. GeoPackage'ı bu betik sqlite3 ile yazar (fixtures/data/v1/oturum.gpkg; R*Tree dizini ve §F.3 tetikleyicileri); her durum kendi kopyasına yazar ve veri katmanını kendisi ekler. Beklentiler sözleşmenin kurallarıyla burada hesaplanır: retler ve sırası, katmanın yazacakları, kaydetmenin tabloya yazdığı ve çizimden çıkardığı, geri alma, bitirme, satır alma, tablonun reddi; Z'li tablolar (fixtures/data/v1/oturum-kot.gpkg: Z isteyen ve Z'si isteğe bağlı alan tabloları, Z isteyen yazı tablosu; ADR 9407 karar 28).",
+  "note": "ADR 9103. GeoPackage'ı bu betik sqlite3 ile yazar (fixtures/data/v1/oturum.gpkg; R*Tree dizini ve §F.3 tetikleyicileri); her durum kendi kopyasına yazar ve veri katmanını kendisi ekler. Beklentiler sözleşmenin kurallarıyla burada hesaplanır: retler ve sırası, katmanın yazacakları, kaydetmenin tabloya yazdığı ve çizimden çıkardığı, geri alma, bitirme, satır alma, tablonun reddi; Z'li tablolar (fixtures/data/v1/oturum-kot.gpkg: Z isteyen ve Z'si isteğe bağlı alan tabloları, Z isteyen yazı tablosu; ADR 9407 karar 28) ve aynı dosyada M isteyen ve M almayan çizgi tabloları (ADR 0584 §2: kayıt M'yi uydurmaz ve düşürmez; plan/geometri.md GM-37).",
   "setup": {
     "format": "kentos.document",
     "version": 1,
@@ -19535,6 +19535,987 @@
                 },
                 "height": 2.5,
                 "z": 1044.0
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "M isteyen tablonun satırı ölçüleriyle alınır; taşınıp kaydedilince ölçüleri değişmez",
+      "steps": [
+        {
+          "op": "copyFile",
+          "from": "$fixture:data/v1/oturum-kot.gpkg",
+          "to": "$tmp:oturum/kot-41.gpkg"
+        },
+        {
+          "op": "execute",
+          "command": "cad.layers.data",
+          "input": {
+            "operation": "add",
+            "name": "Rotalar",
+            "data": {
+              "driver": "gpkg",
+              "address": "$tmp:oturum/kot-41.gpkg",
+              "table": "olculu",
+              "key": "fid",
+              "geometry": {
+                "column": "geom",
+                "typeName": "LINESTRING",
+                "srid": 5256,
+                "m": true
+              }
+            },
+            "fields": [
+              {
+                "name": "ad",
+                "kind": "text"
+              }
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "layer": "layer-1",
+              "revision": "$current"
+            },
+            "warnings": []
+          }
+        },
+        {
+          "op": "execute",
+          "input": {
+            "action": "start",
+            "layers": [
+              "layer-1"
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "layers": [
+                {
+                  "layer": "layer-1",
+                  "editing": true,
+                  "added": 0,
+                  "changed": 0,
+                  "deleted": 0
+                }
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          }
+        },
+        {
+          "op": "execute",
+          "input": {
+            "action": "take",
+            "layers": [
+              "layer-1"
+            ],
+            "keys": [
+              1
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "layers": [
+                {
+                  "layer": "layer-1",
+                  "editing": true,
+                  "added": 0,
+                  "changed": 0,
+                  "deleted": 0
+                }
+              ],
+              "revision": "$current",
+              "objects": [
+                "$uidOf:1"
+              ]
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1
+            ],
+            "fields": {
+              "1": {
+                "kind": "polyline",
+                "layerId": "layer-1",
+                "attrs": {
+                  "ad": "Rota"
+                },
+                "pts": [
+                  {
+                    "x": 600000.0,
+                    "y": 4410120.0
+                  },
+                  {
+                    "x": 600030.0,
+                    "y": 4410120.0
+                  },
+                  {
+                    "x": 600030.0,
+                    "y": 4410150.0
+                  }
+                ],
+                "ms": [
+                  0.0,
+                  30.0,
+                  60.0
+                ]
+              }
+            }
+          }
+        },
+        {
+          "op": "execute",
+          "command": "cad.entities.transform",
+          "input": {
+            "uids": [
+              "$uidOf:1"
+            ],
+            "transform": {
+              "kind": "move",
+              "dx": 5,
+              "dy": -2
+            }
+          },
+          "result": {
+            "status": "completed",
+            "output": "$any",
+            "warnings": "$any"
+          }
+        },
+        {
+          "op": "execute",
+          "input": {
+            "action": "save"
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "layers": [
+                {
+                  "layer": "layer-1",
+                  "editing": true,
+                  "added": 0,
+                  "changed": 1,
+                  "deleted": 0
+                }
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": []
+          }
+        },
+        {
+          "op": "execute",
+          "input": {
+            "action": "take",
+            "layers": [
+              "layer-1"
+            ],
+            "keys": [
+              1
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "layers": [
+                {
+                  "layer": "layer-1",
+                  "editing": true,
+                  "added": 0,
+                  "changed": 0,
+                  "deleted": 0
+                }
+              ],
+              "revision": "$current",
+              "objects": [
+                "$uidOf:2"
+              ]
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              2
+            ],
+            "fields": {
+              "2": {
+                "kind": "polyline",
+                "layerId": "layer-1",
+                "attrs": {
+                  "ad": "Rota"
+                },
+                "pts": [
+                  {
+                    "x": 600005.0,
+                    "y": 4410118.0
+                  },
+                  {
+                    "x": 600035.0,
+                    "y": 4410118.0
+                  },
+                  {
+                    "x": 600035.0,
+                    "y": 4410148.0
+                  }
+                ],
+                "ms": [
+                  0.0,
+                  30.0,
+                  60.0
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "M isteyen tabloya ölçüsüz çizgi yazılmaz (0 uydurulmaz): kayıt reddeder; ölçüleri verilince yazılır",
+      "steps": [
+        {
+          "op": "copyFile",
+          "from": "$fixture:data/v1/oturum-kot.gpkg",
+          "to": "$tmp:oturum/kot-42.gpkg"
+        },
+        {
+          "op": "execute",
+          "command": "cad.layers.data",
+          "input": {
+            "operation": "add",
+            "name": "Rotalar",
+            "data": {
+              "driver": "gpkg",
+              "address": "$tmp:oturum/kot-42.gpkg",
+              "table": "olculu",
+              "key": "fid",
+              "geometry": {
+                "column": "geom",
+                "typeName": "LINESTRING",
+                "srid": 5256,
+                "m": true
+              }
+            },
+            "fields": [
+              {
+                "name": "ad",
+                "kind": "text"
+              }
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "layer": "layer-1",
+              "revision": "$current"
+            },
+            "warnings": []
+          }
+        },
+        {
+          "op": "execute",
+          "input": {
+            "action": "start",
+            "layers": [
+              "layer-1"
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "layers": [
+                {
+                  "layer": "layer-1",
+                  "editing": true,
+                  "added": 0,
+                  "changed": 0,
+                  "deleted": 0
+                }
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          }
+        },
+        {
+          "op": "execute",
+          "command": "cad.entities.create",
+          "input": {
+            "layerId": "layer-1",
+            "objects": [
+              {
+                "geometry": {
+                  "kind": "polyline",
+                  "pts": [
+                    {
+                      "x": 600100.0,
+                      "y": 4410120.0
+                    },
+                    {
+                      "x": 600130.0,
+                      "y": 4410120.0
+                    },
+                    {
+                      "x": 600130.0,
+                      "y": 4410160.0
+                    }
+                  ]
+                },
+                "attrs": {
+                  "ad": "Yeni"
+                }
+              }
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "created": [
+                "$uidOf:1"
+              ],
+              "ids": [
+                1
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          }
+        },
+        {
+          "op": "execute",
+          "input": {
+            "action": "save"
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "data_save_failed",
+              "message": "“Rotalar” katmanının değişiklikleri tablosuna yazılamadı: nesnenin ölçüsü (M) yok, tablonun geometri sütunu her köşede M ister; rotayı kalibre edin.",
+              "path": "layers[0]",
+              "uids": [
+                "$uidOf:1"
+              ]
+            }
+          },
+          "expect": {
+            "ids": [
+              1
+            ]
+          }
+        },
+        {
+          "op": "execute",
+          "command": "cad.layers.rows",
+          "input": {
+            "layer": "layer-1",
+            "keys": [
+              2
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "fields": [
+                "ad"
+              ],
+              "rows": [],
+              "offset": 0,
+              "checked": "source"
+            },
+            "warnings": []
+          }
+        },
+        {
+          "op": "execute",
+          "command": "cad.entities.edit",
+          "input": {
+            "operation": "elevation",
+            "changes": [
+              {
+                "kind": "update",
+                "uid": "$uidOf:1",
+                "geometry": {
+                  "kind": "polyline",
+                  "pts": [
+                    {
+                      "x": 600100.0,
+                      "y": 4410120.0
+                    },
+                    {
+                      "x": 600130.0,
+                      "y": 4410120.0
+                    },
+                    {
+                      "x": 600130.0,
+                      "y": 4410160.0
+                    }
+                  ],
+                  "ms": [
+                    0.0,
+                    30.0,
+                    70.0
+                  ]
+                }
+              }
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": "$any",
+            "warnings": "$any"
+          }
+        },
+        {
+          "op": "execute",
+          "input": {
+            "action": "save"
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "layers": [
+                {
+                  "layer": "layer-1",
+                  "editing": true,
+                  "added": 1,
+                  "changed": 0,
+                  "deleted": 0,
+                  "keys": [
+                    2
+                  ]
+                }
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": []
+          }
+        },
+        {
+          "op": "execute",
+          "input": {
+            "action": "take",
+            "layers": [
+              "layer-1"
+            ],
+            "keys": [
+              2
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "layers": [
+                {
+                  "layer": "layer-1",
+                  "editing": true,
+                  "added": 0,
+                  "changed": 0,
+                  "deleted": 0
+                }
+              ],
+              "revision": "$current",
+              "objects": [
+                "$uidOf:2"
+              ]
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              2
+            ],
+            "fields": {
+              "2": {
+                "kind": "polyline",
+                "layerId": "layer-1",
+                "attrs": {
+                  "ad": "Yeni"
+                },
+                "pts": [
+                  {
+                    "x": 600100.0,
+                    "y": 4410120.0
+                  },
+                  {
+                    "x": 600130.0,
+                    "y": 4410120.0
+                  },
+                  {
+                    "x": 600130.0,
+                    "y": 4410160.0
+                  }
+                ],
+                "ms": [
+                  0.0,
+                  30.0,
+                  70.0
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "M isteyen tabloya kısmen ölçülü çizgi yazılmaz: kayıt reddeder",
+      "steps": [
+        {
+          "op": "copyFile",
+          "from": "$fixture:data/v1/oturum-kot.gpkg",
+          "to": "$tmp:oturum/kot-43.gpkg"
+        },
+        {
+          "op": "execute",
+          "command": "cad.layers.data",
+          "input": {
+            "operation": "add",
+            "name": "Rotalar",
+            "data": {
+              "driver": "gpkg",
+              "address": "$tmp:oturum/kot-43.gpkg",
+              "table": "olculu",
+              "key": "fid",
+              "geometry": {
+                "column": "geom",
+                "typeName": "LINESTRING",
+                "srid": 5256,
+                "m": true
+              }
+            },
+            "fields": [
+              {
+                "name": "ad",
+                "kind": "text"
+              }
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "layer": "layer-1",
+              "revision": "$current"
+            },
+            "warnings": []
+          }
+        },
+        {
+          "op": "execute",
+          "input": {
+            "action": "start",
+            "layers": [
+              "layer-1"
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "layers": [
+                {
+                  "layer": "layer-1",
+                  "editing": true,
+                  "added": 0,
+                  "changed": 0,
+                  "deleted": 0
+                }
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          }
+        },
+        {
+          "op": "execute",
+          "command": "cad.entities.create",
+          "input": {
+            "layerId": "layer-1",
+            "objects": [
+              {
+                "geometry": {
+                  "kind": "polyline",
+                  "pts": [
+                    {
+                      "x": 600100.0,
+                      "y": 4410120.0
+                    },
+                    {
+                      "x": 600130.0,
+                      "y": 4410120.0
+                    },
+                    {
+                      "x": 600130.0,
+                      "y": 4410160.0
+                    }
+                  ],
+                  "ms": [
+                    0.0,
+                    null,
+                    70.0
+                  ]
+                },
+                "attrs": {
+                  "ad": "Eksik"
+                }
+              }
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "created": [
+                "$uidOf:1"
+              ],
+              "ids": [
+                1
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          }
+        },
+        {
+          "op": "execute",
+          "input": {
+            "action": "save"
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "data_save_failed",
+              "message": "“Rotalar” katmanının değişiklikleri tablosuna yazılamadı: bazı köşelerin ölçüsü (M) var, bazılarının yok; rotayı kalibre edin.",
+              "path": "layers[0]",
+              "uids": [
+                "$uidOf:1"
+              ]
+            }
+          },
+          "expect": {
+            "ids": [
+              1
+            ]
+          }
+        },
+        {
+          "op": "execute",
+          "command": "cad.layers.rows",
+          "input": {
+            "layer": "layer-1",
+            "keys": [
+              2
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "fields": [
+                "ad"
+              ],
+              "rows": [],
+              "offset": 0,
+              "checked": "source"
+            },
+            "warnings": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "M almayan tabloya ölçülü çizgi yazılmaz (ölçüler düşürülmez): kayıt reddeder; ölçüleri kaldırılınca yazılır",
+      "steps": [
+        {
+          "op": "copyFile",
+          "from": "$fixture:data/v1/oturum-kot.gpkg",
+          "to": "$tmp:oturum/kot-44.gpkg"
+        },
+        {
+          "op": "execute",
+          "command": "cad.layers.data",
+          "input": {
+            "operation": "add",
+            "name": "Çizgiler",
+            "data": {
+              "driver": "gpkg",
+              "address": "$tmp:oturum/kot-44.gpkg",
+              "table": "cizgiler",
+              "key": "fid",
+              "geometry": {
+                "column": "geom",
+                "typeName": "LINESTRING",
+                "srid": 5256,
+                "m": false
+              }
+            },
+            "fields": [
+              {
+                "name": "ad",
+                "kind": "text"
+              }
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "layer": "layer-1",
+              "revision": "$current"
+            },
+            "warnings": []
+          }
+        },
+        {
+          "op": "execute",
+          "input": {
+            "action": "start",
+            "layers": [
+              "layer-1"
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "layers": [
+                {
+                  "layer": "layer-1",
+                  "editing": true,
+                  "added": 0,
+                  "changed": 0,
+                  "deleted": 0
+                }
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          }
+        },
+        {
+          "op": "execute",
+          "command": "cad.entities.create",
+          "input": {
+            "layerId": "layer-1",
+            "objects": [
+              {
+                "geometry": {
+                  "kind": "polyline",
+                  "pts": [
+                    {
+                      "x": 600100.0,
+                      "y": 4410120.0
+                    },
+                    {
+                      "x": 600130.0,
+                      "y": 4410120.0
+                    },
+                    {
+                      "x": 600130.0,
+                      "y": 4410160.0
+                    }
+                  ],
+                  "ms": [
+                    0.0,
+                    30.0,
+                    70.0
+                  ]
+                },
+                "attrs": {
+                  "ad": "Ölçülü"
+                }
+              }
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "created": [
+                "$uidOf:1"
+              ],
+              "ids": [
+                1
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          }
+        },
+        {
+          "op": "execute",
+          "input": {
+            "action": "save"
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "data_save_failed",
+              "message": "“Çizgiler” katmanının değişiklikleri tablosuna yazılamadı: nesnenin ölçüleri (M) var, tablonun geometri sütunu M almaz; M'li bir tabloya yazın.",
+              "path": "layers[0]",
+              "uids": [
+                "$uidOf:1"
+              ]
+            }
+          },
+          "expect": {
+            "ids": [
+              1
+            ]
+          }
+        },
+        {
+          "op": "execute",
+          "command": "cad.layers.rows",
+          "input": {
+            "layer": "layer-1",
+            "keys": [
+              2
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "fields": [
+                "ad"
+              ],
+              "rows": [],
+              "offset": 0,
+              "checked": "source"
+            },
+            "warnings": []
+          }
+        },
+        {
+          "op": "execute",
+          "command": "cad.entities.edit",
+          "input": {
+            "operation": "elevation",
+            "changes": [
+              {
+                "kind": "update",
+                "uid": "$uidOf:1",
+                "geometry": {
+                  "kind": "polyline",
+                  "pts": [
+                    {
+                      "x": 600100.0,
+                      "y": 4410120.0
+                    },
+                    {
+                      "x": 600130.0,
+                      "y": 4410120.0
+                    },
+                    {
+                      "x": 600130.0,
+                      "y": 4410160.0
+                    }
+                  ],
+                  "ms": [
+                    null,
+                    null,
+                    null
+                  ]
+                }
+              }
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": "$any",
+            "warnings": "$any"
+          }
+        },
+        {
+          "op": "execute",
+          "input": {
+            "action": "save"
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "layers": [
+                {
+                  "layer": "layer-1",
+                  "editing": true,
+                  "added": 1,
+                  "changed": 0,
+                  "deleted": 0,
+                  "keys": [
+                    2
+                  ]
+                }
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": []
+          }
+        },
+        {
+          "op": "execute",
+          "input": {
+            "action": "take",
+            "layers": [
+              "layer-1"
+            ],
+            "keys": [
+              2
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "layers": [
+                {
+                  "layer": "layer-1",
+                  "editing": true,
+                  "added": 0,
+                  "changed": 0,
+                  "deleted": 0
+                }
+              ],
+              "revision": "$current",
+              "objects": [
+                "$uidOf:2"
+              ]
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              2
+            ],
+            "fields": {
+              "2": {
+                "kind": "polyline",
+                "layerId": "layer-1",
+                "attrs": {
+                  "ad": "Ölçülü"
+                },
+                "pts": [
+                  {
+                    "x": 600100.0,
+                    "y": 4410120.0
+                  },
+                  {
+                    "x": 600130.0,
+                    "y": 4410120.0
+                  },
+                  {
+                    "x": 600130.0,
+                    "y": 4410160.0
+                  }
+                ]
               }
             }
           }

@@ -1566,7 +1566,7 @@ kısım yapılmaz.
 
 ### Veri ve dışa aktarım
 
-- **GM-37 — M de Z gibi** (dokunulunca; sessiz bozulma).
+- [x] **GM-37 — M de Z gibi** (dokunulunca; sessiz bozulma).
   - Bugün: veri katmanının kaydı M'yi sütuna uydurur: eksik M 0 olur, fazlası düşer
     (`crates/native/application/src/gis/data_write.rs:952` `with_dims`). ADR 0584 §2 ise “Z'nin üç kuralı M için de
     geçer” der. Yayın kirişleri (`data_write.rs:1012` `arc_chords`) bir ucu Z'li ya da M'li, öbürü değilse ara
@@ -1578,6 +1578,9 @@ kısım yapılmaz.
   - Tetik: veri katmanının yazımı (`data_write.rs`), doğrusal referanslama (ADR 0224) ya da Katmanı dışa aktar.
   - Kabul: düzeltmeden önce kırmızı ortak durumlar: eksik ve fazla M'nin reddi, kirişte karışık uç, kalibre rotanın
     dışa aktarımında M.
+  - Yapıldı (7 Aralık 2026): kayıt uymayan M'yi `data_save_failed` ile reddeder; kiriş karışık uçta değer vermez;
+    `m` verilmeyen GeoPackage ve PostGIS dışa aktarımı, çizim katmanının her nesnesi ölçülüyse M'yi yazar. Ortak
+    durumlar `cad.layers.session` 50, `cad.layers.export` 61; birim sınaması kirişin. Ayrıntı ADR 9407 karar 38.
 - **GM-38 — Var olan tabloya ekleme tablonun sütununa uyar** (dokunulunca; önce doğrulanır).
   - Bugün (doğrulanmadı): dışa aktarımın var olan tabloya eklemesi satırları katmanınkine göre kurar; `Table::open`
     (`gis/layer_export_sinks.rs:162`) yalnız alanları tablonun sütunlarına göre süzer. Z GM-32'de düzeldi. M, geometri

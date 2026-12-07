@@ -1382,8 +1382,8 @@ pub fn dims_problem(g: &Geometry, z: u8, m: u8) -> Option<String> {
     z_problem(g, z).or_else(|| m_problem(g, m))
 }
 
-/// [`dims_problem`]'s Z alone: a data layer's save writes M as before (docs/adr/9407 decision 28); each says the Kot
-/// ver way that mends the object.
+/// [`dims_problem`]'s Z alone (docs/adr/9407 decision 28): a data layer's save asks it, and [`m_problem`] after it, an
+/// export only where it does not write Z as asked; each says the Kot ver way that mends the object.
 pub fn z_problem(g: &Geometry, z: u8) -> Option<String> {
     let [(any_z, all_z), _] = g.dims_of_all();
     if any_z && z == 0 {
@@ -1398,7 +1398,8 @@ pub fn z_problem(g: &Geometry, z: u8) -> Option<String> {
     None
 }
 
-fn m_problem(g: &Geometry, m: u8) -> Option<String> {
+/// [`dims_problem`]'s M alone, Z's three rules for measures (docs/adr/0584 §2, plan/geometri.md GM-37).
+pub fn m_problem(g: &Geometry, m: u8) -> Option<String> {
     let [_, (any_m, all_m)] = g.dims_of_all();
     if any_m && m == 0 {
         return Some(

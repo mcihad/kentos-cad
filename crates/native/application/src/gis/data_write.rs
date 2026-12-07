@@ -858,9 +858,15 @@ impl Rows<'_> {
         };
         // A save refuses what the column cannot hold; an export writes Z as asked, but an object with missing Zs is not
         // given made-up ones.
-        let [(any_z, all_z), _] = g.dims_of_all();
+        let [(any_z, all_z), (any_m, all_m)] = g.dims_of_all();
         let refused = !self.fill_z || (any_z && !all_z && column.z.allowed());
         if refused && let Some(why) = crate::geopackage::z_problem(&g, column.z.flag()) {
+            return Err(format!("{why}."));
+        }
+        // M as Z (docs/adr/0584 §2, plan/geometri.md GM-37): a save neither makes one up nor drops one; an export
+        // writes M as asked, but an object with missing measures is not given made-up ones.
+        let refused = !self.fill_z || (any_m && !all_m && column.m);
+        if refused && let Some(why) = crate::geopackage::m_problem(&g, u8::from(column.m)) {
             return Err(format!("{why}."));
         }
         let g = as_family(g, column.family())?;
@@ -946,9 +952,10 @@ fn as_family(g: Geometry, family: Family) -> Result<Geometry, String> {
     }
 }
 
-/// `g` with every position given M as the column has it: a missing one 0, an extra one dropped. Z when `fill_z` (an
-/// export's, as asked): a missing one 0 in a column with Z, dropped in one without, as `g` has it in one whose Z is
-/// optional; else as `g` has it (a save's, checked against the column before).
+/// `g` with every position given M as the column has it: an export's, as asked, a missing one 0 and an extra one
+/// dropped (a save's fits the column already: [`Rows::shape`] refused what did not). Z when `fill_z` (an export's, as
+/// asked): a missing one 0 in a column with Z, dropped in one without, as `g` has it in one whose Z is optional; else as
+/// `g` has it (a save's, checked against the column before).
 fn with_dims(g: Geometry, column: &GeometryField, fill_z: bool) -> Geometry {
     let m = column.m;
     let fix = |c: &Coord| Coord {
@@ -1009,6 +1016,7 @@ fn chords_of(c: &Curve) -> Vec<Coord> {
 }
 
 /// The positions after `a` along the arc from `a` through `m` to `b`, `b` last; Z and M go evenly from `a`'s to `b`'s.
+/// An end without one gives the positions between none: one end's value is not the other's (plan/geometri.md GM-37).
 fn arc_chords(a: Coord, m: Coord, b: Coord, out: &mut Vec<Coord>) {
     let (ax, ay, mx, my, bx, by) = (a.x, a.y, m.x, m.y, b.x, b.y);
     let d = 2.0 * (ax * (my - by) + mx * (by - ay) + bx * (ay - my));
@@ -1034,7 +1042,7 @@ fn arc_chords(a: Coord, m: Coord, b: Coord, out: &mut Vec<Coord>) {
     let n = ((sweep.abs().to_degrees() / CHORD_DEGREES).ceil() as usize).max(2);
     let lerp = |p: Option<f64>, q: Option<f64>, k: f64| match (p, q) {
         (Some(p), Some(q)) => Some(p + (q - p) * k),
-        (p, q) => p.or(q),
+        _ => None,
     };
     for i in 1..n {
         let k = i as f64 / n as f64;
@@ -1243,4 +1251,44 @@ fn object_from(
     let record = serde_json::json!({ "kind": "record", "id": 1, "layerId": layer, "attrs": attrs });
     serde_json::from_value(record)
         .map_err(|e| format!("{} anahtarlı satır nesneye çevrilemedi: {e}", f.fid))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn at(x: f64, y: f64, z: Option<f64>, m: Option<f64>) -> Coord {
+        Coord { x, y, z, m }
+    }
+
+    /// plan/geometri.md GM-37: an arc's chords share out its ends' Z and M only when both have one; one end's value is
+    /// not given to the positions between.
+    #[test]
+    fn an_arcs_chords_give_no_value_an_end_lacks() {
+        let arc = |a, b| chords_of(&Curve::Arc(vec![a, at(0.0, 10.0, None, None), b]));
+        let both = arc(
+            at(-10.0, 0.0, Some(100.0), Some(0.0)),
+            at(10.0, 0.0, Some(102.0), Some(40.0)),
+        );
+        assert!(both.len() > 3);
+        let middle = both[both.len() / 2];
+        assert!(
+            middle.z.is_some_and(|z| z > 100.0 && z < 102.0),
+            "{middle:?}"
+        );
+        assert!(middle.m.is_some_and(|m| m > 0.0 && m < 40.0), "{middle:?}");
+        let one = arc(
+            at(-10.0, 0.0, Some(100.0), Some(0.0)),
+            at(10.0, 0.0, None, None),
+        );
+        let (first, last) = (one[0], one[one.len() - 1]);
+        assert_eq!((first.z, first.m), (Some(100.0), Some(0.0)));
+        assert_eq!((last.z, last.m), (None, None));
+        assert!(
+            one[1..one.len() - 1]
+                .iter()
+                .all(|c| c.z.is_none() && c.m.is_none()),
+            "{one:?}"
+        );
+    }
 }

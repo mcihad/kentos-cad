@@ -815,6 +815,24 @@ pub(crate) fn run(
         Some(_) => None,
     };
     let with = crate::layer_export_z::written_z(plan, objects.as_deref())?;
+    // A drawing layer has no column to say its M (plan/geometri.md GM-37): without `m`, a table that holds measures
+    // takes them when every object with a geometry has them on every vertex (a calibrated route); else none, as before.
+    if plan.input.m.is_none()
+        && matches!(
+            plan.input.format,
+            ExportFormat::Gpkg | ExportFormat::Postgis
+        )
+        && let (Some(list), Some(column)) = (objects.as_deref(), plan.schema.geometry.as_mut())
+    {
+        let measured: Vec<bool> = list
+            .iter()
+            .filter_map(|e| match crate::geopackage::geometry_of(e) {
+                Ok(Some((g, _))) => Some(g.dims_of_all()[1].1),
+                _ => None,
+            })
+            .collect();
+        column.m = !measured.is_empty() && measured.iter().all(|&m| m);
+    }
     if plan.wgs84
         && let Some((with, what)) = with
     {

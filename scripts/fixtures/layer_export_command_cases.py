@@ -84,6 +84,13 @@ def entities():
         else:
             pts = [{"x": x, "y": y, "z": z} for x, y, z in points]
         out.append({"kind": "polyline", "id": oid, "layerId": "eksik", "attrs": {"ad": ad}, "pts": pts})
+    # Measures (docs/adr/0224): calibrated routes, and a layer of one measured line and one without.
+    for lid, oid, ad, points in ROUTES:
+        line = {"kind": "polyline", "id": oid, "layerId": lid, "attrs": {"ad": ad},
+                "pts": [{"x": x, "y": y} for x, y, _ in points]}
+        if any(m is not None for _, _, m in points):
+            line["ms"] = [m for _, _, m in points]
+        out.append(line)
     return out
 
 
@@ -99,6 +106,13 @@ KOT_LINES = [
     (50, "Eksik", [(600400.0, 4410400.0, 1043.0), (600410.0, 4410400.0, None), (600420.0, 4410400.0, 1045.0)]),
     (51, "Düz", [(600400.0, 4410410.0, None), (600420.0, 4410410.0, None)]),
     (52, "Kotlu", [(600400.0, 4410420.0, 1043.0), (600420.0, 4410420.0, 1044.0)]),
+]
+# Lines with measures: their layer, id, name, vertices (x, y, M; none: without).
+ROUTES = [
+    ("rotalar", 60, "R1", [(600500.0, 4410500.0, 0.0), (600530.0, 4410500.0, 30.0), (600530.0, 4410540.0, 70.0)]),
+    ("rotalar", 61, "R2", [(600500.0, 4410550.0, 100.0), (600520.0, 4410550.0, 120.0)]),
+    ("yari-rota", 62, "Ölçülü", [(600600.0, 4410600.0, 0.0), (600620.0, 4410600.0, 20.0)]),
+    ("yari-rota", 63, "Ölçüsüz", [(600600.0, 4410610.0, None), (600620.0, 4410610.0, None)]),
 ]
 
 
@@ -136,6 +150,8 @@ SETUP = {
         layer("kotlu", "Kotlu", geometry="point", fields=[{"name": "ad", "kind": "text"}]),
         layer("karma", "Karma", geometry="point", fields=[{"name": "ad", "kind": "text"}]),
         layer("eksik", "Eksik", geometry="line", fields=[{"name": "ad", "kind": "text"}]),
+        layer("rotalar", "Rotalar", geometry="line", fields=[{"name": "ad", "kind": "text"}]),
+        layer("yari-rota", "Yarı rota", geometry="line", fields=[{"name": "ad", "kind": "text"}]),
         layer("serbest", "Serbest", geometry="area",
               data={"driver": "gpkg", "address": KOT_ADDRESS, "table": "serbest", "key": "fid",
                     "geometry": {"column": "geom", "typeName": "POLYGON", "srid": 5256, "z": True}},
@@ -669,7 +685,33 @@ def z_cases(tmp):
                            "tablosunun geometri sütunu her satırda Z ister. Z'yi yazın (z: true; Z'siz satırlar 0 "
                            "alır) ya da Z'siz bir tabloya yazın.", "z")),
     ]))
+    # A drawing layer has no column to say its M (plan/geometri.md GM-37): `m` not given, a table that holds measures
+    # takes them when every line has them on every vertex (calibrated routes); a layer of some only is written without.
+    def route_rows(lid):
+        return [{"key": i + 1, "attrs": {"ad": ad}, "wkt": line_m_wkt(points)}
+                for i, (_, _, ad, points) in enumerate(r for r in ROUTES if r[0] == lid)]
+
+    out.append(case("M: kalibre rotalar GeoPackage'a ölçüleriyle yazılır (m verilmeden)", [
+        export({"layer": "rotalar", "format": "gpkg", "path": tmp("rotalar.gpkg"), "addToMap": True},
+               exported("gpkg", [tmp("rotalar.gpkg")], "rotalar", 2, ["ad"], "LINESTRING M", 5256, "layer-1")),
+        rows_step("layer-1", ["ad"], route_rows("rotalar"), geometry=True),
+    ]))
+    out.append(case("M: ölçülü ve ölçüsüz çizgili katman m verilmeden ölçüsüz yazılır", [
+        export({"layer": "yari-rota", "format": "gpkg", "path": tmp("yari-rota.gpkg"), "addToMap": True},
+               exported("gpkg", [tmp("yari-rota.gpkg")], "yari_rota", 2, ["ad"], "LINESTRING", 5256, "layer-1")),
+        rows_step("layer-1", ["ad"], [{"key": i + 1, "attrs": {"ad": ad},
+                                       "wkt": line_m_wkt([(x, y, None) for x, y, _ in points])}
+                                      for i, (_, _, ad, points) in enumerate(
+                                          r for r in ROUTES if r[0] == "yari-rota")], geometry=True),
+    ]))
     return out
+
+
+def line_m_wkt(points):
+    """A line's WKT with its measures (`LINESTRING M`), or without when it has none."""
+    if all(m is None for _, _, m in points):
+        return "LINESTRING (" + ", ".join(f"{num(x)} {num(y)}" for x, y, _ in points) + ")"
+    return "LINESTRING M (" + ", ".join(f"{num(x)} {num(y)} {num(m)}" for x, y, m in points) + ")"
 
 
 # ── KML's symbols (docs/adr/9112 §4) ──────────────────────────────────────────────────────────────────────

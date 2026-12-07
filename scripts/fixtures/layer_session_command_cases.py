@@ -190,6 +190,26 @@ TEXT_FIELDS = [{"name": "metin", "kind": "text"}, {"name": "yukseklik", "kind": 
                {"name": "genislik", "kind": "decimal"}]
 
 
+# Lines with measures (docs/adr/0584 §2: Z's three rules hold for M; plan/geometri.md GM-37): `olculu`'s column takes M
+# always (m = 1), `cizgiler`'s none (m = 0). A table: its rows' key, name, path, measures (none: without).
+M_TABLES = {
+    "olculu": (1, [(1, "Rota", [(600000.0, 4410120.0), (600030.0, 4410120.0), (600030.0, 4410150.0)],
+                    [0.0, 30.0, 60.0])]),
+    "cizgiler": (0, [(1, "Düz", [(600040.0, 4410120.0), (600070.0, 4410120.0)], None)]),
+}
+
+
+def gp_line(path, ms=None):
+    """A path as a GeoPackage blob: `GP`, version 0, flags (little-endian, no envelope), SRS 5256, then the
+    little-endian WKB line string; with `ms` an ISO WKB LineString M (2002), an M for each vertex."""
+    if ms is None:
+        wkb = struct.pack("<BII", 1, 2, len(path)) + b"".join(struct.pack("<dd", *p) for p in path)
+    else:
+        wkb = struct.pack("<BII", 1, 2002, len(path)) + b"".join(
+            struct.pack("<ddd", x, y, m) for (x, y), m in zip(path, ms))
+    return b"GP" + bytes([0, 0b00000001]) + struct.pack("<i", 5256) + wkb
+
+
 def gp_point(x, y, z=None):
     """A point as a GeoPackage blob: `GP`, version 0, flags (little-endian, no envelope), SRS 5256, then the
     little-endian WKB point; with `z` an ISO WKB Point Z (1001)."""
@@ -225,6 +245,16 @@ def write_kot_gpkg():
                "max_y, srs_id) VALUES ('yazilar', 'features', 'yazilar', '2026-12-04T00:00:00.000Z', ?, ?, ?, ?, 5256)",
                (min(xs), min(ys), max(xs), max(ys)))
     db.execute("INSERT INTO gpkg_geometry_columns VALUES ('yazilar', 'geom', 'POINT', 5256, 1, 0)")
+    for table, (m, rs) in M_TABLES.items():
+        db.execute(f"CREATE TABLE {table} (fid INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, geom LINESTRING, ad TEXT)")
+        for fid, ad, path, ms in rs:
+            db.execute(f"INSERT INTO {table} (fid, geom, ad) VALUES (?, ?, ?)", (fid, gp_line(path, ms), ad))
+        xs = [p[0] for _, _, path, _ in rs for p in path]
+        ys = [p[1] for _, _, path, _ in rs for p in path]
+        db.execute("INSERT INTO gpkg_contents (table_name, data_type, identifier, last_change, min_x, min_y, max_x, "
+                   "max_y, srs_id) VALUES (?, 'features', ?, '2026-12-07T00:00:00.000Z', ?, ?, ?, ?, 5256)",
+                   (table, table, min(xs), min(ys), max(xs), max(ys)))
+        db.execute("INSERT INTO gpkg_geometry_columns VALUES (?, 'geom', 'LINESTRING', 5256, 0, ?)", (table, m))
     db.commit()
     db.close()
 
@@ -406,6 +436,46 @@ def set_zs(slot, ring, zs):
                       "changes": [{"kind": "update", "uid": f"$uidOf:{slot}",
                                    "geometry": {"kind": "polygon", "pts": pts_z(ring, zs)}}]},
             "result": any_result()}
+
+
+def add_m_layer(n, table, name):
+    """A data layer of a table of M_TABLES, its `ad` its one field; its geometry says the column's M."""
+    data = {"driver": "gpkg", "address": f"$tmp:oturum/kot-{n}.gpkg", "table": table, "key": "fid",
+            "geometry": {"column": "geom", "typeName": "LINESTRING", "srid": 5256, "m": M_TABLES[table][0] == 1}}
+    return {"op": "execute", "command": "cad.layers.data",
+            "input": {"operation": "add", "name": name, "data": data, "fields": [{"name": "ad", "kind": "text"}]},
+            "result": completed({"layer": "layer-1", "revision": "$current"})}
+
+
+def line_geometry(path, ms):
+    """A polyline's geometry: its path, with `ms` a measure on each vertex (null for one without)."""
+    g = {"kind": "polyline", "pts": pts(path)}
+    if ms is not None:
+        g["ms"] = ms
+    return g
+
+
+def draw_line(path, ad, slot, ms=None):
+    """A polyline drawn on the layer by `cad.entities.create`: a new row; with `ms` its vertices' measures."""
+    return {"op": "execute", "command": "cad.entities.create",
+            "input": {"layerId": "layer-1", "objects": [{"geometry": line_geometry(path, ms), "attrs": {"ad": ad}}]},
+            "result": completed({"created": [f"$uidOf:{slot}"], "ids": [slot], "revision": "$current"})}
+
+
+def set_ms(slot, path, ms):
+    """A drawn polyline's measures given (`cad.entities.edit`, `elevation`, as the calibration writes them)."""
+    return {"op": "execute", "command": "cad.entities.edit",
+            "input": {"operation": "elevation",
+                      "changes": [{"kind": "update", "uid": f"$uidOf:{slot}", "geometry": line_geometry(path, ms)}]},
+            "result": any_result()}
+
+
+def m_object(ad, path, ms):
+    """The fields of an M table's row taken as an object a case checks: its name, its path and the path's measures."""
+    out = {"kind": "polyline", "layerId": "layer-1", "attrs": {"ad": ad}, "pts": pts(path)}
+    if ms is not None:
+        out["ms"] = ms
+    return out
 
 
 def rows_of(keys, count=None):
@@ -984,6 +1054,61 @@ def cases():
                 completed(done([layer_state()], ["$uidOf:2"])),
                 {"ids": [2], "fields": {"2": kot_text("Yeni", at, 1044.0)}}),
     ])
+    # Measures as Zs (docs/adr/0584 §2, plan/geometri.md GM-37): a save neither makes one up (0) nor drops one.
+    no_m = "nesnenin ölçüsü (M) yok, tablonun geometri sütunu her köşede M ister; rotayı kalibre edin."
+    has_m = "nesnenin ölçüleri (M) var, tablonun geometri sütunu M almaz; M'li bir tabloya yazın."
+    some_m = "bazı köşelerin ölçüsü (M) var, bazılarının yok; rotayı kalibre edin."
+    path = [(600100.0, 4410120.0), (600130.0, 4410120.0), (600130.0, 4410160.0)]
+    ms = [0.0, 30.0, 70.0]
+    (_, rota, rota_path, rota_ms), = M_TABLES["olculu"][1]
+    k = next(n)
+    case("M isteyen tablonun satırı ölçüleriyle alınır; taşınıp kaydedilince ölçüleri değişmez", [
+        copy_kot(k), add_m_layer(k, "olculu", "Rotalar"), start(),
+        session({"action": "take", "layers": ["layer-1"], "keys": [1]},
+                completed(done([layer_state()], ["$uidOf:1"])),
+                {"ids": [1], "fields": {"1": m_object(rota, rota_path, rota_ms)}}),
+        move(["$uidOf:1"]),
+        session({"action": "save"}, completed(done([layer_state(changed=1)])), {"ids": []}),
+        session({"action": "take", "layers": ["layer-1"], "keys": [1]},
+                completed(done([layer_state()], ["$uidOf:2"])),
+                {"ids": [2], "fields": {"2": m_object(rota, moved(rota_path), rota_ms)}}),
+    ])
+    k = next(n)
+    case("M isteyen tabloya ölçüsüz çizgi yazılmaz (0 uydurulmaz): kayıt reddeder; ölçüleri verilince yazılır", [
+        copy_kot(k), add_m_layer(k, "olculu", "Rotalar"), start(),
+        draw_line(path, "Yeni", 1),
+        session({"action": "save"},
+                failed("data_save_failed", "“Rotalar” " + unsaved + no_m, "layers[0]", ["$uidOf:1"]), {"ids": [1]}),
+        kot_rows([2], []),
+        set_ms(1, path, ms),
+        session({"action": "save"}, completed(done([layer_state(added=1, keys=[2])])), {"ids": []}),
+        session({"action": "take", "layers": ["layer-1"], "keys": [2]},
+                completed(done([layer_state()], ["$uidOf:2"])),
+                {"ids": [2], "fields": {"2": m_object("Yeni", path, ms)}}),
+    ])
+    k = next(n)
+    case("M isteyen tabloya kısmen ölçülü çizgi yazılmaz: kayıt reddeder", [
+        copy_kot(k), add_m_layer(k, "olculu", "Rotalar"), start(),
+        draw_line(path, "Eksik", 1, ms=[0.0, None, 70.0]),
+        session({"action": "save"},
+                failed("data_save_failed", "“Rotalar” " + unsaved + some_m, "layers[0]", ["$uidOf:1"]),
+                {"ids": [1]}),
+        kot_rows([2], []),
+    ])
+    k = next(n)
+    case("M almayan tabloya ölçülü çizgi yazılmaz (ölçüler düşürülmez): kayıt reddeder; ölçüleri kaldırılınca yazılır", [
+        copy_kot(k), add_m_layer(k, "cizgiler", "Çizgiler"), start(),
+        draw_line(path, "Ölçülü", 1, ms=ms),
+        session({"action": "save"},
+                failed("data_save_failed", "“Çizgiler” " + unsaved + has_m, "layers[0]", ["$uidOf:1"]),
+                {"ids": [1]}),
+        kot_rows([2], []),
+        set_ms(1, path, [None] * len(path)),
+        session({"action": "save"}, completed(done([layer_state(added=1, keys=[2])])), {"ids": []}),
+        session({"action": "take", "layers": ["layer-1"], "keys": [2]},
+                completed(done([layer_state()], ["$uidOf:2"])),
+                {"ids": [2], "fields": {"2": m_object("Ölçülü", path, None)}}),
+    ])
     return out
 
 
@@ -1009,7 +1134,8 @@ def document():
                 "sözleşmenin kurallarıyla burada hesaplanır: retler ve sırası, katmanın yazacakları, kaydetmenin tabloya "
                 "yazdığı ve çizimden çıkardığı, geri alma, bitirme, satır alma, tablonun reddi; Z'li tablolar "
                 "(fixtures/data/v1/oturum-kot.gpkg: Z isteyen ve Z'si isteğe bağlı alan tabloları, Z isteyen yazı "
-                "tablosu; ADR 9407 karar 28).",
+                "tablosu; ADR 9407 karar 28) ve aynı dosyada M isteyen ve M almayan çizgi tabloları (ADR 0584 §2: "
+                "kayıt M'yi uydurmaz ve düşürmez; plan/geometri.md GM-37).",
         "setup": setup(),
         "cases": cases(),
     }

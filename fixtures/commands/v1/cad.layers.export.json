@@ -228,6 +228,48 @@
     ]
    },
    {
+    "id": "rotalar",
+    "name": "Rotalar",
+    "type": "layer",
+    "visible": true,
+    "locked": false,
+    "expanded": true,
+    "style": {
+     "color": "ink",
+     "lineType": "continuous",
+     "lineWeight": 0.25
+    },
+    "children": [],
+    "geometry": "line",
+    "fields": [
+     {
+      "name": "ad",
+      "kind": "text"
+     }
+    ]
+   },
+   {
+    "id": "yari-rota",
+    "name": "Yarı rota",
+    "type": "layer",
+    "visible": true,
+    "locked": false,
+    "expanded": true,
+    "style": {
+     "color": "ink",
+     "lineType": "continuous",
+     "lineWeight": 0.25
+    },
+    "children": [],
+    "geometry": "line",
+    "fields": [
+     {
+      "name": "ad",
+      "kind": "text"
+     }
+    ]
+   },
+   {
     "id": "serbest",
     "name": "Serbest",
     "type": "layer",
@@ -470,6 +512,95 @@
       "x": 600420.0,
       "y": 4410420.0,
       "z": 1044.0
+     }
+    ]
+   },
+   {
+    "kind": "polyline",
+    "id": 60,
+    "layerId": "rotalar",
+    "attrs": {
+     "ad": "R1"
+    },
+    "pts": [
+     {
+      "x": 600500.0,
+      "y": 4410500.0
+     },
+     {
+      "x": 600530.0,
+      "y": 4410500.0
+     },
+     {
+      "x": 600530.0,
+      "y": 4410540.0
+     }
+    ],
+    "ms": [
+     0.0,
+     30.0,
+     70.0
+    ]
+   },
+   {
+    "kind": "polyline",
+    "id": 61,
+    "layerId": "rotalar",
+    "attrs": {
+     "ad": "R2"
+    },
+    "pts": [
+     {
+      "x": 600500.0,
+      "y": 4410550.0
+     },
+     {
+      "x": 600520.0,
+      "y": 4410550.0
+     }
+    ],
+    "ms": [
+     100.0,
+     120.0
+    ]
+   },
+   {
+    "kind": "polyline",
+    "id": 62,
+    "layerId": "yari-rota",
+    "attrs": {
+     "ad": "Ölçülü"
+    },
+    "pts": [
+     {
+      "x": 600600.0,
+      "y": 4410600.0
+     },
+     {
+      "x": 600620.0,
+      "y": 4410600.0
+     }
+    ],
+    "ms": [
+     0.0,
+     20.0
+    ]
+   },
+   {
+    "kind": "polyline",
+    "id": 63,
+    "layerId": "yari-rota",
+    "attrs": {
+     "ad": "Ölçüsüz"
+    },
+    "pts": [
+     {
+      "x": 600600.0,
+      "y": 4410610.0
+     },
+     {
+      "x": 600620.0,
+      "y": 4410610.0
      }
     ]
    }
@@ -2398,6 +2529,48 @@
       ]
      },
      {
+      "id": "rotalar",
+      "name": "Rotalar",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": [],
+      "geometry": "line",
+      "fields": [
+       {
+        "name": "ad",
+        "kind": "text"
+       }
+      ]
+     },
+     {
+      "id": "yari-rota",
+      "name": "Yarı rota",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": [],
+      "geometry": "line",
+      "fields": [
+       {
+        "name": "ad",
+        "kind": "text"
+       }
+      ]
+     },
+     {
       "id": "serbest",
       "name": "Serbest",
       "type": "layer",
@@ -2640,6 +2813,95 @@
         "x": 600420.0,
         "y": 4410420.0,
         "z": 1044.0
+       }
+      ]
+     },
+     {
+      "kind": "polyline",
+      "id": 60,
+      "layerId": "rotalar",
+      "attrs": {
+       "ad": "R1"
+      },
+      "pts": [
+       {
+        "x": 600500.0,
+        "y": 4410500.0
+       },
+       {
+        "x": 600530.0,
+        "y": 4410500.0
+       },
+       {
+        "x": 600530.0,
+        "y": 4410540.0
+       }
+      ],
+      "ms": [
+       0.0,
+       30.0,
+       70.0
+      ]
+     },
+     {
+      "kind": "polyline",
+      "id": 61,
+      "layerId": "rotalar",
+      "attrs": {
+       "ad": "R2"
+      },
+      "pts": [
+       {
+        "x": 600500.0,
+        "y": 4410550.0
+       },
+       {
+        "x": 600520.0,
+        "y": 4410550.0
+       }
+      ],
+      "ms": [
+       100.0,
+       120.0
+      ]
+     },
+     {
+      "kind": "polyline",
+      "id": 62,
+      "layerId": "yari-rota",
+      "attrs": {
+       "ad": "Ölçülü"
+      },
+      "pts": [
+       {
+        "x": 600600.0,
+        "y": 4410600.0
+       },
+       {
+        "x": 600620.0,
+        "y": 4410600.0
+       }
+      ],
+      "ms": [
+       0.0,
+       20.0
+      ]
+     },
+     {
+      "kind": "polyline",
+      "id": 63,
+      "layerId": "yari-rota",
+      "attrs": {
+       "ad": "Ölçüsüz"
+      },
+      "pts": [
+       {
+        "x": 600600.0,
+        "y": 4410610.0
+       },
+       {
+        "x": 600620.0,
+        "y": 4410610.0
        }
       ]
      }
@@ -3038,6 +3300,48 @@
       ]
      },
      {
+      "id": "rotalar",
+      "name": "Rotalar",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": [],
+      "geometry": "line",
+      "fields": [
+       {
+        "name": "ad",
+        "kind": "text"
+       }
+      ]
+     },
+     {
+      "id": "yari-rota",
+      "name": "Yarı rota",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": [],
+      "geometry": "line",
+      "fields": [
+       {
+        "name": "ad",
+        "kind": "text"
+       }
+      ]
+     },
+     {
       "id": "serbest",
       "name": "Serbest",
       "type": "layer",
@@ -3280,6 +3584,95 @@
         "x": 600420.0,
         "y": 4410420.0,
         "z": 1044.0
+       }
+      ]
+     },
+     {
+      "kind": "polyline",
+      "id": 60,
+      "layerId": "rotalar",
+      "attrs": {
+       "ad": "R1"
+      },
+      "pts": [
+       {
+        "x": 600500.0,
+        "y": 4410500.0
+       },
+       {
+        "x": 600530.0,
+        "y": 4410500.0
+       },
+       {
+        "x": 600530.0,
+        "y": 4410540.0
+       }
+      ],
+      "ms": [
+       0.0,
+       30.0,
+       70.0
+      ]
+     },
+     {
+      "kind": "polyline",
+      "id": 61,
+      "layerId": "rotalar",
+      "attrs": {
+       "ad": "R2"
+      },
+      "pts": [
+       {
+        "x": 600500.0,
+        "y": 4410550.0
+       },
+       {
+        "x": 600520.0,
+        "y": 4410550.0
+       }
+      ],
+      "ms": [
+       100.0,
+       120.0
+      ]
+     },
+     {
+      "kind": "polyline",
+      "id": 62,
+      "layerId": "yari-rota",
+      "attrs": {
+       "ad": "Ölçülü"
+      },
+      "pts": [
+       {
+        "x": 600600.0,
+        "y": 4410600.0
+       },
+       {
+        "x": 600620.0,
+        "y": 4410600.0
+       }
+      ],
+      "ms": [
+       0.0,
+       20.0
+      ]
+     },
+     {
+      "kind": "polyline",
+      "id": 63,
+      "layerId": "yari-rota",
+      "attrs": {
+       "ad": "Ölçüsüz"
+      },
+      "pts": [
+       {
+        "x": 600600.0,
+        "y": 4410610.0
+       },
+       {
+        "x": 600620.0,
+        "y": 4410610.0
        }
       ]
      }
@@ -5184,6 +5577,148 @@
        "message": "“serbest” tablosunun satırları Z'li de Z'siz de olabilir; “ekle” tablosunun geometri sütunu her satırda Z ister. Z'yi yazın (z: true; Z'siz satırlar 0 alır) ya da Z'siz bir tabloya yazın.",
        "path": "z"
       }
+     }
+    }
+   ]
+  },
+  {
+   "name": "M: kalibre rotalar GeoPackage'a ölçüleriyle yazılır (m verilmeden)",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "rotalar",
+      "format": "gpkg",
+      "path": "$tmp:disa/rotalar.gpkg",
+      "addToMap": true
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "format": "gpkg",
+       "files": [
+        "$tmp:disa/rotalar.gpkg"
+       ],
+       "table": "rotalar",
+       "written": 2,
+       "fields": [
+        "ad"
+       ],
+       "geometry": "LINESTRING M",
+       "srid": 5256,
+       "layer": "layer-1",
+       "revision": "$current"
+      },
+      "warnings": []
+     }
+    },
+    {
+     "op": "execute",
+     "command": "cad.layers.rows",
+     "input": {
+      "layer": "layer-1",
+      "count": true,
+      "limit": 1000,
+      "geometry": true
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "fields": [
+        "ad"
+       ],
+       "rows": [
+        {
+         "key": 1,
+         "attrs": {
+          "ad": "R1"
+         },
+         "wkt": "LINESTRING M (600500 4410500 0, 600530 4410500 30, 600530 4410540 70)"
+        },
+        {
+         "key": 2,
+         "attrs": {
+          "ad": "R2"
+         },
+         "wkt": "LINESTRING M (600500 4410550 100, 600520 4410550 120)"
+        }
+       ],
+       "offset": 0,
+       "total": 2,
+       "checked": "source"
+      },
+      "warnings": []
+     }
+    }
+   ]
+  },
+  {
+   "name": "M: ölçülü ve ölçüsüz çizgili katman m verilmeden ölçüsüz yazılır",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "yari-rota",
+      "format": "gpkg",
+      "path": "$tmp:disa/yari-rota.gpkg",
+      "addToMap": true
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "format": "gpkg",
+       "files": [
+        "$tmp:disa/yari-rota.gpkg"
+       ],
+       "table": "yari_rota",
+       "written": 2,
+       "fields": [
+        "ad"
+       ],
+       "geometry": "LINESTRING",
+       "srid": 5256,
+       "layer": "layer-1",
+       "revision": "$current"
+      },
+      "warnings": []
+     }
+    },
+    {
+     "op": "execute",
+     "command": "cad.layers.rows",
+     "input": {
+      "layer": "layer-1",
+      "count": true,
+      "limit": 1000,
+      "geometry": true
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "fields": [
+        "ad"
+       ],
+       "rows": [
+        {
+         "key": 1,
+         "attrs": {
+          "ad": "Ölçülü"
+         },
+         "wkt": "LINESTRING (600600 4410600, 600620 4410600)"
+        },
+        {
+         "key": 2,
+         "attrs": {
+          "ad": "Ölçüsüz"
+         },
+         "wkt": "LINESTRING (600600 4410610, 600620 4410610)"
+        }
+       ],
+       "offset": 0,
+       "total": 2,
+       "checked": "source"
+      },
+      "warnings": []
      }
     }
    ]
