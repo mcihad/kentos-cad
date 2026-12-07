@@ -7,6 +7,7 @@
 use std::path::{Path, PathBuf};
 
 use kentos_contracts::{GeoJsonWriteInput, GpxWriteInput};
+use kentos_formats::wgs84::Zs;
 use kentos_formats::{geojson, gnss::gpx_write};
 use kentos_geometry_core::api::json::{FromJson, Json};
 use kentos_geometry_core::crs::{Choice, System};
@@ -51,14 +52,14 @@ fn the_writers_write_as_committed() {
                     serde_json::from_value::<gpx_write::WriteInput>(case["input"].clone())
                         .map(|w| w.0)
                         .unwrap_or_else(|e| panic!("{name}: {e}"));
-                gpx_write::write(&input, &from, &choices)
+                gpx_write::write(&input, &from, &choices, &Zs::Kept)
             }
             _ => {
                 let input: GeoJsonWriteInput =
                     serde_json::from_value::<geojson::WriteInput>(case["input"].clone())
                         .map(|w| w.0)
                         .unwrap_or_else(|e| panic!("{name}: {e}"));
-                geojson::write_wgs84(&input, &from, &choices)
+                geojson::write_wgs84(&input, &from, &choices, &Zs::Kept)
             }
         };
         let path = dir().join(format!("{name}.{format}"));

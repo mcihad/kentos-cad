@@ -8,6 +8,7 @@ use std::path::{Path, PathBuf};
 use kentos_contracts::{Entity, ImportResult, KmlWriteInput, RingGeometry, Vec2};
 use kentos_formats::kml;
 use kentos_formats::reproject::reproject;
+use kentos_formats::wgs84::Zs;
 use kentos_geometry_core::api::json::{FromJson, Json};
 use kentos_geometry_core::crs::{Choice, System};
 use serde_json::{Map, Value, json};
@@ -335,7 +336,7 @@ fn the_writer_writes_as_committed() {
         let choices: Vec<Choice> =
             Vec::<Choice>::from_json(&Json::parse(&case["choices"].to_string()).expect("JSON"))
                 .expect("choices");
-        let (bytes, report) = kml::write(&input, &from, &choices);
+        let (bytes, report) = kml::write(&input, &from, &choices, &Zs::Kept);
         let path = write.join(format!("{name}.{}", if input.kmz { "kmz" } else { "kml" }));
         if update {
             std::fs::write(&path, &bytes).expect("write");
@@ -386,7 +387,7 @@ fn an_object_the_move_does_not_reach_is_left_out_and_said() {
     let from = System::Geographic {
         datum: kentos_geometry_core::crs::Datum::Turef,
     };
-    let (bytes, report) = kml::write(&input, &from, &[]);
+    let (bytes, report) = kml::write(&input, &from, &[], &Zs::Kept);
     assert_eq!(report.counts.get("point"), Some(&1));
     assert!(
         report.skipped.iter().any(|s| s.what == "Çevrilemeyen nesne"

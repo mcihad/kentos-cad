@@ -37,7 +37,7 @@ use kentos_contracts::{
     ExportReport, GeoJsonLayer, GeoJsonWriteInput, LayerField, LayerFieldKind, Vec2, check_value,
     compare_decimals,
 };
-use kentos_geometry_core::crs::{Choice, System, Unreached, transform_in};
+use kentos_geometry_core::crs::{Choice, System, Unreached};
 use serde::{Deserialize, Deserializer};
 
 use crate::blocks::Placing;
@@ -46,7 +46,7 @@ use crate::gis::Ring;
 use crate::json::quote;
 use crate::num::{plain, rounded};
 use crate::report::Report;
-use crate::wgs84::{DEGREE_DECIMALS, WGS84, say_unreached, tally};
+use crate::wgs84::{DEGREE_DECIMALS, Zs, moved, say_unreached, tally};
 use crate::wire::{Definitions, Objects};
 
 fn position(p: Vec2, z: Option<f64>, out: &mut String) {
@@ -180,37 +180,34 @@ fn typed(field: Option<&LayerField>, value: &str, out: &mut String) {
 
 /// Writes the objects as a GeoJSON FeatureCollection in the project's coordinates.
 pub fn write(input: &GeoJsonWriteInput) -> (Vec<u8>, ExportReport) {
-    write_with(input, None)
+    write_with(input, None, Zs::Kept)
 }
 
 /// Writes the objects as RFC 7946 GeoJSON: moved from the project's system
 /// `from` into WGS 84 longitude and latitude, `choices` the project's datum
-/// choices (docs/adr/0222 §7).
+/// choices (docs/adr/0222 §7), the Zs the way `zs` says (docs/adr/9407
+/// decision 33).
 pub fn write_wgs84(
     input: &GeoJsonWriteInput,
     from: &System,
     choices: &[Choice],
+    zs: &Zs,
 ) -> (Vec<u8>, ExportReport) {
-    write_with(input, Some((from, choices)))
+    write_with(input, Some((from, choices)), zs.clone())
 }
 
-/// A vertex moved into WGS 84 and rounded to ten decimals; why not when the move does not reach it.
-fn to_wgs84(from: &System, choices: &[Choice], p: Vec2) -> Result<Vec2, Unreached> {
-    transform_in(
-        from,
-        &WGS84,
-        kentos_geometry_core::Vec2::new(p.x, p.y),
-        choices,
-    )
-    .map(|t| Vec2 {
-        x: rounded(t.point.x, DEGREE_DECIMALS),
-        y: rounded(t.point.y, DEGREE_DECIMALS),
-    })
+/// A position rounded to ten decimals of a degree (about 0.01 mm).
+fn to_degrees(p: Vec2) -> Vec2 {
+    Vec2 {
+        x: rounded(p.x, DEGREE_DECIMALS),
+        y: rounded(p.y, DEGREE_DECIMALS),
+    }
 }
 
 fn write_with(
     input: &GeoJsonWriteInput,
     wgs84: Option<(&System, &[Choice])>,
+    zs: Zs,
 ) -> (Vec<u8>, ExportReport) {
     let out = Vec::with_capacity(64 + input.entities.len() * 160);
     let mut stream = Stream::begin(
@@ -220,6 +217,7 @@ fn write_with(
         &input.layers,
         Placing::new(&input.blocks),
         wgs84.map(|(s, c)| (s.clone(), c.to_vec())),
+        zs,
     );
     for e in &input.entities {
         stream.put(e);
@@ -237,6 +235,8 @@ pub struct Stream<W: std::io::Write> {
     fields: HashMap<String, Vec<LayerField>>,
     names: HashMap<String, String>,
     wgs84: Option<(System, Vec<Choice>)>,
+    /// What becomes of the Zs (docs/adr/9407 decision 33).
+    zs: Zs,
     blocks: Placing,
     rep: Report,
     first: bool,
@@ -248,7 +248,7 @@ pub struct Stream<W: std::io::Write> {
 
 impl<W: std::io::Write> Stream<W> {
     /// Begins the collection named `name` in `srid` (moved into WGS 84 when `wgs84` gives the project's system and
-    /// datum choices), its layers' names and fields as given.
+    /// datum choices), its layers' names and fields as given, the Zs the way `zs` says.
     pub fn begin(
         out: W,
         name: &str,
@@ -256,6 +256,7 @@ impl<W: std::io::Write> Stream<W> {
         layers: &[GeoJsonLayer],
         blocks: Placing,
         wgs84: Option<(System, Vec<Choice>)>,
+        zs: Zs,
     ) -> Self {
         let mut s = Stream {
             out,
@@ -268,6 +269,7 @@ impl<W: std::io::Write> Stream<W> {
                 .map(|l| (l.id.clone(), l.name.clone()))
                 .collect(),
             wgs84,
+            zs,
             blocks,
             rep: Report::default(),
             first: true,
@@ -334,20 +336,18 @@ impl<W: std::io::Write> Stream<W> {
                 None => return,
             }
         };
-        if let (Some((from, choices)), Some(g)) = (self.wgs84.as_ref(), g.as_mut()) {
-            let mut why = None;
-            let moved = g.map(&mut |p| match to_wgs84(from, choices, p) {
-                Ok(q) => Some(q),
-                Err(u) => {
-                    why = Some(u);
-                    None
-                }
-            });
-            if !moved {
+        let from = self.wgs84.as_ref().map(|(s, c)| (s, c.as_slice()));
+        if let Some(g) = g.as_mut()
+            && (from.is_some() || !matches!(self.zs, Zs::Kept))
+        {
+            if let Err(why) = moved(g, from, &self.zs) {
                 if let Some(u) = why {
                     tally(&mut self.unreached, u);
                 }
                 return;
+            }
+            if from.is_some() {
+                g.map(&mut |p, z| Some((to_degrees(p), z)));
             }
         }
         let b = e.base();

@@ -5,15 +5,15 @@
 
 use std::fmt::Write as _;
 
-use kentos_contracts::{Entity, ExportReport, Vec2};
-use kentos_geometry_core::crs::{Choice, System, Unreached, transform_in};
+use kentos_contracts::{Entity, ExportReport};
+use kentos_geometry_core::crs::{Choice, System, Unreached};
 
 use super::write::{KML, TEXT, has_heights, name_of, three_d, write_geometry};
 use crate::blocks::Placing;
 use crate::export_geom::{Geometry, geometry};
 use crate::num::decimals;
 use crate::report::Report;
-use crate::wgs84::{WGS84, escape, say_unreached, tally};
+use crate::wgs84::{Zs, escape, moved, say_unreached, tally};
 
 /// A placemark style, its colours as KML writes them (`aabbggrr`).
 #[derive(Clone, Debug, PartialEq)]
@@ -67,6 +67,8 @@ pub struct LayerStream<W: std::io::Write> {
     out: W,
     from: System,
     choices: Vec<Choice>,
+    /// What becomes of the Zs (docs/adr/9407 decision 33).
+    zs: Zs,
     blocks: Placing,
     styles: usize,
     rep: Report,
@@ -79,7 +81,8 @@ pub struct LayerStream<W: std::io::Write> {
 
 impl<W: std::io::Write> LayerStream<W> {
     /// Begins the document `document` with its styles and the layer's folder `layer`; objects move from `from` into
-    /// WGS 84 with `choices`.
+    /// WGS 84 with `choices`, their Zs the way `zs` says.
+    #[allow(clippy::too_many_arguments)]
     pub fn begin(
         out: W,
         document: &str,
@@ -87,12 +90,14 @@ impl<W: std::io::Write> LayerStream<W> {
         styles: &[PlaceStyle],
         from: System,
         choices: Vec<Choice>,
+        zs: Zs,
         blocks: Placing,
     ) -> Self {
         let mut s = LayerStream {
             out,
             from,
             choices,
+            zs,
             blocks,
             styles: styles.len(),
             rep: Report::default(),
@@ -142,24 +147,7 @@ impl<W: std::io::Write> LayerStream<W> {
                 None => return,
             },
         };
-        let mut why = None;
-        let (from, choices) = (&self.from, &self.choices);
-        let moved = g.map(&mut |p| match transform_in(
-            from,
-            &WGS84,
-            kentos_geometry_core::Vec2::new(p.x, p.y),
-            choices,
-        ) {
-            Ok(t) => Some(Vec2 {
-                x: t.point.x,
-                y: t.point.y,
-            }),
-            Err(u) => {
-                why = Some(u);
-                None
-            }
-        });
-        if !moved {
+        if let Err(why) = moved(&mut g, Some((&self.from, &self.choices)), &self.zs) {
             if let Some(u) = why {
                 tally(&mut self.unreached, u);
             }
@@ -259,7 +247,7 @@ mod tests {
             blocks: Vec::new(),
             kmz: false,
         };
-        let (whole, _) = super::super::write::write(&input, &wgs84(), &[]);
+        let (whole, _) = super::super::write::write(&input, &wgs84(), &[], &Zs::Kept);
         let style = PlaceStyle {
             icon: None,
             icon_scale: None,
@@ -274,6 +262,7 @@ mod tests {
             &[style],
             wgs84(),
             Vec::new(),
+            Zs::Kept,
             Placing::new(&[]),
         );
         for e in &polygon {

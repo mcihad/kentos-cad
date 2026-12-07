@@ -16,7 +16,7 @@
 use std::fmt::Write as _;
 
 use kentos_contracts::{Entity, ExportReport, GpxWriteInput, Vec2};
-use kentos_geometry_core::crs::{Choice, System, Unreached, transform_in};
+use kentos_geometry_core::crs::{Choice, System, Unreached};
 use serde::{Deserialize, Deserializer};
 
 use crate::blocks::Placing;
@@ -24,7 +24,7 @@ use crate::export_geom::{Geometry, Words, geometry};
 use crate::gis::Ring;
 use crate::num::{decimals, plain};
 use crate::report::Report;
-use crate::wgs84::{DEGREE_DECIMALS, WGS84, escape, say_unreached, tally};
+use crate::wgs84::{DEGREE_DECIMALS, Zs, escape, moved, say_unreached, tally};
 use crate::wire::{Definitions, Objects};
 
 /// GPX's words for what it cannot hold.
@@ -203,8 +203,14 @@ fn add(
     }
 }
 
-/// Writes the objects as GPX 1.1, moved from `from` into WGS 84 with `choices`.
-pub fn write(input: &GpxWriteInput, from: &System, choices: &[Choice]) -> (Vec<u8>, ExportReport) {
+/// Writes the objects as GPX 1.1, moved from `from` into WGS 84 with `choices`, the Zs the way `zs` says
+/// (docs/adr/9407 decision 33).
+pub fn write(
+    input: &GpxWriteInput,
+    from: &System,
+    choices: &[Choice],
+    zs: &Zs,
+) -> (Vec<u8>, ExportReport) {
     let mut rep = Report::default();
     let blocks = Placing::new(&input.blocks);
     let mut lists = Lists::default();
@@ -221,23 +227,7 @@ pub fn write(input: &GpxWriteInput, from: &System, choices: &[Choice]) -> (Vec<u
                 None => continue,
             },
         };
-        let mut why = None;
-        let moved = g.map(&mut |p| match transform_in(
-            from,
-            &WGS84,
-            kentos_geometry_core::Vec2::new(p.x, p.y),
-            choices,
-        ) {
-            Ok(t) => Some(Vec2 {
-                x: t.point.x,
-                y: t.point.y,
-            }),
-            Err(u) => {
-                why = Some(u);
-                None
-            }
-        });
-        if !moved {
+        if let Err(why) = moved(&mut g, Some((from, choices)), zs) {
             if let Some(u) = why {
                 tally(&mut unreached, u);
             }

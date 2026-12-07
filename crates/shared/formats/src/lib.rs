@@ -1,7 +1,7 @@
 //! File formats of KentOS (CLAUDE.md §9.7): coordinate lists (NCN, TXT, CSV), ASCII DXF, GeoJSON and Shapefile
 //! (docs/adr/0046). Readers turn a file's bytes into the app's objects (the versioned contracts, `kentos-contracts`)
-//! with a report of what was read, converted or left out; writers do the reverse. The browser runs this crate in a Web
-//! Worker, the server's import job will run it natively: one implementation (§14).
+//! with a report of what was read, converted or left out; writers do the reverse. The desktop and the server's import
+//! job run it natively: one implementation (§14).
 //!
 //! Rules:
 //! - coordinates are the float64 nearest to what the file wrote, never
@@ -119,7 +119,7 @@ pub mod vertical;
 pub mod walls;
 pub mod watch;
 #[cfg(any(feature = "geojson", feature = "kml", feature = "gnss"))]
-pub(crate) mod wgs84;
+pub mod wgs84;
 #[cfg(any(
     feature = "dxf",
     feature = "geojson",

@@ -1,5 +1,4 @@
-//! GeoJSON dışa aktar (the web's `ui/io/GeoJsonExportDialog.ts`,
-//! docs/adr/0046): the objects of the selection, of the visible layers or of
+//! GeoJSON dışa aktar (docs/adr/0046): the objects of the selection, of the visible layers or of
 //! the whole drawing as a FeatureCollection (the shared writer, off the UI
 //! thread). Coordinates are written exactly and not transformed: a WGS 84
 //! project (EPSG:4326) gives RFC 7946 GeoJSON; any other its own coordinates
@@ -286,9 +285,12 @@ impl App {
         }
         off_thread(
             move || match &from {
-                Some((system, choices)) => {
-                    kentos_formats::geojson::write_wgs84(&input, system, choices)
-                }
+                Some((system, choices)) => kentos_formats::geojson::write_wgs84(
+                    &input,
+                    system,
+                    choices,
+                    &kentos_formats::wgs84::Zs::Kept,
+                ),
                 None => kentos_formats::geojson::write(&input),
             },
             move |(bytes, report)| {

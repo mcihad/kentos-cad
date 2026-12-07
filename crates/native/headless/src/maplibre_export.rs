@@ -150,9 +150,12 @@ pub fn make(doc: &Document, input: &ExportMaplibre) -> Result<Made, Refused> {
                     blocks: blocks.clone(),
                 };
                 let (bytes, report) = match &from {
-                    Some((system, choices)) => {
-                        kentos_formats::geojson::write_wgs84(&write_input, system, choices)
-                    }
+                    Some((system, choices)) => kentos_formats::geojson::write_wgs84(
+                        &write_input,
+                        system,
+                        choices,
+                        &kentos_formats::wgs84::Zs::Kept,
+                    ),
                     None => kentos_formats::geojson::write(&write_input),
                 };
                 let file = if picked.len() == 1 {

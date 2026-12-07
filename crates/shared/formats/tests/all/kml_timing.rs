@@ -13,6 +13,7 @@ use kentos_contracts::{
     Entity, EntityBase, GeoJsonLayer, GeoJsonWriteInput, GpxWriteInput, KmlLayer, KmlWriteInput,
     PathEntity, PointEntity, Vec2,
 };
+use kentos_formats::wgs84::Zs;
 use kentos_formats::{geojson, gnss::gpx_write, kml, reproject::reproject};
 use kentos_geometry_core::crs::{Datum, System};
 
@@ -148,14 +149,16 @@ fn kml_timing() {
     let (bytes, _) = time(
         "KML yaz (100 000 nesne, 350 000 köşe WGS 84'e)",
         900.0,
-        || kml::write(&input, &from, &[]),
+        || kml::write(&input, &from, &[], &Zs::Kept),
     );
     println!("  KML: {:.1} MB", bytes.len() as f64 / 1e6);
     let kmz = KmlWriteInput {
         kmz: true,
         ..input.clone()
     };
-    let (zipped, _) = time("KMZ yaz", 1600.0, || kml::write(&kmz, &from, &[]));
+    let (zipped, _) = time("KMZ yaz", 1600.0, || {
+        kml::write(&kmz, &from, &[], &Zs::Kept)
+    });
     println!("  KMZ: {:.1} MB", zipped.len() as f64 / 1e6);
     let read = time("KML oku", 900.0, || kml::read(&bytes, 0).expect("reads"));
     assert_eq!(read.entities.len(), 100_000);
@@ -174,7 +177,9 @@ fn kml_timing() {
         blocks: Vec::new(),
         routes: false,
     };
-    time("GPX yaz", 900.0, || gpx_write::write(&gpx, &from, &[]));
+    time("GPX yaz", 900.0, || {
+        gpx_write::write(&gpx, &from, &[], &Zs::Kept)
+    });
     let geo = GeoJsonWriteInput {
         entities,
         layers: ["parsel", "yol", "nokta"]
@@ -189,6 +194,6 @@ fn kml_timing() {
         blocks: Vec::new(),
     };
     time("GeoJSON yaz (WGS 84'e)", 900.0, || {
-        geojson::write_wgs84(&geo, &from, &[])
+        geojson::write_wgs84(&geo, &from, &[], &Zs::Kept)
     });
 }

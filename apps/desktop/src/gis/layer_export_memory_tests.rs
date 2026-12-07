@@ -107,7 +107,7 @@ fn whole(
                 name: node.name.clone(),
                 blocks: Vec::new(),
             };
-            let (bytes, _) = kentos_formats::geojson::write_wgs84(&input, &system, &choices);
+            let (bytes, _) = kentos_formats::geojson::write_wgs84(&input, &system, &choices, &kentos_formats::wgs84::Zs::Kept);
             std::fs::write(path, bytes).expect("written");
         }
         "kml" => {
@@ -124,7 +124,7 @@ fn whole(
                 blocks: Vec::new(),
                 kmz: false,
             };
-            let (bytes, _) = kentos_formats::kml::write::write(&input, &system, &choices);
+            let (bytes, _) = kentos_formats::kml::write::write(&input, &system, &choices, &kentos_formats::wgs84::Zs::Kept);
             std::fs::write(path, bytes).expect("written");
         }
         _ => {

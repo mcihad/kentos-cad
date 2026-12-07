@@ -77,24 +77,45 @@ pub(crate) const GEOJSON: Words = Words {
     measures: false,
 };
 
+/// What moves a vertex with its Z (none without one): the vertex and the Z written, none when it refuses it.
+pub(crate) type MoveVertex<'a> = dyn FnMut(Vec2, Option<f64>) -> Option<(Vec2, Option<f64>)> + 'a;
+
 impl Geometry {
-    /// Every vertex moved by `f` (its elevation kept); false when `f` refuses one.
-    pub(crate) fn map(&mut self, f: &mut dyn FnMut(Vec2) -> Option<Vec2>) -> bool {
-        fn one(p: &mut Vec2, f: &mut dyn FnMut(Vec2) -> Option<Vec2>) -> bool {
-            match f(*p) {
-                Some(q) => {
+    /// Every vertex moved by `f` with its Z (a Z it gives back none is left out); false when `f` refuses one.
+    pub(crate) fn map(&mut self, f: &mut MoveVertex<'_>) -> bool {
+        fn one(p: &mut Vec2, z: &mut Option<f64>, f: &mut MoveVertex<'_>) -> bool {
+            match f(*p, *z) {
+                Some((q, h)) => {
                     *p = q;
+                    *z = h;
                     true
                 }
                 None => false,
             }
         }
-        fn ring(r: &mut Ring, f: &mut dyn FnMut(Vec2) -> Option<Vec2>) -> bool {
-            r.pts.iter_mut().all(|p| one(p, f))
+        fn ring(r: &mut Ring, f: &mut MoveVertex<'_>) -> bool {
+            for (i, p) in r.pts.iter_mut().enumerate() {
+                let slot = r.zs.as_mut().and_then(|zs| zs.get_mut(i));
+                let mut z = slot.as_deref().copied().flatten();
+                if !one(p, &mut z, f) {
+                    return false;
+                }
+                if let Some(slot) = slot {
+                    *slot = z;
+                }
+            }
+            // A run whose every Z is left out is a run without them.
+            if r.zs
+                .as_ref()
+                .is_some_and(|zs| zs.iter().all(Option::is_none))
+            {
+                r.zs = None;
+            }
+            true
         }
         match self {
-            Geometry::Point(p, _) => one(p, f),
-            Geometry::Points(ps) => ps.iter_mut().all(|(p, _)| one(p, f)),
+            Geometry::Point(p, z) => one(p, z, f),
+            Geometry::Points(ps) => ps.iter_mut().all(|(p, z)| one(p, z, f)),
             Geometry::Line(r) => ring(r, f),
             Geometry::Lines(rs) | Geometry::Area(rs) => rs.iter_mut().all(|r| ring(r, f)),
             Geometry::Areas(parts) => parts.iter_mut().flatten().all(|r| ring(r, f)),

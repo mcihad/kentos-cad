@@ -1,5 +1,4 @@
-//! KML/KMZ ve GPX dışa aktar (the web's `ui/io/Wgs84ExportDialog.ts`,
-//! docs/adr/0222 §4, §5): the objects of the selection, of the visible
+//! KML/KMZ ve GPX dışa aktar (docs/adr/0222 §4, §5): the objects of the selection, of the visible
 //! layers or of the whole drawing, moved from the project's system into WGS
 //! 84 longitude and latitude by the shared writers (off the UI thread), the
 //! way Koordinat dönüştür moves a point; the way and its accuracy are said
@@ -280,7 +279,12 @@ impl App {
                         blocks,
                         kmz: other,
                     };
-                    kentos_formats::kml::write(&input, &from, &choices)
+                    kentos_formats::kml::write(
+                        &input,
+                        &from,
+                        &choices,
+                        &kentos_formats::wgs84::Zs::Kept,
+                    )
                 }
                 Format::Gpx => {
                     let input = GpxWriteInput {
@@ -289,7 +293,12 @@ impl App {
                         blocks,
                         routes: other,
                     };
-                    kentos_formats::gnss::gpx_write::write(&input, &from, &choices)
+                    kentos_formats::gnss::gpx_write::write(
+                        &input,
+                        &from,
+                        &choices,
+                        &kentos_formats::wgs84::Zs::Kept,
+                    )
                 }
             },
             move |(bytes, report)| Exchange::Wgs84Export(Event::Bytes(bytes, report)),
