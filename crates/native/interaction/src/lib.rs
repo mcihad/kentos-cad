@@ -460,6 +460,8 @@ pub mod time_version;
 mod tool;
 #[path = "core/tool_layer.rs"]
 pub mod tool_layer;
+#[path = "core/tool_memory.rs"]
+mod tool_memory;
 #[path = "gis/topology.rs"]
 pub mod topology;
 #[path = "road/trace_work.rs"]
