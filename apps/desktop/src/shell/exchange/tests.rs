@@ -194,7 +194,7 @@ fn layers_left_out_bring_nothing_and_none_chosen_imports_nothing() {
 #[test]
 fn a_coordinate_list_goes_to_a_new_point_layer_named_after_the_file() {
     let mut app = app_with_drawing();
-    app.picker = Picker::File(fixture("netcad.ncn"));
+    app.picker = Picker::File(fixture("aplikasyon.ncn"));
     let before = count(&app);
     run(&mut app, "file.import.ncn");
     send(&mut app, Event::CoordImport(coord_import::Event::Run));
@@ -205,7 +205,7 @@ fn a_coordinate_list_goes_to_a_new_point_layer_named_after_the_file() {
         .layers()
         .leaves()
         .into_iter()
-        .find(|l| l.name == "netcad")
+        .find(|l| l.name == "aplikasyon")
         .expect("a layer named after the file")
         .clone();
     assert_eq!(layer.style.color, "ink");
@@ -222,7 +222,7 @@ fn a_coordinate_list_goes_to_a_new_point_layer_named_after_the_file() {
     assert_eq!(p.base.label.as_deref(), Some("1001"));
     assert_eq!(
         last_said(&app),
-        "“netcad.ncn”: 4 nokta “netcad” katmanına alındı (yeni katman). Tek adımda geri alınabilir."
+        "“aplikasyon.ncn”: 4 nokta “aplikasyon” katmanına alındı (yeni katman). Tek adımda geri alınabilir."
     );
 }
 
@@ -256,7 +256,7 @@ fn a_workbook_in_the_coordinate_list_window_points_to_tablodan_nokta() {
 #[test]
 fn a_coordinate_list_takes_a_layer_of_the_drawing_only_when_it_is_picked() {
     let mut app = app_with_drawing();
-    app.picker = Picker::File(fixture("netcad.ncn"));
+    app.picker = Picker::File(fixture("aplikasyon.ncn"));
     run(&mut app, "file.import.ncn");
     let before = count(&app);
     send(
@@ -292,7 +292,7 @@ fn a_coordinate_list_takes_a_layer_of_the_drawing_only_when_it_is_picked() {
         last_said(&app)
     );
     // The file's name offered next is free, and its new layer keeps where it came from.
-    app.picker = Picker::File(fixture("netcad.ncn"));
+    app.picker = Picker::File(fixture("aplikasyon.ncn"));
     run(&mut app, "file.import.ncn");
     send(&mut app, Event::CoordImport(coord_import::Event::Run));
     let model = &app.document.as_ref().expect("open").model;
@@ -300,15 +300,19 @@ fn a_coordinate_list_takes_a_layer_of_the_drawing_only_when_it_is_picked() {
         .layers()
         .leaves()
         .into_iter()
-        .find(|l| l.name == "netcad")
-        .expect("a new layer “netcad”");
+        .find(|l| l.name == "aplikasyon")
+        .expect("a new layer “aplikasyon”");
     let origin = model
         .layers()
         .info_of(&made.id)
         .and_then(|i| i.origin)
         .expect("its origin");
     assert_eq!(origin.driver, "ncn");
-    assert!(origin.address.ends_with("netcad.ncn"), "{}", origin.address);
+    assert!(
+        origin.address.ends_with("aplikasyon.ncn"),
+        "{}",
+        origin.address
+    );
     assert_eq!(origin.sha256.as_deref().map(str::len), Some(64));
 }
 
@@ -533,7 +537,7 @@ fn screens() {
             picture(&mut app, &format!("aktar-{mode}-2-dxf-baska-sistem"));
 
             let mut app = fresh();
-            app.picker = Picker::File(fixture("netcad.ncn"));
+            app.picker = Picker::File(fixture("aplikasyon.ncn"));
             run(&mut app, "file.import.ncn");
             picture(&mut app, &format!("aktar-{mode}-3-koordinat"));
             send(&mut app, Event::CoordImport(coord_import::Event::Run));
@@ -1433,7 +1437,7 @@ fn a_large_import_goes_in_a_frame_at_a_time_as_one_step_and_durdur_takes_it_back
     let _ = std::fs::remove_dir_all(&dir);
 }
 
-/// A real Netcad NCZ imported as the user imports it, with pictures of the
+/// A real NCZ drawing imported as the user imports it, with pictures of the
 /// window, of the drawing filling in and of the plan when it is in, and each
 /// frame of the writing timed (the UI thread: the app's slice, the view, the
 /// picture). Needs the file, which is not in the repository:

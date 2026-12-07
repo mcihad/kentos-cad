@@ -1,4 +1,4 @@
-//! Coordinate lists: Netcad NCN, TXT and CSV files with one point per line
+//! Coordinate lists: NCN, TXT and CSV files with one point per line
 //! ("P12 452345.123 4412345.678 105.20"). The reader finds the delimiter,
 //! the decimal mark and a header row, suggests what each column holds and
 //! lets the caller say otherwise; every line that is not a point is
@@ -8,7 +8,7 @@
 //! Axis names follow Turkish surveying: Y is to the right (east, the
 //! model's x) and X is up (north, the model's y) (§5).
 //!
-//! A workbook (an Excel or OpenDocument file, or another archive) is no
+//! A workbook (an XLSX, XLS or ODS file, or another archive) is no
 //! text: nothing is read from it, and the hint says where its points come
 //! in, İşlemler's Tablodan nokta (docs/adr/0223 §6).
 
@@ -245,8 +245,8 @@ struct Suggestion {
     hint: Option<String>,
 }
 
-/// What each column likely holds: the header's names, else the Netcad order
-/// (name, Y, X, Z) adjusted by the numbers' sizes.
+/// What each column likely holds: the header's names, else the survey list's
+/// order (name, Y, X, Z) adjusted by the numbers' sizes.
 fn suggest(
     header: Option<&[String]>,
     rows: &[Vec<String>],
@@ -301,7 +301,7 @@ fn suggest(
         .iter()
         .filter_map(|r| r.first())
         .all(|f| !f.contains(['.', ',']));
-    // Netcad writes the name first, and names are often numbers: the sizes
+    // A survey list writes the name first, and names are often numbers: the sizes
     // of the numbers decide where the coordinates start.
     let first_is_name = if !numeric_cols.contains(&0) {
         true
@@ -492,7 +492,7 @@ fn point_entity(row: Row) -> Entity {
 
 /// Reads a coordinate list. Never fails: an unreadable file yields no points and says why.
 pub fn read(bytes: &[u8], opts: &CoordReadOptions) -> CoordRead {
-    // A ZIP archive (XLSX, ODS) or an old Excel file (OLE2) is no text: no line is read.
+    // A ZIP archive (XLSX, ODS) or an old XLS workbook (OLE2) is no text: no line is read.
     let binary = crate::zip::sniff(bytes) || bytes.starts_with(&[0xD0, 0xCF, 0x11, 0xE0]);
     let (enc, bom) = text::sniff(bytes);
     let encoding = if binary {
@@ -866,7 +866,7 @@ mod tests {
     }
 
     #[test]
-    fn netcad_order_with_spaces_and_numeric_names() {
+    fn survey_order_with_spaces_and_numeric_names() {
         let r = read(
             b"1001 452345.123 4412345.678 105.2\n1002   452346.5\t4412346.25 106\n",
             &opts(),

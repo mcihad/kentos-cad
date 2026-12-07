@@ -52,8 +52,8 @@ fn same(got: &[(String, f64, f64, Option<f64>)], want: &[(&str, f64, f64, Option
 }
 
 #[test]
-fn netcad_ncn_reads_name_y_x_z() {
-    let r = read("netcad.ncn");
+fn an_ncn_file_reads_name_y_x_z() {
+    let r = read("aplikasyon.ncn");
     assert_eq!(r.encoding, "UTF-8");
     assert_eq!(r.delimiter, CoordDelimiter::Space);
     assert_eq!(
@@ -85,7 +85,7 @@ fn netcad_ncn_reads_name_y_x_z() {
 
 #[test]
 fn a_turkish_spreadsheet_in_windows_1254() {
-    let r = read("excel-tr.csv");
+    let r = read("tablo-tr.csv");
     assert_eq!(r.encoding, "Windows-1254 (Türkçe)");
     assert_eq!(r.delimiter, CoordDelimiter::Semicolon);
     assert_eq!(r.decimal, DecimalMark::Comma);
@@ -146,7 +146,7 @@ fn lines_that_are_not_points_are_named_with_their_numbers() {
 }
 
 #[test]
-fn excel_unicode_text_is_utf16() {
+fn a_spreadsheet_s_unicode_text_is_utf16() {
     let r = read("unicode.txt");
     assert_eq!(r.encoding, "UTF-16");
     assert!(r.header);
@@ -164,9 +164,9 @@ fn a_workbook_is_no_coordinate_list() {
         );
         std::fs::read(&path).unwrap_or_else(|e| panic!("{path}: {e}"))
     };
-    let mut old_excel = vec![0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1];
-    old_excel.extend_from_slice(b"P1 100 200\n");
-    for bytes in [table("tablo.ods"), table("kitap.xlsx"), old_excel] {
+    let mut old_workbook = vec![0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1];
+    old_workbook.extend_from_slice(b"P1 100 200\n");
+    for bytes in [table("tablo.ods"), table("kitap.xlsx"), old_workbook] {
         let r = coords::read(
             &bytes,
             &CoordReadOptions {
