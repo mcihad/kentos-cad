@@ -339,7 +339,7 @@ fn chain<'a>(c: &CrsChain) -> Element<'a, Message> {
             ))
             .push(setting(
                 "Sayısal bütçe",
-                Some("Motorun PROJ'a göre en büyük farkı; doğruluk değil."),
+                Some("Motorun bağımsız başvuruya göre en büyük farkı; doğruluk değil."),
                 label::body(format!(
                     "{:e} {} yatay, {:e} m kot",
                     c.budget.horizontal,

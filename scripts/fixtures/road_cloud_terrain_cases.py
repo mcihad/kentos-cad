@@ -583,8 +583,8 @@ def turned_cases(points):
     no("Geoitsiz başka düşey datum: çevrilmez", {**tm, "heights": {"kind": "orthometric", "verticalSrid": 3855}},
        failed("vertical_unsupported", "Kotlar “ortometrik, EGM2008 height (EPSG:3855)” ile “ortometrik, Antalya height "
               "(EPSG:5775), geoit TG-20 (sentetik)” arasında çevrilmeli: iki ayrı düşey datum. Bunun için iki yanın da "
-              "geoit modeli SHA-256'sıyla gerekir (heights.geoid); PROJ'un yaptığı gibi kotları olduğu gibi bırakan "
-              "“kaba” bir yol kullanılmaz.", "heights"), tm36_setup())
+              "geoit modeli SHA-256'sıyla gerekir (heights.geoid); kotları olduğu gibi bırakan “kaba” bir yol "
+              "kullanılmaz.", "heights"), tm36_setup())
     no("Dosya başka sistem söylüyor: çağrının kotları alınmaz", {**BASE, "clouds": [EGM], "heights": ELL},
        failed("cloud_heights_differ", "1. bulutun 1. kaynağı kotların EGM2008 height (EPSG:3855) olduğunu söylüyor; "
               "çağrı elipsoit yüksekliği diyor (heights). Dosyanın söylediğini verin ya da heights'ı bırakın.",

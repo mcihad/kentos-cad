@@ -2,6 +2,10 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Program genelinin kararları: modül ve istemci ayrımı, kabuk ve arayüz kiti, kurulum, eklentiler, kataloglar, bakım ve kaldırılanlar. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **Koordinat dönüşümünün iletisi, Kotlar ve epok'un bütçe satırı ve komut kataloğu başka bir yazılımla
+  karşılaştırmaz; biçim adı (“PROJ dizesi”) kalır (7 Aralık 2026; [ADR 9400](../adr/9400-maintenance-plan.md),
+  plan/bakim.md BK-95).**
+
 - **Geometri motorunda XYZ; kot alanın kavramıdır, motorun değil (sahibin kararı).** Uygulanıyor (3 Aralık 2026;
   [ADR 9407](../adr/9407-xyz-geometry.md), [plan/geometri.md](../../plan/geometri.md) GM-20 … GM-34): köşelerin tek
   türü `Coords` (yer ve Z sütunu: yok, düz kot, köşe başına, eksik) ve başarım tabanı yapıldı (GM-20). Çekirdeğin

@@ -2989,7 +2989,7 @@
       "status": "failed",
       "error": {
        "code": "vertical_unsupported",
-       "message": "Kotlar “ortometrik, Antalya height (EPSG:5775), geoit TG-20 (sentetik)” ile “ortometrik, EGM2008 height (EPSG:3855)” arasında çevrilmeli: iki ayrı düşey datum. Bunun için iki yanın da geoit modeli SHA-256'sıyla gerekir (heights.geoid); PROJ'un yaptığı gibi kotları olduğu gibi bırakan “kaba” bir yol kullanılmaz.",
+       "message": "Kotlar “ortometrik, Antalya height (EPSG:5775), geoit TG-20 (sentetik)” ile “ortometrik, EGM2008 height (EPSG:3855)” arasında çevrilmeli: iki ayrı düşey datum. Bunun için iki yanın da geoit modeli SHA-256'sıyla gerekir (heights.geoid); kotları olduğu gibi bırakan “kaba” bir yol kullanılmaz.",
        "path": "to.heights.verticalSrid"
       }
      },

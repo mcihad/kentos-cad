@@ -219,27 +219,27 @@ class _CrsTransform(LocalCommand[CrsTransform, CrsTransformed, CrsTransformed]):
     merkezli koordinatlarda) taşınır; aynı düşey sistemdeki ortometrik kot kalır, aynı
     datumun başka biriminde çevrilir (MSL m ↔ ft). Ortometrik kot, yanın geoit modeliyle
     (heights.geoid, SHA-256'sıyla; bu cihazın ızgara kitaplığında GTX ya da GeoTIFF)
-    elipsoit yüksekliğine ve geri çevrilir (H = h − N, PROJ'un vgridshift'i gibi çift
-    doğrusal); geoit modeli söylenmemişse geoid_required, iki düşey datumdan birinin
+    elipsoit yüksekliğine ve geri çevrilir (H = h − N, ızgaradan çift doğrusal ara
+    değerle); geoit modeli söylenmemişse geoid_required, iki düşey datumdan birinin
     geoidi yoksa vertical_unsupported, ızgara bu cihazda yoksa geoid_missing.  Epoklar:
     iki ayrı epok velocity (hız ızgarası: doğu, kuzey, yukarı mm/yıl, GeoTIFF;
     SHA-256'sıyla) verilince noktalar kaynağın datumunda epok farkı kadar yer merkezli
-    koordinatlarda taşınır (PROJ'un deformation'ı gibi); verilmezse epoch_unsupported,
-    ızgara bu cihazda yoksa velocity_missing. KentOS yaklaşık yola (PROJ'un ballpark'ı
-    gibi) geçmez.  Bir yanın yüksekliği söylenmiş öbürününki söylenmemişse kotlar
-    varsayımla çevrilmez (heights_unknown); ikisi de söylenmemişse kotlar değişmeden
-    kalır (heights_unchanged).  Rapor (report) sayıları ayrı tutar: kaynağın
-    belirsizliği (uncertainty, verilen), dönüşümün doğruluğu, ikisinin karelerinin
-    toplamının kökü (tahmin), topoloji toleransı ve gösterim basamakları.  Zincir
-    (chain): iki tarafın yatay sistemi (kod, aile, datum, birim, eksen sırası, datum
-    topluluğunun doğruluğu), düşey sistemi, epoku ve epokun nereden geldiği; okunan
-    ızgaraların türü, SHA-256'sı ve düğüm kutusu; her adımın doğruluk dayanağı; karar
-    (complete ya da limited) ve nedenleri; motorun PROJ'a göre sayısal bütçesi. Sınırlı
-    zincir hassas dönüşüm değildir (chain_limited). Nokta başına karar: her dönüştürülen
-    nokta EPSG'nin kullanım alanlarına karşı okunur (kaynak sistemin ve datum
-    dönüşümünün alanı noktanın kaynaktaki yerinde, hedef sistemin alanı vardığı yerde;
-    kenara 10⁻⁹° yakın kenardadır; datum dönüşümünün alanı EPSG alanının çokgenidir,
-    kaydın area.extent'i); dışında kalan flagged'de sırası ve notlarıyla
+    koordinatlarda taşınır; verilmezse epoch_unsupported, ızgara bu cihazda yoksa
+    velocity_missing. KentOS kotları olduğu gibi bırakan yaklaşık bir yola geçmez.  Bir
+    yanın yüksekliği söylenmiş öbürününki söylenmemişse kotlar varsayımla çevrilmez
+    (heights_unknown); ikisi de söylenmemişse kotlar değişmeden kalır
+    (heights_unchanged).  Rapor (report) sayıları ayrı tutar: kaynağın belirsizliği
+    (uncertainty, verilen), dönüşümün doğruluğu, ikisinin karelerinin toplamının kökü
+    (tahmin), topoloji toleransı ve gösterim basamakları.  Zincir (chain): iki tarafın
+    yatay sistemi (kod, aile, datum, birim, eksen sırası, datum topluluğunun doğruluğu),
+    düşey sistemi, epoku ve epokun nereden geldiği; okunan ızgaraların türü, SHA-256'sı
+    ve düğüm kutusu; her adımın doğruluk dayanağı; karar (complete ya da limited) ve
+    nedenleri; motorun bağımsız başvuruya göre sayısal bütçesi (en büyük fark; doğruluk
+    değil). Sınırlı zincir hassas dönüşüm değildir (chain_limited). Nokta başına karar:
+    her dönüştürülen nokta EPSG'nin kullanım alanlarına karşı okunur (kaynak sistemin ve
+    datum dönüşümünün alanı noktanın kaynaktaki yerinde, hedef sistemin alanı vardığı
+    yerde; kenara 10⁻⁹° yakın kenardadır; datum dönüşümünün alanı EPSG alanının
+    çokgenidir, kaydın area.extent'i); dışında kalan flagged'de sırası ve notlarıyla
     (outside_source_area, outside_operation_area, outside_target_area) söylenir, yine
     dönüştürülür, outside_area uyarısı sayar. Projenin kayıtlı kodu KentOS'un çözdüğü
     sistemlerden değilse unsupported_srid. Çizimi değiştirmez; plan aynı cevabı verir.
@@ -277,27 +277,27 @@ class _CrsTransform(LocalCommand[CrsTransform, CrsTransformed, CrsTransformed]):
         koordinatlarda) taşınır; aynı düşey sistemdeki ortometrik kot kalır, aynı datumun
         başka biriminde çevrilir (MSL m ↔ ft). Ortometrik kot, yanın geoit modeliyle
         (heights.geoid, SHA-256'sıyla; bu cihazın ızgara kitaplığında GTX ya da GeoTIFF)
-        elipsoit yüksekliğine ve geri çevrilir (H = h − N, PROJ'un vgridshift'i gibi çift
-        doğrusal); geoit modeli söylenmemişse geoid_required, iki düşey datumdan birinin
+        elipsoit yüksekliğine ve geri çevrilir (H = h − N, ızgaradan çift doğrusal ara
+        değerle); geoit modeli söylenmemişse geoid_required, iki düşey datumdan birinin
         geoidi yoksa vertical_unsupported, ızgara bu cihazda yoksa geoid_missing.  Epoklar:
         iki ayrı epok velocity (hız ızgarası: doğu, kuzey, yukarı mm/yıl, GeoTIFF;
         SHA-256'sıyla) verilince noktalar kaynağın datumunda epok farkı kadar yer merkezli
-        koordinatlarda taşınır (PROJ'un deformation'ı gibi); verilmezse epoch_unsupported,
-        ızgara bu cihazda yoksa velocity_missing. KentOS yaklaşık yola (PROJ'un ballpark'ı
-        gibi) geçmez.  Bir yanın yüksekliği söylenmiş öbürününki söylenmemişse kotlar
-        varsayımla çevrilmez (heights_unknown); ikisi de söylenmemişse kotlar değişmeden
-        kalır (heights_unchanged).  Rapor (report) sayıları ayrı tutar: kaynağın
-        belirsizliği (uncertainty, verilen), dönüşümün doğruluğu, ikisinin karelerinin
-        toplamının kökü (tahmin), topoloji toleransı ve gösterim basamakları.  Zincir
-        (chain): iki tarafın yatay sistemi (kod, aile, datum, birim, eksen sırası, datum
-        topluluğunun doğruluğu), düşey sistemi, epoku ve epokun nereden geldiği; okunan
-        ızgaraların türü, SHA-256'sı ve düğüm kutusu; her adımın doğruluk dayanağı; karar
-        (complete ya da limited) ve nedenleri; motorun PROJ'a göre sayısal bütçesi. Sınırlı
-        zincir hassas dönüşüm değildir (chain_limited). Nokta başına karar: her dönüştürülen
-        nokta EPSG'nin kullanım alanlarına karşı okunur (kaynak sistemin ve datum
-        dönüşümünün alanı noktanın kaynaktaki yerinde, hedef sistemin alanı vardığı yerde;
-        kenara 10⁻⁹° yakın kenardadır; datum dönüşümünün alanı EPSG alanının çokgenidir,
-        kaydın area.extent'i); dışında kalan flagged'de sırası ve notlarıyla
+        koordinatlarda taşınır; verilmezse epoch_unsupported, ızgara bu cihazda yoksa
+        velocity_missing. KentOS kotları olduğu gibi bırakan yaklaşık bir yola geçmez.  Bir
+        yanın yüksekliği söylenmiş öbürününki söylenmemişse kotlar varsayımla çevrilmez
+        (heights_unknown); ikisi de söylenmemişse kotlar değişmeden kalır
+        (heights_unchanged).  Rapor (report) sayıları ayrı tutar: kaynağın belirsizliği
+        (uncertainty, verilen), dönüşümün doğruluğu, ikisinin karelerinin toplamının kökü
+        (tahmin), topoloji toleransı ve gösterim basamakları.  Zincir (chain): iki tarafın
+        yatay sistemi (kod, aile, datum, birim, eksen sırası, datum topluluğunun doğruluğu),
+        düşey sistemi, epoku ve epokun nereden geldiği; okunan ızgaraların türü, SHA-256'sı
+        ve düğüm kutusu; her adımın doğruluk dayanağı; karar (complete ya da limited) ve
+        nedenleri; motorun bağımsız başvuruya göre sayısal bütçesi (en büyük fark; doğruluk
+        değil). Sınırlı zincir hassas dönüşüm değildir (chain_limited). Nokta başına karar:
+        her dönüştürülen nokta EPSG'nin kullanım alanlarına karşı okunur (kaynak sistemin ve
+        datum dönüşümünün alanı noktanın kaynaktaki yerinde, hedef sistemin alanı vardığı
+        yerde; kenara 10⁻⁹° yakın kenardadır; datum dönüşümünün alanı EPSG alanının
+        çokgenidir, kaydın area.extent'i); dışında kalan flagged'de sırası ve notlarıyla
         (outside_source_area, outside_operation_area, outside_target_area) söylenir, yine
         dönüştürülür, outside_area uyarısı sayar. Projenin kayıtlı kodu KentOS'un çözdüğü
         sistemlerden değilse unsupported_srid. Çizimi değiştirmez; plan aynı cevabı verir.

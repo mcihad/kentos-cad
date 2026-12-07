@@ -267,7 +267,7 @@ fn heights(from: &Side, to: &Side, any: bool) -> Result<Heights, Stop> {
         NoWay::TwoDatums => fail(
             codes::VERTICAL_UNSUPPORTED,
             format!(
-                "Kotlar “{}” ile “{}” arasında çevrilmeli: iki ayrı düşey datum. Bunun için iki yanın da geoit modeli SHA-256'sıyla gerekir (heights.geoid); PROJ'un yaptığı gibi kotları olduğu gibi bırakan “kaba” bir yol kullanılmaz.",
+                "Kotlar “{}” ile “{}” arasında çevrilmeli: iki ayrı düşey datum. Bunun için iki yanın da geoit modeli SHA-256'sıyla gerekir (heights.geoid); kotları olduğu gibi bırakan “kaba” bir yol kullanılmaz.",
                 a.title(),
                 b.title()
             ),

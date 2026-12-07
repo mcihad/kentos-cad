@@ -1121,7 +1121,7 @@ plan/geometri.md'nin aynı adlı bölümündedir (kusurlar, kural ihlalleri, öb
   - Kabul: fazla baytlı blob'un sınaması; GeoPackage'ın ortak durumları değişmez.
   - Yapıldı (7 Aralık 2026): `read_wkb` ve `read_blob` geometriden sonraki baytı nedeniyle reddeder; sınaması
     düzeltmeden önce kırmızıydı, GeoPackage'ın ve bütün komutların ortak durumları değişmedi. Ayrıntı ADR 9400.
-- **BK-95 — PROJ'la karşılaştırmalar** (CLAUDE.md'nin başka uygulama kuralı).
+- [x] **BK-95 — PROJ'la karşılaştırmalar** (CLAUDE.md'nin başka uygulama kuralı).
   - Bugün: `cad.crs.transform`'un `vertical_unsupported` iletisi “PROJ'un yaptığı gibi kotları olduğu gibi bırakan
     “kaba” bir yol kullanılmaz” der (`crates/native/application/src/core/crs_transform.rs:270`). Aynı metin
     `fixtures/commands/v1/cad.crs.transform*.json` ve `road.terrains.cloud.json`'da, üreteçleri
@@ -1132,6 +1132,9 @@ plan/geometri.md'nin aynı adlı bölümündedir (kusurlar, kural ihlalleri, öb
     karşılaştırma PROJ'u anmadan yeniden yazılır; ortak durumlar üreteçlerden yeniden üretilir.
   - Tetik: bu dosyalardan birine dokunulunca (CLAUDE.md: dokunulan dosyada temizlenir).
   - Kabul: ortak durumlar üreteçle aynı; `other_names` bekçisi yeşil.
+  - Yapıldı (7 Aralık 2026). İleti, bütçe satırı ve katalog özetinin üç karşılaştırması PROJ'u anmadan yazıldı;
+    üreteçler yeni metni yazar. Fixture'larda yalnız metin satırları değişti; sayılar bu makinenin PROJ'uyla yeniden
+    üretilmedi. Ayrıntı ADR 9400.
 - **BK-96 — “Excel” yerine “XLSX”** (BK-18'in açığı; sahibin 7 Aralık 2026 kararı).
   - Bugün: “Excel” 18 dosyada, 35 kadar arayüz metninde biçim adı olarak durur. Örnekler:
     `crates/shared/formats/src/table_file/mod.rs:90` (“Eski Excel biçimi (.xls) okunmuyor. Dosyayı Excel'de XLSX ya da

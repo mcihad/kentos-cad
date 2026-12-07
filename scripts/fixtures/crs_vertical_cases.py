@@ -574,12 +574,11 @@ def cases():
                     transformed([pt(*own, 100.0)], frm={"srid": 5254, "heights": ortho(5714)},
                                 to={"srid": 5254, "heights": ortho(8050)})))
     assert ballpark_only("EPSG:5254+5775", "EPSG:5254+3855"), "PROJ has more than a ballpark way"
-    out.append(case("Antalya kotundan EGM2008'e: iki düşey datum, PROJ'un ballpark'ı yerine ret",
+    out.append(case("Antalya kotundan EGM2008'e: iki düşey datum, kaba yol yerine ret",
                     refused([pt(*own, 120.75)], "vertical_unsupported",
                             f"Kotlar “{heights_title(PROJECT_HEIGHTS)}” ile “{heights_title(ortho(3855))}” arasında "
                             "çevrilmeli: iki ayrı düşey datum. Bunun için iki yanın da geoit modeli SHA-256'sıyla "
-                            "gerekir (heights.geoid); PROJ'un yaptığı gibi kotları olduğu gibi bırakan “kaba” bir yol "
-                            "kullanılmaz.", "to.heights.verticalSrid",
+                            "gerekir (heights.geoid); kotları olduğu gibi bırakan “kaba” bir yol kullanılmaz.", "to.heights.verticalSrid",
                             to={"srid": 5254, "heights": ortho(3855)})))
     out.append(case("Elipsoit yüksekliğinden projenin ortometrik kotuna: projenin geoidi bu cihazda yok",
                     refused([pt(*own, 1043.25)], "geoid_missing",

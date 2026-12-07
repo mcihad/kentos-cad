@@ -484,8 +484,8 @@ def cases():
                     refused([pt(*k, 1072.4)], "vertical_unsupported",
                             "Kotlar “ortometrik, Antalya height (EPSG:5775), geoit TG-20 (sentetik)” ile “ortometrik, "
                             "EGM2008 height (EPSG:3855)” arasında çevrilmeli: iki ayrı düşey datum. Bunun için iki "
-                            "yanın da geoit modeli SHA-256'sıyla gerekir (heights.geoid); PROJ'un yaptığı gibi kotları "
-                            "olduğu gibi bırakan “kaba” bir yol kullanılmaz.", "to.heights.verticalSrid",
+                            "yanın da geoit modeli SHA-256'sıyla gerekir (heights.geoid); kotları olduğu "
+                            "gibi bırakan “kaba” bir yol kullanılmaz.", "to.heights.verticalSrid",
                             to={"srid": 5256, "heights": ortho(3855)})))
     out.append(case("İki ayrı epok, hız verilmemiş",
                     refused([pt(*k)], "epoch_unsupported",

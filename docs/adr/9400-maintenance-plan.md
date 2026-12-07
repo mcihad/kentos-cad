@@ -759,6 +759,31 @@ Zemin (Aşama 0) hiçbir komutu, aracı ya da arayüz yüzeyini değiştirmez.
     | CBS | var | veri katmanları PostGIS'ten bu sürücüyle okunur ve yazılır |
     | Harita, Yol, Mimari | yok | projeleri dosyadır (`catalog/v1/modules.json` `storage: file`); PostGIS veri katmanı yoktur |
     | MCP, yapay zekâ ajanı, Python, eklenti | var | aynı komutlar aynı sürücüyü çağırır; kanal sürücüye dokunmaz |
+- **BK-95 (7 Aralık 2026): PROJ'la karşılaştırmalar kalktı** (CLAUDE.md'nin başka uygulama kuralı).
+  - **Kusur.** `cad.crs.transform`'un `vertical_unsupported` iletisi “PROJ'un yaptığı gibi” diye başka bir yazılımla
+    karşılaştırıyordu (`core/crs_transform.rs`). Proje ayarları › Kotlar ve epok'un “Sayısal bütçe” satırı da “Motorun
+    PROJ'a göre en büyük farkı” diyordu. Komut kataloğunun özetinde üç karşılaştırma daha vardı: “vgridshift'i gibi”,
+    “deformation'ı gibi”, “ballpark'ı gibi”.
+  - **Karar.** Biçim adı kalır (“PROJ dizesi”, “PROJ olarak kopyala”, “PROJ pipeline'ı”). Karşılaştırmalar PROJ'u
+    anmadan yazıldı:
+    - ileti: “kotları olduğu gibi bırakan “kaba” bir yol kullanılmaz”;
+    - bütçe: “Motorun bağımsız başvuruya göre en büyük farkı; doğruluk değil”;
+    - özet: geoit çevirisi “ızgaradan çift doğrusal ara değerle” yapılır, yaklaşık yola geçilmez.
+
+    Ortak durumların bağımsız başvuru notları (pyproj ile hesaplandığı) araştırma kaydıdır, kaldı.
+  - **Ortak durumlar.** Üç üreteç (`crs_vertical_cases.py`, `geoid_cases.py`, `road_cloud_terrain_cases.py`) yeni
+    metni yazar. Bir durumun adı da değişti: “kaba yol yerine ret”. JSON'larda yalnız metin satırları değişti
+    (dört satır). Bu makinede üreteçler sayıların son basamaklarını başka PROJ derlemesiyle farklı hesaplıyor;
+    beklenen sayıları yenilemek yasak olduğundan JSON üreteçle yeniden yazılmadı, metin yerinde değiştirildi.
+    `road_cloud_terrain_cases.py` bu makinede `laspy` olmadığından koşmadı. `cad.crs.transform` ve
+    `road.terrains.cloud` durumları ile masaüstünün `other_names` ve `heights` sınamaları yeşil.
+  - **Modüller ve kanallar.** Yalnız metin değişti; davranış aynı.
+
+    | | Var / yok | Gerekçe |
+    |---|---|---|
+    | Harita, Yol, CBS | var | Kotlar ve epok bu üç modülün proje ayarlarındadır; ileti ortak çekirdektedir |
+    | Mimari | yok | Mimari'nin proje ayarlarında Kotlar ve epok yoktur (`desktop-arch/src/profile.rs`) |
+    | MCP, yapay zekâ ajanı, Python, eklenti | var | `cad.crs.transform`'un iletisi ve kataloğu aynıdır; SDK yeniden üretildi |
 
 ## Doğrulama
 
