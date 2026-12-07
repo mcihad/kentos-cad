@@ -256,6 +256,17 @@ impl Reader<'_> {
         Ok(self.take(1)?[0])
     }
 
+    /// The geometry ends where the bytes do: bytes after it are refused, not dropped (plan/bakim.md BK-94).
+    fn end(&self) -> Result<(), BlobError> {
+        match self.b.len() - self.at {
+            0 => Ok(()),
+            n => err(format!(
+                "geometrinin sonunda {n} fazla bayt var ({}. bayttan sonra); geometri bozuk ya da başka bir biçimde yazılmış",
+                self.at
+            )),
+        }
+    }
+
     fn u32(&mut self, le: bool) -> Result<u32, BlobError> {
         let s = self.take(4)?;
         let a = [s[0], s[1], s[2], s[3]];
@@ -435,14 +446,15 @@ fn geometry(r: &mut Reader, depth: usize) -> Result<Geometry, BlobError> {
     }
 }
 
-/// Reads ISO (or extended) WKB alone.
+/// Reads ISO (or extended) WKB alone; bytes after the geometry are refused.
 pub fn read_wkb(wkb: &[u8]) -> Result<Geometry, BlobError> {
     let mut r = Reader { b: wkb, at: 0 };
     let g = geometry(&mut r, 0)?;
+    r.end()?;
     Ok(g)
 }
 
-/// Reads a GeoPackage geometry blob.
+/// Reads a GeoPackage geometry blob: its header and its WKB, nothing after it.
 pub fn read_blob(blob: &[u8]) -> Result<Blob, BlobError> {
     let mut r = Reader { b: blob, at: 0 };
     if r.take(2)? != b"GP" {
@@ -468,6 +480,7 @@ pub fn read_blob(blob: &[u8]) -> Result<Blob, BlobError> {
     r.take(envelope * 8)?;
     let empty = flags & 0x10 != 0;
     let geometry = geometry(&mut r, 0)?;
+    r.end()?;
     let geometry = if empty && !geometry.is_empty() {
         return err("başlığı boş diyen geometrinin noktaları var");
     } else {
@@ -662,6 +675,29 @@ mod tests {
         );
         assert!(read_blob(&blob[..10]).is_err());
         assert!(read_blob(b"GP\0\x01\0\0\0\0\x01\x07\0\0\0\xff\xff\xff\x7f").is_err());
+    }
+
+    /// Bytes after the geometry are refused, in WKB alone and in a blob, with where it ended (plan/bakim.md BK-94).
+    #[test]
+    fn bytes_after_the_geometry_are_refused() {
+        let g = Geometry::Point(Some(Coord::xy(1.0, 2.0)));
+        let mut blob = write_blob(5256, &g);
+        assert_eq!(read_blob(&blob).expect("read").geometry, g);
+        let wkb = write_wkb(&g);
+        assert_eq!(read_wkb(&wkb).expect("read"), g);
+        blob.push(0);
+        let mut longer = wkb.clone();
+        longer.extend([0, 0, 0]);
+        let said = |r: Result<Geometry, BlobError>| r.err().map(|e| e.to_string());
+        assert!(
+            said(read_blob(&blob).map(|b| b.geometry)).is_some_and(|m| m.contains("1 fazla bayt")),
+            "blob"
+        );
+        assert!(
+            said(read_wkb(&longer))
+                .is_some_and(|m| m.contains("3 fazla bayt") && m.contains("21. bayttan")),
+            "WKB"
+        );
     }
 
     #[test]

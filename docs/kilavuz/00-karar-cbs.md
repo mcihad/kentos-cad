@@ -2,6 +2,9 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). CBS modülünün ve ortak CBS çekirdeğinin kararları: veri katmanları, tablolar, formlar, stiller ve etiketler, analiz ve işlem araçları. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **WKB ve GeoPackage geometrisinin okuyucusu geometriden sonra kalan baytı nedeniyle reddeder (7 Aralık 2026;
+  [ADR 9400](../adr/9400-maintenance-plan.md), plan/bakim.md BK-94).**
+
 - **Doğrusal referansta Z: Olayları rotada göster'in nokta ve çizgi olayı rotanın oradaki Z'sini alır, taşınan olay
   da; düşey kenar komşu kenarın yönündedir (NaN yok); Rota oluştur düzlemde uzunluğu olmayan parçayı nedeniyle almaz
   (7 Aralık 2026; [ADR 9407](../adr/9407-xyz-geometry.md) karar 40, plan/geometri.md GM-50).**

@@ -1110,13 +1110,15 @@ plan/geometri.md'nin aynı adlı bölümündedir (kusurlar, kural ihlalleri, öb
   - Karar: kaynağın düşürülmesi Tokio bağlamı istemez ya da bağlamı kendisi tutar; panik yalnız o sınamayı düşürür.
   - Tetik: PostGIS sürücüsü ya da sınamaları.
   - Kabul: kaynak açıkken bilerek panik eden bir sınama ikiliyi kapatmaz, öbürleri sonuç verir.
-- **BK-94 — WKB okuyucusu fazla baytı reddetmez.**
+- [x] **BK-94 — WKB okuyucusu fazla baytı reddetmez.**
   - Bugün: `kentos_data::geom::read_wkb` (`crates/native/data/src/geom.rs:439`) geometrinin sonundaki fazla baytı
     reddetmez; çekirdeğin eski EWKB okuyucusu reddediyordu (GM-31'de kalktı). Sunucu baytları PostGIS'ten okuduğu için
     orada etkisi yok; GeoPackage okuyucusu için bakılmalı.
   - Karar: fazla bayt nedeniyle reddedilir.
   - Tetik: WKB okuyucusu ya da GeoPackage okuması.
   - Kabul: fazla baytlı blob'un sınaması; GeoPackage'ın ortak durumları değişmez.
+  - Yapıldı (7 Aralık 2026): `read_wkb` ve `read_blob` geometriden sonraki baytı nedeniyle reddeder; sınaması
+    düzeltmeden önce kırmızıydı, GeoPackage'ın ve bütün komutların ortak durumları değişmedi. Ayrıntı ADR 9400.
 - **BK-95 — PROJ'la karşılaştırmalar** (CLAUDE.md'nin başka uygulama kuralı).
   - Bugün: `cad.crs.transform`'un `vertical_unsupported` iletisi “PROJ'un yaptığı gibi kotları olduğu gibi bırakan
     “kaba” bir yol kullanılmaz” der (`crates/native/application/src/core/crs_transform.rs:270`). Aynı metin

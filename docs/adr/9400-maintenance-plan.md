@@ -723,6 +723,24 @@ Zemin (Aşama 0) hiçbir komutu, aracı ya da arayüz yüzeyini değiştirmez.
   - **Sınama.** Temiz bir `.run/py` ile `scripts/python/test.sh`: 903 sınama, üç hata gitti. Kalan iki hata bu makinenin
     GDAL'ında Parquet sürücüsü olmamasındandır (`test_geoparquet`, `test_package_exchange`); bir sınama
     `KENTOS_DATA_PG` olmadan atlanır. Betik bu hatada durduğu için clippy adımı elle koştu, yeşil.
+- **BK-94 (7 Aralık 2026): WKB okuyucusu geometriden sonraki baytı reddeder.** `kentos_data::geom::read_wkb` ve
+  GeoPackage blob'unun okuyucusu `read_blob` geometrinin sonunda kalan baytı sessizce bırakıyordu; çekirdeğin eski EWKB
+  okuyucusu reddediyordu (GM-31'de kalktı). Bozuk ya da başka biçimde yazılmış bir geometri böylece eksik okunabilirdi.
+  - **Karar.** İkisi de geometri bittiğinde baytların da bitmesini ister; kalan bayt sayısı ve geometrinin bittiği yer
+    iletide söylenir (“geometrinin sonunda 3 fazla bayt var (21. bayttan sonra); geometri bozuk ya da başka bir biçimde
+    yazılmış”). GeoPackage blob'u başlık ve WKB'dir, ardından bir şey gelmez; PostGIS'in verdiği WKB de tam biter.
+  - **Sınama.** `geom::tests::bytes_after_the_geometry_are_refused` (WKB'ye üç, blob'a bir bayt); denetim kaldırılınca
+    kırmızıya döndü. GeoPackage ve veri sürücülerinin sınamaları, bütün ortak komut durumları
+    (`fixtures::every_command_case`), Parquet ve GeoPackage birim sınamaları ve sunucunun `cad` birim sınamaları
+    değişmeden yeşil.
+  - **Modüller ve kanallar.** Okuyucu ortak çekirdektir; geometriyi okuyan her yol onu kullanır, ayrı karar yoktur.
+
+    | | Var / yok | Gerekçe |
+    |---|---|---|
+    | CBS | var | veri katmanları (GeoPackage, PostGIS, GeoParquet) bu okuyucuyla okunur |
+    | Harita | var | GeoPackage'ı içe alma (`file.import.gpkg`) aynı okuyucudandır |
+    | Yol, Mimari | yok | GeoPackage'ı içe alma ve veri katmanı bu modüllerin komut kümesinde yoktur (`catalog/v1/modules.json`) |
+    | MCP, yapay zekâ ajanı, Python, eklenti | var | aynı komutlar (`cad.layers.*`, içe alma) aynı okuyucuyu çağırır; kanal okumaz |
 
 ## Doğrulama
 
