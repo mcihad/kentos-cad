@@ -567,6 +567,14 @@ def z_cases(tmp):
             export({"layer": "karma", "format": "shapefile", "path": tmp(f"{name}.shp"), "z": z},
                    exported("shapefile", shp(name), None, 2, ["ad"], type_name, 5256)),
         ]))
+    # A file there is said first: the Zs are not asked of an export then refused (plan/geometri.md GM-52).
+    out.append(case("Z: var olan Shapefile önce söylenir, Z sorulmaz (target_exists)", [
+        export({"layer": "karma", "format": "shapefile", "path": tmp("karma-var.shp"), "z": True},
+               exported("shapefile", shp("karma-var"), None, 2, ["ad"], "POINT Z", 5256)),
+        export({"layer": "karma", "format": "shapefile", "path": tmp("karma-var.shp")},
+               refused("target_exists", f"“{tmp('karma-var.shp')}” dosyası var. Üstüne yazmayı, katmanı "
+                       "değiştirmeyi ya da eklemeyi seçin (existing).", "existing")),
+    ]))
     # What each answer writes, read back from a CSV's WKT.
     for title, extra, how, type_name in [
         ("her nesne kendi Z'siyle (z verilmeden)", {}, "own", "POINT"),

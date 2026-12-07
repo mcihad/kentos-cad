@@ -81226,7 +81226,7 @@
       "input": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
-        "description": "Input of `cad.layers.export` v1: `layer`'s objects or rows written as `format`.\n\nWhat is written: the layer's objects (a data layer's rows read from its source), those of `uids` (a drawing layer)\nor `keys` (a data layer) only, those whose box meets `bbox`, those `filter` holds for; the texts and dimensions of a\ndrawing layer are left out of a table with geometry. Fields: `fields` in their order (none: every field of the\nlayer). The system: `srid` (none: a data layer's table's own, a drawing layer's the project's); GeoJSON (unless\n`options.projectCoordinates`) and KML are always WGS 84.\n\nRefusals (`CommandError.code`), checked in this order: `no_layer` (`layer` empty), `no_target` (a file format without\n`path`, PostGIS without `address`), `invalid_option` (a choice the format does not have: the message says which),\n`invalid_name` (a table or field name that is empty or longer than the format takes), `layer_not_found`,\n`not_a_layer` (a group), `service_layer`, `field_not_found` (in `fields`), `invalid_expression` (`filter`),\n`unknown_srid` (a system this project cannot write, or a table added to's), `geometry_mismatch` (an `append` asking a\n`geometry`, `m` or `srid` the table's column does not hold), `mixed_elevations` (status `needs_input`: no `z`, some objects\nwith Zs and some without, or a data layer's column whose Z each row has or not, written to a Shapefile or a PostGIS\ntable, which holds one kind; `z` says which), `unfit_elevations` (status `needs_input`: an `append` to a table whose\ncolumn's Z what is written does not fit without `z`, Zs into a column without Z or objects or rows without Zs into\none with, or a `z` the column cannot take; `z` says which), the WGS 84 writers' Zs (docs/adr/9407 decision 33):\n`vertical_datum` (status `needs_input`: no `zMove`, the Zs' vertical datum changes into the format's or the\nproject's heights are not said and its datum shifts), `heights_unknown` (`zMove: geoid` and the project's heights\nnot said), `geoid_required` (`geoid`, the project's orthometric heights without their geoid model's SHA-256),\n`geoid_missing` (the geoid grid not on this device), `vertical_unsupported` (`geoid` into a vertical datum KentOS\nhas no geoid model for: KML's EGM96), then `target_exists` (the file or table is there and `existing` is\n`refuse`), `source_unreachable` (the layer's source or the target could not be read or written; the message says\nwhy), `nothing_to_export` (no object or row was kept). Warnings: `export_skipped` (objects that could not be\nwritten as the geometry asked, or with missing Zs into a table with Z, counted; an `append` writes as the table's\ncolumn holds rows: its type, its M without `m` neither made up nor dropped, its system the rows are moved into, its\nname), `field_left_out` (`append` to a table without the field), `z_dropped` (`zMove: drop`, the rows with Zs counted).",
+        "description": "Input of `cad.layers.export` v1: `layer`'s objects or rows written as `format`.\n\nWhat is written: the layer's objects (a data layer's rows read from its source), those of `uids` (a drawing layer)\nor `keys` (a data layer) only, those whose box meets `bbox`, those `filter` holds for; the texts and dimensions of a\ndrawing layer are left out of a table with geometry. Fields: `fields` in their order (none: every field of the\nlayer). The system: `srid` (none: a data layer's table's own, a drawing layer's the project's); GeoJSON (unless\n`options.projectCoordinates`) and KML are always WGS 84.\n\nRefusals (`CommandError.code`), checked in this order: `no_layer` (`layer` empty), `no_target` (a file format\nwithout `path`, PostGIS without `address`), `invalid_option` (a choice the format does not have: the message says\nwhich), `invalid_name` (a table or field name that is empty or longer than the format takes), `layer_not_found`,\n`not_a_layer` (a group), `service_layer`, `field_not_found` (in `fields`), `invalid_expression` (`filter`),\n`unknown_srid` (a system this project cannot write, or a table added to's), `target_exists` (the file or table is\nthere and `existing` is `refuse`; said before the Zs are asked, plan/geometri.md GM-52), `geometry_mismatch` (an\n`append` asking a `geometry`, `m` or `srid` the table's column does not hold), `mixed_elevations` (status\n`needs_input`: no `z`, some objects with Zs and some without, or a data layer's column whose Z each row has or not,\nwritten to a Shapefile or a PostGIS table, which holds one kind; `z` says which), `unfit_elevations` (status\n`needs_input`: an `append` to a table whose column's Z what is written does not fit without `z`, Zs into a column\nwithout Z or objects or rows without Zs into one with, or a `z` the column cannot take; `z` says which), the WGS 84\nwriters' Zs (docs/adr/9407 decision 33): `vertical_datum` (status `needs_input`: no `zMove`, the Zs' vertical datum\nchanges into the format's or the project's heights are not said and its datum shifts), `heights_unknown` (`zMove:\ngeoid` and the project's heights not said), `geoid_required` (`geoid`, the project's orthometric heights without\ntheir geoid model's SHA-256), `geoid_missing` (the geoid grid not on this device), `vertical_unsupported` (`geoid`\ninto a vertical datum KentOS has no geoid model for: KML's EGM96), then `source_unreachable` (the layer's source or\nthe target could not be read or written; the message says why), `nothing_to_export` (no object or row was kept).\nWarnings: `export_skipped` (objects that could not be written as the geometry asked, or with missing Zs into a table\nwith Z, counted; an `append` writes as the table's column holds rows: its type, its M without `m` neither made up\nnor dropped, its system the rows are moved into, its name), `field_left_out` (`append` to a table without the\nfield), `z_dropped` (`zMove: drop`, the rows with Zs counted).",
         "properties": {
           "addToMap": {
             "description": "GeoPackage, PostGIS: the written table added to the layer tree as a data layer (one undo step).",
@@ -81605,6 +81605,7 @@
           "field_not_found",
           "invalid_expression",
           "unknown_srid",
+          "target_exists",
           "geometry_mismatch",
           "mixed_elevations",
           "unfit_elevations",
@@ -81613,7 +81614,6 @@
           "geoid_required",
           "geoid_missing",
           "vertical_unsupported",
-          "target_exists",
           "source_unreachable",
           "nothing_to_export"
         ],
@@ -82869,6 +82869,13 @@
             "type": "integer",
             "x-unit": "epsg"
           },
+          "grids": {
+            "description": "The grids the chain reads, as `cad.crs.transform` names them: a geoid's when the Zs are turned through it\n(plan/geometri.md GM-52); absent when none.",
+            "items": {
+              "$ref": "#/$defs/ChainGrid"
+            },
+            "type": "array"
+          },
           "layer": {
             "type": "string"
           },
@@ -83006,6 +83013,13 @@
             "minimum": 0,
             "type": "integer",
             "x-unit": "epsg"
+          },
+          "grids": {
+            "description": "The grids the chain reads, as `cad.crs.transform` names them: a geoid's when the Zs are turned through it\n(plan/geometri.md GM-52); absent when none.",
+            "items": {
+              "$ref": "#/$defs/ChainGrid"
+            },
+            "type": "array"
           },
           "layer": {
             "type": "string"

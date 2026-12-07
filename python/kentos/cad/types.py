@@ -59859,26 +59859,27 @@ class LayersExport(_Model):
     layer). The system: `srid` (none: a data layer's table's own, a drawing layer's the project's); GeoJSON (unless
     `options.projectCoordinates`) and KML are always WGS 84.
 
-    Refusals (`CommandError.code`), checked in this order: `no_layer` (`layer` empty), `no_target` (a file format without
-    `path`, PostGIS without `address`), `invalid_option` (a choice the format does not have: the message says which),
-    `invalid_name` (a table or field name that is empty or longer than the format takes), `layer_not_found`,
+    Refusals (`CommandError.code`), checked in this order: `no_layer` (`layer` empty), `no_target` (a file format
+    without `path`, PostGIS without `address`), `invalid_option` (a choice the format does not have: the message says
+    which), `invalid_name` (a table or field name that is empty or longer than the format takes), `layer_not_found`,
     `not_a_layer` (a group), `service_layer`, `field_not_found` (in `fields`), `invalid_expression` (`filter`),
-    `unknown_srid` (a system this project cannot write, or a table added to's), `geometry_mismatch` (an `append` asking a
-    `geometry`, `m` or `srid` the table's column does not hold), `mixed_elevations` (status `needs_input`: no `z`, some objects
-    with Zs and some without, or a data layer's column whose Z each row has or not, written to a Shapefile or a PostGIS
-    table, which holds one kind; `z` says which), `unfit_elevations` (status `needs_input`: an `append` to a table whose
-    column's Z what is written does not fit without `z`, Zs into a column without Z or objects or rows without Zs into
-    one with, or a `z` the column cannot take; `z` says which), the WGS 84 writers' Zs (docs/adr/9407 decision 33):
-    `vertical_datum` (status `needs_input`: no `zMove`, the Zs' vertical datum changes into the format's or the
-    project's heights are not said and its datum shifts), `heights_unknown` (`zMove: geoid` and the project's heights
-    not said), `geoid_required` (`geoid`, the project's orthometric heights without their geoid model's SHA-256),
-    `geoid_missing` (the geoid grid not on this device), `vertical_unsupported` (`geoid` into a vertical datum KentOS
-    has no geoid model for: KML's EGM96), then `target_exists` (the file or table is there and `existing` is
-    `refuse`), `source_unreachable` (the layer's source or the target could not be read or written; the message says
-    why), `nothing_to_export` (no object or row was kept). Warnings: `export_skipped` (objects that could not be
-    written as the geometry asked, or with missing Zs into a table with Z, counted; an `append` writes as the table's
-    column holds rows: its type, its M without `m` neither made up nor dropped, its system the rows are moved into, its
-    name), `field_left_out` (`append` to a table without the field), `z_dropped` (`zMove: drop`, the rows with Zs counted).
+    `unknown_srid` (a system this project cannot write, or a table added to's), `target_exists` (the file or table is
+    there and `existing` is `refuse`; said before the Zs are asked, plan/geometri.md GM-52), `geometry_mismatch` (an
+    `append` asking a `geometry`, `m` or `srid` the table's column does not hold), `mixed_elevations` (status
+    `needs_input`: no `z`, some objects with Zs and some without, or a data layer's column whose Z each row has or not,
+    written to a Shapefile or a PostGIS table, which holds one kind; `z` says which), `unfit_elevations` (status
+    `needs_input`: an `append` to a table whose column's Z what is written does not fit without `z`, Zs into a column
+    without Z or objects or rows without Zs into one with, or a `z` the column cannot take; `z` says which), the WGS 84
+    writers' Zs (docs/adr/9407 decision 33): `vertical_datum` (status `needs_input`: no `zMove`, the Zs' vertical datum
+    changes into the format's or the project's heights are not said and its datum shifts), `heights_unknown` (`zMove:
+    geoid` and the project's heights not said), `geoid_required` (`geoid`, the project's orthometric heights without
+    their geoid model's SHA-256), `geoid_missing` (the geoid grid not on this device), `vertical_unsupported` (`geoid`
+    into a vertical datum KentOS has no geoid model for: KML's EGM96), then `source_unreachable` (the layer's source or
+    the target could not be read or written; the message says why), `nothing_to_export` (no object or row was kept).
+    Warnings: `export_skipped` (objects that could not be written as the geometry asked, or with missing Zs into a table
+    with Z, counted; an `append` writes as the table's column holds rows: its type, its M without `m` neither made up
+    nor dropped, its system the rows are moved into, its name), `field_left_out` (`append` to a table without the
+    field), `z_dropped` (`zMove: drop`, the rows with Zs counted).
     Attributes:
         layer: The layer (its id).
         add_to_map: GeoPackage, PostGIS: the written table added to the layer tree as a data layer (one undo step).
@@ -60787,6 +60788,8 @@ class LayersReprojected(_Model):
         flagged: The objects with a note. Unit: count.
         reasons: Why the chain is limited, in `cad.crs.transform`'s order.
         shifts: At most [`REPROJECT_LISTED`] objects' shifts.
+        grids: The grids the chain reads, as `cad.crs.transform` names them: a geoid's when the Zs are turned through it
+            (plan/geometri.md GM-52); absent when none.
         least: Unit: system.
         mean_dx: Unit: system.
         mean_dy: Unit: system.
@@ -60804,6 +60807,7 @@ class LayersReprojected(_Model):
     flagged: int
     reasons: list[str]
     shifts: list[ReprojectShift]
+    grids: list[ChainGrid] | Unset = UNSET
     least: float | None | Unset = UNSET
     mean_dx: float | None | Unset = UNSET
     mean_dy: float | None | Unset = UNSET
@@ -60824,6 +60828,8 @@ class LayersReprojected(_Model):
         out["flagged"] = self.flagged
         out["reasons"] = list(self.reasons)
         out["shifts"] = [e0.to_json() for e0 in self.shifts]
+        if self.grids is not UNSET:
+            out["grids"] = [e0.to_json() for e0 in self.grids]
         if self.least is not UNSET:
             out["least"] = None if self.least is None else float(self.least)
         if self.mean_dx is not UNSET:
@@ -60852,6 +60858,7 @@ class LayersReprojected(_Model):
             flagged=data["flagged"],
             reasons=list(data["reasons"]),
             shifts=[ReprojectShift.from_json(e0) for e0 in data["shifts"]],
+            grids=[ChainGrid.from_json(e0) for e0 in data["grids"]] if "grids" in data else UNSET,
             least=UNSET if "least" not in data else None if data["least"] is None else float(data["least"]),
             mean_dx=UNSET if "meanDx" not in data else None if data["meanDx"] is None else float(data["meanDx"]),
             mean_dy=UNSET if "meanDy" not in data else None if data["meanDy"] is None else float(data["meanDy"]),

@@ -1616,7 +1616,7 @@ kısım yapılmaz.
   - Kabul: büyük projede önce ve sonra ölçüm; kısıtlı tipsiz sütunda gerçek PostGIS sınaması (`sunucu-db-sinamasi`).
   - Yapıldı (7 Aralık 2026). 200 000 satırda okuma %24 kısaldı; geometri yalnız kaynak olduğu satırda okunur.
     Sürücü `st_ndims` kısıtını `pg_constraint`'ten okur. Ayrıntı ADR 9407 karar 43.
-- **GM-52 — Soru sırası ve önizlemenin zinciri** (düşük).
+- [x] **GM-52 — Soru sırası ve önizlemenin zinciri** (düşük).
   - Bugün: dışa aktarım Z sorusunu hedefin var olduğu iletisinden önce sorar: kullanıcı önce Z'leri yanıtlar, sonra
     “dosya var”ı alır (`gis/layer_export_z.rs:158` `written_z`, `gis/layer_export_sinks.rs:86` `sink_for`'dan önce
     koşar; varlık `:100` ve `:174`). Katmanın koordinat dönüşümünde Z geoitle çevrilince önizlemenin zincir kararı
@@ -1624,6 +1624,8 @@ kısım yapılmaz.
   - Karar: “dosya var” önce, Z sorusu sonra gelir; önizlemenin zinciri geoit ızgarasını anar.
   - Tetik: dışa aktarımın sırası; katman dönüşümünün önizlemesi.
   - Kabul: var olan hedefte ilk iletinin ortak durumu; önizlemenin durumu.
+  - Yapıldı (7 Aralık 2026). Hedef varsa ret Z sorusundan önce gelir; Z'ler geoitle çevrilince önizlemenin durumu ve
+    nedenleri o yolun olur, ızgaraları `grids`'te anılır ve pencere ızgarayı söyler. Ayrıntı ADR 9407 karar 44.
 - **GM-51 — DXF alımının planı, doğrulaması ve yetenekleri** (düşük).
   - Bugün: `file.import.dxf`'in planı ve doğrulaması açık dönüşümü koşmaz; Z sorusu ve çevrilemeyen nesnenin raporu
     yalnız çalıştırmada gelir (`crates/native/application/src/core/file_import.rs`). CBS ve GeoPackage alımlarında plan

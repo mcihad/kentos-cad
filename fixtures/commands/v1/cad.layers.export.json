@@ -4609,6 +4609,57 @@
    ]
   },
   {
+   "name": "Z: var olan Shapefile önce söylenir, Z sorulmaz (target_exists)",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "karma",
+      "format": "shapefile",
+      "path": "$tmp:disa/karma-var.shp",
+      "z": true
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "format": "shapefile",
+       "files": [
+        "$tmp:disa/karma-var.shp",
+        "$tmp:disa/karma-var.shx",
+        "$tmp:disa/karma-var.dbf",
+        "$tmp:disa/karma-var.prj",
+        "$tmp:disa/karma-var.cpg"
+       ],
+       "written": 2,
+       "fields": [
+        "ad"
+       ],
+       "geometry": "POINT Z",
+       "srid": 5256,
+       "revision": "$current"
+      },
+      "warnings": []
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "layer": "karma",
+      "format": "shapefile",
+      "path": "$tmp:disa/karma-var.shp"
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "target_exists",
+       "message": "“$tmp:disa/karma-var.shp” dosyası var. Üstüne yazmayı, katmanı değiştirmeyi ya da eklemeyi seçin (existing).",
+       "path": "existing"
+      }
+     }
+    }
+   ]
+  },
+  {
    "name": "Z: CSV, Z'li ve Z'siz noktalar; her nesne kendi Z'siyle (z verilmeden)",
    "steps": [
     {

@@ -125,12 +125,17 @@ def ellipsoidal(src):
 # ── The cases ──────────────────────────────────────────────────────────────────────────────────────────────────────
 
 
-def moves(layer_id, src, move, how, inp=None, drop=False):
-    """The move of a layer: its answer and the objects it writes."""
+def moves(layer_id, src, move, how, inp=None, drop=False, grids=None):
+    """The move of a layer: its answer (the chain naming the geoid `grids` the Zs go through) and the objects it
+    writes."""
     inp = {"layer": layer_id, "from": src, **(inp or {})}
     written = {k: L.moved_entity(e, move, drop) for k, e in of_layer(layer_id).items()}
-    return L.step(inp, L.answered(layer_id, src, move, how, ENTS), {"revision": "changed", "entities": written},
+    return L.step(inp, L.answered(layer_id, src, move, how, ENTS, grids), {"revision": "changed", "entities": written},
                   within=L.WITHIN)
+
+
+# The geoid grids the chain names when the Zs are turned through them (plan/geometri.md GM-52).
+TG_GRIDS = [G.chain_grid(TG)]
 
 
 def heights_set(h):
@@ -166,13 +171,13 @@ def cases():
         L.case("elipsoit yüksekliği, z: geoid: datum kaymasıyla TUREF'in elipsoidine, TG-20 geoidiyle Antalya kotuna; "
                "plan aynı, geri alma Z'leri geri getirir",
                {"op": "plan", "input": {"layer": "eski", "from": 2322, **geoid},
-                "result": L.answered("eski", 2322, through_geoids(2322, None, TG), "geoid", ENTS),
+                "result": L.answered("eski", 2322, through_geoids(2322, None, TG), "geoid", ENTS, TG_GRIDS),
                 "expect": L.SAME, "within": L.WITHIN},
-               moves("eski", 2322, through_geoids(2322, None, TG), "geoid", geoid),
+               moves("eski", 2322, through_geoids(2322, None, TG), "geoid", geoid, grids=TG_GRIDS),
                {"op": "undo", "returns": "Katmanın koordinatlarını dönüştür", "expect": {"entities": eski}}),
         L.case("iki ortometrik sistem, iki geoit (EGM2008 kotu EGM geoidiyle → Antalya kotu TG-20'yle), z: geoid",
                moves("eski", 2322, through_geoids(2322, EGM, TG), "geoid",
-                     {"fromHeights": ortho(3855, EGM), "z": "geoid"})),
+                     {"fromHeights": ortho(3855, EGM), "z": "geoid"}, grids=[G.chain_grid(EGM), G.chain_grid(TG)])),
         L.case("Z'ler bırakılır (z: drop): nesnelerin kotları söylenmese de, nokta Z'siz",
                moves("eski", 2322, L.plane(2322), "dropped", {"z": "drop"}, drop=True)),
         L.case("TUREF / TM33'ten: datum değişmiyor, kotlar söylenmese de Z'ler olduğu gibi",
@@ -207,9 +212,9 @@ def cases():
                        "Kotlar yaklaşık bir yolla çevrilmez; geoit modellerini söyleyin ya da Z'leri bırakın "
                        "(z: drop).", "fromHeights.geoid")),
         L.case("kotlu çizgi, elipsoit yüksekliği, z: geoid: her köşe kendi Z'siyle",
-               moves("kotlu", 2322, through_geoids(2322, None, TG), "geoid", geoid)),
+               moves("kotlu", 2322, through_geoids(2322, None, TG), "geoid", geoid, grids=TG_GRIDS)),
         L.case("kotlu delikli alan, z: geoid: dış halkanın ve deliğin köşeleri kendi Z'leriyle",
-               moves("alanz", 2322, through_geoids(2322, None, TG), "geoid", geoid)),
+               moves("alanz", 2322, through_geoids(2322, None, TG), "geoid", geoid, grids=TG_GRIDS)),
         L.case("kotlu delikli alan, z: drop: dış halka ve delik Z'siz",
                moves("alanz", 2322, L.plane(2322), "dropped", {"z": "drop"}, drop=True)),
         L.case("Z'siz katman: Z sorulmaz, yanıt verilse de bir şey söylemez",

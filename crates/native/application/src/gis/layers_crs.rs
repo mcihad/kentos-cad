@@ -210,12 +210,27 @@ fn reproject_check(doc: &Document, input: &LayersReproject) -> Result<Moved, Sto
     ) {
         Ok(zs) => zs,
         Err(asked) => {
-            crate::layers_reproject::preview(doc, &node.id, &name, from, &mover, &ObjectZs::None)?;
+            crate::layers_reproject::preview(
+                doc,
+                &node.id,
+                &name,
+                from,
+                &mover,
+                &ObjectZs::None,
+                None,
+            )?;
             return Err(Stop::failed(*asked));
         }
     };
-    let (changes, via, mut preview) =
-        crate::layers_reproject::preview(doc, &node.id, &name, from, &mover, &zs)?;
+    let (changes, via, mut preview) = crate::layers_reproject::preview(
+        doc,
+        &node.id,
+        &name,
+        from,
+        &mover,
+        &zs,
+        input.from_heights.as_ref(),
+    )?;
     preview.warnings.extend(zs.warning(with, "z"));
     Ok(Moved {
         layer: node.id.clone(),
@@ -247,6 +262,7 @@ fn reprojected(m: &Moved, revision: String) -> LayersReprojected {
         flagged: p.flagged,
         status: p.status,
         reasons: p.reasons.clone(),
+        grids: p.grids.clone(),
         shifts: p.shifts.clone(),
         z: m.z,
     }

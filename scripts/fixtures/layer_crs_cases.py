@@ -400,10 +400,11 @@ def verdict(src):
     return ("limited" if reasons else "complete"), reasons
 
 
-def reprojected(layer_id, src, move=None, z=None, entities=None):
+def reprojected(layer_id, src, move=None, z=None, entities=None, grids=None):
     """`cad.layers.reproject`'s answer for a layer of the setup (or of `entities`) moved from `src`, and its warnings;
     `move` moves a position with its Z (PROJ's horizontal way by default), `z` names what became of the Zs (docs/adr/9407
-    decision 32: kept, unit, geoid, dropped) when an object has one."""
+    decision 32: kept, unit, geoid, dropped) when an object has one. `grids`: the geoid grids the Zs are turned through,
+    which the chain names, the heights' accuracy then not known (plan/geometri.md GM-52)."""
     move = move or plane(src)
     ents = [e for e in (entities or setup()["entities"]) if e["layerId"] == layer_id]
     boxes = (AT.area_of(src, area(src)), operation_area(src), AT.area_of(PROJECT, area(PROJECT)))
@@ -443,8 +444,13 @@ def reprojected(layer_id, src, move=None, z=None, entities=None):
     out["flagged"] = len(noted)
     if ents:
         status, reasons = verdict(src)
+        if grids:
+            reasons = [r for r in rules.REASONS if r in reasons or r == "height_accuracy_unknown"]
+            status = "limited"
         out["status"] = status
         out["reasons"] = reasons
+        if grids:
+            out["grids"] = grids
         if reasons:
             warnings.append({"code": "chain_limited",
                              "message": "Dönüşüm zinciri sınırlı, hassas dönüşüm sayılmaz: "
@@ -469,9 +475,9 @@ def reprojected(layer_id, src, move=None, z=None, entities=None):
     return out, warnings
 
 
-def answered(layer_id, src, move=None, z=None, entities=None):
+def answered(layer_id, src, move=None, z=None, entities=None, grids=None):
     """A completed step's result for the layer moved from `src`."""
-    out, warnings = reprojected(layer_id, src, move, z, entities)
+    out, warnings = reprojected(layer_id, src, move, z, entities, grids)
     return done(out, warnings)
 
 

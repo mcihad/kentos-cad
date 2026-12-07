@@ -2,6 +2,10 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). CBS modülünün ve ortak CBS çekirdeğinin kararları: veri katmanları, tablolar, formlar, stiller ve etiketler, analiz ve işlem araçları. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **Dışa aktarımda hedef varsa “var” Z sorusundan önce söylenir; katman dönüşümünün önizlemesi Z'ler geoitle
+  çevrilince o yolun durumunu verir ve geoit ızgarasını anar (7 Aralık 2026; [ADR 9407](../adr/9407-xyz-geometry.md)
+  karar 44, plan/geometri.md GM-52).**
+
 - **PostGIS sürücüsü tipsiz sütunun eski boyut kısıtını (`st_ndims(geom) = 2`) okur: böyle sütun Z almaz (7 Aralık
   2026; [ADR 9407](../adr/9407-xyz-geometry.md) karar 43, plan/geometri.md GM-55).**
 

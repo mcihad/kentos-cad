@@ -90,18 +90,7 @@ pub(crate) fn sink_for(
 ) -> Result<Box<dyn Sink>, Stop> {
     let existing = plan.input.existing.unwrap_or_default();
     let path = plan.input.path.as_deref().map(|p| PathBuf::from(p.trim()));
-    // A file format's file there already.
-    if let (Some(p), false) = (
-        &path,
-        matches!(
-            plan.input.format,
-            ExportFormat::Postgis | ExportFormat::Gpkg
-        ),
-    ) && p.exists()
-        && existing == ExportExisting::Refuse
-    {
-        return Err(exists(&format!("“{}” dosyası var.", p.display())));
-    }
+    refused_if_there(plan)?;
     match plan.input.format {
         ExportFormat::Gpkg | ExportFormat::Postgis => {
             Table::open(doc, plan, path.as_deref(), existing, write)
@@ -113,6 +102,47 @@ pub(crate) fn sink_for(
         )?)),
         _ => crate::layer_export_streams::open(plan, path.unwrap_or_default()),
     }
+}
+
+/// Refused when the target is there and not to be written over (`existing`: refuse): a file format's file, a
+/// GeoPackage's or PostGIS's table. Asked first, before the Zs are (plan/geometri.md GM-52): an answer about the Zs is
+/// not asked for an export that is then refused. A source not reached says nothing here; writing it says why.
+pub(crate) fn refused_if_there(plan: &Plan<'_>) -> Result<(), Stop> {
+    if plan.input.existing.unwrap_or_default() != ExportExisting::Refuse {
+        return Ok(());
+    }
+    let path = plan.input.path.as_deref().map(|p| PathBuf::from(p.trim()));
+    let address = match plan.input.format {
+        ExportFormat::Gpkg => match &path {
+            Some(p) if p.exists() => p.display().to_string(),
+            _ => return Ok(()),
+        },
+        ExportFormat::Postgis => plan
+            .input
+            .address
+            .as_deref()
+            .unwrap_or_default()
+            .trim()
+            .to_owned(),
+        _ => {
+            return match path.filter(|p| p.exists()) {
+                Some(p) => Err(exists(&format!("“{}” dosyası var.", p.display()))),
+                None => Ok(()),
+            };
+        }
+    };
+    let name = table_of(plan).unwrap_or_default();
+    let there = kentos_data::registry()
+        .source(&address)
+        .and_then(|s| s.tables())
+        .is_ok_and(|tables| tables.iter().any(|t| t.name == name));
+    if there {
+        return Err(exists(&format!(
+            "“{name}” tablosu {} kaynağında var.",
+            format_words(plan.input.format)
+        )));
+    }
+    Ok(())
 }
 
 /// Where a file is written while the export runs: beside its place, put there at the end (a file there stays as it

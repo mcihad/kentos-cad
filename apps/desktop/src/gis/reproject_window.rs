@@ -268,6 +268,20 @@ impl App {
         if let Some(z) = out.z.and_then(zs::line) {
             lines.push(words::text_line(Kind::Info, z));
         }
+        // The grids the chain reads: a geoid's when the Zs are turned through it.
+        if !out.grids.is_empty() {
+            lines.push(words::text_line(
+                Kind::Info,
+                format!(
+                    "Kotlar geoit ızgarasıyla çevrilir: {}.",
+                    out.grids
+                        .iter()
+                        .map(|g| g.name.as_str())
+                        .collect::<Vec<_>>()
+                        .join(", ")
+                ),
+            ));
+        }
         // A limited chain says its reasons in its warning, below.
         if out.status == Some(ChainStatus::Complete) {
             lines.push(words::text_line(

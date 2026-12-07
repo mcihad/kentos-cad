@@ -186,6 +186,8 @@ pub(super) const ENTRIES: &[Entry] = &[
             &[
                 "invalid_expression",
                 "unknown_srid",
+                // plan/geometri.md GM-52: a target there is said before its Zs are asked.
+                "target_exists",
                 // plan/geometri.md GM-38: a kind, M or system asked that the column of a table added to does not hold.
                 "geometry_mismatch",
                 // docs/adr/9407 decision 28: rows with Zs and without, to a target that holds one kind; asked. Rows
@@ -201,7 +203,7 @@ pub(super) const ENTRIES: &[Entry] = &[
                 "geoid_missing",
                 "vertical_unsupported",
             ],
-            &["target_exists", "source_unreachable", "nothing_to_export"],
+            &["source_unreachable", "nothing_to_export"],
         ],
         warnings: &["export_skipped", "field_left_out", "z_dropped"],
         targets: none,

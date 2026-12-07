@@ -4,7 +4,8 @@
 //! written; Uygula writes the case's move as one undo step, Vazgeç nothing; a layer whose text and circle do not move
 //! says each reason counted, as the case does, and Nesneleri seç selects the objects. A layer with Zs whose datum
 //! shifts asks, as its case does (docs/adr/9407 decision 32): Z'ler › Bırakılsın or Nesnelerin kotları › Projeninkiyle
-//! aynı plans it again, each the case's plan. And its pictures.
+//! aynı plans it again, each the case's plan; Elipsoit yüksekliği and Çevrilsin plan the Zs through the geoid, the chain
+//! naming its grid (plan/geometri.md GM-52). And its pictures.
 
 use crate::gis;
 use kentos_domain::Slot;
@@ -207,6 +208,43 @@ fn the_objects_heights_as_the_project_s_keep_their_zs() {
     }
 }
 
+/// The shared cases' synthetic geoid, as a device's library gives it.
+fn geoid_registered() {
+    let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/geoid/v1/tg.gtx");
+    let bytes = std::fs::read(path).expect("the geoid");
+    let model = kentos_native_application::crs_models::read(&bytes).expect("reads");
+    kentos_geometry_core::crs::geoid::register(&kentos_native_application::crs_models::sha256(&bytes), model.grid);
+}
+
+/// The old sheet's Zs said ellipsoidal and turned (Çevrilsin): the window plans them through the project's geoid.
+fn turned_through_the_geoid(cases: &Value) -> App {
+    geoid_registered();
+    let mut app = opened_from(cases);
+    let _ = app.update(Message::Gis(gis::Event::LayerCrs(L::Reproject("eski".into(), Some(2322)))));
+    let pick = app
+        .dialog_control(Control::Pick(crate::exchange::zs::HEIGHTS, "Elipsoit yüksekliği"))
+        .expect("the choice")
+        .expect("a message");
+    let _ = app.update(pick);
+    let _ = app.update(Message::Gis(gis::Event::Reproject(R::Z(kentos_commands::ZMove::Geoid))));
+    app
+}
+
+/// Zs turned through the geoid: the preview is the case's plan, its chain's verdict that of the way the heights go
+/// too, naming the geoid's grid (plan/geometri.md GM-52), which the window says.
+#[test]
+fn zs_turned_through_the_geoid_name_its_grid() {
+    let cases = z_cases();
+    let app = turned_through_the_geoid(&cases);
+    let c = case_of(&cases, "elipsoit yüksekliği, z: geoid");
+    let want = resolved(&app, &c["steps"][0]["result"]);
+    let (out, warnings) = plan(&app);
+    close(&out, &want["output"], "plan");
+    close(&warnings, &want["warnings"], "warnings");
+    assert_eq!(out["grids"][0]["name"], "TG-20 (sentetik)");
+    assert!(out["reasons"].as_array().expect("reasons").contains(&Value::from("height_accuracy_unknown")));
+}
+
 #[test]
 fn a_refused_layer_says_each_reason_and_selects_its_objects() {
     let mut app = opened();
@@ -257,19 +295,20 @@ fn screens() {
         ("eski", 2322, "2-eski-pafta"),
         ("yazilar", 4326, "3-ret"),
         ("eski", 2322, "4-z-birakilsin"),
+        ("eski", 2322, "5-z-geoitle"),
     ] {
         for (theme, size, name) in
             [("light", Size::new(1440.0, 900.0), "acik-genis"), ("dark", Size::new(1100.0, 760.0), "koyu-dar")]
         {
-            let mut app = opened();
+            // The Zs turned through the geoid (5): the cases of objects with Zs.
+            let mut app = if stem.starts_with('5') { turned_through_the_geoid(&z_cases()) } else { opened() };
             let _ = app.settings.choose(&[("appearance.theme", serde_json::Value::from(theme))]);
             app.apply_settings();
             let _ = app.update(Message::WindowResized(size));
             let _ = app.update(Message::Run("view.zoomExtents"));
-            let _ = app.update(Message::Gis(gis::Event::LayerCrs(L::Reproject(
-                layer.into(),
-                Some(from),
-            ))));
+            if !stem.starts_with('5') {
+                let _ = app.update(Message::Gis(gis::Event::LayerCrs(L::Reproject(layer.into(), Some(from)))));
+            }
             // The old sheet's Zs asked about (2), and answered Bırakılsın (4).
             if stem.starts_with('4') {
                 let _ = app.update(Message::Gis(gis::Event::Reproject(R::Z(kentos_commands::ZMove::Drop))));

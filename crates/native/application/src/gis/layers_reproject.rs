@@ -9,8 +9,8 @@
 //! position moves with its Z the way the heights' rule says (docs/adr/9407 decision 32, `crs_heights::object_zs`).
 
 use kentos_commands::{
-    ChainStatus, CommandResult, CommandWarning, CrsPoint, CrsSide, CrsTransform, Entity,
-    REPROJECT_LISTED, REPROJECT_NOTES, ReprojectShift, Vec2,
+    ChainGrid, ChainStatus, CommandResult, CommandWarning, CrsPoint, CrsSide, CrsTransform, Entity,
+    HeightReference, REPROJECT_LISTED, REPROJECT_NOTES, ReprojectShift, Vec2,
 };
 use kentos_domain::{Document, Slot, Uuid};
 use kentos_geometry_core::crs as core;
@@ -31,6 +31,8 @@ pub(crate) struct Preview {
     pub(crate) flagged: u32,
     pub(crate) status: Option<ChainStatus>,
     pub(crate) reasons: Vec<String>,
+    /// The grids the chain reads: a geoid's when the Zs are turned through it (plan/geometri.md GM-52).
+    pub(crate) grids: Vec<ChainGrid>,
     pub(crate) shifts: Vec<ReprojectShift>,
     pub(crate) warnings: Vec<CommandWarning>,
 }
@@ -186,22 +188,25 @@ fn shift_of(
     }
 }
 
-/// The chain's verdict for the way, as `cad.crs.transform` gives it for the same two systems at `at` (docs/adr/1230
-/// §3): the horizontal way only, as heights stay as they are (docs/adr/0583 §2). None when it does not answer.
+/// The chain's verdict for the way and the grids it reads, as `cad.crs.transform` gives them for the same two systems at
+/// `at` (docs/adr/1230 §3). The horizontal way only when the Zs stay as they are (docs/adr/0583 §2); Zs turned through
+/// the ellipsoid (`turned`: the objects' heights said and a Z of theirs) go that way too, a geoid's grid named
+/// (plan/geometri.md GM-52). None when it does not answer.
 fn verdict(
     doc: &Document,
     from: u32,
     at: kentos_geometry_core::Vec2,
-) -> Option<(ChainStatus, Vec<String>)> {
+    turned: Option<(&HeightReference, f64)>,
+) -> Option<(ChainStatus, Vec<String>, Vec<ChainGrid>)> {
     let input = CrsTransform {
         points: vec![CrsPoint {
             x: at.x,
             y: at.y,
-            z: None,
+            z: turned.map(|(_, z)| z),
         }],
         from: Some(CrsSide {
             srid: Some(from),
-            heights: None,
+            heights: turned.map(|(h, _)| h.clone()),
             epoch: None,
         }),
         to: None,
@@ -209,15 +214,18 @@ fn verdict(
         velocity: None,
     };
     match crate::crs_transform::answer(doc, &input) {
-        CommandResult::Completed { output, .. } => {
-            Some((output.chain.status, output.chain.reasons))
-        }
+        CommandResult::Completed { output, .. } => Some((
+            output.chain.status,
+            output.chain.reasons,
+            output.chain.grids,
+        )),
         _ => None,
     }
 }
 
 /// The layer's objects moved from `from` into the project's system, their Zs as `zs` says (docs/adr/9407 decision
-/// 32), the way they go and the move's preview; the refusal when one of them does not move.
+/// 32; `said`: the objects' heights as the input says them), the way they go and the move's preview; the refusal when
+/// one of them does not move.
 #[allow(clippy::type_complexity)]
 pub(crate) fn preview(
     doc: &Document,
@@ -226,13 +234,20 @@ pub(crate) fn preview(
     from: u32,
     mover: &Mover,
     zs: &ObjectZs,
+    said: Option<&HeightReference>,
 ) -> Result<(Vec<(Slot, Entity)>, String, Preview), Stop> {
     let heights = match zs {
         ObjectZs::Moved(h, _) => h,
         ObjectZs::None | ObjectZs::Dropped => &Heights::Unchanged,
     };
     let grids = Grids::of(heights, None);
+    // The first Z moved through the ellipsoid: the chain's verdict is asked for it.
+    let through = matches!(heights, Heights::Ellipsoidal | Heights::Geoid { .. });
+    let mut first_z: Option<f64> = None;
     let mut move_one = |p: kentos_geometry_core::Vec2, z: Option<f64>| {
+        if through && first_z.is_none() {
+            first_z = z.filter(|z| z.is_finite());
+        }
         crs_heights::move_point(
             &mover.source,
             &mover.project,
@@ -325,8 +340,9 @@ pub(crate) fn preview(
     preview.shifts = noted;
     preview.shifts.extend(plain);
     preview.shifts.truncate(REPROJECT_LISTED);
+    let turned = said.zip(first_z);
     if let Some(at) = first
-        && let Some((status, reasons)) = verdict(doc, from, at)
+        && let Some((status, reasons, grids)) = verdict(doc, from, at, turned)
     {
         if status == ChainStatus::Limited {
             preview.warnings.push(CommandWarning {
@@ -344,6 +360,7 @@ pub(crate) fn preview(
         }
         preview.status = Some(status);
         preview.reasons = reasons;
+        preview.grids = grids;
     }
     if preview.flagged > 0 {
         preview.warnings.push(CommandWarning {

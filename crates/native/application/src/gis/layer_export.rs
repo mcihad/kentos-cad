@@ -818,6 +818,7 @@ pub(crate) fn run(
         None => Some(drawing_objects(doc, plan)?),
         Some(_) => None,
     };
+    crate::layer_export_sinks::refused_if_there(plan)?;
     crate::layer_export_append::into_table(plan)?;
     let with = crate::layer_export_z::written_z(plan, objects.as_deref())?;
     // A drawing layer has no column to say its M (plan/geometri.md GM-37): without `m`, a table that holds measures

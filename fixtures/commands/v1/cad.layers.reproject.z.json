@@ -857,7 +857,21 @@
        "flagged": 0,
        "status": "limited",
        "reasons": [
+        "height_accuracy_unknown",
         "unofficial_operation"
+       ],
+       "grids": [
+        {
+         "kind": "geoid",
+         "name": "TG-20 (sentetik)",
+         "sha256": "25956004773d9d08ff496a2ee7f27ba02aad4bd00d7d7203afdbe619e95c35f8",
+         "extent": {
+          "west": 25.0,
+          "south": 35.0,
+          "east": 46.0,
+          "north": 43.0
+         }
+        }
        ],
        "shifts": [
         {
@@ -905,7 +919,7 @@
       "warnings": [
        {
         "code": "chain_limited",
-        "message": "Dönüşüm zinciri sınırlı, hassas dönüşüm sayılmaz: ED50'nin EPSG işlemi resmî dönüşüm değil.",
+        "message": "Dönüşüm zinciri sınırlı, hassas dönüşüm sayılmaz: kotların doğruluğu bilinmiyor (geoit ya da hız modeli doğruluk söylemiyor); ED50'nin EPSG işlemi resmî dönüşüm değil.",
         "path": "from"
        }
       ]
@@ -950,7 +964,21 @@
        "flagged": 0,
        "status": "limited",
        "reasons": [
+        "height_accuracy_unknown",
         "unofficial_operation"
+       ],
+       "grids": [
+        {
+         "kind": "geoid",
+         "name": "TG-20 (sentetik)",
+         "sha256": "25956004773d9d08ff496a2ee7f27ba02aad4bd00d7d7203afdbe619e95c35f8",
+         "extent": {
+          "west": 25.0,
+          "south": 35.0,
+          "east": 46.0,
+          "north": 43.0
+         }
+        }
        ],
        "shifts": [
         {
@@ -998,7 +1026,7 @@
       "warnings": [
        {
         "code": "chain_limited",
-        "message": "Dönüşüm zinciri sınırlı, hassas dönüşüm sayılmaz: ED50'nin EPSG işlemi resmî dönüşüm değil.",
+        "message": "Dönüşüm zinciri sınırlı, hassas dönüşüm sayılmaz: kotların doğruluğu bilinmiyor (geoit ya da hız modeli doğruluk söylemiyor); ED50'nin EPSG işlemi resmî dönüşüm değil.",
         "path": "from"
        }
       ]
@@ -1129,7 +1157,32 @@
        "flagged": 0,
        "status": "limited",
        "reasons": [
+        "height_accuracy_unknown",
         "unofficial_operation"
+       ],
+       "grids": [
+        {
+         "kind": "geoid",
+         "name": "EGM (sentetik, 1°)",
+         "sha256": "07cc1f236be766e8825c821683002ac40f05c5184e38b9a651fd7b6f90f5ef78",
+         "extent": {
+          "west": 0.0,
+          "south": -90.0,
+          "east": 359.0,
+          "north": 90.0
+         }
+        },
+        {
+         "kind": "geoid",
+         "name": "TG-20 (sentetik)",
+         "sha256": "25956004773d9d08ff496a2ee7f27ba02aad4bd00d7d7203afdbe619e95c35f8",
+         "extent": {
+          "west": 25.0,
+          "south": 35.0,
+          "east": 46.0,
+          "north": 43.0
+         }
+        }
        ],
        "shifts": [
         {
@@ -1177,7 +1230,7 @@
       "warnings": [
        {
         "code": "chain_limited",
-        "message": "Dönüşüm zinciri sınırlı, hassas dönüşüm sayılmaz: ED50'nin EPSG işlemi resmî dönüşüm değil.",
+        "message": "Dönüşüm zinciri sınırlı, hassas dönüşüm sayılmaz: kotların doğruluğu bilinmiyor (geoit ya da hız modeli doğruluk söylemiyor); ED50'nin EPSG işlemi resmî dönüşüm değil.",
         "path": "from"
        }
       ]
@@ -2198,7 +2251,21 @@
        "flagged": 0,
        "status": "limited",
        "reasons": [
+        "height_accuracy_unknown",
         "unofficial_operation"
+       ],
+       "grids": [
+        {
+         "kind": "geoid",
+         "name": "TG-20 (sentetik)",
+         "sha256": "25956004773d9d08ff496a2ee7f27ba02aad4bd00d7d7203afdbe619e95c35f8",
+         "extent": {
+          "west": 25.0,
+          "south": 35.0,
+          "east": 46.0,
+          "north": 43.0
+         }
+        }
        ],
        "shifts": [
         {
@@ -2228,7 +2295,7 @@
       "warnings": [
        {
         "code": "chain_limited",
-        "message": "Dönüşüm zinciri sınırlı, hassas dönüşüm sayılmaz: ED50'nin EPSG işlemi resmî dönüşüm değil.",
+        "message": "Dönüşüm zinciri sınırlı, hassas dönüşüm sayılmaz: kotların doğruluğu bilinmiyor (geoit ya da hız modeli doğruluk söylemiyor); ED50'nin EPSG işlemi resmî dönüşüm değil.",
         "path": "from"
        }
       ]
@@ -2298,7 +2365,21 @@
        "flagged": 0,
        "status": "limited",
        "reasons": [
+        "height_accuracy_unknown",
         "unofficial_operation"
+       ],
+       "grids": [
+        {
+         "kind": "geoid",
+         "name": "TG-20 (sentetik)",
+         "sha256": "25956004773d9d08ff496a2ee7f27ba02aad4bd00d7d7203afdbe619e95c35f8",
+         "extent": {
+          "west": 25.0,
+          "south": 35.0,
+          "east": 46.0,
+          "north": 43.0
+         }
+        }
        ],
        "shifts": [
         {
@@ -2328,7 +2409,7 @@
       "warnings": [
        {
         "code": "chain_limited",
-        "message": "Dönüşüm zinciri sınırlı, hassas dönüşüm sayılmaz: ED50'nin EPSG işlemi resmî dönüşüm değil.",
+        "message": "Dönüşüm zinciri sınırlı, hassas dönüşüm sayılmaz: kotların doğruluğu bilinmiyor (geoit ya da hız modeli doğruluk söylemiyor); ED50'nin EPSG işlemi resmî dönüşüm değil.",
         "path": "from"
        }
       ]

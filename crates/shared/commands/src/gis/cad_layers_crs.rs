@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 
 #[cfg(feature = "schema")]
 use crate::cad::REVISION_TEXT;
-use crate::cad_crs::ChainStatus;
+use crate::cad_crs::{ChainGrid, ChainStatus};
 use crate::entity::Vec2;
 use crate::layer_crs::LayerSourceCrs;
 use crate::{HeightReference, ZMove, ZsMoved};
@@ -160,6 +160,10 @@ pub struct LayersReprojected {
     pub status: Option<ChainStatus>,
     /// Why the chain is limited, in `cad.crs.transform`'s order.
     pub reasons: Vec<String>,
+    /// The grids the chain reads, as `cad.crs.transform` names them: a geoid's when the Zs are turned through it
+    /// (plan/geometri.md GM-52); absent when none.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub grids: Vec<ChainGrid>,
     /// At most [`REPROJECT_LISTED`] objects' shifts.
     pub shifts: Vec<ReprojectShift>,
     /// What became of the Zs (docs/adr/9407 decision 32); absent when no object moved has one.

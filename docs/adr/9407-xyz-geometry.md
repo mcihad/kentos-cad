@@ -2588,6 +2588,45 @@ uygulamada (3 Aralık 2026) verildi.
       | Harita, Yol, Mimari | yok | bulutta projeleri dosya revizyonudur (CLAUDE.md §25 kural 5), nesne satırı okunmaz; PostGIS veri katmanı yoktur |
       | MCP, yapay zekâ ajanı, Python, eklenti | var | aynı sürücü ve aynı sunucu okuması; kanal okumayı kendisi yapmaz |
 
+44. **Dışa aktarımda “hedef var” Z sorusundan önce gelir; katman dönüşümünün önizlemesi geoit ızgarasını anar** (GM-52,
+    7 Aralık 2026; karar 28, 32 ve 33, [ADR 2500](2500-reproject-preview-shifts-and-reasons.md)).
+    - **Soru sırası.** `cad.layers.export` Z sorusunu (`mixed_elevations`, `unfit_elevations`, WGS 84 yazıcılarının
+      soruları) hedefin var olduğunu söylemeden önce soruyordu. Kullanıcı önce Z'leri yanıtlıyor, sonra “dosya var”ı
+      alıyordu.
+      - **Karar.** Hedef varsa ve `existing` verilmemişse (`refuse`) ret Z'den önce gelir
+        (`layer_export_sinks.rs` `refused_if_there`, `run`'ın ilk adımı). Bu, biçimin dosyası, GeoPackage tablosu ya da
+        PostGIS tablosu için geçerlidir.
+      - Kaynağa ulaşılamıyorsa burada bir şey söylenmez; yazma neden ulaşılamadığını söyler. Bu yüzden ulaşılamayan
+        PostGIS adresinde Z sorusu bugünkü gibi önce gelir.
+      - Yeteneklerdeki sıra da böyledir: `target_exists`, `unknown_srid`'den sonra, `geometry_mismatch`'ten ve Z
+        gruplarından önce.
+    - **Önizlemenin zinciri.** `cad.layers.reproject`'in önizlemesi zincirin kararını `cad.crs.transform`'dan yalnız
+      yatay yol için alıyordu. Z'ler geoitle çevrildiğinde de durum ve nedenler yatay yolunkiydi; geoit ızgarası
+      anılmıyordu.
+      - **Karar.** Z'ler elipsoitten geçerek çevriliyorsa (`z: geoid`) karar nesnelerin kotlarıyla
+        (`fromHeights`) ve nesnelerden birinin Z'siyle istenir. Durum ve nedenler (`height_accuracy_unknown`) o yolun
+        olur. Zincirin okuduğu ızgaralar çıktının yeni `grids` alanındadır (yoksa yazılmaz); her ızgaranın türü, adı,
+        SHA-256'sı ve kapsamı `cad.crs.transform`'daki gibidir.
+      - Masaüstündeki pencere ızgarayı söyler: “Kotlar geoit ızgarasıyla çevrilir: TG-20 (sentetik).”
+      - Z'ler olduğu gibi kalıyorsa ya da bırakılıyorsa karar bugünkü gibi yatay yolunkidir.
+    - **Sınama.**
+      - Ortak durum `cad.layers.export.json` “Z: var olan Shapefile önce söylenir, Z sorulmaz (target_exists)”: Z'li ve
+        Z'siz noktaları olan katman, önce `z: true` ile yazılmış Shapefile'a `z`'siz yeniden yazılır; ilk ileti
+        `target_exists` olur. Değişiklik geri alınınca durum `mixed_elevations` ile kırmızıya döndü.
+      - `cad.layers.reproject.z.json`'un geoitle çeviren dört durumu (planı ve yazımı) `grids`'i ve
+        `height_accuracy_unknown`'ı bekler.
+      - Masaüstü: `reproject_window_tests::zs_turned_through_the_geoid_name_its_grid` pencerenin planını durumunkiyle
+        karşılaştırır. Resim `.run/gui-evidence/yeniden-izdusur-2500/5-z-geoitle-*.png`'dir (açık ve geniş, koyu ve
+        dar).
+    - **Modüller ve kanallar.**
+
+      | | Var / yok | Gerekçe |
+      |---|---|---|
+      | CBS | var | katman menüsünün Dışa aktar'ı ve Koordinat sistemi ▸ Dönüştür'ü bu iki komutu çağırır |
+      | Harita, Yol | var | aynı iki menü öğesi bu modüllerde de vardır (katman menüsü, CLAUDE.md §25) |
+      | Mimari | yok | katman menüsünde Dışa aktar ve Koordinat sistemi yoktur (katman menüsünün matris sınaması) |
+      | MCP, yapay zekâ ajanı, Python, eklenti | var | aynı komutlar; ret sırası ve önizlemenin zinciri komutundur, kanal kendisi hesaplamaz |
+
 ## Doğrulama
 
 - **Bağımsız başvuru:** `scripts/fixtures/xyz_cases.py` yalnız Python'un `fractions`'ını kullanır ve
