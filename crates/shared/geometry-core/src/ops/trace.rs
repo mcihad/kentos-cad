@@ -7,12 +7,15 @@
 //! the line work's own vertices bit for bit and the crossings where it
 //! turns; a crossing it goes straight through is no corner, and an arc
 //! keeps its circle. The independent reference is
-//! `scripts/fixtures/trace_cases.py`.
+//! `scripts/fixtures/trace_cases.py`. The graph keeps the line work's Zs
+//! (docs/adr/9407 decision 48): [`TraceGraph::z_at`] gives a traced corner
+//! the Z of the line work there.
 
 use std::cmp::Ordering;
 use std::collections::BinaryHeap;
 
 use crate::api::Op;
+use crate::coords::between;
 use crate::entity::{Entity, Shape};
 use crate::geom::arrangement::{
     Built, Source, TOL, build, edge_box, edge_len, reverse_edge, sub_edge,
@@ -115,7 +118,7 @@ impl TraceGraph {
                 edges: s.edges.clone(),
                 points: s.points.clone(),
                 cut: Some(true),
-                rise: None,
+                rise: s.rise.clone(),
             })
             .collect();
         let origin = origin_of(&cuts);
@@ -183,6 +186,20 @@ impl TraceGraph {
             }
         }
         best.map(|(_, piece, t)| Spot::Inside(piece, t))
+    }
+
+    /// The line work's Z at `p` (docs/adr/9407 decision 48): a vertex's own (where objects meet, the first's to give
+    /// one), else along its piece between the piece's ends' Zs, by length on a straight piece and by angle on an
+    /// arc. None off the line work or where an end has none.
+    pub fn z_at(&self, p: Vec2) -> Option<f64> {
+        let verts = &self.built.verts;
+        match self.spot(p)? {
+            Spot::Vertex(v) => verts.z(v),
+            Spot::Inside(piece, t) => {
+                let piece = &self.built.pieces[piece];
+                between(verts.z(piece.from), verts.z(piece.to), t)
+            }
+        }
     }
 
     /// The point of the line work nearest to `p` within `reach` metres (the

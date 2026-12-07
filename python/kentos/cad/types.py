@@ -147471,46 +147471,49 @@ class FillShapeElevation(ShapeElevation):
 @dataclass(kw_only=True, slots=True)
 class ReshapeShapeWork(ShapeWork):
     """Biçim değiştir: an area cut or grown, or a path's stretch redrawn, by the straight line through `line`'s
-    points; a line becomes a polyline in its place.
+    points; a line becomes a polyline in its place. The object's vertices kept keep their elevations; a point of
+    `line` that becomes a vertex takes its `z`. An object with Zs takes a `z` at every point of `line` (or none, and
+    `mixedDimensions` says what the new vertices get), one without none (docs/adr/9407 decision 48).
     Attributes:
         line: Unit: length.
     """
     TAG_VALUE: ClassVar[str] = "reshape"
     id: str
-    line: list[Vec2]
+    line: list[Coord]
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {"kind": "reshape"}
         out["id"] = self.id
-        out["line"] = [_vec2_out(e0) for e0 in self.line]
+        out["line"] = [_coord_out(e0) for e0 in self.line]
         return out
 
     @classmethod
     def from_json(cls, data: Mapping[str, Any]) -> ReshapeShapeWork:
         return cls(
             id=data["id"],
-            line=[Vec2.from_json(e0) for e0 in data["line"]],
+            line=[Coord.from_json(e0) for e0 in data["line"]],
         )
 
 
 @dataclass(kw_only=True, slots=True)
 class ContinueShapeWork(ShapeWork):
     """Sürdür: a line or a polyline continued from its start (`fromStart`) or its end through `pts`, each drawn segment
-    with its bulge (`bulges`, 0 straight); its own vertices keep their elevations.
+    with its bulge (`bulges`, 0 straight); its own vertices keep their elevations, a new one takes its point's `z`
+    as in `reshape`.
     Attributes:
         pts: Unit: length.
         bulges: Unit: 1.
     """
     TAG_VALUE: ClassVar[str] = "continue"
     id: str
-    pts: list[Vec2]
+    pts: list[Coord]
     bulges: list[float] | None | Unset = UNSET
     from_start: bool = False
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {"kind": "continue"}
         out["id"] = self.id
-        out["pts"] = [_vec2_out(e0) for e0 in self.pts]
+        out["pts"] = [_coord_out(e0) for e0 in self.pts]
         if self.bulges is not UNSET:
             out["bulges"] = None if self.bulges is None else [float(e0) for e0 in self.bulges]
         out["fromStart"] = self.from_start
@@ -147520,7 +147523,7 @@ class ContinueShapeWork(ShapeWork):
     def from_json(cls, data: Mapping[str, Any]) -> ContinueShapeWork:
         return cls(
             id=data["id"],
-            pts=[Vec2.from_json(e0) for e0 in data["pts"]],
+            pts=[Coord.from_json(e0) for e0 in data["pts"]],
             bulges=UNSET if "bulges" not in data else None if data["bulges"] is None else [float(e0) for e0 in data["bulges"]],
             from_start=data["fromStart"] if "fromStart" in data else False,
         )

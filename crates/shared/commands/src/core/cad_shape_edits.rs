@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 
 #[cfg(feature = "schema")]
 use crate::cad::REVISION_TEXT;
-use crate::entity::Vec2;
+use crate::entity::{Coord, Vec2};
 
 /// Edits shapes.
 pub const CAD_SHAPES_EDIT: &str = "cad.shapes.edit";
@@ -78,21 +78,24 @@ pub struct ShiftReference {
 #[serde(tag = "kind", rename_all = "camelCase")]
 pub enum ShapeWork {
     /// Biçim değiştir: an area cut or grown, or a path's stretch redrawn, by the straight line through `line`'s
-    /// points; a line becomes a polyline in its place.
+    /// points; a line becomes a polyline in its place. The object's vertices kept keep their elevations; a point of
+    /// `line` that becomes a vertex takes its `z`. An object with Zs takes a `z` at every point of `line` (or none, and
+    /// `mixedDimensions` says what the new vertices get), one without none (docs/adr/9407 decision 48).
     Reshape {
         id: String,
         #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
-        line: Vec<Vec2>,
+        line: Vec<Coord>,
     },
     /// Sürdür: a line or a polyline continued from its start (`fromStart`) or its end through `pts`, each drawn segment
-    /// with its bulge (`bulges`, 0 straight); its own vertices keep their elevations.
+    /// with its bulge (`bulges`, 0 straight); its own vertices keep their elevations, a new one takes its point's `z`
+    /// as in `reshape`.
     #[serde(rename_all = "camelCase")]
     Continue {
         id: String,
         #[serde(default)]
         from_start: bool,
         #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
-        pts: Vec<Vec2>,
+        pts: Vec<Coord>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "1")))]
         bulges: Option<Vec<f64>>,

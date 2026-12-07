@@ -109,6 +109,7 @@ mod tool_layers;
 mod topology;
 mod topology_edit;
 mod trace_draw;
+mod trace_z;
 mod transform_rules;
 mod transparent;
 mod typed_options;

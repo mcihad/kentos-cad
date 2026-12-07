@@ -2734,6 +2734,56 @@ uygulamada (3 Aralık 2026) verildi.
       | CBS | var | seçenek yoktur (karar 35); Z'li veri sütununda şekil ve nokta Z alır, Z'siz sütunda almaz |
       | Mimari | yok | seçenek yoktur; şekiller Z'siz, Nokta'nın Kot'u eskisi gibi; yazılan Z nedeniyle reddedilir |
       | MCP, Python, yapay zekâ ajanı, eklenti | var | dört komutun `z` girdisi kataloğa ve SDK'ya geçti (`make catalog`, `sdk.py`); `cad.point.create`'in `z`'si zaten vardı. Kanal kendi hesabını yapmaz |
+48. **İzlenen köşe çizginin Z'sini, Sürdür ve Biçim değiştir'in yeni köşesi Z ile çiz'i alır** (GM-44, 8 Aralık 2026;
+    karar 12, karar 35, karar 46).
+    - **Bugün.** İzle'nin grafiği çizgi işinin Z'lerini bırakıyordu. Z ile çiz açıkken izlenen köşe, çizginin üstüne
+      oturtulan tık ve Akış'ın köşesi çalışma kotunu alıyordu. Sürdür'ün ve Biçim değiştir'in noktaları komuta Z'siz
+      gidiyordu. Z'li nesnede komut soruyordu (karar 12: çalışma kotunu ver ya da Z'siz yaz); kenetin Z'si hiç
+      alınmıyordu.
+    - **Karar: İzle ve Akış.** İzleme grafiği çizgi işinin Z'lerini tutar (`TraceGraph::z_at`). Köşede köşenin kendi
+      Z'si okunur; parçanın içinde uçlarının Z'leri arasında, düz parçada uzunlukla, yayda açıyla. Nesnelerin buluştuğu
+      köşede Z'yi veren ilk nesnenin Z'si okunur.
+      - Z ile çiz açıkken (ya da Z'li veri sütununda) şu köşeler çizginin oradaki Z'sini alır: izlenen yolun köşesi,
+        çizginin üstüne oturtulan tık ve Akış'ın çizginin üstüne düşen köşesi. Kenetin Z'si önce gelir; çizginin
+        dışındaki köşe çalışma kotunu alır.
+      - Yer araması yapılmaz (karar 35): okunan yer, aracın zaten çizginin üstüne koyduğu köşedir. Akış çizgiyi aramaz;
+        imleç çizginin üstünden geçmedikçe köşesi çalışma kotunu alır.
+    - **Karar: Sürdür ve Biçim değiştir.** Düzenleme nesnenin boyutunu değiştirmez.
+      - Z'li nesnede Z ile çiz (veri katmanında sütun) yeni nesnedeki gibi karar verir; seçenek nesne seçilince
+        istemde görünür. Seçim açıksa yeni köşe sorulmadan kenetin Z'sini, yazılan `Y,X,Z`'nin Z'sini ya da çalışma
+        kotunu alır. Kapalıysa komut eskisi gibi sorar (karar 12).
+      - Z'siz nesnede seçenek sunulmaz: yeni köşe Z'sizdir, yazılan Z nedeniyle reddedilir.
+      - Biçim değiştir'de hattın nesneyle buluştuğu yer nesnenin oradaki Z'sini alır, eskisi gibi; hattın kendi
+        noktası kendi Z'sini. Alanda bölge işlemlerinin kuralı geçer: hattın kenarları noktalarının Z'leri arasında
+        yükselir, buluşmada ilk kaynağın (alanın) Z'si kalır.
+      - Komut: `cad.shapes.edit`'te `reshape.line` ve `continue.pts` `{x, y, z?}` alır. Ya her noktada z vardır ya
+        hiçbirinde. Null ya da karışık z `invalid_input` ile reddedilir, yolu ilk uymayan noktanın z'sidir
+        (`work.pts[1].z`). Z'siz nesneye z'li nokta da `invalid_input`'tur (`work.pts[0].z`): nesne Z'li yapılmaz, Z
+        düşürülmez. Z'li nesneye z'siz noktalar eskisi gibi `mixedDimensions` sorusudur.
+      - Çekirdek (`ops::continuation::continue_path`, `ops::reshape_by::reshape`) noktaları Z'leriyle (`Coords`)
+        alır. Uygulamanın yeni köşelere Z'siz yazan kopyası kalktı.
+    - **Sınama.**
+      - `kentos-geometry-core`'da `xyz_drawn`: grafiğin Z'si (köşe, parça, kesişim, Z'siz çizgi, çizgi dışı) ve izin
+        köşeleri; Z'li taslakla alan; Z'siz taslak; baştan sürdürme. Değerler el hesabıyladır.
+      - `kentos-interaction`'da `trace_z`: İzle (3, 6, 8; serbest köşe çalışma kotu; kapalıyken Z'siz), Akış (2, 3, 4,
+        çalışma kotu), Sürdür (çalışma kotu, kenetten 12,5, yazılan 9; kapalıyken sorar; Z'siz çizgi Z'siz kalır,
+        yazılan Z reddedilir), Biçim değiştir (buluşmalar 3 ve 5, köşeler çalışma kotu).
+      - Ortak durumlar: `cad.shapes.edit`'e altı durum, üreteçle (`shape_edits_cases.py`); fark yalnız ek.
+      - Bozma denemeleri: izlenen Z'yi yazmayan araçta İzle ve Akış, nesnenin seçimini okumayan araçta Sürdür ve Biçim
+        değiştir sınaması kırmızıya döndü; Z'leri bırakan grafikte çekirdeğin sınaması; Z'siz nesnenin denetimi
+        kalkınca iki ortak durum (z'ler sessizce düşüyordu).
+      - `kentos-cad`'in ortak izi `trace-z` (kendi belgesi `trace-z.kcad`, CAD çalışma alanı) üç varyantta geçer:
+        serbest köşe çalışma kotu, İzle'yle köşeye oturan ve yay boyunca izlenen köşeler 101 ve 102, Z'li hattın
+        Sürdür'ü sorulmadan. Sürdür ve Biçim değiştir izleri CBS belgesindedir; seçenek orada yoktur, değişmediler.
+      - Resim: `izle-z` (etikette yolun Z'si 812,489) ve `surdur-z` (istemde “Z ile çiz: açık”, etikette 103'ün Z'si).
+    - **Modüller ve kanallar.**
+
+      | | Var / yok | Gerekçe |
+      |---|---|---|
+      | Harita, Yol | var | İzle ve Akış seçime uyar; Sürdür ve Biçim değiştir Z'li nesnede seçeneği sunar |
+      | CBS | var | seçenek yoktur (karar 35); Z'li veri sütununda köşeler Z alır, Z'siz sütunda almaz, çizim katmanında Z'li nesnede eskisi gibi sorulur |
+      | Mimari | yok | seçenek yoktur: İzle Z vermez; Z'li nesnede Sürdür ve Biçim değiştir eskisi gibi sorar |
+      | MCP, Python, yapay zekâ ajanı, eklenti | var | `cad.shapes.edit`'in noktaları `z` alır (katalog, SDK); kanal kendi hesabını yapmaz, Z'yi çekirdek yazar |
 
 ## Doğrulama
 

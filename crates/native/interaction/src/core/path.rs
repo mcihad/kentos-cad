@@ -500,9 +500,7 @@ impl Path {
         }
         self.memory = *cx.memory;
         self.offers = cx.draft.offers;
-        let drawn =
-            matches!(self.shape, Shape::Open | Shape::Closed) && self.separator_level.is_none();
-        self.z_mode = if drawn { ZMode::of(cx) } else { ZMode::Off };
+        self.z_mode = self.z_mode_now(cx);
         self.format = cx.format();
         self.geographic = matches!(self.shape, Shape::MeasureLength | Shape::MeasureArea)
             .then(|| ground::geographic_system(cx.doc.settings()))
@@ -635,6 +633,39 @@ impl Path {
     /// Mesafe ölç with Sabit ilk nokta on: rays from the first point, not a chain.
     fn fixed(&self) -> bool {
         self.shape == Shape::MeasureLength && self.memory.measure_fixed
+    }
+
+    /// Who decides whether the vertices given have Zs: Z ile çiz (or the data layer) for a new path; for Sürdür and
+    /// Biçim değiştir once the object is picked, the same on its layer where it has Zs, and none where it has none
+    /// (docs/adr/9407 decision 48: an edit keeps the object's dimension); none otherwise.
+    pub(super) fn z_mode_now(&self, cx: &Context<'_>) -> ZMode {
+        let edited = match self.shape {
+            Shape::Open | Shape::Closed if self.separator_level.is_none() => return ZMode::of(cx),
+            Shape::Continue => self.cont.as_ref().map(|t| t.slot),
+            Shape::Reshape => self.reshape_target.as_ref().map(|t| t.slot),
+            _ => None,
+        };
+        match edited.and_then(|slot| cx.doc.get(slot)) {
+            Some(e) if kentos_native_application::elevation::has_any(e) => {
+                ZMode::on_layer(&e.base().layer_id, cx)
+            }
+            Some(_) => ZMode::Flat,
+            None => ZMode::Off,
+        }
+    }
+
+    /// İzle and Akış (docs/adr/9407 decision 48): a vertex given on the visible line work takes the line work's Z
+    /// there, where the vertices take Zs and no snap gave it one; one off it keeps none (the working elevation).
+    pub(super) fn note_traced(&mut self, pts: &[Vec2], cx: &Context<'_>) {
+        if !self.z_mode.on() {
+            return;
+        }
+        for &q in pts {
+            if self.snapped.at(q).is_none() {
+                let z = self.work.z_at(q, cx);
+                self.snapped.note(q, z);
+            }
+        }
     }
 
     /// Alan hesapla with İçine tıkla on: a click measures the region it is inside.
@@ -1365,6 +1396,7 @@ impl Tool for Path {
                     self.pts = vec![t.end()];
                     self.bulges.clear();
                     self.cont = Some(t);
+                    self.z_mode = self.z_mode_now(cx);
                 }
                 Err(Some(why)) => cx.say(Level::Warn, why),
                 Err(None) => {}
@@ -1379,7 +1411,10 @@ impl Tool for Path {
             match (cx.selection.len(), selected) {
                 (0, _) => {}
                 (_, Some(one)) => match reshape_by::Target::of(one, cx) {
-                    Ok(t) => self.reshape_target = Some(t),
+                    Ok(t) => {
+                        self.reshape_target = Some(t);
+                        self.z_mode = self.z_mode_now(cx);
+                    }
                     Err(Some(why)) => cx.say(Level::Warn, why),
                     Err(None) => {}
                 },
@@ -1554,8 +1589,10 @@ impl Tool for Path {
         }
         let point = self.constrain(p, cx);
         self.hover = Some(point);
+        let traced = self.tracing() || self.streaming();
         self.hover_z = self.z_mode.on().then(|| {
             draw_z::snapped(point, p.snap, cx)
+                .or_else(|| traced.then(|| self.work.z_at(point, cx)).flatten())
                 .unwrap_or_else(|| cx.doc.settings().working_elevation())
         });
         // Akış: the pointer leaves a vertex every step it goes, where it is.
@@ -1565,6 +1602,7 @@ impl Tool for Path {
         {
             self.pts.push(p.raw);
             self.bulges.push(0.0);
+            self.note_traced(&[p.raw], cx);
         }
         // İzle's way to the cursor, for the preview.
         let end = self.end_for(point);
@@ -1600,6 +1638,9 @@ impl Tool for Path {
         self.pressed_at = Some(p.screen);
         let point = self.constrain(p, cx);
         self.snapped.note(point, draw_z::snapped(point, p.snap, cx));
+        if self.tracing() || self.streaming() {
+            self.note_traced(&[point], cx);
+        }
         self.accept(point, cx);
         self.pressed_at = None;
     }
@@ -1707,11 +1748,15 @@ impl Tool for Path {
             }
         }
         // A point typed with its Z (plan/geometri.md GM-42), or why the Z is not taken: Çoklu çizgi and Kapalı alan by
-        // their Z mode; a wall's Z is its storey's. The other shapes read three numbers as no point, as before.
+        // their Z mode; a wall's Z is its storey's; Sürdür and Biçim değiştir by the picked object's (decision 48). The
+        // other shapes read three numbers as no point, as before.
+        let edits = (self.shape == Shape::Continue && self.cont.is_some())
+            || (self.shape == Shape::Reshape && self.reshape_target.is_some());
         let typed_z = match self.shape {
             Shape::Open | Shape::Closed | Shape::Wall => {
                 draw_z::typed(text, self.z_mode, self.base(), self.hover, cx)
             }
+            _ if edits => draw_z::typed(text, self.z_mode, self.base(), self.hover, cx),
             _ => None,
         };
         match typed_z {

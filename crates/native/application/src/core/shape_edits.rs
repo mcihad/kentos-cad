@@ -5,11 +5,12 @@
 //! (`scripts/fixtures/shape_edits_cases.py`).
 
 use kentos_commands::{
-    CommandResult, CommandWarning, EditOperation, EntitiesEdit, EntitiesEditPlan, Entity,
+    CommandResult, CommandWarning, Coord, EditOperation, EntitiesEdit, EntitiesEditPlan, Entity,
     EntityEdit, EntityGeometry, ShapeElevation, ShapeNeighbour, ShapeWork, ShapesEdit,
     ShapesEdited, ShiftReference, StretchTopology, TextEntity, Vec2 as Wire,
 };
 use kentos_domain::{Document, Slot, Uuid};
+use kentos_geometry_core::coords::Coords;
 use kentos_geometry_core::entity::{
     Entity as CoreEntity, Shape, TextPlace, entity_area, entity_length,
 };
@@ -22,6 +23,7 @@ use kentos_geometry_core::vec2::Vec2;
 use crate::checks::{self, Stop, error, is_uid_text};
 use crate::elevation::{Change, geometry_with, has_any, takes};
 use crate::geometry::{contract_curve, drawing_font, edit_geometry, shape};
+use crate::new_zs;
 use crate::{ExecutionContext, codes, edit};
 
 fn refuse(code: &str, message: impl Into<String>, path: &str) -> Stop {
@@ -72,11 +74,43 @@ fn objects<'d>(doc: &'d Document, ids: &[String]) -> Result<Vec<(String, &'d Ent
     Ok(out.into_iter().map(|(u, _, e)| (u, e)).collect())
 }
 
-fn points(pts: &[Wire], whose: &str, field: &str) -> Result<Vec<Vec2>, Stop> {
-    for (i, p) in pts.iter().enumerate() {
-        checks::point(*p, whose, &format!("work.{field}[{i}]"))?;
+/// The points the user gives (Biçim değiştir's line, Sürdür's drawn points) with their Zs (docs/adr/9407 decision 48):
+/// each finite; every one with a `z` or none, never null. An edit keeps the object's dimension: points with Zs on an
+/// object without any are refused, so that no Z is dropped and the object is not made XYZ.
+fn points(pts: &[Coord], e: &Entity, whose: &str, field: &str) -> Result<Coords, Stop> {
+    let at = |i: usize| format!("work.{field}[{i}]");
+    let z_at = |i: usize| format!("work.{field}[{i}].z");
+    new_zs::finite(pts, |_| whose.to_owned(), at, z_at)?;
+    let with = pts.first().is_some_and(|c| c.z.is_some());
+    for (i, c) in pts.iter().enumerate() {
+        let fits = match c.z {
+            Some(None) => false,
+            Some(Some(_)) => with,
+            None => !with,
+        };
+        if !fits {
+            return Err(refuse(
+                codes::INVALID_INPUT,
+                format!(
+                    "{}. noktanın z'si ilkininkine uymuyor: ya her nokta sonlu bir z taşır ya hiçbiri (null \
+                     yazılmaz). Eksik z'leri verin ya da hepsini kaldırın.",
+                    i + 1
+                ),
+                &z_at(i),
+            ));
+        }
     }
-    Ok(pts.iter().copied().map(v).collect())
+    let (places, zs) = new_zs::split(pts);
+    if zs.is_some() && !has_any(e) {
+        return Err(refuse(
+            codes::INVALID_INPUT,
+            "Nesnenin Z'si yok: noktaların z'si yazılmaz (düzenleme nesnenin boyutunu değiştirmez). z'leri kaldırın \
+             ya da nesneye önce Kot ver ile Z verin.",
+            &z_at(0),
+        ));
+    }
+    let places = places.into_iter().map(v).collect();
+    Ok(Coords::read_or_plane(places, zs.as_deref()))
 }
 
 /// The object's size: an area's net area, a path's length.
@@ -208,9 +242,9 @@ fn reshape_refusal(why: &ReshapeRefusal, area: bool) -> Stop {
     refuse(code, text, path)
 }
 
-fn reshape_of(doc: &Document, id: &str, line: &[Wire]) -> Result<Prepared, Stop> {
+fn reshape_of(doc: &Document, id: &str, line: &[Coord]) -> Result<Prepared, Stop> {
     let (_, e) = object(doc, id, "work.id")?;
-    let sketch = points(line, "Hattın noktasının", "line")?;
+    let sketch = points(line, e, "Hattın noktasının", "line")?;
     let area = matches!(e, Entity::Polygon(_));
     let before_shape = shape(e);
     let after = reshape(&before_shape, &sketch).map_err(|why| reshape_refusal(&why, area))?;
@@ -223,21 +257,11 @@ fn reshape_of(doc: &Document, id: &str, line: &[Wire]) -> Result<Prepared, Stop>
     Ok(p)
 }
 
-/// The object's vertex elevations in the order of its vertices, none when it has none.
-fn elevations(e: &Entity) -> Option<Vec<Option<f64>>> {
-    let zs = match e {
-        Entity::Line(l) => vec![l.za, l.zb],
-        Entity::Polyline(p) => p.zs.clone()?,
-        _ => return None,
-    };
-    zs.iter().any(Option::is_some).then_some(zs)
-}
-
 fn continue_of(
     doc: &Document,
     id: &str,
     from_start: bool,
-    pts: &[Wire],
+    pts: &[Coord],
     bulges: Option<&[f64]>,
 ) -> Result<Prepared, Stop> {
     let (_, e) = object(doc, id, "work.id")?;
@@ -248,7 +272,7 @@ fn continue_of(
             "work.id",
         ));
     }
-    let drawn_tail = points(pts, "Noktanın", "pts")?;
+    let drawn_tail = points(pts, e, "Noktanın", "pts")?;
     if let Some(b) = bulges {
         for (i, x) in b.iter().enumerate() {
             checks::finite(
@@ -280,7 +304,12 @@ fn continue_of(
             )
         })?;
     let end = if from_start { ends.first } else { ends.last };
-    let drawn: Vec<Vec2> = std::iter::once(end).chain(drawn_tail).collect();
+    // The end's own Z is the object's; the drawn path's first point only says where it starts.
+    let mut drawn = Coords::begin(drawn_tail.z(), drawn_tail.len() + 1);
+    drawn.push(end, None);
+    for (p, z) in drawn_tail.with_z() {
+        drawn.push(p, z);
+    }
     let zero = vec![0.0; pts.len()];
     let bulges = bulges.unwrap_or(&zero);
     let after = continue_path(&before_shape, from_start, &drawn, bulges).ok_or_else(|| {
@@ -290,19 +319,8 @@ fn continue_of(
             "work.pts",
         )
     })?;
-    let mut geometry = written(&after)?;
-    // Its own vertices keep their elevations; the new ones have none.
-    if let (Some(zs), EntityGeometry::Polyline { pts, zs: wrote, .. }) =
-        (elevations(e), &mut geometry)
-        && pts.len() >= zs.len()
-    {
-        let added = vec![None; pts.len() - zs.len()];
-        *wrote = Some(if from_start {
-            added.into_iter().chain(zs).collect()
-        } else {
-            zs.into_iter().chain(added).collect()
-        });
-    }
+    // Its own vertices keep their elevations; a new one has its point's (none when the points have none).
+    let geometry = written(&after)?;
     let count_of = |s: &Shape| match s {
         Shape::Polyline { pts, .. } => pts.len(),
         _ => 2,

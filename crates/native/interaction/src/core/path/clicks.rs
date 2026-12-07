@@ -89,8 +89,9 @@ impl Path {
         if self.tracing()
             && let Some(way) = self.work.path(last, end, cx)
         {
-            self.pts
-                .extend_from_slice(way.pts.get(1..).unwrap_or_default());
+            let corners = way.pts.get(1..).unwrap_or_default();
+            self.note_traced(corners, cx);
+            self.pts.extend_from_slice(corners);
             self.bulges.extend_from_slice(&way.bulges);
             return;
         }
@@ -150,8 +151,9 @@ impl Path {
             && let Some(way) = self.work.path(last, first, cx)
         {
             let n = way.pts.len();
-            self.pts
-                .extend_from_slice(way.pts.get(1..n - 1).unwrap_or_default());
+            let corners = way.pts.get(1..n - 1).unwrap_or_default();
+            self.note_traced(corners, cx);
+            self.pts.extend_from_slice(corners);
             self.bulges
                 .extend_from_slice(way.bulges.get(..n - 2).unwrap_or_default());
             self.closing = way.bulges.get(n - 2).copied().unwrap_or(0.0);
@@ -272,6 +274,7 @@ impl Path {
         match reshape_by::Target::of(slot, cx) {
             Ok(t) => {
                 self.reshape_target = Some(t);
+                self.z_mode = self.z_mode_now(cx);
                 cx.selection.set_hover(Some(slot));
             }
             Err(why) => cx.say(Level::Warn, why.unwrap_or(reshape_by::NO_OBJECT)),
@@ -289,6 +292,7 @@ impl Path {
                 t.nearer(p);
                 self.pts.push(t.end());
                 self.cont = Some(t);
+                self.z_mode = self.z_mode_now(cx);
                 cx.selection.set_hover(Some(slot));
             }
             Err(why) => cx.say(Level::Warn, why.unwrap_or(continuation::NO_OBJECT)),

@@ -67,6 +67,11 @@ impl WorkCache {
         self.graph(cx).path(a, b)
     }
 
+    /// The visible line work's Z at `p` (docs/adr/9407 decision 48): none off it or where it has none.
+    pub(crate) fn z_at(&mut self, p: Vec2, cx: &Context<'_>) -> Option<f64> {
+        self.graph(cx).z_at(p)
+    }
+
     /// The point of the visible line work nearest to `p` within `reach` metres.
     pub(crate) fn nearest(&mut self, p: Vec2, reach: f64, cx: &Context<'_>) -> Option<Vec2> {
         self.graph(cx).nearest(p, reach)

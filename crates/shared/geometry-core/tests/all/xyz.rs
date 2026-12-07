@@ -299,7 +299,8 @@ fn run(op: &Value, shape: Shape) -> Result<Vec<Shape>, String> {
                 .collect();
             let from_first = op["fromFirst"].as_bool().expect("which end");
             Ok(vec![
-                continue_path(&shape, from_first, &drawn, &[]).ok_or("not continued")?,
+                continue_path(&shape, from_first, &Coords::plane(drawn), &[])
+                    .ok_or("not continued")?,
             ])
         }
         // Biçim değiştir: the object reshaped by a sketched line, drawn in plan.
@@ -311,7 +312,7 @@ fn run(op: &Value, shape: Shape) -> Result<Vec<Shape>, String> {
                 .map(pt)
                 .collect();
             Ok(vec![
-                reshape(&shape, &sketch).map_err(|why| format!("{why:?}"))?,
+                reshape(&shape, &Coords::plane(sketch)).map_err(|why| format!("{why:?}"))?,
             ])
         }
         // Kenarı kaydır: an edge of a ring moved along its normal, away from the inside.

@@ -2,9 +2,9 @@
 //! drawn path. The drawn path starts at that end. From the last end its
 //! points follow the object's; from the first they go before them turned
 //! (their order and their arcs' sides reversed), so the object keeps its
-//! direction. A line becomes a polyline. The object's vertices keep their Zs; a drawn point is in plan, without one
-//! (its Z is the drawing's, plan/geometri.md GM-25), so a path with Zs misses it there (docs/adr/9407 §3). The
-//! independent reference is `scripts/fixtures/reshape_cases.py`.
+//! direction. A line becomes a polyline. The object's vertices keep their Zs; a drawn point takes the drawn path's Z
+//! there, none when it has none (the tool gives it Z ile çiz's, docs/adr/9407 decision 48), so a path with Zs misses
+//! it then (§3). An XY object stays XY. The independent reference is `scripts/fixtures/reshape_cases.py`.
 
 use crate::api::Op;
 use crate::coords::Coords;
@@ -79,10 +79,10 @@ pub fn path_ends(e: &Shape) -> Option<Ends> {
 }
 
 /// The object continued from its first end (`from_first`) or its last by
-/// the drawn path `drawn` (its first point the end itself), with one bulge
+/// the drawn path `drawn` (its first point the end itself, its points with their Zs when it has them), with one bulge
 /// per drawn segment. None when the object is no line or open polyline, or
 /// nothing is drawn beyond the end.
-pub fn continue_path(e: &Shape, from_first: bool, drawn: &[Vec2], bulges: &[f64]) -> Option<Shape> {
+pub fn continue_path(e: &Shape, from_first: bool, drawn: &Coords, bulges: &[f64]) -> Option<Shape> {
     let (pts, b) = path_of(e)?;
     let n0 = pts.len();
     let k = drawn.len().checked_sub(1).filter(|&k| k > 0)?;
@@ -91,8 +91,8 @@ pub fn continue_path(e: &Shape, from_first: bool, drawn: &[Vec2], bulges: &[f64]
         // The drawn path turned: its last point first; segment i runs from
         // drawn[k − i] to drawn[k − i − 1], drawn segment k − 1 − i turned.
         let mut all = Coords::begin(pts.z(), k + n0);
-        for &p in drawn[1..].iter().rev() {
-            all.push(p, None);
+        for (p, z) in drawn.with_z().skip(1).collect::<Vec<_>>().into_iter().rev() {
+            all.push(p, z);
         }
         let mut all_b: Vec<f64> = (0..k).map(|i| -seg(k - 1 - i)).collect();
         for (p, z) in pts.with_z() {
@@ -106,8 +106,8 @@ pub fn continue_path(e: &Shape, from_first: bool, drawn: &[Vec2], bulges: &[f64]
         let mut all = pts;
         let mut all_b = b;
         all_b[n - 1] = seg(0);
-        for &p in &drawn[1..] {
-            all.push(p, None);
+        for (p, z) in drawn.with_z().skip(1) {
+            all.push(p, z);
         }
         all_b.extend((1..k).map(seg));
         all_b.push(0.0);
@@ -130,6 +130,6 @@ pub(crate) static OPS: &[Op] = &[
                          from_first: bool,
                          drawn: Vec<Vec2>,
                          bulges: Vec<f64>| {
-        continue_path(&e.shape, from_first, &drawn, &bulges).map(Entity::new)
+        continue_path(&e.shape, from_first, &Coords::plane(drawn), &bulges).map(Entity::new)
     }),
 ];

@@ -15,7 +15,7 @@
 //!
 //! The reshape is the shared core's (`ops::reshape_by`); none is computed here.
 
-use kentos_commands::{Entity, ShapeWork};
+use kentos_commands::{Coord, Entity, ShapeWork};
 use kentos_domain::Slot;
 use kentos_geometry_core::entity::{Shape, area_parts, entity_area, entity_length, polygon_ring};
 use kentos_geometry_core::geom::arc::DEFAULT_STEP;
@@ -140,7 +140,8 @@ pub struct Reshaped {
 /// when the core refuses it (the line is still being drawn).
 pub fn preview(t: &Target, sketch: &[Vec2], cx: &Context<'_>) -> Option<Reshaped> {
     let e = cx.doc.get(t.slot)?;
-    let after = reshape(&edge::core(e).shape, sketch).ok()?;
+    let plane = kentos_geometry_core::coords::Coords::plane(sketch.to_vec());
+    let after = reshape(&edge::core(e).shape, &plane).ok()?;
     let now = if t.area {
         entity_area(&after)
     } else {
@@ -187,12 +188,13 @@ pub fn preview(t: &Target, sketch: &[Vec2], cx: &Context<'_>) -> Option<Reshaped
     Some(Reshaped { area, stroke, line })
 }
 
-/// Writes the object reshaped by the line `sketch` through `cad.shapes.edit` (docs/adr/0622 §9), one undo step
-/// “Biçim değiştir”. Whether it was written; the refusal is said otherwise.
-pub fn write(t: &Target, sketch: &[Vec2], cx: &mut Context<'_>) -> bool {
+/// Writes the object reshaped by the line `sketch` (its points with their Zs where the object has Zs, docs/adr/9407
+/// decision 48) through `cad.shapes.edit` (docs/adr/0622 §9), one undo step “Biçim değiştir”. Whether it was written;
+/// the refusal is said otherwise.
+pub fn write(t: &Target, sketch: &[Coord], cx: &mut Context<'_>) -> bool {
     let work = ShapeWork::Reshape {
         id: edge::uid(cx.doc, t.slot),
-        line: sketch.iter().map(|&p| points::wire(p)).collect(),
+        line: sketch.to_vec(),
     };
     let Some(out) = points::write_shape(work, cx) else {
         return false;

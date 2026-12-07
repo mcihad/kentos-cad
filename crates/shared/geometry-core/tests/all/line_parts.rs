@@ -248,7 +248,7 @@ fn edits_that_run_along_one_path_refuse_a_multi_part_polyline() {
     assert!(split_equal(&e, 2.0).is_none());
     assert!(path_ends(&road()).is_none());
     assert_eq!(
-        reshape(&road(), &[v(32.0, -1.0), v(32.0, 1.0)]),
+        reshape(&road(), &Coords::plane(vec![v(32.0, -1.0), v(32.0, 1.0)])),
         Err(ReshapeRefusal::MultiPart)
     );
     // Birleştir leaves it out, and joins the others.

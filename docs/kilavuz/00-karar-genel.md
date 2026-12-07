@@ -2,6 +2,11 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Program genelinin kararları: modül ve istemci ayrımı, kabuk ve arayüz kiti, kurulum, eklentiler, kataloglar, bakım ve kaldırılanlar. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **İzlenen köşe, çizgiye oturtulan tık ve Akış'ın çizgi üstündeki köşesi çizginin oradaki Z'sini alır; Sürdür ve
+  Biçim değiştir Z'li nesnede Z ile çiz'e uyar (açıkken yeni köşe sorulmadan Z alır), Z'siz nesneyi Z'siz bırakır;
+  `cad.shapes.edit`'in noktaları `z` alır (8 Aralık 2026; [ADR 9407](../adr/9407-xyz-geometry.md) karar 48,
+  plan/geometri.md GM-44).**
+
 - **Dikdörtgen, Düzgün çokgen, Daire ve Yay Z ile çiz'i sunar, şekil ilk kenetin ya da çalışma kotunun düzlemine
   yazılır (dört komut `z` alır); Nokta seçime uyar: kenetin Z'si, yoksa Kot, yoksa çalışma kotu (8 Aralık 2026;
   [ADR 9407](../adr/9407-xyz-geometry.md) karar 47, plan/geometri.md GM-40).**

@@ -267,7 +267,7 @@ pub fn base(layer: &str) -> kentos_commands::EntityBase {
     }
 }
 
-fn wire(p: [f64; 2]) -> kentos_commands::Vec2 {
+pub fn wire(p: [f64; 2]) -> kentos_commands::Vec2 {
     kentos_commands::Vec2 {
         x: E + p[0],
         y: N + p[1],

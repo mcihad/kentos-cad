@@ -10,7 +10,11 @@ impl Path {
         // stays to be put right.
         if self.shape == Shape::Reshape && self.pts.len() >= 2 {
             if let Some(t) = self.reshape_target
-                && reshape_by::write(&t, &self.pts.clone(), cx)
+                && reshape_by::write(
+                    &t,
+                    &draw_z::coords(&self.pts, self.z_mode, &self.snapped, cx),
+                    cx,
+                )
             {
                 self.reset();
             }
@@ -165,7 +169,8 @@ impl Path {
             }
             Shape::Continue => {
                 if let Some(t) = &self.cont {
-                    continuation::write(t, &pts, &self.bulges, cx);
+                    let drawn = draw_z::coords(&pts, self.z_mode, &self.snapped, cx);
+                    continuation::write(t, &drawn, &self.bulges, cx);
                 }
                 cx.selection.set_hover(None);
             }

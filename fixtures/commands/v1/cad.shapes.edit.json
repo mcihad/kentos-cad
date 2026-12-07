@@ -1677,6 +1677,258 @@
       ]
     },
     {
+      "name": "Biçim değiştir: Z'li çizgide hattın köşeleri z'sini, buluşmalar çizginin kotunu alır",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "work": {
+              "kind": "reshape",
+              "id": "$uidOf:2",
+              "line": [
+                {
+                  "x": 487025,
+                  "y": 4420001,
+                  "z": 7
+                },
+                {
+                  "x": 487025,
+                  "y": 4419997,
+                  "z": 5
+                },
+                {
+                  "x": 487030,
+                  "y": 4419997,
+                  "z": 6
+                },
+                {
+                  "x": 487030,
+                  "y": 4420000,
+                  "z": 9
+                }
+              ]
+            }
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "changed": [
+                "$uidOf:2"
+              ],
+              "before": 10,
+              "after": 16,
+              "objects": 1,
+              "skipped": 0,
+              "count": 0,
+              "distance": 0,
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              101,
+              102,
+              103,
+              104,
+              105,
+              106,
+              107,
+              108,
+              109,
+              110,
+              111,
+              112,
+              113,
+              114,
+              115
+            ],
+            "canUndo": true,
+            "dirty": true,
+            "fields": {
+              "2": {
+                "kind": "polyline",
+                "pts": [
+                  {
+                    "x": 487020,
+                    "y": 4420000,
+                    "z": 1
+                  },
+                  {
+                    "x": 487025,
+                    "y": 4420000,
+                    "z": 1.5
+                  },
+                  {
+                    "x": 487025,
+                    "y": 4419997,
+                    "z": 5
+                  },
+                  {
+                    "x": 487030,
+                    "y": 4419997,
+                    "z": 6
+                  },
+                  {
+                    "x": 487030,
+                    "y": 4420000,
+                    "z": 2
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Biçim değiştir",
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              101,
+              102,
+              103,
+              104,
+              105,
+              106,
+              107,
+              108,
+              109,
+              110,
+              111,
+              112,
+              113,
+              114,
+              115
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Biçim değiştir: Z'siz çizgiye z'li hat",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "work": {
+              "kind": "reshape",
+              "id": "$uidOf:10",
+              "line": [
+                {
+                  "x": 487022,
+                  "y": 4420020,
+                  "z": 1
+                },
+                {
+                  "x": 487022,
+                  "y": 4420023,
+                  "z": 1
+                },
+                {
+                  "x": 487026,
+                  "y": 4420023,
+                  "z": 1
+                },
+                {
+                  "x": 487026,
+                  "y": 4420020,
+                  "z": 1
+                }
+              ]
+            }
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "invalid_input",
+              "message": "Nesnenin Z'si yok: noktaların z'si yazılmaz (düzenleme nesnenin boyutunu değiştirmez). z'leri kaldırın ya da nesneye önce Kot ver ile Z verin.",
+              "path": "work.line[0].z"
+            }
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              101,
+              102,
+              103,
+              104,
+              105,
+              106,
+              107,
+              108,
+              109,
+              110,
+              111,
+              112,
+              113,
+              114,
+              115
+            ],
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
       "name": "Biçim değiştir: hattın noktası sonlu değil",
       "steps": [
         {
@@ -2402,6 +2654,443 @@
             ],
             "canUndo": false,
             "canRedo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sürdür: Z'li çizgiye z'li nokta sorulmadan yazılır",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "work": {
+              "kind": "continue",
+              "id": "$uidOf:2",
+              "pts": [
+                {
+                  "x": 487035,
+                  "y": 4420000,
+                  "z": 4
+                }
+              ]
+            }
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "changed": [
+                "$uidOf:2"
+              ],
+              "before": 10,
+              "after": 15,
+              "objects": 1,
+              "skipped": 0,
+              "count": 1,
+              "distance": 0,
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              101,
+              102,
+              103,
+              104,
+              105,
+              106,
+              107,
+              108,
+              109,
+              110,
+              111,
+              112,
+              113,
+              114,
+              115
+            ],
+            "canUndo": true,
+            "dirty": true,
+            "fields": {
+              "2": {
+                "pts": [
+                  {
+                    "x": 487020,
+                    "y": 4420000,
+                    "z": 1
+                  },
+                  {
+                    "x": 487030,
+                    "y": 4420000,
+                    "z": 2
+                  },
+                  {
+                    "x": 487035,
+                    "y": 4420000,
+                    "z": 4
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Sürdür",
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              101,
+              102,
+              103,
+              104,
+              105,
+              106,
+              107,
+              108,
+              109,
+              110,
+              111,
+              112,
+              113,
+              114,
+              115
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sürdür: Z'li çizgiyi başından, noktalar z'leriyle önüne",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "work": {
+              "kind": "continue",
+              "id": "$uidOf:2",
+              "fromStart": true,
+              "pts": [
+                {
+                  "x": 487020,
+                  "y": 4420005,
+                  "z": 3
+                },
+                {
+                  "x": 487015,
+                  "y": 4420005,
+                  "z": 4
+                }
+              ]
+            }
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "changed": [
+                "$uidOf:2"
+              ],
+              "before": 10,
+              "after": 20,
+              "objects": 1,
+              "skipped": 0,
+              "count": 2,
+              "distance": 0,
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              101,
+              102,
+              103,
+              104,
+              105,
+              106,
+              107,
+              108,
+              109,
+              110,
+              111,
+              112,
+              113,
+              114,
+              115
+            ],
+            "canUndo": true,
+            "dirty": true,
+            "fields": {
+              "2": {
+                "pts": [
+                  {
+                    "x": 487015,
+                    "y": 4420005,
+                    "z": 4
+                  },
+                  {
+                    "x": 487020,
+                    "y": 4420005,
+                    "z": 3
+                  },
+                  {
+                    "x": 487020,
+                    "y": 4420000,
+                    "z": 1
+                  },
+                  {
+                    "x": 487030,
+                    "y": 4420000,
+                    "z": 2
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Sürdür",
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              101,
+              102,
+              103,
+              104,
+              105,
+              106,
+              107,
+              108,
+              109,
+              110,
+              111,
+              112,
+              113,
+              114,
+              115
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sürdür: Z'siz çizgiye z'li nokta",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "work": {
+              "kind": "continue",
+              "id": "$uidOf:10",
+              "pts": [
+                {
+                  "x": 487035,
+                  "y": 4420020,
+                  "z": 4
+                }
+              ]
+            }
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "invalid_input",
+              "message": "Nesnenin Z'si yok: noktaların z'si yazılmaz (düzenleme nesnenin boyutunu değiştirmez). z'leri kaldırın ya da nesneye önce Kot ver ile Z verin.",
+              "path": "work.pts[0].z"
+            }
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              101,
+              102,
+              103,
+              104,
+              105,
+              106,
+              107,
+              108,
+              109,
+              110,
+              111,
+              112,
+              113,
+              114,
+              115
+            ],
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sürdür: noktaların birinde z yok",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "work": {
+              "kind": "continue",
+              "id": "$uidOf:2",
+              "pts": [
+                {
+                  "x": 487035,
+                  "y": 4420000,
+                  "z": 4
+                },
+                {
+                  "x": 487040,
+                  "y": 4420000
+                }
+              ]
+            }
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "invalid_input",
+              "message": "2. noktanın z'si ilkininkine uymuyor: ya her nokta sonlu bir z taşır ya hiçbiri (null yazılmaz). Eksik z'leri verin ya da hepsini kaldırın.",
+              "path": "work.pts[1].z"
+            }
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              101,
+              102,
+              103,
+              104,
+              105,
+              106,
+              107,
+              108,
+              109,
+              110,
+              111,
+              112,
+              113,
+              114,
+              115
+            ],
+            "dirty": false,
+            "revision": "same"
           }
         }
       ]

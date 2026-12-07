@@ -1667,7 +1667,7 @@ kısım yapılmaz.
   - Yapıldı (8 Aralık 2026). Dört şekil seçeneği ilk noktadan önce sunar; şekil ilk kenetin ya da çalışma kotunun
     düzlemindedir, dört komut `z` alır. Nokta seçime uyar: kenetin Z'si, yoksa Kot, yoksa çalışma kotu; yazılan
     `Y,X,Z`'yi alır. Ayrıntı ADR 9407 karar 47.
-- **GM-44 — İzle, Akış, Sürdür ve Biçim değiştir'de Z** (dokunulunca).
+- [x] **GM-44 — İzle, Akış, Sürdür ve Biçim değiştir'de Z.**
   - Bugün: İzle ve Akış'ın kurduğu köşeler izlenen nesnenin Z'sini değil çalışma kotunu alır; kenet yalnız tıkın
     yerindedir. Sürdür ve Biçim değiştir'in taslağındaki yeni noktalar Z ile çiz'i almaz (karar 10 “çizimin Z'si
     GM-25'te gelir” der; GM-25 yalnız yeni nesnenin boyutunu yazdı).
@@ -1675,6 +1675,10 @@ kısım yapılmaz.
     değiştir'in yeni köşeleri Z ile çiz'e uyar: kenetin Z'si ya da çalışma kotu.
   - Tetik: izleme ya da bu iki araç (`crates/native/interaction`).
   - Kabul: el hesabıyla Z'li kenar boyunca izlenen köşeler; Z'li yolu Sürdür'le uzatma; ortak izler.
+  - Yapıldı (8 Aralık 2026). İzleme grafiği Z'leri tutar; Z ile çiz açıkken izlenen köşe, çizgiye oturtulan tık ve
+    Akış'ın çizgi üstündeki köşesi çizginin oradaki Z'sini alır. Sürdür ve Biçim değiştir'de Z'li nesnede seçim karar
+    verir: açıkken yeni köşe kenetin, yazılan Z'nin ya da çalışma kotunun Z'sini alır, kapalıyken eskisi gibi sorulur;
+    Z'siz nesne Z'siz kalır. `cad.shapes.edit`'in noktaları `z` alır. Ayrıntı ADR 9407 karar 48.
 - **GM-41 — Z ile çiz'in seçimi ayar olur; imleç etiketi** (düşük).
   - Bugün: seçim araçlar arasında hatırlanır, program kapanınca unutulur
     (`crates/native/interaction/src/core/tool_memory.rs`). 1100×650 pencerede 16 px yazıyla çizim alanı ~160 px

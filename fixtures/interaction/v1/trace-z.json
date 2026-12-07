@@ -1,0 +1,39 @@
+{
+  "format": "kentos.interaction-trace",
+  "version": 1,
+  "id": "trace-z",
+  "title": "İzle ve Sürdür Z ile çiz'le: İzle'yle köşeye yakın tık köşenin üstüne Z'siyle oturur, yol yay boyunca izlenir, serbest köşe çalışma kotunu alır; Z'li hat sürdürülünce yeni köşe sorulmadan çalışma kotunu alır; bellek başladığı gibi bırakılır",
+  "source": "docs/adr/9407 karar 48 (plan/geometri.md GM-44), karar 35",
+  "covers": ["GM-44"],
+  "document": "trace-z.kcad",
+  "view": { "center": [487000, 4420000], "metresPerPixel": 0.125 },
+  "draft": { "snap": false, "grid": false, "ortho": false, "polar": false, "tracking": false },
+  "prefs": { "cursorInput": true },
+  "clickTolerance": 0.125,
+  "steps": [
+    { "run": "tool.polyline", "expect": { "tool": "polyline", "points": 0 } },
+    { "key": "Z", "note": "Z ile çiz açılır.", "expect": { "points": 0, "log": "info" } },
+    { "click": [-35, -14], "note": "Serbest ilk köşe: çalışma kotu (bu çizimde 0).", "expect": { "points": 1 } },
+    { "text": "i", "note": "İzle açılır." },
+    { "click": [-20, -10.5], "note": "Yolun köşesine oturur: Z'si 101.", "expect": { "points": 2 } },
+    { "click": [0.5, 10], "note": "Yolun ucuna oturur, yay boyunca izlenir: Z'si 102.", "expect": { "points": 3 } },
+    {
+      "key": "Enter",
+      "expect": { "entities": 5, "newest": { "kind": "polyline", "points": [[-35, -14], [-20, -10], [0, 10]], "zs": [0, 101, 102] } }
+    },
+    { "text": "i", "note": "İzle kapanır." },
+    { "key": "Esc", "expect": { "tool": "select" } },
+    { "run": "tool.continue", "expect": { "tool": "continue" } },
+    { "click": [29, -20], "note": "Hattın son ucu (Z'si 51).", "expect": { "points": 1 } },
+    { "click": [40, -20], "expect": { "points": 2 } },
+    {
+      "key": "Enter",
+      "note": "Z ile çiz açık: yeni köşe sorulmadan çalışma kotunu (bu çizimde 0) alır.",
+      "expect": { "mixedNotice": false, "entities": 5, "objects": [{ "id": 2, "kind": "polyline", "points": [[10, -20], [30, -20], [40, -20]], "zs": [50.0, 51.0, 0.0] }] }
+    },
+    { "key": "Esc", "expect": { "tool": "select" } },
+    { "run": "tool.polyline", "expect": { "tool": "polyline" } },
+    { "key": "Z", "note": "Z ile çiz kapanır.", "expect": { "log": "info" } },
+    { "key": "Esc", "expect": { "tool": "select" } }
+  ]
+}

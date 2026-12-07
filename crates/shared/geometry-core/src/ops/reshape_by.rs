@@ -9,8 +9,9 @@
 //!   them; one meeting redraws the path's shorter side by the sketch's
 //!   longer side. An arc the meeting cuts stays on its circle.
 //! - Zs (docs/adr/9407 §3): a vertex kept keeps its own; a meeting on an edge takes the edge's there, by length on a
-//!   straight edge and by angle on an arc; the sketch is drawn in plan, its points without one (its Z is the
-//!   drawing's, plan/geometri.md GM-25). An area's are the region operations' (`split_area`, `union_areas`).
+//!   straight edge and by angle on an arc; a sketch's point takes the sketch's Z there, none when the sketch has none
+//!   (the tool gives it Z ile çiz's, decision 48). An area's are the region operations' (`split_area`, `union_areas`),
+//!   the sketch's edges rising between its points' Zs.
 //!
 //! The independent reference is `scripts/fixtures/reshape_cases.py`.
 
@@ -66,8 +67,8 @@ crate::json_tagged!(ReshapeRefusal, "why",
     MultiPart => "multiPart" {},
 );
 
-/// The object reshaped by `sketch` (its points in order).
-pub fn reshape(e: &Shape, sketch: &[Vec2]) -> Result<Shape, ReshapeRefusal> {
+/// The object reshaped by `sketch` (its points in order, with their Zs when it has them).
+pub fn reshape(e: &Shape, sketch: &Coords) -> Result<Shape, ReshapeRefusal> {
     if sketch.len() < 2 {
         return Err(ReshapeRefusal::TooShort);
     }
@@ -129,12 +130,18 @@ fn segments(pts: &[Vec2]) -> Vec<Edge> {
         .collect()
 }
 
-fn line_source(pts: &[Vec2]) -> Source {
+/// The sketch as an overlay source, each edge rising between its points' Zs when it has them.
+fn line_source(sketch: &Coords) -> Source {
+    let rise = sketch.has_z().then(|| {
+        (1..sketch.len())
+            .map(|k| [sketch.z_at(k - 1), sketch.z_at(k)])
+            .collect()
+    });
     Source {
-        edges: segments(pts),
-        points: Some(pts.to_vec()),
+        edges: segments(sketch),
+        points: Some(sketch.to_vec()),
         cut: None,
-        rise: None,
+        rise,
     }
 }
 
@@ -158,7 +165,7 @@ fn meets(edges: &[Edge], sketch: &[Vec2], sketch_edges: &[Edge]) -> bool {
         .any(|&p| edges.iter().any(|e| closest_on_edge(e, p).d <= TOUCH))
 }
 
-fn reshape_area(e: &Shape, sketch: &[Vec2]) -> Result<Shape, ReshapeRefusal> {
+fn reshape_area(e: &Shape, sketch: &Coords) -> Result<Shape, ReshapeRefusal> {
     let sketch_edges = segments(sketch);
     let parts = area_parts(e);
     let mut met = Vec::new();
@@ -310,13 +317,13 @@ fn polyline_length(pts: &[Vec2]) -> f64 {
         .sum()
 }
 
-/// The sketch's points from the meeting at `s` outward: backward to its
-/// start, or forward to its end; the meeting's point first.
-fn sketch_from(sketch: &[Vec2], s: f64, p: Vec2, forward: bool) -> Vec<Vec2> {
-    let mut out = vec![p];
+/// The sketch's points from the meeting at `s` outward, each with its Z: backward to its start, or forward to its
+/// end; the meeting's point first (its Z is the path's, not taken from here).
+fn sketch_from(sketch: &Coords, s: f64, p: Vec2, forward: bool) -> Vec<(Vec2, Option<f64>)> {
+    let mut out = vec![(p, None)];
     if forward {
         let next = s.floor() as usize + 1;
-        out.extend(sketch.iter().skip(next).copied());
+        out.extend(sketch.with_z().skip(next));
     } else {
         let back = if s - s.floor() <= 1e-12 {
             s.floor() as isize - 1
@@ -325,14 +332,14 @@ fn sketch_from(sketch: &[Vec2], s: f64, p: Vec2, forward: bool) -> Vec<Vec2> {
         };
         let mut k = back;
         while k >= 0 {
-            out.push(sketch[k as usize]);
+            out.push((sketch[k as usize], sketch.z_at(k as usize)));
             k -= 1;
         }
     }
     out
 }
 
-fn reshape_path(pts: &Coords, b: &[f64], sketch: &[Vec2]) -> Result<Shape, ReshapeRefusal> {
+fn reshape_path(pts: &Coords, b: &[f64], sketch: &Coords) -> Result<Shape, ReshapeRefusal> {
     let path_edges = bulge_path_edges(pts, Some(b), false);
     let sketch_edges = segments(sketch);
     let mut found: Vec<Meeting> = Vec::new();
@@ -386,11 +393,11 @@ fn reshape_path(pts: &Coords, b: &[f64], sketch: &[Vec2]) -> Result<Shape, Resha
             (last, first)
         };
         // The sketch's vertices strictly between the two meetings, from `a` to `z`.
-        let mut mid: Vec<Vec2> = sketch
-            .iter()
+        let mut mid: Vec<(Vec2, Option<f64>)> = sketch
+            .with_z()
             .enumerate()
             .filter(|&(k, _)| (k as f64) > first.s && (k as f64) < last.s)
-            .map(|(_, &q)| q)
+            .map(|(_, q)| q)
             .collect();
         if first.l > last.l {
             mid.reverse();
@@ -400,9 +407,8 @@ fn reshape_path(pts: &Coords, b: &[f64], sketch: &[Vec2]) -> Result<Shape, Resha
         let mut out_p = hp;
         hb.pop();
         hb.push(0.0);
-        // The sketch's points are drawn in plan: without a Z.
-        for q in mid {
-            out_p.push(q, None);
+        for (q, z) in mid {
+            out_p.push(q, z);
             hb.push(0.0);
         }
         for (q, z) in tp.with_z() {
@@ -416,7 +422,8 @@ fn reshape_path(pts: &Coords, b: &[f64], sketch: &[Vec2]) -> Result<Shape, Resha
         let tail_len = bulge_path_length(tp.xy(), Some(&tb), false);
         let before = sketch_from(sketch, first.s, first.p, false);
         let after = sketch_from(sketch, first.s, first.p, true);
-        let outward = if polyline_length(&before) > polyline_length(&after) {
+        let places = |run: &[(Vec2, Option<f64>)]| run.iter().map(|&(q, _)| q).collect::<Vec<_>>();
+        let outward = if polyline_length(&places(&before)) > polyline_length(&places(&after)) {
             before
         } else {
             after
@@ -424,8 +431,8 @@ fn reshape_path(pts: &Coords, b: &[f64], sketch: &[Vec2]) -> Result<Shape, Resha
         if tail_len > head_len {
             // The head goes: the sketch runs into the tail, the meeting with the tail's Z there.
             let mut out_p = Coords::begin(tp.z(), outward.len() + tp.len());
-            for &q in outward.iter().skip(1).rev() {
-                out_p.push(q, None);
+            for &(q, z) in outward.iter().skip(1).rev() {
+                out_p.push(q, z);
             }
             for (q, z) in tp.with_z() {
                 out_p.push(q, z);
@@ -436,8 +443,8 @@ fn reshape_path(pts: &Coords, b: &[f64], sketch: &[Vec2]) -> Result<Shape, Resha
         } else {
             let mut out_p = hp;
             hb.pop();
-            for q in outward.into_iter().skip(1) {
-                out_p.push(q, None);
+            for (q, z) in outward.into_iter().skip(1) {
+                out_p.push(q, z);
                 hb.push(0.0);
             }
             hb.push(0.0);
@@ -474,5 +481,5 @@ impl ToJson for Answer {
 }
 
 pub(crate) static OPS: &[Op] = &[op!("reshapeBy", |e: Entity, sketch: Vec<Vec2>| {
-    Answer(reshape(&e.shape, &sketch).map(Entity::new))
+    Answer(reshape(&e.shape, &Coords::plane(sketch)).map(Entity::new))
 })];

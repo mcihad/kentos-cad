@@ -12,7 +12,11 @@ so the reference needs no rounding:
   between the sketch's first and last meetings replaced by the sketch, the line a polyline in its place;
 - Sürdür (§4): the path's points with the drawn ones after its end (or before its start), its own elevations kept;
   a path with Zs given vertices without asks (docs/adr/9407 §4: `mixed_dimensions`, nothing written): `work` gives
-  the new ones the project's working elevation (0 here), `drop` writes the path without Zs and says so;
+  the new ones the project's working elevation (0 here), `drop` writes the path without Zs and says so; points given
+  with Zs (decision 48) are its new vertices' Zs, and an object without Zs refuses them;
+- Biçim değiştir with Zs (decision 48): a sketch's point that becomes a vertex keeps its `z`; a meeting on an edge
+  takes the edge's Z there, by length (the line from 1 to 2 over 10 m met at 5 m: 1.5); a meeting on a vertex its
+  own;
 - Paralel kaydır (docs/adr/0191): the edge nearest the point moved along its normal (an area's outward, a polyline's
   right of its walking direction), its neighbours' lines met; a target area's distance the one that gives it; with
   Topolojik düzenleme (docs/adr/0160, 1960) the shown objects with a corner at a moved corner take the same place (a
@@ -52,6 +56,10 @@ def rect(x0, y0, x1, y1):
 
 def W(p):
     return {"x": X + p[0], "y": Y + p[1]}
+
+
+def WZ(p, z):
+    return {**W(p), "z": z}
 
 
 A = rect(0, 0, 10, 10)
@@ -194,6 +202,16 @@ def reshape_cases():
                 "layer_locked",
                 "“Kilitli katman” katmanı kilitli; üzerindeki nesne düzenlenemez. Kilidi Katmanlar panelinden açın.",
                 "work"),
+        done("Biçim değiştir: Z'li çizgide hattın köşeleri z'sini, buluşmalar çizginin kotunu alır",
+             {"kind": "reshape", "id": U(2),
+              "line": [WZ((25, 1), 7), WZ((25, -3), 5), WZ((30, -3), 6), WZ((30, 0), 9)]},
+             out(changed=[2], before=10, after=16), "Biçim değiştir",
+             fields={"2": {"kind": "polyline", "pts": [W(p) for p in [(20, 0), (25, 0), (25, -3), (30, -3), (30, 0)]],
+                           "zs": [1, 1.5, 5, 6, 2]}}),
+        refused("Biçim değiştir: Z'siz çizgiye z'li hat",
+                {"kind": "reshape", "id": U(10), "line": [WZ((22, 20), 1), WZ((22, 23), 1), WZ((26, 23), 1),
+                                                          WZ((26, 20), 1)]},
+                "invalid_input", NO_Z, "work.line[0].z"),
         refused("Biçim değiştir: hattın noktası sonlu değil",
                 {"kind": "reshape", "id": U(1), "line": [W(p) for p in [(10, 2), (14, 2), (14, 8), (10, 8)]]},
                 "not_finite",
@@ -203,6 +221,16 @@ def reshape_cases():
 
 
 # ── Sürdür ───────────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+# An edit keeps the object's dimension (docs/adr/9407 decision 48).
+NO_Z = ("Nesnenin Z'si yok: noktaların z'si yazılmaz (düzenleme nesnenin boyutunu değiştirmez). z'leri kaldırın ya da "
+        "nesneye önce Kot ver ile Z verin.")
+
+
+def not_alike(n):
+    return (f"{n}. noktanın z'si ilkininkine uymuyor: ya her nokta sonlu bir z taşır ya hiçbiri (null yazılmaz). Eksik "
+            "z'leri verin ya da hepsini kaldırın.")
 
 
 def continue_cases():
@@ -228,6 +256,19 @@ def continue_cases():
              out(changed=[2], before=10, after=15, count=1), "Sürdür",
              fields={"2": {"pts": [W(p) for p in [(20, 0), (30, 0), (35, 0)]], "zs": None}},
              warnings=[DROPPED], extra={"mixedDimensions": "drop"}),
+        done("Sürdür: Z'li çizgiye z'li nokta sorulmadan yazılır",
+             {"kind": "continue", "id": U(2), "pts": [WZ((35, 0), 4)]},
+             out(changed=[2], before=10, after=15, count=1), "Sürdür",
+             fields={"2": {"pts": [W(p) for p in [(20, 0), (30, 0), (35, 0)]], "zs": [1, 2, 4]}}),
+        done("Sürdür: Z'li çizgiyi başından, noktalar z'leriyle önüne",
+             {"kind": "continue", "id": U(2), "fromStart": True, "pts": [WZ((20, 5), 3), WZ((15, 5), 4)]},
+             out(changed=[2], before=10, after=20, count=2), "Sürdür",
+             fields={"2": {"pts": [W(p) for p in [(15, 5), (20, 5), (20, 0), (30, 0)]], "zs": [4, 3, 1, 2]}}),
+        refused("Sürdür: Z'siz çizgiye z'li nokta",
+                {"kind": "continue", "id": U(10), "pts": [WZ((35, 20), 4)]}, "invalid_input", NO_Z, "work.pts[0].z"),
+        refused("Sürdür: noktaların birinde z yok",
+                {"kind": "continue", "id": U(2), "pts": [WZ((35, 0), 4), W((40, 0))]}, "invalid_input",
+                not_alike(2), "work.pts[1].z"),
         done("Sürdür: çoklu çizgiye sıfır bükümle",
              {"kind": "continue", "id": U(3), "pts": [W((40, 10))], "bulges": [0]},
              out(changed=[3], before=20, after=30, count=1), "Sürdür",

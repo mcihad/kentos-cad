@@ -217646,7 +217646,7 @@
       "description": "The edit, with what it works on.",
       "oneOf": [
         {
-          "description": "Biçim değiştir: an area cut or grown, or a path's stretch redrawn, by the straight line through `line`'s\npoints; a line becomes a polyline in its place.",
+          "description": "Biçim değiştir: an area cut or grown, or a path's stretch redrawn, by the straight line through `line`'s\npoints; a line becomes a polyline in its place. The object's vertices kept keep their elevations; a point of\n`line` that becomes a vertex takes its `z`. An object with Zs takes a `z` at every point of `line` (or none, and\n`mixedDimensions` says what the new vertices get), one without none (docs/adr/9407 decision 48).",
           "properties": {
             "id": {
               "type": "string"
@@ -217657,7 +217657,7 @@
             },
             "line": {
               "items": {
-                "$ref": "#/$defs/Vec2"
+                "$ref": "#/$defs/Coord"
               },
               "type": "array",
               "x-unit": "length"
@@ -217671,7 +217671,7 @@
           "type": "object"
         },
         {
-          "description": "Sürdür: a line or a polyline continued from its start (`fromStart`) or its end through `pts`, each drawn segment\nwith its bulge (`bulges`, 0 straight); its own vertices keep their elevations.",
+          "description": "Sürdür: a line or a polyline continued from its start (`fromStart`) or its end through `pts`, each drawn segment\nwith its bulge (`bulges`, 0 straight); its own vertices keep their elevations, a new one takes its point's `z`\nas in `reshape`.",
           "properties": {
             "bulges": {
               "items": {
@@ -217697,7 +217697,7 @@
             },
             "pts": {
               "items": {
-                "$ref": "#/$defs/Vec2"
+                "$ref": "#/$defs/Coord"
               },
               "type": "array",
               "x-unit": "length"

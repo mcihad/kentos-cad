@@ -12,6 +12,10 @@
 //!   number, `Y,X,Z`, takes that Z ([`typed`], plan/geometri.md GM-42). Any other vertex (a free click, a point typed
 //!   with two numbers, a point the tool made) takes the project's working elevation (Çalışma kotu). No Z is read off
 //!   a vertex's place by search.
+//! - İzle's corners take the traced line work's Z there, as a snap's (decision 48).
+//! - Sürdür and Biçim değiştir keep the edited object's dimension (decision 48): on an object with Zs the choice (or
+//!   its data layer's column) decides as for a new object, and off the command asks as before; an object without Zs
+//!   takes none ([`ZMode::Flat`]).
 
 use kentos_commands::Coord;
 use kentos_domain::Slot;
@@ -38,6 +42,8 @@ pub(crate) enum ZMode {
     Choice(bool),
     /// The active data layer's geometry column: with Z or without.
     Layer(bool),
+    /// The edited object has no Zs (Sürdür, Biçim değiştir): its new vertices take none, an edit does not make it XYZ.
+    Flat,
 }
 
 impl ZMode {
@@ -161,6 +167,7 @@ pub(crate) fn typed(
         ZMode::Layer(false) => Some(
             "Etkin katmanın geometri sütunu Z almaz: yazılan Z alınmaz. Noktayı Y,X olarak yazın ya da Z'li bir katmana çizin.",
         ),
+        ZMode::Flat => Some("Düzenlenen nesne Z'siz: yazılan Z alınmaz. Noktayı Y,X olarak yazın."),
         ZMode::Off => Some(
             "Burada yeni nesnelerin Z'si yazılmaz (Z'yi katın kotu ya da veri katmanının sütunu verir): noktayı Y,X olarak yazın.",
         ),

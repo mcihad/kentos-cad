@@ -16,7 +16,7 @@
 //! The splice and the end directions are the shared core's
 //! (`ops::continuation`); none is computed here.
 
-use kentos_commands::{Entity, ShapeWork};
+use kentos_commands::{Coord, Entity, ShapeWork};
 use kentos_domain::Slot;
 use kentos_geometry_core::geometry::dist;
 use kentos_geometry_core::ops::continuation::{Ends, path_ends};
@@ -102,14 +102,14 @@ pub fn pick_at(p: Vec2, cx: &Context<'_>) -> Option<Slot> {
     })
 }
 
-/// Writes the object continued by the drawn path `drawn` (its first point the end) with one bulge per drawn
-/// segment through `cad.shapes.edit` (docs/adr/0622 §9), one undo step “Sürdür”. Whether it was written; the
-/// command's refusal is said otherwise.
-pub fn write(target: &Target, drawn: &[Vec2], bulges: &[f64], cx: &mut Context<'_>) -> bool {
+/// Writes the object continued by the drawn path `drawn` (its first point the end, each with its Z where the object
+/// has Zs, docs/adr/9407 decision 48) with one bulge per drawn segment through `cad.shapes.edit` (docs/adr/0622 §9),
+/// one undo step “Sürdür”. Whether it was written; the command's refusal is said otherwise.
+pub fn write(target: &Target, drawn: &[Coord], bulges: &[f64], cx: &mut Context<'_>) -> bool {
     let work = ShapeWork::Continue {
         id: edge::uid(cx.doc, target.slot),
         from_start: target.from_first,
-        pts: drawn.iter().skip(1).map(|&p| points::wire(p)).collect(),
+        pts: drawn.iter().skip(1).copied().collect(),
         bulges: Some(bulges.to_vec()),
     };
     let Some(out) = points::write_shape(work, cx) else {

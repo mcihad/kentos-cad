@@ -4,10 +4,12 @@
 //! the first with the text size at 16 px; and Çizgi on a CBS project's data layer whose geometry has Z, the prompt
 //! saying the layer gives the corners Zs. Those of GM-40 (decision 47): Daire with the choice turned on before its
 //! centre, the chip lit beside the methods; Nokta following it, its prompt saying the point takes the snap's Z.
+//! Those of GM-44 (decision 48): Çoklu çizgi with İzle, the pointer put on a road with Zs, the tag the road's Z
+//! there; Sürdür on that road, the chip in its prompt and the pointer on 103, the tag 103's Z.
 //! `tools_screens` takes them in both themes at 1440×900 and 1100×650:
 //!
 //! ```text
-//! KENTOS_SHOTS_ONLY=cizgi-z,cizgi-z-kapali,cizgi-z-yazi,cizgi-z-katman,daire-z,nokta-z KENTOS_DIAG_TEXT=canvas cargo test -p kentos-desktop --lib tools_screens -- --ignored --nocapture
+//! KENTOS_SHOTS_ONLY=cizgi-z,cizgi-z-kapali,cizgi-z-yazi,cizgi-z-katman,daire-z,nokta-z,izle-z,surdur-z KENTOS_DIAG_TEXT=canvas cargo test -p kentos-desktop --lib tools_screens -- --ignored --nocapture
 //! ```
 //!
 //! Test code only.
@@ -126,6 +128,43 @@ fn point(app: &mut App) {
     shape(app, "tool.point");
 }
 
+/// The ground with a road whose ends have Zs, (−10, −6) at 811.6 and (44, −6) at 812.8, in the Harita project with
+/// Z ile çiz on.
+fn road(app: &mut App) {
+    let mut o = ground();
+    let id = o.path("cizim", &[[-10.0, -6.0], [44.0, -6.0]], false);
+    o.fields(id, json!({ "zs": [811.6, 812.8] }));
+    open_edited(app, o, |d| {
+        let s = &mut d["settings"];
+        s["workspace"] = json!(Workspace::Cad.id());
+        s["cadWork"] = json!(CadWork::Map.id());
+        s["plotScale"] = json!(500.0);
+        s["workingElevation"] = json!(810.0);
+    });
+    app.tab = "home";
+    fitted(app);
+    run(app, "tool.line");
+    typed(app, "Z");
+}
+
+/// Çoklu çizgi from a free start, İzle turned on, the pointer 0.5 m off the road 40 m from its west end: the pointer
+/// put on the road, the tag the road's Z there (812.489).
+fn traced(app: &mut App) {
+    road(app);
+    run(app, "tool.polyline");
+    click(app, [0.0, -12.0]);
+    typed(app, "i");
+    hover(app, [30.0, -6.5]);
+}
+
+/// Sürdür on the road from its east end: the chip in the prompt, the pointer on 103, the tag 103's Z.
+fn continued(app: &mut App) {
+    road(app);
+    run(app, "tool.continue");
+    click(app, [43.0, -6.0]);
+    hover(app, POINTS[2].0);
+}
+
 /// A GeoPackage with a table of roads whose geometry has Z (a LINESTRING Z), one road in it.
 fn roads() -> PathBuf {
     let dir = std::env::temp_dir().join("kentos-desktop-draw-z");
@@ -207,5 +246,7 @@ pub(crate) fn scenes() -> Vec<Scene> {
         ("cizgi-z-katman", data_layer),
         ("daire-z", circle),
         ("nokta-z", point),
+        ("izle-z", traced),
+        ("surdur-z", continued),
     ]
 }
