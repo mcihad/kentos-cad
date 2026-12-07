@@ -4,9 +4,12 @@
 //! core's overlay (a ring that crosses itself falls into its parts, a hole
 //! out of its ring is cut back, overlapping holes are one), repeated
 //! vertices dropped; a kept vertex keeps its Z, a crossing takes the edge's
-//! there (docs/adr/9407 §3).
+//! there (docs/adr/9407 §3). Two vertices at one place at two Zs are a
+//! vertical edge (Birleştir's), not a repeated vertex: the check passes it and
+//! Onar keeps both (plan/geometri.md GM-46).
 
-use super::{Class, path_shape, shape_of, union_all};
+use super::{Class, path_shape, paths_keeping_vertical, shape_of, two_zs, union_all};
+use crate::coords::Coords;
 use crate::entity::{Shape, area_parts};
 use crate::geom::arrangement::{Area, Ring, Rule, Source, TOL, WindingIndex, edge_box};
 use crate::geom::intersect::{Edge, closest_on_edge, intersect_edges, param_on, point_at};
@@ -15,13 +18,14 @@ use crate::geom::region::{orient_ring, ring_area, ring_edges, ring_rise};
 use crate::geometry::Bounds;
 use crate::ops::areas::areas_of_entity;
 use crate::ops::edges::entity_edges;
-use crate::vec2::Vec2;
+use crate::vec2::{Vec2, dot, sub};
 use kentos_num::{hypot, maximum, minimum};
 
 /// A problem's kind, in the order a check finds them.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
-    /// Two vertices one after another at the same place (a zero-length edge).
+    /// Two vertices one after another at the same place and height (a zero-length edge; at two heights it is a
+    /// vertical edge).
     Repeated,
     /// A ring whose area is nothing (its vertices on one line).
     ZeroArea,
@@ -85,17 +89,22 @@ fn far(a: Vec2, b: Vec2) -> bool {
     hypot(a.x - b.x, a.y - b.y) > TOL
 }
 
-/// The first of two vertices one after another at one place (a closed ring's last and first too).
-fn repeated(pts: &[Vec2], closed: bool) -> Option<Vec2> {
+/// The first of two vertices one after another at one place and height (a closed ring's last and first too); at two
+/// heights they are a vertical edge.
+fn repeated(pts: &Coords, closed: bool) -> Option<Vec2> {
     let n = pts.len();
     let pairs = if closed && n > 1 {
         n
     } else {
         n.saturating_sub(1)
     };
+    let xy = pts.xy();
     (0..pairs)
-        .find(|&i| !far(pts[i], pts[(i + 1) % n]))
-        .map(|i| pts[i])
+        .find(|&i| {
+            let j = (i + 1) % n;
+            !far(xy[i], xy[j]) && !two_zs(pts.z_at(i), pts.z_at(j))
+        })
+        .map(|i| xy[i])
 }
 
 /// Whether a straight-edged ring's vertices all stand on one line (within
@@ -324,18 +333,20 @@ fn area_problems(a: &Area, out: &mut Vec<Problem>) {
     }
 }
 
-/// A path's vertices as written.
-fn path_points(s: &Shape) -> Vec<Vec2> {
+/// A path's vertices as written, with their Zs.
+fn path_points(s: &Shape) -> Coords {
     match s {
-        Shape::Polyline { pts, .. } => pts.to_vec(),
-        Shape::Line { a, b, .. } => vec![*a, *b],
+        Shape::Polyline { pts, .. } => pts.clone(),
+        Shape::Line { a, b, za, zb } => Coords::ends(*a, *b, *za, *zb),
         _ => {
             let edges = entity_edges(s);
-            edges
-                .iter()
-                .map(|e| point_at(e, 0.0))
-                .chain(edges.last().map(|e| point_at(e, 1.0)))
-                .collect()
+            Coords::plane(
+                edges
+                    .iter()
+                    .map(|e| point_at(e, 0.0))
+                    .chain(edges.last().map(|e| point_at(e, 1.0)))
+                    .collect(),
+            )
         }
     }
 }
@@ -430,6 +441,87 @@ fn written_area(areas: &[Area]) -> f64 {
         .sum()
 }
 
+/// A ring's vertical edge (docs/adr/9407 §3): its place, the Z the ring comes to it at and the one it goes on at, and
+/// the ways in plan from its vertex before and its vertex after (the nearest ones elsewhere).
+struct Vertical {
+    at: Vec2,
+    zs: [f64; 2],
+    came: Vec2,
+    back: Vec2,
+}
+
+/// The vertical edges of a ring as written.
+fn verticals(r: &Ring) -> Vec<Vertical> {
+    let (xy, n) = (r.pts.xy(), r.pts.len());
+    let mut out = Vec::new();
+    for i in 0..n {
+        let j = (i + 1) % n;
+        let (Some(a), Some(b)) = (r.pts.z_at(i), r.pts.z_at(j)) else {
+            continue;
+        };
+        if far(xy[i], xy[j]) || !two_zs(Some(a), Some(b)) {
+            continue;
+        }
+        let before = (1..n).map(|k| xy[(i + n - k) % n]).find(|&p| far(p, xy[i]));
+        let after = (1..n).map(|k| xy[(j + k) % n]).find(|&p| far(p, xy[i]));
+        if let (Some(before), Some(after)) = (before, after) {
+            out.push(Vertical {
+                at: xy[i],
+                zs: [a, b],
+                came: sub(xy[i], before),
+                back: sub(xy[i], after),
+            });
+        }
+    }
+    out
+}
+
+/// How nearly two ways in plan are one: the cosine of the angle between them.
+fn cosine(a: Vec2, b: Vec2) -> f64 {
+    dot(a, b) / (hypot(a.x, a.y) * hypot(b.x, b.y))
+}
+
+/// A rebuilt ring with the vertical edges of the rings it was made of: the overlay works in plan and keeps one vertex
+/// at a place, so the other Z goes back beside it, in the order the ring now runs (plan/geometri.md GM-46). A place
+/// the rebuild left out has no vertical edge to keep.
+fn stand_up(r: &mut Ring, vertical: &[Vertical]) {
+    let n = r.pts.len();
+    let mut used = vec![false; vertical.len()];
+    let mut pts = Coords::begin(r.pts.z(), n + vertical.len());
+    let mut bulges = r.bulges.clone();
+    let mut added = 0;
+    for i in 0..n {
+        let p = r.pts.xy()[i];
+        let found = vertical
+            .iter()
+            .enumerate()
+            .find(|(k, v)| !used[*k] && !far(v.at, p));
+        let Some((k, v)) = found else {
+            pts.push(p, r.pts.z_at(i));
+            continue;
+        };
+        used[k] = true;
+        // The rebuilt ring comes to the place along the written ring's way in or, run the other way, its way out.
+        let came = sub(p, r.pts.xy()[(i + n - 1) % n]);
+        let [a, b] = if cosine(came, v.came) >= cosine(came, v.back) {
+            v.zs
+        } else {
+            [v.zs[1], v.zs[0]]
+        };
+        pts.push(p, Some(a));
+        pts.push(p, Some(b));
+        // The edge between the two is straight; the one after keeps its bulge.
+        if let Some(list) = bulges.as_mut() {
+            list.insert(i + added, 0.0);
+        }
+        added += 1;
+    }
+    if added > 0 {
+        r.pts = pts;
+        r.bulges = bulges;
+    }
+}
+
 /// Onar: an area rebuilt from its own rings, a path without repeated
 /// vertices; an object without problems as it is.
 pub fn repair(s: &Shape) -> Repaired {
@@ -469,7 +561,19 @@ pub fn repair(s: &Shape) -> Repaired {
                     rebuilt.extend(overlay(&[outer, source(&holes)], Rule::FirstNotOthers));
                 }
             }
-            let joined = union_all(&rebuilt);
+            let mut joined = union_all(&rebuilt);
+            let vertical: Vec<Vertical> = areas
+                .iter()
+                .flat_map(|a| std::iter::once(&a.outer).chain(&a.holes))
+                .flat_map(verticals)
+                .collect();
+            if !vertical.is_empty() {
+                for a in &mut joined {
+                    for r in std::iter::once(&mut a.outer).chain(&mut a.holes) {
+                        stand_up(r, &vertical);
+                    }
+                }
+            }
             let parts = (areas.len(), joined.len());
             let holes = (
                 areas.iter().map(|a| a.holes.len()).sum(),
@@ -485,9 +589,12 @@ pub fn repair(s: &Shape) -> Repaired {
                 area,
             }
         }
-        Class::Paths(paths) => {
-            // The paths as the tools take them: without their repeated vertices.
-            let shapes: Vec<Shape> = paths.iter().filter_map(path_shape).collect();
+        Class::Paths(_) => {
+            // The paths as the tools take them: without their repeated vertices, their vertical edges kept.
+            let shapes: Vec<Shape> = paths_keeping_vertical(s)
+                .iter()
+                .filter_map(path_shape)
+                .collect();
             let shape = crate::entity::join_parts(&shapes);
             Repaired {
                 parts: (area_parts(s).len(), shapes.len()),

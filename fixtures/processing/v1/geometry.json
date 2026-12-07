@@ -3627,7 +3627,7 @@
   },
   {
    "id": "repair-z",
-   "title": "Onar, kotlu papyon: üçgenler Z'leriyle, kesişme kenarların Z'sinde",
+   "title": "Onar, kotlu papyon: üçgenler Z'leriyle, kesişme kenarların Z'sinde; düşey kenarlı alan iki Z'siyle olduğu gibi",
    "document": "geometry-z.kcad",
    "run": {
     "tool": "geometry.repair"
@@ -3640,7 +3640,7 @@
    },
    "expect": {
     "status": "ok",
-    "summary": "1 nesne yazıldı; 1 nesne onarıldı.",
+    "summary": "2 nesne yazıldı; 1 nesne onarıldı.",
     "undo": "Onar",
     "layers": [
      {
@@ -3696,6 +3696,43 @@
         "z": 5
        }
       ]
+     },
+     {
+      "kind": "polygon",
+      "layerId": "islem-onarilan",
+      "attrs": {
+       "Ad": "Düşey kenarlı"
+      },
+      "parts": 1,
+      "holes": 0,
+      "area": 100,
+      "corners": [
+       {
+        "x": 487130,
+        "y": 4420000,
+        "z": 0
+       },
+       {
+        "x": 487140,
+        "y": 4420000,
+        "z": 0
+       },
+       {
+        "x": 487140,
+        "y": 4420000,
+        "z": 3
+       },
+       {
+        "x": 487140,
+        "y": 4420010,
+        "z": 3
+       },
+       {
+        "x": 487130,
+        "y": 4420010,
+        "z": 0
+       }
+      ]
      }
     ],
     "outputs": {
@@ -3713,6 +3750,54 @@
         "1 parça, 0 delik, 0.00 m²",
         "2 parça, 0 delik, 50.00 m²",
         "Kendini kesen halka"
+       ]
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "validity-z",
+   "title": "Geçerliliği denetle, kotlu: papyon kendini keser; düşey kenar yinelenen köşe değildir",
+   "document": "geometry-z.kcad",
+   "run": {
+    "tool": "geometry.validity"
+   },
+   "values": {
+    "input": {
+     "scope": "layer",
+     "layerId": "hatali"
+    }
+   },
+   "expect": {
+    "status": "ok",
+    "summary": "2 nesneden 1 nesnede 1 sorun bulundu; sorunlu nesneler seçildi.",
+    "undo": null,
+    "layers": [],
+    "addedShapes": [],
+    "selection": [
+     11
+    ],
+    "outputs": {
+     "count": 1,
+     "invalid": [
+      11
+     ],
+     "problems": {
+      "columns": [
+       "Nesne",
+       "Katman",
+       "Sorun",
+       "Doğu",
+       "Kuzey"
+      ],
+      "rows": [
+       [
+        "#11",
+        "Hatalı",
+        "Kendini kesen halka",
+        "487115.000",
+        "4420005.000"
        ]
       ]
      }

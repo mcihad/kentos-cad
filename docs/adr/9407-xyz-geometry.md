@@ -2406,6 +2406,37 @@ uygulamada (3 Aralık 2026) verildi.
       | MCP, yapay zekâ ajanı | var | `cad.layers.session` ve `cad.layers.export` aynı kaydı ve yazmayı çağırır |
       | Python | var | aynı komutlar; kanal M hesaplamaz |
       | eklenti | var | aynı komutlar, `run` ile ve `document.write` izniyle |
+39. **Düşey kenar yinelenen köşe değildir; Onar iki Z'sini de tutar** (GM-46, 7 Aralık 2026; §3, GM-23'ün
+    Birleştir'i; [ADR 0201](0201-geometry-operations.md) §6).
+    - **Kusur.** Geçerliliği denetle aynı yerde iki kotta iki köşeyi (düşey kenar; Birleştir farklı Z'li uçları böyle
+      tutar) “Yinelenen köşe” sayıyordu; Onar birini atıp bir Z'yi yitiriyordu. Başka sorunu olan alanın yeniden
+      kurulması da (bindirme düzlemde çalışır, bir yerde bir köşe tutar) düşey kenarı tek köşeye indiriyordu.
+    - **Karar.**
+      - Ardışık iki köşe aynı yerde ve aynı Z'deyse yinelenendir. İkisinin de Z'si varsa ve tolerans üstünde ayrıysa
+        düşey kenardır, sorun değildir. Z'si eksik olan ayırt edilmez, yinelenen sayılır (eski veri).
+      - Onar yolun düşey kenarını tutar, yalnız aynı Z'deki yineleneni atar.
+      - Alanın yeniden kurulmasında yazılı halkaların düşey kenarları yeniden kurulan halkaya geri konur: bindirmenin
+        tuttuğu köşenin yanına öbür Z, halkanın yeni yönüne göre sırayla. Yazılı halka köşeye bir yönden gelip öbür
+        yöne gidiyordu; yeni halka hangisinden geliyorsa onun Z'si önce gelir. Onarımın düşürdüğü yerde düşey kenar
+        kalmaz.
+    - **Sınama.**
+      - **Çekirdeğin ortak durumları** (`scripts/fixtures/geoprocess_cases.py`, `fixtures/geoprocess/v1/cases.json`):
+        geçerlilikte düşey kenarlı alan ve yol sorunsuz, aynı Z'de yinelenen köşe yinelenen; Onar'da yolun düşey kenarı
+        iki Z'siyle kalır ve aynı Z'deki yinelenen düşer, düşey kenarlı kotlu papyonun üçgeni iki Z'yi de tutar.
+        `geoprocess::a_vertical_edge_stands_in_the_rings_order` sırayı denetler.
+      - **İşlem araçları** (`fixtures/processing/v1/geometry.json`, Z'li çizime düşey kenarlı alan): `validity-z`
+        yalnız papyonun sorununu bulur; `repair-z` düşey kenarlı alanı iki Z'siyle olduğu gibi yazar.
+      - **Düzeltmeden önce kırmızı:** çekirdeğin değişikliği geri alınınca üç çekirdek sınaması (geçerlilik, Onar,
+        sıra) ve iki araç durumu (`validity-z`, `repair-z`) kırmızıya döndü.
+    - **Modüller ve kanallar.**
+
+      | | Var / yok | Gerekçe |
+      |---|---|---|
+      | CBS, Harita, Yol | var | Geçerliliği denetle ve Onar bu üç modülün araç kutusundadır (`processing/src/modules.rs`, `SHARED`); araç modüle göre dallanmaz |
+      | Mimari | yok | Mimari'nin araç kutusu yoktur |
+      | MCP, yapay zekâ ajanı | var | `cad.processing.run` aynı aracı çalıştırır |
+      | Python | var | aynı komut; kanal Z hesaplamaz |
+      | eklenti | var | `ctx.run_tool` `cad.processing.run`'ı çağırır, `document.write` izniyle |
 
 ## Doğrulama
 

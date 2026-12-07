@@ -92,28 +92,65 @@ impl<'a> IntoIterator for &'a Run {
 
 /// A path as the tools take it: a straight edge whose ends are one point in plan (a repeated vertex) is no edge, and
 /// its Zs go with it; the place keeps the Z of the vertex before (`path_shape`).
-fn run_of((edges, rise): (Vec<Edge>, Rise)) -> Run {
-    let keep = |e: &Edge| match *e {
-        Edge::Seg { a, b } => hypot(b.x - a.x, b.y - a.y) > TOL,
-        Edge::Arc { .. } => true,
+fn run_of(path: (Vec<Edge>, Rise)) -> Run {
+    run_keeping(path, false)
+}
+
+/// [`run_of`], with `vertical` a straight edge whose ends are one point in plan at two Zs (a vertical edge, as
+/// Birleştir joins two ends; docs/adr/9407 §3) kept: Onar does not drop one of its Zs (plan/geometri.md GM-46).
+fn run_keeping((edges, rise): (Vec<Edge>, Rise), vertical: bool) -> Run {
+    // The Zs are the edges' when they are as many, as every path kind gives them (`edges_and_rise`).
+    let ends = match &rise {
+        Rise::Ends(ends) if ends.len() == edges.len() => Some(ends.as_slice()),
+        _ => None,
     };
+    let keep: Vec<bool> = edges
+        .iter()
+        .enumerate()
+        .map(|(i, e)| match *e {
+            Edge::Seg { a, b } => {
+                hypot(b.x - a.x, b.y - a.y) > TOL
+                    || (vertical && ends.is_some_and(|z| two_zs(z[i][0], z[i][1])))
+            }
+            Edge::Arc { .. } => true,
+        })
+        .collect();
     let rise = match rise {
-        // The Zs are the edges' when they are as many, as every path kind gives them (`edges_and_rise`).
         Rise::Ends(ends) if ends.len() == edges.len() => Rise::Ends(
-            edges
-                .iter()
-                .zip(ends)
-                .filter(|(e, _)| keep(e))
-                .map(|(_, z)| z)
+            ends.into_iter()
+                .zip(&keep)
+                .filter_map(|(z, k)| k.then_some(z))
                 .collect(),
         ),
         Rise::Ends(_) => Rise::None,
         other => other,
     };
     Run {
-        edges: edges.into_iter().filter(keep).collect(),
+        edges: edges
+            .into_iter()
+            .zip(&keep)
+            .filter_map(|(e, k)| k.then_some(e))
+            .collect(),
         rise,
     }
+}
+
+/// Whether two Zs at one place are two heights (a vertical edge's), not one: both known and apart by more than the
+/// tolerance. A missing one is not told apart (plan/geometri.md GM-46).
+pub(crate) fn two_zs(a: Option<f64>, b: Option<f64>) -> bool {
+    matches!((a, b), (Some(a), Some(b)) if (a - b).abs() > TOL)
+}
+
+/// The paths of a path object as Onar takes them: [`class_of`]'s, their vertical edges kept (plan/geometri.md GM-46).
+fn paths_keeping_vertical(s: &Shape) -> Vec<Run> {
+    let list: Vec<(Vec<Edge>, Rise)> = match s {
+        Shape::Polyline { .. } => area_parts(s).iter().map(edges_and_rise).collect(),
+        _ => vec![edges_and_rise(s)],
+    };
+    list.into_iter()
+        .map(|p| run_keeping(p, true))
+        .filter(|r| !r.edges.is_empty())
+        .collect()
 }
 
 /// Paths without the empty ones.

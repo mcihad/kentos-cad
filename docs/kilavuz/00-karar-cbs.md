@@ -2,6 +2,10 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). CBS modülünün ve ortak CBS çekirdeğinin kararları: veri katmanları, tablolar, formlar, stiller ve etiketler, analiz ve işlem araçları. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **Düşey kenar (aynı yerde iki kotta iki köşe) yinelenen köşe değildir: Geçerliliği denetle onu sorun saymaz, Onar
+  iki Z'sini de tutar; yeniden kurulan alana halkanın yönüne göre geri konur (7 Aralık 2026;
+  [ADR 9407](../adr/9407-xyz-geometry.md) karar 39, plan/geometri.md GM-46).**
+
 - **M de Z gibi: veri katmanının kaydı M'yi uydurmaz ve düşürmez, uymayan nesneyi nedeniyle reddeder; yay kirişi bir
   ucu ölçüsüz yayın ara noktalarına değer vermez. `m` verilmeyen GeoPackage ve PostGIS dışa aktarımı, çizim
   katmanının bütün nesneleri ölçülüyse M'yi yazar (7 Aralık 2026; [ADR 9407](../adr/9407-xyz-geometry.md) karar 38,

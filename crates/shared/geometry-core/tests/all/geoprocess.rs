@@ -299,6 +299,55 @@ fn repair_rebuilds_from_the_rings() {
     }
 }
 
+/// Onar puts a vertical edge's two Zs back in the order the rebuilt ring runs (plan/geometri.md GM-46): the written
+/// ring came to (10, 10) from the crossing's way at 10 and went on to (10, 0) at 12, so in the right triangle, run
+/// either way, the vertex at 12 is next to (10, 0) and the one at 10 next to the crossing.
+#[test]
+fn a_vertical_edge_stands_in_the_rings_order() {
+    let f = cases();
+    let c = f["repair"]
+        .as_array()
+        .expect("repair")
+        .iter()
+        .find(|c| c["id"] == "bow-tie-vertical-edge")
+        .expect("durum");
+    let got = &call("geoRepair", json!([[c["shape"]]]))[0]["shape"];
+    let rings: Vec<Value> = std::iter::once(got["pts"].clone())
+        .chain(
+            got["parts"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .map(|q| q["pts"].clone()),
+        )
+        .collect();
+    let ring = rings
+        .iter()
+        .filter_map(Value::as_array)
+        .find(|r| r.len() == 4)
+        .expect("dört köşeli üçgen");
+    let n = ring.len();
+    // The written ring: (0, 0), (10, 10) at 10 and at 12, (10, 0), (0, 10); the crossing halfway along its first edge.
+    let written = &c["shape"]["pts"];
+    let (corner, below) = (pt(&written[1]), pt(&written[3]));
+    let start = pt(&written[0]);
+    let crossing = Vec2::new((start.x + corner.x) / 2.0, (start.y + corner.y) / 2.0);
+    let same = |p: Vec2, q: Vec2| (p.x - q.x).abs() < 1e-9 && (p.y - q.y).abs() < 1e-9;
+    let at = |z: f64| {
+        ring.iter()
+            .position(|v| same(pt(v), corner) && v["z"].as_f64() == Some(z))
+            .expect("düşey kenarın köşesi")
+    };
+    let (low, high) = (at(10.0), at(12.0));
+    let other = |i: usize, not: usize| {
+        let (a, b) = ((i + n - 1) % n, (i + 1) % n);
+        pt(&ring[if a == not { b } else { a }])
+    };
+    let (by_high, by_low) = (other(high, low), other(low, high));
+    assert!(same(by_high, below), "12'nin yanı (10, 0) olmalı: {ring:?}");
+    assert!(same(by_low, crossing), "10'un yanı (5, 5) olmalı: {ring:?}");
+}
+
 /// An object's vertices in order with their Zs: an area's ring then its holes, a path's, a point's.
 fn vertices(shape: &Value) -> Vec<Value> {
     match shape["kind"].as_str() {

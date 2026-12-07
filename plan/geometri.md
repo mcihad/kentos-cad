@@ -1678,12 +1678,15 @@ kısım yapılmaz.
 
 ### Çekirdek ve işlem araçları
 
-- **GM-46 — Geçerliliği denetle ve Onar düşey kenarda** (dokunulunca; Z yitiriyor).
+- [x] **GM-46 — Geçerliliği denetle ve Onar düşey kenarda** (dokunulunca; Z yitiriyor).
   - Bugün: Geçerliliği denetle düşey kenarı (aynı yerde iki kotta iki köşe; Birleştir'in kararıyla meşru) “Yinelenen
     köşe” sayar; Onar birini atar, bir Z'yi yitirir (`crates/native/processing/src/builtin/geometry/validity.rs`).
   - Karar: aynı yerde Z'leri farklı iki köşe yinelenen değildir; Z'leri aynıysa yinelenendir. Onar Z yitirmez.
   - Tetik: geçerlilik ya da Onar.
   - Kabul: düzeltmeden önce kırmızı işlem durumu (`fixtures/processing/v1`).
+  - Yapıldı (7 Aralık 2026): yinelenen köşe Z'ye de bakar; Onar yolun düşey kenarını tutar, yeniden kurulan alana
+    düşey kenarı halkanın yönüne göre geri koyar. Çekirdeğin durumları ve `validity-z`, `repair-z` işlem durumları;
+    düzeltmeden önce kırmızıydılar. Ayrıntı ADR 9407 karar 39.
 - **GM-49 — Z taşımayan işlem araçları** (dokunulunca; kayıp söyleniyor ama kayıptır).
   - Bugün: üçgenleme, dönüştürme, üretme ve genelleştirme Z'yi sonuca taşımaz; uyarıları bunu söyler (“… nesnenin
     kotları sonuca taşınmadı”: `crates/native/processing/src/builtin/generate/triangulation.rs:140`,

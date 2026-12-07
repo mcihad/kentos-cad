@@ -639,6 +639,13 @@ def build_validity():
         {"id": "path-repeated", "title": "Yolda yinelenen köşe", "shape": polyline([P(0, 0), P(5, 0), P(5, 0), P(10, 0)]), "expect": [problem("repeated", P(5, 0))]},
         {"id": "parts", "title": "Çok parçalı alan: her parça kendi sorunlarıyla, sırasıyla", "shape": polygon(rect(0, 0, 10, 10), parts=[bow_at(20)]),
          "expect": [problem("ringCrossing", P(25, 5))]},
+        # Two vertices at one place at two Zs are a vertical edge (Birleştir's), not a repeat (plan/geometri.md GM-46).
+        {"id": "vertical-edge", "title": "Aynı yerde iki kotta iki köşe düşey kenardır: sorun yok",
+         "shape": zpolygon([P(0, 0), P(10, 0), P(10, 0), P(10, 10), P(0, 10)], [0, 0, 3, 3, 0]), "expect": []},
+        {"id": "repeated-z", "title": "Aynı yerde aynı kotta iki köşe yinelenendir",
+         "shape": zpolygon([P(0, 0), P(10, 0), P(10, 0), P(10, 10), P(0, 10)], [0, 1, 1, 3, 0]), "expect": [problem("repeated", P(10, 0))]},
+        {"id": "path-vertical-edge", "title": "Yolda düşey kenar: sorun yok",
+         "shape": zpolyline([P(0, 0), P(5, 0), P(5, 0), P(10, 0)], [0, 0, 2, 2]), "expect": []},
     ]
 
 
@@ -673,6 +680,16 @@ def build_repairs():
             [4, 6], (0, 50), ["ringCrossing"],
             {**measure("polygon", 2, area=50), "corners": corners([(P(0, 0), 0), (P(5, 5), z_on(P(0, 0), 0, P(10, 10), 10, P(5, 5))), (P(0, 10), 10),
                                                                     (P(10, 0), 0), (P(10, 10), 10), (P(5, 5), z_on(P(10, 0), 0, P(0, 10), 10, P(5, 5)))])}),
+        # A vertical edge keeps both its Zs (plan/geometri.md GM-46): a path's as written, less the repeat at one height;
+        # a rebuilt area's back beside the place the overlay keeps, in the order the triangle runs.
+        rep("path-vertical-edge", "Yolun düşey kenarı iki Z'siyle kalır, aynı kottaki yinelenen köşe düşer",
+            zpolyline([P(0, 0), P(5, 0), P(5, 0), P(5, 0), P(10, 0)], [0, 0, 2, 2, 2]), [1, 1], [0, 0], [5, 4], None, ["repeated"],
+            {**measure("polyline", 1, length=10), "corners": corners([(P(0, 0), 0), (P(5, 0), 0), (P(5, 0), 2), (P(10, 0), 2)])}),
+        rep("bow-tie-vertical-edge", "Düşey kenarlı kotlu papyon: üçgen iki Z'yi de tutar",
+            zpolygon([P(0, 0), P(10, 10), P(10, 10), P(10, 0), P(0, 10)], [0, 10, 12, 0, 10]), [1, 2], [0, 0], [5, 7], (0, 50), ["ringCrossing"],
+            {**measure("polygon", 2, area=50),
+             "corners": corners([(P(0, 0), 0), (P(5, 5), z_on(P(0, 0), 0, P(10, 10), 10, P(5, 5))), (P(0, 10), 10), (P(10, 0), 0),
+                                 (P(10, 10), 10), (P(10, 10), 12), (P(5, 5), z_on(P(10, 0), 0, P(0, 10), 10, P(5, 5)))])}),
     ]
 
 
@@ -922,6 +939,8 @@ Z_OVER, Z_OVER_Z = rect(40, 25, 50, 35), [1, 2, 3, 4]
 Z_BLOCK = [(rect(80, 0, 90, 10), [1, 2, 3, 4]), (rect(90, 0, 100, 10), [7, 5, 6, 8])]
 Z_ZIG, Z_ZIG_Z = [P(20, 100), P(25, F("100.01")), P(30, 100), P(35, 105)], [1, 2, 3, 4]
 Z_BOW, Z_BOW_Z = bow_at(110), [0, 10, 0, 10]
+# A vertical edge at (140, 0): two vertices at one place at 0 and 3, no repeat (plan/geometri.md GM-46).
+Z_RISE, Z_RISE_Z = [P(130, 0), P(140, 0), P(140, 0), P(140, 10), P(130, 10)], [0, 0, 3, 3, 0]
 Z_OLD, Z_OLD_Z = OLD_SQUARE[:3], [F("900.5"), F("905.25"), 910]
 Z_MIXED, Z_MIXED_Z = [P(-5, 20), P(10, 20), P(30, 20)], [100, None, 120]  # already mixed: old data (ADR 9407 decision 12)
 
@@ -939,6 +958,7 @@ Z_ENTITIES = [
     ent(11, "polygon", "hatali", {"Ad": "Kotlu papyon"}, pts=zpts(Z_BOW, Z_BOW_Z)),
     ent(12, "polyline", "eski", {"Ad": "Eski yol"}, pts=zpts(Z_OLD, Z_OLD_Z)),
     ent(13, "polyline", "karisik", {"Ad": "Eksik kotlu yol"}, pts=zpts(Z_MIXED, Z_MIXED_Z)),
+    ent(14, "polygon", "hatali", {"Ad": "Düşey kenarlı"}, pts=zpts(Z_RISE, Z_RISE_Z)),
 ]
 
 Z_DOCUMENT = {
@@ -1185,12 +1205,20 @@ def build_processing_z():
                                                        "En büyük sapma (m)"], "rows": [["#10", "4", "3", "", "", f"{float(zig_dev):.3f}"]]}}),
            "geometry.simplify", "Sadeleştir, kotlu kırık: kalan köşeler Z'leriyle"),
         zc("repair-z", {"input": LAY("hatali")},
-           ok("1 nesne yazıldı; 1 nesne onarıldı.", "Onar", [new_layer("Onarılan", "#12A594")],
+           ok("2 nesne yazıldı; 1 nesne onarıldı.", "Onar", [new_layer("Onarılan", "#12A594")],
               [shape("polygon", "Onarılan", a[11], parts=2, area=50,
-                     corners=corners([(Z_BOW[0], 0), bow(0, 1, P(115, 5)), (Z_BOW[3], 10), (Z_BOW[2], 0), (Z_BOW[1], 10), bow(2, 3, P(115, 5))]))],
+                     corners=corners([(Z_BOW[0], 0), bow(0, 1, P(115, 5)), (Z_BOW[3], 10), (Z_BOW[2], 0), (Z_BOW[1], 10), bow(2, 3, P(115, 5))])),
+               shape("polygon", "Onarılan", a[14], area=100, corners=corners(list(zip(Z_RISE, Z_RISE_Z))))],
               [], {"count": 1, "report": {"columns": ["Nesne", "Önce", "Sonra", "Değişiklik"],
                                           "rows": [["#11", "1 parça, 0 delik, 0.00 m²", "2 parça, 0 delik, 50.00 m²", "Kendini kesen halka"]]}}),
-           "geometry.repair", "Onar, kotlu papyon: üçgenler Z'leriyle, kesişme kenarların Z'sinde"),
+           "geometry.repair", "Onar, kotlu papyon: üçgenler Z'leriyle, kesişme kenarların Z'sinde; düşey kenarlı alan iki Z'siyle olduğu gibi"),
+        zc("validity-z", {"input": LAY("hatali")},
+           {"status": "ok", "summary": "2 nesneden 1 nesnede 1 sorun bulundu; sorunlu nesneler seçildi.", "undo": None, "layers": [],
+            "addedShapes": [], "selection": [11],
+            "outputs": {"count": 1, "invalid": [11], "problems": {"columns": ["Nesne", "Katman", "Sorun", "Doğu", "Kuzey"],
+                                                                 "rows": [["#11", "Hatalı", "Kendini kesen halka",
+                                                                           f"{float(P(115, 5)[0]):.3f}", f"{float(P(115, 5)[1]):.3f}"]]}}},
+           "geometry.validity", "Geçerliliği denetle, kotlu: papyon kendini keser; düşey kenar yinelenen köşe değildir"),
         # The road's Zs by the heights' rule (docs/adr/9407 decision 32): ED50 to TUREF shifts the datum, and neither the
         # objects' heights nor the project's are said.
         zc("reproject-z", {"input": LAY("eski"), "source": "2320"},
