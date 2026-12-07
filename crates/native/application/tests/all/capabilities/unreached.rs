@@ -971,6 +971,11 @@ pub(super) const UNREACHED: &[(&str, &str, &str)] = &[
     ),
     (
         "file.import.dwg",
+        "crs_mismatch",
+        "sisteme çevirme DXF'inkiyle aynı yoldur (file_import.rs move_into_project); file.import.dxf'in ortak durumları sınar (plan/geometri.md GM-51)",
+    ),
+    (
+        "file.import.dwg",
         "cad_file_too_large",
         "256 MiB sınırı adaptörde; bu boyutta dosya ortak korpusa alınmaz (ADR 0586)",
     ),

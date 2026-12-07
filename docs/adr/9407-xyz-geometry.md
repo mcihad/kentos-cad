@@ -2627,6 +2627,45 @@ uygulamada (3 Aralık 2026) verildi.
       | Mimari | yok | katman menüsünde Dışa aktar ve Koordinat sistemi yoktur (katman menüsünün matris sınaması) |
       | MCP, yapay zekâ ajanı, Python, eklenti | var | aynı komutlar; ret sırası ve önizlemenin zinciri komutundur, kanal kendisi hesaplamaz |
 
+45. **DXF ve DWG alımının planı ve doğrulaması sisteme çevirmeyi ve Z sorusunu koşar** (GM-51, 7 Aralık 2026; karar
+    32, [ADR 0257](0257-dxf-file-unit-and-import-command.md), [ADR 0621](0621-cad-import-physical-scale.md)).
+    - **Bugün.** `file.import.dxf`'in (ve aynı yoldan geçen `file.import.dwg`'nin) planı ve doğrulaması dosyayı okuyup
+      katmanları denetliyordu. Çalıştırmanın yaptıkları ise yalnız çalıştırmada geliyordu:
+      - çoklu çizgi kaybının reddi;
+      - paftaların ve dış başvuruların alınması;
+      - `reproject` ile projenin sistemine çevirme, Z sorusu ve `crs_mismatch`.
+
+      Plan Z'li dosyayı sorusuz “alınır” diye gösteriyordu; çalıştırma sonra soruyordu. CBS ve GeoPackage alımlarında
+      plan da sorar.
+    - **Karar.** Üç işlem okunan dosyayı aynı hazırlıktan geçirir (`file_import.rs` `prepared`): kayıp reddi, pafta ve
+      başvurular, çevirme ve Z'lerin kuralı. Plan da çalıştırma gibi sorar ve reddeder. Planın çıktısı Z'lerin ne
+      olduğunu (`z`) ve bırakılan Z'lerin uyarısını da taşır.
+      - Yeteneklere `crs_mismatch` girer: dosya kümesinden sonra, Z grubundan önce. Ret yerel projede `reproject`, sistemi
+        bilinmeyen dosyada `srid`'siz `reproject` ya da KentOS'un çeviremediği sistem için gelir.
+      - DWG'nin yeteneklerinde de aynı yerdedir. Ortak durumu DXF'tedir: DWG ortak korpusu ikili dosya ister, çevirme
+        aynı işlevdir.
+    - **`unit_ignored` yeteneklere girmez.** Not iki kodu anmayı istiyordu; kod okununca bu yanlış çıktı.
+      - [ADR 0621](0621-cad-import-physical-scale.md)'den beri komut okuyucuya projenin birimini hep verir. Koordinat
+        sistemli projenin birimi metredir. Dosyanın bildirdiği birim uygulanır: mm bildiren dosya metreye çevrilir.
+      - `unit_ignored`, okuyucunun proje birimsiz “ham metre” kipinde gelir. Bu kipi komut kullanmaz. Bu yüzden iki
+        alım komutu bu kodu veremez, yetenekte anılmaması doğrudur.
+      - ADR 0257 §1'in kuralı buna göre notlandı.
+    - **Sınama.** `file.import.dxf.json`'a dört ortak durum eklendi:
+      - planda ve doğrulamada Z sorusu (`vertical_datum`, `needs_input`);
+      - yerel projede `reproject` (`crs_mismatch`, yol `reproject`);
+      - planda sistemi bilinmeyen dosyanın `srid`'siz çevrilmesi (`crs_mismatch`, yol `srid`).
+
+      Değişiklik geri alınınca planın ve doğrulamanın üç durumu kırmızıya döndü: plan tamamlanıyordu.
+      Yeteneklerin sınaması (`capabilities`) yeşil. DWG'nin `crs_mismatch`'i gerekçesiyle yazıldı. Bütün alım ortak
+      durumları, başsız DWG sınamaları ve MCP'nin alım sınamaları da yeşil.
+    - **Modüller ve kanallar.**
+
+      | | Var / yok | Gerekçe |
+      |---|---|---|
+      | CBS, Harita, Yol, Mimari | var | DWG ve DXF alımı uygulama menüsünün çizim biçimlerindedir, her programda (`module_surfaces.rs`); komut aynıdır |
+      | MCP, yapay zekâ ajanı, Python | var | aynı komutun planı ve doğrulaması; kanal soruyu ve reddi kendisi üretmez |
+      | Eklenti | yok | dosya işleri eklentiye kapalıdır (CLAUDE.md, modül ve otomasyon denetimi) |
+
 ## Doğrulama
 
 - **Bağımsız başvuru:** `scripts/fixtures/xyz_cases.py` yalnız Python'un `fractions`'ını kullanır ve

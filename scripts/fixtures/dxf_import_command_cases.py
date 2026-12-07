@@ -478,6 +478,20 @@ def cases() -> list:
          [z_step(crs, 2322, "dropped")], crs)
     case("Z'li DXF TUREF / TM33'ten: datum değişmiyor, Z'ler sorulmadan olduğu gibi",
          [z_step(crs, 5255, "kept")], crs)
+    # Plan and validate ask as execute does, and refuse a move that cannot be made (plan/geometri.md GM-51).
+    asked = failed({"path": f"$fixture:{IMPORT_DIR}/z.dxf", "srid": 2322, "reproject": True}, "vertical_datum",
+                   "2 nesnenin Z'si var ve datum değişiyor; ne nesnelerin Z'lerinin ne de projenin kotlarının ne olduğu "
+                   "söylenmedi. Projenin kotlarını Proje ayarları › Kotlar ve epok'ta, nesnelerinkini fromHeights ile "
+                   "söyleyin ya da Z'leri bırakın (z: drop). Z'ler bir varsayımla taşınmaz.", "z", kind="needs_input")
+    case("plan da sorar: Z'li DXF ED50 / TM36'dan, kotlar söylenmemiş", [{**asked, "op": "plan"}], crs)
+    case("validate da sorar: Z'li DXF ED50 / TM36'dan, kotlar söylenmemiş", [{**asked, "op": "validate"}], crs)
+    case("Yerel projede reproject: crs_mismatch (çevrilecek sistem yok)", [failed(
+        {"path": f"$fixture:{IMPORT_DIR}/z.dxf", "srid": 2322, "reproject": True}, "crs_mismatch",
+        "Projenin koordinat sistemi yok (yerel proje): çevrilecek bir sistem yok. reproject vermeyin; koordinatlar "
+        "olduğu gibi alınır.", "reproject")])
+    case("plan: sistemi bilinmeyen DXF reproject ile, srid'siz: crs_mismatch", [{**failed(
+        {"path": f"$fixture:{IMPORT_DIR}/z.dxf", "reproject": True}, "crs_mismatch",
+        "Dosyanın koordinat sistemi bilinmiyor: srid ile verin.", "srid"), "op": "plan"}], crs)
     # Refusals, in the ADR's order.
     case("Göreli yol: invalid_file_path", [failed({"path": "mm.dxf"}, "invalid_file_path",
          "“mm.dxf” mutlak bir dosya yolu değil; okunacak dosyanın tam yolunu verin (/klasör/ad.dxf).", "path")])

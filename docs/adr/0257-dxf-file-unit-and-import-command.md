@@ -41,6 +41,11 @@ Okuyucunun seçeneklerine `fileUnit` eklenir (`DxfReadOptions.file_unit`). Bu, d
 | `in`, `ft`, `yd`, `mi` | uluslararası inç, fit, yarda, mil | 1, 2, 10, 3 |
 | `usFt` | ABD ölçme fiti (1200/3937 m) | 21 |
 
+> 7 Aralık 2026: [ADR 0621](0621-cad-import-physical-scale.md)'den beri komut okuyucuya projenin birimini hep verir.
+> Koordinat sistemli projede bu metredir ve dosyanın bildirdiği birim uygulanır. Aşağıdaki “metre sayılır, `unit_ignored`”
+> yolu yalnız okuyucunun proje birimsiz kipidir; `file.import.dxf` ve `file.import.dwg` bu kodu vermez
+> ([ADR 9407](9407-xyz-geometry.md) karar 45).
+
 Kural (`kentos_formats::dxf`'in `decide_units`'i):
 
 1. `fileUnit` verilmişse değerler o birimdedir (`source: chosen`).

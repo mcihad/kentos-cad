@@ -70,6 +70,8 @@ pub(super) const ENTRIES: &[Entry] = &[
                 "unsupported_cad_encoding",
                 "cad_file_too_large",
             ],
+            // A move into the project's system (`reproject`) that cannot be made: plan/geometri.md GM-51.
+            &["crs_mismatch"],
             ZS,
             LAYER,
             &["nothing_to_import"],
@@ -95,6 +97,7 @@ pub(super) const ENTRIES: &[Entry] = &[
                 "unsupported_cad_version",
                 "cad_file_too_large",
             ],
+            &["crs_mismatch"],
             ZS,
             LAYER,
             &["nothing_to_import"],

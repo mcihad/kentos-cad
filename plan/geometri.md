@@ -1626,7 +1626,7 @@ kısım yapılmaz.
   - Kabul: var olan hedefte ilk iletinin ortak durumu; önizlemenin durumu.
   - Yapıldı (7 Aralık 2026). Hedef varsa ret Z sorusundan önce gelir; Z'ler geoitle çevrilince önizlemenin durumu ve
     nedenleri o yolun olur, ızgaraları `grids`'te anılır ve pencere ızgarayı söyler. Ayrıntı ADR 9407 karar 44.
-- **GM-51 — DXF alımının planı, doğrulaması ve yetenekleri** (düşük).
+- [x] **GM-51 — DXF alımının planı, doğrulaması ve yetenekleri** (düşük).
   - Bugün: `file.import.dxf`'in planı ve doğrulaması açık dönüşümü koşmaz; Z sorusu ve çevrilemeyen nesnenin raporu
     yalnız çalıştırmada gelir (`crates/native/application/src/core/file_import.rs`). CBS ve GeoPackage alımlarında plan
     da sorar (`file_import_gis.rs`). Yeteneklerinde (`crates/shared/commands/src/capabilities/files.rs:59`)
@@ -1634,6 +1634,9 @@ kısım yapılmaz.
   - Karar: plan ve doğrulama dönüşümü ve Z sorusunu koşar; yetenekler iki kodu anar, onları veren ortak durum eklenir.
   - Tetik: DXF alımı.
   - Kabul: ortak durumlar: planda soru, `crs_mismatch`, `unit_ignored`.
+  - Yapıldı (7 Aralık 2026). Plan ve doğrulama çalıştırmanın hazırlığını (kayıp reddi, paftalar, çevirme, Z sorusu)
+    koşar; `crs_mismatch` DXF ve DWG yeteneklerinde ve ortak durumlarda. `unit_ignored` ADR 0621'den beri bu
+    komutlarda doğmaz: yeteneğe girmez, ADR 0257 notlandı. Ayrıntı ADR 9407 karar 45.
 
 ### Çizim ve düzenleme araçları (Harita, Yol)
 

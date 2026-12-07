@@ -2,6 +2,10 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Program genelinin kararları: modül ve istemci ayrımı, kabuk ve arayüz kiti, kurulum, eklentiler, kataloglar, bakım ve kaldırılanlar. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **DXF ve DWG alımının planı ve doğrulaması çalıştırmanın hazırlığını koşar: sisteme çevirmede Z'leri sorar ve
+  çevrilemeyeni `crs_mismatch` ile reddeder; `unit_ignored` bu komutlarda doğmaz (7 Aralık 2026;
+  [ADR 9407](../adr/9407-xyz-geometry.md) karar 45, plan/geometri.md GM-51).**
+
 - **Arayüz metinleri tablo dosyasını biçimiyle anar: “XLSX”, eski biçim “XLS”; başka uygulama bekçisi “Excel”i de
   arar, `EXCELNOKTA` takma adı kalır (7 Aralık 2026; [ADR 9400](../adr/9400-maintenance-plan.md), plan/bakim.md
   BK-96).**

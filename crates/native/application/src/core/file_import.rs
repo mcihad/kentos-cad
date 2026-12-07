@@ -653,11 +653,17 @@ fn write(
     }
 }
 
-/// Every check, the file read: what plan and execute stop with.
-fn check(doc: &Document, input: &ImportDxf, format: CadFormat) -> Result<ReadDxf, Stop> {
+/// Every check, the file read and made ready as execute writes it ([`prepared`]): what plan and execute stop with,
+/// the question of the Zs too (plan/geometri.md GM-51).
+fn check(
+    doc: &Document,
+    input: &ImportDxf,
+    format: CadFormat,
+) -> Result<(ReadDxf, Option<ZsMoved>), Stop> {
     check_path(input)?;
     checks::revision(doc, input.expected_revision.as_deref())?;
     let read = read_file(doc, input, format)?;
+    let (read, z) = prepared(doc, input, read)?;
     plan_of(
         doc,
         input,
@@ -671,7 +677,40 @@ fn check(doc: &Document, input: &ImportDxf, format: CadFormat) -> Result<ReadDxf
                 .iter()
                 .any(|l| !l.entities.is_empty() || !l.viewports.is_empty()),
     )?;
-    Ok(read)
+    Ok((read, z))
+}
+
+/// The file read made ready to be written: its polylines' losses refused unless allowed, its sheets and references
+/// taken in ([`prepare_cad`]), and with `reproject` its objects moved into the project's system, their Zs by the rule
+/// of docs/adr/9407 decision 32; what became of the Zs.
+fn prepared(
+    doc: &Document,
+    input: &ImportDxf,
+    mut read: ReadDxf,
+) -> Result<(ReadDxf, Option<ZsMoved>), Stop> {
+    let lost = |read: &ReadDxf| -> Result<(), Stop> {
+        if !input.allow_polyline_loss
+            && let Some(error) = kentos_formats::dxf::polyline_policy::refusal(
+                read.result
+                    .report
+                    .notes
+                    .iter()
+                    .chain(&read.result.report.skipped),
+            )
+        {
+            return Err(refuse(error.code, error.message, "allowPolylineLoss"));
+        }
+        Ok(())
+    };
+    lost(&read)?;
+    prepare_cad(doc, Path::new(&input.path), &mut read.result)?;
+    lost(&read)?;
+    let z = if input.reproject {
+        move_into_project(doc, MoveAsked::of(input), &mut read.result)?
+    } else {
+        None
+    };
+    Ok((read, z))
 }
 
 /// Checks `input` against the document and the file, writing nothing.
@@ -684,7 +723,7 @@ pub fn validate_format(
     input: &ImportDxf,
     format: CadFormat,
 ) -> CommandResult<()> {
-    checks::passed(check(cx.doc, input, format))
+    checks::passed(check(cx.doc, input, format).map(|_| ()))
 }
 
 /// What execute would take in, on a reading copy; the drawing is left as it is.
@@ -697,12 +736,12 @@ pub fn plan_format(
     input: &ImportDxf,
     format: CadFormat,
 ) -> CommandResult<DxfImported> {
-    let read = match check(cx.doc, input, format) {
-        Ok(read) => read,
+    let (read, z) = match check(cx.doc, input, format) {
+        Ok(checked) => checked,
         Err(stop) => return stop.into(),
     };
     let mut copy = cx.doc.reading_copy();
-    let mut planned = write(&mut copy, input, read, format);
+    let mut planned = written_with(write(&mut copy, input, read, format), z);
     if let CommandResult::Completed { output, .. } = &mut planned {
         output.revision = cx.doc.revision().to_string();
     }
@@ -796,7 +835,7 @@ fn write_execute(
     read: Option<ReadDxf>,
     format: CadFormat,
 ) -> CommandResult<DxfImported> {
-    let mut read = match read {
+    let read = match read {
         Some(read) => {
             if let Err(stop) = checks::revision(cx.doc, input.expected_revision.as_deref()) {
                 return stop.into();
@@ -813,39 +852,18 @@ fn write_execute(
             }
         }
     };
-    if !input.allow_polyline_loss
-        && let Some(error) = kentos_formats::dxf::polyline_policy::refusal(
-            read.result
-                .report
-                .notes
-                .iter()
-                .chain(&read.result.report.skipped),
-        )
-    {
-        return refuse(error.code, error.message, "allowPolylineLoss").into();
-    }
-    if let Err(stop) = prepare_cad(cx.doc, Path::new(&input.path), &mut read.result) {
-        return stop.into();
-    }
-    if !input.allow_polyline_loss
-        && let Some(error) = kentos_formats::dxf::polyline_policy::refusal(
-            read.result
-                .report
-                .notes
-                .iter()
-                .chain(&read.result.report.skipped),
-        )
-    {
-        return refuse(error.code, error.message, "allowPolylineLoss").into();
-    }
-    let mut z = None;
-    if input.reproject {
-        match move_into_project(cx.doc, MoveAsked::of(&input), &mut read.result) {
-            Ok(said) => z = said,
-            Err(stop) => return stop.into(),
-        }
-    }
-    let mut written = write(cx.doc, &input, read, format);
+    let (read, z) = match prepared(cx.doc, &input, read) {
+        Ok(ready) => ready,
+        Err(stop) => return stop.into(),
+    };
+    written_with(write(cx.doc, &input, read, format), z)
+}
+
+/// A written import's answer with what became of the Zs, and the warning when they were dropped.
+fn written_with(
+    mut written: CommandResult<DxfImported>,
+    z: Option<ZsMoved>,
+) -> CommandResult<DxfImported> {
     if let CommandResult::Completed { output, warnings } = &mut written {
         warnings.extend(import_zs::dropped(z.as_ref()));
         output.z = z;
