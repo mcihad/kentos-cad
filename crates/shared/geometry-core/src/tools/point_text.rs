@@ -468,6 +468,44 @@ mod tests {
         );
     }
 
+    /// A point typed with its Z, `Y,X,Z` (plan/geometri.md GM-42): the point's text reads as the point it is, the third
+    /// number is its Z; the same separators as a pair's, the Z's sign and unit kept. Two numbers have none.
+    #[test]
+    fn a_typed_point_s_z_is_its_third_number() {
+        for (text, point, z) in [
+            (
+                "486512.34,4420118.9,1043.25",
+                "486512.34,4420118.9",
+                Len::Unit(1043.25),
+            ),
+            (
+                "486512,34;4420118,9;-2,5",
+                "486512,34;4420118,9",
+                Len::Unit(-2.5),
+            ),
+            (
+                "486512.34 4420118.9 +12",
+                "486512.34 4420118.9",
+                Len::Unit(12.0),
+            ),
+            (
+                "486512.34, 4420118.9, 250cm",
+                "486512.34, 4420118.9",
+                Len::Metres(2.5),
+            ),
+        ] {
+            let (pair, rise) = split_rise(text).expect(text);
+            assert_eq!((pair, rise), (point, z), "{text}");
+            assert!(
+                matches!(parse_point_text(pair), Some(PointText::Absolute(..))),
+                "{text}"
+            );
+        }
+        assert_eq!(split_rise("486512.34,4420118.9"), None);
+        // The point grammar itself reads three numbers as no point: a tool that takes no Z refuses them.
+        assert_eq!(parse_point_text("1,2,3"), None);
+    }
+
     #[test]
     fn the_four_forms_in_their_order() {
         assert_eq!(

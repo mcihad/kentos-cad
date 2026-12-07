@@ -1,0 +1,45 @@
+# GM-42 (docs/adr/9407 decision 46): a point typed Y,X,Z in KentOS Harita's Çizgi, in the real window with the real
+# mouse and keyboard, at 1440 × 900 with the owner's settings, on fixtures/interaction/real/cizgi-z.kcad (the working
+# elevation 810 m; a metre is 18.8 px, (487000, 4420000) at (281, 757)).
+#
+#   scripts/usage/real/session.sh fixtures/interaction/real/yazilan-z.txt OUT --modul harita fixtures/interaction/real/cizgi-z.kcad
+#
+# Çizgi from the ribbon, Z ile çiz off: a point typed with three numbers is not given and the reason is said. The key
+# Z then turns Z ile çiz on at once. Two points typed with their Zs (815.5 and 816.25) write a line whose Öznitelikler
+# show the two Z; the log keeps the refusal's words. (The in-code trace typed-z.json sends a letter typed right after
+# a value to the command line; it toggles before typing instead.)
+fit KentOS Harita — cizgi-z.kcad
+wait 3000
+click 32 75   # araç: Çizgi
+wait 800
+move 700 450
+wait 400
+type 487005,4420005,815.5
+wait 400
+key Return
+wait 800
+shot gm42-01-z-kapali-ret
+type Z
+wait 800
+shot gm42-02-z-acik
+type 487005,4420005,815.5
+wait 400
+key Return
+wait 600
+type 487015,4420003,816.25
+wait 400
+key Return
+wait 800
+shot gm42-03-yazilan-z
+key Return
+wait 800
+click 469 682   # the line, at its middle
+wait 800
+click 1170 590   # Genel closed: Geometri with the ends' Kot in view
+wait 600
+shot gm42-04-oznitelikler
+key Escape
+wait 400
+click 1083 852   # Geçmiş: the log
+wait 800
+shot gm42-05-gecmis

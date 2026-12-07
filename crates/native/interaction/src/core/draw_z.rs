@@ -7,9 +7,10 @@
 //!   does not offer it (Mimari: a building's elements take their Zs from the storey; CBS off a data layer) draws
 //!   without Zs, as before.
 //! - A vertex of an object drawn with Zs takes the Z of what the pointer snapped to, where the vertex is the snap's
-//!   place: a vertex's, a point's, a kind in a plane's ([`crate::elevation::elevation_at`]). Any other vertex (a free
-//!   click, a typed point, a point the tool made) takes the project's working elevation (Çalışma kotu). No Z is read
-//!   off a vertex's place by search.
+//!   place: a vertex's, a point's, a kind in a plane's ([`crate::elevation::elevation_at`]). A point typed with a third
+//!   number, `Y,X,Z`, takes that Z ([`typed`], plan/geometri.md GM-42). Any other vertex (a free click, a point typed
+//!   with two numbers, a point the tool made) takes the project's working elevation (Çalışma kotu). No Z is read off
+//!   a vertex's place by search.
 
 use kentos_commands::Coord;
 use kentos_domain::Slot;
@@ -102,8 +103,8 @@ pub(crate) fn snapped(p: Vec2, snap: Option<SnapHit>, cx: &Context<'_>) -> Optio
     crate::elevation::elevation_at(cx.doc.get(Slot(hit.id as u32))?, hit.point)
 }
 
-/// The Zs the tool's vertices snapped to, by their places: a vertex given where a snap gave a Z takes it when the
-/// object is written. Places, not indices: the tools add, take back and close vertices in many ways.
+/// The Zs the tool's vertices snapped to or were typed with, by their places: a vertex given where a snap or the text
+/// gave a Z takes it when the object is written. Places, not indices: the tools add, take back and close vertices in many ways.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub(crate) struct Snapped(Vec<(Vec2, f64)>);
 
@@ -127,6 +128,40 @@ impl Snapped {
     pub(crate) fn clear(&mut self) {
         self.0.clear();
     }
+}
+
+/// A point typed with a third number, `Y,X,Z` (plan/geometri.md GM-42): its place (the two numbers read as any typed
+/// point, in the drawing's UCS) and its Z in metres, where the new object has Zs; why the Z is not taken otherwise. None
+/// for text without a third number, which is read as before.
+pub(crate) fn typed(
+    text: &str,
+    mode: ZMode,
+    last: Option<Vec2>,
+    cursor: Option<Vec2>,
+    cx: &Context<'_>,
+) -> Option<Result<(Vec2, f64), String>> {
+    let (pair, z) = kentos_geometry_core::tools::point_text::split_rise(text)?;
+    let format = cx.format();
+    let why = match mode {
+        _ if pair.starts_with('@') => Some(
+            "Göreli girişte Z yazılmaz: köşenin Z'sini Y,X,Z ile mutlak yazın ya da @dY,dX ile göreli yazın.",
+        ),
+        ZMode::Choice(true) | ZMode::Layer(true) => None,
+        ZMode::Choice(false) => Some(
+            "Z ile çiz kapalı: yazılan Z alınmaz. Z'yi almak için Z ile çiz'i açın (Z) ya da noktayı Y,X olarak yazın.",
+        ),
+        ZMode::Layer(false) => Some(
+            "Etkin katmanın geometri sütunu Z almaz: yazılan Z alınmaz. Noktayı Y,X olarak yazın ya da Z'li bir katmana çizin.",
+        ),
+        ZMode::Off => Some(
+            "Burada yeni nesnelerin Z'si yazılmaz (Z'yi katın kotu ya da veri katmanının sütunu verir): noktayı Y,X olarak yazın.",
+        ),
+    };
+    if let Some(why) = why {
+        return Some(Err(format.axes_text(why)));
+    }
+    let p = cx.typed_point(pair, last, cursor)?;
+    Some(Ok((p, z.metres(|v| format.to_metres(v)))))
 }
 
 /// The Z a vertex at `p` takes when the object has Zs: the snap's there, else the working elevation.

@@ -304,6 +304,21 @@ impl Tool for Line {
         if self.option(&upper_tr(trim_white(text)), cx) {
             return true;
         }
+        // A point typed with its Z (plan/geometri.md GM-42), or why the Z is not taken.
+        match draw_z::typed(text, ZMode::of(cx), self.last(), self.hover, cx) {
+            Some(Ok((p, z))) => {
+                self.snapped.note(p, Some(z));
+                self.typed = Some(text.to_owned());
+                self.accept(p, cx);
+                self.typed = None;
+                return true;
+            }
+            Some(Err(why)) => {
+                cx.say(Level::Warn, why);
+                return true;
+            }
+            None => {}
+        }
         // Object tracking has no line on the desktop yet: a bare number follows the cursor.
         match cx.typed_point(text, self.last(), self.hover) {
             Some(p) => {

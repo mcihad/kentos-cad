@@ -1640,7 +1640,7 @@ kısım yapılmaz.
 
 ### Çizim ve düzenleme araçları (Harita, Yol)
 
-- **GM-42 — Yazılan nokta Y,X,Z** (dokunulunca; Harita'da gerçek yarar).
+- [x] **GM-42 — Yazılan nokta Y,X,Z** (dokunulunca; Harita'da gerçek yarar).
   - Bugün: koordinat girişi (`crates/shared/geometry-core/src/tools/point_text.rs`) iki sayı okur; yazılan köşe
     çalışma kotunu alır. Taşı'nın `dY,dX,dZ`'si üç sayı okur (GM-33).
   - Karar: üçüncü sayı Z'dir: Harita'da `Y,X,Z`, Yol'da `X,Y,Z` (karar 36'nın sırası, `axes_text`). Noktalı ondalık
@@ -1650,6 +1650,9 @@ kısım yapılmaz.
   - Tetik: koordinat girişi ya da çizim araçları.
   - Kabul: `point_text`'in sınamaları (iki ve üç sayı, iki sıra, boşluk, işaret), ortak izler (`kentos-cad`), gerçek
     pencere.
+  - Yapıldı (7 Aralık 2026). Çizgi, Çoklu çizgi ve Kapalı alan'da mutlak girişin üçüncü sayısı Z'dir; Z'yi
+    almayan yerde (göreli giriş, Z ile çiz kapalı, Z'siz sütun, Mimari) nokta verilmez, neden söylenir. Ayrıntı ADR
+    9407 karar 46.
 - **GM-40 — Nokta aracında kenetin Z'si; şekil araçlarında Z ile çiz.**
   - Bugün: “Z ile çiz” (`ToolOption::DrawZ`, `crates/native/interaction/src/core/draw_z.rs`) yalnız Çizgi, Çoklu çizgi
     ve Kapalı alan'dadır (karar 35). Nokta aracı kenetin Z'sini almaz. Dikdörtgen, Düzgün çokgen, Daire ve Yay

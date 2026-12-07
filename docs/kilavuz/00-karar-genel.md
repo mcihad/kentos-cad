@@ -2,6 +2,10 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Program genelinin kararları: modül ve istemci ayrımı, kabuk ve arayüz kiti, kurulum, eklentiler, kataloglar, bakım ve kaldırılanlar. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **Yazılan noktanın üçüncü sayısı Z'dir (Harita `Y,X,Z`, Yol `X,Y,Z`; CBS'de Z'li veri sütununda); Z'yi almayan
+  yerde (göreli giriş, Z ile çiz kapalı, Mimari) nokta verilmez, neden söylenir (7 Aralık 2026;
+  [ADR 9407](../adr/9407-xyz-geometry.md) karar 46, plan/geometri.md GM-42).**
+
 - **DXF ve DWG alımının planı ve doğrulaması çalıştırmanın hazırlığını koşar: sisteme çevirmede Z'leri sorar ve
   çevrilemeyeni `crs_mismatch` ile reddeder; `unit_ignored` bu komutlarda doğmaz (7 Aralık 2026;
   [ADR 9407](../adr/9407-xyz-geometry.md) karar 45, plan/geometri.md GM-51).**

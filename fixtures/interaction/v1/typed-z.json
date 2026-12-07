@@ -1,0 +1,50 @@
+{
+  "format": "kentos.interaction-trace",
+  "version": 1,
+  "id": "typed-z",
+  "title": "Çizgi ve Çoklu çizgi: Y,X,Z yazılan nokta Z'sini alır; Z ile çiz kapalıyken ve göreli girişte Z alınmaz, nedeni söylenir",
+  "source": "docs/adr/9407 karar 46 (plan/geometri.md GM-42), karar 35",
+  "covers": ["GM-42"],
+  "document": "empty.kcad",
+  "view": { "center": [487000, 4420000], "metresPerPixel": 0.125 },
+  "draft": { "snap": false, "grid": false, "ortho": false, "polar": false, "tracking": false },
+  "prefs": { "cursorInput": true },
+  "clickTolerance": 0.125,
+  "steps": [
+    { "run": "tool.line", "expect": { "tool": "line", "points": 0, "options": ["Z"] } },
+    { "key": "Z", "note": "Z ile çiz açılır; seçim sonraki araçlarda da kalır.", "expect": { "points": 0, "log": "info" } },
+    { "text": "487000,4420000,8.5" },
+    { "key": "Enter", "note": "Üçüncü sayı noktanın Z'sidir.", "expect": { "points": 1, "entities": 0 } },
+    { "text": "487012,4420000,-1.25", "note": "Z eksi olabilir. (Komut satırında boşluk Enter'dır; boşlukla ayırma araç sınamalarında.)" },
+    {
+      "key": "Enter",
+      "expect": { "points": 2, "entities": 1, "newest": { "kind": "line", "points": [[0, 0], [12, 0]], "zs": [8.5, -1.25] } }
+    },
+    { "text": "@0,8,3" },
+    {
+      "key": "Enter",
+      "note": "Göreli girişte Z yazılmaz: nokta verilmez, neden söylenir.",
+      "expect": { "points": 2, "entities": 1, "log": "warn" }
+    },
+    { "key": "Esc", "expect": { "tool": "select" } },
+    { "run": "tool.polyline", "expect": { "tool": "polyline", "points": 0 } },
+    { "text": "487000;4420010;12,5", "note": "Noktalı virgülle virgül ondalık işaretidir." },
+    { "key": "Enter", "expect": { "points": 1 } },
+    { "text": "487010,4420010", "note": "İki sayılı nokta çalışma kotunu alır (bu çizimde 0)." },
+    { "key": "Enter", "expect": { "points": 2 } },
+    {
+      "key": "Enter",
+      "note": "Enter çoklu çizgiyi bitirir; araç yenisine hazırdır.",
+      "expect": { "tool": "polyline", "entities": 2, "newest": { "kind": "polyline", "points": [[0, 10], [10, 10]], "zs": [12.5, 0] } }
+    },
+    { "key": "Esc", "expect": { "tool": "select" } },
+    { "run": "tool.line", "expect": { "tool": "line", "points": 0 } },
+    { "key": "Z", "note": "Z ile çiz yeniden kapanır.", "expect": { "points": 0, "log": "info" } },
+    { "text": "487000,4420020,8.5" },
+    {
+      "key": "Enter",
+      "note": "Z ile çiz kapalı: üç sayılı nokta verilmez, neden uyarı olarak söylenir.",
+      "expect": { "points": 0, "entities": 2, "log": "warn" }
+    }
+  ]
+}

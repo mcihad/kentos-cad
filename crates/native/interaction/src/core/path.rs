@@ -1706,6 +1706,26 @@ impl Tool for Path {
                 return true;
             }
         }
+        // A point typed with its Z (plan/geometri.md GM-42), or why the Z is not taken: Çoklu çizgi and Kapalı alan by
+        // their Z mode; a wall's Z is its storey's. The other shapes read three numbers as no point, as before.
+        let typed_z = match self.shape {
+            Shape::Open | Shape::Closed | Shape::Wall => {
+                draw_z::typed(text, self.z_mode, self.base(), self.hover, cx)
+            }
+            _ => None,
+        };
+        match typed_z {
+            Some(Ok((p, z))) => {
+                self.snapped.note(p, Some(z));
+                self.accept(p, cx);
+                return true;
+            }
+            Some(Err(why)) => {
+                cx.say(Level::Warn, why);
+                return true;
+            }
+            None => {}
+        }
         // Object tracking has no line on the desktop yet: a bare number follows the cursor.
         match cx.typed_point(text, self.base(), self.hover) {
             Some(p) => {

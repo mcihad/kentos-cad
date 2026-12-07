@@ -327,3 +327,106 @@ fn only_the_points_steps_list_it() {
     b.type_text("Z");
     assert!(!b.memory.draw_z);
 }
+
+/// `text` with the bench's offset: a point typed at (`x`, `y`) of the drawing, its third number as written.
+fn at(x: f64, y: f64, z: &str) -> String {
+    format!("{},{},{z}", common::E + x, common::N + y)
+}
+
+/// The project's work set (its axes: Harita's Y,X, Yol's X,Y; docs/adr/9407 decision 36).
+fn worked(b: &mut Bench, work: kentos_commands::CadWork) {
+    let mut settings = b.doc.settings().clone();
+    settings.workspace = Some(kentos_commands::Workspace::Cad);
+    settings.cad_work = Some(work);
+    b.doc.set_settings(settings);
+}
+
+/// A point typed with a third number, `Y,X,Z` (plan/geometri.md GM-42): with Z ile çiz on, the vertex takes that Z;
+/// with semicolons a comma is a decimal mark; a space separates too; the Z may be negative or carry its unit. A
+/// point typed with two numbers takes the working elevation, as before.
+#[test]
+fn a_point_typed_with_a_z_takes_it() {
+    let mut b = bench(&[]);
+    b.memory.draw_z = true;
+    b.start("line");
+    assert!(b.type_text(&at(0.0, 0.0, "8.5")));
+    assert!(b.type_text(&format!("{} {} -1.25", common::E + 20.0, common::N)));
+    let line = newest_line(&b);
+    assert_eq!((rel(line.a), rel(line.b)), ([0.0, 0.0], [20.0, 0.0]));
+    assert_eq!((line.za, line.zb), (Some(8.5), Some(-1.25)));
+    b.start("polyline");
+    assert!(b.type_text(&format!("{};{};12,5", common::E, common::N + 40.0)));
+    assert!(b.type_text(&at(10.0, 40.0, "250cm")));
+    assert!(b.type_text(&format!("{},{}", common::E + 20.0, common::N + 40.0)));
+    b.confirm();
+    assert_eq!(
+        newest_path(&b),
+        (
+            vec![[0.0, 40.0], [10.0, 40.0], [20.0, 40.0]],
+            Some(vec![Some(12.5), Some(2.5), Some(LEVEL)])
+        )
+    );
+}
+
+/// Where the Z is not taken, the point is not given and the reason is said, in the project's axes: Z ile çiz off
+/// (Harita's Y,X, Yol's X,Y), a relative point, a data layer whose column has no Z, a program without the choice
+/// (Mimari). A data layer whose column has Z takes it.
+#[test]
+fn where_a_typed_z_is_not_taken_the_reason_is_said() {
+    let refused = |b: &mut Bench, text: &str| -> String {
+        let before = b.points();
+        assert!(b.type_text(text), "{text}");
+        assert_eq!(b.points(), before, "{text}: no point given");
+        assert_eq!(b.last_level(), Some(Level::Warn), "{text}");
+        b.last_text().expect("a reason").to_owned()
+    };
+    for (work, axes) in [
+        (kentos_commands::CadWork::Map, "Y,X"),
+        (kentos_commands::CadWork::Road, "X,Y"),
+    ] {
+        let mut b = bench(&[]);
+        worked(&mut b, work);
+        b.start("line");
+        assert_eq!(
+            refused(&mut b, &at(0.0, 0.0, "8.5")),
+            format!(
+                "Z ile çiz kapalı: yazılan Z alınmaz. Z'yi almak için Z ile çiz'i açın (Z) ya da noktayı {axes} olarak yazın."
+            )
+        );
+        b.memory.draw_z = true;
+        b.start("polyline");
+        assert!(b.type_text(&at(0.0, 0.0, "8.5")));
+        let rel_axes = axes.replace("Y,X", "dY,dX").replace("X,Y", "dX,dY");
+        assert_eq!(
+            refused(&mut b, "@1,2,3"),
+            format!(
+                "Göreli girişte Z yazılmaz: köşenin Z'sini {axes},Z ile mutlak yazın ya da @{rel_axes} ile göreli yazın."
+            )
+        );
+    }
+    let mut b = bench_on(&data_layer(false), &[]);
+    b.doc.start_editing("yollar").expect("editable");
+    b.memory.draw_z = true;
+    b.start("line");
+    assert_eq!(
+        refused(&mut b, &at(0.0, 0.0, "8.5")),
+        "Etkin katmanın geometri sütunu Z almaz: yazılan Z alınmaz. Noktayı Y,X olarak yazın ya da Z'li bir katmana çizin."
+    );
+    let mut b = bench_on(&data_layer(true), &[]);
+    b.doc.start_editing("yollar").expect("editable");
+    b.start("line");
+    assert!(b.type_text(&at(0.0, 0.0, "8.5")));
+    assert!(b.type_text(&at(20.0, 0.0, "9")));
+    assert_eq!(
+        (newest_line(&b).za, newest_line(&b).zb),
+        (Some(8.5), Some(9.0))
+    );
+    let mut b = bench(&[ToolOption::DrawZ]);
+    worked(&mut b, kentos_commands::CadWork::Architecture);
+    b.memory.draw_z = true;
+    b.start("line");
+    assert_eq!(
+        refused(&mut b, &at(0.0, 0.0, "8.5")),
+        "Burada yeni nesnelerin Z'si yazılmaz (Z'yi katın kotu ya da veri katmanının sütunu verir): noktayı X,Y olarak yazın."
+    );
+}

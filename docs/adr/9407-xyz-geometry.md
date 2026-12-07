@@ -2666,6 +2666,36 @@ uygulamada (3 Aralık 2026) verildi.
       | MCP, yapay zekâ ajanı, Python | var | aynı komutun planı ve doğrulaması; kanal soruyu ve reddi kendisi üretmez |
       | Eklenti | yok | dosya işleri eklentiye kapalıdır (CLAUDE.md, modül ve otomasyon denetimi) |
 
+46. **Yazılan noktanın üçüncü sayısı Z'dir** (GM-42, 7 Aralık 2026; karar 35, karar 36).
+    - **Bugün.** Koordinat girişi iki sayı okuyordu; yazılan köşe çalışma kotunu alıyordu. Üç sayılı metin nokta
+      sayılmıyordu. Taşı'nın `dY,dX,dZ`'si üç sayı okuyordu (GM-33).
+    - **Karar.** Çizgi, Çoklu çizgi ve Kapalı alan'da yazılan noktanın üçüncü sayısı köşenin Z'sidir: Harita'da `Y,X,Z`,
+      Yol'da `X,Y,Z` (karar 36'nın sırası). Duvar aynı yoldan geçer; Z'si kat kotundan gelir. Ayırıcılar iki sayılı girişinkidir; noktalı virgülle virgül ondalık
+      işaretidir; Z eksi olabilir ve projenin biriminden metreye çevrilir. Ayrıştırma çekirdektedir
+      (`point_text::split_rise`); araçlar `draw_z::typed`'ı sorar.
+      - Z yalnız mutlak girişte yazılır. Göreli girişte (`@dY,dX,Z`) nokta verilmez: dZ mi Z mi olduğu belirsizdir.
+      - Z'yi almayan yerde nokta verilmez, neden uyarı olarak söylenir; Z sessizce düşmez, iki sayılı giriş de
+        kendiliğinden yeğlenmez. Dört neden vardır: göreli giriş; Z ile çiz kapalı; etkin veri katmanının sütunu Z
+        almıyor; yeni nesnelerin Z'sini başka şeyin verdiği yer (Mimari'de katın kotu, CBS'nin çizim katmanı). İleti
+        eksenleri modülün sırasıyla adlar (`axes_text`).
+      - Sahibin yanıtı (7 Aralık 2026): Mimari'de üçüncü sayı nedeniyle reddedilir (Z kat kotundan gelir); CBS'de veri
+        katmanının sütunu Z'liyse alınır, Z'sizse nedeniyle reddedilir.
+      - Öbür araçlarda (Nokta, şekil araçları, düzenleme araçları) üç sayılı metin eskisi gibi nokta sayılmaz; Nokta
+        aracı ve şekillerin Z'si GM-40'ındır.
+    - **Sınama.** `point_text`'in sınaması (iki ve üç sayı, iki ayırıcı, eksi Z, dört sayının reddi);
+      `kentos-interaction`'da yazılan Z'nin köşeye geçmesi ve dört nedenin her biri (Harita'da `Y,X`, Yol'da `X,Y`,
+      veri katmanının iki sütunu, Mimari). Değişiklik geri alınınca iki sınama kırmızıya döndü. `kentos-cad`'in ortak
+      izi `typed-z` üç varyantta geçer. Gerçek pencere (`fixtures/interaction/real/yazilan-z.txt`, Harita): kapalıyken
+      ret ve neden; açıkken iki yazılan nokta, Öznitelikler'de Z 815,500 ve 816,250.
+    - **Modüller ve kanallar.**
+
+      | | Var / yok | Gerekçe |
+      |---|---|---|
+      | Harita, Yol | var | Z ile çiz açıkken alınır, kapalıyken nedeniyle reddedilir |
+      | CBS | var | veri katmanının sütunu Z'liyse alınır, değilse ya da çizim katmanında nedeniyle reddedilir |
+      | Mimari | yok | Z katın kotundan gelir; üçüncü sayı nedeniyle reddedilir (sahibin yanıtı) |
+      | MCP, Python, yapay zekâ ajanı, eklenti | var | yazılan nokta etkileşimin girişidir; kanallar Z'yi zaten oluşturma komutlarının köşe Z'leriyle verir (`cad.line.create`'in `z`'si, karar 35). Yeni komut ya da girdi yoktur |
+
 ## Doğrulama
 
 - **Bağımsız başvuru:** `scripts/fixtures/xyz_cases.py` yalnız Python'un `fractions`'ını kullanır ve
