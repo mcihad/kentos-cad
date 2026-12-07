@@ -21,6 +21,9 @@ pub const FILE_EXPORT_GPKG_VERSION: u32 = 1;
 /// `not_a_layer` (a target of `layers`), `layer_locked`, `crs_mismatch` (the file's system is not the project's and
 /// `reproject` was not asked), `entity_exists` (a row's lasting id is an object of the drawing already),
 /// `nothing_to_import`. Warnings: `crs_undeclared`, `import_losses`.
+/// A move's Zs (docs/adr/9407 decision 32): `vertical_datum` (at `z`) asks when it would change their vertical datum;
+/// `heights_unknown`, `geoid_required`, `geoid_missing`, `vertical_unsupported` and `invalid_heights` refuse an answer
+/// that cannot be followed; `z_dropped` warns of Zs dropped.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
@@ -38,6 +41,15 @@ pub struct ImportGpkg {
     /// it a file in another system is refused.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub reproject: bool,
+    /// What the objects' Zs are (docs/adr/9407 decision 32), as a project's heights are said: their kind, vertical
+    /// system and geoid model; absent or `unknown`: not known. The project's are its settings'. Read when `reproject`
+    /// moves the coordinates.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub from_heights: Option<crate::HeightReference>,
+    /// The answer when the move would change the Zs' vertical datum, or their datum is not known and the datum shifts
+    /// (`vertical_datum`): turned (`geoid`) or dropped (`drop`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub z: Option<crate::ZMove>,
     /// Rows meeting the objects already on the layer they go onto: updated, added or refused by a key (docs/adr/0628
     /// §5); none: every row is added.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -64,6 +76,10 @@ pub struct GpkgTableImported {
     pub records: u32,
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
     pub skipped: u32,
+    /// What became of the Zs when the table was moved into the project's system (docs/adr/9407 decision 32); absent
+    /// when it was not moved or none of its objects has one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub z: Option<crate::ZsMoved>,
 }
 
 /// What `file.import.gpkg` took in, or with `plan` would take.

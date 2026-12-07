@@ -255,7 +255,7 @@ pub fn object_zs(
         .map_err(|stop| Box::new(stop.into_error()))
 }
 
-fn rule(
+pub(crate) fn rule(
     from: &System,
     to: &System,
     settings: &ProjectSettings,

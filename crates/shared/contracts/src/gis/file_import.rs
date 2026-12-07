@@ -23,6 +23,9 @@ pub const FILE_IMPORT_DXF_VERSION: u32 = 1;
 /// `layers.<name>`), `layer_locked` (a target the objects cannot go onto),
 /// `nothing_to_import` (no object left to take). Warnings: `unit_assumed`,
 /// `block_units_differ`, `import_losses`.
+/// A move's Zs (docs/adr/9407 decision 32): `vertical_datum` (at `z`) asks when it would change their vertical datum;
+/// `heights_unknown`, `geoid_required`, `geoid_missing`, `vertical_unsupported` and `invalid_heights` refuse an answer
+/// that cannot be followed; `z_dropped` warns of Zs dropped.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
@@ -77,6 +80,15 @@ pub struct ImportDxf {
     /// a system the transforms do not read.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub reproject: bool,
+    /// What the objects' Zs are (docs/adr/9407 decision 32), as a project's heights are said: their kind, vertical
+    /// system and geoid model; absent or `unknown`: not known. The project's are its settings'. Read when `reproject`
+    /// moves the coordinates.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub from_heights: Option<crate::HeightReference>,
+    /// The answer when the move would change the Zs' vertical datum, or their datum is not known and the datum shifts
+    /// (`vertical_datum`): turned (`geoid`) or dropped (`drop`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub z: Option<crate::ZMove>,
 }
 
 /// A layer an import made.
@@ -135,6 +147,10 @@ pub struct DxfImported {
     pub report: serde_json::Value,
     /// The drawing's revision after the step (plan: before it).
     pub revision: String,
+    /// What became of the Zs when `reproject` moved the coordinates (docs/adr/9407 decision 32); absent when they were
+    /// not moved or no object moved has one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub z: Option<crate::ZsMoved>,
 }
 
 #[cfg(test)]

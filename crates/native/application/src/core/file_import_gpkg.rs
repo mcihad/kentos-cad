@@ -3,7 +3,8 @@
 //! (`geopackage::read`). A table goes onto the layer `layers` names, else onto the drawing's layer of the same name,
 //! else onto a new layer, with the table's columns as its fields, in a group named after the file. A file in another
 //! coordinate system is refused unless `reproject` asks for its coordinates to be moved into the project's (the
-//! project's datum choices taken; arcs and vertices the move does not reach are left out, said). The shared cases are
+//! project's datum choices taken; arcs and vertices the move does not reach are left out, said; the Zs by the rule of
+//! docs/adr/9407 decision 32, `fromHeights` and `z`). The shared cases are
 //! `fixtures/commands/v1/file.import.gpkg.json` (`scripts/fixtures/gpkg_import_cases.py`).
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -11,9 +12,10 @@ use std::path::Path;
 
 use kentos_commands::{
     CommandResult, CommandWarning, Entity, GpkgImported, GpkgTableImported, ImportGpkg,
-    ImportResult, ImportedLayer, LayerNodeType,
+    ImportedLayer, LayerNodeType, ZWay, ZsMoved,
 };
 use kentos_domain::{Document, Uuid};
+use kentos_formats::reproject;
 
 use crate::ExecutionContext;
 use crate::checks::{Stop, error};
@@ -21,6 +23,7 @@ use crate::codes;
 use crate::geopackage::{self, Read};
 use crate::gpkg_profile::{self, Profile};
 use crate::import_apply::{ImportPlan, LayerTarget, apply_import_with_uids, layer_named};
+use crate::import_zs::{self, ImportZs};
 
 /// The undo step's name: “GeoPackage: ad.gpkg”.
 pub fn step_name(file: &str) -> String {
@@ -182,13 +185,16 @@ fn target(
 }
 
 /// The objects of the tables moved into the project's system, one by one so each keeps its id; those the move
-/// leaves out are counted by why.
+/// leaves out are counted by why. Their Zs go by the rule of docs/adr/9407 decision 32 with the input's answers
+/// ([`import_zs`]); a bound layer's (`plane`) stay as they are, as its later rows move. What became of each table's Zs.
 fn moved<'a>(
     doc: &Document,
+    input: &ImportGpkg,
     from: u32,
     tables: impl Iterator<Item = &'a mut geopackage::TableRead>,
+    plane: bool,
     losses: &mut BTreeSet<String>,
-) -> Result<(), Stop> {
+) -> Result<Vec<(String, Option<ZsMoved>)>, Stop> {
     let settings = doc.settings();
     let Some(to) = kentos_project::systems::own(settings).and_then(|n| n.system) else {
         return Err(refuse(
@@ -208,49 +214,56 @@ fn moved<'a>(
             "reproject",
         ));
     };
-    let choices = kentos_project::systems::choices(settings);
+    let tables: Vec<&mut geopackage::TableRead> = tables.collect();
+    let with = if plane {
+        0
+    } else {
+        import_zs::with_z(tables.iter().flat_map(|t| t.objects.iter().map(|(_, e)| e)))
+    };
+    let rule = ImportZs::of(
+        &src,
+        &to,
+        settings,
+        input.from_heights.as_ref(),
+        with,
+        input.z,
+    )?;
+    let mut said = Vec::with_capacity(tables.len());
     for t in tables {
-        let objects = std::mem::take(&mut t.objects);
-        for (uid, e) in objects {
+        let mut with_z = 0u32;
+        for (uid, mut e) in std::mem::take(&mut t.objects) {
             if matches!(e, Entity::Record(_)) {
                 t.objects.push((uid, e));
                 continue;
             }
-            let mut one = ImportResult {
-                layouts: Vec::new(),
-                source_handles: Vec::new(),
-                entities: vec![e],
-                layers: Vec::new(),
-                report: Default::default(),
-                bounds: None,
-                declared_crs: None,
-                view: None,
-                blocks: Vec::new(),
-                text_styles: Vec::new(),
-                dimension_styles: Vec::new(),
-                table_styles: Vec::new(),
-                unit: None,
-                line_types: Vec::new(),
-                line_type_scale: None,
-            };
-            let m = kentos_formats::reproject::reproject(&mut one, &src, &to, &choices);
-            match one.entities.pop() {
-                Some(e) => t.objects.push((uid, e)),
-                None => {
-                    for (why, _) in &m.left {
-                        losses.insert(format!(
-                            "çevrilemeyen nesne alınmadı: {}",
-                            kentos_formats::reproject::why(*why)
-                        ));
-                    }
-                    if m.kinds_left > 0 {
-                        losses.insert("yaylı nesne çevrilmedi, alınmadı: yay sistemden sisteme kesin taşınmaz".into());
-                    }
+            let had = reproject::has_z(&e);
+            if had && rule.drops() {
+                reproject::drop_zs(&mut e);
+            }
+            match reproject::move_entity_with(&mut e, &mut |at, z| {
+                rule.move_point(&src, &to, at, z)
+            }) {
+                Ok(()) => {
+                    with_z += u32::from(had);
+                    t.objects.push((uid, e));
+                }
+                Err(Some(why)) => {
+                    losses.insert(format!(
+                        "çevrilemeyen nesne alınmadı: {}",
+                        reproject::why(why)
+                    ));
+                }
+                Err(None) => {
+                    losses.insert(
+                        "yaylı nesne çevrilmedi, alınmadı: yay sistemden sisteme kesin taşınmaz"
+                            .into(),
+                    );
                 }
             }
         }
+        said.push((t.name.clone(), rule.said(with_z).filter(|_| !plane)));
     }
-    Ok(())
+    Ok(said)
 }
 
 fn run(
@@ -520,6 +533,7 @@ pub(crate) fn run_read(
     let srid = declared.iter().next().copied();
     let project = doc.settings().srid;
     let mut was_moved = false;
+    let mut table_zs: BTreeMap<String, ZsMoved> = BTreeMap::new();
     if declared.is_empty()
         || read
             .tables
@@ -592,12 +606,33 @@ pub(crate) fn run_read(
                 .zip(&srids)
                 .filter(|(_, s)| **s == Some(*from))
                 .map(|(t, _)| t);
-            moved(doc, *from, tables, &mut losses)?;
+            table_zs.extend(
+                moved(doc, input, *from, tables, fresh, &mut losses)?
+                    .into_iter()
+                    .filter_map(|(table, z)| z.map(|z| (table, z))),
+            );
         }
         was_moved = true;
     }
-    // The heights' system a table's compound definition names (docs/adr/0631 §4), once a system.
-    for v in read.verticals.values() {
+    let dropped: u32 = table_zs
+        .values()
+        .filter(|z| z.how == ZWay::Dropped)
+        .map(|z| z.objects)
+        .sum();
+    warnings.extend(import_zs::dropped(Some(&ZsMoved {
+        how: ZWay::Dropped,
+        objects: dropped,
+    })));
+    // The heights' system a table's compound definition names (docs/adr/0631 §4), once a system; not where the move
+    // changed the Zs of a table of that system.
+    for (srs, v) in &read.verticals {
+        let turned = read
+            .tables
+            .iter()
+            .any(|t| t.srs_id == Some(*srs) && import_zs::changed(table_zs.get(&t.name)));
+        if turned {
+            continue;
+        }
         let w = crate::crs_models::vertical_said(&read.file, v.srid, &v.name, doc.settings());
         if !warnings
             .iter()
@@ -785,6 +820,7 @@ pub(crate) fn run_read(
                 .filter(|(_, e)| matches!(e, Entity::Record(_)))
                 .count() as u32,
             skipped: t.skipped.len() as u32,
+            z: table_zs.get(&t.name).copied(),
         })
         .collect();
     stamp_origins(doc, &input.path, &read, &tables, &applied.made, word);

@@ -724,7 +724,11 @@ impl App {
             let Some(doc) = &self.document else {
                 return Task::none();
             };
-            if let Err(why) = file_import::moved_into_project(&doc.model, srid, &mut moved) {
+            let asked = file_import::MoveAsked {
+                srid,
+                ..file_import::MoveAsked::default()
+            };
+            if let Err(why) = file_import::moved_into_project(&doc.model, asked, &mut moved) {
                 if let Some(Window::DrawingImport(s)) = &mut self.exchange {
                     s.status = Some((true, why));
                 }
@@ -814,6 +818,8 @@ impl App {
             expected_revision: None,
             srid: self.drawing_moves(s).then_some(s.crs.srid).flatten(),
             reproject: self.drawing_moves(s),
+            from_heights: None,
+            z: None,
         };
         let (name, bytes) = (s.file.name.clone(), s.file.bytes.clone());
         let chosen = included.len();
@@ -823,7 +829,8 @@ impl App {
         // A large import is written a frame at a time from the result: moved here first when asked (GIS-052).
         let result = if input.reproject && result.entities.len() > AT_ONCE {
             let mut moved = (*result).clone();
-            if let Err(why) = file_import::moved_into_project(&doc.model, input.srid, &mut moved) {
+            let asked = file_import::MoveAsked::of(&input);
+            if let Err(why) = file_import::moved_into_project(&doc.model, asked, &mut moved) {
                 if let Some(Window::DrawingImport(s)) = &mut self.exchange {
                     s.status = Some((true, why));
                 }
@@ -1388,6 +1395,8 @@ impl App {
             expected_revision: None,
             srid: self.drawing_moves(s).then_some(s.crs.srid).flatten(),
             reproject: self.drawing_moves(s),
+            from_heights: None,
+            z: None,
         };
         Some(super::server_work::Work::import(
             kentos_commands::ImportFormat::Dxf,

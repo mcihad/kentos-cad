@@ -165,6 +165,8 @@ impl ImportState {
             layer: self.merge.layer(),
             srid: None,
             reproject: self.reproject,
+            from_heights: None,
+            z: None,
             merge: self.merge.input(),
             rejects: self.merge.rejects(),
         }

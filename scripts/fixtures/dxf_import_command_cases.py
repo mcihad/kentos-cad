@@ -4,8 +4,11 @@ DXF files only these cases read (fixtures/formats/v1/dxf-import).
 Written without KentOS code, from the ADR and the DXF reference:
 
 - the files are the units' fixtures (fixtures/formats/v1/dxf-units, written by dxf_units_cases.py, whose rule of a
-  file's unit is used here) and two more written here: one with no object, one with an object the reader does not
-  take (a 3DSOLID);
+  file's unit is used here) and more written here: one with no object, one with an object the reader does not take
+  (a 3DSOLID), closed and wide polylines, objects with Zs in ED50 / TM36's numbers;
+- a move into the project's system along ADR 0167's EPSG path (PROJ, crs_transform_cases.transformer), its Zs by
+  docs/adr/9407 decision 32: asked when the datum shifts and nothing says what they are, dropped (`z: drop`), kept
+  where the datum stays;
 - a file's unit by the ADR's rule (§1); its warnings in the ADR's words; the numbers turned into metres as the units'
   cases turn them (one multiplication, then one division);
 - each of the file's layers onto the drawing layer `layers` names, else onto the drawing's layer of the same name
@@ -29,6 +32,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import dxf_units_cases as units  # noqa: E402  (the files and the rule of a DXF's unit)
+import crs_transform_cases as CT  # noqa: E402  (PROJ's EPSG paths between systems, docs/adr/0167)
 
 OUT = ROOT / "fixtures/commands/v1/file.import.dxf.json"
 UNITS_DIR = "formats/v1/dxf-units"
@@ -63,7 +67,27 @@ FRAME_MM = [(12000.0, 0.0), (16000.0, 0.0), (16000.0, 3000.0)]
 FRAME_WIDTHS_MM = [(200.0, 400.0), (400.0, 400.0), (400.0, 200.0)]
 CLOSED = units.dxf(4, [], lwpolyline(SQUARE_MM, closed=True) + lwpolyline(WALL_MM, constant=500.0)
                    + lwpolyline(FRAME_MM, closed=True, widths=FRAME_WIDTHS_MM))
-EXTRA = {"empty.dxf": EMPTY, "losses.dxf": LOSSES, "closed.dxf": CLOSED}
+
+
+def line3(a, b, layer="DUVAR"):
+    """A LINE between two points with their Zs."""
+    return units.pairs((0, "LINE"), (8, layer), (10, a[0]), (20, a[1]), (30, a[2]), (11, b[0]), (21, b[1]),
+                       (31, b[2]))
+
+
+def point3(p, layer="DUVAR"):
+    return units.pairs((0, "POINT"), (8, layer), (10, p[0]), (20, p[1]), (30, p[2]))
+
+
+# Objects with Zs in ED50 / TM36's numbers, in metres (docs/adr/9407 decision 32): a line and a point with theirs, a
+# point without (an elevation of 0 is none).
+Z_LINE = ((512400.0, 4420150.0, 870.5), (512380.0, 4420200.0, 871.25))
+Z_POINT = (512345.678, 4420123.456, 875.25)
+FLAT_POINT = (512200.0, 4420200.0, 0.0)
+ZS = units.dxf(6, [], line3(*Z_LINE) + point3(Z_POINT) + point3(FLAT_POINT))
+EXTRA = {"empty.dxf": EMPTY, "losses.dxf": LOSSES, "closed.dxf": CLOSED, "z.dxf": ZS}
+# The unit each of this script's files declares ($INSUNITS).
+DECLARED = {"z.dxf": 6}
 
 
 def text_of(rel: str) -> str:
@@ -156,7 +180,7 @@ def fresh_id(name: str, taken: set) -> str:
 def decision(rel: str, project: str, file_unit: str | None) -> tuple[dict, list]:
     """The unit the values are read in, and its warnings in the ADR's words (§1, §2)."""
     name = rel.rsplit("/", 1)[1]
-    declared = units.FILES[name][0] if rel.startswith(UNITS_DIR) else 4
+    declared = units.FILES[name][0] if rel.startswith(UNITS_DIR) else DECLARED.get(name, 4)
     known = declared if declared in units.AUTOCAD else None
     if file_unit is not None:
         used, source, assumed = units.CODES[file_unit], "chosen", False
@@ -223,6 +247,8 @@ def objects(rel: str, used: int, target: str, explode: bool, block: str, lines: 
         return {"2": line(0.0, 0.0, 2_500_000.0, 0.0)}
     if name == "losses.dxf":
         return {"2": line(0.0, 0.0, 2500.0, 0.0)}
+    if name == "z.dxf":
+        return z_fields(target, lambda x, y: (x, y), True)
     if name == "closed.dxf":
         pts = lambda ps: [p(k(x), k(y)) for x, y in ps]  # noqa: E731
         wide = lambda ws: [[k(a), k(b)] for a, b in ws]  # noqa: E731
@@ -239,13 +265,48 @@ def objects(rel: str, used: int, target: str, explode: bool, block: str, lines: 
     raise ValueError(name)
 
 
+def z_fields(target: str, move, keep: bool) -> dict:
+    """z.dxf's objects from slot 2, each position moved by `move` ((x, y) → (x, y)), their Zs kept or dropped."""
+    def at(q):
+        x, y = move(q[0], q[1])
+        out = p(x, y)
+        if keep and q[2] != 0.0:
+            out["z"] = q[2]
+        return out
+
+    a, b = Z_LINE
+    return {"2": {"kind": "line", "layerId": target, "a": at(a), "b": at(b)},
+            "3": {"kind": "point", "layerId": target, "p": at(Z_POINT)},
+            "4": {"kind": "point", "layerId": target, "p": at(FLAT_POINT)}}
+
+
+def z_step(doc: dict, srid: int, how: str) -> dict:
+    """z.dxf taken from `srid` into the project's TUREF / TM36 (docs/adr/9407 decision 32): each position along ADR
+    0167's path (PROJ, crs_transform_cases.transformer), the Zs kept as they are or dropped (`z: drop`)."""
+    step, output = completed(f"{IMPORT_DIR}/z.dxf", doc, "crs")
+    registry = {e["srid"]: e for e in json.loads((ROOT / "fixtures/crs/v1/registry.json").read_text("utf-8"))["systems"]}
+    t, _, _ = CT.transformer(registry[srid], registry[doc["settings"]["srid"]])
+    step["input"].update({"srid": srid, "reproject": True})
+    # The objects with a Z: an elevation of 0 is none.
+    a, b = Z_LINE
+    with_z = sum(1 for zs in ((a[2], b[2]), (Z_POINT[2],), (FLAT_POINT[2],)) if any(z != 0.0 for z in zs))
+    if how == "dropped":
+        step["input"]["z"] = "drop"
+        step["result"]["warnings"].append({"code": "z_dropped", "message": f"{with_z} nesnenin Z'leri bırakılır "
+                                           "(z: drop); nesneler Z'siz yazılır.", "path": "z"})
+    output["z"] = {"how": how, "objects": with_z}
+    step["expect"]["fields"] = z_fields(output["targets"]["DUVAR"], t.transform, how == "kept")
+    step["within"] = 1e-6
+    return step
+
+
 def counts(rel: str, explode: bool) -> tuple[int, int]:
     """The objects a file gives and the block definitions it brings."""
     name = rel.rsplit("/", 1)[1]
     if name in ("mm.dxf", "unitless.dxf", "no-header.dxf", "unknown-code.dxf"):
         return 5, 0 if explode else 1
     return {"inches.dxf": (2, 0), "us-feet.dxf": (1, 0), "block-units.dxf": (2, 1), "micrometres.dxf": (1, 0),
-            "losses.dxf": (1, 0), "empty.dxf": (0, 0), "closed.dxf": (3, 0)}[name]
+            "losses.dxf": (1, 0), "empty.dxf": (0, 0), "closed.dxf": (3, 0), "z.dxf": (3, 0)}[name]
 
 
 def completed(rel: str, doc: dict, project: str, *, file_unit: str | None = None, explode: bool = False,
@@ -407,6 +468,16 @@ def cases() -> list:
          [completed(closed_dxf, crs, "crs", closed="line")[0]], crs)
     case("closedPolylines area: CAD projesinde de alan",
          [completed(closed_dxf, m, "m", closed="area", allow_polyline_loss=True)[0]])
+    # The Zs of a move into the project's system (docs/adr/9407 decision 32).
+    case("Z'li DXF ED50 / TM36'dan TUREF'e çevrilirken datum değişiyor; kotlar söylenmediğinden sorar", [failed(
+        {"path": f"$fixture:{IMPORT_DIR}/z.dxf", "srid": 2322, "reproject": True}, "vertical_datum",
+        "2 nesnenin Z'si var ve datum değişiyor; ne nesnelerin Z'lerinin ne de projenin kotlarının ne olduğu "
+        "söylenmedi. Projenin kotlarını Proje ayarları › Kotlar ve epok'ta, nesnelerinkini fromHeights ile söyleyin "
+        "ya da Z'leri bırakın (z: drop). Z'ler bir varsayımla taşınmaz.", "z", kind="needs_input")], crs)
+    case("Z'li DXF ED50 / TM36'dan, Z'ler bırakılır (z: drop): konumlar EPSG yoluyla, nesneler Z'siz, uyarıyla",
+         [z_step(crs, 2322, "dropped")], crs)
+    case("Z'li DXF TUREF / TM33'ten: datum değişmiyor, Z'ler sorulmadan olduğu gibi",
+         [z_step(crs, 5255, "kept")], crs)
     # Refusals, in the ADR's order.
     case("Göreli yol: invalid_file_path", [failed({"path": "mm.dxf"}, "invalid_file_path",
          "“mm.dxf” mutlak bir dosya yolu değil; okunacak dosyanın tam yolunu verin (/klasör/ad.dxf).", "path")])

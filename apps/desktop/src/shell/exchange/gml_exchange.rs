@@ -116,6 +116,8 @@ impl App {
             layers: s.merge.layers_map(),
             srid: None,
             reproject: s.reproject,
+            from_heights: None,
+            z: None,
             merge: s.merge.input(),
             rejects: s.merge.rejects(),
         }

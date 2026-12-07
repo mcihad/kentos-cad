@@ -28,8 +28,8 @@ use std::path::Path;
 use kentos_commands::encoding::sha256_hex;
 use kentos_commands::{
     Bounds, CommandResult, CommandWarning, CrsMove, DeclaredCrs, GeoJsonReadOptions, GisImported,
-    ImportGeojson, ImportKml, ImportResult, ImportShp, ImportedLayer, ReportItem,
-    ShapefileReadOptions, SourceFact,
+    HeightReference, ImportGeojson, ImportKml, ImportResult, ImportShp, ImportedLayer,
+    ProjectSettings, ReportItem, ShapefileReadOptions, SourceFact, ZMove, ZsMoved,
 };
 use kentos_domain::Document;
 use kentos_geometry_core::Vec2;
@@ -41,6 +41,7 @@ use crate::checks::{self, Stop, error};
 use crate::codes;
 use crate::file_import::{self, Routing, group_of, nothing_to_import, route_layers};
 use crate::import_apply::{self, ImportPlan};
+use crate::import_zs::{self, ImportZs};
 use kentos_formats::Fault;
 
 /// The code a reader's refusal is answered with: its kind's.
@@ -109,6 +110,8 @@ pub struct Opts {
     pub entry: Option<String>,
     pub srid: Option<u32>,
     pub reproject: bool,
+    pub from_heights: Option<HeightReference>,
+    pub z: Option<ZMove>,
     pub skip_layers: Vec<String>,
     pub layers: BTreeMap<String, String>,
     pub layer: Option<String>,
@@ -125,6 +128,8 @@ impl From<ImportShp> for Opts {
             entry: i.entry,
             srid: i.srid,
             reproject: i.reproject,
+            from_heights: i.from_heights,
+            z: i.z,
             skip_layers: i.skip_layers,
             layers: i.layers,
             layer: i.layer,
@@ -143,6 +148,8 @@ impl From<ImportGeojson> for Opts {
             entry: None,
             srid: i.srid,
             reproject: i.reproject,
+            from_heights: i.from_heights,
+            z: i.z,
             skip_layers: i.skip_layers,
             layers: i.layers,
             layer: i.layer,
@@ -161,6 +168,8 @@ impl From<ImportKml> for Opts {
             entry: None,
             srid: i.srid,
             reproject: i.reproject,
+            from_heights: i.from_heights,
+            z: i.z,
             skip_layers: i.skip_layers,
             layers: i.layers,
             layer: i.layer,
@@ -184,13 +193,56 @@ pub struct ReadGis {
     pub premoved: Option<Premoved>,
 }
 
-/// The move a host made off its UI thread: `result` is already in the project's system, moved from `from`; the box
-/// the coordinates had before it and the objects it left out.
+/// The move a host made off its UI thread ([`premove`]): `result` is already in the project's system, moved from
+/// `from`; the box the coordinates had before it and the objects it left out; the objects' heights and the answer the
+/// Zs were moved with, and what became of them (docs/adr/9407 decision 32).
 #[derive(Clone, Debug)]
 pub struct Premoved {
     pub from: u32,
     pub bounds: Option<Bounds>,
     pub left: u32,
+    pub from_heights: Option<HeightReference>,
+    pub z: Option<ZMove>,
+    pub zs: Option<ZsMoved>,
+}
+
+/// The move of the file `file` read, made by a host off its UI thread before the command (docs/adr/0222 §2): `result`
+/// moved from `from` into the project's system, its Zs by the command's rule with the answers `from_heights` and `z`
+/// (docs/adr/9407 decision 32); the [`Premoved`] the command then takes as made. The question or the refusal, as the
+/// command says it, when the move cannot be made.
+pub fn premove(
+    settings: &ProjectSettings,
+    file: &str,
+    from: u32,
+    from_heights: Option<HeightReference>,
+    z: Option<ZMove>,
+    result: &mut ImportResult,
+) -> Result<Premoved, Box<kentos_commands::CommandError>> {
+    let opts = Opts {
+        srid: Some(from),
+        reproject: true,
+        ..Opts::default()
+    };
+    let bounds = result.bounds;
+    let before = result.entities.len();
+    let mut move_it = || -> Result<Option<ZsMoved>, Stop> {
+        let Some(w) = way(settings, &opts, file, Some(from), bounds)? else {
+            return Ok(None);
+        };
+        let with = import_zs::with_z(result.entities.iter());
+        let rule = ImportZs::of(&w.from, &w.to, settings, from_heights.as_ref(), with, z)?;
+        let moved = rule.reproject(result, &w.from, &w.to);
+        Ok(rule.said(moved.with_z))
+    };
+    let zs = move_it().map_err(|stop| Box::new(stop.into_error()))?;
+    Ok(Premoved {
+        from,
+        bounds,
+        left: u32::try_from(before - result.entities.len()).unwrap_or(u32::MAX),
+        from_heights,
+        z,
+        zs,
+    })
 }
 
 impl ReadGis {
@@ -623,7 +675,6 @@ fn taken(opts: &Opts, file: &str, declared: Option<&DeclaredCrs>) -> Result<Take
 struct Way {
     from: core::System,
     to: core::System,
-    choices: Vec<core::Choice>,
     /// The move of the box's middle: how sure, by what.
     mid: Option<core::Transformed>,
     from_srid: u32,
@@ -635,13 +686,12 @@ struct Way {
 /// or the file's is not known; the refusal when the file is in another system and the move was not asked or cannot
 /// be made.
 fn way(
-    doc: &Document,
+    settings: &ProjectSettings,
     opts: &Opts,
     file: &str,
     srid: Option<u32>,
     bounds: Option<Bounds>,
 ) -> Result<Option<Way>, Stop> {
-    let settings = doc.settings();
     let Some(from_srid) = srid else {
         return Ok(None);
     };
@@ -718,7 +768,6 @@ fn way(
     Ok(Some(Way {
         from,
         to,
-        choices,
         mid,
         from_srid,
         to_srid: project,
@@ -744,6 +793,7 @@ fn crs_move(w: &Way, moved: u32, left: u32) -> CrsMove {
         text,
         moved,
         left,
+        z: None,
     }
 }
 
@@ -792,14 +842,11 @@ fn write_checked(
     // The refusals of a layer come before the move is tried.
     route_layers(doc, &routing, &result.layers)?;
     let bounds = premoved.as_ref().map_or(result.bounds, |p| p.bounds);
-    let mover = way(doc, opts, &file, said.srid, bounds)?;
+    let mover = way(doc.settings(), opts, &file, said.srid, bounds)?;
     let mut moved: Option<CrsMove> = None;
     if let Some(w) = &mover {
         match &premoved {
-            Some(p) if p.from == w.from_srid => {
-                moved = Some(crs_move(w, result.entities.len() as u32, p.left));
-            }
-            Some(p) => {
+            Some(p) if p.from != w.from_srid => {
                 return Err(refuse(
                     codes::IMPORT_UNREADABLE,
                     format!(
@@ -809,14 +856,39 @@ fn write_checked(
                     "srid",
                 ));
             }
+            Some(p) if p.from_heights != opts.from_heights || p.z != opts.z => {
+                return Err(refuse(
+                    codes::IMPORT_UNREADABLE,
+                    "Okunan dosyanın Z'leri başka yanıtlarla çevrilmiş (nesnelerin kotları ya da Z'ler); dosyayı yeniden okuyun."
+                        .to_owned(),
+                    "z",
+                ));
+            }
+            Some(p) => {
+                let mut m = crs_move(w, result.entities.len() as u32, p.left);
+                m.z = p.zs;
+                moved = Some(m);
+            }
             None => {
                 let before = result.entities.len() as u32;
-                kentos_formats::reproject::reproject(&mut result, &w.from, &w.to, &w.choices);
+                let with = import_zs::with_z(result.entities.iter());
+                let rule = ImportZs::of(
+                    &w.from,
+                    &w.to,
+                    doc.settings(),
+                    opts.from_heights.as_ref(),
+                    with,
+                    opts.z,
+                )?;
+                let m = rule.reproject(&mut result, &w.from, &w.to);
                 let kept = result.entities.len() as u32;
-                moved = Some(crs_move(w, kept, before - kept));
+                let mut said = crs_move(w, kept, before - kept);
+                said.z = rule.said(m.with_z);
+                moved = Some(said);
             }
         }
     }
+    let zs = moved.as_ref().and_then(|m| m.z);
     let (layers, objects) = route_layers(doc, &routing, &result.layers)?;
     nothing_to_import(
         &file,
@@ -832,7 +904,9 @@ fn write_checked(
         group: group_of(routing.group, &file),
     };
     let mut warnings = said.warnings;
-    if let Some(v) = declared.as_ref().and_then(|d| d.vertical.as_ref()) {
+    if let Some(v) = declared.as_ref().and_then(|d| d.vertical.as_ref())
+        && !import_zs::changed(zs.as_ref())
+    {
         warnings.push(crate::crs_models::vertical_said(
             &file,
             v.srid,
@@ -840,6 +914,7 @@ fn write_checked(
             doc.settings(),
         ));
     }
+    warnings.extend(import_zs::dropped(zs.as_ref()));
     if moved.as_ref().is_some_and(|m| m.unofficial) {
         warnings.push(warning(
             codes::CRS_UNOFFICIAL,

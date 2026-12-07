@@ -23,7 +23,7 @@ pub enum HeightKind {
 }
 
 /// A geoid model by its name and, when the grid file is at hand, the SHA-256 of its bytes (lower-case hex).
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct GeoidModel {
@@ -36,7 +36,7 @@ pub struct GeoidModel {
 /// What a drawing's elevations rest on: their kind, and for orthometric heights the vertical system (one of
 /// [`VERTICAL_SYSTEMS`] by its EPSG code) and the geoid model. An ellipsoidal height names neither: its ellipsoid is
 /// the horizontal system's.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct HeightReference {

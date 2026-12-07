@@ -1,13 +1,14 @@
 //! An import's objects moved into the project's coordinate system (docs/adr/0222
-//! §2): a GeoJSON, Shapefile or KML file whose system is known and is not the
-//! project's comes in only when the user asks for the move, never silently
-//! (CLAUDE.md §5). Every vertex moves the way Koordinat dönüştür moves a point
-//! (docs/adr/0167, 0168: the projections, the datum shift, the project's datum
-//! choices); elevations stay as they are (the move is 2D). The readers of these
-//! files give points, lines and paths of straight edges only; any other kind,
-//! and an object one of whose vertices the target system does not reach, is
-//! left out and said (and no longer counted). The layers' boxes and the view
-//! are taken again; a layer left without objects is not imported.
+//! §2): a file whose system is known and is not the project's comes in only when
+//! the user asks for the move, never silently (CLAUDE.md §5). Every vertex moves
+//! the way Koordinat dönüştür moves a point (docs/adr/0167, 0168: the projections,
+//! the datum shift, the project's datum choices). Its Z goes the way its caller's
+//! rule says ([`reproject_with`], docs/adr/9407 decision 32), or is dropped;
+//! [`reproject`] moves the plane only. Points, lines and paths of straight edges
+//! move; any other kind, and an object one of whose vertices the target system
+//! does not reach, is left out and said (and no longer counted). The layers'
+//! boxes and the view are taken again; a layer left without objects is not
+//! imported.
 
 use std::collections::{BTreeMap, HashMap};
 
@@ -16,13 +17,15 @@ use kentos_geometry_core::crs::{Choice, System, Unreached, transform_in};
 
 use crate::import::{defining_bounds, view_bounds};
 
-/// What a move did: the objects moved and the vertices, the objects left out
-/// by why, and what the move rests on (the datum shift's accuracy in metres,
-/// none when not known; its operations, empty when only the projection
-/// changed; whether an unofficial operation was used).
+/// What a move did: the objects moved (those with a Z among them, counted
+/// before a drop) and the vertices, the objects left out by why, and what the
+/// move rests on (the datum shift's accuracy in metres, none when not known;
+/// its operations, empty when only the projection changed; whether an
+/// unofficial operation was used).
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Moved {
     pub objects: u32,
+    pub with_z: u32,
     pub vertices: u64,
     pub left: Vec<(Unreached, u32)>,
     pub kinds_left: u32,
@@ -228,38 +231,56 @@ pub fn move_entity(
 }
 
 /// The import's objects moved from `from` into `to`, the project's datum
-/// choices taken; those not moved are left out and said in the report.
+/// choices taken, their Zs as they are; those not moved are left out and said
+/// in the report.
 pub fn reproject(
     result: &mut ImportResult,
     from: &System,
     to: &System,
     choices: &[Choice],
 ) -> Moved {
+    let mut plane = |p, z| transform_in(from, to, p, choices).map(|t| (t.point, z));
+    reproject_with(result, from, to, choices, &mut plane, false)
+}
+
+/// The import's objects moved in place by `move_one` (docs/adr/9407 decision
+/// 32: each position with its Z, a Z its rule turns turned with it); `drop`:
+/// written without their Zs. What the move rests on is the plane move of the
+/// first vertex moved, from `from` into `to` with the project's datum choices.
+/// Those not moved are left out and said in the report.
+pub fn reproject_with(
+    result: &mut ImportResult,
+    from: &System,
+    to: &System,
+    choices: &[Choice],
+    move_one: &mut MoveOne<'_>,
+    drop: bool,
+) -> Moved {
     let mut moved = Moved::default();
     let mut left: HashMap<&'static str, (Unreached, u32)> = HashMap::new();
     let mut kinds_left = 0u32;
     let entities = std::mem::take(&mut result.entities);
     let mut kept = Vec::with_capacity(entities.len());
-    let mut first = true;
+    let mut first: Option<kentos_geometry_core::Vec2> = None;
     for mut e in entities {
+        let with_z = has_z(&e);
+        if drop && with_z {
+            drop_zs(&mut e);
+        }
         let mut miss: Option<Unreached> = None;
         let mut count = 0u64;
-        let taken = vertices(&mut e, &mut |p: &mut Vec2| {
+        let taken = positions(&mut e, &mut |p, slot| {
             if miss.is_some() {
                 return;
             }
-            match transform_in(from, to, kentos_geometry_core::Vec2::new(p.x, p.y), choices) {
-                Ok(t) => {
-                    if first {
-                        moved.accuracy = t.accuracy;
-                        moved.via = t.via.clone();
-                        moved.unofficial = t.unofficial;
-                        first = false;
+            let at = kentos_geometry_core::Vec2::new(p.x, p.y);
+            match move_one(at, slot.as_deref().copied().flatten()) {
+                Ok((q, h)) => {
+                    first.get_or_insert(at);
+                    *p = Vec2 { x: q.x, y: q.y };
+                    if let Some(slot) = slot {
+                        *slot = h;
                     }
-                    *p = Vec2 {
-                        x: t.point.x,
-                        y: t.point.y,
-                    };
                     count += 1;
                 }
                 Err(u) => miss = Some(u),
@@ -276,8 +297,14 @@ pub fn reproject(
             continue;
         }
         moved.objects += 1;
+        moved.with_z += u32::from(with_z);
         moved.vertices += count;
         kept.push(e);
+    }
+    if let Some(Ok(t)) = first.map(|at| transform_in(from, to, at, choices)) {
+        moved.accuracy = t.accuracy;
+        moved.via = t.via;
+        moved.unofficial = t.unofficial;
     }
     result.entities = kept;
     let mut reasons: Vec<(Unreached, u32)> = left.into_values().collect();

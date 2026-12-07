@@ -33,6 +33,9 @@ pub const FILE_IMPORT_KML_VERSION: u32 = 1;
 /// `srid`), `layer_not_found`, `not_a_layer` and `layer_locked` (at `layer` or `layers.<name>`), `crs_mismatch` (at
 /// `reproject`: the file is in another system and the move was not asked, or cannot be made), `nothing_to_import`.
 /// Warnings: `crs_undeclared`, `crs_overridden`, `crs_unofficial`, `import_losses`.
+/// A move's Zs (docs/adr/9407 decision 32): `vertical_datum` (at `z`) asks when it would change their vertical datum;
+/// `heights_unknown`, `geoid_required`, `geoid_missing`, `vertical_unsupported` and `invalid_heights` refuse an answer
+/// that cannot be followed; `z_dropped` warns of Zs dropped.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
@@ -51,6 +54,15 @@ pub struct ImportShp {
     /// Move the coordinates of a file in another system into the project's (docs/adr/0222 §2).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub reproject: bool,
+    /// What the objects' Zs are (docs/adr/9407 decision 32), as a project's heights are said: their kind, vertical
+    /// system and geoid model; absent or `unknown`: not known. The project's are its settings'. Read when `reproject`
+    /// moves the coordinates.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub from_heights: Option<crate::HeightReference>,
+    /// The answer when the move would change the Zs' vertical datum, or their datum is not known and the datum shifts
+    /// (`vertical_datum`): turned (`geoid`) or dropped (`drop`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub z: Option<crate::ZMove>,
     /// The file's layers (by their names in the file) whose objects are left out.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub skip_layers: Vec<String>,
@@ -92,6 +104,15 @@ pub struct ImportGeojson {
     pub srid: Option<u32>,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub reproject: bool,
+    /// What the objects' Zs are (docs/adr/9407 decision 32), as a project's heights are said: their kind, vertical
+    /// system and geoid model; absent or `unknown`: not known. The project's are its settings'. Read when `reproject`
+    /// moves the coordinates.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub from_heights: Option<crate::HeightReference>,
+    /// The answer when the move would change the Zs' vertical datum, or their datum is not known and the datum shifts
+    /// (`vertical_datum`): turned (`geoid`) or dropped (`drop`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub z: Option<crate::ZMove>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub skip_layers: Vec<String>,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
@@ -127,6 +148,15 @@ pub struct ImportKml {
     pub srid: Option<u32>,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub reproject: bool,
+    /// What the objects' Zs are (docs/adr/9407 decision 32), as a project's heights are said: their kind, vertical
+    /// system and geoid model; absent or `unknown`: not known. The project's are its settings'. Read when `reproject`
+    /// moves the coordinates.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub from_heights: Option<crate::HeightReference>,
+    /// The answer when the move would change the Zs' vertical datum, or their datum is not known and the datum shifts
+    /// (`vertical_datum`): turned (`geoid`) or dropped (`drop`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub z: Option<crate::ZMove>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub skip_layers: Vec<String>,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
@@ -171,6 +201,9 @@ pub struct CrsMove {
     pub moved: u32,
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
     pub left: u32,
+    /// What became of the Zs (docs/adr/9407 decision 32); absent when no object moved has one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub z: Option<crate::ZsMoved>,
 }
 
 /// What `file.import.shp`, `.geojson` or `.kml` took in, or with `plan` would take.

@@ -266,6 +266,8 @@ pub(super) fn link_table(
                 tables: vec![table.to_owned()],
                 layers: Default::default(),
                 reproject: mover.is_some(),
+                from_heights: None,
+                z: None,
                 merge: None,
                 rejects: None,
             };

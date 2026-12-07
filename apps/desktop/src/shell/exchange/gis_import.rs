@@ -1,5 +1,4 @@
-//! GeoJSON, Shapefile ve KML/KMZ içe aktar (the web's
-//! `ui/io/GisImportDialog.ts`, docs/adr/0046, 0053, 0222). The shared reader
+//! GeoJSON, Shapefile ve KML/KMZ içe aktar (docs/adr/0046, 0053, 0222). The shared reader
 //! reads the file once, off the UI thread (crates/shared/formats: geojson,
 //! shp, kml), into points, lines, paths and areas with holes, their
 //! attributes as text, and a report of what was converted or left out. A
@@ -10,10 +9,11 @@
 //! what the file says of its coordinate system: RFC 7946's WGS 84, a `crs`
 //! member, a .prj or KML's WGS 84. A file in the project's system goes in
 //! untouched; one in another system only when the user ticks “Projenin
-//! sistemine çevir”, its objects then moved off the UI thread
-//! (`kentos_formats::reproject`, docs/adr/0222 §2) before the window shows
-//! what will come in. Nothing is transformed or guessed silently (CLAUDE.md
-//! §5); an import is one undo step.
+//! sistemine çevir”, its objects then moved off the UI thread by the
+//! command's own move (`file_import_gis::premove`, docs/adr/0222 §2; their Zs
+//! by docs/adr/9407 decision 32) before the window shows what will come in.
+//! Nothing is transformed or guessed silently (CLAUDE.md §5); an import is one
+//! undo step.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
@@ -22,13 +22,13 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use iced::widget::{Column, column, row};
 use iced::{Center, Element, Fill, Length, Task};
 use kentos_commands::{
-    CommandResult, GeoJsonReadOptions, GisImported, ImportGeojson, ImportKml, ImportLayer,
-    ImportMerge, ImportResult, ImportShp, MergeReport, ShapefileReadOptions,
+    CommandResult, GeoJsonReadOptions, GisImported, HeightReference, ImportGeojson, ImportKml,
+    ImportLayer, ImportMerge, ImportResult, ImportShp, MergeReport, ShapefileReadOptions, ZMove,
 };
 use kentos_domain::Slot;
 use kentos_formats::shp;
 use kentos_interaction::Level;
-use kentos_native_application::file_import_gis::{Premoved, ReadGis};
+use kentos_native_application::file_import_gis::{Premoved, ReadGis, premove};
 use kentos_native_application::{
     ExecutionContext, file_import_geojson, file_import_kml, file_import_shp,
 };
@@ -53,6 +53,9 @@ struct GisInput {
     entry: Option<String>,
     srid: Option<u32>,
     reproject: bool,
+    /// What the objects' Zs are and the answer for them (docs/adr/9407 decision 32).
+    from_heights: Option<HeightReference>,
+    z: Option<ZMove>,
     skip_layers: Vec<String>,
     /// The drawing's layer every layer of the file goes onto, the merge's choice.
     layer: Option<String>,
@@ -67,6 +70,8 @@ impl GisInput {
             entry: self.entry.clone(),
             srid: self.srid,
             reproject: self.reproject,
+            from_heights: self.from_heights.clone(),
+            z: self.z,
             skip_layers: self.skip_layers.clone(),
             layers: BTreeMap::new(),
             layer: self.layer.clone(),
@@ -82,6 +87,8 @@ impl GisInput {
             path: self.path.clone(),
             srid: self.srid,
             reproject: self.reproject,
+            from_heights: self.from_heights.clone(),
+            z: self.z,
             skip_layers: self.skip_layers.clone(),
             layers: BTreeMap::new(),
             layer: self.layer.clone(),
@@ -97,6 +104,8 @@ impl GisInput {
             path: self.path.clone(),
             srid: self.srid,
             reproject: self.reproject,
+            from_heights: self.from_heights.clone(),
+            z: self.z,
             skip_layers: self.skip_layers.clone(),
             layers: BTreeMap::new(),
             layer: self.layer.clone(),
@@ -111,7 +120,7 @@ impl GisInput {
 /// Reads told apart: a late answer to an older read is dropped.
 static READS: AtomicU64 = AtomicU64::new(0);
 
-/// A Shapefile's parts beside its .shp, in the order the web lists them.
+/// A Shapefile's parts beside its .shp, in the order the window lists them.
 const PARTS: [&str; 4] = ["shx", "dbf", "prj", "cpg"];
 
 /// What the window reads.
@@ -134,9 +143,8 @@ pub enum Source {
     },
 }
 
-/// A Shapefile layer among the files a user chose together (the web's
-/// `shapefileSet`, io/shapefile.ts): the one .shp and the .shx, .dbf, .prj
-/// and .cpg of its name (compared without case). A file of another name or
+/// A Shapefile layer among the files a user chose together: the one .shp and
+/// the .shx, .dbf, .prj and .cpg of its name (compared without case). A file of another name or
 /// kind is not used, and said; two .shp files are two layers, imported one
 /// at a time.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -234,9 +242,10 @@ pub struct State {
     /// Source layer names left out by the user.
     pub(super) excluded: BTreeSet<String>,
     pub(super) crs: CrsQuestion,
-    /// The objects moved into the project's system, for the source system
-    /// they were moved from (docs/adr/0222 §2); none until the move is asked.
-    pub(super) moved: Option<(u32, Arc<ImportResult>)>,
+    /// The objects moved into the project's system, and the move (the source
+    /// system they were moved from, their Zs' answers; docs/adr/0222 §2); none
+    /// until the move is asked.
+    pub(super) moved: Option<(Arc<ImportResult>, Premoved)>,
     /// The move running: the read it moves and the source system it moves
     /// from. Another system chosen meanwhile is not waiting for it.
     pub(super) in_flight: Option<(u64, u32)>,
@@ -265,11 +274,11 @@ pub enum Event {
     Crs(u32),
     /// “Projenin sistemine çevir” ticked or not.
     Convert(bool),
-    /// The objects moved from the system of `srid` (for the read `read`).
+    /// The objects moved from the system of `srid` (for the read `read`), or why not, as the command says it.
     Moved {
         read: u64,
         srid: u32,
-        result: Arc<ImportResult>,
+        result: Result<(Arc<ImportResult>, Premoved), String>,
     },
     Another,
     Merge(MergeEvent),
@@ -309,7 +318,7 @@ impl State {
 
     fn effective(&self) -> Option<&Arc<ImportResult>> {
         match (&self.moved, self.crs.convert) {
-            (Some((srid, moved)), true) if Some(*srid) == self.crs.srid => Some(moved),
+            (Some((moved, p)), true) if Some(p.from) == self.crs.srid => Some(moved),
             _ => self.result.as_ref(),
         }
     }
@@ -677,7 +686,10 @@ impl App {
                     s.in_flight = None;
                 }
                 if read == s.read && Some(srid) == s.crs.srid {
-                    s.moved = Some((srid, result));
+                    match result {
+                        Ok(moved) => s.moved = Some(moved),
+                        Err(why) => s.status = Some((true, why)),
+                    }
                 }
             }
             Event::Merge(e) => s.merge.apply(e),
@@ -734,35 +746,31 @@ impl App {
     /// (docs/adr/0222 §2), once for each source system chosen.
     fn gis_move(&mut self) -> Task<Message> {
         let own = self.project_system();
+        let settings = self.document.as_ref().map(|d| d.settings().clone());
         let Some(Window::GisImport(s)) = &mut self.exchange else {
             return Task::none();
         };
-        let (Some(result), Some(srid)) = (s.result.clone(), s.crs.srid) else {
+        let (Some(result), Some(srid), Some(settings)) = (s.result.clone(), s.crs.srid, settings)
+        else {
             return Task::none();
         };
-        if s.moved.as_ref().is_some_and(|(at, _)| *at == srid)
+        if s.moved.as_ref().is_some_and(|(_, p)| p.from == srid)
             || s.in_flight == Some((s.read, srid))
+            || s.crs.move_between(&own).is_none()
         {
             return Task::none();
         }
-        let Some((from, to, choices)) = s.crs.move_between(&own) else {
-            return Task::none();
-        };
         let read = s.read;
+        let name = s.name();
         s.in_flight = Some((read, srid));
         off_thread(
             move || {
                 let mut moved = (*result).clone();
-                kentos_formats::reproject::reproject(&mut moved, &from, &to, &choices);
-                moved
+                premove(&settings, &name, srid, None, None, &mut moved)
+                    .map(|p| (Arc::new(moved), p))
+                    .map_err(|e| e.message)
             },
-            move |moved| {
-                Exchange::GisImport(Event::Moved {
-                    read,
-                    srid,
-                    result: Arc::new(moved),
-                })
-            },
+            move |result| Exchange::GisImport(Event::Moved { read, srid, result }),
         )
     }
 
@@ -774,7 +782,7 @@ impl App {
                 && !s.moving()
                 && s.moved
                     .as_ref()
-                    .is_some_and(|(at, _)| Some(*at) == s.crs.srid));
+                    .is_some_and(|(_, p)| Some(p.from) == s.crs.srid));
         !s.reading
             && s.result.is_some()
             && s.unusable.is_none()
@@ -831,6 +839,8 @@ impl App {
             entry,
             srid: s.crs.srid.filter(|chosen| Some(*chosen) != inferred),
             reproject: s.crs.convert,
+            from_heights: s.moved.as_ref().and_then(|(_, p)| p.from_heights.clone()),
+            z: s.moved.as_ref().and_then(|(_, p)| p.z),
             skip_layers,
             layer: s.merge.layer(),
             merge: s.merge.input(),
@@ -851,16 +861,9 @@ impl App {
                 .map_or_else(|| Arc::from(Vec::new()), |set| files[set.shp].bytes.clone()),
         };
         let mut read = match (&s.moved, s.crs.convert) {
-            (Some((from, moved)), true) if Some(*from) == s.crs.srid => {
+            (Some((moved, p)), true) if Some(p.from) == s.crs.srid => {
                 let mut read = ReadGis::of(&name, &bytes, (**moved).clone());
-                read.premoved = Some(Premoved {
-                    from: *from,
-                    bounds: original.bounds,
-                    left: u32::try_from(
-                        original.entities.len().saturating_sub(moved.entities.len()),
-                    )
-                    .unwrap_or(u32::MAX),
-                });
+                read.premoved = Some(p.clone());
                 read
             }
             _ => ReadGis::of(&name, &bytes, (*original).clone()),

@@ -57,6 +57,8 @@ fn run(
         tables: Vec::new(),
         layers,
         reproject: input.reproject,
+        from_heights: input.from_heights.clone(),
+        z: input.z,
         merge: input.merge.clone(),
         rejects: input.rejects.clone(),
     };

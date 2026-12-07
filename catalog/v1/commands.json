@@ -98010,8 +98010,19 @@
       "cost": "interactive",
       "input": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "description": "Input of `file.import.gpkg` v1. Refusals (`CommandError.code`), in order: `invalid_file_path`, `file_not_found`,\n`import_unreadable` (not a GeoPackage, or broken), `table_not_found` (a table of `tables`), `layer_not_found` and\n`not_a_layer` (a target of `layers`), `layer_locked`, `crs_mismatch` (the file's system is not the project's and\n`reproject` was not asked), `entity_exists` (a row's lasting id is an object of the drawing already),\n`nothing_to_import`. Warnings: `crs_undeclared`, `import_losses`.",
+        "description": "Input of `file.import.gpkg` v1. Refusals (`CommandError.code`), in order: `invalid_file_path`, `file_not_found`,\n`import_unreadable` (not a GeoPackage, or broken), `table_not_found` (a table of `tables`), `layer_not_found` and\n`not_a_layer` (a target of `layers`), `layer_locked`, `crs_mismatch` (the file's system is not the project's and\n`reproject` was not asked), `entity_exists` (a row's lasting id is an object of the drawing already),\n`nothing_to_import`. Warnings: `crs_undeclared`, `import_losses`.\nA move's Zs (docs/adr/9407 decision 32): `vertical_datum` (at `z`) asks when it would change their vertical datum;\n`heights_unknown`, `geoid_required`, `geoid_missing`, `vertical_unsupported` and `invalid_heights` refuse an answer\nthat cannot be followed; `z_dropped` warns of Zs dropped.",
         "properties": {
+          "fromHeights": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/HeightReference"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the objects' Zs are (docs/adr/9407 decision 32), as a project's heights are said: their kind, vertical\nsystem and geoid model; absent or `unknown`: not known. The project's are its settings'. Read when `reproject`\nmoves the coordinates."
+          },
           "layers": {
             "additionalProperties": {
               "type": "string"
@@ -98051,6 +98062,17 @@
               "type": "string"
             },
             "type": "array"
+          },
+          "z": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ZMove"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The answer when the move would change the Zs' vertical datum, or their datum is not known and the datum shifts\n(`vertical_datum`): turned (`geoid`) or dropped (`drop`)."
           }
         },
         "required": [
@@ -98311,14 +98333,21 @@
           "duplicate_key",
           "entity_exists",
           "nothing_to_import",
-          "file_unwritable"
+          "file_unwritable",
+          "invalid_heights",
+          "vertical_datum",
+          "heights_unknown",
+          "geoid_required",
+          "geoid_missing",
+          "vertical_unsupported"
         ],
         "warnings": [
           "vertical_crs",
           "crs_undeclared",
           "import_losses",
           "derived_import",
-          "rows_rejected"
+          "rows_rejected",
+          "z_dropped"
         ]
       },
       "examples": [
@@ -98355,7 +98384,7 @@
       "cost": "interactive",
       "input": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "description": "Input of `file.import.dxf` v1. Refusals (`CommandError.code`), in order:\n`invalid_scale` (invalid or conflicting reference), `invalid_file_path`\n(empty, relative, a directory), `invalid_revision`,\n`revision_conflict`, `file_not_found`, `import_unreadable` (not a DXF, or\nbroken), `layer_not_found` and `not_a_layer` (a target of `layers`, at\n`layers.<name>`), `layer_locked` (a target the objects cannot go onto),\n`nothing_to_import` (no object left to take). Warnings: `unit_assumed`,\n`block_units_differ`, `import_losses`.",
+        "description": "Input of `file.import.dxf` v1. Refusals (`CommandError.code`), in order:\n`invalid_scale` (invalid or conflicting reference), `invalid_file_path`\n(empty, relative, a directory), `invalid_revision`,\n`revision_conflict`, `file_not_found`, `import_unreadable` (not a DXF, or\nbroken), `layer_not_found` and `not_a_layer` (a target of `layers`, at\n`layers.<name>`), `layer_locked` (a target the objects cannot go onto),\n`nothing_to_import` (no object left to take). Warnings: `unit_assumed`,\n`block_units_differ`, `import_losses`.\nA move's Zs (docs/adr/9407 decision 32): `vertical_datum` (at `z`) asks when it would change their vertical datum;\n`heights_unknown`, `geoid_required`, `geoid_missing`, `vertical_unsupported` and `invalid_heights` refuse an answer\nthat cannot be followed; `z_dropped` warns of Zs dropped.",
         "properties": {
           "allowPolylineLoss": {
             "description": "Permit explicitly reported polyline approximation or loss. False rejects\na conversion that cannot preserve bulges, widths or vertex elevations.",
@@ -98393,6 +98422,17 @@
               }
             ],
             "description": "The unit the file's values are in, whatever it declares (docs/adr/0257\n§1). Absent: honour the source unit in every project; an undeclared source\nuses the project unit (metres with a coordinate system)."
+          },
+          "fromHeights": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/HeightReference"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the objects' Zs are (docs/adr/9407 decision 32), as a project's heights are said: their kind, vertical\nsystem and geoid model; absent or `unknown`: not known. The project's are its settings'. Read when `reproject`\nmoves the coordinates."
           },
           "group": {
             "description": "The group at the top of the tree the new layers go into, found by its\nname or made. Absent: one named after the file; empty: the top of the tree.",
@@ -98443,6 +98483,17 @@
               "null"
             ],
             "x-unit": "epsg"
+          },
+          "z": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ZMove"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The answer when the move would change the Zs' vertical datum, or their datum is not known and the datum shifts\n(`vertical_datum`): turned (`geoid`) or dropped (`drop`)."
           }
         },
         "required": [
@@ -98535,6 +98586,17 @@
           "unit": {
             "$ref": "#/$defs/UnitDecision",
             "description": "The unit the file's lengths were read in and why (docs/adr/0257 §1)."
+          },
+          "z": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ZsMoved"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What became of the Zs when `reproject` moved the coordinates (docs/adr/9407 decision 32); absent when they were\nnot moved or no object moved has one."
           }
         },
         "required": [
@@ -98639,6 +98701,17 @@
           "unit": {
             "$ref": "#/$defs/UnitDecision",
             "description": "The unit the file's lengths were read in and why (docs/adr/0257 §1)."
+          },
+          "z": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ZsMoved"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What became of the Zs when `reproject` moved the coordinates (docs/adr/9407 decision 32); absent when they were\nnot moved or no object moved has one."
           }
         },
         "required": [
@@ -98754,6 +98827,12 @@
           "unsupported_cad_version",
           "unsupported_cad_encoding",
           "cad_file_too_large",
+          "invalid_heights",
+          "vertical_datum",
+          "heights_unknown",
+          "geoid_required",
+          "geoid_missing",
+          "vertical_unsupported",
           "layer_not_found",
           "not_a_layer",
           "layer_locked",
@@ -98762,7 +98841,8 @@
         "warnings": [
           "unit_assumed",
           "block_units_differ",
-          "import_losses"
+          "import_losses",
+          "z_dropped"
         ]
       },
       "examples": [
@@ -98837,7 +98917,7 @@
       "cost": "interactive",
       "input": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "description": "Input of `file.import.dxf` v1. Refusals (`CommandError.code`), in order:\n`invalid_scale` (invalid or conflicting reference), `invalid_file_path`\n(empty, relative, a directory), `invalid_revision`,\n`revision_conflict`, `file_not_found`, `import_unreadable` (not a DXF, or\nbroken), `layer_not_found` and `not_a_layer` (a target of `layers`, at\n`layers.<name>`), `layer_locked` (a target the objects cannot go onto),\n`nothing_to_import` (no object left to take). Warnings: `unit_assumed`,\n`block_units_differ`, `import_losses`.",
+        "description": "Input of `file.import.dxf` v1. Refusals (`CommandError.code`), in order:\n`invalid_scale` (invalid or conflicting reference), `invalid_file_path`\n(empty, relative, a directory), `invalid_revision`,\n`revision_conflict`, `file_not_found`, `import_unreadable` (not a DXF, or\nbroken), `layer_not_found` and `not_a_layer` (a target of `layers`, at\n`layers.<name>`), `layer_locked` (a target the objects cannot go onto),\n`nothing_to_import` (no object left to take). Warnings: `unit_assumed`,\n`block_units_differ`, `import_losses`.\nA move's Zs (docs/adr/9407 decision 32): `vertical_datum` (at `z`) asks when it would change their vertical datum;\n`heights_unknown`, `geoid_required`, `geoid_missing`, `vertical_unsupported` and `invalid_heights` refuse an answer\nthat cannot be followed; `z_dropped` warns of Zs dropped.",
         "properties": {
           "allowPolylineLoss": {
             "description": "Permit explicitly reported polyline approximation or loss. False rejects\na conversion that cannot preserve bulges, widths or vertex elevations.",
@@ -98875,6 +98955,17 @@
               }
             ],
             "description": "The unit the file's values are in, whatever it declares (docs/adr/0257\n§1). Absent: honour the source unit in every project; an undeclared source\nuses the project unit (metres with a coordinate system)."
+          },
+          "fromHeights": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/HeightReference"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the objects' Zs are (docs/adr/9407 decision 32), as a project's heights are said: their kind, vertical\nsystem and geoid model; absent or `unknown`: not known. The project's are its settings'. Read when `reproject`\nmoves the coordinates."
           },
           "group": {
             "description": "The group at the top of the tree the new layers go into, found by its\nname or made. Absent: one named after the file; empty: the top of the tree.",
@@ -98925,6 +99016,17 @@
               "null"
             ],
             "x-unit": "epsg"
+          },
+          "z": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ZMove"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The answer when the move would change the Zs' vertical datum, or their datum is not known and the datum shifts\n(`vertical_datum`): turned (`geoid`) or dropped (`drop`)."
           }
         },
         "required": [
@@ -99017,6 +99119,17 @@
           "unit": {
             "$ref": "#/$defs/UnitDecision",
             "description": "The unit the file's lengths were read in and why (docs/adr/0257 §1)."
+          },
+          "z": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ZsMoved"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What became of the Zs when `reproject` moved the coordinates (docs/adr/9407 decision 32); absent when they were\nnot moved or no object moved has one."
           }
         },
         "required": [
@@ -99121,6 +99234,17 @@
           "unit": {
             "$ref": "#/$defs/UnitDecision",
             "description": "The unit the file's lengths were read in and why (docs/adr/0257 §1)."
+          },
+          "z": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ZsMoved"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What became of the Zs when `reproject` moved the coordinates (docs/adr/9407 decision 32); absent when they were\nnot moved or no object moved has one."
           }
         },
         "required": [
@@ -99236,6 +99360,12 @@
           "polyline_geometry_loss",
           "unsupported_cad_version",
           "cad_file_too_large",
+          "invalid_heights",
+          "vertical_datum",
+          "heights_unknown",
+          "geoid_required",
+          "geoid_missing",
+          "vertical_unsupported",
           "layer_not_found",
           "not_a_layer",
           "layer_locked",
@@ -99244,7 +99374,8 @@
         "warnings": [
           "unit_assumed",
           "block_units_differ",
-          "import_losses"
+          "import_losses",
+          "z_dropped"
         ]
       },
       "examples": [
@@ -108679,8 +108810,19 @@
       "cost": "interactive",
       "input": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "description": "Input of `file.import.fgb` v1: the FlatGeobuf at `path` taken into the drawing as one undo step “FlatGeobuf:\nad.fgb”, each feature an object (or a record without a geometry), its properties its attributes. The features go\nonto `layer` when given, else onto the drawing's layer named as the file's layer, else onto a new layer with the\ncolumns as its fields. A date-time column whose values are all days is taken as a date field. Refusals as\n`file.import.gpkg`'s: `invalid_file_path`, `file_not_found`, `import_unreadable`, `layer_not_found`, `not_a_layer`,\n`locked_layer`, `crs_mismatch`, `entity_exists`, `nothing_to_import`. Warnings: `crs_undeclared`, `import_losses`.",
+        "description": "Input of `file.import.fgb` v1: the FlatGeobuf at `path` taken into the drawing as one undo step “FlatGeobuf:\nad.fgb”, each feature an object (or a record without a geometry), its properties its attributes. The features go\nonto `layer` when given, else onto the drawing's layer named as the file's layer, else onto a new layer with the\ncolumns as its fields. A date-time column whose values are all days is taken as a date field. Refusals as\n`file.import.gpkg`'s: `invalid_file_path`, `file_not_found`, `import_unreadable`, `layer_not_found`, `not_a_layer`,\n`locked_layer`, `crs_mismatch`, `entity_exists`, `nothing_to_import`. Warnings: `crs_undeclared`, `import_losses`.\nA move's Zs (docs/adr/9407 decision 32): `vertical_datum` (at `z`) asks when it would change their vertical datum;\n`heights_unknown`, `geoid_required`, `geoid_missing`, `vertical_unsupported` and `invalid_heights` refuse an answer\nthat cannot be followed; `z_dropped` warns of Zs dropped.",
         "properties": {
+          "fromHeights": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/HeightReference"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the objects' Zs are (docs/adr/9407 decision 32), as a project's heights are said: their kind, vertical\nsystem and geoid model; absent or `unknown`: not known. The project's are its settings'. Read when `reproject`\nmoves the coordinates."
+          },
           "layer": {
             "description": "The layer the features go onto, by id.",
             "type": [
@@ -108724,6 +108866,17 @@
               "null"
             ],
             "x-unit": "epsg"
+          },
+          "z": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ZMove"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The answer when the move would change the Zs' vertical datum, or their datum is not known and the datum shifts\n(`vertical_datum`): turned (`geoid`) or dropped (`drop`)."
           }
         },
         "required": [
@@ -108984,12 +109137,19 @@
           "duplicate_key",
           "entity_exists",
           "nothing_to_import",
-          "file_unwritable"
+          "file_unwritable",
+          "invalid_heights",
+          "vertical_datum",
+          "heights_unknown",
+          "geoid_required",
+          "geoid_missing",
+          "vertical_unsupported"
         ],
         "warnings": [
           "crs_undeclared",
           "import_losses",
-          "rows_rejected"
+          "rows_rejected",
+          "z_dropped"
         ]
       },
       "examples": [
@@ -109328,8 +109488,19 @@
       "cost": "interactive",
       "input": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "description": "Input of `file.import.parquet` v1: the GeoParquet (or plain Parquet) at `path` taken into the drawing as one undo\nstep “GeoParquet: ad.parquet”, each row an object (a record without a geometry), its columns its attributes. The\nprimary geometry column of the `geo` key is read as WKB, as GeoArrow or, in a file without the key, as Parquet's\nGEOMETRY type; another geometry column becomes WKT text, said. The system is the column's PROJJSON's id (none:\nOGC:CRS84; `null`: not known, then `srid`). The rows go onto `layer`, else onto the drawing's layer named as the\nfile, else onto a new layer with the columns as its fields; `merge` meets them with a layer's objects. Refusals as\n`file.import.gpkg`'s and `duplicate_key`, `merge_key_required`, `merge_key_not_found`, `file_unwritable` (the\nrejects file). Warnings: `crs_undeclared`, `import_losses`, `rows_rejected`.",
+        "description": "Input of `file.import.parquet` v1: the GeoParquet (or plain Parquet) at `path` taken into the drawing as one undo\nstep “GeoParquet: ad.parquet”, each row an object (a record without a geometry), its columns its attributes. The\nprimary geometry column of the `geo` key is read as WKB, as GeoArrow or, in a file without the key, as Parquet's\nGEOMETRY type; another geometry column becomes WKT text, said. The system is the column's PROJJSON's id (none:\nOGC:CRS84; `null`: not known, then `srid`). The rows go onto `layer`, else onto the drawing's layer named as the\nfile, else onto a new layer with the columns as its fields; `merge` meets them with a layer's objects. Refusals as\n`file.import.gpkg`'s and `duplicate_key`, `merge_key_required`, `merge_key_not_found`, `file_unwritable` (the\nrejects file). Warnings: `crs_undeclared`, `import_losses`, `rows_rejected`.\nA move's Zs (docs/adr/9407 decision 32): `vertical_datum` (at `z`) asks when it would change their vertical datum;\n`heights_unknown`, `geoid_required`, `geoid_missing`, `vertical_unsupported` and `invalid_heights` refuse an answer\nthat cannot be followed; `z_dropped` warns of Zs dropped.",
         "properties": {
+          "fromHeights": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/HeightReference"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the objects' Zs are (docs/adr/9407 decision 32), as a project's heights are said: their kind, vertical\nsystem and geoid model; absent or `unknown`: not known. The project's are its settings'. Read when `reproject`\nmoves the coordinates."
+          },
           "layer": {
             "description": "The layer the rows go onto, by id.",
             "type": [
@@ -109373,6 +109544,17 @@
               "null"
             ],
             "x-unit": "epsg"
+          },
+          "z": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ZMove"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The answer when the move would change the Zs' vertical datum, or their datum is not known and the datum shifts\n(`vertical_datum`): turned (`geoid`) or dropped (`drop`)."
           }
         },
         "required": [
@@ -109634,12 +109816,19 @@
           "duplicate_key",
           "entity_exists",
           "nothing_to_import",
-          "file_unwritable"
+          "file_unwritable",
+          "invalid_heights",
+          "vertical_datum",
+          "heights_unknown",
+          "geoid_required",
+          "geoid_missing",
+          "vertical_unsupported"
         ],
         "warnings": [
           "crs_undeclared",
           "import_losses",
-          "rows_rejected"
+          "rows_rejected",
+          "z_dropped"
         ]
       },
       "examples": [
@@ -109875,8 +110064,19 @@
       "cost": "interactive",
       "input": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "description": "Input of `file.import.gml` v1: the GML at `path` taken into the drawing as one undo step “GML: ad.gml”, each\nfeature an object (or a record without a geometry), its properties its attributes. GML 2, 3.1 and 3.2 are read\n(`featureMember`, `featureMembers` and `member`; `Point`, `LineString`, `Polygon`, the multi geometries, `Curve`\nwith `ArcString` and `Arc` segments, `CompositeCurve`, `Surface`, with `pos`, `posList` and `coordinates`); a\nfeature type is a table as GeoPackage import's: onto the layer `layers` names, else onto the drawing's layer of\nthe type's name, else onto a new layer with the properties as its fields. The properties' types come from the\n`.xsd` beside the file, else from its `.gfs`, else from the values. Refusals as `file.import.gpkg`'s:\n`invalid_file_path`, `file_not_found`, `import_unreadable`, `table_not_found`, `layer_not_found`, `not_a_layer`,\n`locked_layer`, `crs_mismatch`, `entity_exists`, `nothing_to_import`. Warnings: `crs_undeclared`,\n`import_losses`.",
+        "description": "Input of `file.import.gml` v1: the GML at `path` taken into the drawing as one undo step “GML: ad.gml”, each\nfeature an object (or a record without a geometry), its properties its attributes. GML 2, 3.1 and 3.2 are read\n(`featureMember`, `featureMembers` and `member`; `Point`, `LineString`, `Polygon`, the multi geometries, `Curve`\nwith `ArcString` and `Arc` segments, `CompositeCurve`, `Surface`, with `pos`, `posList` and `coordinates`); a\nfeature type is a table as GeoPackage import's: onto the layer `layers` names, else onto the drawing's layer of\nthe type's name, else onto a new layer with the properties as its fields. The properties' types come from the\n`.xsd` beside the file, else from its `.gfs`, else from the values. Refusals as `file.import.gpkg`'s:\n`invalid_file_path`, `file_not_found`, `import_unreadable`, `table_not_found`, `layer_not_found`, `not_a_layer`,\n`locked_layer`, `crs_mismatch`, `entity_exists`, `nothing_to_import`. Warnings: `crs_undeclared`,\n`import_losses`.\nA move's Zs (docs/adr/9407 decision 32): `vertical_datum` (at `z`) asks when it would change their vertical datum;\n`heights_unknown`, `geoid_required`, `geoid_missing`, `vertical_unsupported` and `invalid_heights` refuse an answer\nthat cannot be followed; `z_dropped` warns of Zs dropped.",
         "properties": {
+          "fromHeights": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/HeightReference"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the objects' Zs are (docs/adr/9407 decision 32), as a project's heights are said: their kind, vertical\nsystem and geoid model; absent or `unknown`: not known. The project's are its settings'. Read when `reproject`\nmoves the coordinates."
+          },
           "layers": {
             "additionalProperties": {
               "type": "string"
@@ -109927,6 +110127,17 @@
               "type": "string"
             },
             "type": "array"
+          },
+          "z": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ZMove"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The answer when the move would change the Zs' vertical datum, or their datum is not known and the datum shifts\n(`vertical_datum`): turned (`geoid`) or dropped (`drop`)."
           }
         },
         "required": [
@@ -110187,12 +110398,19 @@
           "duplicate_key",
           "entity_exists",
           "nothing_to_import",
-          "file_unwritable"
+          "file_unwritable",
+          "invalid_heights",
+          "vertical_datum",
+          "heights_unknown",
+          "geoid_required",
+          "geoid_missing",
+          "vertical_unsupported"
         ],
         "warnings": [
           "crs_undeclared",
           "import_losses",
-          "rows_rejected"
+          "rows_rejected",
+          "z_dropped"
         ]
       },
       "examples": [
@@ -110225,7 +110443,7 @@
       "cost": "interactive",
       "input": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "description": "Input of `file.import.shp` v1: the Shapefile at `path` taken into the drawing as one undo step “Shapefile:\nad.shp”. `path` is a `.shp` (the `.shx`, `.dbf`, `.prj` and `.cpg` of its name beside it, found without case; a\nfile missing is read without it and said) or a `.zip` whose every `.shp` is a layer (`entry` names one). The\nsystem comes from the `.prj`; a file without one is taken to be in the project's system (`crs_undeclared`), one\nwhose `.prj` KentOS does not know needs `srid`. A file in another system than the project's comes in only with\n`reproject`. Each source layer goes onto the layer `layers` names, else `layer`, else the drawing's layer of the\nsame name (case and Turkish marks aside), else onto a new layer in the import's group with the DBF's fields.\nRefusals, in order: `invalid_file_path` (empty, relative, a folder, neither .shp nor .zip), `invalid_revision`,\n`revision_conflict`, `file_not_found`, `import_unreadable`, `entry_not_found` (at `entry`), `crs_unknown` (at\n`srid`), `layer_not_found`, `not_a_layer` and `layer_locked` (at `layer` or `layers.<name>`), `crs_mismatch` (at\n`reproject`: the file is in another system and the move was not asked, or cannot be made), `nothing_to_import`.\nWarnings: `crs_undeclared`, `crs_overridden`, `crs_unofficial`, `import_losses`.",
+        "description": "Input of `file.import.shp` v1: the Shapefile at `path` taken into the drawing as one undo step “Shapefile:\nad.shp”. `path` is a `.shp` (the `.shx`, `.dbf`, `.prj` and `.cpg` of its name beside it, found without case; a\nfile missing is read without it and said) or a `.zip` whose every `.shp` is a layer (`entry` names one). The\nsystem comes from the `.prj`; a file without one is taken to be in the project's system (`crs_undeclared`), one\nwhose `.prj` KentOS does not know needs `srid`. A file in another system than the project's comes in only with\n`reproject`. Each source layer goes onto the layer `layers` names, else `layer`, else the drawing's layer of the\nsame name (case and Turkish marks aside), else onto a new layer in the import's group with the DBF's fields.\nRefusals, in order: `invalid_file_path` (empty, relative, a folder, neither .shp nor .zip), `invalid_revision`,\n`revision_conflict`, `file_not_found`, `import_unreadable`, `entry_not_found` (at `entry`), `crs_unknown` (at\n`srid`), `layer_not_found`, `not_a_layer` and `layer_locked` (at `layer` or `layers.<name>`), `crs_mismatch` (at\n`reproject`: the file is in another system and the move was not asked, or cannot be made), `nothing_to_import`.\nWarnings: `crs_undeclared`, `crs_overridden`, `crs_unofficial`, `import_losses`.\nA move's Zs (docs/adr/9407 decision 32): `vertical_datum` (at `z`) asks when it would change their vertical datum;\n`heights_unknown`, `geoid_required`, `geoid_missing`, `vertical_unsupported` and `invalid_heights` refuse an answer\nthat cannot be followed; `z_dropped` warns of Zs dropped.",
         "properties": {
           "entry": {
             "description": "A zip archive's layer: its path in the archive (`katmanlar/parseller.shp`) or its name (`parseller`); absent:\nevery layer in the archive.",
@@ -110240,6 +110458,17 @@
               "string",
               "null"
             ]
+          },
+          "fromHeights": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/HeightReference"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the objects' Zs are (docs/adr/9407 decision 32), as a project's heights are said: their kind, vertical\nsystem and geoid model; absent or `unknown`: not known. The project's are its settings'. Read when `reproject`\nmoves the coordinates."
           },
           "group": {
             "description": "The group the new layers go into, found by its name or made. Absent: one named after the file; empty: the\ntop of the tree.",
@@ -110304,6 +110533,17 @@
               "null"
             ],
             "x-unit": "epsg"
+          },
+          "z": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ZMove"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The answer when the move would change the Zs' vertical datum, or their datum is not known and the datum shifts\n(`vertical_datum`): turned (`geoid`) or dropped (`drop`)."
           }
         },
         "required": [
@@ -110576,7 +110816,13 @@
           "merge_key_not_found",
           "duplicate_key",
           "nothing_to_import",
-          "file_unwritable"
+          "file_unwritable",
+          "invalid_heights",
+          "vertical_datum",
+          "heights_unknown",
+          "geoid_required",
+          "geoid_missing",
+          "vertical_unsupported"
         ],
         "warnings": [
           "vertical_crs",
@@ -110584,7 +110830,8 @@
           "crs_overridden",
           "crs_unofficial",
           "import_losses",
-          "rows_rejected"
+          "rows_rejected",
+          "z_dropped"
         ]
       },
       "examples": [
@@ -110633,6 +110880,17 @@
               "string",
               "null"
             ]
+          },
+          "fromHeights": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/HeightReference"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the objects' Zs are (docs/adr/9407 decision 32), as a project's heights are said: their kind, vertical\nsystem and geoid model; absent or `unknown`: not known. The project's are its settings'. Read when `reproject`\nmoves the coordinates."
           },
           "group": {
             "type": [
@@ -110691,6 +110949,17 @@
               "null"
             ],
             "x-unit": "epsg"
+          },
+          "z": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ZMove"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The answer when the move would change the Zs' vertical datum, or their datum is not known and the datum shifts\n(`vertical_datum`): turned (`geoid`) or dropped (`drop`)."
           }
         },
         "required": [
@@ -110961,14 +111230,21 @@
           "merge_key_not_found",
           "duplicate_key",
           "nothing_to_import",
-          "file_unwritable"
+          "file_unwritable",
+          "invalid_heights",
+          "vertical_datum",
+          "heights_unknown",
+          "geoid_required",
+          "geoid_missing",
+          "vertical_unsupported"
         ],
         "warnings": [
           "vertical_crs",
           "crs_overridden",
           "crs_unofficial",
           "import_losses",
-          "rows_rejected"
+          "rows_rejected",
+          "z_dropped"
         ]
       },
       "examples": [
@@ -111009,6 +111285,17 @@
               "string",
               "null"
             ]
+          },
+          "fromHeights": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/HeightReference"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the objects' Zs are (docs/adr/9407 decision 32), as a project's heights are said: their kind, vertical\nsystem and geoid model; absent or `unknown`: not known. The project's are its settings'. Read when `reproject`\nmoves the coordinates."
           },
           "group": {
             "type": [
@@ -111067,6 +111354,17 @@
               "null"
             ],
             "x-unit": "epsg"
+          },
+          "z": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ZMove"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The answer when the move would change the Zs' vertical datum, or their datum is not known and the datum shifts\n(`vertical_datum`): turned (`geoid`) or dropped (`drop`)."
           }
         },
         "required": [
@@ -111336,13 +111634,20 @@
           "merge_key_not_found",
           "duplicate_key",
           "nothing_to_import",
-          "file_unwritable"
+          "file_unwritable",
+          "invalid_heights",
+          "vertical_datum",
+          "heights_unknown",
+          "geoid_required",
+          "geoid_missing",
+          "vertical_unsupported"
         ],
         "warnings": [
           "crs_overridden",
           "crs_unofficial",
           "import_losses",
-          "rows_rejected"
+          "rows_rejected",
+          "z_dropped"
         ]
       },
       "examples": [
@@ -112218,8 +112523,19 @@
       "cost": "interactive",
       "input": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "description": "Input of `file.import.csv` v1: the CSV at `path` taken into the drawing as one undo step “CSV: ad.csv”, each row\nan object (or a record without a geometry), its other columns its attributes; a `.csvt` beside it gives the columns'\ntypes (else they are worked out: integer, decimal, date, text), a `.prj` its system (else `srid`, else none). The\nrows go onto `layer` when given, else onto the drawing's layer named as the file, else onto a new layer with the\ncolumns as its fields. Refusals as `file.import.gpkg`'s: `invalid_file_path`, `file_not_found`, `import_unreadable`\n(also a column the geometry names that is not there), `layer_not_found`, `not_a_layer`, `locked_layer`,\n`crs_mismatch`, `entity_exists`, `nothing_to_import`. Warnings: `crs_undeclared`, `import_losses` (rows whose\ngeometry is not read, with their line numbers).",
+        "description": "Input of `file.import.csv` v1: the CSV at `path` taken into the drawing as one undo step “CSV: ad.csv”, each row\nan object (or a record without a geometry), its other columns its attributes; a `.csvt` beside it gives the columns'\ntypes (else they are worked out: integer, decimal, date, text), a `.prj` its system (else `srid`, else none). The\nrows go onto `layer` when given, else onto the drawing's layer named as the file, else onto a new layer with the\ncolumns as its fields. Refusals as `file.import.gpkg`'s: `invalid_file_path`, `file_not_found`, `import_unreadable`\n(also a column the geometry names that is not there), `layer_not_found`, `not_a_layer`, `locked_layer`,\n`crs_mismatch`, `entity_exists`, `nothing_to_import`. Warnings: `crs_undeclared`, `import_losses` (rows whose\ngeometry is not read, with their line numbers).\nA move's Zs (docs/adr/9407 decision 32): `vertical_datum` (at `z`) asks when it would change their vertical datum;\n`heights_unknown`, `geoid_required`, `geoid_missing`, `vertical_unsupported` and `invalid_heights` refuse an answer\nthat cannot be followed; `z_dropped` warns of Zs dropped.",
         "properties": {
+          "fromHeights": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/HeightReference"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the objects' Zs are (docs/adr/9407 decision 32), as a project's heights are said: their kind, vertical\nsystem and geoid model; absent or `unknown`: not known. The project's are its settings'. Read when `reproject`\nmoves the coordinates."
+          },
           "geometry": {
             "anyOf": [
               {
@@ -112274,6 +112590,17 @@
               "null"
             ],
             "x-unit": "epsg"
+          },
+          "z": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ZMove"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The answer when the move would change the Zs' vertical datum, or their datum is not known and the datum shifts\n(`vertical_datum`): turned (`geoid`) or dropped (`drop`)."
           }
         },
         "required": [
@@ -112533,12 +112860,19 @@
           "duplicate_key",
           "entity_exists",
           "nothing_to_import",
-          "file_unwritable"
+          "file_unwritable",
+          "invalid_heights",
+          "vertical_datum",
+          "heights_unknown",
+          "geoid_required",
+          "geoid_missing",
+          "vertical_unsupported"
         ],
         "warnings": [
           "crs_undeclared",
           "import_losses",
-          "rows_rejected"
+          "rows_rejected",
+          "z_dropped"
         ]
       },
       "examples": [
@@ -144866,6 +145200,17 @@
         "via": {
           "description": "The datum shift's operations joined by “ + ”; empty when only the projection changed.",
           "type": "string"
+        },
+        "z": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ZsMoved"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What became of the Zs (docs/adr/9407 decision 32); absent when no object moved has one."
         }
       },
       "required": [
@@ -162161,6 +162506,17 @@
         },
         "table": {
           "type": "string"
+        },
+        "z": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ZsMoved"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What became of the Zs when the table was moved into the project's system (docs/adr/9407 decision 32); absent\nwhen it was not moved or none of its objects has one."
         }
       },
       "required": [

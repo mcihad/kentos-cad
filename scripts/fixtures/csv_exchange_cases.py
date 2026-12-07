@@ -8,6 +8,8 @@
 İçe alma: CSV'leri GDAL QGIS 4.2.3'ün GeoPackage'ından yazar (WKT ya da X/Y, .csvt ve .prj). Durumların beklenenleri
 OGR'ın CSV sürücüsünün okuduğundan, GeoPackage alma durumlarının kurallarıyla (gpkg_import_cases.py: noktalar, yaylar
 bulge olarak, delikler, parçalar, alanların değerleri) kurulur; satırın kalıcı kimliği UUIDv5(gpkg:csv/ad.csv:satır).
+Z'li satırların çevrilmesi (docs/adr/9407 karar 32) elle yazılmış kotlu-ed50.csv'yle sınanır: datum değiştiğinden komut
+sorar; `z: drop` yanıtında konumlar PROJ'un EPSG yoluyla (crs_transform_cases.transformer), nesneler Z'siz.
 
 Dışa aktarma: KentOS'un yazdığı CSV'ler (`KENTOS_WRITE_CSV=1 cargo test -p kentos-headless --test headless csv_tables`
 yazar, fixtures/csv/v1/out) OGR'la açılır: geometriler kaynağın GeoPackage'ındakilerle ISO WKT olarak aynı, alanlar
@@ -23,6 +25,7 @@ from pathlib import Path
 from osgeo import gdal, ogr
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
+import crs_transform_cases as CT  # noqa: E402  # PROJ's EPSG paths between datums (docs/adr/0167)
 
 ogr.UseExceptions()
 gdal.UseExceptions()
@@ -72,7 +75,19 @@ def write_files():
         "009;Bozuk;4;2026-10-21;POINT (487030)\r\n"
         "010;Boş;5;2026-10-22;\r\n", encoding="utf-8")
     (DIR / "bozuk.csv").write_bytes(b"PK\x03\x04 bir zip, CSV degil")
+    heights_file()
     print(f"CSV'ler yazıldı: {DIR}")
+
+
+def heights_file():
+    """Hand-written: a point and a path with Zs and a point without, in ED50 / TM36's numbers, no .prj (the input's
+    srid says the system). Moving them into TUREF shifts the datum, which asks what the Zs are (docs/adr/9407
+    decision 32)."""
+    (DIR / "kotlu-ed50.csv").write_text(
+        "ad;WKT\r\n"
+        "S1;POINT Z (512345.678 4420123.456 875.25)\r\n"
+        "Y1;LINESTRING Z (512400 4420150 870.5,512380 4420200 871.25,512420 4420230 872)\r\n"
+        "S2;POINT (512200 4420200)\r\n", encoding="utf-8")
 
 
 def read_csv(name, geometry=None):
@@ -171,6 +186,41 @@ def take(title, name, extra=None, geometry=None, routes=None, op="execute"):
     return G.case(title, G.step(inp, G.done(output, warnings), expect))
 
 
+def heights_dropped():
+    """kotlu-ed50.csv moved from ED50 / TM36 into the project's TUREF / TM36 with its Zs dropped (`z: drop`): each
+    position along ADR 0167's EPSG path (PROJ, crs_transform_cases.transformer), the objects without their Zs."""
+    reg = {e["srid"]: e for e in json.loads((ROOT / "fixtures/crs/v1/registry.json").read_text("utf-8"))["systems"]}
+    t, _, _ = CT.transformer(reg[2322], reg[5256])
+    r = read_csv("kotlu-ed50.csv")
+    rows = r["tables"][0]["rows"]
+
+    def moved(row):
+        g = {k: v for k, v in row["geometry"].items() if k not in ("z", "zs")}
+        mv = lambda p: G.P(*t.transform(p["x"], p["y"]))
+        if "p" in g:
+            g["p"] = mv(g["p"])
+        if "pts" in g:
+            g["pts"] = [mv(p) for p in g["pts"]]
+        return {"kind": row["kind"], "layerId": "import-kotlu-ed50", "attrs": row["attrs"], **g}
+
+    with_z = sum(1 for row in rows if "z" in row["geometry"] or "zs" in row["geometry"])
+    output = {"file": "kotlu-ed50.csv", "bytes": r["bytes"], "sha256": r["sha256"], "srid": 2322, "moved": True,
+              "objects": len(rows),
+              "tables": [{"table": "kotlu-ed50", "layer": "import-kotlu-ed50", "read": len(rows), "objects": len(rows),
+                          "records": 0, "skipped": 0, "z": {"how": "dropped", "objects": with_z}}],
+              "layers": [{"id": "import-kotlu-ed50", "name": "kotlu-ed50"}], "group": "import-kotlu-ed50-2",
+              "revision": "$current"}
+    warnings = [{"code": "z_dropped", "message": f"{with_z} nesnenin Z'leri bırakılır (z: drop); nesneler Z'siz "
+                                                 "yazılır.", "path": "z"}]
+    expect = {"ids": [1, *range(2, 2 + len(rows))], "revision": "changed", "canUndo": True,
+              "fields": {str(2 + i): moved(row) for i, row in enumerate(rows)}}
+    step = G.step({"path": fx("kotlu-ed50.csv"), "srid": 2322, "reproject": True, "z": "drop"},
+                  G.done(output, warnings), expect)
+    step["within"] = 1e-6
+    return G.case("ED50 / TM36'daki satırlar Z'leri bırakılarak çevrilir (z: drop): konumlar EPSG yoluyla, nesneler "
+                  "Z'siz", step)
+
+
 def cases():
     out = [
         take("QGIS GeoPackage'ının parselleri GDAL'ın WKT'li CSV'sinden: delikli ve çok parçalı alanlar, alanlar türleriyle",
@@ -210,6 +260,15 @@ def cases():
                               "revision": "$current"}),
                       {"ids": [1, 2], "revision": "changed", "canUndo": True,
                        "fields": {"2": {"kind": "point", "layerId": "import-wgs84", "attrs": {"ad": "Kızılay"}}}})),
+        G.case("ED50 / TM36'daki Z'li satırlar TUREF'e çevrilirken datum değişiyor; kotlar söylenmediğinden sorar",
+               G.step({"path": fx("kotlu-ed50.csv"), "srid": 2322, "reproject": True},
+                      {"status": "needs_input", "error": {
+                          "code": "vertical_datum",
+                          "message": "2 nesnenin Z'si var ve datum değişiyor; ne nesnelerin Z'lerinin ne de projenin "
+                                     "kotlarının ne olduğu söylenmedi. Projenin kotlarını Proje ayarları › Kotlar ve "
+                                     "epok'ta, nesnelerinkini fromHeights ile söyleyin ya da Z'leri bırakın (z: drop). "
+                                     "Z'ler bir varsayımla taşınmaz.", "path": "z"}})),
+        heights_dropped(),
         G.case("Başlıktan başka satırı olmayan CSV",
                G.step({"path": fx("bos.csv")},
                       G.failed("nothing_to_import", "bos.csv dosyasının seçilen tablolarında alınacak kayıt yok.",

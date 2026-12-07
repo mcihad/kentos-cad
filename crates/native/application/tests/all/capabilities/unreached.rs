@@ -1726,9 +1726,41 @@ pub(super) const UNREACHED: &[(&str, &str, &str)] = &[
     ),
 ];
 
+/// The codes of one rule several commands share, each reached by some of them: (commands, codes, why).
+const UNREACHED_SHARED: &[(&[&str], &[&str], &str)] = &[(
+    &[
+        "file.import.dxf",
+        "file.import.dwg",
+        "file.import.shp",
+        "file.import.geojson",
+        "file.import.kml",
+        "file.import.gpkg",
+        "file.import.csv",
+        "file.import.parquet",
+        "file.import.fgb",
+        "file.import.gml",
+    ],
+    &[
+        "invalid_heights",
+        "vertical_datum",
+        "heights_unknown",
+        "geoid_required",
+        "geoid_missing",
+        "vertical_unsupported",
+        "z_dropped",
+    ],
+    "İçe almanın Z'leri tek yoldan geçer (import_zs::ImportZs → crs_heights::rule, cad.layers.reproject'inkiyle aynı kural): soru, bırakma ve çevirme file.import.geojson'un, .shp'nin, .csv'nin ve .dxf'in durumlarında, her ret kodu cad.layers.reproject.z'nin durumlarında sınanır; DWG DXF'in, CSV, FlatGeobuf, Parquet ve GML GeoPackage'ın yolundan geçer (ADR 9407 karar 32).",
+)];
+
 pub(super) fn why_unreached(command: &str, code: &str) -> Option<&'static str> {
     UNREACHED
         .iter()
         .find(|(c, k, _)| (*c == "*" || *c == command) && (*k == "*" || *k == code))
         .map(|(_, _, why)| *why)
+        .or_else(|| {
+            UNREACHED_SHARED
+                .iter()
+                .find(|(cs, ks, _)| cs.contains(&command) && ks.contains(&code))
+                .map(|(_, _, why)| *why)
+        })
 }

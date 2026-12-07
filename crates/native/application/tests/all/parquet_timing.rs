@@ -118,6 +118,8 @@ fn parquet_timing() {
         layer: None,
         srid: None,
         reproject: false,
+        from_heights: None,
+        z: None,
         merge: None,
         rejects: None,
     };
@@ -149,6 +151,8 @@ fn parquet_timing() {
         layer: Some("parsel".into()),
         srid: None,
         reproject: false,
+        from_heights: None,
+        z: None,
         merge: Some(ImportMerge {
             key: Some("parsel_no".into()),
             target_key: None,

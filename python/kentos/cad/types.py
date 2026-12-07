@@ -30424,6 +30424,7 @@ class CrsMove(_Model):
         moved: Objects moved, and objects left out because a vertex could not be moved (the report says why). Unit: count.
         left: Unit: count.
         accuracy: Unit: m.
+        z: What became of the Zs (docs/adr/9407 decision 32); absent when no object moved has one.
     """
     from_: int
     to: int
@@ -30433,6 +30434,7 @@ class CrsMove(_Model):
     moved: int
     left: int
     accuracy: float | None | Unset = UNSET
+    z: ZsMoved | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
@@ -30445,6 +30447,8 @@ class CrsMove(_Model):
         out["left"] = self.left
         if self.accuracy is not UNSET:
             out["accuracy"] = None if self.accuracy is None else float(self.accuracy)
+        if self.z is not UNSET:
+            out["z"] = None if self.z is None else self.z.to_json()
         return out
 
     @classmethod
@@ -30458,6 +30462,7 @@ class CrsMove(_Model):
             moved=data["moved"],
             left=data["left"],
             accuracy=UNSET if "accuracy" not in data else None if data["accuracy"] is None else float(data["accuracy"]),
+            z=UNSET if "z" not in data else None if data["z"] is None else ZsMoved.from_json(data["z"]),
         )
 
 
@@ -37065,6 +37070,8 @@ class DxfImported(_Model):
         dimension_styles: Unit: count.
         report: The reader's report: the file's facts, what was skipped and why.
         revision: The drawing's revision after the step (plan: before it).
+        z: What became of the Zs when `reproject` moved the coordinates (docs/adr/9407 decision 32); absent when they were
+            not moved or no object moved has one.
     """
     file: str
     bytes: int
@@ -37081,6 +37088,7 @@ class DxfImported(_Model):
     revision: str
     group: str | None | Unset = UNSET
     renamed: list[RenamedBlock] | Unset = UNSET
+    z: ZsMoved | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
@@ -37101,6 +37109,8 @@ class DxfImported(_Model):
             out["group"] = self.group
         if self.renamed is not UNSET:
             out["renamed"] = [e0.to_json() for e0 in self.renamed]
+        if self.z is not UNSET:
+            out["z"] = None if self.z is None else self.z.to_json()
         return out
 
     @classmethod
@@ -37121,6 +37131,7 @@ class DxfImported(_Model):
             revision=data["revision"],
             group=data.get("group", UNSET),
             renamed=[RenamedBlock.from_json(e0) for e0 in data["renamed"]] if "renamed" in data else UNSET,
+            z=UNSET if "z" not in data else None if data["z"] is None else ZsMoved.from_json(data["z"]),
         )
 
 
@@ -48293,6 +48304,8 @@ class GpkgTableImported(_Model):
         objects: Unit: count.
         records: Unit: count.
         skipped: Unit: count.
+        z: What became of the Zs when the table was moved into the project's system (docs/adr/9407 decision 32); absent
+            when it was not moved or none of its objects has one.
     """
     table: str
     layer: str
@@ -48300,6 +48313,7 @@ class GpkgTableImported(_Model):
     objects: int
     records: int
     skipped: int
+    z: ZsMoved | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
@@ -48309,6 +48323,8 @@ class GpkgTableImported(_Model):
         out["objects"] = self.objects
         out["records"] = self.records
         out["skipped"] = self.skipped
+        if self.z is not UNSET:
+            out["z"] = None if self.z is None else self.z.to_json()
         return out
 
     @classmethod
@@ -48320,6 +48336,7 @@ class GpkgTableImported(_Model):
             objects=data["objects"],
             records=data["records"],
             skipped=data["skipped"],
+            z=UNSET if "z" not in data else None if data["z"] is None else ZsMoved.from_json(data["z"]),
         )
 
 
@@ -53553,8 +53570,14 @@ class ImportCsv(_Model):
     (also a column the geometry names that is not there), `layer_not_found`, `not_a_layer`, `locked_layer`,
     `crs_mismatch`, `entity_exists`, `nothing_to_import`. Warnings: `crs_undeclared`, `import_losses` (rows whose
     geometry is not read, with their line numbers).
+    A move's Zs (docs/adr/9407 decision 32): `vertical_datum` (at `z`) asks when it would change their vertical datum;
+    `heights_unknown`, `geoid_required`, `geoid_missing`, `vertical_unsupported` and `invalid_heights` refuse an answer
+    that cannot be followed; `z_dropped` warns of Zs dropped.
     Attributes:
         path: An absolute path to a `.csv` (or `.txt`).
+        from_heights: What the objects' Zs are (docs/adr/9407 decision 32), as a project's heights are said: their kind, vertical
+            system and geoid model; absent or `unknown`: not known. The project's are its settings'. Read when `reproject`
+            moves the coordinates.
         geometry: Where the geometry is; none: `auto`.
         layer: The layer the rows go onto, by id.
         merge: Rows meeting the objects already on the layer they go onto: updated, added or refused by a key (docs/adr/0628
@@ -53562,18 +53585,24 @@ class ImportCsv(_Model):
         rejects: Where the rows refused go, a CSV with their reasons (docs/adr/0628 §6; `execute` only).
         reproject: Move coordinates in another system into the project's.
         srid: The system the coordinates are in when no `.prj` says (EPSG). Unit: epsg.
+        z: The answer when the move would change the Zs' vertical datum, or their datum is not known and the datum shifts
+            (`vertical_datum`): turned (`geoid`) or dropped (`drop`).
     """
     path: str
+    from_heights: HeightReference | None | Unset = UNSET
     geometry: CsvGeometryIn | None | Unset = UNSET
     layer: str | None | Unset = UNSET
     merge: ImportMerge | None | Unset = UNSET
     rejects: str | None | Unset = UNSET
     reproject: bool = False
     srid: int | None | Unset = UNSET
+    z: ZMove | ZMoveName | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
         out["path"] = self.path
+        if self.from_heights is not UNSET:
+            out["fromHeights"] = None if self.from_heights is None else self.from_heights.to_json()
         if self.geometry is not UNSET:
             out["geometry"] = None if self.geometry is None else self.geometry.to_json()
         if self.layer is not UNSET:
@@ -53585,18 +53614,22 @@ class ImportCsv(_Model):
         out["reproject"] = self.reproject
         if self.srid is not UNSET:
             out["srid"] = self.srid
+        if self.z is not UNSET:
+            out["z"] = None if self.z is None else _enum_out(self.z)
         return out
 
     @classmethod
     def from_json(cls, data: Mapping[str, Any]) -> ImportCsv:
         return cls(
             path=data["path"],
+            from_heights=UNSET if "fromHeights" not in data else None if data["fromHeights"] is None else HeightReference.from_json(data["fromHeights"]),
             geometry=UNSET if "geometry" not in data else None if data["geometry"] is None else CsvGeometryIn.from_json(data["geometry"]),
             layer=data.get("layer", UNSET),
             merge=UNSET if "merge" not in data else None if data["merge"] is None else ImportMerge.from_json(data["merge"]),
             rejects=data.get("rejects", UNSET),
             reproject=data["reproject"] if "reproject" in data else False,
             srid=data.get("srid", UNSET),
+            z=UNSET if "z" not in data else None if data["z"] is None else _enum_in(ZMove, data["z"]),
         )
 
 
@@ -53610,6 +53643,9 @@ class ImportDxf(_Model):
     `layers.<name>`), `layer_locked` (a target the objects cannot go onto),
     `nothing_to_import` (no object left to take). Warnings: `unit_assumed`,
     `block_units_differ`, `import_losses`.
+    A move's Zs (docs/adr/9407 decision 32): `vertical_datum` (at `z`) asks when it would change their vertical datum;
+    `heights_unknown`, `geoid_required`, `geoid_missing`, `vertical_unsupported` and `invalid_heights` refuse an answer
+    that cannot be followed; `z_dropped` warns of Zs dropped.
     Attributes:
         path: The file to read, an absolute path.
         allow_polyline_loss: Permit explicitly reported polyline approximation or loss. False rejects
@@ -53623,6 +53659,9 @@ class ImportDxf(_Model):
         file_unit: The unit the file's values are in, whatever it declares (docs/adr/0257
             §1). Absent: honour the source unit in every project; an undeclared source
             uses the project unit (metres with a coordinate system).
+        from_heights: What the objects' Zs are (docs/adr/9407 decision 32), as a project's heights are said: their kind, vertical
+            system and geoid model; absent or `unknown`: not known. The project's are its settings'. Read when `reproject`
+            moves the coordinates.
         group: The group at the top of the tree the new layers go into, found by its
             name or made. Absent: one named after the file; empty: the top of the tree.
         layers: A file's layer (its name in the file) → the drawing's layer (its id)
@@ -53637,6 +53676,8 @@ class ImportDxf(_Model):
         skip_layers: The file's layers (by their names in the file) whose objects are left out.
         srid: The file's coordinate system (EPSG) when `reproject` moves it (gis-usage-report GIS-052, docs/adr/1109); absent:
             the one the file declares. Unit: epsg.
+        z: The answer when the move would change the Zs' vertical datum, or their datum is not known and the datum shifts
+            (`vertical_datum`): turned (`geoid`) or dropped (`drop`).
     """
     path: str
     allow_polyline_loss: bool | Unset = UNSET
@@ -53644,12 +53685,14 @@ class ImportDxf(_Model):
     expected_revision: str | None | Unset = UNSET
     explode_blocks: bool | Unset = UNSET
     file_unit: FileUnit | FileUnitName | None | Unset = UNSET
+    from_heights: HeightReference | None | Unset = UNSET
     group: str | None | Unset = UNSET
     layers: dict[str, str] | Unset = UNSET
     reproject: bool | Unset = UNSET
     scale_reference: CadImportScale | None | Unset = UNSET
     skip_layers: list[str] | Unset = UNSET
     srid: int | None | Unset = UNSET
+    z: ZMove | ZMoveName | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
@@ -53664,6 +53707,8 @@ class ImportDxf(_Model):
             out["explodeBlocks"] = self.explode_blocks
         if self.file_unit is not UNSET:
             out["fileUnit"] = None if self.file_unit is None else _enum_out(self.file_unit)
+        if self.from_heights is not UNSET:
+            out["fromHeights"] = None if self.from_heights is None else self.from_heights.to_json()
         if self.group is not UNSET:
             out["group"] = self.group
         if self.layers is not UNSET:
@@ -53676,6 +53721,8 @@ class ImportDxf(_Model):
             out["skipLayers"] = list(self.skip_layers)
         if self.srid is not UNSET:
             out["srid"] = self.srid
+        if self.z is not UNSET:
+            out["z"] = None if self.z is None else _enum_out(self.z)
         return out
 
     @classmethod
@@ -53687,12 +53734,14 @@ class ImportDxf(_Model):
             expected_revision=data.get("expectedRevision", UNSET),
             explode_blocks=data.get("explodeBlocks", UNSET),
             file_unit=UNSET if "fileUnit" not in data else None if data["fileUnit"] is None else _enum_in(FileUnit, data["fileUnit"]),
+            from_heights=UNSET if "fromHeights" not in data else None if data["fromHeights"] is None else HeightReference.from_json(data["fromHeights"]),
             group=data.get("group", UNSET),
             layers=dict(data["layers"]) if "layers" in data else UNSET,
             reproject=data.get("reproject", UNSET),
             scale_reference=UNSET if "scaleReference" not in data else None if data["scaleReference"] is None else CadImportScale.from_json(data["scaleReference"]),
             skip_layers=list(data["skipLayers"]) if "skipLayers" in data else UNSET,
             srid=data.get("srid", UNSET),
+            z=UNSET if "z" not in data else None if data["z"] is None else _enum_in(ZMove, data["z"]),
         )
 
 
@@ -53704,25 +53753,37 @@ class ImportFgb(_Model):
     columns as its fields. A date-time column whose values are all days is taken as a date field. Refusals as
     `file.import.gpkg`'s: `invalid_file_path`, `file_not_found`, `import_unreadable`, `layer_not_found`, `not_a_layer`,
     `locked_layer`, `crs_mismatch`, `entity_exists`, `nothing_to_import`. Warnings: `crs_undeclared`, `import_losses`.
+    A move's Zs (docs/adr/9407 decision 32): `vertical_datum` (at `z`) asks when it would change their vertical datum;
+    `heights_unknown`, `geoid_required`, `geoid_missing`, `vertical_unsupported` and `invalid_heights` refuse an answer
+    that cannot be followed; `z_dropped` warns of Zs dropped.
     Attributes:
         path: An absolute path to a `.fgb`.
+        from_heights: What the objects' Zs are (docs/adr/9407 decision 32), as a project's heights are said: their kind, vertical
+            system and geoid model; absent or `unknown`: not known. The project's are its settings'. Read when `reproject`
+            moves the coordinates.
         layer: The layer the features go onto, by id.
         merge: Rows meeting the objects already on the layer they go onto: updated, added or refused by a key (docs/adr/0628
             §5); none: every row is added.
         rejects: Where the rows refused go, a CSV with their reasons (docs/adr/0628 §6; `execute` only).
         reproject: Move coordinates in another system into the project's.
         srid: The system the coordinates are in when the file names none (EPSG). Unit: epsg.
+        z: The answer when the move would change the Zs' vertical datum, or their datum is not known and the datum shifts
+            (`vertical_datum`): turned (`geoid`) or dropped (`drop`).
     """
     path: str
+    from_heights: HeightReference | None | Unset = UNSET
     layer: str | None | Unset = UNSET
     merge: ImportMerge | None | Unset = UNSET
     rejects: str | None | Unset = UNSET
     reproject: bool = False
     srid: int | None | Unset = UNSET
+    z: ZMove | ZMoveName | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
         out["path"] = self.path
+        if self.from_heights is not UNSET:
+            out["fromHeights"] = None if self.from_heights is None else self.from_heights.to_json()
         if self.layer is not UNSET:
             out["layer"] = self.layer
         if self.merge is not UNSET:
@@ -53732,17 +53793,21 @@ class ImportFgb(_Model):
         out["reproject"] = self.reproject
         if self.srid is not UNSET:
             out["srid"] = self.srid
+        if self.z is not UNSET:
+            out["z"] = None if self.z is None else _enum_out(self.z)
         return out
 
     @classmethod
     def from_json(cls, data: Mapping[str, Any]) -> ImportFgb:
         return cls(
             path=data["path"],
+            from_heights=UNSET if "fromHeights" not in data else None if data["fromHeights"] is None else HeightReference.from_json(data["fromHeights"]),
             layer=data.get("layer", UNSET),
             merge=UNSET if "merge" not in data else None if data["merge"] is None else ImportMerge.from_json(data["merge"]),
             rejects=data.get("rejects", UNSET),
             reproject=data["reproject"] if "reproject" in data else False,
             srid=data.get("srid", UNSET),
+            z=UNSET if "z" not in data else None if data["z"] is None else _enum_in(ZMove, data["z"]),
         )
 
 
@@ -53755,13 +53820,19 @@ class ImportGeojson(_Model):
     (`entry_not_found` does not apply; a GeoJSON file always declares a system, so `crs_undeclared` does not either).
     Attributes:
         path: The file to read, an absolute path.
+        from_heights: What the objects' Zs are (docs/adr/9407 decision 32), as a project's heights are said: their kind, vertical
+            system and geoid model; absent or `unknown`: not known. The project's are its settings'. Read when `reproject`
+            moves the coordinates.
         merge: Rows meeting the objects already on the layer they go onto: updated, added or refused by a key (docs/adr/0628
             §5); none: every row is added.
         rejects: Where the rows refused go, a CSV with their reasons (docs/adr/0628 §6; `execute` only).
         srid: Unit: epsg.
+        z: The answer when the move would change the Zs' vertical datum, or their datum is not known and the datum shifts
+            (`vertical_datum`): turned (`geoid`) or dropped (`drop`).
     """
     path: str
     expected_revision: str | None | Unset = UNSET
+    from_heights: HeightReference | None | Unset = UNSET
     group: str | None | Unset = UNSET
     layer: str | None | Unset = UNSET
     layers: dict[str, str] | Unset = UNSET
@@ -53770,12 +53841,15 @@ class ImportGeojson(_Model):
     reproject: bool | Unset = UNSET
     skip_layers: list[str] | Unset = UNSET
     srid: int | None | Unset = UNSET
+    z: ZMove | ZMoveName | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
         out["path"] = self.path
         if self.expected_revision is not UNSET:
             out["expectedRevision"] = self.expected_revision
+        if self.from_heights is not UNSET:
+            out["fromHeights"] = None if self.from_heights is None else self.from_heights.to_json()
         if self.group is not UNSET:
             out["group"] = self.group
         if self.layer is not UNSET:
@@ -53792,6 +53866,8 @@ class ImportGeojson(_Model):
             out["skipLayers"] = list(self.skip_layers)
         if self.srid is not UNSET:
             out["srid"] = self.srid
+        if self.z is not UNSET:
+            out["z"] = None if self.z is None else _enum_out(self.z)
         return out
 
     @classmethod
@@ -53799,6 +53875,7 @@ class ImportGeojson(_Model):
         return cls(
             path=data["path"],
             expected_revision=data.get("expectedRevision", UNSET),
+            from_heights=UNSET if "fromHeights" not in data else None if data["fromHeights"] is None else HeightReference.from_json(data["fromHeights"]),
             group=data.get("group", UNSET),
             layer=data.get("layer", UNSET),
             layers=dict(data["layers"]) if "layers" in data else UNSET,
@@ -53807,6 +53884,7 @@ class ImportGeojson(_Model):
             reproject=data.get("reproject", UNSET),
             skip_layers=list(data["skipLayers"]) if "skipLayers" in data else UNSET,
             srid=data.get("srid", UNSET),
+            z=UNSET if "z" not in data else None if data["z"] is None else _enum_in(ZMove, data["z"]),
         )
 
 
@@ -53822,8 +53900,14 @@ class ImportGml(_Model):
     `invalid_file_path`, `file_not_found`, `import_unreadable`, `table_not_found`, `layer_not_found`, `not_a_layer`,
     `locked_layer`, `crs_mismatch`, `entity_exists`, `nothing_to_import`. Warnings: `crs_undeclared`,
     `import_losses`.
+    A move's Zs (docs/adr/9407 decision 32): `vertical_datum` (at `z`) asks when it would change their vertical datum;
+    `heights_unknown`, `geoid_required`, `geoid_missing`, `vertical_unsupported` and `invalid_heights` refuse an answer
+    that cannot be followed; `z_dropped` warns of Zs dropped.
     Attributes:
         path: An absolute path to a `.gml` (or `.xml`).
+        from_heights: What the objects' Zs are (docs/adr/9407 decision 32), as a project's heights are said: their kind, vertical
+            system and geoid model; absent or `unknown`: not known. The project's are its settings'. Read when `reproject`
+            moves the coordinates.
         layers: A feature type → the drawing's layer (its id) its features go onto.
         merge: Rows meeting the objects already on the layer they go onto: updated, added or refused by a key (docs/adr/0628
             §5); none: every row is added.
@@ -53831,18 +53915,24 @@ class ImportGml(_Model):
         reproject: Move coordinates in another system into the project's.
         srid: The system the coordinates are in when the file names none (EPSG), in east–north order. Unit: epsg.
         tables: The feature types to take (their element names); empty: every one.
+        z: The answer when the move would change the Zs' vertical datum, or their datum is not known and the datum shifts
+            (`vertical_datum`): turned (`geoid`) or dropped (`drop`).
     """
     path: str
+    from_heights: HeightReference | None | Unset = UNSET
     layers: dict[str, str] | Unset = UNSET
     merge: ImportMerge | None | Unset = UNSET
     rejects: str | None | Unset = UNSET
     reproject: bool = False
     srid: int | None | Unset = UNSET
     tables: list[str] | Unset = UNSET
+    z: ZMove | ZMoveName | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
         out["path"] = self.path
+        if self.from_heights is not UNSET:
+            out["fromHeights"] = None if self.from_heights is None else self.from_heights.to_json()
         if self.layers is not UNSET:
             out["layers"] = dict(self.layers)
         if self.merge is not UNSET:
@@ -53854,18 +53944,22 @@ class ImportGml(_Model):
             out["srid"] = self.srid
         if self.tables is not UNSET:
             out["tables"] = list(self.tables)
+        if self.z is not UNSET:
+            out["z"] = None if self.z is None else _enum_out(self.z)
         return out
 
     @classmethod
     def from_json(cls, data: Mapping[str, Any]) -> ImportGml:
         return cls(
             path=data["path"],
+            from_heights=UNSET if "fromHeights" not in data else None if data["fromHeights"] is None else HeightReference.from_json(data["fromHeights"]),
             layers=dict(data["layers"]) if "layers" in data else UNSET,
             merge=UNSET if "merge" not in data else None if data["merge"] is None else ImportMerge.from_json(data["merge"]),
             rejects=data.get("rejects", UNSET),
             reproject=data["reproject"] if "reproject" in data else False,
             srid=data.get("srid", UNSET),
             tables=list(data["tables"]) if "tables" in data else UNSET,
+            z=UNSET if "z" not in data else None if data["z"] is None else _enum_in(ZMove, data["z"]),
         )
 
 
@@ -53876,8 +53970,14 @@ class ImportGpkg(_Model):
     `not_a_layer` (a target of `layers`), `layer_locked`, `crs_mismatch` (the file's system is not the project's and
     `reproject` was not asked), `entity_exists` (a row's lasting id is an object of the drawing already),
     `nothing_to_import`. Warnings: `crs_undeclared`, `import_losses`.
+    A move's Zs (docs/adr/9407 decision 32): `vertical_datum` (at `z`) asks when it would change their vertical datum;
+    `heights_unknown`, `geoid_required`, `geoid_missing`, `vertical_unsupported` and `invalid_heights` refuse an answer
+    that cannot be followed; `z_dropped` warns of Zs dropped.
     Attributes:
         path: The file to read, an absolute path.
+        from_heights: What the objects' Zs are (docs/adr/9407 decision 32), as a project's heights are said: their kind, vertical
+            system and geoid model; absent or `unknown`: not known. The project's are its settings'. Read when `reproject`
+            moves the coordinates.
         layers: A table → the drawing's layer (its id) its rows go onto. A table not named here goes onto the drawing's layer
             of the same name (case and Turkish marks aside), else onto a new layer with the table's fields.
         merge: Rows meeting the objects already on the layer they go onto: updated, added or refused by a key (docs/adr/0628
@@ -53886,17 +53986,23 @@ class ImportGpkg(_Model):
         reproject: Move the coordinates from the file's system into the project's (the project's datum choices taken); without
             it a file in another system is refused.
         tables: The tables to take; empty: every feature and attribute table.
+        z: The answer when the move would change the Zs' vertical datum, or their datum is not known and the datum shifts
+            (`vertical_datum`): turned (`geoid`) or dropped (`drop`).
     """
     path: str
+    from_heights: HeightReference | None | Unset = UNSET
     layers: dict[str, str] | Unset = UNSET
     merge: ImportMerge | None | Unset = UNSET
     rejects: str | None | Unset = UNSET
     reproject: bool | Unset = UNSET
     tables: list[str] | Unset = UNSET
+    z: ZMove | ZMoveName | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
         out["path"] = self.path
+        if self.from_heights is not UNSET:
+            out["fromHeights"] = None if self.from_heights is None else self.from_heights.to_json()
         if self.layers is not UNSET:
             out["layers"] = dict(self.layers)
         if self.merge is not UNSET:
@@ -53907,17 +54013,21 @@ class ImportGpkg(_Model):
             out["reproject"] = self.reproject
         if self.tables is not UNSET:
             out["tables"] = list(self.tables)
+        if self.z is not UNSET:
+            out["z"] = None if self.z is None else _enum_out(self.z)
         return out
 
     @classmethod
     def from_json(cls, data: Mapping[str, Any]) -> ImportGpkg:
         return cls(
             path=data["path"],
+            from_heights=UNSET if "fromHeights" not in data else None if data["fromHeights"] is None else HeightReference.from_json(data["fromHeights"]),
             layers=dict(data["layers"]) if "layers" in data else UNSET,
             merge=UNSET if "merge" not in data else None if data["merge"] is None else ImportMerge.from_json(data["merge"]),
             rejects=data.get("rejects", UNSET),
             reproject=data.get("reproject", UNSET),
             tables=list(data["tables"]) if "tables" in data else UNSET,
+            z=UNSET if "z" not in data else None if data["z"] is None else _enum_in(ZMove, data["z"]),
         )
 
 
@@ -53930,13 +54040,19 @@ class ImportKml(_Model):
     WGS 84, so `crs_unknown` and `crs_undeclared` do not either).
     Attributes:
         path: The file to read, an absolute path (`.kml` or `.kmz`).
+        from_heights: What the objects' Zs are (docs/adr/9407 decision 32), as a project's heights are said: their kind, vertical
+            system and geoid model; absent or `unknown`: not known. The project's are its settings'. Read when `reproject`
+            moves the coordinates.
         merge: Rows meeting the objects already on the layer they go onto: updated, added or refused by a key (docs/adr/0628
             §5); none: every row is added.
         rejects: Where the rows refused go, a CSV with their reasons (docs/adr/0628 §6; `execute` only).
         srid: Unit: epsg.
+        z: The answer when the move would change the Zs' vertical datum, or their datum is not known and the datum shifts
+            (`vertical_datum`): turned (`geoid`) or dropped (`drop`).
     """
     path: str
     expected_revision: str | None | Unset = UNSET
+    from_heights: HeightReference | None | Unset = UNSET
     group: str | None | Unset = UNSET
     layer: str | None | Unset = UNSET
     layers: dict[str, str] | Unset = UNSET
@@ -53945,12 +54061,15 @@ class ImportKml(_Model):
     reproject: bool | Unset = UNSET
     skip_layers: list[str] | Unset = UNSET
     srid: int | None | Unset = UNSET
+    z: ZMove | ZMoveName | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
         out["path"] = self.path
         if self.expected_revision is not UNSET:
             out["expectedRevision"] = self.expected_revision
+        if self.from_heights is not UNSET:
+            out["fromHeights"] = None if self.from_heights is None else self.from_heights.to_json()
         if self.group is not UNSET:
             out["group"] = self.group
         if self.layer is not UNSET:
@@ -53967,6 +54086,8 @@ class ImportKml(_Model):
             out["skipLayers"] = list(self.skip_layers)
         if self.srid is not UNSET:
             out["srid"] = self.srid
+        if self.z is not UNSET:
+            out["z"] = None if self.z is None else _enum_out(self.z)
         return out
 
     @classmethod
@@ -53974,6 +54095,7 @@ class ImportKml(_Model):
         return cls(
             path=data["path"],
             expected_revision=data.get("expectedRevision", UNSET),
+            from_heights=UNSET if "fromHeights" not in data else None if data["fromHeights"] is None else HeightReference.from_json(data["fromHeights"]),
             group=data.get("group", UNSET),
             layer=data.get("layer", UNSET),
             layers=dict(data["layers"]) if "layers" in data else UNSET,
@@ -53982,6 +54104,7 @@ class ImportKml(_Model):
             reproject=data.get("reproject", UNSET),
             skip_layers=list(data["skipLayers"]) if "skipLayers" in data else UNSET,
             srid=data.get("srid", UNSET),
+            z=UNSET if "z" not in data else None if data["z"] is None else _enum_in(ZMove, data["z"]),
         )
 
 
@@ -54133,24 +54256,36 @@ class ImportParquet(_Model):
     file, else onto a new layer with the columns as its fields; `merge` meets them with a layer's objects. Refusals as
     `file.import.gpkg`'s and `duplicate_key`, `merge_key_required`, `merge_key_not_found`, `file_unwritable` (the
     rejects file). Warnings: `crs_undeclared`, `import_losses`, `rows_rejected`.
+    A move's Zs (docs/adr/9407 decision 32): `vertical_datum` (at `z`) asks when it would change their vertical datum;
+    `heights_unknown`, `geoid_required`, `geoid_missing`, `vertical_unsupported` and `invalid_heights` refuse an answer
+    that cannot be followed; `z_dropped` warns of Zs dropped.
     Attributes:
         path: An absolute path to a `.parquet`.
+        from_heights: What the objects' Zs are (docs/adr/9407 decision 32), as a project's heights are said: their kind, vertical
+            system and geoid model; absent or `unknown`: not known. The project's are its settings'. Read when `reproject`
+            moves the coordinates.
         layer: The layer the rows go onto, by id.
         merge: Rows meeting the objects already on the layer they go onto (docs/adr/0628 §5).
         rejects: Where the rows refused go, a CSV with their reasons (docs/adr/0628 §6; `execute` only).
         reproject: Move coordinates in another system into the project's.
         srid: The system the coordinates are in when the file names none (EPSG). Unit: epsg.
+        z: The answer when the move would change the Zs' vertical datum, or their datum is not known and the datum shifts
+            (`vertical_datum`): turned (`geoid`) or dropped (`drop`).
     """
     path: str
+    from_heights: HeightReference | None | Unset = UNSET
     layer: str | None | Unset = UNSET
     merge: ImportMerge | None | Unset = UNSET
     rejects: str | None | Unset = UNSET
     reproject: bool = False
     srid: int | None | Unset = UNSET
+    z: ZMove | ZMoveName | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
         out["path"] = self.path
+        if self.from_heights is not UNSET:
+            out["fromHeights"] = None if self.from_heights is None else self.from_heights.to_json()
         if self.layer is not UNSET:
             out["layer"] = self.layer
         if self.merge is not UNSET:
@@ -54160,17 +54295,21 @@ class ImportParquet(_Model):
         out["reproject"] = self.reproject
         if self.srid is not UNSET:
             out["srid"] = self.srid
+        if self.z is not UNSET:
+            out["z"] = None if self.z is None else _enum_out(self.z)
         return out
 
     @classmethod
     def from_json(cls, data: Mapping[str, Any]) -> ImportParquet:
         return cls(
             path=data["path"],
+            from_heights=UNSET if "fromHeights" not in data else None if data["fromHeights"] is None else HeightReference.from_json(data["fromHeights"]),
             layer=data.get("layer", UNSET),
             merge=UNSET if "merge" not in data else None if data["merge"] is None else ImportMerge.from_json(data["merge"]),
             rejects=data.get("rejects", UNSET),
             reproject=data["reproject"] if "reproject" in data else False,
             srid=data.get("srid", UNSET),
+            z=UNSET if "z" not in data else None if data["z"] is None else _enum_in(ZMove, data["z"]),
         )
 
 
@@ -54318,11 +54457,17 @@ class ImportShp(_Model):
     `srid`), `layer_not_found`, `not_a_layer` and `layer_locked` (at `layer` or `layers.<name>`), `crs_mismatch` (at
     `reproject`: the file is in another system and the move was not asked, or cannot be made), `nothing_to_import`.
     Warnings: `crs_undeclared`, `crs_overridden`, `crs_unofficial`, `import_losses`.
+    A move's Zs (docs/adr/9407 decision 32): `vertical_datum` (at `z`) asks when it would change their vertical datum;
+    `heights_unknown`, `geoid_required`, `geoid_missing`, `vertical_unsupported` and `invalid_heights` refuse an answer
+    that cannot be followed; `z_dropped` warns of Zs dropped.
     Attributes:
         path: The `.shp` or `.zip` to read, an absolute path.
         entry: A zip archive's layer: its path in the archive (`katmanlar/parseller.shp`) or its name (`parseller`); absent:
             every layer in the archive.
         expected_revision: The drawing's revision the input was prepared against.
+        from_heights: What the objects' Zs are (docs/adr/9407 decision 32), as a project's heights are said: their kind, vertical
+            system and geoid model; absent or `unknown`: not known. The project's are its settings'. Read when `reproject`
+            moves the coordinates.
         group: The group the new layers go into, found by its name or made. Absent: one named after the file; empty: the
             top of the tree.
         layer: The drawing's layer (its id) every layer `layers` does not name goes onto.
@@ -54334,10 +54479,13 @@ class ImportShp(_Model):
         skip_layers: The file's layers (by their names in the file) whose objects are left out.
         srid: The system the coordinates are in (EPSG), whatever the file says: a file without a `.prj`, or one KentOS
             cannot read. Unit: epsg.
+        z: The answer when the move would change the Zs' vertical datum, or their datum is not known and the datum shifts
+            (`vertical_datum`): turned (`geoid`) or dropped (`drop`).
     """
     path: str
     entry: str | None | Unset = UNSET
     expected_revision: str | None | Unset = UNSET
+    from_heights: HeightReference | None | Unset = UNSET
     group: str | None | Unset = UNSET
     layer: str | None | Unset = UNSET
     layers: dict[str, str] | Unset = UNSET
@@ -54346,6 +54494,7 @@ class ImportShp(_Model):
     reproject: bool | Unset = UNSET
     skip_layers: list[str] | Unset = UNSET
     srid: int | None | Unset = UNSET
+    z: ZMove | ZMoveName | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
@@ -54354,6 +54503,8 @@ class ImportShp(_Model):
             out["entry"] = self.entry
         if self.expected_revision is not UNSET:
             out["expectedRevision"] = self.expected_revision
+        if self.from_heights is not UNSET:
+            out["fromHeights"] = None if self.from_heights is None else self.from_heights.to_json()
         if self.group is not UNSET:
             out["group"] = self.group
         if self.layer is not UNSET:
@@ -54370,6 +54521,8 @@ class ImportShp(_Model):
             out["skipLayers"] = list(self.skip_layers)
         if self.srid is not UNSET:
             out["srid"] = self.srid
+        if self.z is not UNSET:
+            out["z"] = None if self.z is None else _enum_out(self.z)
         return out
 
     @classmethod
@@ -54378,6 +54531,7 @@ class ImportShp(_Model):
             path=data["path"],
             entry=data.get("entry", UNSET),
             expected_revision=data.get("expectedRevision", UNSET),
+            from_heights=UNSET if "fromHeights" not in data else None if data["fromHeights"] is None else HeightReference.from_json(data["fromHeights"]),
             group=data.get("group", UNSET),
             layer=data.get("layer", UNSET),
             layers=dict(data["layers"]) if "layers" in data else UNSET,
@@ -54386,6 +54540,7 @@ class ImportShp(_Model):
             reproject=data.get("reproject", UNSET),
             skip_layers=list(data["skipLayers"]) if "skipLayers" in data else UNSET,
             srid=data.get("srid", UNSET),
+            z=UNSET if "z" not in data else None if data["z"] is None else _enum_in(ZMove, data["z"]),
         )
 
 

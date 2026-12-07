@@ -20,8 +20,8 @@ use std::path::Path;
 use kentos_commands::encoding::sha256_hex;
 use kentos_commands::{
     ClosedPolylines, CommandResult, CommandWarning, DxfImported, DxfReadOptions, FileUnit,
-    ImportDxf, ImportLayer, ImportResult, ImportedLayer, LayerNodeType, LayerStyle, RenamedBlock,
-    UnitDecision, UnitSource, Workspace,
+    HeightReference, ImportDxf, ImportLayer, ImportResult, ImportedLayer, LayerNodeType,
+    LayerStyle, RenamedBlock, UnitDecision, UnitSource, Workspace, ZMove, ZsMoved,
 };
 use kentos_domain::Document;
 use serde_json::Value;
@@ -30,6 +30,7 @@ use crate::ExecutionContext;
 use crate::checks::{self, Stop, error};
 use crate::codes;
 use crate::import_apply::{self, ImportPlan, LayerTarget, Styles, fold_turkish, layer_named};
+use crate::import_zs::{self, ImportZs};
 
 /// The source codec, independent of the filename. UI and automation share it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -645,6 +646,7 @@ fn write(
                 dimension_styles: u32::try_from(applied.styles.1).unwrap_or(u32::MAX),
                 report,
                 revision: doc.revision().to_string(),
+                z: None,
             },
             warnings,
         },
@@ -836,21 +838,49 @@ fn write_execute(
     {
         return refuse(error.code, error.message, "allowPolylineLoss").into();
     }
-    if input.reproject
-        && let Err(stop) = move_into_project(cx.doc, input.srid, &mut read.result)
-    {
-        return stop.into();
+    let mut z = None;
+    if input.reproject {
+        match move_into_project(cx.doc, MoveAsked::of(&input), &mut read.result) {
+            Ok(said) => z = said,
+            Err(stop) => return stop.into(),
+        }
     }
-    write(cx.doc, &input, read, format)
+    let mut written = write(cx.doc, &input, read, format);
+    if let CommandResult::Completed { output, warnings } = &mut written {
+        warnings.extend(import_zs::dropped(z.as_ref()));
+        output.z = z;
+    }
+    written
 }
 
-/// [`move_into_project`] for the desktop's large import, written a frame at a time: why not, as the command says it.
+/// What a move of a file's objects into the project's system takes from its input (docs/adr/9407 decision 32): the
+/// file's system (absent: the one it declares), the objects' heights and the answer for their Zs.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct MoveAsked<'a> {
+    pub srid: Option<u32>,
+    pub from_heights: Option<&'a HeightReference>,
+    pub z: Option<ZMove>,
+}
+
+impl<'a> MoveAsked<'a> {
+    /// What `input` asks.
+    pub fn of(input: &'a ImportDxf) -> Self {
+        Self {
+            srid: input.srid,
+            from_heights: input.from_heights.as_ref(),
+            z: input.z,
+        }
+    }
+}
+
+/// [`move_into_project`] for the desktop's large import, written a frame at a time, and its window's own formats: what
+/// became of the Zs, or why not, as the command says it.
 pub fn moved_into_project(
     doc: &Document,
-    srid: Option<u32>,
+    asked: MoveAsked<'_>,
     result: &mut ImportResult,
-) -> Result<(), String> {
-    move_into_project(doc, srid, result).map_err(|stop| match CommandResult::<()>::from(stop) {
+) -> Result<Option<ZsMoved>, String> {
+    move_into_project(doc, asked, result).map_err(|stop| match CommandResult::<()>::from(stop) {
         CommandResult::Failed { error }
         | CommandResult::Conflict { error }
         | CommandResult::NeedsInput { error } => error.message,
@@ -858,13 +888,15 @@ pub fn moved_into_project(
     })
 }
 
-/// The file's coordinates moved into the project's system (GIS-052, docs/adr/1109): from `srid`, else the system the
-/// file declares; exactly, points and straight-edged paths only, the rest left out and said in the report.
+/// The file's coordinates moved into the project's system (GIS-052, docs/adr/1109): from `asked.srid`, else the system
+/// the file declares; exactly, points and straight-edged paths only, the rest left out and said in the report. The Zs
+/// go by the rule of docs/adr/9407 decision 32 ([`import_zs`]): what became of them, none when no object moved had one.
 pub(crate) fn move_into_project(
     doc: &Document,
-    srid: Option<u32>,
+    asked: MoveAsked<'_>,
     result: &mut ImportResult,
-) -> Result<(), Stop> {
+) -> Result<Option<ZsMoved>, Stop> {
+    let srid = asked.srid;
     let settings = doc.settings();
     if !settings.has_system() {
         return Err(refuse(
@@ -881,7 +913,7 @@ pub(crate) fn move_into_project(
         ));
     };
     if from_srid == settings.srid {
-        return Ok(());
+        return Ok(None);
     }
     let from = kentos_project::crs::system(from_srid).and_then(|s| s.transform_system());
     let to = kentos_project::systems::own(settings).and_then(|n| n.system);
@@ -894,7 +926,8 @@ pub(crate) fn move_into_project(
             "reproject",
         ));
     };
-    let choices = kentos_project::systems::choices(settings);
-    kentos_formats::reproject::reproject(result, &from, &to, &choices);
-    Ok(())
+    let with = import_zs::with_z(result.entities.iter());
+    let rule = ImportZs::of(&from, &to, settings, asked.from_heights, with, asked.z)?;
+    let moved = rule.reproject(result, &from, &to);
+    Ok(rule.said(moved.with_z))
 }

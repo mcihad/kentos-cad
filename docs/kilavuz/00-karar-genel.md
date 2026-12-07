@@ -121,7 +121,10 @@
   varsayımla taşınmaz. Önce Z her durumda olduğu gibi kalıyordu (GM-32'nin ilk düzeltmesi, 4 Aralık 2026; ADR 9407
   karar 32). İşlemler'in Koordinat sistemine dönüştür'ü aynı kuralı sorar: Nesnelerin kotları ve Z'ler (Sorulsun,
   Çevrilsin, Bırakılsın) seçenekleriyle; Sorulsun'da kuralın sorusu aracın ret iletisidir (GM-32'nin ikinci
-  düzeltmesi, 7 Aralık 2026).
+  düzeltmesi, 7 Aralık 2026). Dosya alımının açık dönüşümü (`reproject`) de aynı kuralı aynı girdilerle
+  (`fromHeights`, `z`) sorar: DXF ve DWG, Shapefile, GeoJSON ve KML, GeoPackage ve onun yolundan geçen CSV,
+  FlatGeobuf, Parquet ve GML. Önce alım Z'yi her durumda olduğu gibi bırakıyordu (GM-32'nin üçüncü düzeltmesi,
+  7 Aralık 2026).
   - Boyut nesnenindir: XY ya da XYZ. XYZ nesnenin her köşesinin gerçek bir Z'si vardır.
   - Karışım sessiz olmaz: çalışma kotu verilir ya da `mixed_dimensions` ile reddedilir. Eski verinin eksik Z'si
     “eksik kot” denetimiyle bulunur, Kot ver'in “yol boyunca doldur” biçimiyle onarılır.

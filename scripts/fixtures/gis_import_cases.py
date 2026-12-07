@@ -24,6 +24,12 @@ in (the input's `srid`, else the file's, else the project's) and what that asks 
 and how sure it is), where each file's layer goes (`layers`, `layer`, the drawing's layer of the same name, else a new
 one in the file's group), the ids the layers and the group get, the objects' numbers, one undo step named after the
 format and the file.
+
+The Zs of a move are written from docs/adr/9407 decision 32: a Z passes as it is where its vertical datum stays (the
+datum does not shift: a projection alone, WGS 84's null way into TUREF; or one vertical system on both sides);
+otherwise the command asks (`vertical_datum`) unless `z` answers it: `drop` writes the objects without their Zs, `geoid`
+turns each position with its Z by PROJ's 3D way (layer_reproject_z_cases.through_geoids: the record's pipeline with the
+grids under their SHA-256 names, checked a second way).
 """
 import hashlib
 import io
@@ -33,6 +39,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import zipfile
 from pathlib import Path
 
@@ -44,6 +51,10 @@ import gis  # noqa: E402  (tools/formats/gis.py: the independent Shapefile and G
 import kml_cases as K  # noqa: E402  (the independent KML reader and PROJ's moves)
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
+import crs_vertical_cases as cv  # noqa: E402  (the vertical systems KentOS knows, checked against PROJ)
+import geoid_cases as G  # noqa: E402  (the synthetic geoid grids)
+import layer_reproject_z_cases as LZ  # noqa: E402  (the heights' ways through PROJ, their words)
+import pyproj  # noqa: E402
 
 DIR = ROOT / "fixtures/gis-import/v1"
 # The zip bomb's entry as Python's zipfile reads its central record: its sizes are the message's.
@@ -358,6 +369,112 @@ def declared_json(d):
     return out
 
 
+# ── The Zs of a move (docs/adr/9407 decision 32) ────────────────────────────────
+
+# The ways that do not move the ellipsoid under a Z: a projection alone, WGS 84's null way into TUREF.
+NULL_WAYS = ("", "EPSG:5261")
+
+
+def said_heights(h):
+    """Heights said, or None when they are not (absent or `unknown`)."""
+    return h if h and h.get("kind") != "unknown" else None
+
+
+def drop_z(o):
+    """The object without its Zs (`z: drop`)."""
+    out = {k: v for k, v in o.items() if k not in ("z", "za", "zb", "zs", "holeZs")}
+    if "parts" in o:
+        out["parts"] = [drop_z(q) for q in o["parts"]]
+    return out
+
+
+def moved_obj_z(o, move):
+    """The object with each position moved by `move(x, y, z) → ({x, y}, z)` with its own Z (none stays none)."""
+    def mv(p, z):
+        q, h = move(p[0], p[1], z)
+        return [q["x"], q["y"]], h
+
+    def path(pts, zs):
+        moved = [mv(p, zs[i] if zs else None) for i, p in enumerate(pts)]
+        return [m[0] for m in moved], ([m[1] for m in moved] if zs else None)
+
+    out = dict(o)
+    for key, zkey in (("p", "z"), ("a", "za"), ("b", "zb")):
+        if key in o:
+            out[key], h = mv(o[key], o.get(zkey))
+            if h is not None:
+                out[zkey] = h
+    if "pts" in o:
+        out["pts"], zs = path(o["pts"], o.get("zs"))
+        if zs is not None:
+            out["zs"] = zs
+    if "holes" in o:
+        hole_zs = o.get("holeZs") or [None] * len(o["holes"])
+        moved = [path(h, hole_zs[i]) for i, h in enumerate(o["holes"])]
+        out["holes"] = [m[0] for m in moved]
+        if o.get("holeZs"):
+            out["holeZs"] = [m[1] for m in moved]
+    if "parts" in o:
+        out["parts"] = [moved_obj_z(q, move) for q in o["parts"]]
+    return out
+
+
+def unknown_words(objects, project):
+    """What the question says when a side's heights are not said."""
+    if objects is None and project is not None:
+        return (f"nesnelerin Z'lerinin ne olduğu söylenmedi (projenin kotları: {LZ.title(project)}). Z'lerin ne "
+                "olduğunu söyleyin (fromHeights; projeninkiyle aynıysa olduğu gibi geçer, değilse çevrilir)")
+    if objects is not None and project is None:
+        return "projenin kotlarının ne olduğu söylenmedi. Projenin kotlarını Proje ayarları › Kotlar ve epok'ta söyleyin"
+    return ("ne nesnelerin Z'lerinin ne de projenin kotlarının ne olduğu söylenmedi. Projenin kotlarını Proje ayarları "
+            "› Kotlar ve epok'ta, nesnelerinkini fromHeights ile söyleyin")
+
+
+def zs_rule(doc, objects, taken, via, heights, zmove):
+    """Decision 32 for a move's objects: ("stop", status, code, message, path) when it stops the move, else (how, way)
+    — how None when no object has a Z — `way` the heights' way of the turned Zs (None: the plane move)."""
+    if heights and heights.get("kind") == "orthometric" and heights.get("verticalSrid") not in cv.VERTICAL:
+        return ("stop", "failed", "invalid_heights",
+                f"Nesnelerin kotları: EPSG:{heights['verticalSrid']} KentOS'un bildiği düşey sistemlerden değil "
+                "(Antalya, EGM2008, EGM96, MSL, Karadeniz).", "fromHeights.verticalSrid")
+    n = sum(1 for o in objects if K.elevated_object(o))
+    if not n:
+        return None, None
+    if zmove == "drop":
+        return "dropped", None
+    a, b = said_heights(heights), said_heights(doc["settings"].get("heights"))
+    shifts = via not in NULL_WAYS
+    if a is None or b is None:
+        if not shifts:
+            return "kept", None
+        what = unknown_words(a, b)
+        if zmove == "geoid":
+            return ("stop", "failed", "heights_unknown", f"Z'ler çevrilemiyor: {what} ya da Z'leri bırakın (z: drop).",
+                    "fromHeights" if a is None else "z")
+        return ("stop", "needs_input", "vertical_datum", f"{n} nesnenin Z'si var ve datum değişiyor; {what} ya da "
+                "Z'leri bırakın (z: drop). Z'ler bir varsayımla taşınmaz.", "z")
+    if a["kind"] == b["kind"] == "orthometric" and a["verticalSrid"] == b["verticalSrid"]:
+        return "kept", None
+    if zmove != "geoid":
+        return ("stop", "needs_input", "vertical_datum",
+                f"{n} nesnenin Z'si var ve Z'lerin düşey datumu değişiyor: {LZ.title(a)} → {LZ.title(b)}. Z'ler "
+                "sessizce taşınmaz: çevrilsin (z: geoid; ortometrik kot geoit modeliyle, elipsoit yüksekliği datum "
+                "kaymasıyla) ya da bırakılsın (z: drop).", "z")
+    # The one turn these cases take: an ellipsoidal height into the project's orthometric one through its geoid.
+    assert a["kind"] == "ellipsoidal" and b["kind"] == "orthometric" and project_srid(doc) == LZ.PROJECT, (a, b)
+    return "geoid", LZ.through_geoids(taken, None, b["geoid"])
+
+
+def grids_by_sha():
+    """PROJ reads the geoid grids by the names the heights' records give them, their SHA-256: a folder of them, added
+    to PROJ's data folders (the caller removes it)."""
+    tmp = Path(tempfile.mkdtemp(prefix="kentos-gis-import-z-"))
+    for name in ("tg.gtx",):
+        shutil.copy(G.GRIDS / name, tmp / f"{G.sha(G.GRIDS / name)}.{G.ext(name)}")
+    pyproj.datadir.append_data_dir(str(tmp))
+    return tmp
+
+
 # ── The step ────────────────────────────────────────────────────────────────────
 
 
@@ -381,8 +498,9 @@ def project_srid(doc):
 
 
 def run(fmt, rel, doc=SETUP, *, srid=None, reproject=False, layers=None, layer=None, skip=None, group=None,
-        entry=None, op="execute", losses=False, ref=None, extra_inputs=None):
-    """The step importing `rel` into `doc` and what it gives, or the failing step."""
+        entry=None, op="execute", losses=False, ref=None, extra_inputs=None, heights=None, zmove=None):
+    """The step importing `rel` into `doc` and what it gives, or the failing step. `heights` and `zmove` are the
+    input's `fromHeights` and `z` (docs/adr/9407 decision 32)."""
     ref = ref or read_ref(rel, entry)
     inp = {"path": f"$fixture:{rel}"}
     if entry is not None:
@@ -391,6 +509,10 @@ def run(fmt, rel, doc=SETUP, *, srid=None, reproject=False, layers=None, layer=N
         inp["srid"] = srid
     if reproject:
         inp["reproject"] = True
+    if heights is not None:
+        inp["fromHeights"] = heights
+    if zmove is not None:
+        inp["z"] = zmove
     if skip:
         inp["skipLayers"] = list(skip)
     if layers:
@@ -482,11 +604,27 @@ def run(fmt, rel, doc=SETUP, *, srid=None, reproject=False, layers=None, layer=N
             reg = K.registry()
             t, accuracy, via = K.transformer(reg[taken], reg[project])
             unofficial = "ED50" in (reg[taken]["datum"], reg[project]["datum"])
-            moved_objects = [K.moved_obj(o, t) for o in objects]
+            zs = zs_rule(doc, objects, taken, via, heights, zmove)
+            if zs[0] == "stop":
+                _, status, code, message, at = zs
+                stop = failed(inp, code, message, at)
+                stop["op"] = op
+                stop["result"]["status"] = status
+                return stop
+            how, way = zs
+            if how == "geoid":
+                moved_objects = [moved_obj_z(o, way) for o in objects]
+            else:
+                moved_objects = [K.moved_obj(drop_z(o) if how == "dropped" else o, t) for o in objects]
             mover = {"from": taken, "to": project, "via": via, "accuracy": accuracy, "unofficial": unofficial,
                      "text": accuracy_text(accuracy, via, unofficial), "moved": len(moved_objects), "left": 0}
+            if how is not None:
+                mover["z"] = {"how": how, "objects": sum(1 for o in objects if K.elevated_object(o))}
             moved = mover
             objects = moved_objects
+            if how == "dropped":
+                warnings.append(warning("z_dropped", f"{mover['z']['objects']} nesnenin Z'leri bırakılır (z: drop); "
+                                                     "nesneler Z'siz yazılır.", "z"))
             if unofficial:
                 warnings.append(warning(
                     "crs_unofficial", f"{name} koordinatları resmî olmayan bir dönüşümle projenin sistemine çevrildi "
@@ -582,6 +720,9 @@ LOCKED_NAMED = setup(layers=[layer_node("cizim", "Çizim"), layer_node("parcel-k
                      name="Aynı adlı kilitli katman")
 LOCAL = setup(srid=0, workspace="cad", name="Yerel proje")
 ED50 = setup(srid=2320, name="ED50 / TM30")
+# The project's heights said: orthometric, Antalya height, the synthetic TG geoid (fixtures/geoid/v1/tg.gtx).
+HEIGHTS = setup(name="Kotlu proje")
+HEIGHTS["settings"]["heights"] = LZ.PROJECT_HEIGHTS
 
 
 def shp_cases():
@@ -628,8 +769,10 @@ def shp_cases():
         case("WGS 84 / UTM 36N dosyası çevirme istenmeden alınmaz", run("shp", g("alanlarz.shp"))),
         case("ED50 / TM30'daki yollar resmî olmayan dönüşümle çevrilir: crs_unofficial, doğruluk ±2.1 m",
              run("shp", g("yollar.shp"), reproject=True, losses=True)),
-        case("ED50 projesine TUREF dosyası: datum dönüşümü ve doğruluğu",
+        case("ED50 projesine TUREF dosyası: noktaların Z'si var ve datum değişiyor; kotlar söylenmediğinden sorar",
              run("shp", d("nokta.shp"), ED50, reproject=True), doc=ED50),
+        case("ED50 projesine TUREF dosyası, Z'ler bırakılır (z: drop): datum dönüşümü ve doğruluğu",
+             run("shp", d("nokta.shp"), ED50, reproject=True, zmove="drop"), doc=ED50),
         case("srid dosyanın .prj'sini ezer: crs_overridden, koordinatlar verilen sistemde sayılır",
              run("shp", d("parsel-wgs84.shp"), srid=5256)),
         case("Okunamayan .prj için srid verilirse alınır",
@@ -754,6 +897,27 @@ def geojson_cases():
         case("EPSG:2320 crs üyesi (ED50 / TM30): resmî olmayan dönüşüm",
              run("geojson", g("feature-epsg.geojson"), reproject=True)),
         case("EPSG:2320 çevirme istenmeden alınmaz", run("geojson", g("feature-epsg.geojson"))),
+        case("kotlu-ed50.geojson (ED50 / TM36): Z'li nesneler TUREF'e çevrilirken datum değişiyor; kotlar "
+             "söylenmediğinden komut sorar", run("geojson", d("kotlu-ed50.geojson"), reproject=True)),
+        case("kotlu-ed50.geojson: plan da sorar",
+             run("geojson", d("kotlu-ed50.geojson"), reproject=True, op="plan")),
+        case("kotlu-ed50.geojson, Z'ler bırakılır (z: drop): nesneler Z'siz, uyarıyla",
+             run("geojson", d("kotlu-ed50.geojson"), reproject=True, zmove="drop")),
+        case("kotlu-ed50.geojson, z: geoid ama kotlar söylenmemiş: Z'ler çevrilemez",
+             run("geojson", d("kotlu-ed50.geojson"), reproject=True, zmove="geoid")),
+        case("kotlu-ed50.geojson, kotlu projede nesnelerin kotları söylenmemiş: komut projenin kotlarını anarak sorar",
+             run("geojson", d("kotlu-ed50.geojson"), HEIGHTS, reproject=True), doc=HEIGHTS),
+        case("kotlu-ed50.geojson, nesnelerin kotları projeninkiyle aynı düşey sistemde (Antalya): datum değişse de "
+             "Z'ler olduğu gibi",
+             run("geojson", d("kotlu-ed50.geojson"), HEIGHTS, reproject=True, heights=LZ.ortho(5775)), doc=HEIGHTS),
+        case("kotlu-ed50.geojson, elipsoit yüksekliği, yanıtsız: Z'lerin düşey datumu değişiyor, sorar",
+             run("geojson", d("kotlu-ed50.geojson"), HEIGHTS, reproject=True, heights=LZ.ELL), doc=HEIGHTS),
+        case("kotlu-ed50.geojson, elipsoit yüksekliği, z: geoid: datum kaymasıyla TUREF'in elipsoidine, TG-20 "
+             "geoidiyle Antalya kotuna; Z'siz nokta yalnız konumuyla",
+             run("geojson", d("kotlu-ed50.geojson"), HEIGHTS, reproject=True, heights=LZ.ELL, zmove="geoid"),
+             doc=HEIGHTS),
+        case("kotlu-ed50.geojson: nesnelerin düşey sistemi KentOS'un bildiklerinden değil",
+             run("geojson", d("kotlu-ed50.geojson"), reproject=True, heights=LZ.ortho(9999))),
         case("srid dosyanın crs'ini ezer", run("geojson", g("feature-epsg.geojson"), srid=5256)),
         case("Okunamayan crs adı: crs_unknown", run("geojson", d("belirsiz-crs.geojson"))),
         case("Okunamayan crs adına srid verilirse alınır", run("geojson", d("belirsiz-crs.geojson"), srid=5256)),
@@ -913,8 +1077,9 @@ def build(fmt):
         "note": "ADR 0563. Dosyaları GDAL (QGIS 4.2.3) yazar ya da elle yazılmıştır (fixtures/formats/v1); beklenenler "
                 "bağımsız başvurulardan kurulur: Shapefile ve GeoJSON tools/formats/gis.py'den, KML "
                 "scripts/fixtures/kml_cases.py'den, çevirme PROJ'dan (±1e-6 m); komutun sistem sorusu, katman "
-                "yönlendirmesi ve kimlikleri ADR'nin kuralından. Bağımsız başvuru: scripts/fixtures/gis_import_cases.py; "
-                "elle düzenlemeyin.",
+                "yönlendirmesi ve kimlikleri ADR'nin kuralından; çevrilen Z'ler ADR 9407 karar 32'nin kuralından "
+                "(geoid yanıtında PROJ'un 3B yolu, ızgaralar fixtures/geoid/v1'de). Bağımsız başvuru: "
+                "scripts/fixtures/gis_import_cases.py; elle düzenlemeyin.",
         "setup": SETUP,
         "cases": CASES[fmt](),
     }
@@ -985,7 +1150,11 @@ def main():
     if "--files" in sys.argv:
         write_files()
         return 0
-    texts = {fmt: json.dumps(xyz_wire.wire(build(fmt)), ensure_ascii=False, indent=1) + "\n" for fmt in CASES}
+    grids = grids_by_sha()
+    try:
+        texts = {fmt: json.dumps(xyz_wire.wire(build(fmt)), ensure_ascii=False, indent=1) + "\n" for fmt in CASES}
+    finally:
+        shutil.rmtree(grids, ignore_errors=True)
     if "--check" in sys.argv:
         problems = []
         for fmt, text in texts.items():

@@ -445,7 +445,7 @@ fn job_tools() -> Vec<Value> {
              kind ve input: export (input: expectedRevision), checkpoint (name, note), \
              processing (İşlemler aracı: tool, parameters, selection, view, mode commit ya da sink, expectedRevision, label), \
              import (file: bu bilgisayardaki dosyanın tam yolu, sunucuya gönderilir; input: format gpkg, fgb, gml, csv, dxf, shp (zip), geojson, kml ya da parquet, \
-             options: içe aktarma komutunun kendi seçenekleri (tables, layers, reproject, srid, merge …; yol ve rejects verilmez), \
+             options: içe aktarma komutunun kendi seçenekleri (tables, layers, reproject, srid, fromHeights, z, merge …; yol ve rejects verilmez), \
              expectedRevision), \
              atlas (input: sheet, fields, theme, time, crs, pin, expectedRevision). Hepsinde isteğe bağlı cpuSeconds ve memoryMb \
              sunucunun bütçesinden küçük olabilir. Aynı requestId aynı işi verir. Sonuç projeye tek commit olarak yazılır \

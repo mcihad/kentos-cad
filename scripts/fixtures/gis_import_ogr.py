@@ -137,6 +137,7 @@ def write_files():
             {"type": "Feature", "properties": {"ad": "kapı"},
              "geometry": {"type": "Point", "coordinates": [486550.0, 4420215.5, 101.25]}},
         ]}, ensure_ascii=False) + "\n", encoding="utf-8")
+    heights_file()
     # KML and KMZ by LIBKML (OGR moves the coordinates to WGS 84 itself).
     gdal.VectorTranslate(str(DIR / "parsel.kml"), src, format="LIBKML", layers=["parsel"])
     gdal.VectorTranslate(str(DIR / "nokta.kml"), src, format="LIBKML", layers=["nokta"])
@@ -153,6 +154,29 @@ def write_files():
     (DIR / "bos.kml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2">'
                                  '<Document><name>Bos</name></Document></kml>\n', encoding="utf-8")
     print(f"GDAL'ın dosyaları yazıldı: {DIR.relative_to(ROOT)} ({len(list(DIR.iterdir()))} dosya)")
+
+
+def heights_file():
+    """Objects with Zs in ED50 / TM36 (docs/adr/9407 decision 32): a point, a path and an area with theirs and a point
+    without. Moving them into TUREF shifts the datum, which asks what the Zs are."""
+    (DIR / "kotlu-ed50.geojson").write_text(json.dumps({
+        "type": "FeatureCollection", "name": "kotlu-ed50",
+        "crs": {"type": "name", "properties": {"name": "urn:ogc:def:crs:EPSG::2322"}},
+        "features": [
+            {"type": "Feature", "properties": {"ad": "S1"},
+             "geometry": {"type": "Point", "coordinates": [512345.678, 4420123.456, 875.25]}},
+            {"type": "Feature", "properties": {"ad": "Y1"},
+             "geometry": {"type": "LineString", "coordinates": [[512400.0, 4420150.0, 870.5],
+                                                                [512380.0, 4420200.0, 871.25],
+                                                                [512420.0, 4420230.0, 872.0]]}},
+            {"type": "Feature", "properties": {"ad": "A1"},
+             "geometry": {"type": "Polygon", "coordinates": [[[512000.0, 4421000.0, 880.0],
+                                                              [512100.0, 4421000.0, 880.5],
+                                                              [512100.0, 4421100.0, 881.0],
+                                                              [512000.0, 4421000.0, 880.0]]]}},
+            {"type": "Feature", "properties": {"ad": "S2"},
+             "geometry": {"type": "Point", "coordinates": [512200.0, 4420200.0]}},
+        ]}, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
 def ogr_vertices(geom, acc):

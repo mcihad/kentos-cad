@@ -106,6 +106,9 @@ pub struct ParquetExported {
 /// file, else onto a new layer with the columns as its fields; `merge` meets them with a layer's objects. Refusals as
 /// `file.import.gpkg`'s and `duplicate_key`, `merge_key_required`, `merge_key_not_found`, `file_unwritable` (the
 /// rejects file). Warnings: `crs_undeclared`, `import_losses`, `rows_rejected`.
+/// A move's Zs (docs/adr/9407 decision 32): `vertical_datum` (at `z`) asks when it would change their vertical datum;
+/// `heights_unknown`, `geoid_required`, `geoid_missing`, `vertical_unsupported` and `invalid_heights` refuse an answer
+/// that cannot be followed; `z_dropped` warns of Zs dropped.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
@@ -122,6 +125,15 @@ pub struct ImportParquet {
     /// Move coordinates in another system into the project's.
     #[serde(default)]
     pub reproject: bool,
+    /// What the objects' Zs are (docs/adr/9407 decision 32), as a project's heights are said: their kind, vertical
+    /// system and geoid model; absent or `unknown`: not known. The project's are its settings'. Read when `reproject`
+    /// moves the coordinates.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub from_heights: Option<crate::HeightReference>,
+    /// The answer when the move would change the Zs' vertical datum, or their datum is not known and the datum shifts
+    /// (`vertical_datum`): turned (`geoid`) or dropped (`drop`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub z: Option<crate::ZMove>,
     /// Rows meeting the objects already on the layer they go onto (docs/adr/0628 §5).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub merge: Option<crate::ImportMerge>,

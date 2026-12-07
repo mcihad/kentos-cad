@@ -1817,6 +1817,18 @@ uygulamada (3 Aralık 2026) verildi.
         - Yazılan Z'li nesnelerin yolu bilgi satırıyla, bırakılan Z'ler uyarıyla sayılarak söylenir.
         - Önce araç Z'yi her durumda olduğu gibi bırakıyordu; yardım metni de çizginin köşe kotlarının taşınmadığını
           söylüyordu.
+      - **Dosya alımı** (açık dönüşüm, `reproject`; 7 Aralık 2026) aynı kuralı aynı adlarla sorar (`fromHeights`,
+        `z`; `import_zs::ImportZs` → `crs_heights::rule`). Alım kendi hesabını yazmaz:
+        - Üç taşıma yeri: DXF ve DWG (`file_import::move_into_project`); Shapefile, GeoJSON ve KML
+          (`file_import_gis`); GeoPackage ve onun yolundan geçen CSV, FlatGeobuf, Parquet ve GML
+          (`file_import_gpkg::moved`). Biçimlerin `reproject_with`'i köşeyi Z'siyle taşır ya da Z'leri bırakır.
+        - Z sayısı taşınan bütün nesnelerindir: taşıma katman seçiminden önce yapılır, dışarıda bırakılan katmanınki
+          de sayılır. Yanıt sonuçtadır: GIS alımında `moved.z`, DXF'te `z`, GeoPackage'da tablonun `z`'si.
+        - Dosyanın söylediği düşey sistem (`vertical_crs`) Z'ler değiştiyse (birim, çevirme, bırakma) yeniden
+          söylenmez: söylediği artık Z'lerin ne olduğu değildir.
+        - Masaüstü GIS alımının pencere dışı taşıması (`file_import_gis::premove`) aynı kurala aynı yanıtlarla gider.
+          Yanıt sonradan değişirse okunan dosya yeniden okunur (`import_unreadable`, `z`).
+        - Önce alım Z'yi her durumda olduğu gibi bırakıyordu: biçimlerin `reproject`'i yalnız düzlemi taşıyordu.
     - **Araştırma.**
       - PROJ 2B sistemler arası Helmert'te yüksekliği `push +v_3` ve `pop +v_3` ile yolun dışında tutar; çıktının
         üçüncü bileşeni girdininkidir (https://proj.org/en/stable/operations/conversions/push.html). Gerekçe:
@@ -1862,11 +1874,34 @@ uygulamada (3 Aralık 2026) verildi.
         - İşlem sınamaları `fixtures/geoid/v1`'in ızgaralarını cihazın kitaplığı gibi kaydeder. Pencere ve komut
           eşdeğerliği her durumu iki yoldan oynar.
         - Pencerenin resmi açık ve koyu temada: `.run/gui-evidence/isleme-donustur-z/`.
+      - Dosya alımı (`scripts/fixtures/gis_import_cases.py`, `csv_exchange_cases.py`, `dxf_import_command_cases.py`):
+        - `file.import.geojson.json` 35'ten 44'e. Elle yazılmış `kotlu-ed50.geojson` ED50 / TM36'dadır: Z'li nokta, yol
+          ve alan, Z'siz nokta. Durumlar:
+          - üç soru: iki yanın kotu söylenmemiş, yalnız projeninki söylenmiş, elipsoit yüksekliği yanıtsız;
+          - plan da sorar;
+          - `drop` uyarıyla Z'siz yazar; kotlar söylenmeden `geoid` reddedilir (`heights_unknown`);
+          - projeninkiyle aynı düşey sistemde Z'ler olduğu gibi kalır;
+          - elipsoit yüksekliği `geoid` ile TG-20 geoidinden Antalya kotuna gider (katmanın durumlarının
+            `through_geoids`'i: PROJ'un ızgaralı boru hattı, ikinci yol, 1e-6 m). Z'siz nokta yalnız konumuyla;
+          - kurala uymayan girdi (`invalid_heights`).
+        - `file.import.shp.json` 52'den 53'e: ED50 projesine TUREF dosyasının Z'li noktaları sorulur; `z: drop`
+          datum dönüşümüyle Z'siz yazar.
+        - `file.import.csv.json` 21'den 23'e: elle yazılmış `kotlu-ed50.csv` (`srid: 2322`) sorulur; `drop`'ta konumlar
+          PROJ'un EPSG yoluyla, nesneler Z'siz.
+        - `file.import.dxf.json` 64'ten 67'ye: `z.dxf` (metre, ED50 / TM36'nın sayıları) sorulur; `drop`; TUREF /
+          TM33'ten datum kaymadığından Z'ler olduğu gibi.
+        - On bir eski durum, WGS 84'ten (boş dönüşüm) ve WGS 84 / UTM 36N'den Z'lerin olduğu gibi kaldığını
+          `moved.z`'de söyler (Shapefile 2, GeoJSON 3, KML 6).
+        - Yetenekler: on alım komutu altı Z kodunu (`capabilities::ZS`) ve `z_dropped`'u anar. Bir alımın durumunun
+          vermediği kodun gerekçesi ortaktır (`UNREACHED_SHARED`): kural tek yoldur, kodları yukarıdaki dört komutun
+          ve `cad.layers.reproject.z`'nin durumları verir.
     - **Bilerek bozmalar:**
       - Bilinmeyen yanda datum kayarken Z geçirilince altı soru durumu kırmızıya döndü.
       - Deliğin Z'leri kopyada taşınınca kotlu delikli alanın durumu kırmızıya döndü.
       - Araç Bırakılsın'da Z'leri bırakmayınca Bırakılsın durumu iki koşuda da (pencere ve kopya) kırmızıya döndü.
         Çekirdekte Z sütununu bırakmamak bir şey değiştirmedi: Z'leri hep eksik sütun Z'siz yazılır.
+      - Alımın geoit durumunda beklenen Z 1 mm değiştirilince durum kırmızıya döndü. Bulunan 885,1622414567 m,
+        başvurunun 885,1622414632 m'sinden 6,5·10⁻⁹ m ayrıdır.
     - **Modüller ve kanallar.**
 
       | | Var / yok | Gerekçe |
@@ -1886,8 +1921,23 @@ uygulamada (3 Aralık 2026) verildi.
       | MCP, Python, yapay zekâ ajanı | var | `cad.processing.run` aynı aracı aynı seçeneklerle (`heights`, `z`) koşar; eşdeğerlik sınaması pencereninkiyle aynı çizimi ister |
       | eklenti | var | eklenti `cad.processing.run`'ı çağırır |
       | sunucu işi | var | araç `Target::Worker`'dır; ızgara sunucunun kitaplığında değilse Çevrilsin `geoid_missing` ile durur |
-    - **Kalan** (aynı kural, sonraki dilim): alımın açık dönüşümü. WGS 84'e dışa aktarımın Z'si ayrıca
-      değerlendirilir.
+
+      Dosya alımı (`file.import.dxf`, `.dwg`, `.shp`, `.geojson`, `.kml`, `.gpkg`, `.csv`, `.fgb`, `.parquet`,
+      `.gml`):
+
+      | | Var / yok | Gerekçe |
+      |---|---|---|
+      | CBS, Harita, Yol | var | projenin koordinat sistemi vardır; alımın açık dönüşümü üç modülde de aynı komuttur |
+      | Mimari | yok | bina yerel sistemde çizilir; çevrilecek sistem olmadığından `reproject` `crs_mismatch` ile reddedilir, koordinatlar olduğu gibi alınır |
+      | MCP, yapay zekâ ajanı | var | `file.import.*` aynı girdiyle (`fromHeights`, `z`); `jobs.start`'ın tanımı onları anar, kanal soruyu yanıtla yeniden çağırır |
+      | Python | var | SDK'nın alım işlevleri `from_heights` ve `z` alır; kanal Z hesaplamaz |
+      | eklenti | yok | dosya işleri eklentiye kapalıdır |
+    - **Kalan** (aynı kural, sonraki dilimler):
+      - Masaüstünün alım pencereleri soruyu henüz göstermez: kuralın sorusu pencerenin hata satırındadır. Soru ve iki
+        seçim katman penceresininkilerle aynı bileşenden gelecek.
+      - DXF'in `plan`'ı ve `validate`'i taşımayı koşmaz (önceden de); soru `execute`'ta gelir.
+      - Bağlı katman (`fresh`) satırlarını sonra satır satır taşıdığından Z'leri düzlemde kalır.
+      - WGS 84'e dışa aktarımın Z'si ayrıca değerlendirilir.
 
 ## Doğrulama
 

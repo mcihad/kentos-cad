@@ -1418,7 +1418,14 @@ Aşama A'nın GM-01 ve GM-02'sinden sonra başlar (`Vec3`, `hypot3`).
     Bırakılsın). Sorulsun'da kuralın sorusu ret iletisidir. Konum ve Z `crs_heights::move_point`'tan, çekirdeğin
     `reproject_with`'iyle geçer. Önce Z her durumda olduğu gibi kalıyordu. İşlem durumları 31'den 37'ye, yeni çizim
     `geometry-z-kot.kcad`; geoitle çevirme PROJ'un ızgaralı boru hattıyla ve ikinci yoldan.
-  - [ ] **Alımın açık dönüşümü** aynı kuralla. WGS 84'e dışa aktarımın Z'si değerlendirilir.
+  - [~] **Alımın açık dönüşümü** aynı kuralla. WGS 84'e dışa aktarımın Z'si değerlendirilir.
+    - [x] Komutlar (7 Aralık 2026; ADR 9407 karar 32, düzeltme): DXF ve DWG, Shapefile, GeoJSON, KML, GeoPackage ve
+      onun yolundan geçen CSV, FlatGeobuf, Parquet, GML aynı girdileri alır (`fromHeights`, `z`; `import_zs`). Önce
+      alım Z'yi her durumda olduğu gibi bırakıyordu. Ortak durumlar: GeoJSON 35'ten 44'e (elle yazılmış ED50 dosyası,
+      geoitle çevirme PROJ'un ızgaralı boru hattıyla), Shapefile 52'den 53'e, CSV 21'den 23'e, DXF 64'ten 67'ye; on
+      bir eski durum Z'lerin kaldığını söyler.
+    - [ ] Masaüstünün alım pencerelerinde soru ve iki seçim.
+    - [ ] WGS 84'e dışa aktarımın Z'si.
 - [ ] **GM-33 — 3B uzunluk ve dönüşümler.**
   - `length_3d` köşe köşe `hypot3` ile hesaplanır; yayda düzlem yay uzunluğu ve yükselişle.
   - Taşı'ya isteğe bağlı `dz` eklenir. Ölçekle Z'yi ölçeklemez.

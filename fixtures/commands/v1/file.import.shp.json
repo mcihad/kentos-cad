@@ -4,7 +4,7 @@
  "command": "file.import.shp",
  "commandVersion": 1,
  "title": "Shapefile içe aktar: dosyalar ve zip, alanlar türleriyle, sistem sorusu, çevirme",
- "note": "ADR 0563. Dosyaları GDAL (QGIS 4.2.3) yazar ya da elle yazılmıştır (fixtures/formats/v1); beklenenler bağımsız başvurulardan kurulur: Shapefile ve GeoJSON tools/formats/gis.py'den, KML scripts/fixtures/kml_cases.py'den, çevirme PROJ'dan (±1e-6 m); komutun sistem sorusu, katman yönlendirmesi ve kimlikleri ADR'nin kuralından. Bağımsız başvuru: scripts/fixtures/gis_import_cases.py; elle düzenlemeyin.",
+ "note": "ADR 0563. Dosyaları GDAL (QGIS 4.2.3) yazar ya da elle yazılmıştır (fixtures/formats/v1); beklenenler bağımsız başvurulardan kurulur: Shapefile ve GeoJSON tools/formats/gis.py'den, KML scripts/fixtures/kml_cases.py'den, çevirme PROJ'dan (±1e-6 m); komutun sistem sorusu, katman yönlendirmesi ve kimlikleri ADR'nin kuralından; çevrilen Z'ler ADR 9407 karar 32'nin kuralından (geoid yanıtında PROJ'un 3B yolu, ızgaralar fixtures/geoid/v1'de). Bağımsız başvuru: scripts/fixtures/gis_import_cases.py; elle düzenlemeyin.",
  "setup": {
   "format": "kentos.document",
   "version": 1,
@@ -2254,7 +2254,11 @@
         "unofficial": false,
         "text": "±1 m, EPSG:5261",
         "moved": 1,
-        "left": 0
+        "left": 0,
+        "z": {
+         "how": "kept",
+         "objects": 1
+        }
        },
        "group": "import-nokta-wgs84-shp"
       },
@@ -2355,7 +2359,11 @@
         "unofficial": false,
         "text": "±1 m, EPSG:5261",
         "moved": 1,
-        "left": 0
+        "left": 0,
+        "z": {
+         "how": "kept",
+         "objects": 1
+        }
        },
        "group": "import-alanlarz-shp"
       },
@@ -2667,13 +2675,120 @@
    ]
   },
   {
-   "name": "ED50 projesine TUREF dosyası: datum dönüşümü ve doğruluğu",
+   "name": "ED50 projesine TUREF dosyası: noktaların Z'si var ve datum değişiyor; kotlar söylenmediğinden sorar",
    "steps": [
     {
      "op": "execute",
      "input": {
       "path": "$fixture:gis-import/v1/nokta.shp",
       "reproject": true
+     },
+     "result": {
+      "status": "needs_input",
+      "error": {
+       "code": "vertical_datum",
+       "message": "1 nesnenin Z'si var ve datum değişiyor; ne nesnelerin Z'lerinin ne de projenin kotlarının ne olduğu söylenmedi. Projenin kotlarını Proje ayarları › Kotlar ve epok'ta, nesnelerinkini fromHeights ile söyleyin ya da Z'leri bırakın (z: drop). Z'ler bir varsayımla taşınmaz.",
+       "path": "z"
+      }
+     },
+     "expect": {
+      "ids": [
+       1
+      ],
+      "revision": "same",
+      "canUndo": false
+     }
+    }
+   ],
+   "setup": {
+    "format": "kentos.document",
+    "version": 1,
+    "name": "ED50 / TM30",
+    "settings": {
+     "srid": 2320,
+     "lengthDecimals": 3,
+     "areaDecimals": 2,
+     "areaUnit": "m2",
+     "angleUnit": "grad",
+     "plotScale": 1000,
+     "workspace": "gis"
+    },
+    "origin": {
+     "x": 0.0,
+     "y": 0.0
+    },
+    "layers": [
+     {
+      "id": "cizim",
+      "name": "Çizim",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "fg",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     },
+     {
+      "id": "kilitli",
+      "name": "Kilitli",
+      "type": "layer",
+      "visible": true,
+      "locked": true,
+      "expanded": true,
+      "style": {
+       "color": "fg",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     },
+     {
+      "id": "grup",
+      "name": "Grup",
+      "type": "group",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "fg",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     }
+    ],
+    "activeLayer": "cizim",
+    "entities": [
+     {
+      "kind": "point",
+      "id": 1,
+      "layerId": "cizim",
+      "attrs": {},
+      "p": {
+       "x": 487500.0,
+       "y": 4420500.0
+      }
+     }
+    ],
+    "styles": {
+     "items": [],
+     "categories": []
+    }
+   }
+  },
+  {
+   "name": "ED50 projesine TUREF dosyası, Z'ler bırakılır (z: drop): datum dönüşümü ve doğruluğu",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "path": "$fixture:gis-import/v1/nokta.shp",
+      "reproject": true,
+      "z": "drop"
      },
      "result": {
       "status": "completed",
@@ -2710,11 +2825,20 @@
         "unofficial": true,
         "text": "±2.1 m, EPSG:1783 + EPSG:5260; resmî dönüşüm değil",
         "moved": 1,
-        "left": 0
+        "left": 0,
+        "z": {
+         "how": "dropped",
+         "objects": 1
+        }
        },
        "group": "import-nokta-shp"
       },
       "warnings": [
+       {
+        "code": "z_dropped",
+        "message": "1 nesnenin Z'leri bırakılır (z: drop); nesneler Z'siz yazılır.",
+        "path": "z"
+       },
        {
         "code": "crs_unofficial",
         "message": "nokta.shp koordinatları resmî olmayan bir dönüşümle projenin sistemine çevrildi (±2.1 m, EPSG:1783 + EPSG:5260; resmî dönüşüm değil); resmî dönüşümü olan bir dosya gerekiyorsa dosyayı o dönüşümle çevirip verin.",
@@ -2737,8 +2861,7 @@
         },
         "p": {
          "x": 1000197.441017776,
-         "y": 4436584.379646146,
-         "z": 101.75
+         "y": 4436584.379646146
         }
        }
       },

@@ -104,6 +104,17 @@ const REVISION: &[&str] = &["invalid_revision", "revision_conflict"];
 const MIXED: &[&str] = &["mixed_dimensions"];
 /// A new object's layer.
 const LAYER: &[&str] = &["layer_not_found", "not_a_layer", "layer_locked"];
+/// A move of objects with Zs into another system (docs/adr/9407 decision 32): what the objects' heights are said to be,
+/// the question when their vertical datum would change, and the answers that cannot be followed. Its warning is
+/// `z_dropped`.
+const ZS: &[&str] = &[
+    "invalid_heights",
+    "vertical_datum",
+    "heights_unknown",
+    "geoid_required",
+    "geoid_missing",
+    "vertical_unsupported",
+];
 /// Objects named by persistent id.
 const OBJECTS: &[&str] = &[
     "no_entities",

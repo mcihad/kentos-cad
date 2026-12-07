@@ -25,6 +25,7 @@ from ..types import (  # noqa: F401
     FileUnitName,
     GisImported,
     GpkgImported,
+    HeightReference,
     ImportBlock,
     ImportCsv,
     ImportDxf,
@@ -51,6 +52,8 @@ from ..types import (  # noqa: F401
     SldImported,
     Vec2,
     Vec2Like,
+    ZMove,
+    ZMoveName,
 )
 
 if TYPE_CHECKING:
@@ -280,12 +283,14 @@ class _FileImportCsv(LocalCommand[ImportCsv, GpkgImported, GpkgImported]):
         /,
         *,
         path: str,
+        from_heights: HeightReference | None | Unset = UNSET,
         geometry: CsvGeometryIn | None | Unset = UNSET,
         layer: str | None | Unset = UNSET,
         merge: ImportMerge | None | Unset = UNSET,
         rejects: str | None | Unset = UNSET,
         reproject: bool = False,
         srid: int | None | Unset = UNSET,
+        z: ZMove | ZMoveName | None | Unset = UNSET,
         request_id: str | None = None,
         expected: Expected | None = None,
     ) -> GpkgImported:
@@ -309,6 +314,9 @@ class _FileImportCsv(LocalCommand[ImportCsv, GpkgImported, GpkgImported]):
         Args:
             doc: The drawing it works on.
             path: An absolute path to a `.csv` (or `.txt`).
+            from_heights: What the objects' Zs are (docs/adr/9407 decision 32), as a project's heights are said: their kind, vertical
+                system and geoid model; absent or `unknown`: not known. The project's are its settings'. Read when `reproject`
+                moves the coordinates.
             geometry: Where the geometry is; none: `auto`.
             layer: The layer the rows go onto, by id.
             merge: Rows meeting the objects already on the layer they go onto: updated, added or refused by a key (docs/adr/0628
@@ -316,6 +324,8 @@ class _FileImportCsv(LocalCommand[ImportCsv, GpkgImported, GpkgImported]):
             rejects: Where the rows refused go, a CSV with their reasons (docs/adr/0628 §6; `execute` only).
             reproject: Move coordinates in another system into the project's.
             srid: The system the coordinates are in when no `.prj` says (EPSG). Unit: epsg.
+            z: The answer when the move would change the Zs' vertical datum, or their datum is not known and the datum shifts
+                (`vertical_datum`): turned (`geoid`) or dropped (`drop`).
             request_id: Names this write: sent again with the same call it is answered as
                 before and applied once (docs/adr/0253 §6).
             expected: What must still hold (:class:`Expected`: the revision, stamps, a plan's
@@ -330,12 +340,14 @@ class _FileImportCsv(LocalCommand[ImportCsv, GpkgImported, GpkgImported]):
         """
         return self.execute_input(doc, ImportCsv(
             path=path,
+            from_heights=from_heights,
             geometry=geometry,
             layer=layer,
             merge=merge,
             rejects=rejects,
             reproject=reproject,
             srid=srid,
+            z=z,
         ), request_id=request_id, expected=expected)
 
     def plan(
@@ -344,24 +356,28 @@ class _FileImportCsv(LocalCommand[ImportCsv, GpkgImported, GpkgImported]):
         /,
         *,
         path: str,
+        from_heights: HeightReference | None | Unset = UNSET,
         geometry: CsvGeometryIn | None | Unset = UNSET,
         layer: str | None | Unset = UNSET,
         merge: ImportMerge | None | Unset = UNSET,
         rejects: str | None | Unset = UNSET,
         reproject: bool = False,
         srid: int | None | Unset = UNSET,
+        z: ZMove | ZMoveName | None | Unset = UNSET,
     ) -> GpkgImported:
         """What it would write, with nothing written; the plan's ``revision``, given as
         ``expected_revision``, writes exactly this plan or nothing.
         """
         return self.plan_input(doc, ImportCsv(
             path=path,
+            from_heights=from_heights,
             geometry=geometry,
             layer=layer,
             merge=merge,
             rejects=rejects,
             reproject=reproject,
             srid=srid,
+            z=z,
         ))
 
     def validate(
@@ -370,24 +386,28 @@ class _FileImportCsv(LocalCommand[ImportCsv, GpkgImported, GpkgImported]):
         /,
         *,
         path: str,
+        from_heights: HeightReference | None | Unset = UNSET,
         geometry: CsvGeometryIn | None | Unset = UNSET,
         layer: str | None | Unset = UNSET,
         merge: ImportMerge | None | Unset = UNSET,
         rejects: str | None | Unset = UNSET,
         reproject: bool = False,
         srid: int | None | Unset = UNSET,
+        z: ZMove | ZMoveName | None | Unset = UNSET,
     ) -> list[CommandNote]:
         """Checks the input against the drawing, writing nothing; its warnings.
         A refusal raises as for the call.
         """
         return self.validate_input(doc, ImportCsv(
             path=path,
+            from_heights=from_heights,
             geometry=geometry,
             layer=layer,
             merge=merge,
             rejects=rejects,
             reproject=reproject,
             srid=srid,
+            z=z,
         ))
 
     def answer(
@@ -396,12 +416,14 @@ class _FileImportCsv(LocalCommand[ImportCsv, GpkgImported, GpkgImported]):
         /,
         *,
         path: str,
+        from_heights: HeightReference | None | Unset = UNSET,
         geometry: CsvGeometryIn | None | Unset = UNSET,
         layer: str | None | Unset = UNSET,
         merge: ImportMerge | None | Unset = UNSET,
         rejects: str | None | Unset = UNSET,
         reproject: bool = False,
         srid: int | None | Unset = UNSET,
+        z: ZMove | ZMoveName | None | Unset = UNSET,
         op: str = "execute",
         request_id: str | None = None,
         expected: Expected | None = None,
@@ -413,12 +435,14 @@ class _FileImportCsv(LocalCommand[ImportCsv, GpkgImported, GpkgImported]):
         """
         return self.answer_input(doc, ImportCsv(
             path=path,
+            from_heights=from_heights,
             geometry=geometry,
             layer=layer,
             merge=merge,
             rejects=rejects,
             reproject=reproject,
             srid=srid,
+            z=z,
         ), op=op, request_id=request_id, expected=expected)
 
 
@@ -471,12 +495,14 @@ class _FileImportDwg(LocalCommand[ImportDxf, DxfImported, DxfImported]):
         expected_revision: str | None | Unset = UNSET,
         explode_blocks: bool | Unset = UNSET,
         file_unit: FileUnit | FileUnitName | None | Unset = UNSET,
+        from_heights: HeightReference | None | Unset = UNSET,
         group: str | None | Unset = UNSET,
         layers: Mapping[str, str] | Unset = UNSET,
         reproject: bool | Unset = UNSET,
         scale_reference: CadImportScale | None | Unset = UNSET,
         skip_layers: Sequence[str] | Unset = UNSET,
         srid: int | None | Unset = UNSET,
+        z: ZMove | ZMoveName | None | Unset = UNSET,
         request_id: str | None = None,
         expected: Expected | None = None,
     ) -> DxfImported:
@@ -518,6 +544,9 @@ class _FileImportDwg(LocalCommand[ImportDxf, DxfImported, DxfImported]):
             file_unit: The unit the file's values are in, whatever it declares (docs/adr/0257
                 §1). Absent: honour the source unit in every project; an undeclared source
                 uses the project unit (metres with a coordinate system).
+            from_heights: What the objects' Zs are (docs/adr/9407 decision 32), as a project's heights are said: their kind, vertical
+                system and geoid model; absent or `unknown`: not known. The project's are its settings'. Read when `reproject`
+                moves the coordinates.
             group: The group at the top of the tree the new layers go into, found by its
                 name or made. Absent: one named after the file; empty: the top of the tree.
             layers: A file's layer (its name in the file) → the drawing's layer (its id)
@@ -532,6 +561,8 @@ class _FileImportDwg(LocalCommand[ImportDxf, DxfImported, DxfImported]):
             skip_layers: The file's layers (by their names in the file) whose objects are left out.
             srid: The file's coordinate system (EPSG) when `reproject` moves it (gis-usage-report GIS-052, docs/adr/1109); absent:
                 the one the file declares. Unit: epsg.
+            z: The answer when the move would change the Zs' vertical datum, or their datum is not known and the datum shifts
+                (`vertical_datum`): turned (`geoid`) or dropped (`drop`).
             request_id: Names this write: sent again with the same call it is answered as
                 before and applied once (docs/adr/0253 §6).
             expected: What must still hold (:class:`Expected`: the revision, stamps, a plan's
@@ -551,12 +582,14 @@ class _FileImportDwg(LocalCommand[ImportDxf, DxfImported, DxfImported]):
             expected_revision=expected_revision,
             explode_blocks=explode_blocks,
             file_unit=file_unit,
+            from_heights=from_heights,
             group=group,
             layers=_opt(layers, lambda x: dict(x)),
             reproject=reproject,
             scale_reference=scale_reference,
             skip_layers=_opt(skip_layers, lambda x: list(x)),
             srid=srid,
+            z=z,
         ), request_id=request_id, expected=expected)
 
     def plan(
@@ -570,12 +603,14 @@ class _FileImportDwg(LocalCommand[ImportDxf, DxfImported, DxfImported]):
         expected_revision: str | None | Unset = UNSET,
         explode_blocks: bool | Unset = UNSET,
         file_unit: FileUnit | FileUnitName | None | Unset = UNSET,
+        from_heights: HeightReference | None | Unset = UNSET,
         group: str | None | Unset = UNSET,
         layers: Mapping[str, str] | Unset = UNSET,
         reproject: bool | Unset = UNSET,
         scale_reference: CadImportScale | None | Unset = UNSET,
         skip_layers: Sequence[str] | Unset = UNSET,
         srid: int | None | Unset = UNSET,
+        z: ZMove | ZMoveName | None | Unset = UNSET,
     ) -> DxfImported:
         """What it would write, with nothing written; the plan's ``revision``, given as
         ``expected_revision``, writes exactly this plan or nothing.
@@ -587,12 +622,14 @@ class _FileImportDwg(LocalCommand[ImportDxf, DxfImported, DxfImported]):
             expected_revision=expected_revision,
             explode_blocks=explode_blocks,
             file_unit=file_unit,
+            from_heights=from_heights,
             group=group,
             layers=_opt(layers, lambda x: dict(x)),
             reproject=reproject,
             scale_reference=scale_reference,
             skip_layers=_opt(skip_layers, lambda x: list(x)),
             srid=srid,
+            z=z,
         ))
 
     def validate(
@@ -606,12 +643,14 @@ class _FileImportDwg(LocalCommand[ImportDxf, DxfImported, DxfImported]):
         expected_revision: str | None | Unset = UNSET,
         explode_blocks: bool | Unset = UNSET,
         file_unit: FileUnit | FileUnitName | None | Unset = UNSET,
+        from_heights: HeightReference | None | Unset = UNSET,
         group: str | None | Unset = UNSET,
         layers: Mapping[str, str] | Unset = UNSET,
         reproject: bool | Unset = UNSET,
         scale_reference: CadImportScale | None | Unset = UNSET,
         skip_layers: Sequence[str] | Unset = UNSET,
         srid: int | None | Unset = UNSET,
+        z: ZMove | ZMoveName | None | Unset = UNSET,
     ) -> list[CommandNote]:
         """Checks the input against the drawing, writing nothing; its warnings.
         A refusal raises as for the call.
@@ -623,12 +662,14 @@ class _FileImportDwg(LocalCommand[ImportDxf, DxfImported, DxfImported]):
             expected_revision=expected_revision,
             explode_blocks=explode_blocks,
             file_unit=file_unit,
+            from_heights=from_heights,
             group=group,
             layers=_opt(layers, lambda x: dict(x)),
             reproject=reproject,
             scale_reference=scale_reference,
             skip_layers=_opt(skip_layers, lambda x: list(x)),
             srid=srid,
+            z=z,
         ))
 
     def answer(
@@ -642,12 +683,14 @@ class _FileImportDwg(LocalCommand[ImportDxf, DxfImported, DxfImported]):
         expected_revision: str | None | Unset = UNSET,
         explode_blocks: bool | Unset = UNSET,
         file_unit: FileUnit | FileUnitName | None | Unset = UNSET,
+        from_heights: HeightReference | None | Unset = UNSET,
         group: str | None | Unset = UNSET,
         layers: Mapping[str, str] | Unset = UNSET,
         reproject: bool | Unset = UNSET,
         scale_reference: CadImportScale | None | Unset = UNSET,
         skip_layers: Sequence[str] | Unset = UNSET,
         srid: int | None | Unset = UNSET,
+        z: ZMove | ZMoveName | None | Unset = UNSET,
         op: str = "execute",
         request_id: str | None = None,
         expected: Expected | None = None,
@@ -664,12 +707,14 @@ class _FileImportDwg(LocalCommand[ImportDxf, DxfImported, DxfImported]):
             expected_revision=expected_revision,
             explode_blocks=explode_blocks,
             file_unit=file_unit,
+            from_heights=from_heights,
             group=group,
             layers=_opt(layers, lambda x: dict(x)),
             reproject=reproject,
             scale_reference=scale_reference,
             skip_layers=_opt(skip_layers, lambda x: list(x)),
             srid=srid,
+            z=z,
         ), op=op, request_id=request_id, expected=expected)
 
 
@@ -718,12 +763,14 @@ class _FileImportDxf(LocalCommand[ImportDxf, DxfImported, DxfImported]):
         expected_revision: str | None | Unset = UNSET,
         explode_blocks: bool | Unset = UNSET,
         file_unit: FileUnit | FileUnitName | None | Unset = UNSET,
+        from_heights: HeightReference | None | Unset = UNSET,
         group: str | None | Unset = UNSET,
         layers: Mapping[str, str] | Unset = UNSET,
         reproject: bool | Unset = UNSET,
         scale_reference: CadImportScale | None | Unset = UNSET,
         skip_layers: Sequence[str] | Unset = UNSET,
         srid: int | None | Unset = UNSET,
+        z: ZMove | ZMoveName | None | Unset = UNSET,
         request_id: str | None = None,
         expected: Expected | None = None,
     ) -> DxfImported:
@@ -761,6 +808,9 @@ class _FileImportDxf(LocalCommand[ImportDxf, DxfImported, DxfImported]):
             file_unit: The unit the file's values are in, whatever it declares (docs/adr/0257
                 §1). Absent: honour the source unit in every project; an undeclared source
                 uses the project unit (metres with a coordinate system).
+            from_heights: What the objects' Zs are (docs/adr/9407 decision 32), as a project's heights are said: their kind, vertical
+                system and geoid model; absent or `unknown`: not known. The project's are its settings'. Read when `reproject`
+                moves the coordinates.
             group: The group at the top of the tree the new layers go into, found by its
                 name or made. Absent: one named after the file; empty: the top of the tree.
             layers: A file's layer (its name in the file) → the drawing's layer (its id)
@@ -775,6 +825,8 @@ class _FileImportDxf(LocalCommand[ImportDxf, DxfImported, DxfImported]):
             skip_layers: The file's layers (by their names in the file) whose objects are left out.
             srid: The file's coordinate system (EPSG) when `reproject` moves it (gis-usage-report GIS-052, docs/adr/1109); absent:
                 the one the file declares. Unit: epsg.
+            z: The answer when the move would change the Zs' vertical datum, or their datum is not known and the datum shifts
+                (`vertical_datum`): turned (`geoid`) or dropped (`drop`).
             request_id: Names this write: sent again with the same call it is answered as
                 before and applied once (docs/adr/0253 §6).
             expected: What must still hold (:class:`Expected`: the revision, stamps, a plan's
@@ -794,12 +846,14 @@ class _FileImportDxf(LocalCommand[ImportDxf, DxfImported, DxfImported]):
             expected_revision=expected_revision,
             explode_blocks=explode_blocks,
             file_unit=file_unit,
+            from_heights=from_heights,
             group=group,
             layers=_opt(layers, lambda x: dict(x)),
             reproject=reproject,
             scale_reference=scale_reference,
             skip_layers=_opt(skip_layers, lambda x: list(x)),
             srid=srid,
+            z=z,
         ), request_id=request_id, expected=expected)
 
     def plan(
@@ -813,12 +867,14 @@ class _FileImportDxf(LocalCommand[ImportDxf, DxfImported, DxfImported]):
         expected_revision: str | None | Unset = UNSET,
         explode_blocks: bool | Unset = UNSET,
         file_unit: FileUnit | FileUnitName | None | Unset = UNSET,
+        from_heights: HeightReference | None | Unset = UNSET,
         group: str | None | Unset = UNSET,
         layers: Mapping[str, str] | Unset = UNSET,
         reproject: bool | Unset = UNSET,
         scale_reference: CadImportScale | None | Unset = UNSET,
         skip_layers: Sequence[str] | Unset = UNSET,
         srid: int | None | Unset = UNSET,
+        z: ZMove | ZMoveName | None | Unset = UNSET,
     ) -> DxfImported:
         """What it would write, with nothing written; the plan's ``revision``, given as
         ``expected_revision``, writes exactly this plan or nothing.
@@ -830,12 +886,14 @@ class _FileImportDxf(LocalCommand[ImportDxf, DxfImported, DxfImported]):
             expected_revision=expected_revision,
             explode_blocks=explode_blocks,
             file_unit=file_unit,
+            from_heights=from_heights,
             group=group,
             layers=_opt(layers, lambda x: dict(x)),
             reproject=reproject,
             scale_reference=scale_reference,
             skip_layers=_opt(skip_layers, lambda x: list(x)),
             srid=srid,
+            z=z,
         ))
 
     def validate(
@@ -849,12 +907,14 @@ class _FileImportDxf(LocalCommand[ImportDxf, DxfImported, DxfImported]):
         expected_revision: str | None | Unset = UNSET,
         explode_blocks: bool | Unset = UNSET,
         file_unit: FileUnit | FileUnitName | None | Unset = UNSET,
+        from_heights: HeightReference | None | Unset = UNSET,
         group: str | None | Unset = UNSET,
         layers: Mapping[str, str] | Unset = UNSET,
         reproject: bool | Unset = UNSET,
         scale_reference: CadImportScale | None | Unset = UNSET,
         skip_layers: Sequence[str] | Unset = UNSET,
         srid: int | None | Unset = UNSET,
+        z: ZMove | ZMoveName | None | Unset = UNSET,
     ) -> list[CommandNote]:
         """Checks the input against the drawing, writing nothing; its warnings.
         A refusal raises as for the call.
@@ -866,12 +926,14 @@ class _FileImportDxf(LocalCommand[ImportDxf, DxfImported, DxfImported]):
             expected_revision=expected_revision,
             explode_blocks=explode_blocks,
             file_unit=file_unit,
+            from_heights=from_heights,
             group=group,
             layers=_opt(layers, lambda x: dict(x)),
             reproject=reproject,
             scale_reference=scale_reference,
             skip_layers=_opt(skip_layers, lambda x: list(x)),
             srid=srid,
+            z=z,
         ))
 
     def answer(
@@ -885,12 +947,14 @@ class _FileImportDxf(LocalCommand[ImportDxf, DxfImported, DxfImported]):
         expected_revision: str | None | Unset = UNSET,
         explode_blocks: bool | Unset = UNSET,
         file_unit: FileUnit | FileUnitName | None | Unset = UNSET,
+        from_heights: HeightReference | None | Unset = UNSET,
         group: str | None | Unset = UNSET,
         layers: Mapping[str, str] | Unset = UNSET,
         reproject: bool | Unset = UNSET,
         scale_reference: CadImportScale | None | Unset = UNSET,
         skip_layers: Sequence[str] | Unset = UNSET,
         srid: int | None | Unset = UNSET,
+        z: ZMove | ZMoveName | None | Unset = UNSET,
         op: str = "execute",
         request_id: str | None = None,
         expected: Expected | None = None,
@@ -907,12 +971,14 @@ class _FileImportDxf(LocalCommand[ImportDxf, DxfImported, DxfImported]):
             expected_revision=expected_revision,
             explode_blocks=explode_blocks,
             file_unit=file_unit,
+            from_heights=from_heights,
             group=group,
             layers=_opt(layers, lambda x: dict(x)),
             reproject=reproject,
             scale_reference=scale_reference,
             skip_layers=_opt(skip_layers, lambda x: list(x)),
             srid=srid,
+            z=z,
         ), op=op, request_id=request_id, expected=expected)
 
 
@@ -951,11 +1017,13 @@ class _FileImportFgb(LocalCommand[ImportFgb, GpkgImported, GpkgImported]):
         /,
         *,
         path: str,
+        from_heights: HeightReference | None | Unset = UNSET,
         layer: str | None | Unset = UNSET,
         merge: ImportMerge | None | Unset = UNSET,
         rejects: str | None | Unset = UNSET,
         reproject: bool = False,
         srid: int | None | Unset = UNSET,
+        z: ZMove | ZMoveName | None | Unset = UNSET,
         request_id: str | None = None,
         expected: Expected | None = None,
     ) -> GpkgImported:
@@ -977,12 +1045,17 @@ class _FileImportFgb(LocalCommand[ImportFgb, GpkgImported, GpkgImported]):
         Args:
             doc: The drawing it works on.
             path: An absolute path to a `.fgb`.
+            from_heights: What the objects' Zs are (docs/adr/9407 decision 32), as a project's heights are said: their kind, vertical
+                system and geoid model; absent or `unknown`: not known. The project's are its settings'. Read when `reproject`
+                moves the coordinates.
             layer: The layer the features go onto, by id.
             merge: Rows meeting the objects already on the layer they go onto: updated, added or refused by a key (docs/adr/0628
                 §5); none: every row is added.
             rejects: Where the rows refused go, a CSV with their reasons (docs/adr/0628 §6; `execute` only).
             reproject: Move coordinates in another system into the project's.
             srid: The system the coordinates are in when the file names none (EPSG). Unit: epsg.
+            z: The answer when the move would change the Zs' vertical datum, or their datum is not known and the datum shifts
+                (`vertical_datum`): turned (`geoid`) or dropped (`drop`).
             request_id: Names this write: sent again with the same call it is answered as
                 before and applied once (docs/adr/0253 §6).
             expected: What must still hold (:class:`Expected`: the revision, stamps, a plan's
@@ -997,11 +1070,13 @@ class _FileImportFgb(LocalCommand[ImportFgb, GpkgImported, GpkgImported]):
         """
         return self.execute_input(doc, ImportFgb(
             path=path,
+            from_heights=from_heights,
             layer=layer,
             merge=merge,
             rejects=rejects,
             reproject=reproject,
             srid=srid,
+            z=z,
         ), request_id=request_id, expected=expected)
 
     def plan(
@@ -1010,22 +1085,26 @@ class _FileImportFgb(LocalCommand[ImportFgb, GpkgImported, GpkgImported]):
         /,
         *,
         path: str,
+        from_heights: HeightReference | None | Unset = UNSET,
         layer: str | None | Unset = UNSET,
         merge: ImportMerge | None | Unset = UNSET,
         rejects: str | None | Unset = UNSET,
         reproject: bool = False,
         srid: int | None | Unset = UNSET,
+        z: ZMove | ZMoveName | None | Unset = UNSET,
     ) -> GpkgImported:
         """What it would write, with nothing written; the plan's ``revision``, given as
         ``expected_revision``, writes exactly this plan or nothing.
         """
         return self.plan_input(doc, ImportFgb(
             path=path,
+            from_heights=from_heights,
             layer=layer,
             merge=merge,
             rejects=rejects,
             reproject=reproject,
             srid=srid,
+            z=z,
         ))
 
     def validate(
@@ -1034,22 +1113,26 @@ class _FileImportFgb(LocalCommand[ImportFgb, GpkgImported, GpkgImported]):
         /,
         *,
         path: str,
+        from_heights: HeightReference | None | Unset = UNSET,
         layer: str | None | Unset = UNSET,
         merge: ImportMerge | None | Unset = UNSET,
         rejects: str | None | Unset = UNSET,
         reproject: bool = False,
         srid: int | None | Unset = UNSET,
+        z: ZMove | ZMoveName | None | Unset = UNSET,
     ) -> list[CommandNote]:
         """Checks the input against the drawing, writing nothing; its warnings.
         A refusal raises as for the call.
         """
         return self.validate_input(doc, ImportFgb(
             path=path,
+            from_heights=from_heights,
             layer=layer,
             merge=merge,
             rejects=rejects,
             reproject=reproject,
             srid=srid,
+            z=z,
         ))
 
     def answer(
@@ -1058,11 +1141,13 @@ class _FileImportFgb(LocalCommand[ImportFgb, GpkgImported, GpkgImported]):
         /,
         *,
         path: str,
+        from_heights: HeightReference | None | Unset = UNSET,
         layer: str | None | Unset = UNSET,
         merge: ImportMerge | None | Unset = UNSET,
         rejects: str | None | Unset = UNSET,
         reproject: bool = False,
         srid: int | None | Unset = UNSET,
+        z: ZMove | ZMoveName | None | Unset = UNSET,
         op: str = "execute",
         request_id: str | None = None,
         expected: Expected | None = None,
@@ -1074,11 +1159,13 @@ class _FileImportFgb(LocalCommand[ImportFgb, GpkgImported, GpkgImported]):
         """
         return self.answer_input(doc, ImportFgb(
             path=path,
+            from_heights=from_heights,
             layer=layer,
             merge=merge,
             rejects=rejects,
             reproject=reproject,
             srid=srid,
+            z=z,
         ), op=op, request_id=request_id, expected=expected)
 
 
@@ -1128,6 +1215,7 @@ class _FileImportGeojson(LocalCommand[ImportGeojson, GisImported, GisImported]):
         *,
         path: str,
         expected_revision: str | None | Unset = UNSET,
+        from_heights: HeightReference | None | Unset = UNSET,
         group: str | None | Unset = UNSET,
         layer: str | None | Unset = UNSET,
         layers: Mapping[str, str] | Unset = UNSET,
@@ -1136,6 +1224,7 @@ class _FileImportGeojson(LocalCommand[ImportGeojson, GisImported, GisImported]):
         reproject: bool | Unset = UNSET,
         skip_layers: Sequence[str] | Unset = UNSET,
         srid: int | None | Unset = UNSET,
+        z: ZMove | ZMoveName | None | Unset = UNSET,
         request_id: str | None = None,
         expected: Expected | None = None,
     ) -> GisImported:
@@ -1168,6 +1257,9 @@ class _FileImportGeojson(LocalCommand[ImportGeojson, GisImported, GisImported]):
             doc: The drawing it works on.
             path: The file to read, an absolute path.
             expected_revision:
+            from_heights: What the objects' Zs are (docs/adr/9407 decision 32), as a project's heights are said: their kind, vertical
+                system and geoid model; absent or `unknown`: not known. The project's are its settings'. Read when `reproject`
+                moves the coordinates.
             group:
             layer:
             layers:
@@ -1177,6 +1269,8 @@ class _FileImportGeojson(LocalCommand[ImportGeojson, GisImported, GisImported]):
             reproject:
             skip_layers:
             srid: Unit: epsg.
+            z: The answer when the move would change the Zs' vertical datum, or their datum is not known and the datum shifts
+                (`vertical_datum`): turned (`geoid`) or dropped (`drop`).
             request_id: Names this write: sent again with the same call it is answered as
                 before and applied once (docs/adr/0253 §6).
             expected: What must still hold (:class:`Expected`: the revision, stamps, a plan's
@@ -1192,6 +1286,7 @@ class _FileImportGeojson(LocalCommand[ImportGeojson, GisImported, GisImported]):
         return self.execute_input(doc, ImportGeojson(
             path=path,
             expected_revision=expected_revision,
+            from_heights=from_heights,
             group=group,
             layer=layer,
             layers=_opt(layers, lambda x: dict(x)),
@@ -1200,6 +1295,7 @@ class _FileImportGeojson(LocalCommand[ImportGeojson, GisImported, GisImported]):
             reproject=reproject,
             skip_layers=_opt(skip_layers, lambda x: list(x)),
             srid=srid,
+            z=z,
         ), request_id=request_id, expected=expected)
 
     def plan(
@@ -1209,6 +1305,7 @@ class _FileImportGeojson(LocalCommand[ImportGeojson, GisImported, GisImported]):
         *,
         path: str,
         expected_revision: str | None | Unset = UNSET,
+        from_heights: HeightReference | None | Unset = UNSET,
         group: str | None | Unset = UNSET,
         layer: str | None | Unset = UNSET,
         layers: Mapping[str, str] | Unset = UNSET,
@@ -1217,6 +1314,7 @@ class _FileImportGeojson(LocalCommand[ImportGeojson, GisImported, GisImported]):
         reproject: bool | Unset = UNSET,
         skip_layers: Sequence[str] | Unset = UNSET,
         srid: int | None | Unset = UNSET,
+        z: ZMove | ZMoveName | None | Unset = UNSET,
     ) -> GisImported:
         """What it would write, with nothing written; the plan's ``revision``, given as
         ``expected_revision``, writes exactly this plan or nothing.
@@ -1224,6 +1322,7 @@ class _FileImportGeojson(LocalCommand[ImportGeojson, GisImported, GisImported]):
         return self.plan_input(doc, ImportGeojson(
             path=path,
             expected_revision=expected_revision,
+            from_heights=from_heights,
             group=group,
             layer=layer,
             layers=_opt(layers, lambda x: dict(x)),
@@ -1232,6 +1331,7 @@ class _FileImportGeojson(LocalCommand[ImportGeojson, GisImported, GisImported]):
             reproject=reproject,
             skip_layers=_opt(skip_layers, lambda x: list(x)),
             srid=srid,
+            z=z,
         ))
 
     def validate(
@@ -1241,6 +1341,7 @@ class _FileImportGeojson(LocalCommand[ImportGeojson, GisImported, GisImported]):
         *,
         path: str,
         expected_revision: str | None | Unset = UNSET,
+        from_heights: HeightReference | None | Unset = UNSET,
         group: str | None | Unset = UNSET,
         layer: str | None | Unset = UNSET,
         layers: Mapping[str, str] | Unset = UNSET,
@@ -1249,6 +1350,7 @@ class _FileImportGeojson(LocalCommand[ImportGeojson, GisImported, GisImported]):
         reproject: bool | Unset = UNSET,
         skip_layers: Sequence[str] | Unset = UNSET,
         srid: int | None | Unset = UNSET,
+        z: ZMove | ZMoveName | None | Unset = UNSET,
     ) -> list[CommandNote]:
         """Checks the input against the drawing, writing nothing; its warnings.
         A refusal raises as for the call.
@@ -1256,6 +1358,7 @@ class _FileImportGeojson(LocalCommand[ImportGeojson, GisImported, GisImported]):
         return self.validate_input(doc, ImportGeojson(
             path=path,
             expected_revision=expected_revision,
+            from_heights=from_heights,
             group=group,
             layer=layer,
             layers=_opt(layers, lambda x: dict(x)),
@@ -1264,6 +1367,7 @@ class _FileImportGeojson(LocalCommand[ImportGeojson, GisImported, GisImported]):
             reproject=reproject,
             skip_layers=_opt(skip_layers, lambda x: list(x)),
             srid=srid,
+            z=z,
         ))
 
     def answer(
@@ -1273,6 +1377,7 @@ class _FileImportGeojson(LocalCommand[ImportGeojson, GisImported, GisImported]):
         *,
         path: str,
         expected_revision: str | None | Unset = UNSET,
+        from_heights: HeightReference | None | Unset = UNSET,
         group: str | None | Unset = UNSET,
         layer: str | None | Unset = UNSET,
         layers: Mapping[str, str] | Unset = UNSET,
@@ -1281,6 +1386,7 @@ class _FileImportGeojson(LocalCommand[ImportGeojson, GisImported, GisImported]):
         reproject: bool | Unset = UNSET,
         skip_layers: Sequence[str] | Unset = UNSET,
         srid: int | None | Unset = UNSET,
+        z: ZMove | ZMoveName | None | Unset = UNSET,
         op: str = "execute",
         request_id: str | None = None,
         expected: Expected | None = None,
@@ -1293,6 +1399,7 @@ class _FileImportGeojson(LocalCommand[ImportGeojson, GisImported, GisImported]):
         return self.answer_input(doc, ImportGeojson(
             path=path,
             expected_revision=expected_revision,
+            from_heights=from_heights,
             group=group,
             layer=layer,
             layers=_opt(layers, lambda x: dict(x)),
@@ -1301,6 +1408,7 @@ class _FileImportGeojson(LocalCommand[ImportGeojson, GisImported, GisImported]):
             reproject=reproject,
             skip_layers=_opt(skip_layers, lambda x: list(x)),
             srid=srid,
+            z=z,
         ), op=op, request_id=request_id, expected=expected)
 
 
@@ -1343,12 +1451,14 @@ class _FileImportGml(LocalCommand[ImportGml, GpkgImported, GpkgImported]):
         /,
         *,
         path: str,
+        from_heights: HeightReference | None | Unset = UNSET,
         layers: Mapping[str, str] | Unset = UNSET,
         merge: ImportMerge | None | Unset = UNSET,
         rejects: str | None | Unset = UNSET,
         reproject: bool = False,
         srid: int | None | Unset = UNSET,
         tables: Sequence[str] | Unset = UNSET,
+        z: ZMove | ZMoveName | None | Unset = UNSET,
         request_id: str | None = None,
         expected: Expected | None = None,
     ) -> GpkgImported:
@@ -1374,6 +1484,9 @@ class _FileImportGml(LocalCommand[ImportGml, GpkgImported, GpkgImported]):
         Args:
             doc: The drawing it works on.
             path: An absolute path to a `.gml` (or `.xml`).
+            from_heights: What the objects' Zs are (docs/adr/9407 decision 32), as a project's heights are said: their kind, vertical
+                system and geoid model; absent or `unknown`: not known. The project's are its settings'. Read when `reproject`
+                moves the coordinates.
             layers: A feature type → the drawing's layer (its id) its features go onto.
             merge: Rows meeting the objects already on the layer they go onto: updated, added or refused by a key (docs/adr/0628
                 §5); none: every row is added.
@@ -1381,6 +1494,8 @@ class _FileImportGml(LocalCommand[ImportGml, GpkgImported, GpkgImported]):
             reproject: Move coordinates in another system into the project's.
             srid: The system the coordinates are in when the file names none (EPSG), in east–north order. Unit: epsg.
             tables: The feature types to take (their element names); empty: every one.
+            z: The answer when the move would change the Zs' vertical datum, or their datum is not known and the datum shifts
+                (`vertical_datum`): turned (`geoid`) or dropped (`drop`).
             request_id: Names this write: sent again with the same call it is answered as
                 before and applied once (docs/adr/0253 §6).
             expected: What must still hold (:class:`Expected`: the revision, stamps, a plan's
@@ -1395,12 +1510,14 @@ class _FileImportGml(LocalCommand[ImportGml, GpkgImported, GpkgImported]):
         """
         return self.execute_input(doc, ImportGml(
             path=path,
+            from_heights=from_heights,
             layers=_opt(layers, lambda x: dict(x)),
             merge=merge,
             rejects=rejects,
             reproject=reproject,
             srid=srid,
             tables=_opt(tables, lambda x: list(x)),
+            z=z,
         ), request_id=request_id, expected=expected)
 
     def plan(
@@ -1409,24 +1526,28 @@ class _FileImportGml(LocalCommand[ImportGml, GpkgImported, GpkgImported]):
         /,
         *,
         path: str,
+        from_heights: HeightReference | None | Unset = UNSET,
         layers: Mapping[str, str] | Unset = UNSET,
         merge: ImportMerge | None | Unset = UNSET,
         rejects: str | None | Unset = UNSET,
         reproject: bool = False,
         srid: int | None | Unset = UNSET,
         tables: Sequence[str] | Unset = UNSET,
+        z: ZMove | ZMoveName | None | Unset = UNSET,
     ) -> GpkgImported:
         """What it would write, with nothing written; the plan's ``revision``, given as
         ``expected_revision``, writes exactly this plan or nothing.
         """
         return self.plan_input(doc, ImportGml(
             path=path,
+            from_heights=from_heights,
             layers=_opt(layers, lambda x: dict(x)),
             merge=merge,
             rejects=rejects,
             reproject=reproject,
             srid=srid,
             tables=_opt(tables, lambda x: list(x)),
+            z=z,
         ))
 
     def validate(
@@ -1435,24 +1556,28 @@ class _FileImportGml(LocalCommand[ImportGml, GpkgImported, GpkgImported]):
         /,
         *,
         path: str,
+        from_heights: HeightReference | None | Unset = UNSET,
         layers: Mapping[str, str] | Unset = UNSET,
         merge: ImportMerge | None | Unset = UNSET,
         rejects: str | None | Unset = UNSET,
         reproject: bool = False,
         srid: int | None | Unset = UNSET,
         tables: Sequence[str] | Unset = UNSET,
+        z: ZMove | ZMoveName | None | Unset = UNSET,
     ) -> list[CommandNote]:
         """Checks the input against the drawing, writing nothing; its warnings.
         A refusal raises as for the call.
         """
         return self.validate_input(doc, ImportGml(
             path=path,
+            from_heights=from_heights,
             layers=_opt(layers, lambda x: dict(x)),
             merge=merge,
             rejects=rejects,
             reproject=reproject,
             srid=srid,
             tables=_opt(tables, lambda x: list(x)),
+            z=z,
         ))
 
     def answer(
@@ -1461,12 +1586,14 @@ class _FileImportGml(LocalCommand[ImportGml, GpkgImported, GpkgImported]):
         /,
         *,
         path: str,
+        from_heights: HeightReference | None | Unset = UNSET,
         layers: Mapping[str, str] | Unset = UNSET,
         merge: ImportMerge | None | Unset = UNSET,
         rejects: str | None | Unset = UNSET,
         reproject: bool = False,
         srid: int | None | Unset = UNSET,
         tables: Sequence[str] | Unset = UNSET,
+        z: ZMove | ZMoveName | None | Unset = UNSET,
         op: str = "execute",
         request_id: str | None = None,
         expected: Expected | None = None,
@@ -1478,12 +1605,14 @@ class _FileImportGml(LocalCommand[ImportGml, GpkgImported, GpkgImported]):
         """
         return self.answer_input(doc, ImportGml(
             path=path,
+            from_heights=from_heights,
             layers=_opt(layers, lambda x: dict(x)),
             merge=merge,
             rejects=rejects,
             reproject=reproject,
             srid=srid,
             tables=_opt(tables, lambda x: list(x)),
+            z=z,
         ), op=op, request_id=request_id, expected=expected)
 
 
@@ -1529,11 +1658,13 @@ class _FileImportGpkg(LocalCommand[ImportGpkg, GpkgImported, GpkgImported]):
         /,
         *,
         path: str,
+        from_heights: HeightReference | None | Unset = UNSET,
         layers: Mapping[str, str] | Unset = UNSET,
         merge: ImportMerge | None | Unset = UNSET,
         rejects: str | None | Unset = UNSET,
         reproject: bool | Unset = UNSET,
         tables: Sequence[str] | Unset = UNSET,
+        z: ZMove | ZMoveName | None | Unset = UNSET,
         request_id: str | None = None,
         expected: Expected | None = None,
     ) -> GpkgImported:
@@ -1562,6 +1693,9 @@ class _FileImportGpkg(LocalCommand[ImportGpkg, GpkgImported, GpkgImported]):
         Args:
             doc: The drawing it works on.
             path: The file to read, an absolute path.
+            from_heights: What the objects' Zs are (docs/adr/9407 decision 32), as a project's heights are said: their kind, vertical
+                system and geoid model; absent or `unknown`: not known. The project's are its settings'. Read when `reproject`
+                moves the coordinates.
             layers: A table → the drawing's layer (its id) its rows go onto. A table not named here goes onto the drawing's layer
                 of the same name (case and Turkish marks aside), else onto a new layer with the table's fields.
             merge: Rows meeting the objects already on the layer they go onto: updated, added or refused by a key (docs/adr/0628
@@ -1570,6 +1704,8 @@ class _FileImportGpkg(LocalCommand[ImportGpkg, GpkgImported, GpkgImported]):
             reproject: Move the coordinates from the file's system into the project's (the project's datum choices taken); without
                 it a file in another system is refused.
             tables: The tables to take; empty: every feature and attribute table.
+            z: The answer when the move would change the Zs' vertical datum, or their datum is not known and the datum shifts
+                (`vertical_datum`): turned (`geoid`) or dropped (`drop`).
             request_id: Names this write: sent again with the same call it is answered as
                 before and applied once (docs/adr/0253 §6).
             expected: What must still hold (:class:`Expected`: the revision, stamps, a plan's
@@ -1584,11 +1720,13 @@ class _FileImportGpkg(LocalCommand[ImportGpkg, GpkgImported, GpkgImported]):
         """
         return self.execute_input(doc, ImportGpkg(
             path=path,
+            from_heights=from_heights,
             layers=_opt(layers, lambda x: dict(x)),
             merge=merge,
             rejects=rejects,
             reproject=reproject,
             tables=_opt(tables, lambda x: list(x)),
+            z=z,
         ), request_id=request_id, expected=expected)
 
     def plan(
@@ -1597,22 +1735,26 @@ class _FileImportGpkg(LocalCommand[ImportGpkg, GpkgImported, GpkgImported]):
         /,
         *,
         path: str,
+        from_heights: HeightReference | None | Unset = UNSET,
         layers: Mapping[str, str] | Unset = UNSET,
         merge: ImportMerge | None | Unset = UNSET,
         rejects: str | None | Unset = UNSET,
         reproject: bool | Unset = UNSET,
         tables: Sequence[str] | Unset = UNSET,
+        z: ZMove | ZMoveName | None | Unset = UNSET,
     ) -> GpkgImported:
         """What it would write, with nothing written; the plan's ``revision``, given as
         ``expected_revision``, writes exactly this plan or nothing.
         """
         return self.plan_input(doc, ImportGpkg(
             path=path,
+            from_heights=from_heights,
             layers=_opt(layers, lambda x: dict(x)),
             merge=merge,
             rejects=rejects,
             reproject=reproject,
             tables=_opt(tables, lambda x: list(x)),
+            z=z,
         ))
 
     def validate(
@@ -1621,22 +1763,26 @@ class _FileImportGpkg(LocalCommand[ImportGpkg, GpkgImported, GpkgImported]):
         /,
         *,
         path: str,
+        from_heights: HeightReference | None | Unset = UNSET,
         layers: Mapping[str, str] | Unset = UNSET,
         merge: ImportMerge | None | Unset = UNSET,
         rejects: str | None | Unset = UNSET,
         reproject: bool | Unset = UNSET,
         tables: Sequence[str] | Unset = UNSET,
+        z: ZMove | ZMoveName | None | Unset = UNSET,
     ) -> list[CommandNote]:
         """Checks the input against the drawing, writing nothing; its warnings.
         A refusal raises as for the call.
         """
         return self.validate_input(doc, ImportGpkg(
             path=path,
+            from_heights=from_heights,
             layers=_opt(layers, lambda x: dict(x)),
             merge=merge,
             rejects=rejects,
             reproject=reproject,
             tables=_opt(tables, lambda x: list(x)),
+            z=z,
         ))
 
     def answer(
@@ -1645,11 +1791,13 @@ class _FileImportGpkg(LocalCommand[ImportGpkg, GpkgImported, GpkgImported]):
         /,
         *,
         path: str,
+        from_heights: HeightReference | None | Unset = UNSET,
         layers: Mapping[str, str] | Unset = UNSET,
         merge: ImportMerge | None | Unset = UNSET,
         rejects: str | None | Unset = UNSET,
         reproject: bool | Unset = UNSET,
         tables: Sequence[str] | Unset = UNSET,
+        z: ZMove | ZMoveName | None | Unset = UNSET,
         op: str = "execute",
         request_id: str | None = None,
         expected: Expected | None = None,
@@ -1661,11 +1809,13 @@ class _FileImportGpkg(LocalCommand[ImportGpkg, GpkgImported, GpkgImported]):
         """
         return self.answer_input(doc, ImportGpkg(
             path=path,
+            from_heights=from_heights,
             layers=_opt(layers, lambda x: dict(x)),
             merge=merge,
             rejects=rejects,
             reproject=reproject,
             tables=_opt(tables, lambda x: list(x)),
+            z=z,
         ), op=op, request_id=request_id, expected=expected)
 
 
@@ -1714,6 +1864,7 @@ class _FileImportKml(LocalCommand[ImportKml, GisImported, GisImported]):
         *,
         path: str,
         expected_revision: str | None | Unset = UNSET,
+        from_heights: HeightReference | None | Unset = UNSET,
         group: str | None | Unset = UNSET,
         layer: str | None | Unset = UNSET,
         layers: Mapping[str, str] | Unset = UNSET,
@@ -1722,6 +1873,7 @@ class _FileImportKml(LocalCommand[ImportKml, GisImported, GisImported]):
         reproject: bool | Unset = UNSET,
         skip_layers: Sequence[str] | Unset = UNSET,
         srid: int | None | Unset = UNSET,
+        z: ZMove | ZMoveName | None | Unset = UNSET,
         request_id: str | None = None,
         expected: Expected | None = None,
     ) -> GisImported:
@@ -1752,6 +1904,9 @@ class _FileImportKml(LocalCommand[ImportKml, GisImported, GisImported]):
             doc: The drawing it works on.
             path: The file to read, an absolute path (`.kml` or `.kmz`).
             expected_revision:
+            from_heights: What the objects' Zs are (docs/adr/9407 decision 32), as a project's heights are said: their kind, vertical
+                system and geoid model; absent or `unknown`: not known. The project's are its settings'. Read when `reproject`
+                moves the coordinates.
             group:
             layer:
             layers:
@@ -1761,6 +1916,8 @@ class _FileImportKml(LocalCommand[ImportKml, GisImported, GisImported]):
             reproject:
             skip_layers:
             srid: Unit: epsg.
+            z: The answer when the move would change the Zs' vertical datum, or their datum is not known and the datum shifts
+                (`vertical_datum`): turned (`geoid`) or dropped (`drop`).
             request_id: Names this write: sent again with the same call it is answered as
                 before and applied once (docs/adr/0253 §6).
             expected: What must still hold (:class:`Expected`: the revision, stamps, a plan's
@@ -1776,6 +1933,7 @@ class _FileImportKml(LocalCommand[ImportKml, GisImported, GisImported]):
         return self.execute_input(doc, ImportKml(
             path=path,
             expected_revision=expected_revision,
+            from_heights=from_heights,
             group=group,
             layer=layer,
             layers=_opt(layers, lambda x: dict(x)),
@@ -1784,6 +1942,7 @@ class _FileImportKml(LocalCommand[ImportKml, GisImported, GisImported]):
             reproject=reproject,
             skip_layers=_opt(skip_layers, lambda x: list(x)),
             srid=srid,
+            z=z,
         ), request_id=request_id, expected=expected)
 
     def plan(
@@ -1793,6 +1952,7 @@ class _FileImportKml(LocalCommand[ImportKml, GisImported, GisImported]):
         *,
         path: str,
         expected_revision: str | None | Unset = UNSET,
+        from_heights: HeightReference | None | Unset = UNSET,
         group: str | None | Unset = UNSET,
         layer: str | None | Unset = UNSET,
         layers: Mapping[str, str] | Unset = UNSET,
@@ -1801,6 +1961,7 @@ class _FileImportKml(LocalCommand[ImportKml, GisImported, GisImported]):
         reproject: bool | Unset = UNSET,
         skip_layers: Sequence[str] | Unset = UNSET,
         srid: int | None | Unset = UNSET,
+        z: ZMove | ZMoveName | None | Unset = UNSET,
     ) -> GisImported:
         """What it would write, with nothing written; the plan's ``revision``, given as
         ``expected_revision``, writes exactly this plan or nothing.
@@ -1808,6 +1969,7 @@ class _FileImportKml(LocalCommand[ImportKml, GisImported, GisImported]):
         return self.plan_input(doc, ImportKml(
             path=path,
             expected_revision=expected_revision,
+            from_heights=from_heights,
             group=group,
             layer=layer,
             layers=_opt(layers, lambda x: dict(x)),
@@ -1816,6 +1978,7 @@ class _FileImportKml(LocalCommand[ImportKml, GisImported, GisImported]):
             reproject=reproject,
             skip_layers=_opt(skip_layers, lambda x: list(x)),
             srid=srid,
+            z=z,
         ))
 
     def validate(
@@ -1825,6 +1988,7 @@ class _FileImportKml(LocalCommand[ImportKml, GisImported, GisImported]):
         *,
         path: str,
         expected_revision: str | None | Unset = UNSET,
+        from_heights: HeightReference | None | Unset = UNSET,
         group: str | None | Unset = UNSET,
         layer: str | None | Unset = UNSET,
         layers: Mapping[str, str] | Unset = UNSET,
@@ -1833,6 +1997,7 @@ class _FileImportKml(LocalCommand[ImportKml, GisImported, GisImported]):
         reproject: bool | Unset = UNSET,
         skip_layers: Sequence[str] | Unset = UNSET,
         srid: int | None | Unset = UNSET,
+        z: ZMove | ZMoveName | None | Unset = UNSET,
     ) -> list[CommandNote]:
         """Checks the input against the drawing, writing nothing; its warnings.
         A refusal raises as for the call.
@@ -1840,6 +2005,7 @@ class _FileImportKml(LocalCommand[ImportKml, GisImported, GisImported]):
         return self.validate_input(doc, ImportKml(
             path=path,
             expected_revision=expected_revision,
+            from_heights=from_heights,
             group=group,
             layer=layer,
             layers=_opt(layers, lambda x: dict(x)),
@@ -1848,6 +2014,7 @@ class _FileImportKml(LocalCommand[ImportKml, GisImported, GisImported]):
             reproject=reproject,
             skip_layers=_opt(skip_layers, lambda x: list(x)),
             srid=srid,
+            z=z,
         ))
 
     def answer(
@@ -1857,6 +2024,7 @@ class _FileImportKml(LocalCommand[ImportKml, GisImported, GisImported]):
         *,
         path: str,
         expected_revision: str | None | Unset = UNSET,
+        from_heights: HeightReference | None | Unset = UNSET,
         group: str | None | Unset = UNSET,
         layer: str | None | Unset = UNSET,
         layers: Mapping[str, str] | Unset = UNSET,
@@ -1865,6 +2033,7 @@ class _FileImportKml(LocalCommand[ImportKml, GisImported, GisImported]):
         reproject: bool | Unset = UNSET,
         skip_layers: Sequence[str] | Unset = UNSET,
         srid: int | None | Unset = UNSET,
+        z: ZMove | ZMoveName | None | Unset = UNSET,
         op: str = "execute",
         request_id: str | None = None,
         expected: Expected | None = None,
@@ -1877,6 +2046,7 @@ class _FileImportKml(LocalCommand[ImportKml, GisImported, GisImported]):
         return self.answer_input(doc, ImportKml(
             path=path,
             expected_revision=expected_revision,
+            from_heights=from_heights,
             group=group,
             layer=layer,
             layers=_opt(layers, lambda x: dict(x)),
@@ -1885,6 +2055,7 @@ class _FileImportKml(LocalCommand[ImportKml, GisImported, GisImported]):
             reproject=reproject,
             skip_layers=_opt(skip_layers, lambda x: list(x)),
             srid=srid,
+            z=z,
         ), op=op, request_id=request_id, expected=expected)
 
 
@@ -2242,11 +2413,13 @@ class _FileImportParquet(LocalCommand[ImportParquet, GpkgImported, GpkgImported]
         /,
         *,
         path: str,
+        from_heights: HeightReference | None | Unset = UNSET,
         layer: str | None | Unset = UNSET,
         merge: ImportMerge | None | Unset = UNSET,
         rejects: str | None | Unset = UNSET,
         reproject: bool = False,
         srid: int | None | Unset = UNSET,
+        z: ZMove | ZMoveName | None | Unset = UNSET,
         request_id: str | None = None,
         expected: Expected | None = None,
     ) -> GpkgImported:
@@ -2274,11 +2447,16 @@ class _FileImportParquet(LocalCommand[ImportParquet, GpkgImported, GpkgImported]
         Args:
             doc: The drawing it works on.
             path: An absolute path to a `.parquet`.
+            from_heights: What the objects' Zs are (docs/adr/9407 decision 32), as a project's heights are said: their kind, vertical
+                system and geoid model; absent or `unknown`: not known. The project's are its settings'. Read when `reproject`
+                moves the coordinates.
             layer: The layer the rows go onto, by id.
             merge: Rows meeting the objects already on the layer they go onto (docs/adr/0628 §5).
             rejects: Where the rows refused go, a CSV with their reasons (docs/adr/0628 §6; `execute` only).
             reproject: Move coordinates in another system into the project's.
             srid: The system the coordinates are in when the file names none (EPSG). Unit: epsg.
+            z: The answer when the move would change the Zs' vertical datum, or their datum is not known and the datum shifts
+                (`vertical_datum`): turned (`geoid`) or dropped (`drop`).
             request_id: Names this write: sent again with the same call it is answered as
                 before and applied once (docs/adr/0253 §6).
             expected: What must still hold (:class:`Expected`: the revision, stamps, a plan's
@@ -2293,11 +2471,13 @@ class _FileImportParquet(LocalCommand[ImportParquet, GpkgImported, GpkgImported]
         """
         return self.execute_input(doc, ImportParquet(
             path=path,
+            from_heights=from_heights,
             layer=layer,
             merge=merge,
             rejects=rejects,
             reproject=reproject,
             srid=srid,
+            z=z,
         ), request_id=request_id, expected=expected)
 
     def plan(
@@ -2306,22 +2486,26 @@ class _FileImportParquet(LocalCommand[ImportParquet, GpkgImported, GpkgImported]
         /,
         *,
         path: str,
+        from_heights: HeightReference | None | Unset = UNSET,
         layer: str | None | Unset = UNSET,
         merge: ImportMerge | None | Unset = UNSET,
         rejects: str | None | Unset = UNSET,
         reproject: bool = False,
         srid: int | None | Unset = UNSET,
+        z: ZMove | ZMoveName | None | Unset = UNSET,
     ) -> GpkgImported:
         """What it would write, with nothing written; the plan's ``revision``, given as
         ``expected_revision``, writes exactly this plan or nothing.
         """
         return self.plan_input(doc, ImportParquet(
             path=path,
+            from_heights=from_heights,
             layer=layer,
             merge=merge,
             rejects=rejects,
             reproject=reproject,
             srid=srid,
+            z=z,
         ))
 
     def validate(
@@ -2330,22 +2514,26 @@ class _FileImportParquet(LocalCommand[ImportParquet, GpkgImported, GpkgImported]
         /,
         *,
         path: str,
+        from_heights: HeightReference | None | Unset = UNSET,
         layer: str | None | Unset = UNSET,
         merge: ImportMerge | None | Unset = UNSET,
         rejects: str | None | Unset = UNSET,
         reproject: bool = False,
         srid: int | None | Unset = UNSET,
+        z: ZMove | ZMoveName | None | Unset = UNSET,
     ) -> list[CommandNote]:
         """Checks the input against the drawing, writing nothing; its warnings.
         A refusal raises as for the call.
         """
         return self.validate_input(doc, ImportParquet(
             path=path,
+            from_heights=from_heights,
             layer=layer,
             merge=merge,
             rejects=rejects,
             reproject=reproject,
             srid=srid,
+            z=z,
         ))
 
     def answer(
@@ -2354,11 +2542,13 @@ class _FileImportParquet(LocalCommand[ImportParquet, GpkgImported, GpkgImported]
         /,
         *,
         path: str,
+        from_heights: HeightReference | None | Unset = UNSET,
         layer: str | None | Unset = UNSET,
         merge: ImportMerge | None | Unset = UNSET,
         rejects: str | None | Unset = UNSET,
         reproject: bool = False,
         srid: int | None | Unset = UNSET,
+        z: ZMove | ZMoveName | None | Unset = UNSET,
         op: str = "execute",
         request_id: str | None = None,
         expected: Expected | None = None,
@@ -2370,11 +2560,13 @@ class _FileImportParquet(LocalCommand[ImportParquet, GpkgImported, GpkgImported]
         """
         return self.answer_input(doc, ImportParquet(
             path=path,
+            from_heights=from_heights,
             layer=layer,
             merge=merge,
             rejects=rejects,
             reproject=reproject,
             srid=srid,
+            z=z,
         ), op=op, request_id=request_id, expected=expected)
 
 
@@ -2813,6 +3005,7 @@ class _FileImportShp(LocalCommand[ImportShp, GisImported, GisImported]):
         path: str,
         entry: str | None | Unset = UNSET,
         expected_revision: str | None | Unset = UNSET,
+        from_heights: HeightReference | None | Unset = UNSET,
         group: str | None | Unset = UNSET,
         layer: str | None | Unset = UNSET,
         layers: Mapping[str, str] | Unset = UNSET,
@@ -2821,6 +3014,7 @@ class _FileImportShp(LocalCommand[ImportShp, GisImported, GisImported]):
         reproject: bool | Unset = UNSET,
         skip_layers: Sequence[str] | Unset = UNSET,
         srid: int | None | Unset = UNSET,
+        z: ZMove | ZMoveName | None | Unset = UNSET,
         request_id: str | None = None,
         expected: Expected | None = None,
     ) -> GisImported:
@@ -2854,6 +3048,9 @@ class _FileImportShp(LocalCommand[ImportShp, GisImported, GisImported]):
             entry: A zip archive's layer: its path in the archive (`katmanlar/parseller.shp`) or its name (`parseller`); absent:
                 every layer in the archive.
             expected_revision: The drawing's revision the input was prepared against.
+            from_heights: What the objects' Zs are (docs/adr/9407 decision 32), as a project's heights are said: their kind, vertical
+                system and geoid model; absent or `unknown`: not known. The project's are its settings'. Read when `reproject`
+                moves the coordinates.
             group: The group the new layers go into, found by its name or made. Absent: one named after the file; empty: the
                 top of the tree.
             layer: The drawing's layer (its id) every layer `layers` does not name goes onto.
@@ -2865,6 +3062,8 @@ class _FileImportShp(LocalCommand[ImportShp, GisImported, GisImported]):
             skip_layers: The file's layers (by their names in the file) whose objects are left out.
             srid: The system the coordinates are in (EPSG), whatever the file says: a file without a `.prj`, or one KentOS
                 cannot read. Unit: epsg.
+            z: The answer when the move would change the Zs' vertical datum, or their datum is not known and the datum shifts
+                (`vertical_datum`): turned (`geoid`) or dropped (`drop`).
             request_id: Names this write: sent again with the same call it is answered as
                 before and applied once (docs/adr/0253 §6).
             expected: What must still hold (:class:`Expected`: the revision, stamps, a plan's
@@ -2881,6 +3080,7 @@ class _FileImportShp(LocalCommand[ImportShp, GisImported, GisImported]):
             path=path,
             entry=entry,
             expected_revision=expected_revision,
+            from_heights=from_heights,
             group=group,
             layer=layer,
             layers=_opt(layers, lambda x: dict(x)),
@@ -2889,6 +3089,7 @@ class _FileImportShp(LocalCommand[ImportShp, GisImported, GisImported]):
             reproject=reproject,
             skip_layers=_opt(skip_layers, lambda x: list(x)),
             srid=srid,
+            z=z,
         ), request_id=request_id, expected=expected)
 
     def plan(
@@ -2899,6 +3100,7 @@ class _FileImportShp(LocalCommand[ImportShp, GisImported, GisImported]):
         path: str,
         entry: str | None | Unset = UNSET,
         expected_revision: str | None | Unset = UNSET,
+        from_heights: HeightReference | None | Unset = UNSET,
         group: str | None | Unset = UNSET,
         layer: str | None | Unset = UNSET,
         layers: Mapping[str, str] | Unset = UNSET,
@@ -2907,6 +3109,7 @@ class _FileImportShp(LocalCommand[ImportShp, GisImported, GisImported]):
         reproject: bool | Unset = UNSET,
         skip_layers: Sequence[str] | Unset = UNSET,
         srid: int | None | Unset = UNSET,
+        z: ZMove | ZMoveName | None | Unset = UNSET,
     ) -> GisImported:
         """What it would write, with nothing written; the plan's ``revision``, given as
         ``expected_revision``, writes exactly this plan or nothing.
@@ -2915,6 +3118,7 @@ class _FileImportShp(LocalCommand[ImportShp, GisImported, GisImported]):
             path=path,
             entry=entry,
             expected_revision=expected_revision,
+            from_heights=from_heights,
             group=group,
             layer=layer,
             layers=_opt(layers, lambda x: dict(x)),
@@ -2923,6 +3127,7 @@ class _FileImportShp(LocalCommand[ImportShp, GisImported, GisImported]):
             reproject=reproject,
             skip_layers=_opt(skip_layers, lambda x: list(x)),
             srid=srid,
+            z=z,
         ))
 
     def validate(
@@ -2933,6 +3138,7 @@ class _FileImportShp(LocalCommand[ImportShp, GisImported, GisImported]):
         path: str,
         entry: str | None | Unset = UNSET,
         expected_revision: str | None | Unset = UNSET,
+        from_heights: HeightReference | None | Unset = UNSET,
         group: str | None | Unset = UNSET,
         layer: str | None | Unset = UNSET,
         layers: Mapping[str, str] | Unset = UNSET,
@@ -2941,6 +3147,7 @@ class _FileImportShp(LocalCommand[ImportShp, GisImported, GisImported]):
         reproject: bool | Unset = UNSET,
         skip_layers: Sequence[str] | Unset = UNSET,
         srid: int | None | Unset = UNSET,
+        z: ZMove | ZMoveName | None | Unset = UNSET,
     ) -> list[CommandNote]:
         """Checks the input against the drawing, writing nothing; its warnings.
         A refusal raises as for the call.
@@ -2949,6 +3156,7 @@ class _FileImportShp(LocalCommand[ImportShp, GisImported, GisImported]):
             path=path,
             entry=entry,
             expected_revision=expected_revision,
+            from_heights=from_heights,
             group=group,
             layer=layer,
             layers=_opt(layers, lambda x: dict(x)),
@@ -2957,6 +3165,7 @@ class _FileImportShp(LocalCommand[ImportShp, GisImported, GisImported]):
             reproject=reproject,
             skip_layers=_opt(skip_layers, lambda x: list(x)),
             srid=srid,
+            z=z,
         ))
 
     def answer(
@@ -2967,6 +3176,7 @@ class _FileImportShp(LocalCommand[ImportShp, GisImported, GisImported]):
         path: str,
         entry: str | None | Unset = UNSET,
         expected_revision: str | None | Unset = UNSET,
+        from_heights: HeightReference | None | Unset = UNSET,
         group: str | None | Unset = UNSET,
         layer: str | None | Unset = UNSET,
         layers: Mapping[str, str] | Unset = UNSET,
@@ -2975,6 +3185,7 @@ class _FileImportShp(LocalCommand[ImportShp, GisImported, GisImported]):
         reproject: bool | Unset = UNSET,
         skip_layers: Sequence[str] | Unset = UNSET,
         srid: int | None | Unset = UNSET,
+        z: ZMove | ZMoveName | None | Unset = UNSET,
         op: str = "execute",
         request_id: str | None = None,
         expected: Expected | None = None,
@@ -2988,6 +3199,7 @@ class _FileImportShp(LocalCommand[ImportShp, GisImported, GisImported]):
             path=path,
             entry=entry,
             expected_revision=expected_revision,
+            from_heights=from_heights,
             group=group,
             layer=layer,
             layers=_opt(layers, lambda x: dict(x)),
@@ -2996,6 +3208,7 @@ class _FileImportShp(LocalCommand[ImportShp, GisImported, GisImported]):
             reproject=reproject,
             skip_layers=_opt(skip_layers, lambda x: list(x)),
             srid=srid,
+            z=z,
         ), op=op, request_id=request_id, expected=expected)
 
 

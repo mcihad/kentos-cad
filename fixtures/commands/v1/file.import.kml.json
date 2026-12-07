@@ -4,7 +4,7 @@
  "command": "file.import.kml",
  "commandVersion": 1,
  "title": "KML/KMZ içe aktar: klasörler katman, biçemler, sistem sorusu, çevirme",
- "note": "ADR 0563. Dosyaları GDAL (QGIS 4.2.3) yazar ya da elle yazılmıştır (fixtures/formats/v1); beklenenler bağımsız başvurulardan kurulur: Shapefile ve GeoJSON tools/formats/gis.py'den, KML scripts/fixtures/kml_cases.py'den, çevirme PROJ'dan (±1e-6 m); komutun sistem sorusu, katman yönlendirmesi ve kimlikleri ADR'nin kuralından. Bağımsız başvuru: scripts/fixtures/gis_import_cases.py; elle düzenlemeyin.",
+ "note": "ADR 0563. Dosyaları GDAL (QGIS 4.2.3) yazar ya da elle yazılmıştır (fixtures/formats/v1); beklenenler bağımsız başvurulardan kurulur: Shapefile ve GeoJSON tools/formats/gis.py'den, KML scripts/fixtures/kml_cases.py'den, çevirme PROJ'dan (±1e-6 m); komutun sistem sorusu, katman yönlendirmesi ve kimlikleri ADR'nin kuralından; çevrilen Z'ler ADR 9407 karar 32'nin kuralından (geoid yanıtında PROJ'un 3B yolu, ızgaralar fixtures/geoid/v1'de). Bağımsız başvuru: scripts/fixtures/gis_import_cases.py; elle düzenlemeyin.",
  "setup": {
   "format": "kentos.document",
   "version": 1,
@@ -161,7 +161,11 @@
         "unofficial": false,
         "text": "±1 m, EPSG:5261",
         "moved": 3,
-        "left": 0
+        "left": 0,
+        "z": {
+         "how": "kept",
+         "objects": 2
+        }
        },
        "group": "import-parsel-kml"
       },
@@ -329,7 +333,11 @@
         "unofficial": false,
         "text": "±1 m, EPSG:5261",
         "moved": 3,
-        "left": 0
+        "left": 0,
+        "z": {
+         "how": "kept",
+         "objects": 2
+        }
        },
        "group": "import-parsel-kml"
       },
@@ -391,7 +399,11 @@
         "unofficial": false,
         "text": "±1 m, EPSG:5261",
         "moved": 3,
-        "left": 0
+        "left": 0,
+        "z": {
+         "how": "kept",
+         "objects": 2
+        }
        },
        "group": "import-parsel-kml"
       },
@@ -747,7 +759,11 @@
         "unofficial": false,
         "text": "±1 m, EPSG:5261",
         "moved": 14,
-        "left": 0
+        "left": 0,
+        "z": {
+         "how": "kept",
+         "objects": 4
+        }
        },
        "group": "import-gezi-kml"
       },
@@ -1887,7 +1903,11 @@
         "unofficial": false,
         "text": "±1 m, EPSG:5261",
         "moved": 3,
-        "left": 0
+        "left": 0,
+        "z": {
+         "how": "kept",
+         "objects": 2
+        }
        },
        "group": "import-parsel-kml"
       },
@@ -2257,7 +2277,11 @@
         "unofficial": false,
         "text": "±1 m, EPSG:5261",
         "moved": 3,
-        "left": 0
+        "left": 0,
+        "z": {
+         "how": "kept",
+         "objects": 2
+        }
        },
        "group": "import-parsel-kml"
       },
@@ -2401,7 +2425,11 @@
         "unofficial": false,
         "text": "±1 m, EPSG:5261",
         "moved": 3,
-        "left": 0
+        "left": 0,
+        "z": {
+         "how": "kept",
+         "objects": 2
+        }
        },
        "group": "import-google-earth"
       },

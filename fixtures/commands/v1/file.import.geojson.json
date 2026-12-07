@@ -4,7 +4,7 @@
  "command": "file.import.geojson",
  "commandVersion": 1,
  "title": "GeoJSON içe aktar: RFC 7946 ve crs üyesi, kentos katmanları, sistem sorusu, çevirme",
- "note": "ADR 0563. Dosyaları GDAL (QGIS 4.2.3) yazar ya da elle yazılmıştır (fixtures/formats/v1); beklenenler bağımsız başvurulardan kurulur: Shapefile ve GeoJSON tools/formats/gis.py'den, KML scripts/fixtures/kml_cases.py'den, çevirme PROJ'dan (±1e-6 m); komutun sistem sorusu, katman yönlendirmesi ve kimlikleri ADR'nin kuralından. Bağımsız başvuru: scripts/fixtures/gis_import_cases.py; elle düzenlemeyin.",
+ "note": "ADR 0563. Dosyaları GDAL (QGIS 4.2.3) yazar ya da elle yazılmıştır (fixtures/formats/v1); beklenenler bağımsız başvurulardan kurulur: Shapefile ve GeoJSON tools/formats/gis.py'den, KML scripts/fixtures/kml_cases.py'den, çevirme PROJ'dan (±1e-6 m); komutun sistem sorusu, katman yönlendirmesi ve kimlikleri ADR'nin kuralından; çevrilen Z'ler ADR 9407 karar 32'nin kuralından (geoid yanıtında PROJ'un 3B yolu, ızgaralar fixtures/geoid/v1'de). Bağımsız başvuru: scripts/fixtures/gis_import_cases.py; elle düzenlemeyin.",
  "setup": {
   "format": "kentos.document",
   "version": 1,
@@ -993,7 +993,11 @@
         "unofficial": false,
         "text": "±1 m, EPSG:5261",
         "moved": 1,
-        "left": 0
+        "left": 0,
+        "z": {
+         "how": "kept",
+         "objects": 1
+        }
        },
        "group": "import-nokta-rfc7946-geojson"
       },
@@ -1093,7 +1097,11 @@
         "unofficial": false,
         "text": "±1 m, EPSG:5261",
         "moved": 1,
-        "left": 0
+        "left": 0,
+        "z": {
+         "how": "kept",
+         "objects": 1
+        }
        },
        "group": "import-bare-polygon-geojson"
       },
@@ -2043,7 +2051,11 @@
         "unofficial": false,
         "text": "±1 m, EPSG:5261",
         "moved": 14,
-        "left": 0
+        "left": 0,
+        "z": {
+         "how": "kept",
+         "objects": 5
+        }
        },
        "group": "import-features-geojson"
       },
@@ -2642,6 +2654,1029 @@
        "code": "crs_mismatch",
        "message": "feature-epsg.geojson EPSG:2320 sisteminde, proje EPSG:5256. Koordinatların projenin sistemine çevrilmesi için reproject verin ya da projeyi EPSG:2320'de açın.",
        "path": "reproject"
+      }
+     },
+     "expect": {
+      "ids": [
+       1
+      ],
+      "revision": "same",
+      "canUndo": false
+     }
+    }
+   ]
+  },
+  {
+   "name": "kotlu-ed50.geojson (ED50 / TM36): Z'li nesneler TUREF'e çevrilirken datum değişiyor; kotlar söylenmediğinden komut sorar",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "path": "$fixture:gis-import/v1/kotlu-ed50.geojson",
+      "reproject": true
+     },
+     "result": {
+      "status": "needs_input",
+      "error": {
+       "code": "vertical_datum",
+       "message": "3 nesnenin Z'si var ve datum değişiyor; ne nesnelerin Z'lerinin ne de projenin kotlarının ne olduğu söylenmedi. Projenin kotlarını Proje ayarları › Kotlar ve epok'ta, nesnelerinkini fromHeights ile söyleyin ya da Z'leri bırakın (z: drop). Z'ler bir varsayımla taşınmaz.",
+       "path": "z"
+      }
+     },
+     "expect": {
+      "ids": [
+       1
+      ],
+      "revision": "same",
+      "canUndo": false
+     }
+    }
+   ]
+  },
+  {
+   "name": "kotlu-ed50.geojson: plan da sorar",
+   "steps": [
+    {
+     "op": "plan",
+     "input": {
+      "path": "$fixture:gis-import/v1/kotlu-ed50.geojson",
+      "reproject": true
+     },
+     "result": {
+      "status": "needs_input",
+      "error": {
+       "code": "vertical_datum",
+       "message": "3 nesnenin Z'si var ve datum değişiyor; ne nesnelerin Z'lerinin ne de projenin kotlarının ne olduğu söylenmedi. Projenin kotlarını Proje ayarları › Kotlar ve epok'ta, nesnelerinkini fromHeights ile söyleyin ya da Z'leri bırakın (z: drop). Z'ler bir varsayımla taşınmaz.",
+       "path": "z"
+      }
+     },
+     "expect": {
+      "ids": [
+       1
+      ],
+      "revision": "same",
+      "canUndo": false
+     }
+    }
+   ]
+  },
+  {
+   "name": "kotlu-ed50.geojson, Z'ler bırakılır (z: drop): nesneler Z'siz, uyarıyla",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "path": "$fixture:gis-import/v1/kotlu-ed50.geojson",
+      "reproject": true,
+      "z": "drop"
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "file": "kotlu-ed50.geojson",
+       "bytes": 807,
+       "sha256": "4bd9ff642d059b09dadbaffef227495b6db52d56475d2a61529163eb9ba70c24",
+       "objects": 4,
+       "sourceLayers": [
+        "kotlu-ed50"
+       ],
+       "targets": {
+        "kotlu-ed50": "import-kotlu-ed50"
+       },
+       "layers": [
+        {
+         "id": "import-kotlu-ed50",
+         "name": "kotlu-ed50"
+        }
+       ],
+       "report": "$any",
+       "revision": "$current",
+       "declared": {
+        "text": "urn:ogc:def:crs:EPSG::2322",
+        "source": "geoJsonCrs",
+        "srid": 2322
+       },
+       "srid": 2322,
+       "moved": {
+        "from": 2322,
+        "to": 5256,
+        "via": "EPSG:1783 + EPSG:5260",
+        "accuracy": 2.1,
+        "unofficial": true,
+        "text": "±2.1 m, EPSG:1783 + EPSG:5260; resmî dönüşüm değil",
+        "moved": 4,
+        "left": 0,
+        "z": {
+         "how": "dropped",
+         "objects": 3
+        }
+       },
+       "group": "import-kotlu-ed50-geojson"
+      },
+      "warnings": [
+       {
+        "code": "z_dropped",
+        "message": "3 nesnenin Z'leri bırakılır (z: drop); nesneler Z'siz yazılır.",
+        "path": "z"
+       },
+       {
+        "code": "crs_unofficial",
+        "message": "kotlu-ed50.geojson koordinatları resmî olmayan bir dönüşümle projenin sistemine çevrildi (±2.1 m, EPSG:1783 + EPSG:5260; resmî dönüşüm değil); resmî dönüşümü olan bir dosya gerekiyorsa dosyayı o dönüşümle çevirip verin.",
+        "path": "reproject"
+       }
+      ]
+     },
+     "expect": {
+      "ids": [
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "fields": {
+       "2": {
+        "layerId": "import-kotlu-ed50",
+        "kind": "point",
+        "attrs": {
+         "ad": "S1"
+        },
+        "p": {
+         "x": 512324.1944368656,
+         "y": 4419940.758225092
+        }
+       },
+       "3": {
+        "layerId": "import-kotlu-ed50",
+        "kind": "polyline",
+        "attrs": {
+         "ad": "Y1"
+        },
+        "pts": [
+         {
+          "x": 512378.51612555474,
+          "y": 4419967.302168782
+         },
+         {
+          "x": 512358.5161544983,
+          "y": 4420017.301887387
+         },
+         {
+          "x": 512398.5159102899,
+          "y": 4420047.301793086
+         }
+        ]
+       },
+       "4": {
+        "layerId": "import-kotlu-ed50",
+        "kind": "polygon",
+        "attrs": {
+         "ad": "A1"
+        },
+        "pts": [
+         {
+          "x": 511978.5169184816,
+          "y": 4420817.297299715
+         },
+         {
+          "x": 512078.5164156549,
+          "y": 4420817.297443155
+         },
+         {
+          "x": 512078.5162722245,
+          "y": 4420917.296937925
+         }
+        ]
+       },
+       "5": {
+        "layerId": "import-kotlu-ed50",
+        "kind": "point",
+        "attrs": {
+         "ad": "S2"
+        },
+        "p": {
+         "x": 512178.517059956,
+         "y": 4420017.3016293505
+        }
+       }
+      },
+      "revision": "changed",
+      "canUndo": true,
+      "nodes": {
+       "import-kotlu-ed50": {
+        "name": "kotlu-ed50",
+        "type": "layer",
+        "parent": "import-kotlu-ed50-geojson",
+        "fields": [
+         {
+          "name": "ad",
+          "kind": "text"
+         }
+        ]
+       },
+       "import-kotlu-ed50-geojson": {
+        "name": "kotlu-ed50.geojson",
+        "type": "group",
+        "parent": null
+       }
+      }
+     },
+     "within": 1e-06
+    }
+   ]
+  },
+  {
+   "name": "kotlu-ed50.geojson, z: geoid ama kotlar söylenmemiş: Z'ler çevrilemez",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "path": "$fixture:gis-import/v1/kotlu-ed50.geojson",
+      "reproject": true,
+      "z": "geoid"
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "heights_unknown",
+       "message": "Z'ler çevrilemiyor: ne nesnelerin Z'lerinin ne de projenin kotlarının ne olduğu söylenmedi. Projenin kotlarını Proje ayarları › Kotlar ve epok'ta, nesnelerinkini fromHeights ile söyleyin ya da Z'leri bırakın (z: drop).",
+       "path": "fromHeights"
+      }
+     },
+     "expect": {
+      "ids": [
+       1
+      ],
+      "revision": "same",
+      "canUndo": false
+     }
+    }
+   ]
+  },
+  {
+   "name": "kotlu-ed50.geojson, kotlu projede nesnelerin kotları söylenmemiş: komut projenin kotlarını anarak sorar",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "path": "$fixture:gis-import/v1/kotlu-ed50.geojson",
+      "reproject": true
+     },
+     "result": {
+      "status": "needs_input",
+      "error": {
+       "code": "vertical_datum",
+       "message": "3 nesnenin Z'si var ve datum değişiyor; nesnelerin Z'lerinin ne olduğu söylenmedi (projenin kotları: ortometrik, Antalya height (EPSG:5775), geoit TG-20 (sentetik)). Z'lerin ne olduğunu söyleyin (fromHeights; projeninkiyle aynıysa olduğu gibi geçer, değilse çevrilir) ya da Z'leri bırakın (z: drop). Z'ler bir varsayımla taşınmaz.",
+       "path": "z"
+      }
+     },
+     "expect": {
+      "ids": [
+       1
+      ],
+      "revision": "same",
+      "canUndo": false
+     }
+    }
+   ],
+   "setup": {
+    "format": "kentos.document",
+    "version": 1,
+    "name": "Kotlu proje",
+    "settings": {
+     "srid": 5256,
+     "lengthDecimals": 3,
+     "areaDecimals": 2,
+     "areaUnit": "m2",
+     "angleUnit": "grad",
+     "plotScale": 1000,
+     "workspace": "gis",
+     "heights": {
+      "kind": "orthometric",
+      "verticalSrid": 5775,
+      "geoid": {
+       "name": "TG-20 (sentetik)",
+       "sha256": "25956004773d9d08ff496a2ee7f27ba02aad4bd00d7d7203afdbe619e95c35f8"
+      }
+     }
+    },
+    "origin": {
+     "x": 0.0,
+     "y": 0.0
+    },
+    "layers": [
+     {
+      "id": "cizim",
+      "name": "Çizim",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "fg",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     },
+     {
+      "id": "kilitli",
+      "name": "Kilitli",
+      "type": "layer",
+      "visible": true,
+      "locked": true,
+      "expanded": true,
+      "style": {
+       "color": "fg",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     },
+     {
+      "id": "grup",
+      "name": "Grup",
+      "type": "group",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "fg",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     }
+    ],
+    "activeLayer": "cizim",
+    "entities": [
+     {
+      "kind": "point",
+      "id": 1,
+      "layerId": "cizim",
+      "attrs": {},
+      "p": {
+       "x": 487500.0,
+       "y": 4420500.0
+      }
+     }
+    ],
+    "styles": {
+     "items": [],
+     "categories": []
+    }
+   }
+  },
+  {
+   "name": "kotlu-ed50.geojson, nesnelerin kotları projeninkiyle aynı düşey sistemde (Antalya): datum değişse de Z'ler olduğu gibi",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "path": "$fixture:gis-import/v1/kotlu-ed50.geojson",
+      "reproject": true,
+      "fromHeights": {
+       "kind": "orthometric",
+       "verticalSrid": 5775
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "file": "kotlu-ed50.geojson",
+       "bytes": 807,
+       "sha256": "4bd9ff642d059b09dadbaffef227495b6db52d56475d2a61529163eb9ba70c24",
+       "objects": 4,
+       "sourceLayers": [
+        "kotlu-ed50"
+       ],
+       "targets": {
+        "kotlu-ed50": "import-kotlu-ed50"
+       },
+       "layers": [
+        {
+         "id": "import-kotlu-ed50",
+         "name": "kotlu-ed50"
+        }
+       ],
+       "report": "$any",
+       "revision": "$current",
+       "declared": {
+        "text": "urn:ogc:def:crs:EPSG::2322",
+        "source": "geoJsonCrs",
+        "srid": 2322
+       },
+       "srid": 2322,
+       "moved": {
+        "from": 2322,
+        "to": 5256,
+        "via": "EPSG:1783 + EPSG:5260",
+        "accuracy": 2.1,
+        "unofficial": true,
+        "text": "±2.1 m, EPSG:1783 + EPSG:5260; resmî dönüşüm değil",
+        "moved": 4,
+        "left": 0,
+        "z": {
+         "how": "kept",
+         "objects": 3
+        }
+       },
+       "group": "import-kotlu-ed50-geojson"
+      },
+      "warnings": [
+       {
+        "code": "crs_unofficial",
+        "message": "kotlu-ed50.geojson koordinatları resmî olmayan bir dönüşümle projenin sistemine çevrildi (±2.1 m, EPSG:1783 + EPSG:5260; resmî dönüşüm değil); resmî dönüşümü olan bir dosya gerekiyorsa dosyayı o dönüşümle çevirip verin.",
+        "path": "reproject"
+       }
+      ]
+     },
+     "expect": {
+      "ids": [
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "fields": {
+       "2": {
+        "layerId": "import-kotlu-ed50",
+        "kind": "point",
+        "attrs": {
+         "ad": "S1"
+        },
+        "p": {
+         "x": 512324.1944368656,
+         "y": 4419940.758225092,
+         "z": 875.25
+        }
+       },
+       "3": {
+        "layerId": "import-kotlu-ed50",
+        "kind": "polyline",
+        "attrs": {
+         "ad": "Y1"
+        },
+        "pts": [
+         {
+          "x": 512378.51612555474,
+          "y": 4419967.302168782,
+          "z": 870.5
+         },
+         {
+          "x": 512358.5161544983,
+          "y": 4420017.301887387,
+          "z": 871.25
+         },
+         {
+          "x": 512398.5159102899,
+          "y": 4420047.301793086,
+          "z": 872.0
+         }
+        ]
+       },
+       "4": {
+        "layerId": "import-kotlu-ed50",
+        "kind": "polygon",
+        "attrs": {
+         "ad": "A1"
+        },
+        "pts": [
+         {
+          "x": 511978.5169184816,
+          "y": 4420817.297299715,
+          "z": 880.0
+         },
+         {
+          "x": 512078.5164156549,
+          "y": 4420817.297443155,
+          "z": 880.5
+         },
+         {
+          "x": 512078.5162722245,
+          "y": 4420917.296937925,
+          "z": 881.0
+         }
+        ]
+       },
+       "5": {
+        "layerId": "import-kotlu-ed50",
+        "kind": "point",
+        "attrs": {
+         "ad": "S2"
+        },
+        "p": {
+         "x": 512178.517059956,
+         "y": 4420017.3016293505
+        }
+       }
+      },
+      "revision": "changed",
+      "canUndo": true,
+      "nodes": {
+       "import-kotlu-ed50": {
+        "name": "kotlu-ed50",
+        "type": "layer",
+        "parent": "import-kotlu-ed50-geojson",
+        "fields": [
+         {
+          "name": "ad",
+          "kind": "text"
+         }
+        ]
+       },
+       "import-kotlu-ed50-geojson": {
+        "name": "kotlu-ed50.geojson",
+        "type": "group",
+        "parent": null
+       }
+      }
+     },
+     "within": 1e-06
+    }
+   ],
+   "setup": {
+    "format": "kentos.document",
+    "version": 1,
+    "name": "Kotlu proje",
+    "settings": {
+     "srid": 5256,
+     "lengthDecimals": 3,
+     "areaDecimals": 2,
+     "areaUnit": "m2",
+     "angleUnit": "grad",
+     "plotScale": 1000,
+     "workspace": "gis",
+     "heights": {
+      "kind": "orthometric",
+      "verticalSrid": 5775,
+      "geoid": {
+       "name": "TG-20 (sentetik)",
+       "sha256": "25956004773d9d08ff496a2ee7f27ba02aad4bd00d7d7203afdbe619e95c35f8"
+      }
+     }
+    },
+    "origin": {
+     "x": 0.0,
+     "y": 0.0
+    },
+    "layers": [
+     {
+      "id": "cizim",
+      "name": "Çizim",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "fg",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     },
+     {
+      "id": "kilitli",
+      "name": "Kilitli",
+      "type": "layer",
+      "visible": true,
+      "locked": true,
+      "expanded": true,
+      "style": {
+       "color": "fg",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     },
+     {
+      "id": "grup",
+      "name": "Grup",
+      "type": "group",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "fg",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     }
+    ],
+    "activeLayer": "cizim",
+    "entities": [
+     {
+      "kind": "point",
+      "id": 1,
+      "layerId": "cizim",
+      "attrs": {},
+      "p": {
+       "x": 487500.0,
+       "y": 4420500.0
+      }
+     }
+    ],
+    "styles": {
+     "items": [],
+     "categories": []
+    }
+   }
+  },
+  {
+   "name": "kotlu-ed50.geojson, elipsoit yüksekliği, yanıtsız: Z'lerin düşey datumu değişiyor, sorar",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "path": "$fixture:gis-import/v1/kotlu-ed50.geojson",
+      "reproject": true,
+      "fromHeights": {
+       "kind": "ellipsoidal"
+      }
+     },
+     "result": {
+      "status": "needs_input",
+      "error": {
+       "code": "vertical_datum",
+       "message": "3 nesnenin Z'si var ve Z'lerin düşey datumu değişiyor: elipsoit yüksekliği → ortometrik, Antalya height (EPSG:5775), geoit TG-20 (sentetik). Z'ler sessizce taşınmaz: çevrilsin (z: geoid; ortometrik kot geoit modeliyle, elipsoit yüksekliği datum kaymasıyla) ya da bırakılsın (z: drop).",
+       "path": "z"
+      }
+     },
+     "expect": {
+      "ids": [
+       1
+      ],
+      "revision": "same",
+      "canUndo": false
+     }
+    }
+   ],
+   "setup": {
+    "format": "kentos.document",
+    "version": 1,
+    "name": "Kotlu proje",
+    "settings": {
+     "srid": 5256,
+     "lengthDecimals": 3,
+     "areaDecimals": 2,
+     "areaUnit": "m2",
+     "angleUnit": "grad",
+     "plotScale": 1000,
+     "workspace": "gis",
+     "heights": {
+      "kind": "orthometric",
+      "verticalSrid": 5775,
+      "geoid": {
+       "name": "TG-20 (sentetik)",
+       "sha256": "25956004773d9d08ff496a2ee7f27ba02aad4bd00d7d7203afdbe619e95c35f8"
+      }
+     }
+    },
+    "origin": {
+     "x": 0.0,
+     "y": 0.0
+    },
+    "layers": [
+     {
+      "id": "cizim",
+      "name": "Çizim",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "fg",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     },
+     {
+      "id": "kilitli",
+      "name": "Kilitli",
+      "type": "layer",
+      "visible": true,
+      "locked": true,
+      "expanded": true,
+      "style": {
+       "color": "fg",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     },
+     {
+      "id": "grup",
+      "name": "Grup",
+      "type": "group",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "fg",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     }
+    ],
+    "activeLayer": "cizim",
+    "entities": [
+     {
+      "kind": "point",
+      "id": 1,
+      "layerId": "cizim",
+      "attrs": {},
+      "p": {
+       "x": 487500.0,
+       "y": 4420500.0
+      }
+     }
+    ],
+    "styles": {
+     "items": [],
+     "categories": []
+    }
+   }
+  },
+  {
+   "name": "kotlu-ed50.geojson, elipsoit yüksekliği, z: geoid: datum kaymasıyla TUREF'in elipsoidine, TG-20 geoidiyle Antalya kotuna; Z'siz nokta yalnız konumuyla",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "path": "$fixture:gis-import/v1/kotlu-ed50.geojson",
+      "reproject": true,
+      "fromHeights": {
+       "kind": "ellipsoidal"
+      },
+      "z": "geoid"
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "file": "kotlu-ed50.geojson",
+       "bytes": 807,
+       "sha256": "4bd9ff642d059b09dadbaffef227495b6db52d56475d2a61529163eb9ba70c24",
+       "objects": 4,
+       "sourceLayers": [
+        "kotlu-ed50"
+       ],
+       "targets": {
+        "kotlu-ed50": "import-kotlu-ed50"
+       },
+       "layers": [
+        {
+         "id": "import-kotlu-ed50",
+         "name": "kotlu-ed50"
+        }
+       ],
+       "report": "$any",
+       "revision": "$current",
+       "declared": {
+        "text": "urn:ogc:def:crs:EPSG::2322",
+        "source": "geoJsonCrs",
+        "srid": 2322
+       },
+       "srid": 2322,
+       "moved": {
+        "from": 2322,
+        "to": 5256,
+        "via": "EPSG:1783 + EPSG:5260",
+        "accuracy": 2.1,
+        "unofficial": true,
+        "text": "±2.1 m, EPSG:1783 + EPSG:5260; resmî dönüşüm değil",
+        "moved": 4,
+        "left": 0,
+        "z": {
+         "how": "geoid",
+         "objects": 3
+        }
+       },
+       "group": "import-kotlu-ed50-geojson"
+      },
+      "warnings": [
+       {
+        "code": "crs_unofficial",
+        "message": "kotlu-ed50.geojson koordinatları resmî olmayan bir dönüşümle projenin sistemine çevrildi (±2.1 m, EPSG:1783 + EPSG:5260; resmî dönüşüm değil); resmî dönüşümü olan bir dosya gerekiyorsa dosyayı o dönüşümle çevirip verin.",
+        "path": "reproject"
+       }
+      ]
+     },
+     "expect": {
+      "ids": [
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "fields": {
+       "2": {
+        "layerId": "import-kotlu-ed50",
+        "kind": "point",
+        "attrs": {
+         "ad": "S1"
+        },
+        "p": {
+         "x": 512324.19888235617,
+         "y": 4419940.7729787715,
+         "z": 885.1622414632396
+        }
+       },
+       "3": {
+        "layerId": "import-kotlu-ed50",
+        "kind": "polyline",
+        "attrs": {
+         "ad": "Y1"
+        },
+        "pts": [
+         {
+          "x": 512378.520546625,
+          "y": 4419967.31684232,
+          "z": 880.4106241692255
+         },
+         {
+          "x": 512358.52057948627,
+          "y": 4420017.316573406,
+          "z": 881.1599466737981
+         },
+         {
+          "x": 512398.5203388673,
+          "y": 4420047.316491649,
+          "z": 881.9085374081488
+         }
+        ]
+       },
+       "4": {
+        "layerId": "import-kotlu-ed50",
+        "kind": "polygon",
+        "attrs": {
+         "ad": "A1"
+        },
+        "pts": [
+         {
+          "x": 511978.5213900012,
+          "y": 4420817.312130607,
+          "z": 889.9002923046987
+         },
+         {
+          "x": 512078.5208891598,
+          "y": 4420817.312282471,
+          "z": 890.3983561973284
+         },
+         {
+          "x": 512078.5207482683,
+          "y": 4420917.311785339,
+          "z": 890.8962316981336
+         }
+        ]
+       },
+       "5": {
+        "layerId": "import-kotlu-ed50",
+        "kind": "point",
+        "attrs": {
+         "ad": "S2"
+        },
+        "p": {
+         "x": 512178.517059956,
+         "y": 4420017.3016293505
+        }
+       }
+      },
+      "revision": "changed",
+      "canUndo": true,
+      "nodes": {
+       "import-kotlu-ed50": {
+        "name": "kotlu-ed50",
+        "type": "layer",
+        "parent": "import-kotlu-ed50-geojson",
+        "fields": [
+         {
+          "name": "ad",
+          "kind": "text"
+         }
+        ]
+       },
+       "import-kotlu-ed50-geojson": {
+        "name": "kotlu-ed50.geojson",
+        "type": "group",
+        "parent": null
+       }
+      }
+     },
+     "within": 1e-06
+    }
+   ],
+   "setup": {
+    "format": "kentos.document",
+    "version": 1,
+    "name": "Kotlu proje",
+    "settings": {
+     "srid": 5256,
+     "lengthDecimals": 3,
+     "areaDecimals": 2,
+     "areaUnit": "m2",
+     "angleUnit": "grad",
+     "plotScale": 1000,
+     "workspace": "gis",
+     "heights": {
+      "kind": "orthometric",
+      "verticalSrid": 5775,
+      "geoid": {
+       "name": "TG-20 (sentetik)",
+       "sha256": "25956004773d9d08ff496a2ee7f27ba02aad4bd00d7d7203afdbe619e95c35f8"
+      }
+     }
+    },
+    "origin": {
+     "x": 0.0,
+     "y": 0.0
+    },
+    "layers": [
+     {
+      "id": "cizim",
+      "name": "Çizim",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "fg",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     },
+     {
+      "id": "kilitli",
+      "name": "Kilitli",
+      "type": "layer",
+      "visible": true,
+      "locked": true,
+      "expanded": true,
+      "style": {
+       "color": "fg",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     },
+     {
+      "id": "grup",
+      "name": "Grup",
+      "type": "group",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "fg",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     }
+    ],
+    "activeLayer": "cizim",
+    "entities": [
+     {
+      "kind": "point",
+      "id": 1,
+      "layerId": "cizim",
+      "attrs": {},
+      "p": {
+       "x": 487500.0,
+       "y": 4420500.0
+      }
+     }
+    ],
+    "styles": {
+     "items": [],
+     "categories": []
+    }
+   }
+  },
+  {
+   "name": "kotlu-ed50.geojson: nesnelerin düşey sistemi KentOS'un bildiklerinden değil",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "path": "$fixture:gis-import/v1/kotlu-ed50.geojson",
+      "reproject": true,
+      "fromHeights": {
+       "kind": "orthometric",
+       "verticalSrid": 9999
+      }
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "invalid_heights",
+       "message": "Nesnelerin kotları: EPSG:9999 KentOS'un bildiği düşey sistemlerden değil (Antalya, EGM2008, EGM96, MSL, Karadeniz).",
+       "path": "fromHeights.verticalSrid"
       }
      },
      "expect": {

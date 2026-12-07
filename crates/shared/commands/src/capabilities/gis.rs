@@ -324,15 +324,7 @@ pub(super) const ENTRIES: &[Entry] = &[
                 "unknown_srid",
             ],
             &["crs_mismatch", "crs_unreached", "layer_refused"],
-            // docs/adr/9407 decision 32: the objects' Zs.
-            &[
-                "invalid_heights",
-                "vertical_datum",
-                "heights_unknown",
-                "geoid_required",
-                "geoid_missing",
-                "vertical_unsupported",
-            ],
+            ZS,
             REVISION,
         ],
         warnings: &["chain_limited", "outside_area", "z_dropped"],

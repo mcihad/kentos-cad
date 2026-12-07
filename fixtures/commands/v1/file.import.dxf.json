@@ -4512,6 +4512,540 @@
       ]
     },
     {
+      "name": "Z'li DXF ED50 / TM36'dan TUREF'e çevrilirken datum değişiyor; kotlar söylenmediğinden sorar",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "path": "$fixture:formats/v1/dxf-import/z.dxf",
+            "srid": 2322,
+            "reproject": true
+          },
+          "result": {
+            "status": "needs_input",
+            "error": {
+              "code": "vertical_datum",
+              "message": "2 nesnenin Z'si var ve datum değişiyor; ne nesnelerin Z'lerinin ne de projenin kotlarının ne olduğu söylenmedi. Projenin kotlarını Proje ayarları › Kotlar ve epok'ta, nesnelerinkini fromHeights ile söyleyin ya da Z'leri bırakın (z: drop). Z'ler bir varsayımla taşınmaz.",
+              "path": "z"
+            }
+          },
+          "expect": {
+            "ids": [
+              1
+            ],
+            "revision": "same",
+            "canUndo": false
+          }
+        }
+      ],
+      "setup": {
+        "format": "kentos.document",
+        "version": 1,
+        "name": "İçe alma",
+        "settings": {
+          "srid": 5256,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "gis"
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "cizim",
+            "name": "Çizim",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "duvar",
+            "name": "Duvar",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "kilitli",
+            "name": "Kilitli",
+            "type": "layer",
+            "visible": true,
+            "locked": true,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "grup",
+            "name": "Grup",
+            "type": "group",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": [
+              {
+                "id": "ic",
+                "name": "İç",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "fg",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        "activeLayer": "cizim",
+        "entities": [
+          {
+            "kind": "point",
+            "id": 1,
+            "layerId": "cizim",
+            "attrs": {},
+            "p": {
+              "x": 0.0,
+              "y": 0.0
+            }
+          }
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      }
+    },
+    {
+      "name": "Z'li DXF ED50 / TM36'dan, Z'ler bırakılır (z: drop): konumlar EPSG yoluyla, nesneler Z'siz, uyarıyla",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "path": "$fixture:formats/v1/dxf-import/z.dxf",
+            "srid": 2322,
+            "reproject": true,
+            "z": "drop"
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "file": "z.dxf",
+              "bytes": 560,
+              "sha256": "08c50a8fcd528e02a71453cad9adbec02f3ca2598acd0ddd1d2c1efd51fe219b",
+              "unit": {
+                "used": 6,
+                "name": "metre",
+                "source": "declared",
+                "factor": 1.0,
+                "assumed": false,
+                "declared": 6
+              },
+              "closedPolylines": "area",
+              "objects": 3,
+              "targets": {
+                "DUVAR": "duvar"
+              },
+              "layers": [],
+              "blocks": 0,
+              "textStyles": 0,
+              "dimensionStyles": 0,
+              "report": "$any",
+              "revision": "$current",
+              "z": {
+                "how": "dropped",
+                "objects": 2
+              }
+            },
+            "warnings": [
+              {
+                "code": "z_dropped",
+                "message": "2 nesnenin Z'leri bırakılır (z: drop); nesneler Z'siz yazılır.",
+                "path": "z"
+              }
+            ]
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "fields": {
+              "2": {
+                "kind": "line",
+                "layerId": "duvar",
+                "a": {
+                  "x": 512378.51612555474,
+                  "y": 4419967.302168782
+                },
+                "b": {
+                  "x": 512358.5161544983,
+                  "y": 4420017.301887387
+                }
+              },
+              "3": {
+                "kind": "point",
+                "layerId": "duvar",
+                "p": {
+                  "x": 512324.1944368656,
+                  "y": 4419940.758225092
+                }
+              },
+              "4": {
+                "kind": "point",
+                "layerId": "duvar",
+                "p": {
+                  "x": 512178.517059956,
+                  "y": 4420017.3016293505
+                }
+              }
+            },
+            "revision": "changed",
+            "canUndo": true
+          },
+          "within": 1e-06
+        }
+      ],
+      "setup": {
+        "format": "kentos.document",
+        "version": 1,
+        "name": "İçe alma",
+        "settings": {
+          "srid": 5256,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "gis"
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "cizim",
+            "name": "Çizim",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "duvar",
+            "name": "Duvar",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "kilitli",
+            "name": "Kilitli",
+            "type": "layer",
+            "visible": true,
+            "locked": true,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "grup",
+            "name": "Grup",
+            "type": "group",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": [
+              {
+                "id": "ic",
+                "name": "İç",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "fg",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        "activeLayer": "cizim",
+        "entities": [
+          {
+            "kind": "point",
+            "id": 1,
+            "layerId": "cizim",
+            "attrs": {},
+            "p": {
+              "x": 0.0,
+              "y": 0.0
+            }
+          }
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      }
+    },
+    {
+      "name": "Z'li DXF TUREF / TM33'ten: datum değişmiyor, Z'ler sorulmadan olduğu gibi",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "path": "$fixture:formats/v1/dxf-import/z.dxf",
+            "srid": 5255,
+            "reproject": true
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "file": "z.dxf",
+              "bytes": 560,
+              "sha256": "08c50a8fcd528e02a71453cad9adbec02f3ca2598acd0ddd1d2c1efd51fe219b",
+              "unit": {
+                "used": 6,
+                "name": "metre",
+                "source": "declared",
+                "factor": 1.0,
+                "assumed": false,
+                "declared": 6
+              },
+              "closedPolylines": "area",
+              "objects": 3,
+              "targets": {
+                "DUVAR": "duvar"
+              },
+              "layers": [],
+              "blocks": 0,
+              "textStyles": 0,
+              "dimensionStyles": 0,
+              "report": "$any",
+              "revision": "$current",
+              "z": {
+                "how": "kept",
+                "objects": 2
+              }
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "fields": {
+              "2": {
+                "kind": "line",
+                "layerId": "duvar",
+                "a": {
+                  "x": 255884.6643663501,
+                  "y": 4424044.232450731,
+                  "z": 870.5
+                },
+                "b": {
+                  "x": 255866.34260170555,
+                  "y": 4424094.913389785,
+                  "z": 871.25
+                }
+              },
+              "3": {
+                "kind": "point",
+                "layerId": "duvar",
+                "p": {
+                  "x": 255829.44062532854,
+                  "y": 4424019.510936007,
+                  "z": 875.25
+                }
+              },
+              "4": {
+                "kind": "point",
+                "layerId": "duvar",
+                "p": {
+                  "x": 255686.31255759383,
+                  "y": 4424100.967045919
+                }
+              }
+            },
+            "revision": "changed",
+            "canUndo": true
+          },
+          "within": 1e-06
+        }
+      ],
+      "setup": {
+        "format": "kentos.document",
+        "version": 1,
+        "name": "İçe alma",
+        "settings": {
+          "srid": 5256,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "gis"
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "cizim",
+            "name": "Çizim",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "duvar",
+            "name": "Duvar",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "kilitli",
+            "name": "Kilitli",
+            "type": "layer",
+            "visible": true,
+            "locked": true,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "grup",
+            "name": "Grup",
+            "type": "group",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": [
+              {
+                "id": "ic",
+                "name": "İç",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "fg",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        "activeLayer": "cizim",
+        "entities": [
+          {
+            "kind": "point",
+            "id": 1,
+            "layerId": "cizim",
+            "attrs": {},
+            "p": {
+              "x": 0.0,
+              "y": 0.0
+            }
+          }
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      }
+    },
+    {
       "name": "Göreli yol: invalid_file_path",
       "steps": [
         {

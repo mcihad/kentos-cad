@@ -1202,6 +1202,145 @@
    ]
   },
   {
+   "name": "ED50 / TM36'daki Z'li satırlar TUREF'e çevrilirken datum değişiyor; kotlar söylenmediğinden sorar",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "path": "$fixture:csv/v1/kotlu-ed50.csv",
+      "srid": 2322,
+      "reproject": true
+     },
+     "result": {
+      "status": "needs_input",
+      "error": {
+       "code": "vertical_datum",
+       "message": "2 nesnenin Z'si var ve datum değişiyor; ne nesnelerin Z'lerinin ne de projenin kotlarının ne olduğu söylenmedi. Projenin kotlarını Proje ayarları › Kotlar ve epok'ta, nesnelerinkini fromHeights ile söyleyin ya da Z'leri bırakın (z: drop). Z'ler bir varsayımla taşınmaz.",
+       "path": "z"
+      }
+     },
+     "expect": {
+      "ids": [
+       1
+      ],
+      "canUndo": false,
+      "dirty": false,
+      "revision": "same"
+     }
+    }
+   ]
+  },
+  {
+   "name": "ED50 / TM36'daki satırlar Z'leri bırakılarak çevrilir (z: drop): konumlar EPSG yoluyla, nesneler Z'siz",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "path": "$fixture:csv/v1/kotlu-ed50.csv",
+      "srid": 2322,
+      "reproject": true,
+      "z": "drop"
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "file": "kotlu-ed50.csv",
+       "bytes": 160,
+       "sha256": "f45ccc6724535a2e00c9f4588ed4b8251ad6a4441d5d52093fcf33443672dca9",
+       "srid": 2322,
+       "moved": true,
+       "objects": 3,
+       "tables": [
+        {
+         "table": "kotlu-ed50",
+         "layer": "import-kotlu-ed50",
+         "read": 3,
+         "objects": 3,
+         "records": 0,
+         "skipped": 0,
+         "z": {
+          "how": "dropped",
+          "objects": 2
+         }
+        }
+       ],
+       "layers": [
+        {
+         "id": "import-kotlu-ed50",
+         "name": "kotlu-ed50"
+        }
+       ],
+       "group": "import-kotlu-ed50-2",
+       "revision": "$current"
+      },
+      "warnings": [
+       {
+        "code": "z_dropped",
+        "message": "2 nesnenin Z'leri bırakılır (z: drop); nesneler Z'siz yazılır.",
+        "path": "z"
+       }
+      ]
+     },
+     "expect": {
+      "ids": [
+       1,
+       2,
+       3,
+       4
+      ],
+      "revision": "changed",
+      "canUndo": true,
+      "fields": {
+       "2": {
+        "kind": "point",
+        "layerId": "import-kotlu-ed50",
+        "attrs": {
+         "ad": "S1"
+        },
+        "p": {
+         "x": 512324.1944368656,
+         "y": 4419940.758225092
+        }
+       },
+       "3": {
+        "kind": "polyline",
+        "layerId": "import-kotlu-ed50",
+        "attrs": {
+         "ad": "Y1"
+        },
+        "pts": [
+         {
+          "x": 512378.51612555474,
+          "y": 4419967.302168782
+         },
+         {
+          "x": 512358.5161544983,
+          "y": 4420017.301887387
+         },
+         {
+          "x": 512398.5159102899,
+          "y": 4420047.301793086
+         }
+        ]
+       },
+       "4": {
+        "kind": "point",
+        "layerId": "import-kotlu-ed50",
+        "attrs": {
+         "ad": "S2"
+        },
+        "p": {
+         "x": 512178.517059956,
+         "y": 4420017.3016293505
+        }
+       }
+      }
+     },
+     "within": 1e-06
+    }
+   ]
+  },
+  {
    "name": "Başlıktan başka satırı olmayan CSV",
    "steps": [
     {
