@@ -82,6 +82,20 @@ fn native_of(kind: &FieldKind) -> String {
     }
 }
 
+/// A transaction dropped open (a caller's early return or a panic's unwinding) is dropped inside the driver's runtime:
+/// sqlx hands its connection back to the pool, rolled back, with a task, and outside a runtime that panicked again
+/// and a panic in unwinding ends the process (plan/bakim.md BK-93).
+impl Drop for PgTransaction {
+    fn drop(&mut self) {
+        if let Some(tx) = self.tx.take()
+            && let Ok(rt) = runtime()
+        {
+            let _inside = rt.enter();
+            drop(tx);
+        }
+    }
+}
+
 impl PgTransaction {
     pub(crate) fn begin(source: &PgSource) -> Result<PgTransaction, DataError> {
         let tx = runtime()?.block_on(source.pool.begin()).map_err(error_of)?;

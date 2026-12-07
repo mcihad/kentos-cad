@@ -741,6 +741,24 @@ Zemin (Aşama 0) hiçbir komutu, aracı ya da arayüz yüzeyini değiştirmez.
     | Harita | var | GeoPackage'ı içe alma (`file.import.gpkg`) aynı okuyucudandır |
     | Yol, Mimari | yok | GeoPackage'ı içe alma ve veri katmanı bu modüllerin komut kümesinde yoktur (`catalog/v1/modules.json`) |
     | MCP, yapay zekâ ajanı, Python, eklenti | var | aynı komutlar (`cad.layers.*`, içe alma) aynı okuyucuyu çağırır; kanal okumaz |
+- **BK-93 (7 Aralık 2026): PostGIS sürücüsünün açık işlemi panikte süreci çökertmez.** Açık bir işlem (`PgTransaction`)
+  bir paniğin çözülmesinde ya da erken dönüşte düşürülünce sqlx bağlantıyı havuza bir görevle geri verir
+  (`PoolConnection::drop`); sürücünün kendi çalışma ortamının dışında bu ikinci kez panik ediyordu (“this functionality
+  requires a Tokio context”), çözülme sırasındaki panik de süreci kapatıyordu (“panic in a destructor during cleanup”,
+  SIGABRT). Bir sınamanın paniği bütün sınama ikilisini düşürüyor, öbürlerinin sonucu görünmüyordu (GM-28'in
+  `data_save_zs` sınamasında görüldü).
+  - **Karar.** `PgTransaction`'ın `Drop`'u açık işlemi sürücünün çalışma ortamına girerek (`Runtime::enter`) düşürür;
+    bağlantı geri alınarak havuza döner. Kaynağın (`PgSource`) havuzu düşerken görev açmaz, ona dokunulmadı.
+  - **Sınama.** `conformance::a_panic_with_a_transaction_open_ends_only_its_own_work`: işlem açıkken bilerek panik eder;
+    panik yakalanır, süreç sürer, işlemin yazdığı makbuz geri alınmıştır. Düzeltme kaldırılınca ikili üç koşuda da
+    SIGABRT ile kapandı; düzeltmeyle sürücünün bütün sınamaları geçici PostGIS 18 / 3.6 kabında yeşil.
+  - **Modüller ve kanallar.** Sürücü ortak çekirdektir; arayüz ve kanal değişmez.
+
+    | | Var / yok | Gerekçe |
+    |---|---|---|
+    | CBS | var | veri katmanları PostGIS'ten bu sürücüyle okunur ve yazılır |
+    | Harita, Yol, Mimari | yok | projeleri dosyadır (`catalog/v1/modules.json` `storage: file`); PostGIS veri katmanı yoktur |
+    | MCP, yapay zekâ ajanı, Python, eklenti | var | aynı komutlar aynı sürücüyü çağırır; kanal sürücüye dokunmaz |
 
 ## Doğrulama
 

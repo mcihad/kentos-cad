@@ -1103,13 +1103,15 @@ plan/geometri.md'nin aynı adlı bölümündedir (kusurlar, kural ihlalleri, öb
 
 ### Dokunulunca
 
-- **BK-93 — PostGIS sürücüsü, sınama panik edince süreci çökertir.**
+- [x] **BK-93 — PostGIS sürücüsü, sınama panik edince süreci çökertir.**
   - Bugün: bir sınama panik edince `kentos-data-postgis`'in kaynağı Tokio bağlamı dışında düşürülür (“requires a Tokio
     context”, “panic in a destructor during cleanup”). Bütün sınama ikilisi SIGABRT ile kapanır, öbür sınamaların
     sonucu görünmez.
   - Karar: kaynağın düşürülmesi Tokio bağlamı istemez ya da bağlamı kendisi tutar; panik yalnız o sınamayı düşürür.
   - Tetik: PostGIS sürücüsü ya da sınamaları.
   - Kabul: kaynak açıkken bilerek panik eden bir sınama ikiliyi kapatmaz, öbürleri sonuç verir.
+  - Yapıldı (7 Aralık 2026): açık işlem sürücünün çalışma ortamında düşürülür; bilerek panik eden sınama düzeltmeden
+    önce ikiliyi SIGABRT ile kapatıyordu, şimdi yalnız kendisi düşer. Ayrıntı ADR 9400.
 - [x] **BK-94 — WKB okuyucusu fazla baytı reddetmez.**
   - Bugün: `kentos_data::geom::read_wkb` (`crates/native/data/src/geom.rs:439`) geometrinin sonundaki fazla baytı
     reddetmez; çekirdeğin eski EWKB okuyucusu reddediyordu (GM-31'de kalktı). Sunucu baytları PostGIS'ten okuduğu için

@@ -195,6 +195,37 @@ fn a_receipt_commits_with_its_rows_and_only_with_them() {
     assert_eq!((back.id, back.by.as_deref()), (id, Some("sınama")));
 }
 
+/// A panic while a transaction is open unwinds through the driver's drops (plan/bakim.md BK-93): the panic stays this
+/// test's, the process lives on, and what the transaction wrote is rolled back.
+#[test]
+fn a_panic_with_a_transaction_open_ends_only_its_own_work() {
+    let Some(address) = address() else {
+        eprintln!("KENTOS_DATA_PG yok: PostGIS paniği atlandı");
+        return;
+    };
+    let scope = "public";
+    let id = format!("panik-{}", std::process::id());
+    let caught = std::panic::catch_unwind(|| {
+        let source = PostGis.open(&address).expect("open");
+        source.set_up_receipts(scope).expect("set up");
+        let mut tx = source.begin().expect("begin");
+        let receipt = kentos_data::Receipt {
+            id: id.clone(),
+            by: Some("sınama".into()),
+            written: "{}".into(),
+        };
+        tx.receipt(scope, &receipt).expect("written");
+        panic!("bilerek: işlem açıkken");
+    });
+    assert!(caught.is_err(), "panik yakalanmalı");
+    let source = PostGis.open(&address).expect("open again");
+    assert_eq!(
+        source.receipt(scope, &id).expect("read"),
+        None,
+        "geri alınmış"
+    );
+}
+
 /// `address` as the account `user` (the driver takes no password in an address: every account's is `PGPASSWORD`'s).
 fn as_account(address: &str, user: &str) -> String {
     let (scheme, rest) = address.split_once("://").unwrap_or(("postgresql", address));

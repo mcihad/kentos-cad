@@ -2,6 +2,9 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). CBS modülünün ve ortak CBS çekirdeğinin kararları: veri katmanları, tablolar, formlar, stiller ve etiketler, analiz ve işlem araçları. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **PostGIS sürücüsünün açık işlemi panikte ya da erken dönüşte sürücünün çalışma ortamında geri alınır; süreç
+  çökmez (7 Aralık 2026; [ADR 9400](../adr/9400-maintenance-plan.md), plan/bakim.md BK-93).**
+
 - **WKB ve GeoPackage geometrisinin okuyucusu geometriden sonra kalan baytı nedeniyle reddeder (7 Aralık 2026;
   [ADR 9400](../adr/9400-maintenance-plan.md), plan/bakim.md BK-94).**
 
