@@ -14,9 +14,9 @@
     { "run": "draft.rightAngle", "note": "Durum çubuğunda Dik açı." },
     { "run": "tool.polygon" },
     { "click": [-10, -10], "expect": { "points": 1 } },
-    { "click": [6, -2], "note": "İlk kenar serbest.", "expect": { "points": 2, "options": ["Y", "U", "İ", "A", "G"] } },
+    { "click": [6, -2], "note": "İlk kenar serbest.", "expect": { "points": 2, "options": ["Y", "U", "İ", "A", "G", "Z"] } },
     { "move": [10, 5] },
-    { "click": [10, 5], "note": "İkinci kenar ilk kenara dik: tık dik doğrunun üstüne, (4, 2)'ye iner. Üç köşeyle Dik kapat (D) gelir.", "expect": { "points": 3, "options": ["Y", "U", "İ", "A", "D", "G", "Enter"] } },
+    { "click": [10, 5], "note": "İkinci kenar ilk kenara dik: tık dik doğrunun üstüne, (4, 2)'ye iner. Üç köşeyle Dik kapat (D) gelir.", "expect": { "points": 3, "options": ["Y", "U", "İ", "A", "D", "G", "Enter", "Z"] } },
     { "key": "D", "note": "Dik kapat: dördüncü köşe iki dik doğrunun kesişiminde; alan kapanır ve yazılır.", "expect": { "entities": 1, "points": 0, "newest": { "kind": "polygon", "points": [[-10, -10], [6, -2], [4, 2], [-12, -6]] } } },
     { "click": [-15, 10], "expect": { "points": 1 } },
     { "click": [-5, 10], "expect": { "points": 2 } },
@@ -31,7 +31,7 @@
     { "run": "tool.polyline" },
     { "click": [0, 0] },
     { "click": [5, 0] },
-    { "click": [5, 5], "note": "Çoklu çizgi halka değil: Dik kapat yok.", "expect": { "points": 3, "options": ["K", "G", "Enter", "Y", "U", "İ", "A", "E"] } },
+    { "click": [5, 5], "note": "Çoklu çizgi halka değil: Dik kapat yok.", "expect": { "points": 3, "options": ["K", "G", "Enter", "Y", "U", "İ", "A", "E", "Z"] } },
     { "key": "Esc", "note": "Esc bitmemiş çizgiyi bırakır.", "expect": { "tool": "select", "entities": 2 } }
   ]
 }

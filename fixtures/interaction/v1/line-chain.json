@@ -11,24 +11,24 @@
   "prefs": { "cursorInput": true },
   "clickTolerance": 0.125,
   "steps": [
-    { "run": "tool.line", "expect": { "tool": "line", "points": 0, "options": [] } },
-    { "click": [0, 0], "expect": { "points": 1, "options": ["Enter"], "entities": 0 } },
+    { "run": "tool.line", "expect": { "tool": "line", "points": 0, "options": ["Z"] } },
+    { "click": [0, 0], "expect": { "points": 1, "options": ["Enter", "Z"], "entities": 0 } },
     { "move": [20, 0], "note": "İmleç ilk noktanın doğusunda, aynı piksel satırında: yazılan uzunluk tam doğuya gider." },
     { "text": "12", "expect": { "dynamicInput": "12" } },
     {
       "key": "Enter",
       "note": "Her yeni nokta zincire bir çizgi ekler: ayrı nesne, ayrı geri alma adımı.",
-      "expect": { "dynamicInput": null, "points": 2, "entities": 1, "options": ["G", "Enter"], "newest": { "kind": "line", "points": [[0, 0], [12, 0]], "edges": [[12, 0]] }, "canUndo": true }
+      "expect": { "dynamicInput": null, "points": 2, "entities": 1, "options": ["G", "Enter", "Z"], "newest": { "kind": "line", "points": [[0, 0], [12, 0]], "edges": [[12, 0]] }, "canUndo": true }
     },
     { "text": "@0,8" },
-    { "key": "Enter", "expect": { "points": 3, "entities": 2, "options": ["G", "K", "Enter"], "newest": { "kind": "line", "points": [[12, 0], [12, 8]], "edges": [[0, 8]] } } },
+    { "key": "Enter", "expect": { "points": 3, "entities": 2, "options": ["G", "K", "Enter", "Z"], "newest": { "kind": "line", "points": [[12, 0], [12, 8]], "edges": [[0, 8]] } } },
     { "click": [-5, 8], "expect": { "points": 4, "entities": 3, "newest": { "kind": "line", "points": [[12, 8], [-5, 8]] } } },
     {
       "key": "G",
       "note": "Geri son çizgiyi kaldırır. Çizim o zamandan beri değişmediği için bu bir geri almadır: çizgi yinelenebilir.",
       "expect": { "tool": "line", "points": 3, "entities": 2, "canRedo": true, "newest": { "kind": "line", "points": [[12, 0], [12, 8]] } }
     },
-    { "key": "Ctrl+Z", "note": "Komut çalışırken Ctrl+Z zincirin son çizgisini geri alır; komut sürer.", "expect": { "tool": "line", "points": 2, "entities": 1, "options": ["G", "Enter"] } },
+    { "key": "Ctrl+Z", "note": "Komut çalışırken Ctrl+Z zincirin son çizgisini geri alır; komut sürer.", "expect": { "tool": "line", "points": 2, "entities": 1, "options": ["G", "Enter", "Z"] } },
     { "text": "@0,8" },
     { "key": "Enter", "note": "Yeni çizgi yinelenecek adımları siler.", "expect": { "points": 3, "entities": 2, "canRedo": false } },
     {

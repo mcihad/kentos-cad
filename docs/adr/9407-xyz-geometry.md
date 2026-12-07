@@ -2223,7 +2223,9 @@ uygulamada (3 Aralık 2026) verildi.
 
         İstemleri sabitleyen araç sınamaları ve dört iz dosyası (13 istem) seçimle güncellendi. Zemini CBS projesi olan
         üç iz (`point-calc-extras`, `template-draw`, `template-group`) değişmedi: `kentos-cad`'de CBS'nin profili
-        seçeneği sunmaz.
+        seçeneği sunmaz. Dört izin seçenek listesi (`line-chain`, `polygon-accept`, `polyline-arc`, `right-angle`; 15
+        adım) bu dilimde gözden kaçtı: bütün izleri oynatan `every_trace_passes_in_every_variant` (`kentos-cad`) son
+        takımda üç varyantta da kırmızıydı. Adımların beklediği seçeneklerin sonuna “Z” eklendi.
       - Ortak durumlar (`scripts/fixtures/create_z_cases.py`, `--check`): `cad.line.create.z.json` 22,
         `cad.polyline.create.z.json` 21, `cad.polygon.create.z.json` 25 durum. Kapsananlar: sıra, geri al ve yinele,
         kilitli ve gizli katman, karışık liste, `null` Z, sonlu olmayan Z, delikler ve kurallar. Python koşucusu aynı
