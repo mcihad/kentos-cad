@@ -274,7 +274,8 @@ async fn a_tool_run_by_a_worker_in_a_child_commits_its_result_or_stages_its_file
     let unchanged = snapshot::snapshot(&db.app, &access).await.unwrap();
     assert_eq!((unchanged.objects, unchanged.revision), (objects, 2));
 
-    // The same tool to the project: six points on a layer the tool made, with the layer, one commit.
+    // The same tool to the project: six points and their six name texts (docs/adr/9314) on a layer the tool made, with
+    // the layer, one commit.
     let job = run_one(
         &db,
         &store,
@@ -289,11 +290,11 @@ async fn a_tool_run_by_a_worker_in_a_child_commits_its_result_or_stages_its_file
     .await;
     assert_eq!(job.state, ServerJobState::Succeeded, "{:?}", job.error);
     let result: ProcessingJobResult = serde_json::from_value(job.result.unwrap()).unwrap();
-    assert_eq!((result.added, result.changed, result.removed), (6, 0, 0));
+    assert_eq!((result.added, result.changed, result.removed), (12, 0, 0));
     assert!(result.metadata, "the new layer went with the points");
     assert_eq!(result.revision.as_deref(), Some("3"));
     let after = snapshot::snapshot(&db.app, &access).await.unwrap();
-    assert_eq!((after.objects, after.revision), (objects + 6, 3));
+    assert_eq!((after.objects, after.revision), (objects + 12, 3));
     let read = kentos_kcad::decode(&after.bytes).unwrap();
     assert!(read.layers.iter().any(|l| l.id == "islem-kose-noktalari"));
 

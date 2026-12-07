@@ -1078,12 +1078,14 @@ o işin içinde yapılır (bir not bir commit, main'de, ardından push). Yalnız
     geri gelmez; bu ADR'ye yazılır.
   - Yapıldı (7 Aralık 2026): ikisi `LOOK_KEYS`'te; sunucu ikisini ve taramanın arka planını dosyanın kurallarıyla
     denetler. `kentos-application` gerçek PostGIS'te yeşil. Ayrıntı ADR 9400 “Yapılanlar”, ADR 9377, 9378 ve 9382.
-- **BK-92 — Köşe noktalarını numarala'nın sınamaları 12 bekler** (main'de kırmızı).
+- [x] **BK-92 — Köşe noktalarını numarala'nın sınamaları 12 bekler** (main'de kırmızı).
   - Bugün: araç 6 noktayla 6 bağlı ad yazısı yazar (`ba4570c88`; ADR 9314: nokta adı noktaya bağlı yazıdır).
     `apps/api/tests/job_run.rs:117` `(delta.added, delta.changed, delta.removed) == (6, 0, 0)`,
     `apps/api/tests/job_run_db.rs:292` `(6, 0, 0)` ve `objects + 6` bekler.
   - Karar: 12 doğrudur; iki sınama güncellenir.
   - Kabul: `kentos-api --test job_run` ve `--test job_run_db` yeşil (ikincisi gerçek PostGIS'te).
+  - Yapıldı (7 Aralık 2026): iki sınama 12 nesne bekler (`objects + 12`); aracın davranışı değişmedi. İkisi yeşil,
+    `job_run_db` gerçek PostGIS'te.
 - **BK-100 — Python sınama bağımlılıkları.**
   - Bugün: `scripts/python/test.sh:13` ortamı `maturin develop --extras test` ile, `python/pyproject.toml:22`'nin
     `test` ekleriyle kurar; orada yalnız `ezdxf` var. `mpmath` ve `pypdf` olmadığından `test_approx_arc` ve

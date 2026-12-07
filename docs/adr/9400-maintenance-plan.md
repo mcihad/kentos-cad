@@ -707,6 +707,9 @@ Zemin (Aşama 0) hiçbir komutu, aracı ya da arayüz yüzeyini değiştirmez.
   - **Modüller ve kanallar** değişmedi (ADR 9377 ve 9378'in tabloları): sunucu her kanalın yazdığını aynı yoldan saklar.
   - **Sınama.** `carriage` ve `cad::tests::a_points_placed_and_bound_symbol_are_in_its_look` (denetim kapatılınca
     kırmızı); `kentos-application`'ın tamamı gerçek PostGIS'te yeşil (kitaplık 100, bütünleşik 190 sınama).
+- **BK-92 (7 Aralık 2026): Köşe noktalarını numarala'nın sunucu sınamaları.** Araç 26 Kasım'dan beri her köşeye bir
+  nokta ve noktaya bağlı ad yazısı yazar (`ba4570c88`, ADR 9314); `kentos-api`'nin iki iş sınaması hâlâ 6 nesne
+  bekliyordu. 12 beklerler; aracın davranışı değişmedi. `job_run` ve gerçek PostGIS'te `job_run_db` yeşil.
 
 ## Doğrulama
 

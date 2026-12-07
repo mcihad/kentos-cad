@@ -113,8 +113,9 @@ fn a_tool_runs_in_a_child_and_what_it_changed_comes_back_as_a_delta() {
         processed.summary
     );
     let delta = processed.delta.expect("a delta");
-    // Six corner points made on a layer the tool made; nothing of the parcels changed.
-    assert_eq!((delta.added, delta.changed, delta.removed), (6, 0, 0));
+    // Six corner points and the six texts that write their names (a point's name is a text bound to it, docs/adr/9314),
+    // made on a layer the tool made; nothing of the parcels changed.
+    assert_eq!((delta.added, delta.changed, delta.removed), (12, 0, 0));
     assert!(
         delta
             .features
