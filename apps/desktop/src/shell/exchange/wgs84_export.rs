@@ -6,16 +6,21 @@
 //! weights as styles and the attributes as data; GPX writes points as
 //! waypoints and lines as tracks or routes. A project without a coordinate
 //! system writes neither: its coordinates are bound to no place. What the
-//! format cannot hold is said before writing and after. An export is not a
-//! save: the drawing stays unsaved if it was.
+//! format cannot hold is said before writing and after. The Zs are written
+//! as the heights' rule says (docs/adr/9407 decision 33, zs.rs): KML's are
+//! EGM96 heights, so a project's of another vertical datum is asked about
+//! (Z'ler: çevrilsin or bırakılsın) and nothing is written before the answer;
+//! GPX's elevation names no datum and takes the project's in metres. An
+//! export is not a save: the drawing stays unsaved if it was.
 
 use std::collections::BTreeSet;
 
 use iced::widget::{Column, column, row};
 use iced::{Center, Element, Fill, Length, Task};
-use kentos_commands::{Entity, ExportReport, GpxWriteInput, KmlLayer, KmlWriteInput};
+use kentos_commands::{Entity, ExportReport, GpxWriteInput, KmlLayer, KmlWriteInput, ZMove};
 use kentos_geometry_core::crs as core;
 use kentos_interaction::Level;
+use kentos_native_application::export_zs::Wgs84Format;
 use kentos_ui::label;
 use kentos_ui::widget::segmented::Segmented;
 use kentos_ui::widget::table::{Column as TableColumn, Row as TableRow, Table};
@@ -24,7 +29,7 @@ use kentos_ui::widget::{Dialog, overlay, swatch};
 
 use super::dxf_export::{Counted, Scope};
 use super::words::{self, Kind as Line};
-use super::{Event as Exchange, Window, message, off_thread};
+use super::{Event as Exchange, Window, message, off_thread, zs};
 use crate::app::{App, Message};
 use crate::view::hex_color;
 
@@ -55,6 +60,14 @@ impl Format {
             Format::Gpx => "GPX dışa aktar",
         }
     }
+
+    /// Whose heights it writes, as the heights' rule names them.
+    fn heights(self) -> Wgs84Format {
+        match self {
+            Format::Kml => Wgs84Format::Kml,
+            Format::Gpx => Wgs84Format::Gpx,
+        }
+    }
 }
 
 /// The file's kind as the segmented control shows it: KML or KMZ; tracks or routes.
@@ -82,8 +95,11 @@ pub struct State {
     other: bool,
     writing: bool,
     status: Option<(bool, String)>,
-    /// What the writer said: logged once the file is written.
-    written: Option<ExportReport>,
+    /// What the writer said and the warning of the Zs dropped: logged once the file is written.
+    written: Option<(ExportReport, Option<String>)>,
+    /// Z'ler's answer to the heights' rule (docs/adr/9407 decision 33), offered once Dışa aktar asked it.
+    pub(super) answer: Option<ZMove>,
+    pub(super) asks_z: bool,
     /// The data layers' rows, by scope (docs/adr/9344): KML and GPX write them as GeoJSON does.
     pub(super) sources: super::source_rows::SourceScopes,
 }
@@ -94,8 +110,13 @@ pub enum Event {
     Toggle(String),
     ToggleAll,
     Other(bool),
+    /// Z'ler answered.
+    Z(ZMove),
     Run,
-    Bytes(Vec<u8>, ExportReport),
+    /// The heights' rule asked (zs::Asked): nothing written.
+    Asked(bool, String),
+    /// The file's bytes, the writer's report and the warning of the Zs dropped.
+    Bytes(Vec<u8>, ExportReport, Option<String>),
 }
 
 fn event(e: Event) -> Message {
@@ -117,8 +138,16 @@ impl State {
             writing: false,
             status: None,
             written: None,
+            answer: None,
+            asks_z: false,
             sources,
         }
+    }
+
+    /// What the window says under its summary: an error (true) or how far it is.
+    #[cfg(test)]
+    pub(super) fn status(&self) -> Option<&(bool, String)> {
+        self.status.as_ref()
     }
 
     /// The file's extension and the save dialog's filter.
@@ -165,12 +194,27 @@ impl App {
     pub(super) fn wgs84_export_event(&mut self, e: Event) -> Task<Message> {
         match e {
             Event::Run => return self.wgs84_export_run(),
-            Event::Bytes(bytes, report) => {
+            Event::Bytes(bytes, report, dropped) => {
                 if let Some(Window::Wgs84Export(s)) = &mut self.exchange {
-                    s.written = Some(report);
+                    s.written = Some((report, dropped));
                     let (extension, filter) = s.file();
                     let name = self.export_name(extension);
                     return self.save_export(bytes, name, filter);
+                }
+                return Task::none();
+            }
+            Event::Asked(asks, words) => {
+                if let Some(Window::Wgs84Export(s)) = &mut self.exchange {
+                    s.writing = false;
+                    s.asks_z |= asks;
+                    s.status = Some((true, words));
+                }
+                return Task::none();
+            }
+            Event::Z(z) => {
+                if let Some(Window::Wgs84Export(s)) = &mut self.exchange {
+                    s.answer = Some(z);
+                    s.status = None;
                 }
                 return Task::none();
             }
@@ -204,7 +248,7 @@ impl App {
                 }
             }
             Event::Other(on) => s.other = on,
-            Event::Run | Event::Bytes(..) => {}
+            Event::Run | Event::Bytes(..) | Event::Asked(..) | Event::Z(_) => {}
         }
         Task::none()
     }
@@ -240,7 +284,7 @@ impl App {
             name
         };
         // An insert is written as its block's objects placed (docs/adr/0144 §5).
-        let blocks = doc.model.blocks().iter().map(|b| (**b).clone()).collect();
+        let blocks: Vec<_> = doc.model.blocks().iter().map(|b| (**b).clone()).collect();
         let format = s.format;
         let other = s.other;
         let layers = doc.model.layers();
@@ -265,43 +309,46 @@ impl App {
                 })
             })
             .collect();
+        let settings = doc.settings().clone();
+        let answer = s.answer;
         if let Some(Window::Wgs84Export(s)) = &mut self.exchange {
             s.writing = true;
             s.status = Some((false, "Yazılıyor…".to_owned()));
         }
         off_thread(
-            move || match format {
-                Format::Kml => {
-                    let input = KmlWriteInput {
-                        entities,
-                        layers: kml_layers,
-                        name,
-                        blocks,
-                        kmz: other,
-                    };
-                    kentos_formats::kml::write(
-                        &input,
-                        &from,
-                        &choices,
-                        &kentos_formats::wgs84::Zs::Kept,
-                    )
-                }
-                Format::Gpx => {
-                    let input = GpxWriteInput {
-                        entities,
-                        name,
-                        blocks,
-                        routes: other,
-                    };
-                    kentos_formats::gnss::gpx_write::write(
-                        &input,
-                        &from,
-                        &choices,
-                        &kentos_formats::wgs84::Zs::Kept,
-                    )
-                }
+            move || -> Result<(Vec<u8>, ExportReport, Option<String>), zs::Asked> {
+                // The heights' rule first (docs/adr/9407 decision 33): asked, nothing is written.
+                let (zs, dropped) =
+                    zs::export_rule(format.heights(), &settings, &entities, &blocks, answer)?;
+                let (bytes, report) = match format {
+                    Format::Kml => {
+                        let input = KmlWriteInput {
+                            entities,
+                            layers: kml_layers,
+                            name,
+                            blocks,
+                            kmz: other,
+                        };
+                        kentos_formats::kml::write(&input, &from, &choices, &zs)
+                    }
+                    Format::Gpx => {
+                        let input = GpxWriteInput {
+                            entities,
+                            name,
+                            blocks,
+                            routes: other,
+                        };
+                        kentos_formats::gnss::gpx_write::write(&input, &from, &choices, &zs)
+                    }
+                };
+                Ok((bytes, report, dropped))
             },
-            move |(bytes, report)| Exchange::Wgs84Export(Event::Bytes(bytes, report)),
+            move |written| {
+                Exchange::Wgs84Export(match written {
+                    Ok((bytes, report, dropped)) => Event::Bytes(bytes, report, dropped),
+                    Err((asks, words)) => Event::Asked(asks, words),
+                })
+            },
         )
     }
 
@@ -317,7 +364,7 @@ impl App {
             None => s.status = None,
             Some(Err(e)) => s.status = Some((true, format!("Yazılamadı: {e}"))),
             Some(Ok(name)) => {
-                let report = s.written.take().unwrap_or_default();
+                let (report, dropped) = s.written.take().unwrap_or_default();
                 let what = s.file().1.0;
                 let written: u32 = report.counts.values().sum();
                 self.say(
@@ -326,6 +373,9 @@ impl App {
                 );
                 for item in &report.notes {
                     self.output(words::report_text(item));
+                }
+                if let Some(dropped) = dropped {
+                    self.warn(dropped);
                 }
                 if !report.skipped.is_empty() {
                     let skipped: Vec<String> =
@@ -386,6 +436,14 @@ impl App {
             .push(words::field(kind_label, kind, Some(kind_hint.to_owned())))
             .push(self.wgs84_export_layers(s))
             .push(self.wgs84_export_summary(s, &list));
+        // Z'ler (docs/adr/9407 decision 33): offered once Dışa aktar asked about the Zs.
+        if s.asks_z {
+            body = body.push(words::field(
+                zs::ZS,
+                zs::z_select(s.answer, |z| event(Event::Z(z))),
+                Some(zs::EXPORT_HINT.to_owned()),
+            ));
+        }
         if let Some((error, words)) = &s.status {
             body = body.push(words::text_line(
                 if *error { Line::Error } else { Line::Info },
@@ -523,7 +581,7 @@ impl App {
                 let how = kentos_interaction::second::accuracy_text(&t);
                 words::text_line(
                     if t.unofficial { Line::Warn } else { Line::Ok },
-                    format!("Koordinatlar {system} sisteminden WGS 84 boylam ve enlemine çevrilir; dönüşüm: {how}. Kotlar olduğu gibi yazılır."),
+                    format!("Koordinatlar {system} sisteminden WGS 84 boylam ve enlemine çevrilir; dönüşüm: {how}. {}", zs::export_heights(s.format.heights())),
                 )
             }
             Some(Err(why)) => words::text_line(

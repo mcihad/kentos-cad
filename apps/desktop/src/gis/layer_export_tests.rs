@@ -63,7 +63,8 @@ fn a_data_layers_rows_a_condition_keeps_are_written_to_a_geopackage_and_added_to
     assert!(wkt.starts_with("PROJCS[\"TUREF / TM36\""), "{wkt}");
     drop(gp);
     // A late answer of an export the window no longer waits for changes nothing.
-    let _ = app.layer_export_event(Event::Done(7, Box::new(Err("eski".into()))));
+    let stale = kentos_commands::CommandError { message: "eski".into(), ..Default::default() };
+    let _ = app.layer_export_event(Event::Done(7, Box::new(Err(Box::new(stale)))));
     assert!(app.gis.layer_export.as_ref().is_some_and(|w| w.said().is_none()), "a stale answer dropped");
     let _ = app.layer_export_event(Event::Done(0, Box::new(answer)));
     assert!(app.gis.layer_export.is_none(), "the window closed");
@@ -111,7 +112,7 @@ fn a_stopped_export_keeps_nothing_and_a_file_it_was_to_overwrite_stays_as_it_was
         parts.set(parts.get() + 1);
     });
     assert_eq!(parts.get(), 1, "stopped after one part");
-    let why = answer.clone().expect_err("stopped");
+    let why = answer.clone().expect_err("stopped").message;
     assert!(why.contains("durduruldu"), "{why}");
     assert_eq!(std::fs::read(&out).expect("the file"), b"onceki dosya", "the file there kept");
     let mut part = out.clone().into_os_string();
@@ -263,9 +264,7 @@ const ASKS: &str = "Katmanın 1 nesnesi Z'li, 1 nesnesi Z'siz; Shapefile ya hep 
                     seçin (z): yazılsın (Z'siz nesneler 0 alır) ya da yazılmasın.";
 
 /// The window's export, written here on the test's thread as the window writes it off its own.
-fn exported(
-    app: &crate::app::App,
-) -> Result<(kentos_commands::LayersExported, Vec<kentos_commands::CommandWarning>, Option<kentos_commands::LayersData>), String> {
+fn exported(app: &crate::app::App) -> crate::layer_export::Exported {
     let input = app.export_input(&app.gis.layer_export.clone().expect("the window"));
     let doc = app.document.as_ref().expect("a drawing").model.reading_copy();
     kentos_native_application::layer_export::written(&doc, &input, &|| false, &|_| {})
@@ -287,7 +286,7 @@ fn z_is_the_layers_own_unless_chosen_and_a_shapefile_of_some_zs_asks_for_the_cho
     }
 
     let answer = exported(&app);
-    assert_eq!(answer.clone().expect_err("asks for the choice"), ASKS);
+    assert_eq!(answer.clone().expect_err("asks for the choice").message, ASKS);
     assert!(!shp.exists(), "nothing written");
     let _ = app.layer_export_event(Event::Done(0, Box::new(answer)));
     assert_eq!(app.gis.layer_export.as_ref().and_then(|w| w.said()), Some(ASKS), "said in the window");

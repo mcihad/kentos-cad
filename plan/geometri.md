@@ -1406,7 +1406,7 @@ Aşama A'nın GM-01 ve GM-02'sinden sonra başlar (`Vec3`, `hypot3`).
     3.6'da boyutu, Z aralığını, yayın iç noktasının Z'sini, gidiş-dönüşü ve yeniden kurmayı sınar.
   - Yapılan: izdüşüm `cad/projection.rs`'tedir (sürüm 2). Konumlarından biri Z'siz kalacak nesne düzlemde yazılır.
     Var olan izdüşümleri `kentosd migrate` kurar (`projections::rebuild`, migration 0055).
-- [~] **GM-32 — Koordinat dönüşümünde Z.**
+- [x] **GM-32 — Koordinat dönüşümünde Z.**
   - Düşey datum aynıysa Z olduğu gibi geçer. Değişiyorsa komut açıkça sorar: geoit modeliyle (ADR 0631) ya da Z'yi
     bırakarak, raporla.
   - Kabul: `+v_3=0` yolu Z'li nesneye sessizce uygulanmaz; ortak durumlar bağımsız başvuruyla.
@@ -1421,7 +1421,7 @@ Aşama A'nın GM-01 ve GM-02'sinden sonra başlar (`Vec3`, `hypot3`).
     Bırakılsın). Sorulsun'da kuralın sorusu ret iletisidir. Konum ve Z `crs_heights::move_point`'tan, çekirdeğin
     `reproject_with`'iyle geçer. Önce Z her durumda olduğu gibi kalıyordu. İşlem durumları 31'den 37'ye, yeni çizim
     `geometry-z-kot.kcad`; geoitle çevirme PROJ'un ızgaralı boru hattıyla ve ikinci yoldan.
-  - [~] **Alımın açık dönüşümü** aynı kuralla. WGS 84'e dışa aktarımın Z'si değerlendirilir.
+  - [x] **Alımın açık dönüşümü** aynı kuralla. WGS 84'e dışa aktarımın Z'si değerlendirilir.
     - [x] Komutlar (7 Aralık 2026; ADR 9407 karar 32, düzeltme): DXF ve DWG, Shapefile, GeoJSON, KML, GeoPackage ve
       onun yolundan geçen CSV, FlatGeobuf, Parquet, GML aynı girdileri alır (`fromHeights`, `z`; `import_zs`). Önce
       alım Z'yi her durumda olduğu gibi bırakıyordu. Ortak durumlar: GeoJSON 35'ten 44'e (elle yazılmış ED50 dosyası,
@@ -1431,13 +1431,18 @@ Aşama A'nın GM-01 ve GM-02'sinden sonra başlar (`Vec3`, `hypot3`).
       FlatGeobuf, GeoParquet, GML, DXF ve NCZ pencereleri katman penceresinin bileşeniyle (`exchange::zs`) sorar.
       Altı pencere sınaması durumların sonucunu verir; resimler `.run/gui-evidence/gm-32-alim/`. DXF ve DWG penceresi
       “Projenin sistemine çevir”i artık gösterir (okuma kapsamı verir; ADR 1109'un düzeltmesi).
-    - [~] WGS 84'e dışa aktarımın Z'si (ADR 9407 karar 33).
+    - [x] WGS 84'e dışa aktarımın Z'si (ADR 9407 karar 33).
       - [x] Komut (7 Aralık 2026, düzeltme): `cad.layers.export`'un GeoJSON'u ve KML'i biçimin kotunu kuralın hedefi
         sayar (`export_zs`): GeoJSON'unki WGS 84 elipsoit yüksekliği, KML'inki EGM96 kotu. Düşey datum değişiyorsa
         sorar (`vertical_datum`, yanıt `zMove`). GPX projenin kotunu metre yazar; MapLibre'nin GeoJSON'u Z'siz ve
         söyleyerek. Önce Z'ler biçimin kotu sayılarak olduğu gibi yazılıyordu. Yeni ortak dosya 21 durum (PROJ'un
         ızgaralı boru hattı ve ikinci yol); biçimlerin ve MapLibre'nin sınamaları.
-      - [ ] Masaüstü: Farklı kaydet'in ve GeoJSON, KML, GPX pencerelerinin Z'ler seçimi.
+      - [x] Masaüstü (7 Aralık 2026, düzeltme): Farklı kaydet… komutun sorusunu altında söyler, Z boyutu'nun altında
+        Z'ler'i (Çevrilsin, Bırakılsın) açar ve yanıtı `zMove` olarak gönderir. GeoJSON, KML/KMZ ve GPX pencereleri
+        kuralı yazmadan önce komutun çekirdeğinden sorar (`zs::export_rule`; Z'li nesneyi yazıcıların kuralı sayar,
+        `wgs84::with_z`). Soruda hiçbir şey yazılmaz. Önce pencereler Z'leri olduğu gibi yazıyor, Farklı kaydet soruyu
+        yanıtlayamıyordu. Dört pencere sınaması ortak durumların çizimiyle (`exchange::zs_export_tests`); resimler
+        `.run/gui-evidence/gm-32-disa/`.
 - [ ] **GM-33 — 3B uzunluk ve dönüşümler.**
   - `length_3d` köşe köşe `hypot3` ile hesaplanır; yayda düzlem yay uzunluğu ve yükselişle.
   - Taşı'ya isteğe bağlı `dz` eklenir. Ölçekle Z'yi ölçeklemez.

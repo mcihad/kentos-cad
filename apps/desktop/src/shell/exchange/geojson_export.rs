@@ -13,14 +13,20 @@
 //! command line). An export is not a save: the drawing stays unsaved if it
 //! was. A data layer's rows are its source's: each scope takes them as
 //! source_rows.rs gathers them (docs/adr/9338), counted while they are read
-//! and a source that cannot be read named with why.
+//! and a source that cannot be read named with why. RFC 7946's heights are
+//! WGS 84 ellipsoidal heights: a file in WGS 84 writes the Zs as the heights'
+//! rule says (docs/adr/9407 decision 33, zs.rs), a project's of another
+//! vertical datum asked about (Z'ler: çevrilsin or bırakılsın) and nothing
+//! written before the answer; the project's coordinates keep its heights.
 
 use std::collections::BTreeSet;
 
 use iced::widget::{Column, column, row};
 use iced::{Center, Element, Fill, Length, Task};
-use kentos_commands::{Entity, ExportReport, GeoJsonLayer, GeoJsonWriteInput};
+use kentos_commands::{Entity, ExportReport, GeoJsonLayer, GeoJsonWriteInput, ZMove};
+use kentos_formats::wgs84::Zs;
 use kentos_interaction::Level;
+use kentos_native_application::export_zs::Wgs84Format;
 use kentos_ui::label;
 use kentos_ui::widget::segmented::Segmented;
 use kentos_ui::widget::table::{Column as TableColumn, Row as TableRow, Table};
@@ -30,7 +36,7 @@ use kentos_ui::widget::{Dialog, overlay, swatch};
 use super::dxf_export::{Counted, Scope};
 use super::source_rows::SourceScopes;
 use super::words::{self, Kind as Line};
-use super::{Event as Exchange, Window, message, off_thread};
+use super::{Event as Exchange, Window, message, off_thread, zs};
 use crate::app::{App, Message};
 use crate::view::hex_color;
 
@@ -65,10 +71,14 @@ pub struct State {
     excluded: BTreeSet<String>,
     writing: bool,
     status: Option<(bool, String)>,
-    /// What the writer said and the system it wrote in: logged once the file is written.
-    written: Option<(ExportReport, u32)>,
+    /// What the writer said, the system it wrote in and the warning of the Zs dropped: logged once the file is
+    /// written.
+    written: Option<(ExportReport, u32, Option<String>)>,
     /// Moved into WGS 84 as RFC 7946 has it (docs/adr/0222 §7).
     wgs84: bool,
+    /// Z'ler's answer to the heights' rule (docs/adr/9407 decision 33), offered once Dışa aktar asked it.
+    pub(super) answer: Option<ZMove>,
+    pub(super) asks_z: bool,
     /// The data layers' rows, by scope (docs/adr/9338).
     pub(super) sources: SourceScopes,
 }
@@ -79,8 +89,13 @@ pub enum Event {
     Toggle(String),
     ToggleAll,
     Wgs84(bool),
+    /// Z'ler answered.
+    Z(ZMove),
     Run,
-    Bytes(Vec<u8>, ExportReport, u32),
+    /// The heights' rule asked (zs::Asked): nothing written.
+    Asked(bool, String),
+    /// The file's bytes, the writer's report, the system written and the warning of the Zs dropped.
+    Bytes(Vec<u8>, ExportReport, u32, Option<String>),
 }
 
 fn event(e: Event) -> Message {
@@ -107,8 +122,16 @@ impl State {
             status: None,
             written: None,
             wgs84: LAST_WGS84.with(|c| c.get()).unwrap_or(true),
+            answer: None,
+            asks_z: false,
             sources,
         }
+    }
+
+    /// What the window says under its summary: an error (true) or how far it is.
+    #[cfg(test)]
+    pub(super) fn status(&self) -> Option<&(bool, String)> {
+        self.status.as_ref()
     }
 }
 
@@ -176,11 +199,26 @@ impl App {
     pub(super) fn geojson_export_event(&mut self, e: Event) -> Task<Message> {
         match e {
             Event::Run => return self.geojson_export_run(),
-            Event::Bytes(bytes, report, srid) => {
+            Event::Bytes(bytes, report, srid, dropped) => {
                 if let Some(Window::GeoJsonExport(s)) = &mut self.exchange {
-                    s.written = Some((report, srid));
+                    s.written = Some((report, srid, dropped));
                     let name = self.export_name(".geojson");
                     return self.save_export(bytes, name, ("GeoJSON", "geojson"));
+                }
+                return Task::none();
+            }
+            Event::Asked(asks, words) => {
+                if let Some(Window::GeoJsonExport(s)) = &mut self.exchange {
+                    s.writing = false;
+                    s.asks_z |= asks;
+                    s.status = Some((true, words));
+                }
+                return Task::none();
+            }
+            Event::Z(z) => {
+                if let Some(Window::GeoJsonExport(s)) = &mut self.exchange {
+                    s.answer = Some(z);
+                    s.status = None;
                 }
                 return Task::none();
             }
@@ -217,9 +255,19 @@ impl App {
                 s.wgs84 = on;
                 LAST_WGS84.with(|c| c.set(Some(on)));
             }
-            Event::Run | Event::Bytes(..) => {}
+            Event::Run | Event::Bytes(..) | Event::Asked(..) | Event::Z(_) => {}
         }
         Task::none()
+    }
+
+    /// Whether the file is in WGS 84 and its Zs go by the heights' rule (docs/adr/9407 decision 33): moved into it,
+    /// or a WGS 84 project's.
+    fn geojson_in_wgs84(&self, s: &State) -> bool {
+        (s.wgs84 && self.geojson_can_move())
+            || self
+                .document
+                .as_ref()
+                .is_some_and(|d| d.settings().srid == 4326)
     }
 
     /// Whether the project's coordinates can be moved into WGS 84: it has a
@@ -279,26 +327,43 @@ impl App {
             // An insert is written as its block's objects placed (docs/adr/0144 §5).
             blocks: doc.model.blocks().iter().map(|b| (**b).clone()).collect(),
         };
+        // In WGS 84 the Zs go by the heights' rule (docs/adr/9407 decision 33); the project's coordinates keep its
+        // heights.
+        let rule = self.geojson_in_wgs84(s);
+        let settings = doc.settings().clone();
+        let answer = s.answer;
         if let Some(Window::GeoJsonExport(s)) = &mut self.exchange {
             s.writing = true;
             s.status = Some((false, "Yazılıyor…".to_owned()));
         }
         off_thread(
-            move || match &from {
-                Some((system, choices)) => kentos_formats::geojson::write_wgs84(
-                    &input,
-                    system,
-                    choices,
-                    &kentos_formats::wgs84::Zs::Kept,
-                ),
-                None => kentos_formats::geojson::write(&input),
+            move || -> Result<(Vec<u8>, ExportReport, Option<String>), zs::Asked> {
+                let (zs, dropped) = if rule {
+                    zs::export_rule(
+                        Wgs84Format::Geojson,
+                        &settings,
+                        &input.entities,
+                        &input.blocks,
+                        answer,
+                    )?
+                } else {
+                    (Zs::Kept, None)
+                };
+                let (bytes, report) = match &from {
+                    Some((system, choices)) => {
+                        kentos_formats::geojson::write_wgs84(&input, system, choices, &zs)
+                    }
+                    None => kentos_formats::geojson::write_as(&input, &zs),
+                };
+                Ok((bytes, report, dropped))
             },
-            move |(bytes, report)| {
-                Exchange::GeoJsonExport(Event::Bytes(
-                    bytes,
-                    report,
-                    if wgs84 { 4326 } else { srid },
-                ))
+            move |written| {
+                Exchange::GeoJsonExport(match written {
+                    Ok((bytes, report, dropped)) => {
+                        Event::Bytes(bytes, report, if wgs84 { 4326 } else { srid }, dropped)
+                    }
+                    Err((asks, words)) => Event::Asked(asks, words),
+                })
             },
         )
     }
@@ -315,7 +380,7 @@ impl App {
             None => s.status = None,
             Some(Err(e)) => s.status = Some((true, format!("Yazılamadı: {e}"))),
             Some(Ok(name)) => {
-                let (report, srid) = s.written.take().unwrap_or_default();
+                let (report, srid, dropped) = s.written.take().unwrap_or_default();
                 let written: u32 = report.counts.values().sum();
                 // SRID 0 with a system: the project's own definition (docs/adr/0168 §1).
                 let defined = srid == 0
@@ -342,6 +407,9 @@ impl App {
                 );
                 for item in &report.notes {
                     self.output(words::report_text(item));
+                }
+                if let Some(dropped) = dropped {
+                    self.warn(dropped);
                 }
                 if !report.skipped.is_empty() {
                     let skipped: Vec<String> =
@@ -452,6 +520,14 @@ impl App {
             body = body.push(self.geojson_export_layers(s));
         }
         body = body.push(self.geojson_export_summary(s, &chosen));
+        // Z'ler (docs/adr/9407 decision 33): offered once Dışa aktar asked about the Zs of a file in WGS 84.
+        if s.asks_z && self.geojson_in_wgs84(s) {
+            body = body.push(words::field(
+                zs::ZS,
+                zs::z_select(s.answer, |z| event(Event::Z(z))),
+                Some(zs::EXPORT_HINT.to_owned()),
+            ));
+        }
         if let Some((error, words)) = &s.status {
             body = body.push(words::text_line(
                 if *error { Line::Error } else { Line::Info },
@@ -635,8 +711,9 @@ impl App {
                 Some(Ok(t)) => words::text_line(
                     if t.unofficial { Line::Warn } else { Line::Ok },
                     format!(
-                        "Koordinatlar {system} sisteminden WGS 84 boylam ve enlemine çevrilir (dönüşüm: {}); dosya RFC 7946 GeoJSON olur, crs üyesi yazılmaz. On basamakla (yaklaşık 0,01 mm) yazılır; kotlar olduğu gibi.",
-                        kentos_interaction::second::accuracy_text(&t)
+                        "Koordinatlar {system} sisteminden WGS 84 boylam ve enlemine çevrilir (dönüşüm: {}); dosya RFC 7946 GeoJSON olur, crs üyesi yazılmaz. On basamakla (yaklaşık 0,01 mm) yazılır. {}",
+                        kentos_interaction::second::accuracy_text(&t),
+                        zs::export_heights(Wgs84Format::Geojson)
                     ),
                 ),
                 Some(Err(why)) => words::text_line(
@@ -662,7 +739,10 @@ impl App {
         } else if srid == 4326 {
             words::text_line(
                 Line::Ok,
-                "Proje WGS 84 (EPSG:4326) sisteminde: dosya RFC 7946 GeoJSON olur (boylam, enlem).",
+                format!(
+                    "Proje WGS 84 (EPSG:4326) sisteminde: dosya RFC 7946 GeoJSON olur (boylam, enlem). {}",
+                    zs::export_heights(Wgs84Format::Geojson)
+                ),
             )
         } else {
             words::text_line(Line::Warn, format!("Dosya RFC 7946 GeoJSON olmayacak. Proje {system} (EPSG:{srid}) sisteminde; RFC 7946 yalnız WGS 84 boylam, enlem ister. Koordinatlar dönüştürülmeden projenin sisteminde yazılır ve eski (2008) crs üyesiyle adlandırılır: CBS yazılımları doğru okur, yalnız RFC 7946'yı bilen programlar (web haritaları) yanlış yere koyar. Web haritaları için “WGS 84'e çevir”i işaretleyin."))

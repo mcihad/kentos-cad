@@ -14,8 +14,8 @@
 use std::collections::HashMap;
 
 use kentos_commands::{
-    CommandResult, CommandWarning, Entity, ExportExisting, ExportFormat, ExportGeometry,
-    LayerFieldKind, LayerFilter, LayersExport, LayersExported,
+    CommandError, CommandResult, CommandWarning, Entity, ExportExisting, ExportFormat,
+    ExportGeometry, LayerFieldKind, LayerFilter, LayersExport, LayersExported,
 };
 use kentos_data::{
     Cancel, Condition, Feature, Field, FieldKind, GeometryField, NewFeature, Presence, Request,
@@ -962,18 +962,10 @@ fn warnings_of(plan: &Plan<'_>, run: &Run) -> Vec<CommandWarning> {
     out
 }
 
-/// Why a stop stopped, in words.
-fn message(stop: Stop) -> String {
-    match CommandResult::<()>::from(stop) {
-        CommandResult::Failed { error }
-        | CommandResult::Conflict { error }
-        | CommandResult::NeedsInput { error } => error.message,
-        _ => "Dışa aktarılamadı.".to_owned(),
-    }
-}
-
 /// The export written off the interface's thread (the desktop's Farklı kaydet…): what was written and said, and with
-/// `addToMap` the data layer the window adds once it is back (its own undo step); the message of why not.
+/// `addToMap` the data layer the window adds once it is back (its own undo step); why not as the command's error, whose
+/// code tells the window a question it offers the answer to (the Zs of an export into WGS 84, docs/adr/9407 decision
+/// 33).
 pub fn written(
     doc: &Document,
     input: &LayersExport,
@@ -985,10 +977,11 @@ pub fn written(
         Vec<CommandWarning>,
         Option<kentos_commands::LayersData>,
     ),
-    String,
+    Box<CommandError>,
 > {
-    let mut plan = planned(doc, input).map_err(message)?;
-    let (run, files) = run(doc, &mut plan, true, stopped, progress).map_err(message)?;
+    let error = |stop: Stop| Box::new(stop.into_error());
+    let mut plan = planned(doc, input).map_err(error)?;
+    let (run, files) = run(doc, &mut plan, true, stopped, progress).map_err(error)?;
     let add = (input.add_to_map == Some(true))
         .then(|| crate::layer_export_sinks::data_layer_of(&plan))
         .flatten()

@@ -1,13 +1,18 @@
 //! What a move into the project's system says of its objects' Zs (docs/adr/9407 decision 32), as a window offers it:
 //! Nesnelerin kotları and Z'ler side by side, the command's words by the window's choices, and a line of what becomes
 //! of the Zs. The command decides; the window only answers what it asks. Katmanın koordinatlarını dönüştür and the
-//! import windows (GIS, drawing, CSV, FlatGeobuf, GeoParquet, GML) offer it alike.
+//! import windows (GIS, drawing, CSV, FlatGeobuf, GeoParquet, GML) offer it alike. An export into WGS 84 (decision 33:
+//! Farklı kaydet's GeoJSON and KML, the GeoJSON, KML and GPX windows) asks the same rule between the project's heights
+//! and the format's, and offers Z'ler alone.
 
 use iced::widget::{container, row};
 use iced::{Element, Fill};
 use kentos_commands::{
-    CommandResult, CommandWarning, GpkgImported, HeightKind, HeightReference, ZMove, ZWay, ZsMoved,
+    BlockDefinition, CommandResult, CommandWarning, Entity, GpkgImported, HeightKind,
+    HeightReference, ProjectSettings, ZMove, ZWay, ZsMoved,
 };
+use kentos_formats::wgs84::Zs;
+use kentos_native_application::export_zs::{ANSWER, ExportZs, Wgs84Format};
 use kentos_ui::widget::select::{Choice, Select};
 
 use crate::app::{App, Message};
@@ -84,11 +89,15 @@ pub fn heights_at(project: Option<&HeightReference>, item: &str) -> Result<usize
         .ok_or_else(|| format!("“{HEIGHTS}” listesinde “{item}” yok"))
 }
 
-/// A command's words as the window says them: its inputs by the window's choices.
+/// A command's words as the window says them: its inputs by the window's choices (a move's `z`, an export's `zMove`).
 pub fn words(text: &str) -> String {
-    text.replace("(z: drop)", &format!("({ZS} › {DROP})"))
-        .replace("(z: geoid", &format!("({ZS} › {TURN}"))
-        .replace("fromHeights", &format!("“{HEIGHTS}”"))
+    let mut out = text.to_owned();
+    for answer in ["z", "zMove"] {
+        out = out
+            .replace(&format!("({answer}: drop)"), &format!("({ZS} › {DROP})"))
+            .replace(&format!("({answer}: geoid"), &format!("({ZS} › {TURN}"));
+    }
+    out.replace("fromHeights", &format!("“{HEIGHTS}”"))
 }
 
 /// What the move does to the Zs, before the move.
@@ -154,6 +163,62 @@ impl App {
     }
 }
 
+/// Z'ler's list: Çevrilsin or Bırakılsın, none chosen until answered; each a message of the window's.
+pub fn z_select<'a>(z: Option<ZMove>, on_z: fn(ZMove) -> Message) -> Element<'a, Message> {
+    Select::new(
+        [Choice::new(TURN), Choice::new(DROP)],
+        z.map(|z| match z {
+            ZMove::Geoid => 0,
+            ZMove::Drop => 1,
+        }),
+        move |i| on_z(if i == 0 { ZMove::Geoid } else { ZMove::Drop }),
+    )
+    .placeholder("Seçin")
+    .searchable(false)
+    .into()
+}
+
+/// What Z'ler answers in an export into WGS 84 (docs/adr/9407 decision 33), under the list.
+pub const EXPORT_HINT: &str = "Biçim kotları kendi düşey datumunda yazar; projeninki başkaysa Z'ler geoit modeliyle ve datum kaymasıyla çevrilsin ya da bırakılsın.";
+
+/// The heights' rule's question to an export into WGS 84: whether Z'ler answers it, and its words in the window's.
+pub type Asked = (bool, String);
+
+/// What an export into WGS 84 writes with: the writer's way with the Zs, and the warning of them dropped in the
+/// window's words.
+pub type ExportRule = (Zs, Option<String>);
+
+/// The heights' rule of an export of `entities` (an insert's by its `blocks`) into `format` (docs/adr/9407 decision
+/// 33), asked off the interface's thread the way `cad.layers.export` asks it, `answer` Z'ler's.
+pub fn export_rule(
+    format: Wgs84Format,
+    settings: &ProjectSettings,
+    entities: &[Entity],
+    blocks: &[BlockDefinition],
+    answer: Option<ZMove>,
+) -> Result<ExportRule, Asked> {
+    let with = kentos_formats::wgs84::with_z(entities, blocks);
+    let zs = ExportZs::of(format, settings, with, answer)
+        .map_err(|e| (asks(&e.code), words(&e.message)))?;
+    let dropped = zs.warning(with, ANSWER).map(|w| words(&w.message));
+    Ok((zs.writer(), dropped))
+}
+
+/// What an export into WGS 84 writes as heights, said before it writes (docs/adr/9407 decision 33).
+pub fn export_heights(format: Wgs84Format) -> &'static str {
+    match format {
+        Wgs84Format::Geojson => {
+            "Kotlar WGS 84 elipsoit yüksekliği olarak yazılır (RFC 7946); projenin kotlarının düşey datumu başkaysa Dışa aktar Z'leri sorar."
+        }
+        Wgs84Format::Kml => {
+            "Kotlar KML'nin EGM96 kotu olarak yazılır; projenin kotlarının düşey datumu başkaysa Dışa aktar Z'leri sorar."
+        }
+        Wgs84Format::Gpx => {
+            "Kotlar projenin kotlarıyla yükseklik (ele) olarak yazılır: GPX düşey datum söylemez, metre ister; başka birim metreye çevrilir."
+        }
+    }
+}
+
 /// Nesnelerin kotları and Z'ler side by side, each choice a message of the window's.
 pub fn choices<'a>(
     project: Option<&HeightReference>,
@@ -169,16 +234,7 @@ pub fn choices<'a>(
         on_heights,
     )
     .searchable(false);
-    let z = Select::new(
-        [Choice::new(TURN), Choice::new(DROP)],
-        answers.z.map(|z| match z {
-            ZMove::Geoid => 0,
-            ZMove::Drop => 1,
-        }),
-        move |i| on_z(if i == 0 { ZMove::Geoid } else { ZMove::Drop }),
-    )
-    .placeholder("Seçin")
-    .searchable(false);
+    let z = z_select(answers.z, on_z);
     row![
         container(words::field(
             HEIGHTS,

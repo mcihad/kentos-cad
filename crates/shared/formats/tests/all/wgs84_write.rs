@@ -176,21 +176,23 @@ fn a_writer_drops_or_turns_the_zs_it_is_told() {
         let up = Zs::Moved(Arc::new(move |p, z| {
             transform_in(&system, &WGS84, p, &datum).map(|t| (t.point, z + 10.0))
         }));
+        let geojson_input = || -> GeoJsonWriteInput {
+            serde_json::from_value::<geojson::WriteInput>(case["input"].clone())
+                .map(|w| w.0)
+                .expect("the input")
+        };
+        let gpx_input = || -> GpxWriteInput {
+            serde_json::from_value::<gpx_write::WriteInput>(case["input"].clone())
+                .map(|w| w.0)
+                .expect("the input")
+        };
         let written = |zs: &Zs| -> (Vec<Position>, u32, Option<u32>) {
             if name == "geojson" {
-                let input: GeoJsonWriteInput =
-                    serde_json::from_value::<geojson::WriteInput>(case["input"].clone())
-                        .map(|w| w.0)
-                        .expect("the input");
-                let (bytes, report) = geojson::write_wgs84(&input, &from, &choices, zs);
+                let (bytes, report) = geojson::write_wgs84(&geojson_input(), &from, &choices, zs);
                 let (positions, with) = geojson_positions(&bytes);
                 (positions, with, dropped_count(&report))
             } else {
-                let input: GpxWriteInput =
-                    serde_json::from_value::<gpx_write::WriteInput>(case["input"].clone())
-                        .map(|w| w.0)
-                        .expect("the input");
-                let (bytes, report) = gpx_write::write(&input, &from, &choices, zs);
+                let (bytes, report) = gpx_write::write(&gpx_input(), &from, &choices, zs);
                 let (positions, with) = gpx_positions(&bytes, &report);
                 (positions, with, dropped_count(&report))
             }
@@ -207,6 +209,15 @@ fn a_writer_drops_or_turns_the_zs_it_is_told() {
             Some(with),
             "{name}: the objects whose Zs were left out"
         );
+        // What a window asks the heights' rule about is what the writer writes with Zs.
+        let counted = if name == "geojson" {
+            let input = geojson_input();
+            kentos_formats::wgs84::with_z(&input.entities, &input.blocks)
+        } else {
+            let input = gpx_input();
+            kentos_formats::wgs84::with_z(&input.entities, &input.blocks)
+        };
+        assert_eq!(Some(counted), count, "{name}: the objects with Zs counted");
         let (moved, _, none) = written(&up);
         assert_eq!(none, None, "{name}");
         assert_eq!(kept.len(), dropped.len(), "{name}");

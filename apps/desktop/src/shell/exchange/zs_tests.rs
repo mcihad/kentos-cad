@@ -16,17 +16,18 @@ use super::{Event, Window, csv_exchange, drawing_import, gis_import, zs};
 use crate::app::{App, Message, Picker};
 use crate::traces::Control;
 
-fn root() -> PathBuf {
+pub(super) fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..")
 }
 
-fn cases(command: &str) -> Value {
+/// A command's shared cases (`fixtures/commands/v1/<name>.json`).
+pub(super) fn cases(command: &str) -> Value {
     let path = root().join(format!("fixtures/commands/v1/{command}.json"));
     serde_json::from_str(&std::fs::read_to_string(path).expect("the cases")).expect("JSON")
 }
 
 /// A shared case by the start of its name.
-fn case(cases: &Value, name: &str) -> Value {
+pub(super) fn case(cases: &Value, name: &str) -> Value {
     cases["cases"]
         .as_array()
         .expect("cases")
@@ -38,7 +39,11 @@ fn case(cases: &Value, name: &str) -> Value {
 
 /// The drawing of a case: its own, else the file's.
 fn opened(cases: &Value, case: &Value) -> App {
-    let setup = case.get("setup").unwrap_or(&cases["setup"]);
+    opened_setup(case.get("setup").unwrap_or(&cases["setup"]))
+}
+
+/// A drawing of the cases opened in the program.
+pub(super) fn opened_setup(setup: &Value) -> App {
     let v1: kentos_commands::DocumentSnapshotV1 =
         serde_json::from_value(setup.clone()).expect("reads");
     let snapshot = kentos_commands::migrate_v1(v1).expect("migrates");
@@ -49,7 +54,7 @@ fn opened(cases: &Value, case: &Value) -> App {
 }
 
 /// The question a case's step asks: its code and words.
-fn question(case: &Value) -> (String, String) {
+pub(super) fn question(case: &Value) -> (String, String) {
     let error = &case["steps"][0]["result"]["error"];
     let text = |k: &str| error[k].as_str().expect(k).to_owned();
     (text("code"), text("message"))
@@ -70,7 +75,7 @@ fn field_of(object: &Value, name: &str) -> Value {
 }
 
 /// The same JSON, numbers within `within`; an object's keys compared whole (a point without `z` has none).
-fn close(got: &Value, want: &Value, within: f64, at: &str) {
+pub(super) fn close(got: &Value, want: &Value, within: f64, at: &str) {
     match (got, want) {
         (Value::Number(a), Value::Number(b)) => {
             let (a, b) = (a.as_f64().expect("a number"), b.as_f64().expect("a number"));

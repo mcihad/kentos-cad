@@ -134,6 +134,9 @@
   `cad.layers.export` sorar (yanıt `zMove`: `geoid`, `drop`). EGM96'ya geoit modeli olmadığından KML'de `geoid`
   reddedilir. GPX projenin kotunu metre yazar; MapLibre'nin GeoJSON'u Z'siz yazılır ve söylenir. Önce Z'ler biçimin
   kotu sayılarak olduğu gibi yazılıyordu (GM-32'nin altıncı düzeltmesi, 7 Aralık 2026; ADR 9407 karar 33).
+  Masaüstünde Farklı kaydet… ile GeoJSON, KML/KMZ ve GPX dışa aktar pencereleri aynı kuralı komutun çekirdeğinden
+  sorar: soru pencerede kalır, Z'ler (Çevrilsin, Bırakılsın) açılır, yanıtsız hiçbir şey yazılmaz. Önce pencereler
+  Z'leri olduğu gibi yazıyor, Farklı kaydet soruyu yanıtlayamıyordu (GM-32'nin yedinci düzeltmesi, 7 Aralık 2026).
   - Boyut nesnenindir: XY ya da XYZ. XYZ nesnenin her köşesinin gerçek bir Z'si vardır.
   - Karışım sessiz olmaz: çalışma kotu verilir ya da `mixed_dimensions` ile reddedilir. Eski verinin eksik Z'si
     “eksik kot” denetimiyle bulunur, Kot ver'in “yol boyunca doldur” biçimiyle onarılır.

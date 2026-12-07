@@ -2016,7 +2016,22 @@ uygulamada (3 Aralık 2026) verildi.
       - **MapLibre** (`file.export.maplibre`): Z'ler yazılmaz ve katman başına sayılarak `export_losses` ile söylenir.
         MapLibre GeoJSON kaynağını iki boyutlu karolara çevirir, kotu çizmez. Soru yoktur: bu GeoJSON stilin
         kaynağıdır, veri değişimi değildir.
-      - **Masaüstü** (Farklı kaydet'in ve GeoJSON, KML, GPX pencerelerinin Z'ler seçimi) sonraki dilimdedir.
+      - **Masaüstü** (7 Aralık 2026, ikinci dilim). Pencereler kuralı komutun çekirdeğinden sorar; kendi hesaplarını
+        yazmaz.
+        - **Farklı kaydet…** (KML; projenin koordinatları istenmemiş GeoJSON) komutu koşar. Komutun sorusu pencerenin
+          altında söylenir. Z boyutu'nun altında **Z'ler** (Çevrilsin, Bırakılsın) açılır, seçim `zMove` olarak
+          gider. Başka biçimde yanıt gönderilmez. `layer_export::written` hatayı komutun hatası olarak verir; pencere
+          kodundan soruyu tanır.
+        - **GeoJSON, KML/KMZ ve GPX dışa aktar** pencereleri çizimin kapsamını biçimlerin yazıcılarıyla yazar.
+          Dışa aktar önce kuralı iş parçacığında sorar (`zs::export_rule` → `ExportZs::of`). Z'li nesneleri
+          yazıcıların kendi geometri kuralı sayar (`kentos_formats::wgs84::with_z`). Soruda hiçbir şey yazılmaz:
+          ileti pencerede kalır, Z'ler açılır. Yanıtla yazılan dosyanın raporu ne olduğunu söyler; bırakılan Z'ler
+          komutun uyarısıyla da söylenir.
+        - GeoJSON penceresinde kural yalnız WGS 84'e yazarken geçer: WGS 84'e çevrilen ya da WGS 84 projesinin
+          dosyası. Projenin koordinatlarıyla yazılan dosya kotları projeninkiyle yazar. GPX hiç sormaz.
+        - Komutun `zMove: …` sözleri pencerede seçimin adıyla söylenir: “(Z'ler › Bırakılsın)”, “(Z'ler › Çevrilsin”
+          (`zs::words`). Özet satırı biçimin kotunu söyler: “Kotlar olduğu gibi yazılır” yerine GeoJSON'da WGS 84
+          elipsoit yüksekliği, KML'de EGM96 kotu, GPX'te projenin kotu (metre).
     - **Araştırma.**
       - RFC 7946 §4: üçüncü konum öğesi WGS 84 başvuru elipsoidinin üstündeki ya da altındaki metre cinsinden
         yüksekliktir (https://www.rfc-editor.org/rfc/rfc7946#section-4). 7261 numaralı düzeltme önerisi (2022)
@@ -2048,11 +2063,22 @@ uygulamada (3 Aralık 2026) verildi.
         `kml::the_writer_drops_or_turns_the_zs_it_is_told` (üç KML). Her girdi üç yoldan yazılır ve geri okunur;
         bırakılan Z'lerin sayısı Z'li nesnelerinkidir.
       - MapLibre: `maplibre::zs_are_left_out_of_the_geojson_and_said`.
+      - Biçimlerin iki sınaması `with_z`'nin saydığını yazıcının bıraktığı Z'li nesne sayısıyla karşılaştırır.
+      - Masaüstü (`exchange::zs_export_tests`, ortak durumların çizimi, veri katmanı çıkarılarak):
+        - GeoJSON penceresi sorar, dosya yazılmaz. Bırakılsın Z'siz yazar ve uyarır; Çevrilsin Z'yi geoitle çevirir.
+          İki dosya da durumun geri okunan dosyasıdır (1e-8).
+        - KML penceresi sorar; Çevrilsin komutun `vertical_unsupported` iletisiyle reddedilir; Bırakılsın
+          `altitudeMode`'suz yazar.
+        - GPX projenin kotlarını sormadan yazar.
+        - Farklı kaydet'te komutun sorusu aynen gelir, Z'ler açılır. Bırakılsın `zMove: drop` gönderir; dosya
+          durumunkidir. Shapefile'a geçince Z'ler kapanır, yanıt gönderilmez.
+        - Resimler: `zs_export_tests::screens`, `.run/gui-evidence/gm-32-disa/`.
     - **Bilerek bozmalar:**
       - Yazıcı `geoid` yanıtında Z'yi çevirmeyince dört durum kırmızıya döndü.
       - `Dropped` Z'yi tutunca iki biçim sınaması kırmızıya döndü.
       - MapLibre Z'yi tutunca sınaması kırmızıya döndü.
       - Python koşucusu geri okunan Z'ye eklenen 1e-6'yı ve değiştirilen bir iletiyi yakaladı.
+      - `with_z` Z'siz geometrileri de sayınca biçimlerin iki sınaması kırmızıya döndü.
     - **Modüller ve kanallar.**
 
       | | Var / yok | Gerekçe |
@@ -2065,7 +2091,16 @@ uygulamada (3 Aralık 2026) verildi.
 
       MapLibre (`file.export.maplibre`): yalnız CBS'de (başka programların stil dosyaları CBS'nindir, ADR 9316);
       MCP, yapay zekâ ajanı ve Python aynı komutla, eklenti yok (dosya işi).
-    - **Kalan:** Farklı kaydet'in ve GeoJSON, KML, GPX pencerelerinin Z'ler seçimi (masaüstü, sonraki dilim).
+
+      GeoJSON, KML/KMZ ve GPX dışa aktar pencereleri (`file.export.geojson`, `.kml`, `.gpx`):
+
+      | | Var / yok | Gerekçe |
+      |---|---|---|
+      | Harita, CBS | var | üç pencere iki modülün komut kümesindedir (`catalog/v1/modules.json`) |
+      | Yol | yok | Yol'un komut kümesinde bu pencereler yoktur; katman menüsünün Farklı kaydet…'i aynı kuralı sorar |
+      | Mimari | yok | bina yerel sistemde çizilir, WGS 84'e yol yoktur |
+      | MCP, Python, yapay zekâ ajanı | var | aynı iş `cad.layers.export`'la (`zMove`, `z_move`); pencere ile komut kuralı aynı çekirdekten sorar (`ExportZs`) |
+      | eklenti | yok | dosya işleri eklentiye kapalıdır |
 
 ## Doğrulama
 

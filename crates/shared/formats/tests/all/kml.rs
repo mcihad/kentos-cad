@@ -471,6 +471,12 @@ fn the_writer_drops_or_turns_the_zs_it_is_told() {
             heights + mixed,
             "{name}: the objects whose Zs were left out"
         );
+        // What a window asks the heights' rule about is what the writer writes with Zs.
+        assert_eq!(
+            kentos_formats::wgs84::with_z(&input.entities, &input.blocks),
+            count,
+            "{name}: the objects with Zs counted"
+        );
         let (moved, _, (h, m, none)) = written(&up);
         assert_eq!((h, m, none), (heights, mixed, 0), "{name}");
         assert_eq!(kept.len(), dropped.len(), "{name}");

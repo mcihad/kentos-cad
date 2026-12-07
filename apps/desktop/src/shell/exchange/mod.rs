@@ -118,6 +118,8 @@ mod wgs84_export;
 pub mod words;
 pub mod zs;
 #[cfg(test)]
+mod zs_export_tests;
+#[cfg(test)]
 mod zs_tests;
 
 pub(crate) use coord_export::TableRows;

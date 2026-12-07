@@ -7,7 +7,9 @@
 //! there; Üst veriyi yaz, Haritaya ekle. Only what the format has is shown; a layer with many fields keeps them in a
 //! list of its own height that scrolls. The export runs off the interface's thread (a data layer's million rows are
 //! read and written there): the window's foot says how far it is and Durdur stops it, taking back what it wrote. The
-//! data layer it adds when asked is added once it is back, as its own undo step.
+//! data layer it adds when asked is added once it is back, as its own undo step. Into WGS 84 (KML, GeoJSON) the
+//! command asks about Zs whose vertical datum changes (docs/adr/9407 decision 33): the question is said in the foot
+//! and Z'ler (Çevrilsin, Bırakılsın) offered under Z boyutu.
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -18,8 +20,8 @@ use iced::futures::channel::mpsc;
 use iced::widget::{Column, column, container, row, scrollable};
 use iced::{Element, Length, Task};
 use kentos_commands::{
-    CommandWarning, ExportEncoding, ExportExisting, ExportField, ExportFormat, ExportGeometry,
-    ExportOptions, ExportSymbols, LayersData, LayersExport, LayersExported,
+    CommandError, CommandWarning, ExportEncoding, ExportExisting, ExportField, ExportFormat,
+    ExportGeometry, ExportOptions, ExportSymbols, LayersData, LayersExport, LayersExported, ZMove,
 };
 use kentos_native_application::ExecutionContext;
 use kentos_native_application::layer_export::ExportProgress;
@@ -31,7 +33,7 @@ use kentos_ui::widget::switch::Switch;
 use kentos_ui::widget::{Dialog, Form, overlay};
 
 use crate::app::{App, Message};
-use crate::exchange::words;
+use crate::exchange::{words, zs};
 use crate::layer_export_extent::{
     BAD_BOX, EXTENTS, Extent, Sides, box_of, extent_label, sides_view,
 };
@@ -205,6 +207,10 @@ pub(crate) struct ExportWindow {
     multi: bool,
     /// None: the layer's own (its column's, its objects': each its own when some have Zs).
     z: Option<bool>,
+    /// Z'ler's answer to the heights' rule of an export into WGS 84 (docs/adr/9407 decision 33), offered once the
+    /// command asked it (`zs_asked`).
+    z_move: Option<ZMove>,
+    zs_asked: bool,
     m: bool,
     existing: ExportExisting,
     description: String,
@@ -229,8 +235,9 @@ pub(crate) struct ExportWindow {
     said_stopped: bool,
 }
 
-/// An export back: what was written and said, the data layer to add; or why not.
-pub type Exported = Result<(LayersExported, Vec<CommandWarning>, Option<LayersData>), String>;
+/// An export back: what was written and said, the data layer to add; or why not (its code tells a question).
+pub type Exported =
+    Result<(LayersExported, Vec<CommandWarning>, Option<LayersData>), Box<CommandError>>;
 
 /// What the window says.
 #[derive(Debug, Clone)]
@@ -261,6 +268,8 @@ pub enum Event {
     Geometry(usize),
     Multi(bool),
     Z(usize),
+    /// Z'ler answered.
+    ZMove(ZMove),
     M(bool),
     Existing(usize),
     Description(String),
@@ -326,6 +335,16 @@ impl ExportWindow {
     #[cfg(test)]
     pub(crate) fn said(&self) -> Option<&str> {
         self.said.as_deref()
+    }
+
+    /// Whether Z'ler is offered: the command asked about the Zs of an export into WGS 84.
+    fn offers_zs(&self) -> bool {
+        wgs84_only(self) && (self.zs_asked || self.z_move.is_some())
+    }
+
+    #[cfg(test)]
+    pub(crate) fn zs_offered(&self) -> bool {
+        self.offers_zs()
     }
 }
 
@@ -409,6 +428,8 @@ impl App {
             geometry: ExportGeometry::Auto,
             multi: false,
             z: None,
+            z_move: None,
+            zs_asked: false,
             m: false,
             existing: ExportExisting::Refuse,
             description: String::new(),
@@ -557,7 +578,8 @@ impl App {
             geometry: (w.geometry != ExportGeometry::Auto).then_some(w.geometry),
             multi: w.multi.then_some(true),
             z: w.z,
-            z_move: None,
+            // Only into WGS 84: the command refuses it for another target.
+            z_move: w.z_move.filter(|_| wgs84_only(w)),
             m: w.m.then_some(true),
             existing: (w.existing != ExportExisting::Refuse).then_some(w.existing),
             options: (!empty).then_some(options),
@@ -657,6 +679,10 @@ impl App {
             Event::Geometry(i) => w.geometry = GEOMETRIES[i.min(GEOMETRIES.len() - 1)],
             Event::Multi(on) => w.multi = on,
             Event::Z(i) => w.z = ZS[i.min(ZS.len() - 1)],
+            Event::ZMove(z) => {
+                w.z_move = Some(z);
+                w.said = None;
+            }
             Event::M(on) => w.m = on,
             Event::Existing(i) => w.existing = EXISTING[i.min(EXISTING.len() - 1)],
             Event::Description(d) => w.description = d,
@@ -725,7 +751,8 @@ impl App {
             )
         {
             if let Some(w) = self.gis.layer_export.as_mut() {
-                w.said = Some(error.message);
+                w.zs_asked |= zs::asks(&error.code);
+                w.said = Some(zs::words(&error.message));
                 w.said_stopped = false;
             }
             return Task::none();
@@ -769,9 +796,10 @@ impl App {
             Ok(_) => Task::run(replies, message),
             Err(e) => Task::done(message(Event::Done(
                 run,
-                Box::new(Err(format!(
-                    "Dışa aktarılamadı: iş parçacığı başlatılamadı ({e})."
-                ))),
+                Box::new(Err(Box::new(CommandError {
+                    message: format!("Dışa aktarılamadı: iş parçacığı başlatılamadı ({e})."),
+                    ..CommandError::default()
+                }))),
             ))),
         }
     }
@@ -781,7 +809,7 @@ impl App {
         match answer {
             Ok((out, warnings, add)) => {
                 for w in warnings {
-                    self.warn(w.message);
+                    self.warn(zs::words(&w.message));
                 }
                 let words = format!(
                     "{} {}: {} nesne yazıldı ({}).",
@@ -811,7 +839,9 @@ impl App {
                     w.stop = None;
                     w.said_stopped = w.stopping;
                     w.stopping = false;
-                    w.said = Some(why);
+                    // The heights' rule's question (docs/adr/9407 decision 33): Z'ler offered to answer it.
+                    w.zs_asked |= zs::asks(&why.code);
+                    w.said = Some(zs::words(&why.message));
                 }
             }
         }
@@ -1054,8 +1084,17 @@ impl App {
                     ZS.iter().position(|z| *z == w.z),
                     Event::Z,
                 ),
-            )
-            .row(switch(w.m, "M boyutunu yaz", Event::M));
+            );
+        // Z'ler (docs/adr/9407 decision 33): the answer to the command's question about the Zs' vertical datum.
+        if w.offers_zs() {
+            form = form
+                .field(
+                    zs::ZS,
+                    container(zs::z_select(w.z_move, |z| message(Event::ZMove(z)))).width(320),
+                )
+                .help(zs::EXPORT_HINT);
+        }
+        form = form.row(switch(w.m, "M boyutunu yaz", Event::M));
         match w.format {
             ExportFormat::Gpkg | ExportFormat::Postgis => {
                 form = form

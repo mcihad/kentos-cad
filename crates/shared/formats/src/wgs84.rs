@@ -4,11 +4,12 @@
 
 use std::sync::Arc;
 
-use kentos_contracts::Vec2;
+use kentos_contracts::{BlockDefinition, Entity, Vec2};
 use kentos_geometry_core::Vec2 as CoreVec2;
 use kentos_geometry_core::crs::{Choice, Datum, System, Unreached, transform_in};
 
-use crate::export_geom::Geometry;
+use crate::blocks::Placing;
+use crate::export_geom::{GEOJSON, Geometry, geometry};
 use crate::report::Report;
 
 /// WGS 84 longitude and latitude: what the writers write, and what a [`Mover`] moves a vertex into.
@@ -36,6 +37,19 @@ pub enum Zs {
     Moved(Mover),
     /// Left out: every position is written without one.
     Dropped,
+}
+
+/// How many of `entities` a writer into WGS 84 writes with a Z (docs/adr/9407 decision 33), an insert's by its
+/// `blocks`: what a window asks the heights' rule about before it writes. The writers' own geometry decides, so a kind
+/// they write without one (a curve, a hatch, a text) or leave out is not counted.
+pub fn with_z(entities: &[Entity], blocks: &[BlockDefinition]) -> u32 {
+    let placing = Placing::new(blocks);
+    let mut said = Report::default();
+    let n = entities
+        .iter()
+        .filter(|e| geometry(e, &placing, &mut said, &GEOJSON).is_some_and(|g| g.has_z()))
+        .count();
+    u32::try_from(n).unwrap_or(u32::MAX)
 }
 
 /// The geometry moved into WGS 84 longitude and latitude from `from` with the project's datum `choices` (none: it is
