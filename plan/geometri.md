@@ -1760,7 +1760,7 @@ kısım yapılmaz.
 
 ### Temizlik
 
-- **GM-53 — Yinelenen yardımcılar** (dokunulunca; dokunulan yardımcı tek yere).
+- [x] **GM-53 — Yinelenen yardımcılar** (dokunulunca; dokunulan yardımcı tek yere).
   - Noktanın parçaya uzaklığı on iki yerde yazılı: `crates/shared/geometry-core/src/geometry.rs:187`,
     `ops/derive.rs:177`, `tessellate.rs:181`, `geom/spline.rs:37`;
     `crates/native/application/src/map/zoning_signs.rs:132`, `arch/arch_elements.rs:592`, `arch/roof_audit.rs:345`
@@ -1777,6 +1777,11 @@ kısım yapılmaz.
   - Kabul: refactor davranışı değiştirmez; saklı çıktılar bit bit aynıdır, değilse fark `ulp_diff.py` ile okunur ve
     ADR'ye yazılır. Örneklemenin birleşmesi çıktıyı değiştirirse ayrı doğruluk commit'idir. `make guard`'ın sayımı
     düşer.
+  - Yapıldı (8 Aralık 2026): parçaya uzaklık çekirdeğin `geometry::dist_to_segment`'i (on kopyadan sıfıra;
+    `geometry_counts.py`'nin `segments` sayacı, taban 0; çatı denetiminin uzay işlevi `segments_apart`). Saklı
+    çıktılar değişmedi. Z'si olup olmadığı `Entity::has_z`; `.kcad`'in `schema4_zs`'i ve taşımanın
+    `reproject::has_z`'si başka soru sorduğu için kaldı. Sunucunun izdüşümü her eğriyi `spline_outline_z` ile örnekler
+    (ayrı doğruluk commit'i). Ekran, önizleme ve dışa aktarımın eşit bölmesi başka iştir. Ayrıntı ADR 9407 karar 53.
 - **GM-54 — İletilerin sözleri** (dokunulunca; ucuz).
   - `z_problem` (`gis/geopackage/writing.rs:1393`, `:1396`, `:1413`) nokta ve yazı için de “her köşede” der.
   - Bir rapor geometri türünü Z'siz adla (POINT), dışa aktarımın raporu Z'yle (POINT Z; `gis/layer_export.rs:912`)

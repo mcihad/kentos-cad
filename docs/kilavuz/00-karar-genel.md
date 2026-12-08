@@ -2,6 +2,11 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Program genelinin kararları: modül ve istemci ayrımı, kabuk ve arayüz kiti, kurulum, eklentiler, kataloglar, bakım ve kaldırılanlar. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **Noktanın parçaya uzaklığı çekirdeğin tek işlevidir (`geometry::dist_to_segment`, `make guard` kopyalarını sayar);
+  nesnenin Z'si olup olmadığı sözleşmenin tek yanıtıdır (`Entity::has_z`); sunucunun izdüşümü her eğriyi tek
+  örneklemeyle yazar, Z'siz eğri masaüstünün kirişleriyle aynı yerlere düşer (8 Aralık 2026;
+  [ADR 9407](../adr/9407-xyz-geometry.md) karar 53, plan/geometri.md GM-53).**
+
 - **Kırpılan bloğun çerçevesi bloğun düzlemindedir; başka sistemdeki Z'li GeoPackage tablosu Z'leri olduğu gibi
   geçiyorsa bağlanır, çevrilecekse ya da kotlar bilinmiyorsa nedeniyle reddedilir; Alan komutunun deliğindeki Z'siz
   köşe kendi iletisiyle ve yoluyla reddedilir (8 Aralık 2026; [ADR 9407](../adr/9407-xyz-geometry.md) karar 52,

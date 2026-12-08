@@ -17,12 +17,10 @@ use kentos_contracts::{Entity, RingGeometry, Vec2 as V};
 use kentos_data::geom::{Coord, Curve, Geometry, write_wkb};
 use kentos_formats::blocks::Placing;
 use kentos_geometry_core::Vec2 as P;
-use kentos_geometry_core::coords::{Coords, Z};
+use kentos_geometry_core::coords::Coords;
 use kentos_geometry_core::geom::curve_outline::spline_outline_z;
 use kentos_geometry_core::geom::nurbs::Nurbs;
-use kentos_geometry_core::tessellate::{
-    arc_points, bulge_path_z, catmull_rom, circle_ring, ellipse_points,
-};
+use kentos_geometry_core::tessellate::{arc_points, bulge_path_z, circle_ring, ellipse_points};
 
 /// Version of the projection rules below, stored with each feature. 2: an XYZ object's geometry has its Zs
 /// (docs/adr/9407 decision 31); `kentosd migrate` makes the older rows' anew (`crate::projections`).
@@ -226,13 +224,10 @@ fn projection_of(e: &Entity, blocks: &Placing) -> Option<Geometry> {
             (points, false) => line(level(points, x.z)),
         },
         // A fit-point curve's Z is the curve's there, its chords within the tolerance in space (docs/adr/9407
-        // decision 21).
+        // decision 21); with Zs or without, the same places in plan (decision 53).
         Entity::Spline(x) => {
             let path = Coords::read_or_plane(pts(&x.pts), x.zs.as_deref());
-            let points = match path.z() {
-                Z::None => level(catmull_rom(path.xy(), x.closed, tol), None),
-                _ => positions(&spline_outline_z(&path, x.closed, tol)),
-            };
+            let points = positions(&spline_outline_z(&path, x.closed, tol));
             if x.closed && x.pts.len() >= 3 {
                 Geometry::Polygon(vec![ring(points)])
             } else {

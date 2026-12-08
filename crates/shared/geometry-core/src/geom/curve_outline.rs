@@ -197,8 +197,9 @@ pub fn spline_outline_tol(pts: &[Vec2], closed: bool, tol: f64) -> Vec<Vec2> {
     out
 }
 
-/// A fit-point curve with its points' Zs as a computation takes it (docs/adr/9407 decision 21): [`spline_outline_tol`]'s
-/// chords, each vertex with the curve's Z there. An XY curve's are [`spline_outline_tol`]'s, a level one's at its level.
+/// A fit-point curve with its points' Zs as a computation takes it (docs/adr/9407 decision 21): its spans halved as
+/// [`spline_outline_tol`]'s, each vertex with the curve's Z there. An XY curve's are [`spline_outline_tol`]'s, a level
+/// one's the same places at its level (the one sampling, decision 53).
 /// With a Z per point, a span is halved until both its inner control points are within `tol` of its chord in space, so
 /// the curve is; a span built from a point without a Z is halved as its plan is, and its vertices inside have none
 /// (§6: no Z is made up). A fit point keeps its own Z.

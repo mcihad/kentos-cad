@@ -2937,6 +2937,52 @@ uygulamada (3 Aralık 2026) verildi.
       | Bağlı GeoPackage katmanı: Mimari | yok | Mimari'de veri kaynağı bağlanmaz |
       | MCP, Python, yapay zekâ ajanı, eklenti | var | `cad.polygon.create` ve `cad.sources.edit` aynı komutla koşar; katalogda deliğin açıklaması güncellendi |
 
+53. **Yinelenen yardımcılar ve eğrinin tek örneklemesi** (GM-53, 8 Aralık 2026; ADR 9406 §4, karar 21).
+    - **Noktanın parçaya uzaklığı.**
+      - Bugün: on yerde yeniden yazılıydı: çekirdekte üç (`ops/derive`, `tessellate`, `geom/spline`), uygulamada
+        iki (Harita'nın imar işaretleri, Mimari'nin çatı parçaları), alan hesabında bir (`escape`), paftada bir, SVG
+        çekirdeğinde iki. Onuncusu, çatı denetiminin iki parçası arasındaki uzaklığı, adını paylaşan başka bir
+        işti.
+      - Karar: tek işlev çekirdeğin `geometry::dist_to_segment`'idir. Başka nokta türü kullanan yer (pafta ve SVG
+        çifti, sözleşmenin noktası) yalnız türü çevirip onu çağırır. Çatı denetiminin uzay işlevi `segments_apart`
+        adını aldı. `make guard` artık bu kopyaları sayar (`geometry_counts.py`'nin `segments` sayacı, taban 0):
+        önce 10'du.
+      - Yedisi bit bit aynıydı. Üçünün yazımı farklıydı: `escape` ile SVG'nin `fit` ve `trace`'i. Onlar `p − a − t·d`
+        yazıyordu, `escape` ise 10⁻¹⁸'den kısa parçayı nokta sayıyordu. Çekirdeğinki `p − (a + t·d)` yazar ve
+        yalnız sıfır uzunluğu nokta sayar. Bu üçünün sınamaları ve saklı çıktıları (SVG çekirdeği, alan, pafta)
+        değişmeden yeşil kaldı: `ulp_diff.py` ile okunacak bir fark çıkmadı.
+    - **Nesnenin Z'si olup olmadığı.**
+      - Bugün: iki kopya vardı. İşlem araçlarınınki (`has_elevation`) noktanın parçalarını sayıyor, ölçüyü ve yazı
+        gibi düzlem türlerini saymıyordu. Biçimlerinki (`import::has_elevation`) bunun tersini yapıyordu.
+      - Karar: tek yanıt sözleşmenin `Entity::has_z`'sidir. Köşeleri `mixes_z`'nin saydığı gibi sayar; düzlem
+        türünün Z'sini ve ölçünün noktalarınınkini de sayar. İşlem araçlarının girdisi olan türlerde sonuç aynıdır.
+        Biçimlerde değişen tek durum, Z'si yalnız parçalarında olan çok parçalı noktadır: artık Z'li sayılır (karışık
+        bir noktadır, karar 12).
+      - Kalan iki işlev başka bir soruyu sorduğu için kalır:
+        - `.kcad`'in `schema4_zs`'i (eski adı `has_elevation`) şema 4'ün alanını sorar: boşlarla dolu bir `zs`
+          sütunu da o şemayı ister.
+        - Taşımanın `reproject::has_z`'si karar 32'nin sorusunu sorar: yalnız taşıdığı türler ve köşe sayısı kadar
+          kotu olan sütun. Not, onun nesneyi kopyalayıp yürüdüğünü söylüyordu; bugün yerinde okur.
+      - Düzenlemenin `elevation::holds_z`'si de kalır: düzenlemenin yol yol koruduğu Z'yi sorar. Noktayı ve ölçüyü
+        saymaması ayrıca bakılacak bir sorudur; refactor davranış değiştirmediği için dokunulmadı.
+    - **Eğrinin örneklemesi** (ayrı doğruluk commit'i).
+      - Bugün: sunucunun izdüşümü Z'siz eğriyi eşit bölmeyle (`tessellate::catmull_rom`) örnekliyordu. Z'li eğriyi
+        ise Bézier yarılamayla (`spline_outline_z`) örnekliyordu. Bu yüzden aynı eğri, tek kotta olunca başka
+        yerlerle yazılıyordu. Masaüstünün CBS izdüşümü (`spline_chords`) de yarılamayı kullanır.
+      - Karar: izdüşüm her eğriyi `spline_outline_z` ile örnekler. Z'siz ve tek kotlu eğri, masaüstünün
+        kirişleriyle aynı yerlere düşer. Z'si değişen eğri uzayda inceltilir (karar 21); yerleri bu yüzden daha
+        sıktır.
+      - Sınama: `a_curve_without_zs_has_the_places_of_the_same_curve_at_a_level`. Eski kodla kırmızıydı.
+      - Ekran çizimi (`render`), çizim önizlemesi ve dışa aktarımın eşit bölmesi (`export_geom`, açıklık başına 16)
+        bu karara girmedi. Onlar başka işlerdir; dışa aktarımı değiştirmek yazılan dosyaları değiştirir.
+    - **Modüller ve kanallar.**
+
+      | | Var / yok | Gerekçe |
+      |---|---|---|
+      | Mimari, Harita, Yol, CBS | var | ortak çekirdek ve sözleşme her modülün hesabıdır; davranış değişmedi (izdüşüm yalnız sunucuda) |
+      | Sunucunun izdüşümü: CBS ile CAD bulut projeleri | var | Z'siz eğri artık masaüstünün kirişleriyle yazılır |
+      | MCP, Python, yapay zekâ ajanı, eklenti | var | aynı komutlar aynı çekirdeği çağırır; yeni yüzey yok |
+
 ## Doğrulama
 
 - **Bağımsız başvuru:** `scripts/fixtures/xyz_cases.py` yalnız Python'un `fractions`'ını kullanır ve

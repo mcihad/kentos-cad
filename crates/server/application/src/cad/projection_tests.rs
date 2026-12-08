@@ -145,6 +145,44 @@ fn a_curves_positions_take_the_curves_z_and_its_ends_their_own() {
 }
 
 #[test]
+fn a_curve_without_zs_has_the_places_of_the_same_curve_at_a_level() {
+    // One sampling (docs/adr/9407 decision 53): the core's chords within the tolerance, the desktop's too; a level Z
+    // gives the positions a Z, not other places. A curve whose Z changes is refined in space (decision 21).
+    let fit = [(0.0, 0.0), (10.0, 5.0), (20.0, 0.0), (30.0, 5.0)];
+    let curve = |z: Option<f64>| {
+        let pts: Vec<serde_json::Value> = fit
+            .iter()
+            .map(|&(x, y)| match z {
+                Some(z) => json!({ "x": E + x, "y": N + y, "z": z }),
+                None => json!({ "x": E + x, "y": N + y }),
+            })
+            .collect();
+        entity(
+            json!({ "kind": "spline", "id": 1, "layerId": "p", "attrs": {}, "closed": false, "pts": pts }),
+        )
+    };
+    let plan = |g: &Geometry| -> Vec<(u64, u64)> {
+        positions_of(g)
+            .iter()
+            .map(|c| (c.x.to_bits(), c.y.to_bits()))
+            .collect()
+    };
+    let (flat, level) = (
+        written(&curve(None), &none()),
+        written(&curve(Some(100.0)), &none()),
+    );
+    assert_eq!((flat.0, level.0), (2, 1002));
+    assert_eq!(plan(&flat.1), plan(&level.1));
+    let fit: Vec<P> = fit.iter().map(|&(x, y)| P::new(E + x, N + y)).collect();
+    let chords: Vec<(u64, u64)> =
+        kentos_geometry_core::ops::derive::spline_chords(&fit, false, PROJECTION_TOLERANCE)
+            .iter()
+            .map(|p| (p.x.to_bits(), p.y.to_bits()))
+            .collect();
+    assert_eq!(plan(&flat.1), chords);
+}
+
+#[test]
 fn a_list_without_zs_puts_its_object_in_plan() {
     // An area whose outline has Zs and whose hole has none (each list its own, decision 16): PostGIS would hold a
     // position without its Z.
