@@ -1782,12 +1782,15 @@ kısım yapılmaz.
     çıktılar değişmedi. Z'si olup olmadığı `Entity::has_z`; `.kcad`'in `schema4_zs`'i ve taşımanın
     `reproject::has_z`'si başka soru sorduğu için kaldı. Sunucunun izdüşümü her eğriyi `spline_outline_z` ile örnekler
     (ayrı doğruluk commit'i). Ekran, önizleme ve dışa aktarımın eşit bölmesi başka iştir. Ayrıntı ADR 9407 karar 53.
-- **GM-54 — İletilerin sözleri** (dokunulunca; ucuz).
+- [x] **GM-54 — İletilerin sözleri** (dokunulunca; ucuz).
   - `z_problem` (`gis/geopackage/writing.rs:1393`, `:1396`, `:1413`) nokta ve yazı için de “her köşede” der.
   - Bir rapor geometri türünü Z'siz adla (POINT), dışa aktarımın raporu Z'yle (POINT Z; `gis/layer_export.rs:912`)
     söyler. Z'siz adı yazan yer GM-30'un taşıma raporudur; satırı not yapılırken bulunur.
   - Karar: noktada ve yazıda “köşe” denmez; tür her raporda Z'yle anılır.
   - Ölçünün 8 / 8.000 farkı resimlerin yazı yoluyla ilgilidir: plan/bakim.md BK-104.
+  - Yapıldı (8 Aralık 2026): `z_problem` ve `m_problem` noktada “noktaya”, çok parçalıda “her noktada” der; M'siz nokta
+    için “M almayan bir tabloya yazın”. Z'siz adı yazan rapor `cad.layers.migrate`'inkiydi: dışa aktarımla aynı
+    `geometry_named`'ı kullanır (`POINT Z`), yalnız yazılardan oluşan katmanda da. Ayrıntı ADR 9407 karar 54.
 
 ### Yapılmayacaklar (sahibin kararı, 7 Aralık 2026; ADR 9407 karar 37)
 

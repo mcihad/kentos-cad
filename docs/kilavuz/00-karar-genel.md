@@ -2,6 +2,10 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Program genelinin kararları: modül ve istemci ayrımı, kabuk ve arayüz kiti, kurulum, eklentiler, kataloglar, bakım ve kaldırılanlar. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **Tablonun Z ya da M iletisi noktada ve yazıda köşe demez (“noktaya kot verin”, çok parçalıda “her noktada”);
+  taşımanın raporu türü dışa aktarım gibi her satırda Z varsa Z'siyle anar (`POINT Z`) (8 Aralık 2026;
+  [ADR 9407](../adr/9407-xyz-geometry.md) karar 54, plan/geometri.md GM-54).**
+
 - **Noktanın parçaya uzaklığı çekirdeğin tek işlevidir (`geometry::dist_to_segment`, `make guard` kopyalarını sayar);
   nesnenin Z'si olup olmadığı sözleşmenin tek yanıtıdır (`Entity::has_z`); sunucunun izdüşümü her eğriyi tek
   örneklemeyle yazar, Z'siz eğri masaüstünün kirişleriyle aynı yerlere düşer (8 Aralık 2026;

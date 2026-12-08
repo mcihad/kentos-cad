@@ -2733,7 +2733,7 @@
        "table": "kotlu_direkler",
        "address": "$tmp:tasi/kotlu.gpkg",
        "written": 2,
-       "geometry": "POINT",
+       "geometry": "POINT Z",
        "revision": "$current"
       },
       "warnings": []
@@ -2929,7 +2929,7 @@
        "table": "kotlu_yazilar",
        "address": "$tmp:tasi/kotlu-yazi.gpkg",
        "written": 2,
-       "geometry": "POINT",
+       "geometry": "POINT Z",
        "revision": "$current"
       },
       "warnings": []
@@ -3264,7 +3264,7 @@
        "table": "hedef",
        "address": "$tmp:tasi/ekle-z.gpkg",
        "written": 2,
-       "geometry": "POINT",
+       "geometry": "POINT Z",
        "revision": "$current"
       },
       "warnings": []
@@ -3368,7 +3368,7 @@
        "table": "hedef",
        "address": "$tmp:tasi/ekle-serbest.gpkg",
        "written": 2,
-       "geometry": "POINT",
+       "geometry": "POINT Z",
        "revision": "$current"
       },
       "warnings": []

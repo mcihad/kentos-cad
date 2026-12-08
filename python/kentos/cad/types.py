@@ -60608,7 +60608,8 @@ class LayersMigrated(_Model):
         table: The table: a GeoPackage's table name, PostGIS's `schema.table`.
         address: The source: the GeoPackage's path, the database's address.
         written: The rows written: the layer's objects a table holds. Unit: count.
-        geometry: OGC's name of the geometry type written; none for a table of records.
+        geometry: The geometry written: its type name (`POINT`, `POINT Z` …), Z named when every row has it, as an export's report
+            (rows each with their own Z name none); none for a table of records.
         texts: The layer's texts' table beside it (docs/adr/9114 §2); none when it had no texts, or only texts (then the
             table above is theirs).
     """

@@ -927,6 +927,29 @@ pub(crate) fn run(
     Ok((run, files))
 }
 
+/// The geometry type a report names: its Z and M with it when every row has them (docs/adr/9407 decision 54). Rows
+/// each with their own Z (an optional Z) name none, nor Zs the WGS 84 writer drops.
+pub(crate) fn geometry_named(plan: &Plan<'_>) -> Option<String> {
+    plan.schema.geometry.as_ref().map(|g| {
+        type_named(
+            &g.type_name,
+            g.z == Presence::Mandatory && !plan.zs.drops(),
+            g.m,
+        )
+    })
+}
+
+/// `type_name` with its dimensions: “POINT Z”, “LINESTRING ZM”, “LINESTRING M”.
+pub(crate) fn type_named(type_name: &str, z: bool, m: bool) -> String {
+    let dims = match (z, m) {
+        (true, true) => " ZM",
+        (true, false) => " Z",
+        (false, true) => " M",
+        (false, false) => "",
+    };
+    format!("{type_name}{dims}")
+}
+
 /// The output for what was written.
 fn exported(
     plan: &Plan<'_>,
@@ -935,17 +958,7 @@ fn exported(
     layer: Option<String>,
     revision: String,
 ) -> LayersExported {
-    let geometry = plan.schema.geometry.as_ref().map(|g| {
-        // A type has Z when every row has it: rows each with their own Z (an optional Z) name none, nor Zs the WGS 84
-        // writer drops.
-        let dims = match (g.z == Presence::Mandatory && !plan.zs.drops(), g.m) {
-            (true, true) => " ZM",
-            (true, false) => " Z",
-            (false, true) => " M",
-            (false, false) => "",
-        };
-        format!("{}{dims}", g.type_name)
-    });
+    let geometry = geometry_named(plan);
     let srid = match plan.input.format {
         _ if plan.wgs84 => Some(4326),
         ExportFormat::Csv => None,

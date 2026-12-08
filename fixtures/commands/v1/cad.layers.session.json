@@ -19420,7 +19420,7 @@
             "status": "failed",
             "error": {
               "code": "data_save_failed",
-              "message": "“Kotlu yazılar” katmanının değişiklikleri tablosuna yazılamadı: nesnenin kotu yok, tablonun geometri sütunu her köşede Z ister; köşelere kot verin (Kot ver › Sabit).",
+              "message": "“Kotlu yazılar” katmanının değişiklikleri tablosuna yazılamadı: nesnenin kotu yok, tablonun geometri sütunu Z ister; noktaya kot verin (Kot ver › Sabit).",
               "path": "layers[0]",
               "uids": [
                 "$uidOf:1"

@@ -82279,7 +82279,7 @@
             "type": "string"
           },
           "geometry": {
-            "description": "OGC's name of the geometry type written; none for a table of records.",
+            "description": "The geometry written: its type name (`POINT`, `POINT Z` …), Z named when every row has it, as an export's report\n(rows each with their own Z name none); none for a table of records.",
             "type": [
               "string",
               "null"
@@ -82334,7 +82334,7 @@
             "type": "string"
           },
           "geometry": {
-            "description": "OGC's name of the geometry type written; none for a table of records.",
+            "description": "The geometry written: its type name (`POINT`, `POINT Z` …), Z named when every row has it, as an export's report\n(rows each with their own Z name none); none for a table of records.",
             "type": [
               "string",
               "null"

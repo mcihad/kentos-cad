@@ -432,7 +432,7 @@ def cases():
         # docs/adr/9407 decision 28: the objects keep their Zs.
         case("Z: kotlu noktalar Z'leriyle taşınır", [
             step(gpkg("kotlu_direkler", "kotlu.gpkg"),
-                 migrated("kotlu_direkler", tmp("kotlu.gpkg"), 2, "POINT", "kotlu_direkler")),
+                 migrated("kotlu_direkler", tmp("kotlu.gpkg"), 2, "POINT Z", "kotlu_direkler")),
             rows_step("kotlu_direkler", z_rows("kotlu_direkler"), ("no",)),
             described_z("kotlu.gpkg", "kotlu_direkler", True)]),
         case("Z: Z'li ve Z'siz noktalar GeoPackage'a her biri kendi Z'siyle taşınır", [
@@ -442,7 +442,7 @@ def cases():
             described_z("karma.gpkg", "karma_direkler", True)]),
         case("Z: Z'li yazılar yazı tablosuna Z'leriyle taşınır", [
             step(gpkg("kotlu_yazilar", "kotlu-yazi.gpkg"),
-                 migrated("kotlu_yazilar", tmp("kotlu-yazi.gpkg"), 2, "POINT", "kotlu_yazilar")),
+                 migrated("kotlu_yazilar", tmp("kotlu-yazi.gpkg"), 2, "POINT Z", "kotlu_yazilar")),
             text_rows_step("kotlu_yazilar", z_text_rows("kotlu_yazilar")),
             described_z("kotlu-yazi.gpkg", "kotlu_yazilar", True)]),
         case("Z: Z'li ve Z'siz yazılar GeoPackage'a her biri kendi Z'siyle taşınır", [
@@ -466,7 +466,7 @@ def cases():
             rows_step("direkler", pole_rows())]),
         case("Ret: Z'siz noktalar Z isteyen tabloya eklenerek taşınmaz, Z uydurulmaz", [
             step(gpkg("kotlu_direkler", "ekle-z.gpkg", table="hedef"),
-                 migrated("hedef", tmp("ekle-z.gpkg"), 2, "POINT", "kotlu_direkler")),
+                 migrated("hedef", tmp("ekle-z.gpkg"), 2, "POINT Z", "kotlu_direkler")),
             step(gpkg("direkler", "ekle-z.gpkg", table="hedef", existing="append"), refused(
                 "unwritable_objects", "Katmanın 3 nesnesi Z'siz; “hedef” tablosunun geometri sütunu her satırda Z "
                 "ister, hiçbir şey yazılmadı. Z'siz nesnelere kot verin (Kot ver › Sabit) ya da Z'siz bir tabloya "
@@ -476,7 +476,7 @@ def cases():
             step(gpkg("karma_direkler", "ekle-serbest.gpkg", table="hedef"),
                  migrated("hedef", tmp("ekle-serbest.gpkg"), 2, "POINT", "karma_direkler")),
             step(gpkg("kotlu_direkler", "ekle-serbest.gpkg", table="hedef", existing="append"),
-                 migrated("hedef", tmp("ekle-serbest.gpkg"), 2, "POINT", "kotlu_direkler")),
+                 migrated("hedef", tmp("ekle-serbest.gpkg"), 2, "POINT Z", "kotlu_direkler")),
             rows_step("kotlu_direkler", z_rows("karma_direkler") + [dict(r, key=r["key"] + 2)
                                                                    for r in z_rows("kotlu_direkler")], ("no",))]),
         case("Ret: Z'li yazılar Z'siz yazı tablosuna eklenerek taşınmaz", [

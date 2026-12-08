@@ -2983,6 +2983,37 @@ uygulamada (3 Aralık 2026) verildi.
       | Sunucunun izdüşümü: CBS ile CAD bulut projeleri | var | Z'siz eğri artık masaüstünün kirişleriyle yazılır |
       | MCP, Python, yapay zekâ ajanı, eklenti | var | aynı komutlar aynı çekirdeği çağırır; yeni yüzey yok |
 
+54. **İletilerin sözleri: noktada köşe yok, tür her raporda Z'siyle** (GM-54, 8 Aralık 2026; karar 28, karar 30).
+    - **Z ve M iletisi.**
+      - Bugün: veri katmanının kaydı ve dışa aktarım, tablonun Z ya da M sütununa uymayan nesneyi `z_problem` ve
+        `m_problem` ile reddeder. Bunlar nokta ve yazı için de “her köşede Z ister; köşelere kot verin” diyordu.
+      - Karar: ileti geometrinin yerlerini adıyla anar. Tek nokta (yazı noktadır) için “tablonun geometri sütunu Z
+        ister; noktaya kot verin” denir. Çok parçalı nokta için “her noktada … noktalara” denir; eksik kotlusu için
+        “bazı noktaların kotu var … eksik kotları verin (Kot ver)” denir. Çizgide ve alanda iletiler aynı kalır.
+        M'siz nokta M isteyen tabloya yazılamaz; ileti “rotayı kalibre edin” yerine “M almayan bir tabloya yazın”
+        der, çünkü noktanın rotası yoktur.
+      - Sınama: `a_points_dimension_problem_names_no_vertex` (eski iletilerle kırmızıydı) ve
+        `cad.layers.session`'ın “Kotlu yazılar” durumu.
+    - **Taşımanın raporu.**
+      - Bugün: `cad.layers.migrate` yazdığı geometri türünü Z'siz adla veriyordu (`POINT`). Yalnız yazılardan oluşan
+        katmanda bu ad sabitti. Dışa aktarımın raporu ise her satırda Z olunca türü Z'siyle anar (`POINT Z`).
+      - Karar: iki rapor da aynı işlevle adlandırır (`layer_export::geometry_named`, `type_named`). Z, her satırda
+        varsa anılır; satırları kendi Z'sini taşıyan (isteğe bağlı Z) tablo anılmaz. Yazı tablosu da yazılarının
+        Z'sine göre `POINT` ya da `POINT Z` olur. `LayersMigrated.geometry`'nin açıklaması bunu söyler (katalog ve
+        Python türleri yeniden üretildi).
+      - Ortak durumlar: `cad.layers.migrate`'in dört durumu `POINT Z` bekler (yalnız metin değişti, üreteç
+        `layer_migrate_command_cases.py` ile aynı).
+      - Kaynak tablonun tanımı (`SourceTable.geometry`) ve işlem aracının tablosu türü Z'siz verir, ama Z'yi ayrı bir
+        alanda söyler. Bu yüzden dokunulmadı.
+    - **Modüller ve kanallar.**
+
+      | | Var / yok | Gerekçe |
+      |---|---|---|
+      | CBS | var | veri katmanının kaydı ve taşıma CBS'dedir |
+      | Harita, Yol | var | katmanı tabloya dışa aktarma ve taşıma bu modüllerde de vardır |
+      | Mimari | yok | Mimari'de veri tablosuna yazılmaz |
+      | MCP, Python, yapay zekâ ajanı, eklenti | var | `cad.layers.migrate`, `cad.layers.export` ve oturumun kaydı aynı komutla koşar; ileti ve rapor aynıdır |
+
 ## Doğrulama
 
 - **Bağımsız başvuru:** `scripts/fixtures/xyz_cases.py` yalnız Python'un `fractions`'ını kullanır ve

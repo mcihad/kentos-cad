@@ -317,3 +317,42 @@ fn the_fields_document_names_the_wide_kinds_only() {
     );
     assert_eq!(field_document(&fields[..1], &columns), None);
 }
+
+#[test]
+fn a_points_dimension_problem_names_no_vertex() {
+    // docs/adr/9407 decision 54: a point (a text's too) has no vertex, a multi-point has points.
+    use kentos_data::geom::{Coord, Geometry};
+    let at = |z: Option<f64>| Coord {
+        x: 1.0,
+        y: 2.0,
+        z,
+        m: None,
+    };
+    let one = Geometry::Point(Some(at(None)));
+    let many = Geometry::MultiPoint(vec![at(Some(5.0)), at(None)]);
+    let flat_many = Geometry::MultiPoint(vec![at(None), at(None)]);
+    let line = Geometry::Curve(kentos_data::geom::Curve::Line(vec![at(None), at(None)]));
+    let no_z = |g: &Geometry| z_problem(g, 1).unwrap();
+    assert_eq!(
+        no_z(&one),
+        "nesnenin kotu yok, tablonun geometri sütunu Z ister; noktaya kot verin (Kot ver › Sabit)"
+    );
+    assert_eq!(
+        no_z(&flat_many),
+        "nesnenin kotu yok, tablonun geometri sütunu her noktada Z ister; noktalara kot verin (Kot ver › Sabit)"
+    );
+    assert_eq!(
+        no_z(&line),
+        "nesnenin kotu yok, tablonun geometri sütunu her köşede Z ister; köşelere kot verin (Kot ver › Sabit)"
+    );
+    assert!(
+        z_problem(&many, 2)
+            .unwrap()
+            .starts_with("bazı noktaların kotu var")
+    );
+    assert_eq!(
+        m_problem(&one, 1).unwrap(),
+        "nesnenin ölçüsü (M) yok, tablonun geometri sütunu M ister; M almayan bir tabloya yazın"
+    );
+    assert!(!no_z(&one).contains("köşe") && !m_problem(&flat_many, 1).unwrap().contains("köşe"));
+}

@@ -80,7 +80,8 @@ pub struct LayersMigrated {
     /// The rows written: the layer's objects a table holds.
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
     pub written: u64,
-    /// OGC's name of the geometry type written; none for a table of records.
+    /// The geometry written: its type name (`POINT`, `POINT Z` …), Z named when every row has it, as an export's report
+    /// (rows each with their own Z name none); none for a table of records.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub geometry: Option<String>,
     /// The layer's texts' table beside it (docs/adr/9114 §2); none when it had no texts, or only texts (then the

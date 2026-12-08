@@ -1382,25 +1382,66 @@ pub fn dims_problem(g: &Geometry, z: u8, m: u8) -> Option<String> {
     z_problem(g, z).or_else(|| m_problem(g, m))
 }
 
+/// What a geometry's places are called in a message (docs/adr/9407 decision 54): a point (a text's too) has no
+/// vertex, a multi-point has points.
+enum Places {
+    Point,
+    Points,
+    Vertices,
+}
+
+impl Places {
+    fn of(g: &Geometry) -> Places {
+        match g {
+            Geometry::Point(_) => Places::Point,
+            Geometry::MultiPoint(_) => Places::Points,
+            _ => Places::Vertices,
+        }
+    }
+
+    /// Where the column asks for it: “”, “her noktada ”, “her köşede ”.
+    fn each(&self) -> &'static str {
+        match self {
+            Places::Point => "",
+            Places::Points => "her noktada ",
+            Places::Vertices => "her köşede ",
+        }
+    }
+}
+
 /// [`dims_problem`]'s Z alone (docs/adr/9407 decision 28): a data layer's save asks it, and [`m_problem`] after it, an
 /// export only where it does not write Z as asked; each says the Kot ver way that mends the object.
 pub fn z_problem(g: &Geometry, z: u8) -> Option<String> {
     let [(any_z, all_z), _] = g.dims_of_all();
+    let places = Places::of(g);
     if any_z && z == 0 {
         return Some("nesnenin kotları var, tablonun geometri sütunu Z almaz; kotları kaldırın (Kot ver › Kotu kaldır) ya da Z'li bir tabloya yazın".into());
     }
     if any_z && !all_z {
-        return Some("bazı köşelerin kotu var, bazılarının yok (eksik kot); tabloya ya her köşe kotuyla ya hiçbiri kotsuz yazılır: eksik kotları doldurun (Kot ver › Yol boyunca doldur)".into());
+        return Some(match places {
+            Places::Vertices => "bazı köşelerin kotu var, bazılarının yok (eksik kot); tabloya ya her köşe kotuyla ya hiçbiri kotsuz yazılır: eksik kotları doldurun (Kot ver › Yol boyunca doldur)",
+            _ => "bazı noktaların kotu var, bazılarının yok (eksik kot); tabloya ya her nokta kotuyla ya hiçbiri kotsuz yazılır: eksik kotları verin (Kot ver)",
+        }.into());
     }
     if !any_z && z == 1 {
-        return Some("nesnenin kotu yok, tablonun geometri sütunu her köşede Z ister; köşelere kot verin (Kot ver › Sabit)".into());
+        let to = match places {
+            Places::Point => "noktaya",
+            Places::Points => "noktalara",
+            Places::Vertices => "köşelere",
+        };
+        return Some(format!(
+            "nesnenin kotu yok, tablonun geometri sütunu {}Z ister; {to} kot verin (Kot ver › Sabit)",
+            places.each()
+        ));
     }
     None
 }
 
-/// [`dims_problem`]'s M alone, Z's three rules for measures (docs/adr/0584 §2, plan/geometri.md GM-37).
+/// [`dims_problem`]'s M alone, Z's three rules for measures (docs/adr/0584 §2, plan/geometri.md GM-37). A route's
+/// measures are given by calibrating it; a point's are not (docs/adr/9407 decision 54).
 pub fn m_problem(g: &Geometry, m: u8) -> Option<String> {
     let [_, (any_m, all_m)] = g.dims_of_all();
+    let places = Places::of(g);
     if any_m && m == 0 {
         return Some(
             "nesnenin ölçüleri (M) var, tablonun geometri sütunu M almaz; M'li bir tabloya yazın"
@@ -1408,10 +1449,25 @@ pub fn m_problem(g: &Geometry, m: u8) -> Option<String> {
         );
     }
     if any_m && !all_m {
-        return Some("bazı köşelerin ölçüsü (M) var, bazılarının yok; rotayı kalibre edin".into());
+        return Some(
+            match places {
+                Places::Vertices => {
+                    "bazı köşelerin ölçüsü (M) var, bazılarının yok; rotayı kalibre edin"
+                }
+                _ => "bazı noktaların ölçüsü (M) var, bazılarının yok; tabloya ya her nokta ölçüsüyle ya hiçbiri ölçüsüz yazılır",
+            }
+            .into(),
+        );
     }
     if !any_m && m == 1 {
-        return Some("nesnenin ölçüsü (M) yok, tablonun geometri sütunu her köşede M ister; rotayı kalibre edin".into());
+        let mend = match places {
+            Places::Vertices => "rotayı kalibre edin",
+            _ => "M almayan bir tabloya yazın",
+        };
+        return Some(format!(
+            "nesnenin ölçüsü (M) yok, tablonun geometri sütunu {}M ister; {mend}",
+            places.each()
+        ));
     }
     None
 }

@@ -336,6 +336,12 @@ pub fn validate(cx: &ExecutionContext<'_>, input: &LayersMigrate) -> CommandResu
     crate::checks::passed(counted(cx.doc, input, &export))
 }
 
+/// The geometry type of a layer of texts only, as an export names it (docs/adr/9407 decision 54): POINT Z when every
+/// text has a Z.
+fn texts_type(z: Presence) -> String {
+    crate::layer_export::type_named("POINT", z == Presence::Mandatory, false)
+}
+
 /// What execute would do: the rows it would write; nothing written.
 pub fn plan(cx: &ExecutionContext<'_>, input: &LayersMigrate) -> CommandResult<LayersMigrated> {
     let export = export_of(input);
@@ -345,10 +351,13 @@ pub fn plan(cx: &ExecutionContext<'_>, input: &LayersMigrate) -> CommandResult<L
     };
     let geometry = match &c.run {
         Some(_) => match plan_of(cx.doc, &export) {
-            Ok(p) => p.schema.geometry.as_ref().map(|g| g.type_name.clone()),
+            Ok(p) => crate::layer_export::geometry_named(&p),
             Err(stop) => return stop.into(),
         },
-        None => Some("POINT".to_owned()),
+        None => Some(texts_type(
+            c.texts_column
+                .unwrap_or_else(|| texts::zs(c.texts.iter().copied()).z()),
+        )),
     };
     let n = c.texts.len() as u64;
     CommandResult::Completed {
@@ -469,7 +478,7 @@ fn write_execute(
                 };
                 Some((
                     run.written,
-                    plan.schema.geometry.as_ref().map(|g| g.type_name.clone()),
+                    crate::layer_export::geometry_named(&plan),
                     data,
                     fields,
                 ))
@@ -486,9 +495,8 @@ fn write_execute(
         )
     };
     // The texts' layer reads their table's Z: a table added to its column's, one made theirs.
-    let texts_z = texts_column
-        .unwrap_or_else(|| texts::zs(&list).z())
-        .allowed();
+    let texts_presence = texts_column.unwrap_or_else(|| texts::zs(&list).z());
+    let texts_z = texts_presence.allowed();
     // The texts' table; the layer's table taken back when it cannot be written, so nothing is moved by halves.
     let texts_written = match &texts_table {
         Some(t) if !cx.dry() => {
@@ -534,7 +542,7 @@ fn write_execute(
         table: table.clone(),
         address: address.clone(),
         written: texts_written,
-        geometry: Some("POINT".to_owned()),
+        geometry: Some(texts_type(texts_presence)),
         texts: None,
         revision: String::new(),
     };

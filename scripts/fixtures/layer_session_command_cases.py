@@ -940,6 +940,8 @@ def cases():
     # and Kot ver mends it.
     unsaved = "katmanının değişiklikleri tablosuna yazılamadı: "
     no_z = ("nesnenin kotu yok, tablonun geometri sütunu her köşede Z ister; köşelere kot verin (Kot ver › Sabit).")
+    # A text is written as a point: it has no vertex (docs/adr/9407 decision 54).
+    no_z_point = "nesnenin kotu yok, tablonun geometri sütunu Z ister; noktaya kot verin (Kot ver › Sabit)."
     has_z = ("nesnenin kotları var, tablonun geometri sütunu Z almaz; kotları kaldırın (Kot ver › Kotu kaldır) ya da "
              "Z'li bir tabloya yazın.")
     gaps = ("bazı köşelerin kotu var, bazılarının yok (eksik kot); tabloya ya her köşe kotuyla ya hiçbiri kotsuz "
@@ -1046,7 +1048,7 @@ def cases():
         copy_kot(k), add_kot_texts(k), start(),
         write_text("Yeni", at, 1),
         session({"action": "save"},
-                failed("data_save_failed", "“Kotlu yazılar” " + unsaved + no_z, "layers[0]", ["$uidOf:1"]),
+                failed("data_save_failed", "“Kotlu yazılar” " + unsaved + no_z_point, "layers[0]", ["$uidOf:1"]),
                 {"ids": [1]}),
         set_text_z(1, "Yeni", at, 1044.0),
         session({"action": "save"}, completed(done([layer_state(added=1, keys=[3])])), {"ids": []}),
