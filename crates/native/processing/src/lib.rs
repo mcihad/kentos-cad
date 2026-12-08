@@ -1,9 +1,8 @@
-//! İşlemler on the desktop (docs/PROCESSING.md, docs/adr/0084): batch
+//! İşlemler (docs/PROCESSING.md, docs/adr/0084): batch
 //! operations over many objects, declared as data so that the dialog, the
 //! toolbox, the command line, history and models run the same tool.
 //!
-//! It is the native counterpart of the web's not a facade over it: what makes the two agree is the shared cases in
-//! `fixtures/processing/v1`, which both play (`tests/cases.rs`).
+//! The shared cases in `fixtures/processing/v1` hold what each tool does (`tests/cases.rs`).
 //!
 //! - A tool ([`Tool`]) never touches the document. It receives resolved,
 //!   read-only inputs and returns a [`ChangeSet`]; the [`Runner`] applies it
@@ -13,8 +12,7 @@
 //!   one undo step as a whole.
 //! - Geometry is the shared core's (corner numbering, edge lengths, the
 //!   expressions' measures), the expression language the style core's.
-//!   What stays here is text, counting and flow, as in the web's tools.
-//! - Texts are the web's, word for word.
+//!   What stays here is text, counting and flow.
 //!
 //! Pure Rust, native only: no UI, GPU, async runtime or network
 //! (scripts/arch/deps.mjs).

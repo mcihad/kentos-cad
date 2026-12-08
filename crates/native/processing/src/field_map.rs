@@ -1,8 +1,7 @@
-//! What an Alan eşleme field holds, shows and does (docs/adr/0216 §2; the
-//! web's `fieldPlan.ts` and `parameters.ts`): the rows of a target field, a
+//! What an Alan eşleme field holds, shows and does (docs/adr/0216 §2): the rows of a target field, a
 //! source column and a default; each row's problem as the field shows it,
 //! the check that keeps a run from starting, and the map after a row is
-//! typed, removed or added, or after Aynı adlarla doldur. Both platforms play
+//! typed, removed or added, or after Aynı adlarla doldur, held to
 //! fixtures/processing/v1/field-map.json.
 
 use serde_json::{Value, json};
@@ -266,8 +265,7 @@ mod tests {
     }
 
     /// The shared cases (fixtures/processing/v1/field-map.json), written by the
-    /// independent reference (scripts/fixtures/field_map_cases.py); the web plays
-    /// them too (`ui/processing/fieldMap.test.ts`).
+    /// independent reference (scripts/fixtures/field_map_cases.py).
     #[test]
     fn the_field_map_cases_hold() {
         let f = fixture();
@@ -324,10 +322,10 @@ mod tests {
         assert!(count >= 27, "{count} cases");
     }
 
-    /// The field's words are the web's (`DIALOG_TEXTS.fieldMap`, recorded in
-    /// fixtures/processing/v1/dialog.json).
+    /// The field's words are the recorded ones (fixtures/processing/v1/dialog.json,
+    /// `texts.fieldMap`).
     #[test]
-    fn the_texts_are_the_webs() {
+    fn the_texts_are_the_recorded_ones() {
         let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("../../../fixtures/processing/v1/dialog.json");
         let dialog: Value =

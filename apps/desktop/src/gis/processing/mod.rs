@@ -1,18 +1,17 @@
-//! İşlemler on the desktop (docs/PROCESSING.md, docs/adr/0084): the web's
+//! İşlemler on the desktop (docs/PROCESSING.md, docs/adr/0084): the
 //! processing tools and models, run by `kentos_processing` over the native
-//! document, with the web's window and commands.
+//! document, with their window and commands.
 //!
 //! - Every tool is a command (`processing.run.<id>`), and every model too
-//!   (`processing.model.<id>`), with the web's aliases on the command line;
+//!   (`processing.model.<id>`), with the tools' aliases on the command line;
 //!   Harita's Kenar ölçülerini yaz opens Kenar uzunluklarını yaz.
-//! - The window ([`dialog`]) is made from the tool's definition, as the
-//!   web's `ToolDialog`: Girdi, Ayarlar, Çıktı and Gelişmiş ayarlar on the
+//! - The window ([`dialog`]) is made from the tool's definition: Girdi, Ayarlar, Çıktı and Gelişmiş ayarlar on the
 //!   left; what the tool does, its preview, where it runs and its aliases on
 //!   the right. It stays open after a run, to adjust and run again.
 //! - A run writes through the document's transaction, one undo step named
 //!   after the tool (a model after itself); history is kept for the session.
 //! - A tool or a model whose inputs are 2 000 objects or more runs on
-//!   another thread ([`background`], the web's worker; Nerede çalışır
+//!   another thread ([`background`]; Nerede çalışır
 //!   chooses): the window shows how far it is, Durdur stops it.
 //! - Each tool's last values outlive the program in `islemler.json`
 //!   ([`memory`]).
@@ -432,7 +431,7 @@ impl App {
     /// last ones.
     pub fn open_processing(&mut self, id: &str, values: Option<Values>) {
         let Some(tool) = self.gis.processing.registry.get(id) else {
-            // The web's words: a model gone is likely deleted (ToolDialog.ts).
+            // A model gone is likely deleted.
             self.error(match id.strip_prefix(MODEL_PREFIX) {
                 Some(model) => format!("Model bulunamadı: {model}. Silinmiş olabilir."),
                 None => format!("İşlem aracı bulunamadı: {id}"),
@@ -1258,8 +1257,7 @@ impl App {
     }
 
     /// Sahneden seç: the window steps aside while a point is picked on the
-    /// drawing (snaps apply), then opens again with it (the web's
-    /// `pickPoint`); `then` chooses a choice's option with it.
+    /// drawing (snaps apply), then opens again with it; `then` chooses a choice's option with it.
     fn processing_pick(&mut self, name: String, then: Option<(String, String)>) {
         let Some(window) = self.gis.processing.dialog.take() else {
             return;

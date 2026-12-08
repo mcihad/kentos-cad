@@ -869,6 +869,37 @@ Zemin (Aşama 0) hiçbir komutu, aracı ya da arayüz yüzeyini değiştirmez.
     |---|---|---|
     | CBS, Harita, Yol, Mimari | var | değişen dosyalar masaüstü kabuğunda ve modül paketlerindedir; davranış aynı |
     | MCP, yapay zekâ ajanı, Python, eklenti | yok | yalnız masaüstü kodunun biçimi değişti; komut ve sözleşme aynı |
+- **BK-99 (8 Aralık 2026): bayat belgeler.**
+  - **`docs/PROCESSING.md`** kaldırılan web uygulamasının işlem altyapısını anlatıyordu (ADR 9402). Bugünkü Rust
+    altyapısını anlatacak biçimde yeniden yazıldı: `kentos-processing`'in dosyaları, aracın tanımı (`Tool`), parametre
+    türleri (`ParamKind`), çalıştırıcının `prepare`, `compute` ve `finish`'i, çalışma yerleri (arayüz, arka plan iş
+    parçacığı, KentOS sunucusu), komutlar (`cad.processing.*`), masaüstünün penceresi, durum kapsamları, yeni araç tarifi.
+    İfade dili, modeller ve yerleşik araçların tablosu kaldı. Bölüm numaraları korundu (ADR'ler §4, §5, §7, §11'i anar).
+    Belgede başka uygulamanın adı da kalmadı. Ona atıf veren beş yorum (`Cargo.toml`, `apps/desktop/Cargo.toml`,
+    `crates/native/processing/Cargo.toml` ve `lib.rs`, masaüstünün `gis/processing/mod.rs`'i) ve `scripts/arch/deps.mjs`
+    web'i anmaz.
+  - **`fixtures/processing/v1/dialog.json`**'u kaldırılan kaydedici yazmıştı; araçların yardım metni değişince eskiyordu.
+    İki seçenek vardı: bugünkü araçlardan yazan üreteç ya da sınamaların kullandığını araçlardan okuması. Okununca
+    üçüncüsü çıktı: iki sınama yalnız araçtan bağımsız tabloları okur (`status`, `targets`, yer adları ve üç metin
+    öbeği). Araçların formları ve oturumları (dosyanın %97'si) hiçbir sınamaca okunmuyordu, eskiyen de onlardı. Dosya
+    okunan tablolara indirildi (667 KB'tan 18 KB'a). Kalan tabloların içeriği değişmedi. README'si buna göre yazıldı.
+    Sınama adları web'i anmaz (`…_are_the_recorded_ones`).
+  - **`fixtures/commands/README.md`**'nin durum sayısı sütunu kalktı (iki tablo, 66 satır). Her yeni durumda eskiyordu;
+    sayı dosyanın kendisindedir.
+  - **`crates/shared/formats/src/units.rs`**'in yorumu ve **`fixtures/formats/v1/dxf-write/README.md`** web'i, WASM
+    sınamasını ve başka uygulamayı anmaz. DXF'in kodları “DXF'in” diye anılır.
+  - **`docs/gis/coverage.json`** ve `coverage.md` yeniden üretildi (`scripts/gis/coverage.py`; 537 komut). Üreteçlerin
+    sabit ortamı (`scripts/fixtures/py`) bu makinede GDAL'ın Python bağını kuramadığı için sistemin Python'uyla koşuldu.
+    Betik yalnız katalogları, SDK'yı ve ortak durumları okur; GDAL'a dokunmaz.
+  - ADR 9103'ün “29 durum”u değişmedi: ADR o günün kaydıdır.
+  - **Sınama.** `kentos-processing`'in `field_map` sınamaları ve masaüstünün `processing::plan` ve `other_names`
+    sınamaları yeşil. `make guard` yeşil.
+  - **Modüller ve kanallar.** Yalnız belge, yorum ve sınama verisi değişti; davranış aynı.
+
+    | | Var / yok | Gerekçe |
+    |---|---|---|
+    | CBS, Harita, Yol, Mimari | var | İşlemler her modülde `modules.rs`'in yerleşimiyle sunulur; belge onu anlatır, yerleşim değişmedi |
+    | MCP, yapay zekâ ajanı, Python, eklenti | var | `cad.processing.*` komutları belgede anlatılır; komut ve sözleşme değişmedi |
 
 ## Doğrulama
 

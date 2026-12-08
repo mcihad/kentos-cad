@@ -28,7 +28,7 @@
 | `v1/generalize.kcad`, `v1/generalize.json` | Genelleştirmenin durumları (ADR 0221): Yumuşat (dere, yaylı yol ve gölet kotlarıyla; kesim oranı 0,5; En büyük açı; ortak kenarlar), Dik açılandır (yamuk binalar, düzleşen köşe, kalan 45°, duvar ve kemer; dar eşik; kilitli katman), Bina sadeleştir (basamak, çıkıntı, pah, avludaki basamak, yay yanındaki kısa kenar; atılacak kenar yok), Küçük parçaları ayıkla (alan, yüzde, yalnız delikler, bütün parçaları küçük), Küçükleri komşuya kat (en uzun ortak sınır, ikinci geçiş, yalnız kalan; en büyük komşu), Ortak kenarları koruyarak sadeleştir (ortak kenarlar bir kez, Sınırı koru, üçgeninde köşe olan ve iki kenarı birleştirecek köşe kalır), Alanları kümele (hizalı, kaydırılmış, üçlü ve çerçeve köprüleri; gruplar; en küçük alan ve boşluk; girinti). Çizim ve durumlar `scripts/fixtures/generalize_cases.py`'nin, KentOS kodu olmadan (kümelerin alanları elle, GEOS'un kapanışıyla çapraz); `--check` farkı arar |
 | `v1/address.kcad`, `v1/address.json`, `v1/adresler.csv` | Adres'in durumları (ADR 0229 §11, §12): Adresleri eşle (dosyadan tek alan: kapı, belirsiz, kapılar arası aradeğer, adayı olmayan, eşleşmeyen, boş satır, adres kodu; en düşük puan 95 ve belirsizler yazılmadan; Başvuru katmanının ayrı alanları, kapısız yol düzeyi; kaynaksız, çevrimiçi sağlayıcısız ortam ve projede olmayan adres verisi retleri) ve Konumlara adres yaz (100 m'de kapı, yol ve aynı uzaklıktaki iki kapıdan önce geleni; 3 m'de bölge; adresi bulunamayan nesne). Çizim (adres arama başvurusunun metre sahnesi kapı, yol, mahalle, ilçe ve il katmanlarında, projenin adres verisiyle), dosya ve durumlar `scripts/fixtures/address_processing_cases.py`'nin, KentOS kodu olmadan (yerler, puanlar ve metinler `geocode_cases.py`'nin başvurusundan); `--check` farkı arar. Çevrimiçi sağlayıcının yolu sahte bir ev sahibiyle ayrıca sınanır (`an_online_provider_is_asked_once_for_each_address`) |
 | `v1/lrs.kcad`, `v1/lrs-z.kcad`, `v1/lrs.json`, `v1/lrs-*.csv` | Doğrusal referansın durumları (ADR 0224 §5): Rota oluştur, Rotayı kalibre et, Olayları rotada göster, Rota boyunca konumla, Olayları çakıştır, M değerlerini çıkar, Olay kaymasını denetle. Çizimler, olay tabloları ve durumlar `scripts/fixtures/lrs_processing_cases.py`'den, rotaların kuralı `scripts/fixtures/lrs_cases.py`'nin bağımsız başvurusundan yazılır (`--check` farkı arar). `v1/lrs-z.kcad`'de Rota oluştur Z'li parçalarla çalışır (ADR 9407 karar 30): köşe parçasının Z'sini korur, farklı Z'de buluşan uçlar düşey kenarla kalır, ölçü düzlemdeki uzunluktandır; Z'li ve Z'siz parçayı birleştiren rota Z'siz yazılır ve söylenir |
-| `v1/dialog.json` | İşlem penceresinin davranışı: formlar, oturumlar ve saf kuralların tabloları ([aşağıda](#pencere-kentosprocessing-dialog-sürüm-1)) |
+| `v1/dialog.json` | İşlem penceresinin araçtan bağımsız kuralları: alt satır, Nerede çalışır, sözler ([aşağıda](#pencere-kentosprocessing-dialog-sürüm-1)) |
 | `v1/designer.json` | Model tasarımcısı: modelin düzenlemeleri adım adım ve her adımdan sonraki denetim, tasarımcının bir modelden okudukları, sözleri ve diyagramın geometrisi ([aşağıda](#model-tasarımcısı-kentosmodeldesigner-sürüm-1)) |
 
 ## Biçim (`kentos.processing-cases`, sürüm 1)
@@ -105,93 +105,20 @@ Sayılar, adlar, özetler ve ret iletileri araçların kuralından okunur ([docs
 
 ## Pencere (`kentos.processing-dialog`, sürüm 1)
 
-`v1/dialog.json`, işlem penceresinin ne gösterdiğini ve kullanıcının her işinde nasıl değiştiğini tutar. Kaydedilen cevaplar okunmuştur; değiştirmek farkı okunacak bilinçli bir değişikliktir.
+`v1/dialog.json`, işlem penceresinin araçtan bağımsız kurallarının kaydedilmiş cevaplarını tutar. Kaydedilen cevaplar
+okunmuştur; değiştirmek farkı okunacak bilinçli bir değişikliktir. Dosyada yalnız sınamaların okuduğu tablolar vardır
+(8 Aralık 2026, plan/bakim.md BK-99): araçların formları ve oturumları, hiçbir sınama okumadığı ve araçların yardım
+metni değiştikçe eskidiği için çıkarıldı. Bir aracın penceresi kendi tanımından kurulur; onun sınaması aracın yanındadır.
 
-Araç penceresinin planı (`apps/desktop/src/gis/processing/plan.rs`) dosyanın `status` ve `targets` tablolarını oynatır; formlar, oturumlar ve öbür tablolar pencerenin kurallarını sabitler, masaüstü penceresi aynı kurallarla çizer.
+| Alan | Anlamı | Okuyan |
+|---|---|---|
+| `texts` | Pencerenin metinleri: `running` (çalışırken satır), `targets` (Nerede çalışır'ın sözleri ve Otomatik'in ipucu), `fieldMap` (Alan eşleme alanının sözleri; bir değerden yapılan metin `{ sample, text }`) | `plan.rs`, `field_map.rs` |
+| `targetLabels`, `targetShort` | Kaydedilen yer adları. Masaüstü yerleri kendi sözüyle adlandırır (ADR 0084: “Bu bilgisayarda”, “Arka planda”); seçeneklerin `value`, `note`, `disabled` ve `checked`'i ortaktır | `plan.rs` |
+| `status` | Alt satır ve düğmeler: çalıştırmanın durumu, Çalıştır'a basıldı mı, sorunlar → `status`, `footer` | `plan.rs` |
+| `targets` | Nerede çalışır: aracın bildirdiği yerler, bu programda olanlar, Otomatik'in şimdi seçeceği, model mi, saklanan seçim → seçenekler, ipucu, çalıştırmanın alacağı seçim | `plan.rs` |
 
-| Alan | Anlamı |
-|---|---|
-| `document` | Oturumların çizimi (`parcels.kcad`) |
-| `texts` | Pencerenin metinleri; bir değerden yapılan metin `{ sample, text }` (ör. `fixFields`: 2 → "Çalıştırmadan önce 2 alanı düzeltin.") |
-| `scopes` | Kapsam düğmelerinin adları (Seçili, Görünen, Tümü, Katman) |
-| `targetLabels`, `targetShort` | Kaydedilen yer adları. Masaüstü yerleri kendi sözüyle adlandırır (ADR 0084: "Bu bilgisayarda", "Arka planda"); seçeneklerin `value`, `note`, `disabled` ve `checked`'i ortaktır |
-| `forms` | Her yerleşik aracın ve modelin formu, pencerenin açıldığı kimlikle (`model:` önekli): `title`; `rows` (her parametre: `name`, `label`, `description`, `optional` "isteğe bağlı", `stacked` denetim etiketin altında mı, `control`); `side` (kategori yolu ve simgesi, aracın simgesi, açıklaması, yardım paragrafları, modelde sırasıyla adımlar ve düzenleme düğmesi, Önizleme bloğu var mı, takma adlar) |
-| `sessions` | Oturumlar |
-| `status` | Alt satır ve düğmeler: çalıştırmanın durumu, Çalıştır'a basıldı mı, sorunlar → `status`, `footer` |
-| `targets` | Nerede çalışır: aracın bildirdiği yerler, bu evde olanlar, Otomatik'in şimdi seçeceği, model mi, saklanan seçim → seçenekler, ipucu, çalıştırmanın alacağı seçim |
-| `restore` | Saklanan değerlerin (son çalıştırma) varsayılanların üstüne geri yüklenmesi: değerler, Gelişmiş'in açık başlaması ve doğrulamanın iletileri |
-| `kinds` | Tür çipleri: önce, tıklanan türle yeni değer, sonra |
-| `tokens` | Alan adının ifadede yazılışı: çıplak (`Ada`) ya da köşeli parantezde (`[Tapu alanı]`, ayrılmış sözcükler Türkçe katlanarak: `[ve]`, `[Değil]`) |
-| `inserts` | İmleçte ekleme (alan çipi, değişken, işlev): metin, seçim, eklenen → yeni metin ve imleç. Önündeki metin boşluk, "(" ya da "," ile bitmiyorsa araya boşluk girer |
-| `numbers` | Sayı alanının metni → değer: nokta ya da virgül ondalık; okunamayan `null` (doğrulama "için geçersiz değer." der) |
-| `icons` | İfade satırının simgesi: satır " yok." ya da " boş." içeriyorsa `info`, değilse `check` |
-
-Formdaki denetimler (`control.type` parametrenin türüdür): `features` kapsam düğmeleriyle; `number` birimiyle; `string` (`short`: en çok 2 karakter); `boolean` anahtar; `enum` en çok üç seçenek ve her etiket en çok 22 karakterse düğmeler (`segmented`), yoksa açıklamalı liste (`dropdown`); `layer`; `point`; `field` yeni ad yazılabiliyorsa yazı ve liste (`combo`, "Alan adı"), yoksa yalnız liste (`dropdown`, "Alan seçin"), birden çok ad alıyorsa `multiple` (liste adları işaretler, adlar virgülle yazılır); `expression`; `file` (ADR 0200 §7) Dosya seç… düğmesiyle, `accept`: sunulan uzantılar; `rasterValues` (ADR 0237 §9) `of` parametresinin rasterlerine birer satır, `cell` `number` (`min`, `max`) ya da `text`, `placeholder`; `rasterPairs` `of` parametresinin rasterlerinin her çiftine 17 seçenekli liste. İkisi de etiketin altında (`stacked`).
-
-### Oturum
-
-| Alan | Anlamı |
-|---|---|
-| `id`, `title` | Kimlik ve Türkçe açıklama |
-| `open` | `{ "tool": … }` ya da `{ "model": … }` |
-| `selection` | Pencere açılmadan önceki seçim |
-| `view` | İsteğe bağlı: görünen alan `[minX, minY, maxX, maxY]`, mutlak metre |
-| `available` | Bu evin çalıştırabildiği yerler (`["client"]`, `["client", "worker"]`); masaüstü bugün `["client"]` |
-| `given` | Pencereye verilen değerler (geçmişin "Yeniden aç"ı); varsa son değerlerin yerine geçer |
-| `last` | Aracın son çalıştırmasının değerleri |
-| `choice` | Saklanan yer seçimi; yoksa Otomatik |
-| `opened` | Açılınca görünen (bütün görünüş) |
-| `steps` | Adımlar: `do` (kullanıcının işi) ve `expect` (bir önceki görünüşten değişenler); `pickObjects` adımında ayrıca `picking` ve `after` (aşağıda). Dosya alanının dosyası `choose` ile verilir: değer `{ name, rows }` (pencerenin seçilen dosyadan yaptığı); son değerlerde dosyanın yalnız adı (masaüstünde yolu) kalır |
-
-Kullanıcının işleri (`do`):
-
-| İş | Anlamı |
-|---|---|
-| `choose` `{ name, value }` | Seçmek: düğme, anahtar, listeden satır. Seçili olanı yeniden seçmek hiçbir şeyi değiştirmez |
-| `type` `{ name, text }` | Yazmak: sayı alanı metni sayı okur (`numbers`), hedef katman alanı yeni katmanın adı olarak (`{ newName }`), öbürleri metin olarak. Değer aynı kalsa da alana dokunulmuş sayılır |
-| `scope` `{ name, scope }` | Kapsam düğmesi; Katman etkin katmanla başlar; tür süzgeci kalır; seçili kapsama basmak değiştirmez |
-| `scopeLayer` `{ name, layerId }` | Katman kapsamının listesinden bir katman |
-| `kind` `{ name, kind }` | Tür çipi: tür çıkar ya da girer; kapsamdaki bütün türler yeniden alınınca süzgeç kalkar |
-| `toggleAdvanced` | Gelişmiş ayarlar'ı açıp kapamak |
-| `target` | Nerede çalışır'da bir seçenek |
-| `reset` | Varsayılanlar |
-| `run` | Çalıştır; sorun yoksa çalıştırma bitene kadar sürer |
-| `undo` | Çalıştırmadan sonra alt satırdaki "Geri al": çizimin son adımı geri alınır |
-| `pick` `{ name, point }` | Nokta alanının Sahneden seç'i: gösterilen nokta ya da `null` (vazgeçti). Pencere olduğu gibi döner; nokta bir seçim gibi yazılır |
-| `pickChoice` `{ name, point }` | Bir seçeneği çizimdeki nokta olan seçimin (`picks`, ADR 0088) yanındaki Sahneden seç: nokta, nokta parametresine yazılır ve seçim o seçeneğe geçer; ikisine de dokunulmuş sayılır. `null` (Esc) hiçbir şeyi değiştirmez |
-| `pickObjects` `{ name, tolerance, actions, end }` | Girdi nesnelerinin Sahneden seç'i (ADR 0088), tek adımda. Pencere kenara çekilir; seçim saklanır ve boşalır. `actions` sırayla: `click` (nokta; `tolerance`, dünya biriminde seçme açıklığı: ekrandaki açıklık bölü görünümün ölçeği) ya da `box` (`from`, `to`; sağdan sola çizilen kesişim, öbürü pencere). `end`: `done` (Enter, Boşluk ya da hızlı sağ tık) ya da `cancel` (Esc). Alınan türler değerin `kinds`'i, yoksa parametreninki. Tıklama: imlecin altındaki en belirli nesne alınan türdense o; değilse alınan türlerden kenarı erimde en yakın olan; o da yoksa tıklananın içinde olduğu en küçük kapalı şekil (deponun `enclosing`'i), türü alınıyorsa; seçimdeyse çıkar. Kutu: içindekilerden alınan türler eklenir. `done` ve en az bir nesne: alan `{ scope: 'selection' }` olur (tür süzgeci kalır), dokunulmuş sayılır, günlüğe "n nesne seçildi." yazılır. Yoksa (`cancel` ya da hiç nesne): pencere olduğu gibi, önceki seçim geri gelir |
-
-`pickObjects` adımının çizim tarafı:
-
-| Alan | Anlamı |
-|---|---|
-| `picking` | Seçim (kimlikler, küçükten büyüğe) ve komut satırı (`prompt`: "Alanlar: nesneleri tıklayın ya da pencereyle seçin (n seçili) [Bitti (Enter) / Vazgeç (Esc)]"): seçim başlarken, sonra her tıklama ya da kutudan sonra |
-| `after` | Pencere döndüğünde seçim; nesneler alındıysa günlüğün satırı (`said`) |
-
-Görünüş:
-
-| Alan | Anlamı |
-|---|---|
-| `values` | Değerler, çalıştırmanın alacağı gibi |
-| `sections` | `groups`: Girdi (`features` ve `layers`), Ayarlar (öbürleri), Çıktı (`layer`); satırı olanlar, bu sırayla, satırlar parametre adları. `advanced`: Gelişmiş ayarlar'ın satırları ve açık mı (kullanıcı açtıysa ya da satırlarından birinde sorun görünüyorsa açık); görünen gelişmiş parametre yoksa `null` |
-| `fields` | Görünen alanların (Gelişmiş'inkiler açıkken) değişen parçaları; sayı, metin, anahtar ve seçim alanları yalnız değerlerini gösterir. Kapsam alanı: seçili düğme (`scope`; önceki adımın çıktısı ilk kapsam görünür), Katman kapsamında katman listesi ve yazısı (olmayan katman "—"), ne okunduğu (`count.text`, boşsa `count.empty` ve uyarı simgesi), tür çipleri (`chips`: tür, ad, sayı, basılı mı, ipucu; kapsamda iki ya da daha çok tür varsa ya da süzgeç varken) ya da aracın uygun türleri notu. Hedef katman: yazısı (seçili katman; yeni adda "(mevcut)" var olan katmanın adıyla, ya da "(yeni)"), yeni katman adı alanı (`name`; mevcut katman seçiliyken `null`), liste (başlıklar, "Yeni: …", katmanlar yollarıyla; kilitliler kapalı ve "kilitli"). Nokta: `text`, `button`, `shown`. Öznitelik alanı: `text`, not (`note`: yazılan alanda "n nesnede var; değeri değişir.", okunan alanda "n nesnede var.", dosyanın sütununda "n satırda var.", "Yeni alan: nesnelere eklenir.", "Bu nesnelerde böyle bir alan yok.", boş ad için boş; `multiple`'da kaynakta olmayan ilk ad için "“ad” kaynakta yok."), liste (alanın kaynağının adları: nesnelerin alanları en çok bulunandan, dosyanın sütunları sırasıyla, ipucu "n nesne" ya da "n satır"; alan yoksa kapalı tek satır). Alanın kaynağı `of`'tur; bir liste ise görünen ilki (katman ya da dosya kaynağı). Dosya: `text` (adı ya da "Dosya seçilmedi"), `note` ("n satır, m sütun", içeriği olmayan değerde "Yeniden seçin: dosyanın içeriği saklanmaz."), `button` ("Dosya seç…", seçiliyken "Başka dosya…"), `chosen`. Kapsam alanının tür notu: araç neredeyse her türü alıyorsa alınmayanlar ("Yardımcı çizgi, ışın alınmaz."). İfade: alan çipleri (ilk 6: ad, yazılışı, ipucu), kalanlar `more` ("+n"), satır (`preview`: simge ve metin; ifade boşken ya da hatalıyken `null`) |
-| `issues` | Alanların altındaki sorunlar: dokunulmuş alanınki hemen, Çalıştır'dan sonra bütün alanlarınki (başarılı çalıştırmaya ya da Varsayılanlar'a kadar). Çalıştırıcının çalıştırmadan önce bulduğu (seçim boş, girdinin hepsi kilitli) bir değer değişene ya da yeni çalıştırmaya kadar alanında durur |
-| `preview` | Yan paneldeki Önizleme: aracın önizlemesi, bir alanda sorun varken (görünmese de) "Önizleme için alanları düzeltin."; önizlemesi olmayan araçta `null`. `muted`: gösterecek önizleme yok |
-| `status` | Alt satır: `kind` (`idle`, `running`, `ok`, `warn`, `error`), `icon`, `text`; çalışırken `progress` (0–100); başarıda `actions`: `zoom` "Seçime yakınlaştır" (araç seçti), `select` "Sonuçları seç" (`pick`: eklenenler, yoksa değişenler ya da seçilenler), `undo` "Geri al" (çizim değişti). Uyarı: Çalıştır'dan sonra aracın kendi kuralı, yoksa "Çalıştırmadan önce n alanı düzeltin.", yoksa çalıştırıcının iletisi |
-| `result` | Son çalıştırmanın tablo çıktısı (Özet istatistik; ADR 0200 §7): `columns`, `rows`; formun altında Panoya kopyala (sekmeyle ayrılmış) ve CSV olarak kaydet ile. Yoksa ya da bir değer değişince `null` |
-| `footer` | Çalıştır (çalışırken "Çalışıyor…" ve kapalı), Kapat (çalışırken "Durdur": çalıştırmayı durdurur), Varsayılanlar (çalışırken kapalı) |
-| `targets` | `options` (`value`, `label`, `note`, `disabled`, `checked`), `hint` (Otomatik seçiliyken ipucu), `choice` (çalıştırmanın alacağı seçim). Birden çok yer varsa önce Otomatik ("şimdi: …"; modelde "adım adım"); sonra aracın bildirdiği her yer: bu evde varsa seçenek (tek yerse "bu çalıştırmada" notuyla, işaretli), yoksa "yakında" ve kapalı. Modelde bildirilen yerler adımlarının bu evdeki yerleridir. Saklanan seçim bu evde yoksa Otomatik (tek yerde o yer) |
-
-`expect` yalnız değişenleri yazar: bir parça değiştiyse bütünü; `values` ve `fields` ad ad, artık görünmeyen alan `null`. Beklenen görünüş, bir öncekinin üstüne bunlar konarak bulunur.
-
-Pencerenin öbür kuralları (görünüşte yok):
-
-- **Açılış:** verilen değerler, yoksa son değerler, varsayılanların üstüne; uymayan değer varsayılana döner (`restore`). Gelişmiş ayarlar, görünen bir gelişmiş değer varsayılanından farklıysa açık başlar.
-- **Klavye:** metin alanında Enter, her yerde Ctrl+Enter çalıştırır. Açılışta ilk metin ya da sayı alanı (yoksa seçili düğme) odaklanır; başarısız denemeden sonra ilk sorunlu alan, çalıştırmadan sonra Çalıştır.
-- **Sonuçları seç** seçimi `pick` yapar, pencereyi kapatır ve seçime yakınlaştırır; **Seçime yakınlaştır** seçime dokunmadan aynısını yapar.
-- **Durdur** çalıştırmayı durdurur; iptal edilen çalıştırmanın satırı `error`'dur ("İşlem iptal edildi; çizim değişmedi.").
-- Oturumların çalıştırmaları `cases.json`'daki gibi gerçek çalıştırmalardır; özetleri ve seçtikleri aynı çalıştırıcıdan gelir.
-- İfade satırlarının metinleri ve ifade hataları dilin çekirdeğindendir (`model/expression`); dil değişince bu dosya yeniden yazılır ve farkı okunur.
+Okuyanlar: `apps/desktop/src/gis/processing/plan.rs` (`status` ve `targets` tablolarını oynatır) ve
+`crates/native/processing/src/field_map.rs` (Alan eşleme'nin sözleri).
 
 ## Model tasarımcısı (`kentos.modelDesigner`, sürüm 1)
 

@@ -73,8 +73,8 @@ members = [
     "crates/native/application",
     "crates/native/interaction",
     "crates/native/scene-query",
-    # The desktop's processing tools (İşlemler, docs/PROCESSING.md): the web's tools and
-    # models over the native document, held to fixtures/processing/v1.
+    # The processing tools (İşlemler, docs/PROCESSING.md): declared tools and models over the
+    # native document, held to fixtures/processing/v1.
     "crates/native/processing",
     # A drawing's project model (the coordinate system registry, a new project's content),
     # and the headless command host over the product commands (Python, AI; TODOS.md §14–15).

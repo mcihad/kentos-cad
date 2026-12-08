@@ -5,8 +5,8 @@
 //!
 //! A scale is a ratio of whole numbers (`mul ÷ div`), each exact in a
 //! float64: a millimetre is ÷1000 and an inch ×254 ÷10000, as a value typed
-//! in a local project's unit is turned into metres (`Format::to_metres`,
-//! the web's `toMetres`). Angles, ratios, an insert's own scale and pen
+//! in a local project's unit is turned into metres (`Format::to_metres`).
+//! Angles, ratios, an insert's own scale and pen
 //! widths (millimetres on paper) are not lengths in the drawing and stay.
 
 use kentos_contracts::DrawingUnit;

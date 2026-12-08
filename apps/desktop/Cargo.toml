@@ -58,7 +58,7 @@ kentos-scene3d = { path = "../../crates/shared/scene3d" }
 kentos-model-view = { path = "../../crates/shared/model-view" }
 kentos-model-view-ui = { path = "../../crates/model-view-ui" }
 # İşlemler (docs/PROCESSING.md): the processing tools and models over the document, held to
-# the web's by fixtures/processing/v1 (docs/adr/0084).
+# fixtures/processing/v1 (docs/adr/0084).
 kentos-processing = { path = "../../crates/native/processing" }
 # The coordinate system registry and a new project's content, shared with the headless host.
 kentos-project = { path = "../../crates/native/project" }

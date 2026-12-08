@@ -1,16 +1,15 @@
-//! The tool window's status line and footer as the web plans them
-//! (`ui/processing/dialogPlan.ts`: `statusLine`, `footerOf`), played from
+//! The tool window's status line and footer, held to the recorded answers of
 //! `fixtures/processing/v1/dialog.json` (`status`): what the line beside the
 //! buttons says and offers, and what the buttons say, from the run's status,
 //! whether Çalıştır was pressed and the values' problems.
 //!
-//! Nerede çalışır is planned the same way (`targetsView`, `effectiveChoice`;
-//! the file's `targets`): Otomatik and what it picks now, then each place
-//! the tool names; places this program does not have are coming.
+//! Nerede çalışır is planned the same way (the file's `targets`): Otomatik and
+//! what it picks now, then each place the tool names; places this program does
+//! not have are coming.
 //!
-//! The words are the desktop's where the web speaks of its page: a big job
-//! runs on another thread here, not in a worker, and the line says how to
-//! stop it; the places are named for this computer.
+//! The words are this program's where the recorded ones name another place: a
+//! big job runs on another thread here, and the line says how to stop it; the
+//! places are named for this computer.
 
 use kentos_domain::Slot;
 use kentos_processing::{Issue, Target, WORKER_THRESHOLD};
@@ -98,7 +97,7 @@ pub fn status_line(status: &RunStatus, attempted: bool, issues: &[Issue]) -> Sta
             } else {
                 RUNNING_HERE.to_owned()
             };
-            // Math.round, as the web rounds the share (fractions are 0..1).
+            // Half up, as the recorded cases round the share (fractions are 0..1).
             let progress = (fraction.clamp(0.0, 1.0) * 100.0 + 0.5).floor() as u8;
             return StatusLine {
                 progress: Some(progress),
@@ -246,9 +245,8 @@ pub fn target_short(t: Target) -> &'static str {
 }
 
 /// Under Otomatik: when it sends a job to the background.
-/// The web adds that the page does not freeze; here the result is still
-/// written on the UI thread (docs/adr/0125), so the line says only where
-/// the work is done.
+/// The result is still written on the UI thread (docs/adr/0125), so the line
+/// says only where the work is done.
 pub const AUTO_HINT: &str = "2.000 ya da daha çok nesneli işler arka planda hesaplanır.";
 
 /// Where the server stands for a window (docs/adr/0559 §5): the open drawing is not a cloud database project (the
@@ -429,12 +427,12 @@ mod tests {
         })
     }
 
-    /// Every status case of the shared file gives the web's line and
-    /// buttons; a background run's line is in the desktop's words.
+    /// Every status case of the shared file gives its line and buttons; a
+    /// background run's line is in the desktop's words.
     #[test]
-    fn the_status_line_and_the_buttons_are_the_webs() {
+    fn the_status_line_and_the_buttons_are_the_recorded_ones() {
         let f = fixture();
-        let web_background = f["texts"]["running"]["worker"].as_str().unwrap_or_default();
+        let recorded_background = f["texts"]["running"]["worker"].as_str().unwrap_or_default();
         let cases = f["status"].as_array().expect("status cases");
         assert!(cases.len() >= 16);
         for c in cases {
@@ -453,7 +451,7 @@ mod tests {
                 &footer_of(&status),
             );
             let mut want = c["expect"].clone();
-            if want["status"]["text"] == web_background {
+            if want["status"]["text"] == recorded_background {
                 want["status"]["text"] = json!(RUNNING_BACKGROUND);
             }
             assert_eq!(got, want, "{}", c["title"]);
@@ -467,15 +465,15 @@ mod tests {
         }
     }
 
-    /// Every Nerede çalışır case of the shared file gives the web's rows,
-    /// hint and choice, in the desktop's words for the places.
+    /// Every Nerede çalışır case of the shared file gives its rows, hint and
+    /// choice, in the desktop's words for the places.
     #[test]
-    fn where_it_runs_is_the_webs() {
+    fn where_it_runs_is_the_recorded_one() {
         let f = fixture();
         let places = |v: &Value| -> Vec<Target> {
             v.as_array().into_iter().flatten().map(target_of).collect()
         };
-        // The web's words for its page, and the desktop's for this computer.
+        // The recorded words for the places, and the desktop's for this computer.
         let mut words: Vec<(String, String)> = Vec::new();
         for t in [
             Target::Client,
@@ -483,14 +481,14 @@ mod tests {
             Target::Server,
             Target::Postgis,
         ] {
-            let web = |key: &str| f[key][t.id()].as_str().unwrap_or_default().to_owned();
-            words.push((web("targetLabels"), target_label(t).to_owned()));
+            let recorded = |key: &str| f[key][t.id()].as_str().unwrap_or_default().to_owned();
+            words.push((recorded("targetLabels"), target_label(t).to_owned()));
             words.push((
-                format!("şimdi: {}", web("targetShort")),
+                format!("şimdi: {}", recorded("targetShort")),
                 format!("şimdi: {}", target_short(t)),
             ));
         }
-        let web_hint = f["texts"]["targets"]["hint"].as_str().unwrap_or_default();
+        let recorded_hint = f["texts"]["targets"]["hint"].as_str().unwrap_or_default();
         let cases = f["targets"].as_array().expect("targets cases");
         assert!(cases.len() >= 9);
         for c in cases {
@@ -518,15 +516,16 @@ mod tests {
             if let Some(options) = want["options"].as_array_mut() {
                 for o in options {
                     for key in ["label", "note"] {
-                        if let Some((_, ours)) =
-                            words.iter().find(|(web, _)| o[key] == web.as_str())
+                        if let Some((_, ours)) = words
+                            .iter()
+                            .find(|(recorded, _)| o[key] == recorded.as_str())
                         {
                             o[key] = json!(ours);
                         }
                     }
                 }
             }
-            if want["hint"] == web_hint {
+            if want["hint"] == recorded_hint {
                 want["hint"] = json!(AUTO_HINT);
             }
             assert_eq!(got, want, "{}", c["title"]);

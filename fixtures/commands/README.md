@@ -4,81 +4,83 @@ TODOS.md `CMD-04..07`, [ADR 0013](../../docs/adr/0013-product-command-contract.m
 
 Durumları uygulama katmanının koşucusu koşar: `crates/native/application/tests/all/fixtures/` (`kentos_domain::Document`, `cargo test -p kentos-native-application`); Python SDK'sının sınamaları aynı dosyaları kendi yolundan koşar (`pnpm py:test`). İkisi de bütün durumları geçmelidir. Kayıttaki her komutun bir dosyası vardır; her dosyada en az 20 durum bulunur.
 
-| Dosya | Komut | Durum |
-|---|---|---|
-| `v1/cad.spaces.scope.json` | `cad.spaces.create` v1 + metraj (ADR 0674: bağımsız Decimal atanmamış/bütün kaynak kapsamı, beş birim, üç yöntem, yerel/uzak koordinat ve tek undo; `space_scope_cases.py`) | 90 |
-| `v1/cad.spaces.columns.json` | `cad.spaces.create` v1 + metraj (ADR 0672: bağımsız Decimal kolon birleşimi, beş birim/üç yöntem/dört legacy-politika girdisi, aynı kot farklı kat ve tek undo; `space_columns_cases.py`) | 72 |
-| `v1/cad.spaces.discover.json` | `cad.spaces.discover` v1 (ADR 0671: açık kat/bölge, iki oda, beş birim/üç yöntem, tekrar/tek undo ve atomik ret; `spaces_discover_cases.py`) | 34 |
-| `v1/cad.polygon.create.json` | `cad.polygon.create` v1 (ADR 0022) | 23 |
-| `v1/cad.line.create.json` | `cad.line.create` v1 (ADR 0027) | 20 |
-| `v1/cad.polyline.create.json` | `cad.polyline.create` v1 (ADR 0027) | 23 |
-| `v1/cad.entities.delete.json` | `cad.entities.delete` v1 (ADR 0029) | 23 |
-| `v1/cad.point.create.json` | `cad.point.create` v1 (ADR 0032) | 23 |
-| `v1/cad.circle.create.json` | `cad.circle.create` v1 (ADR 0032) | 23 |
-| `v1/cad.arc.create.json` | `cad.arc.create` v1 (ADR 0032) | 23 |
-| `v1/cad.entities.transform.json` | `cad.entities.transform` v1 (ADR 0037; hizalama ADR 0047) | 38 |
-| `v1/cad.entities.edit.json` | `cad.entities.edit` v1 (ADR 0047; `properties` işlemi, Öznitelikler; alan işlemleri, ADR 0065; tutamaçların `grip`, `straightEdge`, `arcEdge` işlemleri; ADR 0140'ın `split`, `reverse`, `simplify`, `cleanup` işlemleri; köşe kotunun taşınması, `elevation_lost` uyarısı ve Kot ver'in `elevation` işlemi, ADR 0142; çok parçalı alan, ADR 0143; yerleştirmenin geometrisi ve Patlat'ın kendi alanlı `add`'leri, ADR 0144) | 73 |
-| `v1/cad.entities.array.json` | `cad.entities.array` v1 (ADR 0047; ADR 0140'ın `path` yerleşimi) | 30 |
-| `v1/cad.entities.create.json` | `cad.entities.create` v1 (ADR 0057; `hatch` işlemi ADR 0062; `boundary`, ADR 0065; Hesap pencerelerinin `traverse`, `polarSurvey`, `forwardIntersection`, `resection` işlemleri; ADR 0140'ın `pointsBetween`, `intersectPoint`, `dimensionChain`, `dimensionBaseline` işlemleri; blok yerleştirmesi, ADR 0144) | 36 |
-| `v1/cad.entities.set.json` | `cad.entities.set` v1 (Öznitelikler: katman, renk, kalınlık, sembol, öznitelik, etiket) | 32 |
-| `v1/cad.blocks.define.json` | `cad.blocks.define` v1 (ADR 0144: Blok oluştur) | 23 |
-| `v1/cad.blocks.edit.json` | `cad.blocks.edit` v1 (ADR 0144: Bloklar paneli) | 22 |
-| `v1/cad.layers.edit.json` | `cad.layers.edit` v1 (ADR 0248: ekle, stil, taşı, sil, kopyala, birleştir, alanlar, temizle; masaüstünün) | 59 |
-| `v1/cad.layers.set.json` | `cad.layers.set` v1 (ADR 0248: ad, göz, kilit, etkin katman, yalıt, hepsini göster; masaüstünün) | 25 |
-| `v1/cad.layers.states.json` | `cad.layers.states` v1 (ADR 0248: adlı katman durumları; masaüstünün) | 20 |
-| `v1/cad.styles.edit.json` | `cad.styles.edit` v1 (ADR 0248: yazı ve ölçü stilleri; masaüstünün) | 25 |
-| `v1/cad.settings.set.json` | `cad.settings.set` v1 (ADR 0248: proje ayarları anahtarla; masaüstünün) | 28 |
-| `v1/cad.sheets.edit.json` | `cad.sheets.edit` v1 (ADR 0252: pafta çekirdeğinin işlemleri; masaüstünün) | 20 |
-| `v1/cad.addresses.define.json` | `cad.addresses.define` v1 (ADR 0229: adres verisinin tanımı; masaüstünün) | 22 |
-| `v1/cad.layers.service.json` | `cad.layers.service` v1 (ADR 0208 §15: servis katmanı ve veri kaynağı; masaüstünün) | 38 |
-| `v1/cad.network.define.json` | `cad.network.define` v1 (ADR 0209 §11: projenin ağları; ADR 0562: cihazın yapılandırmaları ve güncel tutan alt ağlar; masaüstünün) | 35 |
-| `v1/cad.subnetworks.find.json` | `cad.subnetworks.find` v1 (ADR 0557 §3: ağın alt ağları, yetim, paylaşılan ve eski nesneler; ADR 0562 §2: cihazın yapılandırması noktanın özniteliğinden; masaüstünün) | 37 |
-| `v1/cad.subnetworks.update.json` | `cad.subnetworks.update` v1 (ADR 0557 §3: alt ağ adlarını özniteliğe tek adımda yazar; ADR 0562 §2: yapılandırmalı cihazlar; masaüstünün) | 27 |
-| `v1/cad.subnetworks.follow.json` | başka komutların yazmasından sonra alt ağ adlarının aynı adımda yeniden yazılması (ADR 0562 §3: `keepCurrent`, `subnetwork_dirty`; dosyanın komutu `cad.subnetworks.update`, adımlar kendi komutlarıyla; masaüstünün) | 28 |
-| `v1/cad.linearref.define.json` | `cad.linearref.define` v1 (ADR 0569 §2: olay bağını yaz ya da sil, bağın kuralları, uyarılar, sürüm; masaüstünün) | 34 |
-| `v1/cad.linearref.follow.json` | başka komutların yazmasından sonra olayların aynı adımda rotalarında yeniden yerleştirilmesi (ADR 0569 §3: rota taşınır, ölçü ya da rota değişir, elle taşınan geri döner, `events_dirty`; dosyanın komutu `cad.linearref.define`, adımlar kendi komutlarıyla; masaüstünün) | 24 |
-| `v1/cad.layers.time.json` | `cad.layers.time` v1 (ADR 0210 §11: katmanın zaman ayarı; masaüstünün) | 29 |
-| `v1/cad.scenarios.edit.json` | `cad.scenarios.edit` v1 (ADR 0210 §11: senaryolar; masaüstünün) | 39 |
-| `v1/cad.layers.filter.json` | `cad.layers.filter` v1 (ADR 0211 §5: katman süzgeci; masaüstünün) | 30 |
-| `v1/cad.layers.labels.json` | `cad.layers.labels` v1 (ADR 0212 §5: katmanın etiketlemesi; masaüstünün) | 31 |
-| `v1/cad.labels.pin.json` | `cad.labels.pin` v1 (ADR 0212 §5: etiket iğneleri; masaüstünün) | 26 |
-| `v1/cad.labels.report.json` | `cad.labels.report` v1 (ADR 0533 §6: bir pencerenin etiketlerinin yerleşimi sayılarla; masaüstünün) | 32 |
-| `v1/cad.layers.renderer.json` | `cad.layers.renderer` v1 (ADR 0213 §5: Katman stili'nin işleyicileri; masaüstünün) | 45 |
-| `v1/cad.layers.info.json` | `cad.layers.info` v1 (ADR 0225 §4, §5: eylemler ve bilgi kartı; masaüstünün) | 35 |
-| `v1/cad.layers.compose.json` | `cad.layers.compose` v1 (ADR 0226 §3: Katman çizimi; masaüstünün) | 31 |
-| `v1/cad.entities.offset.json` | `cad.entities.offset` v1 (ADR 0246: Ötele; masaüstünün) | 30 |
-| `v1/cad.dimensions.reassociate.json` | `cad.dimensions.reassociate` v1 (ADR 0249 §3: Ölçüyü yeniden bağla; masaüstünün) | 24 |
-| `v1/cad.entities.trim.json` | `cad.entities.trim` v1 (ADR 0250: Buda; masaüstünün) | 21 |
-| `v1/cad.entities.extend.json` | `cad.entities.extend` v1 (ADR 0250: Uzat; masaüstünün) | 20 |
-| `v1/cad.entities.fillet.json` | `cad.entities.fillet` v1 (ADR 0250: Köşe yuvarla; masaüstünün) | 22 |
-| `v1/cad.entities.chamfer.json` | `cad.entities.chamfer` v1 (ADR 0250: Pah; masaüstünün) | 22 |
-| `v1/cad.changeset.apply.json` | `cad.changeset.apply` v1 (ADR 0253 §8: ortak değişiklik kümesi; masaüstünün) | 24 |
-| `v1/cad.entities.stretch.json` | `cad.entities.stretch` v1 (ADR 0254 §2: Esnet, Topoloji'nin komşularıyla; masaüstünün) | 20 |
-| `v1/cad.entities.break.json` | `cad.entities.break` v1 (ADR 0254 §3: Kır; masaüstünün) | 20 |
-| `v1/cad.entities.join.json` | `cad.entities.join` v1 (ADR 0254 §4: Birleştir ve Zincir; masaüstünün) | 23 |
-| `v1/cad.entities.divide.json` | `cad.entities.divide` v1 (ADR 0254 §5: Böl; masaüstünün) | 22 |
-| `v1/cad.entities.boundary.json` | `cad.entities.boundary` v1 (ADR 0254 §6: Alan oluştur; masaüstünün) | 25 |
-| `v1/cad.entities.hatch.json` | `cad.entities.hatch` v1 (ADR 0254 §7: Tarama ve Çoklu tara; masaüstünün) | 34 |
-| `v1/cad.dimensions.create.json` | `cad.dimensions.create` v1 (ADR 0255: Ölçülendirme'nin on türü; masaüstünün) | 49 |
-| `v1/cad.units.change.json` | `cad.units.change` v1 (ADR 0256 §1: birim değiştirme, boylar ya da sayılar korunur; masaüstünün) | 23 |
-| `v1/file.publish.sheets.json` | `file.publish.sheets` v1; dosya host'u: seçim/sıra, PDF içeriği/fiziksel boy, adlar, atomik ret/eksik kaynak (ADR 0615) | 28 |
-| `v1/file.import.shp.json` | `file.import.shp` v1 (ADR 0563: Shapefile ve zip arşivi, dosyanın sistemi, çevirme; dosyalar `fixtures/gis-import/v1` ve `formats/v1/gis`, GDAL/OGR, `tools/formats/gis.py` ve PROJ'dan; masaüstünün) | 50 |
-| `v1/file.import.geojson.json` | `file.import.geojson` v1 (ADR 0563: RFC 7946 ve crs üyesi, kentos katmanları; masaüstünün) | 33 |
-| `v1/file.import.kml.json` | `file.import.kml` v1 (ADR 0563: KML ve KMZ, klasörler katman; masaüstünün) | 31 |
-| `v1/cad.stac.search.json` | `cad.stac.search` v1 (ADR 0528 §3: STAC araması, kayıtlı cevaplarla `fixtures/services/v1/stac`; Python'da `KENTOS_STAC_RECORDED`; masaüstünün) | 35 |
-| `v1/cad.stac.prepare.json` | `cad.stac.prepare` v1 (ADR 0528 §6: STAC varlıklarını adresli raster olarak hazırla; masaüstünün) | 38 |
+Her dosyanın durum sayısı dosyanın kendisindedir (`cases`); burada yazılmaz, her yeni durumda eskiyordu.
+
+| Dosya | Komut |
+|---|---|
+| `v1/cad.spaces.scope.json` | `cad.spaces.create` v1 + metraj (ADR 0674: bağımsız Decimal atanmamış/bütün kaynak kapsamı, beş birim, üç yöntem, yerel/uzak koordinat ve tek undo; `space_scope_cases.py`) |
+| `v1/cad.spaces.columns.json` | `cad.spaces.create` v1 + metraj (ADR 0672: bağımsız Decimal kolon birleşimi, beş birim/üç yöntem/dört legacy-politika girdisi, aynı kot farklı kat ve tek undo; `space_columns_cases.py`) |
+| `v1/cad.spaces.discover.json` | `cad.spaces.discover` v1 (ADR 0671: açık kat/bölge, iki oda, beş birim/üç yöntem, tekrar/tek undo ve atomik ret; `spaces_discover_cases.py`) |
+| `v1/cad.polygon.create.json` | `cad.polygon.create` v1 (ADR 0022) |
+| `v1/cad.line.create.json` | `cad.line.create` v1 (ADR 0027) |
+| `v1/cad.polyline.create.json` | `cad.polyline.create` v1 (ADR 0027) |
+| `v1/cad.entities.delete.json` | `cad.entities.delete` v1 (ADR 0029) |
+| `v1/cad.point.create.json` | `cad.point.create` v1 (ADR 0032) |
+| `v1/cad.circle.create.json` | `cad.circle.create` v1 (ADR 0032) |
+| `v1/cad.arc.create.json` | `cad.arc.create` v1 (ADR 0032) |
+| `v1/cad.entities.transform.json` | `cad.entities.transform` v1 (ADR 0037; hizalama ADR 0047) |
+| `v1/cad.entities.edit.json` | `cad.entities.edit` v1 (ADR 0047; `properties` işlemi, Öznitelikler; alan işlemleri, ADR 0065; tutamaçların `grip`, `straightEdge`, `arcEdge` işlemleri; ADR 0140'ın `split`, `reverse`, `simplify`, `cleanup` işlemleri; köşe kotunun taşınması, `elevation_lost` uyarısı ve Kot ver'in `elevation` işlemi, ADR 0142; çok parçalı alan, ADR 0143; yerleştirmenin geometrisi ve Patlat'ın kendi alanlı `add`'leri, ADR 0144) |
+| `v1/cad.entities.array.json` | `cad.entities.array` v1 (ADR 0047; ADR 0140'ın `path` yerleşimi) |
+| `v1/cad.entities.create.json` | `cad.entities.create` v1 (ADR 0057; `hatch` işlemi ADR 0062; `boundary`, ADR 0065; Hesap pencerelerinin `traverse`, `polarSurvey`, `forwardIntersection`, `resection` işlemleri; ADR 0140'ın `pointsBetween`, `intersectPoint`, `dimensionChain`, `dimensionBaseline` işlemleri; blok yerleştirmesi, ADR 0144) |
+| `v1/cad.entities.set.json` | `cad.entities.set` v1 (Öznitelikler: katman, renk, kalınlık, sembol, öznitelik, etiket) |
+| `v1/cad.blocks.define.json` | `cad.blocks.define` v1 (ADR 0144: Blok oluştur) |
+| `v1/cad.blocks.edit.json` | `cad.blocks.edit` v1 (ADR 0144: Bloklar paneli) |
+| `v1/cad.layers.edit.json` | `cad.layers.edit` v1 (ADR 0248: ekle, stil, taşı, sil, kopyala, birleştir, alanlar, temizle; masaüstünün) |
+| `v1/cad.layers.set.json` | `cad.layers.set` v1 (ADR 0248: ad, göz, kilit, etkin katman, yalıt, hepsini göster; masaüstünün) |
+| `v1/cad.layers.states.json` | `cad.layers.states` v1 (ADR 0248: adlı katman durumları; masaüstünün) |
+| `v1/cad.styles.edit.json` | `cad.styles.edit` v1 (ADR 0248: yazı ve ölçü stilleri; masaüstünün) |
+| `v1/cad.settings.set.json` | `cad.settings.set` v1 (ADR 0248: proje ayarları anahtarla; masaüstünün) |
+| `v1/cad.sheets.edit.json` | `cad.sheets.edit` v1 (ADR 0252: pafta çekirdeğinin işlemleri; masaüstünün) |
+| `v1/cad.addresses.define.json` | `cad.addresses.define` v1 (ADR 0229: adres verisinin tanımı; masaüstünün) |
+| `v1/cad.layers.service.json` | `cad.layers.service` v1 (ADR 0208 §15: servis katmanı ve veri kaynağı; masaüstünün) |
+| `v1/cad.network.define.json` | `cad.network.define` v1 (ADR 0209 §11: projenin ağları; ADR 0562: cihazın yapılandırmaları ve güncel tutan alt ağlar; masaüstünün) |
+| `v1/cad.subnetworks.find.json` | `cad.subnetworks.find` v1 (ADR 0557 §3: ağın alt ağları, yetim, paylaşılan ve eski nesneler; ADR 0562 §2: cihazın yapılandırması noktanın özniteliğinden; masaüstünün) |
+| `v1/cad.subnetworks.update.json` | `cad.subnetworks.update` v1 (ADR 0557 §3: alt ağ adlarını özniteliğe tek adımda yazar; ADR 0562 §2: yapılandırmalı cihazlar; masaüstünün) |
+| `v1/cad.subnetworks.follow.json` | başka komutların yazmasından sonra alt ağ adlarının aynı adımda yeniden yazılması (ADR 0562 §3: `keepCurrent`, `subnetwork_dirty`; dosyanın komutu `cad.subnetworks.update`, adımlar kendi komutlarıyla; masaüstünün) |
+| `v1/cad.linearref.define.json` | `cad.linearref.define` v1 (ADR 0569 §2: olay bağını yaz ya da sil, bağın kuralları, uyarılar, sürüm; masaüstünün) |
+| `v1/cad.linearref.follow.json` | başka komutların yazmasından sonra olayların aynı adımda rotalarında yeniden yerleştirilmesi (ADR 0569 §3: rota taşınır, ölçü ya da rota değişir, elle taşınan geri döner, `events_dirty`; dosyanın komutu `cad.linearref.define`, adımlar kendi komutlarıyla; masaüstünün) |
+| `v1/cad.layers.time.json` | `cad.layers.time` v1 (ADR 0210 §11: katmanın zaman ayarı; masaüstünün) |
+| `v1/cad.scenarios.edit.json` | `cad.scenarios.edit` v1 (ADR 0210 §11: senaryolar; masaüstünün) |
+| `v1/cad.layers.filter.json` | `cad.layers.filter` v1 (ADR 0211 §5: katman süzgeci; masaüstünün) |
+| `v1/cad.layers.labels.json` | `cad.layers.labels` v1 (ADR 0212 §5: katmanın etiketlemesi; masaüstünün) |
+| `v1/cad.labels.pin.json` | `cad.labels.pin` v1 (ADR 0212 §5: etiket iğneleri; masaüstünün) |
+| `v1/cad.labels.report.json` | `cad.labels.report` v1 (ADR 0533 §6: bir pencerenin etiketlerinin yerleşimi sayılarla; masaüstünün) |
+| `v1/cad.layers.renderer.json` | `cad.layers.renderer` v1 (ADR 0213 §5: Katman stili'nin işleyicileri; masaüstünün) |
+| `v1/cad.layers.info.json` | `cad.layers.info` v1 (ADR 0225 §4, §5: eylemler ve bilgi kartı; masaüstünün) |
+| `v1/cad.layers.compose.json` | `cad.layers.compose` v1 (ADR 0226 §3: Katman çizimi; masaüstünün) |
+| `v1/cad.entities.offset.json` | `cad.entities.offset` v1 (ADR 0246: Ötele; masaüstünün) |
+| `v1/cad.dimensions.reassociate.json` | `cad.dimensions.reassociate` v1 (ADR 0249 §3: Ölçüyü yeniden bağla; masaüstünün) |
+| `v1/cad.entities.trim.json` | `cad.entities.trim` v1 (ADR 0250: Buda; masaüstünün) |
+| `v1/cad.entities.extend.json` | `cad.entities.extend` v1 (ADR 0250: Uzat; masaüstünün) |
+| `v1/cad.entities.fillet.json` | `cad.entities.fillet` v1 (ADR 0250: Köşe yuvarla; masaüstünün) |
+| `v1/cad.entities.chamfer.json` | `cad.entities.chamfer` v1 (ADR 0250: Pah; masaüstünün) |
+| `v1/cad.changeset.apply.json` | `cad.changeset.apply` v1 (ADR 0253 §8: ortak değişiklik kümesi; masaüstünün) |
+| `v1/cad.entities.stretch.json` | `cad.entities.stretch` v1 (ADR 0254 §2: Esnet, Topoloji'nin komşularıyla; masaüstünün) |
+| `v1/cad.entities.break.json` | `cad.entities.break` v1 (ADR 0254 §3: Kır; masaüstünün) |
+| `v1/cad.entities.join.json` | `cad.entities.join` v1 (ADR 0254 §4: Birleştir ve Zincir; masaüstünün) |
+| `v1/cad.entities.divide.json` | `cad.entities.divide` v1 (ADR 0254 §5: Böl; masaüstünün) |
+| `v1/cad.entities.boundary.json` | `cad.entities.boundary` v1 (ADR 0254 §6: Alan oluştur; masaüstünün) |
+| `v1/cad.entities.hatch.json` | `cad.entities.hatch` v1 (ADR 0254 §7: Tarama ve Çoklu tara; masaüstünün) |
+| `v1/cad.dimensions.create.json` | `cad.dimensions.create` v1 (ADR 0255: Ölçülendirme'nin on türü; masaüstünün) |
+| `v1/cad.units.change.json` | `cad.units.change` v1 (ADR 0256 §1: birim değiştirme, boylar ya da sayılar korunur; masaüstünün) |
+| `v1/file.publish.sheets.json` | `file.publish.sheets` v1; dosya host'u: seçim/sıra, PDF içeriği/fiziksel boy, adlar, atomik ret/eksik kaynak (ADR 0615) |
+| `v1/file.import.shp.json` | `file.import.shp` v1 (ADR 0563: Shapefile ve zip arşivi, dosyanın sistemi, çevirme; dosyalar `fixtures/gis-import/v1` ve `formats/v1/gis`, GDAL/OGR, `tools/formats/gis.py` ve PROJ'dan; masaüstünün) |
+| `v1/file.import.geojson.json` | `file.import.geojson` v1 (ADR 0563: RFC 7946 ve crs üyesi, kentos katmanları; masaüstünün) |
+| `v1/file.import.kml.json` | `file.import.kml` v1 (ADR 0563: KML ve KMZ, klasörler katman; masaüstünün) |
+| `v1/cad.stac.search.json` | `cad.stac.search` v1 (ADR 0528 §3: STAC araması, kayıtlı cevaplarla `fixtures/services/v1/stac`; Python'da `KENTOS_STAC_RECORDED`; masaüstünün) |
+| `v1/cad.stac.prepare.json` | `cad.stac.prepare` v1 (ADR 0528 §6: STAC varlıklarını adresli raster olarak hazırla; masaüstünün) |
 
 Masaüstüne özgü dosyaların durumlarını KentOS kodu olmadan sözleşmenin ve işlemlerin tanımından şu betikler yazar (`--check` farkı arar): `edge_command_cases.py` (Buda, Uzat, Köşe yuvarla, Pah), `offset_command_cases.py`, `reshape_command_cases.py` (Esnet, Kır, Birleştir, Böl), `region_command_cases.py` (Alan oluştur, Tarama), `dimension_create_cases.py` (Ölçü ekle), `units_change_cases.py` (Birimi değiştir), `changeset_command_cases.py` (değişiklik kümesi) ve öbürlerinin kendi betikleri (`scripts/fixtures/`).
 
 **Yalnız masaüstünün durumları** `v1/desktop/`'tadır ([ADR 0207](../../docs/adr/0207-point-clouds-and-large-data.md) §10): nokta bulutunu masaüstü ekler, çizer ve işler (sahibin kararı, 8 Ekim 2026). Biçim aynıdır; masaüstünün koşucusu (`the_desktops_own_cases_match_its_handlers`) dosya başına 20 durum aramaz. Durumları KentOS kodu olmadan sözleşmenin kurallarından `scripts/fixtures/pointcloud_command_cases.py` yazar (`--check` farkı arar).
 
-| Dosya | Komut | Durum |
-|---|---|---|
-| `v1/desktop/cad.entities.create.json` | `cad.entities.create` v1: Nokta bulutu ekle (`pointCloud`; bağlı, adres, gömülü, sanal bulut), `invalid_pointcloud`, `not_finite`, `unknown_asset`, katman | 5 |
-| `v1/desktop/cad.entities.edit.json` | `cad.entities.edit` v1: Nokta bulutu stili (`pointCloudStyle`) ve retleri | 2 |
-| `v1/desktop/cad.entities.transform.json` | `cad.entities.transform` v1: `pointcloud_fixed`, kilitli katmandaki bulut | 2 |
-| `v1/desktop/cad.entities.array.json` | `cad.entities.array` v1: `pointcloud_fixed` | 1 |
-| `v1/desktop/cad.blocks.define.json` | `cad.blocks.define` v1: `pointcloud_in_block` | 1 |
+| Dosya | Komut |
+|---|---|
+| `v1/desktop/cad.entities.create.json` | `cad.entities.create` v1: Nokta bulutu ekle (`pointCloud`; bağlı, adres, gömülü, sanal bulut), `invalid_pointcloud`, `not_finite`, `unknown_asset`, katman |
+| `v1/desktop/cad.entities.edit.json` | `cad.entities.edit` v1: Nokta bulutu stili (`pointCloudStyle`) ve retleri |
+| `v1/desktop/cad.entities.transform.json` | `cad.entities.transform` v1: `pointcloud_fixed`, kilitli katmandaki bulut |
+| `v1/desktop/cad.entities.array.json` | `cad.entities.array` v1: `pointcloud_fixed` |
+| `v1/desktop/cad.blocks.define.json` | `cad.blocks.define` v1: `pointcloud_in_block` |
 
 ## Dosya
 

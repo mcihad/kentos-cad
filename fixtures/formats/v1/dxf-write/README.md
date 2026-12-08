@@ -2,7 +2,7 @@
 
 DXF yazıcısının (`crates/shared/formats/src/dxf/writer`) çıktısını KentOS kodu dışında da denetlemek için. `<ad>.input.json` yazıcının girdisidir (`DxfWriteInput`, elle yazılmıştır), `<ad>.dxf` yazıcının ondan yazdığıdır, baytlarıyla depodadır.
 
-- Rust yazıcısı girdiyi aynı baytlara yazar (`crates/shared/formats/tests/dxf_write.rs`); web'in WASM modülü de (`apps/web/src/io/dxf.wasm.test.ts`). Yazıcı değişince `KENTOS_WRITE_DXF=1 cargo test -p kentos-formats --test dxf_write` dosyayı yeniden yazar; farkı okuyun.
+- Rust yazıcısı girdiyi aynı baytlara yazar (`crates/shared/formats/tests/dxf_write.rs`). Yazıcı değişince `KENTOS_WRITE_DXF=1 cargo test -p kentos-formats --test dxf_write` dosyayı yeniden yazar; farkı okuyun.
 - [`scripts/fixtures/dxf_write_reference.py`](../../../../scripts/fixtures/dxf_write_reference.py) dosyayı girdiye karşı, yalnız Python'un standart kitaplığıyla ve kurallardan denetler: `python3 scripts/fixtures/dxf_write_reference.py --check`.
 
 | Dosya | Sınadığı |
@@ -48,14 +48,14 @@ DXF yazıcısının (`crates/shared/formats/src/dxf/writer`) çıktısını Kent
 - Okuyucu dosyayı geri okuyunca her kılavuz köşeleri, notu, yüksekliği, tam dönüşü, ok başı, zemini, rengi ve kalınlığıyla gelir; kolun ucu yeniden kol olur; hiçbir not ayrı yazı olarak gelmez; Vana'nın kılavuzu notuyla gelir (`leaders_read_back_as_they_were`).
 
 `dimensions.dxf`'te beklenenler:
-- Koordinat ölçüsü 6. türden bir DIMENSION'dır (70: 6 + 32, doğuyu, yani Y'yi veriyorsa + 64; AutoCAD'in X türü), başlangıcı (0, 0) (10), noktası 13, çizgisinin ucu 14'tür.
+- Koordinat ölçüsü 6. türden bir DIMENSION'dır (70: 6 + 32, doğuyu, yani Y'yi veriyorsa + 64; DXF'in X türü), başlangıcı (0, 0) (10), noktası 13, çizgisinin ucu 14'tür.
 - Yay uzunluğu 5. türden bir ARC_DIMENSION'dır (70 37): 13 ve 14 yayın uçları, 15 merkezi, tam; 10 ölçü yayının (yarıçapı yayınkiyle ötelemenin toplamı) üstünde, yayın tam ortasında; 40 ve 41 uçların [0, 2π) içindeki açıları; kısmi değil (70 0), kılavuzsuz (71 0).
 - Kırıklı yarıçap 9. türden bir LARGE_RADIAL_DIMENSION'dır (70 41): 10 gerçek merkez, 13 gösterilen merkez, 15 yaydaki nokta, tam; 14 kırığın ortası: gösterilen merkezden yarıçap boyunca öteleme (gösterilen merkezin bıraktığı yer içinde) ve kırığın yarısı, yana adımının yarısı geri (1e-8 m içinde); 40 0; boyut stili değişikliğinde kırığın 45°'si (DSTYLE 50). Başka ölçüde DSTYLE 50 yoktur.
 - Semt, eğim ve hizalı ölçü iki noktasıyla (13, 14) hizalı DIMENSION'dır (70 33).
 - Her ölçünün KentOS verisinde `dimension` ögesi vardır: türü, ötelemesi ve yüksekliği tam; yalnız eğimde iki kotu (`za`, `zb`). Zeminli ölçüde, yalnız onda, KentOS verisinin `mask` ögesi, boyut stili değişikliğinde DIMTFILL 1 ve bloğundaki MTEXT'in zemini (90 3) vardır. Bloğun MTEXT'i girdinin verdiği değeri yazar.
 - Her ölçünün kendi adsız bloğu (*D1, *D2 …) çizimin bloklarından sonra gelir.
 - Rapor semt ve eğimin hizalı ölçü olarak yazıldığını bir kez, iki ölçü için söyler.
-- Okuyucu dosyayı geri okuyunca yedi ölçü türleri, noktaları, ötelemeleri, yükseklikleri, kotları ve zeminleriyle aynen gelir (`the_new_dimensions_read_back_as_they_were`; web'de `reads its own new dimensions back as they were written`).
+- Okuyucu dosyayı geri okuyunca yedi ölçü türleri, noktaları, ötelemeleri, yükseklikleri, kotları ve zeminleriyle aynen gelir (`the_new_dimensions_read_back_as_they_were`).
 
 `parts.dxf`'te beklenenler:
 - DXF'te çok parçalı çizgi ve çok noktalı nesne yoktur: çok noktalı nesnenin her noktası bir POINT'tir (kotu 30; kotsuzunki 0, 0 kotlusu KentOS verisiyle), çok parçalı çoklu çizginin her parçası bir çoklu çizgidir, girdinin sırasıyla. Kotlu ve yaysız parça 3B POLYLINE ve VERTEX'leri, öbürleri açık LWPOLYLINE'dır (yaylı parça yayının 42'siyle).
@@ -69,12 +69,12 @@ DXF yazıcısının (`crates/shared/formats/src/dxf/writer`) çıktısını Kent
 - Okuyucu dosyayı geri okuyunca her yazı satırları, kutusu, aralığı, çarpanı, zemini, dönüşü ve biçim dilimleriyle gelir; taban hizalı yazı üst hizalı, aynı yerde; satıra yazılan simge düz harflerdir; bloğun yazısı da (`paragraphs_read_back_as_they_were`).
 
 `styles.dxf`'te beklenenler:
-- STYLE tablosunda Standard bugünkü gibidir (Arial, genişletilmiş verisiz); ardından projenin her yazı stili adıyla (DXF'in kabul etmediği karakter “_”; “Boş/stil” “Boş_stil”), sabit yüksekliği çizimin biriminde (40; yoksa 0), genişliği (41), yatıklığı (50), yazı tipi dosyası (3: kendisininki, yoksa Arial'ın ve Courier'in AutoCAD'deki adları, öbürleri `‹Aile›.ttf`), ACAD verisinde aile adı ve bayrakları (TrueType 34, kalın 0x2000000, eğik 0x1000000), KENTOS verisinde (`face`) stilin kendisi; sonra stilsiz yüzlerin ve ölçü değerlerinin yazı tipleri için `KENTOS_‹AİLE›[_B][_I]` kayıtları, KENTOS verisi `styleless`.
+- STYLE tablosunda Standard bugünkü gibidir (Arial, genişletilmiş verisiz); ardından projenin her yazı stili adıyla (DXF'in kabul etmediği karakter “_”; “Boş/stil” “Boş_stil”), sabit yüksekliği çizimin biriminde (40; yoksa 0), genişliği (41), yatıklığı (50), yazı tipi dosyası (3: kendisininki, yoksa Arial'ın ve Courier'in DXF'teki yaygın dosya adları, öbürleri `‹Aile›.ttf`), ACAD verisinde aile adı ve bayrakları (TrueType 34, kalın 0x2000000, eğik 0x1000000), KENTOS verisinde (`face`) stilin kendisi; sonra stilsiz yüzlerin ve ölçü değerlerinin yazı tipleri için `KENTOS_‹AİLE›[_B][_I]` kayıtları, KENTOS verisi `styleless`.
 - DIMSTYLE tablosunda Standard bugünkü gibidir; her ölçü stili değer yüksekliğiyle (140), DIMSCALE 1, çentikte DIMTSZ (45° çentiğin yarısı), okta DIMASZ (yokta 0), DIMEXO, DIMEXE, DIMGAP, DIMTAD (ortada 0), DIMDEC, bayraklardan hemen sonra DIMPOST, DIMLFAC ve KENTOS verisinde (`look`) stilin kendisiyle.
 - TEXT stilini 7'de adlandırır (Standard'da yazmaz), yazı tipi olan yazı kendi yatıklığını 51'de taşır; MTEXT stilini 7'de adlandırır; ikisi yüzlerini KENTOS verisinde taşır.
 - DIMENSION stilini 3'te adlandırır, DSTYLE'ı ölçünün kendi görünüşüdür; bloğu dolu okları SOLID (ucu ölçü çizgisinin ucunda, tabanı boyu kadar içeride, eni boyunun üçte biri), noktaları DONUT (yarıçapı kalınlığında iki yarım yaylı kapalı çoklu çizgi), açık okları iki çizgi olarak çizer, değerini yazı tipinin kaydıyla yazar. Bir bloğun ölçüsünün adsız bloğu o bloktan önce gelir.
 - Rapor açık ok ve noktanın DXF'in ok bloğu olmadan yazıldığını bir kez, iki ölçü için söyler.
-- Okuyucu dosyayı geri okuyunca stiller okuyucunun kimlikleriyle (`dxf-text-1` …, `dxf-dim-1` …; önce bloğunki), her biri projenin yazdığı gibi gelir, kullanılmayan stil gelmez; her yazının yüzü ve her ölçünün görünüşü aynen döner (`styles_read_back_as_they_were`; web'de `reads its own styles back with every face and look`).
+- Okuyucu dosyayı geri okuyunca stiller okuyucunun kimlikleriyle (`dxf-text-1` …, `dxf-dim-1` …; önce bloğunki), her biri projenin yazdığı gibi gelir, kullanılmayan stil gelmez; her yazının yüzü ve her ölçünün görünüşü aynen döner (`styles_read_back_as_they_were`).
 
 `tables.dxf`'te beklenenler:
 - Her tablo, çizimin nesneleri arasındaki sırasıyla, kendi adsız bloğunun (`*U1`, `*U2` …; bayrağı 1, taban noktası başlangıç) INSERT'idir: sol üst köşesinde, dönüşü derece (50; sıfırsa yazılmaz), kendi katmanında ve renginde. KentOS verisinin `table` ögesi tablonun kendi alanlarıdır (sözleşmenin JSON'u; nesnenin ortak alanları dışında); etiketi ve öznitelikleri ayrı ögelerdir.
@@ -85,8 +85,8 @@ DXF yazıcısının (`crates/shared/formats/src/dxf/writer`) çıktısını Kent
 `hatches.dxf`'te beklenenler:
 - Tarama hiçbir zaman ilişkili değildir (71 0); ilişkili taramanın bağı yazılmaz, rapor bir kez söyler.
 - Çizgili ve çapraz desen kullanıcı tanımlı “_USER”dır (76 0): açısı (52), aralığı (41), çaprazda çift (77 1); aileler açıda ve çeyrek tur ötesinde, aralık kadar ötede, bütün.
-- Desen adıyla (2) yazılır; kitaplıkta olan ad AutoCAD'in hazır deseni (76 1), olmayan özel desendir (76 2). Açısı (52) ve ölçeği (41) olduğu gibi, çift değil (77 0). Her aile DXF'in tuttuğu gibi dönmüş ve ölçeklenmiştir: açısı desenin ve kendisinin toplamı (53), taban noktası desenle dönmüş ve ölçeklenmiş başlangıcı (43, 44), bir çizgiden ötekine kayması kendi açısıyla dönmüş ve ölçeklenmiş kayması (45, 46), kesikleri ölçeklenmiş (79, 49); 1e-9 içinde.
-- Degrade düz dolgudur (2 SOLID, 70 1) ve degradedir (450 1): AutoCAD'in adı (470; ters doğrusal, yarım tur dönmüş LINEAR), açısı radyan (460), ortalanmış (461 0), iki renk (453 2): ilki taramanın kendi rengi (yoksa katmanınki), ikincisi degradenin; her biri ACI numarası (63) ve gerçek rengi (421: rengin kendisi, mürekkep için ACI 7'nin beyazı).
+- Desen adıyla (2) yazılır; kitaplıkta olan ad DXF'in hazır deseni (76 1), olmayan özel desendir (76 2). Açısı (52) ve ölçeği (41) olduğu gibi, çift değil (77 0). Her aile DXF'in tuttuğu gibi dönmüş ve ölçeklenmiştir: açısı desenin ve kendisinin toplamı (53), taban noktası desenle dönmüş ve ölçeklenmiş başlangıcı (43, 44), bir çizgiden ötekine kayması kendi açısıyla dönmüş ve ölçeklenmiş kayması (45, 46), kesikleri ölçeklenmiş (79, 49); 1e-9 içinde.
+- Degrade düz dolgudur (2 SOLID, 70 1) ve degradedir (450 1): DXF'teki adı (470; ters doğrusal, yarım tur dönmüş LINEAR), açısı radyan (460), ortalanmış (461 0), iki renk (453 2): ilki taramanın kendi rengi (yoksa katmanınki), ikincisi degradenin; her biri ACI numarası (63) ve gerçek rengi (421: rengin kendisi, mürekkep için ACI 7'nin beyazı).
 - Desenin ve degradenin KentOS verisi onu tam taşır (`hatch`, sözleşmenin JSON'u); kullanıcı tanımlı desenin taşımaz.
 - Okuyucu dosyayı geri okuyunca her tarama deseni ve rengiyle aynen gelir; KentOS verisi olmadan DXF'in gruplarından 1e-9 içinde, ters doğrusal degrade yarım tur dönmüş doğrusal olarak (`hatches_read_back_as_they_were`).
 

@@ -423,7 +423,7 @@
     "mcp": true,
     "server": false
    },
-   "cases": 82,
+   "cases": 86,
    "files": [
     "fixtures/commands/v1/cad.arc.create.fields.json",
     "fixtures/commands/v1/cad.arc.create.json"
@@ -916,6 +916,24 @@
      "covered": true
     }
    ]
+  },
+  {
+   "id": "cad.arch.escapes",
+   "title": "Kaçış yolları",
+   "effect": "document",
+   "hosts": {
+    "desktop": true,
+    "headless": true,
+    "python": true,
+    "mcp": true,
+    "server": false
+   },
+   "cases": 24,
+   "files": [
+    "fixtures/commands/v1/cad.arch.escapes.json"
+   ],
+   "options": [],
+   "kinds": []
   },
   {
    "id": "cad.arch.exceptions",
@@ -1417,6 +1435,24 @@
    "kinds": []
   },
   {
+   "id": "cad.arch.shadows",
+   "title": "Gölge",
+   "effect": "document",
+   "hosts": {
+    "desktop": true,
+    "headless": true,
+    "python": true,
+    "mcp": true,
+    "server": false
+   },
+   "cases": 30,
+   "files": [
+    "fixtures/commands/v1/cad.arch.shadows.json"
+   ],
+   "options": [],
+   "kinds": []
+  },
+  {
    "id": "cad.arch.walk",
    "title": "Dolaşım güzergâhı",
    "effect": "query",
@@ -1451,7 +1487,7 @@
     "mcp": true,
     "server": false
    },
-   "cases": 52,
+   "cases": 55,
    "files": [
     "fixtures/commands/v1/cad.areas.edit.json"
    ],
@@ -1514,6 +1550,16 @@
     {
      "key": "kind",
      "value": "union",
+     "covered": true
+    },
+    {
+     "key": "mixedDimensions",
+     "value": "drop",
+     "covered": true
+    },
+    {
+     "key": "mixedDimensions",
+     "value": "work",
      "covered": true
     },
     {
@@ -2278,7 +2324,7 @@
     "mcp": true,
     "server": false
    },
-   "cases": 176,
+   "cases": 177,
    "files": [
     "fixtures/commands/v1/cad.blocks.edit.attributes.json",
     "fixtures/commands/v1/cad.blocks.edit.dynamic.json",
@@ -2867,12 +2913,17 @@
     "mcp": true,
     "server": false
    },
-   "cases": 49,
+   "cases": 51,
    "files": [
     "fixtures/commands/v1/cad.blocks.insert.json",
     "fixtures/commands/v1/cad.gis.derivation.json"
    ],
    "options": [
+    {
+     "key": "annotative",
+     "value": true,
+     "covered": true
+    },
     {
      "key": "bearing",
      "value": true,
@@ -3400,7 +3451,7 @@
     "mcp": true,
     "server": false
    },
-   "cases": 78,
+   "cases": 82,
    "files": [
     "fixtures/commands/v1/cad.circle.create.fields.json",
     "fixtures/commands/v1/cad.circle.create.json"
@@ -4344,9 +4395,10 @@
     "mcp": true,
     "server": false
    },
-   "cases": 75,
+   "cases": 106,
    "files": [
     "fixtures/commands/v1/cad.curves.edit.json",
+    "fixtures/commands/v1/cad.curves.edit.z.json",
     "fixtures/commands/v1/cad.entities.array.assoc.json",
     "fixtures/commands/v1/cad.spaces.separators.json"
    ],
@@ -4414,6 +4466,16 @@
     {
      "key": "kind",
      "value": "weight",
+     "covered": true
+    },
+    {
+     "key": "mixedDimensions",
+     "value": "drop",
+     "covered": true
+    },
+    {
+     "key": "mixedDimensions",
+     "value": "work",
      "covered": true
     },
     {
@@ -5536,10 +5598,11 @@
     "mcp": true,
     "server": false
    },
-   "cases": 47,
+   "cases": 74,
    "files": [
     "fixtures/commands/v1/cad.drawing.inspect.health.json",
     "fixtures/commands/v1/cad.drawing.inspect.json",
+    "fixtures/commands/v1/cad.drawing.inspect.missing.json",
     "fixtures/commands/v1/cad.drawing.repair.json",
     "fixtures/commands/v1/cad.standards.palettes.json"
    ],
@@ -6015,13 +6078,14 @@
     "mcp": true,
     "server": false
    },
-   "cases": 121,
+   "cases": 152,
    "files": [
     "fixtures/commands/v1/cad.constraints.edit.follow.json",
     "fixtures/commands/v1/cad.entities.break.json",
     "fixtures/commands/v1/cad.entities.break.lineage.json",
     "fixtures/commands/v1/cad.entities.break.parts.json",
-    "fixtures/commands/v1/cad.entities.break.policy.json"
+    "fixtures/commands/v1/cad.entities.break.policy.json",
+    "fixtures/commands/v1/cad.entities.break.z.json"
    ],
    "options": [],
    "kinds": [
@@ -6043,7 +6107,7 @@
     },
     {
      "kind": "nurbs",
-     "covered": false
+     "covered": true
     },
     {
      "kind": "polygon",
@@ -6127,7 +6191,7 @@
     "mcp": true,
     "server": false
    },
-   "cases": 38,
+   "cases": 40,
    "files": [
     "fixtures/commands/v1/cad.entities.cleanup.json"
    ],
@@ -6215,7 +6279,7 @@
     "mcp": true,
     "server": false
    },
-   "cases": 316,
+   "cases": 328,
    "files": [
     "fixtures/commands/v1/cad.drawing.repair.json",
     "fixtures/commands/v1/cad.entities.create.json",
@@ -7108,6 +7172,11 @@
     },
     {
      "key": "kind",
+     "value": "svg",
+     "covered": false
+    },
+    {
+     "key": "kind",
      "value": "symmetric",
      "covered": false
     },
@@ -7712,6 +7781,11 @@
      "covered": false
     },
     {
+     "key": "stagger",
+     "value": true,
+     "covered": false
+    },
+    {
      "key": "style",
      "value": "aligned",
      "covered": false
@@ -8061,10 +8135,11 @@
     "mcp": true,
     "server": false
    },
-   "cases": 69,
+   "cases": 123,
    "files": [
     "fixtures/commands/v1/cad.entities.divide.json",
-    "fixtures/commands/v1/cad.entities.divide.places.json"
+    "fixtures/commands/v1/cad.entities.divide.places.json",
+    "fixtures/commands/v1/cad.entities.divide.z.json"
    ],
    "options": [
     {
@@ -8127,7 +8202,7 @@
     },
     {
      "kind": "nurbs",
-     "covered": false
+     "covered": true
     },
     {
      "kind": "polygon",
@@ -8139,7 +8214,7 @@
     },
     {
      "kind": "spline",
-     "covered": false
+     "covered": true
     }
    ]
   },
@@ -8178,15 +8253,17 @@
     "mcp": true,
     "server": false
    },
-   "cases": 411,
+   "cases": 453,
    "files": [
     "fixtures/commands/v1/cad.constraints.edit.follow.json",
     "fixtures/commands/v1/cad.dimensions.follow.json",
     "fixtures/commands/v1/cad.entities.edit.json",
     "fixtures/commands/v1/cad.entities.edit.lineage.json",
+    "fixtures/commands/v1/cad.entities.edit.mixed.json",
     "fixtures/commands/v1/cad.entities.edit.policies.json",
     "fixtures/commands/v1/cad.entities.edit.tablestyle.json",
     "fixtures/commands/v1/cad.gis.derivation.json",
+    "fixtures/commands/v1/cad.layers.session.json",
     "fixtures/commands/v1/cad.sources.reconcile.json",
     "fixtures/commands/v1/cad.sources.sync.dims.json",
     "fixtures/commands/v1/cad.spaces.separators.json",
@@ -9104,6 +9181,11 @@
     },
     {
      "key": "kind",
+     "value": "svg",
+     "covered": false
+    },
+    {
+     "key": "kind",
      "value": "symmetric",
      "covered": false
     },
@@ -9205,6 +9287,16 @@
     {
      "key": "mirror",
      "value": true,
+     "covered": true
+    },
+    {
+     "key": "mixedDimensions",
+     "value": "drop",
+     "covered": true
+    },
+    {
+     "key": "mixedDimensions",
+     "value": "work",
      "covered": true
     },
     {
@@ -9425,7 +9517,7 @@
     {
      "key": "operation",
      "value": "holeAdd",
-     "covered": false
+     "covered": true
     },
     {
      "key": "operation",
@@ -9708,6 +9800,11 @@
      "covered": false
     },
     {
+     "key": "stagger",
+     "value": true,
+     "covered": false
+    },
+    {
      "key": "style",
      "value": "aligned",
      "covered": false
@@ -9966,10 +10063,11 @@
     "mcp": true,
     "server": false
    },
-   "cases": 67,
+   "cases": 90,
    "files": [
     "fixtures/commands/v1/cad.entities.explode.curves.json",
-    "fixtures/commands/v1/cad.entities.explode.json"
+    "fixtures/commands/v1/cad.entities.explode.json",
+    "fixtures/commands/v1/cad.entities.explode.z.json"
    ],
    "options": [
     {
@@ -9999,7 +10097,7 @@
     },
     {
      "kind": "dimension",
-     "covered": false
+     "covered": true
     },
     {
      "kind": "ellipse",
@@ -10239,7 +10337,7 @@
     "mcp": true,
     "server": false
    },
-   "cases": 99,
+   "cases": 109,
    "files": [
     "fixtures/commands/v1/cad.constraints.edit.json",
     "fixtures/commands/v1/cad.entities.hatch.json",
@@ -10457,7 +10555,7 @@
     "mcp": true,
     "server": false
    },
-   "cases": 81,
+   "cases": 97,
    "files": [
     "fixtures/commands/v1/cad.entities.join.json",
     "fixtures/commands/v1/cad.entities.join.lineage.json",
@@ -10477,6 +10575,16 @@
     {
      "key": "kind",
      "value": "objects",
+     "covered": true
+    },
+    {
+     "key": "mixedDimensions",
+     "value": "drop",
+     "covered": true
+    },
+    {
+     "key": "mixedDimensions",
+     "value": "work",
      "covered": true
     }
    ],
@@ -12768,7 +12876,7 @@
     "mcp": true,
     "server": false
    },
-   "cases": 1142,
+   "cases": 1145,
    "files": [
     "fixtures/commands/v1/cad.datasets.describe.json",
     "fixtures/commands/v1/cad.drawing.compare.json",
@@ -12942,7 +13050,7 @@
     "mcp": true,
     "server": false
    },
-   "cases": 121,
+   "cases": 123,
    "files": [
     "fixtures/commands/v1/cad.entities.array.assoc.json",
     "fixtures/commands/v1/cad.entities.stretch.inner.json",
@@ -12983,7 +13091,7 @@
     "mcp": true,
     "server": false
    },
-   "cases": 496,
+   "cases": 514,
    "files": [
     "fixtures/commands/v1/cad.annotations.scales.json",
     "fixtures/commands/v1/cad.arch.edit.forms.json",
@@ -15581,7 +15689,7 @@
     "mcp": true,
     "server": false
    },
-   "cases": 65,
+   "cases": 71,
    "files": [
     "fixtures/commands/v1/cad.hatches.edit.json"
    ],
@@ -15693,6 +15801,11 @@
     },
     {
      "key": "kind",
+     "value": "background",
+     "covered": true
+    },
+    {
+     "key": "kind",
      "value": "corner",
      "covered": true
     },
@@ -15775,11 +15888,21 @@
     "mcp": true,
     "server": false
    },
-   "cases": 47,
+   "cases": 85,
    "files": [
     "fixtures/commands/v1/cad.hatchpatterns.edit.json"
    ],
    "options": [
+    {
+     "key": "kind",
+     "value": "raster",
+     "covered": true
+    },
+    {
+     "key": "kind",
+     "value": "svg",
+     "covered": true
+    },
     {
      "key": "operation",
      "value": "add",
@@ -15788,6 +15911,11 @@
     {
      "key": "operation",
      "value": "export",
+     "covered": true
+    },
+    {
+     "key": "operation",
+     "value": "fromObjects",
      "covered": true
     },
     {
@@ -15802,6 +15930,11 @@
     },
     {
      "key": "replace",
+     "value": true,
+     "covered": true
+    },
+    {
+     "key": "stagger",
      "value": true,
      "covered": true
     },
@@ -16746,7 +16879,7 @@
     "mcp": true,
     "server": false
    },
-   "cases": 107,
+   "cases": 119,
    "files": [
     "fixtures/commands/v1/cad.layers.columns.json",
     "fixtures/commands/v1/cad.layers.data.json",
@@ -16816,7 +16949,7 @@
     {
      "key": "m",
      "value": true,
-     "covered": false
+     "covered": true
     },
     {
      "key": "maxExclusive",
@@ -17220,9 +17353,10 @@
     "mcp": true,
     "server": false
    },
-   "cases": 44,
+   "cases": 125,
    "files": [
-    "fixtures/commands/v1/cad.layers.export.json"
+    "fixtures/commands/v1/cad.layers.export.json",
+    "fixtures/commands/v1/cad.layers.export.wgs84.json"
    ],
    "options": [
     {
@@ -17323,7 +17457,7 @@
     {
      "key": "m",
      "value": true,
-     "covered": false
+     "covered": true
     },
     {
      "key": "metadata",
@@ -17368,6 +17502,16 @@
     {
      "key": "z",
      "value": true,
+     "covered": true
+    },
+    {
+     "key": "zMove",
+     "value": "drop",
+     "covered": true
+    },
+    {
+     "key": "zMove",
+     "value": "geoid",
      "covered": true
     }
    ],
@@ -17781,7 +17925,7 @@
     "mcp": true,
     "server": false
    },
-   "cases": 43,
+   "cases": 59,
    "files": [
     "fixtures/commands/v1/cad.layers.migrate.json"
    ],
@@ -17849,11 +17993,38 @@
     "mcp": true,
     "server": false
    },
-   "cases": 25,
+   "cases": 53,
    "files": [
-    "fixtures/commands/v1/cad.layers.reproject.json"
+    "fixtures/commands/v1/cad.layers.reproject.json",
+    "fixtures/commands/v1/cad.layers.reproject.z.json"
    ],
-   "options": [],
+   "options": [
+    {
+     "key": "kind",
+     "value": "ellipsoidal",
+     "covered": true
+    },
+    {
+     "key": "kind",
+     "value": "orthometric",
+     "covered": true
+    },
+    {
+     "key": "kind",
+     "value": "unknown",
+     "covered": true
+    },
+    {
+     "key": "z",
+     "value": "drop",
+     "covered": true
+    },
+    {
+     "key": "z",
+     "value": "geoid",
+     "covered": true
+    }
+   ],
    "kinds": []
   },
   {
@@ -17867,7 +18038,7 @@
     "mcp": true,
     "server": false
    },
-   "cases": 78,
+   "cases": 110,
    "files": [
     "fixtures/commands/v1/cad.layers.columns.json",
     "fixtures/commands/v1/cad.layers.create.json",
@@ -18219,7 +18390,7 @@
     "mcp": true,
     "server": false
    },
-   "cases": 111,
+   "cases": 156,
    "files": [
     "fixtures/commands/v1/cad.layers.session.json"
    ],
@@ -18318,7 +18489,7 @@
     "mcp": true,
     "server": false
    },
-   "cases": 135,
+   "cases": 136,
    "files": [
     "fixtures/commands/v1/cad.arch.audit.accessibility.json",
     "fixtures/commands/v1/cad.arch.audit.stairs.json",
@@ -19029,6 +19200,24 @@
    ]
   },
   {
+   "id": "cad.legends.colors",
+   "title": "Renk planı lejandı",
+   "effect": "document",
+   "hosts": {
+    "desktop": true,
+    "headless": true,
+    "python": true,
+    "mcp": true,
+    "server": false
+   },
+   "cases": 26,
+   "files": [
+    "fixtures/commands/v1/cad.legends.colors.json"
+   ],
+   "options": [],
+   "kinds": []
+  },
+  {
    "id": "cad.legends.materials",
    "title": "Malzeme lejandı",
    "effect": "document",
@@ -19128,7 +19317,7 @@
     "mcp": true,
     "server": false
    },
-   "cases": 46,
+   "cases": 63,
    "files": [
     "fixtures/commands/v1/cad.library.edit.json"
    ],
@@ -19185,6 +19374,11 @@
     },
     {
      "key": "operation",
+     "value": "replace",
+     "covered": true
+    },
+    {
+     "key": "operation",
      "value": "update",
      "covered": true
     }
@@ -19202,12 +19396,13 @@
     "mcp": true,
     "server": false
    },
-   "cases": 92,
+   "cases": 114,
    "files": [
     "fixtures/commands/v1/cad.drawing.compare.json",
     "fixtures/commands/v1/cad.drawing.take.json",
     "fixtures/commands/v1/cad.line.create.fields.json",
     "fixtures/commands/v1/cad.line.create.json",
+    "fixtures/commands/v1/cad.line.create.z.json",
     "fixtures/commands/v1/cad.subnetworks.follow.json"
    ],
    "options": [
@@ -20120,7 +20315,7 @@
     "mcp": true,
     "server": false
    },
-   "cases": 32,
+   "cases": 35,
    "files": [
     "fixtures/commands/v1/cad.objects.derive.json"
    ],
@@ -20143,6 +20338,16 @@
     {
      "key": "kind",
      "value": "vertexPoints",
+     "covered": true
+    },
+    {
+     "key": "mixedDimensions",
+     "value": "drop",
+     "covered": true
+    },
+    {
+     "key": "mixedDimensions",
+     "value": "work",
      "covered": true
     }
    ],
@@ -21766,6 +21971,55 @@
    "kinds": []
   },
   {
+   "id": "cad.photos.edit",
+   "title": "Fotoğrafı düzenle",
+   "effect": "document",
+   "hosts": {
+    "desktop": true,
+    "headless": true,
+    "python": true,
+    "mcp": true,
+    "server": false
+   },
+   "cases": 33,
+   "files": [
+    "fixtures/commands/v1/cad.photos.edit.json"
+   ],
+   "options": [
+    {
+     "key": "axis",
+     "value": "horizontal",
+     "covered": true
+    },
+    {
+     "key": "axis",
+     "value": "vertical",
+     "covered": true
+    },
+    {
+     "key": "op",
+     "value": "adjust",
+     "covered": true
+    },
+    {
+     "key": "op",
+     "value": "crop",
+     "covered": true
+    },
+    {
+     "key": "op",
+     "value": "mirror",
+     "covered": true
+    },
+    {
+     "key": "op",
+     "value": "turn",
+     "covered": true
+    }
+   ],
+   "kinds": []
+  },
+  {
    "id": "cad.pipes.check",
    "title": "Boru hattı denetimi",
    "effect": "query",
@@ -22386,7 +22640,7 @@
     "mcp": true,
     "server": false
    },
-   "cases": 277,
+   "cases": 311,
    "files": [
     "fixtures/commands/v1/cad.gis.derivation.json",
     "fixtures/commands/v1/cad.polygon.create.area-rules.json",
@@ -22398,6 +22652,7 @@
     "fixtures/commands/v1/cad.polygon.create.json",
     "fixtures/commands/v1/cad.polygon.create.rules.json",
     "fixtures/commands/v1/cad.polygon.create.subtypes.json",
+    "fixtures/commands/v1/cad.polygon.create.z.json",
     "fixtures/commands/v1/cad.sources.constraints.json",
     "fixtures/commands/v1/cad.sources.defaults.json",
     "fixtures/commands/v1/cad.sources.generated.json",
@@ -22456,7 +22711,7 @@
     "mcp": true,
     "server": false
    },
-   "cases": 49,
+   "cases": 52,
    "files": [
     "fixtures/commands/v1/cad.polygon.regular.fields.json",
     "fixtures/commands/v1/cad.polygon.regular.json"
@@ -22521,10 +22776,11 @@
     "mcp": true,
     "server": false
    },
-   "cases": 110,
+   "cases": 131,
    "files": [
     "fixtures/commands/v1/cad.polyline.create.fields.json",
-    "fixtures/commands/v1/cad.polyline.create.json"
+    "fixtures/commands/v1/cad.polyline.create.json",
+    "fixtures/commands/v1/cad.polyline.create.z.json"
    ],
    "options": [
     {
@@ -26856,7 +27112,7 @@
     "mcp": true,
     "server": false
    },
-   "cases": 61,
+   "cases": 65,
    "files": [
     "fixtures/commands/v1/cad.polygon.create.area-rules.json",
     "fixtures/commands/v1/cad.rectangle.create.fields.json",
@@ -27213,7 +27469,7 @@
     "mcp": true,
     "server": false
    },
-   "cases": 36,
+   "cases": 40,
    "files": [
     "fixtures/commands/v1/cad.roads.edit.json"
    ],
@@ -27236,6 +27492,16 @@
     {
      "key": "kind",
      "value": "plan",
+     "covered": true
+    },
+    {
+     "key": "mixedDimensions",
+     "value": "drop",
+     "covered": true
+    },
+    {
+     "key": "mixedDimensions",
+     "value": "work",
      "covered": true
     },
     {
@@ -28714,11 +28980,12 @@
     "mcp": true,
     "server": false
    },
-   "cases": 325,
+   "cases": 350,
    "files": [
     "fixtures/commands/v1/cad.annotations.scales.json",
     "fixtures/commands/v1/cad.dimensions.create.json",
     "fixtures/commands/v1/cad.dimensions.edit.json",
+    "fixtures/commands/v1/cad.layers.reproject.z.json",
     "fixtures/commands/v1/cad.layers.session.json",
     "fixtures/commands/v1/cad.ramps.create.levels.json",
     "fixtures/commands/v1/cad.settings.set.json",
@@ -29735,11 +30002,14 @@
     "mcp": true,
     "server": false
    },
-   "cases": 125,
+   "cases": 193,
    "files": [
+    "fixtures/commands/v1/cad.drawing.inspect.missing.json",
     "fixtures/commands/v1/cad.shapes.edit.bond.json",
+    "fixtures/commands/v1/cad.shapes.edit.fill.json",
     "fixtures/commands/v1/cad.shapes.edit.json",
-    "fixtures/commands/v1/cad.shapes.edit.junction.json"
+    "fixtures/commands/v1/cad.shapes.edit.junction.json",
+    "fixtures/commands/v1/cad.shapes.edit.kinds.json"
    ],
    "options": [
     {
@@ -29808,8 +30078,23 @@
      "covered": true
     },
     {
+     "key": "mixedDimensions",
+     "value": "drop",
+     "covered": true
+    },
+    {
+     "key": "mixedDimensions",
+     "value": "work",
+     "covered": true
+    },
+    {
      "key": "mode",
      "value": "clear",
+     "covered": true
+    },
+    {
+     "key": "mode",
+     "value": "fill",
      "covered": true
     },
     {
@@ -35285,6 +35570,45 @@
    "kinds": []
   },
   {
+   "id": "cad.sheets.permit",
+   "title": "Ruhsat takımı",
+   "effect": "document",
+   "hosts": {
+    "desktop": true,
+    "headless": true,
+    "python": true,
+    "mcp": true,
+    "server": false
+   },
+   "cases": 27,
+   "files": [
+    "fixtures/commands/v1/cad.sheets.permit.json"
+   ],
+   "options": [
+    {
+     "key": "phase",
+     "value": "application",
+     "covered": true
+    },
+    {
+     "key": "phase",
+     "value": "permit",
+     "covered": true
+    },
+    {
+     "key": "phase",
+     "value": "preliminary",
+     "covered": true
+    },
+    {
+     "key": "renovation",
+     "value": true,
+     "covered": true
+    }
+   ],
+   "kinds": []
+  },
+  {
    "id": "cad.sheets.set",
    "title": "Pafta seti",
    "effect": "query",
@@ -35322,6 +35646,55 @@
     },
     {
      "key": "recipes",
+     "value": true,
+     "covered": false
+    }
+   ],
+   "kinds": []
+  },
+  {
+   "id": "cad.site.set",
+   "title": "Parsel",
+   "effect": "document",
+   "hosts": {
+    "desktop": true,
+    "headless": true,
+    "python": true,
+    "mcp": true,
+    "server": false
+   },
+   "cases": 24,
+   "files": [
+    "fixtures/commands/v1/cad.site.set.json"
+   ],
+   "options": [
+    {
+     "key": "kind",
+     "value": "back",
+     "covered": false
+    },
+    {
+     "key": "kind",
+     "value": "front",
+     "covered": true
+    },
+    {
+     "key": "kind",
+     "value": "party",
+     "covered": false
+    },
+    {
+     "key": "kind",
+     "value": "public",
+     "covered": true
+    },
+    {
+     "key": "kind",
+     "value": "side",
+     "covered": false
+    },
+    {
+     "key": "marks",
      "value": true,
      "covered": false
     }
@@ -35797,8 +36170,9 @@
     "mcp": true,
     "server": false
    },
-   "cases": 79,
+   "cases": 84,
    "files": [
+    "fixtures/commands/v1/cad.layers.migrate.json",
     "fixtures/commands/v1/cad.processing.batch.sink.json",
     "fixtures/commands/v1/cad.processing.run.json",
     "fixtures/commands/v1/cad.processing.run.source.json",
@@ -35818,7 +36192,7 @@
     "mcp": true,
     "server": false
    },
-   "cases": 657,
+   "cases": 660,
    "files": [
     "fixtures/commands/v1/cad.forms.submit.commit.json",
     "fixtures/commands/v1/cad.gis.derivation.json",
@@ -36016,7 +36390,7 @@
     "mcp": true,
     "server": false
    },
-   "cases": 194,
+   "cases": 196,
    "files": [
     "fixtures/commands/v1/cad.forms.submit.commit.json",
     "fixtures/commands/v1/cad.gis.derivation.json",
@@ -37343,6 +37717,16 @@
     },
     {
      "key": "kind",
+     "value": "raster",
+     "covered": false
+    },
+    {
+     "key": "kind",
+     "value": "svg",
+     "covered": false
+    },
+    {
+     "key": "kind",
      "value": "symmetric",
      "covered": false
     },
@@ -37393,6 +37777,11 @@
     },
     {
      "key": "plot",
+     "value": true,
+     "covered": false
+    },
+    {
+     "key": "stagger",
      "value": true,
      "covered": false
     },
@@ -37866,7 +38255,17 @@
     },
     {
      "key": "kind",
+     "value": "raster",
+     "covered": false
+    },
+    {
+     "key": "kind",
      "value": "sheetTemplateOrigin",
+     "covered": false
+    },
+    {
+     "key": "kind",
+     "value": "svg",
      "covered": false
     },
     {
@@ -37956,6 +38355,11 @@
     },
     {
      "key": "plot",
+     "value": true,
+     "covered": false
+    },
+    {
+     "key": "stagger",
      "value": true,
      "covered": false
     },
@@ -38840,6 +39244,50 @@
    "kinds": []
   },
   {
+   "id": "cad.symbols.place",
+   "title": "Sembol yerleştir",
+   "effect": "document",
+   "hosts": {
+    "desktop": true,
+    "headless": true,
+    "python": true,
+    "mcp": true,
+    "server": false
+   },
+   "cases": 36,
+   "files": [
+    "fixtures/commands/v1/cad.symbols.place.json"
+   ],
+   "options": [
+    {
+     "key": "as",
+     "value": "block",
+     "covered": true
+    },
+    {
+     "key": "as",
+     "value": "drawing",
+     "covered": true
+    },
+    {
+     "key": "as",
+     "value": "symbol",
+     "covered": true
+    },
+    {
+     "key": "unit",
+     "value": "paper",
+     "covered": true
+    },
+    {
+     "key": "unit",
+     "value": "world",
+     "covered": true
+    }
+   ],
+   "kinds": []
+  },
+  {
    "id": "cad.tables.edit",
    "title": "Tabloları düzenle",
    "effect": "document",
@@ -39693,7 +40141,7 @@
     "mcp": true,
     "server": false
    },
-   "cases": 20,
+   "cases": 21,
    "files": [
     "fixtures/commands/v1/cad.topology.clean.json"
    ],
@@ -39707,6 +40155,16 @@
      "key": "extend",
      "value": true,
      "covered": false
+    },
+    {
+     "key": "mixedDimensions",
+     "value": "drop",
+     "covered": true
+    },
+    {
+     "key": "mixedDimensions",
+     "value": "work",
+     "covered": true
     },
     {
      "key": "trim",
@@ -39780,7 +40238,18 @@
    "files": [
     "fixtures/commands/v1/cad.topology.repair.json"
    ],
-   "options": [],
+   "options": [
+    {
+     "key": "mixedDimensions",
+     "value": "drop",
+     "covered": false
+    },
+    {
+     "key": "mixedDimensions",
+     "value": "work",
+     "covered": false
+    }
+   ],
    "kinds": []
   },
   {
@@ -41581,7 +42050,7 @@
     "mcp": true,
     "server": false
    },
-   "cases": 104,
+   "cases": 105,
    "files": [
     "fixtures/commands/v1/cad.xrefs.edit.json",
     "fixtures/commands/v1/cad.xrefs.list.json"
@@ -41710,7 +42179,7 @@
     "mcp": true,
     "server": false
    },
-   "cases": 56,
+   "cases": 63,
    "files": [
     "fixtures/commands/v1/cad.zoning.check.json"
    ],
@@ -41778,6 +42247,89 @@
     {
      "key": "keep",
      "value": true,
+     "covered": true
+    }
+   ],
+   "kinds": []
+  },
+  {
+   "id": "cad.zoning.symbols.bind",
+   "title": "Sembolleri bağla",
+   "effect": "document",
+   "hosts": {
+    "desktop": true,
+    "headless": true,
+    "python": true,
+    "mcp": true,
+    "server": false
+   },
+   "cases": 28,
+   "files": [
+    "fixtures/commands/v1/cad.zoning.symbols.bind.json"
+   ],
+   "options": [
+    {
+     "key": "build",
+     "value": true,
+     "covered": true
+    },
+    {
+     "key": "replace",
+     "value": true,
+     "covered": true
+    }
+   ],
+   "kinds": []
+  },
+  {
+   "id": "cad.zoning.symbols.place",
+   "title": "İmar sembolü",
+   "effect": "document",
+   "hosts": {
+    "desktop": true,
+    "headless": true,
+    "python": true,
+    "mcp": true,
+    "server": false
+   },
+   "cases": 43,
+   "files": [
+    "fixtures/commands/v1/cad.zoning.symbols.place.json"
+   ],
+   "options": [
+    {
+     "key": "kind",
+     "value": "emsal",
+     "covered": true
+    },
+    {
+     "key": "kind",
+     "value": "functionName",
+     "covered": true
+    },
+    {
+     "key": "kind",
+     "value": "height",
+     "covered": true
+    },
+    {
+     "key": "kind",
+     "value": "planNote",
+     "covered": true
+    },
+    {
+     "key": "kind",
+     "value": "roadWidth",
+     "covered": true
+    },
+    {
+     "key": "kind",
+     "value": "settlement",
+     "covered": true
+    },
+    {
+     "key": "kind",
+     "value": "taksKaks",
      "covered": true
     }
    ],
@@ -42734,7 +43286,7 @@
     "mcp": true,
     "server": false
    },
-   "cases": 25,
+   "cases": 27,
    "files": [
     "fixtures/commands/v1/file.import.csv.json",
     "fixtures/commands/v1/file.import.merge.json"
@@ -42767,7 +43319,22 @@
     },
     {
      "key": "kind",
+     "value": "ellipsoidal",
+     "covered": false
+    },
+    {
+     "key": "kind",
      "value": "none",
+     "covered": false
+    },
+    {
+     "key": "kind",
+     "value": "orthometric",
+     "covered": false
+    },
+    {
+     "key": "kind",
+     "value": "unknown",
      "covered": false
     },
     {
@@ -42808,6 +43375,16 @@
     {
      "key": "unmatched",
      "value": "skip",
+     "covered": false
+    },
+    {
+     "key": "z",
+     "value": "drop",
+     "covered": true
+    },
+    {
+     "key": "z",
+     "value": "geoid",
      "covered": false
     }
    ],
@@ -42900,8 +43477,33 @@
      "covered": false
     },
     {
+     "key": "kind",
+     "value": "ellipsoidal",
+     "covered": false
+    },
+    {
+     "key": "kind",
+     "value": "orthometric",
+     "covered": false
+    },
+    {
+     "key": "kind",
+     "value": "unknown",
+     "covered": false
+    },
+    {
      "key": "reproject",
      "value": true,
+     "covered": false
+    },
+    {
+     "key": "z",
+     "value": "drop",
+     "covered": false
+    },
+    {
+     "key": "z",
+     "value": "geoid",
      "covered": false
     }
    ],
@@ -42918,7 +43520,7 @@
     "mcp": true,
     "server": false
    },
-   "cases": 163,
+   "cases": 170,
    "files": [
     "fixtures/commands/v1/file.import.dxf.json",
     "fixtures/commands/v1/file.import.polyline-policy.json",
@@ -42996,8 +43598,33 @@
      "covered": false
     },
     {
+     "key": "kind",
+     "value": "ellipsoidal",
+     "covered": false
+    },
+    {
+     "key": "kind",
+     "value": "orthometric",
+     "covered": false
+    },
+    {
+     "key": "kind",
+     "value": "unknown",
+     "covered": false
+    },
+    {
      "key": "reproject",
      "value": true,
+     "covered": true
+    },
+    {
+     "key": "z",
+     "value": "drop",
+     "covered": true
+    },
+    {
+     "key": "z",
+     "value": "geoid",
      "covered": false
     }
    ],
@@ -43041,6 +43668,21 @@
      "covered": false
     },
     {
+     "key": "kind",
+     "value": "ellipsoidal",
+     "covered": false
+    },
+    {
+     "key": "kind",
+     "value": "orthometric",
+     "covered": false
+    },
+    {
+     "key": "kind",
+     "value": "unknown",
+     "covered": false
+    },
+    {
      "key": "matched",
      "value": "fillEmpty",
      "covered": false
@@ -43069,6 +43711,16 @@
      "key": "unmatched",
      "value": "skip",
      "covered": false
+    },
+    {
+     "key": "z",
+     "value": "drop",
+     "covered": false
+    },
+    {
+     "key": "z",
+     "value": "geoid",
+     "covered": false
     }
    ],
    "kinds": []
@@ -43084,7 +43736,7 @@
     "mcp": true,
     "server": false
    },
-   "cases": 43,
+   "cases": 54,
    "files": [
     "fixtures/commands/v1/file.import.geojson.json",
     "fixtures/commands/v1/file.import.merge.json",
@@ -43112,6 +43764,21 @@
      "covered": false
     },
     {
+     "key": "kind",
+     "value": "ellipsoidal",
+     "covered": true
+    },
+    {
+     "key": "kind",
+     "value": "orthometric",
+     "covered": true
+    },
+    {
+     "key": "kind",
+     "value": "unknown",
+     "covered": false
+    },
+    {
      "key": "matched",
      "value": "fillEmpty",
      "covered": false
@@ -43140,6 +43807,16 @@
      "key": "unmatched",
      "value": "skip",
      "covered": false
+    },
+    {
+     "key": "z",
+     "value": "drop",
+     "covered": true
+    },
+    {
+     "key": "z",
+     "value": "geoid",
+     "covered": true
     }
    ],
    "kinds": []
@@ -43182,6 +43859,21 @@
      "covered": false
     },
     {
+     "key": "kind",
+     "value": "ellipsoidal",
+     "covered": false
+    },
+    {
+     "key": "kind",
+     "value": "orthometric",
+     "covered": false
+    },
+    {
+     "key": "kind",
+     "value": "unknown",
+     "covered": false
+    },
+    {
      "key": "matched",
      "value": "fillEmpty",
      "covered": false
@@ -43209,6 +43901,16 @@
     {
      "key": "unmatched",
      "value": "skip",
+     "covered": false
+    },
+    {
+     "key": "z",
+     "value": "drop",
+     "covered": false
+    },
+    {
+     "key": "z",
+     "value": "geoid",
      "covered": false
     }
    ],
@@ -43256,6 +43958,21 @@
      "covered": false
     },
     {
+     "key": "kind",
+     "value": "ellipsoidal",
+     "covered": false
+    },
+    {
+     "key": "kind",
+     "value": "orthometric",
+     "covered": false
+    },
+    {
+     "key": "kind",
+     "value": "unknown",
+     "covered": false
+    },
+    {
      "key": "matched",
      "value": "fillEmpty",
      "covered": true
@@ -43284,6 +44001,16 @@
      "key": "unmatched",
      "value": "skip",
      "covered": true
+    },
+    {
+     "key": "z",
+     "value": "drop",
+     "covered": false
+    },
+    {
+     "key": "z",
+     "value": "geoid",
+     "covered": false
     }
    ],
    "kinds": []
@@ -43299,7 +44026,7 @@
     "mcp": true,
     "server": false
    },
-   "cases": 32,
+   "cases": 33,
    "files": [
     "fixtures/commands/v1/file.import.kml.json"
    ],
@@ -43325,6 +44052,21 @@
      "covered": false
     },
     {
+     "key": "kind",
+     "value": "ellipsoidal",
+     "covered": false
+    },
+    {
+     "key": "kind",
+     "value": "orthometric",
+     "covered": false
+    },
+    {
+     "key": "kind",
+     "value": "unknown",
+     "covered": false
+    },
+    {
      "key": "matched",
      "value": "fillEmpty",
      "covered": false
@@ -43352,6 +44094,16 @@
     {
      "key": "unmatched",
      "value": "skip",
+     "covered": false
+    },
+    {
+     "key": "z",
+     "value": "drop",
+     "covered": false
+    },
+    {
+     "key": "z",
+     "value": "geoid",
      "covered": false
     }
    ],
@@ -43405,7 +44157,7 @@
     "mcp": true,
     "server": false
    },
-   "cases": 33,
+   "cases": 34,
    "files": [
     "fixtures/commands/v1/file.import.merge.json",
     "fixtures/commands/v1/file.import.parquet.json"
@@ -43429,6 +44181,21 @@
     {
      "key": "geometry",
      "value": true,
+     "covered": false
+    },
+    {
+     "key": "kind",
+     "value": "ellipsoidal",
+     "covered": false
+    },
+    {
+     "key": "kind",
+     "value": "orthometric",
+     "covered": false
+    },
+    {
+     "key": "kind",
+     "value": "unknown",
      "covered": false
     },
     {
@@ -43460,6 +44227,16 @@
      "key": "unmatched",
      "value": "skip",
      "covered": false
+    },
+    {
+     "key": "z",
+     "value": "drop",
+     "covered": false
+    },
+    {
+     "key": "z",
+     "value": "geoid",
+     "covered": false
     }
    ],
    "kinds": []
@@ -43475,7 +44252,7 @@
     "mcp": true,
     "server": false
    },
-   "cases": 40,
+   "cases": 41,
    "files": [
     "fixtures/commands/v1/file.import.pdf.json"
    ],
@@ -43538,7 +44315,7 @@
     "mcp": true,
     "server": false
    },
-   "cases": 61,
+   "cases": 64,
    "files": [
     "fixtures/commands/v1/file.import.merge.json",
     "fixtures/commands/v1/file.import.shp.json",
@@ -43563,6 +44340,21 @@
     {
      "key": "geometry",
      "value": true,
+     "covered": false
+    },
+    {
+     "key": "kind",
+     "value": "ellipsoidal",
+     "covered": false
+    },
+    {
+     "key": "kind",
+     "value": "orthometric",
+     "covered": false
+    },
+    {
+     "key": "kind",
+     "value": "unknown",
      "covered": false
     },
     {
@@ -43593,6 +44385,16 @@
     {
      "key": "unmatched",
      "value": "skip",
+     "covered": false
+    },
+    {
+     "key": "z",
+     "value": "drop",
+     "covered": true
+    },
+    {
+     "key": "z",
+     "value": "geoid",
      "covered": false
     }
    ],
@@ -46462,6 +47264,11 @@
     },
     {
      "key": "kind",
+     "value": "svg",
+     "covered": false
+    },
+    {
+     "key": "kind",
      "value": "symmetric",
      "covered": false
     },
@@ -47917,6 +48724,11 @@
     },
     {
      "key": "sprinklers",
+     "value": true,
+     "covered": false
+    },
+    {
+     "key": "stagger",
      "value": true,
      "covered": false
     },
@@ -50544,6 +51356,11 @@
     },
     {
      "key": "kind",
+     "value": "svg",
+     "covered": false
+    },
+    {
+     "key": "kind",
      "value": "symmetric",
      "covered": false
     },
@@ -51999,6 +52816,11 @@
     },
     {
      "key": "sprinklers",
+     "value": true,
+     "covered": false
+    },
+    {
+     "key": "stagger",
      "value": true,
      "covered": false
     },
@@ -54566,6 +55388,11 @@
     },
     {
      "key": "kind",
+     "value": "svg",
+     "covered": false
+    },
+    {
+     "key": "kind",
      "value": "symmetric",
      "covered": false
     },
@@ -56015,6 +56842,11 @@
      "covered": false
     },
     {
+     "key": "stagger",
+     "value": true,
+     "covered": false
+    },
+    {
      "key": "state",
      "value": "alarm",
      "covered": false
@@ -56597,6 +57429,28 @@
    "kinds": []
   },
   {
+   "id": "project.forms.deploy",
+   "title": "Formların dağıtımı",
+   "effect": "project",
+   "hosts": {
+    "desktop": false,
+    "headless": true,
+    "python": true,
+    "mcp": false,
+    "server": true
+   },
+   "cases": 0,
+   "files": [],
+   "options": [
+    {
+     "key": "fourEyes",
+     "value": true,
+     "covered": false
+    }
+   ],
+   "kinds": []
+  },
+  {
    "id": "project.import",
    "title": "Dosyayı projeye aktar",
    "effect": "project",
@@ -57016,7 +57870,7 @@
     "mcp": true,
     "server": false
    },
-   "cases": 22,
+   "cases": 23,
    "files": [
     "fixtures/commands/v1/road.alignments.import.json"
    ],
@@ -57497,7 +58351,7 @@
     "mcp": true,
     "server": false
    },
-   "cases": 36,
+   "cases": 37,
    "files": [
     "fixtures/commands/v1/road.guardrails.draw.json",
     "fixtures/commands/v1/road.project.edit.json",
@@ -58456,7 +59310,7 @@
     "mcp": true,
     "server": false
    },
-   "cases": 54,
+   "cases": 55,
    "files": [
     "fixtures/commands/v1/road.project.graph.json",
     "fixtures/commands/v1/road.project.rebuild.json",
@@ -61676,7 +62530,7 @@
     "mcp": true,
     "server": false
    },
-   "cases": 29,
+   "cases": 31,
    "files": [
     "fixtures/commands/v1/road.terrains.create.json"
    ],
@@ -63346,8 +64200,8 @@
   {
    "id": "generalize.aggregate",
    "title": "Alanları kümele",
-   "cases": 4,
-   "command": 4,
+   "cases": 5,
+   "command": 5,
    "options": [
     {
      "key": "fillNotches",
@@ -63364,8 +64218,8 @@
   {
    "id": "generalize.building",
    "title": "Bina sadeleştir",
-   "cases": 2,
-   "command": 2,
+   "cases": 3,
+   "command": 3,
    "options": []
   },
   {
@@ -63417,8 +64271,8 @@
   {
    "id": "generalize.eliminate",
    "title": "Küçükleri komşuya kat",
-   "cases": 2,
-   "command": 2,
+   "cases": 3,
+   "command": 3,
    "options": [
     {
      "key": "into",
@@ -63590,8 +64444,8 @@
   {
    "id": "geometry.clip",
    "title": "Kırp",
-   "cases": 2,
-   "command": 2,
+   "cases": 4,
+   "command": 4,
    "options": []
   },
   {
@@ -63604,8 +64458,8 @@
   {
    "id": "geometry.dissolve",
    "title": "Gruplayarak birleştir",
-   "cases": 2,
-   "command": 12,
+   "cases": 3,
+   "command": 13,
    "options": [
     {
      "key": "multi",
@@ -63622,22 +64476,22 @@
   {
    "id": "geometry.intersection",
    "title": "Kesişim",
-   "cases": 1,
-   "command": 11,
+   "cases": 2,
+   "command": 12,
    "options": []
   },
   {
    "id": "geometry.repair",
    "title": "Onar",
-   "cases": 1,
-   "command": 1,
+   "cases": 2,
+   "command": 2,
    "options": []
   },
   {
    "id": "geometry.reproject",
    "title": "Koordinat sistemine dönüştür",
-   "cases": 26,
-   "command": 3,
+   "cases": 33,
+   "command": 10,
    "options": [
     {
      "key": "source",
@@ -63763,14 +64617,44 @@
      "key": "source",
      "value": "3857",
      "covered": true
+    },
+    {
+     "key": "heights",
+     "value": "unknown",
+     "covered": true
+    },
+    {
+     "key": "heights",
+     "value": "ellipsoidal",
+     "covered": true
+    },
+    {
+     "key": "heights",
+     "value": "project",
+     "covered": true
+    },
+    {
+     "key": "z",
+     "value": "ask",
+     "covered": true
+    },
+    {
+     "key": "z",
+     "value": "geoid",
+     "covered": true
+    },
+    {
+     "key": "z",
+     "value": "drop",
+     "covered": true
     }
    ]
   },
   {
    "id": "geometry.simplify",
    "title": "Sadeleştir",
-   "cases": 1,
-   "command": 2,
+   "cases": 2,
+   "command": 3,
    "options": []
   },
   {
@@ -63790,8 +64674,8 @@
   {
    "id": "geometry.validity",
    "title": "Geçerliliği denetle",
-   "cases": 1,
-   "command": 1,
+   "cases": 2,
+   "command": 2,
    "options": []
   },
   {
@@ -64413,8 +65297,8 @@
   {
    "id": "linearRef.createRoutes",
    "title": "Rota oluştur",
-   "cases": 7,
-   "command": 7,
+   "cases": 8,
+   "command": 8,
    "options": [
     {
      "key": "method",
@@ -64587,8 +65471,8 @@
   {
    "id": "linearRef.routeEvents",
    "title": "Olayları rotada göster",
-   "cases": 4,
-   "command": 4,
+   "cases": 6,
+   "command": 6,
    "options": [
     {
      "key": "sourceKind",

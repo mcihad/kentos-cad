@@ -1,6 +1,6 @@
 [package]
 name = "kentos-processing"
-description = "The desktop's processing tools (İşlemler, docs/PROCESSING.md): declared tools and models, their parameters and the runner over the native document, held to shared cases (fixtures/processing/v1)"
+description = "The processing tools (İşlemler, docs/PROCESSING.md): declared tools and models, their parameters and the runner over the native document, held to shared cases (fixtures/processing/v1)"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

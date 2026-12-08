@@ -1181,7 +1181,7 @@ plan/geometri.md'nin aynı adlı bölümündedir (kusurlar, kural ihlalleri, öb
   - Yapıldı (8 Aralık 2026), üç commit'te: biçim uyarıları, kutulanan ağ sorusu (büyük `Err`), adlandırma
     (`NotANumber`, üç tür adı). `make test-desktop`'un clippy'si (on bir paket) yeşil, takımlar yeşil. Clippy'nin
     commit'ten önce koşulması sahibe soruldu. Ayrıntı ADR 9400.
-- **BK-99 — Bayat belgeler.**
+- [x] **BK-99 — Bayat belgeler.**
   - `docs/PROCESSING.md` kaldırılan web uygulamasının işlem altyapısını anlatır (`apps/web/src/processing/`,
     “Tarayıcıda”; satır 19, 37, 67). Koddan atıf alır: `Cargo.toml:76` (“the web's tools”), `apps/desktop/Cargo.toml:60`,
     `apps/desktop/src/gis/processing/mod.rs:1`, `crates/native/processing/Cargo.toml:3`,
@@ -1200,6 +1200,10 @@ plan/geometri.md'nin aynı adlı bölümündedir (kusurlar, kural ihlalleri, öb
     üretilmedi; SDK derlemesi ister.
   - ADR 9103'ün “29 durum”u (bugün 46) değişmez: ADR o günün kaydıdır.
   - Tetik: o dosyaya dokunulunca; PROCESSING.md işlem araçlarının bir işinde.
+  - Yapıldı (8 Aralık 2026). PROCESSING.md bugünkü Rust altyapısını anlatır, ona atıf veren yorumlar web'i anmaz.
+    `dialog.json` sınamaların okuduğu tablolara indi: eskiyen formlar ve oturumlar hiçbir sınamaca okunmuyordu. Komut
+    README'sinin sayı sütunu kalktı, `units.rs` ve DXF yazıcısının README'si düzeldi, kapsam matrisi yeniden üretildi.
+    Ayrıntı ADR 9400.
 - **BK-101 — NCZ alımı anlamsal komut olur** (düşük).
   - Bugün: `file.import.ncz` anlamsal komut değildir (`catalog/v1/operations.json:536`, `"level": "none"`); yalnız
     masaüstü yapar (`apps/desktop/src/shell/exchange/mod.rs:448`, çekirdek `crates/shared/ncz`). CLAUDE.md §9.2: araç
