@@ -811,6 +811,43 @@ Zemin (Aşama 0) hiçbir komutu, aracı ya da arayüz yüzeyini değiştirmez.
     |---|---|---|
     | CBS, Harita, Yol, Mimari | var | metinler ortak tablo okuyucusunda, işlem araçlarında ve pencerelerdedir (Çizelge ve Metraj Mimari'nin); bir pencere hangi modülde yer alıyorsa orada değişti, yerleşimi değişmedi |
     | MCP, yapay zekâ ajanı, Python, eklenti | var | iletiler ve araç açıklamaları aynı çekirdekten gelir; katalog ve SDK yeniden üretildi |
+- **BK-97 (8 Aralık 2026): masaüstü takımının kararsız sınamaları, yazı ayarının süreç geneli olmasından.**
+  - **Kusur.** `cargo test -p kentos-desktop --lib` koşudan koşuya bir ya da üç sınamayla kırmızıydı. Bu makinede
+    (20 çekirdek) üç koşunun üçü de kırmızı çıktı. Kırmızılar şunlardı: `long_menu_tests`'in ikisi (menü kapanmış ya
+    da satırı bulunamıyor), `custom_crs`'in fare sınaması (Kaydet tıklanmamış) ve bir kez `mixed_notice_tests`'in
+    çalışma kotu sınaması. Tek başına koşunca hepsi geçiyordu. Önceki tahmin (iced'in tıklama saati) doğru çıkmadı.
+  - **Neden.** Arayüz kitinin yazı ayarı (aile ve boyut, `kentos_ui::theme::typography`) süreç geneli bir değerdi.
+    Bazı sınamalar onu değiştiriyor: şeridin 13 ve 18 px'te sığdığını ölçen sınama
+    (`each_programs_ribbon_fits_1100_pixels_at_small_and_large_text`) ve uygulama menüsünün büyük yazı sınamaları. O
+    anda başka iş parçacığında çizilen bir uygulama yerleşimini 18 px ile kurabiliyordu. Şerit o boyda Mimari'nin Proje
+    grubunu katlıyor, menünün düğmesi ağaçtan kalkıyor ve menü kapanıyordu. Pencerenin alanları da başka yere
+    düşüyordu. Kanıt şuydu: ölçen sınama atlanınca takım üç koşunun üçünde de yeşildi. Kırmızı anda çekilen resimde de
+    Proje menüsü kapalıydı.
+  - **Karar.**
+    - Yazı ayarı, onu veren iş parçacığınındır (`typography::set` iş parçacığının değerini de koyar). `current` önce
+      onu okur. Süreç geneli değer yalnız ayar vermemiş iş parçacıklarınındır. Programda arayüz tek iş parçacığında
+      çizildiği için davranış aynıdır.
+    - Masaüstü (`apply_appearance`) yazı ayarını her uygulamada koyar, yalnız değişince değil. Önce yalnız değişince
+      koyuyordu; bu yüzden ilk düzeltme bir sınamayı hâlâ açık bırakıyordu: ayar vermemiş iş parçacığı, başka
+      sınamanın sonradan değiştirdiği süreç değerini okuyordu.
+    - `typography::load` yazı tiplerini yalnız ilk çağrıda yükler. Belgesi zaten “tekrar çağırmak bir şey yapmaz”
+      diyordu, oysa her çağrı yazı tipi sisteminin sürümünü artırıyordu. Bu değişiklik kararsızlığın nedeni çıkmadı
+      (tek başına bir şeyi düzeltmedi); belgesine uyduğu için kaldı.
+    - Bekleme süresi uzatılmadı. Masaüstünün sınamalardaki `TYPOGRAPHY` kilidi yerinde kaldı: işçi iş parçacığı süreç
+      değerini okur.
+  - **Ayrıca.** Takımın bir kırmızısı kararsız değildi:
+    `a_method_from_the_ribbon_starts_its_tool_with_its_option` tek başına da kırmızıydı. GM-40 (ADR 9407 karar 47)
+    Daire'ye ve Yay'a Z ile çiz'i ekledi. Modülü henüz belli olmayan projede kentos-cad her seçeneği sunduğu için istem
+    artık “[Z ile çiz (Z)]”yi de söyler. Beklenen metin buna göre düzeldi.
+  - **Sınama.** Tam takım arka arkaya üç kez yeşil (2727 sınama, her biri 45–53 sn). Düzeltmeden önce aynı ikili üç
+    koşunun üçünde kırmızıydı. `kentos-ui`, dört modül paketi ve `kentos-cad` sınamaları da yeşil; `kentos-ui`'nin
+    clippy'si yeşil.
+  - **Modüller ve kanallar.** Davranış değişmedi; yalnız arayüz kitinin yazı ayarının kapsamı daraldı.
+
+    | | Var / yok | Gerekçe |
+    |---|---|---|
+    | CBS, Harita, Yol, Mimari | var | yazı ayarı her modülün kabuğunda aynı kitten gelir |
+    | MCP, yapay zekâ ajanı, Python, eklenti | yok | arayüz çizimine dokunmazlar |
 
 ## Doğrulama
 

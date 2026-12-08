@@ -101,8 +101,7 @@ impl App {
 
     /// Reads the look from the settings: theme, accent, typefaces, size, background.
     pub(crate) fn apply_appearance(&mut self) {
-        // A font-sensitive test may already hold this on the same thread;
-        // another test's App::boot must not reset its global font mid-layout.
+        // A font-sensitive test may already hold this on the same thread.
         #[cfg(any(test, feature = "testing"))]
         let _typography = TYPOGRAPHY.lock();
         let s = &self.settings;
@@ -125,12 +124,11 @@ impl App {
             .unwrap_or_default();
         let size = s.number("appearance.textSize") as f32;
         let typography = Typography { family, mono, size }.clamped();
-        // The typography is the whole interface's (KentOS UI keeps it globally):
-        // it is set when it changes, not by every app that reads the defaults.
-        if typography != self.typography {
-            self.typography = typography;
-            typography::set(typography);
-        }
+        // The typography is the whole interface's: KentOS UI keeps it for the thread that draws it, the process's for
+        // the others (docs/adr/9400 BK-97). Set on every apply, so this thread draws this app's: a thread that has set
+        // none reads the process's, which another app (another test's) may change while this one is drawn.
+        self.typography = typography;
+        typography::set(typography);
         // So are the corners and the shadows (docs/adr/0127).
         let shape = Shape {
             corners: Corners::parse(&word("appearance.corners")).unwrap_or_default(),
@@ -160,9 +158,11 @@ impl App {
     }
 }
 
-/// The interface's typography is KentOS UI's, one for the whole process: tests that measure text hold this for the
-/// whole interaction; the test-only apply_appearance also takes it, including a nested App boot on this thread (the
-/// core's tests and a module package's, `testing`). Do not join a worker that applies appearance while holding it.
+/// The interface's typography is KentOS UI's, the drawing thread's own (another thread's app no longer changes it
+/// mid-layout, docs/adr/9400 BK-97); tests that measure text still hold this for the whole interaction, for a worker
+/// thread that reads the process's. The test-only apply_appearance also takes it, including a nested App boot on this
+/// thread (the core's tests and a module package's, `testing`). Do not join a worker that applies appearance while
+/// holding it.
 #[cfg(any(test, feature = "testing"))]
 pub static TYPOGRAPHY: parking_lot::ReentrantMutex<()> = parking_lot::ReentrantMutex::new(());
 

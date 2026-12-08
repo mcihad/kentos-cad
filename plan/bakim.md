@@ -1151,7 +1151,7 @@ plan/geometri.md'nin aynı adlı bölümündedir (kusurlar, kural ihlalleri, öb
   - Kabul: `other_names` bekçisi Excel'le yeşil; katalog yeniden üretilir (`make catalog`).
   - Yapıldı (7 Aralık 2026). Arayüz metinleri “XLSX” ve “XLS” der; bekçi “Excel”i arar. Takma ad ve küçük harfli
     arama sözcükleri kaldı. Ayrıntı ADR 9400.
-- **BK-97 — Kararsız üç arayüz sınaması.**
+- [x] **BK-97 — Kararsız üç arayüz sınaması.**
   - Bugün: masaüstünün tam takımı (`cargo test -p kentos-desktop --lib`) koşudan koşuya bir ya da iki sınamayla
     kırmızı çıkar; her biri tek başına geçer (7 Aralık 2026, 10 iş parçacığında da):
     - `long_menu_tests::typing_into_a_long_panel_narrows_it` (`apps/desktop/src/tests/long_menu_tests.rs:90`);
@@ -1163,6 +1163,10 @@ plan/geometri.md'nin aynı adlı bölümündedir (kusurlar, kural ihlalleri, öb
   - Karar: neden bulunur ve giderilir; bekleme süresi uzatılmaz.
   - Tetik: tam takım bu üç sınamadan biriyle kırmızı çıkınca önce buna bakılır.
   - Kabul: tam takım arka arkaya üç kez yeşil; neden ADR 9391'e ya da ADR 9400'e yazılır.
+  - Yapıldı (8 Aralık 2026): neden, arayüz kitinin süreç geneli yazı ayarıydı. Bir sınamanın 18 px'i başka sınamanın
+    şeridini katlıyor, menünün düğmesi ağaçtan kalkıyordu. Yazı ayarı artık onu veren iş parçacığınındır; masaüstü onu
+    her uygulamada koyar. Tıklama saati neden değildi. Takımın `a_method_from_the_ribbon…` kırmızısı kararsız değildi
+    (GM-40'ın Z ile çiz'i); beklenen metni düzeldi. Tam takım arka arkaya üç kez yeşil. Ayrıntı ADR 9400.
 - **BK-98 — Masaüstünün clippy borcu.**
   - Bugün: `cargo clippy -p kentos-desktop --all-targets -- -D warnings` 43 hatayla kırmızı (Rust 1.100, 4 Aralık
     2026; ana dalın tabanında, `97e5ae393`). En çok `apps/desktop/src/cad/properties/commit_building.rs` (18 gereksiz

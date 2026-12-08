@@ -234,10 +234,20 @@ static FAMILY: AtomicU8 = AtomicU8::new(0);
 static MONO: AtomicU8 = AtomicU8::new(0);
 static SIZE: AtomicU32 = AtomicU32::new(Typography::DEFAULT.size.to_bits());
 
+thread_local! {
+    /// Bu iş parçacığının verdiği yazı ayarı. Arayüzü kuran iş parçacığı
+    /// kendi verdiğini okur; süreç genelindeki değer ayar vermemiş iş
+    /// parçacıklarınındır. Böylece aynı süreçte birden çok arayüz (sınamalar)
+    /// birbirinin yazı boyutunu değiştirmez (docs/adr/9400 BK-97).
+    static OWN: std::cell::Cell<Option<Typography>> = const { std::cell::Cell::new(None) };
+}
+
 /// Yazı ayarını değiştirir; boyut [`Typography::SIZES`] içinde tutulur.
-/// Sonraki çizimde bütün metinler yeni ayarla kurulur.
+/// Sonraki çizimde bütün metinler yeni ayarla kurulur: bu iş parçacığında
+/// verilen ayarla, öbürlerinde süreç genelindekiyle.
 pub fn set(typography: Typography) {
     let typography = typography.clamped();
+    OWN.set(Some(typography));
     let position = |index: Option<usize>| index.unwrap_or_default() as u8;
 
     FAMILY.store(
@@ -255,8 +265,13 @@ pub fn set(typography: Typography) {
     SIZE.store(typography.size.to_bits(), Ordering::Relaxed);
 }
 
-/// Geçerli yazı ayarı.
+/// Geçerli yazı ayarı: bu iş parçacığının verdiği, yoksa süreç genelindeki.
 pub fn current() -> Typography {
+    OWN.get().unwrap_or_else(shared)
+}
+
+/// Süreç genelindeki yazı ayarı: en son verilen.
+fn shared() -> Typography {
     Typography {
         family: Family::ALL[usize::from(FAMILY.load(Ordering::Relaxed)) % Family::ALL.len()],
         mono: Mono::ALL[usize::from(MONO.load(Ordering::Relaxed)) % Mono::ALL.len()],
@@ -451,16 +466,24 @@ pub const FONTS: [&[u8]; 16] = [
 /// Gömülü yazı tiplerini iced'in yazı tipi sistemine yükler. Uygulama açılmadan
 /// önce bir kez çağrılır; tekrar çağırmak bir şey yapmaz. `fonts` özelliği
 /// kapalıysa aileler makinede kurulu olmalıdır.
+///
+/// Yalnız ilk çağrı yükler: her yükleme yazı tipi sisteminin sürümünü artırır
+/// ve o an çizilen bütün metinler yeniden kurulur; aynı süreçteki başka bir
+/// arayüzün (sınamaların) yerleşimi işin ortasında değişirdi (docs/adr/9400
+/// BK-97).
 pub fn load() {
     #[cfg(feature = "fonts")]
     {
-        let mut system = iced::advanced::graphics::text::font_system()
-            .write()
-            .expect("yazı tipi sistemi kilitlenemedi");
+        static LOADED: std::sync::Once = std::sync::Once::new();
+        LOADED.call_once(|| {
+            let mut system = iced::advanced::graphics::text::font_system()
+                .write()
+                .expect("yazı tipi sistemi kilitlenemedi");
 
-        for font in FONTS {
-            system.load_font(std::borrow::Cow::Borrowed(font));
-        }
+            for font in FONTS {
+                system.load_font(std::borrow::Cow::Borrowed(font));
+            }
+        });
     }
 }
 
