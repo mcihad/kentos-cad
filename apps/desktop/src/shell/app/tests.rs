@@ -40,9 +40,11 @@ fn a_method_from_the_ribbon_starts_its_tool_with_its_option() {
         label: "Teğet, teğet, teğet",
     });
     assert_eq!(app.session.tool_id(), "circle");
+    // kentos-cad with a project whose module is not decided offers every option, Z ile çiz too (docs/adr/9407
+    // decision 47).
     assert_eq!(
         app.session.prompt().text(),
-        "Daire: birinci teğet çizgi, yay ya da daireyi seçin"
+        "Daire: birinci teğet çizgi, yay ya da daireyi seçin [Z ile çiz (Z)]"
     );
     let _ = app.update(Message::RunMethod {
         id: "tool.arc",
@@ -50,7 +52,10 @@ fn a_method_from_the_ribbon_starts_its_tool_with_its_option() {
         label: "Merkez, başlangıç, bitiş",
     });
     assert_eq!(app.session.tool_id(), "arc");
-    assert_eq!(app.session.prompt().text(), "Yay: yayın merkezini belirtin");
+    assert_eq!(
+        app.session.prompt().text(),
+        "Yay: yayın merkezini belirtin [Z ile çiz (Z)]"
+    );
     assert!(
         !app.log.said(Level::Warn, "başlatılamadı"),
         "both methods started"
