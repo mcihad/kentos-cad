@@ -74,6 +74,8 @@ impl ModuleProfile for Road {
         match setting {
             // The user's keys and names are the person's, every program's (docs/adr/9308).
             AppSetting::Geographic | AppSetting::NewProjects | AppSetting::Shortcuts => true,
+            // A road's drawing tools offer Z ile çiz (docs/adr/9407 decision 35, 49).
+            AppSetting::DrawZ => true,
             // Labels are a CBS's (docs/adr/9316): a road's points have their names as texts.
             // A road's drawing opens on its province's or work area's sheet; the start point is a CBS project's
             // (docs/adr/0886 §4).

@@ -85,7 +85,9 @@ impl ModuleProfile for Architecture {
             // A building's drawing opens on its own sheet; the start point is a CBS project's (docs/adr/0886 §4).
             | AppSetting::NewProjectStart
             // Labels are a CBS's (docs/adr/9316).
-            | AppSetting::PointLabels => false,
+            | AppSetting::PointLabels
+            // A building's elements take their Zs from the storey (docs/adr/9407 decision 35, 49).
+            | AppSetting::DrawZ => false,
             // The user's keys and names are the person's, every program's (docs/adr/9308).
             AppSetting::Shortcuts => true,
         }

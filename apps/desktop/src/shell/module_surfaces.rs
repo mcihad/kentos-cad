@@ -76,6 +76,8 @@ pub enum AppSetting {
     /// Görünüm › Nokta etiketleri and Nokta kodları (`graphics.pointLabels`, `graphics.pointCodes`): labels are a
     /// CBS's (docs/adr/9316).
     PointLabels,
+    /// Kenetleme › Kot: Z ile çiz (`drafting.drawZ`, docs/adr/9407 decision 49): where the drawing tools offer it.
+    DrawZ,
 }
 
 /// The application menu's İçe aktar and Dışa aktar formats a program lists.

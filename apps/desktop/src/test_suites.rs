@@ -180,6 +180,9 @@ mod topology_inner_scenes;
 #[path = "tests/grip_z_tests.rs"]
 mod grip_z_tests;
 #[cfg(test)]
+#[path = "tests/draw_z_setting_tests.rs"]
+mod draw_z_setting_tests;
+#[cfg(test)]
 #[path = "tests/arc_join_scenes.rs"]
 mod arc_join_scenes;
 #[cfg(test)]

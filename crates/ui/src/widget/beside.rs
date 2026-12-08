@@ -34,13 +34,23 @@ pub const EDGE_MARGIN: f32 = 8.0;
 /// `card` boyutundaki kartın sol üst köşesi: `at`'ın yanında, sol üst köşesi
 /// (0, 0) olan `area` içinde (bkz. modül; web'in `besidePointer`'ı).
 pub fn beside_pointer(at: Point, card: Size, area: Size, offset: Vector) -> Point {
+    beside_clear(at, card, area, offset, 0.0)
+}
+
+/// [`beside_pointer`] for a card that must not cover what stands right above the pointer up to `clear` px over it
+/// (the snap marker's name): turned above, its foot is that high; where it would not fit there clear of it, it goes
+/// left of the pointer instead, held between the edges, off the name's side.
+pub fn beside_clear(at: Point, card: Size, area: Size, offset: Vector, clear: f32) -> Point {
     let mut x = at.x + offset.x;
     if x + card.width > area.width - EDGE_MARGIN {
         x = at.x - offset.x - card.width;
     }
     let mut y = at.y + offset.y;
     if offset.y >= 0.0 && y + card.height > area.height - EDGE_MARGIN {
-        y = at.y - offset.y - card.height;
+        y = at.y - offset.y.max(clear) - card.height;
+        if clear > 0.0 && y < EDGE_MARGIN {
+            x = at.x - offset.x - card.width;
+        }
     }
     // Between the edges; the top left when the card is larger than the area.
     let hold = |v: f32, low: f32, high: f32| v.min(high).max(low);
@@ -100,6 +110,23 @@ pub fn beside<'a, Message: 'a>(
         at,
         offset,
         place: beside_pointer,
+        clear: 0.0,
+    })
+}
+
+/// `content`, `at`'ın yanında ([`beside_clear`]): imlecin `clear` px üstüne kadar olanı (kenet adı) örtmez.
+pub fn beside_clear_of<'a, Message: 'a>(
+    content: impl Into<Element<'a, Message>>,
+    at: Point,
+    offset: Vector,
+    clear: f32,
+) -> Element<'a, Message> {
+    Element::new(Beside {
+        content: content.into(),
+        at,
+        offset,
+        place: beside_pointer,
+        clear,
     })
 }
 
@@ -115,6 +142,7 @@ pub fn beside_above_right<'a, Message: 'a>(
         at,
         offset: gap,
         place: above_right,
+        clear: 0.0,
     })
 }
 
@@ -130,6 +158,7 @@ pub fn beside_above_left<'a, Message: 'a>(
         at,
         offset: gap,
         place: above_left,
+        clear: 0.0,
     })
 }
 
@@ -139,6 +168,8 @@ struct Beside<'a, Message> {
     offset: Vector,
     /// Where the card goes: [`beside_pointer`], [`above_right`] or [`above_left`].
     place: fn(Point, Size, Size, Vector) -> Point,
+    /// How far above the pointer the card keeps off ([`beside_clear`]); 0 none.
+    clear: f32,
 }
 
 impl<Message> Widget<Message, Theme, Renderer> for Beside<'_, Message> {
@@ -163,7 +194,11 @@ impl<Message> Widget<Message, Theme, Renderer> for Beside<'_, Message> {
             renderer,
             &layout::Limits::new(Size::ZERO, room),
         );
-        let at = (self.place)(self.at, card.size(), area, self.offset);
+        let at = if self.clear > 0.0 {
+            beside_clear(self.at, card.size(), area, self.offset, self.clear)
+        } else {
+            (self.place)(self.at, card.size(), area, self.offset)
+        };
         Node::with_children(area, vec![card.move_to(at)])
     }
 
@@ -276,7 +311,7 @@ impl<Message> Widget<Message, Theme, Renderer> for Beside<'_, Message> {
 mod tests {
     use iced::{Point, Size, Vector};
 
-    use super::{EDGE_MARGIN, above_left, above_right, beside_pointer};
+    use super::{EDGE_MARGIN, above_left, above_right, beside_clear, beside_pointer};
 
     const AREA: Size = Size::new(800.0, 600.0);
     const CARD: Size = Size::new(280.0, 120.0);
@@ -352,6 +387,30 @@ mod tests {
         assert_eq!(
             beside_pointer(at(50.0, 50.0), big, small, BELOW),
             at(EDGE_MARGIN, EDGE_MARGIN)
+        );
+    }
+
+    /// The tool's tag with the snap marker's name 30 px over the pointer: below as before; turned above, its foot
+    /// 30 px up; with no room for that, left of the pointer, held in.
+    #[test]
+    fn a_card_turned_above_keeps_clear_of_the_snap_name() {
+        assert_eq!(
+            beside_clear(at(100.0, 100.0), CARD, AREA, BELOW, 30.0),
+            at(118.0, 120.0)
+        );
+        assert_eq!(
+            beside_clear(at(100.0, 560.0), CARD, AREA, BELOW, 30.0),
+            at(118.0, 560.0 - 30.0 - 120.0)
+        );
+        let low = Size::new(800.0, 200.0);
+        assert_eq!(
+            beside_clear(at(400.0, 130.0), CARD, low, BELOW, 30.0),
+            at(400.0 - 18.0 - 280.0, EDGE_MARGIN)
+        );
+        // Without the name the card is held over it, as beside_pointer holds it.
+        assert_eq!(
+            beside_clear(at(400.0, 130.0), CARD, low, BELOW, 0.0),
+            beside_pointer(at(400.0, 130.0), CARD, low, BELOW)
         );
     }
 

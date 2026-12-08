@@ -85,6 +85,8 @@ impl ModuleProfile for Gis {
             AppSetting::Shortcuts => true,
             // Labels are a CBS's (docs/adr/9316).
             AppSetting::PointLabels => true,
+            // A data layer's geometry column gives the Zs, not a choice (docs/adr/9407 decision 35, 49).
+            AppSetting::DrawZ => false,
         }
     }
 

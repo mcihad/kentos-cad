@@ -169,6 +169,7 @@ impl Section {
                 "drafting.snapAperture",
                 "drafting.pickAperture",
                 "drafting.polarIncrement",
+                "drafting.drawZ",
                 "drafting.ortho",
                 "drafting.polar",
                 "drafting.snap",
@@ -389,7 +390,11 @@ impl App {
         let fields = Fields { app: self, draft };
         let page = match current {
             Section::Appearance => self.appearance_section(&fields),
-            Section::Snap => snap_section(&fields, self.grid_titles()),
+            Section::Snap => snap_section(
+                &fields,
+                self.grid_titles(),
+                self.shows_setting(AppSetting::DrawZ),
+            ),
             Section::NewProjects => self.new_projects_section(&fields),
             Section::Engine => self.engine_section(&fields),
             Section::Shortcuts => self.shortcuts_section(draft),
@@ -792,7 +797,12 @@ impl App {
     }
 }
 
-fn snap_section<'a>(f: &Fields<'a>, [east, north]: GridTitles) -> Element<'a, Message> {
+/// Kenetleme; Kot's Z ile çiz where the program's drawing tools offer it (`draw_z`, docs/adr/9407 decision 49).
+fn snap_section<'a>(
+    f: &Fields<'a>,
+    [east, north]: GridTitles,
+    draw_z: bool,
+) -> Element<'a, Message> {
     let form = Form::new().label_width(170.0).section("Kenet türleri");
     let form = SNAP_KINDS
         .iter()
@@ -829,9 +839,14 @@ fn snap_section<'a>(f: &Fields<'a>, [east, north]: GridTitles) -> Element<'a, Me
                 &f.value("drafting.polarIncrement"),
             ),
         )
-        .help(Fields::help("drafting.polarIncrement"))
-        // Orto, Kutupsal izleme and Kenetleme hold for this session (the status bar's toggles).
-        .section("Bu oturum");
+        .help(Fields::help("drafting.polarIncrement"));
+    let form = if draw_z {
+        f.switch_field(form.section("Kot"), "drafting.drawZ", None)
+    } else {
+        form
+    };
+    // Orto, Kutupsal izleme and Kenetleme hold for this session (the status bar's toggles).
+    let form = form.section("Bu oturum");
     ["drafting.ortho", "drafting.polar", "drafting.snap"]
         .into_iter()
         .fold(form, |form, key| {

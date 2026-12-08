@@ -27,7 +27,7 @@ use kentos_commands::DrawingFont;
 use kentos_interaction::{MarkerShape, Preview, Tone, Vec2};
 use kentos_render_wgpu::Camera;
 use kentos_ui::theme::{Tokens, typography};
-use kentos_ui::widget::beside;
+use kentos_ui::widget::beside_clear_of;
 
 use crate::app::Message;
 use crate::marks::Marks;
@@ -86,6 +86,8 @@ pub fn layer<'a>(
         }
     };
     marks.live = live.cloned();
+    // Where the snap marker stands on the screen: its name above-right of it is kept clear of the tag.
+    let snapped_at = marks.snap.as_ref().map(|hit| screen(hit.point));
     let mut layers: Vec<Element<'a, Message>> = Vec::new();
     // The snap colour of the drawing (`--canvas-snap`): a corner's reach is drawn in it.
     let snap = marks.colors.snap;
@@ -118,14 +120,20 @@ pub fn layer<'a>(
         );
         if let Some(tag) = tag {
             // Below right of the cursor; on its other side where the drawing's
-            // edge would cut the tag off.
+            // edge would cut the tag off. Turned above, it keeps off the snap
+            // marker's name, else goes left of the cursor (docs/adr/9407
+            // decision 49).
             let at = screen(tag.at);
+            let clear = snapped_at.map_or(0.0, |s| {
+                (at.y - s.y + crate::marks::snap_name_reach() + 2.0).max(0.0)
+            });
             layers.push(pinned(
                 tag.at,
-                beside(
+                beside_clear_of(
                     measurement(tag.lines, tag_tone, snap),
                     Point::new(at.x.round(), at.y.round()),
                     Vector::new(16.0, 16.0),
+                    clear,
                 ),
             ));
         }

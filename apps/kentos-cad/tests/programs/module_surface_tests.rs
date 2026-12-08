@@ -150,6 +150,7 @@ fn surfaces_of(app: &App) -> Vec<String> {
         AppSetting::NewProjectType,
         AppSetting::NewProjectUnit,
         AppSetting::NewProjectStart,
+        AppSetting::DrawZ,
     ] {
         out.push(format!("{row:?} {}", app.shows_setting(row)));
     }
@@ -658,7 +659,8 @@ fn each_program_has_its_own_settings_sections() {
     }
     // Uygulama ayarları: Yeni projeler is not KentOS Mimari's; the type is kentos-cad's alone, and so is the unit
     // (a map's works are in metres). Kısayollar is every program's: the user's keys are the person's (docs/adr/9308).
-    // A new CBS project's start is the CBS program's and kentos-cad's (docs/adr/0886 §4).
+    // A new CBS project's start is the CBS program's and kentos-cad's (docs/adr/0886 §4). Z ile çiz is a map's and a
+    // road's, where the drawing tools offer it (docs/adr/9407 decision 49).
     let rows = [
         AppSetting::Geographic,
         AppSetting::FormOnCreate,
@@ -667,14 +669,16 @@ fn each_program_has_its_own_settings_sections() {
         AppSetting::NewProjectUnit,
         AppSetting::Shortcuts,
         AppSetting::NewProjectStart,
+        AppSetting::DrawZ,
     ];
     let shortcuts = &rows[5..6];
-    let harita = [&rows[..3], shortcuts].concat();
-    let gis = [&rows[..3], &rows[5..]].concat();
+    let harita = [&rows[..3], shortcuts, &rows[7..]].concat();
+    let gis = [&rows[..3], &rows[5..7]].concat();
     let yol = [
         AppSetting::Geographic,
         AppSetting::NewProjects,
         AppSetting::Shortcuts,
+        AppSetting::DrawZ,
     ];
     for (program, shown) in [
         (None, &rows[..]),

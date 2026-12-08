@@ -88,6 +88,8 @@ impl ModuleProfile for Map {
             AppSetting::Shortcuts => true,
             // Labels are a CBS's (docs/adr/9316): a map's points have their names as texts.
             AppSetting::PointLabels => false,
+            // A map's drawing tools offer Z ile çiz (docs/adr/9407 decision 35, 49).
+            AppSetting::DrawZ => true,
         }
     }
 

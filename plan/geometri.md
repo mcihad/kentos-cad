@@ -1679,7 +1679,7 @@ kısım yapılmaz.
     Akış'ın çizgi üstündeki köşesi çizginin oradaki Z'sini alır. Sürdür ve Biçim değiştir'de Z'li nesnede seçim karar
     verir: açıkken yeni köşe kenetin, yazılan Z'nin ya da çalışma kotunun Z'sini alır, kapalıyken eskisi gibi sorulur;
     Z'siz nesne Z'siz kalır. `cad.shapes.edit`'in noktaları `z` alır. Ayrıntı ADR 9407 karar 48.
-- **GM-41 — Z ile çiz'in seçimi ayar olur; imleç etiketi** (düşük).
+- [x] **GM-41 — Z ile çiz'in seçimi ayar olur; imleç etiketi** (düşük).
   - Bugün: seçim araçlar arasında hatırlanır, program kapanınca unutulur
     (`crates/native/interaction/src/core/tool_memory.rs`). 1100×650 pencerede 16 px yazıyla çizim alanı ~160 px
     kalınca üç satırlı imleç etiketi (uzunluk, semt, Z) imlecin üstüne geçer ve kenetin adının (“Nokta · nokta”)
@@ -1690,6 +1690,9 @@ kısım yapılmaz.
   - Tetik: çizim yardımlarının ayarları; imleç etiketi.
   - Kabul: ayarın sınaması (yeniden açılışta kalır); küçük pencerede resim.
   - “İlk kenetin Z'si” yapılmayacaklardadır.
+  - Yapıldı (8 Aralık 2026). Seçim `drafting.drawZ` kullanıcı ayarıdır: araçtaki Z seçeneği onu çevirir, program
+    yeniden açılınca kalır; satırı Uygulama ayarları › Kenetleme › Kot'tadır (Harita, Yol). Üste geçen imleç etiketi
+    kenet adının üstünde durur, sığmazsa imlecin soluna geçer. Ayrıntı ADR 9407 karar 49.
 - **GM-45 — Z'li alanda katman kaçınma ve komşu bağlama** (düşük).
   - Bugün: Z'li alanda bu kurallar (`crates/shared/geometry-core/src/ops/adjoin.rs:115` `avoid`) reddedilir; Z
     kuralları yok.

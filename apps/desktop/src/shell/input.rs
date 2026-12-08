@@ -359,6 +359,11 @@ impl App {
             self.mixed
                 .note_tool(&doc.model, refused, self.session.runs());
         }
+        // The tool's Z option turned Z ile çiz over: the setting keeps it (docs/adr/9407 decision 49).
+        if self.memory.draw_z != self.settings.bool("drafting.drawZ") {
+            let on = serde_json::Value::Bool(self.memory.draw_z);
+            let _ = self.settings.choose(&[("drafting.drawZ", on)]);
+        }
         // A drawing tool's one new object on a layer with a form: its form opens (docs/adr/0403 §4).
         if crate::forms::DRAWING_TOOLS.contains(&tool) {
             let made: Vec<Slot> = (from..doc.model.next_slot())

@@ -163,7 +163,9 @@ impl ModuleProfile for NoProject {
             | AppSetting::NewProjectStart
             // The user's keys and names are the person's (docs/adr/9308).
             | AppSetting::Shortcuts
-            | AppSetting::PointLabels => true,
+            | AppSetting::PointLabels
+            // Every module's tools here: Z ile çiz where they offer it (docs/adr/9407 decision 49).
+            | AppSetting::DrawZ => true,
         }
     }
 

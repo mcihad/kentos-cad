@@ -2784,6 +2784,44 @@ uygulamada (3 Aralık 2026) verildi.
       | CBS | var | seçenek yoktur (karar 35); Z'li veri sütununda köşeler Z alır, Z'siz sütunda almaz, çizim katmanında Z'li nesnede eskisi gibi sorulur |
       | Mimari | yok | seçenek yoktur: İzle Z vermez; Z'li nesnede Sürdür ve Biçim değiştir eskisi gibi sorar |
       | MCP, Python, yapay zekâ ajanı, eklenti | var | `cad.shapes.edit`'in noktaları `z` alır (katalog, SDK); kanal kendi hesabını yapmaz, Z'yi çekirdek yazar |
+49. **Z ile çiz kişinin ayarıdır; imleç etiketi kenet adının üstüne binmez** (GM-41, 8 Aralık 2026; karar 35, karar 37).
+    - **Bugün.** Seçim araç belleğindeydi (`Memory::draw_z`): araçlar arasında kalıyor, program kapanınca unutuluyordu.
+      1100×650 pencerede 16 px yazıyla çizim alanı ~160 px kalınca üç satırlı imleç etiketi (uzunluk, semt, Z) alt
+      kenara sığmayıp imlecin üstüne geçiyor ve kenet işaretinin sağ üstündeki adın (“Nokta · nokta”) üstüne biniyordu.
+      Etiketi yerleştiren kod yalnız alanın kenarına bakıyordu.
+    - **Karar: ayar.** Seçim kullanıcı katmanında bir ayardır: `drafting.drawZ` (öntanım kapalı, ayar dosyasına
+      yazılır). Araçtaki Z seçeneği ayarı çevirir; program yeniden açılınca araç seçimi bırakıldığı gibi bulur.
+      - Araç seçimi belleğinde tutar, çekirdek değişmez; masaüstü ayarı uygularken belleğe koyar, aracın her işinden
+        sonra bellek ayardan ayrıldıysa ayarı yazar (`input.rs`).
+      - Uygulama ayarları › Kenetleme › Kot'ta satırı vardır, seçeneği sunan programlarda (`AppSetting::DrawZ`).
+        Satırdan verilen değer araçlara hemen geçer.
+      - Oturum ayarı (Orto, Kenetleme gibi) yapılmadı: sahibin kararı seçimin program kapanınca da kalmasıdır.
+    - **Karar: etiket.** Etiket imlecin sağ altındadır, eskisi gibi. Alt kenara sığmayıp üste geçtiğinde ayağı kenet
+      adının üstünde kalır (`beside_clear`: kenet işaretinin ekrandaki yeri, adın yüksekliği `snap_name_reach`). Orada
+      da sığmazsa imlecin soluna geçer, alanın içinde tutulur: ad imlecin sağındadır. Kenet yoksa yerleşim eskisi
+      gibidir.
+    - **Sınama.**
+      - `kentos-desktop`'ta `draw_z_setting_tests`: Harita çiziminde Çizgi'nin Z seçeneği ayarı açar, ayar dosyası
+        tutar; aynı dosyayla açılan program Çizgi'yi “Z ile çiz (Z): açık” başlatır; kapatılınca dosyada kapalıdır;
+        Uygulama ayarları'ndan verilen değer Çoklu çizgi'ye hemen geçer.
+      - `kentos-ui`'da `a_card_turned_above_keeps_clear_of_the_snap_name`: altta eskisi gibi, üstte ayağı adın üstünde,
+        sığmayınca imlecin solunda.
+      - Modül matrisi (`kentos-cad` `module_surface_tests`): satır Harita'da, Yol'da ve modülsüz programda var,
+        Mimari'de ve CBS'de yok.
+      - Resim: `cizgi-z-yazi` 1100×650'de (16 px yazı) etiket üstte sığmadığı için imlecin solunda, “Nokta · nokta”
+        açıkta; `cizgi-z` 1440×900'de etiket eskisi gibi sağ altta.
+      - Bozma denemeleri: ayarı yazmayan masaüstünde `draw_z_setting_tests`, adı gözetmeyen yerleşimde `kentos-ui`
+        sınaması kırmızıya döndü.
+      - Masaüstünün `clippy -D warnings`'i bu işten önce de kırmızıdır (Rust 1.100'ün yeni kuralları, dokunulmayan 21
+        dosya); `kentos-ui` ve `kentos-contracts` temizdir.
+    - **Modüller ve kanallar.**
+
+      | | Var / yok | Gerekçe |
+      |---|---|---|
+      | Harita, Yol | var | çizim araçları seçeneği sunar; ayar satırı Kenetleme › Kot'ta |
+      | CBS | yok | seçenek yoktur, veri katmanında geometri sütunu karar verir (karar 35) |
+      | Mimari | yok | seçenek yoktur, yapı elemanı Z'sini kattan alır (karar 35) |
+      | MCP, Python, yapay zekâ ajanı, eklenti | yok | seçim arayüzün çizim yardımıdır; kanallar Z'yi komutun noktalarında açıkça verir (`z`), ayarı okumaz. Ayar şeması kataloğa yazıldı (`settings-schema.json`) |
 
 ## Doğrulama
 

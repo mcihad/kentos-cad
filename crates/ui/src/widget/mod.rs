@@ -109,7 +109,8 @@ pub use ai::{
 pub use app_menu::AppMenu;
 pub use assets::AssetBrowser;
 pub use beside::{
-    above_left, above_right, beside, beside_above_left, beside_above_right, beside_pointer,
+    above_left, above_right, beside, beside_above_left, beside_above_right, beside_clear,
+    beside_clear_of, beside_pointer,
 };
 pub use brand::{brand_logo, brand_mark};
 pub use cell::Cell;

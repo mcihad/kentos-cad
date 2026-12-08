@@ -46,10 +46,11 @@ pub(crate) static ROWS: &[CommandRow] = &[
 ];
 
 /// The settings the window shows, in its order.
-pub const KEYS: [&str; 71] = [
+pub const KEYS: [&str; 72] = [
     "drafting.ortho",
     "drafting.polar",
     "drafting.polarIncrement",
+    "drafting.drawZ",
     "drafting.snapAperture",
     "drafting.pickAperture",
     "drafting.cursorInput",

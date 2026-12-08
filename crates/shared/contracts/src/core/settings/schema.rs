@@ -142,6 +142,14 @@ fn settings() -> Vec<SettingDescriptor> {
                 "Seçim yarıçapı",
                 "Tıklamanın bir çizgiyi yakalaması için gereken yakınlık.",
             ),
+        // Z ile çiz (docs/adr/9407 decision 35, 49): the person's choice, kept between runs; the tools' Z option turns
+        // it over. Shown where the program offers the option (a map's and a road's).
+        boolean("drafting.drawZ", false)
+            .hosts(&[Desktop])
+            .text(
+                "Z ile çiz",
+                "Çizim araçları yeni nesneleri Z'li yazar: her köşe kenetlendiği noktanın Z'sini, kenet Z vermezse çalışma kotunu alır. Araçtaki Z seçeneği bu ayarı değiştirir ve program kapanınca da kalır. Veri katmanında katmanın geometri sütunu karar verir.",
+            ),
         boolean("drafting.cursorInput", true)
             .hosts(&[Desktop])
             .text(

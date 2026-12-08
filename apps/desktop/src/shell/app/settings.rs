@@ -120,6 +120,9 @@ impl App {
             // The active module's, not a setting: a module leaves out what is not its work (docs/adr/0802, 9195 §2).
             offers: crate::module_surfaces::tool_offers_in(self.active_module()),
         };
+        // Z ile çiz is the person's, kept between runs (docs/adr/9407 decision 49); the tools turn it over in their
+        // memory and input.rs writes it back.
+        self.memory.draw_z = s.bool("drafting.drawZ");
         self.cursor_input = s.bool("drafting.cursorInput");
         self.command_bar = s.bool("drafting.commandBar");
         self.hover_info = s.bool("drafting.hoverInfo");

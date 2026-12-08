@@ -1425,6 +1425,16 @@ fn halo_label(frame: &mut canvas::Frame, content: &str, at: Point, colors: &Mark
     });
 }
 
+/// The snap marker's name: its foot this far above the marker, px, and its size before the text scale.
+const NAME_FOOT: f32 = 7.0;
+const NAME_SIZE: f32 = 10.5;
+
+/// How far above the snap marker its name reaches, px (a line of its text over its foot): the tool's tag keeps off
+/// it (preview.rs, docs/adr/9407 decision 49).
+pub fn snap_name_reach() -> f32 {
+    NAME_FOOT + typography::scaled(NAME_SIZE) * 1.3
+}
+
 fn snap_marker(
     frame: &mut canvas::Frame,
     kind: SnapKind,
@@ -1530,9 +1540,9 @@ fn snap_marker(
     // Above-right; bottom of the text at y − 7, with the area's colour as a halo.
     let label = Text {
         content: text.to_owned(),
-        position: p(9.0, -7.0),
+        position: p(9.0, -NAME_FOOT),
         color: colors.halo,
-        size: Pixels(typography::scaled(10.5)),
+        size: Pixels(typography::scaled(NAME_SIZE)),
         font: typography::ui_strong(),
         align_y: iced::alignment::Vertical::Bottom,
         ..Text::default()
