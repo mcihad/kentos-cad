@@ -9,7 +9,7 @@
 //! cargo test -p kentos-desktop processing::server_tests::screens -- --ignored --nocapture
 //! ```
 //!
-//! They go to `.run/shots/islem-sunucu-*.png`. The tool is Köşeleri noktaya çevir, a CBS project's (docs/adr/9310: the
+//! They go to `.run/gui-evidence/isleme/islem-sunucu-*.png`. The tool is Köşeleri noktaya çevir, a CBS project's (docs/adr/9310: the
 //! edge lengths' writing is a drawing's, not a CBS project's).
 
 use crate::gis;
@@ -424,7 +424,8 @@ fn screens() {
     use iced::Size;
     use kentos_ui::snapshot::Snapshot;
 
-    let out = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../.run/shots");
+    let out =
+        std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../.run/gui-evidence/isleme");
     std::fs::create_dir_all(&out).expect("a folder for the pictures");
     let only = std::env::var("KENTOS_SHOTS_ONLY").ok();
     let views = ["secildi", "istendi", "yetkisiz", "dosya", "ilke"];

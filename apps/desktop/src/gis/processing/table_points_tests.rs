@@ -204,7 +204,7 @@ fn screens() {
 
     use crate::files_testing::drive;
 
-    let out = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../.run/shots");
+    let out = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../.run/gui-evidence/isleme");
     std::fs::create_dir_all(&out).expect("a folder for the pictures");
     let only = std::env::var("KENTOS_SHOTS_ONLY").ok();
     let views = [

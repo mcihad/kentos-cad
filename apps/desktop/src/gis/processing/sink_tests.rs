@@ -7,7 +7,7 @@
 //! cargo test -p kentos-desktop processing::sink_tests::screens -- --ignored --nocapture
 //! ```
 //!
-//! They go to `.run/shots/islem-sonuc-*.png`. Toplu çalıştır has the same Sonucun yeri (docs/adr/0593 §5): the rows
+//! They go to `.run/gui-evidence/isleme/islem-sonuc-*.png`. Toplu çalıştır has the same Sonucun yeri (docs/adr/0593 §5): the rows
 //! read the bound input whole and each row's layer is a table of the file; its pictures are `islem-sonuc-toplu*`.
 
 use crate::gis;
@@ -410,7 +410,8 @@ fn screens() {
     use iced::Size;
     use kentos_ui::snapshot::Snapshot;
 
-    let out = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../.run/shots");
+    let out =
+        std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../.run/gui-evidence/isleme");
     std::fs::create_dir_all(&out).expect("a folder for the pictures");
     let only = std::env::var("KENTOS_SHOTS_ONLY").ok();
     let views = [

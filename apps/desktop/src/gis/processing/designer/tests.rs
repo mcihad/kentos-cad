@@ -563,7 +563,7 @@ fn problem_model() -> Model {
     .expect("the model reads")
 }
 
-/// Model tasarımcısı's pictures, in `.run/shots/model-*`:
+/// Model tasarımcısı's pictures, in `.run/gui-evidence/isleme/model-*`:
 ///
 /// ```text
 /// cargo test -p kentos-desktop processing::designer::tests::screens -- --ignored --nocapture
@@ -575,7 +575,8 @@ fn screens() {
     use kentos_ui::snapshot::Snapshot;
 
     let only = std::env::var("KENTOS_SHOTS_ONLY").ok();
-    let out = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../.run/shots");
+    let out =
+        std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../.run/gui-evidence/isleme");
     std::fs::create_dir_all(&out).expect("a folder for the pictures");
     let scenes = [
         "yeni",
