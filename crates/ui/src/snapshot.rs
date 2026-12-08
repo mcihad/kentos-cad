@@ -51,6 +51,10 @@ use crate::theme::typography;
 /// Arayüzün durulması için en fazla kaç tur yeniden kurulacağı.
 const SETTLE_ROUNDS: usize = 12;
 
+/// Bir resim için ilk kareden sonra en çok kaç kare daha çizileceği: bir bileşen her kare yeni kare isterse (sürekli
+/// devinim) resim yine biter.
+const MORE_FRAMES: usize = 8;
+
 /// Ekran dışı çizici kurulamadı.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Error;
@@ -416,7 +420,8 @@ impl Snapshot {
         self.settle(state, view, update);
     }
 
-    /// Arayüzü çizer.
+    /// Arayüzü çizer; çizilen kareden sonra bir bileşen yeni kare isterse pencere gibi onu da çizer (en çok
+    /// [`MORE_FRAMES`]).
     pub fn render<Message>(&mut self, view: Element<'_, Message>, theme: &Theme) -> Image {
         let _clock = crate::clock::freeze(self.clock);
         let mut ui = UserInterface::build(
@@ -436,29 +441,50 @@ impl Snapshot {
         );
 
         let palette = theme.palette();
-
-        ui.draw(
-            &mut self.renderer,
-            theme,
-            &renderer::Style {
-                text_color: palette.text,
-            },
-            self.cursor,
-        );
-
-        self.cache = ui.into_cache();
-
+        let style = renderer::Style {
+            text_color: palette.text,
+        };
         let width = (self.size.width * self.scale).round() as u32;
         let height = (self.size.height * self.scale).round() as u32;
+        let size = Size::new(width, height);
+
+        ui.draw(&mut self.renderer, theme, &style, self.cursor);
+        let mut rgba = self
+            .renderer
+            .screenshot(size, self.scale, palette.background);
+
+        // Bir karenin sonrakine bıraktığı iş (çizim alanının yazı atlasında süresi dolunca kalan harfler): pencere
+        // sonraki kareyi çizer, resim de onu bekler; yoksa ölçünün “8.000”ü “8” görünür (plan/bakim.md BK-104).
+        for _ in 0..MORE_FRAMES {
+            let (state, _) = ui.update(
+                &[redraw()],
+                self.cursor,
+                &mut self.renderer,
+                &mut clipboard::Null,
+                &mut Vec::new(),
+            );
+            let next = matches!(
+                state,
+                user_interface::State::Updated {
+                    redraw_request: window::RedrawRequest::NextFrame,
+                    ..
+                }
+            );
+            if !next {
+                break;
+            }
+            ui.draw(&mut self.renderer, theme, &style, self.cursor);
+            rgba = self
+                .renderer
+                .screenshot(size, self.scale, palette.background);
+        }
+
+        self.cache = ui.into_cache();
 
         Image {
             width,
             height,
-            rgba: self.renderer.screenshot(
-                Size::new(width, height),
-                self.scale,
-                palette.background,
-            ),
+            rgba,
         }
     }
 
@@ -567,5 +593,82 @@ mod tests {
             key_events(keyboard::Key::Named(key::Named::Enter), None).len(),
             2
         );
+    }
+
+    /// Çizildikten sonra `until` kez çizilene dek yeni kare isteyen bileşen (yazı atlası harflerini sonraki kareye
+    /// bırakan çizim alanı gibi); kaç kez çizildiğini sayar.
+    struct Asks {
+        drawn: std::rc::Rc<std::cell::Cell<usize>>,
+        until: usize,
+    }
+
+    impl widget::Widget<(), Theme, Renderer> for Asks {
+        fn size(&self) -> Size<iced::Length> {
+            Size::new(iced::Length::Fixed(10.0), iced::Length::Fixed(10.0))
+        }
+
+        fn layout(
+            &mut self,
+            _tree: &mut widget::Tree,
+            _renderer: &Renderer,
+            _limits: &iced::advanced::layout::Limits,
+        ) -> iced::advanced::layout::Node {
+            iced::advanced::layout::Node::new(Size::new(10.0, 10.0))
+        }
+
+        fn update(
+            &mut self,
+            _tree: &mut widget::Tree,
+            event: &Event,
+            _layout: iced::advanced::Layout<'_>,
+            _cursor: mouse::Cursor,
+            _renderer: &Renderer,
+            _clipboard: &mut dyn clipboard::Clipboard,
+            shell: &mut iced::advanced::Shell<'_, ()>,
+            _viewport: &iced::Rectangle,
+        ) {
+            let drawn = self.drawn.get();
+            if matches!(event, Event::Window(window::Event::RedrawRequested(_)))
+                && drawn > 0
+                && drawn < self.until
+            {
+                shell.request_redraw();
+            }
+        }
+
+        fn draw(
+            &self,
+            _tree: &widget::Tree,
+            _renderer: &mut Renderer,
+            _theme: &Theme,
+            _style: &renderer::Style,
+            _layout: iced::advanced::Layout<'_>,
+            _cursor: mouse::Cursor,
+            _viewport: &iced::Rectangle,
+        ) {
+            self.drawn.set(self.drawn.get() + 1);
+        }
+    }
+
+    /// Kaç kez çizildiği: `until` kez çizilene dek yeni kare isteyen bileşenin resmi.
+    fn drawn_for(until: usize) -> usize {
+        let drawn = std::rc::Rc::new(std::cell::Cell::new(0));
+        let mut snapshot = Snapshot::software(Size::new(40.0, 40.0)).expect("a renderer");
+        let view: Element<'_, ()> = Element::new(Asks {
+            drawn: drawn.clone(),
+            until,
+        });
+        let _ = snapshot.render(view, &Theme::Light);
+        drawn.get()
+    }
+
+    /// The picture is the frame the window would end at: a widget that left work for the next frame (the drawing
+    /// area's letters past the glyph atlas's time, plan/bakim.md BK-104) is drawn again until it asks no more; one
+    /// that always asks, at most `MORE_FRAMES` times more.
+    #[test]
+    fn a_picture_waits_for_the_frames_a_widget_asks_for() {
+        assert_eq!(drawn_for(1), 1);
+        assert_eq!(drawn_for(3), 3);
+        assert_eq!(drawn_for(usize::MAX), 1 + MORE_FRAMES);
     }
 }

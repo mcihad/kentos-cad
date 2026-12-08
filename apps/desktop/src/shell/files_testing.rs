@@ -198,9 +198,6 @@ pub fn usage_shots_in(ur: &str, name: &str, prepare: impl Fn(&str) -> App) {
             let _ = app.update(message);
         };
         snapshot.settle(&mut app, App::view, &mut update);
-        // The drawing area's glyph layer draws a letter first asked for in a frame from the next one on: one frame
-        // drawn and left, so the picture has every letter (a scale bar's “10 µm” read “10 µ”).
-        let _ = snapshot.render(app.view(), &app.theme());
         let file = out.join(format!("{name}-{theme}.png"));
         snapshot
             .render(app.view(), &app.theme())

@@ -111,6 +111,8 @@ impl App {
             } else {
                 Subscription::none()
             },
+            // The drawing area's frames that left letters or images for the next (viewport/waiting.rs).
+            Subscription::run(crate::viewport::waiting::woken),
             // The data layers' parts as they are read and drawn (data_view.rs, docs/adr/9101 §6).
             if crate::data_view::in_use() {
                 Subscription::run(crate::data_view::ready)
@@ -445,6 +447,7 @@ impl App {
             Message::QuickAccess(id, on) => self.quick_access_changed(&id, on),
             Message::ShortcutsSearch(text) => self.shortcuts_query = text,
             Message::Swallowed => {}
+            Message::FrameWaits => {}
             Message::KeyTipsAway => {
                 self.key_tips = None;
                 self.alt_armed = false;

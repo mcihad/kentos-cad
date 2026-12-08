@@ -993,6 +993,38 @@ Zemin (Aşama 0) hiçbir komutu, aracı ya da arayüz yüzeyini değiştirmez.
     |---|---|---|
     | CBS, Harita, Yol, Mimari | var | işlem penceresi her modülde `modules.rs`'in yerleşimiyle açılır; alan çizimi ortaktır |
     | MCP, Python, yapay zekâ ajanı, eklenti | yok | yalnız pencerenin çizimi değişti; aracın girdisi ve değerleri aynı |
+- **BK-104 (8 Aralık 2026): bir karenin sonrakine bıraktığı harfler çizilir; resimler yazılarıyla, işlem
+  penceresinin resimleri `.run/gui-evidence/isleme/`'de.**
+  - **Neden “8” / “8.000”.** Ölçünün değeri iki yolda da aynı metindir (`labels/paint.rs`,
+    `Format::dimension_value`); biçim kusuru yoktu. Çizim alanının yazı atlası harflerin alanlarını karede 8 ms içinde
+    yapar, kalanları sonraki kareye bırakır (ADR 9212 §5). Yeni atlasın ilk karesinde “8”den sonrası, kuzey okunun
+    harfi, ölçek çubuğunun yazıları süreye kaldı. Resim o ilk kareydi. Alan sonraki kareyi bir kare *başlarken*
+    ister (`Viewport::update`, `RedrawRequested`); çizici neyi bıraktığını kareyi çizerken öğrenir. Son kare yeni
+    kare başlatmaz: gerçek pencerede de harfler fare kıpırdayana dek eksik kalabiliyordu. Resimdeki boşluğun nedeni
+    tuval yolunun eksikliği değil buydu; `KENTOS_DIAG_TEXT=canvas` gereği kalktı.
+  - **Gerçek pencere.** Harf ya da resim bırakan kare pencereyi uyandırır (`viewport/waiting.rs`): çizici bekleyen
+    iş bildirince bir ileti (`Message::FrameWaits`) gönderilir, ileti pencereyi yeniden çizdirir. Duyulmadan önceki
+    kareler ikinci ileti göndermez.
+  - **Resim.** `Snapshot::render` bir kareden sonra bir bileşen yeni kare isterse pencere gibi onu da çizer, en çok
+    sekiz kare daha. Bir resmi iki kez çizen geçici çözüm (`usage_shots_in`) kalktı.
+  - **Yer.** İşlem penceresinin 17 resim sınaması `.run/shots` yerine `.run/gui-evidence/isleme/`'ye yazar. Öbür
+    alanların `.run/shots` resimleri (araçlar, stil, pafta…) dokunuldukça taşınır; resim-çekme tarifi ikisini de
+    tanır.
+  - **Sınama.** `snapshot::tests` (arayüz kiti): üç kare isteyen bileşen üç kez, hep isteyen dokuz kez çizilir.
+    `viewport::waiting` (masaüstü): ölçülü çizimin resminde bekleyen harf kalmaz; uyandırma tek iletidir.
+    Ek kare kapatılınca ikisi de kırmızıya döndü (1 ≠ 3; “letters left for another frame”). Uyandırmanın gerçek
+    pencerede çalışması sınamayla değil kodun sırasıyla kanıtlanır (iced'in karesi: `update` → `draw` →
+    `present`); gerçek pencere kabulü yapılmadı. Arayüz kitinin
+    sınamaları (385 ve bütünleşik ikisi) ve masaüstünün `viewport`, `gpu_frame`, `glyph` ve kapanış süzgeçleri yeşil
+    (211 sınama).
+  - **Kanıt resmi.** `kot-ver-daire-egri` GPU yoluyla (`KENTOS_DIAG_TEXT` olmadan): ölçü “8.000”, kuzey oku “K”,
+    ölçek çubuğu “0 · 10 m”, “Kot 104.50” görünür, açık ve koyu; düzeltmeden önce yalnız “8” vardı (`.run/gui-evidence/bk-104-yazilar/`).
+  - **Modüller ve kanallar.**
+
+    | | Var / yok | Gerekçe |
+    |---|---|---|
+    | Mimari, Harita, Yol, CBS | var | çizim alanı ve yazı katmanı ortaktır; uyandırma her modülün penceresinde |
+    | MCP, Python, yapay zekâ ajanı, eklenti | yok | ekranın çizimi değişti; komut, girdi ve sonuç aynı |
 
 ## Doğrulama
 

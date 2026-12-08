@@ -7,7 +7,7 @@
 //! `tools_screens` takes these in both themes at 1440×900 and 1100×650:
 //!
 //! ```text
-//! KENTOS_SHOTS_ONLY=z-harita-cizgi,z-yol-cizgi,z-harita-eksik,z-harita-nokta,z-harita-coklu,z-harita-tutamac,z-harita-koordinat,z-yol-koordinat,z-harita-kart,z-yazi-cizgi KENTOS_DIAG_TEXT=canvas cargo test -p kentos-desktop --lib tools_screens -- --ignored --nocapture
+//! KENTOS_SHOTS_ONLY=z-harita-cizgi,z-yol-cizgi,z-harita-eksik,z-harita-nokta,z-harita-coklu,z-harita-tutamac,z-harita-koordinat,z-yol-koordinat,z-harita-kart,z-yazi-cizgi cargo test -p kentos-desktop --lib tools_screens -- --ignored --nocapture
 //! ```
 //!
 //! Test code only.

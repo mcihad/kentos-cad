@@ -2,6 +2,11 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Program genelinin kararları: modül ve istemci ayrımı, kabuk ve arayüz kiti, kurulum, eklentiler, kataloglar, bakım ve kaldırılanlar. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **Çizim alanının bir karesi harf ya da resim bırakınca pencere kendini uyandırır ve sonraki kareyi çizer; ekransız
+  resim de istenen kareleri çizer, yazılar `KENTOS_DIAG_TEXT=canvas` olmadan görünür. İşlem penceresinin resimleri
+  `.run/gui-evidence/isleme/`'dedir (8 Aralık 2026; [ADR 9400](../adr/9400-maintenance-plan.md) BK-104,
+  plan/bakim.md BK-104).**
+
 - **İşlem penceresinde en çok üç seçenekli seçim, etiketleri kesilmeden ayarlar sütununa sığıyorsa düğmedir, değilse
   açılır listedir; ölçü harf sayısıyla değil geçerli yazı tipi ve boyutuyla yapılır (8 Aralık 2026;
   [ADR 9400](../adr/9400-maintenance-plan.md) BK-103, plan/bakim.md BK-103).**

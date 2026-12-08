@@ -9,7 +9,7 @@
 //! `tools_screens` takes them in both themes at 1440×900 and 1100×650:
 //!
 //! ```text
-//! KENTOS_SHOTS_ONLY=cizgi-z,cizgi-z-kapali,cizgi-z-yazi,cizgi-z-katman,daire-z,nokta-z,izle-z,surdur-z KENTOS_DIAG_TEXT=canvas cargo test -p kentos-desktop --lib tools_screens -- --ignored --nocapture
+//! KENTOS_SHOTS_ONLY=cizgi-z,cizgi-z-kapali,cizgi-z-yazi,cizgi-z-katman,daire-z,nokta-z,izle-z,surdur-z cargo test -p kentos-desktop --lib tools_screens -- --ignored --nocapture
 //! ```
 //!
 //! Test code only.

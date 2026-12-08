@@ -1233,7 +1233,7 @@ plan/geometri.md'nin aynı adlı bölümündedir (kusurlar, kural ihlalleri, öb
   - Kabul: resim (iki tema, yazı ölçeği); uzun etiketli seçenekte açılır liste.
   - Yapıldı (8 Aralık 2026). Seçim, etiketleri kesilmeden sütuna sığıyorsa düğme, değilse açılır listedir; ölçü
     geçerli yazı tipi ve boyutuyladır. Akış birikimi'nin Birim'i 13 px'te liste, 18 px'te düğme. Ayrıntı ADR 9400.
-- **BK-104 — Resimlerin yeri, GPU yazıları, ölçünün 8 / 8.000 farkı.**
+- [x] **BK-104 — Resimlerin yeri, GPU yazıları, ölçünün 8 / 8.000 farkı.**
   - Bugün: işlem penceresinin resim sınamaları `.run/shots`'a yazar
     (`apps/desktop/src/gis/processing/batch_tests.rs:265`, `convert_tests.rs:145`, `designer/tests.rs:566`,
     `processing::geometry_tests::screens`); CLAUDE.md `.run/gui-evidence/` der. Resimlerde GPU'nun çizdiği yazılar
@@ -1243,3 +1243,7 @@ plan/geometri.md'nin aynı adlı bölümündedir (kusurlar, kural ihlalleri, öb
   - Karar: resimler `.run/gui-evidence/`'a yazılır; resimlerde yazılar öntanımla görünür. 8 / 8.000'de yanlış yol
     bulunur ve düzeltilir. Gerçek pencere GPU yolunu kullanır; kusur oradaysa kullanıcıya da görünüyordur.
   - Tetik: resim sınamalarına ya da ölçü yazısına dokunulunca.
+  - Yapıldı (8 Aralık 2026). Biçim kusuru yoktu: yazı atlası ilk karede süresi dolan harfleri sonraki kareye
+    bırakıyor, o kare istenmiyordu; resimde de gerçek pencerede de “8” kalıyordu. Bekleyen iş bırakan kare pencereyi
+    uyandırır, resim aracı istenen kareleri çizer; `KENTOS_DIAG_TEXT=canvas` gerekmez. İşlem penceresinin resimleri
+    `.run/gui-evidence/isleme/`'de. Ayrıntı ADR 9400.

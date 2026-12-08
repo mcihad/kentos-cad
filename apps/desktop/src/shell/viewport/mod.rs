@@ -27,6 +27,7 @@
 pub(crate) mod follow;
 pub(crate) mod highlight;
 pub(crate) mod live;
+pub(crate) mod waiting;
 
 use std::cell::RefCell;
 use std::collections::BTreeMap;
@@ -1149,6 +1150,10 @@ impl shader::Primitive for Frame {
                     .map(crate::glyph_layer::GlyphSlot::get)
                     .collect();
                 let glyphs_pending = renderer.prepare_glyphs(device, queue, self.id, &sets);
+                // Work left for the next frame: the window is woken for it (waiting.rs).
+                if images_pending || glyphs_pending {
+                    waiting::wake();
+                }
                 Status {
                     stats: renderer.stats(self.id).unwrap_or_default(),
                     error: prepared

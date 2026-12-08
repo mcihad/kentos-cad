@@ -261,6 +261,9 @@ pub enum Message {
     ServicesReady,
     /// Data layers' parts came (data_view.rs, docs/adr/9101 §6): the next frame draws them.
     DataReady,
+    /// The drawing area's last frame left letters or images for the next (viewport/waiting.rs): the window draws
+    /// again.
+    FrameWaits,
     /// A mouse press anywhere or the window losing the focus while the key
     /// tips show: they go (ribbon_keys.rs, docs/adr/0118).
     KeyTipsAway,
