@@ -564,7 +564,9 @@ class Case:
                 for slot, w in want.items():
                     record = slots.get(int(slot))
                     assert record is not None, f"{at}: no object in slot {slot}"
-                    same(shape_summary(record.entity.to_json()), w, f"{at}: object {slot} shape")
+                    # A corner's Z is compared where the case gives the corners theirs (docs/adr/9407 decision 50).
+                    with_z = any(isinstance(c, list) and len(c) == 3 for c in w.get("corners") or [])
+                    same(shape_summary(record.entity.to_json(), with_z), w, f"{at}: object {slot} shape")
             else:
                 raise AssertionError(f"{at}: unknown expectation {key}")
 
@@ -645,16 +647,17 @@ def wire(outcome: cad.Outcome[Any]) -> dict[str, Any]:
     return {"status": outcome.status, "output": output, "warnings": notes}
 
 
-def shape_summary(entity: dict[str, Any]) -> dict[str, Any]:
-    """An area's every ring corner sorted, its net area (to a millionth), its parts and holes: as the Rust runner's."""
+def shape_summary(entity: dict[str, Any], with_z: bool = False) -> dict[str, Any]:
+    """An area's every ring corner sorted, its net area (to a millionth), its parts and holes: as the Rust runner's. A
+    corner's Z rides with it where it has one and `with_z` asks for it (docs/adr/9407 decision 50)."""
 
-    def ring(pts: Any) -> list[tuple[float, float]]:
-        return [(p["x"], p["y"]) for p in pts or []]
+    def ring(pts: Any) -> list[tuple[float, float, float | None]]:
+        return [(p["x"], p["y"], p.get("z") if with_z else None) for p in pts or []]
 
-    def area(r: list[tuple[float, float]]) -> float:
+    def area(r: list[tuple[float, float, float | None]]) -> float:
         if not r:
             return 0.0
-        ox, oy = r[0]
+        ox, oy = r[0][0], r[0][1]
         n = len(r)
         return abs(sum((r[i][0] - ox) * (r[(i + 1) % n][1] - oy) - (r[(i + 1) % n][0] - ox) * (r[i][1] - oy)
                        for i in range(n))) / 2.0
@@ -665,8 +668,9 @@ def shape_summary(entity: dict[str, Any]) -> dict[str, Any]:
         outers.append(ring(part.get("pts")))
         holes.extend(ring(h.get("pts")) for h in part.get("holes") or [])
     net = sum(area(r) for r in outers) - sum(area(r) for r in holes)
-    corners = sorted(p for r in outers + holes for p in r)
-    return {"corners": [[x, y] for x, y in corners], "area": round(net * 1e6) / 1e6, "parts": len(outers),
+    corners = sorted((p for r in outers + holes for p in r), key=lambda c: (c[0], c[1]))
+    return {"corners": [[x, y] if z is None else [x, y, z] for x, y, z in corners], "area": round(net * 1e6) / 1e6,
+            "parts": len(outers),
             "holes": len(holes)}
 
 

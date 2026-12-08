@@ -2844,7 +2844,9 @@ uygulamada (3 Aralık 2026) verildi.
         içteki Z'siz komşu reddedilir (4 köşe), Topoloji'de komşu alanın köşelerini kendi kenarının Z'siyle alır (22,
         26), alan Z'li komşunun köşelerini onların Z'siyle (20, 30), Z'siz komşununkileri kendi kenarının Z'siyle (0,
         10) alır. Eski üç ret durumu yeni karara göre yazıldı. Durum koşucusunun `shapes`'i köşenin Z'sini de
-        karşılaştırır.
+        karşılaştırır. Python'un koşucusu (`python/tests/test_command_cases.py`, `shape_summary`) ilk yazımda bunu
+        öğrenmemişti; altı durum orada kırmızıydı. 8 Aralık 2026'da Rust'ınkiyle aynı kurala geçti (BK-101'in Python
+        takımında görüldü).
       - Bozma denemeleri: komşunun Z'sini gözetmeyen kaçınmada ve Z'siz köşeyi reddetmeyen komutta birer ortak durum
         kırmızıya döndü.
     - **Modüller ve kanallar.**
