@@ -495,6 +495,25 @@ def seed_heights():
     return s
 
 
+# The drawing the import command's shared cases take in (scripts/fixtures/ncz_import_command_cases.py): small numbers,
+# so the cases read them as the file holds them. Northing first, as the file keeps them.
+COMMAND_DUVAR_LINE = ((0.0, 0.0), (0.0, 4.0))
+COMMAND_DUVAR_CIRCLE = ((0.5, 1.0), 0.25)
+COMMAND_YAZI_LINE = ((3.0, 0.0), (3.0, 2.0))
+
+
+def seed_command(srs=None):
+    """Two layers, DUVAR (a line and a circle) and YAZI (a line); with `srs`, the system the file names."""
+    s = version('5.2.0.1035N')
+    if srs:
+        s += tiled_xml(f'SRS="{srs}"')
+    s += layer_table(['0', 'DUVAR', 'YAZI'])
+    s += line(*COMMAND_DUVAR_LINE, layer=1)
+    s += circle(*COMMAND_DUVAR_CIRCLE, layer=1)
+    s += line(*COMMAND_YAZI_LINE, layer=2)
+    return s
+
+
 def seed_truncated():
     """The first seed cut in the middle of a block."""
     whole = seed_everything()
@@ -511,6 +530,9 @@ SEEDS = {
     '07-akilli-nesneler.ncz': seed_smart_symbols,
     '08-pafta.ncz': seed_sheets,
     '09-kotlar.ncz': seed_heights,
+    '10-komut.ncz': seed_command,
+    '11-komut-tm36.ncz': lambda: seed_command(5256),
+    '12-komut-tm33.ncz': lambda: seed_command(5255),
 }
 
 

@@ -53693,7 +53693,8 @@ class ImportDxf(_Model):
         scale_reference: Calibrate a raw source distance to a real length in metres. Mutually exclusive with fileUnit.
         skip_layers: The file's layers (by their names in the file) whose objects are left out.
         srid: The file's coordinate system (EPSG) when `reproject` moves it (gis-usage-report GIS-052, docs/adr/1109); absent:
-            the one the file declares. Unit: epsg.
+            the one the file declares. An NCZ's also without `reproject`: what the file is in, whatever it names, so the
+            project's takes its coordinates as they are (plan/bakim.md BK-101). Unit: epsg.
         z: The answer when the move would change the Zs' vertical datum, or their datum is not known and the datum shifts
             (`vertical_datum`): turned (`geoid`) or dropped (`drop`).
     """

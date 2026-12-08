@@ -2,6 +2,11 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Program genelinin kararları: modül ve istemci ayrımı, kabuk ve arayüz kiti, kurulum, eklentiler, kataloglar, bakım ve kaldırılanlar. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **NCZ alımı anlamsal komuttur (`file.import.ncz`): Python, MCP ve ajan pencereyle aynı komutla alır. DXF'in
+  girdisini ve kurallarını kullanır; NCZ'de olmayan seçenekler reddedilir, başka sistemdeki dosya `reproject`'siz
+  alınmaz, `srid` dosyanın sistemini söyler (8 Aralık 2026; [ADR 9400](../adr/9400-maintenance-plan.md) BK-101,
+  plan/bakim.md BK-101).**
+
 - **İşlem araçlarının belgesi (`docs/PROCESSING.md`) bugünkü Rust altyapısını anlatır; işlem penceresinin ortak
   dosyası (`dialog.json`) yalnız sınamaların okuduğu tabloları tutar, komutların README'si durum saymaz (8 Aralık 2026;
   [ADR 9400](../adr/9400-maintenance-plan.md) BK-99, plan/bakim.md BK-99).**

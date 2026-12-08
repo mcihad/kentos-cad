@@ -823,3 +823,45 @@ pub(super) fn file_import_dwg() -> CommandDescriptor {
         ..types::of(crate::FILE_IMPORT_DWG)
     }
 }
+
+pub(super) fn file_import_ncz() -> CommandDescriptor {
+    CommandDescriptor {
+        title: "NCZ içe aktar".into(),
+        summary: "path'teki NCZ çizimini açık çizime alır, masaüstünün NCZ içe aktar penceresi gibi: her kaynak katmanın nesneleri çizimde aynı adlı katmana (büyük küçük harf ve Türkçe işaretler bir), yoksa dosyanın görünüşüyle yeni bir katmana gider; \
+                  yeni katmanlar dosyanın adındaki gruba girer (group ile başka bir grup, boş metinle ağacın üstü). layers bir kaynak katmanı var olan bir katmana yönlendirir, skipLayers kaynak katmanları dışarıda bırakır. \
+                  NCZ'nin birimi metredir, blokları yerleştirme, kapalı çizgileri alan olarak gelir: fileUnit, scaleReference, explodeBlocks ve closedPolylines verilmez (import_option_unsupported). \
+                  Dosya bir koordinat sistemi bildiriyorsa ve proje başka bir sistemdeyse reproject ile projenin sistemine çevrilir (srid verilmezse dosyanın bildirdiği); çevrilmeden alınmaz (crs_mismatch). Kotlar çevrilirken datum değişiyorsa fromHeights ya da z ile ne olacakları söylenir. \
+                  Okuyucunun alamadığı kayıtlar report.skipped'te, import_losses ile söylenir. Bütün alınanlar tek geri alma adımıdır (“NCZ: ad.ncz”); plan dosyayı okur, hiçbir şey yazmaz ve aynısını söyler. Çıktıdaki sha256 okunan dosyanındır. \
+                  expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur."
+            .into(),
+        aliases: vec!["nczin".into()],
+        effect: CommandEffect::Document,
+        headless: true,
+        requires: vec![CommandRequirement::Document],
+        permissions: vec![],
+        undo: CommandUndo::Step,
+        cost: CommandCost::Interactive,
+        capabilities: None,
+        examples: vec![
+            CommandExample {
+                title: "Pafta çizimi çizime".into(),
+                input: json!({ "path": "/ncz/ada-101.ncz" }),
+                output: Some(json!({
+                    "file": "ada-101.ncz", "bytes": 18240, "sha256": "4d1a0c3e5b7f9a2c4e6d8b0f1a3c5e7d9b1f3a5c7e9d1b3f5a7c9e1d3b5f7a9c",
+                    "unit": { "used": 6, "name": "metre", "source": "metres", "factor": 1.0, "assumed": false },
+                    "closedPolylines": "area",
+                    "objects": 86, "targets": { "PARSEL": "import-parsel", "YAZI": "import-yazi" },
+                    "layers": [{ "id": "import-parsel", "name": "PARSEL" }, { "id": "import-yazi", "name": "YAZI" }],
+                    "group": "import-ada-101-ncz",
+                    "blocks": 0, "textStyles": 0, "dimensionStyles": 0, "report": {}, "revision": "7"
+                })),
+            },
+            CommandExample {
+                title: "Bildirdiği sistemden projenin sistemine, yalnız PARSEL katmanı".into(),
+                input: json!({ "path": "/ncz/eski.ncz", "reproject": true, "skipLayers": ["YAZI"] }),
+                output: None,
+            },
+        ],
+        ..types::of(crate::FILE_IMPORT_NCZ)
+    }
+}

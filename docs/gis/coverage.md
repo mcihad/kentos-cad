@@ -5,8 +5,8 @@ türü, ev sahibi ve onu deneyen ortak durumlar. Bütün hücreler `coverage.jso
 
 ## Ürün komutları
 
-- 537 komut; masaüstü 514, başsız 537, Python 537, MCP 514, sunucu 23.
-- Seçenekler: 10274 hücre, 2816 tanesi bir durumda deneniyor (7458 açık).
+- 538 komut; masaüstü 515, başsız 538, Python 538, MCP 515, sunucu 23.
+- Seçenekler: 10294 hücre, 2820 tanesi bir durumda deneniyor (7474 açık).
 - Veri türleri (hedef türler): 246 hücre, 148 tanesi bir durumda deneniyor (98 açık).
 - Ortak komut durumu olmayan: 47; 23 sunucu komutu (sunucunun veritabanı testlerinde), 24 dosya komutu (başsız testlerde ve biçim başvurularında: file.exchange.check, file.exchange.matrix, file.export.atlas, file.export.block, file.export.csv, file.export.dwg, file.export.dxf, file.export.fgb, file.export.gis, file.export.gml, file.export.gpkg, file.export.maplibre, file.export.parquet, file.export.pdf, file.export.qml, file.export.shp, file.export.sld, file.export.table, file.export.xyz, file.package, file.preflight.sheets, file.publish.status, file.recover, file.review.package).
 
@@ -227,6 +227,7 @@ türü, ev sahibi ve onu deneyen ortak durumlar. Bütün hücreler `coverage.jso
 | `file.import.gml` | duplicates="first", duplicates="none", geometry=true, kind="ellipsoidal", kind="orthometric", kind="unknown", matched="fillEmpty", matched="keep", unmatched="skip", z="drop", z="geoid" | — |
 | `file.import.gpkg` | geometry=true, kind="ellipsoidal", kind="orthometric", kind="unknown", z="drop", z="geoid" | — |
 | `file.import.kml` | duplicates="first", duplicates="none", geometry=true, kind="ellipsoidal", kind="orthometric", kind="unknown", matched="fillEmpty", matched="keep", unmatched="skip", z="drop", z="geoid" | — |
+| `file.import.ncz` | allowPolylineLoss=true, closedPolylines="area", fileUnit="cm", fileUnit="dm", fileUnit="ft", fileUnit="in", fileUnit="km", fileUnit="m", fileUnit="mi", fileUnit="usFt", fileUnit="yd", kind="ellipsoidal", kind="orthometric", kind="unknown", z="drop", z="geoid" | — |
 | `file.import.parquet` | duplicates="first", duplicates="none", geometry=true, kind="ellipsoidal", kind="orthometric", kind="unknown", matched="fillEmpty", matched="keep", unmatched="skip", z="drop", z="geoid" | — |
 | `file.import.pdf` | curves="polyline", fills=true, strokes=true, texts=true | — |
 | `file.import.shp` | duplicates="first", duplicates="none", geometry=true, kind="ellipsoidal", kind="orthometric", kind="unknown", matched="fillEmpty", matched="keep", unmatched="skip", z="geoid" | — |

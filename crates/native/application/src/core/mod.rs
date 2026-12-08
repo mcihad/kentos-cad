@@ -115,6 +115,7 @@ pub mod file_import_gpkg;
 pub mod file_import_kml;
 #[cfg(feature = "terrain")]
 pub mod file_import_landxml;
+pub mod file_import_ncz;
 pub mod file_import_parquet;
 pub mod file_import_pdf;
 pub mod file_import_shp;

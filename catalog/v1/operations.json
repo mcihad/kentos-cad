@@ -534,7 +534,11 @@
       "level": "none"
     },
     "file.import.ncz": {
-      "level": "none"
+      "level": "semantic",
+      "via": [
+        "file.import.ncz"
+      ],
+      "note": "Pencere ve Python/AI aynı NCZ komutunun aktarım kurallarını kullanır; birim metre, kapalı çizgiler alan, başka sistem reproject ister (BK-101)."
     },
     "file.import.photos": {
       "level": "none"

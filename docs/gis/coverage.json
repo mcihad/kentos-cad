@@ -44147,6 +44147,125 @@
    "kinds": []
   },
   {
+   "id": "file.import.ncz",
+   "title": "NCZ içe aktar",
+   "effect": "document",
+   "hosts": {
+    "desktop": true,
+    "headless": true,
+    "python": true,
+    "mcp": true,
+    "server": false
+   },
+   "cases": 35,
+   "files": [
+    "fixtures/commands/v1/file.import.ncz.json"
+   ],
+   "options": [
+    {
+     "key": "allowPolylineLoss",
+     "value": true,
+     "covered": false
+    },
+    {
+     "key": "closedPolylines",
+     "value": "area",
+     "covered": false
+    },
+    {
+     "key": "closedPolylines",
+     "value": "line",
+     "covered": true
+    },
+    {
+     "key": "explodeBlocks",
+     "value": true,
+     "covered": true
+    },
+    {
+     "key": "fileUnit",
+     "value": "cm",
+     "covered": false
+    },
+    {
+     "key": "fileUnit",
+     "value": "dm",
+     "covered": false
+    },
+    {
+     "key": "fileUnit",
+     "value": "ft",
+     "covered": false
+    },
+    {
+     "key": "fileUnit",
+     "value": "in",
+     "covered": false
+    },
+    {
+     "key": "fileUnit",
+     "value": "km",
+     "covered": false
+    },
+    {
+     "key": "fileUnit",
+     "value": "m",
+     "covered": false
+    },
+    {
+     "key": "fileUnit",
+     "value": "mi",
+     "covered": false
+    },
+    {
+     "key": "fileUnit",
+     "value": "mm",
+     "covered": true
+    },
+    {
+     "key": "fileUnit",
+     "value": "usFt",
+     "covered": false
+    },
+    {
+     "key": "fileUnit",
+     "value": "yd",
+     "covered": false
+    },
+    {
+     "key": "kind",
+     "value": "ellipsoidal",
+     "covered": false
+    },
+    {
+     "key": "kind",
+     "value": "orthometric",
+     "covered": false
+    },
+    {
+     "key": "kind",
+     "value": "unknown",
+     "covered": false
+    },
+    {
+     "key": "reproject",
+     "value": true,
+     "covered": true
+    },
+    {
+     "key": "z",
+     "value": "drop",
+     "covered": false
+    },
+    {
+     "key": "z",
+     "value": "geoid",
+     "covered": false
+    }
+   ],
+   "kinds": []
+  },
+  {
    "id": "file.import.parquet",
    "title": "GeoParquet içe aktar",
    "effect": "document",

@@ -4168,12 +4168,14 @@
    "id": "file.import.ncz",
    "kind": "command",
    "title": "NCZ…",
-   "level": "none",
-   "via": [],
+   "level": "semantic",
+   "via": [
+    "file.import.ncz"
+   ],
    "operation": null,
-   "python": null,
-   "mcp": null,
-   "note": null,
+   "python": "kentos.cad.file.import_.ncz",
+   "mcp": "file.import.ncz",
+   "note": "Pencere ve Python/AI aynı NCZ komutunun aktarım kurallarını kullanır; birim metre, kapalı çizgiler alan, başka sistem reproject ister (BK-101).",
    "scope": "shared",
    "desktop": "implemented"
   },

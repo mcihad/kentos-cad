@@ -1,0 +1,3425 @@
+{
+  "format": "kentos.command-cases",
+  "version": 1,
+  "command": "file.import.ncz",
+  "commandVersion": 1,
+  "title": "NCZ içe aktar",
+  "note": "Written by scripts/fixtures/ncz_import_command_cases.py from docs/adr/0138, the DXF import's rules and the NCZ files' generator (ncz_reference.py); do not edit by hand.",
+  "setup": {
+    "format": "kentos.document",
+    "version": 1,
+    "name": "İçe alma",
+    "settings": {
+      "srid": 0,
+      "lengthDecimals": 3,
+      "areaDecimals": 2,
+      "areaUnit": "m2",
+      "angleUnit": "deg",
+      "plotScale": 100,
+      "workspace": "cad"
+    },
+    "origin": {
+      "x": 0,
+      "y": 0
+    },
+    "layers": [
+      {
+        "id": "cizim",
+        "name": "Çizim",
+        "type": "layer",
+        "visible": true,
+        "locked": false,
+        "expanded": true,
+        "style": {
+          "color": "fg",
+          "lineType": "continuous",
+          "lineWeight": 0.25
+        },
+        "children": []
+      },
+      {
+        "id": "duvar",
+        "name": "Duvar",
+        "type": "layer",
+        "visible": true,
+        "locked": false,
+        "expanded": true,
+        "style": {
+          "color": "fg",
+          "lineType": "continuous",
+          "lineWeight": 0.25
+        },
+        "children": []
+      },
+      {
+        "id": "kilitli",
+        "name": "Kilitli",
+        "type": "layer",
+        "visible": true,
+        "locked": true,
+        "expanded": true,
+        "style": {
+          "color": "fg",
+          "lineType": "continuous",
+          "lineWeight": 0.25
+        },
+        "children": []
+      },
+      {
+        "id": "grup",
+        "name": "Grup",
+        "type": "group",
+        "visible": true,
+        "locked": false,
+        "expanded": true,
+        "style": {
+          "color": "fg",
+          "lineType": "continuous",
+          "lineWeight": 0.25
+        },
+        "children": [
+          {
+            "id": "ic",
+            "name": "İç",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          }
+        ]
+      }
+    ],
+    "activeLayer": "cizim",
+    "entities": [
+      {
+        "kind": "point",
+        "id": 1,
+        "layerId": "cizim",
+        "attrs": {},
+        "p": {
+          "x": 0.0,
+          "y": 0.0
+        }
+      }
+    ],
+    "styles": {
+      "items": [],
+      "categories": []
+    }
+  },
+  "cases": [
+    {
+      "name": "Yerel projeye: DUVAR çizimin Duvar katmanına, YAZI dosyanın adındaki grupta yeni katman; sayılar metre",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "path": "$fixture:formats/v1/ncz/10-komut.ncz"
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "file": "10-komut.ncz",
+              "bytes": 298,
+              "sha256": "603350d618198e9abbb0a5db0484e2b75654fea8340b7f896b4b010a8e707aee",
+              "unit": {
+                "used": 6,
+                "name": "metre",
+                "source": "metres",
+                "factor": 1.0,
+                "assumed": false
+              },
+              "closedPolylines": "area",
+              "objects": 3,
+              "targets": {
+                "DUVAR": "duvar",
+                "YAZI": "import-yazi"
+              },
+              "layers": [
+                {
+                  "id": "import-yazi",
+                  "name": "YAZI"
+                }
+              ],
+              "blocks": 0,
+              "textStyles": 0,
+              "dimensionStyles": 0,
+              "report": "$any",
+              "revision": "$current",
+              "group": "import-10-komut-ncz"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "fields": {
+              "2": {
+                "kind": "line",
+                "layerId": "duvar",
+                "a": {
+                  "x": 0.0,
+                  "y": 0.0
+                },
+                "b": {
+                  "x": 4.0,
+                  "y": 0.0
+                }
+              },
+              "3": {
+                "kind": "circle",
+                "layerId": "duvar",
+                "c": {
+                  "x": 1.0,
+                  "y": 0.5
+                },
+                "r": 0.25
+              },
+              "4": {
+                "kind": "line",
+                "layerId": "import-yazi",
+                "a": {
+                  "x": 0.0,
+                  "y": 3.0
+                },
+                "b": {
+                  "x": 2.0,
+                  "y": 3.0
+                }
+              }
+            },
+            "revision": "changed",
+            "canUndo": true,
+            "nodes": {
+              "import-yazi": {
+                "name": "YAZI",
+                "type": "layer",
+                "parent": "import-10-komut-ncz"
+              },
+              "import-10-komut-ncz": {
+                "name": "10-komut.ncz",
+                "type": "group",
+                "parent": null
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Koordinat sistemli (CBS) projeye, sistemi bildirmeyen dosya: sayılar olduğu gibi",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "path": "$fixture:formats/v1/ncz/10-komut.ncz"
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "file": "10-komut.ncz",
+              "bytes": 298,
+              "sha256": "603350d618198e9abbb0a5db0484e2b75654fea8340b7f896b4b010a8e707aee",
+              "unit": {
+                "used": 6,
+                "name": "metre",
+                "source": "metres",
+                "factor": 1.0,
+                "assumed": false
+              },
+              "closedPolylines": "area",
+              "objects": 3,
+              "targets": {
+                "DUVAR": "duvar",
+                "YAZI": "import-yazi"
+              },
+              "layers": [
+                {
+                  "id": "import-yazi",
+                  "name": "YAZI"
+                }
+              ],
+              "blocks": 0,
+              "textStyles": 0,
+              "dimensionStyles": 0,
+              "report": "$any",
+              "revision": "$current",
+              "group": "import-10-komut-ncz"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "fields": {
+              "2": {
+                "kind": "line",
+                "layerId": "duvar",
+                "a": {
+                  "x": 0.0,
+                  "y": 0.0
+                },
+                "b": {
+                  "x": 4.0,
+                  "y": 0.0
+                }
+              },
+              "3": {
+                "kind": "circle",
+                "layerId": "duvar",
+                "c": {
+                  "x": 1.0,
+                  "y": 0.5
+                },
+                "r": 0.25
+              },
+              "4": {
+                "kind": "line",
+                "layerId": "import-yazi",
+                "a": {
+                  "x": 0.0,
+                  "y": 3.0
+                },
+                "b": {
+                  "x": 2.0,
+                  "y": 3.0
+                }
+              }
+            },
+            "revision": "changed",
+            "canUndo": true,
+            "nodes": {
+              "import-yazi": {
+                "name": "YAZI",
+                "type": "layer",
+                "parent": "import-10-komut-ncz"
+              },
+              "import-10-komut-ncz": {
+                "name": "10-komut.ncz",
+                "type": "group",
+                "parent": null
+              }
+            }
+          }
+        }
+      ],
+      "setup": {
+        "format": "kentos.document",
+        "version": 1,
+        "name": "İçe alma",
+        "settings": {
+          "srid": 5256,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "gis"
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "cizim",
+            "name": "Çizim",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "duvar",
+            "name": "Duvar",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "kilitli",
+            "name": "Kilitli",
+            "type": "layer",
+            "visible": true,
+            "locked": true,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "grup",
+            "name": "Grup",
+            "type": "group",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": [
+              {
+                "id": "ic",
+                "name": "İç",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "fg",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        "activeLayer": "cizim",
+        "entities": [
+          {
+            "kind": "point",
+            "id": 1,
+            "layerId": "cizim",
+            "attrs": {},
+            "p": {
+              "x": 0.0,
+              "y": 0.0
+            }
+          }
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      }
+    },
+    {
+      "name": "plan dosyayı okur, hiçbir şey yazmaz, execute'un aynısını söyler",
+      "steps": [
+        {
+          "op": "plan",
+          "input": {
+            "path": "$fixture:formats/v1/ncz/10-komut.ncz"
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "file": "10-komut.ncz",
+              "bytes": 298,
+              "sha256": "603350d618198e9abbb0a5db0484e2b75654fea8340b7f896b4b010a8e707aee",
+              "unit": {
+                "used": 6,
+                "name": "metre",
+                "source": "metres",
+                "factor": 1.0,
+                "assumed": false
+              },
+              "closedPolylines": "area",
+              "objects": 3,
+              "targets": {
+                "DUVAR": "duvar",
+                "YAZI": "import-yazi"
+              },
+              "layers": [
+                {
+                  "id": "import-yazi",
+                  "name": "YAZI"
+                }
+              ],
+              "blocks": 0,
+              "textStyles": 0,
+              "dimensionStyles": 0,
+              "report": "$any",
+              "revision": "$current",
+              "group": "import-10-komut-ncz"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1
+            ],
+            "revision": "same",
+            "canUndo": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "validate",
+      "steps": [
+        {
+          "op": "validate",
+          "input": {
+            "path": "$fixture:formats/v1/ncz/10-komut.ncz"
+          },
+          "result": {
+            "status": "completed",
+            "output": null,
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1
+            ],
+            "revision": "same",
+            "canUndo": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tek geri alma adımı: “NCZ: 10-komut.ncz”, geri alınca nesneler ve katmanlar gider",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "path": "$fixture:formats/v1/ncz/10-komut.ncz"
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "file": "10-komut.ncz",
+              "bytes": 298,
+              "sha256": "603350d618198e9abbb0a5db0484e2b75654fea8340b7f896b4b010a8e707aee",
+              "unit": {
+                "used": 6,
+                "name": "metre",
+                "source": "metres",
+                "factor": 1.0,
+                "assumed": false
+              },
+              "closedPolylines": "area",
+              "objects": 3,
+              "targets": {
+                "DUVAR": "duvar",
+                "YAZI": "import-yazi"
+              },
+              "layers": [
+                {
+                  "id": "import-yazi",
+                  "name": "YAZI"
+                }
+              ],
+              "blocks": 0,
+              "textStyles": 0,
+              "dimensionStyles": 0,
+              "report": "$any",
+              "revision": "$current",
+              "group": "import-10-komut-ncz"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "fields": {
+              "2": {
+                "kind": "line",
+                "layerId": "duvar",
+                "a": {
+                  "x": 0.0,
+                  "y": 0.0
+                },
+                "b": {
+                  "x": 4.0,
+                  "y": 0.0
+                }
+              },
+              "3": {
+                "kind": "circle",
+                "layerId": "duvar",
+                "c": {
+                  "x": 1.0,
+                  "y": 0.5
+                },
+                "r": 0.25
+              },
+              "4": {
+                "kind": "line",
+                "layerId": "import-yazi",
+                "a": {
+                  "x": 0.0,
+                  "y": 3.0
+                },
+                "b": {
+                  "x": 2.0,
+                  "y": 3.0
+                }
+              }
+            },
+            "revision": "changed",
+            "canUndo": true,
+            "nodes": {
+              "import-yazi": {
+                "name": "YAZI",
+                "type": "layer",
+                "parent": "import-10-komut-ncz"
+              },
+              "import-10-komut-ncz": {
+                "name": "10-komut.ncz",
+                "type": "group",
+                "parent": null
+              }
+            }
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "NCZ: 10-komut.ncz",
+          "expect": {
+            "ids": [
+              1
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Çizimde aynı adlı katman yok: iki yeni katman dosyanın adındaki grupta",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "path": "$fixture:formats/v1/ncz/10-komut.ncz"
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "file": "10-komut.ncz",
+              "bytes": 298,
+              "sha256": "603350d618198e9abbb0a5db0484e2b75654fea8340b7f896b4b010a8e707aee",
+              "unit": {
+                "used": 6,
+                "name": "metre",
+                "source": "metres",
+                "factor": 1.0,
+                "assumed": false
+              },
+              "closedPolylines": "area",
+              "objects": 3,
+              "targets": {
+                "DUVAR": "import-duvar",
+                "YAZI": "import-yazi"
+              },
+              "layers": [
+                {
+                  "id": "import-duvar",
+                  "name": "DUVAR"
+                },
+                {
+                  "id": "import-yazi",
+                  "name": "YAZI"
+                }
+              ],
+              "blocks": 0,
+              "textStyles": 0,
+              "dimensionStyles": 0,
+              "report": "$any",
+              "revision": "$current",
+              "group": "import-10-komut-ncz"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "fields": {
+              "2": {
+                "kind": "line",
+                "layerId": "import-duvar",
+                "a": {
+                  "x": 0.0,
+                  "y": 0.0
+                },
+                "b": {
+                  "x": 4.0,
+                  "y": 0.0
+                }
+              },
+              "3": {
+                "kind": "circle",
+                "layerId": "import-duvar",
+                "c": {
+                  "x": 1.0,
+                  "y": 0.5
+                },
+                "r": 0.25
+              },
+              "4": {
+                "kind": "line",
+                "layerId": "import-yazi",
+                "a": {
+                  "x": 0.0,
+                  "y": 3.0
+                },
+                "b": {
+                  "x": 2.0,
+                  "y": 3.0
+                }
+              }
+            },
+            "revision": "changed",
+            "canUndo": true,
+            "nodes": {
+              "import-duvar": {
+                "name": "DUVAR",
+                "type": "layer",
+                "parent": "import-10-komut-ncz"
+              },
+              "import-yazi": {
+                "name": "YAZI",
+                "type": "layer",
+                "parent": "import-10-komut-ncz"
+              },
+              "import-10-komut-ncz": {
+                "name": "10-komut.ncz",
+                "type": "group",
+                "parent": null
+              }
+            }
+          }
+        }
+      ],
+      "setup": {
+        "format": "kentos.document",
+        "version": 1,
+        "name": "İçe alma",
+        "settings": {
+          "srid": 0,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "cad"
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "cizim",
+            "name": "Çizim",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "kilitli",
+            "name": "Kilitli",
+            "type": "layer",
+            "visible": true,
+            "locked": true,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "grup",
+            "name": "Grup",
+            "type": "group",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": [
+              {
+                "id": "ic",
+                "name": "İç",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "fg",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        "activeLayer": "cizim",
+        "entities": [
+          {
+            "kind": "point",
+            "id": 1,
+            "layerId": "cizim",
+            "attrs": {},
+            "p": {
+              "x": 0.0,
+              "y": 0.0
+            }
+          }
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      }
+    },
+    {
+      "name": "group boş: yeni katmanlar ağacın üstünde",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "path": "$fixture:formats/v1/ncz/10-komut.ncz",
+            "group": ""
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "file": "10-komut.ncz",
+              "bytes": 298,
+              "sha256": "603350d618198e9abbb0a5db0484e2b75654fea8340b7f896b4b010a8e707aee",
+              "unit": {
+                "used": 6,
+                "name": "metre",
+                "source": "metres",
+                "factor": 1.0,
+                "assumed": false
+              },
+              "closedPolylines": "area",
+              "objects": 3,
+              "targets": {
+                "DUVAR": "import-duvar",
+                "YAZI": "import-yazi"
+              },
+              "layers": [
+                {
+                  "id": "import-duvar",
+                  "name": "DUVAR"
+                },
+                {
+                  "id": "import-yazi",
+                  "name": "YAZI"
+                }
+              ],
+              "blocks": 0,
+              "textStyles": 0,
+              "dimensionStyles": 0,
+              "report": "$any",
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "fields": {
+              "2": {
+                "kind": "line",
+                "layerId": "import-duvar",
+                "a": {
+                  "x": 0.0,
+                  "y": 0.0
+                },
+                "b": {
+                  "x": 4.0,
+                  "y": 0.0
+                }
+              },
+              "3": {
+                "kind": "circle",
+                "layerId": "import-duvar",
+                "c": {
+                  "x": 1.0,
+                  "y": 0.5
+                },
+                "r": 0.25
+              },
+              "4": {
+                "kind": "line",
+                "layerId": "import-yazi",
+                "a": {
+                  "x": 0.0,
+                  "y": 3.0
+                },
+                "b": {
+                  "x": 2.0,
+                  "y": 3.0
+                }
+              }
+            },
+            "revision": "changed",
+            "canUndo": true,
+            "nodes": {
+              "import-duvar": {
+                "name": "DUVAR",
+                "type": "layer",
+                "parent": null
+              },
+              "import-yazi": {
+                "name": "YAZI",
+                "type": "layer",
+                "parent": null
+              }
+            }
+          }
+        }
+      ],
+      "setup": {
+        "format": "kentos.document",
+        "version": 1,
+        "name": "İçe alma",
+        "settings": {
+          "srid": 0,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "cad"
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "cizim",
+            "name": "Çizim",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "kilitli",
+            "name": "Kilitli",
+            "type": "layer",
+            "visible": true,
+            "locked": true,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "grup",
+            "name": "Grup",
+            "type": "group",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": [
+              {
+                "id": "ic",
+                "name": "İç",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "fg",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        "activeLayer": "cizim",
+        "entities": [
+          {
+            "kind": "point",
+            "id": 1,
+            "layerId": "cizim",
+            "attrs": {},
+            "p": {
+              "x": 0.0,
+              "y": 0.0
+            }
+          }
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      }
+    },
+    {
+      "name": "group var olan grubu adıyla bulur (büyük küçük harf ayırmadan)",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "path": "$fixture:formats/v1/ncz/10-komut.ncz",
+            "group": "MİMARİ"
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "file": "10-komut.ncz",
+              "bytes": 298,
+              "sha256": "603350d618198e9abbb0a5db0484e2b75654fea8340b7f896b4b010a8e707aee",
+              "unit": {
+                "used": 6,
+                "name": "metre",
+                "source": "metres",
+                "factor": 1.0,
+                "assumed": false
+              },
+              "closedPolylines": "area",
+              "objects": 3,
+              "targets": {
+                "DUVAR": "import-duvar",
+                "YAZI": "import-yazi"
+              },
+              "layers": [
+                {
+                  "id": "import-duvar",
+                  "name": "DUVAR"
+                },
+                {
+                  "id": "import-yazi",
+                  "name": "YAZI"
+                }
+              ],
+              "blocks": 0,
+              "textStyles": 0,
+              "dimensionStyles": 0,
+              "report": "$any",
+              "revision": "$current",
+              "group": "mimari"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "fields": {
+              "2": {
+                "kind": "line",
+                "layerId": "import-duvar",
+                "a": {
+                  "x": 0.0,
+                  "y": 0.0
+                },
+                "b": {
+                  "x": 4.0,
+                  "y": 0.0
+                }
+              },
+              "3": {
+                "kind": "circle",
+                "layerId": "import-duvar",
+                "c": {
+                  "x": 1.0,
+                  "y": 0.5
+                },
+                "r": 0.25
+              },
+              "4": {
+                "kind": "line",
+                "layerId": "import-yazi",
+                "a": {
+                  "x": 0.0,
+                  "y": 3.0
+                },
+                "b": {
+                  "x": 2.0,
+                  "y": 3.0
+                }
+              }
+            },
+            "revision": "changed",
+            "canUndo": true,
+            "nodes": {
+              "import-duvar": {
+                "name": "DUVAR",
+                "type": "layer",
+                "parent": "mimari"
+              },
+              "import-yazi": {
+                "name": "YAZI",
+                "type": "layer",
+                "parent": "mimari"
+              }
+            }
+          }
+        }
+      ],
+      "setup": {
+        "format": "kentos.document",
+        "version": 1,
+        "name": "İçe alma",
+        "settings": {
+          "srid": 0,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "cad"
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "cizim",
+            "name": "Çizim",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "kilitli",
+            "name": "Kilitli",
+            "type": "layer",
+            "visible": true,
+            "locked": true,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "grup",
+            "name": "Grup",
+            "type": "group",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": [
+              {
+                "id": "ic",
+                "name": "İç",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "fg",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              }
+            ]
+          },
+          {
+            "id": "mimari",
+            "name": "Mimari",
+            "type": "group",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          }
+        ],
+        "activeLayer": "cizim",
+        "entities": [
+          {
+            "kind": "point",
+            "id": 1,
+            "layerId": "cizim",
+            "attrs": {},
+            "p": {
+              "x": 0.0,
+              "y": 0.0
+            }
+          }
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      }
+    },
+    {
+      "name": "group yoksa açılır",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "path": "$fixture:formats/v1/ncz/10-komut.ncz",
+            "group": "Mimari"
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "file": "10-komut.ncz",
+              "bytes": 298,
+              "sha256": "603350d618198e9abbb0a5db0484e2b75654fea8340b7f896b4b010a8e707aee",
+              "unit": {
+                "used": 6,
+                "name": "metre",
+                "source": "metres",
+                "factor": 1.0,
+                "assumed": false
+              },
+              "closedPolylines": "area",
+              "objects": 3,
+              "targets": {
+                "DUVAR": "import-duvar",
+                "YAZI": "import-yazi"
+              },
+              "layers": [
+                {
+                  "id": "import-duvar",
+                  "name": "DUVAR"
+                },
+                {
+                  "id": "import-yazi",
+                  "name": "YAZI"
+                }
+              ],
+              "blocks": 0,
+              "textStyles": 0,
+              "dimensionStyles": 0,
+              "report": "$any",
+              "revision": "$current",
+              "group": "import-mimari"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "fields": {
+              "2": {
+                "kind": "line",
+                "layerId": "import-duvar",
+                "a": {
+                  "x": 0.0,
+                  "y": 0.0
+                },
+                "b": {
+                  "x": 4.0,
+                  "y": 0.0
+                }
+              },
+              "3": {
+                "kind": "circle",
+                "layerId": "import-duvar",
+                "c": {
+                  "x": 1.0,
+                  "y": 0.5
+                },
+                "r": 0.25
+              },
+              "4": {
+                "kind": "line",
+                "layerId": "import-yazi",
+                "a": {
+                  "x": 0.0,
+                  "y": 3.0
+                },
+                "b": {
+                  "x": 2.0,
+                  "y": 3.0
+                }
+              }
+            },
+            "revision": "changed",
+            "canUndo": true,
+            "nodes": {
+              "import-duvar": {
+                "name": "DUVAR",
+                "type": "layer",
+                "parent": "import-mimari"
+              },
+              "import-yazi": {
+                "name": "YAZI",
+                "type": "layer",
+                "parent": "import-mimari"
+              },
+              "import-mimari": {
+                "name": "Mimari",
+                "type": "group",
+                "parent": null
+              }
+            }
+          }
+        }
+      ],
+      "setup": {
+        "format": "kentos.document",
+        "version": 1,
+        "name": "İçe alma",
+        "settings": {
+          "srid": 0,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "cad"
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "cizim",
+            "name": "Çizim",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "kilitli",
+            "name": "Kilitli",
+            "type": "layer",
+            "visible": true,
+            "locked": true,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "grup",
+            "name": "Grup",
+            "type": "group",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": [
+              {
+                "id": "ic",
+                "name": "İç",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "fg",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        "activeLayer": "cizim",
+        "entities": [
+          {
+            "kind": "point",
+            "id": 1,
+            "layerId": "cizim",
+            "attrs": {},
+            "p": {
+              "x": 0.0,
+              "y": 0.0
+            }
+          }
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      }
+    },
+    {
+      "name": "layers DUVAR'ı ve YAZI'yı Çizim katmanına yönlendirir (kaynak adı büyük küçük harf ayırmadan)",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "path": "$fixture:formats/v1/ncz/10-komut.ncz",
+            "layers": {
+              "Duvar": "cizim",
+              "yazı": "cizim"
+            }
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "file": "10-komut.ncz",
+              "bytes": 298,
+              "sha256": "603350d618198e9abbb0a5db0484e2b75654fea8340b7f896b4b010a8e707aee",
+              "unit": {
+                "used": 6,
+                "name": "metre",
+                "source": "metres",
+                "factor": 1.0,
+                "assumed": false
+              },
+              "closedPolylines": "area",
+              "objects": 3,
+              "targets": {
+                "DUVAR": "cizim",
+                "YAZI": "cizim"
+              },
+              "layers": [],
+              "blocks": 0,
+              "textStyles": 0,
+              "dimensionStyles": 0,
+              "report": "$any",
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "fields": {
+              "2": {
+                "kind": "line",
+                "layerId": "cizim",
+                "a": {
+                  "x": 0.0,
+                  "y": 0.0
+                },
+                "b": {
+                  "x": 4.0,
+                  "y": 0.0
+                }
+              },
+              "3": {
+                "kind": "circle",
+                "layerId": "cizim",
+                "c": {
+                  "x": 1.0,
+                  "y": 0.5
+                },
+                "r": 0.25
+              },
+              "4": {
+                "kind": "line",
+                "layerId": "cizim",
+                "a": {
+                  "x": 0.0,
+                  "y": 3.0
+                },
+                "b": {
+                  "x": 2.0,
+                  "y": 3.0
+                }
+              }
+            },
+            "revision": "changed",
+            "canUndo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "skipLayers YAZI'yı dışarıda bırakır: yalnız DUVAR'ın nesneleri, yeni katman yok",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "path": "$fixture:formats/v1/ncz/10-komut.ncz",
+            "skipLayers": [
+              "yazi"
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "file": "10-komut.ncz",
+              "bytes": 298,
+              "sha256": "603350d618198e9abbb0a5db0484e2b75654fea8340b7f896b4b010a8e707aee",
+              "unit": {
+                "used": 6,
+                "name": "metre",
+                "source": "metres",
+                "factor": 1.0,
+                "assumed": false
+              },
+              "closedPolylines": "area",
+              "objects": 2,
+              "targets": {
+                "DUVAR": "duvar"
+              },
+              "layers": [],
+              "blocks": 0,
+              "textStyles": 0,
+              "dimensionStyles": 0,
+              "report": "$any",
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3
+            ],
+            "fields": {
+              "2": {
+                "kind": "line",
+                "layerId": "duvar",
+                "a": {
+                  "x": 0.0,
+                  "y": 0.0
+                },
+                "b": {
+                  "x": 4.0,
+                  "y": 0.0
+                }
+              },
+              "3": {
+                "kind": "circle",
+                "layerId": "duvar",
+                "c": {
+                  "x": 1.0,
+                  "y": 0.5
+                },
+                "r": 0.25
+              }
+            },
+            "revision": "changed",
+            "canUndo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Projenin sistemini (TUREF / TM36) bildiren dosya: çevrilmeden, olduğu gibi",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "path": "$fixture:formats/v1/ncz/11-komut-tm36.ncz"
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "file": "11-komut-tm36.ncz",
+              "bytes": 330,
+              "sha256": "0e247f7ccb001b30b96b43c2156ab085461829d39528cb700dbedc5650b22837",
+              "unit": {
+                "used": 6,
+                "name": "metre",
+                "source": "metres",
+                "factor": 1.0,
+                "assumed": false
+              },
+              "closedPolylines": "area",
+              "objects": 3,
+              "targets": {
+                "DUVAR": "duvar",
+                "YAZI": "import-yazi"
+              },
+              "layers": [
+                {
+                  "id": "import-yazi",
+                  "name": "YAZI"
+                }
+              ],
+              "blocks": 0,
+              "textStyles": 0,
+              "dimensionStyles": 0,
+              "report": "$any",
+              "revision": "$current",
+              "group": "import-11-komut-tm36-ncz"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "fields": {
+              "2": {
+                "kind": "line",
+                "layerId": "duvar",
+                "a": {
+                  "x": 0.0,
+                  "y": 0.0
+                },
+                "b": {
+                  "x": 4.0,
+                  "y": 0.0
+                }
+              },
+              "3": {
+                "kind": "circle",
+                "layerId": "duvar",
+                "c": {
+                  "x": 1.0,
+                  "y": 0.5
+                },
+                "r": 0.25
+              },
+              "4": {
+                "kind": "line",
+                "layerId": "import-yazi",
+                "a": {
+                  "x": 0.0,
+                  "y": 3.0
+                },
+                "b": {
+                  "x": 2.0,
+                  "y": 3.0
+                }
+              }
+            },
+            "revision": "changed",
+            "canUndo": true,
+            "nodes": {
+              "import-yazi": {
+                "name": "YAZI",
+                "type": "layer",
+                "parent": "import-11-komut-tm36-ncz"
+              },
+              "import-11-komut-tm36-ncz": {
+                "name": "11-komut-tm36.ncz",
+                "type": "group",
+                "parent": null
+              }
+            }
+          }
+        }
+      ],
+      "setup": {
+        "format": "kentos.document",
+        "version": 1,
+        "name": "İçe alma",
+        "settings": {
+          "srid": 5256,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "gis"
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "cizim",
+            "name": "Çizim",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "duvar",
+            "name": "Duvar",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "kilitli",
+            "name": "Kilitli",
+            "type": "layer",
+            "visible": true,
+            "locked": true,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "grup",
+            "name": "Grup",
+            "type": "group",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": [
+              {
+                "id": "ic",
+                "name": "İç",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "fg",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        "activeLayer": "cizim",
+        "entities": [
+          {
+            "kind": "point",
+            "id": 1,
+            "layerId": "cizim",
+            "attrs": {},
+            "p": {
+              "x": 0.0,
+              "y": 0.0
+            }
+          }
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      }
+    },
+    {
+      "name": "Sistem bildiren dosya yerel projeye: sayılar olduğu gibi",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "path": "$fixture:formats/v1/ncz/11-komut-tm36.ncz"
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "file": "11-komut-tm36.ncz",
+              "bytes": 330,
+              "sha256": "0e247f7ccb001b30b96b43c2156ab085461829d39528cb700dbedc5650b22837",
+              "unit": {
+                "used": 6,
+                "name": "metre",
+                "source": "metres",
+                "factor": 1.0,
+                "assumed": false
+              },
+              "closedPolylines": "area",
+              "objects": 3,
+              "targets": {
+                "DUVAR": "duvar",
+                "YAZI": "import-yazi"
+              },
+              "layers": [
+                {
+                  "id": "import-yazi",
+                  "name": "YAZI"
+                }
+              ],
+              "blocks": 0,
+              "textStyles": 0,
+              "dimensionStyles": 0,
+              "report": "$any",
+              "revision": "$current",
+              "group": "import-11-komut-tm36-ncz"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "fields": {
+              "2": {
+                "kind": "line",
+                "layerId": "duvar",
+                "a": {
+                  "x": 0.0,
+                  "y": 0.0
+                },
+                "b": {
+                  "x": 4.0,
+                  "y": 0.0
+                }
+              },
+              "3": {
+                "kind": "circle",
+                "layerId": "duvar",
+                "c": {
+                  "x": 1.0,
+                  "y": 0.5
+                },
+                "r": 0.25
+              },
+              "4": {
+                "kind": "line",
+                "layerId": "import-yazi",
+                "a": {
+                  "x": 0.0,
+                  "y": 3.0
+                },
+                "b": {
+                  "x": 2.0,
+                  "y": 3.0
+                }
+              }
+            },
+            "revision": "changed",
+            "canUndo": true,
+            "nodes": {
+              "import-yazi": {
+                "name": "YAZI",
+                "type": "layer",
+                "parent": "import-11-komut-tm36-ncz"
+              },
+              "import-11-komut-tm36-ncz": {
+                "name": "11-komut-tm36.ncz",
+                "type": "group",
+                "parent": null
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "reproject, dosya projenin sisteminde: çevrilecek bir şey yok, olduğu gibi",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "path": "$fixture:formats/v1/ncz/11-komut-tm36.ncz",
+            "reproject": true
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "file": "11-komut-tm36.ncz",
+              "bytes": 330,
+              "sha256": "0e247f7ccb001b30b96b43c2156ab085461829d39528cb700dbedc5650b22837",
+              "unit": {
+                "used": 6,
+                "name": "metre",
+                "source": "metres",
+                "factor": 1.0,
+                "assumed": false
+              },
+              "closedPolylines": "area",
+              "objects": 3,
+              "targets": {
+                "DUVAR": "duvar",
+                "YAZI": "import-yazi"
+              },
+              "layers": [
+                {
+                  "id": "import-yazi",
+                  "name": "YAZI"
+                }
+              ],
+              "blocks": 0,
+              "textStyles": 0,
+              "dimensionStyles": 0,
+              "report": "$any",
+              "revision": "$current",
+              "group": "import-11-komut-tm36-ncz"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "fields": {
+              "2": {
+                "kind": "line",
+                "layerId": "duvar",
+                "a": {
+                  "x": 0.0,
+                  "y": 0.0
+                },
+                "b": {
+                  "x": 4.0,
+                  "y": 0.0
+                }
+              },
+              "3": {
+                "kind": "circle",
+                "layerId": "duvar",
+                "c": {
+                  "x": 1.0,
+                  "y": 0.5
+                },
+                "r": 0.25
+              },
+              "4": {
+                "kind": "line",
+                "layerId": "import-yazi",
+                "a": {
+                  "x": 0.0,
+                  "y": 3.0
+                },
+                "b": {
+                  "x": 2.0,
+                  "y": 3.0
+                }
+              }
+            },
+            "revision": "changed",
+            "canUndo": true,
+            "nodes": {
+              "import-yazi": {
+                "name": "YAZI",
+                "type": "layer",
+                "parent": "import-11-komut-tm36-ncz"
+              },
+              "import-11-komut-tm36-ncz": {
+                "name": "11-komut-tm36.ncz",
+                "type": "group",
+                "parent": null
+              }
+            }
+          }
+        }
+      ],
+      "setup": {
+        "format": "kentos.document",
+        "version": 1,
+        "name": "İçe alma",
+        "settings": {
+          "srid": 5256,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "gis"
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "cizim",
+            "name": "Çizim",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "duvar",
+            "name": "Duvar",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "kilitli",
+            "name": "Kilitli",
+            "type": "layer",
+            "visible": true,
+            "locked": true,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "grup",
+            "name": "Grup",
+            "type": "group",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": [
+              {
+                "id": "ic",
+                "name": "İç",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "fg",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        "activeLayer": "cizim",
+        "entities": [
+          {
+            "kind": "point",
+            "id": 1,
+            "layerId": "cizim",
+            "attrs": {},
+            "p": {
+              "x": 0.0,
+              "y": 0.0
+            }
+          }
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      }
+    },
+    {
+      "name": "Başka sistemi (TUREF / TM33) bildiren dosya reproject'siz: crs_mismatch",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "path": "$fixture:formats/v1/ncz/12-komut-tm33.ncz"
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "crs_mismatch",
+              "message": "Dosya EPSG:5255 sisteminde, proje EPSG:5256'de: reproject ile projenin sistemine çevirin.",
+              "path": "reproject"
+            }
+          },
+          "expect": {
+            "ids": [
+              1
+            ],
+            "revision": "same",
+            "canUndo": false
+          }
+        }
+      ],
+      "setup": {
+        "format": "kentos.document",
+        "version": 1,
+        "name": "İçe alma",
+        "settings": {
+          "srid": 5256,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "gis"
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "cizim",
+            "name": "Çizim",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "duvar",
+            "name": "Duvar",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "kilitli",
+            "name": "Kilitli",
+            "type": "layer",
+            "visible": true,
+            "locked": true,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "grup",
+            "name": "Grup",
+            "type": "group",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": [
+              {
+                "id": "ic",
+                "name": "İç",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "fg",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        "activeLayer": "cizim",
+        "entities": [
+          {
+            "kind": "point",
+            "id": 1,
+            "layerId": "cizim",
+            "attrs": {},
+            "p": {
+              "x": 0.0,
+              "y": 0.0
+            }
+          }
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      }
+    },
+    {
+      "name": "plan da reddeder: başka sistemi bildiren dosya reproject'siz",
+      "steps": [
+        {
+          "op": "plan",
+          "input": {
+            "path": "$fixture:formats/v1/ncz/12-komut-tm33.ncz"
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "crs_mismatch",
+              "message": "Dosya EPSG:5255 sisteminde, proje EPSG:5256'de: reproject ile projenin sistemine çevirin.",
+              "path": "reproject"
+            }
+          },
+          "expect": {
+            "ids": [
+              1
+            ],
+            "revision": "same",
+            "canUndo": false
+          }
+        }
+      ],
+      "setup": {
+        "format": "kentos.document",
+        "version": 1,
+        "name": "İçe alma",
+        "settings": {
+          "srid": 5256,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "gis"
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "cizim",
+            "name": "Çizim",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "duvar",
+            "name": "Duvar",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "kilitli",
+            "name": "Kilitli",
+            "type": "layer",
+            "visible": true,
+            "locked": true,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "grup",
+            "name": "Grup",
+            "type": "group",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": [
+              {
+                "id": "ic",
+                "name": "İç",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "fg",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        "activeLayer": "cizim",
+        "entities": [
+          {
+            "kind": "point",
+            "id": 1,
+            "layerId": "cizim",
+            "attrs": {},
+            "p": {
+              "x": 0.0,
+              "y": 0.0
+            }
+          }
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      }
+    },
+    {
+      "name": "srid dosyanın sistemini söyler: TM33 bildiren dosya projenin sisteminde (srid 5256) diye, olduğu gibi",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "path": "$fixture:formats/v1/ncz/12-komut-tm33.ncz",
+            "srid": 5256
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "file": "12-komut-tm33.ncz",
+              "bytes": 330,
+              "sha256": "08807be7c2c8967cc26db0ac8b27fc48a1394eef48ded05e127a248d7ff3a555",
+              "unit": {
+                "used": 6,
+                "name": "metre",
+                "source": "metres",
+                "factor": 1.0,
+                "assumed": false
+              },
+              "closedPolylines": "area",
+              "objects": 3,
+              "targets": {
+                "DUVAR": "duvar",
+                "YAZI": "import-yazi"
+              },
+              "layers": [
+                {
+                  "id": "import-yazi",
+                  "name": "YAZI"
+                }
+              ],
+              "blocks": 0,
+              "textStyles": 0,
+              "dimensionStyles": 0,
+              "report": "$any",
+              "revision": "$current",
+              "group": "import-12-komut-tm33-ncz"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "fields": {
+              "2": {
+                "kind": "line",
+                "layerId": "duvar",
+                "a": {
+                  "x": 0.0,
+                  "y": 0.0
+                },
+                "b": {
+                  "x": 4.0,
+                  "y": 0.0
+                }
+              },
+              "3": {
+                "kind": "circle",
+                "layerId": "duvar",
+                "c": {
+                  "x": 1.0,
+                  "y": 0.5
+                },
+                "r": 0.25
+              },
+              "4": {
+                "kind": "line",
+                "layerId": "import-yazi",
+                "a": {
+                  "x": 0.0,
+                  "y": 3.0
+                },
+                "b": {
+                  "x": 2.0,
+                  "y": 3.0
+                }
+              }
+            },
+            "revision": "changed",
+            "canUndo": true,
+            "nodes": {
+              "import-yazi": {
+                "name": "YAZI",
+                "type": "layer",
+                "parent": "import-12-komut-tm33-ncz"
+              },
+              "import-12-komut-tm33-ncz": {
+                "name": "12-komut-tm33.ncz",
+                "type": "group",
+                "parent": null
+              }
+            }
+          }
+        }
+      ],
+      "setup": {
+        "format": "kentos.document",
+        "version": 1,
+        "name": "İçe alma",
+        "settings": {
+          "srid": 5256,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "gis"
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "cizim",
+            "name": "Çizim",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "duvar",
+            "name": "Duvar",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "kilitli",
+            "name": "Kilitli",
+            "type": "layer",
+            "visible": true,
+            "locked": true,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "grup",
+            "name": "Grup",
+            "type": "group",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": [
+              {
+                "id": "ic",
+                "name": "İç",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "fg",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        "activeLayer": "cizim",
+        "entities": [
+          {
+            "kind": "point",
+            "id": 1,
+            "layerId": "cizim",
+            "attrs": {},
+            "p": {
+              "x": 0.0,
+              "y": 0.0
+            }
+          }
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      }
+    },
+    {
+      "name": "srid'in söylediği sistem projeninkinden başka, reproject'siz: crs_mismatch",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "path": "$fixture:formats/v1/ncz/10-komut.ncz",
+            "srid": 5255
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "crs_mismatch",
+              "message": "Dosya EPSG:5255 sisteminde, proje EPSG:5256'de: reproject ile projenin sistemine çevirin.",
+              "path": "reproject"
+            }
+          },
+          "expect": {
+            "ids": [
+              1
+            ],
+            "revision": "same",
+            "canUndo": false
+          }
+        }
+      ],
+      "setup": {
+        "format": "kentos.document",
+        "version": 1,
+        "name": "İçe alma",
+        "settings": {
+          "srid": 5256,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "gis"
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "cizim",
+            "name": "Çizim",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "duvar",
+            "name": "Duvar",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "kilitli",
+            "name": "Kilitli",
+            "type": "layer",
+            "visible": true,
+            "locked": true,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "grup",
+            "name": "Grup",
+            "type": "group",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": [
+              {
+                "id": "ic",
+                "name": "İç",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "fg",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        "activeLayer": "cizim",
+        "entities": [
+          {
+            "kind": "point",
+            "id": 1,
+            "layerId": "cizim",
+            "attrs": {},
+            "p": {
+              "x": 0.0,
+              "y": 0.0
+            }
+          }
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      }
+    },
+    {
+      "name": "Yerel projede reproject: crs_mismatch (çevrilecek sistem yok)",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "path": "$fixture:formats/v1/ncz/10-komut.ncz",
+            "reproject": true
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "crs_mismatch",
+              "message": "Projenin koordinat sistemi yok (yerel proje): çevrilecek bir sistem yok. reproject vermeyin; koordinatlar olduğu gibi alınır.",
+              "path": "reproject"
+            }
+          },
+          "expect": {
+            "ids": [
+              1
+            ],
+            "revision": "same",
+            "canUndo": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sistemi bilinmeyen dosya reproject ile, srid'siz: crs_mismatch",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "path": "$fixture:formats/v1/ncz/10-komut.ncz",
+            "reproject": true
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "crs_mismatch",
+              "message": "Dosyanın koordinat sistemi bilinmiyor: srid ile verin.",
+              "path": "srid"
+            }
+          },
+          "expect": {
+            "ids": [
+              1
+            ],
+            "revision": "same",
+            "canUndo": false
+          }
+        }
+      ],
+      "setup": {
+        "format": "kentos.document",
+        "version": 1,
+        "name": "İçe alma",
+        "settings": {
+          "srid": 5256,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "gis"
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "cizim",
+            "name": "Çizim",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "duvar",
+            "name": "Duvar",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "kilitli",
+            "name": "Kilitli",
+            "type": "layer",
+            "visible": true,
+            "locked": true,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "grup",
+            "name": "Grup",
+            "type": "group",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": [
+              {
+                "id": "ic",
+                "name": "İç",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "fg",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        "activeLayer": "cizim",
+        "entities": [
+          {
+            "kind": "point",
+            "id": 1,
+            "layerId": "cizim",
+            "attrs": {},
+            "p": {
+              "x": 0.0,
+              "y": 0.0
+            }
+          }
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      }
+    },
+    {
+      "name": "fileUnit: import_option_unsupported",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "path": "$fixture:formats/v1/ncz/10-komut.ncz",
+            "fileUnit": "mm"
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "import_option_unsupported",
+              "message": "NCZ'de fileUnit yok: birimi metredir, blokları yerleştirme, kapalı çizgileri alan olarak gelir. fileUnit vermeyin.",
+              "path": "fileUnit"
+            }
+          },
+          "expect": {
+            "ids": [
+              1
+            ],
+            "revision": "same",
+            "canUndo": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "scaleReference: import_option_unsupported",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "path": "$fixture:formats/v1/ncz/10-komut.ncz",
+            "scaleReference": {
+              "sourceLength": 1.0,
+              "realLength": 2.0
+            }
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "import_option_unsupported",
+              "message": "NCZ'de scaleReference yok: birimi metredir, blokları yerleştirme, kapalı çizgileri alan olarak gelir. scaleReference vermeyin.",
+              "path": "scaleReference"
+            }
+          },
+          "expect": {
+            "ids": [
+              1
+            ],
+            "revision": "same",
+            "canUndo": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "explodeBlocks: import_option_unsupported",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "path": "$fixture:formats/v1/ncz/10-komut.ncz",
+            "explodeBlocks": true
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "import_option_unsupported",
+              "message": "NCZ'de explodeBlocks yok: birimi metredir, blokları yerleştirme, kapalı çizgileri alan olarak gelir. explodeBlocks vermeyin.",
+              "path": "explodeBlocks"
+            }
+          },
+          "expect": {
+            "ids": [
+              1
+            ],
+            "revision": "same",
+            "canUndo": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "closedPolylines: import_option_unsupported",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "path": "$fixture:formats/v1/ncz/10-komut.ncz",
+            "closedPolylines": "line"
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "import_option_unsupported",
+              "message": "NCZ'de closedPolylines yok: birimi metredir, blokları yerleştirme, kapalı çizgileri alan olarak gelir. closedPolylines vermeyin.",
+              "path": "closedPolylines"
+            }
+          },
+          "expect": {
+            "ids": [
+              1
+            ],
+            "revision": "same",
+            "canUndo": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Göreli yol: invalid_file_path",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "path": "10-komut.ncz"
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "invalid_file_path",
+              "message": "“10-komut.ncz” mutlak bir dosya yolu değil; okunacak dosyanın tam yolunu verin (/klasör/ad.ncz).",
+              "path": "path"
+            }
+          },
+          "expect": {
+            "ids": [
+              1
+            ],
+            "revision": "same",
+            "canUndo": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Klasör: invalid_file_path",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "path": "$fixture:formats/v1/ncz"
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "invalid_file_path",
+              "message": "$fixture:formats/v1/ncz bir klasör; okunacak NCZ dosyasının adını da verin.",
+              "path": "path"
+            }
+          },
+          "expect": {
+            "ids": [
+              1
+            ],
+            "revision": "same",
+            "canUndo": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Geçersiz beklenen sürüm: invalid_revision",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "path": "$fixture:formats/v1/ncz/10-komut.ncz",
+            "expectedRevision": "on iki"
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "invalid_revision",
+              "message": "Beklenen sürüm “on iki” geçerli bir sürüm değil; sürüm “12” gibi bir tamsayı yazısıdır. Sürümü belgeden ya da komutun planından alın.",
+              "path": "expectedRevision"
+            }
+          },
+          "expect": {
+            "ids": [
+              1
+            ],
+            "revision": "same",
+            "canUndo": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Çizim değişmiş: revision_conflict, hiçbir şey okunmaz",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "path": "$fixture:formats/v1/ncz/10-komut.ncz",
+            "expectedRevision": "99"
+          },
+          "result": {
+            "status": "conflict",
+            "error": {
+              "code": "revision_conflict",
+              "message": "Çizim bu komut hazırlandıktan sonra değişti; hiçbir şey yazılmadı. Komutu çizimin şimdiki hâline göre yeniden hazırlayın.",
+              "path": "expectedRevision",
+              "revision": "$current"
+            }
+          },
+          "expect": {
+            "ids": [
+              1
+            ],
+            "revision": "same",
+            "canUndo": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dosya yok: file_not_found",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "path": "$fixture:formats/v1/ncz/yok.ncz"
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "file_not_found",
+              "message": "$fixture:formats/v1/ncz/yok.ncz yok; dosyanın yolunu denetleyin.",
+              "path": "path"
+            }
+          },
+          "expect": {
+            "ids": [
+              1
+            ],
+            "revision": "same",
+            "canUndo": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "NCZ değil: import_unreadable (okuyucunun nedeniyle)",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "path": "$fixture:commands/v1/file.import.dxf.json"
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "import_unreadable",
+              "message": "$any",
+              "path": "path"
+            }
+          },
+          "expect": {
+            "ids": [
+              1
+            ],
+            "revision": "same",
+            "canUndo": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "layers olmayan katmana: layer_not_found",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "path": "$fixture:formats/v1/ncz/10-komut.ncz",
+            "layers": {
+              "DUVAR": "yok"
+            }
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "layer_not_found",
+              "message": "“yok” kimlikli katman çizimde yok; “DUVAR” katmanının nesnelerini var olan bir katmanın kimliğine yönlendirin.",
+              "path": "layers.DUVAR"
+            }
+          },
+          "expect": {
+            "ids": [
+              1
+            ],
+            "revision": "same",
+            "canUndo": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "layers bir gruba: not_a_layer",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "path": "$fixture:formats/v1/ncz/10-komut.ncz",
+            "layers": {
+              "DUVAR": "grup"
+            }
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "not_a_layer",
+              "message": "“Grup” bir grup; nesneler yalnız katmana konur. Grubun altındaki bir katmanı verin.",
+              "path": "layers.DUVAR"
+            }
+          },
+          "expect": {
+            "ids": [
+              1
+            ],
+            "revision": "same",
+            "canUndo": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "layers kilitli katmana: layer_locked",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "path": "$fixture:formats/v1/ncz/10-komut.ncz",
+            "layers": {
+              "DUVAR": "kilitli"
+            }
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "layer_locked",
+              "message": "“Kilitli” katmanı kilitli; kilidi Katmanlar panelinden açın ya da başka bir katman verin.",
+              "path": "layers.DUVAR"
+            }
+          },
+          "expect": {
+            "ids": [
+              1
+            ],
+            "revision": "same",
+            "canUndo": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Aynı adlı katman kilitli: layer_locked",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "path": "$fixture:formats/v1/ncz/10-komut.ncz"
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "layer_locked",
+              "message": "Dosyanın “DUVAR” katmanı çizimdeki aynı adlı “Duvar” katmanına gider ama o katman kilitli. Kilidi açın, katmanı skipLayers ile dışarıda bırakın ya da layers ile başka bir katmana yönlendirin.",
+              "path": "layers"
+            }
+          },
+          "expect": {
+            "ids": [
+              1
+            ],
+            "revision": "same",
+            "canUndo": false
+          }
+        }
+      ],
+      "setup": {
+        "format": "kentos.document",
+        "version": 1,
+        "name": "İçe alma",
+        "settings": {
+          "srid": 0,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "cad"
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "cizim",
+            "name": "Çizim",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "duvar",
+            "name": "Duvar",
+            "type": "layer",
+            "visible": true,
+            "locked": true,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "kilitli",
+            "name": "Kilitli",
+            "type": "layer",
+            "visible": true,
+            "locked": true,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "grup",
+            "name": "Grup",
+            "type": "group",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": [
+              {
+                "id": "ic",
+                "name": "İç",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "fg",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        "activeLayer": "cizim",
+        "entities": [
+          {
+            "kind": "point",
+            "id": 1,
+            "layerId": "cizim",
+            "attrs": {},
+            "p": {
+              "x": 0.0,
+              "y": 0.0
+            }
+          }
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      }
+    },
+    {
+      "name": "Bütün katmanlar dışarıda: nothing_to_import",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "path": "$fixture:formats/v1/ncz/10-komut.ncz",
+            "skipLayers": [
+              "duvar",
+              "YAZI"
+            ]
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "nothing_to_import",
+              "message": "10-komut.ncz dosyasının seçilen katmanlarında nesne yok; skipLayers'ı denetleyin.",
+              "path": "skipLayers"
+            }
+          },
+          "expect": {
+            "ids": [
+              1
+            ],
+            "revision": "same",
+            "canUndo": false
+          }
+        }
+      ]
+    }
+  ]
+}

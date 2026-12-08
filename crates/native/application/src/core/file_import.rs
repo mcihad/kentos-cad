@@ -37,6 +37,9 @@ use crate::import_zs::{self, ImportZs};
 pub enum CadFormat {
     Dxf,
     Dwg,
+    /// An NCZ drawing (docs/adr/0138): its unit is metres, its blocks references, its closed runs areas; it may name
+    /// its coordinate system.
+    Ncz,
 }
 
 impl CadFormat {
@@ -44,12 +47,14 @@ impl CadFormat {
         match self {
             Self::Dxf => kentos_commands::FILE_IMPORT_DXF,
             Self::Dwg => kentos_commands::FILE_IMPORT_DWG,
+            Self::Ncz => kentos_commands::FILE_IMPORT_NCZ,
         }
     }
     pub fn label(self) -> &'static str {
         match self {
             Self::Dxf => "DXF",
             Self::Dwg => "DWG",
+            Self::Ncz => "NCZ",
         }
     }
     pub fn step_name(self, file: &str) -> String {
@@ -123,8 +128,12 @@ fn refuse(code: &str, message: String, path: &str) -> Stop {
     Stop::failed(error(code, message, Some(path.into())))
 }
 
-/// The path: absolute and not a folder.
-fn check_path(input: &ImportDxf) -> Result<(), Stop> {
+/// The options the format has, the scale reference's numbers, and the path: absolute and not a folder.
+fn check_path(input: &ImportDxf, format: CadFormat) -> Result<(), Stop> {
+    if format == CadFormat::Ncz {
+        ncz_options(input)?;
+    }
+    let (label, ext) = (format.label(), format.label().to_lowercase());
     if input.scale_reference.is_some_and(|r| r.factor().is_none())
         || (input.scale_reference.is_some() && input.file_unit.is_some())
     {
@@ -135,7 +144,7 @@ fn check_path(input: &ImportDxf) -> Result<(), Stop> {
         return Err(refuse(
             codes::INVALID_FILE_PATH,
             format!(
-                "“{}” mutlak bir dosya yolu değil; okunacak dosyanın tam yolunu verin (/klasör/ad.dxf).",
+                "“{}” mutlak bir dosya yolu değil; okunacak dosyanın tam yolunu verin (/klasör/ad.{ext}).",
                 input.path
             ),
             "path",
@@ -145,13 +154,57 @@ fn check_path(input: &ImportDxf) -> Result<(), Stop> {
         return Err(refuse(
             codes::INVALID_FILE_PATH,
             format!(
-                "{} bir klasör; okunacak DXF dosyasının adını da verin.",
+                "{} bir klasör; okunacak {label} dosyasının adını da verin.",
                 input.path
             ),
             "path",
         ));
     }
     Ok(())
+}
+
+/// The options a DXF has and an NCZ does not: an NCZ's unit is metres, its blocks are references and its closed runs
+/// areas (docs/adr/0138), so a unit, a scale reference, exploded blocks or a closed polylines' choice is refused.
+fn ncz_options(input: &ImportDxf) -> Result<(), Stop> {
+    let given = [
+        (input.file_unit.is_some(), "fileUnit"),
+        (input.scale_reference.is_some(), "scaleReference"),
+        (input.explode_blocks, "explodeBlocks"),
+        (input.closed_polylines.is_some(), "closedPolylines"),
+    ];
+    match given.into_iter().find(|(given, _)| *given) {
+        Some((_, at)) => Err(refuse(
+            codes::IMPORT_OPTION_UNSUPPORTED,
+            format!(
+                "NCZ'de {at} yok: birimi metredir, blokları yerleştirme, kapalı çizgileri alan olarak gelir. {at} vermeyin."
+            ),
+            at,
+        )),
+        None => Ok(()),
+    }
+}
+
+/// An NCZ in a coordinate system other than the project's is not taken in as it is (the import window holds it the
+/// same way): `reproject` moves it, else the refusal says so. Its system is `srid` when given (the user's word), else
+/// the one it names. A local project, or a file in no known system, takes the coordinates as they are.
+fn declared_elsewhere(doc: &Document, input: &ImportDxf, read: &ImportResult) -> Result<(), Stop> {
+    let settings = doc.settings();
+    let declared = input
+        .srid
+        .or_else(|| read.declared_crs.as_ref().and_then(|d| d.srid));
+    match declared {
+        Some(srid) if settings.has_system() && srid != settings.srid && !input.reproject => {
+            Err(refuse(
+                codes::CRS_MISMATCH,
+                format!(
+                    "Dosya EPSG:{srid} sisteminde, proje EPSG:{}'de: reproject ile projenin sistemine çevirin.",
+                    settings.srid
+                ),
+                "reproject",
+            ))
+        }
+        _ => Ok(()),
+    }
 }
 
 /// Bounded from the open file descriptor, including a file that grows while it is read.
@@ -240,7 +293,29 @@ fn read_file(doc: &Document, input: &ImportDxf, format: CadFormat) -> Result<Rea
                 },
             )
         })?,
+        CadFormat::Ncz => {
+            let options = kentos_commands::NczReadOptions {
+                max_entities: 0,
+                // The typeface by its id, as the import window gives it: a smart object's text is centred in it.
+                drawing_font: doc
+                    .settings()
+                    .drawing_font
+                    .and_then(|f| serde_json::to_value(f).ok())
+                    .and_then(|v| v.as_str().map(str::to_owned))
+                    .unwrap_or_default(),
+            };
+            kentos_ncz::read(&bytes, &options, &mut kentos_formats::watch::Quiet).map_err(|e| {
+                refuse(
+                    codes::IMPORT_UNREADABLE,
+                    format!("{name} NCZ olarak okunamadı: {e}"),
+                    "path",
+                )
+            })?
+        }
     };
+    if format == CadFormat::Ncz {
+        declared_elsewhere(doc, input, &result)?;
+    }
     prepare_cad(doc, path, &mut result)?;
     if !input.allow_polyline_loss
         && let Some(error) = kentos_formats::dxf::polyline_policy::refusal(
@@ -577,9 +652,13 @@ fn write(
     read: ReadDxf,
     format: CadFormat,
 ) -> CommandResult<DxfImported> {
-    let closed_polylines = input
-        .closed_polylines
-        .unwrap_or_else(|| closed_by_type(doc));
+    // An NCZ's closed runs are areas whatever the project (docs/adr/0138); a DXF's as chosen or by the project's type.
+    let closed_polylines = match format {
+        CadFormat::Ncz => ClosedPolylines::Area,
+        _ => input
+            .closed_polylines
+            .unwrap_or_else(|| closed_by_type(doc)),
+    };
     let plan = match plan_of(
         doc,
         input,
@@ -660,7 +739,7 @@ fn check(
     input: &ImportDxf,
     format: CadFormat,
 ) -> Result<(ReadDxf, Option<ZsMoved>), Stop> {
-    check_path(input)?;
+    check_path(input, format)?;
     checks::revision(doc, input.expected_revision.as_deref())?;
     let read = read_file(doc, input, format)?;
     let (read, z) = prepared(doc, input, read)?;
@@ -837,13 +916,21 @@ fn write_execute(
 ) -> CommandResult<DxfImported> {
     let read = match read {
         Some(read) => {
-            if let Err(stop) = checks::revision(cx.doc, input.expected_revision.as_deref()) {
+            let checked =
+                checks::revision(cx.doc, input.expected_revision.as_deref()).and_then(|()| {
+                    if format == CadFormat::Ncz {
+                        ncz_options(&input)?;
+                        declared_elsewhere(cx.doc, &input, &read.result)?;
+                    }
+                    Ok(())
+                });
+            if let Err(stop) = checked {
                 return stop.into();
             }
             read
         }
         None => {
-            let checked = check_path(&input)
+            let checked = check_path(&input, format)
                 .and_then(|()| checks::revision(cx.doc, input.expected_revision.as_deref()))
                 .and_then(|()| read_file(cx.doc, &input, format));
             match checked {

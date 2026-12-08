@@ -46,8 +46,8 @@ use iced::{Bottom, Center, Element, Fill, Length, Right, Task};
 use kentos_commands::blocks::import_names;
 use kentos_commands::{
     ClosedPolylines, CommandResult, CommandWarning, DrawingUnit, FileUnit, HeightReference,
-    ImportDxf, ImportLayer, ImportResult, LayerStyle, NczReadOptions, ReportItem, UnitDecision,
-    UnitSource, ZMove,
+    ImportDxf, ImportLayer, ImportResult, NczReadOptions, ReportItem, UnitDecision, UnitSource,
+    ZMove,
 };
 use kentos_domain::Slot;
 use kentos_formats::import;
@@ -62,7 +62,7 @@ use kentos_ui::widget::table::{Column as TableColumn, Row as TableRow, Table};
 use kentos_ui::widget::tree_view::{Check, check_box};
 use kentos_ui::widget::{Dialog, overlay, swatch};
 
-use super::apply::{self, ImportPlan, LayerTarget, Progressive, Styles, layer_named};
+use super::apply::{self, ImportPlan, Progressive, Styles, layer_named};
 use super::words::{self, Kind as Line};
 use super::zs;
 use super::{Event as Exchange, Kind, Picked, Window, message};
@@ -206,11 +206,21 @@ pub enum Source {
 }
 
 impl Source {
+    /// The DXF's own options' format: a DXF or a DWG has a unit, a scale reference, blocks to explode and a choice of
+    /// closed polylines; an NCZ none.
     fn cad(self) -> Option<CadFormat> {
         match self {
             Self::Dxf => Some(CadFormat::Dxf),
             Self::Dwg => Some(CadFormat::Dwg),
             Self::Ncz => None,
+        }
+    }
+    /// The command the window imports by.
+    fn format(self) -> CadFormat {
+        match self {
+            Self::Dxf => CadFormat::Dxf,
+            Self::Dwg => CadFormat::Dwg,
+            Self::Ncz => CadFormat::Ncz,
         }
     }
     fn title(self) -> &'static str {
@@ -230,14 +240,6 @@ impl Source {
     }
 
     /// The undo step's first word (“DXF: plan.dxf”).
-    fn prefix(self) -> &'static str {
-        match self {
-            Source::Dxf => "DXF",
-            Source::Dwg => "DWG",
-            Source::Ncz => "NCZ",
-        }
-    }
-
     fn kind(self) -> Kind {
         match self {
             Source::Dxf => Kind::Dxf,
@@ -759,95 +761,19 @@ impl App {
         if approximated && !accept {
             return Task::none();
         }
-        if s.source.cad().is_some() {
-            return self.run_dxf_import(result, approximated);
-        }
-        // An NCZ is written by the window: its coordinates moved here first when asked (GIS-052), their Zs by the
-        // heights' rule (docs/adr/9407 decision 32).
-        let mut said = Vec::new();
-        let result = if self.drawing_moves(s) {
-            let mut moved = (*result).clone();
-            let Some(doc) = &self.document else {
-                return Task::none();
-            };
-            let asked = file_import::MoveAsked {
-                srid: s.crs.srid,
-                from_heights: s.zs.heights.as_ref(),
-                z: s.zs.z,
-            };
-            match file_import::moved_into_project(&doc.model, asked, &mut moved) {
-                Ok(z) => said = file_import::warnings_of_move(z.as_ref()),
-                Err(error) => {
-                    if let Some(Window::DrawingImport(s)) = &mut self.exchange {
-                        s.refused(&error.code, &error.message);
-                    }
-                    return Task::none();
-                }
-            }
-            Arc::new(moved)
-        } else {
-            result
-        };
-        let Some(Window::DrawingImport(s)) = &self.exchange else {
-            return Task::none();
-        };
-        let (name, source) = (s.file.name.clone(), s.source);
-        let layers: Vec<(String, LayerTarget)> = self
-            .drawing_included(s)
-            .into_iter()
-            .map(|l| {
-                let target = match self.target(l).existing {
-                    Some(id) => LayerTarget::Existing(id),
-                    None => LayerTarget::New {
-                        plot: l.plot,
-                        frozen: l.frozen,
-                        name: l.name.clone(),
-                        style: Box::new(LayerStyle {
-                            color: l.color.clone(),
-                            line_type: l.line_type,
-                            line_pattern: l.line_pattern.clone(),
-                            // No line weight, or 0, is the default one.
-                            line_weight: l
-                                .line_weight
-                                .filter(|w| *w != 0.0)
-                                .unwrap_or(kentos_domain::default_style().line_weight),
-                            ..kentos_domain::default_style()
-                        }),
-                        visible: l.visible,
-                        locked: l.locked,
-                        fields: l.fields.clone(),
-                    },
-                };
-                (l.name.clone(), target)
-            })
-            .collect();
-        let plan = ImportPlan {
-            source_srid: None,
-            label: format!("{}: {name}", source.prefix()),
-            layers,
-            group: Some(name.clone()),
-        };
-        let task = self.write_import(&name, result, plan, None, None);
-        // Written (the window closed): the Zs dropped are said as the command says them.
-        if self.exchange.is_none() {
-            for w in said {
-                self.warn(format!("“{name}”: {}", zs::words(&w.message)));
-            }
-        }
-        task
+        self.run_dxf_import(result, approximated)
     }
 
-    /// A DXF in by `file.import.dxf` (docs/adr/0257 §3, §4): the input says
-    /// what the window chose, the file is the one it read. A small file goes
-    /// in at once by the command; a large one a frame at a time by the
-    /// command's plan, its journal row the command's.
+    /// A drawing in by its command (`file.import.dxf`, `.dwg`, `.ncz`; docs/adr/0257 §3, §4): the input says what the
+    /// window chose, the file is the one it read. A small file goes in at once by the command; a large one a frame at
+    /// a time by the command's plan, its journal row the command's. An NCZ has none of the DXF's options (its unit is
+    /// metres, its blocks references, its closed runs areas): its input leaves them out, as the command asks.
     fn run_dxf_import(&mut self, result: Arc<ImportResult>, allow_loss: bool) -> Task<Message> {
         let Some(Window::DrawingImport(s)) = &self.exchange else {
             return Task::none();
         };
-        let Some(format) = s.source.cad() else {
-            return Task::none();
-        };
+        let format = s.source.format();
+        let dxf_options = s.source.cad().is_some();
         let included: BTreeSet<&str> = self
             .drawing_included(s)
             .into_iter()
@@ -861,10 +787,10 @@ impl App {
                 .path
                 .as_ref()
                 .map_or_else(|| s.file.name.clone(), |p| p.display().to_string()),
-            file_unit: s.file_unit,
-            scale_reference: s.scale_reference,
-            explode_blocks: s.explode,
-            closed_polylines: s.closed,
+            file_unit: s.file_unit.filter(|_| dxf_options),
+            scale_reference: s.scale_reference.filter(|_| dxf_options),
+            explode_blocks: s.explode && dxf_options,
+            closed_polylines: s.closed.filter(|_| dxf_options),
             skip_layers: result
                 .layers
                 .iter()
@@ -874,7 +800,10 @@ impl App {
             layers: std::collections::BTreeMap::new(),
             group: None,
             expected_revision: None,
-            srid: self.drawing_moves(s).then_some(s.crs.srid).flatten(),
+            // An NCZ's system is the one the window says, moved or not; a DXF's only when it is moved.
+            srid: (self.drawing_moves(s) || !dxf_options)
+                .then_some(s.crs.srid)
+                .flatten(),
             reproject: self.drawing_moves(s),
             from_heights,
             z,
@@ -944,8 +873,8 @@ impl App {
             read,
             format,
         );
-        let output = match answer {
-            CommandResult::Completed { output, .. } => output,
+        let (output, warnings) = match answer {
+            CommandResult::Completed { output, warnings } => (output, warnings),
             CommandResult::Failed { error }
             | CommandResult::Conflict { error }
             | CommandResult::NeedsInput { error } => {
@@ -984,7 +913,15 @@ impl App {
                 output.dimension_styles as usize,
             ),
         };
-        self.import_done(&name, chosen, &slots, &made, &skipped)
+        let task = self.import_done(&name, chosen, &slots, &made, &skipped);
+        // The Zs dropped are said as the command says them (docs/adr/9407 decision 32).
+        for w in warnings
+            .iter()
+            .filter(|w| w.code == kentos_commands::codes::Z_DROPPED)
+        {
+            self.warn(format!("“{name}”: {}", zs::words(&w.message)));
+        }
+        task
     }
 
     /// Writes `result` by `plan`: at once when small, else a frame at a time

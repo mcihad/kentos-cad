@@ -111,6 +111,22 @@ pub(super) const ENTRIES: &[Entry] = &[
         targets: none,
     },
     Entry {
+        id: "file.import.ncz",
+        refusals: &[
+            &["invalid_file_path"],
+            REVISION,
+            &["import_option_unsupported"],
+            &["file_not_found", "import_unreadable", "cad_file_too_large"],
+            // The file names another system and no move was asked, or the move cannot be made.
+            &["crs_mismatch"],
+            ZS,
+            LAYER,
+            &["nothing_to_import"],
+        ],
+        warnings: &["import_losses", "z_dropped"],
+        targets: none,
+    },
+    Entry {
         id: "cad.points.construct",
         refusals: &[&[
             "no_constructions",

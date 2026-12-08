@@ -70,7 +70,8 @@ pub struct ImportDxf {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub expected_revision: Option<String>,
     /// The file's coordinate system (EPSG) when `reproject` moves it (gis-usage-report GIS-052, docs/adr/1109); absent:
-    /// the one the file declares.
+    /// the one the file declares. An NCZ's also without `reproject`: what the file is in, whatever it names, so the
+    /// project's takes its coordinates as they are (plan/bakim.md BK-101).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "epsg")))]
     pub srid: Option<u32>,

@@ -401,6 +401,7 @@ COMMANDS: dict[str, Any] = {
     "file.import.kml": file.import_.kml,
     "file.import.landxml": file.import_.landxml,
     "file.import.maplibre": file.import_.maplibre,
+    "file.import.ncz": file.import_.ncz,
     "file.import.parquet": file.import_.parquet,
     "file.import.pdf": file.import_.pdf,
     "file.import.qml": file.import_.qml,

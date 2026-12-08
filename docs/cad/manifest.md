@@ -17,10 +17,10 @@ Satırlar arayüzün komutları, araçları ve araçların yöntemleridir; tamam
 
 | Düzey | cad | shared | none | gis | Toplam |
 |---|---|---|---|---|---|
-| semantic | 299 | 258 | 49 | 52 | 658 |
+| semantic | 299 | 259 | 49 | 52 | 659 |
 | geometry | 1 | 5 | 1 | 2 | 9 |
 | processing | 0 | 132 | 25 | 2 | 159 |
-| none | 0 | 16 | 3 | 2 | 21 |
+| none | 0 | 15 | 3 | 2 | 20 |
 | query | 12 | 32 | 2 | 9 | 55 |
 | session | 24 | 81 | 60 | 11 | 176 |
 | host | 6 | 25 | 14 | 1 | 46 |
@@ -31,7 +31,7 @@ komut satırı).
 
 ## CAD tarafı: Python ve AI'ın arayüz gibi yapamadıkları
 
-CBS'ye özgü olmayan 1045 satırdan 40'i: geometry 7, none 19, processing 3, query 11.
+CBS'ye özgü olmayan 1045 satırdan 39'i: geometry 7, none 18, processing 3, query 11.
 
 ### Sonucu çağıran hesaplar (geometry) — 7
 
@@ -45,7 +45,7 @@ CBS'ye özgü olmayan 1045 satırdan 40'i: geometry 7, none 19, processing 3, qu
 | `transform.edgematch` | Kenar eşleme… | shared | cad.entities.edit `edgematch` |  |
 | `transform.fit` | Vektör oturtma… | shared | cad.entities.transform | Dönüşüm araçta kontrol noktalarından çözülür. |
 
-### Ürün komutu yok (none) — 19
+### Ürün komutu yok (none) — 18
 
 | Öğe | Ad | Kapsam | Komut | Not |
 |---|---|---|---|---|
@@ -59,7 +59,6 @@ CBS'ye özgü olmayan 1045 satırdan 40'i: geometry 7, none 19, processing 3, qu
 | `file.export.pdf` | PDF pafta… | shared | — |  |
 | `file.import.gnss` | GNSS (GPX, NMEA)… | shared | — |  |
 | `file.import.ncn` | Koordinat listesi (NCN, TXT, CSV)… | shared | — |  |
-| `file.import.ncz` | NCZ… | shared | — |  |
 | `file.import.photos` | Konumlu fotoğraflar… | shared | — |  |
 | `file.print` | Yazdır ve pafta çıktısı… | shared | — |  |
 | `file.saveSelection` | Seçilenleri dosyaya kaydet… | shared | — |  |

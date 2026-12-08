@@ -148,6 +148,7 @@ macro_rules! core_commands {
             CAD_UNITS_CHANGE => units_change;
             FILE_IMPORT_DXF => file_import;
             FILE_IMPORT_DWG => file_import_dwg;
+            FILE_IMPORT_NCZ => file_import_ncz;
             FILE_IMPORT_GPKG => file_import_gpkg;
             FILE_IMPORT_CSV => file_import_csv;
             FILE_IMPORT_FGB => file_import_fgb;

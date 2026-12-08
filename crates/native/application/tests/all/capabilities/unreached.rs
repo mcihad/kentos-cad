@@ -995,6 +995,16 @@ pub(super) const UNREACHED: &[(&str, &str, &str)] = &[
         "atlanan kayıtlar codec raporundan gelir; ileri kaynaklar üretim korpusuyla ayrıca kabul edilecek (ADR 0586)",
     ),
     (
+        "file.import.ncz",
+        "cad_file_too_large",
+        "256 MiB sınırı DXF'inkiyle aynı okumadadır (file_import.rs read_cad_bytes); bu boyutta dosya ortak korpusa alınmaz",
+    ),
+    (
+        "file.import.ncz",
+        "import_losses",
+        "uyarı okuyucunun report.skipped'inden DXF'inkiyle aynı yoldan gelir (file.import.dxf'in losses durumu); NCZ okuyucusunun atladıkları kentos-ncz'nin fixtures sınamasında (pafta çerçevesinin gerçek biçimi) sınanır",
+    ),
+    (
         "cad.sources.edit",
         "import_losses",
         "ADR 0629 §4'ten beri ortak dosyaların geniş tam sayısı, dilimli zamanı ve ikili değeri kayıpsız gelir; kalan kayıplar (1 MiB'ı aşan ikili, sonlu olmayan sayı) geopackage::tests::what_a_cell_cannot_keep_is_said ile sınanır",
@@ -1736,6 +1746,7 @@ const UNREACHED_SHARED: &[(&[&str], &[&str], &str)] = &[(
     &[
         "file.import.dxf",
         "file.import.dwg",
+        "file.import.ncz",
         "file.import.shp",
         "file.import.geojson",
         "file.import.kml",
@@ -1754,7 +1765,7 @@ const UNREACHED_SHARED: &[(&[&str], &[&str], &str)] = &[(
         "vertical_unsupported",
         "z_dropped",
     ],
-    "İçe almanın Z'leri tek yoldan geçer (import_zs::ImportZs → crs_heights::rule, cad.layers.reproject'inkiyle aynı kural): soru, bırakma ve çevirme file.import.geojson'un, .shp'nin, .csv'nin ve .dxf'in durumlarında, her ret kodu cad.layers.reproject.z'nin durumlarında sınanır; DWG DXF'in, CSV, FlatGeobuf, Parquet ve GML GeoPackage'ın yolundan geçer (ADR 9407 karar 32).",
+    "İçe almanın Z'leri tek yoldan geçer (import_zs::ImportZs → crs_heights::rule, cad.layers.reproject'inkiyle aynı kural): soru, bırakma ve çevirme file.import.geojson'un, .shp'nin, .csv'nin ve .dxf'in durumlarında, her ret kodu cad.layers.reproject.z'nin durumlarında sınanır; DWG ve NCZ DXF'in, CSV, FlatGeobuf, Parquet ve GML GeoPackage'ın yolundan geçer (ADR 9407 karar 32).",
 )];
 
 pub(super) fn why_unreached(command: &str, code: &str) -> Option<&'static str> {

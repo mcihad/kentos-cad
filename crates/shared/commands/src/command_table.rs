@@ -460,6 +460,7 @@ macro_rules! command_table {
             CAD_UNITS_CHANGE(crate::CAD_UNITS_CHANGE_VERSION) desktop: crate::UnitsChange => crate::UnitsChanged, crate::UnitsChanged;
             FILE_IMPORT_DXF(crate::FILE_IMPORT_DXF_VERSION) desktop: crate::ImportDxf => crate::DxfImported, crate::DxfImported;
             FILE_IMPORT_DWG(crate::FILE_IMPORT_DWG_VERSION) desktop: crate::ImportDxf => crate::DxfImported, crate::DxfImported;
+            FILE_IMPORT_NCZ(crate::FILE_IMPORT_NCZ_VERSION) desktop: crate::ImportDxf => crate::DxfImported, crate::DxfImported;
             CAD_FIELDS_WRITE(crate::CAD_FIELDS_WRITE_VERSION) desktop: crate::FieldsWrite => crate::FieldsWritten, crate::FieldsWritten;
             CAD_PROCESSING_TOOLS(crate::CAD_PROCESSING_TOOLS_VERSION) desktop: crate::ProcessingTools => crate::ProcessingToolsListed, crate::ProcessingToolsListed;
             CAD_PROCESSING_RUN(crate::CAD_PROCESSING_RUN_VERSION) desktop: crate::ProcessingRun => crate::ProcessingRan, crate::ProcessingRan;

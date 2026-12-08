@@ -1204,13 +1204,16 @@ plan/geometri.md'nin aynı adlı bölümündedir (kusurlar, kural ihlalleri, öb
     `dialog.json` sınamaların okuduğu tablolara indi: eskiyen formlar ve oturumlar hiçbir sınamaca okunmuyordu. Komut
     README'sinin sayı sütunu kalktı, `units.rs` ve DXF yazıcısının README'si düzeldi, kapsam matrisi yeniden üretildi.
     Ayrıntı ADR 9400.
-- **BK-101 — NCZ alımı anlamsal komut olur** (düşük).
+- [x] **BK-101 — NCZ alımı anlamsal komut olur** (düşük).
   - Bugün: `file.import.ncz` anlamsal komut değildir (`catalog/v1/operations.json:536`, `"level": "none"`); yalnız
     masaüstü yapar (`apps/desktop/src/shell/exchange/mod.rs:448`, çekirdek `crates/shared/ncz`). CLAUDE.md §9.2: araç
     = komut.
   - Karar: komut olur; Python ve MCP aynı komutla alır (`yeni-komut` becerisi: katalog, en az 20 ortak durum,
     modüllerin kararı, Python, MCP, ajan, eklenti, manifest).
   - Tetik: NCZ alımına bir iş geldiğinde.
+  - Yapıldı (8 Aralık 2026). `file.import.ncz` DXF alımının girdisiyle ve kurallarıyla çalışır; NCZ'de olmayan DXF
+    seçenekleri `import_option_unsupported` ile, başka sistemdeki dosya `reproject`'siz `crs_mismatch` ile reddedilir,
+    `srid` dosyanın sistemini söyler. Pencere komutla yazar. 35 ortak durum. Ayrıntı ADR 9400.
 - **BK-102 — Dışa aktarım pencereleri gerçek pencere izinden sürülür** (düşük).
   - Bugün: GeoJSON, KML/KMZ ve GPX dışa aktar pencerelerinin ve Farklı kaydet…'in iz denetimi yok.
     `exchange_trace_control` (`apps/desktop/src/shell/exchange/mod.rs:969`) yalnız DXF alım (`drawing_import.rs:1800`)

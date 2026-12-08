@@ -1763,7 +1763,7 @@
       "id": "file.import.ncz",
       "title": "NCZ…",
       "icon": "importNcz",
-      "description": "NCZ çizimini içe aktarır: katmanlar, noktalar, çizgiler, yaylı çoklu çizgiler, yazılar ve imar planının akıllı nesneleri (yerleşim, yapılaşma, yol, plan notu, fonksiyon adı) dosyadaki sembollerle, en üstte çizilerek. Dosyanın bildirdiği koordinat sistemi gösterilir; projeninkinden başkaysa alınmaz, koordinatlar dönüştürülmez.",
+      "description": "NCZ çizimini içe aktarır: katmanlar, noktalar, çizgiler, yaylı çoklu çizgiler, yazılar ve imar planının akıllı nesneleri (yerleşim, yapılaşma, yol, plan notu, fonksiyon adı) dosyadaki sembollerle, en üstte çizilerek. Dosyanın bildirdiği koordinat sistemi gösterilir; projeninkinden başkaysa koordinatlar projenin sistemine çevrilir ya da dosyanın sistemi düzeltilir, ikisi de olmadan alınmaz.",
       "aliases": [
         "NCZ",
         "NCZAL"

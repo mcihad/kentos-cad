@@ -213,6 +213,9 @@ codes! {
     IMPORT_TOO_LARGE = "import_too_large", Failed, false, "Dosya okuyucunun okuduğundan büyük; hiçbir şey alınmadı. Dosyayı bölüp parça parça alın.";
     /// A file of the format in a form the reader does not take (an encoding, a depth past the reader's).
     IMPORT_UNSUPPORTED = "import_unsupported", Failed, false, "Dosya bu biçimde ama KentOS'un okumadığı bir kodlamada ya da yapıda; hiçbir şey alınmadı. Dosyayı desteklenen biçimde kaydedip yeniden deneyin.";
+    /// An import option the file's format does not have (an NCZ's unit, scale reference, blocks or closed polylines;
+    /// docs/adr/0138).
+    IMPORT_OPTION_UNSUPPORTED = "import_option_unsupported", Failed, false, "Bu seçenek bu dosya biçiminde yok; seçeneği vermeyin.";
     UNSUPPORTED_CAD_FORMAT = "unsupported_cad_format", Failed, false, "Dosya seçilen CAD biçiminde değil; doğru içe aktarma komutunu kullanın.";
     UNSUPPORTED_CAD_ENCODING = "unsupported_cad_encoding", Failed, false, "CAD dosyasının ikili/metin kodlaması desteklenmiyor; desteklenen ASCII DXF biçiminde kaydedin.";
     UNSUPPORTED_CAD_VERSION = "unsupported_cad_version", Failed, false, "CAD dosyasının binary biçim sürümü desteklenmiyor; kaynak yazılımda desteklenen biçimde kaydedin.";

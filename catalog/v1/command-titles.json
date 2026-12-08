@@ -467,6 +467,7 @@
   "file.import.gpkg": "GeoPackage içe aktar",
   "file.import.dxf": "DXF içe aktar",
   "file.import.dwg": "DWG içe aktar",
+  "file.import.ncz": "NCZ içe aktar",
   "cad.sheets.create": "Şablondan pafta oluştur",
   "cad.sheets.fit": "Görünüm penceresini nesnelere sığdır",
   "cad.sheets.levels": "Kat planı paftaları",

@@ -107,6 +107,7 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
         sources::file_import_gpkg(),
         sources::file_import_dxf(),
         sources::file_import_dwg(),
+        sources::file_import_ncz(),
         sheets::cad_sheets_create(),
         sheets::cad_sheets_fit(),
         sheets::cad_sheets_levels(),

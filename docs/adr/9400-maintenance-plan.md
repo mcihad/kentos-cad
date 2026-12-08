@@ -900,6 +900,46 @@ Zemin (Aşama 0) hiçbir komutu, aracı ya da arayüz yüzeyini değiştirmez.
     |---|---|---|
     | CBS, Harita, Yol, Mimari | var | İşlemler her modülde `modules.rs`'in yerleşimiyle sunulur; belge onu anlatır, yerleşim değişmedi |
     | MCP, yapay zekâ ajanı, Python, eklenti | var | `cad.processing.*` komutları belgede anlatılır; komut ve sözleşme değişmedi |
+- **BK-101 (8 Aralık 2026): NCZ alımı anlamsal komuttur (`file.import.ncz`).**
+  - **Önce.** NCZ'yi yalnız masaüstünün penceresi alıyordu (`operations.json`'da `"level": "none"`); Python, MCP ve
+    ajan alamıyordu (CLAUDE.md §9.2: araç = komut).
+  - **Komut.** `file.import.ncz` (sürüm 1) DXF alımının girdisini ve çıktısını kullanır (`ImportDxf` → `DxfImported`),
+    DWG gibi. Kuralları ortaktır (`file_import.rs`, `CadFormat::Ncz`): yol, sürüm, katmanların yönlendirilmesi, grup,
+    kilit, tek geri alma adımı (“NCZ: ad.ncz”), sisteme çevirme ve Z'lerin kuralı (ADR 9407 karar 32). NCZ'ye özgü
+    olanlar:
+    - NCZ'de olmayan DXF seçenekleri (`fileUnit`, `scaleReference`, `explodeBlocks`, `closedPolylines`) dosya
+      okunmadan yeni `import_option_unsupported` koduyla reddedilir. NCZ'nin birimi metredir, blokları yerleştirmedir,
+      kapalı çizgileri alandır (ADR 0138); çıktı `closedPolylines: area` der.
+    - Dosyanın sistemi projeninkinden başkaysa `reproject` olmadan alınmaz (`crs_mismatch`, yol `reproject`). Pencere
+      de bunu yapar (ADR 9405 `Hold::System`). Dosyanın sistemi `srid` verildiyse odur (kullanıcının sözü), yoksa
+      dosyanın bildirdiği. Böylece pencerenin “dosyanın sistemi şu” seçimi komutta da vardır. DXF'te `srid` yalnız
+      çevirmede okunur; bu değişmedi.
+    - Okuyucunun yazı tipi projenin ayarındandır (`drawingFont`), pencereninki gibi.
+  - **Masaüstü.** Pencere NCZ'yi artık kendi yazmaz, komutla yazar (`run_dxf_import`, DXF ve DWG ile aynı yol; büyük
+    dosya kare kare, komutun planıyla). DXF'e özgü seçenekler NCZ girdisine konmaz. Küçük alımda komutun `z_dropped`
+    uyarısı günlüğe yazılır; önce yalnız NCZ yolu yazıyordu, şimdi DXF ve DWG de yazar. Komut kataloğundaki NCZ
+    açıklamasının “koordinatlar dönüştürülmez” sözü bayattı (pencere GIS-052'den beri çevirir), düzeldi.
+  - **Ortak durumlar.** `fixtures/commands/v1/file.import.ncz.json` 35 durumdur. Durumları
+    `scripts/fixtures/ncz_import_command_cases.py` KentOS kodu olmadan yazar; DXF durumlarının kurallarını ve
+    yardımcılarını kullanır. Üç yeni dosya (`fixtures/formats/v1/ncz/10-komut.ncz`, `11-komut-tm36.ncz`,
+    `12-komut-tm33.ncz`) NCZ üretecinden gelir (`ncz_reference.py`); betik dosyaların üreteçle aynı olduğunu da
+    denetler. Sayısal değerlerin hepsi dosyanın kendi sayılarıdır; çevirme değeri (PROJ) yazılmadı, sistem durumları
+    ret ve olduğu gibi alımdır. Yetenek tablosunda ulaşılmayan kodların gerekçesi `unreached.rs`'tedir: 256 MiB
+    sınırı, okuyucunun atladıkları ve Z'lerin ortak kuralı.
+  - **Sınama.** Ortak durumlar, yetenekler ve `file_import` (`kentos-native-application`) yeşil. Bir durumun beklenen
+    değeri bozulunca kırmızıya döndüğü denendi. Masaüstünün `exchange`, `ncz`, `drawing_import` ve kapanış süzgeçleri
+    yeşil (391 sınama). Harita paketinin NCZ alım sınaması da yeşil. Katalog, SDK, kapsam matrisi ve CAD manifesti
+    yeniden üretildi.
+  - **Modüller ve kanallar.**
+
+    | | Var / yok | Gerekçe |
+    |---|---|---|
+    | Harita | var | NCZ imar ve harita çizimidir; pencere ve komut aynı yoldan |
+    | Mimari, Yol | var | NCZ alımı modüllerin komut kümesindeydi (`modules.json`); komut olunca değişmedi |
+    | CBS | var | çizim katmanına alır; dosyanın sistemi projeninkiyle denetlenir |
+    | Python | var | `kentos.cad.file.import_.ncz` üretilen SDK'dan |
+    | MCP, yapay zekâ ajanı | var | katalogdan gelir; var olanı değiştirmez, yalnız ekler (`DESTRUCTIVE` değil) |
+    | Eklenti | yok | dosya işleri eklentiye kapalıdır (ADR 9338, 9344) |
 
 ## Doğrulama
 
