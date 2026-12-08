@@ -150,7 +150,7 @@ impl NetworksApp for App {
     /// The networks' questions the tools asked: each network built first when it must be, the questions to its thread.
     fn network_tasks(&mut self) -> Task<Message> {
         let asks = self.asked.take(|ask| match ask {
-            kentos_desktop::asked::Ask::Network(ask) => Ok(ask),
+            kentos_desktop::asked::Ask::Network(ask) => Ok(*ask),
             other => Err(other),
         });
         Task::batch(

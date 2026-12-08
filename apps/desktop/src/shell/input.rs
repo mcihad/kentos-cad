@@ -411,7 +411,7 @@ impl App {
                 // XYZ sor: the clouds' nearest point, read off the thread (pointclouds/query.rs).
                 ViewChange::CloudQuery { at, reach } => self.asked.push(Ask::CloudQuery(at, reach)),
                 // Ağ analizi: a question to a network, asked on the network thread (networks/).
-                ViewChange::Network(ask) => self.asked.push(Ask::Network(*ask)),
+                ViewChange::Network(ask) => self.asked.push(Ask::Network(ask)),
                 // A network analysis' run: İşlemler's history keeps it (processing/analyses.rs, docs/adr/9334).
                 ViewChange::Ran(run) => self.analysis_ran(*run),
                 // A command the tool asks for (Ağlar from the network tools).

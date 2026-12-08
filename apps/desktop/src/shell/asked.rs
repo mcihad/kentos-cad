@@ -20,8 +20,9 @@ pub enum Ask {
     RasterValues(Vec2),
     /// XYZ sor's place and reach: its clouds are read (docs/adr/0207 §7).
     CloudQuery(Vec2, f64),
-    /// A network tool's question (networks/, docs/adr/0209 §12).
-    Network(NetworkAsk),
+    /// A network tool's question (networks/, docs/adr/0209 §12), boxed: it is the largest by far and every ask that
+    /// waits for its hook moves through `take` (plan/bakim.md BK-98).
+    Network(Box<NetworkAsk>),
     /// A command a tool asked the host to run (Ağlar from the network tools).
     Command(&'static str),
 }
