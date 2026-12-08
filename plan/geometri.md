@@ -1715,7 +1715,7 @@ kısım yapılmaz.
   - Yapıldı (7 Aralık 2026): yinelenen köşe Z'ye de bakar; Onar yolun düşey kenarını tutar, yeniden kurulan alana
     düşey kenarı halkanın yönüne göre geri koyar. Çekirdeğin durumları ve `validity-z`, `repair-z` işlem durumları;
     düzeltmeden önce kırmızıydılar. Ayrıntı ADR 9407 karar 39.
-- **GM-49 — Z taşımayan işlem araçları** (dokunulunca; kayıp söyleniyor ama kayıptır).
+- [x] **GM-49 — Z taşımayan işlem araçları** (dokunulunca; kayıp söyleniyor ama kayıptır).
   - Bugün: üçgenleme, dönüştürme, üretme ve genelleştirme Z'yi sonuca taşımaz; uyarıları bunu söyler (“… nesnenin
     kotları sonuca taşınmadı”: `crates/native/processing/src/builtin/generate/triangulation.rs:140`,
     `generate/mod.rs:183`, `convert/points.rs:117`, `geometry/mod.rs:142`).
@@ -1724,6 +1724,10 @@ kısım yapılmaz.
     Z'li ve Z'siz hâli aynı köşeleri bırakır.
   - Tetik: o araçlardan birine dokunulunca, yalnız onunki.
   - Kabul: Z'li girdiyle işlem durumları; uyarı kalkar.
+  - Yapıldı (8 Aralık 2026): sonucun köşesi girdinin oradaki Z'sini alır (köşesi, düz kenarı, yoksa girdilerin tek
+    kotu); bir köşesi bulamayan sonuç Z'siz yazılır, söylenir. Voronoi, zarflar, kutup, nesneden nokta, Bina
+    sadeleştir, Alanları kümele ve Küçükleri komşuya kat; çekirdeğin `ops::z_places`'i, başvurusu
+    `scripts/fixtures/z_places.py`. Ayrıntı ADR 9407 karar 51.
 - [x] **GM-50 — Olayları rotada göster Z'li; sıfır uzunluklu parça** (dokunulunca; NaN).
   - Bugün: olayın noktası ve çizgisi Z'siz yazılır (`crates/native/processing/src/builtin/lrs/events.rs:223`
     `z: None`; çizgi `polyline_of`; masaüstünün bağlı olayları `crates/native/application/src/gis/lrs_events.rs:116`,

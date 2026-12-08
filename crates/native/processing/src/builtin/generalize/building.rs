@@ -7,11 +7,12 @@ use kentos_geometry_core::ops::areas::areas_of_entity;
 use kentos_geometry_core::ops::generalize::building::Building;
 use kentos_geometry_core::ops::generalize::calls::{BuildingCase, building_run};
 use kentos_geometry_core::ops::geoprocess::written_vertices;
+use kentos_geometry_core::ops::z_places::ZPlaces;
 use kentos_native_application::geometry::shape;
 use kentos_num::PI;
 
 use super::super::convert::scopes;
-use super::super::geometry::{attrs_of, input_notes, layer_param, new_object};
+use super::super::geometry::{Lifts, attrs_of, layer_param, new_object};
 use super::{degrees_param, finish, measure_param, table};
 use crate::text::to_fixed;
 use crate::types::{
@@ -37,7 +38,7 @@ pub fn tool() -> Tool {
         help: Some([
             "Örnekler: büyük ölçekli bina ayak izlerini 1/5000 haritaya indirmek, küçük girinti ve çıkıntıları atmak.",
             "En kısa kenardan başlanır (Ruas'ın kuralı): komşu kenarları dikse uzatılıp buluşur; aynı yöne giderse (çıkıntı ya da girinti) kısa yanın ucundan kesilir; ters yöne giderse (basamak) iki kenar ortadan geçen tek kenar olur. Sonra kısa kenarlar yeniden aranır. Yaylı kenarlar ve yanlarındakiler kalır.",
-            "Sadeleşen bina iki katından büyük ya da geçersiz çıkarsa olduğu gibi yazılır ve söylenir. Kotlar taşınmaz.",
+            "Sadeleşen bina iki katından büyük ya da geçersiz çıkarsa olduğu gibi yazılır ve söylenir. Kenar uzunlukları düzlemde ölçülür; kalan köşe kotunu tutar, yeni köşe bina tek kottaysa o kotu alır, değilse bina Z'siz yazılır ve söylenir.",
         ]
         .join("\n\n")),
         keywords: [
@@ -94,7 +95,6 @@ fn net(s: &kentos_geometry_core::entity::Shape) -> f64 {
 
 fn run(v: &Resolved<'_>, ctx: &RunContext<'_>, feedback: &mut dyn Feedback) -> RunResult {
     let inputs = &v.features("input").entities;
-    input_notes(feedback, inputs, &[], false);
     let rule = Building {
         min_edge: v.number("minEdge").unwrap_or(3.0),
         parallel: v.number("parallel").unwrap_or(20.0) * PI / 180.0,
@@ -106,6 +106,7 @@ fn run(v: &Resolved<'_>, ctx: &RunContext<'_>, feedback: &mut dyn Feedback) -> R
     let mut add = Vec::new();
     let mut rows: Vec<Vec<String>> = Vec::new();
     let (mut edits, mut grew, mut invalid) = (0usize, 0usize, 0usize);
+    let mut lifts = Lifts::default();
     for e in inputs {
         let old = shape(e);
         let Some(r) = building_run(&old, &rule) else {
@@ -128,8 +129,14 @@ fn run(v: &Resolved<'_>, ctx: &RunContext<'_>, feedback: &mut dyn Feedback) -> R
             }
             BuildingCase::Same => {}
         }
-        add.extend(new_object(r.shape, layer, attrs_of(e)));
+        // The kept corners keep their Zs; a new one takes the building's level (docs/adr/9407 decision 51).
+        let out = match r.case {
+            BuildingCase::Changed => lifts.lift(&ZPlaces::of([&old]), r.shape),
+            _ => r.shape,
+        };
+        add.extend(new_object(out, layer, attrs_of(e)));
     }
+    lifts.note(feedback);
     if grew > 0 {
         feedback.warn(format!(
             "{grew} binanın sadeleşmişi iki katından büyük çıktı; olduğu gibi yazıldı."

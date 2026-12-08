@@ -2,6 +2,10 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Program genelinin kararları: modül ve istemci ayrımı, kabuk ve arayüz kiti, kurulum, eklentiler, kataloglar, bakım ve kaldırılanlar. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **Üretme, dönüştürme ve genelleştirme araçları Z'yi yerine göre taşır: sonucun köşesi girdinin köşesinin, düz
+  kenarının ya da girdiler tek kottaysa o kotun Z'sini alır; bir köşesi bulamayan sonuç Z'siz yazılır ve söylenir
+  (8 Aralık 2026; [ADR 9407](../adr/9407-xyz-geometry.md) karar 51, plan/geometri.md GM-49).**
+
 - **Çakışma ve Topoloji Z'li alanda çalışır: kesimin köşesi komşunun kenarının Z'sini alır (komşu Z'sizse alanın
   kenarınınkini), Z'siz komşunun köşesi Z uydurulmadan reddedilir; Topoloji'de alan komşunun köşesini o köşenin
   Z'siyle alır (8 Aralık 2026; [ADR 9407](../adr/9407-xyz-geometry.md) karar 50, plan/geometri.md GM-45).**

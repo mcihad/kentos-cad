@@ -117,3 +117,4 @@ mod walls;
 mod xyz;
 mod xyz_drawn;
 mod xyz_json;
+mod z_places;

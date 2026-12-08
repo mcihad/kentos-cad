@@ -5,10 +5,11 @@
 use kentos_geometry_core::entity::Shape;
 use kentos_geometry_core::ops::generate::points::is_curved;
 use kentos_geometry_core::ops::generate::pole::pole;
+use kentos_geometry_core::ops::z_places::ZPlaces;
 use kentos_native_application::geometry::shape;
 use serde_json::json;
 
-use super::super::geometry::{AREA_KINDS, layer_param, new_object};
+use super::super::geometry::{AREA_KINDS, Lifts, layer_param, new_object};
 use super::super::proximity::length_text;
 use super::{input_notes, scopes};
 use crate::types::{
@@ -26,7 +27,7 @@ pub fn tool() -> Tool {
         help: Some([
             "Örnekler: parsel numaralarını ve etiketleri alanın en geniş yerine koymak, ince uzun ya da L biçimli alanların içinde kalan bir nokta bulmak.",
             "Nokta alanın içindedir; delikler de kenar sayılır. Çok parçalı alanda kutbu en uzak olan parçanınki alınır, dairede merkezi. Hassasiyet kutbun en uzak noktaya ne kadar yakın olacağıdır; küçüldükçe süre uzar.",
-            "Nokta alanın özniteliklerini ve kenara uzaklığını (Uzaklık) taşır.",
+            "Nokta alanın özniteliklerini ve kenara uzaklığını (Uzaklık) taşır. Alan tek kottaysa nokta o kotu alır; değilse Z'siz yazılır, söylenir.",
         ]
         .join("\n\n")),
         keywords: [
@@ -82,7 +83,8 @@ fn run(v: &Resolved<'_>, ctx: &RunContext<'_>, feedback: &mut dyn Feedback) -> R
         .iter()
         .filter(|s| !matches!(s, Shape::Circle { .. }) && is_curved(s))
         .count();
-    input_notes(feedback, inputs, curved);
+    input_notes(feedback, curved);
+    let mut lifts = Lifts::default();
     let precision = v.number("precision").unwrap_or(0.1);
     let layer = &v.layer("layer").id;
     let mut add = Vec::new();
@@ -94,16 +96,15 @@ fn run(v: &Resolved<'_>, ctx: &RunContext<'_>, feedback: &mut dyn Feedback) -> R
         };
         let mut attrs = e.base().attrs.clone();
         attrs.insert("Uzaklık".into(), length_text(ctx.units, d));
-        add.extend(new_object(
-            Shape::Point {
-                p,
-                z: None,
-                parts: None,
-            },
-            layer,
-            attrs,
-        ));
+        let point = Shape::Point {
+            p,
+            z: None,
+            parts: None,
+        };
+        let point = lifts.lift(&ZPlaces::of([s]), point);
+        add.extend(new_object(point, layer, attrs));
     }
+    lifts.note(feedback);
     if empty > 0 {
         feedback.warn(format!("{empty} nesnenin alanı yok; kutbu yazılmadı."));
     }

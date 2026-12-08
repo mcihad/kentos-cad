@@ -14,8 +14,9 @@ use kentos_commands::Entity;
 use kentos_geometry_core::vec2::Vec2;
 use serde_json::{Value, json};
 
-use super::geometry::has_elevation;
 use crate::types::{EnumOption, Feedback, ParamDef, ParamKind, ScopeKind};
+use kentos_geometry_core::entity::Shape;
+use kentos_geometry_core::ops::z_places::ZPlaces;
 
 /// The scopes the tools offer, a layer first.
 pub fn scopes() -> Option<Vec<ScopeKind>> {
@@ -171,17 +172,24 @@ pub fn grouped_summary(
     }
 }
 
-/// The notes about the inputs (§1): curves taken as points within 0.1 mm, elevations not carried.
-pub fn input_notes(feedback: &mut dyn Feedback, inputs: &[&Entity], curved: usize) {
+/// The note about the inputs (§1): curves taken as points within 0.1 mm.
+pub fn input_notes(feedback: &mut dyn Feedback, curved: usize) {
     if curved > 0 {
         feedback.warn(format!(
             "{curved} nesnenin yayları ya da eğrileri 0,1 mm içinde noktalarla alındı."
         ));
     }
-    let heights = inputs.iter().filter(|e| has_elevation(e)).count();
-    if heights > 0 {
-        feedback.warn(format!("{heights} nesnenin kotları sonuca taşınmadı."));
+}
+
+/// Each group's inputs' Zs by place (docs/adr/9407 decision 51): a group's result takes them.
+pub fn group_places(shapes: &[Shape], groups: &Groups) -> Vec<ZPlaces> {
+    let mut members: Vec<Vec<&Shape>> = vec![Vec::new(); groups.count];
+    for (s, &g) in shapes.iter().zip(&groups.groups) {
+        if let Some(m) = members.get_mut(g) {
+            m.push(s);
+        }
     }
+    members.into_iter().map(ZPlaces::of).collect()
 }
 
 /// The note about results that are no area.

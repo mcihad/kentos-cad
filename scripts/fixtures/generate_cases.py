@@ -37,6 +37,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from layer_ops_cases import new_id  # noqa: E402
 from numeric_display import shown  # noqa: E402
 import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
+from z_places import ZPlaces, missing_note  # noqa: E402
 
 mp.mp.dps = 50
 
@@ -844,16 +845,6 @@ def warn(text):
     return {"level": "warn", "text": text}
 
 
-def has_elevation(e):
-    k = e["kind"]
-    if k == "point":
-        return e.get("z") is not None or any(q.get("z") is not None for q in e.get("parts", []))
-    if k == "line":
-        return e.get("za") is not None or e.get("zb") is not None
-    rings = [e, *e.get("holes", []), *e.get("parts", []), *[h for p in e.get("parts", []) for h in p.get("holes", [])]]
-    return any(z is not None for r in rings for z in (r.get("zs") or []))
-
-
 def polygon(ring, lay, attrs, holes=(), zs=None):
     o = {"kind": "polygon", "layerId": lay, "attrs": attrs, "pts": [out(p) for p in ring]}
     if holes:
@@ -897,8 +888,8 @@ def voronoi(tool, inputs, margin):
     place_of = {}
     for k, i in enumerate(first):
         place_of[i] = k
-    added, same, empty = [], 0, 0
-    for i, (p, e, part, _) in enumerate(s):
+    added, same, empty, flat = [], 0, 0, 0
+    for i, (p, e, part, z) in enumerate(s):
         if i not in place_of:
             same += 1
             continue
@@ -909,13 +900,14 @@ def voronoi(tool, inputs, margin):
         attrs = dict(e["attrs"])
         if part is not None:
             attrs["Parça"] = str(part)
-        added.append(polygon(cell, lay, attrs))
+        # The cell lies at its point's Z (docs/adr/9407 decision 51).
+        flat += z is None
+        added.append(polygon(cell, lay, attrs, zs=None if z is None else [z] * len(cell)))
     log = []
     if same:
         log.append(warn(f"{same} nokta başka bir noktayla aynı yerde; alanı yazılmadı."))
-    heights = sum(1 for e in inputs if has_elevation(e))
-    if heights:
-        log.append(warn(f"{heights} nesnenin kotları sonuca taşınmadı."))
+    if flat and any(z is not None for *_, z in s):
+        log.append(warn(f"{flat} noktanın kotu yok; alanı Z'siz yazıldı."))
     if empty:
         log.append(warn(f"{empty} noktanın alanı çerçevenin içinde alan değil; yazılmadı."))
     return ok(tool, added, f"{len(s)} noktadan {len(added)} alan yazıldı.", log, len(added))
@@ -983,19 +975,18 @@ def common_log(inputs, empty, circles=True):
     bent = sum(1 for e in inputs if curved(e) and (circles or e["kind"] != "circle"))
     if bent:
         log.append(warn(f"{bent} nesnenin yayları ya da eğrileri 0,1 mm içinde noktalarla alındı."))
-    heights = sum(1 for e in inputs if has_elevation(e))
-    if heights:
-        log.append(warn(f"{heights} nesnenin kotları sonuca taşınmadı."))
     return log
 
 
 def bounding(tool, inputs, kind, group, field=""):
     groups = grouping(inputs, group, field)
     lay = out_layer(tool)["id"]
-    added, empty = [], 0
+    added, empty, missing = [], 0, 0
     for members, attrs in groups:
         pts = [p for e in members for p in outline(e)]
         attrs = dict(attrs)
+        places = ZPlaces(members)
+        before = len(added)
         if kind == "hull":
             h = hull(pts)
             area = ring_area_q(h) if len(h) >= 3 else 0
@@ -1028,16 +1019,21 @@ def bounding(tool, inputs, kind, group, field=""):
                 continue
             attrs["Daire yarıçapı"] = length_text(r)
             added.append({"kind": "circle", "layerId": lay, "attrs": attrs, "c": out(c), "r": r})
+        if len(added) > before:
+            added[-1], how = places.lift(added[-1])
+            missing += how == "missing"
     log = common_log(inputs, empty)
     if empty:
         log.append(warn(f"{empty} sonuç alan değil (bir nokta ya da bir doğru); yazılmadı."))
+    if missing:
+        log.append(warn(missing_note(missing)))
     return ok(tool, added, grouped_summary(inputs, groups, group, len(added), WHAT[kind]), log, len(added))
 
 
 def concave_case(tool, inputs, ratio, holes, group, field="", check=True):
     groups = grouping(inputs, group, field)
     lay = out_layer(tool)["id"]
-    added, empty = [], 0
+    added, empty, missing = [], 0, 0
     for members, attrs in groups:
         pts = [p for e in members for p in outline(e)]
         rings = concave(pts, ratio, holes)
@@ -1049,16 +1045,20 @@ def concave_case(tool, inputs, ratio, holes, group, field="", check=True):
             geos_concave_check(pts, ratio, holes, rings)
         attrs = dict(attrs)
         attrs["Zarf alanı"] = area_text(float(net))
-        added.append(polygon(rings[0], lay, attrs, holes=rings[1:]))
+        hull_, how = ZPlaces(members).lift(polygon(rings[0], lay, attrs, holes=rings[1:]))
+        missing += how == "missing"
+        added.append(hull_)
     log = common_log(inputs, empty)
     if empty:
         log.append(warn(f"{empty} sonuç alan değil (bir nokta ya da bir doğru); yazılmadı."))
+    if missing:
+        log.append(warn(missing_note(missing)))
     return ok(tool, added, grouped_summary(inputs, groups, group, len(added), "içbükey zarf"), log, len(added))
 
 
 def poles(tool, inputs, precision):
     lay = out_layer(tool)["id"]
-    added, empty = [], 0
+    added, empty, missing = [], 0, 0
     for e in inputs:
         got = pole(e, precision)
         if got is None:
@@ -1066,8 +1066,12 @@ def poles(tool, inputs, precision):
             continue
         attrs = dict(e["attrs"])
         attrs["Uzaklık"] = length_text(got[1])
-        added.append({"kind": "point", "layerId": lay, "attrs": attrs, "p": out(got[0])})
+        o, how = ZPlaces([e]).lift({"kind": "point", "layerId": lay, "attrs": attrs, "p": out(got[0])})
+        missing += how == "missing"
+        added.append(o)
     log = common_log(inputs, empty, circles=False)
+    if missing:
+        log.append(warn(missing_note(missing)))
     if empty:
         log.append(warn(f"{empty} nesnenin alanı yok; kutbu yazılmadı."))
     return ok(tool, added, f"{len(inputs)} nesneden {len(added)} nokta yazıldı.", log, len(added))

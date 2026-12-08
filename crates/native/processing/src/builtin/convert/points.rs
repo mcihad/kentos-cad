@@ -8,13 +8,14 @@ use kentos_geometry_core::display::fixed;
 use kentos_geometry_core::entity::{Shape, area_parts};
 use kentos_geometry_core::ops::convert::points::{Which, centroid, interior_point, vertex_points};
 use kentos_geometry_core::ops::order::{Key, order};
+use kentos_geometry_core::ops::z_places::ZPlaces;
 use kentos_geometry_core::vec2::Vec2;
 use kentos_native_application::geometry::shape;
 use kentos_style_core::expr::Value as ExprValue;
 use kentos_style_core::expr::rows::As;
 use serde_json::json;
 
-use super::super::geometry::{has_elevation, layer_param, new_object};
+use super::super::geometry::{Lifts, layer_param, new_object};
 use super::{point, scopes, zs_of};
 use crate::expression::evaluate_in;
 use crate::text::trim_white;
@@ -62,7 +63,7 @@ pub fn to_points() -> Tool {
         help: Some([
             "Örnekler: parsellerin merkezlerine numara noktaları koymak, yapıları nokta katmanına çevirmek, yolların orta noktalarını almak.",
             "Ağırlık merkezi alanda alanın merkezidir (delikler çıkar, yaylı kenarlar kesin), çizgide uzunlukla ağırlıklı merkezdir; L biçimli bir alanda ya da kıvrık bir çizgide nesnenin dışında kalabilir. İç nokta her zaman nesnenin üstündedir: alanda yatay bir doğrunun alanın içinde kalan en geniş aralığının ortası (GEOS’un kuralı), çizgide yolun yarısı.",
-            "Her parça için açıkken çok parçalı nesnenin her parçası bir nokta olur, Parça alanı 1, 2 … yazılır. Noktaların kotu yoktur.",
+            "Her parça için açıkken çok parçalı nesnenin her parçası bir nokta olur, Parça alanı 1, 2 … yazılır. Nokta nesnenin oradaki kotunu alır: bir köşesindeyse köşenin, düz bir kenarındaysa kenarın, nesne tek kottaysa o kotu; bulamazsa Z'siz yazılır, söylenir.",
         ]
         .join("\n\n")),
         keywords: [
@@ -112,10 +113,6 @@ fn run_to_points(
     feedback: &mut dyn Feedback,
 ) -> RunResult {
     let inputs = &v.features("input").entities;
-    let heights = inputs.iter().filter(|e| has_elevation(e)).count();
-    if heights > 0 {
-        feedback.warn(format!("{heights} nesnenin kotları sonuca taşınmadı."));
-    }
     feedback.progress(0.0, "Noktalar hesaplanıyor");
     let inside = v.text("location") == "inside";
     let parts = v.flag("parts");
@@ -128,21 +125,32 @@ fn run_to_points(
         }
     };
     let mut add = Vec::new();
+    let mut lifts = Lifts::default();
     for e in inputs {
         let s = shape(e);
-        let found: Vec<Vec2> = if parts {
-            area_parts(&s).iter().filter_map(at).collect()
+        // A point takes the Z of its object (its part) there (docs/adr/9407 decision 51).
+        let found: Vec<(Vec2, ZPlaces)> = if parts {
+            area_parts(&s)
+                .iter()
+                .filter_map(|q| Some((at(q)?, ZPlaces::of([q]))))
+                .collect()
         } else {
-            at(&s).into_iter().collect()
+            at(&s).map(|p| (p, ZPlaces::of([&s]))).into_iter().collect()
         };
-        for (k, p) in found.into_iter().enumerate() {
+        for (k, (p, places)) in found.into_iter().enumerate() {
             let mut attrs = e.base().attrs.clone();
             if parts {
                 attrs.insert("Parça".into(), (k + 1).to_string());
             }
-            add.extend(point(p, None, layer, attrs));
+            let s = Shape::Point {
+                p,
+                z: None,
+                parts: None,
+            };
+            add.extend(new_object(lifts.lift(&places, s), layer, attrs));
         }
     }
+    lifts.note(feedback);
     let summary = format!("{} nesneden {} nokta yazıldı.", inputs.len(), add.len());
     counted(add, summary)
 }

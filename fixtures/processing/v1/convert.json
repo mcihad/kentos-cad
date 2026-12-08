@@ -127,7 +127,7 @@
     "log": [
      {
       "level": "warn",
-      "text": "1 nesnenin kotları sonuca taşınmadı."
+      "text": "1 sonucun bir köşesi girdinin bir köşesinde ya da düz kenarında değil ve girdi tek kotta değil; kot uydurulmadığından Z'siz yazıldı."
      }
     ],
     "outputs": {
@@ -243,7 +243,7 @@
     "log": [
      {
       "level": "warn",
-      "text": "1 nesnenin kotları sonuca taşınmadı."
+      "text": "1 sonucun bir köşesi girdinin bir köşesinde ya da düz kenarında değil ve girdi tek kotta değil; kot uydurulmadığından Z'siz yazıldı."
      }
     ],
     "outputs": {
@@ -291,7 +291,8 @@
       },
       "p": {
        "x": 487025.0,
-       "y": 4420060.0
+       "y": 4420060.0,
+       "z": 101.25
       }
      },
      {
@@ -313,7 +314,8 @@
       },
       "p": {
        "x": 487100.0,
-       "y": 4420065.0
+       "y": 4420065.0,
+       "z": 6.0
       }
      },
      {
@@ -359,12 +361,6 @@
        "x": 487075.0,
        "y": 4420090.0
       }
-     }
-    ],
-    "log": [
-     {
-      "level": "warn",
-      "text": "2 nesnenin kotları sonuca taşınmadı."
      }
     ],
     "outputs": {
@@ -434,7 +430,8 @@
       },
       "p": {
        "x": 487100.0,
-       "y": 4420065.0
+       "y": 4420065.0,
+       "z": 6.0
       }
      },
      {
@@ -485,7 +482,7 @@
     "log": [
      {
       "level": "warn",
-      "text": "2 nesnenin kotları sonuca taşınmadı."
+      "text": "1 sonucun bir köşesi girdinin bir köşesinde ya da düz kenarında değil ve girdi tek kotta değil; kot uydurulmadığından Z'siz yazıldı."
      }
     ],
     "outputs": {

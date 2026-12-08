@@ -2856,6 +2856,52 @@ uygulamada (3 Aralık 2026) verildi.
       | Yol, Mimari | yok | Çakışma ve Topoloji hücresi bu modüllerde yoktur (modül profili) |
       | MCP, Python, yapay zekâ ajanı, eklenti | var | `cad.polygon.create`'in ve şekil komutlarının `rules`'u Z'li alanda da çalışır (katalogda açıklaması güncellendi); kanal kendi hesabını yapmaz |
 
+51. **Üretme, dönüştürme ve genelleştirme Z'yi yerine göre taşır** (GM-49, 8 Aralık 2026; karar 29).
+    - **Bugün.** Voronoi alanları, Sınırlayıcı geometri, İçbükey zarf, Ulaşılmazlık kutbu, Nesneden nokta (ağırlık
+      merkezi, iç nokta), Bina sadeleştir, Alanları kümele ve Küçükleri komşuya kat sonucu Z'siz yazıyor, “… nesnenin
+      kotları sonuca taşınmadı” diyordu.
+    - **Karar.** Sonucun köşesi girdinin oradaki Z'sini alır:
+      - girdinin bir köşesindeyse o köşenin Z'sini (girdiler orada buluşuyorsa ilk girdininkini);
+      - girdinin düz bir kenarındaysa (bir mikrometre) kenarın oradaki Z'sini (§3);
+      - ikisi de değilse ve girdilerin bütün köşeleri aynı kottaysa o kotu (düz bina, düz parsel);
+      - hiçbiri değilse Z bulamaz.
+
+      Bütün köşeleri Z bulan sonuç Z'li yazılır. Biri bile bulamazsa sonuç Z'siz yazılır ve araç kaç sonuç olduğunu
+      söyler (karar 29'un kuralı: Z uydurulmaz, karışık sonuç yazılmaz). Yayın kenarı yalnız uçlarının Z'sini verir.
+      Daire, yay ve elips yalnız düz girdinin kotunu alır.
+    - **Araç araç.**
+      - Voronoi: alan noktasının kotunda düzdür; Z'siz noktanın alanı Z'siz yazılır, söylenir.
+      - Sınırlayıcı geometri ve İçbükey zarf: grubun girdileri. Zarfın köşesi girdinin köşesidir, kotunu alır. Kutu
+        ve daire yalnız düz grubun kotunu alır.
+      - Ulaşılmazlık kutbu ve Nesneden nokta: nesnenin (parçanın) kendisi. Çizginin ağırlık merkezi ve iç noktası
+        çizginin üstündeyse kenarın Z'sini alır; alanın içindeki nokta yalnız düz alanın kotunu alır.
+      - Bina sadeleştir (sahibin yanıtı, 7 Aralık 2026): kenar uzunluğu düzlemde ölçülür. Kalan köşe Z'sini tutar,
+        yeni köşe yalnız düz binanın kotunu alır. Aynı girdinin Z'li ve Z'siz hâli aynı köşeleri bırakır.
+      - Alanları kümele: kümenin üyeleri. Küçükleri komşuya kat: bütün girdiler.
+      - Tampon değişmez: yerleri nesneden uzaktadır, uyarısı kalır.
+    - **Çekirdek.** `kentos_geometry_core::ops::z_places`:
+      - `ZPlaces::of`: girdilerin köşeleri, düz kenarları (R ağacıyla) ve tek kotu;
+      - `lift`: `Carried`, `Missing` ya da `Plane`. `Missing` işlemin bazı köşelere verdiği Z'yi de siler.
+
+      İşlem aracının ortak sayacı `Lifts`'tir (`builtin/geometry`). Bağımsız başvuru: `scripts/fixtures/z_places.py`.
+    - **Sınama.**
+      - Üreteçler (`generate_cases.py`, `convert_cases.py`, `generalize_cases.py`) bu kurala göre değişti:
+        - eski uyarı kalktı; Voronoi, zarf ve çizginin noktaları Z'li;
+        - yeni durumlar: `building-z` (düz bina 100 m'de, eğik bina Z'siz ve iletisi), `aggregate-z` (düz çiftin
+          kümesi 50 m'de, bir üyesi Z'siz olanınki Z'siz), `eliminate-z` (eğik parsele katılan üçgenin yedi köşesi
+          kotlarıyla).
+      - Koşucunun yeni alanı `elevations`, köşelerin kotlarını (Z'siz nesnede boş) karşılaştırır.
+      - Çekirdeğin birim sınamaları `tests/all/z_places.rs`'tedir. Kenarın Z'sini kapatan bozma denemesinde ikisi
+        kırmızıya döndü.
+    - **Modüller ve kanallar.**
+
+      | | Var / yok | Gerekçe |
+      |---|---|---|
+      | CBS | var | sekiz araç da CBS'dedir |
+      | Harita, Yol | var | Sınırlayıcı geometri ve Nesneden nokta bu modüllerde de vardır (ortak araç); öbür altısı yalnız CBS'dedir |
+      | Mimari | yok | işlem araçları Mimari'de yoktur |
+      | MCP, Python, yapay zekâ ajanı, eklenti | var | araçlar işlem kaydından aynı `run` ile koşar; kanal kendi hesabını yapmaz |
+
 ## Doğrulama
 
 - **Bağımsız başvuru:** `scripts/fixtures/xyz_cases.py` yalnız Python'un `fractions`'ını kullanır ve

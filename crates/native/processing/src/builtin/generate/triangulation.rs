@@ -11,7 +11,7 @@ use kentos_geometry_core::ops::generate::voronoi::{
 use kentos_native_application::elevation;
 use serde_json::json;
 
-use super::super::geometry::{has_elevation, layer_param, new_object};
+use super::super::geometry::{layer_param, new_object};
 use super::super::proximity::{field, name_of};
 use super::{scopes, sites_of};
 use crate::types::{
@@ -58,7 +58,7 @@ pub fn voronoi_tool() -> Tool {
         help: Some([
             "Örnekler: yağış istasyonlarının etki alanları, okulların ya da sağlık ocaklarının hizmet bölgeleri, ölçü noktalarının sorumluluk alanları.",
             "Alanlar noktaların sınır kutusunun her yandan uzun kenarının Genişletme yüzdesi kadar büyütülmüşüne kırpılır; bir sınırın içinde kalsın isteniyorsa ardından Kırp kullanılır. Komşu alanlar ortak köşelerini aynen paylaşır.",
-            "Her alan noktasının özniteliklerini alır; çok noktalı nesnenin her noktası bir alandır, Parça 1, 2 … yazılır. Başka bir noktayla aynı yerdeki nokta alan vermez, söylenir.",
+            "Her alan noktasının özniteliklerini ve kotunu alır (alan noktanın kotunda düzdür); çok noktalı nesnenin her noktası bir alandır, Parça 1, 2 … yazılır. Başka bir noktayla aynı yerdeki nokta alan vermez, söylenir.",
         ]
         .join("\n\n")),
         keywords: ["voronoi", "thiessen", "etki alanı", "en yakın", "bölge", "hücre"]
@@ -109,7 +109,7 @@ fn run_voronoi(v: &Resolved<'_>, _ctx: &RunContext<'_>, feedback: &mut dyn Feedb
         Err(why) => return RunResult::refused(why),
     };
     let layer = &v.layer("layer").id;
-    let (mut same, mut empty) = (0usize, 0usize);
+    let (mut same, mut empty, mut flat) = (0usize, 0usize, 0usize);
     let mut add = Vec::new();
     for (s, c) in sites.iter().zip(cells) {
         match c {
@@ -120,8 +120,19 @@ fn run_voronoi(v: &Resolved<'_>, _ctx: &RunContext<'_>, feedback: &mut dyn Feedb
                 if let Some(k) = s.part {
                     attrs.insert("Parça".into(), k.to_string());
                 }
+                // The cell lies at its point's Z (docs/adr/9407 decision 51); a point without one gives an XY cell.
+                let pts = match s.z {
+                    Some(z) => {
+                        let zs = vec![z; pts.len()];
+                        Coords::each(pts.clone(), zs).unwrap_or_else(|_| Coords::plane(pts))
+                    }
+                    None => {
+                        flat += 1;
+                        Coords::plane(pts)
+                    }
+                };
                 let shape = Shape::Polygon {
-                    pts: Coords::plane(pts),
+                    pts,
                     bulges: None,
                     holes: None,
                     parts: None,
@@ -135,9 +146,8 @@ fn run_voronoi(v: &Resolved<'_>, _ctx: &RunContext<'_>, feedback: &mut dyn Feedb
             "{same} nokta başka bir noktayla aynı yerde; alanı yazılmadı."
         ));
     }
-    let heights = inputs.iter().filter(|e| has_elevation(e)).count();
-    if heights > 0 {
-        feedback.warn(format!("{heights} nesnenin kotları sonuca taşınmadı."));
+    if flat > 0 && sites.iter().any(|s| s.z.is_some()) {
+        feedback.warn(format!("{flat} noktanın kotu yok; alanı Z'siz yazıldı."));
     }
     if empty > 0 {
         feedback.warn(format!(

@@ -6,10 +6,11 @@ use std::collections::BTreeSet;
 
 use kentos_geometry_core::ops::generalize::calls::{area_shape, eliminate_run};
 use kentos_geometry_core::ops::generalize::eliminate::Elimination;
+use kentos_geometry_core::ops::z_places::ZPlaces;
 use serde_json::json;
 
 use super::super::convert::scopes;
-use super::super::geometry::{AREA_KINDS, attrs_of, input_notes, layer_param, new_object};
+use super::super::geometry::{AREA_KINDS, Lifts, attrs_of, layer_param, new_object};
 use super::{Inputs, finish, measure_param, table};
 use crate::text::to_fixed;
 use crate::types::{
@@ -29,7 +30,7 @@ pub fn tool() -> Tool {
         help: Some([
             "Örnekler: arazi örtüsü verisindeki küçük kırıntıları komşularına katmak, en küçük haritalama birimini sağlamak.",
             "Net alanı En küçük alan'dan küçük alanlar küçüktür. Küçükler küçükten büyüğe, ortak sınırı (1 mm içinde) olan büyük komşulardan seçilene katılır; yalnız küçüklere değen küçük, onlar katıldıktan sonra katılır. Komşusu olmayan küçük olduğu gibi yazılır ve söylenir.",
-            "Büyükler öznitelikleriyle yazılır; tablo her katılmayı söyler. Kotlar taşınmaz.",
+            "Büyükler öznitelikleriyle yazılır; tablo her katılmayı söyler. Katılan alanın köşesi girdilerin oradaki kotunu alır; bir köşesi kot bulamazsa Z'siz yazılır, söylenir.",
         ]
         .join("\n\n")),
         keywords: ["kat", "küçük", "eliminate", "kırıntı", "birleştir", "komşu"]
@@ -77,7 +78,6 @@ pub fn tool() -> Tool {
 
 fn run(v: &Resolved<'_>, ctx: &RunContext<'_>, feedback: &mut dyn Feedback) -> RunResult {
     let inputs = &v.features("input").entities;
-    input_notes(feedback, inputs, &[], false);
     let rule = Elimination {
         min_area: v.number("minArea").unwrap_or(100.0),
         largest: v.text("into") == "largest",
@@ -86,12 +86,14 @@ fn run(v: &Resolved<'_>, ctx: &RunContext<'_>, feedback: &mut dyn Feedback) -> R
     let objects = Inputs::of(inputs);
     let got = eliminate_run(&objects.refs(), &rule);
     let changed: BTreeSet<usize> = got.joined.iter().map(|j| j.into).collect();
+    let places = ZPlaces::of(&objects.shapes);
+    let mut lifts = Lifts::default();
     let layer = &v.layer("layer").id;
     let mut add = Vec::new();
     for (i, e) in inputs.iter().enumerate() {
         let Some(areas) = &got.areas[i] else { continue };
         let s = if changed.contains(&i) {
-            area_shape(areas)
+            area_shape(areas).map(|s| lifts.lift(&places, s))
         } else {
             Some(objects.shapes[i].clone())
         };
@@ -113,6 +115,7 @@ fn run(v: &Resolved<'_>, ctx: &RunContext<'_>, feedback: &mut dyn Feedback) -> R
             ]
         })
         .collect();
+    lifts.note(feedback);
     if !got.left.is_empty() {
         feedback.warn(format!(
             "{} küçük alanın büyük komşusu yok; olduğu gibi yazıldı.",

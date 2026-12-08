@@ -25,6 +25,7 @@ import shapely
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
+from z_places import ZPlaces, missing_note  # noqa: E402
 from layer_ops_cases import new_id, order  # noqa: E402
 from numeric_display import shown  # noqa: E402
 from table_file_cases import read_text  # noqa: E402
@@ -832,7 +833,7 @@ def readable(inputs):
 def piece_list(e):
     """An object's parts as objects of their own (a polygon's with their holes, a polyline's, a point's)."""
     if e["kind"] == "point":
-        return [{"kind": "point", "p": e["p"]}] + [{"kind": "point", "p": q["p"]} for q in e.get("parts", [])]
+        return [{"kind": "point", "p": q["p"], "z": q.get("z")} for q in [e, *e.get("parts", [])]]
     if e["kind"] in ("polygon", "polyline") and e.get("parts"):
         first = {k: v for k, v in e.items() if k != "parts"}
         return [first] + [{"kind": e["kind"], **p} for p in e["parts"]]
@@ -852,15 +853,23 @@ def has_elevation(e):
 
 def to_points(tool, inputs, inside, parts):
     lay = out_layer(tool)["id"]
-    heights = sum(1 for e in inputs if has_elevation(e))
-    log = [{"level": "warn", "text": f"{heights} nesnenin kotları sonuca taşınmadı."}] if heights else None
-    added = []
+    added, missing = [], 0
+
+    def lifted(p, of, attrs):
+        # The point takes its object's (its part's) Z there (docs/adr/9407 decision 51).
+        nonlocal missing
+        o, how = ZPlaces([of]).lift(point_obj(p, lay, attrs))
+        missing += how == "missing"
+        return o
+
     for e in inputs:
         if parts:
             for k, piece in enumerate(piece_list(e), 1):
-                added.append(point_obj(interior_point(piece) if inside else centroid(piece), lay, {**e["attrs"], "Parça": str(k)}))
+                at = interior_point(piece) if inside else centroid(piece)
+                added.append(lifted(at, piece, {**e["attrs"], "Parça": str(k)}))
         else:
-            added.append(point_obj(interior_point(e) if inside else centroid(e), lay, dict(e["attrs"])))
+            added.append(lifted(interior_point(e) if inside else centroid(e), e, dict(e["attrs"])))
+    log = [{"level": "warn", "text": missing_note(missing)}] if missing else None
     return ok(tool, added, f"{len(inputs)} nesneden {len(added)} nokta yazıldı.", log=log, outputs={"count": len(added)})
 
 

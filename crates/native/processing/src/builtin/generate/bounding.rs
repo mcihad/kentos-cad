@@ -10,9 +10,11 @@ use kentos_geometry_core::ops::generate::{bound_shape, bounding_run, concave_run
 use kentos_native_application::geometry::shape;
 use serde_json::json;
 
-use super::super::geometry::{GEO_KINDS, layer_param, new_object};
+use super::super::geometry::{GEO_KINDS, Lifts, layer_param, new_object};
 use super::super::proximity::{area_text, bearing_text, length_text};
-use super::{empty_note, group_params, grouped_summary, grouping, input_notes, scopes};
+use super::{
+    empty_note, group_params, group_places, grouped_summary, grouping, input_notes, scopes,
+};
 use crate::types::{
     ChangeSet, EnumOption, Feedback, OutputDef, OutputKind, ParamDef, ParamKind, Resolved,
     RunContext, RunResult, Target, Tool,
@@ -77,6 +79,7 @@ pub fn bounding_tool() -> Tool {
             "Örnekler: yapıların döndürülmüş kutusuyla yönünü ve boyunu bulmak, bir nokta kümesinin kapladığı alanı çizmek, adaların sınır kutularını almak, bir kuyunun koruma dairesini çizmek.",
             "Dışbükey zarf noktaları içine alan en küçük dışbükey alandır. Sınır kutusu eksenlere paraleldir. Döndürülmüş kutu en küçük alanlı dikdörtgendir; bir kenarı zarfın bir kenarındadır. Daire en küçük çevreleyen dairedir.",
             "Gruplama Her nesne iken her nesnenin, Hepsi iken bütün nesnelerin, Alana göre iken alanın değeri aynı olanların sınırlayıcısı yazılır. Ölçüler: Zarf alanı; Kutu genişliği ve Kutu yüksekliği; Kutu uzunluğu, Kutu genişliği ve uzun kenarın Kutu semti; Daire yarıçapı. Yaylar, elipsler ve eğriler 0,1 mm içinde noktalarla alınır. Alanı olmayan sonuç (bir nokta, bir doğru) yazılmaz.",
+            "Sonucun köşesi girdinin oradaki kotunu alır: zarfın köşesi girdinin bir köşesidir; kutu ve daire girdiler tek kottaysa o kotu alır. Bir köşesi kot bulamayan sonuç Z'siz yazılır, söylenir.",
         ]
         .join("\n\n")),
         keywords: [
@@ -119,18 +122,17 @@ fn run_bounding(v: &Resolved<'_>, ctx: &RunContext<'_>, feedback: &mut dyn Feedb
     let g = grouping(inputs, v.text("group"), v.text("field"));
     feedback.progress(0.0, "Sınırlayıcılar hesaplanıyor");
     let shapes: Vec<Shape> = inputs.iter().map(|e| shape(e)).collect();
-    input_notes(
-        feedback,
-        inputs,
-        shapes.iter().filter(|s| is_curved(s)).count(),
-    );
+    input_notes(feedback, shapes.iter().filter(|s| is_curved(s)).count());
+    let places = group_places(&shapes, &g);
+    let mut lifts = Lifts::default();
     let layer = &v.layer("layer").id;
     let units = ctx.units;
     let mut add = Vec::new();
     let mut empty = 0usize;
-    for (b, mut attrs) in bounding_run(&shapes, &g.groups, g.count, kind)
+    for ((b, mut attrs), places) in bounding_run(&shapes, &g.groups, g.count, kind)
         .into_iter()
         .zip(g.attrs)
+        .zip(&places)
     {
         let Some(b) = b else {
             empty += 1;
@@ -158,9 +160,14 @@ fn run_bounding(v: &Resolved<'_>, ctx: &RunContext<'_>, feedback: &mut dyn Feedb
                 attrs.insert("Daire yarıçapı".into(), length_text(units, *r));
             }
         }
-        add.extend(new_object(bound_shape(&b), layer, attrs));
+        add.extend(new_object(
+            lifts.lift(places, bound_shape(&b)),
+            layer,
+            attrs,
+        ));
     }
     empty_note(feedback, empty);
+    lifts.note(feedback);
     let summary = grouped_summary(
         inputs.len(),
         g.count,
@@ -204,7 +211,7 @@ pub fn concave_tool() -> Tool {
         help: Some([
             "Örnekler: bir yerleşimin evlerinin kapladığı alanı, bir nokta bulutunun ya da kümenin gerçek biçimini çizmek.",
             "Noktaların Delaunay üçgenleri dıştan içe aşındırılır: sınırdaki kenarı en uzun olan üçgen önce gider, kenarı Oran’ın verdiği uzunluktan kısa olunca durulur (GEOS’un ve JTS’in kuralı). Oran 0 en oyuk zarfı, 1 dışbükey zarfı verir. Alan tek parça kalır.",
-            "Delikler açıkken içteki uzun kenarlı üçgenler sınıra değmeden delik açar. Gruplama ve öznitelikler Sınırlayıcı geometri’ninki gibidir; Zarf alanı yazılır.",
+            "Delikler açıkken içteki uzun kenarlı üçgenler sınıra değmeden delik açar. Gruplama ve öznitelikler Sınırlayıcı geometri’ninki gibidir; Zarf alanı yazılır. Zarfın köşeleri girdinin köşeleridir, kotlarını alır.",
         ]
         .join("\n\n")),
         keywords: ["içbükey", "zarf", "concave hull", "alfa", "kapladığı alan", "küme sınırı"]
@@ -229,27 +236,28 @@ fn run_concave(v: &Resolved<'_>, ctx: &RunContext<'_>, feedback: &mut dyn Feedba
     let g = grouping(inputs, v.text("group"), v.text("field"));
     feedback.progress(0.0, "Zarflar hesaplanıyor");
     let shapes: Vec<Shape> = inputs.iter().map(|e| shape(e)).collect();
-    input_notes(
-        feedback,
-        inputs,
-        shapes.iter().filter(|s| is_curved(s)).count(),
-    );
+    input_notes(feedback, shapes.iter().filter(|s| is_curved(s)).count());
+    let places = group_places(&shapes, &g);
+    let mut lifts = Lifts::default();
     let ratio = v.number("ratio").unwrap_or(0.3);
     let layer = &v.layer("layer").id;
     let mut add = Vec::new();
     let mut empty = 0usize;
-    for (rings, mut attrs) in concave_run(&shapes, &g.groups, g.count, ratio, v.flag("holes"))
-        .into_iter()
-        .zip(g.attrs)
+    for ((rings, mut attrs), places) in
+        concave_run(&shapes, &g.groups, g.count, ratio, v.flag("holes"))
+            .into_iter()
+            .zip(g.attrs)
+            .zip(&places)
     {
         let Some((s, area)) = rings.and_then(|r| hull_area(&r)) else {
             empty += 1;
             continue;
         };
         attrs.insert("Zarf alanı".into(), area_text(ctx.units, area));
-        add.extend(new_object(s, layer, attrs));
+        add.extend(new_object(lifts.lift(places, s), layer, attrs));
     }
     empty_note(feedback, empty);
+    lifts.note(feedback);
     let summary = grouped_summary(
         inputs.len(),
         g.count,

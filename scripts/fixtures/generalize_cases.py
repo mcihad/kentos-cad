@@ -30,6 +30,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from layer_ops_cases import new_id  # noqa: E402
 from numeric_display import shown  # noqa: E402
 import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
+from z_places import ZPlaces, missing_note  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 PROC_DIR = ROOT / "fixtures" / "processing" / "v1"
@@ -714,6 +715,7 @@ LAYERS = [
     layer("kadastro", "Kadastro", "#F76B15"),
     layer("yapi", "Yapı", "#8E4EC6"),
     layer("kilitli", "Arşiv", "#8E8C99", locked=True),
+    layer("kotlu", "Kotlu", "#30A46C"),
 ]
 
 
@@ -808,7 +810,22 @@ BUILDINGS = [
 
 LOCKED = [poly(81, "kilitli", {"Ad": "Eski bina"}, [(220, 0), (240, 0.5), (239.7, 12), (219.8, 11.6)])]
 
-ENTITIES += PARCELS + ISLANDS + CADASTRE + BUILDINGS + LOCKED
+# Objects with Zs (docs/adr/9407 decision 51): a level and a sloping step building, a level and a half-XY pair to
+# cluster, a sloping parcel with a small triangle on its edge.
+ELEVATED = [
+    poly(91, "kotlu", {"Ad": "Düz bina"}, [(0, 300), (20, 300), (20, 310), (10, 310), (10, 310.8), (0, 310.8)],
+         zs=[100.0] * 6),
+    poly(92, "kotlu", {"Ad": "Eğik bina"}, [(30, 300), (50, 300), (50, 310), (40, 310), (40, 310.8), (30, 310.8)],
+         zs=[10.0, 12.0, 12.0, 11.0, 11.0, 10.0]),
+    poly(93, "kotlu", {"Ad": "Düz 1"}, rect(0, 330, 10, 340), zs=[50.0] * 4),
+    poly(94, "kotlu", {"Ad": "Düz 2"}, rect(12, 330, 22, 340), zs=[50.0] * 4),
+    poly(95, "kotlu", {"Ad": "Z'siz"}, rect(40, 330, 50, 340)),
+    poly(96, "kotlu", {"Ad": "Kotlu"}, rect(52, 330, 62, 340), zs=[50.0] * 4),
+    poly(97, "kotlu", {"Parsel": "Eğik"}, rect(0, 360, 20, 370), zs=[10.0, 12.0, 12.0, 10.0]),
+    poly(98, "kotlu", {"Parsel": "Üçgen"}, [(5, 370), (15, 370), (10, 372)], zs=[10.5, 11.5, 13.0]),
+]
+
+ENTITIES += PARCELS + ISLANDS + CADASTRE + BUILDINGS + LOCKED + ELEVATED
 
 DOCUMENT = {
     "format": "kentos.document",
@@ -882,19 +899,6 @@ def warn(text):
     return {"level": "warn", "text": text}
 
 
-def heights_note(inputs):
-    def held(src):
-        return any(z is not None for z in (src.get("zs") or []))
-
-    def elevated(e):
-        if any(held(h) for h in e.get("holes") or []) or held(e):
-            return True
-        return any(held(q) or any(held(h) for h in q.get("holes") or []) for q in e.get("parts") or [])
-
-    c = sum(1 for e in inputs if elevated(e))
-    return [warn(f"{c} nesnenin kotları sonuca taşınmadı.")] if c else []
-
-
 def fixed_text(v, d):
     return shown(v, d)
 
@@ -965,7 +969,7 @@ def sum_holes(holes):
 def building_case(inputs, min_edge, parallel_deg, orthogonal_deg):
     tool = "generalize.building"
     par, ortho = parallel_deg * math.pi / 180.0, orthogonal_deg * math.pi / 180.0
-    added, rows, edits_total, changed, grew, invalid = [], [], 0, 0, 0, 0
+    added, rows, edits_total, changed, grew, invalid, missing = [], [], 0, 0, 0, 0, 0
     for e in inputs:
         parts = []
         edits = 0
@@ -988,13 +992,16 @@ def building_case(inputs, min_edge, parallel_deg, orthogonal_deg):
             invalid += 1
             added.append(shape_like(e, tracks_of(e), lid(tool), attrs))
             continue
+        # The kept corners keep their Zs, a new one takes the building's level (docs/adr/9407 decision 51).
+        new, how = ZPlaces([e]).lift(new)
+        missing += how == "missing"
         added.append(new)
         changed += 1
         edits_total += edits
         change = new_area - old_area
         rows.append([f"#{e['id']}", str(vertices_of(e)), str(vertices_of(new)), fixed_text(change, 2),
                      fixed_text(change / old_area * 100.0, 2)])
-    log = []
+    log = [warn(missing_note(missing))] if missing else []
     if grew:
         log.append(warn(f"{grew} binanın sadeleşmişi iki katından büyük çıktı; olduğu gibi yazıldı."))
     if invalid:
@@ -1116,9 +1123,9 @@ def members_of(geom, inputs):
 def aggregate_case(groups, distance, min_area=0.0, min_hole=0.0, fill=False, group_field=None):
     """`groups`: [(group value, [(members (ids), hand area, holes, hole area)])] in output order."""
     tool = "generalize.aggregate"
-    added, dropped, n_inputs = [], 0, 0
+    added, dropped, n_inputs, missing = [], 0, 0, 0
     for value, results in groups:
-        for (ids, area, holes, hole_area) in results:
+        for (ids, area, holes, hole_area, *zs) in results:
             inputs = [by_id(i) for i in ids]
             n_inputs += len(ids)
             geoms = closing_check(inputs, distance, fill, area, 1, holes)
@@ -1134,10 +1141,18 @@ def aggregate_case(groups, distance, min_area=0.0, min_hole=0.0, fill=False, gro
             attrs = {"Nesne sayısı": str(len(ids))}
             if group_field:
                 attrs[group_field] = value
-            added.append({"kind": "polygon", "layerId": lid(tool), "attrs": attrs, "parts": 1, "holes": kept_holes,
-                          "area": net})
+            o = {"kind": "polygon", "layerId": lid(tool), "attrs": attrs, "parts": 1, "holes": kept_holes, "area": net}
+            places = ZPlaces(inputs)
+            if places.any:
+                # The cluster's Zs (docs/adr/9407 decision 51): its level, else none when a member has no Z.
+                level = places.level
+                o["elevations"] = zs[0] if zs else ([] if level is None else [level])
+                missing += not o["elevations"]
+            added.append(o)
     summary = f"{n_inputs} alandan {len(added)} kümelenmiş alan yazıldı."
-    log = [warn(f"{dropped} kümelenmiş alan en küçük alandan küçük; yazılmadı.")] if dropped else []
+    log = [warn(missing_note(missing))] if missing else []
+    if dropped:
+        log.append(warn(f"{dropped} kümelenmiş alan en küçük alandan küçük; yazılmadı."))
     return ok(tool, added, summary, log, {"count": len(added)}, shapes=True)
 
 
@@ -1180,7 +1195,7 @@ def eliminate_case(inputs, min_area, largest):
         if not any_:
             break
     changed = {o for (_, o, _) in joined}
-    added = []
+    added, missing, places = [], 0, ZPlaces(inputs)
     for e in inputs:
         i = e["id"]
         if i in small and owner[i] is not None:
@@ -1188,11 +1203,23 @@ def eliminate_case(inputs, min_area, largest):
         g = current[i] if i in changed else geom[i]
         holes = len(g.interiors) if g.geom_type == "Polygon" else sum(len(p.interiors) for p in g.geoms)
         parts = 1 if g.geom_type == "Polygon" else len(g.geoms)
-        added.append({"kind": "polygon", "layerId": lid(tool), "attrs": dict(e["attrs"]), "parts": parts, "holes": holes,
-                      "area": g.area})
+        o = {"kind": "polygon", "layerId": lid(tool), "attrs": dict(e["attrs"]), "parts": parts, "holes": holes,
+             "area": g.area}
+        if i in changed and places.any:
+            # The joined area's corners take the inputs' Zs there (docs/adr/9407 decision 51).
+            rings = [g] if g.geom_type == "Polygon" else list(g.geoms)
+            pts = [q for r in rings for ring in [r.exterior, *r.interiors] for q in ring.coords[:-1]]
+            zs = [places.z_at(q) for q in pts]
+            if all(z is not None for z in zs):
+                o["corners"] = [{"x": float(x), "y": float(y), "z": z} for (x, y), z in zip(pts, zs)]
+            else:
+                missing += 1
+        added.append(o)
     left = [s for s in order if owner[s] is None]
     rows = [[f"#{s}", f"#{o}", fixed_text(sh, 3), fixed_text(size[s], 2)] for (s, o, sh) in joined]
-    log = [warn(f"{len(left)} küçük alanın büyük komşusu yok; olduğu gibi yazıldı.")] if left else []
+    log = [warn(missing_note(missing))] if missing else []
+    if left:
+        log.append(warn(f"{len(left)} küçük alanın büyük komşusu yok; olduğu gibi yazıldı."))
     if joined:
         summary = f"{len(added)} nesne yazıldı; {len(joined)} küçük alan komşusuna katıldı."
     else:
@@ -1287,6 +1314,16 @@ def build():
         case("aggregate-small", "En küçük alan 150 m², en küçük boşluk 500 m²: tek konut yazılmaz, avlu dolar",
              ag, {"input": L("yapi"), "distance": 10, "minArea": 150, "minHole": 500, "fillNotches": False, "group": "Tür"},
              aggregate_case(konut, 10.0, min_area=150.0, min_hole=500.0, group_field="Tür")),
+        case("building-z", "Bina sadeleştir, kotlu: düz binanın yeni köşeleri kotunu alır, eğik binanınki bulamaz, Z'siz yazılır",
+             bu, {"input": SELECTION, "minEdge": 3.5, "parallel": 20, "orthogonal": 20},
+             building_case([by_id(91), by_id(92)], 3.5, 20.0, 20.0), selection=[91, 92]),
+        case("aggregate-z", "Alanları kümele, kotlu: düz çiftin kümesi kotunu alır, bir üyesi Z'siz olanınki Z'siz yazılır",
+             ag, {"input": SELECTION, "distance": 10, "minArea": 0, "minHole": 0, "fillNotches": False},
+             aggregate_case([("", [((93, 94), 220.0 - 2.0 * SEG(2.0), 0, 0.0), ((95, 96), 220.0 - 2.0 * SEG(2.0), 0, 0.0)])],
+                            10.0), selection=[93, 94, 95, 96]),
+        case("eliminate-z", "Küçükleri komşuya kat, kotlu: eğik parsele katılan üçgenin köşeleri kotlarıyla",
+             el, {"input": SELECTION, "minArea": 50, "into": "largest"},
+             eliminate_case([by_id(97), by_id(98)], 50.0, True), selection=[97, 98]),
         case("aggregate-notch", "Girintileri doldur: tek binanın girintisi kapanışla dolar",
              ag, {"input": SELECTION, "distance": 10, "minArea": 0, "minHole": 0, "fillNotches": True},
              aggregate_case([("", [((66,), 300.0 - SEG(4.0), 0, 0.0)])], 10.0, fill=True), selection=[66]),

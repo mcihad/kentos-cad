@@ -9,10 +9,11 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use kentos_geometry_core::entity::Shape;
 use kentos_geometry_core::ops::generalize::aggregate::{Aggregate, Aggregation, close, clusters};
 use kentos_geometry_core::ops::generalize::calls::polygon_shape;
+use kentos_geometry_core::ops::z_places::ZPlaces;
 use serde_json::json;
 
 use super::super::convert::scopes;
-use super::super::geometry::{AREA_KINDS, input_notes, layer_param, new_object};
+use super::super::geometry::{AREA_KINDS, Lifts, layer_param, new_object};
 use super::{Inputs, finish, measure_param};
 use crate::types::{
     Feedback, OutputDef, OutputKind, ParamDef, ParamKind, Resolved, RunContext, RunResult, Target,
@@ -29,7 +30,7 @@ pub fn tool() -> Tool {
         help: Some([
             "Örnekler: küçük ölçekte binaları yapı adalarına toplamak, dağınık orman lekelerini birleştirmek.",
             "Aralarındaki uzaklık kümeleme uzaklığını aşmayan alanlar bir kümedir. Kümenin birleşimi uzaklığın yarısı kadar dışa, sonra içe tamponlanır (kapanış); iki ya da daha çok nesneye değen dolgular köprü olur. Girintileri doldur açıkken tek nesnenin dar girintileri de dolar.",
-            "Sonuç Nesne sayısı'nı ve Grupla'nın değerini alır; öbür öznitelikler alınmaz. En küçük boşluktan küçük delikler doldurulur, en küçük alandan küçük sonuçlar yazılmaz. Gruplar birbirleriyle birleşmez; kotlar taşınmaz.",
+            "Sonuç Nesne sayısı'nı ve Grupla'nın değerini alır; öbür öznitelikler alınmaz. En küçük boşluktan küçük delikler doldurulur, en küçük alandan küçük sonuçlar yazılmaz. Gruplar birbirleriyle birleşmez. Köşe girdinin oradaki kotunu alır (köşesinin, düz kenarının ya da girdiler tek kottaysa o kotu); bir köşesi kot bulamayan sonuç Z'siz yazılır, söylenir.",
         ]
         .join("\n\n")),
         keywords: [
@@ -131,7 +132,6 @@ fn closed_all(shapes: &[&Shape], rule: &Aggregation) -> (Vec<Aggregate>, usize) 
 
 fn run(v: &Resolved<'_>, _ctx: &RunContext<'_>, feedback: &mut dyn Feedback) -> RunResult {
     let inputs = &v.features("input").entities;
-    input_notes(feedback, inputs, &[], false);
     let rule = Aggregation {
         distance: v.number("distance").unwrap_or(10.0),
         min_area: v.number("minArea").unwrap_or(0.0),
@@ -159,6 +159,7 @@ fn run(v: &Resolved<'_>, _ctx: &RunContext<'_>, feedback: &mut dyn Feedback) -> 
     let layer = &v.layer("layer").id;
     let mut add = Vec::new();
     let mut dropped = 0;
+    let mut lifts = Lifts::default();
     for name in names {
         let index: Vec<usize> = (0..inputs.len())
             .filter(|&i| value(inputs[i]) == name)
@@ -167,14 +168,18 @@ fn run(v: &Resolved<'_>, _ctx: &RunContext<'_>, feedback: &mut dyn Feedback) -> 
         let (results, small) = closed_all(&shapes, &rule);
         dropped += small;
         for r in results {
+            // The cluster's members give its Zs (docs/adr/9407 decision 51).
+            let places = ZPlaces::of(r.members.iter().filter_map(|&k| shapes.get(k).copied()));
             let mut attrs = BTreeMap::new();
             attrs.insert("Nesne sayısı".to_owned(), r.members.len().to_string());
             if !group.is_empty() {
                 attrs.insert(group.to_owned(), name.clone());
             }
-            add.extend(new_object(polygon_shape(&r.area), layer, attrs));
+            let area = lifts.lift(&places, polygon_shape(&r.area));
+            add.extend(new_object(area, layer, attrs));
         }
     }
+    lifts.note(feedback);
     if dropped > 0 {
         feedback.warn(format!(
             "{dropped} kümelenmiş alan en küçük alandan küçük; yazılmadı."

@@ -306,6 +306,25 @@ fn same_shape(have: &Value, want: &Value, tol: f64, measure_tol: f64) -> Option<
     if !want["vertices"].is_null() && !close(&vertices_of(have), &want["vertices"], tol) {
         return Some("köşeler".to_owned());
     }
+    if !want["elevations"].is_null() {
+        // The Zs its corners take, each once and in order, none for an XY object (docs/adr/9407 decision 51): a
+        // tool whose vertices the reference does not give.
+        let mut zs: Vec<f64> = corners_of(have)
+            .iter()
+            .filter_map(|p| p["z"].as_f64())
+            .collect();
+        zs.sort_by(f64::total_cmp);
+        zs.dedup_by(|a, b| (*a - *b).abs() <= tol);
+        let all = corners_of(have).iter().all(|p| p["z"].is_number());
+        let got = if all || zs.is_empty() {
+            json!(zs)
+        } else {
+            json!("karışık")
+        };
+        if !close(&got, &want["elevations"], tol) {
+            return Some(format!("kotlar {got}"));
+        }
+    }
     if !want["corners"].is_null() && !same_corners(have, &want["corners"], tol) {
         return Some(format!("köşeler (sırasız) {}", json!(corners_of(have))));
     }

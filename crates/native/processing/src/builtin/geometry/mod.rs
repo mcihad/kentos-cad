@@ -17,6 +17,7 @@ use std::collections::BTreeMap;
 
 use kentos_commands::{Entity, EntityBase};
 use kentos_geometry_core::entity::Shape;
+use kentos_geometry_core::ops::z_places::{Lifted, ZPlaces};
 use kentos_native_application::geometry::{edit_geometry, entity_of, shape};
 
 use crate::types::{Feedback, NewLayerStyle, ScopeKind};
@@ -140,6 +141,36 @@ pub fn input_notes(
     let heights = inputs.iter().filter(|e| has_elevation(e)).count();
     if heights > 0 {
         feedback.warn(format!("{heights} nesnenin kotları sonuca taşınmadı."));
+    }
+}
+
+/// Results given their inputs' Zs by place (docs/adr/9407 decision 51, `ops::z_places`), and how many could not take
+/// them.
+#[derive(Default)]
+pub struct Lifts {
+    missing: usize,
+}
+
+impl Lifts {
+    /// `s` with the Zs of `places` where every vertex finds one; else as made, counted.
+    pub fn lift(&mut self, places: &ZPlaces, s: Shape) -> Shape {
+        match places.lift(s) {
+            Lifted::Missing(s) => {
+                self.missing += 1;
+                s
+            }
+            l => l.shape(),
+        }
+    }
+
+    /// The note about the results written XY although their inputs have Zs.
+    pub fn note(&self, feedback: &mut dyn Feedback) {
+        if self.missing > 0 {
+            feedback.warn(format!(
+                "{} sonucun bir köşesi girdinin bir köşesinde ya da düz kenarında değil ve girdi tek kotta değil; kot uydurulmadığından Z'siz yazıldı.",
+                self.missing
+            ));
+        }
     }
 }
 

@@ -4887,6 +4887,312 @@
    }
   },
   {
+   "id": "building-z",
+   "title": "Bina sadeleştir, kotlu: düz binanın yeni köşeleri kotunu alır, eğik binanınki bulamaz, Z'siz yazılır",
+   "document": "generalize.kcad",
+   "run": {
+    "tool": "generalize.building"
+   },
+   "values": {
+    "input": {
+     "scope": "selection"
+    },
+    "minEdge": 3.5,
+    "parallel": 20,
+    "orthogonal": 20
+   },
+   "expect": {
+    "status": "ok",
+    "summary": "2 nesne yazıldı; 2 binada 2 kısa kenar atıldı.",
+    "undo": "Bina sadeleştir",
+    "layers": [
+     {
+      "id": "islem-sadelestirilen-binalar",
+      "name": "Sadeleştirilen binalar",
+      "style": {
+       "color": "#D6409F",
+       "lineType": "continuous",
+       "lineWeight": 0.25,
+       "fill": "#D6409F26"
+      }
+     }
+    ],
+    "added": [
+     {
+      "kind": "polygon",
+      "layerId": "islem-sadelestirilen-binalar",
+      "attrs": {
+       "Ad": "Düz bina"
+      },
+      "pts": [
+       {
+        "x": 487020.0,
+        "y": 4420310.4,
+        "z": 100.0
+       },
+       {
+        "x": 487000.0,
+        "y": 4420310.4,
+        "z": 100.0
+       },
+       {
+        "x": 487000.0,
+        "y": 4420300.0,
+        "z": 100.0
+       },
+       {
+        "x": 487020.0,
+        "y": 4420300.0,
+        "z": 100.0
+       }
+      ]
+     },
+     {
+      "kind": "polygon",
+      "layerId": "islem-sadelestirilen-binalar",
+      "attrs": {
+       "Ad": "Eğik bina"
+      },
+      "pts": [
+       {
+        "x": 487050.0,
+        "y": 4420310.4
+       },
+       {
+        "x": 487030.0,
+        "y": 4420310.4
+       },
+       {
+        "x": 487030.0,
+        "y": 4420300.0
+       },
+       {
+        "x": 487050.0,
+        "y": 4420300.0
+       }
+      ]
+     }
+    ],
+    "log": [
+     {
+      "level": "warn",
+      "text": "1 sonucun bir köşesi girdinin bir köşesinde ya da düz kenarında değil ve girdi tek kotta değil; kot uydurulmadığından Z'siz yazıldı."
+     }
+    ],
+    "outputs": {
+     "count": 2,
+     "report": {
+      "columns": [
+       "Nesne",
+       "Köşe (önce)",
+       "Köşe (sonra)",
+       "Alan değişimi (m²)",
+       "Alan değişimi (%)"
+      ],
+      "rows": [
+       [
+        "#91",
+        "6",
+        "4",
+        "0.00",
+        "0.00"
+       ],
+       [
+        "#92",
+        "6",
+        "4",
+        "0.00",
+        "0.00"
+       ]
+      ]
+     }
+    }
+   },
+   "selection": [
+    91,
+    92
+   ]
+  },
+  {
+   "id": "aggregate-z",
+   "title": "Alanları kümele, kotlu: düz çiftin kümesi kotunu alır, bir üyesi Z'siz olanınki Z'siz yazılır",
+   "document": "generalize.kcad",
+   "run": {
+    "tool": "generalize.aggregate"
+   },
+   "values": {
+    "input": {
+     "scope": "selection"
+    },
+    "distance": 10,
+    "minArea": 0,
+    "minHole": 0,
+    "fillNotches": false
+   },
+   "expect": {
+    "status": "ok",
+    "summary": "4 alandan 2 kümelenmiş alan yazıldı.",
+    "undo": "Alanları kümele",
+    "layers": [
+     {
+      "id": "islem-kumelenen-alanlar",
+      "name": "Kümelenen alanlar",
+      "style": {
+       "color": "#E5484D",
+       "lineType": "continuous",
+       "lineWeight": 0.25,
+       "fill": "#E5484D26"
+      }
+     }
+    ],
+    "addedShapes": [
+     {
+      "kind": "polygon",
+      "layerId": "islem-kumelenen-alanlar",
+      "attrs": {
+       "Nesne sayısı": "2"
+      },
+      "parts": 1,
+      "holes": 0,
+      "area": 219.73006293161617,
+      "elevations": [
+       50.0
+      ]
+     },
+     {
+      "kind": "polygon",
+      "layerId": "islem-kumelenen-alanlar",
+      "attrs": {
+       "Nesne sayısı": "2"
+      },
+      "parts": 1,
+      "holes": 0,
+      "area": 219.73006293161617,
+      "elevations": []
+     }
+    ],
+    "log": [
+     {
+      "level": "warn",
+      "text": "1 sonucun bir köşesi girdinin bir köşesinde ya da düz kenarında değil ve girdi tek kotta değil; kot uydurulmadığından Z'siz yazıldı."
+     }
+    ],
+    "outputs": {
+     "count": 2
+    }
+   },
+   "selection": [
+    93,
+    94,
+    95,
+    96
+   ]
+  },
+  {
+   "id": "eliminate-z",
+   "title": "Küçükleri komşuya kat, kotlu: eğik parsele katılan üçgenin köşeleri kotlarıyla",
+   "document": "generalize.kcad",
+   "run": {
+    "tool": "generalize.eliminate"
+   },
+   "values": {
+    "input": {
+     "scope": "selection"
+    },
+    "minArea": 50,
+    "into": "largest"
+   },
+   "expect": {
+    "status": "ok",
+    "summary": "1 nesne yazıldı; 1 küçük alan komşusuna katıldı.",
+    "undo": "Küçükleri komşuya kat",
+    "layers": [
+     {
+      "id": "islem-katilan",
+      "name": "Katılan",
+      "style": {
+       "color": "#F76B15",
+       "lineType": "continuous",
+       "lineWeight": 0.25,
+       "fill": "#F76B1526"
+      }
+     }
+    ],
+    "addedShapes": [
+     {
+      "kind": "polygon",
+      "layerId": "islem-katilan",
+      "attrs": {
+       "Parsel": "Eğik"
+      },
+      "parts": 1,
+      "holes": 0,
+      "area": 210.0,
+      "corners": [
+       {
+        "x": 487020.0,
+        "y": 4420370.0,
+        "z": 12.0
+       },
+       {
+        "x": 487020.0,
+        "y": 4420360.0,
+        "z": 12.0
+       },
+       {
+        "x": 487000.0,
+        "y": 4420360.0,
+        "z": 10.0
+       },
+       {
+        "x": 487000.0,
+        "y": 4420370.0,
+        "z": 10.0
+       },
+       {
+        "x": 487005.0,
+        "y": 4420370.0,
+        "z": 10.5
+       },
+       {
+        "x": 487010.0,
+        "y": 4420372.0,
+        "z": 13.0
+       },
+       {
+        "x": 487015.0,
+        "y": 4420370.0,
+        "z": 11.5
+       }
+      ]
+     }
+    ],
+    "outputs": {
+     "count": 1,
+     "report": {
+      "columns": [
+       "Küçük alan",
+       "Katıldığı",
+       "Ortak sınır (m)",
+       "Alan (m²)"
+      ],
+      "rows": [
+       [
+        "#98",
+        "#97",
+        "10.000",
+        "10.00"
+       ]
+      ]
+     }
+    }
+   },
+   "selection": [
+    97,
+    98
+   ]
+  },
+  {
    "id": "aggregate-notch",
    "title": "Girintileri doldur: tek binanın girintisi kapanışla dolar",
    "document": "generalize.kcad",
