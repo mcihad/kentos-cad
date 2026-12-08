@@ -32,6 +32,8 @@ use kentos_ui::widget::select::{Choice, Select};
 use kentos_ui::widget::switch::Switch;
 use kentos_ui::widget::{Dialog, Form, overlay};
 
+mod trace;
+
 use crate::app::{App, Message};
 use crate::exchange::{words, zs};
 use crate::layer_export_extent::{
@@ -958,7 +960,7 @@ impl App {
             form = form.field(
                 "Kodlama",
                 select(
-                    vec!["UTF-8", "Windows-1254 (Türkçe Windows)"],
+                    trace::ENCODINGS.to_vec(),
                     Some(usize::from(w.encoding == ExportEncoding::Windows1254)),
                     Event::Encoding,
                 ),
@@ -1139,16 +1141,7 @@ impl App {
             }
             _ => {}
         }
-        let existing: Vec<&'static str> = EXISTING
-            .iter()
-            .filter(|e| {
-                w.table() || !matches!(e, ExportExisting::ReplaceLayer | ExportExisting::Append)
-            })
-            .filter(|e| {
-                !(w.format == ExportFormat::Postgis && **e == ExportExisting::OverwriteFile)
-            })
-            .map(|e| existing_label(*e))
-            .collect();
+        let existing = w.existing_shown();
         let at = existing
             .iter()
             .position(|l| *l == existing_label(w.existing));
@@ -1185,12 +1178,7 @@ impl App {
                 Event::AddToMap,
             ));
         }
-        let title = if w.selected {
-            format!("Seçilenleri farklı kaydet — {}", w.title)
-        } else {
-            format!("Farklı kaydet — {}", w.title)
-        };
-        let mut dialog = Dialog::new(title).scroll(form);
+        let mut dialog = Dialog::new(w.title_shown()).scroll(form);
         // The foot: how far the export is while it writes, why it did not otherwise (where it is seen, not at the
         // end of a long form).
         if w.running {

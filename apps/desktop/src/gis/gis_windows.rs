@@ -43,6 +43,7 @@ impl App {
             GisDialogKind::FeaturesReconcile => crate::features_reconcile_window::TITLE.to_owned(),
             GisDialogKind::Impact => crate::impact_window::TITLE.to_owned(),
             GisDialogKind::DataCompare => crate::data_compare::COMPARE_TITLE.to_owned(),
+            GisDialogKind::LayerExport => self.layer_export_title(),
             other => format!("{:?}", Dialog::Gis(other)),
         }
     }
@@ -86,6 +87,7 @@ impl App {
             GisDialogKind::Impact => self.impact_control(control),
             GisDialogKind::Reproject => self.reproject_control(control),
             GisDialogKind::DataCompare => self.data_compare_control(control),
+            GisDialogKind::LayerExport => self.layer_export_control(control),
             other => Err(format!(
                 "{:?} penceresi izden yanıtlanamıyor",
                 Dialog::Gis(other)

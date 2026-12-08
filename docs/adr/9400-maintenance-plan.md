@@ -940,6 +940,37 @@ Zemin (Aşama 0) hiçbir komutu, aracı ya da arayüz yüzeyini değiştirmez.
     | Python | var | `kentos.cad.file.import_.ncz` üretilen SDK'dan |
     | MCP, yapay zekâ ajanı | var | katalogdan gelir; var olanı değiştirmez, yalnız ekler (`DESTRUCTIVE` değil) |
     | Eklenti | yok | dosya işleri eklentiye kapalıdır (ADR 9338, 9344) |
+- **BK-102 (8 Aralık 2026): dışa aktarım pencereleri izden sürülür.**
+  - **Önce.** Kullanım izi (`dialog` adımı, `traces/answers.rs`) yalnız DXF alım ve DXF/DWG dışa aktar pencerelerini
+    yanıtlıyordu. GeoJSON, KML/KMZ ve GPX dışa aktar pencereleri ile Farklı kaydet (`GisDialogKind::LayerExport`)
+    “izden yanıtlanamıyor” diye duruyordu; gerçek pencere izleri Z'ler sorusunu yanıtlayamıyordu.
+  - **Şimdi.** Dördü de pencerenin gösterdiği sözlerle yanıtlar:
+    - GeoJSON, KML/KMZ, GPX: Yazılacak nesneler (sayısıyla ya da sayısız: “Seçili”, “Seçili (3)”), katman tablosunun
+      kutuları (katmanın yoluyla; “Bütün katmanlar”), Koordinatlar (GeoJSON), Dosya (KML/KMZ) ve Çizgiler (GPX),
+      Z'ler (soru sorulduktan sonra), Vazgeç ve Dışa aktar…. Ortak parçalar `exchange/export_trace.rs`'tedir.
+    - Farklı kaydet: Biçim, Bağlantı, Şema, Dosya, Gözat…, Tablo adı ya da Belge adı, Koordinat sistemi, Kodlama,
+      Yalnız seçilenleri yaz, Kapsam, Süzgeç, Tümünü seç ve Hiçbirini seçme, Geometri türü, Çok parçalıya zorla,
+      Z boyutu, Z'ler, M boyutunu yaz, tablo ve CSV seçenekleri, GeoJSON'un proje koordinatları, KML'in sembolleri,
+      üst veri, haritaya ekle, Ne yapılsın, Vazgeç, Dışa aktar; yazarken yalnız Durdur
+      (`gis/layer_export/trace.rs`). Başlığı izde pencerenin gösterdiğidir (“Farklı kaydet — Katman”).
+    - Kural tıklamanınkidir: zaten öyle olan kutu ya da seçim ve kapalı düğme bir şey göndermez. Biçimin göstermediği
+      denetim nedeniyle reddedilir (CSV'de “Katmana ekle” yok). Başlık kutusu bazı katmanlar dışarıdayken önce hepsini
+      alır; “hepsini kapat” bu durumda pencerede tek tıklama olmadığı için reddedilir.
+    - Alanlar tablosunun satırları ve kutunun kenarları izden doldurulmaz (pencere satırlarına adla ulaşılmıyor);
+      gerekirse sonraki iş.
+  - **Sınama.** Z'lerin dışa aktarım sınamaları (`zs_export_tests`) pencereleri artık izle sürer: kapsam, katman
+    kutuları, koordinatlar, Dışa aktar… ve Z'ler sorusunun yanıtı. Sorulmadan Z'ler'in olmadığı da sınanır. Üç yeni
+    sınama (`export_trace_tests`) kutuların tıklama kuralını ve Farklı kaydet'in alanlarının komutun girdisine
+    geçişini sınar. Başlık kutusunun kuralı bozulunca biri kırmızıya döndü. Masaüstünün `exchange`, `layer_export`,
+    `traces` ve kapanış süzgeçleri yeşil (404 sınama).
+  - **Modüller ve kanallar.**
+
+    | | Var / yok | Gerekçe |
+    |---|---|---|
+    | Harita, CBS | var | GeoJSON, KML/KMZ, GPX dışa aktar ve Farklı kaydet bu modüllerdedir |
+    | Yol | var (Farklı kaydet) / yok (öbür üçü) | katman menüsünün Dışa aktar'ı Yol'da var; GeoJSON, KML, GPX dışa aktar Yol'un komut kümesinde yok |
+    | Mimari | yok | katman menüsünde Dışa aktar da öbür üç dışa aktarım da yok (modül profili) |
+    | MCP, Python, yapay zekâ ajanı, eklenti | yok | iz masaüstü penceresinin sınamasıdır; kanallar aynı işi `cad.layers.export` ve dosya komutlarıyla yapar, değişmedi |
 
 ## Doğrulama
 

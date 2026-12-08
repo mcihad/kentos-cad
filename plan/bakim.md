@@ -1214,13 +1214,16 @@ plan/geometri.md'nin aynı adlı bölümündedir (kusurlar, kural ihlalleri, öb
   - Yapıldı (8 Aralık 2026). `file.import.ncz` DXF alımının girdisiyle ve kurallarıyla çalışır; NCZ'de olmayan DXF
     seçenekleri `import_option_unsupported` ile, başka sistemdeki dosya `reproject`'siz `crs_mismatch` ile reddedilir,
     `srid` dosyanın sistemini söyler. Pencere komutla yazar. 35 ortak durum. Ayrıntı ADR 9400.
-- **BK-102 — Dışa aktarım pencereleri gerçek pencere izinden sürülür** (düşük).
+- [x] **BK-102 — Dışa aktarım pencereleri gerçek pencere izinden sürülür** (düşük).
   - Bugün: GeoJSON, KML/KMZ ve GPX dışa aktar pencerelerinin ve Farklı kaydet…'in iz denetimi yok.
     `exchange_trace_control` (`apps/desktop/src/shell/exchange/mod.rs:969`) yalnız DXF alım (`drawing_import.rs:1800`)
     ve DXF dışa aktar (`dxf_export.rs:895`) pencerelerini yanıtlar; `GisDialogKind::LayerExport`'un da denetimi yok.
     Gerçek pencere izleri (`scripts/usage/real/`) Z'ler seçimini izden seçemez.
   - Karar: dört pencere izden sürülür, Z'ler seçimi dahil.
   - Tetik: bu pencerelerin gerçek pencere kabulü.
+  - Yapıldı (8 Aralık 2026). Dört pencere de gösterdiği sözlerle izden yanıtlar, Z'ler dahil; Z'lerin dışa aktarım
+    sınamaları pencereleri izle sürer. Alanlar tablosunun satırları ve kutunun kenarları izden doldurulmaz. Ayrıntı
+    ADR 9400.
 - **BK-103 — İşlem penceresinin bölümlü seçiminde kesilen etiket.**
   - Bugün: `apps/desktop/src/gis/processing/fields.rs:471` `choice` 3 seçenekte 22 harfe kadar etiketi bölümlü çizer.
     Ayarlar sütununda bir bölüme ~12 harf sığar, uzun etiket kesilir (“Elipsoit yük…”). GM-32'de etiketler kısaltıldı;

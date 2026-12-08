@@ -46,6 +46,9 @@ mod csv_tests;
 mod dimension_tests;
 pub(crate) mod drawing_import;
 pub(crate) mod dxf_export;
+mod export_trace;
+#[cfg(test)]
+mod export_trace_tests;
 mod fgb_exchange;
 #[cfg(test)]
 mod fgb_tests;
@@ -963,6 +966,8 @@ impl App {
         match &self.exchange {
             Some(Window::DrawingImport(s)) => s.trace_title(),
             Some(Window::DxfExport(s)) => s.trace_title(),
+            Some(Window::GeoJsonExport(_)) => geojson_export::TITLE.into(),
+            Some(Window::Wgs84Export(s)) => s.trace_title().into(),
             _ => "Dosya aktarımı".into(),
         }
     }
@@ -977,6 +982,8 @@ impl App {
                 self.project_heights().as_ref(),
             ),
             Some(Window::DxfExport(s)) => s.trace_control(control),
+            Some(Window::GeoJsonExport(s)) => self.geojson_trace_control(s, control),
+            Some(Window::Wgs84Export(s)) => self.wgs84_trace_control(s, control),
             _ => Err("Bu dosya penceresi izden yanıtlanamıyor".into()),
         }
     }

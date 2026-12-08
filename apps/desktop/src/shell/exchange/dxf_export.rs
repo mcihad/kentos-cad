@@ -41,7 +41,7 @@ pub enum Scope {
 impl Scope {
     pub const ALL: [Scope; 3] = [Scope::Selection, Scope::Visible, Scope::All];
 
-    fn label(self) -> &'static str {
+    pub(super) fn label(self) -> &'static str {
         match self {
             Scope::Selection => "Seçili",
             Scope::Visible => "Görünen katmanlar",

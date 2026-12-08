@@ -2,6 +2,10 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Program genelinin kararları: modül ve istemci ayrımı, kabuk ve arayüz kiti, kurulum, eklentiler, kataloglar, bakım ve kaldırılanlar. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **GeoJSON, KML/KMZ, GPX dışa aktar ve Farklı kaydet pencereleri kullanım izinden gösterdikleri sözlerle yanıtlar,
+  Z'ler sorusu dahil; tıklamanın kuralı geçer: zaten öyle olan ya da kapalı denetim bir şey göndermez (8 Aralık 2026;
+  [ADR 9400](../adr/9400-maintenance-plan.md) BK-102, plan/bakim.md BK-102).**
+
 - **NCZ alımı anlamsal komuttur (`file.import.ncz`): Python, MCP ve ajan pencereyle aynı komutla alır. DXF'in
   girdisini ve kurallarını kullanır; NCZ'de olmayan seçenekler reddedilir, başka sistemdeki dosya `reproject`'siz
   alınmaz, `srid` dosyanın sistemini söyler (8 Aralık 2026; [ADR 9400](../adr/9400-maintenance-plan.md) BK-101,

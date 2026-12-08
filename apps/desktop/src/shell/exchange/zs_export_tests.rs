@@ -1,5 +1,5 @@
-//! The Zs of an export into WGS 84 on the desktop (docs/adr/9407 decision 33), driven as the user drives the windows on
-//! the drawing of `cad.layers.export`'s WGS 84 cases (TUREF / TM36, Antalya heights through the synthetic TG geoid; its
+//! The Zs of an export into WGS 84 on the desktop (docs/adr/9407 decision 33), driven as a usage trace drives the
+//! windows (by the words they show, plan/bakim.md BK-102) on the drawing of `cad.layers.export`'s WGS 84 cases (TUREF / TM36, Antalya heights through the synthetic TG geoid; its
 //! data layer left out, its source being the cases' own): GeoJSON dışa aktar and Farklı kaydet ask what the command
 //! asks and write nothing before the answer; Z'ler › Bırakılsın writes the positions without Zs and Çevrilsin turns them
 //! through the geoid, each as the case writes them. KML asks the same, refuses Çevrilsin (no geoid model turns heights
@@ -7,15 +7,15 @@
 
 use std::path::{Path, PathBuf};
 
-use kentos_commands::{ExportFormat, ZMove};
+use kentos_commands::ZMove;
 use serde_json::Value;
 
-use super::dxf_export::Scope;
-use super::tests::{run, said, send};
+use super::tests::{run, said};
 use super::zs_tests::{case, cases, close, opened_setup, question, root};
-use super::{Event, Window, geojson_export, wgs84_export, zs};
+use super::{Window, geojson_export, wgs84_export, zs};
 use crate::app::{App, Message, Picker};
 use crate::layer_export::Event as Export;
+use crate::traces::Control;
 
 const COMMAND: &str = "cad.layers.export.wgs84";
 /// The cases' question: the layer of two points with Zs written as GeoJSON, then as KML.
@@ -105,32 +105,48 @@ fn wgs84_window(app: &App) -> &wgs84_export::State {
     }
 }
 
-fn geojson(app: &mut App, e: geojson_export::Event) {
-    send(app, Event::GeoJsonExport(e));
+/// A control of the open window used as a usage trace uses it (traces/answers.rs): the message it sends is sent and
+/// what it starts run; one that sends nothing changes nothing; one the window does not answer fails the test.
+fn by_trace(app: &mut App, control: Control<'_>) {
+    let sent = app
+        .dialog_control(control)
+        .unwrap_or_else(|why| panic!("{control}: {why}"));
+    if let Some(m) = sent {
+        let task = app.update(m);
+        crate::files_testing::drive(app, task);
+    }
 }
 
-fn wgs84(app: &mut App, e: wgs84_export::Event) {
-    send(app, Event::Wgs84Export(e));
+/// The scope Tümü, the two other layers' boxes off: Kotlu alone.
+fn kotlu_alone(app: &mut App) {
+    by_trace(app, Control::Pick("Yazılacak nesneler", "Tümü"));
+    for other in ["karma", "duz"] {
+        let words = app.layer_path(other);
+        by_trace(app, Control::Check(&words, false));
+    }
 }
 
 /// GeoJSON dışa aktar on Kotlu alone, moved into WGS 84.
 fn geojson_opened(app: &mut App) {
     run(app, "file.export.geojson");
-    geojson(app, geojson_export::Event::Scope(Scope::All));
-    for other in ["karma", "duz"] {
-        geojson(app, geojson_export::Event::Toggle(other.into()));
-    }
-    geojson(app, geojson_export::Event::Wgs84(true));
+    assert_eq!(app.dialog_title().as_deref(), Some("GeoJSON dışa aktar"));
+    kotlu_alone(app);
+    by_trace(
+        app,
+        Control::Pick("Koordinatlar", "GeoJSON (RFC 7946, WGS 84)"),
+    );
+    assert!(geojson_window(app).wgs84_chosen());
 }
 
 /// KML/KMZ or GPX dışa aktar on Kotlu alone.
 fn wgs84_opened(app: &mut App, command: &'static str) {
     run(app, command);
-    wgs84(app, wgs84_export::Event::Scope(Scope::All));
-    for other in ["karma", "duz"] {
-        wgs84(app, wgs84_export::Event::Toggle(other.into()));
-    }
+    kotlu_alone(app);
 }
+
+const RUN: Control<'static> = Control::Press("Dışa aktar…");
+const DROP: Control<'static> = Control::Pick(zs::ZS, zs::DROP);
+const TURN: Control<'static> = Control::Pick(zs::ZS, zs::TURN);
 
 /// GeoJSON dışa aktar: Dışa aktar asks as the command does and writes nothing; Bırakılsın writes the positions
 /// without Zs and says so, Çevrilsin turns the Zs through the geoid: each file as the case's.
@@ -142,7 +158,11 @@ fn geojson_asks_and_each_answer_writes_as_the_case() {
     let mut app = drawing(&all);
     app.picker = Picker::File(path.clone());
     geojson_opened(&mut app);
-    geojson(&mut app, geojson_export::Event::Run);
+    assert!(
+        app.dialog_control(DROP).is_err(),
+        "Z'ler is not there before it is asked"
+    );
+    by_trace(&mut app, RUN);
     let (code, words) = question(&case(&all, ASKED));
     assert_eq!(code, "vertical_datum");
     let s = geojson_window(&app);
@@ -150,9 +170,9 @@ fn geojson_asks_and_each_answer_writes_as_the_case() {
     assert!(s.asks_z, "Z'ler offered");
     assert!(!path.exists(), "nothing written before the answer");
 
-    geojson(&mut app, geojson_export::Event::Z(ZMove::Drop));
+    by_trace(&mut app, DROP);
     assert_eq!(geojson_window(&app).status(), None);
-    geojson(&mut app, geojson_export::Event::Run);
+    by_trace(&mut app, RUN);
     assert!(app.exchange.is_none(), "{:?}", app.exchange);
     assert!(
         said(
@@ -165,10 +185,10 @@ fn geojson_asks_and_each_answer_writes_as_the_case() {
     as_the_case(&path, &case(&all, "GeoJSON, zMove: drop"));
 
     geojson_opened(&mut app);
-    geojson(&mut app, geojson_export::Event::Run);
+    by_trace(&mut app, RUN);
     assert!(geojson_window(&app).asks_z, "asked again");
-    geojson(&mut app, geojson_export::Event::Z(ZMove::Geoid));
-    geojson(&mut app, geojson_export::Event::Run);
+    by_trace(&mut app, TURN);
+    by_trace(&mut app, RUN);
     assert!(app.exchange.is_none(), "{:?}", app.exchange);
     as_the_case(&path, &case(&all, "GeoJSON, zMove: geoid"));
 }
@@ -190,21 +210,23 @@ fn kml_asks_refuses_cevrilsin_and_birakilsin_writes_without_zs() {
     let mut app = drawing(&all);
     app.picker = Picker::File(path.clone());
     wgs84_opened(&mut app, "file.export.kml");
-    wgs84(&mut app, wgs84_export::Event::Run);
+    assert_eq!(app.dialog_title().as_deref(), Some("KML/KMZ dışa aktar"));
+    by_trace(&mut app, Control::Pick("Dosya", "KML"));
+    by_trace(&mut app, RUN);
     let s = wgs84_window(&app);
     assert_eq!(s.status(), Some(&(true, as_the_window(&error(0)))));
     assert!(s.asks_z, "Z'ler offered");
 
-    wgs84(&mut app, wgs84_export::Event::Z(ZMove::Geoid));
-    wgs84(&mut app, wgs84_export::Event::Run);
+    by_trace(&mut app, TURN);
+    by_trace(&mut app, RUN);
     assert_eq!(
         wgs84_window(&app).status(),
         Some(&(true, as_the_window(&error(1))))
     );
     assert!(!path.exists(), "nothing written before an answer it takes");
 
-    wgs84(&mut app, wgs84_export::Event::Z(ZMove::Drop));
-    wgs84(&mut app, wgs84_export::Event::Run);
+    by_trace(&mut app, DROP);
+    by_trace(&mut app, RUN);
     assert!(app.exchange.is_none(), "{:?}", app.exchange);
     let bytes = std::fs::read(&path).expect("written");
     let text = String::from_utf8(bytes.clone()).expect("UTF-8");
@@ -227,7 +249,13 @@ fn gpx_writes_the_project_s_heights_unasked() {
     let mut app = drawing(&all);
     app.picker = Picker::File(path.clone());
     wgs84_opened(&mut app, "file.export.gpx");
-    wgs84(&mut app, wgs84_export::Event::Run);
+    assert_eq!(app.dialog_title().as_deref(), Some("GPX dışa aktar"));
+    by_trace(&mut app, Control::Pick("Çizgiler", "İz (trk)"));
+    assert!(
+        app.dialog_control(DROP).is_err(),
+        "GPX asks nothing about the Zs"
+    );
+    by_trace(&mut app, RUN);
     assert!(app.exchange.is_none(), "{:?}", app.exchange);
     let read = kentos_formats::gnss::gpx::read(&std::fs::read(&path).expect("written"));
     let mut heights: Vec<Option<f64>> = read.points.iter().map(|p| p.height).collect();
@@ -247,13 +275,6 @@ fn exported(app: &App) -> crate::layer_export::Exported {
     kentos_native_application::layer_export::written(&doc, &input, &|| false, &|_| {})
 }
 
-fn format_at(format: ExportFormat) -> usize {
-    crate::layer_export::FORMATS
-        .iter()
-        .position(|f| *f == format)
-        .expect("offered")
-}
-
 /// Farklı kaydet… as GeoJSON: the command's question said in the window's foot and Z'ler offered under Z boyutu;
 /// Bırakılsın sent as `zMove` and the file written as the case's. Another format does not send it.
 #[test]
@@ -262,8 +283,12 @@ fn farkli_kaydet_asks_offers_zler_and_birakilsin_writes_as_the_case() {
     let path = crate::files_testing::scratch("zs-farkli-kaydet").join("kotlu.geojson");
     let mut app = drawing(&all);
     let _ = app.layer_export_event(Export::Open("kotlu".into(), false));
-    let _ = app.layer_export_event(Export::Format(format_at(ExportFormat::Geojson)));
-    let _ = app.layer_export_event(Export::Path(path.display().to_string()));
+    let title = app.dialog_title().expect("the window's title");
+    assert!(title.starts_with("Farklı kaydet — "), "{title}");
+    by_trace(&mut app, Control::Pick("Biçim", "GeoJSON"));
+    let file = path.display().to_string();
+    by_trace(&mut app, Control::Fill("Dosya", &file));
+    assert!(app.dialog_control(DROP).is_err(), "not asked yet");
     let answer = exported(&app);
     let error = answer.clone().expect_err("asked");
     let (code, words) = question(&case(&all, ASKED));
@@ -277,7 +302,7 @@ fn farkli_kaydet_asks_offers_zler_and_birakilsin_writes_as_the_case() {
     assert!(w.zs_offered(), "Z'ler offered");
     assert!(!path.exists(), "nothing written");
 
-    let _ = app.layer_export_event(Export::ZMove(ZMove::Drop));
+    by_trace(&mut app, DROP);
     let w = app.gis.layer_export.as_ref().expect("the window");
     assert_eq!(w.said(), None);
     assert_eq!(app.export_input(w).z_move, Some(ZMove::Drop));
@@ -289,9 +314,13 @@ fn farkli_kaydet_asks_offers_zler_and_birakilsin_writes_as_the_case() {
     );
     as_the_case(&path, &case(&all, "GeoJSON, zMove: drop"));
 
-    let _ = app.layer_export_event(Export::Format(format_at(ExportFormat::Shapefile)));
+    by_trace(&mut app, Control::Pick("Biçim", "Shapefile"));
     let w = app.gis.layer_export.as_ref().expect("the window");
     assert!(!w.zs_offered(), "only into WGS 84");
+    assert!(
+        app.dialog_control(DROP).is_err(),
+        "Z'ler is not there for a Shapefile"
+    );
     assert_eq!(app.export_input(w).z_move, None);
 }
 
@@ -341,17 +370,17 @@ fn screens() {
         let mut app = fresh();
         app.picker = Picker::File(file("kotlu.geojson"));
         geojson_opened(&mut app);
-        geojson(&mut app, geojson_export::Event::Run);
+        by_trace(&mut app, RUN);
         picture(&mut app, "1-geojson-soru");
-        geojson(&mut app, geojson_export::Event::Z(ZMove::Drop));
+        by_trace(&mut app, DROP);
         picture(&mut app, "2-geojson-birakilsin");
 
         let mut app = fresh();
         app.picker = Picker::File(file("kotlu.kml"));
         wgs84_opened(&mut app, "file.export.kml");
-        wgs84(&mut app, wgs84_export::Event::Run);
-        wgs84(&mut app, wgs84_export::Event::Z(ZMove::Geoid));
-        wgs84(&mut app, wgs84_export::Event::Run);
+        by_trace(&mut app, RUN);
+        by_trace(&mut app, TURN);
+        by_trace(&mut app, RUN);
         picture(&mut app, "3-kml-cevrilsin-reddedilir");
 
         let mut app = fresh();
@@ -360,8 +389,9 @@ fn screens() {
 
         let mut app = fresh();
         let _ = app.layer_export_event(Export::Open("kotlu".into(), false));
-        let _ = app.layer_export_event(Export::Format(format_at(ExportFormat::Geojson)));
-        let _ = app.layer_export_event(Export::Path(file("farkli.geojson").display().to_string()));
+        by_trace(&mut app, Control::Pick("Biçim", "GeoJSON"));
+        let path = file("farkli.geojson").display().to_string();
+        by_trace(&mut app, Control::Fill("Dosya", &path));
         let answer = exported(&app);
         let _ = app.layer_export_event(Export::Done(0, Box::new(answer)));
         picture(&mut app, "5-farkli-kaydet-soru");

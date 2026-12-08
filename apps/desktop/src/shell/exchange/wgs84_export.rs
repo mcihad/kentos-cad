@@ -28,9 +28,11 @@ use kentos_ui::widget::tree_view::{Check, check_box};
 use kentos_ui::widget::{Dialog, overlay, swatch};
 
 use super::dxf_export::{Counted, Scope};
+use super::export_trace::{self as trace, Toggle};
 use super::words::{self, Kind as Line};
 use super::{Event as Exchange, Window, message, off_thread, zs};
 use crate::app::{App, Message};
+use crate::traces::Control;
 use crate::view::hex_color;
 
 /// Written as lines, sampled by the application (neither format has curves).
@@ -124,6 +126,25 @@ fn event(e: Event) -> Message {
 }
 
 impl State {
+    /// The window's title, as a usage trace names it.
+    pub(super) fn trace_title(&self) -> &'static str {
+        self.format.title()
+    }
+
+    /// The field of the file's kind: KML or KMZ; tracks or routes.
+    fn kind_field(&self) -> (&'static str, &'static str) {
+        match self.format {
+            Format::Kml => (
+                "Dosya",
+                "KMZ, KML'nin sıkıştırılmış hâlidir (içinde doc.kml); KML açan programlar ikisini de açar.",
+            ),
+            Format::Gpx => (
+                "Çizgiler",
+                "İz (trk) kaydedilmiş bir yolu, rota (rte) izlenecek bir yolu anlatır; el GPS'leri ikisini de okur. Alanların sınırları her zaman iz olarak yazılır.",
+            ),
+        }
+    }
+
     pub fn new(app: &App, format: Format) -> Self {
         let sources = app.source_scopes();
         Self {
@@ -258,6 +279,52 @@ impl App {
         list.iter().any(|e| !UNWRITTEN.contains(&e.kind()))
             && matches!(self.wgs84_way(list), Some(Ok(_)))
             && !s.writing
+    }
+
+    /// What a usage trace's `control` sends in the window (plan/bakim.md BK-102): the scope, the file's kind, a
+    /// layer's box, Z'ler once asked, the buttons. A control that is off, or already so, sends nothing.
+    pub(super) fn wgs84_trace_control(
+        &self,
+        s: &State,
+        control: Control<'_>,
+    ) -> Result<Option<Message>, String> {
+        let (kind_label, _) = s.kind_field();
+        Ok(match control {
+            Control::Press("Vazgeç") => Some(message(Exchange::Close)),
+            Control::Press(trace::RUN) => {
+                let chosen = self.wgs84_chosen(s);
+                let list: Vec<&Entity> =
+                    chosen.iter().flat_map(|(_, l)| l.iter().copied()).collect();
+                self.wgs84_can_write(s, &list).then(|| event(Event::Run))
+            }
+            Control::Pick(trace::OBJECTS, item) => {
+                let scope = trace::scope_named(item)?;
+                let offered = !self.export_objects(&s.sources, scope).is_empty();
+                (offered && scope != s.scope).then(|| event(Event::Scope(scope)))
+            }
+            Control::Pick(field, item) if field == kind_label => {
+                let other = [false, true]
+                    .into_iter()
+                    .find(|o| Choice(s.format, *o).to_string() == item)
+                    .ok_or_else(|| format!("{kind_label}: “{item}” seçeneği yok"))?;
+                (other != s.other).then(|| event(Event::Other(other)))
+            }
+            Control::Check(words, on) => {
+                let ids: Vec<String> = self
+                    .export_by_layer(&s.sources, s.scope)
+                    .into_iter()
+                    .map(|(id, _)| id)
+                    .collect();
+                self.layer_box(&ids, &s.excluded, words, on)?
+                    .map(|t| match t {
+                        Toggle::All => event(Event::ToggleAll),
+                        Toggle::One(id) => event(Event::Toggle(id)),
+                    })
+            }
+            Control::Pick(zs::ZS, zs::TURN) if s.asks_z => Some(event(Event::Z(ZMove::Geoid))),
+            Control::Pick(zs::ZS, zs::DROP) if s.asks_z => Some(event(Event::Z(ZMove::Drop))),
+            other => return Err(format!("{}: {other} denetimi yok", s.format.title())),
+        })
     }
 
     fn wgs84_export_run(&mut self) -> Task<Message> {
@@ -413,20 +480,11 @@ impl App {
         });
         let chosen = self.wgs84_chosen(s);
         let list: Vec<&Entity> = chosen.iter().flat_map(|(_, l)| l.iter().copied()).collect();
-        let (kind_label, kind_hint) = match s.format {
-            Format::Kml => (
-                "Dosya",
-                "KMZ, KML'nin sıkıştırılmış hâlidir (içinde doc.kml); KML açan programlar ikisini de açar.",
-            ),
-            Format::Gpx => (
-                "Çizgiler",
-                "İz (trk) kaydedilmiş bir yolu, rota (rte) izlenecek bir yolu anlatır; el GPS'leri ikisini de okur. Alanların sınırları her zaman iz olarak yazılır.",
-            ),
-        };
+        let (kind_label, kind_hint) = s.kind_field();
         let mut body = Column::new()
             .spacing(12)
             .push(words::field(
-                "Yazılacak nesneler",
+                trace::OBJECTS,
                 scope,
                 Some(
                     "Koordinatlar projenin sisteminden WGS 84 boylam ve enlemine çevrilir; on basamakla (yaklaşık 0,01 mm) yazılır."
@@ -456,10 +514,7 @@ impl App {
                 // As tall as its content; a long body scrolls, the buttons stay in view.
                 .scroll(body)
                 .action(words::secondary("Vazgeç", Some(message(Exchange::Close))))
-                .action(words::primary(
-                    "Dışa aktar…",
-                    can.then(|| event(Event::Run)),
-                ))
+                .action(words::primary(trace::RUN, can.then(|| event(Event::Run))))
                 .width(820.0)
                 .max_height(780.0)
                 .on_close(Some(message(Exchange::Close))),

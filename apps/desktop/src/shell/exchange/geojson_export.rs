@@ -34,11 +34,18 @@ use kentos_ui::widget::tree_view::{Check, check_box};
 use kentos_ui::widget::{Dialog, overlay, swatch};
 
 use super::dxf_export::{Counted, Scope};
+use super::export_trace::{self as trace, Toggle};
 use super::source_rows::SourceScopes;
 use super::words::{self, Kind as Line};
 use super::{Event as Exchange, Window, message, off_thread, zs};
 use crate::app::{App, Message};
+use crate::traces::Control;
 use crate::view::hex_color;
+
+/// The window's title.
+pub(super) const TITLE: &str = "GeoJSON dışa aktar";
+/// The coordinates' field.
+const COORDINATES: &str = "Koordinatlar";
 
 /// Written as lines, sampled by the application (GeoJSON has no curves).
 const CURVES: [&str; 4] = ["circle", "arc", "ellipse", "spline"];
@@ -260,6 +267,62 @@ impl App {
         Task::none()
     }
 
+    /// Whether Dışa aktar… is on: something GeoJSON writes is chosen, nothing is being written, no source is being
+    /// read.
+    fn geojson_can_run(&self, s: &State) -> bool {
+        let writable = self
+            .geojson_chosen(s)
+            .iter()
+            .flat_map(|(_, list)| list.iter())
+            .any(|e| !UNWRITTEN.contains(&e.kind()));
+        writable && !s.writing && self.geojson_reading(s).is_empty()
+    }
+
+    /// What a usage trace's `control` sends in the window (plan/bakim.md BK-102): the scope, the coordinates, a
+    /// layer's box, Z'ler once asked, the buttons. A control that is off, or already so, sends nothing.
+    pub(super) fn geojson_trace_control(
+        &self,
+        s: &State,
+        control: Control<'_>,
+    ) -> Result<Option<Message>, String> {
+        Ok(match control {
+            Control::Press("Vazgeç") => Some(message(Exchange::Close)),
+            Control::Press(trace::RUN) => self.geojson_can_run(s).then(|| event(Event::Run)),
+            Control::Pick(trace::OBJECTS, item) => {
+                let scope = trace::scope_named(item)?;
+                let offered = !self.export_objects(&s.sources, scope).is_empty()
+                    || !s.sources.reading(scope).is_empty();
+                (offered && scope != s.scope).then(|| event(Event::Scope(scope)))
+            }
+            Control::Pick(COORDINATES, item) if self.geojson_can_move() => {
+                let on = [true, false]
+                    .into_iter()
+                    .find(|on| Profile(*on).to_string() == item)
+                    .ok_or_else(|| format!("{COORDINATES}: “{item}” seçeneği yok"))?;
+                (on != s.wgs84).then(|| event(Event::Wgs84(on)))
+            }
+            Control::Check(words, on) => {
+                let ids: Vec<String> = self
+                    .export_by_layer(&s.sources, s.scope)
+                    .into_iter()
+                    .map(|(id, _)| id)
+                    .collect();
+                self.layer_box(&ids, &s.excluded, words, on)?
+                    .map(|t| match t {
+                        Toggle::All => event(Event::ToggleAll),
+                        Toggle::One(id) => event(Event::Toggle(id)),
+                    })
+            }
+            Control::Pick(zs::ZS, zs::TURN) if s.asks_z && self.geojson_in_wgs84(s) => {
+                Some(event(Event::Z(ZMove::Geoid)))
+            }
+            Control::Pick(zs::ZS, zs::DROP) if s.asks_z && self.geojson_in_wgs84(s) => {
+                Some(event(Event::Z(ZMove::Drop)))
+            }
+            other => return Err(format!("{TITLE}: {other} denetimi yok")),
+        })
+    }
+
     /// Whether the file is in WGS 84 and its Zs go by the heights' rule (docs/adr/9407 decision 33): moved into it,
     /// or a WGS 84 project's.
     fn geojson_in_wgs84(&self, s: &State) -> bool {
@@ -459,13 +522,8 @@ impl App {
             |c| c.1 > 0 || !s.sources.reading(c.0).is_empty(),
         );
         let chosen = self.geojson_chosen(s);
-        let reading = self.geojson_reading(s);
-        let writable = chosen
-            .iter()
-            .flat_map(|(_, list)| list.iter())
-            .any(|e| !UNWRITTEN.contains(&e.kind()));
         let mut body = Column::new().spacing(12).push(words::field(
-            "Yazılacak nesneler",
+            trace::OBJECTS,
             scope,
             Some(
                 "Seçili: çizimde ya da veri katmanının tablosunda seçilenler. Görünen katmanlar: haritanın çizdiği, görünür katmanlar süzgeçleriyle. Tümü: bütün katmanların bütün nesneleri ve kaynak satırları. GeoJSON FeatureCollection (UTF-8); koordinatlar yuvarlanmadan, tam yazılır."
@@ -479,7 +537,7 @@ impl App {
                 .map(|d| crate::crs::project_name(d.settings()))
                 .unwrap_or_default();
             body = body.push(words::field(
-                "Koordinatlar",
+                COORDINATES,
                 Segmented::new([Profile(true), Profile(false)], Profile(s.wgs84), |p: Profile| {
                     event(Event::Wgs84(p.0))
                 }),
@@ -535,13 +593,13 @@ impl App {
             ));
         }
         overlay::blocking(
-            Dialog::new("GeoJSON dışa aktar")
+            Dialog::new(TITLE)
                 // As tall as its content; a long body (a drawing with many layers) scrolls, the buttons stay in view.
                 .scroll(body)
                 .action(words::secondary("Vazgeç", Some(message(Exchange::Close))))
                 .action(words::primary(
-                    "Dışa aktar…",
-                    (writable && !s.writing && reading.is_empty()).then(|| event(Event::Run)),
+                    trace::RUN,
+                    self.geojson_can_run(s).then(|| event(Event::Run)),
                 ))
                 .width(820.0)
                 .max_height(780.0)
