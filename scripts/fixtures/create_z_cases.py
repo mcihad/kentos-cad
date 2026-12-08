@@ -15,9 +15,9 @@ it is not made up). Topoloji gives a neighbour the area's corners at the neighbo
 neighbour's corner with its own Z, or its own edge's there where the neighbour has none. The areas here have straight
 edges along east and north and Zs that rise evenly along them, so each Z is worked out by hand in the case's comment.
 
-A hole is read as a drawing's ring: a list some of whose points have a `z` and some none is not read at all (the
-reader's refusal), so a hole's cases give every corner a `z` or none. The points are checked where the commands'
-contracts put them: after the counts (`too_few_points`,
+A hole is read as its points give it (decision 52): a corner without a `z` in a hole whose others have one, null or
+not given, is refused as the outer ring's corner without one is, at its own path (`holes[0].pts[1].z`), not as input
+that cannot be read. The points are checked where the commands' contracts put them: after the counts (`too_few_points`,
 `too_few_corners`), before the bulges, the line weight, the revision and the layer. An area's outer ring is checked
 whole, then each hole. The object written with Zs is one undo step, as one without.
 
@@ -285,6 +285,8 @@ def polygon(name, points, holes=None, rules=None, non_finite=None, undo=False, *
     problem = ring_problem(points, more.get("bulges"), lambda i: f"{i + 1}. köşenin", "pts", nf,
                            lambda n: ("too_few_corners", TOO_FEW_CORNERS.format(n=n), "pts"))
     for h, hole in enumerate(holes or []):
+        # A hole's null `z` is a missing one (decision 52).
+        hole = [{k: v for k, v in q.items() if not (k == "z" and v is None)} for q in hole]
         problem = problem or ring_problem(
             hole, None, lambda i, h=h: f"{h + 1}. deliğin {i + 1}. köşesinin", f"holes[{h}].pts", nf,
             lambda n, h=h: ("too_few_corners", TOO_FEW_HOLE.format(h=h + 1, n=n), f"holes[{h}].pts"))
@@ -310,6 +312,10 @@ def polygon_cases():
         polygon("z'li alanın z'siz deliği reddedilir", OUTER_Z, holes=[HOLE]),
         polygon("z'siz alanın z'li deliği reddedilir", OUTER, holes=[HOLE_Z]),
         polygon("ikinci deliği z'siz alan reddedilir", OUTER_Z, holes=[HOLE_Z, HOLE]),
+        polygon("deliğin ikinci köşesinin z'si yok: köşesinde reddedilir", OUTER_Z,
+                holes=[[HOLE_Z[0], {k: v for k, v in HOLE_Z[1].items() if k != "z"}, *HOLE_Z[2:]]]),
+        polygon("deliğin üçüncü köşesinin z'si boş: köşesinde reddedilir", OUTER_Z,
+                holes=[[*HOLE_Z[:2], {**HOLE_Z[2], "z": None}, *HOLE_Z[3:]]]),
         polygon("üçüncü köşesi z'siz alan reddedilir", [pt(0, 0, 10), pt(40, 0, 10), pt(40, 30), pt(0, 30, 12)]),
         polygon("köşenin z'si null", [pt(0, 0, 10), pt(40, 0, None), pt(40, 30, 12), pt(0, 30, 12)]),
         polygon("deliğin köşesinin z'si null", OUTER_Z, holes=[[pt(10, 10, 11), pt(20, 10, 11), pt(20, 20, None)]]),

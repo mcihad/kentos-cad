@@ -69,8 +69,15 @@ fn cut_class(shape: &Shape) -> Option<Class> {
 }
 
 /// `pieces` (in the drawing) cut by `ring` (in the drawing): the inside kept, or the outside when `inverted`; the
-/// frame added when it is plotted.
-pub fn clipped(pieces: Vec<Piece>, ring: &[Vec2], inverted: bool, plot_frame: bool) -> Vec<Piece> {
+/// frame added when it is plotted, in the insert's plane `plane` (docs/adr/9407 decision 52). The cut is a plan
+/// outline: a vertex it makes on a piece takes the piece's Z there, not the boundary's.
+pub fn clipped(
+    pieces: Vec<Piece>,
+    ring: &[Vec2],
+    inverted: bool,
+    plot_frame: bool,
+    plane: Option<f64>,
+) -> Vec<Piece> {
     let cut = ring_area(ring);
     if cut.is_empty() {
         return pieces;
@@ -108,9 +115,14 @@ pub fn clipped(pieces: Vec<Piece>, ring: &[Vec2], inverted: bool, plot_frame: bo
         }
     }
     if plot_frame {
+        let pts = match plane {
+            Some(z) => Coords::each(ring.to_vec(), vec![z; ring.len()])
+                .unwrap_or_else(|_| Coords::plane(ring.to_vec())),
+            None => Coords::plane(ring.to_vec()),
+        };
         out.push(Piece {
             shape: Shape::Polyline {
-                pts: Coords::plane(ring.to_vec()),
+                pts,
                 bulges: None,
                 holes: None,
                 parts: None,
@@ -169,6 +181,7 @@ mod tests {
             &SQUARE,
             false,
             false,
+            None,
         );
         let Shape::Polyline { pts, .. } = &kept[0].shape else {
             panic!("{kept:?}")
@@ -179,6 +192,7 @@ mod tests {
             &SQUARE,
             true,
             false,
+            None,
         );
         let Shape::Polyline { pts, parts, .. } = &outside[0].shape else {
             panic!("{outside:?}")
@@ -194,6 +208,7 @@ mod tests {
             &SQUARE,
             false,
             true,
+            None,
         );
         assert_eq!(far.len(), 1, "only the frame");
         assert!(matches!(far[0].shape, Shape::Polyline { closed: true, .. }));
@@ -202,7 +217,35 @@ mod tests {
             &SQUARE,
             true,
             false,
+            None,
         );
         assert_eq!(kept.len(), 1);
+    }
+
+    /// docs/adr/9407 decision 52: the cut end of a piece with Zs takes the piece's Z there; the plotted frame lies in
+    /// the insert's plane.
+    #[test]
+    fn a_piece_with_zs_is_cut_at_its_own_z_and_the_frame_lies_in_the_plane() {
+        let sloped = Shape::Line {
+            a: Vec2::new(-5.0, 5.0),
+            b: Vec2::new(15.0, 5.0),
+            za: Some(100.0),
+            zb: Some(120.0),
+        };
+        let kept = clipped(vec![piece(sloped)], &SQUARE, false, true, Some(50.0));
+        let Shape::Polyline { pts, .. } = &kept[0].shape else {
+            panic!("{kept:?}")
+        };
+        assert_eq!(pts.zs(), Some(vec![Some(105.0), Some(115.0)]));
+        let Shape::Polyline { pts, closed, .. } = &kept[1].shape else {
+            panic!("{kept:?}")
+        };
+        assert!(closed);
+        assert_eq!(pts.zs(), Some(vec![Some(50.0); 4]));
+        let flat = clipped(Vec::new(), &SQUARE, false, true, None);
+        let Shape::Polyline { pts, .. } = &flat[0].shape else {
+            panic!("{flat:?}")
+        };
+        assert!(!pts.has_z());
     }
 }

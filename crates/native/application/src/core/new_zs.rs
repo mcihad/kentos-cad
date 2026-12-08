@@ -100,14 +100,19 @@ pub(crate) fn ring_count(ring: &RingGeometry, h: usize) -> Result<(), Stop> {
     )))
 }
 
-/// A hole's points as the input gives them: its places with its Zs (null where its list says so; [`ring_count`]
-/// checked).
+/// A hole's points as the input gives them: its places with its Zs ([`ring_count`] checked). A corner without a Z in a
+/// list with Zs, null or not given (the command reads a hole as given, docs/adr/9407 decision 52), is one without a
+/// `z`: refused as the outer ring's corner that has none, at its own path.
 pub(crate) fn ring_coords(ring: &RingGeometry) -> Vec<Coord> {
     ring.pts
         .iter()
         .enumerate()
         .map(|(i, p)| {
-            let z = ring.zs.as_ref().map(|zs| zs.get(i).copied().flatten());
+            let z = ring
+                .zs
+                .as_ref()
+                .and_then(|zs| zs.get(i).copied().flatten())
+                .map(Some);
             Coord::at(*p, z)
         })
         .collect()

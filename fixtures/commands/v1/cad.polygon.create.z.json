@@ -715,6 +715,141 @@
    ]
   },
   {
+   "name": "deliğin ikinci köşesinin z'si yok: köşesinde reddedilir",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layerId": "yapi",
+      "pts": [
+       {
+        "x": 487000,
+        "y": 4420000,
+        "z": 10
+       },
+       {
+        "x": 487040,
+        "y": 4420000,
+        "z": 10
+       },
+       {
+        "x": 487040,
+        "y": 4420030,
+        "z": 12
+       },
+       {
+        "x": 487000,
+        "y": 4420030,
+        "z": 12
+       }
+      ],
+      "holes": [
+       {
+        "pts": [
+         {
+          "x": 487010,
+          "y": 4420010,
+          "z": 11
+         },
+         {
+          "x": 487020,
+          "y": 4420010
+         },
+         {
+          "x": 487020,
+          "y": 4420020,
+          "z": 11
+         }
+        ]
+       }
+      ]
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "invalid_input",
+       "message": "1. deliğin 2. köşesinin z'si yok, ilk noktanınki var: yeni nesnenin ya her noktası z taşır ya hiçbiri. Eksik z'leri verin ya da hepsini kaldırın.",
+       "path": "holes[0].pts[1].z"
+      }
+     },
+     "expect": {
+      "ids": [],
+      "canUndo": false,
+      "dirty": false,
+      "revision": "same"
+     }
+    }
+   ]
+  },
+  {
+   "name": "deliğin üçüncü köşesinin z'si boş: köşesinde reddedilir",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layerId": "yapi",
+      "pts": [
+       {
+        "x": 487000,
+        "y": 4420000,
+        "z": 10
+       },
+       {
+        "x": 487040,
+        "y": 4420000,
+        "z": 10
+       },
+       {
+        "x": 487040,
+        "y": 4420030,
+        "z": 12
+       },
+       {
+        "x": 487000,
+        "y": 4420030,
+        "z": 12
+       }
+      ],
+      "holes": [
+       {
+        "pts": [
+         {
+          "x": 487010,
+          "y": 4420010,
+          "z": 11
+         },
+         {
+          "x": 487020,
+          "y": 4420010,
+          "z": 11
+         },
+         {
+          "x": 487020,
+          "y": 4420020,
+          "z": null
+         }
+        ]
+       }
+      ]
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "invalid_input",
+       "message": "1. deliğin 3. köşesinin z'si yok, ilk noktanınki var: yeni nesnenin ya her noktası z taşır ya hiçbiri. Eksik z'leri verin ya da hepsini kaldırın.",
+       "path": "holes[0].pts[2].z"
+      }
+     },
+     "expect": {
+      "ids": [],
+      "canUndo": false,
+      "dirty": false,
+      "revision": "same"
+     }
+    }
+   ]
+  },
+  {
    "name": "üçüncü köşesi z'siz alan reddedilir",
    "steps": [
     {
@@ -862,7 +997,7 @@
       "status": "failed",
       "error": {
        "code": "invalid_input",
-       "message": "1. deliğin 3. köşesinin z'si boş (null). Yeni nesnenin noktası Z'siz olamaz: Z'li nesnede her nokta sonlu bir z taşır. Z'yi verin ya da bütün noktaların z'sini kaldırın.",
+       "message": "1. deliğin 3. köşesinin z'si yok, ilk noktanınki var: yeni nesnenin ya her noktası z taşır ya hiçbiri. Eksik z'leri verin ya da hepsini kaldırın.",
        "path": "holes[0].pts[2].z"
       }
      },

@@ -83280,7 +83280,8 @@ class PolygonCreate(_Model):
             (from a plan, or the document). When given and the document is no
             longer at it, nothing is written and the answer is `conflict`.
         holes: Holes: closed rings of at least 3 corners, each with one bulge per edge when it has bulges, every corner with a
-            finite `z` when the area has Zs.
+            finite `z` when the area has Zs. A hole some of whose corners have a `z` and some none is refused at the corner
+            (`holes[0].pts[2].z`), as the outer ring's is.
         label: The text shown beside it (`EntityBase.label`). Absent: none.
         line_type: Its own line type (docs/adr/0260 §2): what the tools give a new object
             from the current line type. Absent: its layer's (katmana göre).

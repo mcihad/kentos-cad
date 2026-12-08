@@ -176,6 +176,7 @@ mod source_relations;
 mod sources;
 #[cfg(feature = "mod-gis")]
 mod sources_query;
+mod sources_z;
 mod standards_cmd;
 mod stretch_ties;
 mod tables_cmd;

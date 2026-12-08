@@ -55,6 +55,15 @@ impl ImportZs {
         })
     }
 
+    /// Whether the Zs pass as they are: none has one, or their heights stay (docs/adr/9407 decision 32).
+    pub(crate) fn keeps(&self) -> bool {
+        match &self.zs {
+            ObjectZs::None => true,
+            ObjectZs::Moved(_, way) => *way == ZWay::Kept,
+            ObjectZs::Dropped => false,
+        }
+    }
+
     /// Whether the Zs are dropped (`z: drop`).
     pub(crate) fn drops(&self) -> bool {
         matches!(self.zs, ObjectZs::Dropped)

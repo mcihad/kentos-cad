@@ -116,6 +116,46 @@ impl<'de> Deserialize<'de> for RingGeometry {
     }
 }
 
+/// A command's holes read as their points say (docs/adr/9407 decision 52): a list some of whose points have a `z` and
+/// some none is kept, the missing ones null, so the command refuses it with its own words and the corner's path
+/// (`holes[0].pts[2].z`) rather than as input it cannot read. The old `zs` beside points with a `z` is still
+/// [`coord::TWICE`].
+pub(crate) fn holes_as_given<'de, D: Deserializer<'de>>(
+    d: D,
+) -> Result<Option<Vec<RingGeometry>>, D::Error> {
+    #[derive(Deserialize)]
+    struct Given {
+        pts: Vec<Coord>,
+        #[serde(default)]
+        bulges: Option<Vec<f64>>,
+        #[serde(default)]
+        zs: Zs,
+    }
+    let holes: Option<Vec<Given>> = Option::deserialize(d)?;
+    holes
+        .map(|list| {
+            list.into_iter()
+                .map(|h| {
+                    let any = h.pts.iter().any(|c| c.z.is_some());
+                    if any && h.zs.is_some() {
+                        return Err(de::Error::custom(coord::TWICE));
+                    }
+                    let zs = if any {
+                        Some(h.pts.iter().map(|c| c.z.flatten()).collect())
+                    } else {
+                        h.zs
+                    };
+                    Ok(RingGeometry {
+                        pts: h.pts.iter().map(Coord::place).collect(),
+                        bulges: h.bulges,
+                        zs,
+                    })
+                })
+                .collect()
+        })
+        .transpose()
+}
+
 impl Serialize for RingGeometry {
     fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
         let (points, apart) = zs_at(&self.zs);

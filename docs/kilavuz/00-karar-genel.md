@@ -2,6 +2,11 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Program genelinin kararları: modül ve istemci ayrımı, kabuk ve arayüz kiti, kurulum, eklentiler, kataloglar, bakım ve kaldırılanlar. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **Kırpılan bloğun çerçevesi bloğun düzlemindedir; başka sistemdeki Z'li GeoPackage tablosu Z'leri olduğu gibi
+  geçiyorsa bağlanır, çevrilecekse ya da kotlar bilinmiyorsa nedeniyle reddedilir; Alan komutunun deliğindeki Z'siz
+  köşe kendi iletisiyle ve yoluyla reddedilir (8 Aralık 2026; [ADR 9407](../adr/9407-xyz-geometry.md) karar 52,
+  plan/geometri.md GM-47).**
+
 - **Üretme, dönüştürme ve genelleştirme araçları Z'yi yerine göre taşır: sonucun köşesi girdinin köşesinin, düz
   kenarının ya da girdiler tek kottaysa o kotun Z'sini alır; bir köşesi bulamayan sonuç Z'siz yazılır ve söylenir
   (8 Aralık 2026; [ADR 9407](../adr/9407-xyz-geometry.md) karar 51, plan/geometri.md GM-49).**

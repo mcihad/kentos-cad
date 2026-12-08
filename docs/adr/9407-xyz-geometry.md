@@ -2902,6 +2902,41 @@ uygulamada (3 Aralık 2026) verildi.
       | Mimari | yok | işlem araçları Mimari'de yoktur |
       | MCP, Python, yapay zekâ ajanı, eklenti | var | araçlar işlem kaydından aynı `run` ile koşar; kanal kendi hesabını yapmaz |
 
+52. **Bloğun kırpma çerçevesi, bağlı GeoPackage katmanının Z'leri, deliğin karışık listesi** (GM-47, 8 Aralık 2026;
+    karar 19, karar 32, karar 35).
+    - **Blok.**
+      - Bugün: kırpılan bloğun çizilen çerçevesi (`plot_frame`) Z'siz kuruluyordu, blok Z'li düzlemde olsa da.
+      - Karar: çerçeve bloğun düzlemindedir (`block_clip::clipped`'in yeni `plane`'i, `insert.plane_z()`). Kesim
+        düzlem sınırıdır: parçada açtığı köşe parçanın oradaki Z'sini alır, sınırınkini değil.
+      - Çekirdeğin sınaması: eğik çizgi 100'den 120'ye; kesim uçları 105 ve 115, çerçeve 50'de, Z'siz blokta
+        çerçeve Z'siz.
+    - **Bağlı GeoPackage katmanı.**
+      - Bugün: başka sistemdeki tablo bağlanırken Z'ler kural sorulmadan olduğu gibi kalıyordu.
+      - Karar: bağlı katman satırlarını her okumada ve geri yazımda iki yönde taşır, Z'leri olduğu gibi taşır. Bu
+        yüzden karar 32'nin kuralı Z'leri olduğu gibi geçiriyorsa (aynı datum, aynı kotlar) bağlanır. Kural Z'leri
+        çevirecekse, bırakacaksa ya da kotların ne olduğunu bilmiyorsa bağlama nedeniyle reddedilir: `crs_mismatch`,
+        yol `tables`. Öneri: tabloyu projenin sistemine çevirip bağlamak ya da içe almak (içe almada Z'ler sorulur).
+        Bağlı katmanda Z çevirisi (geri yazımda ters geoit) yapılmaz: iki yönde aynı sonucu verecek kesinliği bu
+        karar kurmaz.
+      - Sınama (`tests/all/sources_z.rs`): TUREF TM30'daki Z'li tablo TM33 projesine Z'leriyle bağlanır. ED50'deki
+        reddedilir. Bozma denemesinde (eski Z sayımı) kırmızıya döndü.
+    - **Delik.**
+      - Bugün: `cad.polygon.create`'in deliğindeki karışık nokta listesi (bazı köşede `z`, bazısında yok) okuyucuda
+        genel “girdi okunamadı” iletisiyle reddediliyordu.
+      - Karar: komut deliği noktaların verdiği gibi okur (`wire::holes_as_given`). Z'li delikte `z`'si olmayan ya da
+        boş köşe, dış halkanınki gibi kendi iletisiyle ve yoluyla reddedilir (`holes[0].pts[1].z`). Boş `z` eksik
+        sayılır. Ortak durumlar `create_z_cases.py`'de: iki yeni durum, eski boş-`z` durumunun iletisi bu karara göre
+        değişti.
+    - **Modüller ve kanallar.**
+
+      | | Var / yok | Gerekçe |
+      |---|---|---|
+      | Mimari, Harita, Yol, CBS | var | blok ve Alan komutu her modülde vardır |
+      | Bağlı GeoPackage katmanı: Harita, Yol | var | bağlama bu modüllerdedir (“Ekle ▸ Harita”, ADR 9196) |
+      | Bağlı GeoPackage katmanı: CBS | yok | CBS projesinde bağlama `bound_in_gis` ile reddedilir; tablo veri katmanıyla okunur (ADR 9196) |
+      | Bağlı GeoPackage katmanı: Mimari | yok | Mimari'de veri kaynağı bağlanmaz |
+      | MCP, Python, yapay zekâ ajanı, eklenti | var | `cad.polygon.create` ve `cad.sources.edit` aynı komutla koşar; katalogda deliğin açıklaması güncellendi |
+
 ## Doğrulama
 
 - **Bağımsız başvuru:** `scripts/fixtures/xyz_cases.py` yalnız Python'un `fractions`'ını kullanır ve

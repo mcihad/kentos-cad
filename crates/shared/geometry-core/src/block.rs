@@ -572,7 +572,7 @@ impl Blocks {
             let pieces = std::mem::take(batch);
             let pieces = match &clip {
                 Some((ring, inverted)) => {
-                    crate::block_clip::clipped(pieces, ring, *inverted, false)
+                    crate::block_clip::clipped(pieces, ring, *inverted, false, plane)
                 }
                 None => pieces,
             };
@@ -649,7 +649,7 @@ impl Blocks {
         match insert {
             Shape::Insert { clip: Some(c), .. } => {
                 let ring = crate::block_clip::placed_ring(c, flat.base, &m);
-                crate::block_clip::clipped(pieces, &ring, c.inverted, c.plot_frame)
+                crate::block_clip::clipped(pieces, &ring, c.inverted, c.plot_frame, plane)
             }
             _ => pieces,
         }

@@ -1742,7 +1742,7 @@ kısım yapılmaz.
   - Yapıldı (7 Aralık 2026): nokta ve çizgi olayı rotanın Z'sini alır, taşınan olay da; düşey kenar sonraki (ya da
     önceki) kenarın yönündedir; düzlemde uzunluğu olmayan parça her yöntemde nedeniyle alınmaz (`noLength`). Çekirdeğin
     ve aracın durumları düzeltmeden önce kırmızıydı. Ayrıntı ADR 9407 karar 40.
-- **GM-47 — Bloğun kırpılması, bağlı GeoPackage katmanının taşınması, deliğin iletisi** (düşük).
+- [x] **GM-47 — Bloğun kırpılması, bağlı GeoPackage katmanının taşınması, deliğin iletisi** (düşük).
   - Bugün: bloğun kırpma sınırı düzlemde kurulur (`crates/shared/geometry-core/src/block_clip.rs:19` `placed_ring`,
     `:73` `clipped`). Bağlı GeoPackage katmanının (`fresh`) satırları projenin sistemine taşınırken Z'leri olduğu gibi
     kalır (`crates/native/application/src/core/file_import_gpkg.rs:190` `moved`, `plane`; çağrı `:610`). Deliğin
@@ -1753,6 +1753,10 @@ kısım yapılmaz.
     iletisiyle ve yoluyla reddedilir.
   - Tetik: blok kırpma; bağlı GeoPackage katmanı; komutların nokta okuyucusu.
   - Kabul: her biri için ortak durum.
+  - Yapıldı (8 Aralık 2026): çizilen kırpma çerçevesi bloğun düzleminde (kesimin köşesi parçanın Z'sini alır);
+    bağlı katman karar 32'nin kuralı Z'leri olduğu gibi geçirdiğinde bağlanır, çevirecekse ya da kotlar bilinmiyorsa
+    nedeniyle reddedilir (iki yönlü canlı taşıma Z çevirmez); `cad.polygon.create` deliği noktaların verdiği gibi okur,
+    Z'siz köşe `holes[h].pts[i].z`'de kendi iletisiyle reddedilir. Ayrıntı ADR 9407 karar 52.
 
 ### Temizlik
 

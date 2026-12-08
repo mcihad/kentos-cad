@@ -2070,7 +2070,7 @@
             ]
           },
           "holes": {
-            "description": "Holes: closed rings of at least 3 corners, each with one bulge per edge when it has bulges, every corner with a\nfinite `z` when the area has Zs.",
+            "description": "Holes: closed rings of at least 3 corners, each with one bulge per edge when it has bulges, every corner with a\nfinite `z` when the area has Zs. A hole some of whose corners have a `z` and some none is refused at the corner\n(`holes[0].pts[2].z`), as the outer ring's is.",
             "items": {
               "$ref": "#/$defs/RingGeometry"
             },

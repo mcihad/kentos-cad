@@ -51,8 +51,13 @@ pub struct PolygonCreate {
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "1")))]
     pub bulges: Option<Vec<f64>>,
     /// Holes: closed rings of at least 3 corners, each with one bulge per edge when it has bulges, every corner with a
-    /// finite `z` when the area has Zs.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    /// finite `z` when the area has Zs. A hole some of whose corners have a `z` and some none is refused at the corner
+    /// (`holes[0].pts[2].z`), as the outer ring's is.
+    #[serde(
+        default,
+        deserialize_with = "crate::entity::wire::holes_as_given",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub holes: Option<Vec<RingGeometry>>,
     /// Colour override (`EntityBase.color`). Absent: the layer's colour (katmana göre).
     #[serde(default, skip_serializing_if = "Option::is_none")]

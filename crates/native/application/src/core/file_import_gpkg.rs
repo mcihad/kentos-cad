@@ -186,13 +186,15 @@ fn target(
 
 /// The objects of the tables moved into the project's system, one by one so each keeps its id; those the move
 /// leaves out are counted by why. Their Zs go by the rule of docs/adr/9407 decision 32 with the input's answers
-/// ([`import_zs`]); a bound layer's (`plane`) stay as they are, as its later rows move. What became of each table's Zs.
+/// ([`import_zs`]). A bound layer's (`bound`) rows move both ways as they are read and written back, its Zs as they
+/// are: it is bound only where the rule passes them as they are, and refused with the reason where it would turn or
+/// drop them (decision 52). What became of each table's Zs.
 fn moved<'a>(
     doc: &Document,
     input: &ImportGpkg,
     from: u32,
     tables: impl Iterator<Item = &'a mut geopackage::TableRead>,
-    plane: bool,
+    bound: bool,
     losses: &mut BTreeSet<String>,
 ) -> Result<Vec<(String, Option<ZsMoved>)>, Stop> {
     let settings = doc.settings();
@@ -215,11 +217,7 @@ fn moved<'a>(
         ));
     };
     let tables: Vec<&mut geopackage::TableRead> = tables.collect();
-    let with = if plane {
-        0
-    } else {
-        import_zs::with_z(tables.iter().flat_map(|t| t.objects.iter().map(|(_, e)| e)))
-    };
+    let with = import_zs::with_z(tables.iter().flat_map(|t| t.objects.iter().map(|(_, e)| e)));
     let rule = ImportZs::of(
         &src,
         &to,
@@ -227,7 +225,12 @@ fn moved<'a>(
         input.from_heights.as_ref(),
         with,
         input.z,
-    )?;
+    );
+    let rule = match rule {
+        Ok(r) if !bound || r.keeps() => r,
+        Err(stop) if !bound => return Err(stop),
+        _ => return Err(bound_zs(from, with)),
+    };
     let mut said = Vec::with_capacity(tables.len());
     for t in tables {
         let mut with_z = 0u32;
@@ -261,9 +264,21 @@ fn moved<'a>(
                 }
             }
         }
-        said.push((t.name.clone(), rule.said(with_z).filter(|_| !plane)));
+        said.push((t.name.clone(), rule.said(with_z).filter(|_| !bound)));
     }
     Ok(said)
+}
+
+/// Why a table of EPSG:`from` with `with` objects with Zs is not bound: the move would turn its Zs or does not know
+/// their heights, and a bound layer's rows move both ways as they are (docs/adr/9407 decision 52).
+fn bound_zs(from: u32, with: u32) -> Stop {
+    refuse(
+        codes::CRS_MISMATCH,
+        format!(
+            "Tablonun {with} nesnesinin Z'si var ve EPSG:{from} sisteminden projenin sistemine geçerken Z'lerin düşey sistemi değişiyor ya da kotların ne olduğu bilinmiyor. Bağlı katman satırlarını okurken ve geri yazarken Z'leri olduğu gibi taşır, çeviremez: tabloyu projenin sistemine çevirip bağlayın ya da katmanı içe alın (içe almada Z'ler sorulur)."
+        ),
+        "tables",
+    )
 }
 
 fn run(
