@@ -124,20 +124,14 @@ pub fn road_distance(e: &Entity, p: Vec2) -> Option<f64> {
         _ => return None,
     };
     pts.windows(2)
-        .map(|w| segment_distance(w[0], w[1], p))
+        .map(|w| dist_to_segment(p, w[0], w[1]))
         .reduce(f64::min)
 }
 
-/// How far `p` lies from the segment `a`–`b`.
-fn segment_distance(a: Vec2, b: Vec2, p: Vec2) -> f64 {
-    let (dx, dy) = (b.x - a.x, b.y - a.y);
-    let len2 = dx * dx + dy * dy;
-    let t = if len2 > 0.0 {
-        (((p.x - a.x) * dx + (p.y - a.y) * dy) / len2).clamp(0.0, 1.0)
-    } else {
-        0.0
-    };
-    kentos_num::hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy))
+/// How far `p` lies from the segment `a`–`b`: the core's, on the contract's points.
+fn dist_to_segment(p: Vec2, a: Vec2, b: Vec2) -> f64 {
+    let v = |q: Vec2| kentos_geometry_core::Vec2::new(q.x, q.y);
+    kentos_geometry_core::geometry::dist_to_segment(v(p), v(a), v(b))
 }
 
 /// The direction of a road axis's piece nearest `p`, degrees turned upright ((−90°, 90°]); none for another object.
@@ -150,9 +144,7 @@ pub fn road_direction_near(e: &Entity, p: Vec2) -> Option<f64> {
     let piece = pts
         .windows(2)
         .filter(|w| w[0].x != w[1].x || w[0].y != w[1].y)
-        .min_by(|a, b| {
-            segment_distance(a[0], a[1], p).total_cmp(&segment_distance(b[0], b[1], p))
-        })?;
+        .min_by(|a, b| dist_to_segment(p, a[0], a[1]).total_cmp(&dist_to_segment(p, b[0], b[1])))?;
     let mut deg = kentos_num::atan2(piece[1].y - piece[0].y, piece[1].x - piece[0].x)
         * (180.0 / std::f64::consts::PI);
     if deg > 90.0 {

@@ -294,21 +294,6 @@ pub fn nest_rings(rings: Vec<Ring>, min_area: f64) -> Nested {
     }
 }
 
-fn seg_dist(p: Point, a: Point, b: Point) -> f64 {
-    let dx = b[0] - a[0];
-    let dy = b[1] - a[1];
-    let l2 = dx * dx + dy * dy;
-    let t = if l2 != 0.0 && !l2.is_nan() {
-        maximum(
-            0.0,
-            minimum(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l2),
-        )
-    } else {
-        0.0
-    };
-    hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy)
-}
-
 /// Douglas–Peucker on an open chain `a..b` of a ring (both ends kept): the kept indices.
 fn dp_chain(r: &Ring, idx: &[usize], tol: f64) -> Vec<usize> {
     if idx.len() < 3 {
@@ -322,7 +307,7 @@ fn dp_chain(r: &Ring, idx: &[usize], tol: f64) -> Vec<usize> {
         let mut best: Option<usize> = None;
         let mut best_d = tol;
         for i in s + 1..e {
-            let d = seg_dist(r[idx[i]], r[idx[s]], r[idx[e]]);
+            let d = crate::fit::dist_to_segment(r[idx[i]], r[idx[s]], r[idx[e]]);
             if d > best_d {
                 best_d = d;
                 best = Some(i);

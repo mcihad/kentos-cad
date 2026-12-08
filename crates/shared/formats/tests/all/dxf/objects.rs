@@ -1330,11 +1330,7 @@ fn a_drawing_without_a_height_says_nothing_of_heights() {
     // Nothing above 0 in the file: no elevation on any object, and no fact of them.
     let r = read("hatch.dxf");
     assert!(!r.report.source.iter().any(|f| f.label == "Kotlu nesne"));
-    assert!(
-        r.entities
-            .iter()
-            .all(|e| !kentos_formats::import::has_elevation(e))
-    );
+    assert!(r.entities.iter().all(|e| !e.has_z()));
     // The block of blocks.dxf sits at Z 100: what is drawn in it stands there, the point and the lines alike.
     let r = opened("blocks.dxf");
     assert!(r.report.source.iter().any(|f| f.label == "Kotlu nesne"));

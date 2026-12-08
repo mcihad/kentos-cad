@@ -252,7 +252,9 @@ impl Room {
         self.rings.iter().all(|ring| {
             let n = ring.len();
             (0..n).all(|i| {
-                distance_to_segment(p, ring[i], ring[(i + 1) % n]) + 1e-6 >= WALL_CLEAR * 0.99
+                kentos_geometry_core::geometry::dist_to_segment(p, ring[i], ring[(i + 1) % n])
+                    + 1e-6
+                    >= WALL_CLEAR * 0.99
             })
         })
     }
@@ -271,17 +273,6 @@ fn crosses(a: V, b: V, c: V, d: V) -> bool {
     let (o1, o2) = (orient(a, b, c), orient(a, b, d));
     let (o3, o4) = (orient(c, d, a), orient(c, d, b));
     o1 * o2 < -1e-12 && o3 * o4 < -1e-12
-}
-
-fn distance_to_segment(p: V, a: V, b: V) -> f64 {
-    let (dx, dy) = (b.x - a.x, b.y - a.y);
-    let l2 = dx * dx + dy * dy;
-    let t = if l2 < 1e-18 {
-        0.0
-    } else {
-        (((p.x - a.x) * dx + (p.y - a.y) * dy) / l2).clamp(0.0, 1.0)
-    };
-    kentos_num::hypot(p.x - a.x - t * dx, p.y - a.y - t * dy)
 }
 
 /// A room's net outline: its inner faces found again from its seed, else its own.

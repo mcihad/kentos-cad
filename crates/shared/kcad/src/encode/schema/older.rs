@@ -1177,7 +1177,7 @@ pub(super) fn schema_oldest(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> u32 {
             // The newest: nothing later in the drawing can change it.
             return SCHEMA_WITH_PARTS;
         }
-        if has_elevation(e) {
+        if schema4_zs(e) {
             schema = SCHEMA_WITH_ELEVATIONS;
         } else if e.base().line_weight.is_some() {
             schema = schema.max(SCHEMA_WITH_LINE_WEIGHTS);

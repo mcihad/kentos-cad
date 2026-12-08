@@ -18,20 +18,10 @@ fn unit(a: Pt) -> Pt {
     }
 }
 
-/// Distance from p to the segment a–b.
+/// Distance from p to the segment a–b: the core's, on the outline's pairs.
 pub fn dist_to_segment(p: Pt, a: Pt, b: Pt) -> f64 {
-    let dx = b[0] - a[0];
-    let dy = b[1] - a[1];
-    let l2 = dx * dx + dy * dy;
-    let t = if l2 > 0.0 {
-        maximum(
-            0.0,
-            minimum(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l2),
-        )
-    } else {
-        0.0
-    };
-    hypot(p[0] - a[0] - dx * t, p[1] - a[1] - dy * t)
+    let v = |q: [f64; 2]| kentos_geometry_core::Vec2::new(q[0], q[1]);
+    kentos_geometry_core::geometry::dist_to_segment(v(p), v(a), v(b))
 }
 
 fn chord_params(d: &[Pt], first: usize, last: usize) -> Vec<f64> {

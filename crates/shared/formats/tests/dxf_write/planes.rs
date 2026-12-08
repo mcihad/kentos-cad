@@ -111,7 +111,7 @@ fn reads_back_raised(name: &str, input: DxfWriteInput) -> usize {
         .entities
         .iter()
         .zip(&given)
-        .filter(|(e, given)| **given || kentos_formats::import::has_elevation(e))
+        .filter(|(e, given)| **given || e.has_z())
         .count();
     assert_eq!(elevated, had, "{name}");
     given.iter().filter(|g| **g).count()

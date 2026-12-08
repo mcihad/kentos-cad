@@ -178,17 +178,6 @@ fn eval_span(
     lerp(b1, b2, t1, t2, t)
 }
 
-fn point_segment_distance(p: Vec2, a: Vec2, b: Vec2) -> f64 {
-    let (dx, dy) = (b.x - a.x, b.y - a.y);
-    let len2 = dx * dx + dy * dy;
-    let t = if len2 == 0.0 {
-        0.0
-    } else {
-        (((p.x - a.x) * dx + (p.y - a.y) * dy) / len2).clamp(0.0, 1.0)
-    };
-    hypot(p.x - (a.x + dx * t), p.y - (a.y + dy * t))
-}
-
 /// The spline through `pts` as points. Each span is split evenly, doubling
 /// the count (from 16) until every chord's midpoint lies within `tol` of the curve.
 pub fn catmull_rom(pts: &[Vec2], closed: bool, tol: f64) -> Vec<Vec2> {
@@ -220,7 +209,7 @@ pub fn catmull_rom(pts: &[Vec2], closed: bool, tol: f64) -> Vec<Vec2> {
         loop {
             let ok = (0..k).all(|j| {
                 let (a, b) = (eval(j as f64 / k as f64), eval((j + 1) as f64 / k as f64));
-                point_segment_distance(eval((j as f64 + 0.5) / k as f64), a, b) <= tol
+                crate::geometry::dist_to_segment(eval((j as f64 + 0.5) / k as f64), a, b) <= tol
             });
             if ok || k >= MAX_SEGMENTS {
                 break;

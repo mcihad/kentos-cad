@@ -7,7 +7,10 @@ Three things are counted in the computing crates, outside test code; a count nev
    `unit`, `len`, `lerp`, `mid`…) over a point type (`Vec2`, `[f64; 2]`, `[f64; 3]`, a tuple of two or three).
    What stays has its reason in the plan (a different rule, another job under the same name).
 2. `nested`: a dense matrix as `Vec<Vec<f64>>`, a row per allocation; `kentos_linalg::Dense` is one.
-3. `roots`: a length written as a square root (`(a * a + b * b).sqrt()`, three terms, `dot(v, v).sqrt()`, the
+3. `segments`: a point's distance to a segment written again (`dist_to_segment`, `segment_distance`…; docs/adr/9407
+   decision 53): the core's `geometry::dist_to_segment` is the one. A function under such a name that only calls it
+   on its own point type is no copy, nor is the core's own.
+4. `roots`: a length written as a square root (`(a * a + b * b).sqrt()`, three terms, `dot(v, v).sqrt()`, the
    squares as `powi(a, 2)`); `kentos_num::hypot` / `hypot3` is the nearest double to it on every platform.
 
 The interface's crates (pixels, float32), the vendored code and the base itself are left out, as in platform_math.py;
@@ -42,6 +45,10 @@ NAMES = set("sub add dot cross len length norm unit normalize normalized lerp sc
 # `\b` only before the names: `[` and `(` are not word characters.
 VEC = re.compile(r"\b(?:Vec2|CoreVec2|Pt|P|V|V3|P3|Point)\b|\[f(?:64|32);\s*[23]\]|\(f64,\s*f64(?:,\s*f64)?\)")
 NESTED = re.compile(r"Vec<Vec<f64>>")
+SEGMENT_NAMES = {"dist_to_segment", "distance_to_segment", "segment_distance", "point_segment_distance", "seg_dist",
+                 "point_to_segment", "point_segment_dist", "dist_point_segment"}
+SEGMENT_CORE = "crates/shared/geometry-core/src/geometry.rs"
+SEGMENT_CALL = "geometry::dist_to_segment("
 TERM = r"[\w\.\[\]\(\)]+?\s*\*\s*[\w\.\[\]\(\)]+?"
 # A square as `powi(x, 2)`: its argument may hold one level of parentheses and run over lines.
 SQUARE = r"(?:\w+::)*powi\(\s*[^()]*?(?:\([^()]*\)[^()]*?)*,\s*2\s*\)"
@@ -77,7 +84,7 @@ def sources() -> dict[str, str]:
 
 def found() -> dict[str, list[str]]:
     """Every counted place, by counter: `path:line: what`."""
-    out: dict[str, list[str]] = {"helpers": [], "nested": [], "roots": []}
+    out: dict[str, list[str]] = {"helpers": [], "nested": [], "segments": [], "roots": []}
     for f, t in sorted(sources().items()):
         def at(i: int) -> int:
             return t.count("\n", 0, i) + 1
@@ -86,6 +93,10 @@ def found() -> dict[str, list[str]]:
             name, args = m.group(1), m.group(2)
             if name in NAMES and VEC.search(args) and "self" not in args:
                 out["helpers"].append(f"{f}:{at(m.start())}: fn {name}")
+            if name in SEGMENT_NAMES and VEC.search(args) and f != SEGMENT_CORE:
+                body = t[m.end(): t.find("\n}", m.end())]
+                if SEGMENT_CALL not in body:
+                    out["segments"].append(f"{f}:{at(m.start())}: fn {name}")
         out["nested"] += [f"{f}:{at(m.start())}: Vec<Vec<f64>>" for m in NESTED.finditer(t)]
         roots = {m.start(): m.group(0) for p in ROOTS for m in p.finditer(t)}
         out["roots"] += [f"{f}:{at(i)}: {' '.join(text.split())}" for i, text in sorted(roots.items())]
@@ -116,7 +127,8 @@ def main() -> int:
     if grew:
         print("Geometrinin ortak temelden kopyası arttı (docs/adr/9406 §4): " +
               ", ".join(f"{k} {old} → {new}" for k, (old, new) in grew.items()) +
-              ". Ortak işlemi kullanın: kentos_linalg::Vec2/Vec3, Dense, kentos_num::hypot/hypot3. "
+              ". Ortak işlemi kullanın: kentos_linalg::Vec2/Vec3, Dense, kentos_num::hypot/hypot3, "
+              "kentos_geometry_core::geometry::dist_to_segment. "
               "Yerler: python3 scripts/dev/geometry_counts.py --list <sayaç>.")
         return 1
     lower = {k: (base[k], n) for k, n in counts.items() if n < base.get(k, n)}

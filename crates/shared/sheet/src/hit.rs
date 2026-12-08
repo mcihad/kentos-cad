@@ -130,16 +130,10 @@ impl HandleHit {
     }
 }
 
+/// The distance from `p` to the segment `a`–`b`: the core's, on the sheet's pairs.
 fn dist_to_segment(p: [f64; 2], a: [f64; 2], b: [f64; 2]) -> f64 {
-    let (dx, dy) = (b[0] - a[0], b[1] - a[1]);
-    let len2 = dx * dx + dy * dy;
-    let t = if len2 > 0.0 {
-        (((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / len2).clamp(0.0, 1.0)
-    } else {
-        0.0
-    };
-    let (x, y) = (a[0] + t * dx - p[0], a[1] + t * dy - p[1]);
-    kentos_num::hypot(x, y)
+    let v = |q: [f64; 2]| kentos_geometry_core::Vec2::new(q[0], q[1]);
+    kentos_geometry_core::geometry::dist_to_segment(v(p), v(a), v(b))
 }
 
 /// Whether `p` is on the item: inside its turned frame (grown by `tol`), or near a line item's path.

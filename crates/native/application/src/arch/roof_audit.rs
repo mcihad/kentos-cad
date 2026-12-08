@@ -333,16 +333,13 @@ fn ring_distance(a: &[[f64; 3]], b: &[[f64; 3]]) -> f64 {
     };
     let (ea, eb) = (edges(a), edges(b));
     ea.iter()
-        .flat_map(|(p, q)| {
-            eb.iter()
-                .map(move |(s, t)| segment_distance(*p, *q, *s, *t))
-        })
+        .flat_map(|(p, q)| eb.iter().map(move |(s, t)| segments_apart(*p, *q, *s, *t)))
         .fold(f64::INFINITY, f64::min)
 }
 
 /// The shortest distance between the segments `p`→`q` and `s`→`t` in space (Ericson, Real-Time Collision Detection
 /// 5.1.9: the closest points of two segments).
-fn segment_distance(p: [f64; 3], q: [f64; 3], s: [f64; 3], t: [f64; 3]) -> f64 {
+fn segments_apart(p: [f64; 3], q: [f64; 3], s: [f64; 3], t: [f64; 3]) -> f64 {
     let at = |o: [f64; 3], d: [f64; 3], k: f64| add(o, scale(d, k));
     let (d1, d2, r) = (sub(q, p), sub(t, s), sub(p, s));
     let (a, e, f) = (dot(d1, d1), dot(d2, d2), dot(d2, r));
@@ -384,21 +381,21 @@ mod tests {
     #[test]
     fn segments_apart_in_space() {
         // Parallel, 2 m apart; crossing at a height of 1 m; end to end.
-        let d = segment_distance(
+        let d = segments_apart(
             [0.0, 0.0, 0.0],
             [1.0, 0.0, 0.0],
             [0.0, 2.0, 0.0],
             [1.0, 2.0, 0.0],
         );
         assert!((d - 2.0).abs() < 1e-12);
-        let d = segment_distance(
+        let d = segments_apart(
             [0.0, 0.0, 0.0],
             [2.0, 0.0, 0.0],
             [1.0, -1.0, 1.0],
             [1.0, 1.0, 1.0],
         );
         assert!((d - 1.0).abs() < 1e-12);
-        let d = segment_distance(
+        let d = segments_apart(
             [0.0, 0.0, 0.0],
             [1.0, 0.0, 0.0],
             [4.0, 0.0, 0.0],

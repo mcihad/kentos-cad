@@ -927,9 +927,10 @@ pub(super) fn has_measure(e: &Entity) -> bool {
     }
 }
 
-/// Whether an object has a vertex elevation (a line's end, a path's or a
-/// hole's `zs`, even one whose every vertex is without): schema 4's fields.
-pub(super) fn has_elevation(e: &Entity) -> bool {
+/// Whether an object writes schema 4's fields: a line's end with a Z, a path's or a hole's `zs`, even one whose every
+/// vertex is without. Not whether it has a Z ([`Entity::has_z`]): a written column of nulls needs the schema too
+/// (docs/adr/9407 decision 53).
+pub(super) fn schema4_zs(e: &Entity) -> bool {
     match e {
         Entity::Line(l) => l.za.is_some() || l.zb.is_some(),
         Entity::Polyline(p) | Entity::Polygon(p) => {

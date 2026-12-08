@@ -20,7 +20,7 @@ use crate::geom::bulge::{bulge_arc, bulge_at};
 use crate::geom::curve_outline::{ellipse_outline_tol, spline_outline_tol};
 use crate::geom::ellipse::EllipseGeom;
 use crate::vec2::Vec2;
-use kentos_num::{PI, asin, cos, hypot, maximum, sin};
+use kentos_num::{PI, asin, cos, maximum, sin};
 
 /// The derivation's algorithm and its version, as a dataset records them.
 pub const ALGORITHM: &str = "kentos.chords/1";
@@ -173,21 +173,10 @@ pub fn spline_chords(pts: &[Vec2], closed: bool, tol: f64) -> Vec<Vec2> {
     spline_outline_tol(pts, closed, tol)
 }
 
-/// The distance from `p` to the segment `a`–`b`.
-pub fn distance_to_segment(p: Vec2, a: Vec2, b: Vec2) -> f64 {
-    let (dx, dy) = (b.x - a.x, b.y - a.y);
-    let len2 = dx * dx + dy * dy;
-    let t = if len2 > 0.0 {
-        (((p.x - a.x) * dx + (p.y - a.y) * dy) / len2).clamp(0.0, 1.0)
-    } else {
-        0.0
-    };
-    hypot(p.x - (a.x + dx * t), p.y - (a.y + dy * t))
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
+    use kentos_num::hypot;
 
     #[test]
     fn a_circle_is_cut_until_its_sagitta_holds() {

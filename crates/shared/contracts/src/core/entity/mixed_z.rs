@@ -74,6 +74,21 @@ impl Tally {
 impl Entity {
     /// Whether the object has vertices with Zs and vertices without (nothing is allocated).
     pub fn mixes_z(&self) -> bool {
+        self.tally().mixed()
+    }
+
+    /// Whether the object has a Z (nothing is allocated): a vertex's of its points, paths and curves as
+    /// [`Entity::mixes_z`] counts them, a kind in a plane's ([`Entity::plane_z`]) or a dimension's points'
+    /// (docs/adr/0142, 0143, 9407 decisions 18, 21 and 27). The one answer of the readers that ask whether an object
+    /// has elevations (an import's count, a block's plane, a processing tool's note; decision 53).
+    pub fn has_z(&self) -> bool {
+        match self {
+            Entity::Dimension(d) => d.za.is_some() || d.zb.is_some(),
+            _ => self.tally().with || self.plane_z().is_some(),
+        }
+    }
+
+    fn tally(&self) -> Tally {
         let mut t = Tally::default();
         match self {
             Entity::Point(p) => t.points(p.z, &p.parts),
@@ -90,7 +105,7 @@ impl Entity {
             Entity::Nurbs(n) => t.curve(&n.zs, n.ctrl.len(), &n.fit_zs),
             _ => {}
         }
-        t.mixed()
+        t
     }
 
     /// The object's vertices without a Z, in its paths' order (the drawing check's `missing_z`, docs/adr/9407

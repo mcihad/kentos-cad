@@ -3,6 +3,7 @@
 
 use crate::api::Op;
 use crate::geom::quadrature::integrate;
+use crate::geometry::dist_to_segment;
 use crate::op;
 use crate::vec2::Vec2;
 use kentos_num::{given_or, hypot, maximum, minimum};
@@ -32,21 +33,6 @@ pub fn catmull_rom(pts: &[Vec2], closed: bool, per_span: f64) -> Vec<Vec2> {
 
 /// Halvings of a step at most: a span's step over 2¹⁸.
 const DEPTH: u32 = 18;
-
-/// The distance from `p` to the segment from `a` to `c`.
-fn segment_distance(p: Vec2, a: Vec2, c: Vec2) -> f64 {
-    let (dx, dy) = (c.x - a.x, c.y - a.y);
-    let len2 = dx * dx + dy * dy;
-    let t = if len2 == 0.0 {
-        0.0
-    } else {
-        minimum(
-            1.0,
-            maximum(0.0, ((p.x - a.x) * dx + (p.y - a.y) * dy) / len2),
-        )
-    };
-    hypot(p.x - (a.x + dx * t), p.y - (a.y + dy * t))
-}
 
 /// [`catmull_rom`]'s curve with its `per_span` steps a span, and in and near `b` each step halved until its middle
 /// lies within `tol` of its chord (docs/adr/9233): never coarser than the outline, round to the deep view's tolerance
@@ -86,7 +72,7 @@ pub fn catmull_rom_in_box(
     ) {
         let sm = 0.5 * (s0 + s1);
         let m = eval(sm);
-        let far = segment_distance(m, a, c);
+        let far = dist_to_segment(m, a, c);
         if depth < DEPTH && far > tol && near(a, c, m, far) {
             halve(eval, near, tol, (s0, a), (sm, m), depth + 1, out);
             out.push(m);
@@ -358,7 +344,7 @@ mod tests {
         let fine = catmull_rom(&pts, false, 4096.0);
         let off = |p: Vec2| {
             fine.windows(2)
-                .map(|s| segment_distance(p, s[0], s[1]))
+                .map(|s| dist_to_segment(p, s[0], s[1]))
                 .fold(f64::INFINITY, minimum)
         };
         for s in round.windows(2) {

@@ -84,33 +84,6 @@ pub fn new_object(s: Shape, layer_id: &str, attrs: BTreeMap<String, String>) -> 
     ))
 }
 
-fn held(zs: Option<&Vec<Option<f64>>>) -> bool {
-    zs.is_some_and(|z| z.iter().any(Option::is_some))
-}
-
-/// Whether an object has elevations: a point's, a line's ends', a path's or
-/// an area's vertices' (docs/adr/0142), a circle's, an arc's or an
-/// ellipse's plane, a curve's points' (docs/adr/9407 decisions 18 and 21).
-pub fn has_elevation(e: &Entity) -> bool {
-    match e {
-        Entity::Point(p) => p.z.is_some() || p.parts.iter().flatten().any(|q| q.z.is_some()),
-        Entity::Line(l) => l.za.is_some() || l.zb.is_some(),
-        Entity::Circle(c) => c.z.is_some(),
-        Entity::Arc(a) => a.z.is_some(),
-        Entity::Ellipse(e) => e.z.is_some(),
-        Entity::Spline(s) => held(s.zs.as_ref()),
-        Entity::Nurbs(n) => held(n.zs.as_ref()) || held(n.fit_zs.as_ref()),
-        Entity::Polyline(p) | Entity::Polygon(p) => {
-            held(p.zs.as_ref())
-                || p.holes.iter().flatten().any(|h| held(h.zs.as_ref()))
-                || p.parts.iter().flatten().any(|q| {
-                    held(q.zs.as_ref()) || q.holes.iter().flatten().any(|h| held(h.zs.as_ref()))
-                })
-        }
-        _ => false,
-    }
-}
-
 /// The notes about a run's inputs (§1): ellipses and curves that entered as
 /// chords within 0.1 mm (the inputs' and the other side's, each object once),
 /// and, when the results do not carry the inputs' elevations (`carried`
@@ -138,7 +111,7 @@ pub fn input_notes(
     if carried {
         return;
     }
-    let heights = inputs.iter().filter(|e| has_elevation(e)).count();
+    let heights = inputs.iter().filter(|e| e.has_z()).count();
     if heights > 0 {
         feedback.warn(format!("{heights} nesnenin kotları sonuca taşınmadı."));
     }

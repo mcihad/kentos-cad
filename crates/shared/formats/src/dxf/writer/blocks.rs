@@ -38,7 +38,7 @@ pub(super) struct Written {
 /// them (written before it, `defined`).
 pub(super) fn carries_heights(def: &BlockDefinition, defined: &HashMap<BlockId, Written>) -> bool {
     def.entities.iter().any(|e| {
-        crate::import::has_elevation(e)
+        e.has_z()
             || matches!(e, Entity::Insert(i) if defined.get(&i.block).is_some_and(|w| w.heights))
     })
 }
