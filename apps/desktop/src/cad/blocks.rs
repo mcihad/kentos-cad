@@ -332,6 +332,13 @@ fn field<'a>(
     input.into()
 }
 
+impl App {
+    /// Whether Blok tanımla is the window on screen.
+    pub(crate) fn block_define_shown(&self) -> bool {
+        self.shows(&BLOCK_DEFINE)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use kentos_domain::Slot;
@@ -436,12 +443,5 @@ mod tests {
         assert_eq!((app.dialog, blocks(&app)), (None, before));
         assert!(app.cad.blocks.define.is_none());
         assert!(app.dialog_control(Control::Press("Oluştur")).is_err());
-    }
-}
-
-impl App {
-    /// Whether Blok tanımla is the window on screen.
-    pub(crate) fn block_define_shown(&self) -> bool {
-        self.shows(&BLOCK_DEFINE)
     }
 }

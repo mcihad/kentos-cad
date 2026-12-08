@@ -248,7 +248,7 @@ mod tests {
             );
             let mut rows: Vec<(&str, Duration)> =
                 AFTER.iter().map(|hook| hook.name).zip(times).collect();
-            rows.sort_by(|a, b| b.1.cmp(&a.1));
+            rows.sort_by_key(|row| std::cmp::Reverse(row.1));
             for (name, time) in rows.iter().take(12) {
                 println!("  {:>8.2} µs  {name}", micros(*time));
             }

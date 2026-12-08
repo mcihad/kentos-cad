@@ -533,7 +533,7 @@ impl App {
         gone.extend(left.iter().copied().filter(|u| !kept.gone.contains(u)));
         let mut written_kept = kept.clone();
         written_kept.gone = gone;
-        written_kept.uncertain = uncertain_of(&model);
+        written_kept.uncertain = uncertain_of(model);
         written_kept.verified = verified_of(&self.gis.data_edits, &written_kept.layers);
         let project = model.project_id();
         if let Err(e) = journals.write(&written_kept, project) {

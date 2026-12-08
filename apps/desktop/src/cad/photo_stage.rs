@@ -204,16 +204,16 @@ impl canvas::Program<Message> for Stage {
     ) -> Option<canvas::Action<Message>> {
         // Zoomed past the shown copy: the larger one is asked for on the next quiet event (never a press: a crop
         // begins there).
-        if let (Some(m), None) = (&self.detail, *grab) {
-            if matches!(
+        if let (Some(m), None) = (&self.detail, *grab)
+            && matches!(
                 event,
                 iced::Event::Window(_)
                     | iced::Event::Mouse(
                         mouse::Event::CursorMoved { .. } | mouse::Event::WheelScrolled { .. }
                     )
-            ) {
-                return Some(canvas::Action::publish(m.clone()));
-            }
+            )
+        {
+            return Some(canvas::Action::publish(m.clone()));
         }
         let rect = self.crop?;
         match event {

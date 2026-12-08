@@ -304,12 +304,11 @@ fn the_literal_reader_skips_comments_and_reads_raw_strings() {
 fn catalog_texts_name_no_other_program_and_cite_no_adr() {
     let root = root();
     let mut found = Vec::new();
-    for file in ["catalog/v1/desktop.json"] {
-        let text = std::fs::read_to_string(root.join(file)).expect("a readable catalog");
-        let json: serde_json::Value = serde_json::from_str(&text).expect("a JSON catalog");
-        // Notes, reasons and acceptance lines are the inventory's own bookkeeping, not what the person reads.
-        walk(&json, file, &mut Vec::new(), &mut found);
-    }
+    let file = "catalog/v1/desktop.json";
+    let text = std::fs::read_to_string(root.join(file)).expect("a readable catalog");
+    let json: serde_json::Value = serde_json::from_str(&text).expect("a JSON catalog");
+    // Notes, reasons and acceptance lines are the inventory's own bookkeeping, not what the person reads.
+    walk(&json, file, &mut Vec::new(), &mut found);
     assert!(
         found.is_empty(),
         "a catalog text names another program or cites an ADR (tooltips and Komut ara show it):\n{}",

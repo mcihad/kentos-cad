@@ -56,11 +56,11 @@ pub(super) fn element(
                     ..Default::default()
                 }
             };
-            return Some(properties::edit_opening(
+            Some(properties::edit_opening(
                 model,
                 *slot,
                 OpeningsOperation::Set(change),
-            ));
+            ))
         }
         Field::OpeningWidth(slot)
         | Field::OpeningAt(slot)
@@ -162,7 +162,7 @@ pub(super) fn element(
                     }
                 }
             };
-            return Some(properties::edit_opening(model, *slot, op));
+            Some(properties::edit_opening(model, *slot, op))
         }
         Field::SpaceEmsalBasis(slot) => {
             use kentos_commands::{SpaceChange, SpaceEmsal, SpacesOperation};
@@ -194,11 +194,11 @@ pub(super) fn element(
                 emsal: Some(Some(emsal)),
                 ..Default::default()
             };
-            return Some(properties::edit_space(
+            Some(properties::edit_space(
                 model,
                 *slot,
                 SpacesOperation::Set(change),
-            ));
+            ))
         }
         Field::SpaceNumber(slot)
         | Field::SpaceName(slot)
@@ -312,11 +312,11 @@ pub(super) fn element(
                     }
                 }
             };
-            return Some(properties::edit_space(
+            Some(properties::edit_space(
                 model,
                 *slot,
                 SpacesOperation::Set(change),
-            ));
+            ))
         }
         // A covering's name, its type kept (docs/adr/8070 §10).
         Field::SlabCoveringName(slot) => {
@@ -335,11 +335,11 @@ pub(super) fn element(
                 })),
                 ..Default::default()
             };
-            return Some(properties::edit_slab(
+            Some(properties::edit_slab(
                 model,
                 *slot,
                 SlabsOperation::Set(change),
-            ));
+            ))
         }
         // A slab's slope (docs/adr/8071 §6): its percent, or the direction it rises in; written as its arrow across it.
         Field::SlabSlope(slot) | Field::SlabSlopeDirection(slot) => {
@@ -380,11 +380,11 @@ pub(super) fn element(
                 slope: Some(slope),
                 ..Default::default()
             };
-            return Some(properties::edit_slab(
+            Some(properties::edit_slab(
                 model,
                 *slot,
                 SlabsOperation::Set(change),
-            ));
+            ))
         }
         Field::SlabThickness(slot)
         | Field::SlabOffset(slot)
@@ -457,11 +457,11 @@ pub(super) fn element(
                     }
                 }
             };
-            return Some(properties::edit_slab(
+            Some(properties::edit_slab(
                 model,
                 *slot,
                 SlabsOperation::Set(change),
-            ));
+            ))
         }
         // A curtain wall's grid (docs/adr/8070 §7), changed whole through `cad.walls.edit`.
         Field::CurtainSpacing(slot)
@@ -493,14 +493,14 @@ pub(super) fn element(
                     }
                 }
             }
-            return Some(properties::edit_wall(
+            Some(properties::edit_wall(
                 model,
                 *slot,
                 kentos_commands::WallChange {
                     curtain: Some(Some(grid)),
                     ..Default::default()
                 },
-            ));
+            ))
         }
         Field::WallWidth(slot) | Field::WallOffset(slot) | Field::WallHeight(slot) => {
             let height = matches!(field, Field::WallHeight(_));
@@ -544,9 +544,9 @@ pub(super) fn element(
                     ..Default::default()
                 },
             };
-            return Some(properties::edit_wall(model, *slot, change));
+            Some(properties::edit_wall(model, *slot, change))
         }
-        _ => return None,
+        _ => None,
     }
 }
 
@@ -569,14 +569,14 @@ pub(super) fn arch_field(
                 value: t.to_owned(),
                 basis,
             });
-            return Some(properties::edit_performance(
+            Some(properties::edit_performance(
                 model,
                 *slot,
                 Some(fire),
                 None,
                 None,
                 None,
-            ));
+            ))
         }
         Field::Arch(slot, ArchField::FireBasis) => {
             let Some(own) = own_fire_rating(model, *slot) else {
@@ -593,14 +593,14 @@ pub(super) fn arch_field(
                 value: own.value,
                 basis,
             });
-            return Some(properties::edit_performance(
+            Some(properties::edit_performance(
                 model,
                 *slot,
                 Some(fire),
                 None,
                 None,
                 None,
-            ));
+            ))
         }
         Field::Arch(slot, ArchField::ShaftVent) => {
             // Its free area, m²; empty takes the vent away, a pressurised shaft staying pressurised (docs/adr/8135).
@@ -631,7 +631,7 @@ pub(super) fn arch_field(
                     pressurized,
                     basis,
                 });
-            return Some(properties::edit_shaft_vent(model, *slot, vent));
+            Some(properties::edit_shaft_vent(model, *slot, vent))
         }
         Field::Arch(slot, which @ (ArchField::MarkNumber | ArchField::MarkSize)) => {
             use kentos_commands::{ViewMarkChange, ViewMarksOperation};
@@ -651,11 +651,11 @@ pub(super) fn arch_field(
                     ..Default::default()
                 }
             };
-            return Some(properties::edit_viewmark(
+            Some(properties::edit_viewmark(
                 model,
                 *slot,
                 ViewMarksOperation::Set(Box::new(c)),
-            ));
+            ))
         }
         Field::Arch(slot, which @ (ArchField::TagContent | ArchField::TagSize)) => {
             use kentos_commands::TagChange;
@@ -675,7 +675,7 @@ pub(super) fn arch_field(
                     ..Default::default()
                 }
             };
-            return Some(properties::edit_tag(model, *slot, c));
+            Some(properties::edit_tag(model, *slot, c))
         }
         // A roof's thickness and its layers (docs/adr/8071 §8): a layer's thickness typed adds it in its place or sets
         // it, empty or 0 takes it away; its material typed, empty none; the thickness typed while it has no layers.
@@ -760,11 +760,11 @@ pub(super) fn arch_field(
                 }
                 _ => return Some(Vec::new()),
             };
-            return Some(properties::edit_arch(
+            Some(properties::edit_arch(
                 model,
                 *slot,
                 ArchOperation::Set(Box::new(c)),
-            ));
+            ))
         }
         Field::Arch(slot, which) => {
             use kentos_commands::{ArchChange, ArchOperation};
@@ -1059,12 +1059,12 @@ pub(super) fn arch_field(
                     return Some(Vec::new());
                 }
             };
-            return Some(properties::edit_arch(
+            Some(properties::edit_arch(
                 model,
                 *slot,
                 ArchOperation::Set(Box::new(c)),
-            ));
+            ))
         }
-        _ => return None,
+        _ => None,
     }
 }

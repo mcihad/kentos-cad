@@ -224,19 +224,21 @@ mod tests {
 
     #[test]
     fn the_approximations_are_counted_by_what_they_are_the_most_first() {
-        let mut r = ImportReport::default();
-        r.notes = vec![
-            item(
-                "Genişlikli kapalı çoklu çizgi",
-                8,
-                "polyline.loss.area_width",
-            ),
-            item("Blok (INSERT)", 3, "polyline.loss.block_ocs"),
-            item("TEXT", 12, "polyline.loss.block_ocs"),
-            // Not a loss: a note of another kind is not counted.
-            item("IMAGE", 1, "image.size"),
-        ];
-        r.skipped = vec![item("Blok (INSERT)", 2, "polyline.loss.block_ocs")];
+        let mut r = ImportReport {
+            notes: vec![
+                item(
+                    "Genişlikli kapalı çoklu çizgi",
+                    8,
+                    "polyline.loss.area_width",
+                ),
+                item("Blok (INSERT)", 3, "polyline.loss.block_ocs"),
+                item("TEXT", 12, "polyline.loss.block_ocs"),
+                // Not a loss: a note of another kind is not counted.
+                item("IMAGE", 1, "image.size"),
+            ],
+            skipped: vec![item("Blok (INSERT)", 2, "polyline.loss.block_ocs")],
+            ..ImportReport::default()
+        };
         let by = approximated(&r).expect("approximations");
         assert_eq!(
             by,
@@ -250,8 +252,8 @@ mod tests {
             approximated_text(&by),
             "25 nesne kayıpsız alınamıyor (TEXT: 12, Genişlikli kapalı çoklu çizgi: 8, Blok (INSERT): 5). Kabul ederseniz yaklaşık alınır; nedenleri raporda."
         );
-        r.notes.truncate(0);
-        r.skipped.truncate(0);
+        r.notes.clear();
+        r.skipped.clear();
         assert_eq!(approximated(&r), None);
     }
 }

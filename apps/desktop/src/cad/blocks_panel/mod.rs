@@ -1364,6 +1364,25 @@ impl<M> canvas::Program<M> for Thumb {
     }
 }
 
+impl App {
+    /// The message a usage trace's `control` on Blok değiştir sends.
+    pub(crate) fn block_replace_control(
+        &self,
+        control: crate::traces::Control<'_>,
+    ) -> Result<Option<Message>, String> {
+        use crate::traces::Control;
+        let replace = |event| Message::Cad(crate::cad::Event::BlocksPanel(Event::Replace(event)));
+        match control {
+            Control::Check("Yalnız seçili yerleştirmeler", on) => {
+                Ok(Some(replace(ReplaceEvent::Scope(on))))
+            }
+            Control::Press("Değiştir") => Ok(Some(replace(ReplaceEvent::Apply))),
+            Control::Press("Vazgeç") => Ok(Some(replace(ReplaceEvent::Close))),
+            other => Err(format!("Blok değiştirme penceresinde {other} yok")),
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use kentos_commands::{BlockId, Entity};
@@ -1539,24 +1558,5 @@ mod tests {
             "“Vana” bloğu çizimde yerleştirilmemiş: yeni taban noktası bir yerleştirmesinde gösterilir. Önce Blok ekle ile yerleştirin."
         );
         assert_ne!(app.session.tool_id(), kentos_interaction::pick::ID);
-    }
-}
-
-impl App {
-    /// The message a usage trace's `control` on Blok değiştir sends.
-    pub(crate) fn block_replace_control(
-        &self,
-        control: crate::traces::Control<'_>,
-    ) -> Result<Option<Message>, String> {
-        use crate::traces::Control;
-        let replace = |event| Message::Cad(crate::cad::Event::BlocksPanel(Event::Replace(event)));
-        match control {
-            Control::Check("Yalnız seçili yerleştirmeler", on) => {
-                Ok(Some(replace(ReplaceEvent::Scope(on))))
-            }
-            Control::Press("Değiştir") => Ok(Some(replace(ReplaceEvent::Apply))),
-            Control::Press("Vazgeç") => Ok(Some(replace(ReplaceEvent::Close))),
-            other => Err(format!("Blok değiştirme penceresinde {other} yok")),
-        }
     }
 }

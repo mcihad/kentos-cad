@@ -482,6 +482,22 @@ impl App {
     }
 }
 
+impl App {
+    /// The message a usage trace's `control` on Blok etkisi sends.
+    pub(crate) fn block_review_control(
+        &self,
+        control: crate::traces::Control<'_>,
+    ) -> Result<Option<Message>, String> {
+        use crate::traces::Control;
+        match control {
+            Control::Press("Kapat") => Ok(Some(Message::Cad(crate::cad::Event::BlockEditor(
+                Event::CloseReview,
+            )))),
+            other => Err(format!("Blok etkisi penceresinde {other} yok")),
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use crate::app::{App, Message};
@@ -709,21 +725,5 @@ mod tests {
         let _ = app.update(Message::Cad(crate::cad::Event::BlockEditor(Event::Test)));
         assert!(app.cad.block_editor.as_ref().unwrap().test.is_none());
         assert_eq!(app.document.as_ref().unwrap().model.to_snapshot_v2(), draft);
-    }
-}
-
-impl App {
-    /// The message a usage trace's `control` on Blok etkisi sends.
-    pub(crate) fn block_review_control(
-        &self,
-        control: crate::traces::Control<'_>,
-    ) -> Result<Option<Message>, String> {
-        use crate::traces::Control;
-        match control {
-            Control::Press("Kapat") => Ok(Some(Message::Cad(crate::cad::Event::BlockEditor(
-                Event::CloseReview,
-            )))),
-            other => Err(format!("Blok etkisi penceresinde {other} yok")),
-        }
     }
 }

@@ -28,7 +28,7 @@ pub(crate) static ROWS: [crate::command_rows::CommandRow; COMMANDS.len()] =
         |app, id| app.view_command(id),
         crate::command_rows::ListSays {
             enabled: crate::command_rows::Says::Asks(|app, id| {
-                (id == "server.check").then(|| !app.server_checking)
+                (id == "server.check").then_some(!app.server_checking)
             }),
             checked: crate::command_rows::Says::Asks(|app, id| match id {
                 "view.rightPanel" => Some(app.right_panel_shown()),

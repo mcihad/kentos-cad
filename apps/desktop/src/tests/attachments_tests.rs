@@ -685,8 +685,7 @@ fn the_photo_zooms_with_the_wheel_and_a_sharper_copy_is_made() {
         let found = Zooms(Default::default());
         let kept = found.0.clone();
         snapshot.operate(app.view(), Box::new(found));
-        let out = kept.lock().unwrap().clone();
-        out
+        kept.lock().unwrap().clone()
     };
     let (view, bounds) = zooms(&mut snapshot, &app)[0];
     assert_eq!(view.zoom, 1.0, "fitted at first");

@@ -678,7 +678,7 @@ impl App {
                 .push(self.comments_box(Some(&id)))
                 .push(self.field_links(f, fields));
         }
-        return scrollable(col.padding(iced::Padding {
+        scrollable(col.padding(iced::Padding {
             top: 0.0,
             right: 16.0,
             bottom: 0.0,
@@ -687,7 +687,7 @@ impl App {
         .id(PROPERTIES_SCROLL)
         .on_scroll(|v| msg(Event::PropertiesScrolled(v.absolute_offset().y)))
         .height(Fill)
-        .into();
+        .into()
     }
 
     /// A related list's properties: its layer, key, view, columns, counts and actions.

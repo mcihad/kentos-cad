@@ -1109,7 +1109,7 @@ fn a_list_from_another_layer_is_chosen_in_the_inspector_as_in_the_form() {
     let doc = &app.document.as_ref().unwrap().model;
     let slot = doc
         .by_layer_with_uids("bina")
-        .find(|(_, e)| e.base().attrs.get("Mahalle").is_some())
+        .find(|(_, e)| e.base().attrs.contains_key("Mahalle"))
         .and_then(|(uid, _)| doc.slot_of(uid))
         .expect("the building in M07");
     app.selection.set(vec![slot]);
