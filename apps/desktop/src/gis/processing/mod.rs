@@ -26,6 +26,8 @@ pub(crate) mod apart;
 mod apart_tests;
 pub(crate) mod background;
 pub(crate) mod batch;
+#[cfg(test)]
+mod choice_tests;
 pub(crate) mod data_inputs;
 pub(crate) mod data_location;
 pub(crate) mod data_select;

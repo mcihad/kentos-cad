@@ -37,7 +37,7 @@ pub const FORM: &str = "islem-formu";
 const WIDTH: f32 = 940.0;
 const HEIGHT: f32 = 660.0;
 /// The right-hand panel and a field's control column.
-const SIDE: f32 = 300.0;
+pub(super) const SIDE: f32 = 300.0;
 /// The running run's bar.
 const PROGRESS: f32 = 140.0;
 

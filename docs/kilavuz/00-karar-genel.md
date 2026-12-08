@@ -2,6 +2,10 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Program genelinin kararları: modül ve istemci ayrımı, kabuk ve arayüz kiti, kurulum, eklentiler, kataloglar, bakım ve kaldırılanlar. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **İşlem penceresinde en çok üç seçenekli seçim, etiketleri kesilmeden ayarlar sütununa sığıyorsa düğmedir, değilse
+  açılır listedir; ölçü harf sayısıyla değil geçerli yazı tipi ve boyutuyla yapılır (8 Aralık 2026;
+  [ADR 9400](../adr/9400-maintenance-plan.md) BK-103, plan/bakim.md BK-103).**
+
 - **GeoJSON, KML/KMZ, GPX dışa aktar ve Farklı kaydet pencereleri kullanım izinden gösterdikleri sözlerle yanıtlar,
   Z'ler sorusu dahil; tıklamanın kuralı geçer: zaten öyle olan ya da kapalı denetim bir şey göndermez (8 Aralık 2026;
   [ADR 9400](../adr/9400-maintenance-plan.md) BK-102, plan/bakim.md BK-102).**

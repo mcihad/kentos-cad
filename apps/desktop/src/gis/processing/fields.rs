@@ -452,7 +452,6 @@ pub(super) fn color_choice<'a>(
         .into()
 }
 
-/// A choice: up to three short options as buttons, else a list with each one's hint.
 /// The one option left of a choice acting on objects its input does not hold (docs/adr/9333): the one the others
 /// get; none while the choice reaches something or the input is not read.
 pub(super) fn only_choice(
@@ -468,6 +467,15 @@ pub(super) fn only_choice(
         .and_then(|o| options.iter().position(|x| x.value == o))
 }
 
+/// Whether a choice shows as buttons: at most three, every label whole in the control column at the text size in use
+/// (plan/bakim.md BK-103). A label cut with “…” says its choice only in its tip; a list's rows say each whole.
+pub(super) fn fits_as_buttons(labels: &[&str]) -> bool {
+    labels.len() <= 3
+        && kentos_ui::widget::segmented::natural_width(labels, false)
+            <= typography::scaled(super::window::SIDE)
+}
+
+/// A choice: buttons when they fit ([`fits_as_buttons`]), else a list with each one's hint.
 fn choice<'a>(
     def: &'a ParamDef,
     options: &'a [EnumOption],
@@ -479,8 +487,8 @@ fn choice<'a>(
     let chosen = only.or_else(|| options.iter().position(|o| o.value == value));
     let name = def.name.clone();
     let values: Vec<String> = options.iter().map(|o| o.value.clone()).collect();
-    let short = options.len() <= 3 && options.iter().all(|o| o.label.chars().count() <= 22);
-    if short {
+    let labels: Vec<&str> = options.iter().map(|o| o.label.as_str()).collect();
+    if fits_as_buttons(&labels) {
         let buttons = options
             .iter()
             .enumerate()

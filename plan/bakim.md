@@ -1224,13 +1224,15 @@ plan/geometri.md'nin aynı adlı bölümündedir (kusurlar, kural ihlalleri, öb
   - Yapıldı (8 Aralık 2026). Dört pencere de gösterdiği sözlerle izden yanıtlar, Z'ler dahil; Z'lerin dışa aktarım
     sınamaları pencereleri izle sürer. Alanlar tablosunun satırları ve kutunun kenarları izden doldurulmaz. Ayrıntı
     ADR 9400.
-- **BK-103 — İşlem penceresinin bölümlü seçiminde kesilen etiket.**
+- [x] **BK-103 — İşlem penceresinin bölümlü seçiminde kesilen etiket.**
   - Bugün: `apps/desktop/src/gis/processing/fields.rs:471` `choice` 3 seçenekte 22 harfe kadar etiketi bölümlü çizer.
     Ayarlar sütununda bir bölüme ~12 harf sığar, uzun etiket kesilir (“Elipsoit yük…”). GM-32'de etiketler kısaltıldı;
     kural kalmadı.
   - Karar: sığmayan seçim açılır listeye döner; ölçü yazı ölçeğiyle yapılır.
   - Tetik: işlem penceresinin alanları.
   - Kabul: resim (iki tema, yazı ölçeği); uzun etiketli seçenekte açılır liste.
+  - Yapıldı (8 Aralık 2026). Seçim, etiketleri kesilmeden sütuna sığıyorsa düğme, değilse açılır listedir; ölçü
+    geçerli yazı tipi ve boyutuyladır. Akış birikimi'nin Birim'i 13 px'te liste, 18 px'te düğme. Ayrıntı ADR 9400.
 - **BK-104 — Resimlerin yeri, GPU yazıları, ölçünün 8 / 8.000 farkı.**
   - Bugün: işlem penceresinin resim sınamaları `.run/shots`'a yazar
     (`apps/desktop/src/gis/processing/batch_tests.rs:265`, `convert_tests.rs:145`, `designer/tests.rs:566`,

@@ -971,6 +971,28 @@ Zemin (Aşama 0) hiçbir komutu, aracı ya da arayüz yüzeyini değiştirmez.
     | Yol | var (Farklı kaydet) / yok (öbür üçü) | katman menüsünün Dışa aktar'ı Yol'da var; GeoJSON, KML, GPX dışa aktar Yol'un komut kümesinde yok |
     | Mimari | yok | katman menüsünde Dışa aktar da öbür üç dışa aktarım da yok (modül profili) |
     | MCP, Python, yapay zekâ ajanı, eklenti | yok | iz masaüstü penceresinin sınamasıdır; kanallar aynı işi `cad.layers.export` ve dosya komutlarıyla yapar, değişmedi |
+- **BK-103 (8 Aralık 2026): işlem penceresinin seçimi sığmazsa açılır listedir.**
+  - **Önce.** `choice` (`gis/processing/fields.rs`) en çok üç seçeneği, her etiket 22 harfi geçmiyorsa bölümlü
+    düğmelerle çiziyordu. Harf sayısı genişlik değildir: ayarlar sütununa (300 px, yazı ölçeğiyle) sığmayan etiket
+    “…” ile kesiliyor, tamamı yalnız ipucunda kalıyordu. GM-32'de etiketler bu yüzden kısaltılmıştı.
+  - **Şimdi.** `fits_as_buttons`: en çok üç seçenek ve bölümlü seçimin etiketleri kesmeden istediği genişlik
+    (`segmented::natural_width`, geçerli yazı tipi ve boyutuyla ölçülür) sütunun o boyuttaki genişliğinden büyük
+    değil. Değilse açılır listedir; listenin satırları etiketin tamamını ve ipucunu gösterir. Sütun yazı boyutuyla
+    büyür, düğmelerin iç boşluğu büyümez. Bu yüzden karar boyuta bağlıdır: Akış birikimi'nin Birim'i (“Hücre
+    sayısı”, “Alan (m²)”, “Özgül havza alanı (m)”) 11 ve 13 px'te liste, 18 px'te kesilmeden düğmedir.
+  - **Sınama.** `processing::choice_tests` uygulamanın yazı tipleri yüklüyken üç boyutta ölçer. Kısa etiketler hep
+    düğme, uzunlar hep liste, dörtten çok seçenek liste, Birim boyuta göre. Eski harf kuralına dönülünce kırmızıya
+    döndü. Uygulama yazı tiplerini yüklemeden koşunca yedek yüz ölçülüyor ve sonuç değişiyordu; sınama bu yüzden
+    uygulamayı açar. `processing` ve kapanış süzgeçleri yeşil (320 sınama).
+  - **Resim.** `processing::choice_tests::screens`: Seyrelt, Akış birikimi ve Yeniden sınıflandır; 11, 13 ve 18 px,
+    açık ve koyu (`.run/gui-evidence/bk-103-secim/`). Bakıldı: Birim 11 ve 13 px'te liste, 18 px'te üç düğme, etiketler
+    tam. Seyrelt'in Çıktı biçimi uygulamanın yazı tipiyle her boyutta sığar, düğme kalır.
+  - **Modüller ve kanallar.**
+
+    | | Var / yok | Gerekçe |
+    |---|---|---|
+    | CBS, Harita, Yol, Mimari | var | işlem penceresi her modülde `modules.rs`'in yerleşimiyle açılır; alan çizimi ortaktır |
+    | MCP, Python, yapay zekâ ajanı, eklenti | yok | yalnız pencerenin çizimi değişti; aracın girdisi ve değerleri aynı |
 
 ## Doğrulama
 
