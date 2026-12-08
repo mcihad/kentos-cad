@@ -84,10 +84,10 @@ impl LocalEnvironment {
         view: [f64; 4],
     ) -> Result<Option<RasterEnvironment>, String> {
         let cell = number(&self.cell)
-            .map_err(|()| "Ortamın hücre boyu bir sayı olmalı.".to_owned())?
+            .map_err(|_| "Ortamın hücre boyu bir sayı olmalı.".to_owned())?
             .map(|c| format.to_metres(c));
         let nodata = number(&self.nodata)
-            .map_err(|()| "Ortamın NoData değeri bir sayı olmalı.".to_owned())?;
+            .map_err(|_| "Ortamın NoData değeri bir sayı olmalı.".to_owned())?;
         let (area, area_objects) = match self.area {
             AreaFrom::Whole => (None, Vec::new()),
             AreaFrom::View => (Some(view), Vec::new()),

@@ -283,7 +283,7 @@ impl Row {
                 _ => Err(format!("{n}. katsayı satırının {what} bir sayı olmalı.")),
             };
             let may = |t: &str, what: &str| {
-                number(t).map_err(|()| format!("{n}. katsayı satırının {what} bir sayı olmalı."))
+                number(t).map_err(|_| format!("{n}. katsayı satırının {what} bir sayı olmalı."))
             };
             // The densities, all three or none (docs/adr/0957).
             let dens = [
@@ -606,11 +606,11 @@ impl VolumeWindowApp for App {
         // The budget, when σ is written and the volume computes.
         w.budget = match (number(&w.uncertainty[0]), &w.preview.report, def) {
             (Ok(None), _, _) | (_, None, _) | (_, _, Err(_)) => None,
-            (Err(()), _, _) => Some(Err(format!("{} bir sayı olmalı.", UNCERTAINTY[0]))),
+            (Err(_), _, _) => Some(Err(format!("{} bir sayı olmalı.", UNCERTAINTY[0]))),
             (Ok(Some(sigma)), Some(_), Ok(def)) => Some((|| {
                 let read = |k: usize| {
                     number(&w.uncertainty[k])
-                        .map_err(|()| format!("{} bir sayı olmalı.", UNCERTAINTY[k]))
+                        .map_err(|_| format!("{} bir sayı olmalı.", UNCERTAINTY[k]))
                 };
                 let input = kentos_commands::VolumesUncertainty {
                     volume: def.id.clone(),
@@ -695,7 +695,7 @@ impl VolumeWindowApp for App {
         let shown = matches!(w.shown, Shown::Ledger | Shown::Largest);
         w.ledger = match (shown, &w.preview.report, r.def()) {
             (true, Some(_), Ok(def)) => Some(match number(&w.ledger_step) {
-                Err(()) => Err(format!("{LEDGER_STEP} bir sayı olmalı.")),
+                Err(_) => Err(format!("{LEDGER_STEP} bir sayı olmalı.")),
                 Ok(step) => {
                     let input = kentos_commands::VolumesLedger {
                         volume: def.id.clone(),

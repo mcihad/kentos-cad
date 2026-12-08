@@ -470,7 +470,7 @@ impl CorridorWindowApp for App {
         // what it does to the seam before it is saved (docs/adr/0960).
         w.preflight = match (w.checking, r.def()) {
             (true, Ok(def)) => Some(match number(&w.margin) {
-                Err(()) => Err(format!("{MARGIN} bir sayı olmalı.")),
+                Err(_) => Err(format!("{MARGIN} bir sayı olmalı.")),
                 Ok(m) => kentos_native_application::road_corridors_preflight::preview_of(
                     &doc.model, &def, m,
                 ),
@@ -481,7 +481,7 @@ impl CorridorWindowApp for App {
         // The daylights while shown: the corridor as typed is built once more.
         w.daylights = match (w.daylight, r.def()) {
             (true, Ok(def)) => Some(match number(&w.sensitive) {
-                Err(()) => Err(format!("{SENSITIVE} bir sayı olmalı.")),
+                Err(_) => Err(format!("{SENSITIVE} bir sayı olmalı.")),
                 Ok(t) => kentos_native_application::road_corridors_daylights::preview_of(
                     &doc.model, &def, t,
                 ),
@@ -783,7 +783,7 @@ impl CorridorWindowApp for App {
         };
         let tick = match number(&w.tick) {
             Ok(v) => v,
-            Err(()) => {
+            Err(_) => {
                 self.warn("Şev taramasının aralığı bir sayı olmalı.".to_owned());
                 return Task::none();
             }

@@ -116,7 +116,7 @@ impl Widen {
     /// The query from the typed fields; why not, in words.
     pub(crate) fn input(&self, superelevation: &str) -> Result<SuperelevationsWiden, String> {
         let read = |k: usize| {
-            number(&self.fields[k]).map_err(|()| format!("{} bir sayı olmalı.", FIELDS[k]))
+            number(&self.fields[k]).map_err(|_| format!("{} bir sayı olmalı.", FIELDS[k]))
         };
         let need = |k: usize| read(k)?.ok_or_else(|| format!("{} yazın.", FIELDS[k]));
         // In the form's order, so the first empty field is the one named.

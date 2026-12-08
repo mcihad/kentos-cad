@@ -501,17 +501,17 @@ fn file_note<'a>(s: &LocalSink, tables: &[String]) -> Option<Element<'a, Message
     )
 }
 
-/// The note's mark, tone, words and buttons (docs/adr/9358); none when there is nothing to say (a new file to a free
-/// path).
-pub(crate) fn note_words(
-    s: &LocalSink,
-    tables: &[String],
-) -> Option<(
+/// The note's mark, tone, words and buttons ([`note_words`]).
+pub(crate) type NoteWords = (
     kentos_ui::icon::Icon,
     kentos_ui::icon::Tone,
     String,
     Vec<(String, SinkEvent)>,
-)> {
+);
+
+/// The note's mark, tone, words and buttons (docs/adr/9358); none when there is nothing to say (a new file to a free
+/// path).
+pub(crate) fn note_words(s: &LocalSink, tables: &[String]) -> Option<NoteWords> {
     use kentos_ui::icon::{Icon, Tone};
     let name = file_name(&s.path);
     let taken = clashing(&s.at, tables);

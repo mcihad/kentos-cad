@@ -2,6 +2,10 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Program genelinin kararları: modül ve istemci ayrımı, kabuk ve arayüz kiti, kurulum, eklentiler, kataloglar, bakım ve kaldırılanlar. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **Masaüstünün clippy borcu temizlendi (`make test-desktop`'un clippy'si yeşil); ağ sorusu kutulanır, sayı alanının
+  hatası `NotANumber`'dır. Clippy'nin commit'ten önce koşulması sahibe sorulur (8 Aralık 2026;
+  [ADR 9400](../adr/9400-maintenance-plan.md) BK-98, plan/bakim.md BK-98).**
+
 - **Arayüz kitinin yazı ayarı onu veren iş parçacığınındır (süreç geneli değer yalnız ayar vermemiş olanlarındır);
   masaüstü onu her uygulamada koyar. Masaüstü takımının kararsız sınamalarının nedeni buydu: bir sınamanın 18 px'i
   başka sınamanın şeridini katlıyordu (8 Aralık 2026; [ADR 9400](../adr/9400-maintenance-plan.md) BK-97,

@@ -20,7 +20,7 @@ pub fn read_number(text: &str) -> Option<f64> {
 
 /// A window's number field (plan/bakim.md BK-50): blank is no value; a comma is the decimal point Turkish writes (a
 /// point goes too); a finite number, or the field is refused. One reader for every window's fields.
-pub fn field_number(text: &str) -> Result<Option<f64>, ()> {
+pub fn field_number(text: &str) -> Result<Option<f64>, NotANumber> {
     let t = text.trim().replace(',', ".");
     if t.is_empty() {
         return Ok(None);
@@ -29,12 +29,16 @@ pub fn field_number(text: &str) -> Result<Option<f64>, ()> {
         .ok()
         .filter(|v| v.is_finite())
         .map(Some)
-        .ok_or(())
+        .ok_or(NotANumber)
 }
+
+/// A field's text that is not a finite number ([`field_number`]).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct NotANumber;
 
 /// [`field_number`], refused in words that name the field: “Genişlik: “x” bir sayı değil.”
 pub fn field_number_named(text: &str, what: &str) -> Result<Option<f64>, String> {
-    field_number(text).map_err(|()| format!("{what}: “{}” bir sayı değil.", text.trim()))
+    field_number(text).map_err(|NotANumber| format!("{what}: “{}” bir sayı değil.", text.trim()))
 }
 
 /// [`field_number`] where a blank field and a wrong one both give nothing.
@@ -116,7 +120,7 @@ mod field_tests {
         assert_eq!(field_number(" 1,5 "), Ok(Some(1.5)));
         assert_eq!(field_number("-0.25"), Ok(Some(-0.25)));
         for wrong in ["inf", "-inf", "NaN", "1e999", "abc", "1,2,3"] {
-            assert_eq!(field_number(wrong), Err(()), "{wrong}");
+            assert_eq!(field_number(wrong), Err(NotANumber), "{wrong}");
         }
         assert_eq!(
             field_number_named("x ", "Genişlik"),

@@ -124,7 +124,7 @@ impl Fleet {
         objective: HaulObjective,
     ) -> Result<HaulsTrucks, String> {
         let read = |k: usize| {
-            number(&self.fields[k]).map_err(|()| format!("{} bir sayı olmalı.", FIELDS[k]))
+            number(&self.fields[k]).map_err(|_| format!("{} bir sayı olmalı.", FIELDS[k]))
         };
         let need = |k: usize| read(k)?.ok_or_else(|| format!("{} yazın.", FIELDS[k]));
         let truck = HaulTruckDef {

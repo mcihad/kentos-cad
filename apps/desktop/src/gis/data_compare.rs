@@ -332,12 +332,10 @@ fn objects_under<'e>(
 }
 
 /// [`objects_under`] with each object's source record carried along.
-fn keyed<'e>(
-    tree: &[LayerNode],
-    all: Vec<(&'e Entity, Option<(String, i64)>)>,
-    node: &str,
-    at: Option<f64>,
-) -> Vec<(&'e Entity, Option<(String, i64)>)> {
+/// Objects with their data row's layer and key, where they have one.
+type Keyed<'e> = Vec<(&'e Entity, Option<(String, i64)>)>;
+
+fn keyed<'e>(tree: &[LayerNode], all: Keyed<'e>, node: &str, at: Option<f64>) -> Keyed<'e> {
     let kept: HashSet<*const Entity> =
         objects_under(tree, all.iter().map(|(e, _)| *e).collect(), node, at)
             .into_iter()
@@ -553,25 +551,21 @@ impl App {
         let here_system = system_of(model.settings());
         // A data layer's row in the open drawing's copy: its layer and key by the copy's slot (docs/adr/9359).
         let here_key = |e: &Entity| copy.and_then(|c| c.rows.get(&e.base().id).cloned());
-        let (old_tree, old_all, old_system, old_name): (
-            &[LayerNode],
-            Vec<(&Entity, Option<(String, i64)>)>,
-            String,
-            String,
-        ) = match (&w.other, w.old_here) {
-            (Some(o), false) => (
-                &o.tree,
-                o.entities.iter().zip(o.keys.iter().cloned()).collect(),
-                o.system.clone(),
-                o.name.clone(),
-            ),
-            _ => (
-                here_tree,
-                model.entities().map(|e| (e, here_key(e))).collect(),
-                here_system.clone(),
-                "Bu çizim".to_owned(),
-            ),
-        };
+        let (old_tree, old_all, old_system, old_name): (&[LayerNode], Keyed, String, String) =
+            match (&w.other, w.old_here) {
+                (Some(o), false) => (
+                    &o.tree,
+                    o.entities.iter().zip(o.keys.iter().cloned()).collect(),
+                    o.system.clone(),
+                    o.name.clone(),
+                ),
+                _ => (
+                    here_tree,
+                    model.entities().map(|e| (e, here_key(e))).collect(),
+                    here_system.clone(),
+                    "Bu çizim".to_owned(),
+                ),
+            };
         let old_at = date_of(&w.old_date, OLD_DATE).ok().flatten();
         let new_at = date_of(&w.new_date, NEW_DATE).ok().flatten();
         let old_keyed = keyed(old_tree, old_all, &w.old_node, old_at);

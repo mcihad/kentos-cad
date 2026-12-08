@@ -530,7 +530,7 @@ impl WallStylesApp for App {
                                 style.width = value;
                             }
                         }
-                        Err(()) => {
+                        Err(_) => {
                             w.invalid_widths.insert(id, typed.clone());
                         }
                     }

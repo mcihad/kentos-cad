@@ -59,6 +59,9 @@ pub trait DialogWindow: Sync + 'static {
     fn confirmed(&self, _app: &mut App) {}
 }
 
+/// What a usage trace's `control` on a [`Plain`] window sends.
+type ControlFn = fn(&App, Control<'_>) -> Result<Option<Message>, String>;
+
 /// A window said by its parts, a row of them: its name and its view, and what it has beyond them (where its messages
 /// go, its title, how a trace answers it, what it does when the shell closes it). For a window whose messages are
 /// its feature's own (`Message::Blocks`…) and for a feature whose several windows share one state and one kind of
@@ -70,7 +73,7 @@ pub struct Plain {
     view: for<'a> fn(&'a App) -> Element<'a, Message>,
     event: Option<fn(&mut App, DialogEvent) -> Task<Message>>,
     title: Option<fn(&App) -> String>,
-    control: Option<fn(&App, Control<'_>) -> Result<Option<Message>, String>>,
+    control: Option<ControlFn>,
     closed: Option<fn(&mut App)>,
     confirmed: Option<fn(&mut App)>,
     escape_closes: bool,
@@ -116,10 +119,7 @@ impl Plain {
     }
 
     /// With what a usage trace's `control` on the window sends.
-    pub const fn answered(
-        mut self,
-        control: fn(&App, Control<'_>) -> Result<Option<Message>, String>,
-    ) -> Self {
+    pub const fn answered(mut self, control: ControlFn) -> Self {
         self.control = Some(control);
         self
     }

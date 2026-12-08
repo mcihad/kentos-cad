@@ -75,7 +75,7 @@ impl Lengths {
     /// The query from the typed fields; why not, in words.
     pub(crate) fn input(&self, profile: &str) -> Result<RoadProfilesLengths, String> {
         let read = |k: usize| {
-            number(&self.fields[k]).map_err(|()| format!("{} bir sayı olmalı.", FIELDS[k]))
+            number(&self.fields[k]).map_err(|_| format!("{} bir sayı olmalı.", FIELDS[k]))
         };
         // Empty: the alignment's design speed (docs/adr/0986); the command says so when it has none.
         let speed = read(0)?;

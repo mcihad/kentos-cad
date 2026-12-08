@@ -1421,7 +1421,7 @@ fn check_input(
     id: &str,
 ) -> Result<kentos_commands::SuperelevationsCheck, String> {
     let read = |k: usize, what: &str| -> Result<Option<f64>, String> {
-        number(&fields[k]).map_err(|()| format!("{what} bir sayı olmalı."))
+        number(&fields[k]).map_err(|_| format!("{what} bir sayı olmalı."))
     };
     let relative = read(2, RELATIVE)?;
     if relative.is_some_and(|n| n <= 1.0) {

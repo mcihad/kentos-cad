@@ -190,10 +190,10 @@ impl Row {
             .clone()
             .ok_or("Bir kübaj seçin: Brükner onun kütle ordinatıdır.")?;
         let balance = number(&self.fields[0])
-            .map_err(|()| "Denge çizgisi bir sayı olmalı.".to_owned())?
+            .map_err(|_| "Denge çizgisi bir sayı olmalı.".to_owned())?
             .unwrap_or(0.0);
         let free =
-            number(&self.fields[1]).map_err(|()| "Serbest taşıma bir sayı olmalı.".to_owned())?;
+            number(&self.fields[1]).map_err(|_| "Serbest taşıma bir sayı olmalı.".to_owned())?;
         let mut prices = [None; 4];
         for (k, what) in [
             "Fazla taşıma fiyatı",
@@ -205,7 +205,7 @@ impl Row {
         .enumerate()
         {
             prices[k] =
-                number(&self.fields[3 + k]).map_err(|()| format!("{what} bir sayı olmalı."))?;
+                number(&self.fields[3 + k]).map_err(|_| format!("{what} bir sayı olmalı."))?;
         }
         let currency = self.fields[2].trim();
         let cost = match (currency.is_empty(), prices.iter().any(Option::is_some)) {
@@ -271,7 +271,7 @@ impl Row {
                 _ => return Err(format!("{n}. engelin km'si bir sayı olmalı.")),
             };
             let detour = number(&b[2])
-                .map_err(|()| format!("{n}. engelin dolaşması bir sayı olmalı (boş: kapalı)."))?;
+                .map_err(|_| format!("{n}. engelin dolaşması bir sayı olmalı (boş: kapalı)."))?;
             barriers.push(kentos_commands::HaulBarrierDef {
                 name: b[0].trim().to_owned(),
                 station,
@@ -298,10 +298,10 @@ impl Row {
                         .chain(self.net_more.iter().cloned())
                         .collect(),
                     connect: number(&self.net_fields[0])
-                        .map_err(|()| "Bağlantı toleransı bir sayı olmalı.".to_owned())?
+                        .map_err(|_| "Bağlantı toleransı bir sayı olmalı.".to_owned())?
                         .unwrap_or(NET_CONNECT),
                     reach: number(&self.net_fields[1])
-                        .map_err(|()| "Aksa erişim bir sayı olmalı.".to_owned())?,
+                        .map_err(|_| "Aksa erişim bir sayı olmalı.".to_owned())?,
                 }),
             },
         })

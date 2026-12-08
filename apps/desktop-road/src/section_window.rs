@@ -81,7 +81,7 @@ fn trimmed(v: f64) -> String {
 
 /// An optional number: empty is none.
 fn may(text: &str, what: &str) -> Result<Option<f64>, String> {
-    number(text).map_err(|()| format!("{what} bir sayı olmalı."))
+    number(text).map_err(|_| format!("{what} bir sayı olmalı."))
 }
 
 fn need(text: &str, what: &str) -> Result<f64, String> {

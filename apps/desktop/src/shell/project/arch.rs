@@ -323,9 +323,9 @@ impl ZoningTexts {
     /// The zoning typed: none when all three are empty; the parcel's area when any is given.
     pub fn read(&self) -> Result<Option<kentos_commands::Zoning>, String> {
         let parcel =
-            number(&self.parcel).map_err(|()| "Parsel alanı bir sayı olmalı.".to_owned())?;
-        let far = number(&self.far).map_err(|()| "Emsal bir sayı olmalı.".to_owned())?;
-        let coverage = number(&self.coverage).map_err(|()| "TAKS bir sayı olmalı.".to_owned())?;
+            number(&self.parcel).map_err(|_| "Parsel alanı bir sayı olmalı.".to_owned())?;
+        let far = number(&self.far).map_err(|_| "Emsal bir sayı olmalı.".to_owned())?;
+        let coverage = number(&self.coverage).map_err(|_| "TAKS bir sayı olmalı.".to_owned())?;
         match parcel {
             // Nothing typed but a source: the source's own words (docs/adr/8140).
             None if far.is_none() && coverage.is_none() => {
@@ -705,9 +705,9 @@ pub fn read(
     zoning: &ZoningTexts,
     choices: Option<&ArchSettings>,
 ) -> Result<ArchSettings, String> {
-    let cut_height = number(cut).map_err(|()| "Kesme yüksekliği bir sayı olmalı.".to_owned())?;
+    let cut_height = number(cut).map_err(|_| "Kesme yüksekliği bir sayı olmalı.".to_owned())?;
     // ±0.00's elevation (docs/adr/8032): the site plan's, the rest of it kept as the project has it.
-    let datum = number(&zoning.datum).map_err(|()| "±0,00 kotu bir sayı olmalı.".to_owned())?;
+    let datum = number(&zoning.datum).map_err(|_| "±0,00 kotu bir sayı olmalı.".to_owned())?;
     // The municipality's regulation the audit reads (docs/adr/8034) and the sprinkler system (docs/adr/8035).
     let local_rules = zoning.local;
     let sprinklers = zoning.sprinklers;
@@ -732,7 +732,7 @@ pub fn read(
             _ => return Err(format!("“{}” katının kotu bir sayı olmalı.", r.name.trim())),
         };
         let height = number(&r.height)
-            .map_err(|()| format!("“{}” katının yüksekliği bir sayı olmalı.", r.name.trim()))?;
+            .map_err(|_| format!("“{}” katının yüksekliği bir sayı olmalı.", r.name.trim()))?;
         levels.push(ArchLevel {
             id: r.id.clone(),
             name: r.name.trim().to_owned(),

@@ -1167,7 +1167,7 @@ plan/geometri.md'nin aynı adlı bölümündedir (kusurlar, kural ihlalleri, öb
     şeridini katlıyor, menünün düğmesi ağaçtan kalkıyordu. Yazı ayarı artık onu veren iş parçacığınındır; masaüstü onu
     her uygulamada koyar. Tıklama saati neden değildi. Takımın `a_method_from_the_ribbon…` kırmızısı kararsız değildi
     (GM-40'ın Z ile çiz'i); beklenen metni düzeldi. Tam takım arka arkaya üç kez yeşil. Ayrıntı ADR 9400.
-- **BK-98 — Masaüstünün clippy borcu.**
+- [x] **BK-98 — Masaüstünün clippy borcu.**
   - Bugün: `cargo clippy -p kentos-desktop --all-targets -- -D warnings` 43 hatayla kırmızı (Rust 1.100, 4 Aralık
     2026; ana dalın tabanında, `97e5ae393`). En çok `apps/desktop/src/cad/properties/commit_building.rs` (18 gereksiz
     `return`), `shell/exchange/drawing_import_loss.rs` (4) ve `shell/asked.rs` (3). Birer tanesi şu dosyalarda:
@@ -1178,6 +1178,9 @@ plan/geometri.md'nin aynı adlı bölümündedir (kusurlar, kural ihlalleri, öb
     birikir; adım sahibe sorulur.
   - Tetik: bu dosyalardan birine dokunulunca o dosyanınki.
   - Kabul: `-D warnings` yeşil.
+  - Yapıldı (8 Aralık 2026), üç commit'te: biçim uyarıları, kutulanan ağ sorusu (büyük `Err`), adlandırma
+    (`NotANumber`, üç tür adı). `make test-desktop`'un clippy'si (on bir paket) yeşil, takımlar yeşil. Clippy'nin
+    commit'ten önce koşulması sahibe soruldu. Ayrıntı ADR 9400.
 - **BK-99 — Bayat belgeler.**
   - `docs/PROCESSING.md` kaldırılan web uygulamasının işlem altyapısını anlatır (`apps/web/src/processing/`,
     “Tarayıcıda”; satır 19, 37, 67). Koddan atıf alır: `Cargo.toml:76` (“the web's tools”), `apps/desktop/Cargo.toml:60`,

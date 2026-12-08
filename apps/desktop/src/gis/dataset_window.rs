@@ -187,8 +187,8 @@ impl Form {
             ),
         };
         let resolution = number(&self.resolution)
-            .map_err(|()| format!("“{}” bir sayı değil (çözünürlük, metre).", self.resolution))?;
-        let accuracy = number(&self.accuracy).map_err(|()| {
+            .map_err(|_| format!("“{}” bir sayı değil (çözünürlük, metre).", self.resolution))?;
+        let accuracy = number(&self.accuracy).map_err(|_| {
             format!(
                 "“{}” bir sayı değil (konum doğruluğu, metre).",
                 self.accuracy

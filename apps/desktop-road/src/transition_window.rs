@@ -71,7 +71,7 @@ impl Transition {
     /// The query from the typed fields; why not, in words.
     pub(crate) fn input(&self, superelevation: &str) -> Result<SuperelevationsTransitions, String> {
         let read = |k: usize| {
-            number(&self.fields[k]).map_err(|()| format!("{} bir sayı olmalı.", FIELDS[k]))
+            number(&self.fields[k]).map_err(|_| format!("{} bir sayı olmalı.", FIELDS[k]))
         };
         let relative = read(0)?;
         if relative.is_some_and(|n| n <= 1.0) {

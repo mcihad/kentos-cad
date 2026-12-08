@@ -848,6 +848,27 @@ Zemin (Aşama 0) hiçbir komutu, aracı ya da arayüz yüzeyini değiştirmez.
     |---|---|---|
     | CBS, Harita, Yol, Mimari | var | yazı ayarı her modülün kabuğunda aynı kitten gelir |
     | MCP, yapay zekâ ajanı, Python, eklenti | yok | arayüz çizimine dokunmazlar |
+- **BK-98 (8 Aralık 2026): masaüstünün clippy borcu.**
+  - **Bugün.** `cargo clippy -p kentos-desktop --all-targets -- -D warnings` 42 hatayla kırmızıydı (Rust 1.100'ün
+    yeni uyarıları, 21 dosya; BK-92 4 Aralık'ta temizlemişti).
+  - **Karar.** Davranış değişmeden, türüne göre üç commit'te temizlendi:
+    - Biçim uyarıları (`clippy --fix` ve elle aynı türden): gereksiz `return` (18'i `commit_building.rs`'te), iç içe
+      `if`'in `&&`'li tek `if` olması, sınama modülünden sonra gelen `impl`'in öne alınması, `then_some`,
+      `sort_by_key` ile `Reverse`, gereksiz `&`, `contains_key`, sınamada `Default`'lu kurucu.
+    - Büyük `Err`: `Ask::Network` kutulanır (`Box<NetworkAsk>`). Ağ sorusu `Ask` türünü, onunla da
+      `ViewChange`'i taşıyan her `Result`'ın hatasını büyütüyordu (beş yer).
+    - Adlandırma: `field_number`'ın hatası `()` değil `NotANumber`'dır; üç karmaşık tür adını aldı (`Keyed`,
+      `NoteWords`, `ControlFn`). `field_number`'ı çağıran Yol ve Mimari pencereleri de `|_|` ile hatayı okur.
+  - **Sınama.** `make test-desktop`'un clippy adımı (`pnpm rust:test:desktop`, on bir paket, `-D warnings`) yeşil.
+    Masaüstünün tam takımı yeşil (2727 sınama). CBS, Yol ve Mimari paketlerinin sınamaları da yeşil.
+  - **Açık.** Clippy adımı `make test-desktop`'ta vardır, ama commit'ten önce koşulmadığı için borç birikti
+    (`make guard` derlemez). Commit'ten önce koşulup koşulmayacağı sahibe sorulur.
+  - **Modüller ve kanallar.** Davranış değişmedi.
+
+    | | Var / yok | Gerekçe |
+    |---|---|---|
+    | CBS, Harita, Yol, Mimari | var | değişen dosyalar masaüstü kabuğunda ve modül paketlerindedir; davranış aynı |
+    | MCP, yapay zekâ ajanı, Python, eklenti | yok | yalnız masaüstü kodunun biçimi değişti; komut ve sözleşme aynı |
 
 ## Doğrulama
 
