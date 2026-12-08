@@ -183,7 +183,7 @@ fn ruled(
         expected_revision: None,
         ..base(input, &number)
     };
-    let area = crate::area_rules::area_of(&input.pts, base.bulges.as_deref(), None);
+    let area = crate::area_rules::area_of(&input.pts, None, base.bulges.as_deref(), None);
     let opened = doc.layers().get(PARCEL_LAYER).is_none();
     let mut ruled = if opened {
         let mut scratch = doc.clone();
@@ -263,7 +263,7 @@ pub fn execute(
                 expected_revision: None,
                 ..base(&input, &number)
             };
-            let area = crate::area_rules::area_of(&input.pts, base.bulges.as_deref(), None);
+            let area = crate::area_rules::area_of(&input.pts, None, base.bulges.as_deref(), None);
             let ruled = match polygon::ruled_areas(cx.doc, cx.store, &base, vec![area]) {
                 Ok(mut ruled) => {
                     keep_blanks(&mut ruled);

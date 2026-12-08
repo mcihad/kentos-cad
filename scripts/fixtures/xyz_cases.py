@@ -460,13 +460,13 @@ def cases() -> list[dict]:
          [piece("polyline", kept(*flat_a), kept(F(4), F(0), None), kept(*flat_b), kept(F(10), F(10), None))])
 
     # ── Bitişik alan with Topoloji: the new area's corner on the neighbour's edge is added to the neighbour with that
-    # edge's Z there, the neighbour's corner on the new area's edge to the new area with its edge's; on an arc by
-    # angle ──
+    # edge's Z there, the neighbour's corner on the new area's edge to the new area with its own Z (decision 50; the
+    # new area's edge's there only where the neighbour has none); on an arc by angle ──
     new = [p(10, -2, 50), p(20, -2, 60), p(20, 8, 70), p(10, 8, 80)]
     case("adjoin-corners", path("polygon", ring), {"kind": "adjoin", "area": path("polygon", new)},
          [piece("polygon", kept(*ring[0]), kept(*ring[1]), on_segment(ring[1], ring[2], F(4, 5)), kept(*ring[2]),
                 kept(*ring[3])),
-          area(*(kept(*v) for v in new), on_segment(new[3], new[0], F(4, 5)))])
+          area(*(kept(*v) for v in new), kept(*ring[1]))])
     # The new area's corner (5, −5) on the half disc's arc, at half its sweep: halfway up by angle.
     tri = [p(5, -5, 100), p(5, -10, 100), p(15, -10, 100)]
     case("adjoin-on-an-arc", path("polygon", disc, bulges=[1.0, 0.0]), {"kind": "adjoin", "area": path("polygon", tri)},
@@ -573,7 +573,7 @@ def cases() -> list[dict]:
     case("far-adjoin", path("polygon", far_ring), {"kind": "adjoin", "area": path("polygon", far_new)},
          [piece("polygon", kept(*far_ring[0]), kept(*far_ring[1]), on_segment(far_ring[1], far_ring[2], F(4, 5)),
                 kept(*far_ring[2]), kept(*far_ring[3])),
-          area(*(kept(*v) for v in far_new), on_segment(far_new[3], far_new[0], F(4, 5)))])
+          area(*(kept(*v) for v in far_new), kept(*far_ring[1]))])
     # A quarter turn about the place (EAST, NORTH): x′ = −y + (E + N), y′ = x + (N − E).
     turn = [0, 1, -1, 0, EAST + NORTH, NORTH - EAST]
     case("far-rotate", path("polyline", [fa, fb, fc]), {"kind": "transform", "m": affine(turn)},

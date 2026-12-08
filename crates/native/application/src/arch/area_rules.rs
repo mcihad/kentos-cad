@@ -287,21 +287,40 @@ pub(crate) fn write_neighbours(
     }
 }
 
+/// A ring on the wire, its vertices' Zs beside them when it has them (docs/adr/9407 decision 50).
 fn wire_ring(r: &Ring) -> RingGeometry {
     RingGeometry {
         pts: r.pts.iter().map(|p| Wire { x: p.x, y: p.y }).collect(),
         bulges: r.bulges.clone(),
-        zs: None,
+        zs: r.pts.zs(),
     }
 }
 
-/// The ruled areas as one area's fields: its outer ring, bulges, holes and parts (docs/adr/0143).
+/// The ruled areas as one area's fields: its outer ring, bulges, holes and parts (docs/adr/0143), and the outer ring's
+/// Zs when it has them.
 pub(crate) type Fields = (
     Vec<Wire>,
     Option<Vec<f64>>,
     Option<Vec<RingGeometry>>,
     Option<Vec<AreaPart>>,
+    Option<Vec<Option<f64>>>,
 );
+
+/// How many of the areas' vertices have no Z where the areas have Zs: a corner a cut made on an XY neighbour
+/// (docs/adr/9407 decision 50).
+pub(crate) fn missing_zs(areas: &[Area]) -> usize {
+    areas
+        .iter()
+        .flat_map(|a| std::iter::once(&a.outer).chain(&a.holes))
+        .map(|r| {
+            if r.pts.has_z() {
+                r.pts.missing()
+            } else {
+                r.pts.len()
+            }
+        })
+        .sum()
+}
 
 pub(crate) fn fields(areas: &[Area]) -> Option<Fields> {
     let (first, rest) = areas.split_first()?;
@@ -315,7 +334,7 @@ pub(crate) fn fields(areas: &[Area]) -> Option<Fields> {
                 pts: r.pts,
                 bulges: r.bulges,
                 holes: holes(a),
-                zs: None,
+                zs: r.zs,
             }
         })
         .collect();
@@ -325,25 +344,32 @@ pub(crate) fn fields(areas: &[Area]) -> Option<Fields> {
         r.bulges,
         holes(first),
         (!parts.is_empty()).then_some(parts),
+        r.zs,
     ))
 }
 
-/// The area a polygon's input gives: its outer ring and holes.
+/// The area a polygon's input gives: its outer ring and holes, with their Zs when it has them (`zs`, the outer
+/// ring's; a hole's beside its points; docs/adr/9407 decision 50).
 pub(crate) fn area_of(
     pts: &[Wire],
+    zs: Option<Vec<Option<f64>>>,
     bulges: Option<&[f64]>,
     holes: Option<&[RingGeometry]>,
 ) -> Area {
-    let ring = |pts: &[Wire], bulges: Option<&[f64]>| Ring {
-        pts: Coords::plane(pts.iter().map(|p| Vec2::new(p.x, p.y)).collect()),
-        bulges: bulges.map(<[f64]>::to_vec),
+    let ring = |pts: &[Wire], zs: Option<Vec<Option<f64>>>, bulges: Option<&[f64]>| {
+        let xy: Vec<Vec2> = pts.iter().map(|p| Vec2::new(p.x, p.y)).collect();
+        Ring {
+            // The checks passed: one finite Z per corner, or none.
+            pts: Coords::read(xy.clone(), zs).unwrap_or_else(|_| Coords::plane(xy)),
+            bulges: bulges.map(<[f64]>::to_vec),
+        }
     };
     Area {
-        outer: ring(pts, bulges),
+        outer: ring(pts, zs, bulges),
         holes: holes
             .unwrap_or_default()
             .iter()
-            .map(|h| ring(&h.pts, h.bulges.as_deref()))
+            .map(|h| ring(&h.pts, h.zs.clone(), h.bulges.as_deref()))
             .collect(),
     }
 }

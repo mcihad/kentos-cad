@@ -203,7 +203,7 @@ fn region(
 
 /// The polygon the region is written as: its first part's rings, the input's look and rules.
 fn base(input: &EntitiesAdjoin, region: &[Area]) -> PolygonCreate {
-    let (pts, bulges, holes, _) = crate::area_rules::fields(region).unwrap_or_default();
+    let (pts, bulges, holes, _, _) = crate::area_rules::fields(region).unwrap_or_default();
     PolygonCreate {
         layer_id: input.layer_id.clone(),
         pts: pts.into_iter().map(Into::into).collect(),

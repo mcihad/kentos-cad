@@ -2822,6 +2822,39 @@ uygulamada (3 Aralık 2026) verildi.
       | CBS | yok | seçenek yoktur, veri katmanında geometri sütunu karar verir (karar 35) |
       | Mimari | yok | seçenek yoktur, yapı elemanı Z'sini kattan alır (karar 35) |
       | MCP, Python, yapay zekâ ajanı, eklenti | yok | seçim arayüzün çizim yardımıdır; kanallar Z'yi komutun noktalarında açıkça verir (`z`), ayarı okumaz. Ayar şeması kataloğa yazıldı (`settings-schema.json`) |
+50. **Çakışma ve Topoloji Z'li alanda çalışır** (GM-45, 8 Aralık 2026; karar 35, karar 12).
+    - **Bugün.** `cad.polygon.create` ve şekil komutları Z'li alanda kuralları (`rules`: kaçınılan katmanlar, Topoloji)
+      `invalid_input` ile reddediyordu: kırpmanın ve bağlamanın kurduğu köşenin Z'si yoktu. Harita'da Z ile çiz
+      açıkken Çakışma ya da Topoloji açık olunca alan çizilemiyordu; CBS'de Z'li veri sütunlu katmanda da.
+    - **Karar: Çakışma.** Kırpmanın kurduğu köşe komşunun kenarındadır ve o kenarın oradaki Z'sini alır. Komşunun
+      Z'si yoksa köşe alanın kendi kenarındadır (kesişim), onun oradaki Z'sini alır. Kırpmanın tuttuğu komşu köşesi
+      (alanın içinde kalan komşu) kendi Z'sini alır. Z'siz komşunun köşesi Z'siz kalacağından alan reddedilir
+      (`invalid_input`, yol `rules.avoid`, kaç köşe olduğu iletide): Z uydurulmaz.
+      - Çekirdek: `Neighbours::avoid` Z'li alanda `subtract_areas_on_cutters`'ı kullanır: bindirmede önce komşular,
+        sonra alan gelir (yeni kural `LastNotOthers`), ilk Z'yi veren kaynak kazanır (§3).
+    - **Karar: Topoloji.** Komşu, yeni alanın kenarına düşen köşesini kendi kenarının oradaki Z'siyle alır (eskisi
+      gibi). Yeni alan, kenarına düşen komşu köşesini o köşenin kendi Z'siyle alır; komşunun Z'si yoksa kendi
+      kenarının oradaki Z'siyle. Alanın kendi köşeleri Z'lerini korur. Bu son kural Bitişik alan'ın Topoloji'sinde
+      de geçer: çekirdeğin başvurusunda (`xyz_cases.py`) `adjoin-corners` ve `far-adjoin` bu karara göre değişti
+      (komşunun köşesi alanın kenarının Z'si yerine kendi Z'sini taşır).
+    - Z'siz alanın kuralları eskisi gibidir; Bitişik alan'ın bölgesi Z'siz yazılır, eskisi gibi.
+    - **Sınama.**
+      - Ortak durumlar (`create_z_cases.py` → `cad.polygon.create.z.json`, el hesabıyla): Z'li komşudan kaçınma (kesim
+        köşeleri 22 ve 26), Z'siz komşudan kaçınma (alanın kenarının Z'si 10), içteki Z'li komşu delik olur (Z 7),
+        içteki Z'siz komşu reddedilir (4 köşe), Topoloji'de komşu alanın köşelerini kendi kenarının Z'siyle alır (22,
+        26), alan Z'li komşunun köşelerini onların Z'siyle (20, 30), Z'siz komşununkileri kendi kenarının Z'siyle (0,
+        10) alır. Eski üç ret durumu yeni karara göre yazıldı. Durum koşucusunun `shapes`'i köşenin Z'sini de
+        karşılaştırır.
+      - Bozma denemeleri: komşunun Z'sini gözetmeyen kaçınmada ve Z'siz köşeyi reddetmeyen komutta birer ortak durum
+        kırmızıya döndü.
+    - **Modüller ve kanallar.**
+
+      | | Var / yok | Gerekçe |
+      |---|---|---|
+      | Harita | var | Z ile çiz açıkken çizilen alanda Çakışma ve Topoloji çalışır |
+      | CBS | var | Z'li geometri sütunlu veri katmanında alan Z'li yazılır, kurallar çalışır |
+      | Yol, Mimari | yok | Çakışma ve Topoloji hücresi bu modüllerde yoktur (modül profili) |
+      | MCP, Python, yapay zekâ ajanı, eklenti | var | `cad.polygon.create`'in ve şekil komutlarının `rules`'u Z'li alanda da çalışır (katalogda açıklaması güncellendi); kanal kendi hesabını yapmaz |
 
 ## Doğrulama
 

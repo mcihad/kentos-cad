@@ -5,8 +5,8 @@
 //! The checks, in order (the first that fails answers):
 //! 1. the outer ring, then each hole: at least 3 corners, every coordinate
 //!    finite (x, y, then z), every corner with a `z` or none, one bulge per edge when bulges are given, every bulge
-//!    finite; the holes of the outer ring's dimension and no `rules` on an area with Zs (docs/adr/9407 decision 35,
-//!    `new_zs.rs`); then the line weight from 0 to 100 mm when given (docs/adr/0139);
+//!    finite; the holes of the outer ring's dimension (docs/adr/9407 decision 35, `new_zs.rs`); then the line weight
+//!    from 0 to 100 mm when given (docs/adr/0139);
 //! 2. the expected revision: decimal text, then the document's own
 //!    (`conflict` when not);
 //! 3. the layer: known, a layer and not a group, not locked (by itself or a
@@ -106,8 +106,9 @@ pub(crate) fn ruled(
     store: Option<&kentos_geometry_core::store::Store>,
     input: &PolygonCreate,
 ) -> Result<Ruled, Stop> {
-    let pts: Vec<_> = input.pts.iter().map(Coord::place).collect();
-    let area = crate::area_rules::area_of(&pts, input.bulges.as_deref(), input.holes.as_deref());
+    let (pts, zs) = new_zs::split(&input.pts);
+    let area =
+        crate::area_rules::area_of(&pts, zs, input.bulges.as_deref(), input.holes.as_deref());
     ruled_areas(doc, store, input, vec![area])
 }
 
@@ -127,14 +128,6 @@ pub(crate) fn ruled_areas(
     areas: Vec<kentos_geometry_core::geom::arrangement::Area>,
 ) -> Result<Ruled, Stop> {
     let mut warnings = check(doc, input)?;
-    // An area with Zs takes no rules (refused above): it is written as given, each Z with its corner.
-    if has_zs(input) {
-        return Ok((
-            warnings,
-            polygon(settled(doc, input.clone()), 0),
-            Vec::new(),
-        ));
-    }
     crate::area_rules::check(doc, input.rules.as_ref())?;
     let rules = crate::area_rules::apply(doc, store, areas.clone(), input.rules.as_ref())?;
     let mut entity = polygon(settled(doc, input.clone()), 0);
@@ -147,13 +140,43 @@ pub(crate) fn ruled_areas(
         }
         None => areas,
     };
-    if let (Entity::Polygon(p), Some((pts, bulges, holes, parts))) =
+    // An area with Zs keeps them through the rules: a corner they make takes the Z of the edge it lies on
+    // (docs/adr/9407 decision 50); one with none (an XY neighbour's corner the cut keeps) is not made up.
+    let with_zs = has_zs(input);
+    if with_zs {
+        let missing = crate::area_rules::missing_zs(&areas);
+        if missing > 0 {
+            return Err(Stop::failed(error(
+                codes::INVALID_INPUT,
+                format!(
+                    "Z'li alan Z'siz bir komşu alanla kırpılınca {missing} köşesi komşunun Z'siz köşesine düşüyor; \
+                     o köşelerin Z'si yok ve uydurulmaz. Komşu alana Z verin, o katmandan kaçınmayın (Çakışma) ya da \
+                     alanı Z'siz çizin."
+                ),
+                Some("rules.avoid".into()),
+            )));
+        }
+    }
+    if let (Entity::Polygon(p), Some((pts, bulges, holes, parts, zs))) =
         (&mut entity, crate::area_rules::fields(&areas))
     {
         p.pts = pts;
         p.bulges = bulges;
         p.holes = holes;
         p.parts = parts;
+        // An XY area's rules write it XY, as before (Bitişik alan's region among them).
+        p.zs = zs.filter(|_| with_zs);
+        if !with_zs {
+            for ring in p.holes.iter_mut().flatten() {
+                ring.zs = None;
+            }
+            for part in p.parts.iter_mut().flatten() {
+                part.zs = None;
+                for ring in part.holes.iter_mut().flatten() {
+                    ring.zs = None;
+                }
+            }
+        }
     }
     Ok((warnings, entity, edits))
 }
@@ -194,16 +217,6 @@ fn check(doc: &Document, input: &PolygonCreate) -> Result<Vec<CommandWarning>, S
         )?;
     }
     new_zs::holes_alike(input.holes.as_deref().unwrap_or_default(), has_zs(input))?;
-    // Rules that change nothing (no layer to avoid, no topology) are no rules (the shared cases).
-    if has_zs(input) && input.rules.as_ref().is_some_and(|r| !r.is_empty()) {
-        return Err(Stop::failed(error(
-            codes::INVALID_INPUT,
-            "Çakışma ve topoloji kuralları Z'li alana uygulanmaz: kırpılan ya da komşuya bağlanan alanın yeni \
-             köşelerinin Z'si yoktur. Kuralları kapatın (Çakışma: izin ver, Topoloji kapalı) ya da alanı Z'siz çizin."
-                .into(),
-            Some("rules".into()),
-        )));
-    }
     checks::line_weight(input.line_weight, "lineWeight")?;
     checks::revision(doc, input.expected_revision.as_deref())?;
     let warnings = checks::layer(doc, &input.layer_id)?;

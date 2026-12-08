@@ -6,9 +6,14 @@ object is written with them, or none has one and it is written as before. Refuse
 - a coordinate that is not finite (`not_finite`), point by point, each point's x, y, then z;
 - a point whose `z` is null, or a point with a `z` where the first has none or without one where the first has one
   (`invalid_input` at that point's `z`; the first point says which the object is);
-- an area's hole not of its outer ring's dimension (`invalid_input` at the hole's `pts`), and the overlap and topology
-  rules on an area with Zs (`invalid_input` at `rules`): the corners a clip or a join makes have no Z. Rules that
-  change nothing (no layer to avoid, no topology) are no rules.
+- an area's hole not of its outer ring's dimension (`invalid_input` at the hole's `pts`).
+
+The overlap and topology rules work on an area with Zs (decision 50; before it they refused one): a corner a clip makes
+lies on a neighbour's edge and takes that edge's Z there, or the area's own edge's where the neighbour has none; a
+neighbour's corner the clip keeps takes its own Z, and one without a Z is refused (`invalid_input` at `rules.avoid`:
+it is not made up). Topoloji gives a neighbour the area's corners at the neighbour's edge's Z there; the area takes a
+neighbour's corner with its own Z, or its own edge's there where the neighbour has none. The areas here have straight
+edges along east and north and Zs that rise evenly along them, so each Z is worked out by hand in the case's comment.
 
 A hole is read as a drawing's ring: a list some of whose points have a `z` and some none is not read at all (the
 reader's refusal), so a hole's cases give every corner a `z` or none. The points are checked where the commands'
@@ -52,8 +57,11 @@ MIXED = ("{whose} z'si {this}, ilk noktanınki {first}: yeni nesnenin ya her nok
          "verin ya da hepsini kaldırın.")
 HOLE_DIM = ("{h}. deliğin z'si {this}, dış halkanınki {outer}: alanın delikleri dış halkayla aynı boyuttadır. Deliğe de "
             "z verin ya da hepsini kaldırın.")
-RULES = ("Çakışma ve topoloji kuralları Z'li alana uygulanmaz: kırpılan ya da komşuya bağlanan alanın yeni köşelerinin "
-         "Z'si yoktur. Kuralları kapatın (Çakışma: izin ver, Topoloji kapalı) ya da alanı Z'siz çizin.")
+NO_Z_CORNERS = ("Z'li alan Z'siz bir komşu alanla kırpılınca {n} köşesi komşunun Z'siz köşesine düşüyor; o köşelerin Z'si "
+                "yok ve uydurulmaz. Komşu alana Z verin, o katmandan kaçınmayın (Çakışma) ya da alanı Z'siz çizin.")
+CLIPPED = "Çakışma önlendi: {n} komşu alanla örtüşen kısım çıkarıldı."
+GIVEN = "Topolojik düzenleme: {n} komşu nesneye yeni alanın {k} köşesi eklendi."
+TAKEN = "Topolojik düzenleme: yeni alana komşulardan {k} köşe eklendi."
 # The checks every drawing command makes after its geometry (cad.line.create.json's cases).
 LINE_WEIGHT = ("Çizgi kalınlığı 0 ile 100 mm arasında bir sayı olmalı (0 en ince çizgidir). Bir kalınlık ya da "
                "“Katmana göre” seçin.")
@@ -285,9 +293,6 @@ def polygon(name, points, holes=None, rules=None, non_finite=None, undo=False, *
         if not problem and ("z" in hole[0]) != with_z:
             this, outer = ("yok", "var") if with_z else ("var", "yok")
             problem = ("invalid_input", HOLE_DIM.format(h=h + 1, this=this, outer=outer), f"holes[{h}].pts")
-    changes = bool((rules or {}).get("avoid") or (rules or {}).get("topology"))
-    if not problem and with_z and changes:
-        problem = ("invalid_input", RULES, "rules")
     problem = problem or after_geometry(inp)
     fields = {"pts.z": zs_of(points)}
     if holes is not None:
@@ -317,14 +322,108 @@ def polygon_cases():
         polygon("deliğin iki köşesi: önce sayısı", OUTER_Z, holes=[[pt(10, 10, 11), pt(20, 10, 11)]]),
         polygon("Z'ler yay sayısından önce denetlenir", [pt(0, 0, 10), pt(40, 0), pt(40, 30, 12), pt(0, 30, 12)],
                 bulges=[0]),
-        polygon("z'li alanda çakışma kuralı reddedilir", OUTER_Z, rules={"avoid": ["komsu"]}),
-        polygon("z'li alanda topoloji reddedilir", OUTER_Z, rules={"topology": True}),
+        polygon("z'li alanda çakışma kuralı komşusuz alanı Z'leriyle yazar", OUTER_Z, rules={"avoid": ["komsu"]}),
+        polygon("z'li alanda topoloji komşusuz alanı Z'leriyle yazar", OUTER_Z, rules={"topology": True}),
         polygon("z'siz alanın kuralı önceki gibi uygulanır", OUTER, rules={"avoid": ["komsu"]}),
         polygon("z'li alanda boş kural hiçbir şeyi değiştirmez", OUTER_Z, rules={}),
         polygon("z'li alanda topolojisiz köşe paylaşımı da boş kuraldır", OUTER_Z, rules={"points": True}),
-        polygon("kural reddi katmandan önce", OUTER_Z, rules={"topology": True}, layerId="kilitli"),
+        polygon("kurallı z'li alan da kilitli katmana yazılmaz", OUTER_Z, rules={"topology": True}, layerId="kilitli"),
         polygon("z'li alan kilitli katmana yazılmaz", OUTER_Z, layerId="kilitli"),
         polygon("z'li alan gizli katmana uyarıyla yazılır", OUTER_Z, layerId="gizli"),
+    ]
+
+
+# ── Kapalı alan, Çakışma ve Topoloji Z'li alanda (decision 50) ───────────────────────────────────────────────────
+
+def square(e0, n0, e1, n1, z=None):
+    """The corners of the box from (e0, n0) to (e1, n1), counter-clockwise from its south-west corner; `z(e, n)` gives
+    each its Z."""
+    corners = [(e0, n0), (e1, n0), (e1, n1), (e0, n1)]
+    return [pt(e, n, z(e, n)) if z else pt(e, n) for e, n in corners]
+
+
+def neighbour(i, pts, layer="komsu"):
+    return {"kind": "polygon", "id": i, "layerId": layer, "attrs": {}, "pts": pts}
+
+
+def corners(points):
+    """A shape's corners as the runner sorts them: east, then north; with the Z after them where they have one."""
+    out = [[p["x"], p["y"]] + ([p["z"]] if "z" in p else []) for p in points]
+    return sorted(out, key=lambda c: (c[0], c[1]))
+
+
+def ruled(name, neighbours, points, rules, problem=None, warnings=(), shapes=None, holes=None):
+    """A case on a drawing of its own (`neighbours` in it) writing the area with `rules`: refused with `problem`, or
+    written as the object after the neighbours with `shapes` (each object's corners with their Zs, its net area, its
+    parts and holes)."""
+    setup = {**SETUP, "entities": neighbours}
+    inp = {"layerId": "yapi", "pts": points, "rules": rules}
+    if holes is not None:
+        inp["holes"] = [{"pts": h} for h in holes]
+    new = len(neighbours) + 1
+    ids = [n["id"] for n in neighbours]
+    if problem:
+        step = {"op": "execute", "input": inp,
+                "result": {"status": "failed",
+                           "error": {"code": problem[0], "message": problem[1], "path": problem[2]}},
+                "expect": {"ids": ids, "canUndo": False, "dirty": False, "revision": "same"}}
+    else:
+        step = {"op": "execute", "input": inp,
+                "result": {"status": "completed", "output": {"uid": "$uid", "id": new, "revision": "$current"},
+                           "warnings": list(warnings)},
+                "expect": {"ids": ids + [new], "shapes": shapes, "canUndo": True, "dirty": True,
+                           "revision": "changed"}}
+    return {"name": name, "setup": setup, "steps": [step]}
+
+
+def shape(points, area, holes=()):
+    return {"corners": corners(list(points) + [p for h in holes for p in h]), "area": area, "parts": 1,
+            "holes": len(holes)}
+
+
+def rules_z_cases():
+    rising = lambda e, n: 20 + n          # the neighbour's Z: 20 at its south edge, a metre a metre northward
+    by_east = lambda e, n: e              # the area's Z: its east coordinate
+    level = lambda e, n: 5
+    # The new area (0, 2)–(15, 6), its Zs its east coordinate; the neighbour (10, 0)–(20, 10) takes its east third.
+    area = square(0, 2, 15, 6, by_east)
+    left = lambda z2, z6: [pt(0, 2, 0), pt(10, 2, z2), pt(10, 6, z6), pt(0, 6, 0)]
+    clipped = {"code": "area_clipped", "message": CLIPPED.format(n=1), "path": "rules.avoid"}
+    return [
+        # The cut's corners lie on the neighbour's west edge (10, 0)–(10, 10): its Z there, 20 + 2 and 20 + 6.
+        ruled("Z'li alan Z'li komşudan kaçınır: kesimin köşeleri komşunun kenarının Z'sini alır",
+              [neighbour(1, square(10, 0, 20, 10, rising))], area, {"avoid": ["komsu"]},
+              warnings=[clipped], shapes={"2": shape(left(22, 26), 40)}),
+        # An XY neighbour gives no Z: the corners lie on the area's own edges too, their Z there its east coordinate.
+        ruled("Z'li alan Z'siz komşudan kaçınır: kesimin köşeleri alanın kendi kenarının Z'sini alır",
+              [neighbour(1, square(10, 0, 20, 10))], area, {"avoid": ["komsu"]},
+              warnings=[clipped], shapes={"2": shape(left(10, 10), 40)}),
+        # A Z'li neighbour inside the area leaves a hole: its corners keep their Zs (7).
+        ruled("Z'li alanın içindeki Z'li komşu delik olur, köşeleri kendi Z'lerini tutar",
+              [neighbour(1, square(5, 3, 8, 5, lambda e, n: 7))], area, {"avoid": ["komsu"]},
+              warnings=[clipped],
+              shapes={"2": shape(area, 54, holes=[square(5, 3, 8, 5, lambda e, n: 7)])}),
+        # An XY neighbour inside: the hole's four corners would have no Z.
+        ruled("Z'li alanın içindeki Z'siz komşunun köşeleri Z'siz kalacağı için reddedilir",
+              [neighbour(1, square(5, 3, 8, 5))], area, {"avoid": ["komsu"]},
+              problem=("invalid_input", NO_Z_CORNERS.format(n=4), "rules.avoid")),
+        # Topoloji: the area (0, 2)–(10, 6) at 5 m; its east corners lie on the neighbour's west edge, which takes them
+        # at its Z there (22, 26); the area keeps its own.
+        ruled("Topoloji: Z'li komşu yeni alanın köşelerini kendi kenarının Z'siyle alır",
+              [neighbour(1, square(10, 0, 20, 10, rising))], square(0, 2, 10, 6, level), {"topology": True},
+              warnings=[{"code": "corners_joined", "message": GIVEN.format(n=1, k=2), "path": "rules.topology"}],
+              shapes={"1": shape(square(10, 0, 20, 10, rising) + [pt(10, 2, 22), pt(10, 6, 26)], 100),
+                      "2": shape(square(0, 2, 10, 6, level), 40)}),
+        # The area (0, -5)–(10, 15) at 5 m takes the neighbour's corners (10, 0) and (10, 10) with their Zs, 20 and 30.
+        ruled("Topoloji: Z'li alan Z'li komşunun köşelerini onların Z'siyle alır",
+              [neighbour(1, square(10, 0, 20, 10, rising))], square(0, -5, 10, 15, level), {"topology": True},
+              warnings=[{"code": "corners_joined", "message": TAKEN.format(k=2), "path": "rules.topology"}],
+              shapes={"2": shape(square(0, -5, 10, 15, level) + [pt(10, 0, 20), pt(10, 10, 30)], 200)}),
+        # An XY neighbour's corners: the area's edge (10, -5)–(10, 15), its Z its north coordinate, gives 0 and 10.
+        ruled("Topoloji: Z'li alan Z'siz komşunun köşelerini kendi kenarının Z'siyle alır",
+              [neighbour(1, square(10, 0, 20, 10))], square(0, -5, 10, 15, lambda e, n: n), {"topology": True},
+              warnings=[{"code": "corners_joined", "message": TAKEN.format(k=2), "path": "rules.topology"}],
+              shapes={"2": shape(square(0, -5, 10, 15, lambda e, n: n) + [pt(10, 0, 0), pt(10, 10, 10)], 200)}),
     ]
 
 
@@ -345,7 +444,8 @@ def outputs():
         d / "cad.polyline.create.z.json": command_file(
             "cad.polyline.create", "Çoklu çizgi oluştur: noktaların Z'leri", polyline_cases()),
         d / "cad.polygon.create.z.json": command_file(
-            "cad.polygon.create", "Kapalı alan oluştur: köşelerin ve deliklerin Z'leri", polygon_cases()),
+            "cad.polygon.create", "Kapalı alan oluştur: köşelerin ve deliklerin Z'leri",
+            polygon_cases() + rules_z_cases()),
     }
 
 

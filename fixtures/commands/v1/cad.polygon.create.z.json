@@ -1213,7 +1213,7 @@
    ]
   },
   {
-   "name": "z'li alanda çakışma kuralı reddedilir",
+   "name": "z'li alanda çakışma kuralı komşusuz alanı Z'leriyle yazar",
    "steps": [
     {
      "op": "execute",
@@ -1248,24 +1248,38 @@
       }
      },
      "result": {
-      "status": "failed",
-      "error": {
-       "code": "invalid_input",
-       "message": "Çakışma ve topoloji kuralları Z'li alana uygulanmaz: kırpılan ya da komşuya bağlanan alanın yeni köşelerinin Z'si yoktur. Kuralları kapatın (Çakışma: izin ver, Topoloji kapalı) ya da alanı Z'siz çizin.",
-       "path": "rules"
-      }
+      "status": "completed",
+      "output": {
+       "uid": "$uid",
+       "id": 1,
+       "revision": "$current"
+      },
+      "warnings": []
      },
      "expect": {
-      "ids": [],
-      "canUndo": false,
-      "dirty": false,
-      "revision": "same"
+      "ids": [
+       1
+      ],
+      "fields": {
+       "1": {
+        "pts.z": [
+         10,
+         10,
+         12,
+         12
+        ]
+       }
+      },
+      "canUndo": true,
+      "canRedo": false,
+      "dirty": true,
+      "revision": "changed"
      }
     }
    ]
   },
   {
-   "name": "z'li alanda topoloji reddedilir",
+   "name": "z'li alanda topoloji komşusuz alanı Z'leriyle yazar",
    "steps": [
     {
      "op": "execute",
@@ -1298,18 +1312,32 @@
       }
      },
      "result": {
-      "status": "failed",
-      "error": {
-       "code": "invalid_input",
-       "message": "Çakışma ve topoloji kuralları Z'li alana uygulanmaz: kırpılan ya da komşuya bağlanan alanın yeni köşelerinin Z'si yoktur. Kuralları kapatın (Çakışma: izin ver, Topoloji kapalı) ya da alanı Z'siz çizin.",
-       "path": "rules"
-      }
+      "status": "completed",
+      "output": {
+       "uid": "$uid",
+       "id": 1,
+       "revision": "$current"
+      },
+      "warnings": []
      },
      "expect": {
-      "ids": [],
-      "canUndo": false,
-      "dirty": false,
-      "revision": "same"
+      "ids": [
+       1
+      ],
+      "fields": {
+       "1": {
+        "pts.z": [
+         10,
+         10,
+         12,
+         12
+        ]
+       }
+      },
+      "canUndo": true,
+      "canRedo": false,
+      "dirty": true,
+      "revision": "changed"
      }
     }
    ]
@@ -1498,7 +1526,7 @@
    ]
   },
   {
-   "name": "kural reddi katmandan önce",
+   "name": "kurallı z'li alan da kilitli katmana yazılmaz",
    "steps": [
     {
      "op": "execute",
@@ -1533,9 +1561,9 @@
      "result": {
       "status": "failed",
       "error": {
-       "code": "invalid_input",
-       "message": "Çakışma ve topoloji kuralları Z'li alana uygulanmaz: kırpılan ya da komşuya bağlanan alanın yeni köşelerinin Z'si yoktur. Kuralları kapatın (Çakışma: izin ver, Topoloji kapalı) ya da alanı Z'siz çizin.",
-       "path": "rules"
+       "code": "layer_locked",
+       "message": "“Kilitli katman” katmanı kilitli. Kilidi Katmanlar panelinden açın ya da başka bir katmanı etkinleştirin.",
+       "path": "layerId"
       }
      },
      "expect": {
@@ -1655,6 +1683,1449 @@
       },
       "canUndo": true,
       "canRedo": false,
+      "dirty": true,
+      "revision": "changed"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Z'li alan Z'li komşudan kaçınır: kesimin köşeleri komşunun kenarının Z'sini alır",
+   "setup": {
+    "format": "kentos.document",
+    "version": 1,
+    "name": "Z'li çizim",
+    "settings": {
+     "srid": 5256,
+     "lengthDecimals": 3,
+     "areaDecimals": 2,
+     "areaUnit": "m2",
+     "angleUnit": "grad",
+     "plotScale": 1000,
+     "workspace": "cad",
+     "drawingFont": "barlow"
+    },
+    "origin": {
+     "x": 487000,
+     "y": 4420000
+    },
+    "layers": [
+     {
+      "id": "yapi",
+      "name": "Yapı",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     },
+     {
+      "id": "kilitli",
+      "name": "Kilitli katman",
+      "type": "layer",
+      "visible": true,
+      "locked": true,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     },
+     {
+      "id": "gizli",
+      "name": "Gizli katman",
+      "type": "layer",
+      "visible": false,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     },
+     {
+      "id": "komsu",
+      "name": "Komşu",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     }
+    ],
+    "activeLayer": "yapi",
+    "entities": [
+     {
+      "kind": "polygon",
+      "id": 1,
+      "layerId": "komsu",
+      "attrs": {},
+      "pts": [
+       {
+        "x": 487010,
+        "y": 4420000,
+        "z": 20
+       },
+       {
+        "x": 487020,
+        "y": 4420000,
+        "z": 20
+       },
+       {
+        "x": 487020,
+        "y": 4420010,
+        "z": 30
+       },
+       {
+        "x": 487010,
+        "y": 4420010,
+        "z": 30
+       }
+      ]
+     }
+    ],
+    "styles": {
+     "items": [],
+     "categories": []
+    }
+   },
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layerId": "yapi",
+      "pts": [
+       {
+        "x": 487000,
+        "y": 4420002,
+        "z": 0
+       },
+       {
+        "x": 487015,
+        "y": 4420002,
+        "z": 15
+       },
+       {
+        "x": 487015,
+        "y": 4420006,
+        "z": 15
+       },
+       {
+        "x": 487000,
+        "y": 4420006,
+        "z": 0
+       }
+      ],
+      "rules": {
+       "avoid": [
+        "komsu"
+       ]
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "uid": "$uid",
+       "id": 2,
+       "revision": "$current"
+      },
+      "warnings": [
+       {
+        "code": "area_clipped",
+        "message": "Çakışma önlendi: 1 komşu alanla örtüşen kısım çıkarıldı.",
+        "path": "rules.avoid"
+       }
+      ]
+     },
+     "expect": {
+      "ids": [
+       1,
+       2
+      ],
+      "shapes": {
+       "2": {
+        "corners": [
+         [
+          487000,
+          4420002,
+          0
+         ],
+         [
+          487000,
+          4420006,
+          0
+         ],
+         [
+          487010,
+          4420002,
+          22
+         ],
+         [
+          487010,
+          4420006,
+          26
+         ]
+        ],
+        "area": 40,
+        "parts": 1,
+        "holes": 0
+       }
+      },
+      "canUndo": true,
+      "dirty": true,
+      "revision": "changed"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Z'li alan Z'siz komşudan kaçınır: kesimin köşeleri alanın kendi kenarının Z'sini alır",
+   "setup": {
+    "format": "kentos.document",
+    "version": 1,
+    "name": "Z'li çizim",
+    "settings": {
+     "srid": 5256,
+     "lengthDecimals": 3,
+     "areaDecimals": 2,
+     "areaUnit": "m2",
+     "angleUnit": "grad",
+     "plotScale": 1000,
+     "workspace": "cad",
+     "drawingFont": "barlow"
+    },
+    "origin": {
+     "x": 487000,
+     "y": 4420000
+    },
+    "layers": [
+     {
+      "id": "yapi",
+      "name": "Yapı",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     },
+     {
+      "id": "kilitli",
+      "name": "Kilitli katman",
+      "type": "layer",
+      "visible": true,
+      "locked": true,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     },
+     {
+      "id": "gizli",
+      "name": "Gizli katman",
+      "type": "layer",
+      "visible": false,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     },
+     {
+      "id": "komsu",
+      "name": "Komşu",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     }
+    ],
+    "activeLayer": "yapi",
+    "entities": [
+     {
+      "kind": "polygon",
+      "id": 1,
+      "layerId": "komsu",
+      "attrs": {},
+      "pts": [
+       {
+        "x": 487010,
+        "y": 4420000
+       },
+       {
+        "x": 487020,
+        "y": 4420000
+       },
+       {
+        "x": 487020,
+        "y": 4420010
+       },
+       {
+        "x": 487010,
+        "y": 4420010
+       }
+      ]
+     }
+    ],
+    "styles": {
+     "items": [],
+     "categories": []
+    }
+   },
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layerId": "yapi",
+      "pts": [
+       {
+        "x": 487000,
+        "y": 4420002,
+        "z": 0
+       },
+       {
+        "x": 487015,
+        "y": 4420002,
+        "z": 15
+       },
+       {
+        "x": 487015,
+        "y": 4420006,
+        "z": 15
+       },
+       {
+        "x": 487000,
+        "y": 4420006,
+        "z": 0
+       }
+      ],
+      "rules": {
+       "avoid": [
+        "komsu"
+       ]
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "uid": "$uid",
+       "id": 2,
+       "revision": "$current"
+      },
+      "warnings": [
+       {
+        "code": "area_clipped",
+        "message": "Çakışma önlendi: 1 komşu alanla örtüşen kısım çıkarıldı.",
+        "path": "rules.avoid"
+       }
+      ]
+     },
+     "expect": {
+      "ids": [
+       1,
+       2
+      ],
+      "shapes": {
+       "2": {
+        "corners": [
+         [
+          487000,
+          4420002,
+          0
+         ],
+         [
+          487000,
+          4420006,
+          0
+         ],
+         [
+          487010,
+          4420002,
+          10
+         ],
+         [
+          487010,
+          4420006,
+          10
+         ]
+        ],
+        "area": 40,
+        "parts": 1,
+        "holes": 0
+       }
+      },
+      "canUndo": true,
+      "dirty": true,
+      "revision": "changed"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Z'li alanın içindeki Z'li komşu delik olur, köşeleri kendi Z'lerini tutar",
+   "setup": {
+    "format": "kentos.document",
+    "version": 1,
+    "name": "Z'li çizim",
+    "settings": {
+     "srid": 5256,
+     "lengthDecimals": 3,
+     "areaDecimals": 2,
+     "areaUnit": "m2",
+     "angleUnit": "grad",
+     "plotScale": 1000,
+     "workspace": "cad",
+     "drawingFont": "barlow"
+    },
+    "origin": {
+     "x": 487000,
+     "y": 4420000
+    },
+    "layers": [
+     {
+      "id": "yapi",
+      "name": "Yapı",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     },
+     {
+      "id": "kilitli",
+      "name": "Kilitli katman",
+      "type": "layer",
+      "visible": true,
+      "locked": true,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     },
+     {
+      "id": "gizli",
+      "name": "Gizli katman",
+      "type": "layer",
+      "visible": false,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     },
+     {
+      "id": "komsu",
+      "name": "Komşu",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     }
+    ],
+    "activeLayer": "yapi",
+    "entities": [
+     {
+      "kind": "polygon",
+      "id": 1,
+      "layerId": "komsu",
+      "attrs": {},
+      "pts": [
+       {
+        "x": 487005,
+        "y": 4420003,
+        "z": 7
+       },
+       {
+        "x": 487008,
+        "y": 4420003,
+        "z": 7
+       },
+       {
+        "x": 487008,
+        "y": 4420005,
+        "z": 7
+       },
+       {
+        "x": 487005,
+        "y": 4420005,
+        "z": 7
+       }
+      ]
+     }
+    ],
+    "styles": {
+     "items": [],
+     "categories": []
+    }
+   },
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layerId": "yapi",
+      "pts": [
+       {
+        "x": 487000,
+        "y": 4420002,
+        "z": 0
+       },
+       {
+        "x": 487015,
+        "y": 4420002,
+        "z": 15
+       },
+       {
+        "x": 487015,
+        "y": 4420006,
+        "z": 15
+       },
+       {
+        "x": 487000,
+        "y": 4420006,
+        "z": 0
+       }
+      ],
+      "rules": {
+       "avoid": [
+        "komsu"
+       ]
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "uid": "$uid",
+       "id": 2,
+       "revision": "$current"
+      },
+      "warnings": [
+       {
+        "code": "area_clipped",
+        "message": "Çakışma önlendi: 1 komşu alanla örtüşen kısım çıkarıldı.",
+        "path": "rules.avoid"
+       }
+      ]
+     },
+     "expect": {
+      "ids": [
+       1,
+       2
+      ],
+      "shapes": {
+       "2": {
+        "corners": [
+         [
+          487000,
+          4420002,
+          0
+         ],
+         [
+          487000,
+          4420006,
+          0
+         ],
+         [
+          487005,
+          4420003,
+          7
+         ],
+         [
+          487005,
+          4420005,
+          7
+         ],
+         [
+          487008,
+          4420003,
+          7
+         ],
+         [
+          487008,
+          4420005,
+          7
+         ],
+         [
+          487015,
+          4420002,
+          15
+         ],
+         [
+          487015,
+          4420006,
+          15
+         ]
+        ],
+        "area": 54,
+        "parts": 1,
+        "holes": 1
+       }
+      },
+      "canUndo": true,
+      "dirty": true,
+      "revision": "changed"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Z'li alanın içindeki Z'siz komşunun köşeleri Z'siz kalacağı için reddedilir",
+   "setup": {
+    "format": "kentos.document",
+    "version": 1,
+    "name": "Z'li çizim",
+    "settings": {
+     "srid": 5256,
+     "lengthDecimals": 3,
+     "areaDecimals": 2,
+     "areaUnit": "m2",
+     "angleUnit": "grad",
+     "plotScale": 1000,
+     "workspace": "cad",
+     "drawingFont": "barlow"
+    },
+    "origin": {
+     "x": 487000,
+     "y": 4420000
+    },
+    "layers": [
+     {
+      "id": "yapi",
+      "name": "Yapı",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     },
+     {
+      "id": "kilitli",
+      "name": "Kilitli katman",
+      "type": "layer",
+      "visible": true,
+      "locked": true,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     },
+     {
+      "id": "gizli",
+      "name": "Gizli katman",
+      "type": "layer",
+      "visible": false,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     },
+     {
+      "id": "komsu",
+      "name": "Komşu",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     }
+    ],
+    "activeLayer": "yapi",
+    "entities": [
+     {
+      "kind": "polygon",
+      "id": 1,
+      "layerId": "komsu",
+      "attrs": {},
+      "pts": [
+       {
+        "x": 487005,
+        "y": 4420003
+       },
+       {
+        "x": 487008,
+        "y": 4420003
+       },
+       {
+        "x": 487008,
+        "y": 4420005
+       },
+       {
+        "x": 487005,
+        "y": 4420005
+       }
+      ]
+     }
+    ],
+    "styles": {
+     "items": [],
+     "categories": []
+    }
+   },
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layerId": "yapi",
+      "pts": [
+       {
+        "x": 487000,
+        "y": 4420002,
+        "z": 0
+       },
+       {
+        "x": 487015,
+        "y": 4420002,
+        "z": 15
+       },
+       {
+        "x": 487015,
+        "y": 4420006,
+        "z": 15
+       },
+       {
+        "x": 487000,
+        "y": 4420006,
+        "z": 0
+       }
+      ],
+      "rules": {
+       "avoid": [
+        "komsu"
+       ]
+      }
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "invalid_input",
+       "message": "Z'li alan Z'siz bir komşu alanla kırpılınca 4 köşesi komşunun Z'siz köşesine düşüyor; o köşelerin Z'si yok ve uydurulmaz. Komşu alana Z verin, o katmandan kaçınmayın (Çakışma) ya da alanı Z'siz çizin.",
+       "path": "rules.avoid"
+      }
+     },
+     "expect": {
+      "ids": [
+       1
+      ],
+      "canUndo": false,
+      "dirty": false,
+      "revision": "same"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Topoloji: Z'li komşu yeni alanın köşelerini kendi kenarının Z'siyle alır",
+   "setup": {
+    "format": "kentos.document",
+    "version": 1,
+    "name": "Z'li çizim",
+    "settings": {
+     "srid": 5256,
+     "lengthDecimals": 3,
+     "areaDecimals": 2,
+     "areaUnit": "m2",
+     "angleUnit": "grad",
+     "plotScale": 1000,
+     "workspace": "cad",
+     "drawingFont": "barlow"
+    },
+    "origin": {
+     "x": 487000,
+     "y": 4420000
+    },
+    "layers": [
+     {
+      "id": "yapi",
+      "name": "Yapı",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     },
+     {
+      "id": "kilitli",
+      "name": "Kilitli katman",
+      "type": "layer",
+      "visible": true,
+      "locked": true,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     },
+     {
+      "id": "gizli",
+      "name": "Gizli katman",
+      "type": "layer",
+      "visible": false,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     },
+     {
+      "id": "komsu",
+      "name": "Komşu",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     }
+    ],
+    "activeLayer": "yapi",
+    "entities": [
+     {
+      "kind": "polygon",
+      "id": 1,
+      "layerId": "komsu",
+      "attrs": {},
+      "pts": [
+       {
+        "x": 487010,
+        "y": 4420000,
+        "z": 20
+       },
+       {
+        "x": 487020,
+        "y": 4420000,
+        "z": 20
+       },
+       {
+        "x": 487020,
+        "y": 4420010,
+        "z": 30
+       },
+       {
+        "x": 487010,
+        "y": 4420010,
+        "z": 30
+       }
+      ]
+     }
+    ],
+    "styles": {
+     "items": [],
+     "categories": []
+    }
+   },
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layerId": "yapi",
+      "pts": [
+       {
+        "x": 487000,
+        "y": 4420002,
+        "z": 5
+       },
+       {
+        "x": 487010,
+        "y": 4420002,
+        "z": 5
+       },
+       {
+        "x": 487010,
+        "y": 4420006,
+        "z": 5
+       },
+       {
+        "x": 487000,
+        "y": 4420006,
+        "z": 5
+       }
+      ],
+      "rules": {
+       "topology": true
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "uid": "$uid",
+       "id": 2,
+       "revision": "$current"
+      },
+      "warnings": [
+       {
+        "code": "corners_joined",
+        "message": "Topolojik düzenleme: 1 komşu nesneye yeni alanın 2 köşesi eklendi.",
+        "path": "rules.topology"
+       }
+      ]
+     },
+     "expect": {
+      "ids": [
+       1,
+       2
+      ],
+      "shapes": {
+       "1": {
+        "corners": [
+         [
+          487010,
+          4420000,
+          20
+         ],
+         [
+          487010,
+          4420002,
+          22
+         ],
+         [
+          487010,
+          4420006,
+          26
+         ],
+         [
+          487010,
+          4420010,
+          30
+         ],
+         [
+          487020,
+          4420000,
+          20
+         ],
+         [
+          487020,
+          4420010,
+          30
+         ]
+        ],
+        "area": 100,
+        "parts": 1,
+        "holes": 0
+       },
+       "2": {
+        "corners": [
+         [
+          487000,
+          4420002,
+          5
+         ],
+         [
+          487000,
+          4420006,
+          5
+         ],
+         [
+          487010,
+          4420002,
+          5
+         ],
+         [
+          487010,
+          4420006,
+          5
+         ]
+        ],
+        "area": 40,
+        "parts": 1,
+        "holes": 0
+       }
+      },
+      "canUndo": true,
+      "dirty": true,
+      "revision": "changed"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Topoloji: Z'li alan Z'li komşunun köşelerini onların Z'siyle alır",
+   "setup": {
+    "format": "kentos.document",
+    "version": 1,
+    "name": "Z'li çizim",
+    "settings": {
+     "srid": 5256,
+     "lengthDecimals": 3,
+     "areaDecimals": 2,
+     "areaUnit": "m2",
+     "angleUnit": "grad",
+     "plotScale": 1000,
+     "workspace": "cad",
+     "drawingFont": "barlow"
+    },
+    "origin": {
+     "x": 487000,
+     "y": 4420000
+    },
+    "layers": [
+     {
+      "id": "yapi",
+      "name": "Yapı",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     },
+     {
+      "id": "kilitli",
+      "name": "Kilitli katman",
+      "type": "layer",
+      "visible": true,
+      "locked": true,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     },
+     {
+      "id": "gizli",
+      "name": "Gizli katman",
+      "type": "layer",
+      "visible": false,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     },
+     {
+      "id": "komsu",
+      "name": "Komşu",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     }
+    ],
+    "activeLayer": "yapi",
+    "entities": [
+     {
+      "kind": "polygon",
+      "id": 1,
+      "layerId": "komsu",
+      "attrs": {},
+      "pts": [
+       {
+        "x": 487010,
+        "y": 4420000,
+        "z": 20
+       },
+       {
+        "x": 487020,
+        "y": 4420000,
+        "z": 20
+       },
+       {
+        "x": 487020,
+        "y": 4420010,
+        "z": 30
+       },
+       {
+        "x": 487010,
+        "y": 4420010,
+        "z": 30
+       }
+      ]
+     }
+    ],
+    "styles": {
+     "items": [],
+     "categories": []
+    }
+   },
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layerId": "yapi",
+      "pts": [
+       {
+        "x": 487000,
+        "y": 4419995,
+        "z": 5
+       },
+       {
+        "x": 487010,
+        "y": 4419995,
+        "z": 5
+       },
+       {
+        "x": 487010,
+        "y": 4420015,
+        "z": 5
+       },
+       {
+        "x": 487000,
+        "y": 4420015,
+        "z": 5
+       }
+      ],
+      "rules": {
+       "topology": true
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "uid": "$uid",
+       "id": 2,
+       "revision": "$current"
+      },
+      "warnings": [
+       {
+        "code": "corners_joined",
+        "message": "Topolojik düzenleme: yeni alana komşulardan 2 köşe eklendi.",
+        "path": "rules.topology"
+       }
+      ]
+     },
+     "expect": {
+      "ids": [
+       1,
+       2
+      ],
+      "shapes": {
+       "2": {
+        "corners": [
+         [
+          487000,
+          4419995,
+          5
+         ],
+         [
+          487000,
+          4420015,
+          5
+         ],
+         [
+          487010,
+          4419995,
+          5
+         ],
+         [
+          487010,
+          4420000,
+          20
+         ],
+         [
+          487010,
+          4420010,
+          30
+         ],
+         [
+          487010,
+          4420015,
+          5
+         ]
+        ],
+        "area": 200,
+        "parts": 1,
+        "holes": 0
+       }
+      },
+      "canUndo": true,
+      "dirty": true,
+      "revision": "changed"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Topoloji: Z'li alan Z'siz komşunun köşelerini kendi kenarının Z'siyle alır",
+   "setup": {
+    "format": "kentos.document",
+    "version": 1,
+    "name": "Z'li çizim",
+    "settings": {
+     "srid": 5256,
+     "lengthDecimals": 3,
+     "areaDecimals": 2,
+     "areaUnit": "m2",
+     "angleUnit": "grad",
+     "plotScale": 1000,
+     "workspace": "cad",
+     "drawingFont": "barlow"
+    },
+    "origin": {
+     "x": 487000,
+     "y": 4420000
+    },
+    "layers": [
+     {
+      "id": "yapi",
+      "name": "Yapı",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     },
+     {
+      "id": "kilitli",
+      "name": "Kilitli katman",
+      "type": "layer",
+      "visible": true,
+      "locked": true,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     },
+     {
+      "id": "gizli",
+      "name": "Gizli katman",
+      "type": "layer",
+      "visible": false,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     },
+     {
+      "id": "komsu",
+      "name": "Komşu",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "ink",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     }
+    ],
+    "activeLayer": "yapi",
+    "entities": [
+     {
+      "kind": "polygon",
+      "id": 1,
+      "layerId": "komsu",
+      "attrs": {},
+      "pts": [
+       {
+        "x": 487010,
+        "y": 4420000
+       },
+       {
+        "x": 487020,
+        "y": 4420000
+       },
+       {
+        "x": 487020,
+        "y": 4420010
+       },
+       {
+        "x": 487010,
+        "y": 4420010
+       }
+      ]
+     }
+    ],
+    "styles": {
+     "items": [],
+     "categories": []
+    }
+   },
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layerId": "yapi",
+      "pts": [
+       {
+        "x": 487000,
+        "y": 4419995,
+        "z": -5
+       },
+       {
+        "x": 487010,
+        "y": 4419995,
+        "z": -5
+       },
+       {
+        "x": 487010,
+        "y": 4420015,
+        "z": 15
+       },
+       {
+        "x": 487000,
+        "y": 4420015,
+        "z": 15
+       }
+      ],
+      "rules": {
+       "topology": true
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "uid": "$uid",
+       "id": 2,
+       "revision": "$current"
+      },
+      "warnings": [
+       {
+        "code": "corners_joined",
+        "message": "Topolojik düzenleme: yeni alana komşulardan 2 köşe eklendi.",
+        "path": "rules.topology"
+       }
+      ]
+     },
+     "expect": {
+      "ids": [
+       1,
+       2
+      ],
+      "shapes": {
+       "2": {
+        "corners": [
+         [
+          487000,
+          4419995,
+          -5
+         ],
+         [
+          487000,
+          4420015,
+          15
+         ],
+         [
+          487010,
+          4419995,
+          -5
+         ],
+         [
+          487010,
+          4420000,
+          0
+         ],
+         [
+          487010,
+          4420010,
+          10
+         ],
+         [
+          487010,
+          4420015,
+          15
+         ]
+        ],
+        "area": 200,
+        "parts": 1,
+        "holes": 0
+       }
+      },
+      "canUndo": true,
       "dirty": true,
       "revision": "changed"
      }

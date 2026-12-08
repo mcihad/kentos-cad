@@ -1693,13 +1693,16 @@ kısım yapılmaz.
   - Yapıldı (8 Aralık 2026). Seçim `drafting.drawZ` kullanıcı ayarıdır: araçtaki Z seçeneği onu çevirir, program
     yeniden açılınca kalır; satırı Uygulama ayarları › Kenetleme › Kot'tadır (Harita, Yol). Üste geçen imleç etiketi
     kenet adının üstünde durur, sığmazsa imlecin soluna geçer. Ayrıntı ADR 9407 karar 49.
-- **GM-45 — Z'li alanda katman kaçınma ve komşu bağlama** (düşük).
+- [x] **GM-45 — Z'li alanda katman kaçınma ve komşu bağlama** (düşük).
   - Bugün: Z'li alanda bu kurallar (`crates/shared/geometry-core/src/ops/adjoin.rs:115` `avoid`) reddedilir; Z
     kuralları yok.
   - Karar: kurallar çalışır. Komşunun kenarına düşen köşe (bağlamanın ve kaçınmanın kurduğu) o kenarın oradaki Z'sini
     alır.
   - Tetik: alan kuralları.
   - Kabul: el hesabıyla Z'li komşu kenarına bağlanan köşe; ortak durumlar.
+  - Yapıldı (8 Aralık 2026). Kesimin köşesi komşunun kenarının Z'sini, komşu Z'sizse alanın kenarınınkini alır; içte
+    kalan Z'siz komşu köşesi reddedilir (Z uydurulmaz). Topoloji'de komşu alanın köşesini kendi kenarının Z'siyle,
+    alan komşunun köşesini o köşenin Z'siyle alır. Ortak durumlar el hesabıyla. Ayrıntı ADR 9407 karar 50.
 
 ### Çekirdek ve işlem araçları
 

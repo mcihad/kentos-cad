@@ -971,19 +971,23 @@ fn kml_styles(text: &str) -> Value {
 
 /// An object's rings summed up whatever their starting corner: `corners` every corner of every ring (outer rings,
 /// holes, parts) sorted, `area` the shoelace area of the outer rings less the holes', `parts` and `holes` counted.
-fn shape_summary(entity: &Value) -> Value {
-    fn ring(v: &Value) -> Vec<(f64, f64)> {
+fn shape_summary(entity: &Value, with_z: bool) -> Value {
+    // A corner's Z rides with it where it has one and the case asks for it (docs/adr/9407 decision 50).
+    let ring = |v: &Value| -> Vec<(f64, f64, Option<f64>)> {
         v.as_array()
             .map(|pts| {
                 pts.iter()
-                    .filter_map(|p| Some((p["x"].as_f64()?, p["y"].as_f64()?)))
+                    .filter_map(|p| {
+                        let z = if with_z { p["z"].as_f64() } else { None };
+                        Some((p["x"].as_f64()?, p["y"].as_f64()?, z))
+                    })
                     .collect()
             })
             .unwrap_or_default()
-    }
-    fn area(r: &[(f64, f64)]) -> f64 {
+    };
+    fn area(r: &[(f64, f64, Option<f64>)]) -> f64 {
         let n = r.len();
-        let (ox, oy) = r.first().copied().unwrap_or((0.0, 0.0));
+        let (ox, oy) = r.first().map_or((0.0, 0.0), |c| (c.0, c.1));
         (0..n)
             .map(|i| {
                 let (a, b) = (r[i], r[(i + 1) % n]);
@@ -994,7 +998,7 @@ fn shape_summary(entity: &Value) -> Value {
             / 2.0
     }
     let mut outers = vec![ring(&entity["pts"])];
-    let mut holes: Vec<Vec<(f64, f64)>> = entity["holes"]
+    let mut holes: Vec<Vec<(f64, f64, Option<f64>)>> = entity["holes"]
         .as_array()
         .map(|h| h.iter().map(|h| ring(&h["pts"])).collect())
         .unwrap_or_default();
@@ -1010,10 +1014,15 @@ fn shape_summary(entity: &Value) -> Value {
     }
     let net: f64 =
         outers.iter().map(|r| area(r)).sum::<f64>() - holes.iter().map(|r| area(r)).sum::<f64>();
-    let mut corners: Vec<(f64, f64)> = outers.iter().chain(&holes).flatten().copied().collect();
+    let mut corners: Vec<(f64, f64, Option<f64>)> =
+        outers.iter().chain(&holes).flatten().copied().collect();
     corners.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.total_cmp(&b.1)));
+    let corner = |&(x, y, z): &(f64, f64, Option<f64>)| match z {
+        Some(z) => json!([x, y, z]),
+        None => json!([x, y]),
+    };
     json!({
-        "corners": corners.iter().map(|(x, y)| json!([x, y])).collect::<Vec<_>>(),
+        "corners": corners.iter().map(corner).collect::<Vec<_>>(),
         "area": (net * 1e6).round() / 1e6,
         "parts": outers.len(),
         "holes": holes.len(),
@@ -1495,8 +1504,12 @@ fn check(
                         .transpose()
                         .map_err(|e| format!("{at}: {e}"))?
                         .ok_or_else(|| format!("{at}: {id} yuvasında nesne yok"))?;
+                    // A corner's Z is compared where the case gives the corners theirs (docs/adr/9407 decision 50).
+                    let with_z = want["corners"].as_array().is_some_and(|c| {
+                        c.iter().any(|c| c.as_array().is_some_and(|c| c.len() == 3))
+                    });
                     expect_same(
-                        &shape_summary(&got),
+                        &shape_summary(&got, with_z),
                         want,
                         &format!("nesne {id} biçimi"),
                         at,

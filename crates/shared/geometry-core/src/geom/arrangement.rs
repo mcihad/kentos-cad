@@ -95,6 +95,9 @@ pub enum Rule {
     Odd,
     /// Inside the first and no other (difference).
     FirstNotOthers,
+    /// Inside the last and no other (difference with the cutters first, so a vertex they make takes their Z,
+    /// docs/adr/9407 decision 50).
+    LastNotOthers,
     /// Inside the first (splitting by cut lines).
     First,
     /// Everything (the faces of line work).
@@ -110,6 +113,10 @@ impl Rule {
             Rule::FirstNotOthers => {
                 inside.first().copied().unwrap_or(false) && !inside.iter().skip(1).any(|&b| b)
             }
+            Rule::LastNotOthers => match inside.split_last() {
+                Some((&last, others)) => last && !others.iter().any(|&b| b),
+                None => false,
+            },
             Rule::First => inside.first().copied().unwrap_or(false),
             Rule::Always => true,
         }
@@ -121,6 +128,7 @@ impl Rule {
             "all" => Rule::All,
             "odd" => Rule::Odd,
             "firstNotOthers" => Rule::FirstNotOthers,
+            "lastNotOthers" => Rule::LastNotOthers,
             "first" => Rule::First,
             "always" => Rule::Always,
             other => return Err(format!("Bilinmeyen bindirme kuralı “{other}”.")),

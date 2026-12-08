@@ -19029,6 +19029,10 @@ class AreaRules(_Model):
     - `topology`: joined with the shown lines, paths and areas it touches corner by corner, within 1 µm: its corners
       on their edges go to them, theirs on its edges to it, the neighbours in the same undo step (`corners_joined`);
       a locked layer's neighbour takes none (`neighbours_locked`). `points`: points too (Noktalar da).
+
+    On an area with Zs (docs/adr/9407 decision 50) a corner a cut makes takes the Z of the neighbour's edge there, or
+    the area's own edge's where the neighbour has none; a neighbour's corner the area takes keeps its own Z, or takes the
+    area's edge's there; a neighbour takes the area's corners at its own edge's Z there.
     """
     avoid: list[str] | Unset = UNSET
     points: bool | Unset = UNSET
@@ -83253,12 +83257,12 @@ class PolygonCreate(_Model):
     corners (the old `zs`) not one per corner (`invalid_input`), `too_few_corners`, `not_finite` (each corner's x, y,
     then z), `invalid_input` (a corner's `z` null, or some corners with a `z` and some without), `bulge_count`, a
     bulge's `not_finite`. Then
-    `invalid_input`: holes not of the outer ring's dimension, `rules` that avoid a layer or join neighbours on an area
-    with Zs (docs/adr/9407 decision 35);
+    `invalid_input`: holes not of the outer ring's dimension (docs/adr/9407 decision 35);
     `invalid_line_weight` (not from 0 to 100 mm), `invalid_revision`, `revision_conflict` (status `conflict`),
     `layer_not_found`, `not_a_layer`, `layer_locked`; on the desktop also
     `slots_exhausted`; with `rules`, an avoided layer's `layer_not_found` and `not_a_layer` (path `rules.avoid[i]`)
-    and `area_covered`. Warning: `layer_hidden` (it is written all the same); with `rules`, `area_clipped`,
+    and `area_covered`; on an area with Zs, `invalid_input` (path `rules.avoid`) when the cut keeps an XY neighbour's
+    corner, whose Z would be made up (docs/adr/9407 decision 50). Warning: `layer_hidden` (it is written all the same); with `rules`, `area_clipped`,
     `corners_joined`, `neighbours_locked`.
     Geometric validity (self-intersection, zero area, a hole outside the
     ring) is not checked, as the drawing tools and the file reader do not.

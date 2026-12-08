@@ -13,7 +13,9 @@ use crate::geom::arrangement::{Area, Ring, Source, TOL, edge_box};
 use crate::geom::bulge::{bulge_of_sweep, bulge_path_edges};
 use crate::geom::intersect::{Edge, closest_on_edge};
 use crate::geom::overlay::adjoin_faces;
-use crate::geom::region::{area_source, intersect_area_sets, ring_edges, subtract_areas};
+use crate::geom::region::{
+    area_source, intersect_area_sets, ring_edges, subtract_areas, subtract_areas_on_cutters,
+};
 use crate::geometry::{Bounds, dist};
 use crate::op;
 use crate::ops::areas::areas_of_entity;
@@ -111,7 +113,9 @@ impl Neighbours {
 
     /// The new area less the neighbours that overlap it (§2); one that only
     /// touches it cuts nothing and adds no corner (joining corners is
-    /// Topoloji's, §4).
+    /// Topoloji's, §4). An area with Zs: a corner the cut makes lies on a
+    /// neighbour's edge and takes that edge's Z there, or the area's own edge's
+    /// where the neighbour has none (docs/adr/9407 decision 50).
     pub fn avoid(&self, area: &Area) -> Avoided {
         let bx = area_box(area);
         let near: Vec<usize> = (0..self.sets.len())
@@ -134,10 +138,13 @@ impl Neighbours {
             .iter()
             .flat_map(|&k| self.sets[k].iter().cloned())
             .collect();
-        Avoided {
-            areas: subtract_areas(std::slice::from_ref(area), &cutters),
-            overlapped,
-        }
+        let from = std::slice::from_ref(area);
+        let areas = if area.outer.pts.has_z() {
+            subtract_areas_on_cutters(from, &cutters)
+        } else {
+            subtract_areas(from, &cutters)
+        };
+        Avoided { areas, overlapped }
     }
 
     /// The region the open path `pts` (DXF bulges, one per segment) closes
@@ -200,9 +207,10 @@ impl ToJson for Joined {
 /// A path (one bulge per edge) with each point of `extra` that lies on one
 /// of its edges, within 1 µm and farther than that from the edge's ends,
 /// added in its place along the edge: the point as given, an arc split on
-/// its circle, with the edge's Z there (by length on a straight edge, by angle on an arc, docs/adr/9407 §3). The
-/// path, and how many points were added.
-fn with_corners(path: &Path, extra: &[Vec2]) -> (Path, usize) {
+/// its circle, with its own Z when it brings one (a neighbour's corner, docs/adr/9407 decision 50), else the edge's
+/// there (by length on a straight edge, by angle on an arc, docs/adr/9407 §3). The path, and how many points were
+/// added.
+fn with_corners(path: &Path, extra: &[(Vec2, Option<f64>)]) -> (Path, usize) {
     let n = path.pts.len();
     let edges = bulge_path_edges(&path.pts, Some(&path.bulges), path.closed);
     let mut pts = Coords::begin(path.pts.z(), n);
@@ -211,11 +219,11 @@ fn with_corners(path: &Path, extra: &[Vec2]) -> (Path, usize) {
     for (j, edge) in edges.iter().enumerate() {
         let k = (j + 1) % n;
         let (a, b) = (path.pts[j], path.pts[k]);
-        let mut on: Vec<(f64, Vec2)> = extra
+        let mut on: Vec<(f64, Vec2, Option<f64>)> = extra
             .iter()
-            .filter_map(|&p| {
+            .filter_map(|&(p, z)| {
                 let c = closest_on_edge(edge, p);
-                (c.d <= SAME && dist(p, a) > SAME && dist(p, b) > SAME).then_some((c.t, p))
+                (c.d <= SAME && dist(p, a) > SAME && dist(p, b) > SAME).then_some((c.t, p, z))
             })
             .collect();
         on.sort_by(|x, y| x.0.total_cmp(&y.0));
@@ -227,17 +235,17 @@ fn with_corners(path: &Path, extra: &[Vec2]) -> (Path, usize) {
         match *edge {
             _ if on.is_empty() => bulges.push(bulge),
             Edge::Seg { .. } => {
-                for &(t, p) in &on {
+                for &(t, p, z) in &on {
                     bulges.push(0.0);
-                    pts.push(p, path.pts.z_on(j, k, t));
+                    pts.push(p, z.or_else(|| path.pts.z_on(j, k, t)));
                 }
                 bulges.push(0.0);
             }
             Edge::Arc { sweep, .. } => {
                 let mut from = 0.0;
-                for &(t, p) in &on {
+                for &(t, p, z) in &on {
                     bulges.push(bulge_of_sweep(sweep * (t - from)));
-                    pts.push(p, path.pts.z_on(j, k, t));
+                    pts.push(p, z.or_else(|| path.pts.z_on(j, k, t)));
                     from = t;
                 }
                 bulges.push(bulge_of_sweep(sweep * (1.0 - from)));
@@ -260,7 +268,7 @@ fn with_corners(path: &Path, extra: &[Vec2]) -> (Path, usize) {
 
 /// A ring of the new area with `extra`'s points on its edges added; a ring
 /// without bulges stays without when its new edges are straight.
-fn ring_with(ring: &Ring, extra: &[Vec2]) -> (Ring, usize) {
+fn ring_with(ring: &Ring, extra: &[(Vec2, Option<f64>)]) -> (Ring, usize) {
     let path = Path {
         pts: ring.pts.clone(),
         bulges: padded(&ring.bulges, ring.pts.len()),
@@ -281,12 +289,14 @@ fn ring_with(ring: &Ring, extra: &[Vec2]) -> (Ring, usize) {
 /// with `points`, a point on its edge too (Topoloji's Noktalar da). Only
 /// the new area's own corners are given; a locked neighbour is counted and
 /// left as it is, though the new area takes its corners. A corner added to a
-/// path takes the Z of the path's edge there (docs/adr/9407 §3).
+/// neighbour takes the Z of the neighbour's edge there (docs/adr/9407 §3); a
+/// neighbour's corner added to the new area keeps its own Z, or takes the new
+/// area's edge's there when it has none (docs/adr/9407 decision 50).
 pub fn junctions(areas: &[Area], neighbours: &[Neighbour], points: bool) -> Joined {
-    let corners: Vec<Vec2> = areas
+    let corners: Vec<(Vec2, Option<f64>)> = areas
         .iter()
         .flat_map(|a| std::iter::once(&a.outer).chain(&a.holes))
-        .flat_map(|r| r.pts.iter().copied())
+        .flat_map(|r| r.pts.iter().map(|&p| (p, None)))
         .collect();
     let mut joined = Joined::default();
     let mut theirs = Vec::new();
@@ -295,7 +305,7 @@ pub fn junctions(areas: &[Area], neighbours: &[Neighbour], points: bool) -> Join
             // Every point of a multi-point object (docs/adr/0174).
             if points {
                 theirs.extend(area_parts(&n.shape).iter().filter_map(|s| match s {
-                    Shape::Point { p, .. } => Some(*p),
+                    Shape::Point { p, z, .. } => Some((*p, *z)),
                     _ => None,
                 }));
             }
@@ -304,7 +314,7 @@ pub fn junctions(areas: &[Area], neighbours: &[Neighbour], points: bool) -> Join
         let Some((paths, plan)) = paths_of(&n.shape) else {
             continue;
         };
-        theirs.extend(paths.iter().flat_map(|p| p.pts.iter().copied()));
+        theirs.extend(paths.iter().flat_map(|p| p.pts.with_z()));
         let mut given = 0;
         let paths: Vec<Path> = paths
             .iter()
