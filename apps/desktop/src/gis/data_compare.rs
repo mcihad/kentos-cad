@@ -1019,7 +1019,7 @@ impl App {
                     async {
                         let file = rfd::AsyncFileDialog::new()
                             .set_title("Karşılaştırılacak çizim")
-                            .add_filter("KentOS çizimi (.kcad)", &["kcad"])
+                            .add_filter("KentOS projeleri (.kcad, .kcdb)", &["kcad", "kcdb"])
                             .pick_file()
                             .await?;
                         Some(file.path().to_path_buf())

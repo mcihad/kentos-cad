@@ -63,7 +63,7 @@ pub fn list(catalog: &Value) -> Vec<Value> {
         tool(
             "drawing.open",
             "Çizim aç",
-            "KCAD (v2/v1), DWG, DXF, NCZ çizimini ya da GeoPackage'ı (.gpkg) açar; tutamacını ve özetini verir. Dış CAD dosyası yeni bir CAD çizimidir; kaynak üzerine yazılmaz, kaydetmek için .kcad yolu gerekir. GeoPackage'ın tek projesi açılır; birden çok projesi varsa project ile adı verilir. Projesi yoksa tablolarından bellekte yeni bir CBS projesi kurulur; açmak dosyaya hiçbir şey yazmaz: tablolar veri katmanıdır, satırları dosyada kalır. drawing.save yolsuz çağrılınca proje dosyanın içinde saklanır. Özetteki openedGeoPackage neyin açıldığını (made, kept) ve notları söyler.",
+            "KCAD (v2/v1) ya da proje veritabanı (.kcdb), DWG, DXF, NCZ çizimini ya da GeoPackage'ı (.gpkg) açar; tutamacını ve özetini verir. Dış CAD dosyası yeni bir CAD çizimidir; kaynak üzerine yazılmaz, kaydetmek için .kcad ya da .kcdb yolu gerekir. GeoPackage'ın tek projesi açılır; birden çok projesi varsa project ile adı verilir. Projesi yoksa tablolarından bellekte yeni bir CBS projesi kurulur; açmak dosyaya hiçbir şey yazmaz: tablolar veri katmanıdır, satırları dosyada kalır. drawing.save yolsuz çağrılınca proje dosyanın içinde saklanır. Özetteki openedGeoPackage neyin açıldığını (made, kept) ve notları söyler.",
             object(
                 json!({ "path": { "type": "string", "description": "Dosyanın yolu." },
                     "project": { "type": "string", "description": "GeoPackage'ta açılacak projenin adı; dosyada proje yoksa yeni projenin adı (verilmezse dosyanın adı)." },
@@ -121,7 +121,9 @@ pub fn list(catalog: &Value) -> Vec<Value> {
             "drawing.save",
             "Çizimi kaydet",
             "KCAD v2 olarak kaydeder: verilen yola ya da açıldığı yere (bir dosya ya da bir GeoPackage'ın içindeki \
-             proje). Baytlar geri okunmadan yerine konmaz; eski v1 dosyasının üzerine yazılmaz.",
+             proje). .kcdb uzantılı yol proje veritabanı yazar; açıldığı dosya proje veritabanıysa adı ne olursa \
+             olsun yine veritabanı olarak yazılır ve dosyanın kendi tabloları korunur. Baytlar geri okunmadan yerine \
+             konmaz; eski v1 dosyasının üzerine yazılmaz.",
             object(
                 json!({ "drawing": drawing_arg(), "path": { "type": "string", "description": "Nereye; yoksa açıldığı dosya ya da GeoPackage projesi." } }),
                 &["drawing"],

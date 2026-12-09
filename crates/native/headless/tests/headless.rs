@@ -429,3 +429,6 @@ mod gpkg_export_crash;
 
 #[path = "headless/gpkg_write_into.rs"]
 mod gpkg_write_into;
+
+#[path = "headless/kcdb_file.rs"]
+mod kcdb_file;

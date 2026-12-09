@@ -9,4 +9,4 @@ Icon=kentos-mimari
 Terminal=false
 Categories=Graphics;Engineering;
 StartupWMClass=kentos-mimari
-MimeType=application/x-kentos-kcad;
+MimeType=application/x-kentos-kcad;application/x-kentos-kcdb;

@@ -3134,6 +3134,7 @@ dependencies = [
  "kentos-imza-ui",
  "kentos-interaction",
  "kentos-kcad",
+ "kentos-kcdb",
  "kentos-launch",
  "kentos-model-view",
  "kentos-model-view-ui",
@@ -3166,6 +3167,7 @@ dependencies = [
  "resvg",
  "rfd",
  "roxmltree 0.21.2",
+ "rusqlite",
  "serde",
  "serde_json",
  "sqlx",
@@ -3453,6 +3455,7 @@ dependencies = [
  "kentos-geopackage",
  "kentos-ifc",
  "kentos-kcad",
+ "kentos-kcdb",
  "kentos-maplibre",
  "kentos-native-application",
  "kentos-native-style",
@@ -3464,6 +3467,7 @@ dependencies = [
  "kentos-sheet",
  "kentos-standards",
  "miniz_oxide 0.9.1",
+ "rusqlite",
  "serde",
  "serde_json",
  "tiny-skia",
@@ -3690,6 +3694,18 @@ version = "0.1.0"
 dependencies = [
  "kentos-contracts",
  "kentos-num",
+ "serde",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
+name = "kentos-kcdb"
+version = "0.1.0"
+dependencies = [
+ "kentos-contracts",
+ "kentos-kcad",
+ "rusqlite",
  "serde",
  "serde_json",
  "sha2",

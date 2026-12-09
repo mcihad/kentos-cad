@@ -935,17 +935,18 @@ impl App {
                 let dialog = rfd::AsyncFileDialog::new().set_title("Çizim aç");
                 let dialog = if gpkg {
                     dialog.add_filter(
-                        "Çizimler ve GeoPackage (.kcad, .dwg, .dxf, .ncz, .gpkg)",
-                        &["kcad", "dwg", "dxf", "ncz", "gpkg"],
+                        "Çizimler ve GeoPackage (.kcad, .kcdb, .dwg, .dxf, .ncz, .gpkg)",
+                        &["kcad", "kcdb", "dwg", "dxf", "ncz", "gpkg"],
                     )
                 } else {
                     dialog.add_filter(
-                        "CAD çizimleri (.kcad, .dwg, .dxf, .ncz)",
-                        &["kcad", "dwg", "dxf", "ncz"],
+                        "CAD çizimleri (.kcad, .kcdb, .dwg, .dxf, .ncz)",
+                        &["kcad", "kcdb", "dwg", "dxf", "ncz"],
                     )
                 };
                 let dialog = dialog
                     .add_filter("KentOS çizimi (.kcad)", &["kcad"])
+                    .add_filter("KentOS proje veritabanı (.kcdb)", &["kcdb"])
                     .add_filter("DWG ve DXF çizimleri (.dwg, .dxf)", &["dwg", "dxf"])
                     .add_filter("NCZ çizimi (.ncz)", &["ncz"]);
                 let dialog = if gpkg {
@@ -963,11 +964,12 @@ impl App {
         )
     }
 
-    /// Saves to the drawing's file as `.kcad` v2, or asks where (always, with
-    /// `choose`, and for a drawing opened from a v1 file, which is never
-    /// written over by itself; docs/adr/0025). The drawing of this moment is
-    /// written, off the UI thread (saving.rs): a change made while the file is
-    /// written stays unsaved.
+    /// Saves to the drawing's file, or asks where (always, with `choose`, and
+    /// for a drawing opened from a v1 file, which is never written over by
+    /// itself; docs/adr/0025): `.kcad` v2, or a project database chosen in the
+    /// dialog or kept by its own file (docs/adr/9408). The drawing of this
+    /// moment is written, off the UI thread (saving.rs): a change made while
+    /// the file is written stays unsaved.
     fn save(&mut self, choose: bool) -> Task<Message> {
         let Some(doc) = &self.document else {
             self.output("Kaydedilecek çizim yok. Önce bir çizim açın (Ctrl+O).");
@@ -1006,21 +1008,21 @@ impl App {
             };
             return self.start_saving(path);
         }
-        let suggested = doc.name().trim_end_matches(".kcad").to_owned();
+        let suggested = saving::stem_of(doc.name()).to_owned();
+        // The drawing's own format first: a project database is offered as one again, whatever its name.
+        let database = doc.path.as_deref().is_some_and(|p| {
+            kentos_headless::files::is_database_name(p)
+                || kentos_headless::files::is_database_file(p)
+        });
         Task::perform(
             async move {
-                let file = rfd::AsyncFileDialog::new()
-                    .set_title(title)
-                    .add_filter("KentOS çizimi (.kcad)", &["kcad"])
-                    .set_file_name(format!("{suggested}.kcad"))
+                let file = saving::save_dialog(title, &suggested, database)
                     .save_file()
                     .await?;
-                let path = file.path().to_path_buf();
-                Some(if path.extension().is_some_and(|e| e == "kcad") {
-                    path
-                } else {
-                    path.with_extension("kcad")
-                })
+                Some(saving::with_project_extension(
+                    file.path().to_path_buf(),
+                    database,
+                ))
             },
             |path| Message::Saving(saving::Event::Picked(path)),
         )

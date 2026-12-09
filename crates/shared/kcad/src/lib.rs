@@ -55,7 +55,7 @@ pub use cbor::{MAX_DEPTH, MAX_ITEMS, MAX_STRING};
 pub use columns::Columns;
 pub use error::{Code, KcadError};
 pub use header::{
-    CODEC_NONE, ENCODING_CBOR_PROFILE_1, FIXED_HEADER, HASH_SIZE, Header, MAGIC, MAJOR,
+    CODEC_NONE, ENCODING_CBOR_PROFILE_1, EXTENSIONS, FIXED_HEADER, HASH_SIZE, Header, MAGIC, MAJOR,
     MAX_PAYLOAD, MINOR,
 };
 pub use kentos_contracts as contracts;
@@ -1320,6 +1320,13 @@ pub fn decode(data: &[u8]) -> Result<DocumentSnapshotV2, KcadError> {
 pub fn decode_watched(data: &[u8], watch: &mut dyn Watch) -> Result<DocumentSnapshotV2, KcadError> {
     let (head, payload) = header::read_watched(data, watch)?;
     decode::payload(payload, &head.extensions, watch)
+}
+
+/// The header of a file, its container checked as a read checks it (signature, versions, lengths, SHA-256, required
+/// extensions) and its payload not decoded: what the project database (`.kcdb`, docs/specs/kcdb-v1.md) records of the
+/// `.kcad` bytes of the drawing it holds.
+pub fn header_of(data: &[u8]) -> Result<Header, KcadError> {
+    header::read(data).map(|(head, _)| head)
 }
 
 /// The header and the drawing of a file (`kcad inspect`).

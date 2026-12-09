@@ -167,7 +167,7 @@ const DRAWING_FORMATS: [&str; 7] = [
 
 /// The drawings a program without Kaynaklar takes when they are dropped on its window: opened in a tab of
 /// their own; a PDF is imported.
-const DROPPED_DRAWINGS: [&str; 4] = ["kcad", "dwg", "dxf", "ncz"];
+const DROPPED_DRAWINGS: [&str; 5] = ["kcad", "kcdb", "dwg", "dxf", "ncz"];
 
 /// The status bar lamps only some programs show, by their commands.
 fn aid_cell(id: &str) -> Option<Cell> {
@@ -488,7 +488,7 @@ impl App {
         }
     }
 
-    /// A file dropped on a program without Kaynaklar (KentOS Mimari): a drawing (KCAD, DWG, DXF, NCZ) opens in a
+    /// A file dropped on a program without Kaynaklar (KentOS Mimari): a drawing (KCAD, KCDB, DWG, DXF, NCZ) opens in a
     /// tab of its own, the drawing on screen kept; a PDF opens PDF içe aktar with it; any other file is
     /// refused, the programs that take it named.
     pub(crate) fn drop_drawing(&mut self, path: PathBuf) -> Task<Message> {

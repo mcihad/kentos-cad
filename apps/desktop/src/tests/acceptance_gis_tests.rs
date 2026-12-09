@@ -98,6 +98,7 @@ fn save(app: &App, path: &std::path::Path, stopped: bool) -> Result<(), crate::s
         &head,
         &objects,
         path,
+        false,
         &AtomicBool::new(stopped),
         &mut |_| {},
         &crate::saving::Faults::NONE,

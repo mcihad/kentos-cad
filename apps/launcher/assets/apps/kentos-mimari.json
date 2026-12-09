@@ -6,5 +6,5 @@
   "picture": "mimari",
   "launch": { "kind": "kentos", "module": "mimari" },
   "order": 10,
-  "files": ["kcad", "dxf", "dwg"]
+  "files": ["kcad", "kcdb", "dxf", "dwg"]
 }

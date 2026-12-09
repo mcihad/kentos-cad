@@ -6,5 +6,5 @@
   "picture": "yol",
   "launch": { "kind": "kentos", "module": "yol" },
   "order": 40,
-  "files": ["kcad"]
+  "files": ["kcad", "kcdb"]
 }

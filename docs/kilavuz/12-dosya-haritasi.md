@@ -19,7 +19,7 @@ paket/                 Kurulum paketinin kaynak dosyaları (<kaynak>): fonts/, e
 python/                Python SDK'sı: paket `kentos`, tipli katman `kentos.cad` (katalogdan üretilir), testleri
 crates/ui/             KentOS UI bileşen kütüphanesi (kentos-ui)
 crates/model-view-ui/  model görüntüleyicisinin Iced bileşeni (kentos-model-view-ui): 3B sahne, görünüş, ağaç, özellikler; tek pencere örneği (ADR 8073)
-crates/native/         native belge (domain), ürün komutları (application), araç oturumu (interaction), işlem araçları (processing), proje modeli (project), başsız komut sunucusu (headless), Python eklentisi (python), MCP sunucusu (mcp) ve bulut istemcisi (cloud)
+crates/native/         native belge (domain), ürün komutları (application), araç oturumu (interaction), işlem araçları (processing), proje modeli (project), başsız komut sunucusu (headless), Python eklentisi (python), MCP sunucusu (mcp), bulut istemcisi (cloud) ve proje veritabanı `.kcdb` kodeği (kcdb, ADR 9408)
 crates/render/wgpu/    native wgpu çizim hattı (Iced bilmez)
 crates/render/scene3d/ 3B sahnenin çizicisi (kentos-render-scene3d; kesit düzlemleriyle, ADR 8073 §3)
 shaders/wgsl/          paylaşılabilir WGSL ve sürümlü düzen sözleşmesi
@@ -29,7 +29,7 @@ crates/shared/         contracts, commands (komut türleri ve katalog), geometry
 crates/server/         application ve postgres
 fixtures/              sürümlü ortak test verisi
 scripts/               ortak build/fixture araçları
-tools/                 bağımsız araçlar (KCAD v2 Python okuyucusu)
+tools/                 bağımsız araçlar (KCAD v2 Python okuyucusu, KCDB v1 Python okuyucusu ve yazıcısı)
 docs/adr/              karar ve geçiş kanıtları
 docs/perf/             tarihli ölçümler ve ortam sınırlamaları
 docs/inventory/        eklenti API kapsamı ve eski eşitlik denetimi (arayüz kataloğu catalog/v1/desktop.json'dadır)

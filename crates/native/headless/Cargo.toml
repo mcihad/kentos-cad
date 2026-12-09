@@ -28,6 +28,8 @@ kentos-expression = { path = "../../shared/expression" }
 kentos-native-application = { path = "../application", default-features = false }
 kentos-project = { path = "../project" }
 kentos-kcad = { path = "../../shared/kcad" }
+# The project database, .kcdb (docs/adr/9408): opened as a .kcad is, written when the name or the own file asks for it.
+kentos-kcdb = { path = "../kcdb" }
 kentos-extensions = { path = "../../shared/extensions" }
 # The DXF writer and, for the PDF, the sheet core (docs/adr/0252).
 kentos-formats = { path = "../../shared/formats" }
@@ -63,3 +65,5 @@ miniz_oxide = { workspace = true }
 # The written file read back with its bodies and facts, for EK-9's baseline (tests/headless/ifc_timing.rs).
 kentos-ifc = { path = "../../shared/ifc", features = ["geometry"] }
 kentos-geopackage = { path = "../geopackage" }
+# A table of the file's own put in a project database, which a save keeps (tests/headless/kcdb_file.rs, docs/adr/9408).
+rusqlite = { workspace = true }

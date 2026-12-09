@@ -38,6 +38,10 @@ pub enum Stage {
     Encoding { done: usize, total: usize },
     /// The bytes are read back and compared with the drawing.
     Verifying,
+    /// A project database's tables are written (docs/adr/9408): objects so far.
+    Tables { done: usize, total: usize },
+    /// The project database is read back and compared with the drawing.
+    ReadingTables,
     /// The bytes go to the temporary file.
     Writing { done: u64, total: u64 },
     /// The file is flushed to the disk and read back.
@@ -62,6 +66,11 @@ impl Stage {
                 0.3 * part(*done as f64, *total as f64) as f32,
             ),
             Stage::Verifying => ("Yazılan baytlar geri okunuyor".to_owned(), 0.4),
+            Stage::Tables { done, total } => (
+                format!("Veritabanı tablolarına yazılıyor: {done} / {total} nesne"),
+                0.4 + 0.1 * part(*done as f64, *total as f64) as f32,
+            ),
+            Stage::ReadingTables => ("Veritabanı geri okunuyor".to_owned(), 0.55),
             Stage::Writing { done, total } => (
                 format!(
                     "Dosyaya yazılıyor: {} / {} MB",
@@ -214,9 +223,46 @@ fn encode_by(
     }
 }
 
-/// Writes a drawing as a `.kcad` v2 file (see the module comment), telling
-/// `tell` its stages; `stop` ends it before the file is replaced. On any
-/// failure or stop the previous file is as it was and no temporary file stays.
+/// A project database's bytes (docs/adr/9408), its stages told as a save's: the drawing's `.kcad` written and read
+/// back, then the tables written and read back.
+fn encode_database(
+    stop: &AtomicBool,
+    tell: &mut dyn FnMut(Stage),
+    encode: impl FnOnce(&mut dyn kentos_kcad::Watch) -> Result<Vec<u8>, kentos_kcdb::KcdbError>,
+) -> Result<Vec<u8>, SaveError> {
+    let mut verified = 0;
+    let mut watch = |s: Step<'_>| {
+        match s {
+            Step::Writing { done, total } if verified == 0 => tell(Stage::Encoding { done, total }),
+            Step::Writing { done, total } => tell(Stage::Tables { done, total }),
+            Step::Verifying => {
+                verified += 1;
+                tell(if verified == 1 {
+                    Stage::Verifying
+                } else {
+                    Stage::ReadingTables
+                });
+            }
+            _ => {}
+        }
+        !stop.load(Ordering::Relaxed)
+    };
+    match encode(&mut watch) {
+        Ok(bytes) => Ok(bytes),
+        Err(e) if e.code == kentos_kcdb::Code::Cancelled => Err(SaveError::Stopped),
+        Err(e) => Err(SaveError::Failed(e.message)),
+    }
+}
+
+/// What a save writes at `path` (`kentos_headless::files::save_as`, docs/adr/9408): a project database when the name
+/// ends in `.kcdb` or the drawing's own file (`own`) is one, otherwise `.kcad` v2.
+fn save_as(path: &Path, own: bool) -> Result<kentos_headless::files::SaveAs, SaveError> {
+    kentos_headless::files::save_as(path, own).map_err(|e| SaveError::Failed(e.message))
+}
+
+/// Writes a drawing as a new file (see the module comment): a project database when the name ends in `.kcdb`, else
+/// `.kcad` v2; telling `tell` its stages; `stop` ends it before the file is replaced. On any failure or stop the
+/// previous file is as it was and no temporary file stays.
 pub fn write_watched(
     snapshot: &DocumentSnapshotV2,
     path: &Path,
@@ -224,21 +270,76 @@ pub fn write_watched(
     tell: &mut dyn FnMut(Stage),
     faults: &Faults,
 ) -> Result<(), SaveError> {
-    let bytes = encode_watched(snapshot, stop, tell)?;
+    use kentos_headless::files::SaveAs;
+    let bytes = match save_as(path, false)? {
+        SaveAs::Kcad => encode_watched(snapshot, stop, tell)?,
+        SaveAs::Kcdb { previous } => encode_database(stop, tell, |watch| {
+            kentos_kcdb::encode_over(snapshot, previous.as_deref(), watch)
+        })?,
+    };
     write_bytes(&bytes, path, stop, tell, faults)
 }
 
-/// `write_watched` of the open document's shared objects and its head (`encode_shared`, docs/adr/0654).
+/// `write_watched` of the open document's shared objects and its head (`encode_shared`, docs/adr/0654); over the
+/// drawing's own file when `own`, where a project database keeps its own tables, whatever its name (docs/adr/9408).
 pub fn write_shared(
     head: &DocumentSnapshotV2,
     objects: &[Arc<kentos_commands::Entity>],
     path: &Path,
+    own: bool,
     stop: &AtomicBool,
     tell: &mut dyn FnMut(Stage),
     faults: &Faults,
 ) -> Result<(), SaveError> {
-    let bytes = encode_shared(head, objects, stop, tell)?;
+    use kentos_headless::files::SaveAs;
+    let bytes = match save_as(path, own)? {
+        SaveAs::Kcad => encode_shared(head, objects, stop, tell)?,
+        SaveAs::Kcdb { previous } => encode_database(stop, tell, |watch| {
+            kentos_kcdb::encode_parts_over(head, objects, previous.as_deref(), watch)
+        })?,
+    };
     write_bytes(&bytes, path, stop, tell, faults)
+}
+
+/// The save dialog (docs/adr/9408): the project file `.kcad` and the project database `.kcdb` to choose from, the
+/// drawing's own first; `suggested` the name without its extension.
+pub(crate) fn save_dialog(
+    title: &str,
+    suggested: &str,
+    database_first: bool,
+) -> rfd::AsyncFileDialog {
+    const KCAD: (&str, &str) = ("KentOS çizimi (.kcad)", "kcad");
+    const KCDB: (&str, &str) = ("KentOS proje veritabanı (.kcdb)", "kcdb");
+    let (first, second) = if database_first {
+        (KCDB, KCAD)
+    } else {
+        (KCAD, KCDB)
+    };
+    rfd::AsyncFileDialog::new()
+        .set_title(title)
+        .set_format_label("Biçim:")
+        .add_filter(first.0, &[first.1])
+        .add_filter(second.0, &[second.1])
+        .set_file_name(format!("{suggested}.{}", first.1))
+}
+
+/// The path a save dialog gave: as it is when its name ends in `.kcad` or `.kcdb`, else with the drawing's own
+/// extension.
+pub(crate) fn with_project_extension(path: PathBuf, database: bool) -> PathBuf {
+    let named = path
+        .extension()
+        .and_then(|e| e.to_str())
+        .is_some_and(|e| e.eq_ignore_ascii_case("kcad") || e.eq_ignore_ascii_case("kcdb"));
+    if named {
+        path
+    } else {
+        path.with_extension(if database { "kcdb" } else { "kcad" })
+    }
+}
+
+/// A drawing's name without its file's extension.
+pub(crate) fn stem_of(name: &str) -> &str {
+    name.trim_end_matches(".kcad").trim_end_matches(".kcdb")
 }
 
 /// Writes checked bytes as the file `path` (see the module comment).
@@ -429,7 +530,7 @@ impl App {
     /// unsaved. One save at a time.
     pub(crate) fn start_saving(&mut self, path: PathBuf) -> Task<Message> {
         if kentos_native_application::cad_open::Format::of(&path).is_some() {
-            self.error("Kaydet yalnız KentOS (.kcad) biçimindedir. Kaynak CAD dosyası üzerine yazılmaz; .kcad uzantılı bir dosya seçin.");
+            self.error("Kaydet yalnız KentOS biçimlerindedir (.kcad ya da proje veritabanı .kcdb). Kaynak CAD dosyası üzerine yazılmaz; .kcad ya da .kcdb uzantılı bir dosya seçin.");
             self.save_then_dropped();
             return Task::none();
         }
@@ -441,7 +542,7 @@ impl App {
     pub(crate) fn start_copy(&mut self, path: PathBuf) -> Task<Message> {
         if kentos_native_application::cad_open::Format::of(&path).is_some() {
             self.error(
-                "Kopya yalnız KentOS (.kcad) biçiminde yazılır; .kcad uzantılı bir dosya seçin.",
+                "Kopya yalnız KentOS biçimlerinde yazılır (.kcad ya da .kcdb); .kcad ya da .kcdb uzantılı bir dosya seçin.",
             );
             return Task::none();
         }
@@ -453,24 +554,16 @@ impl App {
         let Some(doc) = &self.document else {
             return Task::none();
         };
-        let suggested = format!("{} (taslak)", doc.name().trim_end_matches(".kcad"));
+        let suggested = format!("{} (taslak)", stem_of(doc.name()));
         if let crate::app::Picker::File(path) = &self.picker {
             return self.start_copy(path.clone());
         }
         Task::perform(
             async move {
-                let file = rfd::AsyncFileDialog::new()
-                    .set_title("Kopyasını dosyaya yaz")
-                    .add_filter("KentOS çizimi (.kcad)", &["kcad"])
-                    .set_file_name(format!("{suggested}.kcad"))
+                let file = save_dialog("Kopyasını dosyaya yaz", &suggested, false)
                     .save_file()
                     .await?;
-                let path = file.path().to_path_buf();
-                Some(if path.extension().is_some_and(|e| e == "kcad") {
-                    path
-                } else {
-                    path.with_extension("kcad")
-                })
+                Some(with_project_extension(file.path().to_path_buf(), false))
             },
             |path| Message::Saving(Event::PickedCopy(path)),
         )
@@ -540,6 +633,8 @@ impl App {
             return Task::none();
         };
         let model = doc.model.clone();
+        // Over the drawing's own file: a project database there keeps its own tables (docs/adr/9408).
+        let own = matches!(&target, Target::File(path) if !doc.legacy && doc.path.as_deref() == Some(path.as_path()));
         let (id, session, revision) = (next_id(), doc.session, doc.model.revision());
         let mut kept = match &target {
             Target::File(path) => Some(crate::data_journal::kept_for(
@@ -609,7 +704,7 @@ impl App {
             let done = match &target {
                 Target::File(path) | Target::Copy(path) => Event::Done {
                     id,
-                    result: write_shared(&snapshot, &objects, path, &stop, &mut tell, &faults),
+                    result: write_shared(&snapshot, &objects, path, own, &stop, &mut tell, &faults),
                 },
                 Target::Cloud { .. } => Event::Encoded {
                     id,
@@ -946,14 +1041,7 @@ mod tests {
         for stage in ["encoding", "verifying", "writing", "checking"] {
             let stop = AtomicBool::new(false);
             let mut tell = |s: Stage| {
-                let now = match s {
-                    Stage::Encoding { .. } => "encoding",
-                    Stage::Verifying => "verifying",
-                    Stage::Writing { .. } => "writing",
-                    Stage::Checking => "checking",
-                    Stage::Uploading { .. } => "uploading",
-                };
-                if now == stage {
+                if stage_name(&s) == stage {
                     stop.store(true, Ordering::Relaxed);
                 }
             };
@@ -963,6 +1051,151 @@ mod tests {
             assert_eq!(names(&dir), ["pafta.kcad"], "{stage}");
         }
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// What a save stage is called in the tests.
+    fn stage_name(s: &Stage) -> &'static str {
+        match s {
+            Stage::Encoding { .. } => "encoding",
+            Stage::Verifying => "verifying",
+            Stage::Tables { .. } => "tables",
+            Stage::ReadingTables => "reading tables",
+            Stage::Writing { .. } => "writing",
+            Stage::Checking => "checking",
+            Stage::Uploading { .. } => "uploading",
+        }
+    }
+
+    /// A project database (docs/adr/9408) is written in a save's stages: the drawing's `.kcad` and its check, the
+    /// tables and their reading back, then the file; a stop at any of them leaves the previous file.
+    #[test]
+    fn a_project_database_is_saved_in_stages_and_a_stop_leaves_the_previous_file() {
+        let dir = scratch("database-stages");
+        let path = dir.join("pafta.kcdb");
+        let snapshot = drawing(5000).model.to_snapshot_v2();
+        let mut seen = Vec::new();
+        write_watched(
+            &snapshot,
+            &path,
+            &AtomicBool::new(false),
+            &mut |s| seen.push(stage_name(&s)),
+            &Faults::NONE,
+        )
+        .expect("writes");
+        seen.dedup();
+        let stages = [
+            "encoding",
+            "verifying",
+            "tables",
+            "reading tables",
+            "writing",
+            "checking",
+        ];
+        assert_eq!(seen, stages);
+        let good = std::fs::read(&path).expect("written");
+        assert_eq!(kentos_kcdb::sniff(&good), kentos_kcdb::Sniff::Kcdb);
+        for stage in stages {
+            let stop = AtomicBool::new(false);
+            let mut tell = |s: Stage| {
+                if stage_name(&s) == stage {
+                    stop.store(true, Ordering::Relaxed);
+                }
+            };
+            let result = write_watched(&snapshot, &path, &stop, &mut tell, &Faults::NONE);
+            assert_eq!(result, Err(SaveError::Stopped), "{stage}");
+            assert!(std::fs::read(&path).expect("there") == good, "{stage}");
+            assert_eq!(names(&dir), ["pafta.kcdb"], "{stage}");
+        }
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Kaydet over the drawing's own project database keeps the file's own tables, whatever its name; Farklı kaydet to
+    /// a new `.kcad` writes a `.kcad` (docs/adr/9408).
+    #[test]
+    fn kaydet_keeps_a_project_databases_own_tables_whatever_its_name() {
+        let dir = scratch("database-own");
+        let database = dir.join("pafta.kcdb");
+        crate::document::write(&drawing(10).model.to_snapshot_v2(), &database).expect("writes");
+        rusqlite::Connection::open(&database)
+            .expect("opens")
+            .execute_batch(
+                "CREATE TABLE parsel_malik (malik TEXT NOT NULL);
+                 INSERT INTO parsel_malik VALUES ('Ayşe Yılmaz');",
+            )
+            .expect("a table of its own");
+        // Renamed by someone: its content says what it is.
+        let path = dir.join("pafta.kcad");
+        std::fs::rename(&database, &path).expect("renames");
+
+        let mut app = app_with_drawing();
+        let task = app.start_opening(path.clone(), crate::opening::Purpose::File);
+        drive(&mut app, task);
+        assert_eq!(
+            app.document.as_ref().expect("a drawing").path.as_deref(),
+            Some(path.as_path()),
+            "{}",
+            last_said(&app)
+        );
+        let layer = app.document.as_ref().expect("a drawing").layers()[0]
+            .id
+            .clone();
+        let _ = app.update(Message::LayerLocked(layer));
+        let task = app.update(Message::Run("file.save"));
+        drive(&mut app, task);
+        assert!(
+            !app.document.as_ref().expect("a drawing").dirty(),
+            "{}",
+            last_said(&app)
+        );
+        assert_eq!(
+            kentos_kcdb::sniff(&std::fs::read(&path).expect("there")),
+            kentos_kcdb::Sniff::Kcdb
+        );
+        let owner: String = rusqlite::Connection::open(&path)
+            .expect("opens")
+            .query_row("SELECT malik FROM parsel_malik", [], |r| r.get(0))
+            .expect("its own table is kept");
+        assert_eq!(owner, "Ayşe Yılmaz");
+
+        let copy = dir.join("kopya.kcad");
+        app.picker = Picker::File(copy.clone());
+        let task = app.update(Message::Run("file.saveAs"));
+        drive(&mut app, task);
+        assert_eq!(
+            kentos_kcad::sniff(&std::fs::read(&copy).expect("written")),
+            kentos_kcad::Sniff::Kcad,
+            "{}",
+            last_said(&app)
+        );
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_saved_name_keeps_a_project_extension_and_otherwise_gets_the_drawings_own() {
+        let p = |s: &str| PathBuf::from(s);
+        assert_eq!(
+            with_project_extension(p("a/pafta.kcdb"), false),
+            p("a/pafta.kcdb")
+        );
+        assert_eq!(
+            with_project_extension(p("a/pafta.KCAD"), true),
+            p("a/pafta.KCAD")
+        );
+        assert_eq!(
+            with_project_extension(p("a/pafta"), true),
+            p("a/pafta.kcdb")
+        );
+        assert_eq!(
+            with_project_extension(p("a/pafta"), false),
+            p("a/pafta.kcad")
+        );
+        assert_eq!(
+            with_project_extension(p("a/pafta.dxf"), false),
+            p("a/pafta.kcad")
+        );
+        assert_eq!(stem_of("Ada 101.kcdb"), "Ada 101");
+        assert_eq!(stem_of("Ada 101.kcad"), "Ada 101");
+        assert_eq!(stem_of("Ada 101"), "Ada 101");
     }
 
     /// UR-001: the unsaved question's “Kaydet ve kapat” saves the drawing and closes it; a failed save and a closed

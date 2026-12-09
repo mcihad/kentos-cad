@@ -579,6 +579,7 @@ fn make(n: usize, file: &Path) -> Value {
         &head,
         &objects,
         file,
+        false,
         &std::sync::atomic::AtomicBool::new(false),
         &mut |_| {},
         &crate::saving::Faults::NONE,

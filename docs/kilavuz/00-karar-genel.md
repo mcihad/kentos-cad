@@ -2,6 +2,12 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Program genelinin kararları: modül ve istemci ayrımı, kabuk ve arayüz kiti, kurulum, eklentiler, kataloglar, bakım ve kaldırılanlar. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **Proje `.kcad`'in yanında proje veritabanı olarak da kaydedilir: `.kcdb`, aynı projenin SQLite dosyası (KCDB v1).
+  Katman, nesne ve blok birer satırdır; dosyanın kendi tabloları (ör. imar planının malikleri) KentOS'ça okunmaz ve
+  Kaydet'te korunur. Okuyucu satırlardan kurduğu çizimi `.kcad` baytlarına çevirip dosyanın özetiyle karşılaştırır,
+  onları `.kcad` gibi açar; `.kcad` değişmez. Dört modülde, Python'da ve MCP'de var; bulutta v1'de yok (9 Aralık 2026;
+  [ADR 9408](../adr/9408-project-database-kcdb.md), [docs/specs/kcdb-v1.md](../specs/kcdb-v1.md)).**
+
 - **Çizim alanının bir karesi harf ya da resim bırakınca pencere kendini uyandırır ve sonraki kareyi çizer; ekransız
   resim de istenen kareleri çizer, yazılar `KENTOS_DIAG_TEXT=canvas` olmadan görünür. İşlem penceresinin resimleri
   `.run/gui-evidence/isleme/`'dedir (8 Aralık 2026; [ADR 9400](../adr/9400-maintenance-plan.md) BK-104,

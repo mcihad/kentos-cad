@@ -6,5 +6,5 @@
   "picture": "harita",
   "launch": { "kind": "kentos", "module": "harita" },
   "order": 20,
-  "files": ["kcad", "dxf", "dwg", "ncz"]
+  "files": ["kcad", "kcdb", "dxf", "dwg", "ncz"]
 }

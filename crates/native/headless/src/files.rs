@@ -4,6 +4,10 @@
 //! (`encode_verified`), into a new temporary file beside the target that is
 //! flushed to the disk and only then renamed over it. A save that fails
 //! leaves the previous file as it was.
+//!
+//! A project database (`.kcdb`, docs/adr/9408) is read the same way, whatever its name says: its tables give back the
+//! `.kcad` bytes of its drawing. A save writes one when the name ends in `.kcdb`, or when the file there is the
+//! drawing's own and already a project database (`save_as`): its own tables are kept, never lost to a name.
 
 use std::fs;
 use std::io::Write;
@@ -30,8 +34,22 @@ pub fn read(path: &Path) -> Result<(Document, bool), HeadlessError> {
         .map_err(|e| HeadlessError::new(e.code, format!("{}: {}", path.display(), e.message)))
 }
 
-/// Reads a drawing from bytes: `.kcad` v2, or v1 JSON.
+/// Reads a drawing from bytes: `.kcad` v2, v1 JSON, or a project database (`.kcdb`).
 pub fn from_bytes(bytes: &[u8]) -> Result<(Document, bool), HeadlessError> {
+    // An SQLite database: a project database's drawing, or the reason another one is not (a GeoPackage, another
+    // program's).
+    if matches!(
+        kentos_kcdb::sniff(bytes),
+        kentos_kcdb::Sniff::Kcdb | kentos_kcdb::Sniff::GeoPackage | kentos_kcdb::Sniff::Sqlite
+    ) {
+        let kcad = kentos_kcdb::to_kcad(bytes)
+            .map_err(|e| HeadlessError::new("file_unreadable", e.message))?;
+        return from_kcad(&kcad);
+    }
+    from_kcad(bytes)
+}
+
+fn from_kcad(bytes: &[u8]) -> Result<(Document, bool), HeadlessError> {
     match kentos_kcad::sniff(bytes) {
         Sniff::Kcad => {
             let snapshot = kentos_kcad::decode(bytes).map_err(|e| {
@@ -57,24 +75,130 @@ pub fn from_bytes(bytes: &[u8]) -> Result<(Document, bool), HeadlessError> {
         Sniff::Empty => Err(HeadlessError::new("file_unreadable", "Dosya boş.")),
         Sniff::Foreign => Err(HeadlessError::new(
             "file_unreadable",
-            "Bu bir KentOS çizimi (.kcad) değil. DXF, GeoJSON gibi dosyalar içe aktarılır, açılmaz.",
+            "Bu bir KentOS projesi (.kcad, .kcdb) değil. DXF, GeoJSON gibi dosyalar içe aktarılır, açılmaz.",
         )),
     }
 }
 
-/// Writes `doc` as `.kcad` v2 to `path`; the bytes written. Bound GeoPackages and data layers' GeoPackages get their
-/// path from the file's folder (docs/adr/0506, 9107 §3), external references theirs (docs/adr/0348).
+/// What a save writes at a path (docs/adr/9408).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum SaveAs {
+    /// A `.kcad` v2 file.
+    Kcad,
+    /// A project database; `previous` the file's bytes when it is the drawing's own project database, whose own tables
+    /// the save keeps.
+    Kcdb { previous: Option<Vec<u8>> },
+}
+
+/// What a save writes at `path`: a project database when the file there is the drawing's own (`own`) and a project
+/// database, whatever its name (its own tables are never lost to a name), or when the name ends in `.kcdb`; otherwise
+/// a `.kcad`. Another file at `path` is replaced whole, as a save over it says.
+pub fn save_as(path: &Path, own: bool) -> Result<SaveAs, HeadlessError> {
+    if own && let Some(previous) = own_database(path)? {
+        return Ok(SaveAs::Kcdb {
+            previous: Some(previous),
+        });
+    }
+    Ok(if is_database_name(path) {
+        SaveAs::Kcdb { previous: None }
+    } else {
+        SaveAs::Kcad
+    })
+}
+
+/// Whether `path`'s name ends in `.kcdb`, the project database's extension.
+pub fn is_database_name(path: &Path) -> bool {
+    path.extension()
+        .and_then(|e| e.to_str())
+        .is_some_and(|e| e.eq_ignore_ascii_case(kentos_kcdb::EXTENSION.trim_start_matches('.')))
+}
+
+/// Whether the file at `path` is a project database, by its header alone (`false` when it cannot be read).
+pub fn is_database_file(path: &Path) -> bool {
+    use std::io::Read;
+    let mut head = Vec::with_capacity(kentos_kcdb::SQLITE_HEADER);
+    fs::File::open(path)
+        .and_then(|f| {
+            f.take(kentos_kcdb::SQLITE_HEADER as u64)
+                .read_to_end(&mut head)
+        })
+        .is_ok_and(|_| kentos_kcdb::sniff(&head) == kentos_kcdb::Sniff::Kcdb)
+}
+
+/// The bytes of the file at `path` when it is a project database (its header read first); `None` when it is not, or
+/// not there.
+fn own_database(path: &Path) -> Result<Option<Vec<u8>>, HeadlessError> {
+    use std::io::Read;
+    let unreadable = |e: std::io::Error| {
+        HeadlessError::new(
+            "file_unreadable",
+            format!(
+                "{} okunamadı: {e}. Kayıt, dosyanın kendi tablolarını korumak için önce onu okur; yolu ve izinleri denetleyin.",
+                path.display()
+            ),
+        )
+    };
+    let mut file = match fs::File::open(path) {
+        Ok(file) => file,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+        Err(e) => return Err(unreadable(e)),
+    };
+    let mut head = Vec::with_capacity(kentos_kcdb::SQLITE_HEADER);
+    Read::by_ref(&mut file)
+        .take(kentos_kcdb::SQLITE_HEADER as u64)
+        .read_to_end(&mut head)
+        .map_err(unreadable)?;
+    if kentos_kcdb::sniff(&head) != kentos_kcdb::Sniff::Kcdb {
+        return Ok(None);
+    }
+    let size = file.metadata().map_err(unreadable)?.len();
+    if size > kentos_kcdb::MAX_FILE {
+        return Err(HeadlessError::new(
+            "file_unwritable",
+            format!(
+                "{}: proje veritabanı {} MB; KentOS en çok {} MB'lık bir .kcdb yazar. Projeyi .kcad olarak kaydedin.",
+                path.display(),
+                size / 1_000_000,
+                kentos_kcdb::MAX_FILE / 1_000_000
+            ),
+        ));
+    }
+    let mut bytes = head;
+    file.read_to_end(&mut bytes).map_err(unreadable)?;
+    Ok(Some(bytes))
+}
+
+/// Writes `doc` to `path` as a new file: a project database when the name ends in `.kcdb`, otherwise `.kcad` v2; the
+/// bytes written (`write_as`).
 pub fn write(doc: &Document, path: &Path) -> Result<usize, HeadlessError> {
+    write_as(doc, path, false)
+}
+
+/// Writes `doc` to `path` as `save_as` decides (`own`: the file there is the drawing's own); the bytes written. Bound
+/// GeoPackages and data layers' GeoPackages get their path from the file's folder (docs/adr/0506, 9107 §3), external
+/// references theirs (docs/adr/0348).
+pub fn write_as(doc: &Document, path: &Path, own: bool) -> Result<usize, HeadlessError> {
     let mut snapshot = doc.to_snapshot_v2();
     kentos_native_application::source_places::with_relative(&mut snapshot.settings, path);
     kentos_native_application::source_places::with_relative_layers(&mut snapshot.layers, path);
     kentos_native_application::xrefs::with_relative(&mut snapshot.blocks, path);
-    let bytes = kentos_kcad::encode_verified(&snapshot).map_err(|e| {
-        HeadlessError::new(
-            "file_unwritable",
-            format!("çizim KCAD v2'ye yazılamadı: {e}"),
-        )
-    })?;
+    let bytes = match save_as(path, own)? {
+        SaveAs::Kcad => kentos_kcad::encode_verified(&snapshot).map_err(|e| {
+            HeadlessError::new(
+                "file_unwritable",
+                format!("çizim KCAD v2'ye yazılamadı: {e}"),
+            )
+        })?,
+        SaveAs::Kcdb { previous } => {
+            kentos_kcdb::encode_over(&snapshot, previous.as_deref(), &mut kentos_kcdb::Quiet)
+                .map_err(|e| {
+                    HeadlessError::new(
+                        "file_unwritable",
+                        format!("{}: {}", path.display(), e.message),
+                    )
+                })?
+        }
+    };
     write_bytes(&bytes, path)
 }
 

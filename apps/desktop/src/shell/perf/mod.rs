@@ -311,6 +311,7 @@ fn child() {
                 &head,
                 &objects,
                 &file,
+                false,
                 &std::sync::atomic::AtomicBool::new(false),
                 &mut |_| {},
                 &crate::saving::Faults::NONE,

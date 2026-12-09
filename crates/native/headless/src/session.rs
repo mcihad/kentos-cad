@@ -68,8 +68,8 @@ impl Session {
         Ok(Self::of(doc, None, false))
     }
 
-    /// A `.kcad` file (v2/v1), a DWG/DXF/NCZ opened as a new CAD drawing, or a GeoPackage opened as a project
-    /// ([`Session::open_geopackage`]).
+    /// A `.kcad` file (v2/v1) or a project database (`.kcdb`, docs/adr/9408), a DWG/DXF/NCZ opened as a new CAD
+    /// drawing, or a GeoPackage opened as a project ([`Session::open_geopackage`]).
     pub fn open(path: &Path) -> Result<Self, HeadlessError> {
         Self::open_in(path, None)
     }
@@ -153,14 +153,20 @@ impl Session {
         }
         let native_content = (|| {
             use std::io::Read;
-            let mut prefix = [0u8; 64];
-            let count = std::fs::File::open(path).ok()?.read(&mut prefix).ok()?;
-            Some(matches!(
-                kentos_kcad::sniff(&prefix[..count]),
-                kentos_kcad::Sniff::Kcad
-                    | kentos_kcad::Sniff::KcadDamaged
-                    | kentos_kcad::Sniff::Json
-            ))
+            let mut prefix = Vec::with_capacity(kentos_kcdb::SQLITE_HEADER);
+            std::fs::File::open(path)
+                .ok()?
+                .take(kentos_kcdb::SQLITE_HEADER as u64)
+                .read_to_end(&mut prefix)
+                .ok()?;
+            Some(
+                matches!(
+                    kentos_kcad::sniff(&prefix),
+                    kentos_kcad::Sniff::Kcad
+                        | kentos_kcad::Sniff::KcadDamaged
+                        | kentos_kcad::Sniff::Json
+                ) || kentos_kcdb::sniff(&prefix) == kentos_kcdb::Sniff::Kcdb,
+            )
         })()
         .unwrap_or(false);
         if let Some(format) =
@@ -256,9 +262,6 @@ impl Session {
         &self.doc
     }
 
-    /// Saves as `.kcad` v2 to `path`, or where it was read from. A v1 file
-    /// is not written over: its drawing goes to a new path. The drawing is
-    /// clean afterwards; the answer says where and how much.
     /// A CBS project's file holds no drawing's or bound layer's objects (docs/adr/9196 §2, CLAUDE.md §25 rule 5): the
     /// save is refused, the layers named and `cad.layers.migrate` said; the same rule as the desktop's.
     fn cbs_file_check(&self) -> Result<(), HeadlessError> {
@@ -373,6 +376,9 @@ impl Session {
         ))
     }
 
+    /// Saves to `path`, or where it was read from: `.kcad` v2, or a project database when the name ends in `.kcdb` or
+    /// the drawing's own file is one, whose own tables are kept (docs/adr/9408). A v1 file is not written over: its
+    /// drawing goes to a new path. The drawing is clean afterwards; the answer says where and how much.
     pub fn save(&mut self, path: Option<&Path>) -> Result<Value, HeadlessError> {
         if self.group.is_some() {
             return Err(HeadlessError::new(
@@ -383,7 +389,7 @@ impl Session {
         if path.is_some_and(|p| kentos_native_application::cad_open::Format::of(p).is_some()) {
             return Err(HeadlessError::new(
                 "invalid_file_path",
-                "Kaydet yalnız KentOS (.kcad) biçimindedir. DWG/DXF/NCZ kaynağı üzerine yazılmaz; yeni bir .kcad yolu verin.",
+                "Kaydet yalnız KentOS biçimlerindedir (.kcad ya da proje veritabanı .kcdb). DWG/DXF/NCZ kaynağı üzerine yazılmaz; yeni bir .kcad ya da .kcdb yolu verin.",
             ));
         }
         // A data source project is written there again (docs/adr/9107, 9116); one made of a GeoPackage's tables is kept
@@ -409,14 +415,16 @@ impl Session {
             (None, None) => {
                 return Err(HeadlessError::new(
                     "no_path",
-                    "Kaydedilecek KentOS dosyası henüz seçilmedi; .kcad uzantılı bir yol verin.",
+                    "Kaydedilecek KentOS dosyası henüz seçilmedi; .kcad (ya da proje veritabanı için .kcdb) uzantılı bir yol verin.",
                 ));
             }
         };
         // Where it goes is said first; then what a CBS project's file may hold.
         self.cbs_file_check()?;
         let revision = self.doc.revision();
-        let bytes = files::write(&self.doc, &target)?;
+        // Over the drawing's own file: a project database keeps its own tables (docs/adr/9408).
+        let own = !self.legacy && self.path.as_deref() == Some(target.as_path());
+        let bytes = files::write_as(&self.doc, &target, own)?;
         self.doc.mark_saved(revision);
         self.path = Some(target.clone());
         self.legacy = false;

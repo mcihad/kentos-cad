@@ -428,7 +428,10 @@ impl App {
                         .add_filter("Çizimler (.kcad, .dwg, .dxf)", &["kcad", "dwg", "dxf"])
                         .add_filter("KentOS çizimi (.kcad)", &["kcad"])
                         .add_filter("DWG ve DXF çizimleri (.dwg, .dxf)", &["dwg", "dxf"]),
-                    Purpose::Take => dialog.add_filter("KentOS çizimi (.kcad)", &["kcad"]),
+                    // A project database is read as its drawing (docs/adr/9408).
+                    Purpose::Take => {
+                        dialog.add_filter("KentOS projeleri (.kcad, .kcdb)", &["kcad", "kcdb"])
+                    }
                 };
                 let file = dialog.pick_file().await?;
                 Some(file.path().to_path_buf())

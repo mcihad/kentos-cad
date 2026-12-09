@@ -105,7 +105,10 @@ dosyanın dediği koordinat sistemi gösterilir, projeninkinden başkaysa içe a
 dönüşüm yoktur. Proje dosyası değişim biçimi değildir: kodek `crates/shared/kcad`,
 spesifikasyon `docs/specs/kcad-v2.md`, karar ADR 0025; değişiklik spesifikasyon,
 `fixtures/kcad/v2` (bağımsız Python yazıcısıyla), Rust kodeği ve `tools/kcad/kcad.py`
-ile birlikte yapılır.
+ile birlikte yapılır. Proje veritabanı (`.kcdb`) aynı projenin SQLite biçimidir: kodek `crates/native/kcdb`,
+şartname `docs/specs/kcdb-v1.md`, karar ADR 9408. Çizimin yeni alanı KCAD'in yolundan gelir (ADR 9404); `.kcdb`'ye
+ayrıca bir şey eklenmez. Biçimin kendisindeki değişiklik şartname, `fixtures/kcdb/v1`
+(`scripts/fixtures/kcdb_v1_reference.py`), Rust kodeği ve `tools/kcdb/kcdb.py` ile birlikte yapılır.
 
 ### 9.7a Pencere (program penceresinin ortasında açılan)
 

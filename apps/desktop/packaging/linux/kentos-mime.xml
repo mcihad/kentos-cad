@@ -1,12 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- KentOS's file types for shared-mime-info (update-mime-database): a project or drawing (.kcad) and an extension
-     package (.kek). A package double-clicked opens its review in Eklentiler; nothing is installed until Kur
-     (docs/adr/8057 §3, PY-KEK-15). -->
+<!-- KentOS's file types for shared-mime-info (update-mime-database): a project or drawing (.kcad), a project database
+     (.kcdb: SQLite whose application_id is "KCDB", docs/adr/9408) and an extension package (.kek). A package
+     double-clicked opens its review in Eklentiler; nothing is installed until Kur (docs/adr/8057 §3, PY-KEK-15). -->
 <mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
   <mime-type type="application/x-kentos-kcad">
     <comment>KentOS çizimi</comment>
     <comment xml:lang="tr">KentOS çizimi</comment>
     <glob pattern="*.kcad"/>
+  </mime-type>
+  <mime-type type="application/x-kentos-kcdb">
+    <comment>KentOS proje veritabanı</comment>
+    <comment xml:lang="tr">KentOS proje veritabanı</comment>
+    <sub-class-of type="application/vnd.sqlite3"/>
+    <glob pattern="*.kcdb" weight="80"/>
+    <magic priority="60">
+      <match type="string" value="SQLite format 3" offset="0">
+        <match type="big32" value="0x4B434442" offset="68"/>
+      </match>
+    </magic>
   </mime-type>
   <mime-type type="application/x-kentos-kek">
     <comment>KentOS eklenti paketi</comment>

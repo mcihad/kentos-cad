@@ -306,6 +306,8 @@ mod tests {
             assert_eq!(app.name, module.title());
             assert_eq!(app.state, State::Ready);
             assert!(app.files.contains(&"kcad".to_owned()));
+            // The project database opens where its drawing does (docs/adr/9408).
+            assert!(app.files.contains(&"kcdb".to_owned()));
         }
         let soon: Vec<&str> = registry
             .apps

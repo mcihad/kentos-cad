@@ -80,6 +80,7 @@ members = [
     # and the headless command host over the product commands (Python, AI; TODOS.md §14–15).
     "crates/native/project",
     "crates/native/geopackage",
+    "crates/native/kcdb",
     "crates/native/postgis",
     "crates/native/data",
     "crates/native/data-gpkg",
@@ -181,6 +182,7 @@ default-members = [
     "crates/native/processing",
     "crates/native/project",
     "crates/native/geopackage",
+    "crates/native/kcdb",
     "crates/native/postgis",
     "crates/native/data",
     "crates/native/data-gpkg",
@@ -286,7 +288,8 @@ landlock = "=0.4.7"
 # The cloud audit box's seccomp filter (docs/adr/8057 §63): compiled and installed through a safe interface, pure Rust
 # over libc, no system library; only the job runner, only Linux on x86_64 and aarch64.
 seccompiler = "=0.5.0"
-# GeoPackage is SQLite (docs/adr/0502): SQLite compiled in, no system library; only crates/native/geopackage.
+# GeoPackage is SQLite (docs/adr/0502), and so is the project database (docs/adr/9408): SQLite compiled in, no system
+# library; only crates/native/geopackage and crates/native/kcdb.
 rusqlite = { version = "=0.43.0", features = ["bundled", "functions"] }
 jsonwebtoken = { version = "=12.0.0", default-features = false, features = ["rust_crypto", "use_pem"] }
 reqwest = { version = "=0.13.5", default-features = false, features = ["rustls", "json", "form"] }

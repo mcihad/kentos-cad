@@ -9,4 +9,4 @@ Icon=kentos-harita
 Terminal=false
 Categories=Graphics;Engineering;
 StartupWMClass=kentos-harita
-MimeType=application/x-kentos-kcad;
+MimeType=application/x-kentos-kcad;application/x-kentos-kcdb;

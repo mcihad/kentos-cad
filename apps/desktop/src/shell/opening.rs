@@ -58,6 +58,11 @@ pub enum Stage {
         done: usize,
         total: usize,
     },
+    /// A project database's drawing is compared with the one the file names (docs/adr/9408): objects so far.
+    Matching {
+        done: u64,
+        total: u64,
+    },
     /// The document is being built and checked.
     Building,
     /// External CAD source: units and conversion/loss report, shown after opening; the report's rows kept for
@@ -116,8 +121,8 @@ fn read_bytes(
     Ok(Some(data))
 }
 
-/// Reads a `.kcad` file, v2 or v1, whatever its name says, in stages told to
-/// `tell`; `stop` ends it (`Ok(None)`). Anything else is refused with the reason.
+/// Reads a `.kcad` file, v2 or v1, or a project database (`.kcdb`, docs/adr/9408), whatever its name says, in stages
+/// told to `tell`; `stop` ends it (`Ok(None)`). Anything else is refused with the reason.
 pub fn read(
     path: &Path,
     stop: &AtomicBool,
@@ -136,9 +141,31 @@ fn read_source(
     let Some(data) = read_bytes(path, stop, tell)? else {
         return Ok(None);
     };
+    // A project database gives the `.kcad` bytes of its drawing, read below as a `.kcad`'s; another SQLite database
+    // (a GeoPackage, another program's) is refused with what it is.
+    let (data, from_database) = if matches!(
+        kentos_kcdb::sniff(&data),
+        kentos_kcdb::Sniff::Kcdb | kentos_kcdb::Sniff::GeoPackage | kentos_kcdb::Sniff::Sqlite
+    ) {
+        let kcad = match database_drawing(&data, stop, tell) {
+            Ok(kcad) => kcad,
+            Err(None) => return Ok(None),
+            Err(Some(e)) => return Err(at(e)),
+        };
+        // The database's bytes go before the drawing is decoded: a large file is not held twice.
+        drop(data);
+        (kcad, true)
+    } else {
+        (data, false)
+    };
     match kentos_kcad::sniff(&data) {
         Sniff::Kcad | Sniff::KcadDamaged => {
             let mut watch = |s: Step<'_>| {
+                // A project database's drawing was read and checked from its tables: its `.kcad` bytes are only
+                // decoded now, the stages already told.
+                if from_database {
+                    return !stop.load(Ordering::Relaxed);
+                }
                 match s {
                     Step::Checking { done, total } => tell(Stage::Checking { done, total }),
                     Step::Project {
@@ -242,6 +269,35 @@ fn read_source(
             Ok(Some(Document::of_model(opened.document)))
         }
     }
+}
+
+/// The `.kcad` bytes of a project database's drawing (docs/adr/9408): the project, then its objects read from the
+/// tables, then compared with the drawing the file names (`Matching`). `Err(None)` when stopped, `Err(Some(why))` when
+/// refused.
+fn database_drawing(
+    data: &[u8],
+    stop: &AtomicBool,
+    tell: &mut dyn FnMut(Stage),
+) -> Result<Vec<u8>, Option<String>> {
+    let mut watch = |s: Step<'_>| {
+        match s {
+            Step::Project {
+                name,
+                layers,
+                objects,
+            } => tell(Stage::Project {
+                name: name.to_owned(),
+                layers,
+                objects,
+            }),
+            Step::Reading { done, total } => tell(Stage::Reading { done, total }),
+            Step::Checking { done, total } => tell(Stage::Matching { done, total }),
+            Step::Writing { .. } | Step::Verifying => {}
+        }
+        !stop.load(Ordering::Relaxed)
+    };
+    kentos_kcdb::to_kcad_watched(data, &mut watch)
+        .map_err(|e| (e.code != kentos_kcdb::Code::Cancelled).then_some(e.message))
 }
 
 // ── The app's open ───────────────────────────────────────────────────────
@@ -372,6 +428,13 @@ fn describe(stage: &Stage) -> (String, f32) {
         Stage::Reading { done, total } => (
             format!("Nesneler okunuyor: {done} / {total}"),
             0.3 + 0.55 * part(*done as f64, *total as f64),
+        ),
+        Stage::Matching { done, total } => (
+            format!(
+                "Çizim, dosyanın bütünlük özetiyle karşılaştırılıyor: %{:.0}",
+                100.0 * part(*done as f64, *total as f64)
+            ),
+            0.85 + 0.05 * part(*done as f64, *total as f64),
         ),
         Stage::Building => ("Çizim kuruluyor ve denetleniyor".to_owned(), 0.9),
         Stage::Source(..) | Stage::SourceUnit(..) => ("CAD çizimi hazır".into(), 1.0),
@@ -1132,6 +1195,7 @@ mod tests {
             Stage::Checking { .. } => "checking",
             Stage::Project { .. } => "project",
             Stage::Reading { .. } => "reading",
+            Stage::Matching { .. } => "matching",
             Stage::Building => "building",
             Stage::Source(..) | Stage::SourceUnit(..) => "source",
         }
@@ -1179,6 +1243,84 @@ mod tests {
                 got.map(|d| d.map(|d| d.entity_count()))
             );
         }
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// A project database (docs/adr/9408) is read in stages of its own: the project and its objects from its tables, its
+    /// drawing matched with the one the file names, then built; the drawing its `.kcad` would give.
+    #[test]
+    fn a_project_database_is_read_from_its_tables_and_matched_before_it_is_built() {
+        let dir = scratch("database-stages");
+        let path = saved(&dir, "büyük.kcdb", 5000);
+        assert_eq!(
+            kentos_kcdb::sniff(&std::fs::read(&path).expect("written")),
+            kentos_kcdb::Sniff::Kcdb
+        );
+        let mut seen: Vec<Stage> = Vec::new();
+        let doc = read(&path, &AtomicBool::new(false), &mut |s| seen.push(s))
+            .expect("reads")
+            .expect("not stopped");
+        assert_eq!(doc.entity_count(), 5013);
+        let mut kinds: Vec<&str> = seen.iter().map(kind).collect();
+        kinds.dedup();
+        assert_eq!(
+            kinds,
+            ["file", "project", "reading", "matching", "building"]
+        );
+        assert!(seen.contains(&Stage::Project {
+            name: "Örnek pafta.kcad".into(),
+            layers: 2,
+            objects: 5013
+        }));
+        let matched = seen.iter().filter(|s| kind(s) == "matching").count();
+        assert!(
+            matched >= 3,
+            "{matched} reports while matching 5013 objects"
+        );
+        let kcad = saved(&dir, "büyük.kcad", 5000);
+        let same = read(&kcad, &AtomicBool::new(false), &mut |_| {})
+            .expect("reads")
+            .expect("not stopped");
+        assert_eq!(
+            serde_json::to_value(doc.model.to_snapshot_v2()).expect("json"),
+            serde_json::to_value(same.model.to_snapshot_v2()).expect("json")
+        );
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_project_database_read_stopped_at_any_stage_gives_nothing() {
+        let dir = scratch("database-stopped");
+        let path = saved(&dir, "büyük.kcdb", 5000);
+        for at in ["file", "project", "reading", "matching", "building"] {
+            let stop = AtomicBool::new(false);
+            let got = read(&path, &stop, &mut |s| {
+                if kind(&s) == at {
+                    stop.store(true, Ordering::Relaxed);
+                }
+            });
+            assert!(
+                matches!(got, Ok(None)),
+                "{at}: {:?}",
+                got.map(|d| d.map(|d| d.entity_count()))
+            );
+        }
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Another program's SQLite database is refused with what it is, not read as a damaged `.kcad`.
+    #[test]
+    fn another_programs_database_is_refused_with_what_it_is() {
+        let dir = scratch("database-foreign");
+        let path = dir.join("notlar.kcdb");
+        rusqlite::Connection::open(&path)
+            .expect("opens")
+            .execute_batch("CREATE TABLE notlar (metin TEXT);")
+            .expect("a database");
+        let Err(why) = read(&path, &AtomicBool::new(false), &mut |_| {}) else {
+            panic!("another program's database is refused");
+        };
+        assert!(why.contains("KentOS proje veritabanı değil"), "{why}");
         let _ = std::fs::remove_dir_all(&dir);
     }
 

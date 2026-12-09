@@ -67,6 +67,17 @@ fn planned(input: &RecoverKcad) -> Result<(PathBuf, kentos_kcad::salvage::Salvag
             "target",
         ));
     }
+    // A project database is not a `.kcad` container: Kurtar does not take it apart (docs/adr/9408 §8).
+    if kentos_kcdb::sniff(&bytes) == kentos_kcdb::Sniff::Kcdb {
+        return Err(refuse(
+            codes::KCAD_UNRECOVERABLE,
+            format!(
+                "“{}” bir KentOS proje veritabanı (.kcdb); Kurtar yalnız .kcad dosyalarını kurtarır. Açılıyorsa Farklı kaydet ile .kcad olarak kaydedin; açılmıyorsa son yedeğinize dönün.",
+                source.display()
+            ),
+            "path",
+        ));
+    }
     let salvaged = kentos_kcad::salvage::salvage(&bytes)
         .map_err(|e| refuse(codes::KCAD_UNRECOVERABLE, e.message, "path"))?;
     Ok((target, salvaged))

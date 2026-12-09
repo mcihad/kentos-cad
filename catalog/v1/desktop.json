@@ -1823,7 +1823,7 @@
       "id": "file.open",
       "title": "Aç…",
       "icon": "fileOpen",
-      "description": "KCAD, DWG, DXF, NCZ çizimini ya da GeoPackage'ı doğrudan açar; önce yeni proje oluşturmak gerekmez. Dış CAD dosyası ayrı bir CAD çizimidir; Kaydet yeni bir .kcad dosyası ister, kaynak dosyaya dokunmaz. GeoPackage'ın içindeki proje açılır; projesi yoksa tabloları bellekte bir CBS projesi olarak açılır ve dosyaya bir şey yazılmaz, ilk Kaydet projeyi dosyanın içinde saklamayı önerir. Mevcut projeye eklemek için İçe aktar kullanın. Bu sekmede açar: açık çizim kapanır, kaydedilmemiş değişikliği varsa önce sorulur; açık çizimi yerinde tutmak için Yeni sekmede aç.",
+      "description": "KentOS projesini (.kcad ya da proje veritabanı .kcdb), DWG, DXF, NCZ çizimini ya da GeoPackage'ı doğrudan açar; önce yeni proje oluşturmak gerekmez. Dış CAD dosyası ayrı bir CAD çizimidir; Kaydet yeni bir .kcad ya da .kcdb dosyası ister, kaynak dosyaya dokunmaz. GeoPackage'ın içindeki proje açılır; projesi yoksa tabloları bellekte bir CBS projesi olarak açılır ve dosyaya bir şey yazılmaz, ilk Kaydet projeyi dosyanın içinde saklamayı önerir. Mevcut projeye eklemek için İçe aktar kullanın. Bu sekmede açar: açık çizim kapanır, kaydedilmemiş değişikliği varsa önce sorulur; açık çizimi yerinde tutmak için Yeni sekmede aç.",
       "aliases": [
         "AC",
         "OPEN"
@@ -1856,7 +1856,7 @@
       "id": "file.save",
       "title": "Kaydet",
       "icon": "save",
-      "description": "Bulut projesinde bekleyen değişiklikleri hemen gönderir (zaten kendiliğinden kaydedilir). Bulut dosya projesinde yeni bir revizyon yazar. Yerel çizimi .kcad dosyasına yazar; dosya yazılamazsa değişiklikler kaydedilmemiş sayılır.",
+      "description": "Bulut projesinde bekleyen değişiklikleri hemen gönderir (zaten kendiliğinden kaydedilir). Bulut dosya projesinde yeni bir revizyon yazar. Yerel çizimi kendi dosyasına yazar: .kcad ya da proje veritabanı .kcdb; veritabanının kendi tabloları korunur. Dosya yazılamazsa değişiklikler kaydedilmemiş sayılır.",
       "aliases": [
         "KAYDET",
         "SAVE"
@@ -1874,7 +1874,7 @@
       "id": "file.saveAs",
       "title": "Farklı kaydet…",
       "icon": "saveAs",
-      "description": "Çizimi yeni bir .kcad dosyasına yazar ve bundan sonra oraya kaydeder.",
+      "description": "Çizimi yeni bir dosyaya yazar ve bundan sonra oraya kaydeder: KentOS çizimi (.kcad) ya da proje veritabanı (.kcdb), biçim pencerede seçilir.",
       "aliases": [
         "FARKLIKAYDET",
         "SAVEAS"
@@ -1935,7 +1935,7 @@
       "title": "Başka çizimden al…",
       "short": "Başka çizimden al",
       "icon": "takeFrom",
-      "description": "Bir .kcad dosyasının katmanlarını, bloklarını, yazı ve ölçü stillerini, kitaplık öğelerini, katman durumlarını ve proje ayarlarını bu çizime alır; aynı adlı olanlar atlanır ya da değiştirilir.",
+      "description": "Bir .kcad ya da .kcdb dosyasının katmanlarını, bloklarını, yazı ve ölçü stillerini, kitaplık öğelerini, katman durumlarını ve proje ayarlarını bu çizime alır; aynı adlı olanlar atlanır ya da değiştirilir.",
       "aliases": [
         "BASKACIZIMDENAL",
         "ADCENTER",

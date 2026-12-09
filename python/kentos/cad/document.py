@@ -615,8 +615,8 @@ class Document:
 
     @classmethod
     def open(cls, path: str | os.PathLike[str], *, file_unit: FileUnit | FileUnitName | None = None) -> Document:
-        """Open KCAD (v2/v1), DWG, DXF, NCZ or a GeoPackage. External CAD opens as its own
-        drawing; save to a new ``.kcad`` path to preserve the source file.
+        """Open KCAD (v2/v1), a project database (``.kcdb``, docs/adr/9408), DWG, DXF, NCZ or a GeoPackage.
+        External CAD opens as its own drawing; save to a new ``.kcad`` or ``.kcdb`` path to preserve the source file.
 
         A GeoPackage (``.gpkg``, docs/adr/9116) opens as a project: the one it keeps; with several, ``HostError``
         ``several_projects`` names them (open one with ``open_from``). A file that keeps none opens as a new CBS
@@ -652,8 +652,10 @@ class Document:
     def save(self, path: str | os.PathLike[str] | None = None) -> Saved | StoredSaved:
         """Saves as ``.kcad`` v2 to ``path``, or where it was read from: its file, or the data source project it
         is (opened with ``open_from``, from a GeoPackage, or saved with ``save_to``), which gives a
-        ``StoredSaved``. The bytes are read back before they replace the old ones; a failed save leaves them as
-        they were. Saved to a path, the drawing is that file's from then on."""
+        ``StoredSaved``. A path ending in ``.kcdb`` writes a project database (docs/adr/9408); the file it was
+        read from, when that is a project database, is written as one again whatever its name, its own tables
+        kept. The bytes are read back before they replace the old ones; a failed save leaves them as they were.
+        Saved to a path, the drawing is that file's from then on."""
         raw = json.loads(_host(self._session.save, None if path is None else os.fspath(path)))
         if "path" not in raw:
             return _stored_saved(raw)

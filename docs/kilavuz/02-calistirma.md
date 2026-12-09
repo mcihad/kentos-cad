@@ -80,6 +80,9 @@ KENTOS_WRITE_SETTINGS=1 cargo test -p kentos-contracts settings   # ayar şemas�
 cargo run -q -p kentos-kcad --bin kcad -- inspect|validate|sniff DOSYA   # KCAD v2 dosyasını incele (ADR 0025)
 python3 tools/kcad/kcad.py validate DOSYA   # bağımsız Python okuyucusu
 python3 scripts/fixtures/kcad_v2_reference.py --check   # örnek dosyaları bağımsız yazıcıyla denetle
+python3 tools/kcdb/kcdb.py validate|sniff|dump DOSYA   # proje veritabanının (.kcdb) bağımsız Python okuyucusu (ADR 9408)
+python3 scripts/fixtures/kcdb_v1_reference.py --check   # .kcdb örneklerini satır satır denetle, Python okuyucusuyla oku
+KENTOS_WRITE_KCDB=1 cargo test -p kentos-kcdb fixtures   # KentOS'un yazdığı örneği (fixtures/kcdb/v1/kentos/) yeniden yaz
 python3 scripts/fixtures/gis_reference.py --check   # GeoJSON/Shapefile fixture'larını bağımsız okuyucuyla denetle (ADR 0046)
 python3 scripts/fonts/drawing_fonts.py --check   # masaüstünün çizim yazı tiplerini portalın WOFF2'lerinden denetle (ADR 0055)
 .run/py/bin/python scripts/fonts/drawing_metrics.py --check   # Arial'ın ve Times New Roman'ın çekirdek ölçü satırları (metrics_more.rs) ikizlerinin dosyalarından; --check'siz yazar (ADR 9311)

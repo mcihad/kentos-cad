@@ -7,5 +7,5 @@
   "picture": "cbs",
   "launch": { "kind": "kentos", "module": "cbs" },
   "order": 30,
-  "files": ["kcad"]
+  "files": ["kcad", "kcdb"]
 }

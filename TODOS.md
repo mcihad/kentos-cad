@@ -8,7 +8,7 @@ Hedef: aynı Rust hesaplama kütüphanelerini kullanan, uyumlu veri ve servis s�
 
 **Son kapsam kararı:** KentOS sunucusunun ana görevi kişisel ve kurumsal proje bulutudur: 18 uygulaması, imar planı, ifraz/tevhit ve diğer CAD/GIS projelerini saklama, senkronizasyon, sürümleme, yetkili erişim ve paylaşım. Şimdiki kapsamda Martin görevi üstlenmeyecek; tile/harita yayın sunucusu ancak ileride ayrı bir ürün kararıyla değerlendirilebilir. Ne Martin entegrasyonu ne de Martin eşdeğeri geliştirmek proje bulutunun önkoşuludur. GIS projeleri PostGIS ile çalışabilir; CAD projeleri de düzenlenebilir CAD anlamı korunarak PostGIS üzerinde saklanabilir.
 
-**Kesin dosya sınırı:** `.kcad` yalnız proje kaydetme/yükleme için sürümlü binary/byte dosyasıdır. Dosyaya veritabanı, SQL, kalıcı sorgu/arama indeksi veya doğrudan vector tile sunma görevi verilmeyecek. İlk mesajdaki aranabilir/tile kaynaklı container düşüncesi, kullanıcının bu sadeleştirmesiyle kapsamdan çıkmıştır. Büyük veri sorguları PostGIS/provider, bulut proje kataloğu ve erişim kuralları KentOS server sorumluluğudur; yerel belge açıldıktan sonraki geçici pick/snap indeksleri bu karardan etkilenmez.
+**Kesin dosya sınırı:** `.kcad` yalnız proje kaydetme/yükleme için sürümlü binary/byte dosyasıdır. Dosyaya veritabanı, SQL, kalıcı sorgu/arama indeksi veya doğrudan vector tile sunma görevi verilmeyecek. İlk mesajdaki aranabilir/tile kaynaklı container düşüncesi, kullanıcının bu sadeleştirmesiyle kapsamdan çıkmıştır. Büyük veri sorguları PostGIS/provider, bulut proje kataloğu ve erişim kuralları KentOS server sorumluluğudur; yerel belge açıldıktan sonraki geçici pick/snap indeksleri bu karardan etkilenmez. Projenin veritabanı biçimi ayrı bir dosyadır: `.kcdb`, aynı projenin SQLite dosyası (sahibin isteği, 9 Aralık 2026; [ADR 9408](docs/adr/9408-project-database-kcdb.md)); `.kcad` bu sınırla kalır.
 
 ## 0. Belgenin kullanımı ve öncelikler
 
@@ -51,7 +51,7 @@ Hedef: aynı Rust hesaplama kütüphanelerini kullanan, uyumlu veri ve servis s�
 | Belge ve undo | `crates/native/domain`, ADR 0003, 0020 | Belge yaşam döngüsü ve undo/redo native belgededir; `fixtures/document-ops/v1`'i geçer. |
 | Komutlar | `crates/shared/commands/`, `crates/native/application/`, `catalog/v1/` | Tipli, sürümlü ürün komutları ve tek arayüz kataloğu var (ADR 0540, 9400); masaüstü, başsız konak, Python ve MCP onları çağırır. |
 | Dinamik giriş | `crates/native/interaction/`, `crates/ui/src/widget/command_line.rs` | İmleç yanında otomatik giriş ve aktif araca metin gönderme masaüstündedir. |
-| Dosya | `crates/shared/kcad/`, `contracts/src/document.rs` | `.kcad` v2 (binary, ADR 0025) yazılır; v1 `kentos.document` JSON okunur; MIME `application/octet-stream`. |
+| Dosya | `crates/shared/kcad/`, `crates/native/kcdb/`, `contracts/src/document.rs` | `.kcad` v2 (binary, ADR 0025) yazılır; v1 `kentos.document` JSON okunur; MIME `application/octet-stream`. Proje veritabanı `.kcdb` (SQLite, KCDB v1, ADR 9408) okunur ve yazılır; MIME `application/vnd.sqlite3`. |
 | Çizici | `crates/render/wgpu/`, `shaders/wgsl/` | Native wgpu çizici ve sürümlü WGSL düzeni (plan/render.md). |
 | Ayarlar | `catalog/v1/settings-schema.json`, `crates/shared/contracts/src/settings/` | Kullanıcı ve proje ayarları ayrılmış; tipli şema ve masaüstü ayar dosyası var (ADR 0023). |
 | Sunucu | `apps/api/`, `crates/server/application/`, `crates/server/postgres/` | Axum/Tokio/SQLx, kimlik/tenant, proje ve PostGIS kodu var. “Backend yok” yazan eski belge girişleri güncel değil. |

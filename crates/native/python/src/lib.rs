@@ -233,8 +233,9 @@ impl PySession {
         text(&answer.map_err(host)?)
     }
 
-    /// Saves as `.kcad` v2 to `path`, or where it was read from; the answer
-    /// (`path`, `bytes`, `revision`) as JSON text.
+    /// Saves as `.kcad` v2 to `path`, or where it was read from (a project
+    /// database, `.kcdb`, when the name or its own file says so: docs/adr/9408);
+    /// the answer (`path`, `bytes`, `revision`) as JSON text.
     #[pyo3(signature = (path = None))]
     fn save(&mut self, py: Python<'_>, path: Option<PathBuf>) -> PyResult<String> {
         let inner = &mut self.inner;

@@ -1,0 +1,25 @@
+[package]
+name = "kentos-kcdb"
+description = "The KentOS project database, .kcdb v1 (docs/specs/kcdb-v1.md): the drawing of a .kcad in the tables of an SQLite file, with the SHA-256 of that .kcad; writer, reader and sniffer shared by the desktop and the automation hosts"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+# Native only (scripts/arch/deps.mjs, group `kcdb`; docs/adr/9408): SQLite compiled in by rusqlite, as the GeoPackage
+# crate has it (docs/adr/0502), over the shared project file codec, whose rules decide what a drawing may hold. No
+# file system, runtime, network or interface: bytes in, bytes out, as `kentos-kcad`.
+[dependencies]
+kentos-contracts = { path = "../../shared/contracts", default-features = false }
+kentos-kcad = { path = "../../shared/kcad" }
+# `serialize`: SQLite's own sqlite3_serialize/sqlite3_deserialize (docs/adr/9408 §3): the database is built and read
+# in memory and handed over as the file's bytes, so a save stays one atomic write and the cloud's file revisions stay
+# bytes, as for a .kcad.
+rusqlite = { workspace = true, features = ["serialize"] }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+
+[dev-dependencies]
+# The tests change a database by hand (as another program would) to hold the reader and the writer to §7–§9.
+rusqlite = { workspace = true, features = ["serialize"] }

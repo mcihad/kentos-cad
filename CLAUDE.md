@@ -42,6 +42,7 @@ Mimari'nin 3B görünümü, kesiti ve eksik araçları [plan/mimari-bim.md](plan
 Bakım ve refactor planı (kod incelemesinin bulguları, biçim tabanı, `make guard`) [plan/bakim.md](plan/bakim.md) ve [ADR 9400](docs/adr/9400-maintenance-plan.md)'dedir.
 Sayısal temel (`kentos-num`: doğru yuvarlanan işlevler, saklanan çıktıların güncellenmesi) [ADR 9403](docs/adr/9403-numeric-base.md) ve [docs/specs/numeric-policy.md](docs/specs/numeric-policy.md)'dedir.
 Tek lineer cebir temeli (`kentos-linalg`) ve geometri motorunda XYZ (kot alanın kavramıdır, motorun değil) [plan/geometri.md](plan/geometri.md), [ADR 9406](docs/adr/9406-linear-algebra-base.md) ve [ADR 9407](docs/adr/9407-xyz-geometry.md)'dedir.
+Proje veritabanı (`.kcdb`: aynı proje bir SQLite dosyası olarak; dosyanın kendi tabloları korunur, `.kcad` değişmez) [ADR 9408](docs/adr/9408-project-database-kcdb.md) ve [docs/specs/kcdb-v1.md](docs/specs/kcdb-v1.md)'dedir.
 
 **Bu dosyaya ne yazılır:** yalnız her oturumda gereken kural ve haritanın satırı. Bir özelliğin kararı, ölçümü ve
 geçmişi o alanın ADR'sine, planına ve §0'ın dosyasına yazılır; buraya en çok bir satırlık bağlantı. Dosya 4432
