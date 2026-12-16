@@ -98,6 +98,7 @@ mod block_scenes;
 #[cfg(test)]
 #[path = "tests/centerline_scenes.rs"]
 mod centerline_scenes;
+#[cfg(test)]
 #[path = "tests/zoning_plan_scenes.rs"]
 mod zoning_plan_scenes;
 #[cfg(test)]
