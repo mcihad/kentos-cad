@@ -6,7 +6,7 @@
 //! 1440×900 and 1100×650:
 //!
 //! ```text
-//! KENTOS_SHOTS_ONLY=imar-yol-cizerken,imar-yol-dort-ada,imar-yol-ucuncu,imar-plandaki-yeri,imar-kullanim,imar-kullanim-surukle,imar-yapilasma,imar-yol-izgarasi cargo test -p kentos-desktop tools_screens -- --ignored --nocapture
+//! KENTOS_SHOTS_ONLY=imar-yol-cizerken,imar-yol-dort-ada,imar-yol-ucuncu,imar-plandaki-yeri,imar-kullanim,imar-kullanim-surukle,imar-yapilasma,imar-yol-izgarasi,imar-parsel cargo test -p kentos-desktop tools_screens -- --ignored --nocapture
 //! ```
 //!
 //! Test code only.
@@ -177,6 +177,23 @@ fn grid(app: &mut App) {
     hover(app, [300.0, 320.0]);
 }
 
+/// Parsellere böl over the painted plan: 15 m frontages in two rows, the cursor over the dwellings' block, its parcels
+/// shown; the next block already laid out.
+fn parcels(app: &mut App) {
+    painted(app);
+    let _ = app.update(Message::Run("tool.cancel"));
+    run(app, "tool.planParcels");
+    for (key, value) in [("C", "15"), ("S", "2")] {
+        let _ = app.update(Message::ToolSetting(Commit {
+            tool: "planParcels",
+            key,
+            value: value.into(),
+        }));
+    }
+    click(app, [100.0, 240.0]);
+    hover(app, [100.0, 60.0]);
+}
+
 pub(crate) fn scenes() -> Vec<Scene> {
     vec![
         ("imar-yol-cizerken", drawing),
@@ -187,5 +204,6 @@ pub(crate) fn scenes() -> Vec<Scene> {
         ("imar-kullanim-surukle", stroke),
         ("imar-yapilasma", conditions),
         ("imar-yol-izgarasi", grid),
+        ("imar-parsel", parcels),
     ]
 }

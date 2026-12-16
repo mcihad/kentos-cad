@@ -104,6 +104,8 @@ pub mod zoning_draft;
 #[cfg(feature = "mod-map")]
 pub mod zoning_grid;
 #[cfg(feature = "mod-map")]
+pub mod zoning_layout;
+#[cfg(feature = "mod-map")]
 pub mod zoning_roads;
 pub mod zoning_signs;
 pub mod zoning_signs_bind;

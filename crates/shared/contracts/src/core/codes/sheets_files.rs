@@ -423,6 +423,8 @@ codes! {
     UNKNOWN_USE = "unknown_use", Failed, false, "Kullanım imar planı profilinin listesinde yok; listedeki kodlardan birini verin.";
     /// A use given whose MPYY area symbol at the plan's level there is none of: the block is left without one.
     USE_WITHOUT_SYMBOL = "use_without_symbol", Warning, false, "Kullanımın planın kademesinde MPYY alan sembolü yok; ada sembolsüz kaldı.";
+    /// Parsellere böl: parcels below Planlı Alanlar İmar Yönetmeliği m.6's least frontage or depth.
+    PARCEL_BELOW_LEAST = "parcel_below_least", Warning, false, "Parsel yönetmeliğin en küçük cephesini ya da derinliğini tutmuyor; yine bölündü.";
     /// Plan analizi: a drawing without a decision area.
     NO_PLAN_AREAS = "no_plan_areas", Failed, false, "İmar planının karar alanı yok; önce yolları çizin ya da adalara kullanım verin.";
     /// Plan analizi: no district population: EK-2's column was chosen by the plan's own.

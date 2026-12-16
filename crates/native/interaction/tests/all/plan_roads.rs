@@ -161,3 +161,51 @@ fn a_road_s_axis_moved_by_its_grip_takes_its_blocks_with_it_in_one_step() {
     assert_eq!(b.doc.undo().as_deref(), Some("Tutamaçla düzenle"));
     assert!((widest(&b) - before).abs() < 1e-6);
 }
+
+#[test]
+fn parsellere_bol_shows_the_parcels_over_a_block_and_a_click_writes_them_numbered() {
+    let mut b = bench("planPart");
+    b.click(100.0, 0.0);
+    b.start("planRoadAxis");
+    b.click(100.0, 0.0);
+    b.click(100.0, 100.0);
+    b.confirm();
+    b.start("planParcels");
+    assert!(b.run(|s, cx| s.configure("C", "12", cx)));
+    assert!(b.run(|s, cx| s.configure("S", "2", cx)));
+    b.move_to(50.0, 50.0);
+    let preview = b.run(|s, cx| s.preview(&cx.format())).expect("a preview");
+    assert_eq!(preview.areas.len(), 16, "eight a row, two rows");
+    b.click(50.0, 50.0);
+    let parcels: Vec<Entity> = b
+        .doc
+        .entities()
+        .filter(|e| e.base().layer_id == "parsel")
+        .cloned()
+        .collect();
+    assert_eq!(parcels.len(), 16);
+    let mut numbers: Vec<u32> = parcels
+        .iter()
+        .filter_map(|e| e.base().attrs.get("Parsel")?.parse().ok())
+        .collect();
+    numbers.sort_unstable();
+    assert_eq!(numbers, (1..=16).collect::<Vec<_>>());
+    // Again over the same block, one row: the sixteen go, eight come.
+    assert!(b.run(|s, cx| s.configure("S", "1", cx)));
+    b.click(50.0, 50.0);
+    assert_eq!(
+        b.doc
+            .entities()
+            .filter(|e| e.base().layer_id == "parsel")
+            .count(),
+        8
+    );
+    assert_eq!(b.doc.undo().as_deref(), Some("Parsellere böl"));
+    assert_eq!(
+        b.doc
+            .entities()
+            .filter(|e| e.base().layer_id == "parsel")
+            .count(),
+        16
+    );
+}

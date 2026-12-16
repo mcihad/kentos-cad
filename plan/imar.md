@@ -389,9 +389,11 @@ bağış) / DOP alınacak parsellerin alanı, yedi basamak (AADHY m.4/1-d). Dağ
 - [ ] Kaldırım, refüj, bisiklet şeridi yolun öznitelikleri olarak; e-Plan'ın istediği kapalı alanlar.
 - [ ] Köşe kuralının hazır satırları (§4.2) ve köşe başına istisna.
 
-### IMAR-06: Parselasyon [ ]
+### IMAR-06: Parselasyon [~]
 
-- [ ] `cad.zoning.parcels.layout`: şerit, iskelet, kutu; cephe, derinlik, alan, artık; numara.
+- [x] `cad.zoning.parcels.layout` şerit yöntemi (25 ortak durum): cephe, tek ya da iki sıra, artık (eşit, son, ayrı),
+  cephe kenarı; numara kuzeybatıdan saat yönünde; `tool.planParcels` önizlemeli tek tık.
+- [ ] İskelet ve kutu yöntemi (düzensiz ada), alan hedefli bölme, köşe parselin fazladan ön bahçesi.
 - [ ] Parseller adayı izler: ada değişince yalnız kesilen parseller yeniden bölünür.
 - [ ] PAİY m.6'nın en küçük ölçüleri kırmızı.
 

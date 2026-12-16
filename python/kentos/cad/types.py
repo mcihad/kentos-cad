@@ -6121,6 +6121,22 @@ ParametersOperationName = Literal["get", "set", "reset"]
 """The names of :class:`ParametersOperation`, for a plain string."""
 
 
+class ParcelRemainder(_StrEnum):
+    """What a block's frontage left over when it is not a whole number of parcels becomes.
+
+    - ``spread``: Shared out: every parcel as wide as the others, at least the frontage.
+    - ``last``: The last parcel takes it.
+    - ``separate``: A parcel of its own.
+    """
+    SPREAD = "spread"
+    LAST = "last"
+    SEPARATE = "separate"
+
+
+ParcelRemainderName = Literal["spread", "last", "separate"]
+"""The names of :class:`ParcelRemainder`, for a plain string."""
+
+
 class ParquetCompression(_StrEnum):
     """How the pages are compressed."""
     SNAPPY = "snappy"
@@ -130060,6 +130076,101 @@ class ZoningParcelDecided(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
+class ZoningParcelsLaidOut(_Model):
+    """Output of `cad.zoning.parcels.layout` v1, and its plan (the parcels it would write, by number).
+    Attributes:
+        uids: The parcels written, by persistent id, in their numbers' order (none in a plan).
+        numbers: Their numbers.
+        areas: Their areas, m². Unit: area.
+        short: The numbers of those below the regulation's least.
+        removed: The parcels of before taken away. Unit: count.
+        entities: The parcels as they would be written (a plan's; empty after execute).
+    """
+    uids: list[str]
+    numbers: list[str]
+    areas: list[float]
+    short: list[str]
+    removed: int
+    revision: str
+    entities: list[Entity] | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["uids"] = list(self.uids)
+        out["numbers"] = list(self.numbers)
+        out["areas"] = [float(e0) for e0 in self.areas]
+        out["short"] = list(self.short)
+        out["removed"] = self.removed
+        out["revision"] = self.revision
+        if self.entities is not UNSET:
+            out["entities"] = [e0.to_json() for e0 in self.entities]
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> ZoningParcelsLaidOut:
+        return cls(
+            uids=list(data["uids"]),
+            numbers=list(data["numbers"]),
+            areas=[float(e0) for e0 in data["areas"]],
+            short=list(data["short"]),
+            removed=data["removed"],
+            revision=data["revision"],
+            entities=[Entity.from_json(e0) for e0 in data["entities"]] if "entities" in data else UNSET,
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class ZoningParcelsLayout(_Model):
+    """Input of `cad.zoning.parcels.layout` v1 (Parsellere böl, docs/adr/9255 §18): a block of the zoning plan laid out in
+    parcels by strips square to its front, one undo step “Parsellere böl”. The front is an edge of the block's outer
+    ring (absent: its longest); the strips are `frontage` wide along it, cut square to it across the whole block; with
+    two rows the block is cut along the middle of its depth too, the back row facing the other side. The parcels go on
+    the parcel layer (opened in the step when the drawing lacks it) with the parcel's attributes, numbered from 1 from
+    the block's north-west, clockwise (AADHY m.21); the block's parcels of before are taken away in the same step.
+
+    Refusals, in order: `invalid_uid`, `entity_not_found`, `not_a_decision` (no block, area or decision polygon),
+    `not_finite`, `invalid_input` (a front edge the ring has not, a frontage not above 0 or longer than the front, rows
+    other than 1 or 2, more than 500 parcels), `invalid_revision`, `revision_conflict`, `layer_locked` (the parcel
+    layer). Warning: `parcel_below_least` (parcels narrower or shallower than Planlı Alanlar İmar Yönetmeliği m.6's
+    least for the block's use, order and storeys; laid out all the same).
+    Attributes:
+        block: The block, by persistent id.
+        frontage: A parcel's width along the front (cephe), m. Unit: m.
+        front: The front: the outer ring's edge from this vertex; absent: the longest. Unit: index.
+        rows: One row, or two back to back. Unit: count.
+    """
+    block: str
+    frontage: float
+    expected_revision: str | None | Unset = UNSET
+    front: int | None | Unset = UNSET
+    remainder: ParcelRemainder | ParcelRemainderName = ParcelRemainder.SPREAD
+    rows: int = 1
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["block"] = self.block
+        out["frontage"] = float(self.frontage)
+        if self.expected_revision is not UNSET:
+            out["expectedRevision"] = self.expected_revision
+        if self.front is not UNSET:
+            out["front"] = self.front
+        out["remainder"] = _enum_out(self.remainder)
+        out["rows"] = self.rows
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> ZoningParcelsLayout:
+        return cls(
+            block=data["block"],
+            frontage=float(data["frontage"]),
+            expected_revision=data.get("expectedRevision", UNSET),
+            front=data.get("front", UNSET),
+            remainder=_enum_in(ParcelRemainder, data["remainder"]) if "remainder" in data else ParcelRemainder.SPREAD,
+            rows=data["rows"] if "rows" in data else 1,
+        )
+
+
+@dataclass(kw_only=True, slots=True)
 class ZoningPartsSet(_Model):
     """Input of `cad.zoning.parts.set` v1: objects drawn given their part in the zoning plan (or none), one undo step
     “Plandaki yeri”; the blocks are worked out again in the same step.
@@ -156111,6 +156222,8 @@ __all__ = [
     "ParcelInGraph",
     "ParcelPlan",
     "ParcelRegister",
+    "ParcelRemainder",
+    "ParcelRemainderName",
     "ParcelReported",
     "ParcelToRecord",
     "ParcelsApprove",
@@ -158134,6 +158247,8 @@ __all__ = [
     "ZoningFinding",
     "ZoningParcel",
     "ZoningParcelDecided",
+    "ZoningParcelsLaidOut",
+    "ZoningParcelsLayout",
     "ZoningPartsSet",
     "ZoningPartsSetDone",
     "ZoningPlanData",

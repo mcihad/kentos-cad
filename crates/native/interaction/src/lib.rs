@@ -215,6 +215,8 @@ pub mod measured;
 pub mod plan_brush;
 #[path = "map/plan_conditions.rs"]
 pub mod plan_conditions;
+#[path = "map/plan_parcels.rs"]
+pub mod plan_parcels;
 #[path = "map/plan_part.rs"]
 pub mod plan_part;
 #[path = "map/plan_road_axis.rs"]

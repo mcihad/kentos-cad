@@ -351,6 +351,8 @@ pub const DESTRUCTIVE: &[&str] = &[
     "cad.zoning.roads.create",
     "cad.zoning.parts.set",
     "cad.zoning.roads.grid",
+    // Parsellere böl takes the block's parcels of before away (docs/adr/9255 §18).
+    "cad.zoning.parcels.layout",
     // Kullanım and Yapılaşma koşulu write over the blocks' uses, conditions and symbols (docs/adr/9255 §12).
     "cad.zoning.areas.assign",
     // With overwrite it writes over an existing VRT file (docs/adr/0517 §4).

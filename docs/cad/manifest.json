@@ -13181,6 +13181,21 @@
    "desktop": "implemented"
   },
   {
+   "id": "tool.planParcels",
+   "kind": "tool",
+   "title": "Parsellere böl",
+   "level": "semantic",
+   "via": [
+    "cad.zoning.parcels.layout"
+   ],
+   "operation": null,
+   "python": "kentos.cad.zoning.parcels.layout",
+   "mcp": "cad.zoning.parcels.layout",
+   "note": "Ada, cephe, sıra, artık ve cephe kenarı komuta verilir; parselleri ve numaralarını komut hesaplar, önizleme komutun planından (ADR 9255 §18).",
+   "scope": "cad",
+   "desktop": "implemented"
+  },
+  {
    "id": "tool.planPart",
    "kind": "tool",
    "title": "Plandaki yeri",

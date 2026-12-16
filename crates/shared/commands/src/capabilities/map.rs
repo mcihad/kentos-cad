@@ -420,6 +420,23 @@ pub(super) const ENTRIES: &[Entry] = &[
         warnings: &["layer_locked", "layer_hidden", "use_without_symbol"],
         targets: none,
     },
+    // Parsellere böl (docs/adr/9255 §18).
+    Entry {
+        id: "cad.zoning.parcels.layout",
+        refusals: &[
+            &[
+                "invalid_uid",
+                "entity_not_found",
+                "not_a_decision",
+                "not_finite",
+                "invalid_input",
+            ],
+            REVISION,
+            &["layer_locked", "slots_exhausted"],
+        ],
+        warnings: &["parcel_below_least"],
+        targets: none,
+    },
     // Yol ızgarası (docs/adr/9255 §17).
     Entry {
         id: "cad.zoning.roads.grid",

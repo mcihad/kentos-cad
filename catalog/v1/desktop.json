@@ -8245,6 +8245,20 @@
       "status": "implemented"
     },
     {
+      "id": "tool.planParcels",
+      "title": "Parsellere böl",
+      "short": "Parsel",
+      "icon": "planParcels",
+      "description": "İmar planının adasını cepheye dik şeritlerle parsellere böler: imleç adanın üstündeyken parseller görünür, yönetmeliğin en küçük cephesini ya da derinliğini tutmayanlar kırmızıdır; tık yazar, adanın önceki parselleri kalkar. Cephe, sıra (tek ya da iki), artık ve cephe kenarı paneldedir; numara kuzeybatıdaki parselden saat yönündedir.",
+      "aliases": [
+        "PARSELLEREBOL",
+        "PARSELASYON"
+      ],
+      "shortcuts": [],
+      "category": "Harita",
+      "status": "implemented"
+    },
+    {
       "id": "tool.planPart",
       "title": "Plandaki yeri",
       "short": "Plandaki yeri",
@@ -16800,6 +16814,12 @@
       "label": "Yol ızgarası",
       "icon": "planRoadGrid",
       "productCommand": "cad.zoning.roads.grid"
+    },
+    {
+      "id": "planParcels",
+      "label": "Parsellere böl",
+      "icon": "planParcels",
+      "productCommand": "cad.zoning.parcels.layout"
     },
     {
       "id": "planUse",
@@ -27906,6 +27926,7 @@
     "planUse": "<path d=\"M2.5 7.5h9v10h-9z\" fill=\"currentColor\" fill-opacity=\".22\"/><path d=\"m11.3 8.7 6.2-6.2\"/><path d=\"m8.6 9.4 2 2-1.7 1.7a1.4 1.4 0 0 1-2-2z\"/>",
     "planConditions": "<path d=\"M2.5 3.5h15v13h-15z\"/><circle cx=\"10\" cy=\"10\" r=\"4.2\"/><path d=\"M5.8 10h8.4\"/>",
     "planRoadGrid": "<path d=\"M2.5 2.5h15v15h-15z\" stroke-dasharray=\"2.5 1.5\"/><path d=\"M2.5 7.5h15M2.5 12.5h15M7.5 2.5v15M12.5 2.5v15\" stroke-width=\"1.6\"/>",
+    "planParcels": "<path d=\"M2.5 4.5h15v11h-15z\"/><path d=\"M6.5 4.5v11M10.5 4.5v11M14.5 4.5v11\"/><path d=\"M2.5 10h15\" stroke-dasharray=\"1.6 1.2\"/>",
     "planAnalysis": "<path d=\"M2.5 2.5h15v15h-15z\"/><path d=\"M5.5 14.5v-3M9 14.5v-6M12.5 14.5v-4.5M16 14.5V6\"/><path d=\"M5 6.5h4\" stroke-dasharray=\"1.6 1.2\"/>"
   }
 }

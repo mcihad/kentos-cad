@@ -1785,6 +1785,10 @@
         "size": "large"
        },
        {
+        "command": "tool.planParcels",
+        "size": "large"
+       },
+       {
         "command": "map.planAnalysis",
         "size": "large"
        }

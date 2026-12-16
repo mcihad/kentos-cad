@@ -3886,6 +3886,13 @@
       ],
       "note": "Köşe, ilk kenarın ucu, derinlik, ada boyu ve derinliği, genişlik, tür ve kenar yolları komuta verilir; yolları komut hesaplar, önizleme komutun planından (ADR 9255 §17)."
     },
+    "planParcels": {
+      "level": "semantic",
+      "via": [
+        "cad.zoning.parcels.layout"
+      ],
+      "note": "Ada, cephe, sıra, artık ve cephe kenarı komuta verilir; parselleri ve numaralarını komut hesaplar, önizleme komutun planından (ADR 9255 §18)."
+    },
     "planUse": {
       "level": "semantic",
       "via": [

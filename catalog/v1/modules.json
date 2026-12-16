@@ -1210,6 +1210,7 @@
         "tool.perpOut",
         "tool.placeTextFile",
         "tool.planConditions",
+        "tool.planParcels",
         "tool.planPart",
         "tool.planRoad",
         "tool.planRoadAxis",

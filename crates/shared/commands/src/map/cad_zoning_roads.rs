@@ -22,6 +22,10 @@ pub const CAD_ZONING_ROADS_GRID: &str = "cad.zoning.roads.grid";
 pub const CAD_ZONING_ROADS_GRID_VERSION: u32 = 1;
 /// The longest a grid's block may be along or across, m: a larger one is taken for a mistake.
 pub const MAX_GRID_BLOCK: f64 = 2000.0;
+pub const CAD_ZONING_PARCELS_LAYOUT: &str = "cad.zoning.parcels.layout";
+pub const CAD_ZONING_PARCELS_LAYOUT_VERSION: u32 = 1;
+/// The most parcels a block is laid out in at once.
+pub const MAX_LAYOUT_PARCELS: usize = 500;
 pub const CAD_ZONING_AREAS_ASSIGN: &str = "cad.zoning.areas.assign";
 pub const CAD_ZONING_AREAS_ASSIGN_VERSION: u32 = 1;
 
@@ -269,6 +273,86 @@ pub struct ZoningRoadsGrid {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(regex(pattern = REVISION_TEXT)))]
     pub expected_revision: Option<String>,
+}
+
+/// What a block's frontage left over when it is not a whole number of parcels becomes.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "camelCase")]
+pub enum ParcelRemainder {
+    /// Shared out: every parcel as wide as the others, at least the frontage.
+    #[default]
+    Spread,
+    /// The last parcel takes it.
+    Last,
+    /// A parcel of its own.
+    Separate,
+}
+
+/// Input of `cad.zoning.parcels.layout` v1 (Parsellere böl, docs/adr/9255 §18): a block of the zoning plan laid out in
+/// parcels by strips square to its front, one undo step “Parsellere böl”. The front is an edge of the block's outer
+/// ring (absent: its longest); the strips are `frontage` wide along it, cut square to it across the whole block; with
+/// two rows the block is cut along the middle of its depth too, the back row facing the other side. The parcels go on
+/// the parcel layer (opened in the step when the drawing lacks it) with the parcel's attributes, numbered from 1 from
+/// the block's north-west, clockwise (AADHY m.21); the block's parcels of before are taken away in the same step.
+///
+/// Refusals, in order: `invalid_uid`, `entity_not_found`, `not_a_decision` (no block, area or decision polygon),
+/// `not_finite`, `invalid_input` (a front edge the ring has not, a frontage not above 0 or longer than the front, rows
+/// other than 1 or 2, more than 500 parcels), `invalid_revision`, `revision_conflict`, `layer_locked` (the parcel
+/// layer). Warning: `parcel_below_least` (parcels narrower or shallower than Planlı Alanlar İmar Yönetmeliği m.6's
+/// least for the block's use, order and storeys; laid out all the same).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ZoningParcelsLayout {
+    /// The block, by persistent id.
+    #[cfg_attr(feature = "schema", schemars(regex(pattern = UID_TEXT)))]
+    pub block: String,
+    /// The front: the outer ring's edge from this vertex; absent: the longest.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "index")))]
+    pub front: Option<u32>,
+    /// A parcel's width along the front (cephe), m.
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "m")))]
+    pub frontage: f64,
+    /// One row, or two back to back.
+    #[serde(default = "one_row")]
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
+    pub rows: u8,
+    #[serde(default)]
+    pub remainder: ParcelRemainder,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "schema", schemars(regex(pattern = REVISION_TEXT)))]
+    pub expected_revision: Option<String>,
+}
+
+fn one_row() -> u8 {
+    1
+}
+
+/// Output of `cad.zoning.parcels.layout` v1, and its plan (the parcels it would write, by number).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "camelCase")]
+pub struct ZoningParcelsLaidOut {
+    /// The parcels written, by persistent id, in their numbers' order (none in a plan).
+    #[cfg_attr(feature = "schema", schemars(inner(regex(pattern = UID_TEXT))))]
+    pub uids: Vec<String>,
+    /// Their numbers.
+    pub numbers: Vec<String>,
+    /// Their areas, m².
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "area")))]
+    pub areas: Vec<f64>,
+    /// The numbers of those below the regulation's least.
+    pub short: Vec<String>,
+    /// The parcels of before taken away.
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
+    pub removed: u32,
+    /// The parcels as they would be written (a plan's; empty after execute).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub entities: Vec<Entity>,
+    #[cfg_attr(feature = "schema", schemars(regex(pattern = REVISION_TEXT)))]
+    pub revision: String,
 }
 
 /// Input of `cad.zoning.areas.assign` v1 (Kullanım and Yapılaşma koşulu, docs/adr/9255 §12): blocks and areas of the

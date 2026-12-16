@@ -100,7 +100,7 @@ fn number_of(doc: &Document, input: &ParcelsCreate) -> Result<(String, Vec<Comma
 }
 
 /// The parcel layer as a new project has it (`Parsel sınırı`).
-fn parcel_layer(doc: &Document) -> NewLayer {
+pub(crate) fn parcel_layer(doc: &Document) -> NewLayer {
     let settings = doc.settings();
     let cad = settings.project_type() == Some(kentos_commands::Workspace::Cad);
     let (name, style) =
@@ -151,7 +151,7 @@ fn keep_blanks(ruled: &mut polygon::Ruled) {
 }
 
 /// A locked parcel layer, said in the tool's words: another active layer would not help.
-fn check_layer(doc: &Document) -> Result<(), Stop> {
+pub(crate) fn check_layer(doc: &Document) -> Result<(), Stop> {
     let layers = doc.layers();
     if let Some(node) = layers.get(PARCEL_LAYER)
         && layers.is_locked(PARCEL_LAYER)

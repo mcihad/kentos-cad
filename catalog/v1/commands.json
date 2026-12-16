@@ -69117,6 +69117,237 @@
       ]
     },
     {
+      "id": "cad.zoning.parcels.layout",
+      "version": 1,
+      "title": "Parsellere böl",
+      "summary": "İmar planının bir adasını cepheye dik şeritlerle parsellere böler; tek geri alma adımı “Parsellere böl”. front adanın dış halkasının kenarı (yoksa yola bakan en uzun kenar, o da yoksa en uzun kenar); frontage parselin cephesi; rows 1 ya da 2 (arka arkaya iki sıra); remainder spread (eşit cepheler), last (artık son parsele) ya da separate (artık ayrı parsel). Parseller parsel katmanına (yoksa aynı adımda açılır) Ada, Mahalle ve Pafta adadan, Nitelik Arsa, Parsel numarasıyla yazılır; numara ada çevresinde saat yönünde, kuzeybatıdaki parselden 1 (AADHY m.21). Adanın önceki parselleri aynı adımda kalkar. PAİY m.6'nın kullanım, nizam ve kata göre en küçük cephesini ya da derinliğini tutmayan parseller parcel_below_least uyarısıyla söylenir, yine bölünür. Ret: invalid_uid, entity_not_found, not_a_decision, not_finite, invalid_input (olmayan kenar, cephe 0'dan büyük en çok cephe kenarı kadar, sıra 1 ya da 2, 500'den çok parsel), invalid_revision, revision_conflict, layer_locked (parsel katmanı).",
+      "aliases": [
+        "parsellerebol",
+        "parselasyon"
+      ],
+      "effect": "document",
+      "hosts": [
+        "desktop"
+      ],
+      "headless": true,
+      "requires": [
+        "document"
+      ],
+      "permissions": [],
+      "undo": "step",
+      "cost": "instant",
+      "input": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Input of `cad.zoning.parcels.layout` v1 (Parsellere böl, docs/adr/9255 §18): a block of the zoning plan laid out in\nparcels by strips square to its front, one undo step “Parsellere böl”. The front is an edge of the block's outer\nring (absent: its longest); the strips are `frontage` wide along it, cut square to it across the whole block; with\ntwo rows the block is cut along the middle of its depth too, the back row facing the other side. The parcels go on\nthe parcel layer (opened in the step when the drawing lacks it) with the parcel's attributes, numbered from 1 from\nthe block's north-west, clockwise (AADHY m.21); the block's parcels of before are taken away in the same step.\n\nRefusals, in order: `invalid_uid`, `entity_not_found`, `not_a_decision` (no block, area or decision polygon),\n`not_finite`, `invalid_input` (a front edge the ring has not, a frontage not above 0 or longer than the front, rows\nother than 1 or 2, more than 500 parcels), `invalid_revision`, `revision_conflict`, `layer_locked` (the parcel\nlayer). Warning: `parcel_below_least` (parcels narrower or shallower than Planlı Alanlar İmar Yönetmeliği m.6's\nleast for the block's use, order and storeys; laid out all the same).",
+        "properties": {
+          "block": {
+            "description": "The block, by persistent id.",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "expectedRevision": {
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "front": {
+            "description": "The front: the outer ring's edge from this vertex; absent: the longest.",
+            "format": "uint32",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ],
+            "x-unit": "index"
+          },
+          "frontage": {
+            "description": "A parcel's width along the front (cephe), m.",
+            "format": "double",
+            "type": "number",
+            "x-unit": "m"
+          },
+          "remainder": {
+            "$ref": "#/$defs/ParcelRemainder",
+            "default": "spread"
+          },
+          "rows": {
+            "default": 1,
+            "description": "One row, or two back to back.",
+            "format": "uint8",
+            "maximum": 255,
+            "minimum": 0,
+            "type": "integer",
+            "x-unit": "count"
+          }
+        },
+        "required": [
+          "block",
+          "frontage"
+        ],
+        "title": "ZoningParcelsLayout",
+        "type": "object"
+      },
+      "output": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Output of `cad.zoning.parcels.layout` v1, and its plan (the parcels it would write, by number).",
+        "properties": {
+          "areas": {
+            "description": "Their areas, m².",
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "type": "array",
+            "x-unit": "area"
+          },
+          "entities": {
+            "description": "The parcels as they would be written (a plan's; empty after execute).",
+            "items": {
+              "$ref": "#/$defs/Entity"
+            },
+            "type": "array"
+          },
+          "numbers": {
+            "description": "Their numbers.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "removed": {
+            "description": "The parcels of before taken away.",
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer",
+            "x-unit": "count"
+          },
+          "revision": {
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "type": "string"
+          },
+          "short": {
+            "description": "The numbers of those below the regulation's least.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "uids": {
+            "description": "The parcels written, by persistent id, in their numbers' order (none in a plan).",
+            "items": {
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "uids",
+          "numbers",
+          "areas",
+          "short",
+          "removed",
+          "revision"
+        ],
+        "title": "ZoningParcelsLaidOut",
+        "type": "object"
+      },
+      "plan": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Output of `cad.zoning.parcels.layout` v1, and its plan (the parcels it would write, by number).",
+        "properties": {
+          "areas": {
+            "description": "Their areas, m².",
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "type": "array",
+            "x-unit": "area"
+          },
+          "entities": {
+            "description": "The parcels as they would be written (a plan's; empty after execute).",
+            "items": {
+              "$ref": "#/$defs/Entity"
+            },
+            "type": "array"
+          },
+          "numbers": {
+            "description": "Their numbers.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "removed": {
+            "description": "The parcels of before taken away.",
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer",
+            "x-unit": "count"
+          },
+          "revision": {
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "type": "string"
+          },
+          "short": {
+            "description": "The numbers of those below the regulation's least.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "uids": {
+            "description": "The parcels written, by persistent id, in their numbers' order (none in a plan).",
+            "items": {
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "uids",
+          "numbers",
+          "areas",
+          "short",
+          "removed",
+          "revision"
+        ],
+        "title": "ZoningParcelsLaidOut",
+        "type": "object"
+      },
+      "capabilities": {
+        "refusals": [
+          "invalid_uid",
+          "entity_not_found",
+          "not_a_decision",
+          "not_finite",
+          "invalid_input",
+          "invalid_revision",
+          "revision_conflict",
+          "layer_locked",
+          "slots_exhausted"
+        ],
+        "warnings": [
+          "parcel_below_least"
+        ]
+      },
+      "examples": [
+        {
+          "title": "Adayı 12 m cepheli iki sıra parsele böl",
+          "input": {
+            "block": "0192f5c0-1420-7000-8000-000000000003",
+            "frontage": 12.0,
+            "rows": 2
+          }
+        }
+      ]
+    },
+    {
       "id": "cad.zoning.draft",
       "version": 1,
       "title": "Plan değişikliği taslağı",
@@ -124678,6 +124909,12 @@
       "kind": "warning",
       "retryable": false,
       "meaning": "Kullanımın planın kademesinde MPYY alan sembolü yok; ada sembolsüz kaldı."
+    },
+    {
+      "code": "parcel_below_least",
+      "kind": "warning",
+      "retryable": false,
+      "meaning": "Parsel yönetmeliğin en küçük cephesini ya da derinliğini tutmuyor; yine bölündü."
     },
     {
       "code": "no_plan_areas",
@@ -199454,6 +199691,26 @@
         "parcels"
       ],
       "type": "object"
+    },
+    "ParcelRemainder": {
+      "description": "What a block's frontage left over when it is not a whole number of parcels becomes.",
+      "oneOf": [
+        {
+          "const": "spread",
+          "description": "Shared out: every parcel as wide as the others, at least the frontage.",
+          "type": "string"
+        },
+        {
+          "const": "last",
+          "description": "The last parcel takes it.",
+          "type": "string"
+        },
+        {
+          "const": "separate",
+          "description": "A parcel of its own.",
+          "type": "string"
+        }
+      ]
     },
     "ParcelReported": {
       "description": "A parcel as listed: its object, its identity's parts as written (empty when missing), the heading the table gives\nit, its rings, its area computed from the coordinates (square metres), its record's text as written and its value\nwhen it reads, the difference (computed − recorded), the tolerance from the computed area, and the status:\n`within`, `outside`, `noRecord` or `invalidRecord`.",
