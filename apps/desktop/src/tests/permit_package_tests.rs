@@ -220,7 +220,7 @@ fn a_wrong_name_one_file_for_all_or_no_pdfa_shuts_the_gate() {
 /// qpdf and Poppler, KentOS's code aside: `scripts/mevzuat/pdfa_bagimsiz.py` on a folder, its JSON and whether it passed.
 fn independent(folder: &Path) -> (bool, serde_json::Value) {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-    let out = std::process::Command::new("python3")
+    let out = crate::files_testing::python()
         .arg("-I")
         .arg(root.join("scripts/mevzuat/pdfa_bagimsiz.py"))
         .arg(folder)

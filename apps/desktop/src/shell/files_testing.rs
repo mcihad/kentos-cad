@@ -39,6 +39,28 @@ pub fn scratch(name: &str) -> PathBuf {
     dir
 }
 
+/// Makes `path` a file nothing may write and gives the permissions it had, to put back once the test is through. The
+/// standard library's own switch, the same on every system: the write bits on macOS and Linux, the file's read-only
+/// mark on Windows.
+pub fn make_read_only(path: &std::path::Path) -> std::fs::Permissions {
+    let before = std::fs::metadata(path).expect("the file").permissions();
+    let mut read_only = before.clone();
+    read_only.set_readonly(true);
+    std::fs::set_permissions(path, read_only).expect("read only");
+    before
+}
+
+/// Python 3 as this system starts it, for a test that runs one of the repository's scripts: `python3`, on Windows its
+/// launcher (`python3` there only opens the store), writing UTF-8 whatever the console's code page is.
+pub fn python() -> std::process::Command {
+    if !cfg!(windows) {
+        return std::process::Command::new("python3");
+    }
+    let mut launcher = std::process::Command::new("py");
+    launcher.args(["-3", "-X", "utf8"]);
+    launcher
+}
+
 const DEMO: &str = include_str!("../../../../fixtures/document/v1/sample.json");
 
 /// The web's sample drawing (13 objects) with `extra` points more, as a new drawing.

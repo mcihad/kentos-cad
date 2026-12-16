@@ -187,7 +187,6 @@ fn the_counts_follow_what_a_second_reader_of_the_sources_sees() {
 
 #[test]
 fn hepsini_kaynaga_yaz_writes_every_layer_and_a_refused_write_keeps_its_rows_and_reason() {
-    use std::os::unix::fs::PermissionsExt;
     let (mut app, a, b, _, _) = two_layers("bekleyen-hata");
     let la = node(&app, "parseller").expect("a").clone();
     let lb = node(&app, "parseller-b").expect("b").clone();
@@ -195,10 +194,10 @@ fn hepsini_kaynaga_yaz_writes_every_layer_and_a_refused_write_keeps_its_rows_and
     change(&mut app, &lb, 4, "Okul");
 
     // The first source cannot be written: its rows stay, the cell turns to the danger's words and says why.
-    std::fs::set_permissions(&a, std::fs::Permissions::from_mode(0o444)).expect("read only");
+    let writable = crate::files_testing::make_read_only(&a);
     let task = app.data_pending_event(Pending::Save(Vec::new()));
     drive(&mut app, task);
-    let _ = std::fs::set_permissions(&a, std::fs::Permissions::from_mode(0o644));
+    let _ = std::fs::set_permissions(&a, writable);
     let (words, failed) = app.data_pending_words(0).expect("rows wait");
     assert_eq!(
         (words.as_str(), failed),

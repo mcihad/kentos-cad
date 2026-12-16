@@ -108,9 +108,8 @@ fn ac_on_a_file_of_no_project_opens_it_unchanged_and_the_first_kaydet_keeps_it_t
 
 #[test]
 fn a_read_only_file_opens_and_closes_unchanged() {
-    use std::os::unix::fs::PermissionsExt;
     let path = fixture("katmanlar.gpkg", "gpkg-salt");
-    std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o444)).expect("read only");
+    let writable = crate::files_testing::make_read_only(&path);
     let before = std::fs::read(&path).expect("the file");
     let mut app = empty_app();
     let task = app.start_opening(path.clone(), Purpose::File);
@@ -118,7 +117,7 @@ fn a_read_only_file_opens_and_closes_unchanged() {
     let opened = app.document.as_ref().is_some_and(|d| d.offered_source().is_some() && !d.dirty());
     let task = app.leave(crate::app::Then::CloseTab);
     drive(&mut app, task);
-    let _ = std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o644));
+    let _ = std::fs::set_permissions(&path, writable);
     assert!(opened, "a read-only file opens as any other");
     assert!(app.dialog.is_none() && app.document.is_none(), "closed without a question: nothing changed");
     assert!(std::fs::read(&path).expect("the file") == before);

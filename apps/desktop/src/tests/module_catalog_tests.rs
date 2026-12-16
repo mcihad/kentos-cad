@@ -182,7 +182,7 @@ fn the_processing_tools_modules_and_ribbons_agree() {
 
 #[test]
 fn the_modules_keep_to_their_dependency_baseline() {
-    let out = std::process::Command::new("python3")
+    let out = crate::files_testing::python()
         .arg("-I")
         .arg(root().join("scripts/dev/module_deps.py"))
         .arg("--check")

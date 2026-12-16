@@ -13,10 +13,12 @@
 //
 //   node scripts/arch/deps.mjs      (runs at the end of pnpm rust:test)
 import { execFileSync } from 'node:child_process';
-import { relative } from 'node:path';
+import { isAbsolute, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
+// A path in the repository with `/` on every system: the groups' paths below are written so, Windows gives `\`.
+const inRepository = (path) => relative(ROOT, path).replaceAll('\\', '/');
 const cargo = (args) => execFileSync('cargo', args, { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 << 20, stdio: ['ignore', 'pipe', 'pipe'] });
 const HOST = execFileSync('rustc', ['-vV'], { encoding: 'utf8' }).match(/^host: (.+)$/m)[1];
 
@@ -201,7 +203,7 @@ const GROUPS = [
 ];
 
 const meta = JSON.parse(cargo(['metadata', '--format-version', '1', '--locked', '--no-deps']));
-const members = meta.packages.map((p) => ({ name: p.name, path: relative(ROOT, p.manifest_path) }));
+const members = meta.packages.map((p) => ({ name: p.name, path: inRepository(p.manifest_path) }));
 const groupOfPath = (path) => GROUPS.find((g) => path.startsWith(g.path));
 // crates/vendor/ holds crates.io releases patched in place ([patch.crates-io], scripts/vendor/*.py): third-party code
 // like the registry's, judged by name with the group's forbid list, never a workspace group of its own.
@@ -230,7 +232,7 @@ for (const member of members) {
       stack.push(m[2]);
       if (depth === 0) continue;
       const where = `${stack.join(' → ')} [${target === HOST ? 'makine' : target}]`;
-      const path = m[3]?.startsWith('/') ? relative(ROOT, m[3]) : null;
+      const path = m[3] && isAbsolute(m[3]) ? inRepository(m[3]) : null;
       const local = path && !`${path}/`.startsWith(VENDOR) ? path : null;
       if (local) {
         const used = groupOfPath(`${local}/`);
