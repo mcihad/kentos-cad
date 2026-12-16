@@ -3476,7 +3476,7 @@
        {
         "uid": "0192f5c0-5040-7000-8000-000000000003",
         "field": "Kullanim",
-        "value": "otel"
+        "value": "bilinmeyen"
        }
       ]
      },
@@ -3484,7 +3484,7 @@
       "status": "failed",
       "error": {
        "code": "invalid_input",
-       "message": "“otel” kullanım listesinde yok (plan-kullanim).",
+       "message": "“bilinmeyen” kullanım listesinde yok (plan-kullanim).",
        "path": "changes[0].value"
       }
      },

@@ -238,7 +238,8 @@ pub struct OptionChoice {
     /// Its icon's name; none for a list of names (the styles).
     pub icon: Option<&'static str>,
     /// A wide sample drawn in its menu instead of the icon (a hatch
-    /// pattern's, docs/adr/0186 §11).
+    /// pattern's, docs/adr/0186 §11); a colour written `#rrggbb` is a swatch
+    /// before its name instead (a zoning use's, docs/adr/9255 §12).
     pub preview: Option<&'static str>,
     pub checked: bool,
     /// A command the host runs instead of choosing (“Yazı stilleri…” opens

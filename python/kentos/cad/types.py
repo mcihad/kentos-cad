@@ -129168,6 +129168,128 @@ class Zoning(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
+class ZoningAreasAssign(_Model):
+    """Input of `cad.zoning.areas.assign` v1 (Kullanım and Yapılaşma koşulu, docs/adr/9255 §12): blocks and areas of the
+    zoning plan given a use and building conditions, one undo step. Each value is written in the object's field of the
+    profile `imar-plani` (`Kullanim`, `Nizam`, `KatAdedi`, `Hmax`, `TAKS`, `KAKS`, `OnCekme`, `YanCekme`, `ArkaCekme`):
+    absent leaves the field as it is,
+    `null` takes it away. A use given also gives the object its MPYY area symbol at the plan's level (the project's kept
+    choice for the level and use first, then KentOS's table `catalog/v1/profiles/imar-plani-semboller.json`; none: no
+    symbol, said as a warning), so its fill is the regulation's; a use taken away takes the symbol too. A project whose
+    use list lacks the use takes the profile's uses it lacks in the same step.
+
+    Refusals, in order: `no_entities`, `invalid_uid`, `entity_not_found`, `nothing_to_set` (no value given),
+    `unknown_use` (a use not in the profile's list), `invalid_input` (a building order not in the profile's list, a
+    storey count that is not a whole number from 1 to 200, a TAKS not above 0 and at most 1, a KAKS not above 0 and at
+    most 50, a height not above 0 and at most 1000 m, a setback below 0 or above 100 m), `not_finite`, `invalid_revision`, `revision_conflict`, `layer_not_found` and
+    `layer_locked` (the signs' layer), `layer_locked` (every object on a locked layer; some: they are left out, said as a
+    warning), `not_a_decision` (an object that is not a block, an area drawn by hand or a polygon of the profile's
+    decision layer).
+    Attributes:
+        uids: The blocks and areas, by persistent id.
+        floors: Kat adedi. Unit: count.
+        front: Ön çekme (the front garden), metres; 0 allowed. Unit: length.
+        height: Bina yüksekliği (Hmax, yençok), metres. Unit: length.
+        kaks: KAKS (emsal): the floor area over the parcel's. Unit: 1.
+        order: Yapı nizamı: a code of the profile's list (`A` ayrık, `I` ikiz, `B` bitişik, `BL` blok).
+        rear: Arka çekme, metres; 0 allowed. Unit: length.
+        side: Yan çekme, metres; 0 allowed (bitişik nizam). Unit: length.
+        sign_layer_id: The layer the signs of the conditions given go on (Yerleşim for the order, storeys or front and side setbacks,
+            TAKS/KAKS for either, Yençok for the height), bound to the object, one of each kind an object has none of yet, at
+            its inner point; absent: no signs.
+        taks: TAKS: the base area over the parcel's. Unit: 1.
+        use: The use: a code of the profile's list (`gelisme-konut`, `park`, `ilkokul` …).
+    """
+    uids: list[str]
+    expected_revision: str | None | Unset = UNSET
+    floors: int | None | Unset = UNSET
+    front: float | None | Unset = UNSET
+    height: float | None | Unset = UNSET
+    kaks: float | None | Unset = UNSET
+    order: str | None | Unset = UNSET
+    rear: float | None | Unset = UNSET
+    side: float | None | Unset = UNSET
+    sign_layer_id: str | None | Unset = UNSET
+    taks: float | None | Unset = UNSET
+    use: str | None | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["uids"] = list(self.uids)
+        if self.expected_revision is not UNSET:
+            out["expectedRevision"] = self.expected_revision
+        if self.floors is not UNSET:
+            out["floors"] = self.floors
+        if self.front is not UNSET:
+            out["front"] = None if self.front is None else float(self.front)
+        if self.height is not UNSET:
+            out["height"] = None if self.height is None else float(self.height)
+        if self.kaks is not UNSET:
+            out["kaks"] = None if self.kaks is None else float(self.kaks)
+        if self.order is not UNSET:
+            out["order"] = self.order
+        if self.rear is not UNSET:
+            out["rear"] = None if self.rear is None else float(self.rear)
+        if self.side is not UNSET:
+            out["side"] = None if self.side is None else float(self.side)
+        if self.sign_layer_id is not UNSET:
+            out["signLayerId"] = self.sign_layer_id
+        if self.taks is not UNSET:
+            out["taks"] = None if self.taks is None else float(self.taks)
+        if self.use is not UNSET:
+            out["use"] = self.use
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> ZoningAreasAssign:
+        return cls(
+            uids=list(data["uids"]),
+            expected_revision=data.get("expectedRevision", UNSET),
+            floors=data.get("floors", UNSET),
+            front=UNSET if "front" not in data else None if data["front"] is None else float(data["front"]),
+            height=UNSET if "height" not in data else None if data["height"] is None else float(data["height"]),
+            kaks=UNSET if "kaks" not in data else None if data["kaks"] is None else float(data["kaks"]),
+            order=data.get("order", UNSET),
+            rear=UNSET if "rear" not in data else None if data["rear"] is None else float(data["rear"]),
+            side=UNSET if "side" not in data else None if data["side"] is None else float(data["side"]),
+            sign_layer_id=data.get("signLayerId", UNSET),
+            taks=UNSET if "taks" not in data else None if data["taks"] is None else float(data["taks"]),
+            use=data.get("use", UNSET),
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class ZoningAreasAssigned(_Model):
+    """Output of `cad.zoning.areas.assign` v1.
+    Attributes:
+        uids: The objects changed, by persistent id, in the input's order; one whose values were already these is left out.
+        symbols: The symbol each has after it, in the same order.
+        signs: The signs placed, by persistent id.
+    """
+    uids: list[str]
+    symbols: list[str | None]
+    signs: list[str]
+    revision: str
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["uids"] = list(self.uids)
+        out["symbols"] = list(self.symbols)
+        out["signs"] = list(self.signs)
+        out["revision"] = self.revision
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> ZoningAreasAssigned:
+        return cls(
+            uids=list(data["uids"]),
+            symbols=list(data["symbols"]),
+            signs=list(data["signs"]),
+            revision=data["revision"],
+        )
+
+
+@dataclass(kw_only=True, slots=True)
 class ZoningCheck(_Model):
     """Input of `cad.zoning.check` v1: the tolerance (metres, a piece of an overlap or of a gap narrower than it is not
     counted, docs/adr/0202 §2; none: 0.01). Refusal: `invalid_input` (`tolerance` not finite or under 0.000001).
@@ -157494,6 +157616,8 @@ __all__ = [
     "Zone",
     "ZoneName",
     "Zoning",
+    "ZoningAreasAssign",
+    "ZoningAreasAssigned",
     "ZoningCheck",
     "ZoningChecked",
     "ZoningDraft",

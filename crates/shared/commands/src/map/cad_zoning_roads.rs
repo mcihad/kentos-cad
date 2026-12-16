@@ -18,6 +18,12 @@ pub const CAD_ZONING_ROADS_CREATE: &str = "cad.zoning.roads.create";
 pub const CAD_ZONING_ROADS_CREATE_VERSION: u32 = 1;
 pub const CAD_ZONING_PARTS_SET: &str = "cad.zoning.parts.set";
 pub const CAD_ZONING_PARTS_SET_VERSION: u32 = 1;
+pub const CAD_ZONING_AREAS_ASSIGN: &str = "cad.zoning.areas.assign";
+pub const CAD_ZONING_AREAS_ASSIGN_VERSION: u32 = 1;
+
+/// The field a decision area's use is written in (the profile's `Kullanim`), and its list (`plan-kullanim`).
+pub const ZONING_USE_FIELD: &str = "Kullanim";
+pub const ZONING_USE_DOMAIN: &str = "plan-kullanim";
 
 /// The most roads one call draws.
 pub const MAX_ZONING_ROADS: usize = 1000;
@@ -206,6 +212,136 @@ pub struct ZoningPartsSetDone {
     /// The blocks the plan has after it.
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
     pub blocks: u32,
+    #[cfg_attr(feature = "schema", schemars(regex(pattern = REVISION_TEXT)))]
+    pub revision: String,
+}
+
+/// Input of `cad.zoning.areas.assign` v1 (Kullanım and Yapılaşma koşulu, docs/adr/9255 §12): blocks and areas of the
+/// zoning plan given a use and building conditions, one undo step. Each value is written in the object's field of the
+/// profile `imar-plani` (`Kullanim`, `Nizam`, `KatAdedi`, `Hmax`, `TAKS`, `KAKS`, `OnCekme`, `YanCekme`, `ArkaCekme`):
+/// absent leaves the field as it is,
+/// `null` takes it away. A use given also gives the object its MPYY area symbol at the plan's level (the project's kept
+/// choice for the level and use first, then KentOS's table `catalog/v1/profiles/imar-plani-semboller.json`; none: no
+/// symbol, said as a warning), so its fill is the regulation's; a use taken away takes the symbol too. A project whose
+/// use list lacks the use takes the profile's uses it lacks in the same step.
+///
+/// Refusals, in order: `no_entities`, `invalid_uid`, `entity_not_found`, `nothing_to_set` (no value given),
+/// `unknown_use` (a use not in the profile's list), `invalid_input` (a building order not in the profile's list, a
+/// storey count that is not a whole number from 1 to 200, a TAKS not above 0 and at most 1, a KAKS not above 0 and at
+/// most 50, a height not above 0 and at most 1000 m, a setback below 0 or above 100 m), `not_finite`, `invalid_revision`, `revision_conflict`, `layer_not_found` and
+/// `layer_locked` (the signs' layer), `layer_locked` (every object on a locked layer; some: they are left out, said as a
+/// warning), `not_a_decision` (an object that is not a block, an area drawn by hand or a polygon of the profile's
+/// decision layer).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ZoningAreasAssign {
+    /// The blocks and areas, by persistent id.
+    #[cfg_attr(feature = "schema", schemars(inner(regex(pattern = UID_TEXT))))]
+    pub uids: Vec<String>,
+    /// The use: a code of the profile's list (`gelisme-konut`, `park`, `ilkokul` …).
+    #[serde(
+        default,
+        rename = "use",
+        with = "crate::cad_properties::nullable",
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[cfg_attr(feature = "schema", schemars(with = "Option<String>"))]
+    pub usage: Option<Option<String>>,
+    /// Yapı nizamı: a code of the profile's list (`A` ayrık, `I` ikiz, `B` bitişik, `BL` blok).
+    #[serde(
+        default,
+        with = "crate::cad_properties::nullable",
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[cfg_attr(feature = "schema", schemars(with = "Option<String>"))]
+    pub order: Option<Option<String>>,
+    /// Kat adedi.
+    #[serde(
+        default,
+        with = "crate::cad_properties::nullable",
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[cfg_attr(feature = "schema", schemars(with = "Option<u32>"))]
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
+    pub floors: Option<Option<u32>>,
+    /// Bina yüksekliği (Hmax, yençok), metres.
+    #[serde(
+        default,
+        with = "crate::cad_properties::nullable",
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[cfg_attr(feature = "schema", schemars(with = "Option<f64>"))]
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
+    pub height: Option<Option<f64>>,
+    /// TAKS: the base area over the parcel's.
+    #[serde(
+        default,
+        with = "crate::cad_properties::nullable",
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[cfg_attr(feature = "schema", schemars(with = "Option<f64>"))]
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "1")))]
+    pub taks: Option<Option<f64>>,
+    /// KAKS (emsal): the floor area over the parcel's.
+    #[serde(
+        default,
+        with = "crate::cad_properties::nullable",
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[cfg_attr(feature = "schema", schemars(with = "Option<f64>"))]
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "1")))]
+    pub kaks: Option<Option<f64>>,
+    /// Ön çekme (the front garden), metres; 0 allowed.
+    #[serde(
+        default,
+        with = "crate::cad_properties::nullable",
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[cfg_attr(feature = "schema", schemars(with = "Option<f64>"))]
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
+    pub front: Option<Option<f64>>,
+    /// Yan çekme, metres; 0 allowed (bitişik nizam).
+    #[serde(
+        default,
+        with = "crate::cad_properties::nullable",
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[cfg_attr(feature = "schema", schemars(with = "Option<f64>"))]
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
+    pub side: Option<Option<f64>>,
+    /// Arka çekme, metres; 0 allowed.
+    #[serde(
+        default,
+        with = "crate::cad_properties::nullable",
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[cfg_attr(feature = "schema", schemars(with = "Option<f64>"))]
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
+    pub rear: Option<Option<f64>>,
+    /// The layer the signs of the conditions given go on (Yerleşim for the order, storeys or front and side setbacks,
+    /// TAKS/KAKS for either, Yençok for the height), bound to the object, one of each kind an object has none of yet, at
+    /// its inner point; absent: no signs.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sign_layer_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "schema", schemars(regex(pattern = REVISION_TEXT)))]
+    pub expected_revision: Option<String>,
+}
+
+/// Output of `cad.zoning.areas.assign` v1.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "camelCase")]
+pub struct ZoningAreasAssigned {
+    /// The objects changed, by persistent id, in the input's order; one whose values were already these is left out.
+    #[cfg_attr(feature = "schema", schemars(inner(regex(pattern = UID_TEXT))))]
+    pub uids: Vec<String>,
+    /// The symbol each has after it, in the same order.
+    pub symbols: Vec<Option<String>>,
+    /// The signs placed, by persistent id.
+    #[cfg_attr(feature = "schema", schemars(inner(regex(pattern = UID_TEXT))))]
+    pub signs: Vec<String>,
     #[cfg_attr(feature = "schema", schemars(regex(pattern = REVISION_TEXT)))]
     pub revision: String,
 }

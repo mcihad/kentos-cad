@@ -211,10 +211,16 @@ mod fence;
 pub mod find_replace;
 #[path = "viewer_tools/measured.rs"]
 pub mod measured;
+#[path = "map/plan_brush.rs"]
+pub mod plan_brush;
+#[path = "map/plan_conditions.rs"]
+pub mod plan_conditions;
 #[path = "map/plan_part.rs"]
 pub mod plan_part;
 #[path = "map/plan_road_axis.rs"]
 pub mod plan_road_axis;
+#[path = "map/plan_use.rs"]
+pub mod plan_use;
 #[path = "core/symbol_place.rs"]
 pub mod symbol_place;
 #[path = "map/zoning_sign.rs"]

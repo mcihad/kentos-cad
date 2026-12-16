@@ -142,6 +142,12 @@ pub const PLAN_BUILDING_HEIGHT_MAX: f64 = 1000.0;
 /// The most storeys a storey count plan note may give.
 pub const PLAN_STOREYS_MAX: f64 = 200.0;
 
+/// The most a plan's KAKS (emsal) may be read as: a larger number is taken for a mistake, not a plan's.
+pub const PLAN_FAR_MAX: f64 = 50.0;
+
+/// The most a plan's front, side or rear setback may be written as, m: a larger number is taken for a mistake.
+pub const PLAN_SETBACK_MAX: f64 = 100.0;
+
 /// A plan note's value (docs/adr/8084): what it is for, the value as the note writes it (metres for a height) and where
 /// it stands (“UİP 12.3.2019, plan notu 7”), as the architect reads it from the plan: KentOS does not read a note's
 /// words into a number.

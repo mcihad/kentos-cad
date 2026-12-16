@@ -1771,6 +1771,14 @@
        {
         "command": "tool.planPart",
         "size": "large"
+       },
+       {
+        "command": "tool.planUse",
+        "size": "large"
+       },
+       {
+        "command": "tool.planConditions",
+        "size": "large"
        }
       ]
      },
@@ -1780,7 +1788,7 @@
       "items": [
        {
         "command": "tool.planRoad",
-        "size": "large"
+        "size": "small"
        },
        {
         "command": "tool.roadJunctions",
@@ -1789,11 +1797,10 @@
        {
         "command": "tool.medianClose",
         "size": "small"
-       },
-       {
-        "command": "tool.centerline",
-        "size": "small"
        }
+      ],
+      "overflow": [
+       "tool.centerline"
       ]
      },
      {

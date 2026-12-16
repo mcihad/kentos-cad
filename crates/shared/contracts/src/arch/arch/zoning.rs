@@ -142,43 +142,36 @@ impl Zone {
     }
 
     /// A zoning plan decision's Kullanım as the profile `imar-plani` writes it (its domain `plan-kullanim`) or that
-    /// domain's label, its ends and Turkish case aside (docs/adr/8143): konut a dwelling area (28/1-c), ticaret a commercial
-    /// area (28/1-a), ticaret-konut a mixed one (28/1-b), every other use of the list one 28/1 gives no storey height
-    /// for; none for anything else. The profile has no code for 28/1-ç's ground storey shops: never read from a plan.
+    /// domain's label, its ends and Turkish case aside (docs/adr/8143): konut and MPYY's Gelişme and Yerleşik konut alanı
+    /// a dwelling area (28/1-c), ticaret a commercial area (28/1-a), ticaret-konut a mixed one (28/1-b), every other use
+    /// of the list (docs/adr/9255 §12) one 28/1 gives no storey height for; none for anything else. The profile has no
+    /// code for 28/1-ç's ground storey shops: never read from a plan. The list is the profile's own, so a use it gains
+    /// is read without a change here; a label it had before (“Ticaret + konut alanı”) is still read.
     pub fn from_plan(text: &str) -> Option<Zone> {
-        let fold = |s: &str| {
-            s.chars()
-                .map(|c| match c {
-                    'İ' => 'i',
-                    'I' => 'ı',
-                    c => c,
-                })
-                .collect::<String>()
-                .to_lowercase()
-        };
-        let t = fold(text.trim());
-        const LIST: [(&str, &str, Zone); 17] = [
-            ("konut", "Konut alanı", Zone::Residential),
-            ("ticaret", "Ticaret alanı", Zone::Commercial),
-            ("ticaret-konut", "Ticaret + konut alanı", Zone::Mixed),
-            ("sanayi", "Sanayi alanı", Zone::Other),
-            ("egitim", "Eğitim tesisi alanı", Zone::Other),
-            ("saglik", "Sağlık tesisi alanı", Zone::Other),
-            ("dini", "Dini tesis alanı", Zone::Other),
-            ("sosyal", "Sosyal tesis alanı", Zone::Other),
-            ("kultur", "Kültürel tesis alanı", Zone::Other),
-            ("spor", "Spor alanı", Zone::Other),
-            ("resmi", "Resmî kurum alanı", Zone::Other),
-            ("teknik", "Teknik altyapı alanı", Zone::Other),
-            ("otopark", "Otopark alanı", Zone::Other),
-            ("park", "Park", Zone::Other),
-            ("yesil", "Yeşil alan", Zone::Other),
-            ("meydan", "Meydan", Zone::Other),
-            ("yol", "Yol", Zone::Other),
+        let t = fold_tr(text.trim());
+        if t.is_empty() {
+            return None;
+        }
+        const ZONES: [(&str, Zone); 5] = [
+            ("konut", Zone::Residential),
+            ("gelisme-konut", Zone::Residential),
+            ("yerlesik-konut", Zone::Residential),
+            ("ticaret", Zone::Commercial),
+            ("ticaret-konut", Zone::Mixed),
         ];
-        LIST.iter()
-            .find(|(code, label, _)| t == *code || t == fold(label))
-            .map(|(.., z)| *z)
+        const FORMER: [(&str, &str); 1] = [("ticaret-konut", "Ticaret + konut alanı")];
+        let code = plan_uses()
+            .iter()
+            .map(|(c, l)| (c.as_str(), l.as_str()))
+            .chain(FORMER)
+            .find(|(code, label)| t == *code || t == fold_tr(label))
+            .map(|(code, _)| code)?;
+        Some(
+            ZONES
+                .iter()
+                .find(|(c, _)| *c == code)
+                .map_or(Zone::Other, |(_, z)| *z),
+        )
     }
 
     /// As the audit facts and the rules write it.
@@ -615,3 +608,40 @@ pub fn line_group(scale: f64) -> f64 {
 
 /// The lowest and highest plan cut height, metres: under a window's sill and over a door's head.
 pub const CUT_HEIGHT_RANGE: (f64, f64) = (0.3, 3.0);
+
+/// Text as the zoning plan's uses are compared: Turkish lower case.
+fn fold_tr(s: &str) -> String {
+    s.chars()
+        .map(|c| match c {
+            'İ' => 'i',
+            'I' => 'ı',
+            c => c,
+        })
+        .collect::<String>()
+        .to_lowercase()
+}
+
+/// The profile `imar-plani`'s uses (`plan-kullanim`), code and label, read once from the catalog the program is built
+/// with (the commands crate reads the same file as the built-in profile).
+fn plan_uses() -> &'static [(String, String)] {
+    static USES: std::sync::OnceLock<Vec<(String, String)>> = std::sync::OnceLock::new();
+    USES.get_or_init(|| {
+        let profile: serde_json::Value = serde_json::from_str(include_str!(
+            "../../../../../../catalog/v1/profiles/imar-plani.json"
+        ))
+        .unwrap_or_default();
+        profile["domains"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter(|d| d["id"] == "plan-kullanim")
+            .flat_map(|d| d["values"].as_array().into_iter().flatten())
+            .filter_map(|v| {
+                Some((
+                    v["code"].as_str()?.to_owned(),
+                    v["label"].as_str()?.to_owned(),
+                ))
+            })
+            .collect()
+    })
+}

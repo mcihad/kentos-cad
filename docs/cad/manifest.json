@@ -13135,6 +13135,21 @@
    "desktop": "implemented"
   },
   {
+   "id": "tool.planConditions",
+   "kind": "tool",
+   "title": "Yapılaşma koşulu",
+   "level": "semantic",
+   "via": [
+    "cad.zoning.areas.assign"
+   ],
+   "operation": null,
+   "python": "kentos.cad.zoning.areas.assign",
+   "mcp": "cad.zoning.areas.assign",
+   "note": "Adalar, nizam, kat, Hmax, TAKS ve KAKS (yazma, değer ya da kaldır) ve işaret katmanı komuta verilir; işaretleri komut koyar (ADR 9255 §12).",
+   "scope": "cad",
+   "desktop": "implemented"
+  },
+  {
    "id": "tool.planDimensions",
    "kind": "command",
    "title": "Planı ölçülendir",
@@ -13207,6 +13222,21 @@
    "python": "kentos.cad.zoning.roads.create",
    "mcp": "cad.zoning.roads.create",
    "note": "Eksen, genişlik, tür ve dönüş dairesi komuta verilir; adaları belge yollardan çıkarır ve izler; önizleme komutun planından (ADR 9255).",
+   "scope": "cad",
+   "desktop": "implemented"
+  },
+  {
+   "id": "tool.planUse",
+   "kind": "tool",
+   "title": "Kullanım",
+   "level": "semantic",
+   "via": [
+    "cad.zoning.areas.assign"
+   ],
+   "operation": null,
+   "python": "kentos.cad.zoning.areas.assign",
+   "mcp": "cad.zoning.areas.assign",
+   "note": "Adalar ve kullanım (profilin kodu ya da yok) komuta verilir; MPYY sembolünü komut seçer; bir sürükleme tek adımdır (ADR 9255 §12).",
    "scope": "cad",
    "desktop": "implemented"
   },

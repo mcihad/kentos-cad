@@ -116,7 +116,7 @@ OBJECTS = [
     ("YOKPLAN", karar("K7", 30, 30, "YOK", "park")),
     ("YAZILMAMIS", karar("K8", 60, 30, None, "park")),
     ("KULLANIMSIZ", karar("K9", 0, 60, "UİP-1")),
-    ("OTEL", karar("K10", 30, 60, "UİP-1", "otel")),
+    ("OTEL", karar("K10", 30, 60, "UİP-1", "bilinmeyen")),
     ("KADEMESIZ", karar("K11", 400, 0, "PX", "park")),
     ("CDP", karar("K12", 600, 0, "ÇDP-1", "park")),
 ]
@@ -320,8 +320,8 @@ def cases():
         refused("Seçimin kademesinin sembolleri yok", {"symbols": [pick("cdp", "park", arboretum)]}, "invalid_input",
                 "“cdp” kademesinin MPYY sembolleri yok; KentOS uygulama (uip) ve nazım (nip) imar planı kademelerinin "
                 "sembollerini bilir.", "symbols[0].level"),
-        refused("Seçimin kullanımı listede yok", {"symbols": [pick("uip", "otel", arboretum)]}, "invalid_input",
-                "“otel” kullanım listesinde yok (plan-kullanim).", "symbols[0].use"),
+        refused("Seçimin kullanımı listede yok", {"symbols": [pick("uip", "bilinmeyen", arboretum)]}, "invalid_input",
+                "“bilinmeyen” kullanım listesinde yok (plan-kullanim).", "symbols[0].use"),
         refused("Aynı kademe ve kullanım iki kez", {"symbols": [pick("uip", "konut", gelisme),
                                                               pick("uip", "konut", gelisme)]}, "invalid_input",
                 "“uip” kademesinde “konut” kullanımının sembolü iki kez verildi.", "symbols[1]"),

@@ -285,6 +285,25 @@ fn the_zone_is_read_from_the_plan_s_uses() {
         (read("konut+ticaret"), read("ticari"), read("")),
         (None, None, None)
     );
+    // MPYY's detailed uses (docs/adr/9255 §12): its two dwelling areas, the mixed use by MPYY's name, the rest other.
+    assert_eq!(
+        (
+            read("gelisme-konut"),
+            read("Yerleşik konut alanı"),
+            read("Ticaret-konut alanı"),
+            read("ilkokul"),
+            read("ÇOCUK BAHÇESİ VE OYUN ALANI"),
+            read("ticaret-turizm")
+        ),
+        (
+            Some(Zone::Residential),
+            Some(Zone::Residential),
+            Some(Zone::Mixed),
+            Some(Zone::Other),
+            Some(Zone::Other),
+            Some(Zone::Other)
+        )
+    );
 }
 
 /// Yapı nizamı (docs/adr/8141): written by its name, absent when not said; read from a plan decision's code or label

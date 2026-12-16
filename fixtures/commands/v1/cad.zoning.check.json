@@ -1386,7 +1386,7 @@
       "layerId": "karar",
       "attrs": {
        "KararKimlik": "K7",
-       "Kullanim": "otel",
+       "Kullanim": "bilinmeyen",
        "TAKS": "0.30",
        "KAKS": "0.60",
        "Hmax": "9.50"
@@ -1544,7 +1544,7 @@
          "uids": [
           "0192f5c0-1420-7000-8000-00000000000b"
          ],
-         "message": "“otel” kullanım listesinde yok (plan-kullanim)."
+         "message": "“bilinmeyen” kullanım listesinde yok (plan-kullanim)."
         },
         {
          "kind": "missingValue",
@@ -1583,7 +1583,7 @@
           "0192f5c0-1420-7000-8000-000000000009"
          ],
          "area": 50,
-         "message": "İki karar alanı aynı yerde: Ticaret + konut alanı ve Konut alanı (karar çelişkisi)."
+         "message": "İki karar alanı aynı yerde: Ticaret-konut alanı ve Konut alanı (karar çelişkisi)."
         },
         {
          "kind": "uncovered",
@@ -2044,7 +2044,7 @@
       "layerId": "karar",
       "attrs": {
        "KararKimlik": "K7",
-       "Kullanim": "otel",
+       "Kullanim": "bilinmeyen",
        "TAKS": "0.30",
        "KAKS": "0.60",
        "Hmax": "9.50"
@@ -2202,7 +2202,7 @@
          "uids": [
           "0192f5c0-1420-7000-8000-00000000000b"
          ],
-         "message": "“otel” kullanım listesinde yok (plan-kullanim)."
+         "message": "“bilinmeyen” kullanım listesinde yok (plan-kullanim)."
         },
         {
          "kind": "missingValue",
@@ -2241,7 +2241,7 @@
           "0192f5c0-1420-7000-8000-000000000009"
          ],
          "area": 50,
-         "message": "İki karar alanı aynı yerde: Ticaret + konut alanı ve Konut alanı (karar çelişkisi)."
+         "message": "İki karar alanı aynı yerde: Ticaret-konut alanı ve Konut alanı (karar çelişkisi)."
         },
         {
          "kind": "uncovered",
@@ -2702,7 +2702,7 @@
       "layerId": "karar",
       "attrs": {
        "KararKimlik": "K7",
-       "Kullanim": "otel",
+       "Kullanim": "bilinmeyen",
        "TAKS": "0.30",
        "KAKS": "0.60",
        "Hmax": "9.50"
@@ -3207,7 +3207,7 @@
       "layerId": "karar",
       "attrs": {
        "KararKimlik": "K7",
-       "Kullanim": "otel",
+       "Kullanim": "bilinmeyen",
        "TAKS": "0.30",
        "KAKS": "0.60",
        "Hmax": "9.50"
@@ -3358,7 +3358,7 @@
          "uids": [
           "0192f5c0-1420-7000-8000-00000000000b"
          ],
-         "message": "“otel” kullanım listesinde yok (plan-kullanim)."
+         "message": "“bilinmeyen” kullanım listesinde yok (plan-kullanim)."
         },
         {
          "kind": "missingValue",
@@ -4169,7 +4169,7 @@
       "layerId": "karar",
       "attrs": {
        "KararKimlik": "K3",
-       "Kullanim": "otel",
+       "Kullanim": "bilinmeyen",
        "Plan": "UIP-1"
       },
       "pts": [
@@ -4284,14 +4284,14 @@
          "uids": [
           "0192f5c0-1420-7000-8000-000000000005"
          ],
-         "message": "“otel” kullanım listesinde yok (plan-kullanim)."
+         "message": "“bilinmeyen” kullanım listesinde yok (plan-kullanim)."
         },
         {
          "kind": "missingValue",
          "uids": [
           "0192f5c0-1420-7000-8000-000000000005"
          ],
-         "message": "otel: TAKS, KAKS (emsal), Kat adedi / Hmax verilmemiş; değeri yazın ya da Planda verilmeyen'e ekleyin."
+         "message": "bilinmeyen: TAKS, KAKS (emsal), Kat adedi / Hmax verilmemiş; değeri yazın ya da Planda verilmeyen'e ekleyin."
         }
        ],
        "counts": {
@@ -7095,7 +7095,7 @@
           "0192f5c0-1420-7000-8000-000000000005"
          ],
          "area": 300,
-         "message": "İki karar alanı aynı yerde: Ticaret + konut alanı ve Park (karar çelişkisi)."
+         "message": "İki karar alanı aynı yerde: Ticaret-konut alanı ve Park (karar çelişkisi)."
         }
        ],
        "counts": {

@@ -35,6 +35,9 @@ Tarih: 2026-11-09. plan/map-cad.md MAP-09, sekizinci tur. Durum: taslak. ADR 142
    - Birebir eşi olmayan kullanım açık kalır: UİP'de 8 kullanım eşlenir (ticaret, sağlık, sosyal, kültür, resmî
      kurum, teknik altyapı, park, meydan), NİP'te 5 (sanayi, sosyal, kültür, spor, teknik altyapı). KentOS tahmin
      etmez.
+   - 16 Aralık 2026 ([ADR 9255](9255-zoning-plan-drawn-from-its-roads.md) §12): profilin listesi MPYY'nin lejant
+     adlarıyla büyüdü; aynı kuralla UİP'de 74, NİP'te 28 kullanım eşlenir. Eşi olmayan eski kodlar (konut, eğitim,
+     dini, spor, yeşil, otopark, yol) yine açıktır.
    - Tablo kademenin seçilebilir alan sembollerini de taşır.
 2. **`cad.zoning.symbolize` v1** (“Sembolü karardan ver”):
    - **Kapsam:** karar alanları (`uids`, yoksa profilin karar katmanının bütün alanları).

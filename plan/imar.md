@@ -99,11 +99,11 @@ adanın içinde kalırsa ilk değdiği kenara uzar.
 **Elle alan** (`tool.planArea`): elle çizilen alan (park, cami alanı…); adalar onun çevresinden geçer. Elle köşesi
 taşınan ada da `area` olur ve “elle” diye işaretlenir; yol değişince sessizce ezilmez, farkı gösterilir.
 
-**Kullanım** (`tool.planUse`): fırça. Öznitelikler'de kullanımların listesi MPYY EK-1d'nin sırasıyla ve renkleriyle
-(konut, ticaret, ticaret + konut, sanayi, eğitim, sağlık, sosyal ve kültürel, ibadet, spor, park, çocuk bahçesi,
-meydan, otopark, teknik altyapı, resmî kurum…). Tıklanan ya da sürüklenen her ada boyanır; sürükleme tek geri alma
-adımıdır. Önce silmek gerekmez. İmleç adanın üstündeyken adanın şimdiki ve sonraki etkisi (nüfus, donatı açığı)
-imlecin yanında.
+**Kullanım** (`tool.planUse`): fırça. Öznitelikler'de kullanımların listesi MPYY EK-1d'nin sırasıyla, lejant
+gruplarının başlığıyla ve renkleriyle (Konut alanları, Kentsel çalışma alanları, Turizm, Eğitim, Sağlık, Sosyal ve
+kültürel, İbadet, Açık ve yeşil alanlar…). Tıklanan ya da sürüklenen her ada boyanır; sürükleme tek geri alma
+adımıdır. Önce silmek gerekmez. Shift'le tıklanan adanın kullanımı fırçaya alınır; kullanım başıyla yazılır (`ilk`).
+İmleç adanın üstündeyken etiket adanın şimdiki ve sonraki kullanımını yazar; nüfus ve donatı etkisi IMAR-04'le.
 
 **Yapılaşma koşulu** (`tool.planConditions`): Nizam (A, B, BL, ikiz), Kat adedi ya da Yençok, TAKS, KAKS ya da Emsal,
 Ön, Yan, Arka çekme. KAKS yazılmazsa TAKS × kat önerilir. Adaya tıklanınca değerler yazılır ve yerleşim ile yapılaşma
@@ -355,12 +355,18 @@ bağış) / DOP alınacak parsellerin alanı, yedi basamak (AADHY m.4/1-d). Dağ
   kontrolü masaüstü uygulamasında kurulunca.
 - [ ] “Değince bitir”, sınırı araçta çizmek, yay eksenli yol, silinen adanın söylenmesi.
 
-### IMAR-03: Kullanım fırçası ve yapılaşma koşulu [ ]
+### IMAR-03: Kullanım fırçası ve yapılaşma koşulu [~]
 
-- [ ] Kullanım listesi ve renkleri EK-1d'den (profilin `Kullanim` alanı genişler; eski kodlar korunur).
-- [ ] `cad.zoning.areas.assign` (kullanım ve koşullar, çok ada, tek adım); Kullanım ve Yapılaşma koşulu araçları.
-- [ ] Adanın rengi kullanımından (katman stili değil); işaretler kendiliğinden bağlı.
-- [ ] Boş değerin yanında PAİY öntanımlısı.
+- [x] Kullanım listesi ve renkleri EK-1d'den: profilin listesi 17 koddan 83'e (eski kodlar geçerli; yeniler MPYY'nin
+  lejant adları), sembol tablosu UİP'de 74, NİP'te 28 kullanımı eşler (ADR 9255 §12).
+- [x] `cad.zoning.areas.assign` (43 ortak durum): kullanım, nizam, kat, Hmax, TAKS, KAKS, ön, yan, arka çekme; çok ada,
+  tek adım; verilmeyene dokunulmaz, `null` kaldırır; Python, MCP, ajan, eklenti.
+- [x] Kullanım ve Yapılaşma koşulu fırçaları (tık ya da sürükleme tek adım; Shift'le adadan alma; lejant grupları ve
+  renk örnekleriyle liste; başıyla yazılan kullanım); şeritte İmar planı çiz grubunda.
+- [x] Adanın rengi kullanımının MPYY sembolünden (katman stili değil); işaretler koşulla konur, bağlı işaret izler.
+- [x] Boş değerin yanında PAİY öntanımlısı (8/5, 5/6, 9, 23; TAKS × kat çarpımıyla); yazılmaz.
+- [ ] Gerçek pencerede fareyle kabul (bilgisayar kontrolü kurulunca); imleç yanında adanın nüfusa ve donatıya etkisi
+  (IMAR-04'ün analiziyle); yapılaşmasız kullanımların kaynağıyla belirlenmesi (denetim çocuk bahçesine TAKS sorar).
 
 ### IMAR-04: Plan analizi paneli [ ]
 

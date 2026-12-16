@@ -8246,6 +8246,34 @@
       "status": "implemented"
     },
     {
+      "id": "tool.planUse",
+      "title": "Kullanım",
+      "short": "Kullanım",
+      "icon": "planUse",
+      "description": "İmar planının adalarına kullanım verir: adanın içine tıklanır ya da basılı tutulup adaların üstünden geçilir; bırakınca geçilen bütün adalar tek adımda kullanımı ve yönetmeliğin rengini alır. Kullanımlar MPYY lejantının adları ve gruplarıyladır; Shift ile tıklanan adanın kullanımı fırçaya alınır.",
+      "aliases": [
+        "KULLANIM",
+        "IMARKULLANIM"
+      ],
+      "shortcuts": [],
+      "category": "Harita",
+      "status": "implemented"
+    },
+    {
+      "id": "tool.planConditions",
+      "title": "Yapılaşma koşulu",
+      "short": "Yapılaşma",
+      "icon": "planConditions",
+      "description": "İmar planının adalarına yapılaşma koşulu verir: nizam, kat adedi, Hmax, TAKS ve KAKS paneldedir; boş değer yazılmaz, - kaldırır. Adaya tıklanır ya da adaların üstünden geçilir; işaretler açıkken koşulun işareti adaya konur. Planda verilmeyen değerde yönetmeliğin uyguladığı yanında söylenir.",
+      "aliases": [
+        "YAPILASMAKOSULU",
+        "KOSUL"
+      ],
+      "shortcuts": [],
+      "category": "Harita",
+      "status": "implemented"
+    },
+    {
       "id": "tool.zoningSign",
       "title": "İmar sembolü",
       "short": "İmar sembolü",
@@ -16737,6 +16765,18 @@
       "label": "Plandaki yeri",
       "icon": "planPart",
       "productCommand": "cad.zoning.parts.set"
+    },
+    {
+      "id": "planUse",
+      "label": "Kullanım",
+      "icon": "planUse",
+      "productCommand": "cad.zoning.areas.assign"
+    },
+    {
+      "id": "planConditions",
+      "label": "Yapılaşma koşulu",
+      "icon": "planConditions",
+      "productCommand": "cad.zoning.areas.assign"
     },
     {
       "id": "planRoad",
@@ -27827,6 +27867,8 @@
     "editsRollback": "<path d=\"M6.5 3.5 3.5 6.5l3 3\"/><path d=\"M3.5 6.5h6a3 3 0 0 1 3 3\"/><path d=\"m9.5 17.3.5-2.2 4.4-4.4a1.2 1.2 0 0 1 1.7 1.7l-4.4 4.4z\"/>",
     "editsReview": "<path d=\"M2.5 4.5h11M2.5 8.5h6M2.5 12.5h4.5\"/><circle cx=\"12.5\" cy=\"12\" r=\"3.3\"/><path d=\"m14.9 14.4 2.6 2.6\"/>",
     "planRoadAxis": "<path d=\"M2.5 2.5h5.3v4.6L5.9 9H2.5z\"/><path d=\"M17.5 2.5h-5.3v4.6L14.1 9h3.4z\"/><path d=\"M2.5 17.5h5.3v-4.6L5.9 11H2.5z\"/><path d=\"M17.5 17.5h-5.3v-4.6L14.1 11h3.4z\"/><path d=\"M10 1v18M1 10h18\" stroke-dasharray=\"2 1.6\" stroke-width=\"1.1\"/>",
-    "planPart": "<path d=\"M2.5 3.5h15v13h-15z\" stroke-dasharray=\"3 1.6\"/><path d=\"M6 7h5.5v6H6z\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"m11.5 13 4.5 4.5M16 14.2v3.3h-3.3\"/>"
+    "planPart": "<path d=\"M2.5 3.5h15v13h-15z\" stroke-dasharray=\"3 1.6\"/><path d=\"M6 7h5.5v6H6z\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"m11.5 13 4.5 4.5M16 14.2v3.3h-3.3\"/>",
+    "planUse": "<path d=\"M2.5 7.5h9v10h-9z\" fill=\"currentColor\" fill-opacity=\".22\"/><path d=\"m11.3 8.7 6.2-6.2\"/><path d=\"m8.6 9.4 2 2-1.7 1.7a1.4 1.4 0 0 1-2-2z\"/>",
+    "planConditions": "<path d=\"M2.5 3.5h15v13h-15z\"/><circle cx=\"10\" cy=\"10\" r=\"4.2\"/><path d=\"M5.8 10h8.4\"/>"
   }
 }

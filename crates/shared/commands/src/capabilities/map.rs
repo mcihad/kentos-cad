@@ -400,6 +400,26 @@ pub(super) const ENTRIES: &[Entry] = &[
         warnings: &["layer_locked", "plan_road_narrow"],
         targets: none,
     },
+    // Kullanım and Yapılaşma koşulu (docs/adr/9255 §12).
+    Entry {
+        id: "cad.zoning.areas.assign",
+        refusals: &[
+            &[
+                "no_entities",
+                "invalid_uid",
+                "entity_not_found",
+                "nothing_to_set",
+                "unknown_use",
+                "invalid_input",
+                "not_finite",
+            ],
+            REVISION,
+            LAYER,
+            &["not_a_decision", "slots_exhausted"],
+        ],
+        warnings: &["layer_locked", "layer_hidden", "use_without_symbol"],
+        targets: none,
+    },
     // Plan değişikliği taslağı (plan/map-cad.md MAP-09, docs/adr/5040).
     Entry {
         id: "cad.zoning.draft",

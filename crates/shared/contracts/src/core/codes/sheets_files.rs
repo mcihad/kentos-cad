@@ -419,6 +419,10 @@ codes! {
     NOT_A_PLAN_PART = "not_a_plan_part", Failed, false, "Nesne bu türde imar planı parçası olamaz: sınır kapalı alan ya da daire, yol ve bölme çizgisi çizgi ya da yay, elle alan kapalı alandır.";
     /// A part the program works out (a block, a road's edge) given by hand.
     PLAN_PART_DERIVED = "plan_part_derived", Failed, false, "Adayı ve yolun kenarını program yollardan çıkarır; bir nesneye elle verilemez.";
+    /// A use not in the zoning profile's list.
+    UNKNOWN_USE = "unknown_use", Failed, false, "Kullanım imar planı profilinin listesinde yok; listedeki kodlardan birini verin.";
+    /// A use given whose MPYY area symbol at the plan's level there is none of: the block is left without one.
+    USE_WITHOUT_SYMBOL = "use_without_symbol", Warning, false, "Kullanımın planın kademesinde MPYY alan sembolü yok; ada sembolsüz kaldı.";
     /// Plan değişikliği taslağı (docs/adr/5040): no plan boundary of the id.
     UNKNOWN_PLAN = "unknown_plan", Failed, false, "Çizimde bu kimlikte (PlanKimlik) plan sınırı yok; planın kimliğini plan sınırından alın.";
     /// Plan değişikliği taslağı (docs/adr/5040): no draft of the id in the project.

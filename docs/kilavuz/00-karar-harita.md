@@ -2,6 +2,13 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Harita modülünün kararları (çoğu MAP planının maddeleri): ölçme, GNSS, kadastro, imar, arazi, nokta bulutu, paftada kalite. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **İmar planının adaları fırçayla boyanır: Kullanım (`tool.planUse`) ve Yapılaşma koşulu (`tool.planConditions`)
+  tıklanan ya da sürüklenerek geçilen adalara tek adımda yazar (`cad.zoning.areas.assign`); Shift'le tıklanan adanın
+  değerleri fırçaya alınır. Kullanım listesi MPYY'nin lejantıdır (83 kod, eski 17'si geçerli; “Ticaret-konut alanı”),
+  ada kullanımının MPYY sembolünü alır, rengi yönetmeliğinkidir. Koşulun işareti adaya bağlı konur; boş değerin yanında
+  PAİY'nin uyguladığı söylenir, yazılmaz (16 Aralık 2026; [ADR 9255](../adr/9255-zoning-plan-drawn-from-its-roads.md)
+  §12–14).**
+
 - **İmar planı yollarından çizilir: yol bir eksendir, genişliği özniteliğidir (`Genislik`); kavşak, köşe kırığı
   (öntanımlı 20 m'den dar yolda 5 m, öbüründe 7 m; planın kuralı) ve adalar kendiliğinden çıkar. Plandaki yer nesnenin
   rolüdür (`look.planPart`: sınır, yol, bölme çizgisi, ada, elle alan, kenar), katmanı değil; `.kcad`'in adlı uzantısı

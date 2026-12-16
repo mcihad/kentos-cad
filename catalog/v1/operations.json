@@ -3872,6 +3872,20 @@
       ],
       "note": "Nesne ve plandaki yeri (sınır, yol, bölme çizgisi, elle alan ya da yok) komuta verilir; adaları belge yeniden çıkarır (ADR 9255)."
     },
+    "planUse": {
+      "level": "semantic",
+      "via": [
+        "cad.zoning.areas.assign"
+      ],
+      "note": "Adalar ve kullanım (profilin kodu ya da yok) komuta verilir; MPYY sembolünü komut seçer; bir sürükleme tek adımdır (ADR 9255 §12)."
+    },
+    "planConditions": {
+      "level": "semantic",
+      "via": [
+        "cad.zoning.areas.assign"
+      ],
+      "note": "Adalar, nizam, kat, Hmax, TAKS ve KAKS (yazma, değer ya da kaldır) ve işaret katmanı komuta verilir; işaretleri komut koyar (ADR 9255 §12)."
+    },
     "symbolPlace": {
       "level": "semantic",
       "via": [

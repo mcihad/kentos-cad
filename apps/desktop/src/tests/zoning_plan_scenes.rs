@@ -1,10 +1,12 @@
 //! The pictures of docs/adr/9255 (İmar planı yollarından) in a Harita project at 1:1000: a plan's boundary, Yol drawing
 //! its first road with the blocks it would leave shown filled, the plan with two roads written (the junction closed, the
-//! corners cut, four blocks), a third road drawn across, and Plandaki yeri. `tools_screens` takes them in the dark and
-//! the light theme at 1440×900 and 1100×650:
+//! corners cut, four blocks), a third road drawn across, and Plandaki yeri; then the blocks painted with their uses in
+//! the regulation's colours, Kullanım's stroke over two blocks, and Yapılaşma koşulu with its signs and what the
+//! regulation applies where the plan gives none (§12). `tools_screens` takes them in the dark and the light theme at
+//! 1440×900 and 1100×650:
 //!
 //! ```text
-//! KENTOS_SHOTS_ONLY=imar-yol-cizerken,imar-yol-dort-ada,imar-yol-ucuncu,imar-plandaki-yeri cargo test -p kentos-desktop tools_screens -- --ignored --nocapture
+//! KENTOS_SHOTS_ONLY=imar-yol-cizerken,imar-yol-dort-ada,imar-yol-ucuncu,imar-plandaki-yeri,imar-kullanim,imar-kullanim-surukle,imar-yapilasma cargo test -p kentos-desktop tools_screens -- --ignored --nocapture
 //! ```
 //!
 //! Test code only.
@@ -12,7 +14,8 @@
 use kentos_commands::{CadWork, Workspace};
 use serde_json::json;
 
-use crate::app::App;
+use crate::app::{App, Message};
+use crate::tool_settings::Commit;
 use crate::tools_scenes::{E, N, Objects, click, hover, open_edited, run, typed};
 use crate::tools_screens::Scene;
 
@@ -93,11 +96,78 @@ fn parts(app: &mut App) {
     hover(app, [100.0, 240.0]);
 }
 
+/// Six blocks: the four of `four` and a third road, 10 m, across the eastern ones.
+fn six(app: &mut App) {
+    four(app);
+    typed(app, "G");
+    typed(app, "10");
+    click(app, [320.0, 10.0]);
+    click(app, [330.0, 300.0]);
+    let _ = app.update(Message::Run("tool.confirm"));
+    let _ = app.update(Message::Run("tool.cancel"));
+}
+
+/// The six blocks painted with their uses, one click each, Kullanım's brush on Cami over the last block.
+fn painted(app: &mut App) {
+    six(app);
+    run(app, "tool.planUse");
+    for (word, at) in [
+        ("gelisme-konut", [100.0, 60.0]),
+        ("ticaret-konut", [100.0, 240.0]),
+        ("park", [260.0, 60.0]),
+        ("ilkokul", [270.0, 250.0]),
+        ("cocuk-bahcesi", [380.0, 70.0]),
+    ] {
+        typed(app, word);
+        click(app, at);
+    }
+    typed(app, "cami");
+    hover(app, [380.0, 230.0]);
+}
+
+/// Kullanım's press dragged from one block over the next: both filled as the brush will paint them.
+fn stroke(app: &mut App) {
+    six(app);
+    run(app, "tool.planUse");
+    typed(app, "yerlesik-konut");
+    let from = crate::tools_scenes::at(app, [100.0, 60.0]);
+    let to = crate::tools_scenes::at(app, [100.0, 240.0]);
+    use crate::viewport::Event;
+    let _ = app.update(Message::Viewport(Event::Moved(from)));
+    let _ = app.update(Message::Viewport(Event::Pressed(from)));
+    let _ = app.update(Message::Viewport(Event::Moved(to)));
+}
+
+fn set(app: &mut App, key: &'static str, value: &str) {
+    let _ = app.update(Message::ToolSetting(Commit {
+        tool: "planConditions",
+        key,
+        value: value.into(),
+    }));
+}
+
+/// Yapılaşma koşulu: A, 4 kat, TAKS 0,30 given to two blocks with their signs; KAKS left empty, so the panel says what
+/// the regulation applies; the cursor over a third block with what it would become.
+fn conditions(app: &mut App) {
+    painted(app);
+    let _ = app.update(Message::Run("tool.cancel"));
+    run(app, "tool.planConditions");
+    for (key, value) in [("N", "A"), ("K", "4"), ("T", "0,30")] {
+        set(app, key, value);
+    }
+    click(app, [100.0, 60.0]);
+    click(app, [100.0, 240.0]);
+    hover(app, [260.0, 250.0]);
+}
+
 pub(crate) fn scenes() -> Vec<Scene> {
     vec![
         ("imar-yol-cizerken", drawing),
         ("imar-yol-dort-ada", four),
         ("imar-yol-ucuncu", third),
         ("imar-plandaki-yeri", parts),
+        ("imar-kullanim", painted),
+        ("imar-kullanim-surukle", stroke),
+        ("imar-yapilasma", conditions),
     ]
 }

@@ -4857,6 +4857,8 @@ __all__ = [
     "Zone",
     "ZoneName",
     "Zoning",
+    "ZoningAreasAssign",
+    "ZoningAreasAssigned",
     "ZoningCheck",
     "ZoningChecked",
     "ZoningDraft",

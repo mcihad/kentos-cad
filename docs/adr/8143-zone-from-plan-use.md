@@ -27,6 +27,10 @@ Bölge (8085) elle seçiliyordu; planın kararı kullanımını (`Kullanim`) yaz
   katlaması) Bölge'ye: konut Konut alanı, ticaret Ticaret alanı, ticaret-konut Ticaret + konut alanı, listenin öbür
   kodları Öbür kullanım. Başka yazım ("konut+ticaret", "ticari") okunmaz, çevrilmez. Zemin katında ticaret yapılabilen
   konut alanı (28/1-ç) planda yazılmaz: müellif seçer.
+  - 16 Aralık 2026 ([ADR 9255](9255-zoning-plan-drawn-from-its-roads.md) §12): liste MPYY'nin lejantına genişledi ve
+    artık profilden okunur (listeye eklenen kullanım burada değişiklik istemez). Gelişme ve Yerleşik konut alanı
+    Konut alanıdır; karma alanın adı “Ticaret-konut alanı” oldu, eski “Ticaret + konut alanı” yazımı da okunur; öbür
+    yeni kullanımlar (Ticaret-turizm dahil) Öbür kullanımdır.
 - **K368 — Değerlerini al:** söz "…nizam ayrık ve bölge konut alanı İmar durumu'na"; form o bölgeyi tutmuyorsa düğme açık
   kalır; Kaydet yazar.
 

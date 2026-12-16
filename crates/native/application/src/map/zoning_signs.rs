@@ -210,8 +210,47 @@ pub fn road_middle(e: &Entity) -> Option<(Vec2, f64)> {
     None
 }
 
+/// A sign of `kind` bound to the area `area` (persistent id `uid`) on `layer`, as Toplu places one: at the area's
+/// inner point moved by the kind's offset in the signs' circle, at the library's own size, saying the area's values.
+/// None for an area with no inside. Kullanım and Yapılaşma koşulu place theirs so (docs/adr/9255 §12).
+pub fn sign_in(
+    doc: &Document,
+    area: &Entity,
+    uid: Uuid,
+    kind: ZoningSymbolKind,
+    layer: &str,
+) -> Option<Entity> {
+    let shape = crate::geometry::shape(area);
+    let (pole, _) = kentos_geometry_core::ops::generate::pole::pole(&shape, POLE_PRECISION)?;
+    let ground = CIRCLE_MM * doc.settings().plot_scale / 1000.0;
+    let [dx, dy] = kind.offset();
+    Some(Entity::Point(PointEntity {
+        base: EntityBase {
+            look: ObjectLook {
+                symbol_of: Some(kentos_commands::EntityId(*uid.as_bytes())),
+                ..ObjectLook::default()
+            },
+            id: 0,
+            layer_id: layer.to_owned(),
+            color: None,
+            attrs: area.base().attrs.clone(),
+            label: None,
+            symbol: Some(kind.symbol().to_owned()),
+            line_weight: None,
+            label_pins: Vec::new(),
+            attachments: Vec::new(),
+        },
+        p: Vec2 {
+            x: pole.x + dx * ground,
+            y: pole.y + dy * ground,
+        },
+        z: None,
+        parts: None,
+    }))
+}
+
 /// Whether a sign of `kind` is bound to the object `uid`.
-fn has_sign(doc: &Document, uid: Uuid, kind: ZoningSymbolKind) -> bool {
+pub fn has_sign(doc: &Document, uid: Uuid, kind: ZoningSymbolKind) -> bool {
     doc.bound_symbols(uid).into_iter().any(|s| {
         doc.get(s)
             .and_then(|e| e.base().symbol.as_deref())

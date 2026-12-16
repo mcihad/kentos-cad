@@ -1,8 +1,12 @@
 # ADR 9255: İmar planı yollarından çizilir: aks ve genişlik çizilir, kavşak, köşe kırığı ve adalar kendiliğinden çıkar
 
-Tarih: 16 Aralık 2026. Durum: kabul edildi. İlk dilim (çekirdek hesap ve dosya biçimi) ve ikinci dilim (izleme, Yol ve
-Plandaki yeri komutları ve araçları, şeridin İmar planı çiz grubu) yapıldı; sonraki dilimlerin sırası ve kabul ölçüleri
+Tarih: 16 Aralık 2026. Durum: kabul edildi. İlk dilim (çekirdek hesap ve dosya biçimi), ikinci dilim (izleme, Yol ve
+Plandaki yeri komutları ve araçları, şeridin İmar planı çiz grubu) ve üçüncü dilim (MPYY'nin ayrıntılı kullanım
+listesi, Kullanım ve Yapılaşma koşulu fırçaları) yapıldı; sonraki dilimlerin sırası ve kabul ölçüleri
 [plan/imar.md](../../plan/imar.md)'dedir.
+
+İlgili (üçüncü dilim): [ADR 4240](4240-zoning-symbol-from-decision.md) (sembol karardan; tablo burada büyüdü),
+[ADR 8143](8143-zone-from-plan-use.md) (Mimari'nin bölgesi plan kullanımından).
 
 İlgili: [ADR 0198](0198-plan-roads.md) (Plan yolu), [ADR 1420](1420-zoning-plan-typed-check.md) (tipli imar planı ve
 `cad.zoning.check`), [ADR 5040](5040-zoning-plan-change-draft-and-kept-symbols.md) (imar planının proje verisi),
@@ -129,6 +133,41 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
 9. **Sekme** (sonraki dilimler): iş sırasıyla Sınır, Yol, Ada, Kullanım, Yapılaşma, Parsel, Analiz. Pencere açmayan
    araçlar; değerler sağ panelde ve komut satırında. Kavşak, köşe ve temizlik ayrı düğme değildir. Ayrıntı
    plan/imar.md'de.
+12. **Kullanım listesi MPYY'nin lejantıdır** (üçüncü dilim, sahibin sözü 16 Aralık 2026: “MPYY'nin ayrıntılı listesine
+    genişlet”). `imar-plani` profilinin `plan-kullanim` listesi 17 koddan 83'e çıktı: eski kodların hepsi geçerli kalır
+    (konut, ticaret, sanayi, eğitim… eski çizim ve plan okunur), yenileri MPYY EK-1d'nin uygulama imar planı lejant
+    adlarıdır (Gelişme ve Yerleşik konut alanı, Ticaret-turizm, Anaokulu, İlkokul, Ortaokul, Lise, Aile sağlığı merkezi,
+    Kreş, Cami, Mescit, Semt spor, Çocuk bahçesi ve oyun alanı, Pasif yeşil alan, Kent ormanı, Otel, Terminal…).
+    `ticaret-konut`'un adı MPYY'nin yazdığı “Ticaret-konut alanı” oldu (eski “Ticaret + konut alanı” yine okunur).
+    Ad lejantınki olduğundan sembol tablosu (`scripts/cad/zoning_symbols.py`, ADR 4240'ın kuralı: adı aynı yazılan tek
+    sembol) uygulama planında 74, nazım planda 28 kullanımı eşler; eşi olmayan eski kodlar (konut, eğitim, dini, yeşil…)
+    sembolsüz kalır, kullanıcı seçer. Mimari'nin bölgesi (ADR 8143) listeyi profilden okur: Gelişme ve Yerleşik konut
+    alanı konut bölgesidir (PAİY 28/1-c), listenin öbür yeni kullanımları 28/1'in kat yüksekliği vermediği bölge.
+13. **`cad.zoning.areas.assign` v1** (Kullanım ve yapılaşma koşulu): adalara ve elle alanlara (karar katmanındaki
+    yolsuz çizilmiş alanlara da) kullanım ve koşul tek adımda yazılır. `use` profilin kodu; nesne kullanımın planın
+    kademesindeki (sınırın `Seviye`'si, yoksa uygulama planı) MPYY alan sembolünü alır: projede saklanan seçim (ADR
+    5040), yoksa tablo; ikisi de yoksa sembolü kalkar ve `use_without_symbol` uyarısı. Böylece adanın rengi katman
+    stilinden değil kullanımından gelir. `order`, `floors`, `height`, `taks`, `kaks`, `front`, `side`, `rear` profilin
+    alanlarına (`Nizam`, `KatAdedi`, `Hmax`, `TAKS`, `KAKS`, `OnCekme`, `YanCekme`, `ArkaCekme`) sayı yazımıyla yazılır:
+    verilmeyen alana dokunulmaz, `null` alanı kaldırır. Sınırlar sözleşmenin var olan sayılarıdır (TAKS 0'dan büyük en
+    çok 1, KAKS en çok 50, Hmax en çok 1000 m, kat 1–200; çekme 0 ile 100 m, bitişik nizamın yan çekmesi 0 olabilir).
+    `signLayerId` verilirse koşulu verilen adaya o türden bağlı işareti yoksa İmar sembolü'nün Toplu'su gibi işaret
+    konur (nizam, kat ya da ön ve yan çekme Yerleşim; TAKS ya da KAKS TAKS/KAKS; Hmax Yençok); bağlı işaret yeni
+    değerleri izleyiciyle kendiliğinden gösterir (ADR 9378). Projenin kullanım listesi eskiyse profilin eksik
+    kullanımları aynı adımda eklenir. Adım kullanım verilince “Kullanım”, yalnız koşulda “Yapılaşma koşulu”.
+14. **Fırçalar** (Plan › İmar planı çiz): **Kullanım** (`tool.planUse`) ve **Yapılaşma koşulu**
+    (`tool.planConditions`). Adanın içine tıklanır ya da basılı tutulup adaların üstünden geçilir; bırakınca geçilen
+    bütün adalar tek komutla, tek geri alma adımıyla boyanır. Önizleme geçilen adaları koyu, imlecin altındakini açık
+    doldurur; etiket adanın şimdiki ve sonraki kullanımını ya da koşullarını yazar (“Konut alanı → Park”,
+    “A-3 · TAKS 0,30 → A-4 · TAKS 0,30”). Shift ile tıklanan adanın kullanımı ya da koşulları fırçaya alınır (biçim
+    boyacısı). Kullanım listesi panelde ve komut satırında MPYY'nin lejant grupları başlığıyla ve her kullanımın
+    yönetmelik rengiyle; kullanım adıyla, koduyla ya da tek kullanımın başladığı harflerle yazılır (`ilk` İlkokul
+    alanı); Kullanımsız kaldırır. Yapılaşma koşulu'nda boş değer yazılmaz, `-` kaldırır; boş değerlerin yanında PAİY'nin
+    uyguladığı söylenir (nizam yoksa ayrık 8/5; TAKS ayrık ve blokta en çok 0,40, KAKS verilip TAKS verilmemişse 0,60
+    5/6; KAKS yoksa TAKS × kat, iki değer verilmişse çarpımı; kat ve yükseklik yoksa yol genişliğine göre 9; çekme
+    yoksa ön 5, yan ve arka 3 m, 4 katın üstündeki her kat yan ve arkaya 0,50 m 23). Bu öntanımlılar yazılmaz.
+    İşaretler (açık) koşulun işaretini etkin katmana koyar. Yol alanı grubu üç küçük düğme oldu (Plan yolu, Kavşak
+    temizle, Refüj kapat); Orta hat grubun taşma menüsünde.
 
 ## Modüller ve kanallar
 
@@ -143,11 +182,17 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
 | `cad.zoning.roads.create`, `cad.zoning.parts.set` | yok: komut Harita'nın işidir (`mod-map`) | var | yok: Yol modülü koridor tasarlar | yok: CBS'de çizim nesnesi proje dosyasına yazılmaz; imar verisi tipli katmandadır |
 | Yol ve Plandaki yeri araçları, İmar planı çiz grubu | yok | var: Plan sekmesi | yok | yok |
 
+| Üçüncü dilimin işi | Mimari | Harita | Yol | CBS |
+|---|---|---|---|---|
+| MPYY'nin kullanım listesi (`imar-plani` profili, sembol tablosu) | var: bölge (ADR 8143) listeyi profilden okur | var | yok: Yol modülü imar kararı yazmaz | var: profil CBS'nin tipli katmanına da uygulanır, değer listesi aynı |
+| `cad.zoning.areas.assign` | yok: komut Harita'nın işidir (`mod-map`); vaziyet planı imar kararını okur, yazmaz | var | yok | yok: CBS'de karar alanının değerleri tipli katmanın satırıdır, düzenleme oturumuyla yazılır |
+| Kullanım ve Yapılaşma koşulu araçları | yok | var: Plan › İmar planı çiz | yok | yok |
+
 | Kanal | Var mı | Gerekçe |
 |---|---|---|
-| Python | var | `kentos.cad.zoning.roads.create`, `kentos.cad.zoning.parts.set` katalogdan üretilir; aynı komut, aynı denetim ve sonuç |
-| MCP ve yapay zekâ ajanı | var | Katalogdan; ikisi de `DESTRUCTIVE` (adaları yeniden biçimlendirir ya da siler, Plandaki yeri nesneyi değiştirir) |
-| Eklenti | var | `run`/`call` ile aynı komutlar; adaları izleyici yazar |
+| Python | var | `kentos.cad.zoning.roads.create`, `kentos.cad.zoning.parts.set`, `kentos.cad.zoning.areas.assign` katalogdan üretilir; aynı komut, aynı denetim ve sonuç |
+| MCP ve yapay zekâ ajanı | var | Katalogdan; üçü de `DESTRUCTIVE` (adaları yeniden biçimlendirir ya da siler, Plandaki yeri nesneyi değiştirir, Kullanım ve yapılaşma koşulu adanın değerlerinin ve sembolünün üstüne yazar) |
+| Eklenti | var | `run`/`call` ile aynı komutlar; adaları ve işaretlerin değerlerini izleyici yazar |
 
 ## Seçilmeyenler
 
@@ -166,7 +211,13 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
   parçası değildir.
 - Birleşen adalarda kaybolan karar söylenmiyor; komutun sonucu adaların sayısını verir, hangi kararın gittiğini vermez.
 - Silinen ada aynı adımda yeniden doğar (yolların bıraktığı yerdir), kararıyla ama kararın kimliği olmadan; bunu
-  söyleyen ya da silmeyi reddeden bir ileti yok (IMAR-03: ada silinmez, kullanımı verilir).
+  söyleyen ya da silmeyi reddeden bir ileti yok (ada silinmez, Kullanım'la kullanımı verilir).
+- İmar planı denetimi yapılaşmasız saydığı kullanımları (park, yeşil alan, meydan, yol) genişletmedi: çocuk bahçesi,
+  pasif yeşil alan gibi yeni yeşil kullanımlar için TAKS ve KAKS ister. Hangi kullanımın yapılaşmasız olduğu, EK-2'nin
+  donatı gruplarıyla birlikte, kaynağıyla Plan analizi'nde (IMAR-04) karara bağlanır.
+- Kullanım listesindeki renk örneği düz dolgu rengidir; taramalı sembollerin (eğitim, sağlık, park…) deseni listede
+  görünmez, çizimde görünür.
+- Fırçanın sürüklemesi adaların içinden geçer: yolun üstünden geçmek ara vermez, aynı basışta öbür adaya geçilir.
 - Yol aracında “Değince bitir” yok: yol Enter ya da sağ tıkla biter. Ekseni yay olan yol araçta çizilmiyor (komut
   bükümü alır).
 - Yolun kaldırımı, refüjü ve bisiklet şeridi (e-Plan bunları kapalı alan ister) yolun öznitelikleri olarak sonraki
@@ -216,6 +267,19 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
 - Resimler (`tools_screens`, koyu ve açık tema, 1440×900 ve 1100×650, `.run/shots/arac-imar-*`): Yol çizerken,
   iki yolla dört ada ve açılan İmar planı katmanları, üçüncü yolun önizlemesi, Plandaki yeri. Gerçek pencerede fareyle
   kabul bu dilimde yapılamadı (bilgisayar kontrolü masaüstü uygulamasında kurulmamıştı, ekran kapalıydı).
+- Üçüncü dilim, ortak durumlar: `cad.zoning.areas.assign` (43), `scripts/fixtures/zoning_areas_cases.py`: kullanım ve
+  sembolü (tablodan, projede saklanan seçimden, nazım planın tablosundan, kademede sembolü olmayanda uyarıyla),
+  kaldırma, koşullar ve sayı yazımı, çekmeler (0 dahil), kullanım ve koşul birlikte, işaretler (kare alanın merkezinde
+  kayıklarıyla; yalnız TAKS'ta yalnız TAKS/KAKS; bağlı işaret varken ikincisi yok ve var olan yeni değeri gösterir;
+  gizli katmanda uyarıyla), eski kullanım listesinin büyümesi, değişmeyen ada (adım yok), plan ve her ret; profil ve
+  sembol tablosu veridir, KentOS kodu yok. Komuta bilerek konan hata (saklanan seçimin tablonun arkasına düşmesi) durumu
+  kırmızıya döndürdü. Kullanım listesi büyüyünce denetim, taslak ve Sembolü karardan ver durumlarındaki “listede
+  olmayan kullanım” örneği `otel`'den `bilinmeyen`'e geçti (otel artık listede); denetimin iletilerinde karma alanın adı
+  “Ticaret-konut alanı” oldu.
+- `kentos-interaction` `plan_uses` (3 sınama): sürükleme iki adaya tek adımda kullanım ve MPYY sembolü verir, tek geri
+  alma; kullanım başıyla yazılır; Shift'le tıklanan adanın kullanımı fırçaya alınır, adasız yere tık yazmaz; Yapılaşma
+  koşulu panelde yazılan değerleri ve iki işareti koyar, boş değer dokunmaz, `-` kaldırır, ikinci işaret konmaz,
+  sayı olmayan değer reddedilir. `kentos-contracts` bölge sınaması MPYY'nin konut alanlarını ve yeni adları okur.
 - `kentos-application` `cad::tests::a_plan_part_is_in_the_look_of_an_object_whose_geometry_is_its_source`: düz yol
   ekseni ve ada geometrisi kaynak olarak saklanır, rolleri `look`'ta kalır ve geri okunur; yazıdaki rol reddedilir.
   Sunucu rolü unutunca sınamanın kırmızıya döndüğü görüldü.

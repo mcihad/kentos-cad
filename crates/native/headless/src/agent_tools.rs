@@ -350,6 +350,8 @@ pub const DESTRUCTIVE: &[&str] = &[
     // away, and Plandaki yeri changes the objects it is given (docs/adr/9255).
     "cad.zoning.roads.create",
     "cad.zoning.parts.set",
+    // Kullanım and Yapılaşma koşulu write over the blocks' uses, conditions and symbols (docs/adr/9255 §12).
+    "cad.zoning.areas.assign",
     // With overwrite it writes over an existing VRT file (docs/adr/0517 §4).
     "cad.rasters.mosaic",
     // With overwrite it writes over an existing GeoTIFF (docs/adr/0644 §3).

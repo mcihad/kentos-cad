@@ -26,6 +26,7 @@ from ..types import (  # noqa: F401
 if TYPE_CHECKING:
     from ..document import Document
 
+from . import areas
 from . import parts
 from . import roads
 from . import symbols
@@ -631,4 +632,4 @@ symbolize = _ZoningSymbolize()
 """Sembolü karardan ver (``cad.zoning.symbolize``)."""
 
 
-__all__ = ["check", "draft", "parcel", "parts", "roads", "symbolize", "symbols"]
+__all__ = ["areas", "check", "draft", "parcel", "parts", "roads", "symbolize", "symbols"]

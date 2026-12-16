@@ -126,6 +126,11 @@ pub struct Memory {
     pub plan_road_turn: f64,
     /// Plandaki yeri's part (an index of `plan_part::PARTS`); none chosen yet: the plan's boundary while it has none.
     pub plan_part: Option<u8>,
+    /// Kullanım's use: an index of the profile's use list, `plan_use::NO_USE` for Kullanımsız; none chosen yet: the first
+    /// use the plan's level offers.
+    pub plan_use: Option<u8>,
+    /// Yapılaşma koşulu's brush.
+    pub plan_conditions: crate::plan_conditions::Kept,
     /// Kavşak temizle's Ada köşesi and Kaldırım köşesi, metres (0: not
     /// rounded; `RoadJunctionsTool.ada`, `.kerb`; docs/adr/0198 §3).
     pub junction_ada: f64,
@@ -556,6 +561,8 @@ impl Default for Memory {
             plan_road_kind: 0,
             plan_road_turn: 0.0,
             plan_part: None,
+            plan_use: None,
+            plan_conditions: crate::plan_conditions::Kept::default(),
             road_median: 0.0,
             road_axis: false,
             junction_ada: 5.0,

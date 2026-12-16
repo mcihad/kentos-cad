@@ -186,7 +186,7 @@ fn plan_take(d: &kentos_commands::ParcelDecision) -> Option<PlanTake> {
             .find(|v| v.field == field)
             .and_then(|v| kentos_native_application::zoning_parcel::plan_number(&v.value))
     };
-    let far = value("KAKS").filter(|v| *v > 0.0 && *v <= 50.0);
+    let far = value("KAKS").filter(|v| *v > 0.0 && *v <= kentos_commands::PLAN_FAR_MAX);
     let coverage = value("TAKS").filter(|v| *v > 0.0 && *v <= 1.0);
     let height =
         value("Hmax").filter(|v| *v > 0.0 && *v <= kentos_commands::PLAN_BUILDING_HEIGHT_MAX);

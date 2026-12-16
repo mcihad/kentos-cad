@@ -104,3 +104,5 @@ pub mod zoning_roads;
 pub mod zoning_signs;
 pub mod zoning_signs_bind;
 pub mod zoning_symbolize;
+#[cfg(feature = "mod-map")]
+pub mod zoning_uses;

@@ -29,6 +29,7 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
         cad_zoning_symbols_bind(),
         cad_zoning_roads_create(),
         cad_zoning_parts_set(),
+        cad_zoning_areas_assign(),
         cad_zoning_draft(),
         cad_field_package(),
         cad_asbuilt_check(),
@@ -695,6 +696,46 @@ fn cad_zoning_parts_set() -> CommandDescriptor {
             },
         ],
         ..types::of(crate::CAD_ZONING_PARTS_SET)
+    }
+}
+
+// Kullanım and Yapılaşma koşulu (docs/adr/9255 §12), held by fixtures/commands/v1/cad.zoning.areas.assign.json.
+fn cad_zoning_areas_assign() -> CommandDescriptor {
+    CommandDescriptor {
+        title: "Kullanım ve yapılaşma koşulu".into(),
+        summary: "İmar planının adalarına ve elle alanlarına kullanım ve yapılaşma koşulu verir; tek geri alma adımı (kullanım verilince “Kullanım”, yalnız koşulda “Yapılaşma koşulu”). \
+                  use imar-plani profilinin kullanım kodu (MPYY lejant adlarıyla: gelisme-konut, yerlesik-konut, ticaret, ticaret-konut, anaokulu, ilkokul, ortaokul, lise, asm, cami, park, cocuk-bahcesi, semt-spor …); ada kullanımın planın kademesindeki MPYY alan sembolünü alır (projede saklanan seçim, yoksa KentOS'un tablosu), rengi yönetmeliğinkidir. \
+                  order (A ayrık, I ikiz, B bitişik, BL blok), floors (kat adedi), height (Hmax, m), taks, kaks, front, side, rear (ön, yan, arka çekme, m; 0 olabilir): her biri verilmezse alana dokunulmaz, null verilirse alan kaldırılır. \
+                  signLayerId verilirse koşulu verilen adaya o türden bağlı işareti yoksa Yerleşim, TAKS/KAKS ya da Yençok işareti iç noktasına konur; bağlı işaret yeni değerleri kendiliğinden gösterir. \
+                  Planın kademesinde sembolü olmayan kullanımda ada sembolsüz kalır (use_without_symbol uyarısı). Kilitli katmandaki nesne atlanır (layer_locked uyarısı); hepsi kilitliyse ret. \
+                  Ret sırası: no_entities, invalid_uid, entity_not_found, nothing_to_set, unknown_use, invalid_input (nizam listede yok; kat 1–200 tam sayı; TAKS 0'dan büyük en çok 1; KAKS 0'dan büyük en çok 50; Hmax 0'dan büyük en çok 1000 m; çekme 0 ile 100 m arası), not_finite, invalid_revision, revision_conflict, layer_not_found ve layer_locked (işaret katmanı), layer_locked, not_a_decision."
+            .into(),
+        aliases: vec!["kullanim".into(), "imarkullanim".into(), "yapilasmakosulu".into()],
+        effect: CommandEffect::Document,
+        headless: true,
+        requires: vec![CommandRequirement::Document],
+        permissions: vec![],
+        undo: CommandUndo::Step,
+        cost: CommandCost::Instant,
+        capabilities: None,
+        examples: vec![
+            CommandExample {
+                title: "İki adayı gelişme konut alanı yap".into(),
+                input: json!({ "uids": ["0192f5c0-1420-7000-8000-000000000001", "0192f5c0-1420-7000-8000-000000000002"], "use": "gelisme-konut" }),
+                output: None,
+            },
+            CommandExample {
+                title: "Ayrık nizam, 4 kat, TAKS 0,30, KAKS 1,20; işaretleriyle".into(),
+                input: json!({ "uids": ["0192f5c0-1420-7000-8000-000000000001"], "order": "A", "floors": 4, "taks": 0.3, "kaks": 1.2, "signLayerId": "imar-isaretleri" }),
+                output: None,
+            },
+            CommandExample {
+                title: "Adanın kullanımını kaldır".into(),
+                input: json!({ "uids": ["0192f5c0-1420-7000-8000-000000000003"], "use": null }),
+                output: None,
+            },
+        ],
+        ..types::of(crate::CAD_ZONING_AREAS_ASSIGN)
     }
 }
 

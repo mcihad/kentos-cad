@@ -13,6 +13,10 @@
      "symbol": "mpyy.uip.calisma.ticaret-alani"
     },
     {
+     "code": "ticaret-konut",
+     "symbol": "mpyy.uip.calisma.ticaret-konut-alani"
+    },
+    {
      "code": "saglik",
      "symbol": "mpyy.uip.saglik.saglik-tesisi-alani"
     },
@@ -39,6 +43,266 @@
     {
      "code": "meydan",
      "symbol": "mpyy.uip.acik-yesil.meydan"
+    },
+    {
+     "code": "gelisme-konut",
+     "symbol": "mpyy.uip.konut.gelisme-konut-alani"
+    },
+    {
+     "code": "yerlesik-konut",
+     "symbol": "mpyy.uip.konut.yerlesik-konut-alani"
+    },
+    {
+     "code": "ticaret-turizm",
+     "symbol": "mpyy.uip.calisma.ticaret-turizm-alani"
+    },
+    {
+     "code": "ticaret-turizm-konut",
+     "symbol": "mpyy.uip.calisma.ticaret-turizm-konut-alani"
+    },
+    {
+     "code": "belediye-hizmet",
+     "symbol": "mpyy.uip.calisma.belediye-hizmet-alani"
+    },
+    {
+     "code": "akaryakit",
+     "symbol": "mpyy.uip.calisma.akaryakit-ve-servis-istasyonu-alani"
+    },
+    {
+     "code": "kucuk-sanayi",
+     "symbol": "mpyy.uip.calisma.kucuk-sanayi-alani"
+    },
+    {
+     "code": "depolama",
+     "symbol": "mpyy.uip.calisma.depolama-alani"
+    },
+    {
+     "code": "pazar",
+     "symbol": "mpyy.uip.calisma.pazar-alani"
+    },
+    {
+     "code": "anaokulu",
+     "symbol": "mpyy.uip.egitim.anaokulu-alani"
+    },
+    {
+     "code": "ilkokul",
+     "symbol": "mpyy.uip.egitim.ilkokul-alani"
+    },
+    {
+     "code": "ortaokul",
+     "symbol": "mpyy.uip.egitim.ortaokul-alani"
+    },
+    {
+     "code": "lise",
+     "symbol": "mpyy.uip.egitim.lise-alani"
+    },
+    {
+     "code": "ozel-egitim",
+     "symbol": "mpyy.uip.egitim.ozel-egitim-alani"
+    },
+    {
+     "code": "yuksek-ogretim",
+     "symbol": "mpyy.uip.egitim.yuksek-ogretim-tesisi-alani"
+    },
+    {
+     "code": "asm",
+     "symbol": "mpyy.uip.saglik.aile-sagligi-merkezi"
+    },
+    {
+     "code": "hastane",
+     "symbol": "mpyy.uip.saglik.hastane"
+    },
+    {
+     "code": "kres",
+     "symbol": "mpyy.uip.sosyal-kulturel.kres-gunduz-bakimevi"
+    },
+    {
+     "code": "yurt",
+     "symbol": "mpyy.uip.sosyal-kulturel.yurt-alani"
+    },
+    {
+     "code": "yasli-bakimevi",
+     "symbol": "mpyy.uip.sosyal-kulturel.yasli-bakimevi-alani"
+    },
+    {
+     "code": "cemevi",
+     "symbol": "mpyy.uip.sosyal-kulturel.cemevi-alani"
+    },
+    {
+     "code": "cami",
+     "symbol": "mpyy.uip.ibadet.cami"
+    },
+    {
+     "code": "mescit",
+     "symbol": "mpyy.uip.ibadet.mescit"
+    },
+    {
+     "code": "semt-spor",
+     "symbol": "mpyy.uip.sosyal-kulturel.semt-spor-alani"
+    },
+    {
+     "code": "acik-spor",
+     "symbol": "mpyy.uip.sosyal-kulturel.acik-spor-tesisi-alani"
+    },
+    {
+     "code": "kapali-spor",
+     "symbol": "mpyy.uip.sosyal-kulturel.kapali-spor-tesisi-alani"
+    },
+    {
+     "code": "cocuk-bahcesi",
+     "symbol": "mpyy.uip.acik-yesil.cocuk-bahcesi-ve-oyun-alani"
+    },
+    {
+     "code": "pasif-yesil",
+     "symbol": "mpyy.uip.acik-yesil.pasif-yesil-alan"
+    },
+    {
+     "code": "rekreasyon",
+     "symbol": "mpyy.uip.acik-yesil.rekreasyon-alani"
+    },
+    {
+     "code": "mesire",
+     "symbol": "mpyy.uip.acik-yesil.mesire-yeri"
+    },
+    {
+     "code": "botanik",
+     "symbol": "mpyy.uip.acik-yesil.arboretum-botanik-parki"
+    },
+    {
+     "code": "kent-ormani",
+     "symbol": "mpyy.uip.acik-yesil.kent-ormani"
+    },
+    {
+     "code": "agaclandirilacak",
+     "symbol": "mpyy.uip.acik-yesil.agaclandirilacak-alan"
+    },
+    {
+     "code": "fuar",
+     "symbol": "mpyy.uip.acik-yesil.fuar-panayir-ve-festival-gosteri-alani"
+    },
+    {
+     "code": "hayvanat-bahcesi",
+     "symbol": "mpyy.uip.acik-yesil.hayvanat-bahcesi"
+    },
+    {
+     "code": "hipodrom",
+     "symbol": "mpyy.uip.acik-yesil.hipodrom"
+    },
+    {
+     "code": "mezarlik",
+     "symbol": "mpyy.uip.acik-yesil.mezarlik-alani"
+    },
+    {
+     "code": "genel-otopark",
+     "symbol": "mpyy.uip.karayollari.genel-otopark-alani"
+    },
+    {
+     "code": "katli-otopark",
+     "symbol": "mpyy.uip.karayollari.katli-otopark"
+    },
+    {
+     "code": "trafo",
+     "symbol": "mpyy.uip.enerji.trafo-alani"
+    },
+    {
+     "code": "sanayi-tesis",
+     "symbol": "mpyy.uip.calisma.sanayi-tesis-alani"
+    },
+    {
+     "code": "toptan-ticaret",
+     "symbol": "mpyy.uip.calisma.toptan-ticaret-alani"
+    },
+    {
+     "code": "toplu-isyeri",
+     "symbol": "mpyy.uip.calisma.toplu-isyerleri"
+    },
+    {
+     "code": "idari-hizmet",
+     "symbol": "mpyy.uip.calisma.idari-hizmet-alani"
+    },
+    {
+     "code": "imalathane",
+     "symbol": "mpyy.uip.calisma.imalathane-tesis-alani"
+    },
+    {
+     "code": "lojistik",
+     "symbol": "mpyy.uip.calisma.lojistik-tesis-alani"
+    },
+    {
+     "code": "askeri",
+     "symbol": "mpyy.uip.calisma.askeri-alan"
+    },
+    {
+     "code": "otel",
+     "symbol": "mpyy.uip.turizm.otel-alani"
+    },
+    {
+     "code": "apart-otel",
+     "symbol": "mpyy.uip.turizm.apart-otel-alani"
+    },
+    {
+     "code": "motel",
+     "symbol": "mpyy.uip.turizm.motel-alani"
+    },
+    {
+     "code": "pansiyon",
+     "symbol": "mpyy.uip.turizm.pansiyon-alani"
+    },
+    {
+     "code": "tatil-koyu",
+     "symbol": "mpyy.uip.turizm.tatil-koyu-alani"
+    },
+    {
+     "code": "kamping",
+     "symbol": "mpyy.uip.turizm.kamping-alani"
+    },
+    {
+     "code": "gunubirlik",
+     "symbol": "mpyy.uip.turizm.gunubirlik-tesis-alani"
+    },
+    {
+     "code": "mesleki-egitim",
+     "symbol": "mpyy.uip.egitim.mesleki-ve-teknik-ogretim-tesisi-alani"
+    },
+    {
+     "code": "halk-egitim",
+     "symbol": "mpyy.uip.egitim.halk-egitim-merkezi"
+    },
+    {
+     "code": "ozel-saglik",
+     "symbol": "mpyy.uip.saglik.ozel-saglik-tesisi-alani"
+    },
+    {
+     "code": "kongre",
+     "symbol": "mpyy.uip.sosyal-kulturel.kongre-ve-sergi-merkezi-alani"
+    },
+    {
+     "code": "sefkat-evi",
+     "symbol": "mpyy.uip.sosyal-kulturel.sefkat-evleri-alani"
+    },
+    {
+     "code": "millet-bahcesi",
+     "symbol": "mpyy.uip.ortak-sosyal.millet-bahcesi"
+    },
+    {
+     "code": "kilise",
+     "symbol": "mpyy.uip.ibadet.kilise"
+    },
+    {
+     "code": "sapel",
+     "symbol": "mpyy.uip.ibadet.sapel"
+    },
+    {
+     "code": "sinagog",
+     "symbol": "mpyy.uip.ibadet.sinagog-havra"
+    },
+    {
+     "code": "seyir-terasi",
+     "symbol": "mpyy.uip.acik-yesil.baki-ve-seyir-terasi"
+    },
+    {
+     "code": "terminal",
+     "symbol": "mpyy.uip.ortak-karayollari.terminal-otogar"
     }
    ],
    "choices": [
@@ -881,6 +1145,10 @@
    "library": "MPYY › Nazım imar planı",
    "uses": [
     {
+     "code": "ticaret-konut",
+     "symbol": "mpyy.nip.calisma.ticaret-konut-alani"
+    },
+    {
      "code": "sanayi",
      "symbol": "mpyy.nip.calisma.sanayi-alani"
     },
@@ -899,6 +1167,94 @@
     {
      "code": "teknik",
      "symbol": "mpyy.nip.ortak-atik.teknik-altyapi-alani"
+    },
+    {
+     "code": "ticaret-turizm",
+     "symbol": "mpyy.nip.calisma.ticaret-turizm-alani"
+    },
+    {
+     "code": "ticaret-turizm-konut",
+     "symbol": "mpyy.nip.calisma.ticaret-turizm-konut-alani"
+    },
+    {
+     "code": "belediye-hizmet",
+     "symbol": "mpyy.nip.calisma.belediye-hizmet-alani"
+    },
+    {
+     "code": "akaryakit",
+     "symbol": "mpyy.nip.calisma.akaryakit-ve-servis-istasyonu-alani"
+    },
+    {
+     "code": "kucuk-sanayi",
+     "symbol": "mpyy.nip.calisma.kucuk-sanayi-alani"
+    },
+    {
+     "code": "depolama",
+     "symbol": "mpyy.nip.calisma.depolama-alani"
+    },
+    {
+     "code": "pazar",
+     "symbol": "mpyy.nip.calisma.pazar-alani"
+    },
+    {
+     "code": "semt-spor",
+     "symbol": "mpyy.nip.sosyal.semt-spor-alani"
+    },
+    {
+     "code": "pasif-yesil",
+     "symbol": "mpyy.nip.yesil.pasif-yesil-alan"
+    },
+    {
+     "code": "rekreasyon",
+     "symbol": "mpyy.nip.yesil.rekreasyon-alani"
+    },
+    {
+     "code": "mesire",
+     "symbol": "mpyy.nip.yesil.mesire-yeri"
+    },
+    {
+     "code": "kent-ormani",
+     "symbol": "mpyy.nip.yesil.kent-ormani"
+    },
+    {
+     "code": "agaclandirilacak",
+     "symbol": "mpyy.nip.yesil.agaclandirilacak-alan"
+    },
+    {
+     "code": "fuar",
+     "symbol": "mpyy.nip.yesil.fuar-panayir-ve-festival-gosteri-alani"
+    },
+    {
+     "code": "mezarlik",
+     "symbol": "mpyy.nip.yesil.mezarlik-alani"
+    },
+    {
+     "code": "katli-otopark",
+     "symbol": "mpyy.nip.karayollari.katli-otopark"
+    },
+    {
+     "code": "toplu-isyeri",
+     "symbol": "mpyy.nip.calisma.toplu-isyerleri"
+    },
+    {
+     "code": "lojistik",
+     "symbol": "mpyy.nip.calisma.lojistik-tesis-alani"
+    },
+    {
+     "code": "askeri",
+     "symbol": "mpyy.nip.calisma.askeri-alan"
+    },
+    {
+     "code": "gunubirlik",
+     "symbol": "mpyy.nip.turizm.gunubirlik-tesis-alani"
+    },
+    {
+     "code": "millet-bahcesi",
+     "symbol": "mpyy.nip.ortak-sosyal.millet-bahcesi"
+    },
+    {
+     "code": "terminal",
+     "symbol": "mpyy.nip.ortak-karayollari.terminal-otogar"
     }
    ],
    "choices": [

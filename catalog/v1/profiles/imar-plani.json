@@ -71,7 +71,7 @@
     },
     {
      "code": "ticaret-konut",
-     "label": "Ticaret + konut alanı"
+     "label": "Ticaret-konut alanı"
     },
     {
      "code": "sanayi",
@@ -128,6 +128,270 @@
     {
      "code": "yol",
      "label": "Yol"
+    },
+    {
+     "code": "gelisme-konut",
+     "label": "Gelişme konut alanı"
+    },
+    {
+     "code": "yerlesik-konut",
+     "label": "Yerleşik konut alanı"
+    },
+    {
+     "code": "ticaret-turizm",
+     "label": "Ticaret-turizm alanı"
+    },
+    {
+     "code": "ticaret-turizm-konut",
+     "label": "Ticaret-turizm-konut alanı"
+    },
+    {
+     "code": "belediye-hizmet",
+     "label": "Belediye hizmet alanı"
+    },
+    {
+     "code": "akaryakit",
+     "label": "Akaryakıt ve servis istasyonu alanı"
+    },
+    {
+     "code": "kucuk-sanayi",
+     "label": "Küçük sanayi alanı"
+    },
+    {
+     "code": "depolama",
+     "label": "Depolama alanı"
+    },
+    {
+     "code": "pazar",
+     "label": "Pazar alanı"
+    },
+    {
+     "code": "anaokulu",
+     "label": "Anaokulu alanı"
+    },
+    {
+     "code": "ilkokul",
+     "label": "İlkokul alanı"
+    },
+    {
+     "code": "ortaokul",
+     "label": "Ortaokul alanı"
+    },
+    {
+     "code": "lise",
+     "label": "Lise alanı"
+    },
+    {
+     "code": "ozel-egitim",
+     "label": "Özel eğitim alanı"
+    },
+    {
+     "code": "yuksek-ogretim",
+     "label": "Yüksek öğretim tesisi alanı"
+    },
+    {
+     "code": "asm",
+     "label": "Aile sağlığı merkezi"
+    },
+    {
+     "code": "hastane",
+     "label": "Hastane"
+    },
+    {
+     "code": "kres",
+     "label": "Kreş, gündüz bakımevi"
+    },
+    {
+     "code": "yurt",
+     "label": "Yurt alanı"
+    },
+    {
+     "code": "yasli-bakimevi",
+     "label": "Yaşlı bakımevi alanı"
+    },
+    {
+     "code": "cemevi",
+     "label": "Cemevi alanı"
+    },
+    {
+     "code": "cami",
+     "label": "Cami"
+    },
+    {
+     "code": "mescit",
+     "label": "Mescit"
+    },
+    {
+     "code": "semt-spor",
+     "label": "Semt spor alanı"
+    },
+    {
+     "code": "acik-spor",
+     "label": "Açık spor tesisi alanı"
+    },
+    {
+     "code": "kapali-spor",
+     "label": "Kapalı spor tesisi alanı"
+    },
+    {
+     "code": "cocuk-bahcesi",
+     "label": "Çocuk bahçesi ve oyun alanı"
+    },
+    {
+     "code": "pasif-yesil",
+     "label": "Pasif yeşil alan"
+    },
+    {
+     "code": "rekreasyon",
+     "label": "Rekreasyon alanı"
+    },
+    {
+     "code": "mesire",
+     "label": "Mesire yeri"
+    },
+    {
+     "code": "botanik",
+     "label": "Arboretum - botanik parkı"
+    },
+    {
+     "code": "kent-ormani",
+     "label": "Kent ormanı"
+    },
+    {
+     "code": "agaclandirilacak",
+     "label": "Ağaçlandırılacak alan"
+    },
+    {
+     "code": "fuar",
+     "label": "Fuar, panayır ve festival/gösteri alanı"
+    },
+    {
+     "code": "hayvanat-bahcesi",
+     "label": "Hayvanat bahçesi"
+    },
+    {
+     "code": "hipodrom",
+     "label": "Hipodrom"
+    },
+    {
+     "code": "mezarlik",
+     "label": "Mezarlık alanı"
+    },
+    {
+     "code": "genel-otopark",
+     "label": "Genel otopark alanı"
+    },
+    {
+     "code": "katli-otopark",
+     "label": "Katlı otopark"
+    },
+    {
+     "code": "trafo",
+     "label": "Trafo alanı"
+    },
+    {
+     "code": "yaya-yolu",
+     "label": "Yaya yolu ve bölgesi"
+    },
+    {
+     "code": "sanayi-tesis",
+     "label": "Sanayi tesis alanı"
+    },
+    {
+     "code": "toptan-ticaret",
+     "label": "Toptan ticaret alanı"
+    },
+    {
+     "code": "toplu-isyeri",
+     "label": "Toplu işyerleri"
+    },
+    {
+     "code": "idari-hizmet",
+     "label": "İdari hizmet alanı"
+    },
+    {
+     "code": "imalathane",
+     "label": "İmalathane tesis alanı"
+    },
+    {
+     "code": "lojistik",
+     "label": "Lojistik tesis alanı"
+    },
+    {
+     "code": "askeri",
+     "label": "Askeri alan"
+    },
+    {
+     "code": "otel",
+     "label": "Otel alanı"
+    },
+    {
+     "code": "apart-otel",
+     "label": "Apart otel alanı"
+    },
+    {
+     "code": "motel",
+     "label": "Motel alanı"
+    },
+    {
+     "code": "pansiyon",
+     "label": "Pansiyon alanı"
+    },
+    {
+     "code": "tatil-koyu",
+     "label": "Tatil köyü alanı"
+    },
+    {
+     "code": "kamping",
+     "label": "Kamping alanı"
+    },
+    {
+     "code": "gunubirlik",
+     "label": "Günübirlik tesis alanı"
+    },
+    {
+     "code": "mesleki-egitim",
+     "label": "Mesleki ve teknik öğretim tesisi alanı"
+    },
+    {
+     "code": "halk-egitim",
+     "label": "Halk eğitim merkezi"
+    },
+    {
+     "code": "ozel-saglik",
+     "label": "Özel sağlık tesisi alanı"
+    },
+    {
+     "code": "kongre",
+     "label": "Kongre ve sergi merkezi alanı"
+    },
+    {
+     "code": "sefkat-evi",
+     "label": "Şefkat evleri alanı"
+    },
+    {
+     "code": "millet-bahcesi",
+     "label": "Millet bahçesi"
+    },
+    {
+     "code": "kilise",
+     "label": "Kilise"
+    },
+    {
+     "code": "sapel",
+     "label": "Şapel"
+    },
+    {
+     "code": "sinagog",
+     "label": "Sinagog (havra)"
+    },
+    {
+     "code": "seyir-terasi",
+     "label": "Bakı ve seyir terası"
+    },
+    {
+     "code": "terminal",
+     "label": "Terminal (otogar)"
     }
    ]
   },

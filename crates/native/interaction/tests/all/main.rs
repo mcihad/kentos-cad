@@ -128,6 +128,7 @@ mod opening_array;
 
 mod plan_recognize;
 mod plan_roads;
+mod plan_uses;
 
 mod space_columns;
 mod space_discover;

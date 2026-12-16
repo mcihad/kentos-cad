@@ -454,7 +454,7 @@
     "attrs": {
      "KararKimlik": "K10",
      "Plan": "UİP-1",
-     "Kullanim": "otel"
+     "Kullanim": "bilinmeyen"
     },
     "pts": [
      {
@@ -644,7 +644,7 @@
          "uid": "0192f5c0-4240-7000-8000-00000000000e",
          "plan": "UİP-1",
          "level": "uip",
-         "use": "otel",
+         "use": "bilinmeyen",
          "state": "unknownUse"
         },
         {
@@ -832,7 +832,7 @@
          "uid": "0192f5c0-4240-7000-8000-00000000000e",
          "plan": "UİP-1",
          "level": "uip",
-         "use": "otel",
+         "use": "bilinmeyen",
          "state": "unknownUse"
         },
         {
@@ -1681,7 +1681,7 @@
          "uid": "0192f5c0-4240-7000-8000-00000000000e",
          "plan": "UİP-1",
          "level": "uip",
-         "use": "otel",
+         "use": "bilinmeyen",
          "state": "unknownUse"
         },
         {
@@ -1805,7 +1805,7 @@
          "uid": "0192f5c0-4240-7000-8000-00000000000e",
          "plan": "UİP-1",
          "level": "uip",
-         "use": "otel",
+         "use": "bilinmeyen",
          "state": "unknownUse"
         },
         {
@@ -2398,7 +2398,7 @@
       "attrs": {
        "KararKimlik": "K10",
        "Plan": "UİP-1",
-       "Kullanim": "otel"
+       "Kullanim": "bilinmeyen"
       },
       "pts": [
        {
@@ -2586,7 +2586,7 @@
          "uid": "0192f5c0-4240-7000-8000-00000000000e",
          "plan": "UİP-1",
          "level": "uip",
-         "use": "otel",
+         "use": "bilinmeyen",
          "state": "unknownUse"
         },
         {
@@ -3158,7 +3158,7 @@
       "attrs": {
        "KararKimlik": "K10",
        "Plan": "UİP-1",
-       "Kullanim": "otel"
+       "Kullanim": "bilinmeyen"
       },
       "pts": [
        {
@@ -3815,7 +3815,7 @@
       "attrs": {
        "KararKimlik": "K10",
        "Plan": "UİP-1",
-       "Kullanim": "otel"
+       "Kullanim": "bilinmeyen"
       },
       "pts": [
        {
@@ -4463,7 +4463,7 @@
       "attrs": {
        "KararKimlik": "K10",
        "Plan": "UİP-1",
-       "Kullanim": "otel"
+       "Kullanim": "bilinmeyen"
       },
       "pts": [
        {
@@ -5124,7 +5124,7 @@
       "attrs": {
        "KararKimlik": "K10",
        "Plan": "UİP-1",
-       "Kullanim": "otel"
+       "Kullanim": "bilinmeyen"
       },
       "pts": [
        {
@@ -5363,7 +5363,7 @@
          "uid": "0192f5c0-4240-7000-8000-00000000000e",
          "plan": "UİP-1",
          "level": "uip",
-         "use": "otel",
+         "use": "bilinmeyen",
          "state": "unknownUse"
         },
         {
@@ -5503,7 +5503,7 @@
       "symbols": [
        {
         "level": "uip",
-        "use": "otel",
+        "use": "bilinmeyen",
         "symbol": "mpyy.uip.acik-yesil.arboretum-botanik-parki"
        }
       ]
@@ -5512,7 +5512,7 @@
       "status": "failed",
       "error": {
        "code": "invalid_input",
-       "message": "“otel” kullanım listesinde yok (plan-kullanim).",
+       "message": "“bilinmeyen” kullanım listesinde yok (plan-kullanim).",
        "path": "symbols[0].use"
       }
      },
@@ -6376,7 +6376,7 @@
       "attrs": {
        "KararKimlik": "K10",
        "Plan": "UİP-1",
-       "Kullanim": "otel"
+       "Kullanim": "bilinmeyen"
       },
       "pts": [
        {
@@ -6946,7 +6946,7 @@
       "attrs": {
        "KararKimlik": "K10",
        "Plan": "UİP-1",
-       "Kullanim": "otel"
+       "Kullanim": "bilinmeyen"
       },
       "pts": [
        {

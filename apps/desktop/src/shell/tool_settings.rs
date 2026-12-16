@@ -108,15 +108,25 @@ impl App {
                     for c in &choices {
                         menu = if let Some(command) = c.command {
                             menu.item(c.label.clone(), Message::Run(command))
+                        } else if c.typed.is_empty() {
+                            // A group's title (Kullanım's MPYY legend groups, docs/adr/9255 §12): no value.
+                            menu.header(c.label.clone())
                         } else {
-                            menu.item(
+                            let menu = menu.item(
                                 c.label.clone(),
                                 Message::ToolSetting(Commit {
                                     tool,
                                     key,
                                     value: c.typed.clone(),
                                 }),
-                            )
+                            );
+                            // A zoning use's colour before its name.
+                            match c.preview {
+                                Some(color) if color.starts_with('#') => {
+                                    menu.swatch(crate::view::hex_color(color))
+                                }
+                                _ => menu,
+                            }
                         };
                     }
                     menu
