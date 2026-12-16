@@ -299,6 +299,13 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
     Köşe kuralı (dört hazır kural; verilen kural “Planın kuralı” görünür), Kişi başına alan, İlçe nüfusu (binlik
     noktalarıyla yazılabilir, boş kaldırır); değişiklik hemen yazılır, analiz yeniden okunur, “ilçe nüfusu verilmedi”
     uyarısı nüfus verilince kalkar. Köşe başına istisna kalan iştir.
+26. **Adım listesi** (plan/imar.md §3.3): Plan analizi panelinin başında, planın nerede durduğu, her adım bir satır ve
+    onu yapan araç: Sınır (alanı; yoksa “Sınır çiz”), Yol (eksen sayısı; yoksa Yol ve Izgara), Ada (sayısı ve
+    kullanımsızları; Kullanım), Yapılaşma (koşullu adalar / adalar; Yapılaşma), Parsel (sayısı; Parsel), Donatı
+    (EK-2'nin eksik satırları). Bitmiş onay, yarım uyarı, başlanmamış daire işaretiyle. Boş çizimde de görünür: oradan
+    başlanır (sihirbaz ve hoş geldin penceresi yok). Sayımlar ortak çekirdektedir (`zoning_steps::read`; sınır analizin
+    sınırı, adalar karar alanları, yapılaşma KAKS, TAKS ya da kat adedi yazılı olan), panel saymaz; düğmeler araç
+    komutlarını çalıştırır. Yeni ürün komutu yoktur (yalnız okur).
 
 ## Modüller ve kanallar
 
@@ -328,6 +335,7 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
 |---|---|---|---|---|
 | `cad.zoning.roads.grid` ve Yol ızgarası aracı | yok: imar planı Harita'nın işidir | var: Plan › İmar planı çiz | yok: Yol modülü koridor tasarlar | yok: CBS'de çizim nesnesi proje dosyasına yazılmaz |
 | `cad.zoning.parcels.layout` ve Parsellere böl aracı | yok: vaziyet planı tek parseli alır, bölmez | var: Plan › İmar planı çiz | yok | yok: CBS'de parsel verisi tipli katmanın satırıdır |
+| Adım listesi (Plan analizi panelinin başı) | yok | var: Plan analizi | yok | yok |
 | `cad.zoning.design.set` ve Planın ayarları (Plan analizi paneli) | yok: imar planı Harita'nın işidir | var: Plan analizi › Planın ayarları | yok | yok: CBS'de imar planı yollarından çizilmez |
 | Paralel yol aracı (`cad.zoning.roads.create`'i çağırır) | yok: imar planı Harita'nın işidir | var: Plan › İmar planı çiz › Yol düzenle ▾ | yok: Yol modülünün yolu koridordur | yok |
 | `cad.zoning.roads.edit` ve Yol düzenle aracı | yok: imar planı Harita'nın işidir | var: Plan › İmar planı çiz | yok: Yol modülünün yolu koridordur, enkesitle düzenlenir | yok: CBS'de çizim nesnesi proje dosyasına yazılmaz |
@@ -449,6 +457,9 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
   kalkması ve her ret. En küçük cephedeki kat artışını 0,50'ye indiren bilerek konan hata durumu kırmızıya döndürdü.
   `kentos-interaction` `plan_roads`: imleç adada on altı parsel gösterir, tık numaralı yazar, tek sırayla yeniden
   bölmek on altıyı kaldırıp sekiz yazar, tek geri alma. Resim: `arac-imar-parsel-*`.
+- Adım listesi: `kentos-desktop-map` `plan_analysis_panel_tests`: analizin ortak planında sınır 60.000 m², bir yol,
+  yedi karar alanı (biri kullanımsız, ikisi koşullu), parsel yok; boş çizimde hiçbiri. Resim: `plan-analizi-bos-*`
+  (boş plan: Sınır çiz, Yol, Izgara).
 - Planın ayarları: `cad.zoning.design.set` (22 ortak durum), `scripts/fixtures/zoning_design_cases.py`: dört adanın
   kırık köşeleri hazır kuralların ölçüleriyle elle; tarihî, yerleşik, çalışma alanı, 16 m'lik yollarda yerleşik
   (köşe yine 5 m, adalar değişmez: elle hesap önce yanlış kurulmuştu, durum bunu yakaladı), verilen kural, aynı kural

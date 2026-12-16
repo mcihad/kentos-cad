@@ -82,7 +82,7 @@ fn read(doc: &Document, slot: Slot, e: &Entity) -> Decision {
 }
 
 /// The plan's boundary areas: its boundary parts, else the profile's boundary layer's polygons.
-fn boundary(doc: &Document) -> Vec<Area> {
+pub(crate) fn boundary(doc: &Document) -> Vec<Area> {
     let parts: Vec<Area> = doc
         .plan_slots()
         .filter_map(|s| doc.get(s))

@@ -80,6 +80,7 @@ mod pipes_check_window;
 mod pipes_marks;
 #[path = "plan_analysis_panel.rs"]
 mod plan_analysis_panel;
+mod plan_steps_view;
 #[path = "readjustment_sheet.rs"]
 mod readjustment_sheet;
 #[path = "readjustment_window.rs"]

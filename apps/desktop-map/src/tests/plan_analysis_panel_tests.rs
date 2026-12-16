@@ -100,6 +100,41 @@ fn a_walking_row_selects_the_dwellings_beyond_it() {
     assert_eq!(picked, vec![3, 6], "K1 and K4, the dwellings");
 }
 
+/// The step list (docs/adr/9255 §26): the shared cases' plan has its boundary, one road, seven decision areas (one
+/// outside the boundary) of which one has no use and two a building condition, and no parcels. An empty drawing has
+/// none of them.
+#[test]
+fn the_step_list_counts_where_the_plan_stands() {
+    let app = opened();
+    let s = kentos_native_application::zoning_steps::read(
+        &app.document.as_ref().expect("a drawing").model,
+    );
+    assert_eq!(s.boundary, Some(60_000.0));
+    assert_eq!(s.roads, 1);
+    assert_eq!((s.areas, s.unassigned, s.conditioned), (7, 1, 2));
+    assert_eq!(s.parcels, 0);
+    let empty = emptied();
+    let s = kentos_native_application::zoning_steps::read(
+        &empty.document.as_ref().expect("a drawing").model,
+    );
+    assert_eq!(
+        s,
+        kentos_native_application::zoning_steps::PlanSteps::default()
+    );
+}
+
+/// The shared cases' drawing with nothing drawn: an empty plan.
+fn emptied() -> App {
+    let (mut app, _) = App::boot(None);
+    app.program = Some(Module::Map);
+    let mut snap = snapshot();
+    snap.entities.clear();
+    snap.uids.clear();
+    let doc = crate::document::Document::from_v2(snap, None).expect("opens");
+    let _ = app.update(Message::Opened(Some(Ok(Box::new(doc)))));
+    app
+}
+
 /// Planın ayarları (docs/adr/9255 §25): a ready corner rule, the district's population typed with its thousands' dots
 /// and taken away by an empty value, each one undo step; a person's area that is no number is said and changes
 /// nothing.
@@ -157,6 +192,29 @@ fn screens() {
     use kentos_ui::snapshot::Snapshot;
     let out = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../.run/gui-evidence");
     std::fs::create_dir_all(&out).expect("a folder for the pictures");
+    // The empty plan: the step list alone, the way in.
+    {
+        let size = Size::new(1440.0, 900.0);
+        let mut app = emptied();
+        let _ = app.update(Message::WindowResized(size));
+        app.tab = "plan";
+        let _ = app.update(Message::Run("map.planAnalysis"));
+        app.docks
+            .update(kentos_ui::widget::docking::Event::Selected(
+                Panel::PlanAnalysis,
+            ));
+        let mut snapshot = Snapshot::new(size).expect("a renderer");
+        let mut update = |app: &mut App, m: Message| {
+            let _ = app.update(m);
+        };
+        snapshot.settle(&mut app, App::view, &mut update);
+        let file = out.join("plan-analizi-bos-koyu-genis.png");
+        snapshot
+            .render(app.view(), &app.theme())
+            .save(&file)
+            .expect("writes the picture");
+        println!("{}", file.display());
+    }
     for (theme, size, name, chosen) in [
         ("light", Size::new(1440.0, 900.0), "acik-genis", false),
         ("dark", Size::new(1100.0, 650.0), "koyu-dar", true),

@@ -195,18 +195,26 @@ impl PlanAnalysisPanelApp for App {
                 .padding([8, 12])
                 .into();
         };
+        // The step list first, on an empty plan too: there it is the way in (§26).
         let (a, warnings) = match read {
             CommandResult::Completed { output, warnings } => (output, warnings),
             CommandResult::Failed { error } => {
-                return container(label::caption(error.message))
-                    .padding([8, 12])
-                    .width(Fill)
-                    .into();
+                return column![
+                    crate::plan_steps_view::view(self, None),
+                    container(label::caption(error.message).style(kentos_ui::style::text::muted))
+                        .padding([4, 12])
+                        .width(Fill),
+                ]
+                .width(Fill)
+                .into();
             }
             _ => {
-                return container(label::caption("Analiz yapılamadı."))
-                    .padding([8, 12])
-                    .into();
+                return column![
+                    crate::plan_steps_view::view(self, None),
+                    container(label::caption("Analiz yapılamadı.")).padding([4, 12]),
+                ]
+                .width(Fill)
+                .into();
             }
         };
         let closed = &self.modules.map().plan_analysis.closed;
@@ -428,6 +436,7 @@ impl PlanAnalysisPanelApp for App {
             }
         }
         column![
+            crate::plan_steps_view::view(self, Some(&a)),
             container(head).padding([8, 12]).width(Fill),
             row![sheet].align_y(Center),
         ]
