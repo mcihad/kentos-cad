@@ -26,6 +26,11 @@ pub const CAD_ZONING_PARCELS_LAYOUT: &str = "cad.zoning.parcels.layout";
 pub const CAD_ZONING_PARCELS_LAYOUT_VERSION: u32 = 1;
 /// The most parcels a block is laid out in at once.
 pub const MAX_LAYOUT_PARCELS: usize = 500;
+pub const CAD_ZONING_ROADS_EDIT: &str = "cad.zoning.roads.edit";
+pub const CAD_ZONING_ROADS_EDIT_VERSION: u32 = 1;
+/// The least area of a parcel outside the plan's blocks, m², that counts it as cut by a road (a parcel drawn on its
+/// block's edge leaves none).
+pub const PARCEL_CUT_AREA: f64 = 0.01;
 pub const CAD_ZONING_SETBACKS_DRAW: &str = "cad.zoning.setbacks.draw";
 pub const CAD_ZONING_SETBACKS_DRAW_VERSION: u32 = 1;
 /// The layer the setback lines go on, by its id.
@@ -556,6 +561,79 @@ pub struct ZoningAreasAssigned {
     /// The signs placed, by persistent id.
     #[cfg_attr(feature = "schema", schemars(inner(regex(pattern = UID_TEXT))))]
     pub signs: Vec<String>,
+    #[cfg_attr(feature = "schema", schemars(regex(pattern = REVISION_TEXT)))]
+    pub revision: String,
+}
+
+// ── cad.zoning.roads.edit ─────────────────────────────────────────────────────────────────────────────────────
+
+/// Input of `cad.zoning.roads.edit` v1 (Yol düzenle, docs/adr/9255 §22): the roads `uids` take a new width, kind or
+/// turning circle (each absent: as it is; a turning circle of 0 takes it away), one undo step “Yol düzenle”. The
+/// blocks follow at the step's end, as for a drawn road; the bound width signs take the new values. The parcels are
+/// not laid out again: those the new width cuts into (more than [`PARCEL_CUT_AREA`] of theirs outside the plan's
+/// blocks, where before there was not) are named with `parcels_cut`.
+///
+/// Refusals, in this order: `no_entities`, `invalid_input` (no value given), `invalid_uid`, `entity_not_found`,
+/// `not_a_plan_road`, `not_finite` and `plan_road_width` (the width, then the turning circle), `invalid_revision`,
+/// `revision_conflict`, `layer_locked` (a road on a locked layer: none is changed). Warnings: `plan_road_narrow`,
+/// `parcels_cut`.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ZoningRoadsEdit {
+    /// The roads, by persistent id.
+    #[cfg_attr(feature = "schema", schemars(inner(regex(pattern = UID_TEXT))))]
+    pub uids: Vec<String>,
+    /// The width between the two block edges, m, above 0 and at most 200.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
+    pub width: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub kind: Option<ZoningRoadKind>,
+    /// The turning circle's radius at a free end, m; 0 takes it away.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
+    pub turn: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "schema", schemars(regex(pattern = REVISION_TEXT)))]
+    pub expected_revision: Option<String>,
+}
+
+/// Output of `cad.zoning.roads.edit` v1.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "camelCase")]
+pub struct ZoningRoadsEdited {
+    /// The roads changed, by persistent id, in the input's order.
+    #[cfg_attr(feature = "schema", schemars(inner(regex(pattern = UID_TEXT))))]
+    pub uids: Vec<String>,
+    /// The blocks the plan has with them.
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
+    pub blocks: u32,
+    /// Of those, the ones whose outline changed.
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
+    pub changed_blocks: u32,
+    /// The parcels the new width cuts into, by persistent id, in the drawing's order.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[cfg_attr(feature = "schema", schemars(inner(regex(pattern = UID_TEXT))))]
+    pub parcels: Vec<String>,
+    #[cfg_attr(feature = "schema", schemars(regex(pattern = REVISION_TEXT)))]
+    pub revision: String,
+}
+
+/// Plan of `cad.zoning.roads.edit` v1: the roads as they would be, the plan's blocks with them (polygons), how many of
+/// those change and the parcels cut; nothing is written (Yol düzenle's preview).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "camelCase")]
+pub struct ZoningRoadsEditPlan {
+    pub entities: Vec<Entity>,
+    pub blocks: Vec<Entity>,
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
+    pub changed_blocks: u32,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[cfg_attr(feature = "schema", schemars(inner(regex(pattern = UID_TEXT))))]
+    pub parcels: Vec<String>,
     #[cfg_attr(feature = "schema", schemars(regex(pattern = REVISION_TEXT)))]
     pub revision: String,
 }

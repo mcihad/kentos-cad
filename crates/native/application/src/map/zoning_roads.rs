@@ -90,7 +90,7 @@ fn open_plan(doc: &mut Document, label: &str) -> Result<Vec<CommandWarning>, Sto
 }
 
 /// A road's warning when it is narrower than the regulation's least for its kind in a development area.
-fn narrow(width: f64, kind: ZoningRoadKind, path: String) -> Option<CommandWarning> {
+pub(crate) fn narrow(width: f64, kind: ZoningRoadKind, path: String) -> Option<CommandWarning> {
     let least = kind.least_width()?;
     (width < least).then(|| CommandWarning {
         code: codes::PLAN_ROAD_NARROW.into(),
@@ -105,7 +105,7 @@ fn narrow(width: f64, kind: ZoningRoadKind, path: String) -> Option<CommandWarni
 }
 
 /// A width or a turning circle's radius, by the plan's range.
-fn width_ok(v: f64, what: &str, path: &str) -> Result<(), Stop> {
+pub(crate) fn width_ok(v: f64, what: &str, path: &str) -> Result<(), Stop> {
     checks::finite(v, what, "Metre olarak sonlu bir sayı verin.", path)?;
     if !(v > 0.0 && v <= MAX_WIDTH) {
         return Err(fail(
@@ -122,7 +122,7 @@ fn width_ok(v: f64, what: &str, path: &str) -> Result<(), Stop> {
 }
 
 /// A road's values as its attributes, by the profile's names.
-fn road_attrs(
+pub(crate) fn road_attrs(
     attrs: &mut BTreeMap<String, String>,
     width: f64,
     kind: ZoningRoadKind,
@@ -142,7 +142,10 @@ fn road_attrs(
 }
 
 /// The plan's blocks and edges as polygons on their layers (a plan's preview).
-fn faces_as_polygons(doc: &Document, faces: Option<PlanFaces>) -> (Vec<Entity>, Vec<Entity>) {
+pub(crate) fn faces_as_polygons(
+    doc: &Document,
+    faces: Option<PlanFaces>,
+) -> (Vec<Entity>, Vec<Entity>) {
     let design = doc.zoning_plan().and_then(|z| z.design.as_ref());
     let block_layer = design.map_or_else(
         || class_layer(doc, "karar-alani").unwrap_or_else(|| doc.layers().active().to_owned()),

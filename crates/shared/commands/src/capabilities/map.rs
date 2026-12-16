@@ -420,6 +420,25 @@ pub(super) const ENTRIES: &[Entry] = &[
         warnings: &["layer_locked", "layer_hidden", "use_without_symbol"],
         targets: none,
     },
+    // Yol düzenle (docs/adr/9255 §22).
+    Entry {
+        id: "cad.zoning.roads.edit",
+        refusals: &[
+            &[
+                "no_entities",
+                "invalid_input",
+                "invalid_uid",
+                "entity_not_found",
+                "not_a_plan_road",
+                "not_finite",
+                "plan_road_width",
+            ],
+            REVISION,
+            &["layer_locked"],
+        ],
+        warnings: &["plan_road_narrow", "parcels_cut"],
+        targets: none,
+    },
     // İmar planı lejandı (docs/adr/9255 §21).
     Entry {
         id: "cad.zoning.legend",

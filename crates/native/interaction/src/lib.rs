@@ -223,6 +223,8 @@ pub mod plan_parcels;
 pub mod plan_part;
 #[path = "map/plan_road_axis.rs"]
 pub mod plan_road_axis;
+#[path = "map/plan_road_edit.rs"]
+pub mod plan_road_edit;
 #[path = "map/plan_road_grid.rs"]
 pub mod plan_road_grid;
 #[path = "map/plan_setbacks.rs"]

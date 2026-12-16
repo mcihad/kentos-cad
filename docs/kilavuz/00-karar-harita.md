@@ -2,6 +2,11 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Harita modülünün kararları (çoğu MAP planının maddeleri): ölçme, GNSS, kadastro, imar, arazi, nokta bulutu, paftada kalite. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **Yol düzenle (`cad.zoning.roads.edit`, Plan › İmar planı çiz › Yol düzenle): çizilmiş yola yeni genişlik, tür ya
+  da dönüş dairesi; adalar izler, bağlı genişlik yazısı yeni değeri yazar; önizleme kaç adanın değişeceğini ve kaç
+  parsele girileceğini söyler, parseller yeniden bölünmez. Plan analizi İmar planı grubuna geçti (17 Aralık 2026;
+  [ADR 9255](../adr/9255-zoning-plan-drawn-from-its-roads.md) §22).**
+
 - **İmar planı lejandı (`cad.zoning.legend`, Plan › İmar planı › Lejant): yalnız planda olan kullanımlar, MPYY
   lejandının grup adları altında, plandaki dolgularıyla 8H × 7H örnekler; Plan notları katmanına, yeniden çizilen
   eskisinin yerini alır (17 Aralık 2026; [ADR 9255](../adr/9255-zoning-plan-drawn-from-its-roads.md) §21).**

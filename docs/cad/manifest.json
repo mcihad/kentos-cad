@@ -13271,6 +13271,21 @@
    "desktop": "implemented"
   },
   {
+   "id": "tool.planRoadEdit",
+   "kind": "tool",
+   "title": "Yol düzenle",
+   "level": "semantic",
+   "via": [
+    "cad.zoning.roads.edit"
+   ],
+   "operation": null,
+   "python": "kentos.cad.zoning.roads.edit",
+   "mcp": "cad.zoning.roads.edit",
+   "note": "Tıklanan yol ve seçilen genişlik komuta verilir; adaları, değişen ada sayısını ve kesilen parselleri komut hesaplar, önizleme komutun planından (ADR 9255 §22).",
+   "scope": "cad",
+   "desktop": "implemented"
+  },
+  {
    "id": "tool.planRoadGrid",
    "kind": "tool",
    "title": "Yol ızgarası",

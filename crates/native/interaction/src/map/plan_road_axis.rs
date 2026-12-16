@@ -254,6 +254,32 @@ impl PlanRoadAxis {
     }
 }
 
+/// Genişlik's choices, the kept width checked (a width typed that is not among them added): Yol, Yol düzenle.
+pub(crate) fn width_choices(m: &Memory, f: &Format) -> Vec<OptionChoice> {
+    let width = number_text(m.plan_road_width);
+    let mut widths = choices(
+        &WIDTHS
+            .iter()
+            .map(|w| (number_text(*w), format!("{} m", number_text(*w))))
+            .collect::<Vec<_>>()
+            .iter()
+            .map(|(t, l)| (t.as_str(), l.as_str()))
+            .collect::<Vec<_>>(),
+        &width,
+    );
+    if !widths.iter().any(|c| c.checked) {
+        widths.push(OptionChoice {
+            label: f.length(m.plan_road_width),
+            typed: width,
+            icon: None,
+            preview: None,
+            checked: true,
+            command: None,
+        });
+    }
+    widths
+}
+
 /// Tür's choices, the kept one checked (Yol, Yol ızgarası).
 pub(crate) fn kind_choices(m: &Memory) -> Vec<OptionChoice> {
     let now = kind_of(m);
@@ -406,29 +432,8 @@ impl Tool for PlanRoadAxis {
 
     fn settings(&self, f: &Format) -> Vec<Setting> {
         let m = self.memory();
-        let width = number_text(m.plan_road_width);
-        let mut widths = choices(
-            &WIDTHS
-                .iter()
-                .map(|w| (number_text(*w), format!("{} m", number_text(*w))))
-                .collect::<Vec<_>>()
-                .iter()
-                .map(|(t, l)| (t.as_str(), l.as_str()))
-                .collect::<Vec<_>>(),
-            &width,
-        );
-        if !widths.iter().any(|c| c.checked) {
-            widths.push(OptionChoice {
-                label: f.length(m.plan_road_width),
-                typed: width.clone(),
-                icon: None,
-                preview: None,
-                checked: true,
-                command: None,
-            });
-        }
         let mut out = vec![
-            Setting::choice("G", "Genişlik", widths).open(),
+            Setting::choice("G", "Genişlik", width_choices(&m, f)).open(),
             Setting::choice("T", "Tür", self.kind_choices()),
             Setting::toggle("Y", "Genişlik yazısı", m.plan_road_signs),
             Setting::text(

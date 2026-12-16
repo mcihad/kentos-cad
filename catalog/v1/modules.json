@@ -1215,6 +1215,7 @@
         "tool.planPart",
         "tool.planRoad",
         "tool.planRoadAxis",
+        "tool.planRoadEdit",
         "tool.planRoadGrid",
         "tool.planSetbacks",
         "tool.planUse",

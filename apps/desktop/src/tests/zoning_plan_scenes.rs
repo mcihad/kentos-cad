@@ -249,6 +249,17 @@ fn legend(app: &mut App) {
     hover(app, [520.0, 40.0]);
 }
 
+/// Yol düzenle over the north-south road of the plan laid out in parcels, 20 m chosen: the blocks it would leave and
+/// the tag saying how many change and how many parcels it cuts into.
+fn road_edit(app: &mut App) {
+    parcels(app);
+    let _ = app.update(Message::Run("tool.cancel"));
+    run(app, "tool.planRoadEdit");
+    typed(app, "20");
+    hover(app, [208.0, 160.0]);
+    hover(app, [209.0, 170.0]);
+}
+
 pub(crate) fn scenes() -> Vec<Scene> {
     vec![
         ("imar-yol-cizerken", drawing),
@@ -263,5 +274,6 @@ pub(crate) fn scenes() -> Vec<Scene> {
         ("imar-parsel", parcels),
         ("imar-yapi-yaklasma", setbacks),
         ("imar-lejant", legend),
+        ("imar-yol-duzenle", road_edit),
     ]
 }

@@ -35,6 +35,7 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
         cad_zoning_parcels_layout(),
         cad_zoning_setbacks_draw(),
         cad_zoning_legend(),
+        cad_zoning_roads_edit(),
         cad_zoning_draft(),
         cad_field_package(),
         cad_asbuilt_check(),
@@ -741,6 +742,32 @@ fn cad_zoning_areas_assign() -> CommandDescriptor {
             },
         ],
         ..types::of(crate::CAD_ZONING_AREAS_ASSIGN)
+    }
+}
+
+// Yol düzenle (docs/adr/9255 §22), held by fixtures/commands/v1/cad.zoning.roads.edit.json.
+fn cad_zoning_roads_edit() -> CommandDescriptor {
+    CommandDescriptor {
+        title: "Yol düzenle".into(),
+        summary: "İmar planının çizilmiş yollarına yeni genişlik, tür ya da dönüş dairesi verir; tek geri alma adımı “Yol düzenle”. uids planın yolları; width, kind, turn verilmeyen olduğu gibi kalır, turn 0 dönüş dairesini kaldırır. \
+                  Adalar adımın sonunda çizilen yoldaki gibi izler: her eski ada en çok örtüştüğü yeni adada nesnesini ve kararını korur, biçimi değişir; yola bağlı genişlik işaretleri yeni değeri yazar. Parseller yeniden bölünmez. \
+                  blocks planın ada sayısı, changedBlocks biçimi değişenler; parcels yeni genişliğin girdiği parseller (yeni adaların dışında kalan alanı 0,01 m²'den çok artan), parcels_cut uyarısıyla. Değer değişmiyorsa hiçbir şey yazılmaz. \
+                  Ret: no_entities, invalid_input (değer yok), invalid_uid, entity_not_found, not_a_plan_road, not_finite, plan_road_width, invalid_revision, revision_conflict, layer_locked (kilitli katmandaki yol; hiçbiri değişmez). Uyarı: plan_road_narrow, parcels_cut. Plan yolların yeni hâlini, adaları, değişen ada sayısını ve kesilen parselleri verir."
+            .into(),
+        aliases: vec!["yolduzenle".into(), "yolgenisligi".into()],
+        effect: CommandEffect::Document,
+        headless: true,
+        requires: vec![CommandRequirement::Document],
+        permissions: vec![],
+        undo: CommandUndo::Step,
+        cost: CommandCost::Instant,
+        capabilities: None,
+        examples: vec![CommandExample {
+            title: "Yolu 15 m yap".into(),
+            input: json!({ "uids": ["0192f5c0-1420-7000-8000-000000000002"], "width": 15.0 }),
+            output: None,
+        }],
+        ..types::of(crate::CAD_ZONING_ROADS_EDIT)
     }
 }
 

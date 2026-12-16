@@ -130637,6 +130637,123 @@ class ZoningRoadsCreated(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
+class ZoningRoadsEdit(_Model):
+    """Input of `cad.zoning.roads.edit` v1 (Yol düzenle, docs/adr/9255 §22): the roads `uids` take a new width, kind or
+    turning circle (each absent: as it is; a turning circle of 0 takes it away), one undo step “Yol düzenle”. The
+    blocks follow at the step's end, as for a drawn road; the bound width signs take the new values. The parcels are
+    not laid out again: those the new width cuts into (more than [`PARCEL_CUT_AREA`] of theirs outside the plan's
+    blocks, where before there was not) are named with `parcels_cut`.
+
+    Refusals, in this order: `no_entities`, `invalid_input` (no value given), `invalid_uid`, `entity_not_found`,
+    `not_a_plan_road`, `not_finite` and `plan_road_width` (the width, then the turning circle), `invalid_revision`,
+    `revision_conflict`, `layer_locked` (a road on a locked layer: none is changed). Warnings: `plan_road_narrow`,
+    `parcels_cut`.
+    Attributes:
+        uids: The roads, by persistent id.
+        turn: The turning circle's radius at a free end, m; 0 takes it away. Unit: length.
+        width: The width between the two block edges, m, above 0 and at most 200. Unit: length.
+    """
+    uids: list[str]
+    expected_revision: str | None | Unset = UNSET
+    kind: ZoningRoadKind | ZoningRoadKindName | None | Unset = UNSET
+    turn: float | None | Unset = UNSET
+    width: float | None | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["uids"] = list(self.uids)
+        if self.expected_revision is not UNSET:
+            out["expectedRevision"] = self.expected_revision
+        if self.kind is not UNSET:
+            out["kind"] = None if self.kind is None else _enum_out(self.kind)
+        if self.turn is not UNSET:
+            out["turn"] = None if self.turn is None else float(self.turn)
+        if self.width is not UNSET:
+            out["width"] = None if self.width is None else float(self.width)
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> ZoningRoadsEdit:
+        return cls(
+            uids=list(data["uids"]),
+            expected_revision=data.get("expectedRevision", UNSET),
+            kind=UNSET if "kind" not in data else None if data["kind"] is None else _enum_in(ZoningRoadKind, data["kind"]),
+            turn=UNSET if "turn" not in data else None if data["turn"] is None else float(data["turn"]),
+            width=UNSET if "width" not in data else None if data["width"] is None else float(data["width"]),
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class ZoningRoadsEditPlan(_Model):
+    """Plan of `cad.zoning.roads.edit` v1: the roads as they would be, the plan's blocks with them (polygons), how many of
+    those change and the parcels cut; nothing is written (Yol düzenle's preview).
+    Attributes:
+        changed_blocks: Unit: count.
+    """
+    entities: list[Entity]
+    blocks: list[Entity]
+    changed_blocks: int
+    revision: str
+    parcels: list[str] | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["entities"] = [e0.to_json() for e0 in self.entities]
+        out["blocks"] = [e0.to_json() for e0 in self.blocks]
+        out["changedBlocks"] = self.changed_blocks
+        out["revision"] = self.revision
+        if self.parcels is not UNSET:
+            out["parcels"] = list(self.parcels)
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> ZoningRoadsEditPlan:
+        return cls(
+            entities=[Entity.from_json(e0) for e0 in data["entities"]],
+            blocks=[Entity.from_json(e0) for e0 in data["blocks"]],
+            changed_blocks=data["changedBlocks"],
+            revision=data["revision"],
+            parcels=list(data["parcels"]) if "parcels" in data else UNSET,
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class ZoningRoadsEdited(_Model):
+    """Output of `cad.zoning.roads.edit` v1.
+    Attributes:
+        uids: The roads changed, by persistent id, in the input's order.
+        blocks: The blocks the plan has with them. Unit: count.
+        changed_blocks: Of those, the ones whose outline changed. Unit: count.
+        parcels: The parcels the new width cuts into, by persistent id, in the drawing's order.
+    """
+    uids: list[str]
+    blocks: int
+    changed_blocks: int
+    revision: str
+    parcels: list[str] | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["uids"] = list(self.uids)
+        out["blocks"] = self.blocks
+        out["changedBlocks"] = self.changed_blocks
+        out["revision"] = self.revision
+        if self.parcels is not UNSET:
+            out["parcels"] = list(self.parcels)
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> ZoningRoadsEdited:
+        return cls(
+            uids=list(data["uids"]),
+            blocks=data["blocks"],
+            changed_blocks=data["changedBlocks"],
+            revision=data["revision"],
+            parcels=list(data["parcels"]) if "parcels" in data else UNSET,
+        )
+
+
+@dataclass(kw_only=True, slots=True)
 class ZoningRoadsGrid(_Model):
     """Input of `cad.zoning.roads.grid` v1 (Yol ızgarası, docs/adr/9255 §17): a grid of the plan's roads over a rectangle,
     written as `cad.zoning.roads.create` writes roads, one undo step “Yol ızgarası”; the blocks follow in the same step.
@@ -158531,6 +158648,9 @@ __all__ = [
     "ZoningRoadsCreate",
     "ZoningRoadsCreatePlan",
     "ZoningRoadsCreated",
+    "ZoningRoadsEdit",
+    "ZoningRoadsEditPlan",
+    "ZoningRoadsEdited",
     "ZoningRoadsGrid",
     "ZoningSetbacksDraw",
     "ZoningSetbacksDrawn",

@@ -1773,6 +1773,10 @@
         "size": "large"
        },
        {
+        "command": "tool.planRoadEdit",
+        "size": "large"
+       },
+       {
         "command": "tool.planPart",
         "size": "large"
        },
@@ -1790,10 +1794,6 @@
        },
        {
         "command": "tool.planSetbacks",
-        "size": "large"
-       },
-       {
-        "command": "map.planAnalysis",
         "size": "large"
        }
       ]
@@ -1851,6 +1851,10 @@
       "items": [
        {
         "command": "zoning.check",
+        "size": "large"
+       },
+       {
+        "command": "map.planAnalysis",
         "size": "large"
        },
        {

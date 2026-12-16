@@ -263,6 +263,18 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
     adı. Nesneler “İmar lejandı” özniteliğini taşır; yeniden çizilen lejant eskisini aynı adımda kaldırır (ADR 9401
     §10'un kuralı, Renk planı lejandınınki). Araç (`tool.planLegend`, Plan › İmar planı › Lejant) lejandı Plan notları
     katmanına (yoksa etkin katmana) koyar; kullanım yoksa söyleyip çıkar.
+22. **Yol düzenle: `cad.zoning.roads.edit` v1** (beşinci dilimin ikinci parçası): çizilmiş yollara yeni genişlik,
+    tür ya da dönüş dairesi (0 kaldırır), tek adım “Yol düzenle”. Adalar adım sonunda çizilen yoldaki gibi izler (§8:
+    eski ada en çok örtüştüğü yeni adada nesnesini ve kararını korur); yola bağlı genişlik işareti yeni değeri yazar
+    (ADR 9378). Değişikliğin ne yaptığı yapılmadan söylenir: planın yeni adaları, biçimi değişen ada sayısı
+    (`changedBlocks`: köşe noktaları eskilerinden birininkiyle aynı olmayan yeni adalar; düzenleme aynı kenarlardan aynı
+    sayıları çıkarır) ve yeni genişliğin girdiği parseller (`parcels`, `parcels_cut` uyarısı: yeni adaların dışında
+    kalan alanı öncekinden 0,01 m²'den çok artan parsel; önceden yola taşan parsel öbür yolun genişliğiyle sayılmaz).
+    Parseller yeniden bölünmez (IMAR-06'nın kalanı). Değer değişmiyorsa hiçbir şey yazılmaz. Kilitli katmandaki bir
+    yol bütünü reddeder. Araç (`tool.planRoadEdit`, Plan › İmar planı çiz › Yol düzenle) Yol'un genişlik seçimini
+    paylaşır; imleç yolun üstündeyken yeni adalar kesik çizgiyle ve etiketinde “Taşıt yolu 15 → 20 m · 4 ada değişir ·
+    2 parsele girer” görünür (parsele giriyorsa uyarı renginde); tık yazar, araç sıradaki yolu bekler. Plan analizi
+    şeritte İmar denetimi ve Lejant'ın yanına geçti (İmar planı grubu).
 
 ## Modüller ve kanallar
 
@@ -292,12 +304,13 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
 |---|---|---|---|---|
 | `cad.zoning.roads.grid` ve Yol ızgarası aracı | yok: imar planı Harita'nın işidir | var: Plan › İmar planı çiz | yok: Yol modülü koridor tasarlar | yok: CBS'de çizim nesnesi proje dosyasına yazılmaz |
 | `cad.zoning.parcels.layout` ve Parsellere böl aracı | yok: vaziyet planı tek parseli alır, bölmez | var: Plan › İmar planı çiz | yok | yok: CBS'de parsel verisi tipli katmanın satırıdır |
+| `cad.zoning.roads.edit` ve Yol düzenle aracı | yok: imar planı Harita'nın işidir | var: Plan › İmar planı çiz | yok: Yol modülünün yolu koridordur, enkesitle düzenlenir | yok: CBS'de çizim nesnesi proje dosyasına yazılmaz |
 | `cad.zoning.legend` ve Lejant aracı | yok: Mimari'nin lejantları kendi işinindir (Renk planı, Malzeme) | var: Plan › İmar planı | yok | yok: CBS'de lejant katman stilinden gelir |
 | `cad.zoning.setbacks.draw` ve Yapı yaklaşma sınırı aracı | yok: Mimari'nin yapı yaklaşma sınırı kendi vaziyet planındadır (imar durumu) | var: Plan › İmar planı çiz | yok | yok |
 
 | Kanal | Var mı | Gerekçe |
 |---|---|---|
-| Python | var | `kentos.cad.zoning.roads.create`, `kentos.cad.zoning.roads.grid`, `kentos.cad.zoning.parcels.layout`, `kentos.cad.zoning.setbacks.draw`, `kentos.cad.zoning.legend`, `kentos.cad.zoning.parts.set`, `kentos.cad.zoning.areas.assign`, `kentos.cad.zoning.analysis` katalogdan üretilir; aynı komut, aynı denetim ve sonuç |
+| Python | var | `kentos.cad.zoning.roads.create`, `kentos.cad.zoning.roads.grid`, `kentos.cad.zoning.parcels.layout`, `kentos.cad.zoning.setbacks.draw`, `kentos.cad.zoning.legend`, `kentos.cad.zoning.roads.edit`, `kentos.cad.zoning.parts.set`, `kentos.cad.zoning.areas.assign`, `kentos.cad.zoning.analysis` katalogdan üretilir; aynı komut, aynı denetim ve sonuç |
 | MCP ve yapay zekâ ajanı | var | Katalogdan; yazan üçü `DESTRUCTIVE` (adaları yeniden biçimlendirir ya da siler, Plandaki yeri nesneyi değiştirir, Kullanım ve yapılaşma koşulu adanın değerlerinin ve sembolünün üstüne yazar); Plan analizi salt okunur |
 | Eklenti | var | `run`/`call` ile aynı komutlar; adaları ve işaretlerin değerlerini izleyici yazar |
 
@@ -410,6 +423,13 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
   kalkması ve her ret. En küçük cephedeki kat artışını 0,50'ye indiren bilerek konan hata durumu kırmızıya döndürdü.
   `kentos-interaction` `plan_roads`: imleç adada on altı parsel gösterir, tık numaralı yazar, tek sırayla yeniden
   bölmek on altıyı kaldırıp sekiz yazar, tek geri alma. Resim: `arac-imar-parsel-*`.
+- Yol düzenle: `cad.zoning.roads.edit` (27 ortak durum), `scripts/fixtures/zoning_road_edit_cases.py`: adalar
+  `zoning_roads_cases.py`'nin elle halkalarıyla; genişletme ve daraltma, yalnız tür, dönüş dairesinin yazılması ve
+  kalkması, iki yolun birinde yalnız iki ada, iki yol bir adımda, aynı genişlikte hiçbir şey yazılmaması, kesilen ve
+  kesilmeyen parseller, önceden yola taşan parsel, bağlı işaretin yeni genişliği, iki plan ve her ret. Her adayı
+  değişmiş sayan bilerek konan hata beş durumu, “öncesi”ni unutan hata taşan parsel durumunu kırmızıya döndürdü.
+  `kentos-interaction` `plan_roads`: etiket “Taşıt yolu 10 → 16 m · 2 ada değişir”, tık yazar, tek geri alma.
+  Resim: `arac-imar-yol-duzenle-*`.
 - Lejant: `cad.zoning.legend` (27 ortak durum), `scripts/fixtures/zoning_legend_cases.py`: satırlar, sıra, gruplar
   ve yerleşim kitaplık dosyasından ve sembol tablosundan elle; tek kullanım, aynı gruptan iki, sembolsüz ve bilinmeyen
   kod, nazım planın sembolleri, karar katmanının çokgeni, karar katmanındaki yazı, delikli ada, eski lejandın

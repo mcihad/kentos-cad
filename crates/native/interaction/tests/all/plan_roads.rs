@@ -247,3 +247,39 @@ fn yapi_yaklasma_draws_every_parcel_s_line_of_a_block_in_one_step() {
         0
     );
 }
+
+/// Yol düzenle (docs/adr/9255 §22): over a road the tag says the width it goes to and how many blocks change; a click
+/// writes the width, the blocks follow, one undo step.
+#[test]
+fn yol_duzenle_says_what_a_width_changes_and_a_click_writes_it() {
+    let mut b = bench("planPart");
+    b.click(100.0, 0.0);
+    b.start("planRoadAxis");
+    b.click(100.0, 0.0);
+    b.click(100.0, 100.0);
+    b.confirm();
+    b.start("planRoadEdit");
+    assert!(b.run(|s, cx| s.configure("G", "16", cx)));
+    b.move_to(101.0, 50.0);
+    let preview = b.run(|s, cx| s.preview(&cx.format())).expect("a preview");
+    let tag = preview.tag.expect("a tag").lines;
+    assert_eq!(
+        tag,
+        vec![
+            "Taşıt yolu 10 → 16 m".to_owned(),
+            "2 ada değişir".to_owned()
+        ]
+    );
+    assert_eq!(preview.areas.len(), 2, "the two blocks it would leave");
+    b.click(101.0, 50.0);
+    let width = |b: &Bench| {
+        b.doc
+            .entities()
+            .find(|e| e.base().look.plan_part == Some(PlanPart::Road))
+            .and_then(|e| e.base().attrs.get("Genislik").cloned())
+    };
+    assert_eq!(width(&b).as_deref(), Some("16"));
+    assert_eq!(b.last_text(), Some("Taşıt yolu 16 m: 2 ada değişti."));
+    assert_eq!(b.doc.undo().as_deref(), Some("Yol düzenle"));
+    assert_eq!(width(&b).as_deref(), Some("10"));
+}
