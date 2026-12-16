@@ -397,9 +397,10 @@ bağış) / DOP alınacak parsellerin alanı, yedi basamak (AADHY m.4/1-d). Dağ
 - [ ] Parseller adayı izler: ada değişince yalnız kesilen parseller yeniden bölünür.
 - [ ] PAİY m.6'nın en küçük ölçüleri kırmızı.
 
-### IMAR-07: Yapı yaklaşma sınırı ve yazılar [ ]
+### IMAR-07: Yapı yaklaşma sınırı ve yazılar [~]
 
-- [ ] Çekmelerden yapı yaklaşma sınırı (ön, yan, arka; köşe parselde iki ön).
+- [x] Çekmelerden yapı yaklaşma sınırı (ön, yan, arka; köşe parselde iki ön; TAKS ile karşılaştırma):
+  `cad.zoning.setbacks.draw` (20 ortak durum), `tool.planSetbacks`. Kalan: ikiz ve blokta bitişik yanın seçilmesi.
 - [ ] Yol genişliği yazıları kendiliğinden (ADR 9383'ün işareti; yola bağlı, komşusundan farklı her yola bir tane).
 - [ ] Plan notu ve lejant yalnız plandakilerle.
 

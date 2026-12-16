@@ -26,6 +26,10 @@ pub const CAD_ZONING_PARCELS_LAYOUT: &str = "cad.zoning.parcels.layout";
 pub const CAD_ZONING_PARCELS_LAYOUT_VERSION: u32 = 1;
 /// The most parcels a block is laid out in at once.
 pub const MAX_LAYOUT_PARCELS: usize = 500;
+pub const CAD_ZONING_SETBACKS_DRAW: &str = "cad.zoning.setbacks.draw";
+pub const CAD_ZONING_SETBACKS_DRAW_VERSION: u32 = 1;
+/// The layer the setback lines go on, by its id.
+pub const SETBACK_LAYER: &str = "yapi-yaklasma";
 pub const CAD_ZONING_AREAS_ASSIGN: &str = "cad.zoning.areas.assign";
 pub const CAD_ZONING_AREAS_ASSIGN_VERSION: u32 = 1;
 
@@ -351,6 +355,66 @@ pub struct ZoningParcelsLaidOut {
     /// The parcels as they would be written (a plan's; empty after execute).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub entities: Vec<Entity>,
+    #[cfg_attr(feature = "schema", schemars(regex(pattern = REVISION_TEXT)))]
+    pub revision: String,
+}
+
+/// Input of `cad.zoning.setbacks.draw` v1 (Yapı yaklaşma sınırı, docs/adr/9255 §19): each parcel's setback line drawn
+/// inside it, one undo step “Yapı yaklaşma sınırı”. A parcel is an area of the parcel layer; a block given stands for its
+/// parcels. An edge of the parcel facing a road (its middle half the road's width from the axis) is a front, an edge
+/// facing away from the first front a rear, the others sides; the distances are the block's (`OnCekme`, `YanCekme`,
+/// `ArkaCekme`), else Planlı Alanlar İmar Yönetmeliği m.23's (front 5 m; side and rear 3 m and 0,50 a storey above
+/// 4); a bitişik block's sides are 0. The line is the parcel less those strips; it goes on the layer `yapi-yaklasma`
+/// (opened in the step when the drawing lacks it), the parcel's lines of before taken away.
+///
+/// Refusals, in order: `no_entities`, `invalid_uid`, `entity_not_found`, `not_a_parcel` (neither a parcel nor a block),
+/// `invalid_revision`, `revision_conflict`, `layer_locked` (the setback layer). Warnings: `setback_empty` (a parcel
+/// too small for its setbacks: nothing drawn for it), `no_road_front` (a parcel facing no road: its longest edge taken
+/// as its front).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ZoningSetbacksDraw {
+    /// Parcels or blocks, by persistent id.
+    #[cfg_attr(feature = "schema", schemars(inner(regex(pattern = UID_TEXT))))]
+    pub uids: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "schema", schemars(regex(pattern = REVISION_TEXT)))]
+    pub expected_revision: Option<String>,
+}
+
+/// A parcel's setback: its building area against TAKS (PAİY 20/3: the smaller governs).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "camelCase")]
+pub struct SetbackRow {
+    /// The parcel, by persistent id, and its number.
+    #[cfg_attr(feature = "schema", schemars(regex(pattern = UID_TEXT)))]
+    pub parcel: String,
+    pub number: String,
+    /// The area within the setback line, m².
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "area")))]
+    pub buildable: f64,
+    /// TAKS × the parcel's area, m²; none without TAKS.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "area")))]
+    pub taks_area: Option<f64>,
+    /// Whether TAKS is the smaller.
+    pub taks_governs: bool,
+}
+
+/// Output of `cad.zoning.setbacks.draw` v1.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "camelCase")]
+pub struct ZoningSetbacksDrawn {
+    /// The lines written, by persistent id, one a parcel with a building area, in the parcels' order.
+    #[cfg_attr(feature = "schema", schemars(inner(regex(pattern = UID_TEXT))))]
+    pub uids: Vec<String>,
+    pub parcels: Vec<SetbackRow>,
+    /// The lines of before taken away.
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
+    pub removed: u32,
     #[cfg_attr(feature = "schema", schemars(regex(pattern = REVISION_TEXT)))]
     pub revision: String,
 }

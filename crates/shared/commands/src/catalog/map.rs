@@ -33,6 +33,7 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
         cad_zoning_analysis(),
         cad_zoning_roads_grid(),
         cad_zoning_parcels_layout(),
+        cad_zoning_setbacks_draw(),
         cad_zoning_draft(),
         cad_field_package(),
         cad_asbuilt_check(),
@@ -739,6 +740,32 @@ fn cad_zoning_areas_assign() -> CommandDescriptor {
             },
         ],
         ..types::of(crate::CAD_ZONING_AREAS_ASSIGN)
+    }
+}
+
+// Yapı yaklaşma sınırı (docs/adr/9255 §19), held by fixtures/commands/v1/cad.zoning.setbacks.draw.json.
+fn cad_zoning_setbacks_draw() -> CommandDescriptor {
+    CommandDescriptor {
+        title: "Yapı yaklaşma sınırı".into(),
+        summary: "Her parselin yapı yaklaşma sınırını içine çizer; tek geri alma adımı “Yapı yaklaşma sınırı”. uids parseller (parsel katmanının alanları) ya da adalar (parselleri). \
+                  Yola bakan kenar ön (köşe parselde iki), ilk önün karşısındaki arka, kalanlar yan; mesafeler adanın OnCekme, YanCekme, ArkaCekme'si, yoksa PAİY m.23: ön 5, yan ve arka 3 m ve 4'ün üstündeki her kat için 0,50; bitişik nizamda yan 0. \
+                  Sınır yapi-yaklasma katmanına (yoksa aynı adımda açılır, kesik çizgi) kapalı çizgi olarak yazılır, önceki sınır kalkar. Her parsel için yapılaşabilir alan ve TAKS × parsel alanı verilir; küçük olan geçerlidir (PAİY 20/3). \
+                  Uyarı: setback_empty (çekmelere yetmeyen parsel), no_road_front (yola bakmayan parsel; en uzun kenarı ön). Ret: no_entities, invalid_uid, entity_not_found, not_a_parcel, invalid_revision, revision_conflict, layer_locked."
+            .into(),
+        aliases: vec!["yapiyaklasma".into(), "cekme".into()],
+        effect: CommandEffect::Document,
+        headless: true,
+        requires: vec![CommandRequirement::Document],
+        permissions: vec![],
+        undo: CommandUndo::Step,
+        cost: CommandCost::Instant,
+        capabilities: None,
+        examples: vec![CommandExample {
+            title: "Bir adanın bütün parsellerine".into(),
+            input: json!({ "uids": ["0192f5c0-1420-7000-8000-000000000003"] }),
+            output: None,
+        }],
+        ..types::of(crate::CAD_ZONING_SETBACKS_DRAW)
     }
 }
 

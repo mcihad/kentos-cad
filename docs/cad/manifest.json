@@ -13271,6 +13271,21 @@
    "desktop": "implemented"
   },
   {
+   "id": "tool.planSetbacks",
+   "kind": "tool",
+   "title": "Yapı yaklaşma sınırı",
+   "level": "semantic",
+   "via": [
+    "cad.zoning.setbacks.draw"
+   ],
+   "operation": null,
+   "python": "kentos.cad.zoning.setbacks.draw",
+   "mcp": "cad.zoning.setbacks.draw",
+   "note": "Tıklanan parsel ya da ada komuta verilir; kenarları, mesafeleri ve sınırı komut hesaplar (ADR 9255 §19).",
+   "scope": "cad",
+   "desktop": "implemented"
+  },
+  {
    "id": "tool.planUse",
    "kind": "tool",
    "title": "Kullanım",

@@ -2,7 +2,7 @@
 
 Tarih: 16 Aralık 2026. Durum: kabul edildi. İlk dilim (çekirdek hesap ve dosya biçimi), ikinci dilim (izleme, Yol ve
 Plandaki yeri komutları ve araçları, şeridin İmar planı çiz grubu) ve üçüncü dilim (MPYY'nin ayrıntılı kullanım
-listesi, Kullanım ve Yapılaşma koşulu fırçaları) dördüncü dilim (`cad.zoning.analysis` ve Plan analizi paneli) beşinci dilimin ilk parçası (Yol ızgarası) ve altıncı dilimin ilk parçası (Parsellere böl) yapıldı;
+listesi, Kullanım ve Yapılaşma koşulu fırçaları) dördüncü dilim (`cad.zoning.analysis` ve Plan analizi paneli) beşinci dilimin ilk parçası (Yol ızgarası) altıncı dilimin ilk parçası (Parsellere böl) ve yedinci dilimin ilk parçası (Yapı yaklaşma sınırı) yapıldı;
 sonraki dilimlerin sırası ve kabul ölçüleri
 [plan/imar.md](../../plan/imar.md)'dedir.
 
@@ -237,6 +237,16 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
     parselin fazladan ön bahçesi bu dilimde sayılmaz). Araç (`tool.planParcels`): imleç adanın üstündeyken parseller
     komutun planından görünür, tutmayanlar tehlike renginde; tık yazar; cephe, sıra, artık ve cephe kenarı (yola bakan
     en uzun ya da imlece en yakın) panelde.
+19. **Yapı yaklaşma sınırı: `cad.zoning.setbacks.draw` v1** (yedinci dilim): her parselin sınırı içine çizilir, tek adım.
+    Parsel `parsel` katmanının alanıdır; ada verilirse parselleri (ağırlık merkezi adada). Yola bakan kenar ön (köşe
+    parselde iki), ilk önün karşısına bakan (dış normali ilk önünkiyle −0,5'ten küçük açı yapan) arka, kalanlar yan;
+    yola bakmayan parselde en uzun kenar ön sayılır ve söylenir (cephesiz parsel olmaz). Mesafeler parselin ağırlık
+    merkezinin içinde kaldığı adanın `OnCekme`, `YanCekme`, `ArkaCekme`'si, yoksa PAİY m.23: ön 5, yan ve arka 3 m ve 4'ün
+    üstündeki her kat 0,50; bitişik nizamda yan 0 (ikiz ve blokta iki yan da çekilir: hangi yanın bitişik olduğu adada
+    yazılı değil). Sınır parselin kenarlarının içe ötelenmesiyle kesilir (dışbükey parselde tam), `yapi-yaklasma`
+    katmanına (yoksa aynı adımda açılır, kesik çizgi) kapalı çizgi olarak Ada ve Parsel'le yazılır, önceki sınır kalkar.
+    Her parsel için yapılaşabilir alan ve TAKS × parsel alanı verilir; küçük olan geçerlidir (PAİY 20/3). Araç
+    (`tool.planSetbacks`): parsele tık, Shift'le adanın bütün parselleri.
 
 ## Modüller ve kanallar
 
@@ -266,10 +276,11 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
 |---|---|---|---|---|
 | `cad.zoning.roads.grid` ve Yol ızgarası aracı | yok: imar planı Harita'nın işidir | var: Plan › İmar planı çiz | yok: Yol modülü koridor tasarlar | yok: CBS'de çizim nesnesi proje dosyasına yazılmaz |
 | `cad.zoning.parcels.layout` ve Parsellere böl aracı | yok: vaziyet planı tek parseli alır, bölmez | var: Plan › İmar planı çiz | yok | yok: CBS'de parsel verisi tipli katmanın satırıdır |
+| `cad.zoning.setbacks.draw` ve Yapı yaklaşma sınırı aracı | yok: Mimari'nin yapı yaklaşma sınırı kendi vaziyet planındadır (imar durumu) | var: Plan › İmar planı çiz | yok | yok |
 
 | Kanal | Var mı | Gerekçe |
 |---|---|---|
-| Python | var | `kentos.cad.zoning.roads.create`, `kentos.cad.zoning.roads.grid`, `kentos.cad.zoning.parcels.layout`, `kentos.cad.zoning.parts.set`, `kentos.cad.zoning.areas.assign`, `kentos.cad.zoning.analysis` katalogdan üretilir; aynı komut, aynı denetim ve sonuç |
+| Python | var | `kentos.cad.zoning.roads.create`, `kentos.cad.zoning.roads.grid`, `kentos.cad.zoning.parcels.layout`, `kentos.cad.zoning.setbacks.draw`, `kentos.cad.zoning.parts.set`, `kentos.cad.zoning.areas.assign`, `kentos.cad.zoning.analysis` katalogdan üretilir; aynı komut, aynı denetim ve sonuç |
 | MCP ve yapay zekâ ajanı | var | Katalogdan; yazan üçü `DESTRUCTIVE` (adaları yeniden biçimlendirir ya da siler, Plandaki yeri nesneyi değiştirir, Kullanım ve yapılaşma koşulu adanın değerlerinin ve sembolünün üstüne yazar); Plan analizi salt okunur |
 | Eklenti | var | `run`/`call` ile aynı komutlar; adaları ve işaretlerin değerlerini izleyici yazar |
 
@@ -382,6 +393,12 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
   kalkması ve her ret. En küçük cephedeki kat artışını 0,50'ye indiren bilerek konan hata durumu kırmızıya döndürdü.
   `kentos-interaction` `plan_roads`: imleç adada on altı parsel gösterir, tık numaralı yazar, tek sırayla yeniden
   bölmek on altıyı kaldırıp sekiz yazar, tek geri alma. Resim: `arac-imar-parsel-*`.
+- Yedinci dilim: `cad.zoning.setbacks.draw` (20 ortak durum), `scripts/fixtures/zoning_setbacks_cases.py`: kenarların sınıfı
+  ve yarım düzlem kırpması elle; yola bakan ve bakmayan parsel, adanın bütün parselleri, TAKS'ın küçük olduğu,
+  bitişik ve ikiz nizam, adanın çekmeleri, 8 kat, köşe parselin iki önü, çekmelere yetmeyen parsel, adada olmayan
+  parsel, önceki sınırın kalkması ve her ret. Ön bahçeyi 6 m yapan bilerek konan hata on bir durumu kırmızıya döndürdü.
+  `kentos-interaction` `plan_roads`: Shift'li tık adanın her parseline bir sınır çizer, tek geri alma. Resim:
+  `arac-imar-yapi-yaklasma-*`.
 - `kentos-application` `cad::tests::a_plan_part_is_in_the_look_of_an_object_whose_geometry_is_its_source`: düz yol
   ekseni ve ada geometrisi kaynak olarak saklanır, rolleri `look`'ta kalır ve geri okunur; yazıdaki rol reddedilir.
   Sunucu rolü unutunca sınamanın kırmızıya döndüğü görüldü.

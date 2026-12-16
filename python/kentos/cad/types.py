@@ -102282,6 +102282,42 @@ class SetSheet(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
+class SetbackRow(_Model):
+    """A parcel's setback: its building area against TAKS (PAİY 20/3: the smaller governs).
+    Attributes:
+        parcel: The parcel, by persistent id, and its number.
+        buildable: The area within the setback line, m². Unit: area.
+        taks_governs: Whether TAKS is the smaller.
+        taks_area: TAKS × the parcel's area, m²; none without TAKS. Unit: area.
+    """
+    parcel: str
+    number: str
+    buildable: float
+    taks_governs: bool
+    taks_area: float | None | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["parcel"] = self.parcel
+        out["number"] = self.number
+        out["buildable"] = float(self.buildable)
+        out["taksGoverns"] = self.taks_governs
+        if self.taks_area is not UNSET:
+            out["taksArea"] = None if self.taks_area is None else float(self.taks_area)
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> SetbackRow:
+        return cls(
+            parcel=data["parcel"],
+            number=data["number"],
+            buildable=float(data["buildable"]),
+            taks_governs=data["taksGoverns"],
+            taks_area=UNSET if "taksArea" not in data else None if data["taksArea"] is None else float(data["taksArea"]),
+        )
+
+
+@dataclass(kw_only=True, slots=True)
 class SettingsChanged(_Model):
     """Output of `cad.settings.set` v1, and what plan says it would do.
     Attributes:
@@ -130513,6 +130549,71 @@ class ZoningRoadsGrid(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
+class ZoningSetbacksDraw(_Model):
+    """Input of `cad.zoning.setbacks.draw` v1 (Yapı yaklaşma sınırı, docs/adr/9255 §19): each parcel's setback line drawn
+    inside it, one undo step “Yapı yaklaşma sınırı”. A parcel is an area of the parcel layer; a block given stands for its
+    parcels. An edge of the parcel facing a road (its middle half the road's width from the axis) is a front, an edge
+    facing away from the first front a rear, the others sides; the distances are the block's (`OnCekme`, `YanCekme`,
+    `ArkaCekme`), else Planlı Alanlar İmar Yönetmeliği m.23's (front 5 m; side and rear 3 m and 0,50 a storey above
+    4); a bitişik block's sides are 0. The line is the parcel less those strips; it goes on the layer `yapi-yaklasma`
+    (opened in the step when the drawing lacks it), the parcel's lines of before taken away.
+
+    Refusals, in order: `no_entities`, `invalid_uid`, `entity_not_found`, `not_a_parcel` (neither a parcel nor a block),
+    `invalid_revision`, `revision_conflict`, `layer_locked` (the setback layer). Warnings: `setback_empty` (a parcel
+    too small for its setbacks: nothing drawn for it), `no_road_front` (a parcel facing no road: its longest edge taken
+    as its front).
+    Attributes:
+        uids: Parcels or blocks, by persistent id.
+    """
+    uids: list[str]
+    expected_revision: str | None | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["uids"] = list(self.uids)
+        if self.expected_revision is not UNSET:
+            out["expectedRevision"] = self.expected_revision
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> ZoningSetbacksDraw:
+        return cls(
+            uids=list(data["uids"]),
+            expected_revision=data.get("expectedRevision", UNSET),
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class ZoningSetbacksDrawn(_Model):
+    """Output of `cad.zoning.setbacks.draw` v1.
+    Attributes:
+        uids: The lines written, by persistent id, one a parcel with a building area, in the parcels' order.
+        removed: The lines of before taken away. Unit: count.
+    """
+    uids: list[str]
+    parcels: list[SetbackRow]
+    removed: int
+    revision: str
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["uids"] = list(self.uids)
+        out["parcels"] = [e0.to_json() for e0 in self.parcels]
+        out["removed"] = self.removed
+        out["revision"] = self.revision
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> ZoningSetbacksDrawn:
+        return cls(
+            uids=list(data["uids"]),
+            parcels=[SetbackRow.from_json(e0) for e0 in data["parcels"]],
+            removed=data["removed"],
+            revision=data["revision"],
+        )
+
+
+@dataclass(kw_only=True, slots=True)
 class ZoningSymbolPick(_Model):
     """The user's symbol for a use at a level: a library id among the level's choices."""
     level: str
@@ -157201,6 +157302,7 @@ __all__ = [
     "SetViewMarksOperation",
     "SetViewportPaperOp",
     "SetWallsOperation",
+    "SetbackRow",
     "SettingsChanged",
     "SettingsSet",
     "ShadowHour",
@@ -158260,6 +158362,8 @@ __all__ = [
     "ZoningRoadsCreatePlan",
     "ZoningRoadsCreated",
     "ZoningRoadsGrid",
+    "ZoningSetbacksDraw",
+    "ZoningSetbacksDrawn",
     "ZoningSymbolKind",
     "ZoningSymbolKindName",
     "ZoningSymbolPick",

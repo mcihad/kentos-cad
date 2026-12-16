@@ -6,7 +6,7 @@
 //! 1440×900 and 1100×650:
 //!
 //! ```text
-//! KENTOS_SHOTS_ONLY=imar-yol-cizerken,imar-yol-dort-ada,imar-yol-ucuncu,imar-plandaki-yeri,imar-kullanim,imar-kullanim-surukle,imar-yapilasma,imar-yol-izgarasi,imar-parsel cargo test -p kentos-desktop tools_screens -- --ignored --nocapture
+//! KENTOS_SHOTS_ONLY=imar-yol-cizerken,imar-yol-dort-ada,imar-yol-ucuncu,imar-plandaki-yeri,imar-kullanim,imar-kullanim-surukle,imar-yapilasma,imar-yol-izgarasi,imar-parsel,imar-yapi-yaklasma cargo test -p kentos-desktop tools_screens -- --ignored --nocapture
 //! ```
 //!
 //! Test code only.
@@ -194,6 +194,27 @@ fn parcels(app: &mut App) {
     hover(app, [100.0, 60.0]);
 }
 
+/// Yapı yaklaşma sınırı drawn with Shift over the block laid out in parcels: a dashed line in every parcel; the view on
+/// the block.
+fn setbacks(app: &mut App) {
+    parcels(app);
+    let _ = app.update(Message::Run("tool.cancel"));
+    run(app, "tool.planSetbacks");
+    app.modifiers = iced::keyboard::Modifiers::SHIFT;
+    click(app, [100.0, 240.0]);
+    app.modifiers = iced::keyboard::Modifiers::default();
+    app.viewport.camera.fit(
+        &kentos_render_wgpu::Bounds {
+            min_x: E - 20.0,
+            min_y: N + 140.0,
+            max_x: E + 220.0,
+            max_y: N + 330.0,
+        },
+        24.0,
+    );
+    hover(app, [150.0, 200.0]);
+}
+
 pub(crate) fn scenes() -> Vec<Scene> {
     vec![
         ("imar-yol-cizerken", drawing),
@@ -205,5 +226,6 @@ pub(crate) fn scenes() -> Vec<Scene> {
         ("imar-yapilasma", conditions),
         ("imar-yol-izgarasi", grid),
         ("imar-parsel", parcels),
+        ("imar-yapi-yaklasma", setbacks),
     ]
 }

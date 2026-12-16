@@ -223,6 +223,8 @@ pub mod plan_part;
 pub mod plan_road_axis;
 #[path = "map/plan_road_grid.rs"]
 pub mod plan_road_grid;
+#[path = "map/plan_setbacks.rs"]
+pub mod plan_setbacks;
 #[path = "map/plan_use.rs"]
 pub mod plan_use;
 #[path = "core/symbol_place.rs"]

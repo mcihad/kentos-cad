@@ -423,6 +423,10 @@ codes! {
     UNKNOWN_USE = "unknown_use", Failed, false, "Kullanım imar planı profilinin listesinde yok; listedeki kodlardan birini verin.";
     /// A use given whose MPYY area symbol at the plan's level there is none of: the block is left without one.
     USE_WITHOUT_SYMBOL = "use_without_symbol", Warning, false, "Kullanımın planın kademesinde MPYY alan sembolü yok; ada sembolsüz kaldı.";
+    /// Yapı yaklaşma sınırı: a parcel too small for its setbacks.
+    SETBACK_EMPTY = "setback_empty", Warning, false, "Parsel çekmelerine yetmiyor; yapı yaklaşma sınırı çizilmedi.";
+    /// Yapı yaklaşma sınırı: a parcel facing no road.
+    NO_ROAD_FRONT = "no_road_front", Warning, false, "Parsel hiçbir yola bakmıyor; en uzun kenarı ön sayıldı.";
     /// Parsellere böl: parcels below Planlı Alanlar İmar Yönetmeliği m.6's least frontage or depth.
     PARCEL_BELOW_LEAST = "parcel_below_least", Warning, false, "Parsel yönetmeliğin en küçük cephesini ya da derinliğini tutmuyor; yine bölündü.";
     /// Plan analizi: a drawing without a decision area.

@@ -209,3 +209,41 @@ fn parsellere_bol_shows_the_parcels_over_a_block_and_a_click_writes_them_numbere
         16
     );
 }
+
+#[test]
+fn yapi_yaklasma_draws_every_parcel_s_line_of_a_block_in_one_step() {
+    let mut b = bench("planPart");
+    b.click(100.0, 0.0);
+    b.start("planRoadAxis");
+    b.click(100.0, 0.0);
+    b.click(100.0, 100.0);
+    b.confirm();
+    b.start("planParcels");
+    assert!(b.run(|s, cx| s.configure("C", "20", cx)));
+    assert!(b.run(|s, cx| s.configure("S", "2", cx)));
+    b.click(50.0, 50.0);
+    b.start("planSetbacks");
+    // Shift and a click: every parcel of the block.
+    b.shift = true;
+    b.click(50.0, 50.0);
+    b.shift = false;
+    let lines = b
+        .doc
+        .entities()
+        .filter(|e| e.base().layer_id == kentos_commands::SETBACK_LAYER)
+        .count();
+    let parcels = b
+        .doc
+        .entities()
+        .filter(|e| e.base().layer_id == "parsel")
+        .count();
+    assert_eq!(lines, parcels, "a line for each parcel");
+    assert_eq!(b.doc.undo().as_deref(), Some("Yapı yaklaşma sınırı"));
+    assert_eq!(
+        b.doc
+            .entities()
+            .filter(|e| e.base().layer_id == kentos_commands::SETBACK_LAYER)
+            .count(),
+        0
+    );
+}

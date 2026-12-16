@@ -2,6 +2,11 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Harita modülünün kararları (çoğu MAP planının maddeleri): ölçme, GNSS, kadastro, imar, arazi, nokta bulutu, paftada kalite. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **Yapı yaklaşma sınırı (`cad.zoning.setbacks.draw`, Plan › İmar planı çiz › Yaklaşma): yola bakan kenar ön (köşede
+  iki), karşısı arka, kalanlar yan; mesafeler adanın çekmeleri, yoksa PAİY m.23; kesik çizgi `yapi-yaklasma`
+  katmanında; yapılaşabilir alan TAKS × parsel alanıyla karşılaştırılır, küçük olan geçerli (16 Aralık 2026;
+  [ADR 9255](../adr/9255-zoning-plan-drawn-from-its-roads.md) §19).**
+
 - **Parsellere böl (`cad.zoning.parcels.layout`, Plan › İmar planı çiz › Parsel): ada cepheye dik şeritlerle, tek ya da
   iki sıra; artık eşit, sona ya da ayrı; numara kuzeybatıdan saat yönünde; PAİY m.6'yı tutmayan parsel uyarıyla ve
   önizlemede kırmızı; önceki parseller aynı adımda kalkar (16 Aralık 2026;

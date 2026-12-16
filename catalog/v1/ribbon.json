@@ -1789,6 +1789,10 @@
         "size": "large"
        },
        {
+        "command": "tool.planSetbacks",
+        "size": "large"
+       },
+       {
         "command": "map.planAnalysis",
         "size": "large"
        }

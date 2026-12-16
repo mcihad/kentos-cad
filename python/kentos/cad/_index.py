@@ -371,6 +371,7 @@ COMMANDS: dict[str, Any] = {
     "cad.zoning.parts.set": zoning.parts.set,
     "cad.zoning.roads.create": zoning.roads.create,
     "cad.zoning.roads.grid": zoning.roads.grid,
+    "cad.zoning.setbacks.draw": zoning.setbacks.draw,
     "cad.zoning.symbolize": zoning.symbolize,
     "cad.zoning.symbols.bind": zoning.symbols.bind,
     "cad.zoning.symbols.place": zoning.symbols.place,

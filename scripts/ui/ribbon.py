@@ -639,7 +639,8 @@ CAD = [
         # corners follow; an object drawn before is given its part (the boundary, a road, a dividing line, an area).
         # The blocks are then painted with their uses and building conditions (§12), a click or a stroke each.
         P("İmar planı çiz", "planRoadAxis", [L("tool.planRoadAxis"), L("tool.planRoadGrid"), L("tool.planPart"),
-            L("tool.planUse"), L("tool.planConditions"), L("tool.planParcels"), L("map.planAnalysis")]),
+            L("tool.planUse"), L("tool.planConditions"), L("tool.planParcels"), L("tool.planSetbacks"),
+            L("map.planAnalysis")]),
         # Plan yolu draws a road as its areas (docs/adr/0198): for drawings that keep their roads so.
         P("Yol alanı", "planRoad", [S("tool.planRoad"), S("tool.roadJunctions"), S("tool.medianClose")],
           overflow=["tool.centerline"]),

@@ -32,6 +32,7 @@ from . import areas
 from . import parcels
 from . import parts
 from . import roads
+from . import setbacks
 from . import symbols
 
 
@@ -776,4 +777,4 @@ symbolize = _ZoningSymbolize()
 """Sembolü karardan ver (``cad.zoning.symbolize``)."""
 
 
-__all__ = ["analysis", "areas", "check", "draft", "parcel", "parcels", "parts", "roads", "symbolize", "symbols"]
+__all__ = ["analysis", "areas", "check", "draft", "parcel", "parcels", "parts", "roads", "setbacks", "symbolize", "symbols"]

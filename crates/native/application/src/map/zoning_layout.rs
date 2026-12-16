@@ -413,7 +413,7 @@ fn check(doc: &Document, input: &ZoningParcelsLayout) -> Result<Laid, Stop> {
 }
 
 /// The plan's road axes, each with its width.
-fn road_axes(doc: &Document) -> Vec<(Vec<Vec2>, f64)> {
+pub(crate) fn road_axes(doc: &Document) -> Vec<(Vec<Vec2>, f64)> {
     doc.plan_slots()
         .filter_map(|s| doc.get(s))
         .filter(|e| e.base().look.plan_part == Some(kentos_commands::PlanPart::Road))
@@ -428,16 +428,9 @@ fn road_axes(doc: &Document) -> Vec<(Vec<Vec2>, f64)> {
         .collect()
 }
 
-/// How far `p` is from the segment `a`–`b`.
-fn distance_to_segment(p: Vec2, a: Vec2, b: Vec2) -> f64 {
-    let (dx, dy) = (b.x - a.x, b.y - a.y);
-    let l2 = dx * dx + dy * dy;
-    let k = if l2 > 0.0 {
-        (((p.x - a.x) * dx + (p.y - a.y) * dy) / l2).clamp(0.0, 1.0)
-    } else {
-        0.0
-    };
-    kentos_num::hypot(p.x - (a.x + k * dx), p.y - (a.y + k * dy))
+/// How far `p` is from the segment `a`–`b`: the core's.
+pub(crate) fn distance_to_segment(p: Vec2, a: Vec2, b: Vec2) -> f64 {
+    kentos_geometry_core::geometry::dist_to_segment(p, a, b)
 }
 
 /// The centroid of a ring's points (the parcel's), for its number's place.
@@ -447,7 +440,7 @@ fn shape_of_points(pts: &[kentos_commands::Vec2]) -> Option<Vec2> {
 }
 
 /// A straight ring run counter-clockwise from its lowest vertex (the least x, then the least y), as a block's is.
-fn lowest_first(pts: &mut [kentos_commands::Vec2]) {
+pub(crate) fn lowest_first(pts: &mut [kentos_commands::Vec2]) {
     let twice: f64 = (0..pts.len())
         .map(|i| {
             let (p, q) = (pts[i], pts[(i + 1) % pts.len()]);

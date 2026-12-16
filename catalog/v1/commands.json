@@ -69348,6 +69348,158 @@
       ]
     },
     {
+      "id": "cad.zoning.setbacks.draw",
+      "version": 1,
+      "title": "Yapı yaklaşma sınırı",
+      "summary": "Her parselin yapı yaklaşma sınırını içine çizer; tek geri alma adımı “Yapı yaklaşma sınırı”. uids parseller (parsel katmanının alanları) ya da adalar (parselleri). Yola bakan kenar ön (köşe parselde iki), ilk önün karşısındaki arka, kalanlar yan; mesafeler adanın OnCekme, YanCekme, ArkaCekme'si, yoksa PAİY m.23: ön 5, yan ve arka 3 m ve 4'ün üstündeki her kat için 0,50; bitişik nizamda yan 0. Sınır yapi-yaklasma katmanına (yoksa aynı adımda açılır, kesik çizgi) kapalı çizgi olarak yazılır, önceki sınır kalkar. Her parsel için yapılaşabilir alan ve TAKS × parsel alanı verilir; küçük olan geçerlidir (PAİY 20/3). Uyarı: setback_empty (çekmelere yetmeyen parsel), no_road_front (yola bakmayan parsel; en uzun kenarı ön). Ret: no_entities, invalid_uid, entity_not_found, not_a_parcel, invalid_revision, revision_conflict, layer_locked.",
+      "aliases": [
+        "yapiyaklasma",
+        "cekme"
+      ],
+      "effect": "document",
+      "hosts": [
+        "desktop"
+      ],
+      "headless": true,
+      "requires": [
+        "document"
+      ],
+      "permissions": [],
+      "undo": "step",
+      "cost": "instant",
+      "input": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Input of `cad.zoning.setbacks.draw` v1 (Yapı yaklaşma sınırı, docs/adr/9255 §19): each parcel's setback line drawn\ninside it, one undo step “Yapı yaklaşma sınırı”. A parcel is an area of the parcel layer; a block given stands for its\nparcels. An edge of the parcel facing a road (its middle half the road's width from the axis) is a front, an edge\nfacing away from the first front a rear, the others sides; the distances are the block's (`OnCekme`, `YanCekme`,\n`ArkaCekme`), else Planlı Alanlar İmar Yönetmeliği m.23's (front 5 m; side and rear 3 m and 0,50 a storey above\n4); a bitişik block's sides are 0. The line is the parcel less those strips; it goes on the layer `yapi-yaklasma`\n(opened in the step when the drawing lacks it), the parcel's lines of before taken away.\n\nRefusals, in order: `no_entities`, `invalid_uid`, `entity_not_found`, `not_a_parcel` (neither a parcel nor a block),\n`invalid_revision`, `revision_conflict`, `layer_locked` (the setback layer). Warnings: `setback_empty` (a parcel\ntoo small for its setbacks: nothing drawn for it), `no_road_front` (a parcel facing no road: its longest edge taken\nas its front).",
+        "properties": {
+          "expectedRevision": {
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "uids": {
+            "description": "Parcels or blocks, by persistent id.",
+            "items": {
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "uids"
+        ],
+        "title": "ZoningSetbacksDraw",
+        "type": "object"
+      },
+      "output": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Output of `cad.zoning.setbacks.draw` v1.",
+        "properties": {
+          "parcels": {
+            "items": {
+              "$ref": "#/$defs/SetbackRow"
+            },
+            "type": "array"
+          },
+          "removed": {
+            "description": "The lines of before taken away.",
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer",
+            "x-unit": "count"
+          },
+          "revision": {
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "type": "string"
+          },
+          "uids": {
+            "description": "The lines written, by persistent id, one a parcel with a building area, in the parcels' order.",
+            "items": {
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "uids",
+          "parcels",
+          "removed",
+          "revision"
+        ],
+        "title": "ZoningSetbacksDrawn",
+        "type": "object"
+      },
+      "plan": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Output of `cad.zoning.setbacks.draw` v1.",
+        "properties": {
+          "parcels": {
+            "items": {
+              "$ref": "#/$defs/SetbackRow"
+            },
+            "type": "array"
+          },
+          "removed": {
+            "description": "The lines of before taken away.",
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer",
+            "x-unit": "count"
+          },
+          "revision": {
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "type": "string"
+          },
+          "uids": {
+            "description": "The lines written, by persistent id, one a parcel with a building area, in the parcels' order.",
+            "items": {
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "uids",
+          "parcels",
+          "removed",
+          "revision"
+        ],
+        "title": "ZoningSetbacksDrawn",
+        "type": "object"
+      },
+      "capabilities": {
+        "refusals": [
+          "no_entities",
+          "invalid_uid",
+          "entity_not_found",
+          "not_a_parcel",
+          "invalid_revision",
+          "revision_conflict",
+          "layer_locked",
+          "slots_exhausted"
+        ],
+        "warnings": [
+          "setback_empty",
+          "no_road_front"
+        ]
+      },
+      "examples": [
+        {
+          "title": "Bir adanın bütün parsellerine",
+          "input": {
+            "uids": [
+              "0192f5c0-1420-7000-8000-000000000003"
+            ]
+          }
+        }
+      ]
+    },
+    {
       "id": "cad.zoning.draft",
       "version": 1,
       "title": "Plan değişikliği taslağı",
@@ -124909,6 +125061,18 @@
       "kind": "warning",
       "retryable": false,
       "meaning": "Kullanımın planın kademesinde MPYY alan sembolü yok; ada sembolsüz kaldı."
+    },
+    {
+      "code": "setback_empty",
+      "kind": "warning",
+      "retryable": false,
+      "meaning": "Parsel çekmelerine yetmiyor; yapı yaklaşma sınırı çizilmedi."
+    },
+    {
+      "code": "no_road_front",
+      "kind": "warning",
+      "retryable": false,
+      "meaning": "Parsel hiçbir yola bakmıyor; en uzun kenarı ön sayıldı."
     },
     {
       "code": "parcel_below_least",
@@ -220219,6 +220383,45 @@
         "name",
         "series",
         "frames"
+      ],
+      "type": "object"
+    },
+    "SetbackRow": {
+      "description": "A parcel's setback: its building area against TAKS (PAİY 20/3: the smaller governs).",
+      "properties": {
+        "buildable": {
+          "description": "The area within the setback line, m².",
+          "format": "double",
+          "type": "number",
+          "x-unit": "area"
+        },
+        "number": {
+          "type": "string"
+        },
+        "parcel": {
+          "description": "The parcel, by persistent id, and its number.",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "type": "string"
+        },
+        "taksArea": {
+          "description": "TAKS × the parcel's area, m²; none without TAKS.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ],
+          "x-unit": "area"
+        },
+        "taksGoverns": {
+          "description": "Whether TAKS is the smaller.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "parcel",
+        "number",
+        "buildable",
+        "taksGoverns"
       ],
       "type": "object"
     },

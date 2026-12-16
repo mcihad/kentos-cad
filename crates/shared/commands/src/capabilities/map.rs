@@ -420,6 +420,22 @@ pub(super) const ENTRIES: &[Entry] = &[
         warnings: &["layer_locked", "layer_hidden", "use_without_symbol"],
         targets: none,
     },
+    // Yapı yaklaşma sınırı (docs/adr/9255 §19).
+    Entry {
+        id: "cad.zoning.setbacks.draw",
+        refusals: &[
+            &[
+                "no_entities",
+                "invalid_uid",
+                "entity_not_found",
+                "not_a_parcel",
+            ],
+            REVISION,
+            &["layer_locked", "slots_exhausted"],
+        ],
+        warnings: &["setback_empty", "no_road_front"],
+        targets: none,
+    },
     // Parsellere böl (docs/adr/9255 §18).
     Entry {
         id: "cad.zoning.parcels.layout",
