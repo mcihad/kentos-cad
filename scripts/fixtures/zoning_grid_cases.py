@@ -21,6 +21,7 @@ the ADR says, by hand:
 
 import copy
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -117,22 +118,65 @@ def g_in(corner, along, depth, block_length, block_depth, width, **extra):
     return out
 
 
-def drawn(name, step_input, roads, warnings=(), layer="yollar"):
-    """A case that writes the grid's `roads` and leaves the blocks the ADR's rule gives."""
+def crossing(a, b, c, d):
+    """Where segment c–d crosses a–b, as a's fraction along a–b; None when they do not meet."""
+    rx, ry = b[0] - a[0], b[1] - a[1]
+    sx, sy = d[0] - c[0], d[1] - c[1]
+    den = rx * sy - ry * sx
+    if den == 0:
+        return None
+    qx, qy = c[0] - a[0], c[1] - a[1]
+    t = (qx * sy - qy * sx) / den
+    u = (qx * ry - qy * rx) / den
+    return t if 0 <= t <= 1 and 0 <= u <= 1 else None
+
+
+def road_sign(sid, rid, pts, w, layer, axes):
+    """A road's width sign: in the longest stretch between the road's ends and its crossings with the other axes
+    (the first of equal ones from its start), turned along it to read upright (3.5 mm text when turned)."""
+    (x0, y0), (x1, y1) = pts
+    stops = [0.0, 1.0] + [t for other in axes if other != pts
+                          for t in [crossing(pts[0], pts[1], other[0], other[1])] if t is not None]
+    stops.sort()
+    best = max(range(len(stops) - 1), key=lambda i: (stops[i + 1] - stops[i], -i))
+    m = (stops[best] + stops[best + 1]) / 2
+    deg = math.degrees(math.atan2(y1 - y0, x1 - x0))
+    if deg > 90:
+        deg -= 180
+    elif deg <= -90:
+        deg += 180
+    e = {"kind": "point", "id": sid, "layerId": layer, "attrs": {"Genislik": zr.number_text(w), "Tur": "tasit"},
+         "symbol": "genel.nokta.imar.yol-genisligi", "symbolOf": f"$uidOf:{rid}",
+         "p": P(x0 + (x1 - x0) * m, y0 + (y1 - y0) * m)}
+    if deg != 0:
+        e["symbolPlace"] = {"size": 3.5, "unit": "paper", "angle": zr.plain(deg)}
+    return e
+
+
+def drawn(name, step_input, roads, warnings=(), layer="yollar", signs=None):
+    """A case that writes the grid's `roads` (and their width signs on `signs`) and leaves the blocks the rule gives."""
     next_id = 2
     road_ids = [next_id + i for i in range(len(roads))]
     entities = {}
     for rid, (pts, w) in zip(road_ids, roads):
         entities[str(rid)] = zr.road_entity(rid, pts, w, layer=layer)
-    rings = blocks(roads)
     nid = next_id + len(roads)
+    sign_ids = []
+    if signs:
+        for rid, (pts, w) in zip(road_ids, roads):
+            entities[str(nid)] = road_sign(nid, rid, pts, w, signs, [r[0] for r in roads])
+            sign_ids.append(nid)
+            nid += 1
+    rings = blocks(roads)
     block_ids = []
     for ring in rings:
         entities[str(nid)] = zr.block(nid, ring)
         block_ids.append(nid)
         nid += 1
     out = {"uids": ["$uid"] * len(roads), "ids": road_ids, "blocks": len(rings), "revision": "$current"}
-    expect = {"ids": sorted(IDS + road_ids + block_ids), "entities": entities, "canUndo": True, "dirty": True,
+    if sign_ids:
+        out["signs"] = [f"$uidOf:{s}" for s in sign_ids]
+    expect = {"ids": sorted(IDS + road_ids + sign_ids + block_ids), "entities": entities, "canUndo": True, "dirty": True,
               "revision": "changed"}
     return {"name": name, "setup": copy.deepcopy(BASE), "steps": [
         {"op": "execute", "input": step_input, "result": zr.completed(out, list(warnings)), "expect": expect,
@@ -172,6 +216,10 @@ def cases():
             extra["edges"] = True
         roads = grid(corner, along, depth, bl, bd, w, opt.get("cross"), opt.get("edges", False))
         out.append(drawn(name, g_in(corner, along, depth, bl, bd, w, **extra), roads))
+    roads = grid((0, 0), (W, 0), H, 95, 45, 10)
+    out.append(drawn("Genişlik yazılarıyla: her yola bir işaret, yol boyunca", g_in((0, 0), (W, 0), H, 95, 45, 10,
+                                                                               signLayerId="serbest"),
+                     roads, signs="serbest"))
     roads = grid((0, 0), (W, 0), H, 96, 46, 8)
     out.append(drawn("8 m'lik yollar çizilir, her biri uyarıyla", g_in((0, 0), (W, 0), H, 96, 46, 8), roads,
                      [narrow(i, 8) for i in range(len(roads))]))

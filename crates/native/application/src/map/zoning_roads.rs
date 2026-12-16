@@ -299,6 +299,9 @@ fn check_roads(doc: &Document, input: &ZoningRoadsCreate) -> Result<Roads, Stop>
         warnings.extend(narrow(r.width, r.kind, format!("{at}.width")));
     }
     checks::revision(doc, input.expected_revision.as_deref())?;
+    if let Some(signs) = &input.sign_layer_id {
+        warnings.extend(checks::layer_at(doc, signs, "signLayerId")?);
+    }
     let layer = match &input.layer_id {
         Some(id) => {
             warnings.extend(checks::layer_at(doc, id, "layerId")?);
@@ -398,6 +401,36 @@ pub(crate) fn write_roads_as(
             return Stop::failed(error(codes::SLOTS_EXHAUSTED, full.to_string(), None)).into();
         }
     };
+    // Each road's width sign, bound to it now that it has its id, in the same step.
+    let mut signs = Vec::new();
+    if let Some(layer) = &input.sign_layer_id {
+        let others: Vec<Vec<kentos_commands::Vec2>> = crate::zoning_layout::road_axes(cx.doc)
+            .into_iter()
+            .map(|(axis, _)| {
+                axis.iter()
+                    .map(|q| kentos_commands::Vec2 { x: q.x, y: q.y })
+                    .collect()
+            })
+            .collect();
+        let made: Vec<Entity> = slots
+            .iter()
+            .filter_map(|s| {
+                let uid = cx.doc.uid(*s)?;
+                crate::zoning_signs::road_sign(cx.doc.get(*s)?, &others, uid, layer)
+            })
+            .collect();
+        match cx.doc.add_many(made, step) {
+            Ok(placed) => {
+                signs = placed
+                    .iter()
+                    .map(|s| cx.doc.uid(*s).map(|u| u.to_string()).unwrap_or_default())
+                    .collect();
+            }
+            Err(full) => {
+                return Stop::failed(error(codes::SLOTS_EXHAUSTED, full.to_string(), None)).into();
+            }
+        }
+    }
     CommandResult::Completed {
         output: ZoningRoadsCreated {
             uids: slots
@@ -406,6 +439,7 @@ pub(crate) fn write_roads_as(
                 .collect(),
             ids: slots.iter().map(|s| s.0).collect(),
             blocks: u32::try_from(blocks).unwrap_or(u32::MAX),
+            signs,
             revision: cx.doc.revision().to_string(),
         },
         warnings,

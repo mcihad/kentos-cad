@@ -54,6 +54,15 @@ pub struct PlanRoadAxis {
     ghost: Option<Ghost>,
     /// The blocks the plan has now, for the count a written road reports.
     blocks_now: usize,
+    /// The layer the width signs go on (the active one), when they are placed.
+    sign_layer: Option<String>,
+}
+
+/// The layer Yol's and Yol ızgarası's width signs go on: the active one, when Genişlik yazısı is on.
+pub(crate) fn sign_layer(cx: &Context<'_>) -> Option<String> {
+    cx.memory
+        .plan_road_signs
+        .then(|| cx.doc.layers().active().to_owned())
 }
 
 pub(crate) fn kind_of(m: &Memory) -> ZoningRoadKind {
@@ -91,6 +100,7 @@ impl PlanRoadAxis {
 
     fn see(&mut self, cx: &Context<'_>) {
         self.seen = Some((*cx.memory, cx.format()));
+        self.sign_layer = sign_layer(cx);
     }
 
     fn memory(&self) -> Memory {
@@ -118,6 +128,7 @@ impl PlanRoadAxis {
         ZoningRoadsCreate {
             layer_id: None,
             roads: vec![self.road(pts)],
+            sign_layer_id: self.sign_layer.clone(),
             expected_revision: None,
         }
     }
@@ -419,6 +430,7 @@ impl Tool for PlanRoadAxis {
         let mut out = vec![
             Setting::choice("G", "Genişlik", widths).open(),
             Setting::choice("T", "Tür", self.kind_choices()),
+            Setting::toggle("Y", "Genişlik yazısı", m.plan_road_signs),
             Setting::text(
                 "D",
                 "Dönüş dairesi",
@@ -465,6 +477,10 @@ impl Tool for PlanRoadAxis {
                 _ => false,
             },
             "T" => self.choose_option("T", value, cx),
+            "Y" => {
+                cx.memory.plan_road_signs = trim_white(value) == "yes";
+                true
+            }
             "D" => {
                 let words = upper_tr(trim_white(value));
                 if words.is_empty() || words == "YOK" {

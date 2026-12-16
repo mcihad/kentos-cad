@@ -42,6 +42,7 @@ pub struct PlanRoadGrid {
     hover: Option<Vec2>,
     seen: Option<Memory>,
     ghost: Option<Ghost>,
+    sign_layer: Option<String>,
 }
 
 fn wire(p: Vec2) -> kentos_commands::Vec2 {
@@ -55,6 +56,7 @@ impl PlanRoadGrid {
 
     fn see(&mut self, cx: &Context<'_>) {
         self.seen = Some(*cx.memory);
+        self.sign_layer = crate::plan_road_axis::sign_layer(cx);
     }
 
     fn memory(&self) -> Memory {
@@ -82,6 +84,7 @@ impl PlanRoadGrid {
             cross_width: None,
             kind: kind_of(&m),
             edges: m.plan_grid_edges,
+            sign_layer_id: self.sign_layer.clone(),
             expected_revision: None,
         })
     }
@@ -204,6 +207,10 @@ impl PlanRoadGrid {
                 cx.memory.plan_grid_edges = trim_white(value) == "yes";
                 true
             }
+            "Y" => {
+                cx.memory.plan_road_signs = trim_white(value) == "yes";
+                true
+            }
             _ => false,
         };
         if !taken {
@@ -317,6 +324,7 @@ impl Tool for PlanRoadGrid {
             Setting::text("G", "Yol genişliği", f.length(m.plan_road_width)),
             Setting::choice("T", "Tür", kind_choices(&m)),
             Setting::toggle("K", "Kenarlarda yol", m.plan_grid_edges),
+            Setting::toggle("Y", "Genişlik yazısı", m.plan_road_signs),
             Setting::hint(
                 "H",
                 "Nasıl",

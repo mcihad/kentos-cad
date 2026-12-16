@@ -2,6 +2,10 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Harita modülünün kararları (çoğu MAP planının maddeleri): ölçme, GNSS, kadastro, imar, arazi, nokta bulutu, paftada kalite. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **Yol genişliği işareti yolla birlikte: Yol ve Yol ızgarası (`signLayerId`) her yolun bağlı işaretini aynı adımda
+  koyar, kavşaklar arasındaki en uzun parçanın ortasına; araçta “Genişlik yazısı” anahtarı (16 Aralık 2026;
+  [ADR 9255](../adr/9255-zoning-plan-drawn-from-its-roads.md) §20).**
+
 - **Yapı yaklaşma sınırı (`cad.zoning.setbacks.draw`, Plan › İmar planı çiz › Yaklaşma): yola bakan kenar ön (köşede
   iki), karşısı arka, kalanlar yan; mesafeler adanın çekmeleri, yoksa PAİY m.23; kesik çizgi `yapi-yaklasma`
   katmanında; yapılaşabilir alan TAKS × parsel alanıyla karşılaştırılır, küçük olan geçerli (16 Aralık 2026;

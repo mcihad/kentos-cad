@@ -143,6 +143,10 @@ pub struct ZoningRoadsCreate {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub layer_id: Option<String>,
     pub roads: Vec<ZoningRoad>,
+    /// The layer each road's width sign goes on (İmar sembolü's Yol genişliği, bound to the road, at its middle along
+    /// it), in the same step; absent: no signs (docs/adr/9255 §20).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sign_layer_id: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(regex(pattern = REVISION_TEXT)))]
     pub expected_revision: Option<String>,
@@ -161,6 +165,10 @@ pub struct ZoningRoadsCreated {
     /// The blocks the plan has with them.
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
     pub blocks: u32,
+    /// The width signs placed, by persistent id, one a road.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[cfg_attr(feature = "schema", schemars(inner(regex(pattern = UID_TEXT))))]
+    pub signs: Vec<String>,
     #[cfg_attr(feature = "schema", schemars(regex(pattern = REVISION_TEXT)))]
     pub revision: String,
 }
@@ -274,6 +282,9 @@ pub struct ZoningRoadsGrid {
     /// A road on each side of the rectangle too.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub edges: bool,
+    /// The layer the roads' width signs go on, as `cad.zoning.roads.create`'s; absent: no signs.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sign_layer_id: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(regex(pattern = REVISION_TEXT)))]
     pub expected_revision: Option<String>,

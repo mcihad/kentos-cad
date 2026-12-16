@@ -127,6 +127,8 @@ pub struct Memory {
     pub plan_grid_length: f64,
     pub plan_grid_depth: f64,
     pub plan_grid_edges: bool,
+    /// Whether Yol and Yol ızgarası place each road's width sign on the active layer.
+    pub plan_road_signs: bool,
     /// Parsellere böl's frontage, m, its rows (1 or 2), its remainder (an index of `plan_parcels::REMAINDERS`) and whether
     /// the edge nearest the cursor is the front.
     pub plan_parcel_frontage: f64,
@@ -572,6 +574,7 @@ impl Default for Memory {
             plan_grid_length: 100.0,
             plan_grid_depth: 40.0,
             plan_grid_edges: false,
+            plan_road_signs: true,
             plan_parcel_frontage: 15.0,
             plan_parcel_rows: 2,
             plan_parcel_remainder: 0,

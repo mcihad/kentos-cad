@@ -110,7 +110,11 @@ fn the_conditions_typed_are_written_with_their_signs_and_a_dash_takes_one_away()
     let signs = |b: &Bench| {
         b.doc
             .entities()
-            .filter(|e| e.base().look.symbol_of.is_some())
+            // The block's signs: the road's width sign Yol placed is no condition's.
+            .filter(|e| {
+                e.base().look.symbol_of.is_some()
+                    && e.base().symbol.as_deref() != Some("genel.nokta.imar.yol-genisligi")
+            })
             .count()
     };
     b.click(50.0, 50.0);

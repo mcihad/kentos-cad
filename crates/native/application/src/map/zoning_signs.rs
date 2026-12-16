@@ -110,19 +110,7 @@ pub fn target_layer_of(doc: &Document, kind: ZoningSymbolKind) -> Option<String>
 
 /// How far `p` lies from a road axis (a line or a polyline, its arcs as chords); none for another object.
 pub fn road_distance(e: &Entity, p: Vec2) -> Option<f64> {
-    let pts: Vec<Vec2> = match e {
-        Entity::Line(l) => vec![l.a, l.b],
-        Entity::Polyline(pl) => {
-            let mut v: Vec<Vec2> = pl.pts.iter().map(|q| Vec2 { x: q.x, y: q.y }).collect();
-            if pl.closed
-                && let Some(first) = v.first().copied()
-            {
-                v.push(first);
-            }
-            v
-        }
-        _ => return None,
-    };
+    let pts = road_points(e)?;
     pts.windows(2)
         .map(|w| dist_to_segment(p, w[0], w[1]))
         .reduce(f64::min)
@@ -169,7 +157,58 @@ pub fn is_target(e: &Entity, layer: &str, kind: ZoningSymbolKind) -> bool {
 /// A road axis's middle along its length and its direction there, degrees turned so a text along it reads upright
 /// ((−90°, 90°]); its arcs taken as their chords. None for no length.
 pub fn road_middle(e: &Entity) -> Option<(Vec2, f64)> {
-    let pts: Vec<Vec2> = match e {
+    let pts = road_points(e)?;
+    let total: f64 = pts
+        .windows(2)
+        .map(|w| kentos_num::hypot(w[1].x - w[0].x, w[1].y - w[0].y))
+        .sum();
+    road_at(&pts, total / 2.0)
+}
+
+/// The place a road's width sign stands, among the plan's road axes `others` (the road's own among them or not):
+/// the middle of the longest piece between the road's ends and its crossings with the others, the first of equal
+/// ones from its start, so the sign stands in a stretch of road and not on a junction; the angle as
+/// [`road_middle`]'s.
+pub fn road_sign_place(e: &Entity, others: &[Vec<Vec2>]) -> Option<(Vec2, f64)> {
+    let pts = road_points(e)?;
+    let mut along = vec![0.0];
+    let mut run = 0.0;
+    for w in pts.windows(2) {
+        let d = kentos_num::hypot(w[1].x - w[0].x, w[1].y - w[0].y);
+        for other in others {
+            if other.as_slice() == pts.as_slice() {
+                continue;
+            }
+            for o in other.windows(2) {
+                let c = |q: Vec2| kentos_geometry_core::Vec2::new(q.x, q.y);
+                if let Some(h) = kentos_geometry_core::geom::intersect::seg_seg(
+                    c(w[0]),
+                    c(w[1]),
+                    c(o[0]),
+                    c(o[1]),
+                    0.0,
+                ) {
+                    along.push(run + d * h.t);
+                }
+            }
+        }
+        run += d;
+    }
+    along.push(run);
+    along.sort_by(f64::total_cmp);
+    let (from, to) = along.windows(2).map(|g| (g[0], g[1])).fold(
+        None,
+        |best: Option<(f64, f64)>, g| match best {
+            Some(b) if b.1 - b.0 >= g.1 - g.0 => Some(b),
+            _ => Some(g),
+        },
+    )?;
+    road_at(&pts, (from + to) / 2.0)
+}
+
+/// A road's axis points, a closed one's first again at its end.
+fn road_points(e: &Entity) -> Option<Vec<Vec2>> {
+    Some(match e {
         Entity::Line(l) => vec![l.a, l.b],
         Entity::Polyline(p) => {
             let mut v: Vec<Vec2> = p.pts.iter().map(|q| Vec2 { x: q.x, y: q.y }).collect();
@@ -181,15 +220,21 @@ pub fn road_middle(e: &Entity) -> Option<(Vec2, f64)> {
             v
         }
         _ => return None,
-    };
-    let length = |a: Vec2, b: Vec2| kentos_num::hypot(b.x - a.x, b.y - a.y);
-    let total: f64 = pts.windows(2).map(|w| length(w[0], w[1])).sum();
+    })
+}
+
+/// The point `along` metres along `pts` from its start and the direction there, read upright.
+fn road_at(pts: &[Vec2], along: f64) -> Option<(Vec2, f64)> {
+    let total: f64 = pts
+        .windows(2)
+        .map(|w| kentos_num::hypot(w[1].x - w[0].x, w[1].y - w[0].y))
+        .sum();
     if total.is_nan() || total <= 0.0 {
         return None;
     }
-    let mut left = total / 2.0;
+    let mut left = along;
     for w in pts.windows(2) {
-        let d = length(w[0], w[1]);
+        let d = kentos_num::hypot(w[1].x - w[0].x, w[1].y - w[0].y);
         if d > 0.0 && left <= d {
             let t = left / d;
             let at = Vec2 {
@@ -244,6 +289,43 @@ pub fn sign_in(
             x: pole.x + dx * ground,
             y: pole.y + dy * ground,
         },
+        z: None,
+        parts: None,
+    }))
+}
+
+/// A road's width sign bound to it (`uid`) on `layer`: in the road's longest stretch between crossings with the plan's
+/// road axes `others` ([`road_sign_place`]), turned along it so its text reads upright (the library's own size), saying the road's values. None for a road without length.
+pub fn road_sign(road: &Entity, others: &[Vec<Vec2>], uid: Uuid, layer: &str) -> Option<Entity> {
+    let kind = ZoningSymbolKind::RoadWidth;
+    let (at, deg) = road_sign_place(road, others)?;
+    let paper = kentos_style_library::system::item(kind.symbol())
+        .and_then(|i| i.value().get("symbol"))
+        .and_then(|s| kentos_geometry_core::api::json::Json::parse(&s.to_string()).ok())
+        .and_then(|s| kentos_style_core::style::placed::natural_size(&s))
+        .unwrap_or(CIRCLE_MM);
+    Some(Entity::Point(PointEntity {
+        base: EntityBase {
+            look: ObjectLook {
+                symbol_place: (deg != 0.0).then_some(SymbolPlace {
+                    size: paper,
+                    unit: SymbolSizeUnit::Paper,
+                    angle: deg,
+                }),
+                symbol_of: Some(kentos_commands::EntityId(*uid.as_bytes())),
+                ..ObjectLook::default()
+            },
+            id: 0,
+            layer_id: layer.to_owned(),
+            color: None,
+            attrs: road.base().attrs.clone(),
+            label: None,
+            symbol: Some(kind.symbol().to_owned()),
+            line_weight: None,
+            label_pins: Vec::new(),
+            attachments: Vec::new(),
+        },
+        p: at,
         z: None,
         parts: None,
     }))

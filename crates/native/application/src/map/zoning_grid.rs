@@ -183,6 +183,7 @@ pub(crate) fn roads_of(input: &ZoningRoadsGrid) -> Result<ZoningRoadsCreate, Sto
     Ok(ZoningRoadsCreate {
         layer_id: input.layer_id.clone(),
         roads,
+        sign_layer_id: input.sign_layer_id.clone(),
         expected_revision: input.expected_revision.clone(),
     })
 }

@@ -79,6 +79,22 @@ fn four(app: &mut App) {
     hover(app, [300.0, 60.0]);
 }
 
+/// The four blocks' roads up close: each road's width sign in its longest stretch, along the road, not on the junction.
+fn widths(app: &mut App) {
+    four(app);
+    let _ = app.update(Message::Run("tool.cancel"));
+    app.viewport.camera.fit(
+        &kentos_render_wgpu::Bounds {
+            min_x: E + 150.0,
+            min_y: N + 30.0,
+            max_x: E + 290.0,
+            max_y: N + 170.0,
+        },
+        24.0,
+    );
+    hover(app, [260.0, 60.0]);
+}
+
 /// A third road drawn across the eastern blocks, 10 m, the cursor on its way: the blocks it would divide.
 fn third(app: &mut App) {
     four(app);
@@ -220,6 +236,7 @@ pub(crate) fn scenes() -> Vec<Scene> {
         ("imar-yol-cizerken", drawing),
         ("imar-yol-dort-ada", four),
         ("imar-yol-ucuncu", third),
+        ("imar-yol-genisligi", widths),
         ("imar-plandaki-yeri", parts),
         ("imar-kullanim", painted),
         ("imar-kullanim-surukle", stroke),

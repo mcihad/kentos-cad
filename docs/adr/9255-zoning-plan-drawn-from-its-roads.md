@@ -247,6 +247,13 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
     katmanına (yoksa aynı adımda açılır, kesik çizgi) kapalı çizgi olarak Ada ve Parsel'le yazılır, önceki sınır kalkar.
     Her parsel için yapılaşabilir alan ve TAKS × parsel alanı verilir; küçük olan geçerlidir (PAİY 20/3). Araç
     (`tool.planSetbacks`): parsele tık, Shift'le adanın bütün parselleri.
+20. **Yol genişliği işareti yolla birlikte** (yedinci dilimin ikinci parçası): `cad.zoning.roads.create` ve
+    `cad.zoning.roads.grid` `signLayerId` alır; her yolun İmar sembolü › Yol genişliği işareti yola bağlı olarak aynı
+    adımda o katmana konur (çıktıda `signs`, tek geri alma). Yer yolun uçları ve planın öbür yol eksenleriyle
+    kesişmeleri arasındaki en uzun parçanın ortasıdır (eşitlerde yolun başından ilki): işaret kavşağın üstüne değil,
+    iki kavşak arasındaki yola düşer; yön yol boyuncadır, yazı dik okunur. Yol ve Yol ızgarası araçlarında
+    “Genişlik yazısı” anahtarı (öntanımlı açık) işareti etkin katmana koydurur. Bağlı işaret yolun değerlerini izler
+    (ADR 9378), yerini izlemez: tutamakla taşınan yolun işareti eski yerinde kalır (kalan iş).
 
 ## Modüller ve kanallar
 
@@ -393,6 +400,10 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
   kalkması ve her ret. En küçük cephedeki kat artışını 0,50'ye indiren bilerek konan hata durumu kırmızıya döndürdü.
   `kentos-interaction` `plan_roads`: imleç adada on altı parsel gösterir, tık numaralı yazar, tek sırayla yeniden
   bölmek on altıyı kaldırıp sekiz yazar, tek geri alma. Resim: `arac-imar-parsel-*`.
+- Yol genişliği işareti: `cad.zoning.roads.create`'e bir, `cad.zoning.roads.grid`'e bir ortak durum (ızgaranın
+  işaretlerinin yeri `zoning_grid_cases.py`'de kesişmelerden elle); işareti yolun ortasına geri koyan bilerek konan
+  hata ızgara durumunu kırmızıya döndürdü. Resim: `arac-imar-yol-genisligi-*` (15 m ve 12 m yollar boyunca, kavşağın
+  dışında).
 - Yedinci dilim: `cad.zoning.setbacks.draw` (20 ortak durum), `scripts/fixtures/zoning_setbacks_cases.py`: kenarların sınıfı
   ve yarım düzlem kırpması elle; yola bakan ve bakmayan parsel, adanın bütün parselleri, TAKS'ın küçük olduğu,
   bitişik ve ikiz nizam, adanın çekmeleri, 8 kat, köşe parselin iki önü, çekmelere yetmeyen parsel, adada olmayan

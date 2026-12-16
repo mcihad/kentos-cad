@@ -130392,10 +130392,13 @@ class ZoningRoadsCreate(_Model):
     plans regulation's least in a development area: drawn all the same).
     Attributes:
         layer_id: The layer the roads go on. Absent: the plan's road layer, the profile `imar-plani`'s İmar planı › Yollar.
+        sign_layer_id: The layer each road's width sign goes on (İmar sembolü's Yol genişliği, bound to the road, at its middle along
+            it), in the same step; absent: no signs (docs/adr/9255 §20).
     """
     roads: list[ZoningRoad]
     expected_revision: str | None | Unset = UNSET
     layer_id: str | None | Unset = UNSET
+    sign_layer_id: str | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
@@ -130404,6 +130407,8 @@ class ZoningRoadsCreate(_Model):
             out["expectedRevision"] = self.expected_revision
         if self.layer_id is not UNSET:
             out["layerId"] = self.layer_id
+        if self.sign_layer_id is not UNSET:
+            out["signLayerId"] = self.sign_layer_id
         return out
 
     @classmethod
@@ -130412,6 +130417,7 @@ class ZoningRoadsCreate(_Model):
             roads=[ZoningRoad.from_json(e0) for e0 in data["roads"]],
             expected_revision=data.get("expectedRevision", UNSET),
             layer_id=data.get("layerId", UNSET),
+            sign_layer_id=data.get("signLayerId", UNSET),
         )
 
 
@@ -130451,11 +130457,13 @@ class ZoningRoadsCreated(_Model):
         uids: The roads written, by persistent id, in the input's order.
         ids: Unit: id.
         blocks: The blocks the plan has with them. Unit: count.
+        signs: The width signs placed, by persistent id, one a road.
     """
     uids: list[str]
     ids: list[int]
     blocks: int
     revision: str
+    signs: list[str] | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
@@ -130463,6 +130471,8 @@ class ZoningRoadsCreated(_Model):
         out["ids"] = list(self.ids)
         out["blocks"] = self.blocks
         out["revision"] = self.revision
+        if self.signs is not UNSET:
+            out["signs"] = list(self.signs)
         return out
 
     @classmethod
@@ -130472,6 +130482,7 @@ class ZoningRoadsCreated(_Model):
             ids=list(data["ids"]),
             blocks=data["blocks"],
             revision=data["revision"],
+            signs=list(data["signs"]) if "signs" in data else UNSET,
         )
 
 
@@ -130499,6 +130510,7 @@ class ZoningRoadsGrid(_Model):
         cross_width: The width of the roads across it, m; absent: `width`. Unit: m.
         edges: A road on each side of the rectangle too.
         layer_id: The layer the roads go on. Absent: the plan's road layer.
+        sign_layer_id: The layer the roads' width signs go on, as `cad.zoning.roads.create`'s; absent: no signs.
     """
     corner: Vec2
     along: Vec2
@@ -130511,6 +130523,7 @@ class ZoningRoadsGrid(_Model):
     expected_revision: str | None | Unset = UNSET
     kind: ZoningRoadKind | ZoningRoadKindName = ZoningRoadKind.TASIT
     layer_id: str | None | Unset = UNSET
+    sign_layer_id: str | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
@@ -130529,6 +130542,8 @@ class ZoningRoadsGrid(_Model):
         out["kind"] = _enum_out(self.kind)
         if self.layer_id is not UNSET:
             out["layerId"] = self.layer_id
+        if self.sign_layer_id is not UNSET:
+            out["signLayerId"] = self.sign_layer_id
         return out
 
     @classmethod
@@ -130545,6 +130560,7 @@ class ZoningRoadsGrid(_Model):
             expected_revision=data.get("expectedRevision", UNSET),
             kind=_enum_in(ZoningRoadKind, data["kind"]) if "kind" in data else ZoningRoadKind.TASIT,
             layer_id=data.get("layerId", UNSET),
+            sign_layer_id=data.get("signLayerId", UNSET),
         )
 
 

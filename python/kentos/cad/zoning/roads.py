@@ -38,7 +38,9 @@ class _ZoningRoadsCreate(LocalCommand[ZoningRoadsCreate, ZoningRoadsCreated, Zon
     kararını (öznitelikleri) en çok örtüştüğü eski adadan alır. Planın ilk yolu, çizimde
     yoksa imar-plani profilinin katmanlarını ve alanlarını açar ve planın ayarını yazar
     (adalar Karar alanları katmanına). layerId yolların katmanı; yoksa profilin Yollar
-    katmanı. Yolun ucu başka bir yola ya da sınıra kendi yarı genişliğinden az kalmışsa
+    katmanı. signLayerId verilirse her yolun genişlik işareti (İmar sembolü › Yol
+    genişliği) yola bağlı, ortasında, yol boyunca okunur biçimde aynı adımda o katmana
+    konur. Yolun ucu başka bir yola ya da sınıra kendi yarı genişliğinden az kalmışsa
     ona varır. Gelişme alanında taşıt yolu 10 m'den, yaya yolu 3 m'den darsa
     plan_road_narrow uyarısı (MPYY m.26/6-c); yol yine çizilir. Ret sırası:
     invalid_input (yol yok, çok yol, iki noktadan az, büküm sayısı), not_finite,
@@ -62,6 +64,7 @@ class _ZoningRoadsCreate(LocalCommand[ZoningRoadsCreate, ZoningRoadsCreated, Zon
         roads: Sequence[ZoningRoad],
         expected_revision: str | None | Unset = UNSET,
         layer_id: str | None | Unset = UNSET,
+        sign_layer_id: str | None | Unset = UNSET,
         request_id: str | None = None,
         expected: Expected | None = None,
     ) -> ZoningRoadsCreated:
@@ -75,9 +78,11 @@ class _ZoningRoadsCreate(LocalCommand[ZoningRoadsCreate, ZoningRoadsCreated, Zon
         adalar aynı adımda izler; ada kararını (öznitelikleri) en çok örtüştüğü eski adadan
         alır. Planın ilk yolu, çizimde yoksa imar-plani profilinin katmanlarını ve
         alanlarını açar ve planın ayarını yazar (adalar Karar alanları katmanına). layerId
-        yolların katmanı; yoksa profilin Yollar katmanı. Yolun ucu başka bir yola ya da
-        sınıra kendi yarı genişliğinden az kalmışsa ona varır. Gelişme alanında taşıt yolu
-        10 m'den, yaya yolu 3 m'den darsa plan_road_narrow uyarısı (MPYY m.26/6-c); yol yine
+        yolların katmanı; yoksa profilin Yollar katmanı. signLayerId verilirse her yolun
+        genişlik işareti (İmar sembolü › Yol genişliği) yola bağlı, ortasında, yol boyunca
+        okunur biçimde aynı adımda o katmana konur. Yolun ucu başka bir yola ya da sınıra
+        kendi yarı genişliğinden az kalmışsa ona varır. Gelişme alanında taşıt yolu 10
+        m'den, yaya yolu 3 m'den darsa plan_road_narrow uyarısı (MPYY m.26/6-c); yol yine
         çizilir. Ret sırası: invalid_input (yol yok, çok yol, iki noktadan az, büküm
         sayısı), not_finite, plan_road_width, invalid_revision, revision_conflict, katman
         (layer_not_found, not_a_layer, layer_locked), slots_exhausted.
@@ -87,6 +92,8 @@ class _ZoningRoadsCreate(LocalCommand[ZoningRoadsCreate, ZoningRoadsCreated, Zon
             roads:
             expected_revision:
             layer_id: The layer the roads go on. Absent: the plan's road layer, the profile `imar-plani`'s İmar planı › Yollar.
+            sign_layer_id: The layer each road's width sign goes on (İmar sembolü's Yol genişliği, bound to the road, at its middle along
+                it), in the same step; absent: no signs (docs/adr/9255 §20).
             request_id: Names this write: sent again with the same call it is answered as
                 before and applied once (docs/adr/0253 §6).
             expected: What must still hold (:class:`Expected`: the revision, stamps, a plan's
@@ -103,6 +110,7 @@ class _ZoningRoadsCreate(LocalCommand[ZoningRoadsCreate, ZoningRoadsCreated, Zon
             roads=list(roads),
             expected_revision=expected_revision,
             layer_id=layer_id,
+            sign_layer_id=sign_layer_id,
         ), request_id=request_id, expected=expected)
 
     def plan(
@@ -113,6 +121,7 @@ class _ZoningRoadsCreate(LocalCommand[ZoningRoadsCreate, ZoningRoadsCreated, Zon
         roads: Sequence[ZoningRoad],
         expected_revision: str | None | Unset = UNSET,
         layer_id: str | None | Unset = UNSET,
+        sign_layer_id: str | None | Unset = UNSET,
     ) -> ZoningRoadsCreatePlan:
         """What it would write, with nothing written; the plan's ``revision``, given as
         ``expected_revision``, writes exactly this plan or nothing.
@@ -121,6 +130,7 @@ class _ZoningRoadsCreate(LocalCommand[ZoningRoadsCreate, ZoningRoadsCreated, Zon
             roads=list(roads),
             expected_revision=expected_revision,
             layer_id=layer_id,
+            sign_layer_id=sign_layer_id,
         ))
 
     def validate(
@@ -131,6 +141,7 @@ class _ZoningRoadsCreate(LocalCommand[ZoningRoadsCreate, ZoningRoadsCreated, Zon
         roads: Sequence[ZoningRoad],
         expected_revision: str | None | Unset = UNSET,
         layer_id: str | None | Unset = UNSET,
+        sign_layer_id: str | None | Unset = UNSET,
     ) -> list[CommandNote]:
         """Checks the input against the drawing, writing nothing; its warnings.
         A refusal raises as for the call.
@@ -139,6 +150,7 @@ class _ZoningRoadsCreate(LocalCommand[ZoningRoadsCreate, ZoningRoadsCreated, Zon
             roads=list(roads),
             expected_revision=expected_revision,
             layer_id=layer_id,
+            sign_layer_id=sign_layer_id,
         ))
 
     def answer(
@@ -149,6 +161,7 @@ class _ZoningRoadsCreate(LocalCommand[ZoningRoadsCreate, ZoningRoadsCreated, Zon
         roads: Sequence[ZoningRoad],
         expected_revision: str | None | Unset = UNSET,
         layer_id: str | None | Unset = UNSET,
+        sign_layer_id: str | None | Unset = UNSET,
         op: str = "execute",
         request_id: str | None = None,
         expected: Expected | None = None,
@@ -162,6 +175,7 @@ class _ZoningRoadsCreate(LocalCommand[ZoningRoadsCreate, ZoningRoadsCreated, Zon
             roads=list(roads),
             expected_revision=expected_revision,
             layer_id=layer_id,
+            sign_layer_id=sign_layer_id,
         ), op=op, request_id=request_id, expected=expected)
 
 
@@ -177,10 +191,10 @@ class _ZoningRoadsGrid(LocalCommand[ZoningRoadsGrid, ZoningRoadsCreated, ZoningR
     blockDepth + width, dik yollar blockLength + crossWidth arayla: her tam ada yolların
     kenarları arasında blockLength × blockDepth'tir. edges yoksa ilk yol kenardan bir
     ada içeride (plan sınırı dış adaların kenarıdır) ve yalnız bütünüyle içeride kalan
-    yol çizilir; edges ile dikdörtgenin her kenarında da yol vardır. Ret: not_finite,
-    invalid_input (ilk kenar ya da derinlik 1 m'den az; ada 0'dan büyük en çok 2000 m;
-    sığan yol yok; 1000'den çok yol), plan_road_width, sonra
-    cad.zoning.roads.create'inkiler.
+    yol çizilir; edges ile dikdörtgenin her kenarında da yol vardır. signLayerId ile her
+    yolun genişlik işareti aynı adımda. Ret: not_finite, invalid_input (ilk kenar ya da
+    derinlik 1 m'den az; ada 0'dan büyük en çok 2000 m; sığan yol yok; 1000'den çok
+    yol), plan_road_width, sonra cad.zoning.roads.create'inkiler.
     """
     __slots__ = ()
     id = "cad.zoning.roads.grid"
@@ -207,6 +221,7 @@ class _ZoningRoadsGrid(LocalCommand[ZoningRoadsGrid, ZoningRoadsCreated, ZoningR
         expected_revision: str | None | Unset = UNSET,
         kind: ZoningRoadKind | ZoningRoadKindName = ZoningRoadKind.TASIT,
         layer_id: str | None | Unset = UNSET,
+        sign_layer_id: str | None | Unset = UNSET,
         request_id: str | None = None,
         expected: Expected | None = None,
     ) -> ZoningRoadsCreated:
@@ -217,9 +232,10 @@ class _ZoningRoadsGrid(LocalCommand[ZoningRoadsGrid, ZoningRoadsCreated, ZoningR
         blockLength + crossWidth arayla: her tam ada yolların kenarları arasında blockLength
         × blockDepth'tir. edges yoksa ilk yol kenardan bir ada içeride (plan sınırı dış
         adaların kenarıdır) ve yalnız bütünüyle içeride kalan yol çizilir; edges ile
-        dikdörtgenin her kenarında da yol vardır. Ret: not_finite, invalid_input (ilk kenar
-        ya da derinlik 1 m'den az; ada 0'dan büyük en çok 2000 m; sığan yol yok; 1000'den
-        çok yol), plan_road_width, sonra cad.zoning.roads.create'inkiler.
+        dikdörtgenin her kenarında da yol vardır. signLayerId ile her yolun genişlik işareti
+        aynı adımda. Ret: not_finite, invalid_input (ilk kenar ya da derinlik 1 m'den az;
+        ada 0'dan büyük en çok 2000 m; sığan yol yok; 1000'den çok yol), plan_road_width,
+        sonra cad.zoning.roads.create'inkiler.
 
         Args:
             doc: The drawing it works on.
@@ -234,6 +250,7 @@ class _ZoningRoadsGrid(LocalCommand[ZoningRoadsGrid, ZoningRoadsCreated, ZoningR
             expected_revision:
             kind:
             layer_id: The layer the roads go on. Absent: the plan's road layer.
+            sign_layer_id: The layer the roads' width signs go on, as `cad.zoning.roads.create`'s; absent: no signs.
             request_id: Names this write: sent again with the same call it is answered as
                 before and applied once (docs/adr/0253 §6).
             expected: What must still hold (:class:`Expected`: the revision, stamps, a plan's
@@ -258,6 +275,7 @@ class _ZoningRoadsGrid(LocalCommand[ZoningRoadsGrid, ZoningRoadsCreated, ZoningR
             expected_revision=expected_revision,
             kind=kind,
             layer_id=layer_id,
+            sign_layer_id=sign_layer_id,
         ), request_id=request_id, expected=expected)
 
     def plan(
@@ -276,6 +294,7 @@ class _ZoningRoadsGrid(LocalCommand[ZoningRoadsGrid, ZoningRoadsCreated, ZoningR
         expected_revision: str | None | Unset = UNSET,
         kind: ZoningRoadKind | ZoningRoadKindName = ZoningRoadKind.TASIT,
         layer_id: str | None | Unset = UNSET,
+        sign_layer_id: str | None | Unset = UNSET,
     ) -> ZoningRoadsCreatePlan:
         """What it would write, with nothing written; the plan's ``revision``, given as
         ``expected_revision``, writes exactly this plan or nothing.
@@ -292,6 +311,7 @@ class _ZoningRoadsGrid(LocalCommand[ZoningRoadsGrid, ZoningRoadsCreated, ZoningR
             expected_revision=expected_revision,
             kind=kind,
             layer_id=layer_id,
+            sign_layer_id=sign_layer_id,
         ))
 
     def validate(
@@ -310,6 +330,7 @@ class _ZoningRoadsGrid(LocalCommand[ZoningRoadsGrid, ZoningRoadsCreated, ZoningR
         expected_revision: str | None | Unset = UNSET,
         kind: ZoningRoadKind | ZoningRoadKindName = ZoningRoadKind.TASIT,
         layer_id: str | None | Unset = UNSET,
+        sign_layer_id: str | None | Unset = UNSET,
     ) -> list[CommandNote]:
         """Checks the input against the drawing, writing nothing; its warnings.
         A refusal raises as for the call.
@@ -326,6 +347,7 @@ class _ZoningRoadsGrid(LocalCommand[ZoningRoadsGrid, ZoningRoadsCreated, ZoningR
             expected_revision=expected_revision,
             kind=kind,
             layer_id=layer_id,
+            sign_layer_id=sign_layer_id,
         ))
 
     def answer(
@@ -344,6 +366,7 @@ class _ZoningRoadsGrid(LocalCommand[ZoningRoadsGrid, ZoningRoadsCreated, ZoningR
         expected_revision: str | None | Unset = UNSET,
         kind: ZoningRoadKind | ZoningRoadKindName = ZoningRoadKind.TASIT,
         layer_id: str | None | Unset = UNSET,
+        sign_layer_id: str | None | Unset = UNSET,
         op: str = "execute",
         request_id: str | None = None,
         expected: Expected | None = None,
@@ -365,6 +388,7 @@ class _ZoningRoadsGrid(LocalCommand[ZoningRoadsGrid, ZoningRoadsCreated, ZoningR
             expected_revision=expected_revision,
             kind=kind,
             layer_id=layer_id,
+            sign_layer_id=sign_layer_id,
         ), op=op, request_id=request_id, expected=expected)
 
 

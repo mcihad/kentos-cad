@@ -635,7 +635,7 @@ fn cad_zoning_roads_create() -> CommandDescriptor {
         title: "Yol".into(),
         summary: "İmar planının yollarını eksenleriyle çizer; tek geri alma adımı “Yol”. Her yol bir çoklu çizgidir: planPart road, öznitelikleri Genislik (iki ada kenarı arası, m), Tur (tasit, servis, yaya, bisiklet) ve DonusYaricapi (serbest uçtaki dönüş dairesi). \
                   Adaları komut yazmaz: belge adımın sonunda yolların bıraktığı yeri plan sınırından çıkarır; kavşak kendiliğinden kapanır, iki taşıt yolu arasındaki ada köşesi her kenarın baktığı yolun genişliğine göre kırılır (planın köşe kuralı; öntanımlı 20 m'den dar yolda 5 m, öbüründe 7 m), adalar bölme çizgileriyle bölünür. Yol değişince adalar aynı adımda izler; ada kararını (öznitelikleri) en çok örtüştüğü eski adadan alır. \
-                  Planın ilk yolu, çizimde yoksa imar-plani profilinin katmanlarını ve alanlarını açar ve planın ayarını yazar (adalar Karar alanları katmanına). layerId yolların katmanı; yoksa profilin Yollar katmanı. \
+                  Planın ilk yolu, çizimde yoksa imar-plani profilinin katmanlarını ve alanlarını açar ve planın ayarını yazar (adalar Karar alanları katmanına). layerId yolların katmanı; yoksa profilin Yollar katmanı. signLayerId verilirse her yolun genişlik işareti (İmar sembolü › Yol genişliği) yola bağlı, ortasında, yol boyunca okunur biçimde aynı adımda o katmana konur. \
                   Yolun ucu başka bir yola ya da sınıra kendi yarı genişliğinden az kalmışsa ona varır. Gelişme alanında taşıt yolu 10 m'den, yaya yolu 3 m'den darsa plan_road_narrow uyarısı (MPYY m.26/6-c); yol yine çizilir. \
                   Ret sırası: invalid_input (yol yok, çok yol, iki noktadan az, büküm sayısı), not_finite, plan_road_width, invalid_revision, revision_conflict, katman (layer_not_found, not_a_layer, layer_locked), slots_exhausted."
             .into(),
@@ -802,7 +802,7 @@ fn cad_zoning_roads_grid() -> CommandDescriptor {
         title: "Yol ızgarası".into(),
         summary: "İmar planının yollarını bir dikdörtgen üstünde ızgara olarak çizer; cad.zoning.roads.create gibi yazar, tek geri alma adımı “Yol ızgarası”; adalar aynı adımda çıkar. \
                   Dikdörtgenin ilk kenarı corner'dan along'a, öbür kenarı depth kadar solunda (eksi: sağında). İlk kenara paralel yollar blockDepth + width, dik yollar blockLength + crossWidth arayla: her tam ada yolların kenarları arasında blockLength × blockDepth'tir. \
-                  edges yoksa ilk yol kenardan bir ada içeride (plan sınırı dış adaların kenarıdır) ve yalnız bütünüyle içeride kalan yol çizilir; edges ile dikdörtgenin her kenarında da yol vardır. \
+                  edges yoksa ilk yol kenardan bir ada içeride (plan sınırı dış adaların kenarıdır) ve yalnız bütünüyle içeride kalan yol çizilir; edges ile dikdörtgenin her kenarında da yol vardır. signLayerId ile her yolun genişlik işareti aynı adımda. \
                   Ret: not_finite, invalid_input (ilk kenar ya da derinlik 1 m'den az; ada 0'dan büyük en çok 2000 m; sığan yol yok; 1000'den çok yol), plan_road_width, sonra cad.zoning.roads.create'inkiler."
             .into(),
         aliases: vec!["yolizgarasi".into(), "izgara".into()],

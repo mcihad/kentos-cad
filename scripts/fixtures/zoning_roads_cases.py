@@ -223,15 +223,18 @@ def road(a, b, width, **extra):
     return {"pts": [P(*a), P(*b)], "width": plain(width), **extra}
 
 
-def drawn(name, step_input, roads, blocks, warnings=(), setup_=None, base_ids=None, kept=None):
-    """A case that writes `roads` (their entities) and leaves `blocks` (their rings, each an entity or a ring)."""
+def drawn(name, step_input, roads, blocks, warnings=(), setup_=None, base_ids=None, kept=None, signs=()):
+    """A case that writes `roads` (their entities), their width `signs` (entities, after the roads) and leaves
+    `blocks` (their rings, each an entity or a ring)."""
     base_ids = base_ids or ROAD_IDS
     kept = kept or {}
     next_id = max(base_ids) + 1
     road_ids = [next_id + i for i in range(len(roads))]
     entities = {str(e["id"]): e for e in roads}
+    for s in signs:
+        entities[str(s["id"])] = s
     block_ids = []
-    nid = next_id + len(roads)
+    nid = next_id + len(roads) + len(signs)
     for b in blocks:
         if isinstance(b, dict):
             block_ids.append(b["id"])
@@ -242,8 +245,10 @@ def drawn(name, step_input, roads, blocks, warnings=(), setup_=None, base_ids=No
             entities[str(nid)] = block(nid, b)
             block_ids.append(nid)
             nid += 1
-    ids = sorted(set(base_ids) - set(kept.get("gone", [])) | set(road_ids) | set(block_ids))
+    ids = sorted(set(base_ids) - set(kept.get("gone", [])) | set(road_ids) | {s["id"] for s in signs} | set(block_ids))
     out = {"uids": ["$uid"] * len(roads), "ids": road_ids, "blocks": len(blocks), "revision": "$current"}
+    if signs:
+        out["signs"] = [f"$uidOf:{s['id']}" for s in signs]
     expect = {"ids": ids, "entities": entities, "canUndo": True, "dirty": True, "revision": "changed"}
     case = {"name": name, "steps": [
         {"op": "execute", "input": step_input, "result": completed(out, warnings), "expect": expect, "within": 1e-6},
@@ -258,6 +263,12 @@ def roads_cases():
     out.append(drawn("Sınırı kesen bir yol iki ada bırakır; yol Yollar'da, adalar Karar alanları'nda; adım “Yol”",
                      r_in(road((100, 0), (100, H), 10.0)),
                      [road_entity(2, [(100, 0), (100, H)], 10.0)], sides(10.0)))
+    out.append(drawn("Genişlik yazısı aynı adımda: yolun ortasında, yol boyunca okunur",
+                     r_in(road((100, 0), (100, H), 10.0), signLayerId="serbest"),
+                     [road_entity(2, [(100, 0), (100, H)], 10.0)], sides(10.0),
+                     signs=[{"kind": "point", "id": 3, "layerId": "serbest", "attrs": {"Genislik": "10", "Tur": "tasit"},
+                             "symbol": "genel.nokta.imar.yol-genisligi", "symbolOf": "$uidOf:2", "p": P(100, 50),
+                             "symbolPlace": {"size": 3.5, "unit": "paper", "angle": 90}}]))
     out.append(drawn("Kesişen iki taşıt yolu tek komutta: dört ada, kavşakta köşeler 5 m kırık",
                      r_in(road((100, 0), (100, H), 10.0), road((0, 50), (W, 50), 10.0)),
                      [road_entity(2, [(100, 0), (100, H)], 10.0), road_entity(3, [(0, 50), (W, 50)], 10.0)],
