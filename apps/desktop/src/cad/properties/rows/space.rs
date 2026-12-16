@@ -320,7 +320,11 @@ pub(super) fn rows(k: &Kit, sp: &kentos_commands::SpaceEntity) -> Vec<Row> {
                 .editor(select(x.columns.choice().into(), items)),
         );
     } else {
-        geo.push(Row::text("Kolon alanı", "Çizilen sınır korunur"));
+        // Its value says why it is not chosen here: the boundary was drawn.
+        geo.push(Row {
+            held: true,
+            ..Row::text("Kolon alanı", "Çizilen sınır korunur")
+        });
     }
     let levels = doc
         .settings()
@@ -583,7 +587,10 @@ pub(super) fn rows(k: &Kit, sp: &kentos_commands::SpaceEntity) -> Vec<Row> {
                 note.warn = true;
                 geo.push(note);
             }
-            kentos_commands::SpaceBreak::LostEnclosure => geo.push(Row::text("Durum", b.words())),
+            kentos_commands::SpaceBreak::LostEnclosure => geo.push(Row {
+                warn: true,
+                ..Row::text("Durum", b.words())
+            }),
             kentos_commands::SpaceBreak::NoFreeArea
             | kentos_commands::SpaceBreak::InvalidBoundarySource
             | kentos_commands::SpaceBreak::SourceUnavailable => {

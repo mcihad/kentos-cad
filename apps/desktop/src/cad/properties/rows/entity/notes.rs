@@ -26,8 +26,9 @@ pub(super) fn dimension(kit: &Kit) -> Vec<Row> {
         .uid(slot)
         .and_then(|uid| doc.model.dimension_set_of_item(uid));
     let style = d.style.unwrap_or(DimensionStyle::Aligned);
+    // Not Tür: the object's own kind is, beside it under Bilgiler.
     geo.push(Row::text(
-        "Tür",
+        "Ölçü türü",
         match style {
             DimensionStyle::Aligned => "Hizalı",
             DimensionStyle::Linear => "Doğrusal",
@@ -71,11 +72,12 @@ pub(super) fn dimension(kit: &Kit) -> Vec<Row> {
         )),
         // A Kot bound to a level reads it (docs/adr/0721 §2): its value is shown only.
         Some(l) if l.unit == "level" => {
-            geo.push(metres("Kot", l.value).editor(if d.level.is_some() {
-                None
+            let kot = metres("Kot", l.value);
+            geo.push(if d.level.is_some() {
+                kot.held_by("Kattan")
             } else {
-                number(Field::DimensionZa(vec![slot]))
-            }))
+                kot.editor(number(Field::DimensionZa(vec![slot])))
+            })
         }
         Some(l) if l.unit == "coordinate" => geo.push(metres(
             if l.prefix == "Y=" {
@@ -212,7 +214,7 @@ pub(super) fn text(kit: &Kit) -> Vec<Row> {
         // A multi-line text's lines and formats are its editor's (a double click,
         // docs/adr/0182 §4): here they only show, ⏎ its breaks.
         if crate::paragraph_editor::is_paragraph(t) {
-            Row::text("Metin", t.text.replace('\n', " ⏎ "))
+            Row::text("Metin", t.text.replace('\n', " ⏎ ")).held_by("Düzenleyicide")
         } else {
             Row::text("Metin", t.text.clone()).editor(edit(Editor::Text(Field::Text(slot))))
         },

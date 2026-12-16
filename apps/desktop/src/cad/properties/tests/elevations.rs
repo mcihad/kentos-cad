@@ -655,9 +655,14 @@ fn screens() {
                 };
                 snapshot.settle(&mut app, App::view, &mut update);
                 let panel = width - app.docks.size(kentos_ui::widget::docking::Side::Right);
-                // The panel sits 125 px higher in the smaller window (read off the pictures).
-                let lift = if height > 800.0 { 0.0 } else { -125.0 };
-                let at = |x: f32, y: f32| Point::new(panel + x, y + lift);
+                // The cell beside a row's name, under the ribbon's words.
+                let cell = |snapshot: &mut Snapshot, app: &App, name: &str| {
+                    let row = crate::files_testing::find_texts(snapshot, app, name)
+                        .into_iter()
+                        .find(|r| r.x >= panel - 24.0 && r.y > 200.0)
+                        .unwrap_or_else(|| panic!("no row {name}"));
+                    Point::new(panel + 226.0, row.center_y())
+                };
                 match name {
                     // Genel closed; the text's Metin cell, edited.
                     "yazi" => {
@@ -665,20 +670,14 @@ fn screens() {
                             Event::Toggle("general"),
                         )));
                         snapshot.settle(&mut app, App::view, &mut update);
-                        snapshot.input(
-                            &mut app,
-                            App::view,
-                            &mut update,
-                            Input::Click(at(250.0, YAZI_Y)),
-                        );
+                        let at = cell(&mut snapshot, &app, "Metin");
+                        snapshot.input(&mut app, App::view, &mut update, Input::Click(at));
                         snapshot.input(&mut app, App::view, &mut update, Input::Type(" 2".into()));
                     }
-                    "katman" => snapshot.input(
-                        &mut app,
-                        App::view,
-                        &mut update,
-                        Input::Click(at(250.0, KATMAN_Y)),
-                    ),
+                    "katman" => {
+                        let at = cell(&mut snapshot, &app, "Katman");
+                        snapshot.input(&mut app, App::view, &mut update, Input::Click(at));
+                    }
                     _ => {}
                 }
                 snapshot.settle(&mut app, App::view, &mut update);

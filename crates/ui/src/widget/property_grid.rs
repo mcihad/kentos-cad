@@ -9,16 +9,22 @@
 //!
 //! ```text
 //!   ▾ Genel
-//!     Tür           │ Kapalı alan
 //!     Katman        │▒■ Parseller▒▒▒▒▒▒▒▒▒▒▒▒▒▾
 //!     Renk          │▒Katmana göre▒▒▒▒▒▒▒▒▒▒▒▒▾
 //!   ▸ Geometri
 //!   ▾ Öznitelik bilgileri
 //!     Parsel        │▒12▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒
+//!
+//!   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+//!   ▾ Bilgiler                      salt okunur
+//!     Tür           │ Kapalı alan
+//!     Alan          │ 486.00                 m²
 //! ```
 //!
 //! [`PropertyGrid`] salt okunur ızgaradır; [`PropertySheet`] Öznitelikler
-//! panelinin ızgarasıdır: başlığına tıklanınca katlanan bölümler.
+//! panelinin ızgarasıdır: başlığına tıklanınca katlanan bölümler; değişenlerin
+//! altında, kendi başlığıyla yalnız okunanlar ([`PropertySheet::part`],
+//! docs/adr/9254).
 
 use std::marker::PhantomData;
 
@@ -40,6 +46,9 @@ const LABEL_SHARE: u16 = 42;
 /// A section head's chevron stands in this gutter, the title after it: over a kind icon and a
 /// name in the inspector's rows. Pixels at the default size.
 pub(crate) const HEAD_GUTTER: f32 = 24.0;
+
+/// Between the sections that change and the head of what is only read. Pixels at the default size.
+const PART_GAP: f32 = 10.0;
 
 /// What a row says when the selected objects' values differ.
 pub const VARIES: &str = "Çeşitli";
@@ -186,6 +195,8 @@ pub(crate) fn head_face<'a, Message: 'a>(
 /// Öznitelikler ızgarası: katlanabilir bölümler ve satırlar.
 pub struct PropertySheet<'a, Message> {
     rows: Vec<Element<'a, Message>>,
+    /// Whether the current part is open: a closed one's sections are left out, their heads too.
+    part: bool,
     /// Whether the current section is open: a closed one's rows are left out.
     open: bool,
 }
@@ -194,6 +205,7 @@ impl<'a, Message: Clone + 'a> PropertySheet<'a, Message> {
     pub fn new() -> Self {
         Self {
             rows: Vec::new(),
+            part: true,
             open: true,
         }
     }
@@ -201,12 +213,52 @@ impl<'a, Message: Clone + 'a> PropertySheet<'a, Message> {
     /// Sonraki satırları toplayan bölüm; başlığına tıklamak `on_toggle`'ı
     /// gönderir. Kapalı bölümün satırları gösterilmez.
     pub fn section(mut self, title: impl IntoFragment<'a>, open: bool, on_toggle: Message) -> Self {
+        if !self.part {
+            return self;
+        }
         let head = button(head_face(title.into_fragment(), Some(open), None))
             .on_press(on_toggle)
             .width(Fill)
             .padding(0)
             .style(style::button::category);
         self.rows.push(iced::widget::column![head, rule()].into());
+        self.open = open;
+        self
+    }
+
+    /// Izgaranın ikinci kısmı: üstündeki bölümler değişir, altındakiler
+    /// yalnız okunur. Başlığı bölümlerinkinden belirgindir: üstünde bir aralık
+    /// ve koyu çizgi, sağında `said` (“salt okunur”). Bölümler gibi katlanır;
+    /// kapalıyken altındaki satırlar da bölümler de gösterilmez.
+    pub fn part(
+        mut self,
+        title: impl IntoFragment<'a>,
+        said: impl IntoFragment<'a>,
+        open: bool,
+        on_toggle: Message,
+    ) -> Self {
+        let said = label::caption(said).style(style::text::muted);
+        let head = button(head_face(
+            title.into_fragment(),
+            Some(open),
+            Some(said.into()),
+        ))
+        .on_press(on_toggle)
+        .width(Fill)
+        .padding(0)
+        .style(style::button::part);
+        let line = container(space::horizontal())
+            .width(Fill)
+            .height(1)
+            .style(|theme: &Theme| container::Style {
+                background: Some(Tokens::of(theme).border_strong().into()),
+                snap: true,
+                ..container::Style::default()
+            });
+        let gap = space::vertical().height(typography::from_default(PART_GAP));
+        self.rows
+            .push(iced::widget::column![gap, line, head, rule()].into());
+        self.part = open;
         self.open = open;
         self
     }
@@ -421,6 +473,21 @@ pub fn measured<'a, Message: 'a>(
     .into()
 }
 
+/// Salt okunur değer, uyarı renginde: üstündeki satırlarla giderilecek bir kusuru söyler (“Yol uzun”).
+pub fn warning<'a, Message: 'a>(text: impl IntoFragment<'a>) -> Element<'a, Message> {
+    let text = text.into_fragment();
+    let all = text.to_string();
+    let shown = Elided::new(text)
+        .size(typography::body())
+        .font(typography::ui())
+        .style(style::text::warning)
+        .width(Fill);
+    let content = container(shown)
+        .padding([0.0, metrics::cell_pad()])
+        .width(Fill);
+    Cell::flat(whole(content, &all)).into()
+}
+
 /// Salt okunur değer: panelin üstünde düz yazı, sayıysa eş aralıklı; ardından soluk birim.
 pub fn value<'a, Message: 'a>(
     text: impl IntoFragment<'a>,
@@ -623,6 +690,31 @@ mod tests {
             before + 1,
             "the cut cell's tip"
         );
+    }
+
+    /// What is only read, under its own head: its rows and its sections fold with it; the sections over it stay.
+    #[test]
+    fn a_closed_part_leaves_out_its_rows_and_its_sections() {
+        fn view<'a>(open: bool) -> Element<'a, ()> {
+            PropertySheet::new()
+                .section("Genel", true, ())
+                .row("Katman", value("Parseller", false, None))
+                .part("Bilgiler", "salt okunur", open, ())
+                .row("Tür", value("Kapalı alan", false, None))
+                .section("Bu değer nereden geliyor?", true, ())
+                .row("Renk", value("Katman", false, None))
+                .into()
+        }
+        let mut snapshot =
+            crate::snapshot::Snapshot::software(Size::new(300.0, 400.0)).expect("a renderer");
+        let mut shown = |open: bool, words| count(&mut snapshot, view(open), words);
+        for words in ["Genel", "Katman", "Bilgiler", "salt okunur"] {
+            assert!(shown(true, words) > 0 && shown(false, words) > 0, "{words}");
+        }
+        for words in ["Tür", "Bu değer nereden geliyor?", "Renk"] {
+            assert_eq!(shown(true, words), 1, "{words}, open");
+            assert_eq!(shown(false, words), 0, "{words}, folded");
+        }
     }
 
     #[test]

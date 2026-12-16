@@ -474,7 +474,7 @@ impl Showcase {
             .figure("Nüfus (2024)", "15.840.900")
             .figure("Plaka", "34");
 
-        // Öznitelikler ızgarası: katlanan bölümler, düz yazı, hücre ve liste.
+        // Öznitelikler ızgarası: katlanan bölümlerde değişenler (liste, hücre), altında salt okunanlar.
         const SHEET_LAYERS: [(&str, u32); 3] = [
             ("Kadastro / Parsel", 0xe5_48_4d),
             ("Kadastro / Bina", 0x4f_8e_f7),
@@ -488,7 +488,6 @@ impl Showcase {
                 !self.gallery.sheet_closed[0],
                 Message::Gallery(Demo::SheetToggled(0)),
             )
-            .row("Tür", property_grid::value("Kapalı alan", false, None))
             .row(
                 "Katman",
                 property_grid::choice(
@@ -522,6 +521,13 @@ impl Showcase {
                 .numeric(true)
                 .unit("m"),
             )
+            .part(
+                "Bilgiler",
+                "salt okunur",
+                !self.gallery.sheet_closed[2],
+                Message::Gallery(Demo::SheetToggled(2)),
+            )
+            .row("Tür", property_grid::value("Kapalı alan", false, None))
             .row(
                 "Alan",
                 property_grid::value("742.25", true, Some("m²".to_owned())),
@@ -705,12 +711,15 @@ impl Showcase {
                 "kentos_ui::widget::PropertySheet",
                 "Öznitelikler panelinin ızgarası: başlığına tıklanınca katlanan bölümler; \
                  değer düz yazı, düzenlenene dek yazı gibi görünen hücre (EditCell: Enter ya da \
-                 hücreden çıkmak onaylar, Esc vazgeçer) ya da renk örnekli açılır liste olabilir.",
+                 hücreden çıkmak onaylar, Esc vazgeçer) ya da renk örnekli açılır liste olabilir. \
+                 Değişenler üstte, salt okunanlar altta kendi başlığıyla durur (part).",
                 container(sheet).width(380),
                 Some(
                     "PropertySheet::new()\n    .section(\"Genel\", open, Message::Toggle(0))\n    \
                      .row(\"Katman\", property_grid::choice(name, Some(color), menu))\n    \
-                     .row(\"Yükseklik\", EditCell::new(value, Message::Height).numeric(true).unit(\"m\"))",
+                     .row(\"Yükseklik\", EditCell::new(value, Message::Height).numeric(true).unit(\"m\"))\n    \
+                     .part(\"Bilgiler\", \"salt okunur\", open, Message::Toggle(1))\n    \
+                     .row(\"Alan\", property_grid::value(\"742.25\", true, Some(\"m²\".to_owned())))",
                 ),
             ),
             entry(

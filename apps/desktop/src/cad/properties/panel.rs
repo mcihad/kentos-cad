@@ -171,6 +171,7 @@ impl App {
                     kinds,
                 },
                 meta: Some(format!("{total} nesne")),
+                notice: rows::locked_words(selected.len(), locked),
                 sections: vec![rows::Section {
                     id: "large-selection".into(),
                     title: "Büyük seçim".into(),
@@ -185,7 +186,6 @@ impl App {
                 }],
                 types: types.into_iter().collect(),
                 total,
-                editable: total - locked,
             };
         }
         // The program's own rows (module_surfaces.rs).
@@ -532,20 +532,11 @@ impl App {
         self.properties_panel(doc).meta
     }
 
-    /// The panel's body: the summary or the empty state, then the grid.
+    /// The panel's body: what is selected and its main measures, then what can be changed and, under its own head, what
+    /// can only be read (docs/adr/9254).
     pub(crate) fn properties_view<'a>(&'a self, doc: &'a Document) -> Element<'a, Message> {
         let panel = self.properties_panel(doc);
         let total = panel.total;
-        let targets = self
-            .properties_kind(doc)
-            .and_then(|kind| {
-                panel
-                    .types
-                    .iter()
-                    .find(|(k, _)| *k == kind)
-                    .map(|(_, n)| *n)
-            })
-            .unwrap_or(total);
         // Like a CAD property palette: type/count and compact tools share one row.
         use kentos_ui::widget::select::{Choice as SelectChoice, Select};
         let kinds: Vec<_> = panel
@@ -646,102 +637,42 @@ impl App {
         if isolated {
             body = body.push(boxed(
                 label::caption("Geçici yalıtım açık").style(style::text::accent),
-                [0, 12],
+                [0.0, kentos_ui::theme::metrics::cell_pad()],
             ));
         }
-        if targets > panel.editable {
+        if let Some(why) = panel.notice {
             body = body.push(boxed(
-                label::caption(format!(
-                    "{} düzenlenebilir · {} kilitli",
-                    panel.editable,
-                    targets - panel.editable
-                )),
-                [3, 12],
+                label::caption(why).style(style::text::warning),
+                [6.0, kentos_ui::theme::metrics::cell_pad()],
             ));
         }
+        let parts = arrange::arrange(panel.sections);
+        let main = arrange::main_measures(&parts);
+        if !main.is_empty() {
+            body = body.push(main_line(&main));
+        }
+        let tells = parts.tells();
         let mut sheet = PropertySheet::new();
-        for section in panel.sections {
-            let (open, toggle) = match &section.id {
-                std::borrow::Cow::Borrowed(id) => {
-                    (!self.props_closed.contains(id), Event::Toggle(id))
-                }
-                std::borrow::Cow::Owned(id) => (
-                    !self.props_groups_closed.contains(id),
-                    Event::ToggleGroup(id.clone()),
-                ),
-            };
-            sheet = sheet.section(
-                section.title,
+        for section in parts.change {
+            sheet = self.sheet_section(doc, sheet, section);
+        }
+        if tells {
+            let open = !self.props_closed.contains(arrange::FACTS_ID);
+            sheet = sheet.part(
+                arrange::FACTS,
+                "salt okunur",
                 open,
-                Message::Cad(crate::cad::Event::Properties(toggle)),
+                Message::Cad(crate::cad::Event::Properties(Event::Toggle(
+                    arrange::FACTS_ID,
+                ))),
             );
-            if !open {
-                continue;
-            }
-            for mut row in section.rows {
-                // A note under a value of “Bu değer nereden geliyor?” runs the sheet's width (docs/adr/1100 §5).
-                if row.note
-                    && (row.warn
-                        || section.id.starts_with("blockParams")
-                        || section.id == "valueOrigin")
-                {
-                    sheet = sheet.note(self.cell(row));
-                    continue;
+            if open {
+                for row in parts.facts {
+                    sheet = self.sheet_line(doc, sheet, row);
                 }
-                if doc.settings().workspace == Some(kentos_commands::Workspace::Cad)
-                    && row.numeric
-                    && row.editor.is_none()
-                    && row.thumb.is_none()
-                    && let Some(unit) = &row.unit
-                    && !unit.is_empty()
-                {
-                    sheet = sheet.measurement(row.label.into_owned(), row.value, unit.to_string());
-                    continue;
+                for section in parts.told {
+                    sheet = self.sheet_section(doc, sheet, section);
                 }
-                let label = row.label.clone();
-                // An attachment's picture before its cell (docs/adr/0225 §2).
-                let thumb = row.thumb.take();
-                // Where an element's value comes from (docs/adr/8106 §5): after its cell.
-                let source = row.source.take();
-                let cell = self.cell(row);
-                let cell = match source {
-                    Some(words) => kentos_ui::widget::Cell::flat(
-                        iced::widget::row![
-                            container(cell).width(Fill),
-                            container(kentos_ui::label::caption(words).style(
-                                if words == "Tipten" {
-                                    kentos_ui::style::text::muted
-                                } else {
-                                    kentos_ui::style::text::accent
-                                }
-                            ))
-                            .padding(iced::Padding {
-                                left: 4.0,
-                                right: kentos_ui::theme::metrics::cell_end(),
-                                ..iced::Padding::ZERO
-                            }),
-                        ]
-                        .align_y(iced::Center),
-                    )
-                    .into(),
-                    None => cell,
-                };
-                let cell = match thumb {
-                    Some(t) => kentos_ui::widget::Cell::flat(
-                        iced::widget::row![
-                            container(self.thumb(t)).padding(iced::Padding {
-                                left: kentos_ui::theme::metrics::cell_end(),
-                                right: 2.0,
-                                ..iced::Padding::ZERO
-                            }),
-                            cell,
-                        ]
-                        .align_y(iced::Center),
-                    )
-                    .into(),
-                    None => cell,
-                };
-                sheet = sheet.row(label, cell);
             }
         }
         let body: Element<'a, Message> = body.push(sheet).width(Fill).into();
@@ -757,6 +688,100 @@ impl App {
             }),
         )])
         .into()
+    }
+
+    /// A section of the sheet: its head, which folds it, and its rows while it is open.
+    fn sheet_section<'a>(
+        &'a self,
+        doc: &Document,
+        sheet: PropertySheet<'a, Message>,
+        section: rows::Section,
+    ) -> PropertySheet<'a, Message> {
+        let (open, toggle) = match &section.id {
+            std::borrow::Cow::Borrowed(id) => (!self.props_closed.contains(id), Event::Toggle(id)),
+            std::borrow::Cow::Owned(id) => (
+                !self.props_groups_closed.contains(id),
+                Event::ToggleGroup(id.clone()),
+            ),
+        };
+        let mut sheet = sheet.section(
+            section.title,
+            open,
+            Message::Cad(crate::cad::Event::Properties(toggle)),
+        );
+        if open {
+            for row in section.rows {
+                sheet = self.sheet_line(doc, sheet, row);
+            }
+        }
+        sheet
+    }
+
+    /// A row of the sheet: its name and its value, or a note under the row above it.
+    fn sheet_line<'a>(
+        &'a self,
+        doc: &Document,
+        sheet: PropertySheet<'a, Message>,
+        mut row: Row,
+    ) -> PropertySheet<'a, Message> {
+        // A note runs the sheet's width and is read whole (docs/adr/1100 §5, 9254 §5).
+        if row.note {
+            return sheet.note(self.cell(row));
+        }
+        if doc.settings().workspace == Some(kentos_commands::Workspace::Cad)
+            && row.numeric
+            && row.editor.is_none()
+            && row.thumb.is_none()
+            && row.source.is_none()
+            && let Some(unit) = &row.unit
+            && !unit.is_empty()
+        {
+            return sheet.measurement(row.label.into_owned(), row.value, unit.to_string());
+        }
+        let label = row.label.clone();
+        // An attachment's picture before its cell (docs/adr/0225 §2).
+        let thumb = row.thumb.take();
+        // Where an element's value comes from (docs/adr/8106 §5), or what sets it now: after its cell.
+        let source = row.source.take();
+        let cell = self.cell(row);
+        let cell = match source {
+            Some(words) => kentos_ui::widget::Cell::flat(
+                iced::widget::row![
+                    container(cell).width(Fill),
+                    container(
+                        kentos_ui::label::caption(words).style(if words == "Örnekten" {
+                            kentos_ui::style::text::accent
+                        } else {
+                            kentos_ui::style::text::muted
+                        })
+                    )
+                    .padding(iced::Padding {
+                        left: 4.0,
+                        right: kentos_ui::theme::metrics::cell_end(),
+                        ..iced::Padding::ZERO
+                    }),
+                ]
+                .align_y(iced::Center),
+            )
+            .into(),
+            None => cell,
+        };
+        let cell = match thumb {
+            Some(t) => kentos_ui::widget::Cell::flat(
+                iced::widget::row![
+                    container(self.thumb(t)).padding(iced::Padding {
+                        left: kentos_ui::theme::metrics::cell_end(),
+                        right: 2.0,
+                        ..iced::Padding::ZERO
+                    }),
+                    cell,
+                ]
+                .align_y(iced::Center),
+            )
+            .into(),
+            None => cell,
+        };
+        sheet.row(label, cell)
     }
 
     /// An attachment's picture: its photo once decoded, else its kind's icon;
@@ -800,6 +825,7 @@ impl App {
             return label::caption(row.value).style(tone).into();
         }
         match row.editor {
+            None if row.warn => property_grid::warning(row.value),
             None => property_grid::value(row.value, row.numeric, unit.map(|u| u.into_owned())),
             Some(Editor::SurveyNavigation { previous, next }) => {
                 use kentos_ui::widget::strip::icon_button;

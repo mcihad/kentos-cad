@@ -293,11 +293,6 @@ fn add(app: &mut App, e: Entity) -> u32 {
         .0
 }
 
-/// Where the text's Metin row (Genel closed) and the parcel's Katman row are
-/// in the 1440 × 900 window (read off the pictures).
-const YAZI_Y: f32 = 738.0;
-const KATMAN_Y: f32 = 674.0;
-
 mod objects;
 use objects::*;
 
@@ -311,5 +306,7 @@ mod annotations;
 use annotations::*;
 
 mod parameters;
+
+mod parts;
 
 mod arch;

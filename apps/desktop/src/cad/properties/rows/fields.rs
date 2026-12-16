@@ -107,7 +107,8 @@ pub(crate) fn field_rows(
             || f.values.as_ref().is_some_and(|v| !v.is_empty());
         // A value the bound table always makes itself is shown, not written (docs/adr/0754 §3); a list from another
         // layer is written only from what the form offers for the record.
-        let editor = if locked || (lookup.is_some() && offered.is_none()) || f.made_always() {
+        let made = f.made_always();
+        let editor = if locked || (lookup.is_some() && offered.is_none()) || made {
             None
         } else if listed {
             let pairs: Vec<(String, String)> = match (offered, &f.values) {
@@ -175,6 +176,7 @@ pub(crate) fn field_rows(
             thumb: None,
             source: None,
             full: None,
+            held: locked && !made,
         });
         if let Err(refused) = checked {
             rows.push(Row {

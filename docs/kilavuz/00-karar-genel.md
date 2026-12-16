@@ -2,6 +2,12 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Program genelinin kararları: modül ve istemci ayrımı, kabuk ve arayüz kiti, kurulum, eklentiler, kataloglar, bakım ve kaldırılanlar. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **Öznitelikler iki kısımdır: değişenler üstte kendi bölümlerinde, salt okunanlar altta katlanan Bilgiler'de. Değeri
+  başka yerden gelen satır yerinde durur ve nereden geldiğini yazar (“Stilden”, “Kattan”); kilitli katman ve
+  düzenlenmeyen veri katmanı bölümlerin üstünde bir kez, çözümüyle söylenir; alan ve uzunluk hep görünür. Satır ekleyen
+  kod yalnız satırın değişip değişmediğini söyler, yerini `properties/arrange.rs` bulur (16 Aralık 2026;
+  [ADR 9254](../adr/9254-inspector-changes-first-facts-below.md)).**
+
 - **Programın kullanıcı için yazdığı dosyaların klasörünü tek yer söyler (`kentos_launch::folders`). Windows'ta ayarlar,
   düzen, bağlantılar, son dosyalar, kurtarma kopyaları ve Kitaplığım artık kaydedilir (`%APPDATA%` ve `%LOCALAPPDATA%`
   altında `kentos-cad`); önceden program yalnız `HOME` ve `XDG_…` tanıyor, Windows'ta hepsini bellekte tutuyordu. Bulut

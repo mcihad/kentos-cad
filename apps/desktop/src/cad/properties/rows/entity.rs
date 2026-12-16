@@ -219,11 +219,17 @@ pub(super) fn building_first(e: &Entity, sections: &mut Vec<Section>) {
     sections.insert(0, own);
 }
 
-pub(super) fn entity_sections(doc: &Document, e: &Entity, shown: Shown) -> Vec<Section> {
+/// `locked`: its layer is; the sections of an object on a locked layer are worked out as though it were not too, for
+/// the rows that keep their places (`arrange::hold`).
+pub(super) fn entity_sections(
+    doc: &Document,
+    e: &Entity,
+    shown: Shown,
+    locked: bool,
+) -> Vec<Section> {
     let base = e.base();
     let slot = Slot(base.id);
     let layers = doc.model.layers();
-    let locked = layers.is_locked(&base.layer_id);
     let ids = [slot];
     let edit = |editor: Editor| (!locked).then_some(editor);
     let color = Some(base.color.as_deref());
@@ -701,6 +707,7 @@ pub(super) fn entity_sections(doc: &Document, e: &Entity, shown: Shown) -> Vec<S
                     thumb: None,
                     source: None,
                     full: None,
+                    held: locked,
                 })
                 .collect(),
         });
@@ -784,6 +791,7 @@ pub(super) fn entity_sections(doc: &Document, e: &Entity, shown: Shown) -> Vec<S
                     thumb: None,
                     source: None,
                     full: None,
+                    held: locked,
                 })
                 .collect(),
         });

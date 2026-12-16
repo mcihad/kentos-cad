@@ -409,13 +409,15 @@ fn bilgis_row_is_shown_and_written_in_the_inspector() {
     let shown: Vec<(&str, &str)> = rows.iter().filter(|r| !r.note).map(|r| (r.label.as_ref(), r.value.as_str())).collect();
     assert_eq!(shown, [("ada", "101"), ("kullanim", "Park"), ("alan", shown[2].1)]);
     assert!(rows.iter().all(|r| r.editor.is_none()), "not being edited: only shown");
-    assert!(rows.iter().any(|r| r.note && r.value.contains("Düzenlemeyi başlat")), "how to start is said");
+    let notice = |app: &crate::app::App| app.properties_panel(app.document.as_ref().expect("a drawing")).notice;
+    assert!(notice(&app).is_some_and(|n| n.contains("Düzenlemeyi başlat")), "how to start is said");
 
     // Being edited: each field has its editor, writing the row's field.
     let _ = app.data_edits_event(Event::Start(id.clone()));
     let rows = fields(&app);
     let kullanim = rows.iter().find(|r| r.label == "kullanim").expect("kullanim");
     assert!(matches!(&kullanim.editor, Some(Editor::Text(Field::DataRow(l, 22, f))) if *l == id && f == "kullanim"));
+    assert_eq!(notice(&app), None, "being edited: nothing to say");
     // A value written: the row is read to be taken after the update (here read and handed back), then written.
     app.properties_event(Properties::Commit(Field::DataRow(id.clone(), 22, "kullanim".into()), "Okul".into()));
     assert_eq!(app.gis.data_info.writes.len(), 1);

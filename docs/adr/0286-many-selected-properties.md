@@ -17,7 +17,8 @@ görünmüyordu: toplu öznitelik değişikliği yoktu. Büyük seçimde panelin
    küme komutları (`cad.entities.set`: Katman, Renk, Kalınlık, Çizgi tipi, ölçeği, Saydamlık, Sembol, öznitelikler) bütün seçimi alır
    ve kilitlileri `layer_locked` uyarısıyla sayar; geometri ve yazı düzenlemeleri (`cad.entities.edit`: Kot, yazı, kılavuz, ölçü satırları)
    yalnız kilitsizlere gider. Ortak özellikler'in ilk satırı uyarı renginde kaçının kilitli olduğunu söyler (“1 nesne kilitli katmanda:
-   atlanır.”); hepsi kilitliyse satırlar yalnız gösterir.
+   atlanır.”); hepsi kilitliyse satırlar yalnız gösterir. *(16 Aralık 2026'dan beri bu söz bölümlerin üstündedir,
+   [ADR 9254](9254-inspector-changes-first-facts-below.md).)*
 2. **Katman satırı:** ortak katmanın yolu, değilse “Çeşitli”.
 3. **Ortak öznitelikler:** seçimdeki her öznitelik anahtarı (ilk görüldüğü sırayla, en çok 200), her nesnede aynı değerse değeri, değilse
    “Çeşitli (k/n nesnede)” (hepsinde aynı ama bazılarında yoksa değeriyle); hücreye yazılan değer bütün seçime `cad.entities.set` ile

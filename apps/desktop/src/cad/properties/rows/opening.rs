@@ -461,7 +461,10 @@ pub(super) fn rows(k: &Kit, o: &kentos_commands::OpeningEntity) -> Vec<Row> {
         .unwrap_or_else(|| "Duvar yok".to_owned());
     geo.push(Row::text("Duvar", wall));
     if let Some(b) = x.broken {
-        geo.push(Row::text("Durum", b.words()));
+        geo.push(Row {
+            warn: true,
+            ..Row::text("Durum", b.words())
+        });
     }
     geo
 }

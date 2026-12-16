@@ -66,11 +66,17 @@ pub(super) fn rows(k: &Kit, w: &kentos_commands::WallEntity) -> Vec<Row> {
     };
     geo.push(Row::text("Tür", kind).editor(select(kind.to_owned(), kinds)));
     // A wall's width is its Kalınlık, as the tool and its panel say (docs/adr/8003); a line's weight is Çizgi kalınlığı.
-    geo.push(metres("Kalınlık", x.width).editor(if fixed {
-        None
+    let width = metres("Kalınlık", x.width);
+    geo.push(if fixed {
+        // Its components' sum: the style's, or those it was drawn with and has no style for.
+        width.held_by(if x.style.is_some() {
+            "Stilden"
+        } else {
+            "Bileşenlerden"
+        })
     } else {
-        number(Field::WallWidth(slot))
-    }));
+        width.editor(number(Field::WallWidth(slot)))
+    });
     if let Some(grid) = &x.curtain {
         geo.push(metres("Panel eni", grid.spacing).editor(number(Field::CurtainSpacing(slot))));
         geo.push(metres("Panel boyu", grid.rows).editor(number(Field::CurtainRows(slot))));

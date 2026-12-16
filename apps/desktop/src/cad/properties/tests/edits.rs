@@ -175,21 +175,16 @@ fn several_objects_what_they_share_and_their_totals() {
     let doc = app.document.as_ref().expect("open");
     let panel = app.properties_panel(doc);
     assert_eq!(panel.meta.as_deref(), Some("3 nesne"));
+    let notice = panel.notice.as_deref();
+    assert_eq!(notice, Some("1 nesne kilitli katmanda: atlanır."));
     let Summary::Many { count, kinds } = panel.summary else {
         panic!("several");
     };
     assert_eq!((count, kinds.as_str()), (3, "1 kapalı alan, 2 çizgi"));
-    // A line on the locked layer: the others stay editable, the note says it is skipped (docs/adr/0286).
+    // A line on the locked layer: the others stay editable, the notice says it is skipped (docs/adr/0286, 9254).
     assert_eq!(value(&app, "Ortak özellikler", "Katman"), "Çeşitli");
     assert_eq!(value(&app, "Ortak özellikler", "Renk"), "Katmana göre");
     assert!(editable(&app));
-    let notes: Vec<String> = rows(&app)
-        .into_iter()
-        .flat_map(|(_, rows)| rows)
-        .filter(|r| r.note && r.warn)
-        .map(|r| r.value)
-        .collect();
-    assert_eq!(notes, ["1 nesne kilitli katmanda: atlanır."]);
     // Lines of 16 and 12 m; the parcel's 120 m².
     assert_eq!(value(&app, "Toplamlar", "Toplam uzunluk"), "28.000 m");
     assert_eq!(value(&app, "Toplamlar", "Toplam alan"), "120.00 m²");

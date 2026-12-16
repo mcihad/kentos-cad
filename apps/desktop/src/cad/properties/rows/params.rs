@@ -336,12 +336,12 @@ pub(super) fn sections(doc: &Document, slot: Slot, i: &InsertEntity, locked: boo
                 .as_ref()
                 .map_or_else(|| "Kartı yok".into(), |c| c.version.to_string()),
         ),
-        Row::note(
-            "Örnek değerleri bu yerleştirmeye aittir. Tip değerleri ortaktır; Bloklar menüsündeki Tip değerleri penceresinde düzenlenir.",
-        ),
         Row::text("Değerler", said)
             .editor(Some(reset))
             .editor_if(!locked),
+        Row::note(
+            "Örnek değerleri bu yerleştirmeye aittir. Tip değerleri ortaktır; Bloklar menüsündeki Tip değerleri penceresinde düzenlenir.",
+        ),
     ];
     if d.parameters.is_empty() {
         identity.push(Row::note("Bu tanımda henüz parametre yok."));

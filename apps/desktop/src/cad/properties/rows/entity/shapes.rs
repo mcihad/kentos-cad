@@ -33,16 +33,25 @@ pub(super) fn polyline(kit: &Kit, shown: Shown) -> Vec<Row> {
     if !parts.is_empty() {
         geo.push(Row::figure("Parça sayısı", (parts.len() + 1).to_string()));
     }
-    geo.extend(elevation_row(
+    // A room separator has no height and no width: both keep their rows and say so.
+    let separates = p.space_separator.is_some();
+    let heights = elevation_row(
         "Z",
         Elevations::of_object(e),
         &f,
-        if p.space_separator.is_some() {
+        if separates {
             None
         } else {
             number(Field::Elevation(slot, Spot::All))
         },
-    ));
+    );
+    geo.extend(heights.into_iter().map(|row| {
+        if separates && !row.note {
+            row.held_by("Ayırıcıdan")
+        } else {
+            row
+        }
+    }));
     geo.extend(measure_rows(e, &f));
     geo.push(metres(
         if polygon { "Çevre" } else { "Uzunluk" },
@@ -77,14 +86,14 @@ pub(super) fn polyline(kit: &Kit, shown: Shown) -> Vec<Row> {
         geo.push(Row::text("Kapalı", yes_no(line.closed)).editor(edit(closings)));
         // Its widths where the program has a polyline's widths (docs/adr/0802).
         if shown.widths {
-            let width = if line.space_separator.is_some() {
-                None
-            } else {
-                number(Field::PolylineWidth(slot))
+            let width = match constant_width(line) {
+                Some(w) => metres("Genişlik", w),
+                None => Row::text("Genişlik", "Değişken"),
             };
-            geo.push(match constant_width(line) {
-                Some(w) => metres("Genişlik", w).editor(width),
-                None => Row::text("Genişlik", "Değişken").editor(width),
+            geo.push(if separates {
+                width.held_by("Ayırıcıdan")
+            } else {
+                width.editor(number(Field::PolylineWidth(slot)))
             });
         }
         if line.closed {

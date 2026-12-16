@@ -578,7 +578,7 @@ pub struct Gallery {
     /// Panel örneğindeki panellerin kapalı olması.
     pub panels_collapsed: [bool; 2],
     /// Öznitelikler ızgarası örneği: kapalı bölümler, seçili katman ve yükseklik.
-    pub sheet_closed: [bool; 2],
+    pub sheet_closed: [bool; 3],
     pub sheet_layer: usize,
     pub sheet_height: f64,
     /// Kayan pencere örneği: pencereler, açık yakalama türleri ve arkadaki
@@ -1010,7 +1010,7 @@ impl Default for Gallery {
             project_checked: [true, true, true, false, true],
             project_selected: Some(ProjectRow::File(2)),
             panels_collapsed: [false, false],
-            sheet_closed: [false, false],
+            sheet_closed: [false; 3],
             sheet_layer: 0,
             sheet_height: 2.5,
             panes: demo_panes(),

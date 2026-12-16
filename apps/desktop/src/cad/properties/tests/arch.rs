@@ -450,14 +450,8 @@ fn a_selection_past_the_limit_shows_its_size_and_no_editors() {
     assert!(!editable(&app), "no editors past the limit");
     let doc = app.document.as_ref().expect("open");
     let panel = app.properties_panel(doc);
-    assert_eq!(
-        (panel.total, panel.editable),
-        (
-            super::super::PROPERTIES_LIMIT + 1,
-            super::super::PROPERTIES_LIMIT + 1
-        ),
-        "none locked"
-    );
+    assert_eq!(panel.total, super::super::PROPERTIES_LIMIT + 1);
+    assert_eq!(panel.notice, None, "none locked");
     // At the limit: the values and their editors, as before.
     select(&mut app, &all[..super::super::PROPERTIES_LIMIT]);
     assert!(editable(&app), "values and editors at the limit");

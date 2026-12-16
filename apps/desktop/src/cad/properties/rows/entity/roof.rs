@@ -24,7 +24,8 @@ pub(super) fn rows(kit: &Kit) -> Vec<Row> {
         Some(v) => metres(label, v).editor(roof_edit(which)),
         None => Row::text(label, "Yok").editor(roof_edit(which)),
     };
-    geo.push(Row::text("Tür", x.kind_name()));
+    // Not Tür: the object's own kind is, beside it under Bilgiler.
+    geo.push(Row::text("Çatı türü", x.kind_name()));
     let mut slopes: Vec<f64> = x.slopes.iter().flatten().copied().collect();
     slopes.dedup_by(|a, b| (*a - *b).abs() < 1e-9);
     if !slopes.is_empty() {
@@ -72,7 +73,10 @@ pub(super) fn rows(kit: &Kit) -> Vec<Row> {
     if x.layers.is_empty() {
         geo.push(metres("Kalınlık", x.thickness_m()).editor(roof_edit(ArchField::RoofThickness)));
     } else {
-        geo.push(metres("Kalınlık", x.thickness_m()));
+        geo.push(Row {
+            held: true,
+            ..metres("Kalınlık", x.thickness_m())
+        });
         geo.push(Row::note("Katmanlarının toplamı, çatı yüzüne dik"));
     }
     // Its gutter and snow guard (docs/adr/8044 §8; Sivas İmar Yönetmeliği 42/5): along its sloping eaves.

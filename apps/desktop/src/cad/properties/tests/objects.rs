@@ -126,7 +126,8 @@ fn type_scope_preserves_selection_counts_locked_targets_and_edits_only_its_texts
     let doc = app.document.as_ref().unwrap();
     let panel = app.properties_panel(doc);
     assert_eq!(panel.total, 4);
-    assert_eq!(panel.editable, 2);
+    let notice = panel.notice.as_deref();
+    assert_eq!(notice, Some("1 nesne kilitli katmanda: atlanır."));
     assert!(matches!(panel.summary, Summary::Many { count: 3, .. }));
     assert_eq!(app.selection.ids(), [Slot(4), a, b, locked]);
     assert_eq!(doc.model.to_snapshot_v2(), before);

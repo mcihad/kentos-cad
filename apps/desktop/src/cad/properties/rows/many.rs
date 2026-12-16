@@ -2,13 +2,14 @@
 
 use super::*;
 
-/// Several objects: what they share, editable unless one is on a locked
-/// layer, and their totals.
+/// Several objects: what they share, editable unless every one is on a locked layer, and their totals. `locks`: the
+/// layers' locks are counted; without them the sections are as though no layer were locked (`arrange::hold`).
 pub(super) fn many_sections(
     doc: &Document,
     objects: &[&Entity],
     (length, area): (f64, f64),
     shown: Shown,
+    locks: bool,
 ) -> Vec<Section> {
     let ids: Vec<Slot> = objects.iter().map(|e| Slot(e.base().id)).collect();
     let first = objects[0].base();
@@ -31,7 +32,7 @@ pub(super) fn many_sections(
         let layer = e.base().layer_id.as_str();
         locked_layers
             .entry(layer)
-            .or_insert_with(|| layers.is_locked(layer));
+            .or_insert_with(|| locks && layers.is_locked(layer));
     }
     let is_locked = |e: &Entity| {
         locked_layers
@@ -180,21 +181,6 @@ pub(super) fn many_sections(
             }
             _ => rows.push(Row::text("Z", "Çeşitli").editor(editor)),
         }
-    }
-    if locked_count > 0 {
-        let line = if all_locked {
-            format!("{locked_count} nesnenin hepsi kilitli katmanda: değişmez.")
-        } else {
-            format!("{locked_count} nesne kilitli katmanda: atlanır.")
-        };
-        // First: it says what every row below does to the selection.
-        rows.insert(
-            0,
-            Row {
-                warn: true,
-                ..Row::note(&line)
-            },
-        );
     }
     let mut sections = vec![Section {
         id: "general".into(),

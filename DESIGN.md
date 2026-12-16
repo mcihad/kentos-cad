@@ -459,9 +459,12 @@ Bir komut çalışırken çizim alanının üst ortasında yüzen şerittir (`ui
   - Gizli katmanın adı %45 saydamdır. Kilitli katmanın kilidi amberdir.
   - Çift tıklama etkin yapar, Boşluk gizler, F2 yeniden adlandırır, sağ tık bağlam menüsünü açar.
   - Göz, kilit ve renk düğmeleri tıklanınca klavye odağını almaz: Enter ve Boşluk ağaçta ya da çizimde kalır.
-- **Öznitelikler:**
-  - Üstte özet: tür, etiket (amber, ör. parsel no) ve katman yolu.
-  - Altında katlanabilir bölümler: Genel, Geometri, Öznitelik bilgileri.
+- **Öznitelikler** ([ADR 9254](docs/adr/9254-inspector-changes-first-facts-below.md)):
+  - Üstte seçim satırı: türüyle ve sayısıyla seçilenin listesi, Özelliklerle seç ve geçici yalıtım düğmeleri. Seçilen şimdi değişmiyorsa altında uyarı renginde tek satır nedeni ve çözümü söyler ("Kilitli katmanda: değişmez. Kilidini Katmanlar panelinden açın.").
+  - **Ana ölçüler:** onun altında bir ya da iki ölçü (önce alan, sonra uzunluk): sönük adı, eş aralıklı sayısı, sönük birimi. Kaydırmadan görünür.
+  - **Değişenler üstte:** katlanabilir bölümler (Genel, Geometri, Öznitelik bilgileri). Değeri başka yerden gelen satır yerinde durur, sağında nereden geldiği sönük yazar ("Stilden", "Kattan"). Uyaran satır, onu düzelten satırların yanında ve uyarı rengindedir.
+  - **Salt okunanlar altta, Bilgiler kısmında:** üstünde 10 px aralık ve koyu çizgi; başlığı bölüm başlığından bir basamak belirgindir (tablo başlığının zemini), sağında sönük "salt okunur" yazar. Bölümler gibi katlanır, açık başlar. Önce nesnenin türü, sonra öbür salt okunanlar başlıksız; bütünüyle salt okunan bölümler kendi başlıklarıyla.
+  - Açıklama satırı panelin genişliğindedir ve bütün okunur.
   - **Satır:** ad sütunu, ince sütun çizgisi, değer hücresi ve altında ince çizgi. Bütün ızgaralar (Öznitelikler, Nesne inceleyici, salt okunur ızgara) aynı satırı ve aynı bölüm başlığını kullanır; sütunlar tam pikselde durur. Üzerine gelinen satır bütünüyle hafifçe aydınlanır.
   - **Hücre (`Cell`, ADR 0804):** düzenleyici hücreyi çizgiden çizgiye doldurur, köşesizdir, küçük bir kutu olarak durmaz. Yazılabilir değer gömük zeminde, salt okunur değer panelin üstünde düz yazıdır: zemini olan değişir, olmayan değişmez. İmleçte zemin aydınlanır; düzenlenirken ya da listesi açıkken alan zeminini ve 1 px vurgu kenarını alır; geçersiz değerde kenar kırmızıdır. Yazı bu durumlarda bir piksel bile kaymaz. Enter kaydeder, Esc vazgeçer.
   - Evet/hayır gibi kısa seçimler parçalı seçimin hücre biçimiyle hücreyi paylaşır; yan yana iki sayı ince çizgiyle ayrılır.

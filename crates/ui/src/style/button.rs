@@ -345,6 +345,22 @@ pub fn category(theme: &Theme, status: Status) -> Style {
     )
 }
 
+/// Özellik ızgarasının ikinci kısmının (yalnız okunanlar) başlığı: bölüm
+/// başlığından bir basamak belirgin, tablo başlığının zemininde.
+pub fn part(theme: &Theme, status: Status) -> Style {
+    let t = Tokens::of(theme);
+
+    style(
+        if is_hovered(status) {
+            t.surface_hover
+        } else {
+            t.table_head()
+        },
+        t.text,
+        Border::default(),
+    )
+}
+
 /// Açılıp kapanan panelin başlığı: başlık zemininde; üzerine gelince hafif
 /// bir katman.
 pub fn panel_header(theme: &Theme, status: Status) -> Style {

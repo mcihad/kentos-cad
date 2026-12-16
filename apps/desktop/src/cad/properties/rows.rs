@@ -53,11 +53,13 @@ pub struct Panel {
     pub summary: Summary,
     /// The header's meta: `#12`, `3 nesne`.
     pub meta: Option<String>,
+    /// Why what is selected, or some of it, is not changed now, over the sections: its layer is locked, its data layer
+    /// is not being edited.
+    pub notice: Option<Cow<'static, str>>,
     pub sections: Vec<Section>,
     /// All selected types; a property-only filter never changes scene selection.
     pub types: Vec<(&'static str, usize)>,
     pub total: usize,
-    pub editable: usize,
 }
 
 /// Over the grid: the object's kind and label and its layer, or the selection's size and kinds.
@@ -109,6 +111,9 @@ pub struct Row {
     pub source: Option<&'static str>,
     /// The stored figure an edit starts from when `value` shows it rounded (a point's elevation, UR2-015).
     pub full: Option<String>,
+    /// Changed here, but not now: its layer is locked, or its style or its level sets it (`source` says which). It
+    /// keeps its place among what changes (docs/adr/9254).
+    pub held: bool,
 }
 
 /// An attachment's picture in its row.
@@ -177,10 +182,11 @@ pub(super) fn survey_identity_section(
         (EditColumn::Name, "Nokta adı"),
         (EditColumn::Code, "Nokta kodu"),
     ] {
-        rows.push(
-            Row::text(label, value(column))
-                .editor(editable.then_some(Editor::Text(Field::SurveyPoint(slot, column)))),
-        );
+        rows.push(Row {
+            held: !editable,
+            ..Row::text(label, value(column))
+                .editor(editable.then_some(Editor::Text(Field::SurveyPoint(slot, column))))
+        });
     }
     let kot = if point.parts.as_ref().is_some_and(|parts| !parts.is_empty()) {
         "İlk noktanın kotu"
@@ -190,12 +196,13 @@ pub(super) fn survey_identity_section(
     // Shown at the project's precision, edited from the stored figure (UR2-015: 103,82731135400061 at rest).
     let format = Format::of(doc.settings());
     let shown = point.z.map(|z| format.length_bare(z)).unwrap_or_default();
-    rows.push(
-        Row::figure(kot, shown)
+    rows.push(Row {
+        held: !editable,
+        ..Row::figure(kot, shown)
             .full(value(EditColumn::Z))
             .unit(format.length_unit_label())
-            .editor(editable.then_some(Editor::Number(Field::SurveyPoint(slot, EditColumn::Z)))),
-    );
+            .editor(editable.then_some(Editor::Number(Field::SurveyPoint(slot, EditColumn::Z))))
+    });
     Some(Section {
         id: "surveyIdentity".into(),
         title: "Nokta bilgileri".into(),
@@ -260,6 +267,7 @@ impl Row {
             thumb: None,
             source: None,
             full: None,
+            held: false,
         }
     }
 
@@ -286,6 +294,13 @@ impl Row {
 
     fn unit(mut self, unit: impl Into<Cow<'static, str>>) -> Self {
         self.unit = Some(unit.into());
+        self
+    }
+
+    /// Changed here as a rule, now set by what `by` names (“Stilden”): said after its value.
+    fn held_by(mut self, by: &'static str) -> Self {
+        self.held = true;
+        self.source = Some(by);
         self
     }
 
@@ -390,11 +405,24 @@ impl Kit<'_> {
     }
 }
 
+/// What the locks do to the `total` objects shown, `locked` of them on locked layers; nothing while none is.
+pub(super) fn locked_words(total: usize, locked: usize) -> Option<Cow<'static, str>> {
+    Some(match locked {
+        0 => return None,
+        1 if total == 1 => "Kilitli katmanda: değişmez. Kilidini Katmanlar panelinden açın.".into(),
+        n if n == total => format!(
+            "{n} nesnenin hepsi kilitli katmanda: değişmez. Kilidini Katmanlar panelinden açın."
+        )
+        .into(),
+        n => format!("{n} nesne kilitli katmanda: atlanır.").into(),
+    })
+}
+
 /// What the panel shows for this selection, the rows `shown` says.
 /// A data layer's row Bilgi shows that the drawing does not hold: its layer's fields with the row's values, first;
 /// written while the layer is being edited (the row taken into its session, then the value written), else only shown,
-/// with how to start. Where the row is under them: its layer, its source, its key. The role's unread fields are left
-/// out and named.
+/// with how to start over them. Where the row is under them: its layer, its source, its key. The role's unread fields
+/// are left out and named.
 pub(crate) fn data_row_panel(
     doc: &Document,
     layer: &kentos_commands::LayerNode,
@@ -433,11 +461,6 @@ pub(crate) fn data_row_panel(
     if !withheld.is_empty() {
         values.push(Row::text("Rolünüz okumuyor", withheld.join(", ")));
     }
-    if !editing {
-        values.push(Row::note(
-            "Değiştirmek için katmanda Düzenlemeyi başlat'ı seçin.",
-        ));
-    }
     let mut place = vec![Row::text("Katman", layer.name.clone())];
     if let Some(data) = &layer.data {
         place.push(Row::text("Kaynak", data.place_words()));
@@ -453,6 +476,8 @@ pub(crate) fn data_row_panel(
             "{} {key}",
             layer.data.as_ref().map_or("", |d| d.key.as_str())
         )),
+        notice: (!editing)
+            .then_some("Değiştirmek için katmanda Düzenlemeyi başlat'ı seçin.".into()),
         sections: vec![
             Section {
                 id: "fields".into(),
@@ -467,7 +492,6 @@ pub(crate) fn data_row_panel(
         ],
         types: vec![(kind_title(row.kind()), 1)],
         total: 1,
-        editable: usize::from(editing),
     }
 }
 
@@ -483,15 +507,20 @@ pub(crate) fn panel(
         [] => Panel {
             summary: Summary::Empty,
             meta: None,
+            notice: None,
             sections: std::iter::once(document_section(doc, shown.crs))
                 .chain(zoning_section(doc))
                 .collect(),
             types: Vec::new(),
             total: 0,
-            editable: 0,
         },
         [one] => {
             let base = one.base();
+            let locked = layers.is_locked(&base.layer_id);
+            let mut sections = entity_sections(doc, one, shown, locked);
+            if locked {
+                super::arrange::hold(&mut sections, &entity_sections(doc, one, shown, false));
+            }
             Panel {
                 summary: Summary::One {
                     kind: kind_title(one.kind()),
@@ -501,10 +530,10 @@ pub(crate) fn panel(
                         .map(|n| (n.style.color.clone(), layer_path(layers, &n.id))),
                 },
                 meta: Some(format!("#{}", base.id)),
-                sections: entity_sections(doc, one, shown),
+                notice: locked_words(1, usize::from(locked)),
+                sections,
                 types: Vec::new(),
                 total: 1,
-                editable: usize::from(!layers.is_locked(&base.layer_id)),
             }
         }
         many => {
@@ -522,19 +551,28 @@ pub(crate) fn panel(
                 .map(|(k, n)| format!("{n} {}", kind_lower(k)))
                 .collect::<Vec<_>>()
                 .join(", ");
+            let totals = totals(selected);
+            let locked = many
+                .iter()
+                .filter(|e| layers.is_locked(&e.base().layer_id))
+                .count();
+            let mut sections = many_sections(doc, many, totals, shown, true);
+            if locked == many.len() {
+                super::arrange::hold(
+                    &mut sections,
+                    &many_sections(doc, many, totals, shown, false),
+                );
+            }
             Panel {
                 summary: Summary::Many {
                     count: many.len(),
                     kinds,
                 },
                 meta: Some(format!("{} nesne", many.len())),
-                sections: many_sections(doc, many, totals(selected), shown),
+                notice: locked_words(many.len(), locked),
+                sections,
                 types: Vec::new(),
                 total: many.len(),
-                editable: many
-                    .iter()
-                    .filter(|e| !layers.is_locked(&e.base().layer_id))
-                    .count(),
             }
         }
     }
