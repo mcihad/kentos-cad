@@ -318,6 +318,8 @@ pub const DESTRUCTIVE: &[&str] = &[
     "cad.legends.materials",
     // A colour plan legend takes the drawing's old one away (docs/adr/8176 §3.3).
     "cad.legends.colors",
+    // Planın ayarları changes the corner rule; the blocks are cut again (docs/adr/9255 §25).
+    "cad.zoning.design.set",
     // Yol düzenle changes drawn roads' widths; the blocks follow (docs/adr/9255 §22).
     "cad.zoning.roads.edit",
     // İmar planı lejandı takes the drawing's old zoning legend away (docs/adr/9255 §21).

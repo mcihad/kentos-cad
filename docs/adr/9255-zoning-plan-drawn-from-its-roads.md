@@ -287,6 +287,18 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
     (`cad.zoning.parts.set`'e bütün kimlikler; Yol'da Yol aracının genişliği ve türüyle), seçim harcanır, araç kalır;
     seçim yoksa Enter aracı bitirir. Bir çizimin var olan yol eksenleri böyle bir kerede alınır. Yeni komut yoktur.
     Yolun bir yere varmayan ucunun söylenmesi kalan iştir.
+25. **Planın ayarları: `cad.zoning.design.set` v1**: planın köşe kuralı, kişi başına inşaat alanı ve ilçenin
+    projeksiyon nüfusu (0 kaldırır), tek adım “Planın ayarları”. Köşe kuralı hazır kuraldan (`preset`) ya da verilen
+    kuraldan (`corners`) gelir; hazır kurallar §4.2'nin tablosudur (İstanbul BB Ulaşım Daire Başkanlığı 07.06.2012
+    kararının satırları): tarihi 20 m'den dar yola bakan kenar 3 m, öbürü 5 m; yerlesik 15 m'den dar 3 m, öbürü 5 m;
+    gelisme 20 m'den dar 5 m, öbürü 7 m (öntanımlı); calisma her yolda 12 m. Yeni kural adaları adım sonunda yeniden
+    kırar (plan ayarlarını izler, §8; adalar nesnelerini ve kararlarını korur); çıktı ve plan ayarların yeni hâlini,
+    kural hazır kurallardan biriyse adını, ada sayısını ve biçimi değişen ada sayısını verir (Yol düzenle'nin sayısı,
+    `Document::plan_faces_by` ile yazmadan). Aralık dışı değer `invalid_plan_design` (planın kendi denetiminin sözü ve
+    alanın yolu), planı olmayan proje `no_zoning_plan`. Arayüz: Plan analizi panelinin ilk bölümü “Planın ayarları”:
+    Köşe kuralı (dört hazır kural; verilen kural “Planın kuralı” görünür), Kişi başına alan, İlçe nüfusu (binlik
+    noktalarıyla yazılabilir, boş kaldırır); değişiklik hemen yazılır, analiz yeniden okunur, “ilçe nüfusu verilmedi”
+    uyarısı nüfus verilince kalkar. Köşe başına istisna kalan iştir.
 
 ## Modüller ve kanallar
 
@@ -316,6 +328,7 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
 |---|---|---|---|---|
 | `cad.zoning.roads.grid` ve Yol ızgarası aracı | yok: imar planı Harita'nın işidir | var: Plan › İmar planı çiz | yok: Yol modülü koridor tasarlar | yok: CBS'de çizim nesnesi proje dosyasına yazılmaz |
 | `cad.zoning.parcels.layout` ve Parsellere böl aracı | yok: vaziyet planı tek parseli alır, bölmez | var: Plan › İmar planı çiz | yok | yok: CBS'de parsel verisi tipli katmanın satırıdır |
+| `cad.zoning.design.set` ve Planın ayarları (Plan analizi paneli) | yok: imar planı Harita'nın işidir | var: Plan analizi › Planın ayarları | yok | yok: CBS'de imar planı yollarından çizilmez |
 | Paralel yol aracı (`cad.zoning.roads.create`'i çağırır) | yok: imar planı Harita'nın işidir | var: Plan › İmar planı çiz › Yol düzenle ▾ | yok: Yol modülünün yolu koridordur | yok |
 | `cad.zoning.roads.edit` ve Yol düzenle aracı | yok: imar planı Harita'nın işidir | var: Plan › İmar planı çiz | yok: Yol modülünün yolu koridordur, enkesitle düzenlenir | yok: CBS'de çizim nesnesi proje dosyasına yazılmaz |
 | `cad.zoning.legend` ve Lejant aracı | yok: Mimari'nin lejantları kendi işinindir (Renk planı, Malzeme) | var: Plan › İmar planı | yok | yok: CBS'de lejant katman stilinden gelir |
@@ -323,7 +336,7 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
 
 | Kanal | Var mı | Gerekçe |
 |---|---|---|
-| Python | var | `kentos.cad.zoning.roads.create`, `kentos.cad.zoning.roads.grid`, `kentos.cad.zoning.parcels.layout`, `kentos.cad.zoning.setbacks.draw`, `kentos.cad.zoning.legend`, `kentos.cad.zoning.roads.edit`, `kentos.cad.zoning.parts.set`, `kentos.cad.zoning.areas.assign`, `kentos.cad.zoning.analysis` katalogdan üretilir; aynı komut, aynı denetim ve sonuç |
+| Python | var | `kentos.cad.zoning.roads.create`, `kentos.cad.zoning.roads.grid`, `kentos.cad.zoning.parcels.layout`, `kentos.cad.zoning.setbacks.draw`, `kentos.cad.zoning.legend`, `kentos.cad.zoning.roads.edit`, `kentos.cad.zoning.design.set`, `kentos.cad.zoning.parts.set`, `kentos.cad.zoning.areas.assign`, `kentos.cad.zoning.analysis` katalogdan üretilir; aynı komut, aynı denetim ve sonuç |
 | MCP ve yapay zekâ ajanı | var | Katalogdan; yazan üçü `DESTRUCTIVE` (adaları yeniden biçimlendirir ya da siler, Plandaki yeri nesneyi değiştirir, Kullanım ve yapılaşma koşulu adanın değerlerinin ve sembolünün üstüne yazar); Plan analizi salt okunur |
 | Eklenti | var | `run`/`call` ile aynı komutlar; adaları ve işaretlerin değerlerini izleyici yazar |
 
@@ -436,6 +449,12 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
   kalkması ve her ret. En küçük cephedeki kat artışını 0,50'ye indiren bilerek konan hata durumu kırmızıya döndürdü.
   `kentos-interaction` `plan_roads`: imleç adada on altı parsel gösterir, tık numaralı yazar, tek sırayla yeniden
   bölmek on altıyı kaldırıp sekiz yazar, tek geri alma. Resim: `arac-imar-parsel-*`.
+- Planın ayarları: `cad.zoning.design.set` (22 ortak durum), `scripts/fixtures/zoning_design_cases.py`: dört adanın
+  kırık köşeleri hazır kuralların ölçüleriyle elle; tarihî, yerleşik, çalışma alanı, 16 m'lik yollarda yerleşik
+  (köşe yine 5 m, adalar değişmez: elle hesap önce yanlış kurulmuştu, durum bunu yakaladı), verilen kural, aynı kural
+  (yazılmaz), kişi başına alan, ilçe nüfusu verme ve kaldırma, köşesiz plan, plan ve her ret. `kentos-desktop-map`
+  `plan_analysis_panel_tests`: panelden hazır kural, “150.000” nüfus ve boşla kaldırma (uyarı gelir, gider), sayı
+  olmayan alan reddedilir, tek geri alma. Resim: `plan-analizi-*` (bölüm en üstte).
 - Çizgiden yol: `kentos-interaction` `plan_roads`: iki çizgi seçili, Yer Yol, Enter: iki yol, üç ada, “2 nesne planın
   yol oldu. Planda 3 ada.”, seçim boş, tek geri alma.
 - Paralel yol: komutu `cad.zoning.roads.create`'dir (ortak durumları onundur). `kentos-interaction` `plan_roads`:

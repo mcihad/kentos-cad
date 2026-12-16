@@ -427,6 +427,10 @@ codes! {
     SETBACK_EMPTY = "setback_empty", Warning, false, "Parsel çekmelerine yetmiyor; yapı yaklaşma sınırı çizilmedi.";
     /// Yapı yaklaşma sınırı: a parcel facing no road.
     NO_ROAD_FRONT = "no_road_front", Warning, false, "Parsel hiçbir yola bakmıyor; en uzun kenarı ön sayıldı.";
+    /// Planın ayarları: a project without a zoning plan drawn from its roads.
+    NO_ZONING_PLAN = "no_zoning_plan", Failed, false, "Projede yollarından çizilen imar planı yok; önce Yol ile planın ilk yolunu çizin.";
+    /// Planın ayarları: a corner rule or an assumption out of its range.
+    INVALID_PLAN_DESIGN = "invalid_plan_design", Failed, false, "Planın ayarı geçerli değil; ileti hangi değerin neden olmadığını söyler.";
     /// Yol düzenle: an object that is not a road of the zoning plan.
     NOT_A_PLAN_ROAD = "not_a_plan_road", Failed, false, "Nesne imar planının yolu değil; genişliği ve türü yalnız planın yollarında değişir.";
     /// Yol düzenle: parcels a road's new width cuts into.

@@ -100,12 +100,13 @@ pub mod survey_points;
 #[cfg(feature = "mod-map")]
 pub mod zoning_analysis;
 pub mod zoning_check;
+#[cfg(feature = "mod-map")]
+pub mod zoning_design;
 pub mod zoning_draft;
 #[cfg(feature = "mod-map")]
 pub mod zoning_grid;
 #[cfg(feature = "mod-map")]
 pub mod zoning_layout;
-#[cfg(feature = "mod-map")]
 pub mod zoning_legend;
 pub mod zoning_road_edit;
 #[cfg(feature = "mod-map")]

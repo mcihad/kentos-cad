@@ -109,6 +109,75 @@ impl Default for PlanCorners {
     }
 }
 
+/// A ready corner rule (docs/adr/9255 §25): the rows of the same decision as the default (İstanbul's metropolitan
+/// municipality, transport department, 07.06.2012), by the kind of area.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+pub enum PlanCornerPreset {
+    /// Tarihî alan: 3 m on a road narrower than 20 m, else 5 m.
+    #[serde(rename = "tarihi")]
+    Historic,
+    /// Yerleşik alan: 3 m on a road narrower than 15 m, else 5 m.
+    #[serde(rename = "yerlesik")]
+    Settled,
+    /// Gelişme alanı and kentsel dönüşüm: 5 m on a road narrower than 20 m, else 7 m (the default).
+    #[serde(rename = "gelisme")]
+    Development,
+    /// Konut dışı çalışma alanı: 12 m on every road.
+    #[serde(rename = "calisma")]
+    Work,
+}
+
+impl PlanCornerPreset {
+    pub const ALL: [PlanCornerPreset; 4] = [
+        PlanCornerPreset::Historic,
+        PlanCornerPreset::Settled,
+        PlanCornerPreset::Development,
+        PlanCornerPreset::Work,
+    ];
+
+    /// The rule, cut straight.
+    pub fn corners(self) -> PlanCorners {
+        let (steps, beyond) = match self {
+            PlanCornerPreset::Historic => (vec![(20.0, 3.0)], 5.0),
+            PlanCornerPreset::Settled => (vec![(15.0, 3.0)], 5.0),
+            PlanCornerPreset::Development => (vec![(20.0, 5.0)], 7.0),
+            PlanCornerPreset::Work => (Vec::new(), 12.0),
+        };
+        PlanCorners {
+            shape: PlanCornerShape::Cut,
+            steps: steps
+                .into_iter()
+                .map(|(below, size)| PlanCornerStep { below, size })
+                .collect(),
+            beyond,
+        }
+    }
+
+    pub fn label(self) -> &'static str {
+        match self {
+            PlanCornerPreset::Historic => "Tarihî alan",
+            PlanCornerPreset::Settled => "Yerleşik alan",
+            PlanCornerPreset::Development => "Gelişme alanı",
+            PlanCornerPreset::Work => "Konut dışı çalışma alanı",
+        }
+    }
+
+    pub fn code(self) -> &'static str {
+        match self {
+            PlanCornerPreset::Historic => "tarihi",
+            PlanCornerPreset::Settled => "yerlesik",
+            PlanCornerPreset::Development => "gelisme",
+            PlanCornerPreset::Work => "calisma",
+        }
+    }
+
+    /// The preset whose rule `c` is, if any.
+    pub fn of(c: &PlanCorners) -> Option<PlanCornerPreset> {
+        Self::ALL.into_iter().find(|p| p.corners() == *c)
+    }
+}
+
 /// How the project's zoning plan is worked out from its roads (docs/adr/9255 §6).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]

@@ -373,10 +373,10 @@ bağış) / DOP alınacak parsellerin alanı, yedi basamak (AADHY m.4/1-d). Dağ
 - [x] `cad.zoning.analysis` (salt okunur, 28 ortak durum): alan tablosu, nüfus ve yoğunluk, EK-2, yeşil alan ve kamu
   payı, yürüme mesafesi, yol payı, DOP tahmini; kurallar `catalog/v1/profiles/imar-plani-analiz.json`'da kaynaklarıyla
   (ADR 9255 §15); Python, MCP, ajan.
-- [x] Yuvadaki panel (Plan › İmar planı çiz › Analiz): seçime göre; eksik ve aşım uyarı renginde; her bölümün formülü
+- [x] Yuvadaki panel (Plan › İmar planı › Analiz): seçime göre; eksik ve aşım uyarı renginde; her bölümün formülü
   ve dayanağı; yürümede ve KAKS'sızda dışarıda kalan adaları seçip gösteren düğme.
-- [ ] Adım listesi (§3.3), panelden ilçe nüfusunu ve kişi başına alanı yazmak, dışarıda kalan adaların çizimde kalıcı
-  işareti.
+- [x] Panelden ilçe nüfusunu ve kişi başına alanı yazmak: Planın ayarları (ADR 9255 §25).
+- [ ] Adım listesi (§3.3), dışarıda kalan adaların çizimde kalıcı işareti.
 - [x] Bağımsız kaynak: elle hesaplanmış örnek plan (alan, nüfus, EK-2, yürüme, DOP).
 - [ ] Yol ağı üstünden yürüme mesafesi (bugün kuş uçuşu).
 
@@ -392,7 +392,8 @@ bağış) / DOP alınacak parsellerin alanı, yedi basamak (AADHY m.4/1-d). Dağ
 - [x] Çizgiden yol: Plandaki yeri'nde çizgiler seçiliyken Enter hepsini tek adımda yol yapar (ADR 9255 §24). Kalan:
   bir yere varmayan uçların listelenmesi.
 - [ ] Kaldırım, refüj, bisiklet şeridi yolun öznitelikleri olarak; e-Plan'ın istediği kapalı alanlar.
-- [ ] Köşe kuralının hazır satırları (§4.2) ve köşe başına istisna.
+- [x] Köşe kuralının hazır satırları (§4.2): `cad.zoning.design.set` (22 ortak durum), Plan analizi › Planın
+  ayarları (ADR 9255 §25); ilçe nüfusu ve kişi başına alan da orada. Kalan: köşe başına istisna.
 
 ### IMAR-06: Parselasyon [~]
 
@@ -415,7 +416,7 @@ bağış) / DOP alınacak parsellerin alanı, yedi basamak (AADHY m.4/1-d). Dağ
 
 ### IMAR-08: DOP ve teslim [ ]
 
-- [ ] DOP tahmini panelde; gerçek DOPO MAP-11 ile.
+- [x] DOP tahmini panelde (Plan analizi › DOP tahmini, §16). Kalan: gerçek DOPO MAP-11 ile.
 - [ ] PlanGML aktarımı (TODOS GIS-41; şema `uip.V.1.1.7.xsd`).
 
 ## 7. Açık sorular

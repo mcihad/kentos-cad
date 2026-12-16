@@ -4,7 +4,9 @@
 //! roads' share), the population and its densities, EK-2's rows (required, provided, the difference), the green a
 //! person has and its public share, the walking distances, the DOP estimate. Each section says its formula and source;
 //! a shortfall or an excess is in the warning colour; the dwellings beyond a walking distance and those without KAKS are
-//! selected and shown by their row's button. The panel computes nothing itself.
+//! selected and shown by their row's button. Its first section, Planın ayarları, changes the plan's corner rule (a ready
+//! one), the floor area a person is given and the district's population through `cad.zoning.design.set` (§25). The
+//! panel computes nothing itself.
 
 use crate::map;
 use crate::map::MapState;
@@ -13,10 +15,15 @@ use std::collections::HashSet;
 
 use iced::widget::{button, column, container, row};
 use iced::{Center, Element, Fill, Task};
-use kentos_commands::{CommandResult, PopulationBasis, ZoningAnalysis, ZoningAnalyzed};
-use kentos_native_application::{zoning_analysis, zoning_uses};
+use kentos_commands::{
+    CommandResult, PlanCornerPreset, PopulationBasis, ZoningAnalysis, ZoningAnalyzed,
+    ZoningDesignSet,
+};
+use kentos_interaction::Level;
+use kentos_native_application::{ExecutionContext, zoning_analysis, zoning_design, zoning_uses};
 use kentos_ui::label;
-use kentos_ui::widget::property_grid::PropertySheet;
+use kentos_ui::widget::property_grid::{self, PropertySheet};
+use kentos_ui::widget::{EditCell, Menu};
 
 use crate::app::{App, Message, Panel};
 use crate::map_survey_panel::MapSurveyPanelApp;
@@ -37,6 +44,12 @@ pub enum Event {
     Toggle(&'static str),
     /// These areas selected and shown.
     Select(Vec<String>),
+    /// The plan's corner rule made a ready one.
+    Corners(PlanCornerPreset),
+    /// The floor area a person is given, as typed.
+    PersonArea(String),
+    /// The district's population, as typed; empty takes it away.
+    District(String),
 }
 
 pub(crate) fn msg(e: Event) -> Message {
@@ -50,6 +63,7 @@ const STANDARDS: &str = "donati";
 const GREEN: &str = "yesil";
 const WALKING: &str = "yurume";
 const DOP: &str = "dop";
+const SETTINGS: &str = "ayar";
 
 /// A share in per cent, two decimals: `23.52 %`.
 fn percent(f: &kentos_interaction::Format, share: f64) -> String {
@@ -126,6 +140,50 @@ impl PlanAnalysisPanelApp for App {
                 }
             }
             Event::Select(uids) => self.select_uids(&uids),
+            Event::Corners(preset) => plan_design_set(
+                self,
+                ZoningDesignSet {
+                    preset: Some(preset),
+                    ..design_input()
+                },
+            ),
+            Event::PersonArea(text) => match text.trim().replace(',', ".").parse::<f64>() {
+                Ok(a) => plan_design_set(
+                    self,
+                    ZoningDesignSet {
+                        person_area: Some(a),
+                        ..design_input()
+                    },
+                ),
+                Err(_) => self.say(
+                    Level::Warn,
+                    "Kişi başına inşaat alanı bir sayı olmalı (35 gibi, m²).",
+                ),
+            },
+            Event::District(text) => {
+                // Digits only: “150.000” and “150 000” are a hundred and fifty thousand; empty takes it away.
+                let digits: String = text
+                    .chars()
+                    .filter(|c| !matches!(c, '.' | ' ' | '\u{a0}'))
+                    .collect();
+                match if digits.is_empty() {
+                    Ok(0)
+                } else {
+                    digits.parse::<u32>()
+                } {
+                    Ok(n) => plan_design_set(
+                        self,
+                        ZoningDesignSet {
+                            district_population: Some(n),
+                            ..design_input()
+                        },
+                    ),
+                    Err(_) => self.say(
+                        Level::Warn,
+                        "İlçe nüfusu tam sayı olmalı (150.000 gibi); boş bırakılırsa kalkar.",
+                    ),
+                }
+            }
         }
         Task::none()
     }
@@ -192,7 +250,8 @@ impl PlanAnalysisPanelApp for App {
                 format!("{unit} · {}", percent(&f, share)),
             )
         };
-        let mut sheet = PropertySheet::new();
+        // The plan's assumptions first: they decide what the sections below say.
+        let mut sheet = plan_settings_rows(self, PropertySheet::new(), open(SETTINGS));
         // The area table.
         sheet = sheet.section("Alan dağılımı", open(AREAS), msg(Event::Toggle(AREAS)));
         if open(AREAS) {
@@ -375,4 +434,88 @@ impl PlanAnalysisPanelApp for App {
         .width(Fill)
         .into()
     }
+}
+
+/// An input of Planın ayarları that changes nothing yet.
+fn design_input() -> ZoningDesignSet {
+    ZoningDesignSet {
+        preset: None,
+        corners: None,
+        person_area: None,
+        district_population: None,
+        expected_revision: None,
+    }
+}
+
+/// The plan's settings changed through `cad.zoning.design.set`, said in the status bar.
+fn plan_design_set(app: &mut App, input: ZoningDesignSet) {
+    let Some(doc) = app.document.as_mut() else {
+        return;
+    };
+    let result = zoning_design::execute(&mut ExecutionContext::new(&mut doc.model), input);
+    if let Some(done) = app.answered(result) {
+        let rule = done.preset.map_or("planın kuralı", PlanCornerPreset::label);
+        app.say(
+            Level::Success,
+            format!(
+                "Planın ayarları yazıldı: köşe kuralı {rule}; {} ada yeniden kırıldı.",
+                done.changed_blocks
+            ),
+        );
+    }
+}
+
+/// Planın ayarları: the corner rule, the floor area a person is given and the district's population, each changed in
+/// place.
+fn plan_settings_rows<'a>(
+    app: &'a App,
+    sheet: PropertySheet<'a, Message>,
+    open: bool,
+) -> PropertySheet<'a, Message> {
+    let Some(design) = app
+        .document
+        .as_ref()
+        .and_then(|d| d.model.zoning_plan())
+        .and_then(|z| z.design.as_ref())
+    else {
+        return sheet;
+    };
+    let sheet = sheet.section("Planın ayarları", open, msg(Event::Toggle(SETTINGS)));
+    if !open {
+        return sheet;
+    }
+    let shown =
+        PlanCornerPreset::of(&design.corners).map_or("Planın kuralı", PlanCornerPreset::label);
+    sheet
+        .row(
+            "Köşe kuralı",
+            property_grid::choice(shown, None, || {
+                PlanCornerPreset::ALL.iter().fold(Menu::new(), |menu, p| {
+                    menu.item(p.label(), msg(Event::Corners(*p)))
+                })
+            }),
+        )
+        .row(
+            "Kişi başına alan (m²)",
+            EditCell::new(kentos_domain::format::fixed(design.person_area, 0), |v| {
+                msg(Event::PersonArea(v))
+            }),
+        )
+        .row(
+            "İlçe nüfusu",
+            EditCell::new(
+                design
+                    .district_population
+                    .map(|n| whole(f64::from(n)))
+                    .unwrap_or_default(),
+                |v| msg(Event::District(v)),
+            ),
+        )
+        .note(
+            label::caption(
+                "Köşe kuralı yolların kavşağındaki ada köşelerini kırar (gelişme alanı: 20 m'den dar yola bakan kenar 5 m, öbürü 7 m); değişince adalar yeniden kırılır. İlçe nüfusu EK-2'nin sütununu seçer; boşsa planın kendi nüfusu seçer.",
+            )
+            .style(kentos_ui::style::text::muted)
+            .width(Fill),
+        )
 }

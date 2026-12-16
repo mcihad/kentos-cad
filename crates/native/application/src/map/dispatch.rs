@@ -40,6 +40,7 @@ macro_rules! map_commands {
             CAD_ZONING_SETBACKS_DRAW => zoning_setbacks;
             CAD_ZONING_LEGEND => zoning_legend;
             CAD_ZONING_ROADS_EDIT => zoning_road_edit;
+            CAD_ZONING_DESIGN_SET => zoning_design;
             CAD_ZONING_DRAFT => zoning_draft;
             CAD_READJUSTMENT_DISTRIBUTE => readjustment;
             CAD_READJUSTMENT_SCOPE => readjustment_scope;

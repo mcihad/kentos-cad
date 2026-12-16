@@ -6438,6 +6438,25 @@ PlanBoxName = Literal["index", "geometry", "local"]
 """The names of :class:`PlanBox`, for a plain string."""
 
 
+class PlanCornerPreset(_StrEnum):
+    """A ready corner rule (docs/adr/9255 §25): the rows of the same decision as the default (İstanbul's metropolitan
+    municipality, transport department, 07.06.2012), by the kind of area.
+
+    - ``tarihi``: Tarihî alan: 3 m on a road narrower than 20 m, else 5 m.
+    - ``yerlesik``: Yerleşik alan: 3 m on a road narrower than 15 m, else 5 m.
+    - ``gelisme``: Gelişme alanı and kentsel dönüşüm: 5 m on a road narrower than 20 m, else 7 m (the default).
+    - ``calisma``: Konut dışı çalışma alanı: 12 m on every road.
+    """
+    TARIHI = "tarihi"
+    YERLESIK = "yerlesik"
+    GELISME = "gelisme"
+    CALISMA = "calisma"
+
+
+PlanCornerPresetName = Literal["tarihi", "yerlesik", "gelisme", "calisma"]
+"""The names of :class:`PlanCornerPreset`, for a plain string."""
+
+
 class PlanCornerShape(_StrEnum):
     """How a block's corner between two roads is drawn (köşe kırığı, docs/adr/9255 §4).
 
@@ -129827,6 +129846,85 @@ class ZoningChecked(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
+class ZoningDesignDone(_Model):
+    """Output (and plan) of `cad.zoning.design.set` v1: the plan's settings after it, its blocks and how many of them a new
+    corner rule changes.
+    Attributes:
+        blocks: Unit: count.
+        changed_blocks: Unit: count.
+        preset: The ready corner rule the plan's is, if it is one.
+    """
+    design: PlanDesign
+    blocks: int
+    changed_blocks: int
+    revision: str
+    preset: PlanCornerPreset | PlanCornerPresetName | None | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["design"] = self.design.to_json()
+        out["blocks"] = self.blocks
+        out["changedBlocks"] = self.changed_blocks
+        out["revision"] = self.revision
+        if self.preset is not UNSET:
+            out["preset"] = None if self.preset is None else _enum_out(self.preset)
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> ZoningDesignDone:
+        return cls(
+            design=PlanDesign.from_json(data["design"]),
+            blocks=data["blocks"],
+            changed_blocks=data["changedBlocks"],
+            revision=data["revision"],
+            preset=UNSET if "preset" not in data else None if data["preset"] is None else _enum_in(PlanCornerPreset, data["preset"]),
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class ZoningDesignSet(_Model):
+    """Input of `cad.zoning.design.set` v1: each value absent is kept. `preset` or `corners` gives the corner rule (not
+    both); `districtPopulation` 0 takes the district's population away (the plan's own then chooses EK-2's column).
+
+    Refusals, in this order: `invalid_input` (no value given; a preset and a rule both), `not_finite` (the person's
+    area), `invalid_plan_design` (a rule's step or measure or the person's area out of its range, the plan's own words),
+    `no_zoning_plan` (the project has no plan drawn from its roads), `invalid_revision`, `revision_conflict`.
+    Attributes:
+        district_population: The district's projected population; 0 takes it away. Unit: count.
+        person_area: The floor area a person is given, m², 5 to 500. Unit: m2.
+    """
+    corners: PlanCorners | None | Unset = UNSET
+    district_population: int | None | Unset = UNSET
+    expected_revision: str | None | Unset = UNSET
+    person_area: float | None | Unset = UNSET
+    preset: PlanCornerPreset | PlanCornerPresetName | None | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        if self.corners is not UNSET:
+            out["corners"] = None if self.corners is None else self.corners.to_json()
+        if self.district_population is not UNSET:
+            out["districtPopulation"] = self.district_population
+        if self.expected_revision is not UNSET:
+            out["expectedRevision"] = self.expected_revision
+        if self.person_area is not UNSET:
+            out["personArea"] = None if self.person_area is None else float(self.person_area)
+        if self.preset is not UNSET:
+            out["preset"] = None if self.preset is None else _enum_out(self.preset)
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> ZoningDesignSet:
+        return cls(
+            corners=UNSET if "corners" not in data else None if data["corners"] is None else PlanCorners.from_json(data["corners"]),
+            district_population=data.get("districtPopulation", UNSET),
+            expected_revision=data.get("expectedRevision", UNSET),
+            person_area=UNSET if "personArea" not in data else None if data["personArea"] is None else float(data["personArea"]),
+            preset=UNSET if "preset" not in data else None if data["preset"] is None else _enum_in(PlanCornerPreset, data["preset"]),
+        )
+
+
+@dataclass(kw_only=True, slots=True)
 class ZoningDraft(_Model):
     """Input of `cad.zoning.draft` v1: the draft's id; the plan (`PlanKimlik`), the reason and the changes it keeps (a draft
     of the id is replaced); or `remove`, which takes it out of the project.
@@ -156753,6 +156851,8 @@ __all__ = [
     "PlanBox",
     "PlanBoxName",
     "PlanConflict",
+    "PlanCornerPreset",
+    "PlanCornerPresetName",
     "PlanCornerShape",
     "PlanCornerShapeName",
     "PlanCornerStep",
@@ -158624,6 +158724,8 @@ __all__ = [
     "ZoningAreasAssigned",
     "ZoningCheck",
     "ZoningChecked",
+    "ZoningDesignDone",
+    "ZoningDesignSet",
     "ZoningDraft",
     "ZoningDraftChange",
     "ZoningDraftFinding",

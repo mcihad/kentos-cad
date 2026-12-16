@@ -100,6 +100,54 @@ fn a_walking_row_selects_the_dwellings_beyond_it() {
     assert_eq!(picked, vec![3, 6], "K1 and K4, the dwellings");
 }
 
+/// Planın ayarları (docs/adr/9255 §25): a ready corner rule, the district's population typed with its thousands' dots
+/// and taken away by an empty value, each one undo step; a person's area that is no number is said and changes
+/// nothing.
+#[test]
+fn the_plan_s_settings_are_changed_in_the_panel() {
+    let mut app = opened();
+    let send = |app: &mut App, e: P| {
+        let _ = app.update(Message::from(map::Event::PlanAnalysis(e)));
+    };
+    let design = |app: &App| {
+        app.document
+            .as_ref()
+            .and_then(|d| d.model.zoning_plan())
+            .and_then(|z| z.design.clone())
+            .expect("a plan design")
+    };
+    send(
+        &mut app,
+        P::Corners(kentos_commands::PlanCornerPreset::Historic),
+    );
+    assert_eq!(
+        kentos_commands::PlanCornerPreset::of(&design(&app).corners),
+        Some(kentos_commands::PlanCornerPreset::Historic)
+    );
+    // The analysis says a missing district population; given, it says none.
+    let warned = |app: &App| match app.plan_analysis_read() {
+        Some(CommandResult::Completed { warnings, .. }) => warnings
+            .iter()
+            .any(|w| w.code == "district_population_missing"),
+        _ => false,
+    };
+    send(&mut app, P::District("150.000".into()));
+    assert_eq!(design(&app).district_population, Some(150_000));
+    assert!(!warned(&app));
+    send(&mut app, P::District(String::new()));
+    assert_eq!(design(&app).district_population, None);
+    assert!(warned(&app));
+    let before = design(&app);
+    send(&mut app, P::PersonArea("otuz".into()));
+    assert_eq!(design(&app), before, "nothing changes");
+    send(&mut app, P::PersonArea("40".into()));
+    assert_eq!(design(&app).person_area, 40.0);
+    // Each its own step: the last undone, the area a person has is 35 again.
+    let doc = app.document.as_mut().expect("a drawing");
+    assert_eq!(doc.model.undo().as_deref(), Some("Planın ayarları"));
+    assert_eq!(design(&app).person_area, 35.0);
+}
+
 /// The panel's pictures: the whole plan in the light theme at 1440×900, the two areas selected in the dark one at
 /// 1100×650, each with the area table and then with EK-2, the green and the walking distances (`cargo test -p kentos-desktop-map --lib plan_analysis_panel_tests::screens -- --ignored --nocapture`).
 #[test]
@@ -143,9 +191,14 @@ fn screens() {
         };
         shot(&mut app, "alanlar");
         // The area table and the population closed: EK-2, the green and the walking distances in sight.
-        for key in ["alan", "nufus"] {
+        for key in ["ayar", "alan", "nufus"] {
             let _ = app.update(Message::from(map::Event::PlanAnalysis(P::Toggle(key))));
         }
         shot(&mut app, "donati");
+        // EK-2 and the rest closed, Planın ayarları open again.
+        for key in ["donati", "yesil", "yurume", "dop", "ayar"] {
+            let _ = app.update(Message::from(map::Event::PlanAnalysis(P::Toggle(key))));
+        }
+        shot(&mut app, "ayarlar");
     }
 }

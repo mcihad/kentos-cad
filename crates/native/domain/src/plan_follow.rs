@@ -160,6 +160,14 @@ impl Document {
         sources.faces()
     }
 
+    /// The blocks and edges the plan would have with the corner rule `corners` (Planın ayarları' preview); none when it
+    /// has nothing to work them out from. Nothing is written.
+    pub fn plan_faces_by(&self, corners: &kentos_contracts::PlanCorners) -> Option<PlanFaces> {
+        let mut sources = self.plan_sources();
+        sources.rule = Some(rule_of(corners));
+        sources.faces()
+    }
+
     /// The layer a new object of the worked out `part` goes on: the plan's own (its settings), else the boundary's, else
     /// a road's, else the active layer.
     fn plan_layer(&self, part: PlanPart) -> String {

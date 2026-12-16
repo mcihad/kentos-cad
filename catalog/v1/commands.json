@@ -69889,6 +69889,188 @@
       ]
     },
     {
+      "id": "cad.zoning.design.set",
+      "version": 1,
+      "title": "Planın ayarları",
+      "summary": "Yollarından çizilen imar planının ayarlarını değiştirir; tek geri alma adımı “Planın ayarları”. Verilmeyen değer olduğu gibi kalır. preset hazır köşe kuralıdır (İstanbul BB Ulaşım Daire Başkanlığı 07.06.2012 kararının satırları): tarihi (20 m'den dar yola bakan kenar 3 m, öbürü 5 m), yerlesik (15 m'den dar 3 m, öbürü 5 m), gelisme (20 m'den dar 5 m, öbürü 7 m; öntanımlı), calisma (her yolda 12 m). corners kuralın kendisidir (basamaklar dardan genişe, en çok 10; ölçüler 0–100 m); ikisi birden verilmez. personArea kişi başına inşaat alanı (5–500 m²), districtPopulation ilçenin projeksiyon nüfusu (0 kaldırır; EK-2'nin sütununu seçer). Yeni köşe kuralı adaları aynı adımda yeniden kırar; adalar nesnelerini ve kararlarını korur. Çıktı ve plan: ayarların yeni hâli, kural hazır kurallardan biriyse preset, ada sayısı ve biçimi değişen ada sayısı (changedBlocks). Değer değişmiyorsa hiçbir şey yazılmaz. Ret: invalid_input (değer yok; preset ile corners birlikte), not_finite, invalid_plan_design (aralık dışı değer, yolu söylenir), no_zoning_plan, invalid_revision, revision_conflict.",
+      "aliases": [
+        "planinayarlari",
+        "kosekurali"
+      ],
+      "effect": "document",
+      "hosts": [
+        "desktop"
+      ],
+      "headless": true,
+      "requires": [
+        "document"
+      ],
+      "permissions": [],
+      "undo": "step",
+      "cost": "instant",
+      "input": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Input of `cad.zoning.design.set` v1: each value absent is kept. `preset` or `corners` gives the corner rule (not\nboth); `districtPopulation` 0 takes the district's population away (the plan's own then chooses EK-2's column).\n\nRefusals, in this order: `invalid_input` (no value given; a preset and a rule both), `not_finite` (the person's\narea), `invalid_plan_design` (a rule's step or measure or the person's area out of its range, the plan's own words),\n`no_zoning_plan` (the project has no plan drawn from its roads), `invalid_revision`, `revision_conflict`.",
+        "properties": {
+          "corners": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/PlanCorners"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "districtPopulation": {
+            "description": "The district's projected population; 0 takes it away.",
+            "format": "uint32",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ],
+            "x-unit": "count"
+          },
+          "expectedRevision": {
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "personArea": {
+            "description": "The floor area a person is given, m², 5 to 500.",
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ],
+            "x-unit": "m2"
+          },
+          "preset": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/PlanCornerPreset"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "title": "ZoningDesignSet",
+        "type": "object"
+      },
+      "output": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Output (and plan) of `cad.zoning.design.set` v1: the plan's settings after it, its blocks and how many of them a new\ncorner rule changes.",
+        "properties": {
+          "blocks": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer",
+            "x-unit": "count"
+          },
+          "changedBlocks": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer",
+            "x-unit": "count"
+          },
+          "design": {
+            "$ref": "#/$defs/PlanDesign"
+          },
+          "preset": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/PlanCornerPreset"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The ready corner rule the plan's is, if it is one."
+          },
+          "revision": {
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "design",
+          "blocks",
+          "changedBlocks",
+          "revision"
+        ],
+        "title": "ZoningDesignDone",
+        "type": "object"
+      },
+      "plan": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Output (and plan) of `cad.zoning.design.set` v1: the plan's settings after it, its blocks and how many of them a new\ncorner rule changes.",
+        "properties": {
+          "blocks": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer",
+            "x-unit": "count"
+          },
+          "changedBlocks": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer",
+            "x-unit": "count"
+          },
+          "design": {
+            "$ref": "#/$defs/PlanDesign"
+          },
+          "preset": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/PlanCornerPreset"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The ready corner rule the plan's is, if it is one."
+          },
+          "revision": {
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "design",
+          "blocks",
+          "changedBlocks",
+          "revision"
+        ],
+        "title": "ZoningDesignDone",
+        "type": "object"
+      },
+      "capabilities": {
+        "refusals": [
+          "invalid_input",
+          "not_finite",
+          "invalid_plan_design",
+          "no_zoning_plan",
+          "invalid_revision",
+          "revision_conflict"
+        ]
+      },
+      "examples": [
+        {
+          "title": "Tarihî alanın köşe kuralı",
+          "input": {
+            "preset": "tarihi"
+          }
+        }
+      ]
+    },
+    {
       "id": "cad.zoning.draft",
       "version": 1,
       "title": "Plan değişikliği taslağı",
@@ -125462,6 +125644,18 @@
       "kind": "warning",
       "retryable": false,
       "meaning": "Parsel hiçbir yola bakmıyor; en uzun kenarı ön sayıldı."
+    },
+    {
+      "code": "no_zoning_plan",
+      "kind": "failed",
+      "retryable": false,
+      "meaning": "Projede yollarından çizilen imar planı yok; önce Yol ile planın ilk yolunu çizin."
+    },
+    {
+      "code": "invalid_plan_design",
+      "kind": "failed",
+      "retryable": false,
+      "meaning": "Planın ayarı geçerli değil; ileti hangi değerin neden olmadığını söyler."
     },
     {
       "code": "not_a_plan_road",
@@ -203556,6 +203750,31 @@
         "values"
       ],
       "type": "object"
+    },
+    "PlanCornerPreset": {
+      "description": "A ready corner rule (docs/adr/9255 §25): the rows of the same decision as the default (İstanbul's metropolitan\nmunicipality, transport department, 07.06.2012), by the kind of area.",
+      "oneOf": [
+        {
+          "const": "tarihi",
+          "description": "Tarihî alan: 3 m on a road narrower than 20 m, else 5 m.",
+          "type": "string"
+        },
+        {
+          "const": "yerlesik",
+          "description": "Yerleşik alan: 3 m on a road narrower than 15 m, else 5 m.",
+          "type": "string"
+        },
+        {
+          "const": "gelisme",
+          "description": "Gelişme alanı and kentsel dönüşüm: 5 m on a road narrower than 20 m, else 7 m (the default).",
+          "type": "string"
+        },
+        {
+          "const": "calisma",
+          "description": "Konut dışı çalışma alanı: 12 m on every road.",
+          "type": "string"
+        }
+      ]
     },
     "PlanCornerShape": {
       "description": "How a block's corner between two roads is drawn (köşe kırığı, docs/adr/9255 §4).",

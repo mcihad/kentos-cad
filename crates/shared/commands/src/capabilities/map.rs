@@ -420,6 +420,21 @@ pub(super) const ENTRIES: &[Entry] = &[
         warnings: &["layer_locked", "layer_hidden", "use_without_symbol"],
         targets: none,
     },
+    // Planın ayarları (docs/adr/9255 §25).
+    Entry {
+        id: "cad.zoning.design.set",
+        refusals: &[
+            &[
+                "invalid_input",
+                "not_finite",
+                "invalid_plan_design",
+                "no_zoning_plan",
+            ],
+            REVISION,
+        ],
+        warnings: &[],
+        targets: none,
+    },
     // Yol düzenle (docs/adr/9255 §22).
     Entry {
         id: "cad.zoning.roads.edit",

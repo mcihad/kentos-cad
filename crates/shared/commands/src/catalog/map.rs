@@ -36,6 +36,7 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
         cad_zoning_setbacks_draw(),
         cad_zoning_legend(),
         cad_zoning_roads_edit(),
+        cad_zoning_design_set(),
         cad_zoning_draft(),
         cad_field_package(),
         cad_asbuilt_check(),
@@ -742,6 +743,33 @@ fn cad_zoning_areas_assign() -> CommandDescriptor {
             },
         ],
         ..types::of(crate::CAD_ZONING_AREAS_ASSIGN)
+    }
+}
+
+// Planın ayarları (docs/adr/9255 §25), held by fixtures/commands/v1/cad.zoning.design.set.json.
+fn cad_zoning_design_set() -> CommandDescriptor {
+    CommandDescriptor {
+        title: "Planın ayarları".into(),
+        summary: "Yollarından çizilen imar planının ayarlarını değiştirir; tek geri alma adımı “Planın ayarları”. Verilmeyen değer olduğu gibi kalır. \
+                  preset hazır köşe kuralıdır (İstanbul BB Ulaşım Daire Başkanlığı 07.06.2012 kararının satırları): tarihi (20 m'den dar yola bakan kenar 3 m, öbürü 5 m), yerlesik (15 m'den dar 3 m, öbürü 5 m), gelisme (20 m'den dar 5 m, öbürü 7 m; öntanımlı), calisma (her yolda 12 m). corners kuralın kendisidir (basamaklar dardan genişe, en çok 10; ölçüler 0–100 m); ikisi birden verilmez. \
+                  personArea kişi başına inşaat alanı (5–500 m²), districtPopulation ilçenin projeksiyon nüfusu (0 kaldırır; EK-2'nin sütununu seçer). Yeni köşe kuralı adaları aynı adımda yeniden kırar; adalar nesnelerini ve kararlarını korur. \
+                  Çıktı ve plan: ayarların yeni hâli, kural hazır kurallardan biriyse preset, ada sayısı ve biçimi değişen ada sayısı (changedBlocks). Değer değişmiyorsa hiçbir şey yazılmaz. \
+                  Ret: invalid_input (değer yok; preset ile corners birlikte), not_finite, invalid_plan_design (aralık dışı değer, yolu söylenir), no_zoning_plan, invalid_revision, revision_conflict."
+            .into(),
+        aliases: vec!["planinayarlari".into(), "kosekurali".into()],
+        effect: CommandEffect::Document,
+        headless: true,
+        requires: vec![CommandRequirement::Document],
+        permissions: vec![],
+        undo: CommandUndo::Step,
+        cost: CommandCost::Instant,
+        capabilities: None,
+        examples: vec![CommandExample {
+            title: "Tarihî alanın köşe kuralı".into(),
+            input: json!({ "preset": "tarihi" }),
+            output: None,
+        }],
+        ..types::of(crate::CAD_ZONING_DESIGN_SET)
     }
 }
 
