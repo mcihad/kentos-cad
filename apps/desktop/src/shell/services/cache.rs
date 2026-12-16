@@ -4,8 +4,8 @@
 //! what is fresh is used without asking; what is stale is asked for again
 //! with its validators (`If-None-Match`, `If-Modified-Since`), and while the
 //! network is gone a stale tile still shows unless the server said it must
-//! not. The files are under `$XDG_CACHE_HOME/kentos-cad/servis/` (else
-//! `~/.cache/…`), each answer's bytes beside a small JSON of what it was
+//! not. The files are in the cache folder's `servis`
+//! (`kentos_launch::folders`), each answer's bytes beside a small JSON of what it was
 //! (its address without its secrets, when it came, how long it stays
 //! fresh); a key is the address's hash, the address in the JSON tells a
 //! collision. The least recently read go first when the folder outgrows its
@@ -71,13 +71,9 @@ pub fn now_ms() -> u64 {
         .map_or(0, |d| d.as_millis() as u64)
 }
 
-/// The folder: `$XDG_CACHE_HOME/kentos-cad/servis`, else `~/.cache/kentos-cad/servis`.
+/// The folder of the answers.
 pub fn folder() -> Option<PathBuf> {
-    let base = std::env::var_os("XDG_CACHE_HOME")
-        .filter(|v| !v.is_empty())
-        .map(PathBuf::from)
-        .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".cache")))?;
-    Some(base.join("kentos-cad").join("servis"))
+    Some(kentos_launch::folders::Folder::Cache.path()?.join("servis"))
 }
 
 /// FNV-1a, 64 bits: a key stable across runs and builds.

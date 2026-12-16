@@ -1,12 +1,13 @@
 //! The forms designer's files on this device (docs/adr/0441 §1, §5): the section library (a tab, a group
 //! or an item kept by name, each save its next version, with the fields it was bound to so another
 //! layer's form takes it by key or name) and the drafts kept while a form is edited, so a closed
-//! window or a crash does not lose unsaved work. Under `$XDG_DATA_HOME/kentos-cad/formlar`; nothing
-//! of it is the project's.
+//! window or a crash does not lose unsaved work. Kept in `formlar`, in the folder of what the user
+//! collects (`kentos_launch::folders`); nothing of it is the project's.
 
 use std::path::{Path, PathBuf};
 
 use kentos_commands::{FormBody, FormItem, LayerField};
+use kentos_launch::folders::Folder;
 use serde::{Deserialize, Serialize};
 
 /// The library's sections at most; the oldest version of a name goes first past it.
@@ -125,14 +126,10 @@ pub struct FormFiles {
 }
 
 impl FormFiles {
-    /// The device's: `$XDG_DATA_HOME/kentos-cad/formlar`, else `~/.local/share/kentos-cad/formlar`.
+    /// The user's own, on this device.
     pub fn device() -> Self {
-        let base = std::env::var_os("XDG_DATA_HOME")
-            .filter(|v| !v.is_empty())
-            .map(PathBuf::from)
-            .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".local/share")));
         Self {
-            dir: base.map(|b| b.join("kentos-cad").join("formlar")),
+            dir: Folder::Library.path().map(|d| d.join("formlar")),
         }
     }
 
@@ -169,9 +166,9 @@ impl FormFiles {
         fields: &[LayerField],
         saved: String,
     ) -> Result<u32, String> {
-        let path = self
-            .library_file()
-            .ok_or("Bu cihazda uygulama veri klasörü yok (XDG_DATA_HOME ya da HOME).")?;
+        let path = self.library_file().ok_or(
+            "Bu cihazda uygulama veri klasörü yok (HOME, Windows'ta APPDATA tanımlı değil).",
+        )?;
         let name = name.trim();
         if name.is_empty() || name.chars().count() > 64 {
             return Err("Bölümün adı boş olamaz, en çok 64 karakterdir.".into());

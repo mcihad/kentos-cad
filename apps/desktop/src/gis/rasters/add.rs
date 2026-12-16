@@ -156,12 +156,9 @@ pub(crate) fn download_place(drawing: Option<&Path>, address: &str) -> PathBuf {
         .and_then(Path::parent)
         .map(|d| d.join("veri"))
         .unwrap_or_else(|| {
-            std::env::var_os("XDG_DATA_HOME")
-                .map(PathBuf::from)
-                .filter(|p| p.is_absolute())
-                .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".local/share")))
-                .unwrap_or_else(std::env::temp_dir)
-                .join("kentos-cad")
+            kentos_launch::folders::Folder::Device
+                .path()
+                .unwrap_or_else(|| std::env::temp_dir().join("kentos-cad"))
                 .join("indirilen")
         });
     let path = address.split(['?', '#']).next().unwrap_or_default();

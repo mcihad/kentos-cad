@@ -4,9 +4,10 @@
 //! resolved by the shared rules (`kentos_commands::settings`) the web runs
 //! too.
 //!
-//! The file is `$XDG_CONFIG_HOME/kentos-cad/ayarlar.json` (else
-//! `~/.config/kentos-cad/ayarlar.json`): the `kentos.settings` v1 document
-//! the web exports, so a file moves between them. It is not the KentOS UI
+//! The file is `ayarlar.json` in the user's settings folder
+//! (`kentos_launch::folders`: `%APPDATA%\kentos-cad` on Windows,
+//! `~/.config/kentos-cad` elsewhere): a `kentos.settings` v1 document, which
+//! Dışa aktar writes too. It is not the KentOS UI
 //! showcase's `ayarlar` beside it: that text file is the showcase's own and
 //! is never written here. When there is no `ayarlar.json` yet, the one
 //! setting both share, the theme (`tema`), is taken from it once.
@@ -96,14 +97,9 @@ impl Settings {
         settings
     }
 
-    /// The configuration folder: `$XDG_CONFIG_HOME/kentos-cad`, else
-    /// `~/.config/kentos-cad`; none when neither is known.
+    /// The user's settings folder; none when the system names no place for it.
     pub fn config_dir() -> Option<PathBuf> {
-        let base = std::env::var_os("XDG_CONFIG_HOME")
-            .filter(|v| !v.is_empty())
-            .map(PathBuf::from)
-            .or_else(|| std::env::var_os("HOME").map(|home| PathBuf::from(home).join(".config")))?;
-        Some(base.join("kentos-cad"))
+        kentos_launch::folders::Folder::Settings.path()
     }
 
     /// Opens the settings kept in `folder` (see the module comment); `now`
@@ -536,6 +532,27 @@ mod tests {
         assert_eq!(record.dropped[0].code, SettingErrorCode::NotAllowed);
         assert_eq!(settings.requested("appearance.theme"), "dark");
         let _ = fs::remove_dir_all(dir);
+    }
+
+    /// A program opened from the Windows desktop: the system names the application folders and no home. The theme
+    /// chosen there is the one the program opens with the next time.
+    #[test]
+    fn a_theme_chosen_is_there_again_where_the_system_names_no_home() {
+        let roaming = folder("windows-roaming");
+        let dir = kentos_launch::folders::Folder::Settings
+            .on("windows", "kentos-cad", |name| {
+                (name == "APPDATA").then(|| roaming.clone())
+            })
+            .expect("the settings folder");
+        let mut settings = Settings::open(&dir, at());
+        assert_eq!(settings.requested("appearance.theme"), "dark");
+        let _ = settings.choose(&[("appearance.theme", Value::from("light"))]);
+        assert_eq!(settings.write_error, None);
+        assert!(roaming.join("kentos-cad").join(FILE_NAME).is_file());
+        assert_eq!(
+            Settings::open(&dir, at()).requested("appearance.theme"),
+            "light"
+        );
     }
 
     #[test]

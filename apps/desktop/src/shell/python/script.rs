@@ -4,7 +4,7 @@
 //! output is beside it; a failed run puts the cursor on its line.
 //!
 //! What is typed is kept as a draft beside the program's other history
-//! (`$XDG_STATE_HOME/kentos-cad/python-betik.json`), so an unsaved script is
+//! (`python-betik.json` in the state folder), so an unsaved script is
 //! there after a restart; Yeni and Aç over unsaved work ask first.
 
 use std::path::{Path, PathBuf};

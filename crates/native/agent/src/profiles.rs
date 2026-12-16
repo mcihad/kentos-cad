@@ -2,7 +2,7 @@
 //! where its API key comes from, and whether it is the default one. Exactly one agent is the default while there is
 //! any.
 //!
-//! The agents live in `$XDG_CONFIG_HOME/kentos-cad/yapay-zeka-ajanlari.json` (else `~/.config/kentos-cad/`), readable
+//! The agents live in `yapay-zeka-ajanlari.json` in the folder the app gives, beside its settings, readable
 //! by the user alone (0600), as the device's database connections do; a file that does not read is set aside, never
 //! written over. A key is kept in that file only for an agent whose key is [`KeySource::Stored`]; one typed for this
 //! session stays in memory ([`ProfileStore::remember_session_key`]); the provider's environment variable is the last
@@ -18,8 +18,6 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 use serde::{Deserialize, Serialize};
 
 use crate::providers::{Preset, ProviderKind};
-
-pub use file::{device_file, device_folder};
 
 /// Where an agent's API key comes from.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -230,11 +228,11 @@ impl ProfileStore {
         }
     }
 
-    /// The device's agents: `$XDG_CONFIG_HOME/kentos-cad/yapay-zeka-ajanlari.json`, else `~/.config/kentos-cad/…`; in
-    /// memory only when neither folder is known. Keep one store for the program's life: session keys live in it.
-    pub fn device() -> ProfileStore {
-        match device_file() {
-            Some(path) => ProfileStore::at(path),
+    /// The device's agents, kept in `folder` (the app's settings folder); in memory only without one. Keep one store
+    /// for the program's life: session keys live in it.
+    pub fn kept_in(folder: Option<&Path>) -> ProfileStore {
+        match folder {
+            Some(folder) => ProfileStore::at(folder.join(file::FILE)),
             None => ProfileStore::in_memory(),
         }
     }

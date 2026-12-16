@@ -4,7 +4,7 @@
 //! does not read is set aside as `adres-saglayicilari-okunamadi-<time>.json`),
 //! their keys among the connections' secrets (`baglantilar.json`, under
 //! `adres:<provider>`; never in a drawing, the log or the cache's names),
-//! the answers kept in `$XDG_CACHE_HOME/kentos-cad/adres/` for as many days
+//! the answers kept in the cache folder's `adres` for as many days
 //! as the provider allows (at most 50 MB, the least recently read out
 //! first; a provider whose results may not be stored keeps nothing), and
 //! each provider's pace (the public Nominatim and Photon one request a
@@ -60,12 +60,12 @@ fn config_folder() -> Option<PathBuf> {
     crate::settings::Settings::config_dir()
 }
 
-/// `$XDG_CACHE_HOME/kentos-cad/adres`, else `~/.cache/kentos-cad/adres`.
+/// The answers' folder, `adres` in the cache folder.
 fn cache_folder() -> Option<PathBuf> {
     if cfg!(any(test, feature = "testing")) {
         return None;
     }
-    crate::services::cache::folder().and_then(|f| f.parent().map(|p| p.join("adres")))
+    Some(kentos_launch::folders::Folder::Cache.path()?.join("adres"))
 }
 
 /// The app's providers.

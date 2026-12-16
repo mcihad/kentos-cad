@@ -499,7 +499,8 @@ pub(crate) mod tests {
         let Found::Missing(why) = resolve(&missing_path, None, &python) else {
             panic!("missing");
         };
-        assert!(why.contains("“/yok/program” yok"), "{why}");
+        // On Windows the path is the drive's (`C:/yok/program`).
+        assert!(why.contains("/yok/program” yok"), "{why}");
         let _ = std::fs::remove_dir_all(&dir);
     }
 

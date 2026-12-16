@@ -138,9 +138,11 @@ fn run(program: Option<Module>, path: Option<PathBuf>) -> ExitCode {
             app.gis.form_files = forms::library::FormFiles::device();
             // The projects' pending data edits, readable by the user alone (docs/adr/9111 §3).
             app.gis.data_journal = crate::data_journal::Journals::device();
-            // The user's AI agents, in a file of their own readable by the user alone (docs/adr/8056 §4).
-            app.assistant.store = kentos_agent::ProfileStore::device();
-            app.assistant.ledger = kentos_agent::UsageLedger::device();
+            // The user's AI agents, in a file of their own beside the settings, readable by the user alone
+            // (docs/adr/8056 §4).
+            let own = settings::Settings::config_dir();
+            app.assistant.store = kentos_agent::ProfileStore::kept_in(own.as_deref());
+            app.assistant.ledger = kentos_agent::UsageLedger::kept_in(own.as_deref());
             app.assistant.policy = kentos_extension_host::places::load_policy(
                 &kentos_extension_host::places::policy_path(),
             );

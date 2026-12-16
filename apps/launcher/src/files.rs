@@ -1,46 +1,29 @@
-//! Where the launcher keeps what it keeps (the XDG Base Directory
-//! specification, as KentOS's desktop program does: docs/adr/0050, 0800), and
+//! Where the launcher keeps what it keeps (`kentos_launch::folders`, as
+//! KentOS's desktop program does: docs/adr/0800, 9253), and
 //! the one way it writes a file: whole, then renamed into place, so that a
 //! crash leaves the old file or the new one, never half of either.
 
 use std::io;
 use std::path::{Path, PathBuf};
 
-/// The user's home: `HOME`, else `USERPROFILE` (Windows).
-pub fn home() -> Option<PathBuf> {
-    std::env::var_os("HOME")
-        .or_else(|| std::env::var_os("USERPROFILE"))
-        .filter(|v| !v.is_empty())
-        .map(PathBuf::from)
+use kentos_launch::folders::Folder;
+
+/// The launcher's own folders.
+const LAUNCHER: &str = "kentos-launcher";
+
+/// The launcher's settings and program places.
+pub fn settings() -> Option<PathBuf> {
+    Folder::Settings.of(LAUNCHER)
 }
 
-/// An XDG base folder: the variable when set (and absolute, as the
-/// specification asks), else `fallback` under the home.
-fn xdg(variable: &str, fallback: &str) -> Option<PathBuf> {
-    std::env::var_os(variable)
-        .map(PathBuf::from)
-        .filter(|p| p.is_absolute())
-        .or_else(|| home().map(|h| h.join(fallback)))
+/// What the started programs wrote: `gunluk` in the launcher's state folder.
+pub fn logs() -> Option<PathBuf> {
+    Some(Folder::State.of(LAUNCHER)?.join("gunluk"))
 }
 
-/// `$XDG_DATA_HOME`, else `~/.local/share`.
-pub fn data_home() -> Option<PathBuf> {
-    xdg("XDG_DATA_HOME", ".local/share")
-}
-
-/// `$XDG_CONFIG_HOME`, else `~/.config`.
-pub fn config_home() -> Option<PathBuf> {
-    xdg("XDG_CONFIG_HOME", ".config")
-}
-
-/// `$XDG_STATE_HOME`, else `~/.local/state`.
-pub fn state_home() -> Option<PathBuf> {
-    xdg("XDG_STATE_HOME", ".local/state")
-}
-
-/// The launcher's own settings and program places: `…/kentos-launcher`.
-pub fn launcher_config() -> Option<PathBuf> {
-    config_home().map(|c| c.join("kentos-launcher"))
+/// The user's own apps (what Uygulama ekle writes): `kentos/uygulamalar`, whichever KentOS program reads them.
+pub fn apps() -> Option<PathBuf> {
+    Some(Folder::Library.of("kentos")?.join("uygulamalar"))
 }
 
 /// Writes `text` whole next to `path`, then renames it into place; the

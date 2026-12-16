@@ -26,7 +26,7 @@ pub(crate) fn installed(root: Option<&Path>) -> Value {
             Value::Null,
             json!({
                 "code": "no_data_folder",
-                "message": "Bu bilgisayarda kullanıcı veri klasörü yok (XDG_DATA_HOME ya da HOME); eklenti kurulamaz.",
+                "message": "Bu bilgisayarda kullanıcı veri klasörü yok (HOME, Windows'ta APPDATA tanımlı değil); eklenti kurulamaz.",
             }),
         );
     };

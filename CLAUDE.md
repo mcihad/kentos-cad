@@ -1,6 +1,6 @@
 # KentOS CAD — Geliştirme kılavuzu
 
-Güncelleme: 28 Kasım 2026. Bu dosya her oturumda okunan çekirdektir: çalışma biçimi, değişmez kurallar ve kılavuzun
+Güncelleme: 16 Aralık 2026. Bu dosya her oturumda okunan çekirdektir: çalışma biçimi, değişmez kurallar ve kılavuzun
 geri kalanının haritası. Ayrıntılı bölümler [docs/kilavuz/](docs/kilavuz/) altındadır. Gelecek işler ve kabul kapıları
 [TODOS.md](TODOS.md), görsel kurallar [DESIGN.md](DESIGN.md), karar gerekçeleri [docs/adr/](docs/adr/) içindedir.
 
@@ -403,6 +403,18 @@ Programın çalışırken okuduğu her dosya aşağıdaki yerlerden birindedir v
 | `catalog/standards/` | `<kaynak>/catalog/standards/` | standart kural paketleri (Python) |
 | SDK tekerleği, uv | `<program>/tools/` (macOS: tekerlek `<kaynak>/python/`, uv `<program>/`) | Python ortamı |
 | — | `<kullanıcı>/eklentiler/`, `fonts/`, `betikler/`, `python/`, `desenler/` | kullanıcının kurdukları ve yazdıkları; `desenler/kisisel.kdesen` kişisel tarama desenleri (ADR 9389) |
+
+Programın kullanıcı için yazdığı dosyanın klasörünü `kentos_launch::folders::Folder` söyler (ADR 9253). Başka kod
+`HOME`, `APPDATA` ya da `XDG_…_HOME` okumaz (sınaması `kentos-launch`'tadır); verilmiş bir `XDG_…_HOME` her sistemde
+önce gelir.
+
+| `Folder` | Ne | Windows | macOS ve Linux |
+|---|---|---|---|
+| `Settings` | ayarlar, pencere düzeni, bağlantılar, ajanlar | `%APPDATA%\kentos-cad` | `~/.config/kentos-cad` |
+| `Library` | kullanıcının topladıkları: Kitaplığım, form bölümleri | `%APPDATA%\kentos-cad` | `~/.local/share/kentos-cad` |
+| `Device` | bu bilgisayarın dosyaları: kurtarma, bulut kopyaları, pafta, ızgaralar, indirilenler | `%LOCALAPPDATA%\kentos-cad` | `~/.local/share/kentos-cad` |
+| `State` | programın hatırladıkları: son dosyalar, son görünümler | `%LOCALAPPDATA%\kentos-cad` | `~/.local/state/kentos-cad` |
+| `Cache` | yeniden indirilebilen ya da üretilebilen | `%LOCALAPPDATA%\kentos-cad\onbellek` | `~/.cache/kentos-cad` |
 
 - **Python işlem aracı** eklenti olarak yazılır: tanımı `tools/<id>.tool.json` (`modules`, `category`), işi
   `@ext.processing`. Örneği `paket/eklentiler/ornek-isleme/`'dir (ADR 9310).

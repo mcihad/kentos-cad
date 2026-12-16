@@ -110,7 +110,7 @@ pub enum Origin {
 pub enum Folder {
     /// `uygulamalar/` next to the launcher: what an installation brings.
     Beside,
-    /// The user's own (`~/.local/share/kentos/uygulamalar`): what Uygulama ekle writes.
+    /// The user's own (`files::apps`): what Uygulama ekle writes.
     User,
 }
 

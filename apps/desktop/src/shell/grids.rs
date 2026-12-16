@@ -1,6 +1,6 @@
-//! The device's grid library (docs/adr/0168 §4; the web's
-//! `app/gridLibrary.ts`): grids kept in `$XDG_DATA_HOME/kentos-cad/izgara/`
-//! (else `~/.local/share/…`; `KENTOS_GRID_DIR` first) under their SHA-256,
+//! The device's grid library (docs/adr/0168 §4): grids kept in `izgara`
+//! among this computer's own files (`kentos_launch::folders`;
+//! `KENTOS_GRID_DIR` first) under their SHA-256,
 //! `<id>.gsb` an NTv2 grid, `<id>.gtx` or `<id>.tif` a geoid model or a
 //! velocity grid (docs/adr/0631 §3), the name of the file each came from and
 //! its kind beside it in `<id>.json`: the grids are the user's, kept in the
@@ -110,8 +110,7 @@ pub struct Library {
 }
 
 impl Library {
-    /// The device's: `KENTOS_GRID_DIR`, else `$XDG_DATA_HOME/kentos-cad/izgara`, else
-    /// `~/.local/share/kentos-cad/izgara` (the folder every host reads geoid models from, `crs_models`).
+    /// The device's: the folder every host reads geoid models from (`crs_models::device_dir`).
     pub fn device() -> Option<Self> {
         crs_models::device_dir().map(Self::at)
     }
@@ -381,7 +380,7 @@ impl App {
                 let Some(library) = self.grids.library.clone() else {
                     self.say(
                         Level::Error,
-                        "Izgara eklenemedi: bu cihazda uygulama veri klasörü yok (XDG_DATA_HOME ya da HOME).",
+                        "Izgara eklenemedi: bu cihazda uygulama veri klasörü yok (HOME, Windows'ta APPDATA tanımlı değil).",
                     );
                     return Task::none();
                 };

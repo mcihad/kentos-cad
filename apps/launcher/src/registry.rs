@@ -1,7 +1,7 @@
 //! The apps the launcher shows (docs/adr/0800 §2): the manifests bundled
 //! with it (KentOS's modules and those still to come), then those in
 //! `uygulamalar/` next to the launcher (what an installation brings), then
-//! the user's own (`$XDG_DATA_HOME/kentos/uygulamalar`, what Uygulama ekle
+//! the user's own (`files::apps`, what Uygulama ekle
 //! writes). A later manifest with the same id takes the earlier one's place:
 //! an installation or the user may point a KentOS module elsewhere. A broken
 //! manifest never stops the launcher: it is left out and said, with its file.
@@ -67,7 +67,7 @@ impl Folders {
             beside: std::env::current_exe()
                 .ok()
                 .and_then(|exe| exe.parent().map(|d| d.join("uygulamalar"))),
-            user: files::data_home().map(|d| d.join("kentos").join("uygulamalar")),
+            user: files::apps(),
         }
     }
 }

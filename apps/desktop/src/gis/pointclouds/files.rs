@@ -133,7 +133,7 @@ impl Files for DesktopFiles {
                 .map(Path::to_path_buf),
             None => self.folder.clone(),
         }
-        .or_else(|| std::env::var_os("HOME").map(PathBuf::from))
+        .or_else(std::env::home_dir)
         .ok_or("Çıktının klasörü bulunamadı: bir çıktı dosyası seçin.")?;
         // A name no file and no running job has (GIS-012): an earlier result is never written over.
         Ok(

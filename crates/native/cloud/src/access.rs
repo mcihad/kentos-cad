@@ -30,10 +30,7 @@ pub fn credentials() -> Option<&'static Credentials> {
             }
             let file = env("AWS_SHARED_CREDENTIALS_FILE")
                 .map(std::path::PathBuf::from)
-                .or_else(|| {
-                    std::env::var_os("HOME")
-                        .map(|h| std::path::Path::new(&h).join(".aws/credentials"))
-                })?;
+                .or_else(|| Some(std::env::home_dir()?.join(".aws/credentials")))?;
             let text = std::fs::read_to_string(file).ok()?;
             access::read_credentials(
                 &text,

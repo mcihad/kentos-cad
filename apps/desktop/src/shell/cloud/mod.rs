@@ -577,8 +577,7 @@ impl CloudState {
     }
 }
 
-/// The desktop's place for the copies of cloud projects:
-/// `$XDG_DATA_HOME/kentos-cad/bulut-kopya` (else `~/.local/share/…`), next to the drafts.
+/// The desktop's place for the copies of cloud projects: `bulut-kopya`, next to the drafts.
 pub fn default_replicas() -> Option<kentos_cloud::ReplicaStore> {
     let recovery = crate::recovery::default_root()?;
     Some(kentos_cloud::ReplicaStore::new(
@@ -586,8 +585,7 @@ pub fn default_replicas() -> Option<kentos_cloud::ReplicaStore> {
     ))
 }
 
-/// The desktop's place for device drafts: `$XDG_DATA_HOME/kentos-cad/bulut-taslak`
-/// (else `~/.local/share/…`), next to the recovery copies (docs/adr/0030).
+/// The desktop's place for device drafts: `bulut-taslak`, next to the recovery copies (docs/adr/0030).
 pub fn default_drafts() -> Option<DraftStore> {
     let recovery = crate::recovery::default_root()?;
     Some(DraftStore::new(recovery.with_file_name("bulut-taslak")))

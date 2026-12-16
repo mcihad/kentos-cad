@@ -69,7 +69,7 @@ pub(super) fn install_into(
 pub(super) fn python_of(install: bool, tell: &dyn Fn(String)) -> Result<Python, Stop> {
     let root = kentos_python_env::places::root().ok_or_else(|| {
         Stop::CouldNot(
-            "Bu bilgisayarda kullanıcı veri klasörü yok (XDG_DATA_HOME ya da HOME); KENTOS_PYTHON_DIR ile bir \
+            "Bu bilgisayarda kullanıcı veri klasörü yok (HOME, Windows'ta APPDATA tanımlı değil); KENTOS_PYTHON_DIR ile bir \
              klasör verin."
                 .to_owned(),
         )

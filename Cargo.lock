@@ -3916,6 +3916,7 @@ dependencies = [
  "kentos-domain",
  "kentos-geopackage",
  "kentos-headless",
+ "kentos-launch",
  "kentos-native-application",
  "kentos-processing",
  "serde",
@@ -4213,6 +4214,7 @@ version = "0.1.0"
 dependencies = [
  "iced",
  "kentos-ifc",
+ "kentos-launch",
  "kentos-model-view",
  "kentos-model-view-ui",
  "kentos-ui",

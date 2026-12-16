@@ -60,6 +60,7 @@ KentOS'un çıkardığı:
   ikinci dosyayı reddeder); kartın resmi, rengi, “yakında” durumu ve KentOS modülü türü biçimin kendisindedir. `TryExec` gibi,
   programın bulunup bulunmadığı başlatmadan önce söylenir.
 - **Dosyalar XDG klasörlerinde**, KentOS'un masaüstü programının yaptığı gibi (ADR 0050); göreli değişken yok sayılır.
+  Windows'ta `%APPDATA%` ve `%LOCALAPPDATA%` altındadır ([ADR 9253](9253-user-folders-on-every-system.md), 16 Aralık 2026).
 - **Toolbox'un seçenek menüsü ve Projects sekmesi:** her kartın ⋯ menüsü; Son dosyalar sayfası (açılır, klasöründe gösterilir).
 - **Access'in güncelleme merkezi** taslakta vardır; KentOS'un bir güncelleme hizmeti yoktur. Launcher denetlemiyor, indirmiyor ve
   öyleymiş gibi görünmüyor (§6).

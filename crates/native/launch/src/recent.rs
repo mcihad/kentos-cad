@@ -2,8 +2,8 @@
 //! program's start screen and application menu show them, and so does KentOS
 //! Launcher (docs/adr/0800), which is why the list lives here and not in the
 //! desktop program. The program keeps the paths in a small file of its own,
-//! `son-dosyalar.json` under `$XDG_STATE_HOME/kentos-cad`
-//! (`~/.local/state/kentos-cad` when unset): history the program keeps, not
+//! `son-dosyalar.json` in the user's state folder
+//! ([`Folder::State`](crate::folders::Folder::State)): history the program keeps, not
 //! a setting and not the drawing, and nothing of the drawing itself. The
 //! file is written whole and renamed into place, so a crash leaves the old
 //! list or the new one. Each file may name the module it was worked in
@@ -71,13 +71,9 @@ impl RecentFiles {
         }
     }
 
-    /// `$XDG_STATE_HOME/kentos-cad`, else `~/.local/state/kentos-cad`.
+    /// The programs' state folder on this computer.
     pub fn default_folder() -> Option<PathBuf> {
-        let base = std::env::var_os("XDG_STATE_HOME")
-            .filter(|v| !v.is_empty())
-            .map(PathBuf::from)
-            .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".local/state")))?;
-        Some(base.join("kentos-cad"))
+        crate::folders::Folder::State.path()
     }
 
     /// Newest first.

@@ -557,7 +557,7 @@ impl Extensions {
     /// environment or the window's one-shot flag (which this start removes).
     pub(crate) fn device() -> (Extensions, Vec<(Level, String)>) {
         let Some(root) = kentos_extension_host::places::user_root() else {
-            let why = "Bu bilgisayarda kullanıcı veri klasörü yok (XDG_DATA_HOME ya da HOME); eklentiler kurulamaz.";
+            let why = "Bu bilgisayarda kullanıcı veri klasörü yok (HOME, Windows'ta APPDATA tanımlı değil); eklentiler kurulamaz.";
             return (
                 Extensions {
                     missing: Some(why.to_owned()),

@@ -95,7 +95,7 @@ fn desktop_only(tool: &ExternalTool, descriptor: &str) -> String {
 /// newest interpreter installed in the Python folder `root`; why not, in a sentence saying where it is set right.
 pub fn find_python(root: Option<&Path>) -> Result<Python, String> {
     let root = root.ok_or(
-        "Bu bilgisayarda kullanıcı veri klasörü yok (XDG_DATA_HOME ya da HOME); KentOS'un Python'u bulunamaz.",
+        "Bu bilgisayarda kullanıcı veri klasörü yok (HOME, Windows'ta APPDATA tanımlı değil); KentOS'un Python'u bulunamaz.",
     )?;
     let chosen = PythonSettings::load(root);
     if !chosen.enabled {

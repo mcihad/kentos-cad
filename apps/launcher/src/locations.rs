@@ -1,6 +1,6 @@
 //! The places the user showed for programs the launcher did not find
 //! (Konumu seç…, docs/adr/0800 §4): by app id, in
-//! `$XDG_CONFIG_HOME/kentos-launcher/konumlar.json`. A place given here
+//! `konumlar.json` in the launcher's settings folder. A place given here
 //! comes before what the manifest says and before the search. The file is
 //! written whole and renamed into place; one that cannot be read is empty.
 
@@ -27,9 +27,9 @@ impl Locations {
         Self::default()
     }
 
-    /// `…/kentos-launcher/konumlar.json`.
+    /// The file in the launcher's settings folder.
     pub fn default_path() -> Option<PathBuf> {
-        files::launcher_config().map(|c| c.join(FILE))
+        files::settings().map(|c| c.join(FILE))
     }
 
     /// The places kept in `path`.

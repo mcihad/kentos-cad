@@ -348,7 +348,7 @@ impl Launcher {
             list.list(),
             self.now,
             Path::exists,
-            crate::files::home().as_deref(),
+            std::env::home_dir().as_deref(),
         );
     }
 
@@ -769,7 +769,7 @@ impl Launcher {
         draft.tried = true;
         let Some(folder) = self.folders.user.clone() else {
             draft.refusal = Some(
-                "Kullanıcının uygulama klasörü bilinmiyor (HOME ya da XDG_DATA_HOME yok)."
+                "Kullanıcının uygulama klasörü bilinmiyor (HOME, Windows'ta APPDATA tanımlı değil)."
                     .to_owned(),
             );
             return Task::none();

@@ -1,6 +1,6 @@
 //! The launcher's settings (Ayarlar, docs/adr/0800 §5): the theme, the text
 //! size and whether the launcher steps aside when an app starts. Kept in
-//! `$XDG_CONFIG_HOME/kentos-launcher/ayarlar.json`, written whole and renamed
+//! `ayarlar.json` in the launcher's settings folder, written whole and renamed
 //! into place. A file that cannot be read, or a value that is not one the
 //! launcher knows, means that value's default: never a reason to stop.
 
@@ -71,9 +71,9 @@ impl Default for Settings {
 }
 
 impl Settings {
-    /// `…/kentos-launcher/ayarlar.json`.
+    /// The file in the launcher's settings folder.
     pub fn default_path() -> Option<PathBuf> {
-        files::launcher_config().map(|c| c.join(FILE))
+        files::settings().map(|c| c.join(FILE))
     }
 
     /// The settings in `path`; each value its default where it cannot be read.

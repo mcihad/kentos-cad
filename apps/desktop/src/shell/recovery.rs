@@ -3,8 +3,8 @@
 //! is kept in the app's data folder, apart from any `.kcad` file, so a crash
 //! or a power cut does not lose the work.
 //!
-//! - The folder is `$XDG_DATA_HOME/kentos-cad/kurtarma` (else
-//!   `~/.local/share/kentos-cad/kurtarma`); each running KentOS has a folder of
+//! - The folder is `kurtarma` among this computer's own files
+//!   (`kentos_launch::folders`); each running KentOS has a folder of
 //!   its own there and holds a lock on its `kilit` file while it runs. `App::boot`
 //!   (tests, snapshots, the trace player) keeps no copies at all.
 //! - A copy is the drawing's verified KCAD v2 bytes (`<n>.kurtarma`) and a few
@@ -165,15 +165,13 @@ fn next_drawing() -> u64 {
     DRAWINGS.fetch_add(1, Ordering::Relaxed) + 1
 }
 
-/// The user's data folder for the copies: `$XDG_DATA_HOME/kentos-cad/kurtarma`, else `~/.local/share/…`.
+/// The folder of the copies, among this computer's own files.
 pub fn default_root() -> Option<PathBuf> {
-    let base = std::env::var_os("XDG_DATA_HOME")
-        .filter(|v| !v.is_empty())
-        .map(PathBuf::from)
-        .or_else(|| {
-            std::env::var_os("HOME").map(|home| PathBuf::from(home).join(".local/share"))
-        })?;
-    Some(base.join("kentos-cad").join("kurtarma"))
+    Some(
+        kentos_launch::folders::Folder::Device
+            .path()?
+            .join("kurtarma"),
+    )
 }
 
 impl Recovery {

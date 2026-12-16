@@ -3,7 +3,7 @@
 //! ticked Parolayı sakla, the password. Nobody types a connection string: the address a bound layer keeps
 //! ([`DbConnection::address`]) is built from these fields and carries no password.
 //!
-//! The connections live in `$XDG_CONFIG_HOME/kentos-cad/veritabani-baglantilari.json` (else `~/.config/kentos-cad/`),
+//! The connections live in `veritabani-baglantilari.json` beside the desktop's settings (`kentos_launch::folders`),
 //! readable by the user alone (0600), as the map services' secrets are (docs/adr/0208 §12); a file that does not read
 //! is set aside, never written over. A password typed for this session alone is kept in memory
 //! ([`remember`]). When a command reaches a database, its password is looked up by the server, port, database and
@@ -720,14 +720,9 @@ fn read(
     }
 }
 
-/// The device's configuration folder: `$XDG_CONFIG_HOME/kentos-cad`, else `~/.config/kentos-cad` (the desktop's
-/// settings' folder).
+/// The folder the device's connections are kept in: the desktop's settings' own.
 pub fn device_folder() -> Option<PathBuf> {
-    let base = std::env::var_os("XDG_CONFIG_HOME")
-        .filter(|v| !v.is_empty())
-        .map(PathBuf::from)
-        .or_else(|| std::env::var_os("HOME").map(|home| PathBuf::from(home).join(".config")))?;
-    Some(base.join("kentos-cad"))
+    kentos_launch::folders::Folder::Settings.path()
 }
 
 static MEMORY: AtomicBool = AtomicBool::new(false);

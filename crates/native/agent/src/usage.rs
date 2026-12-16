@@ -57,9 +57,9 @@ impl UsageLedger {
         }
     }
 
-    /// The device's ledger, beside its agents' file; in memory when no folder is known.
-    pub fn device() -> UsageLedger {
-        match crate::profiles::device_folder() {
+    /// The device's ledger, kept in `folder` beside its agents' file; in memory without one.
+    pub fn kept_in(folder: Option<&Path>) -> UsageLedger {
+        match folder {
             Some(folder) => UsageLedger::at(folder.join(FILE)),
             None => UsageLedger::in_memory(),
         }

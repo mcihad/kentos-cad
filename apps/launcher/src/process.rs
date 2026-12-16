@@ -45,11 +45,11 @@ pub struct Processes {
 }
 
 impl Processes {
-    /// Logs in `$XDG_STATE_HOME/kentos-launcher/gunluk`.
+    /// Logs in the launcher's state folder.
     pub fn system() -> Self {
         Self {
             running: Vec::new(),
-            logs: files::state_home().map(|s| s.join("kentos-launcher").join("gunluk")),
+            logs: files::logs(),
         }
     }
 

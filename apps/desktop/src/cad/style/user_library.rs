@@ -1,7 +1,6 @@
-//! Kitaplığım on the desktop (the web keeps it in the browser, localStorage
-//! `kentos.styles.v1`): the user's own symbols, drawings and categories, in
-//! `kitaplik.kstil` in the user's data folder (`$XDG_DATA_HOME/kentos-cad`,
-//! else `~/.local/share/kentos-cad`), as a .kstil style file, so it can be
+//! Kitaplığım: the user's own symbols, drawings and categories, in
+//! `kitaplik.kstil` in the folder of what the user collects
+//! (`kentos_launch::folders`), as a .kstil style file, so it can be
 //! shared as it is. Written whole and renamed into place after every change.
 //! A file that cannot be read is set aside (`kitaplik-okunamadi-<time>.kstil`),
 //! never written over; the app says so once.
@@ -20,15 +19,9 @@ pub struct UserLibrary {
     folder: Option<PathBuf>,
 }
 
-/// The user's data folder: `$XDG_DATA_HOME/kentos-cad`, else `~/.local/share/kentos-cad`.
+/// The folder of what the user collects.
 pub fn default_folder() -> Option<PathBuf> {
-    let base = std::env::var_os("XDG_DATA_HOME")
-        .filter(|v| !v.is_empty())
-        .map(PathBuf::from)
-        .or_else(|| {
-            std::env::var_os("HOME").map(|home| PathBuf::from(home).join(".local/share"))
-        })?;
-    Some(base.join("kentos-cad"))
+    kentos_launch::folders::Folder::Library.path()
 }
 
 /// What Kitaplığım's file held.

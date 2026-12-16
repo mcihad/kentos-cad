@@ -2,7 +2,7 @@
 //! `kentos.processing.v1`): each tool's and model's last values, where
 //! each tool is asked to run, and the user's models (the model designer's
 //! Kaydet, in the web's JSON; docs/adr/0116). It is kept in `islemler.json` beside the
-//! program's other history (`$XDG_STATE_HOME/kentos-cad`, as
+//! program's other history (`kentos_launch::folders`, as
 //! `son-dosyalar.json`): app state, not a setting and not the drawing. The
 //! file is written whole and renamed into place; an unreadable one is an
 //! empty memory, never a reason to stop. Values that no longer fit a

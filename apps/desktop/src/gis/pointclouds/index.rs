@@ -2,7 +2,7 @@
 //! read in one pass (a LAZ's chunks decompressed on several threads at once),
 //! its records put in bins on the disk, the bins built on several threads
 //! (the core's `index::build_bin`) and the COPC written to the device's cache,
-//! `$XDG_CACHE_HOME/kentos-cad/pointcloud/<key>.copc.laz` (else `~/.cache/…`).
+//! `pointcloud/<key>.copc.laz` in its folder (`kentos_launch::folders`).
 //! The key is the SHA-256 of the file's path, size and change time (an
 //! address's own, its size and version; an embedded file's id). One pass per
 //! key; its progress shows in the panel at the drawing's lower right, Durdur
@@ -75,11 +75,11 @@ pub fn folder() -> Option<PathBuf> {
     {
         return Some(f);
     }
-    let base = std::env::var_os("XDG_CACHE_HOME")
-        .map(PathBuf::from)
-        .filter(|p| p.is_absolute())
-        .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".cache")))?;
-    Some(base.join("kentos-cad").join("pointcloud"))
+    Some(
+        kentos_launch::folders::Folder::Cache
+            .path()?
+            .join("pointcloud"),
+    )
 }
 
 /// A file's index key: its path, size and change time hashed (an address: itself, its size and version).

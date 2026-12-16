@@ -4,13 +4,14 @@
 //! over; one that cannot be read at all (its permissions) stops every write.
 
 use std::collections::BTreeMap;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use serde::{Deserialize, Serialize};
 
 use super::{AgentProfile, KeySource, Secret, State};
 
-const FILE: &str = "yapay-zeka-ajanlari.json";
+/// The file's name in the folder the app gives.
+pub(super) const FILE: &str = "yapay-zeka-ajanlari.json";
 const FORMAT: &str = "kentos.ai-agents";
 const VERSION: u32 = 1;
 
@@ -23,20 +24,6 @@ struct StoreFile {
     /// The kept keys by agent id: only agents whose key is `Stored`.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     keys: BTreeMap<String, String>,
-}
-
-/// The device's agents' file: `$XDG_CONFIG_HOME/kentos-cad/yapay-zeka-ajanlari.json`, else under `~/.config`.
-pub fn device_file() -> Option<PathBuf> {
-    Some(device_folder()?.join(FILE))
-}
-
-/// The folder the device's agents' files are kept in (`kentos-cad` under the user's configuration folder).
-pub fn device_folder() -> Option<PathBuf> {
-    let base = std::env::var_os("XDG_CONFIG_HOME")
-        .filter(|v| !v.is_empty())
-        .map(PathBuf::from)
-        .or_else(|| std::env::var_os("HOME").map(|home| PathBuf::from(home).join(".config")))?;
-    Some(base.join("kentos-cad"))
 }
 
 /// The state of the file at `path`: none there is an empty list; one that does not read is set aside.

@@ -1,8 +1,7 @@
 //! Kalıcı ayarlar: tema, vurgu rengi, harita zemini, yazı ve yuva.
 //!
-//! Ayarlar kullanıcının yapılandırma klasöründe düz bir metin dosyasında
-//! tutulur (`$XDG_CONFIG_HOME/kentos-cad/ayarlar`, yoksa
-//! `~/.config/kentos-cad/ayarlar`):
+//! Ayarlar kullanıcının ayar klasöründe (`kentos_launch::folders`) düz bir
+//! metin dosyasında, `ayarlar`da tutulur:
 //!
 //! ```text
 //! # KentOS CAD ayarları
@@ -21,6 +20,7 @@
 use std::path::{Path, PathBuf};
 use std::{fs, io};
 
+use kentos_launch::folders::Folder;
 use kentos_ui::spatial::model_space::Backdrop;
 use kentos_ui::theme::typography::{Family, Mono, Typography};
 use kentos_ui::theme::{Accent, Mode};
@@ -54,14 +54,9 @@ impl Default for Settings {
 }
 
 impl Settings {
-    /// Ayar dosyasının yolu; ev klasörü bilinmiyorsa `None`.
+    /// Ayar dosyasının yolu; sistem kullanıcının klasörünü söylemiyorsa `None`.
     pub fn path() -> Option<PathBuf> {
-        let base = std::env::var_os("XDG_CONFIG_HOME")
-            .filter(|value| !value.is_empty())
-            .map(PathBuf::from)
-            .or_else(|| std::env::var_os("HOME").map(|home| PathBuf::from(home).join(".config")))?;
-
-        Some(base.join("kentos-cad").join("ayarlar"))
+        Some(Folder::Settings.path()?.join("ayarlar"))
     }
 
     /// Dosyadaki ayarlar; dosya yoksa ya da okunamıyorsa varsayılanlar.

@@ -3,7 +3,7 @@
 //! SHA-256. A GeoTIFF of one band is a geoid model (N, metres); of three bands a velocity grid (east, north and up,
 //! millimetres a year, as PROJ's deformation grids are). Its nodes are the pixels' centres, whether the file says
 //! PixelIsArea or PixelIsPoint (the formats core gives the area's corners), rows turned to run from the south. The
-//! device keeps them beside its NTv2 grids (`$XDG_DATA_HOME/kentos-cad/izgara/`, `<sha>.gtx` or `<sha>.tif` and a
+//! device keeps them beside its NTv2 grids ([`device_dir`], `<sha>.gtx` or `<sha>.tif` and a
 //! `<sha>.json` note saying the kind); the desktop's Izgaralar adds them, every host reads them from there.
 
 use std::path::PathBuf;
@@ -138,19 +138,17 @@ pub fn read(bytes: &[u8]) -> Result<Model, String> {
     })
 }
 
-/// The device's grid folder: `KENTOS_GRID_DIR` when it is set (a server's, the tests'), else
-/// `$XDG_DATA_HOME/kentos-cad/izgara`, else `~/.local/share/kentos-cad/izgara`.
+/// The device's grid folder: `KENTOS_GRID_DIR` when it is set (a server's, the tests'), else `izgara` among this
+/// computer's own files (`kentos_launch::folders`).
 pub fn device_dir() -> Option<PathBuf> {
     if let Some(dir) = std::env::var_os("KENTOS_GRID_DIR").filter(|v| !v.is_empty()) {
         return Some(PathBuf::from(dir));
     }
-    let base = std::env::var_os("XDG_DATA_HOME")
-        .filter(|v| !v.is_empty())
-        .map(PathBuf::from)
-        .or_else(|| {
-            std::env::var_os("HOME").map(|home| PathBuf::from(home).join(".local/share"))
-        })?;
-    Some(base.join("kentos-cad").join("izgara"))
+    Some(
+        kentos_launch::folders::Folder::Device
+            .path()?
+            .join("izgara"),
+    )
 }
 
 /// Why a named grid is not at hand.

@@ -1,12 +1,11 @@
 //! The connections' secrets on this device (docs/adr/0208 §12): an API key,
 //! a user's password, a token, a client's secret. They are never written
 //! into a drawing (the project names a connection, its origin and how it
-//! proves itself); they live in `$XDG_CONFIG_HOME/kentos-cad/baglantilar.json`
-//! (else `~/.config/kentos-cad/`), readable by the user alone (0600), each
-//! under its connection's origin and id, so two projects naming the same
+//! proves itself); they live in `baglantilar.json` beside the settings,
+//! readable by the user alone (0600; on Windows as the user's own folder is),
+//! each under its connection's origin and id, so two projects naming the same
 //! connection use the one secret. A file that does not read is set aside as
-//! `baglantilar-okunamadi-<time>.json`, never written over. The web keeps
-//! the same in its own storage (`kentos.connections.v1`).
+//! `baglantilar-okunamadi-<time>.json`, never written over.
 
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};

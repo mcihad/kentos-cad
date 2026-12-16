@@ -8,6 +8,8 @@ publish.workspace = true
 
 [dependencies]
 kentos-ui = { path = "../../crates/ui", features = ["snapshot"] }
+# Where the showcase's own settings are kept, beside the desktop's (docs/adr/9253).
+kentos-launch = { path = "../../crates/native/launch" }
 # The model viewer's page (docs/adr/8073): the component over its core, a KentOS IFC file read through the reading face.
 kentos-model-view = { path = "../../crates/shared/model-view" }
 kentos-model-view-ui = { path = "../../crates/model-view-ui" }

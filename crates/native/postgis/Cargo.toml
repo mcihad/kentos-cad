@@ -17,6 +17,8 @@ kentos-geopackage = { path = "../geopackage" }
 kentos-data-postgis = { path = "../data-postgis" }
 # The drivers' one password finder (`kentos_data::secrets`): the device's connections register there.
 kentos-data = { path = "../data" }
+# Where the device's connections are kept: the user's settings folder, the desktop's own (docs/adr/9253).
+kentos-launch = { path = "../launch" }
 kentos-native-application = { path = "../application", default-features = false }
 serde = { workspace = true }
 serde_json = { workspace = true }

@@ -2,7 +2,7 @@
 //! pixels on a side without overviews has its levels from the third on
 //! made once, in one pass over level 0 (the formats core's `pyramid::Builder`),
 //! and kept on the device as a tiled, Deflate GeoTIFF in
-//! `$XDG_CACHE_HOME/kentos-cad/raster/<key>.tif` (else `~/.cache/…`); the key
+//! `raster/<key>.tif` in the cache folder (`kentos_launch::folders`); the key
 //! is the SHA-256 of the file's path, size and change time. The pass runs on
 //! a thread of its own, its progress for the bottom panel, Durdur stops it
 //! (the raster's coarse levels are then made from level 0 as they are asked
@@ -74,11 +74,7 @@ fn folder() -> Option<PathBuf> {
     {
         return Some(f);
     }
-    let base = std::env::var_os("XDG_CACHE_HOME")
-        .map(PathBuf::from)
-        .filter(|p| p.is_absolute())
-        .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".cache")))?;
-    Some(base.join("kentos-cad").join("raster"))
+    Some(kentos_launch::folders::Folder::Cache.path()?.join("raster"))
 }
 
 /// The folder of address rasters copied whole for a tool that reads them whole (docs/adr/0643 §3): beside the

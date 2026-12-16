@@ -891,6 +891,8 @@ pnpm kentosd -- <komut>  # yönetim CLI; yetkili hedefte bilinçli kullanılır
 - DB testleri için `KENTOS_TEST_ADMIN_URL`; DB zorunluluğu için
   `KENTOS_TEST_DB=required` kullanılır. Atlanan DB testi geçmiş test değildir.
   Kurulum/seed komutlarını üretime veya bilinmeyen veritabanına uygulamayın.
+- Aşağıdaki yollar macOS ve Linux'undur. Windows'ta ayarlar, bağlantılar ve Kitaplığım `%APPDATA%\kentos-cad`, öbürleri
+  `%LOCALAPPDATA%\kentos-cad` altındadır, önbellek onun `onbellek` klasöründedir (tablo CLAUDE.md §26'da, ADR 9253).
 - Masaüstü ayarları `~/.config/kentos-cad/ayarlar.json`'dadır (tipli ayarlar, ADR 0023; vitrinin `ayarlar`'ı ayrıdır);
   yerleşimi (dok, alt panel, İşlemler, şerit) yanında `yerlesim.json`'dadır (ADR 0115). Bulut taslakları
   `$XDG_DATA_HOME/kentos-cad/bulut-taslak`, projelerin yerel kopyaları `…/kentos-cad/bulut-kopya` altındadır (ADR 0040,
