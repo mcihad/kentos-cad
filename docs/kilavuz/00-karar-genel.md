@@ -4,8 +4,8 @@
 
 - **Programın kullanıcı için yazdığı dosyaların klasörünü tek yer söyler (`kentos_launch::folders`). Windows'ta ayarlar,
   düzen, bağlantılar, son dosyalar, kurtarma kopyaları ve Kitaplığım artık kaydedilir (`%APPDATA%` ve `%LOCALAPPDATA%`
-  altında `kentos-cad`); önceden program yalnız `HOME` ve `XDG_…` tanıyor, Windows'ta hepsini bellekte tutuyordu. macOS ve
-  Linux'un klasörleri değişmez (16 Aralık 2026; [ADR 9253](../adr/9253-user-folders-on-every-system.md)).**
+  altında `kentos-cad`); önceden program yalnız `HOME` ve `XDG_…` tanıyor, Windows'ta hepsini bellekte tutuyordu. Bulut
+  taslakları ve yerel kopyaları da orada artık yazılır. macOS ve Linux'un klasörleri değişmez (16 Aralık 2026; [ADR 9253](../adr/9253-user-folders-on-every-system.md)).**
 
 - **Windows'ta `kentos-cad` 8 MB ana yığınla bağlanır (1 MB'la açılışta taşıyordu) ve kareler ekranın yenilenmesini
   beklemez: çizimin üstünde nişangâhın gecikmesi 56–63 ms'den 16 ms'ye indi. macOS ve Linux değişmez (16 Aralık 2026;

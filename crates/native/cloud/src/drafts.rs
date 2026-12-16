@@ -74,6 +74,17 @@ fn now_ms() -> u128 {
         .map_or(0, |d| d.as_millis())
 }
 
+/// Flushes `folder` itself: a rename in it survives a crash only then (POSIX). Windows opens no folder as a file (access
+/// denied), and a draft whose every byte was on the disk was said not to be written: there the renamed file, flushed
+/// before, is all there is to do (docs/adr/9253).
+pub(crate) fn flush_folder(folder: &Path) -> io::Result<()> {
+    #[cfg(unix)]
+    fs::File::open(folder)?.sync_all()?;
+    #[cfg(not(unix))]
+    let _ = folder;
+    Ok(())
+}
+
 impl DraftStore {
     pub fn new(dir: impl Into<PathBuf>) -> Self {
         Self { dir: dir.into() }
@@ -111,8 +122,7 @@ impl DraftStore {
             file.write_all(&bytes)?;
             file.sync_all()?;
             fs::rename(&tmp, &key.path)?;
-            // The rename itself survives a crash once the folder is flushed.
-            fs::File::open(folder)?.sync_all()
+            flush_folder(folder)
         })();
         if written.is_err() {
             let _ = fs::remove_file(&tmp);

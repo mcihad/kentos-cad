@@ -199,7 +199,7 @@ fn write_durably(path: &Path, bytes: &[u8]) -> io::Result<()> {
         file.write_all(bytes)?;
         file.sync_all()?;
         fs::rename(&tmp, path)?;
-        File::open(folder)?.sync_all()
+        crate::drafts::flush_folder(folder)
     })();
     if written.is_err() {
         let _ = fs::remove_file(&tmp);

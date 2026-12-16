@@ -63,6 +63,14 @@ düzenlemeleri zaten böyleydi.
 **Eski dosyalar taşınmaz.** Windows'ta yayımlanmış bir sürüm yoktur; yalnız Git Bash'ten açılan bir geliştirici derlemesi
 `%USERPROFILE%` altında `.config` ve `.local` yazmış olabilir.
 
+## Bulut taslakları ve yerel kopyalar: ikinci neden
+
+Klasör bulununca bulut projelerinin taslakları ve yerel kopyaları Windows'ta yine yazılmadı sayıldı: “Erişim engellendi
+(os error 5)”. Dosya yazılıp diske indirildikten ve yerine konduktan sonra klasörün kendisi de dosya gibi açılıp diske
+indiriliyordu. Yeniden adlandırmanın kesintiden sonra kalması için POSIX bunu ister; Windows klasörü dosya olarak açtırmaz.
+Bu adım yalnız POSIX sistemlerinde yapılır (`kentos-cloud` `drafts::flush_folder`); Windows'ta dosyanın kendisi diske
+indirildikten sonra yerine konur. Proje dosyasının kaydı zaten böyleydi (`apps/desktop/src/shell/saving.rs`).
+
 ## Modül ve kanal tablosu
 
 | Modül ya da kanal | Var/yok | Gerekçe |
@@ -79,3 +87,5 @@ düzenlemeleri zaten böyleydi.
 - Gerçek pencere (Windows 10, debug derlemesi, `HOME` ve `XDG_…` verilmeden, kendi boş `%APPDATA%` ve `%LOCALAPPDATA%`'sıyla):
   Uygulama ayarları'nda Açık pafta seçilip kaydedildi, program kapatıldı; `Roaming\kentos-cad\ayarlar.json` temayı taşıdı,
   yeniden açılan program açık temayla geldi ve Son dosyalar çizimi gösterdi.
+- Bulut taslakları ve kopyaları: `kentos-cloud`'un sınamaları Windows'ta geçer (124); masaüstünün sekiz bulut sınaması
+  düzeltmeden önce “Erişim engellendi” ile kırmızıydı.
