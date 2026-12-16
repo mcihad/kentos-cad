@@ -2,6 +2,12 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Harita modülünün kararları (çoğu MAP planının maddeleri): ölçme, GNSS, kadastro, imar, arazi, nokta bulutu, paftada kalite. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **İmar planı yollarından çizilir: yol bir eksendir, genişliği özniteliğidir (`Genislik`); kavşak, köşe kırığı
+  (öntanımlı 20 m'den dar yolda 5 m, öbüründe 7 m; planın kuralı) ve adalar kendiliğinden çıkar. Plandaki yer nesnenin
+  rolüdür (`look.planPart`: sınır, yol, bölme çizgisi, ada, elle alan, kenar), katmanı değil; `.kcad`'in adlı uzantısı
+  `kentos.plan-parts`. İlk dilim çekirdek ve dosya biçimi; izleme, Yol aracı, kullanım fırçası, analiz ve şerit
+  plan/imar.md'de (16 Aralık 2026; [ADR 9255](../adr/9255-zoning-plan-drawn-from-its-roads.md)).**
+
 - **Geometri motorunda XYZ: ölçme noktaları ve köşeler Y X Z taşır. Çizim aracında “Z ile çiz” seçilir. Eksik kot
   çizim denetiminde bulunur ve onarılır. Hata elipsi ve ağ dengelemesi ortak lineer cebir temelinden hesaplanır.
   Uygulama bekliyor (2 Aralık 2026; [ADR 9407](../adr/9407-xyz-geometry.md), [ADR 9406](../adr/9406-linear-algebra-base.md),

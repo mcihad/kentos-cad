@@ -5,6 +5,7 @@ import type { EntityId } from "./EntityId";
 import type { LabelPin } from "./LabelPin";
 import type { LineType } from "./LineType";
 import type { LookPart } from "./LookPart";
+import type { PlanPart } from "./PlanPart";
 import type { RoofLayer } from "./RoofLayer";
 import type { RoofPart } from "./RoofPart";
 import type { SymbolPlace } from "./SymbolPlace";
@@ -95,6 +96,11 @@ symbolOf?: EntityId,
  * alone over what lies under it.
  */
 background?: string, 
+/**
+ * What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+ * a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
+ */
+planPart?: PlanPart, 
 /**
  * Its eaves line, closed: at least three points, either way round.
  */

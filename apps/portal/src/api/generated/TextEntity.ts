@@ -7,6 +7,7 @@ import type { LabelPin } from "./LabelPin";
 import type { LineType } from "./LineType";
 import type { LookPart } from "./LookPart";
 import type { ParagraphLayout } from "./ParagraphLayout";
+import type { PlanPart } from "./PlanPart";
 import type { SymbolPlace } from "./SymbolPlace";
 import type { TextAlign } from "./TextAlign";
 import type { TextField } from "./TextField";
@@ -142,6 +143,11 @@ symbolOf?: EntityId,
  * alone over what lies under it.
  */
 background?: string, 
+/**
+ * What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+ * a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
+ */
+planPart?: PlanPart, 
 /**
  * Metres, finite and over 0: the lines wrap word by word to this width.
  * Absent: they end only at line breaks.

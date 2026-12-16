@@ -121,6 +121,7 @@ ya da bir eklentinin yeni verisi kendi **modül sürümünü** yükseltir (§6.1
 | `kentos.hatch-pattern-categories` | projenin deseninin kategorisi, `category` ([ADR 9389](../adr/9389-hatch-pattern-categories-and-personal-library.md)) | KentOS, 1 Aralık 2026 |
 | `kentos.working-elevation` | projenin çalışma kotu, `settings.workingElevation` ([ADR 9407](../adr/9407-xyz-geometry.md) §4) | KentOS, 3 Aralık 2026 |
 | `kentos.xyz` | dokuz türün düzlem kotu `z`; spline'ın noktalarının, NURBS eğrisinin denetim ve uydurma noktalarının kotları `zs`, `fitZs` ([ADR 9407](../adr/9407-xyz-geometry.md) karar 18) | KentOS, 4 Aralık 2026 |
+| `kentos.plan-parts` | nesnenin imar planındaki yeri, nesnenin `planPart`'ı ([ADR 9255](../adr/9255-zoning-plan-drawn-from-its-roads.md)) | KentOS, 16 Aralık 2026 |
 
 **`kentos.pens`:** ayarların `pens`'i projenin kalem kalınlıklarıdır: 1 ile 64 arası kalem, her biri `name` (1–64
 karakter, başında ve sonunda boşluk yok; harf büyüklüğü dışında, Türkçe I ile, tek) ve `weight` (kâğıtta mm,
@@ -196,6 +197,16 @@ dışında), `zs` (yolunki dışında) ve `fitZs` bilinmeyen alandır (`broken/x
 çizginin `z`'si bilinmeyen alandır, çünkü çizginin kotları uçlarınındır (`-z-on-a-line`). Noktalarından az ya da çok
 kot `bad_value`'dur (`-spline-zs-short`, `-nurbs-zs-long`, `-fit-zs-short`); `fit`'siz `fitZs` de öyledir
 (`-fit-zs-without-fit`). Örnek `xyz.kcad`; bloktaki dairenin `z`'si −1,5, elipsin `z`'si −0'dır.
+
+**`kentos.plan-parts`:** nesnenin `planPart`'ı çizimin imar planında ne olduğudur: `boundary` (plan sınırı; alan,
+çoklu çizgi ya da daire), `road` (yol aksı; çizgi, çoklu çizgi, yay ya da daire), `divider` (bölme çizgisi; çizgi,
+çoklu çizgi ya da yay), `block` (yollardan doğan ada; alan), `area` (elle çizilmiş alan; alan), `edge` (sınırsız planda
+yolların dış kenarı; alan). Yalnız çizimin nesnelerinde olur; blok tanımının nesnesinde bilinmeyen alandır
+(`broken/plan-parts-in-a-block.kcad`). Yazıcı adı listeye yalnız bir nesne onu taşırken yazar. Ad listede değilken
+`planPart` bilinmeyen alandır (`-without-extension`); alan olan yolda, çizgi olan adada ve bilinmeyen sözcükte
+`bad_value` (`-road-on-an-area`, `-block-on-a-line`, `-unknown-part`). Örnek `plan-parts.kcad`. Okuyucu adaların
+yollardan yeniden çıkıp çıkmadığını denetlemez: kaydedilmiş adalar olduğu gibi okunur. Sütunlu aktarımda görünüşün 2048
+biti: listedeki sırası bir tam sayı.
 
 `scripts/dev/kcad_frozen.py` (`make guard`) Rust kodlayıcısında ya da bağımsız okuyucuda 257'den yeni bir şema
 sabitini reddeder.

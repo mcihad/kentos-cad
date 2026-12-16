@@ -361,6 +361,15 @@ impl<'d> Encoder<'d> {
         if let Some(colour) = &look.background {
             f.push(("background", Val::Text(colour)));
         }
+        // What it is in the zoning plan (docs/adr/9255): the header names `kentos.plan-parts`.
+        if let Some(problem) = kentos_contracts::plan_part_problem(look, kind, uid.is_none()) {
+            self.path.push(Seg::Name(kind));
+            self.path.push(Seg::Name("planPart"));
+            return Err(self.fail(Code::BadValue, &problem));
+        }
+        if let Some(part) = look.plan_part {
+            f.push(("planPart", Val::Text(part.name())));
+        }
         match entity {
             Entity::Point(e) => {
                 f.push(("p", Val::Point(&e.p)));

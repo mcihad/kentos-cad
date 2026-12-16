@@ -1311,6 +1311,10 @@ kapanma, kenar ölçülerinin pencerede girilmesi, erişim denetimli hak/pay.
 
 ### MAP-09 — İmarı sembol çiziminden tipli ve denetlenebilir plan modeline taşı [ ]
 
+**Çizim yüzü (16 Aralık 2026):** planın yollarından çizilmesi (yol aksı ve genişliği; kavşak, köşe kırığı ve adalar
+kendiliğinden; rol nesnede, katman zorlanmaz), kullanım fırçası, yapılaşma koşulu, parselasyon ve analiz
+[imar.md](imar.md)'nin IMAR-* maddeleridir ([ADR 9255](../docs/adr/9255-zoning-plan-drawn-from-its-roads.md)).
+
 **Öncelik:** P1. **Kod dayanağı:** [K20], [K19], [K33].
 **Araştırma:** Planet plan verisi/denetimiyle, XPlanung makinece okunur
 model ve doğrulama ayrımıyla değerli karşılıklardır. XPlanung Türkiye için

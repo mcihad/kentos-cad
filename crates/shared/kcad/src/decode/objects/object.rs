@@ -174,6 +174,12 @@ pub(crate) fn object(
             "symbolPlace" => f.object_look.symbol_place = Some(symbol_place(r)?),
             "symbolOf" => f.object_look.symbol_of = Some(EntityId(id16(r)?)),
             "background" => f.object_look.background = Some(text(r)?),
+            "planPart" => {
+                f.object_look.plan_part = Some(super::super::named(
+                    r,
+                    &kentos_contracts::PlanPart::ALL.map(|p| (p.name(), p)),
+                )?)
+            }
             "byLayer" => {
                 f.object_look.by_layer = list(r, |r, _| {
                     super::super::named(r, &kentos_contracts::LookPart::ALL.map(|p| (p.name(), p)))

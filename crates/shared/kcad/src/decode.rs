@@ -374,6 +374,7 @@ fn body(
         .iter()
         .any(|n| n == crate::header::WORKING_ELEVATION);
     has.xyz = r.extensions.iter().any(|n| n == crate::header::XYZ);
+    has.plan_parts = r.extensions.iter().any(|n| n == crate::header::PLAN_PARTS);
     has.gis = gis;
     let body_at = r.position();
     let mut name = None;

@@ -110,7 +110,7 @@ pub(super) fn settings(r: &mut Reader<'_>, has: Features) -> Result<ProjectSetti
             }
             // Schema 250 (docs/adr/5040): a zoning plan's kept symbol choices and plan change drafts, read whole and
             // checked.
-            "zoningPlan" if has.zoning_drafts => zoning_plan = map::zoning_plan(r)?,
+            "zoningPlan" if has.zoning_drafts => zoning_plan = map::zoning_plan(r, has)?,
             // Schema 252 (docs/adr/5200): the adjustments the project keeps, read whole and checked.
             // Schema 253 (docs/adr/5220): the reviews the project keeps of its monitoring jobs, read whole and checked.
             "monitoringReviews" if has.monitoring_reviews => {

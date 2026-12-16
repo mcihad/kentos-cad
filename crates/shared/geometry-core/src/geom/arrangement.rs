@@ -952,7 +952,7 @@ impl BoxCells {
 }
 
 /// Boxes in square cells, for "what is near this point" without looking at every piece.
-struct PieceGrid {
+pub(crate) struct PieceGrid {
     cells: CellGrid<usize>,
     big: Vec<usize>,
     size: f64,
@@ -960,7 +960,7 @@ struct PieceGrid {
 }
 
 impl PieceGrid {
-    fn new(boxes: &[Bounds]) -> PieceGrid {
+    pub(crate) fn new(boxes: &[Bounds]) -> PieceGrid {
         let mut sum = 0.0;
         for b in boxes {
             sum += maximum(b.max_x - b.min_x, b.max_y - b.min_y);
@@ -989,7 +989,7 @@ impl PieceGrid {
     }
 
     /// Calls `f` with every piece whose cells meet the square of radius r around p (some more than once).
-    fn near(&self, p: Vec2, r: f64, f: &mut dyn FnMut(usize)) {
+    pub(crate) fn near(&self, p: Vec2, r: f64, f: &mut dyn FnMut(usize)) {
         let x0 = ((p.x - r) / self.size).floor();
         let x1 = ((p.x + r) / self.size).floor();
         let y0 = ((p.y - r) / self.size).floor();

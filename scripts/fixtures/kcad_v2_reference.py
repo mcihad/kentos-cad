@@ -2016,6 +2016,11 @@ KINDS = {
         "leaderStyle": (text, False),
     },
 }
+# The extension `kentos.plan-parts` (ADR 9255 §2): a zoning plan's parts and the kinds that can be each.
+PLAN_PART_KINDS = {"boundary": ("polygon", "polyline", "circle"), "road": ("line", "polyline", "arc", "circle"),
+                   "divider": ("line", "polyline", "arc"), "block": ("polygon",), "area": ("polygon",),
+                   "edge": ("polygon",)}
+
 # The extension `kentos.xyz` (ADR 9407 decision 18): the plane's Z of nine kinds, `z`; a spline's Zs beside its points,
 # `zs`; a NURBS curve's control points' and fit points' Zs, `zs` and `fitZs`, one per point, `null` a point without.
 PLANE_Z_KINDS = ("circle", "arc", "ellipse", "text", "hatch", "insert", "leader", "table", "image")
@@ -2139,6 +2144,9 @@ def look_rule(e, in_block):
     # The extension `kentos.hatch-backgrounds` (ADR 9382): a hatch's background, `#RRGGBB` in capitals.
     assert not SYMBOL_PLACE_RULES[0] or "background" not in e or (
         e["kind"] == "hatch" and re.fullmatch(r"#[0-9A-F]{6}", e["background"])), "arka plan yalnız taramada, #RRGGBB"
+    # The extension `kentos.plan-parts` (ADR 9255): a drawing's object of a kind that can be the part.
+    assert not SYMBOL_PLACE_RULES[0] or "planPart" not in e or (
+        not in_block and e["kind"] in PLAN_PART_KINDS[e["planPart"]]), "imar planındaki yer yalnız çizimin uygun türde nesnesinde"
 
 
 def entity(e, uid, index):
@@ -2183,6 +2191,8 @@ def entity(e, uid, index):
         "symbolOf": (lambda u: blob(uid_bytes(u)), False),
         # The extension `kentos.hatch-backgrounds` (ADR 9382): a hatch's background colour.
         "background": (text, False),
+        # The extension `kentos.plan-parts` (ADR 9255): what the object is in the zoning plan.
+        "planPart": (text, False),
         "symbolPlace": (lambda s: cmap({"size": f64(s["size"]), "unit": text(s["unit"]),
                                         **({"angle": f64(s["angle"])} if "angle" in s else {})}), False),
         **KINDS[kind],
@@ -6950,6 +6960,43 @@ def build():
         change(broken_filled["entities"])
         data = document_unchecked(broken_filled)
         out[f"broken/hatch-backgrounds-{name}.kcad"] = container(data, extensions=("kentos.hatch-backgrounds",))
+    # The extension `kentos.plan-parts` (ADR 9255): a small zoning plan, each of its parts once, the header naming
+    # `kentos.plan-parts`; without the name `planPart` is an unknown field, as on a block definition's object; a road
+    # that is an area, a block that is a line and an unknown part are refused.
+    planned = copy.deepcopy(minimal)
+    planned["name"] = "İmar planı"
+    at = lambda *ps: [{"x": 500000.0 + x, "y": 4400000.0 + y} for x, y in ps]
+    planned["entities"] = [
+        {"kind": "polygon", "id": 1, "layerId": "0", "attrs": {"PlanKimlik": "P1"}, "planPart": "boundary",
+         "pts": at((0, 0), (200, 0), (200, 120), (0, 120))},
+        {"kind": "polyline", "id": 2, "layerId": "0", "attrs": {"Genislik": "10"}, "planPart": "road",
+         "pts": at((0, 60), (200, 60))},
+        {"kind": "line", "id": 3, "layerId": "0", "attrs": {}, "planPart": "divider", **dict(zip("ab", at((120, 0), (120, 55))))},
+        {"kind": "polygon", "id": 4, "layerId": "0", "attrs": {"Kullanim": "konut"}, "planPart": "block",
+         "pts": at((0, 0), (120, 0), (120, 55), (0, 55))},
+        {"kind": "polygon", "id": 5, "layerId": "0", "attrs": {"Kullanim": "park"}, "planPart": "area",
+         "pts": at((0, 65), (80, 65), (80, 120), (0, 120))},
+        {"kind": "polygon", "id": 6, "layerId": "0", "attrs": {}, "planPart": "edge",
+         "pts": at((300, 0), (400, 0), (400, 60), (300, 60))}]
+    planned["uids"] = [f"0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d3e{n}" for n in range(60, 66)]
+    out["plan-parts.json"] = json_text(planned).encode("utf-8")
+    planned_data = document(planned)
+    out["plan-parts.kcad"] = container(planned_data, extensions=("kentos.plan-parts",))
+    out["broken/plan-parts-without-extension.kcad"] = container(planned_data)
+    for name, change in (
+            ("road-on-an-area", lambda es: es[0].update({"planPart": "road"})),
+            ("block-on-a-line", lambda es: es[2].update({"planPart": "block"})),
+            ("unknown-part", lambda es: es[1].update({"planPart": "street"}))):
+        broken_planned = copy.deepcopy(planned)
+        change(broken_planned["entities"])
+        data = document_unchecked(broken_planned)
+        out[f"broken/plan-parts-{name}.kcad"] = container(data, extensions=("kentos.plan-parts",))
+    broken_planned = copy.deepcopy(planned)
+    broken_planned["blocks"] = [{"id": "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d3e66", "name": "YOL", "base": {"x": 0.0, "y": 0.0},
+                                 "entities": [{"kind": "line", "id": 1, "layerId": "", "attrs": {}, "planPart": "road",
+                                               "a": {"x": 0.0, "y": 0.0}, "b": {"x": 1.0, "y": 0.0}}]}]
+    out["broken/plan-parts-in-a-block.kcad"] = container(document_unchecked(broken_planned),
+                                                         extensions=("kentos.plan-parts",))
     # The extension `kentos.hatch-tiles` (ADR 9388): a project tile pattern and a hatch drawn with it; without the name
     # `tile` is an unknown field (the settings' first); a tile with families and a raster tile with a spacing refused.
     tiled = copy.deepcopy(minimal)
@@ -8710,7 +8757,8 @@ def extensions_of(content):
     `kentos.symbol-places` when a point has its own symbol size (ADR 9377), `kentos.symbol-of` when a drawing's point
     reads another object (ADR 9378), `kentos.hatch-backgrounds` when a hatch has a background (ADR 9382),
     `kentos.working-elevation` when the project names its working elevation (ADR 9407 §4), `kentos.xyz` when an object
-    of the drawing or a block has a plane's Z or a curve's Zs (ADR 9407 decision 18)."""
+    of the drawing or a block has a plane's Z or a curve's Zs (ADR 9407 decision 18), `kentos.plan-parts` when an object
+    of the drawing is a part of its zoning plan (ADR 9255)."""
     objects = list(content["entities"]) + [e for b in content.get("blocks", []) for e in b.get("entities", [])]
     # The file's own fields: a curve's Zs beside its points.
     flat = [xyz_wire.unwire(e) for e in objects]
@@ -8726,7 +8774,8 @@ def extensions_of(content):
                else ())
             + (("kentos.working-elevation",) if "workingElevation" in content["settings"] else ())
             + (("kentos.xyz",) if any((e["kind"] in PLANE_Z_KINDS and "z" in e)
-                                      or any(zs in e for _, zs in CURVE_ZS.get(e["kind"], ())) for e in flat) else ()))
+                                      or any(zs in e for _, zs in CURVE_ZS.get(e["kind"], ())) for e in flat) else ())
+            + (("kentos.plan-parts",) if any("planPart" in e for e in content["entities"]) else ()))
 
 
 def normalized(content):

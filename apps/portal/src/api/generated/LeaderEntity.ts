@@ -7,6 +7,7 @@ import type { LeaderArm } from "./LeaderArm";
 import type { LeaderArrow } from "./LeaderArrow";
 import type { LineType } from "./LineType";
 import type { LookPart } from "./LookPart";
+import type { PlanPart } from "./PlanPart";
 import type { SubRef } from "./SubRef";
 import type { SymbolPlace } from "./SymbolPlace";
 import type { Vec2 } from "./Vec2";
@@ -157,4 +158,9 @@ symbolOf?: EntityId,
  * under its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern
  * alone over what lies under it.
  */
-background?: string, };
+background?: string, 
+/**
+ * What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+ * a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
+ */
+planPart?: PlanPart, };

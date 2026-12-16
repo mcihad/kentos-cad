@@ -59,6 +59,16 @@ pub(super) fn build(
             return Err(r.fail(Code::BadValue, &problem));
         }
     }
+    // A plan's part is of a kind that can be it (docs/adr/9255).
+    if look.plan_part.is_some() {
+        let name = KINDS
+            .iter()
+            .find(|(_, k)| *k == kind)
+            .map_or("?", |(n, _)| n);
+        if let Some(problem) = kentos_contracts::plan_part_problem(&look, name, f.uid.is_none()) {
+            return Err(r.fail(Code::BadValue, &problem));
+        }
+    }
     let base = EntityBase {
         look,
         id: slot,

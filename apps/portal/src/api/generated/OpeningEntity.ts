@@ -15,6 +15,7 @@ import type { OpeningHand } from "./OpeningHand";
 import type { OpeningOperation } from "./OpeningOperation";
 import type { OpeningSide } from "./OpeningSide";
 import type { OpeningTypeField } from "./OpeningTypeField";
+import type { PlanPart } from "./PlanPart";
 import type { SymbolPlace } from "./SymbolPlace";
 import type { Vec2 } from "./Vec2";
 import type { Wipeout } from "./Wipeout";
@@ -103,6 +104,11 @@ symbolOf?: EntityId,
  * alone over what lies under it.
  */
 background?: string, 
+/**
+ * What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+ * a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
+ */
+planPart?: PlanPart, 
 /**
  * Its wall's persistent id.
  */

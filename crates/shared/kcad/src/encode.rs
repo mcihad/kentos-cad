@@ -73,7 +73,8 @@ use names::{
 /// hatch has a background (docs/adr/9382), `kentos.hatch-tiles` when a hatch or a project pattern is a tile pattern
 /// (docs/adr/9388), `kentos.hatch-pattern-categories` when a project pattern has a category (docs/adr/9389),
 /// `kentos.annotative-inserts` when an insert has scales (docs/adr/9385), `kentos.working-elevation` when the project
-/// names its working elevation (docs/adr/9407 §4); none otherwise, so every other drawing's bytes are as before.
+/// names its working elevation (docs/adr/9407 §4), `kentos.plan-parts` when an object is a part of the zoning plan
+/// (docs/adr/9255); none otherwise, so every other drawing's bytes are as before.
 pub(crate) fn extensions(doc: &DocumentSnapshotV2, objects: Objs<'_>) -> Vec<&'static str> {
     let mut out = Vec::new();
     if !doc.settings.pens.is_empty() {
@@ -138,6 +139,17 @@ pub(crate) fn extensions(doc: &DocumentSnapshotV2, objects: Objs<'_>) -> Vec<&'s
         || doc.blocks.iter().any(|b| b.entities.iter().any(raised))
     {
         out.push(crate::header::XYZ);
+    }
+    // An object of the zoning plan (docs/adr/9255), the drawing's only, or how the plan is worked out.
+    let planned = |e: &Entity| e.base().look.plan_part.is_some();
+    if (0..objects.len()).any(|i| objects.get(i).is_some_and(planned))
+        || doc
+            .settings
+            .zoning_plan
+            .as_ref()
+            .is_some_and(|z| z.design.is_some())
+    {
+        out.push(crate::header::PLAN_PARTS);
     }
     out
 }

@@ -15,6 +15,7 @@ import type { EntityId } from "./EntityId";
 import type { LabelPin } from "./LabelPin";
 import type { LineType } from "./LineType";
 import type { LookPart } from "./LookPart";
+import type { PlanPart } from "./PlanPart";
 import type { SymbolPlace } from "./SymbolPlace";
 import type { TextShift } from "./TextShift";
 import type { Vec2 } from "./Vec2";
@@ -141,6 +142,11 @@ symbolOf?: EntityId,
  * alone over what lies under it.
  */
 background?: string, 
+/**
+ * What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+ * a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
+ */
+planPart?: PlanPart, 
 /**
  * The project's dimension style it follows, by its id; absent: Standart.
  */

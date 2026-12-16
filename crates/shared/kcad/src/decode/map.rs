@@ -30,11 +30,19 @@ pub(super) fn parcel_register(
 /// `zoningPlan`: what the payload's schema lets it hold, checked as it is read.
 pub(super) fn zoning_plan(
     r: &mut Reader<'_>,
+    has: Features,
 ) -> Result<Option<kentos_contracts::ZoningPlanData>, KcadError> {
     let (v, at): (kentos_contracts::ZoningPlanData, usize) =
         objects::json_part(r, "imar planı verisi")?;
     if v.is_empty() {
         return Err(r.fail_at(Code::BadValue, at, "boş imar planı verisi yazılmaz"));
+    }
+    if v.design.is_some() && !has.plan_parts {
+        return Err(r.fail_at(
+            Code::UnknownField,
+            at,
+            "design yalnız `kentos.plan-parts` uzantısıyla yazılır",
+        ));
     }
     if let Some(problem) = kentos_contracts::zoning_plan_problem(&v) {
         return Err(r.fail_at(Code::BadValue, at, &problem));

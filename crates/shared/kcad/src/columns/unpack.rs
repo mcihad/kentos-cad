@@ -289,7 +289,8 @@ pub(super) fn object(
             | LOOK_PATTERN
             | LOOK_SYMBOL_PLACE
             | LOOK_SYMBOL_OF
-            | LOOK_BACKGROUND;
+            | LOOK_BACKGROUND
+            | LOOK_PLAN_PART;
         if bits & !known != 0 || (bits & LOOK_FRAME != 0 && bits & LOOK_WIPEOUT == 0) {
             return Err(broken(&format!(
                 "{}. nesnenin görünüşünün bayrakları {bits:#x}",
@@ -361,6 +362,12 @@ pub(super) fn object(
         }
         if bits & LOOK_BACKGROUND != 0 {
             look.background = Some(c.text(|| place("background"))?);
+        }
+        if bits & LOOK_PLAN_PART != 0 {
+            let at = c.usize()?;
+            look.plan_part = Some(*kentos_contracts::PlanPart::ALL.get(at).ok_or_else(|| {
+                broken(&format!("{}. nesnenin imar planındaki yeri {at}", i + 1))
+            })?);
         }
     }
     let mut attrs = BTreeMap::new();

@@ -67,9 +67,14 @@ WORKING_ELEVATION_EXTENSION = "kentos.working-elevation"
 # `kentos.xyz` (ADR 9407 decision 18): the plane's Z of nine kinds, `z`; a spline's Zs, `zs`; a NURBS curve's control
 # points' and fit points' Zs, `zs` and `fitZs`.
 XYZ_EXTENSION = "kentos.xyz"
+# `kentos.plan-parts` (ADR 9255): what an object is in the drawing's zoning plan, `planPart`.
+PLAN_PARTS_EXTENSION = "kentos.plan-parts"
 KNOWN_EXTENSIONS = (PENS_EXTENSION, SYMBOL_PLACES_EXTENSION, SYMBOL_OF_EXTENSION, HATCH_BACKGROUNDS_EXTENSION,
                     ANNOTATIVE_INSERTS_EXTENSION, HATCH_TILES_EXTENSION, PATTERN_CATEGORIES_EXTENSION,
-                    WORKING_ELEVATION_EXTENSION, XYZ_EXTENSION)
+                    WORKING_ELEVATION_EXTENSION, XYZ_EXTENSION, PLAN_PARTS_EXTENSION)
+# A zoning plan's parts and the kinds that can be each (ADR 9255 §2).
+PLAN_PARTS = {"boundary": ("polygon", "polyline", "circle"), "road": ("line", "polyline", "arc", "circle"),
+              "divider": ("line", "polyline", "arc"), "block": ("polygon",), "area": ("polygon",), "edge": ("polygon",)}
 # A placed symbol's largest size: paper mm, ground metres (ADR 9377).
 MAX_SYMBOL_PAPER_MM = 1000.0
 MAX_SYMBOL_WORLD_M = 100000.0
@@ -3538,6 +3543,7 @@ class _Schema:
         self.annotative_inserts = ANNOTATIVE_INSERTS_EXTENSION in extensions
         self.working_elevation = WORKING_ELEVATION_EXTENSION in extensions
         self.xyz = XYZ_EXTENSION in extensions
+        self.plan_parts = PLAN_PARTS_EXTENSION in extensions
         self.uids = []
         self.seen = set()
         # What the payload's schema lets an object hold: its own line weight (schema 3 and up), vertex elevations
@@ -8852,6 +8858,10 @@ class _Schema:
             if "background" in fields and (kind != "hatch" or not re.fullmatch(r"#[0-9A-F]{6}", fields["background"])):
                 self.path.append("background")
                 self.fail("bad_value", "arka plan yalnız taramada olur ve #RRGGBB biçiminde büyük harfli bir renktir")
+            # A zoning plan's part is of a kind that can be it (ADR 9255).
+            if "planPart" in fields and kind not in PLAN_PARTS[fields["planPart"]]:
+                self.path.append("planPart")
+                self.fail("bad_value", f"imar planında “{fields['planPart']}” bir {kind} olamaz")
             if kind == "dimension":
                 self.dimension_rules(fields)
             # A scale never comes without its object; from schema 257 an object alone is a point's name (docs/adr/9314).
@@ -13690,6 +13700,8 @@ class _Schema:
             **({"symbolOf": (self.id16, False)} if self.symbol_of and self.inside is None else {}),
             # A hatch's background colour (the extension `kentos.hatch-backgrounds`, ADR 9382).
             **({"background": (self.text, False)} if self.hatch_backgrounds else {}),
+            # What it is in the zoning plan (the extension `kentos.plan-parts`, ADR 9255): the drawing's objects only.
+            **({"planPart": (self.enum(tuple(PLAN_PARTS)), False)} if self.plan_parts and self.inside is None else {}),
         }
 
     def symbol_place_(self, v):

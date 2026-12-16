@@ -115,6 +115,92 @@ pub struct ObjectLook {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "ts", ts(optional))]
     pub background: Option<String>,
+    /// What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+    /// a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "ts", ts(optional))]
+    pub plan_part: Option<PlanPart>,
+}
+
+/// What an object is in the drawing's zoning plan (docs/adr/9255 §2). The plan is worked out from these roles, never
+/// from the layer an object lies on: the layer is the user's.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(TS))]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "camelCase")]
+pub enum PlanPart {
+    /// The plan's boundary (plan sınırı): an area or a closed line.
+    Boundary,
+    /// A road's centre line (yol aksı); its width is its attribute `Genislik`.
+    Road,
+    /// A line that divides the blocks it crosses (bölme çizgisi).
+    Divider,
+    /// A block the roads leave (ada): worked out, it follows them; its attributes are the plan's decision there.
+    Block,
+    /// An area drawn by hand, or a block changed by hand: the blocks go round it.
+    Area,
+    /// The roads' outer edge where the plan has no boundary: worked out, it follows them.
+    Edge,
+}
+
+impl PlanPart {
+    /// Every part, in the contract's order.
+    pub const ALL: [PlanPart; 6] = [
+        PlanPart::Boundary,
+        PlanPart::Road,
+        PlanPart::Divider,
+        PlanPart::Block,
+        PlanPart::Area,
+        PlanPart::Edge,
+    ];
+
+    /// Its name in the contract and the file (`road`).
+    pub fn name(self) -> &'static str {
+        match self {
+            PlanPart::Boundary => "boundary",
+            PlanPart::Road => "road",
+            PlanPart::Divider => "divider",
+            PlanPart::Block => "block",
+            PlanPart::Area => "area",
+            PlanPart::Edge => "edge",
+        }
+    }
+
+    /// The part of `name`; none for another word.
+    pub fn from_name(name: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|p| p.name() == name)
+    }
+
+    /// Whether the program works it out from the others.
+    pub fn is_derived(self) -> bool {
+        matches!(self, PlanPart::Block | PlanPart::Edge)
+    }
+
+    /// The kinds that can be it, by their names in the contract.
+    pub fn kinds(self) -> &'static [&'static str] {
+        match self {
+            PlanPart::Boundary => &["polygon", "polyline", "circle"],
+            PlanPart::Road => &["line", "polyline", "arc", "circle"],
+            PlanPart::Divider => &["line", "polyline", "arc"],
+            PlanPart::Block | PlanPart::Area | PlanPart::Edge => &["polygon"],
+        }
+    }
+}
+
+/// What is wrong with an object's part in the plan (`look.planPart`, docs/adr/9255), said so a reader can fix it; none:
+/// it is right. `kind`: the object's name in the contract; `in_block`: whether it is a block definition's object.
+pub fn plan_part_problem(look: &ObjectLook, kind: &str, in_block: bool) -> Option<String> {
+    let part = look.plan_part?;
+    if in_block {
+        return Some("Blok tanımının nesnesi imar planının bir parçası olamaz.".into());
+    }
+    (!part.kinds().contains(&kind)).then(|| {
+        format!(
+            "İmar planında “{}” yalnız şu türlerde olur: {}; bu nesne bir {kind}.",
+            part.name(),
+            part.kinds().join(", ")
+        )
+    })
 }
 
 /// What a placed symbol's size is measured in (docs/adr/9377).
@@ -279,13 +365,15 @@ impl ObjectLook {
     }
 
     /// Whether it says nothing of the parts a `.kcad` schema brought (48 and on): its symbol size and turn, its bound
-    /// object and a hatch's background come with the named extensions `kentos.symbol-places`, `kentos.symbol-of` and
-    /// `kentos.hatch-backgrounds` (docs/adr/9377, 9378, 9382, 9404), so a drawing holding only them keeps its schema.
+    /// object, a hatch's background and an object's part in the zoning plan come with the named extensions
+    /// `kentos.symbol-places`, `kentos.symbol-of`, `kentos.hatch-backgrounds` and `kentos.plan-parts` (docs/adr/9377,
+    /// 9378, 9382, 9255, 9404), so a drawing holding only them keeps its schema.
     pub fn is_empty_in_schema(&self) -> bool {
         Self {
             symbol_place: None,
             symbol_of: None,
             background: None,
+            plan_part: None,
             ..self.clone()
         } == Self::default()
     }
@@ -571,6 +659,27 @@ mod tests {
     }
 
     #[test]
+    fn a_plan_s_part_is_a_drawing_s_object_of_a_kind_that_can_be_it() {
+        let part = |p| ObjectLook {
+            plan_part: Some(p),
+            ..ObjectLook::default()
+        };
+        for p in PlanPart::ALL {
+            assert_eq!(PlanPart::from_name(p.name()), Some(p));
+            for kind in p.kinds() {
+                assert_eq!(plan_part_problem(&part(p), kind, false), None);
+                assert!(plan_part_problem(&part(p), kind, true).is_some());
+            }
+            assert!(plan_part_problem(&part(p), "text", false).is_some());
+            let json = serde_json::to_string(&part(p)).expect("json");
+            assert_eq!(json, format!(r#"{{"planPart":"{}"}}"#, p.name()));
+        }
+        assert!(plan_part_problem(&part(PlanPart::Road), "polygon", false).is_some());
+        assert!(plan_part_problem(&part(PlanPart::Block), "polyline", false).is_some());
+        assert!(part(PlanPart::Road).is_empty_in_schema());
+    }
+
+    #[test]
     fn a_look_is_checked_by_its_rules() {
         let ok = ObjectLook {
             line_pattern: None,
@@ -583,6 +692,7 @@ mod tests {
             symbol_place: None,
             symbol_of: None,
             background: None,
+            plan_part: None,
         };
         assert_eq!(look_problem(&ok, false, false, false), None);
         // A mask is an area's only (docs/adr/0310).

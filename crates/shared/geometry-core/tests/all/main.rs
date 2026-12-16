@@ -64,6 +64,7 @@ mod numeric;
 mod offset_notes;
 mod overlay_cases;
 mod pin_match;
+mod plan_blocks;
 mod plan_road;
 mod plane_z;
 mod point_calc;

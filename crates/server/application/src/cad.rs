@@ -30,7 +30,7 @@ pub use projection::{PROJECTION_TOLERANCE, PROJECTION_VERSION, projected};
 /// Coordinates and sizes beyond this are refused as garbage (TM coordinates reach 4.5·10⁶ m).
 const MAX_ABS: f64 = 1e9;
 const MAX_POINTS: usize = 1_000_000;
-const BASE_KEYS: [&str; 18] = [
+const BASE_KEYS: [&str; 19] = [
     "kind",
     "id",
     "layerId",
@@ -49,12 +49,14 @@ const BASE_KEYS: [&str; 18] = [
     "linePattern",
     "symbolPlace",
     "symbolOf",
+    "planPart",
 ];
 
 /// An object's look's keys (docs/adr/0260, an area's mask docs/adr/0310, a pattern docs/adr/0313, a placed symbol's
-/// size and turn docs/adr/9377, the object its symbol reads docs/adr/9378): a column of their own, `look`. A point
-/// keeps its geometry as source, so what its geometry cannot hold is here or nowhere (plan/bakim.md BK-91).
-const LOOK_KEYS: [&str; 8] = [
+/// size and turn docs/adr/9377, the object its symbol reads docs/adr/9378, its part in the zoning plan docs/adr/9255):
+/// a column of their own, `look`. A point, a straight line and an area keep their geometry as source, so what their
+/// geometry cannot hold is here or nowhere (plan/bakim.md BK-91).
+const LOOK_KEYS: [&str; 9] = [
     "lineType",
     "lineTypeScale",
     "transparency",
@@ -63,6 +65,7 @@ const LOOK_KEYS: [&str; 8] = [
     "linePattern",
     "symbolPlace",
     "symbolOf",
+    "planPart",
 ];
 
 /// A feature row's content (without ids, versions and audit columns).
@@ -223,12 +226,14 @@ fn validate(e: &Entity, in_block: bool) -> Result<(), String> {
     if let Some(problem) = kentos_contracts::wipeout_problem(&base.look, e.kind()) {
         return Err(problem);
     }
-    // A placed symbol, a bound symbol (docs/adr/9377, 9378) and a hatch's background (docs/adr/9382) by the file's
-    // rules: the project's snapshot is written as the file, whose writer refuses what breaks them.
+    // A placed symbol, a bound symbol (docs/adr/9377, 9378), a hatch's background (docs/adr/9382) and a part of the
+    // zoning plan (docs/adr/9255) by the file's rules: the project's snapshot is written as the file, whose writer
+    // refuses what breaks them.
     let has_symbol = base.symbol.is_some();
     if let Some(problem) = kentos_contracts::symbol_place_problem(&base.look, e.kind(), has_symbol)
         .or_else(|| kentos_contracts::symbol_of_problem(&base.look, e.kind(), has_symbol, in_block))
         .or_else(|| kentos_contracts::background_problem(&base.look, e.kind()))
+        .or_else(|| kentos_contracts::plan_part_problem(&base.look, e.kind(), in_block))
     {
         return Err(problem);
     }
@@ -1108,6 +1113,35 @@ mod tests {
             let err = to_stored(&entity(wrong), &none()).unwrap_err();
             assert!(err.contains(why), "{err}");
         }
+    }
+
+    #[test]
+    fn a_plan_part_is_in_the_look_of_an_object_whose_geometry_is_its_source() {
+        // docs/adr/9255: a road's straight centre line and a block keep their geometry as source; their part in the
+        // zoning plan is lost unless `look` keeps it.
+        let road = entity(
+            serde_json::json!({ "kind": "polyline", "id": 1, "layerId": "a", "attrs": { "Genislik": "15" },
+            "pts": [{ "x": 500000, "y": 4400000 }, { "x": 500120.5, "y": 4400000 }], "closed": false,
+            "planPart": "road" }),
+        );
+        let s = to_stored(&road, &none()).unwrap();
+        assert_eq!((s.source_kind, &s.cad_definition), ("geom", &None));
+        assert_eq!(s.look, Some(serde_json::json!({ "planPart": "road" })));
+        assert_eq!(from_stored(&s).unwrap().base().look, road.base().look);
+        let block = entity(
+            serde_json::json!({ "kind": "polygon", "id": 2, "layerId": "a", "attrs": { "Kullanim": "konut" },
+            "pts": [{ "x": 0, "y": 0 }, { "x": 40, "y": 0 }, { "x": 40, "y": 30 }], "planPart": "block" }),
+        );
+        let s = to_stored(&block, &none()).unwrap();
+        assert_eq!(s.look, Some(serde_json::json!({ "planPart": "block" })));
+        assert_eq!(from_stored(&s).unwrap().base().look, block.base().look);
+        // The file's rules: a part is a drawing's object of a kind that can be it.
+        let mut text = serde_json::json!({ "kind": "text", "id": 3, "layerId": "a", "attrs": {},
+            "p": { "x": 0, "y": 0 }, "text": "Ada 12", "height": 2.5, "rotation": 0, "planPart": "block" });
+        let err = to_stored(&entity(text.clone()), &none()).unwrap_err();
+        assert!(err.contains("yalnız şu türlerde olur"), "{err}");
+        text["planPart"] = serde_json::Value::Null;
+        assert!(to_stored(&entity(text), &none()).is_ok());
     }
 
     #[test]

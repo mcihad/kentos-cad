@@ -175,6 +175,7 @@ impl Packer {
                 (LOOK_SYMBOL_PLACE, look.symbol_place.is_some()),
                 (LOOK_SYMBOL_OF, look.symbol_of.is_some()),
                 (LOOK_BACKGROUND, look.background.is_some()),
+                (LOOK_PLAN_PART, look.plan_part.is_some()),
             ]
             .iter()
             .filter(|(_, on)| *on)
@@ -213,6 +214,14 @@ impl Packer {
             }
             if let Some(colour) = &look.background {
                 self.text(colour);
+            }
+            if let Some(part) = look.plan_part {
+                self.int(count(
+                    kentos_contracts::PlanPart::ALL
+                        .iter()
+                        .position(|x| *x == part)
+                        .unwrap_or(0),
+                ));
             }
         }
         for (key, value) in attrs {

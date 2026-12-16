@@ -1,0 +1,188 @@
+{
+  "format": "kentos.document",
+  "version": 2,
+  "name": "İmar planı",
+  "settings": {
+    "srid": 5256,
+    "lengthDecimals": 3,
+    "areaDecimals": 2,
+    "areaUnit": "m2",
+    "angleUnit": "grad",
+    "plotScale": 1000.0
+  },
+  "origin": {
+    "x": 500000.0,
+    "y": 4400000.0
+  },
+  "layers": [
+    {
+      "id": "0",
+      "name": "0",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+        "color": "fg",
+        "lineType": "continuous",
+        "lineWeight": 0.25
+      },
+      "children": []
+    }
+  ],
+  "activeLayer": "0",
+  "entities": [
+    {
+      "kind": "polygon",
+      "id": 1,
+      "layerId": "0",
+      "attrs": {
+        "PlanKimlik": "P1"
+      },
+      "planPart": "boundary",
+      "pts": [
+        {
+          "x": 500000.0,
+          "y": 4400000.0
+        },
+        {
+          "x": 500200.0,
+          "y": 4400000.0
+        },
+        {
+          "x": 500200.0,
+          "y": 4400120.0
+        },
+        {
+          "x": 500000.0,
+          "y": 4400120.0
+        }
+      ]
+    },
+    {
+      "kind": "polyline",
+      "id": 2,
+      "layerId": "0",
+      "attrs": {
+        "Genislik": "10"
+      },
+      "planPart": "road",
+      "pts": [
+        {
+          "x": 500000.0,
+          "y": 4400060.0
+        },
+        {
+          "x": 500200.0,
+          "y": 4400060.0
+        }
+      ]
+    },
+    {
+      "kind": "line",
+      "id": 3,
+      "layerId": "0",
+      "attrs": {},
+      "planPart": "divider",
+      "a": {
+        "x": 500120.0,
+        "y": 4400000.0
+      },
+      "b": {
+        "x": 500120.0,
+        "y": 4400055.0
+      }
+    },
+    {
+      "kind": "polygon",
+      "id": 4,
+      "layerId": "0",
+      "attrs": {
+        "Kullanim": "konut"
+      },
+      "planPart": "block",
+      "pts": [
+        {
+          "x": 500000.0,
+          "y": 4400000.0
+        },
+        {
+          "x": 500120.0,
+          "y": 4400000.0
+        },
+        {
+          "x": 500120.0,
+          "y": 4400055.0
+        },
+        {
+          "x": 500000.0,
+          "y": 4400055.0
+        }
+      ]
+    },
+    {
+      "kind": "polygon",
+      "id": 5,
+      "layerId": "0",
+      "attrs": {
+        "Kullanim": "park"
+      },
+      "planPart": "area",
+      "pts": [
+        {
+          "x": 500000.0,
+          "y": 4400065.0
+        },
+        {
+          "x": 500080.0,
+          "y": 4400065.0
+        },
+        {
+          "x": 500080.0,
+          "y": 4400120.0
+        },
+        {
+          "x": 500000.0,
+          "y": 4400120.0
+        }
+      ]
+    },
+    {
+      "kind": "polygon",
+      "id": 6,
+      "layerId": "0",
+      "attrs": {},
+      "planPart": "edge",
+      "pts": [
+        {
+          "x": 500300.0,
+          "y": 4400000.0
+        },
+        {
+          "x": 500400.0,
+          "y": 4400000.0
+        },
+        {
+          "x": 500400.0,
+          "y": 4400060.0
+        },
+        {
+          "x": 500300.0,
+          "y": 4400060.0
+        }
+      ]
+    }
+  ],
+  "uids": [
+    "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d3e60",
+    "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d3e61",
+    "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d3e62",
+    "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d3e63",
+    "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d3e64",
+    "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d3e65"
+  ],
+  "styles": {
+    "items": [],
+    "categories": []
+  }
+}

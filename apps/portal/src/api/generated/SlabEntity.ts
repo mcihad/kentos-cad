@@ -6,6 +6,7 @@ import type { EntityId } from "./EntityId";
 import type { LabelPin } from "./LabelPin";
 import type { LineType } from "./LineType";
 import type { LookPart } from "./LookPart";
+import type { PlanPart } from "./PlanPart";
 import type { SlabBound } from "./SlabBound";
 import type { SlabEdge } from "./SlabEdge";
 import type { SlabLayers } from "./SlabLayers";
@@ -99,6 +100,11 @@ symbolOf?: EntityId,
  * alone over what lies under it.
  */
 background?: string, 
+/**
+ * What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+ * a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
+ */
+planPart?: PlanPart, 
 /**
  * Its outline: one part or more, each an outer ring and its holes (a courtyard, a hole for a lowered wet room).
  */

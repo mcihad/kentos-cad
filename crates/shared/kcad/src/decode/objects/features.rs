@@ -324,6 +324,8 @@ pub(crate) struct Features {
     /// The extension `kentos.xyz` (docs/adr/9407 decision 18): a plane's Z, a spline's and a NURBS curve's Zs; from the
     /// header.
     pub(crate) xyz: bool,
+    /// The extension `kentos.plan-parts` (docs/adr/9255): what an object is in the zoning plan; from the header.
+    pub(crate) plan_parts: bool,
     /// Schema 209: a road drawing's record with its version and revision (docs/adr/2840).
     pub(crate) drawing_provenance: bool,
     /// Schema 210: a map work approval's objects' digests (docs/adr/2880).
@@ -707,6 +709,7 @@ impl Features {
             pattern_categories: false,
             working_elevation: false,
             xyz: false,
+            plan_parts: false,
             drawing_provenance: schema >= crate::SCHEMA_WITH_DRAWING_PROVENANCE,
             approved_objects: schema >= crate::SCHEMA_WITH_APPROVED_OBJECTS,
             approved_parts: schema >= crate::SCHEMA_WITH_APPROVED_PARTS,
@@ -810,6 +813,8 @@ pub(super) fn allowed(kind: Kind, key: &str, has: Features) -> bool {
         // The drawing's objects only: a definition's object names no object of the drawing.
         || (has.symbol_of && has.uids && key == "symbolOf")
         || (has.hatch_backgrounds && key == "background")
+        // The drawing's objects only: the plan is the drawing's.
+        || (has.plan_parts && has.uids && key == "planPart")
         || (has.patterns && key == "linePattern")
         || (has.xyz && xyz_allowed(kind, key))
         || match kind {

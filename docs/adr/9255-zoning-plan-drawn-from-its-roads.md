@@ -1,0 +1,171 @@
+# ADR 9255: İmar planı yollarından çizilir: aks ve genişlik çizilir, kavşak, köşe kırığı ve adalar kendiliğinden çıkar
+
+Tarih: 16 Aralık 2026. Durum: kabul edildi. İlk dilim (çekirdek hesap ve dosya biçimi) yapıldı; sonraki dilimlerin
+sırası ve kabul ölçüleri [plan/imar.md](../../plan/imar.md)'dedir.
+
+İlgili: [ADR 0198](0198-plan-roads.md) (Plan yolu), [ADR 1420](1420-zoning-plan-typed-check.md) (tipli imar planı ve
+`cad.zoning.check`), [ADR 5040](5040-zoning-plan-change-draft-and-kept-symbols.md) (imar planının proje verisi),
+[ADR 9378](9378-zoning-signs-bound-to-decision-areas.md) (karar alanına bağlı işaret),
+[ADR 9383](9383-zoning-road-note-and-name-signs-and-plan-calculations.md) (yol genişliği işareti),
+[ADR 9404](9404-kcad-schema-frozen.md) (dondurulmuş şema, adlı uzantı), [ADR 9403](9403-numeric-base.md) (sayısal temel).
+Araştırma (beşi de 16 Aralık 2026'da okunan kaynaklarla):
+[mekânsal planlar](../research/2026-12-16-imar-plani-mekansal-planlar.md),
+[imar, DOP ve harita mevzuatı](../research/2026-12-16-imar-plani-imar-dop-harita.md),
+[geometri ve hesaplar](../research/2026-12-16-imar-plani-geometri-hesap.md),
+[Türkiye'deki çizim pratiği](../research/2026-12-16-imar-plani-turkiye-pratigi.md),
+[dünyadaki araçlar ve etkileşim](../research/2026-12-16-imar-plani-dunya-araclari.md).
+
+## Sorun
+
+Sahibin bildirdiği (16 Aralık 2026): Harita'nın Plan sekmesi kullanıcıyı belli bir katmana zorluyor; TAKS, KAKS gibi
+işaretler yalnız o katmandaki alana konabiliyor; yol aksının, ada kenarının nasıl çizileceğine dair hiçbir şey yok.
+İstenen: bir imar planının mevzuata göre ve en kolay biçimde sıfırdan nasıl çizildiğini araştırıp sekmeyi baştan
+tasarlamak; yol, ada, parsel, hesaplar, yeşil alan, analiz.
+
+Gerçek pencerede bulunanlar (Windows 10, debug program, boş Harita projesi ve plan sınırı):
+
+- Sekmede iş sırası olmayan 30'a yakın küçük düğme var (Yol, Ada ve parsel, İmar planı, Alan işlemleri, Plan yazıları,
+  Topoloji).
+- Plan yolu ile kesişen iki yol çizilince “0” katmanında üst üste binmiş iki dikdörtgen kalıyor: kavşak, eksen ve ada
+  yok, uçlar sınırın dışına taşıyor. Kavşak ayrı bir adımdır (Kavşak temizle).
+- Karar vermek için İmar planı denetimi açılıp “Profili uygula” ile katman kurulmalı, alanlar o katmana elle çizilmeli,
+  öznitelikler elle yazılmalı. Karar katmanı ve yol katmanı katmanın adıyla bulunuyor
+  (`zoning_signs::decision_layer_of`, `road_layer_of`): zorlamanın kaynağı bu.
+
+## Araştırma
+
+Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
+
+- **İş sırası** (dört bağımsız kaynak aynı sırayı verir): altlık, eşikler, plan sınırı, nüfus hedefi, yol aksları, yol
+  kenarları, kavşak ve köşeler, adalar ve kullanım, yapılaşma koşulu, yapı yaklaşma sınırı, donatı ve DOP denetimi,
+  kadastro eşleşmesi, parselasyon, yazılar, plan notu ve lejant, pafta ve rapor, e-Plan teslimi.
+- **Zaman yiyen adımlar** (Türkiye pratiği §2.7): her kavşağın köşesi tek tek; her adaya üç iş (kullanım, yerleşim
+  işareti, yapılaşma işareti); yol genişliği yazıları tek tek; yapı yaklaşma sınırı elle paralel çizgiyle; parseller tek
+  tek; e-Plan bulgularını ayıklamak; aks sonradan değişince hepsini baştan yapmak, çünkü ada ve işaret aksa bağlı değil.
+- **En hızlı araçlarda** (CityEngine, TestFit, CityCAD; dünyadaki araçlar §0): yol bir eksendir, genişlik onun
+  özelliğidir; ada eksenlerin kapattığı gözdür ve kendiliğinden doğar; kavşak bir araç değildir; yol değişince ada ve
+  parsel canlı izler (Civil 3D'nin en çok yakınılan eksiği budur); kullanım bir fırçadır; gösterge seçim yoksa bütün
+  planı, varsa seçimi sayar, aşımı kırmızı yazar ama engellemez.
+- **Mevzuat:** Mekânsal Planlar Yapım Yönetmeliği (MPYY) gelişme alanında yaya yolunu en az 3,00 m, taşıt yolunu en az
+  10,00 m ister, 7,00 m'den dar yoldan parsel cephe alamaz, dönüş kurbu olmayan çıkmaz yol açılamaz (m.26/6); uygulama
+  imar planında adaların kullanımı, nizam, TAKS, KAKS ya da emsal, yükseklik, yapı yaklaşma mesafesi gösterilir
+  (m.4/1-k, m.24/4); yürüme mesafeleri m.12'de, kişi başına donatı alanları EK-2'dedir (17.05.2017'den beri aynı).
+  Planda değer verilmezse Planlı Alanlar İmar Yönetmeliği'nin öntanımlıları geçer (ayrık nizam, TAKS en çok 0,40, ön
+  bahçe 5,00 m, yan ve arka 3,00 m).
+- **Köşe kırığı:** Türkiye'de uygulama planında ada köşesi düz çizgiyle kırılır ve her kenar baktığı yolun genişliğine
+  göre geri çekilir. Ülke çapında bir mevzuat ölçüsü bulunamadı; en açık dayanak İstanbul Büyükşehir Belediyesi Ulaşım
+  Daire Başkanlığı'nın 07.06.2012 tarihli kararıdır (gelişme alanında 20 m'den dar yola bakan kenar en az 5 m, öbürü en az
+  7 m; Ekim 2025 tarihli bir komisyon raporunda hâlâ kullanılıyor). Belediyeden belediyeye değişir.
+- **Nüfus:** MPYY formül vermez. Plan raporları nüfusu emsal alanından kişi başına inşaat alanıyla bulur; okunan
+  raporlarda bu değer 30 ile 50 m² arasındadır. Program tek değer dayatmaz, değeri planın kabulü olarak sorar ve yazar.
+
+## Karar
+
+1. **Yol bir eksendir; genişliği onun özelliğidir.** Kullanıcı yolun eksenini çizer (doğru, çoklu çizgi, yay, daire).
+   Değerleri nesnenin öznitelikleridir, `imar-plani` profilinin ASCII adlarıyla: `Genislik` (iki ada kenarı arası,
+   m), `Tur` (`tasit`, `servis`, `yaya`, `bisiklet`), `DonusYaricapi` (serbest uçtaki dönüş dairesi, m). Öznitelikler
+   paneli, çoklu düzenleme, denetim, işaretler, senaryolar ve GeoPackage aynı adları okur.
+2. **Bir nesnenin plandaki yeri onun rolüdür, katmanı değil.** Nesnenin görünüşünde `planPart`: `boundary` (plan
+   sınırı), `road` (yol aksı), `divider` (ada ayrım ya da bölme çizgisi), `block` (yolların bıraktığı, program çıkarır),
+   `area` (elle çizilen ya da elle değiştirilen alan; adalar onun çevresinden geçer), `edge` (sınırsız planda yolların
+   dış kenarı, program çıkarır). Rol her katmanda olur; katman kullanıcınındır. Plan hiçbir şeyi katman adından bulmaz.
+   Yeni adalar ve kenarlar planın ayarındaki katmanlara gider (`design.blockLayer`, `design.edgeLayer`).
+3. **Yolun kapladığı yer** (`ops/plan_roads.rs`): eksenin her parçası yolun genişliğinde bir şerittir; bir noktada
+   buluşan şeritler birbirine göre kesilir: yönlerine göre komşu iki şerit tek köşe paylaşır, birbirine dönen
+   kenarlarının kesişimi. Böylece kavşak kendiliğinden kapanır, yanında bir şey kalmaz; dönemeçin dış yanı, dar yola
+   yatık biten geniş yol ve üç genişlikli kavşak aynı kuraldan çıkar. 1 mm'den yakın uçlar ve köşeler tek noktadır.
+   El ile çizilen uç, başka bir yola ya da sınıra kendi yarı genişliğinden az kalmışsa ya da onu o kadar geçmişse oraya
+   varmak istenmiştir: öbür yolun eksenine uzar ya da geri çekilir, sınırı tamamen aşar. Dönüş dairesi isteyen uç
+   olduğu yerde kalır ve ucunda yarıçapı kadar daire açılır.
+4. **Köşe kırığı** (`geom/ring_corners.rs`): iki taşıt yolu arasındaki ada köşesi, her kenar baktığı yolun genişliğine
+   göre geri çekilerek düz kırılır, ya da büyük ölçüyle yay olur. 30°'den az dönen köşe yolun dönemecidir, kırılmaz. Yaya
+   ve bisiklet yolundaki köşe kırılmaz. Kenarın sığdıramadığı iki köşe birlikte tek oranla küçülür; sonuç halkanın
+   nereden başladığına bağlı değildir. Öntanımlı kural İstanbul'un 2012 kararının gelişme alanı satırıdır: yol 20 m'den
+   darsa 5 m, değilse 7 m. Kural planın ayarıdır (`design.corners`; en çok 10 basamak, ölçü 0–100 m); program onu
+   mevzuat diye sunmaz.
+5. **Adalar** (`ops/plan_blocks.rs`): plan sınırından yolların kapladığı yer ve elle çizilen alanlar çıkarılır, köşeler
+   kurala göre kırılır, adalar içlerindeki bölme çizgileriyle bölünür. Ucu adanın içinde kalan bölme çizgisi gösterdiği
+   yöne, ilk değdiği kenara ya da çizgiye uzar (yol sonradan daralınca kısa kalmasın). 1 m²'den küçük parça ada sayılmaz,
+   sayısı söylenir. Her halka en alt köşesinden başlar (x, sonra y, 0,1 mm'ye) ve adalar bu sırayla verilir: aynı plan
+   çizgilerin çizilme sırası ne olursa olsun aynı adaları verir. Sınırı olmayan planda adalar yolların kapattığı
+   gözlerdir; yolların dış kenarı ayrıca verilir.
+6. **Planın ayarı** (`settings.zoningPlan.design`): köşe kuralı, ada ve kenar katmanları, kişi başına inşaat alanı
+   (öntanımlı 35 m²; raporların 30–50 aralığında; nüfus nerede yazılırsa orada “kabul” diye anılır) ve EK-2'nin
+   sütununu seçen ilçe projeksiyon nüfusu (yoksa planın kendi nüfusu).
+7. **Dosya biçimi:** `.kcad`'in adlı zorunlu uzantısı **`kentos.plan-parts`** nesnenin `planPart`'ını ve
+   `settings.zoningPlan.design`'ı getirir; yazıcı adı yalnız biri kullanıldığında yazar, şema değişmez. Rol yalnız
+   çizimin nesnesinde ve kendi türlerinde olur (`plan_part_problem`: sınır alan, kapalı çizgi ya da daire; yol ve bölme
+   çizgisi doğru, çoklu çizgi, yay; yol ayrıca daire; ada, alan ve kenar kapalı alan). Bağımsız Python okuyucusu ve örnek
+   yazıcısı aynı kuralı bilir. Bulut veritabanı projesinde sunucu rolü nesnenin `look` sütununda saklar ve aynı kuralla
+   denetler: düz çizginin ve alanın kaynağı geometrisidir, `look` tutmasa rol sessizce yitip giderdi (`symbolOf`'un
+   BK-91'deki dersi; sütunun kısıtı yalnız biçimdir, göç gerekmez).
+8. **İzleme** (ikinci dilim): plan parçası değişen her adımın sonunda adalar yeniden çıkarılır ve değişiklik aynı geri
+   alma adımına katılır. Yeni ada, en çok örtüştüğü eski adanın özniteliklerini alır; bölünen adanın iki parçası da
+   alır; birleşenlerde büyüğünki kalır ve kaybolan değer söylenir; elle değiştirilen ada `area` olur ve bir daha
+   sessizce ezilmez.
+9. **Sekme** (sonraki dilimler): iş sırasıyla Sınır, Yol, Ada, Kullanım, Yapılaşma, Parsel, Analiz. Pencere açmayan
+   araçlar; değerler sağ panelde ve komut satırında. Kavşak, köşe ve temizlik ayrı düğme değildir. Ayrıntı
+   plan/imar.md'de.
+
+## Modüller ve kanallar
+
+| İş | Mimari | Harita | Yol | CBS |
+|---|---|---|---|---|
+| Yollardan ada çıkarmak (`planBlocks`) | yok: imar planı Harita'nın işidir; vaziyet planı parsel aracını kullanır | var | yok: Yol modülü mühendislik koridoru tasarlar, imar planı çizmez | yok: CBS'de imar verisi veritabanındaki tipli katmandadır; çizim nesneleri CBS proje dosyasına yazılmaz |
+| `planPart` ve `design`'ın `.kcad`'de okunup yazılması | var: ortak çekirdek | var | var | var: ortak çekirdek okur; CBS projesi çizim nesnesi yazmaz |
+
+| Kanal | Var mı | Gerekçe |
+|---|---|---|
+| Python, MCP, yapay zekâ ajanı, eklenti | yok (bu dilimde) | Bu dilimde kullanıcıya açılan bir iş yok: çekirdek hesap ve dosya biçimi. Yol, kullanım, parsel ve analiz komutları geldiğinde (plan/imar.md IMAR-02…) her kanal işi arayüzle aynı komutla yapar; hesap çekirdekte kalır |
+
+## Seçilmeyenler
+
+- **Yolun alanını çizmek (bugünkü Plan yolu):** alan eksenle bağını yitirir; kavşak ayrı bir adım olur; genişlik
+  değişince her şey elle yeniden çizilir.
+- **Katman adına göre rol:** sahibin yakındığı zorlamanın kendisi; bir çizimin katman düzenini plana bağlar.
+- **Kesişim başına kavşak penceresi:** pratikte en çok zaman yiyen adım; iyi araçların hiçbirinde yok.
+- **Köşeyi yuvarlamak öntanımlı olarak:** Türkiye'deki planlar kırık çizer; yay bir seçenektir.
+- **Tek bir köşe ölçüsü:** ölçü yolun genişliğine bağlıdır ve kenardan kenara farklıdır.
+- **Rolleri ayrı bir proje tablosunda tutmak:** nesne silinince, kopyalanınca, dosyadan dosyaya gidince tablo ile çizim
+  ayrışır; görünüşteki bağ (`symbolOf` gibi) nesneyle gider.
+
+## Sınırlar
+
+- Bu dilim kullanıcıya bir şey göstermez: komut, araç, izleme ve şerit plan/imar.md'nin sonraki maddeleridir. Bugünkü
+  Plan yolu, Kavşak temizle ve İmar planı denetimi olduğu gibi çalışır.
+- Yolun kaldırımı, refüjü ve bisiklet şeridi (e-Plan bunları kapalı alan ister) yolun öznitelikleri olarak sonraki
+  dilimdedir; bugün yolun kapladığı yer tek parçadır.
+- Köşe kuralında alan türüne göre (tarihî, yerleşik, gelişme, çalışma) ayrı tablo yok; plan tek kural taşır. 90°'den çok
+  sapan köşede uyarı yok.
+- Nüfus, donatı ve yürüme mesafesi hesabı, parselasyon ve DOP sonraki dilimlerdedir.
+
+## Doğrulama
+
+- Bağımsız kaynak: `scripts/fixtures/plan_block_cases.py` → `fixtures/plan-blocks/v1/cases.json` (30 durum). Kurallar
+  bu ADR'den yazıldı; her adanın kenarları elle söylenir (yolun sol ya da sağ yanı, dönüş dairesi, sınır, elle alan,
+  bölme çizgisi) ve aralarına ne geldiği (hiçbir şey, yay, kırık); betik yalnız komşu iki kenarı kesiştirir. Durumlar:
+  kesişen ve T yollar, farklı genişlikler, yay eksenli yol, dönemeç, sınırı aşan ve kısa kalan uç, dönüş dairesi, yaya
+  yolu, elle alan, bölme çizgisi, köşesi sığmayan kısa kenar, sınırsız plan, büyük koordinat. Çekirdek bunlara 1 µm
+  içinde uyar (`cargo test -p kentos-geometry-core --test all -- plan_blocks`); yolların sırası ve yönü sonucu
+  değiştirmez.
+- Süre (16 Aralık 2026, `65e11dc84` üstündeki çalışma ağacı, release, Windows 10, i5-13500; 110 × 60 m'lik ızgara,
+  her beşinci yol 20 m, öbürleri 10 m, 0,21 rad döndürülmüş, 500 000 / 4 400 000 civarında, sınırlı, köşe kuralı
+  öntanımlı; on denemenin en iyisi):
+
+  | Yol parçası | Ada | Kırılan köşe | Süre |
+  |---|---|---|---|
+  | 14 | 64 | 196 | 1,38 ms |
+  | 30 | 256 | 900 | 5,51 ms |
+  | 46 | 576 | 2.116 | 13,28 ms |
+  | 480 (her ada kenarı ayrı yol) | 256 | 900 | 10,44 ms |
+  | 1.104 | 576 | 2.116 | 24,60 ms |
+  | 3.120 | 1.600 | 6.084 | 79,50 ms |
+
+  Bütün planı her adımda yeniden çıkarmak bir uygulama imar planı için yeter; izleme önce bütünü hesaplar, yerel
+  hesap gerekmez.
+- `kentos-contracts` (`look`, `zoning_plan`): rolün türleri, blok tanımında olmaması, JSON adı; tasarımın her kuralı.
+- `kentos-kcad`: `plan-parts.kcad` örneği ve beş bozuk dosya (uzantısız, bilinmeyen rol, yol alan üstünde, ada çizgi
+  üstünde, blok tanımında); `python3 scripts/fixtures/kcad_v2_reference.py --check`.
+- `kentos-application` `cad::tests::a_plan_part_is_in_the_look_of_an_object_whose_geometry_is_its_source`: düz yol
+  ekseni ve ada geometrisi kaynak olarak saklanır, rolleri `look`'ta kalır ve geri okunur; yazıdaki rol reddedilir.
+  Sunucu rolü unutunca sınamanın kırmızıya döndüğü görüldü.

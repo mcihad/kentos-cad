@@ -5,6 +5,10 @@
 //! after; it never writes the decision areas in force, so the plan in force stays as it is until the change is made
 //! elsewhere. A draft is never an approved change: approval, the plan's number and its announcement are outside KentOS.
 //! The file reader checks the structure here; the commands check the drawing.
+//!
+//! A plan drawn from its roads (docs/adr/9255) also keeps how it is worked out (`design`): the corner rule, the layers
+//! the worked out blocks and edges lie on and the assumptions its figures are made with. What each object is in the plan
+//! is on the object itself (`look.planPart`); its width, kind and decision are its attributes, by the names below.
 
 use serde::{Deserialize, Serialize};
 
@@ -34,6 +38,158 @@ pub const DRAFT_FIELDS: [&str; 9] = [
     "YanCekme",
     "ArkaCekme",
 ];
+
+/// A road's width between the blocks' edges, m (`look.planPart` road, docs/adr/9255 §2).
+pub const PLAN_ROAD_WIDTH: &str = "Genislik";
+/// A road's kind: `tasit`, `servis`, `yaya` or `bisiklet`.
+pub const PLAN_ROAD_KIND: &str = "Tur";
+/// The radius of the turning circle at a road's free ends, m.
+pub const PLAN_ROAD_TURN: &str = "DonusYaricapi";
+/// The kinds of road vehicles do not turn from: a block's corner at one is not set back.
+pub const PLAN_FOOT_KINDS: [&str; 2] = ["yaya", "bisiklet"];
+/// The widest road a plan has, m (the profile `imar-plani`'s limit).
+pub const MAX_PLAN_ROAD_WIDTH: f64 = 200.0;
+/// The most steps a corner rule has.
+pub const MAX_PLAN_CORNER_STEPS: usize = 10;
+/// The farthest a corner goes back along an edge, m.
+pub const MAX_PLAN_CORNER: f64 = 100.0;
+
+/// How a block's corner between two roads is drawn (köşe kırığı, docs/adr/9255 §4).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "camelCase")]
+pub enum PlanCornerShape {
+    /// Cut straight (kırık), each edge set back by the width of the road it faces.
+    #[default]
+    Cut,
+    /// Rounded (yay) by the larger of the two measures.
+    Round,
+}
+
+/// A corner's measure on an edge that faces a road narrower than `below`.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct PlanCornerStep {
+    /// Roads narrower than this, m.
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "m")))]
+    pub below: f64,
+    /// How far the corner goes back along the edge, or its radius, m; 0: no corner.
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "m")))]
+    pub size: f64,
+}
+
+/// The plan's corner rule: by the width of the road an edge faces.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct PlanCorners {
+    #[serde(default)]
+    pub shape: PlanCornerShape,
+    /// The narrowest roads first.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub steps: Vec<PlanCornerStep>,
+    /// The measure on the roads no step names, m.
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "m")))]
+    pub beyond: f64,
+}
+
+/// A development area's corners: 5 m where the road is narrower than 20 m, else 7 m (the measures of İstanbul's
+/// metropolitan municipality, 2012; docs/adr/9255 §4).
+impl Default for PlanCorners {
+    fn default() -> Self {
+        PlanCorners {
+            shape: PlanCornerShape::Cut,
+            steps: vec![PlanCornerStep {
+                below: 20.0,
+                size: 5.0,
+            }],
+            beyond: 7.0,
+        }
+    }
+}
+
+/// How the project's zoning plan is worked out from its roads (docs/adr/9255 §6).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct PlanDesign {
+    #[serde(default)]
+    pub corners: PlanCorners,
+    /// The layer a new block lies on, by its id.
+    pub block_layer: String,
+    /// The layer the roads' outer edge lies on, by its id.
+    pub edge_layer: String,
+    /// The floor area a person is given, m²: an assumption of the plan, said wherever a population is.
+    #[serde(default = "default_person_area")]
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "m2")))]
+    pub person_area: f64,
+    /// The district's projected population, which chooses the standards' column (EK-2 note 1); absent: the plan's own.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub district_population: Option<u32>,
+}
+
+/// 35 m² a person: within the 30 to 50 m² approved plans' reports use (docs/adr/9255 §7).
+pub const PLAN_PERSON_AREA: f64 = 35.0;
+
+fn default_person_area() -> f64 {
+    PLAN_PERSON_AREA
+}
+
+impl PlanDesign {
+    /// A new plan's, its blocks and edges on the layers of these ids.
+    pub fn on(block_layer: &str, edge_layer: &str) -> PlanDesign {
+        PlanDesign {
+            corners: PlanCorners::default(),
+            block_layer: block_layer.to_owned(),
+            edge_layer: edge_layer.to_owned(),
+            person_area: PLAN_PERSON_AREA,
+            district_population: None,
+        }
+    }
+}
+
+/// What is wrong with how a plan is worked out, or none.
+pub fn plan_design_problem(d: &PlanDesign) -> Option<String> {
+    if d.corners.steps.len() > MAX_PLAN_CORNER_STEPS {
+        return Some(format!(
+            "design.corners.steps: köşe kuralında en çok {MAX_PLAN_CORNER_STEPS} basamak olur"
+        ));
+    }
+    let size_ok = |v: f64| v.is_finite() && (0.0..=MAX_PLAN_CORNER).contains(&v);
+    for (i, s) in d.corners.steps.iter().enumerate() {
+        if !(s.below.is_finite() && s.below > 0.0 && s.below <= MAX_PLAN_ROAD_WIDTH)
+            || (i > 0 && s.below <= d.corners.steps[i - 1].below)
+        {
+            return Some(format!(
+                "design.corners.steps[{i}].below: yol genişliği 0 ile {MAX_PLAN_ROAD_WIDTH} m arasında ve öncekinden büyük olmalı"
+            ));
+        }
+        if !size_ok(s.size) {
+            return Some(format!(
+                "design.corners.steps[{i}].size: köşe ölçüsü 0 ile {MAX_PLAN_CORNER} m arasında olmalı"
+            ));
+        }
+    }
+    if !size_ok(d.corners.beyond) {
+        return Some(format!(
+            "design.corners.beyond: köşe ölçüsü 0 ile {MAX_PLAN_CORNER} m arasında olmalı"
+        ));
+    }
+    for (name, layer) in [("blockLayer", &d.block_layer), ("edgeLayer", &d.edge_layer)] {
+        if layer.trim().is_empty() || layer.chars().count() > MAX_ZONING_LABEL {
+            return Some(format!(
+                "design.{name}: katmanın kimliği 1–{MAX_ZONING_LABEL} karakterdir"
+            ));
+        }
+    }
+    if !(d.person_area.is_finite() && (5.0..=500.0).contains(&d.person_area)) {
+        return Some(
+            "design.personArea: kişi başına inşaat alanı 5 ile 500 m² arasında olmalı".into(),
+        );
+    }
+    None
+}
 
 /// The user's symbol for a use at a level: a library id among the level's choices.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -81,12 +237,16 @@ pub struct ZoningPlanData {
     pub symbols: Vec<ZoningSymbolPick>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub drafts: Vec<PlanDraft>,
+    /// How the plan is worked out from its roads (docs/adr/9255; the `.kcad`'s named extension `kentos.plan-parts`);
+    /// absent: no plan was drawn so.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub design: Option<PlanDesign>,
 }
 
 impl ZoningPlanData {
-    /// Neither a choice nor a draft: a project keeps none then.
+    /// Neither a choice, a draft nor a plan's design: a project keeps none then.
     pub fn is_empty(&self) -> bool {
-        self.symbols.is_empty() && self.drafts.is_empty()
+        self.symbols.is_empty() && self.drafts.is_empty() && self.design.is_none()
     }
 }
 
@@ -109,6 +269,9 @@ fn uid_ok(t: &str) -> bool {
 
 /// Why the data cannot be kept: the field and what is wrong, or none.
 pub fn zoning_plan_problem(d: &ZoningPlanData) -> Option<String> {
+    if let Some(problem) = d.design.as_ref().and_then(plan_design_problem) {
+        return Some(problem);
+    }
     if d.symbols.len() > MAX_KEPT_SYMBOLS {
         return Some(format!(
             "symbols: en çok {MAX_KEPT_SYMBOLS} sembol seçimi saklanır"
@@ -234,7 +397,43 @@ mod tests {
                     after: "ticaret".into(),
                 }],
             }],
+            design: None,
         }
+    }
+
+    #[test]
+    fn a_plan_s_design_is_kept_and_each_rule_refuses() {
+        let with = |change: fn(&mut PlanDesign)| {
+            let mut design = PlanDesign::on("ada", "yol");
+            change(&mut design);
+            ZoningPlanData {
+                design: Some(design),
+                ..ZoningPlanData::default()
+            }
+        };
+        let whole = with(|_| ());
+        assert!(!whole.is_empty());
+        assert_eq!(zoning_plan_problem(&whole), None);
+        let json = serde_json::to_value(&whole).expect("json");
+        assert_eq!(
+            json["design"],
+            serde_json::json!({"corners": {"shape": "cut", "steps": [{"below": 20.0, "size": 5.0}], "beyond": 7.0},
+                "blockLayer": "ada", "edgeLayer": "yol", "personArea": 35.0})
+        );
+        assert_eq!(
+            serde_json::from_value::<ZoningPlanData>(json).expect("read"),
+            whole
+        );
+        let refused = |change| zoning_plan_problem(&with(change)).is_some();
+        assert!(refused(|d| d.corners.beyond = f64::NAN));
+        assert!(refused(|d| d.corners.steps[0].size = -1.0));
+        assert!(refused(|d| d.corners.steps[0].below = 0.0));
+        assert!(refused(|d| {
+            let s = d.corners.steps[0];
+            d.corners.steps.push(s);
+        }));
+        assert!(refused(|d| d.block_layer = " ".into()));
+        assert!(refused(|d| d.person_area = 0.0));
     }
 
     #[test]

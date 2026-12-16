@@ -39,6 +39,7 @@ E-imza (KentOS İmza: crate'ler, yerel servis, PIN ajanı, masaüstünde süreç
 Veri sürücüleri (GeoPackage, PostGIS; ortak sözleşme `kentos-data`), canlı veri katmanı ve düzenleme oturumu [plan/veri.md](plan/veri.md) ve [ADR 9100](docs/adr/9100-data-drivers.md)'dedir.
 Render motoru (arayüzden bağımsız tuval, LOD, NCZ ve DWG alımı) [plan/render.md](plan/render.md) ve [ADR 9200](docs/adr/9200-render-engine-research.md)'dedir.
 Mimari'nin 3B görünümü, kesiti ve eksik araçları [plan/mimari-bim.md](plan/mimari-bim.md) ve [ADR 8171](docs/adr/8171-mimari-3d-section-quality-and-missing-tools.md)'dedir.
+Harita'nın imar planı çizimi (yoldan ada, kullanım, yapılaşma, parsel, analiz; Plan sekmesi) [plan/imar.md](plan/imar.md) ve [ADR 9255](docs/adr/9255-zoning-plan-drawn-from-its-roads.md)'dedir.
 Bakım ve refactor planı (kod incelemesinin bulguları, biçim tabanı, `make guard`) [plan/bakim.md](plan/bakim.md) ve [ADR 9400](docs/adr/9400-maintenance-plan.md)'dedir.
 Sayısal temel (`kentos-num`: doğru yuvarlanan işlevler, saklanan çıktıların güncellenmesi) [ADR 9403](docs/adr/9403-numeric-base.md) ve [docs/specs/numeric-policy.md](docs/specs/numeric-policy.md)'dedir.
 Tek lineer cebir temeli (`kentos-linalg`) ve geometri motorunda XYZ (kot alanın kavramıdır, motorun değil) [plan/geometri.md](plan/geometri.md), [ADR 9406](docs/adr/9406-linear-algebra-base.md) ve [ADR 9407](docs/adr/9407-xyz-geometry.md)'dedir.
