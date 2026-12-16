@@ -2,6 +2,10 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Program genelinin kararları: modül ve istemci ayrımı, kabuk ve arayüz kiti, kurulum, eklentiler, kataloglar, bakım ve kaldırılanlar. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **Windows'ta `kentos-cad` 8 MB ana yığınla bağlanır (1 MB'la açılışta taşıyordu) ve kareler ekranın yenilenmesini
+  beklemez: çizimin üstünde nişangâhın gecikmesi 56–63 ms'den 16 ms'ye indi. macOS ve Linux değişmez (16 Aralık 2026;
+  [ADR 9252](../adr/9252-windows-main-stack-and-frames-without-the-refresh-wait.md)).**
+
 - **Çizim alanının bir karesi harf ya da resim bırakınca pencere kendini uyandırır ve sonraki kareyi çizer; ekransız
   resim de istenen kareleri çizer, yazılar `KENTOS_DIAG_TEXT=canvas` olmadan görünür. İşlem penceresinin resimleri
   `.run/gui-evidence/isleme/`'dedir (8 Aralık 2026; [ADR 9400](../adr/9400-maintenance-plan.md) BK-104,

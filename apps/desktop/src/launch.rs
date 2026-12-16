@@ -239,6 +239,10 @@ fn run(program: Option<Module>, path: Option<PathBuf>) -> ExitCode {
         app::App::update,
         app::App::window_view,
     )
+    .settings(iced::Settings {
+        vsync: WAITS_FOR_THE_SCREEN,
+        ..iced::Settings::default()
+    })
     .title(app::App::window_title)
     .theme(app::App::window_theme)
     .default_font(typography::ui())
@@ -253,6 +257,12 @@ fn run(program: Option<Module>, path: Option<PathBuf>) -> ExitCode {
         }
     }
 }
+
+/// Whether a frame waits for the screen's refresh in the surface's queue. Not on Windows: over a drawing the pointer asks
+/// for more frames than the screen shows, the queue fills, and the crosshair, which the program draws, trails the pointer
+/// by three or four frames (56–63 ms at 60 Hz; 16 ms without the wait). The system's compositor still shows whole
+/// frames. `ICED_PRESENT_MODE=vsync` brings the wait back.
+const WAITS_FOR_THE_SCREEN: bool = !cfg!(windows);
 
 /// The main window: the program's icon, 1440 × 900, its class to the desktop; a close asks first.
 fn main_window(_program: Option<Module>) -> iced::window::Settings {
