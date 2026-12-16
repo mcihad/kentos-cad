@@ -374,6 +374,8 @@ fn a_name_asked_for_opens_that_project_or_makes_it_in_a_file_without_one() {
     }
 }
 
+// A file's mode is Unix's: on Windows the binary would not build (16 December 2026).
+#[cfg(unix)]
 #[test]
 fn a_file_that_cannot_be_written_opens_as_any_other_and_keeping_it_there_says_why_not() {
     use std::os::unix::fs::PermissionsExt;
