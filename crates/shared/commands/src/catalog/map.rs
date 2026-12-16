@@ -30,6 +30,7 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
         cad_zoning_roads_create(),
         cad_zoning_parts_set(),
         cad_zoning_areas_assign(),
+        cad_zoning_analysis(),
         cad_zoning_draft(),
         cad_field_package(),
         cad_asbuilt_check(),
@@ -736,6 +737,38 @@ fn cad_zoning_areas_assign() -> CommandDescriptor {
             },
         ],
         ..types::of(crate::CAD_ZONING_AREAS_ASSIGN)
+    }
+}
+
+// Plan analizi (docs/adr/9255 §15), held by fixtures/commands/v1/cad.zoning.analysis.json.
+fn cad_zoning_analysis() -> CommandDescriptor {
+    CommandDescriptor {
+        title: "Plan analizi".into(),
+        summary: "İmar planının ne verdiğini karar alanlarından okur, hiçbir şey yazmaz: kullanım ve grup alanları (konut, çalışma, sosyal altyapı, açık ve yeşil, teknik altyapı ve ulaşım; yol dahil) ve payları; nüfus (Σ alan × KAKS × konut payı / kişi başına inşaat alanı; KAKS yoksa TAKS × kat, karma kullanımda konut payı 0,30), net ve brüt yoğunluk; EK-2'nin her satırı için gereken, ayrılan ve fark (sütun ilçe nüfusuyla, yoksa planın nüfusuyla ve uyarıyla); kişi başına yeşil alan ve kamuya ait payı (en az %75); MPYY m.12'nin yürüme mesafeleri (konut alanının ağırlık merkezinden kuş uçuşu); yol payı ve DOP tahmini (%45). \
+                  Kurallar catalog/v1/profiles/imar-plani-analiz.json'dadır. uids verilirse yalnız o karar alanları (yol payı ve DOP yok); verilmezse plan sınırının içindekiler. personArea ve districtPopulation planın ayarının yerine geçer. \
+                  Uyarılar: district_population_missing, standards_gap, far_missing, outside_plan. Ret: no_entities, invalid_uid, entity_not_found, not_a_decision, not_finite, invalid_input (kişi başına alan 0'dan büyük en çok 1000 m²; ilçe nüfusu 0 olamaz), no_plan_areas."
+            .into(),
+        aliases: vec!["plananalizi".into(), "imaranalizi".into(), "donatianalizi".into()],
+        effect: CommandEffect::Query,
+        headless: true,
+        requires: vec![CommandRequirement::Document],
+        permissions: vec![],
+        undo: CommandUndo::None,
+        cost: CommandCost::Instant,
+        capabilities: None,
+        examples: vec![
+            CommandExample {
+                title: "Bütün planın analizi".into(),
+                input: json!({}),
+                output: None,
+            },
+            CommandExample {
+                title: "İki ada, 40 m² kişi başına alan ve 120.000 ilçe nüfusuyla".into(),
+                input: json!({ "uids": ["0192f5c0-1420-7000-8000-000000000001", "0192f5c0-1420-7000-8000-000000000002"], "personArea": 40.0, "districtPopulation": 120000 }),
+                output: None,
+            },
+        ],
+        ..types::of(crate::CAD_ZONING_ANALYSIS)
     }
 }
 

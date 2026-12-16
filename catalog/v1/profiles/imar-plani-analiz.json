@@ -1,0 +1,53 @@
+{
+ "format": "kentos.zoning-analysis",
+ "version": 1,
+ "profile": "imar-plani",
+ "basis": "KentOS'un eşlemesi (ADR 9255 §15): alan dağılımının grupları plan raporlarının sırasıyla; konut payı karma kullanımda MPYY m.21/10'un en çoğu; EK-2'nin sütunları, satırları ve m²/kişi değerleri RG-17/5/2017-30069'daki tablodan (açıklama 1, 3–10); yeşil alanın kamuya ait payı açıklama 9; yürüme mesafeleri MPYY m.12/2-3; DOP'a giren kullanımlar AADHY m.14/2, üst sınır 3194 m.18. Program bir planın mevzuata uygun olduğunu söylemez.",
+ "groups": [
+  {"id": "konut", "label": "Konut", "uses": ["konut", "gelisme-konut", "yerlesik-konut"]},
+  {"id": "calisma", "label": "Çalışma", "uses": ["ticaret", "ticaret-konut", "ticaret-turizm", "ticaret-turizm-konut", "toptan-ticaret", "toplu-isyeri", "pazar", "akaryakit", "belediye-hizmet", "idari-hizmet", "resmi", "askeri", "sanayi", "sanayi-tesis", "kucuk-sanayi", "imalathane", "depolama", "lojistik", "otel", "apart-otel", "motel", "pansiyon", "tatil-koyu", "kamping", "gunubirlik"]},
+  {"id": "sosyal", "label": "Sosyal altyapı", "uses": ["egitim", "anaokulu", "ilkokul", "ortaokul", "lise", "mesleki-egitim", "ozel-egitim", "halk-egitim", "yuksek-ogretim", "saglik", "asm", "hastane", "ozel-saglik", "sosyal", "kultur", "kres", "yurt", "kongre", "yasli-bakimevi", "sefkat-evi", "cemevi", "spor", "acik-spor", "kapali-spor", "dini", "cami", "mescit", "kilise", "sapel", "sinagog"]},
+  {"id": "yesil", "label": "Açık ve yeşil alanlar", "uses": ["park", "cocuk-bahcesi", "meydan", "semt-spor", "botanik", "mesire", "rekreasyon", "millet-bahcesi", "seyir-terasi", "yesil", "pasif-yesil", "kent-ormani", "agaclandirilacak", "fuar", "hayvanat-bahcesi", "hipodrom", "mezarlik"]},
+  {"id": "teknik", "label": "Teknik altyapı ve ulaşım", "uses": ["yol", "yaya-yolu", "otopark", "genel-otopark", "katli-otopark", "terminal", "teknik", "trafo"]}
+ ],
+ "roads": ["yol", "yaya-yolu"],
+ "residential": [
+  {"use": "konut", "share": 1.0},
+  {"use": "gelisme-konut", "share": 1.0},
+  {"use": "yerlesik-konut", "share": 1.0},
+  {"use": "ticaret-konut", "share": 0.3},
+  {"use": "ticaret-turizm-konut", "share": 0.3}
+ ],
+ "columns": [
+  {"id": "0-75000", "label": "0–75.000", "from": 0, "to": 75000},
+  {"id": "75001-150000", "label": "75.001–150.000", "from": 75001, "to": 150000},
+  {"id": "150001-500000", "label": "150.001–500.000", "from": 150001, "to": 500000},
+  {"id": "501000+", "label": "501.000 ve üstü", "from": 501000}
+ ],
+ "standards": [
+  {"id": "anaokulu", "label": "Anaokulu", "perPerson": [0.5, 0.5, 0.6, 0.6], "uses": ["anaokulu"]},
+  {"id": "ilkokul", "label": "İlkokul", "perPerson": [2.0, 2.0, 2.0, 2.0], "uses": ["ilkokul"]},
+  {"id": "ortaokul", "label": "Ortaokul", "perPerson": [2.0, 2.0, 2.0, 2.0], "uses": ["ortaokul"]},
+  {"id": "lise", "label": "Lise grubu", "perPerson": [2.0, 2.0, 2.0, 2.0], "uses": ["lise", "mesleki-egitim", "ozel-egitim", "halk-egitim"]},
+  {"id": "yesil", "label": "Açık ve yeşil alan (ilçe)", "perPerson": [10.0, 10.0, 10.0, 10.0], "uses": ["cocuk-bahcesi", "park", "meydan", "semt-spor", "botanik", "mesire", "rekreasyon"]},
+  {"id": "yesil-il", "label": "Açık ve yeşil alan (il bütünü, ek)", "perPerson": [5.0, 5.0, 5.0, 5.0], "uses": ["hayvanat-bahcesi", "kent-ormani", "agaclandirilacak", "fuar", "hipodrom"]},
+  {"id": "saglik", "label": "Sağlık", "perPerson": [1.5, 1.5, 1.5, 1.6], "uses": ["saglik", "asm", "hastane", "ozel-saglik"]},
+  {"id": "sosyal", "label": "Sosyal ve kültürel tesis", "perPerson": [0.75, 1.0, 1.25, 1.5], "uses": ["sosyal", "kultur", "kres", "yurt", "kongre", "yasli-bakimevi", "sefkat-evi", "cemevi", "acik-spor", "kapali-spor"]},
+  {"id": "ibadet", "label": "İbadet yeri", "perPerson": [0.5, 0.5, 0.75, 0.75], "uses": ["dini", "cami", "mescit", "kilise", "sapel", "sinagog"]},
+  {"id": "teknik", "label": "Teknik altyapı (yol ve otopark hariç)", "perPerson": [1.0, 1.25, 1.5, 2.0], "uses": ["teknik", "trafo"]}
+ ],
+ "green": {"standard": "yesil", "province": "yesil-il", "public": ["cocuk-bahcesi", "park", "meydan", "semt-spor"], "least": 0.75},
+ "walking": [
+  {"id": "cocuk-bahcesi", "label": "Çocuk bahçesi ve oyun alanı", "distance": 500.0, "uses": ["cocuk-bahcesi"]},
+  {"id": "semt-spor", "label": "Semt spor alanı", "distance": 500.0, "uses": ["semt-spor"]},
+  {"id": "asm", "label": "Aile sağlığı merkezi", "distance": 500.0, "uses": ["asm"]},
+  {"id": "kres", "label": "Kreş", "distance": 500.0, "uses": ["kres"]},
+  {"id": "anaokulu", "label": "Anaokulu", "distance": 500.0, "uses": ["anaokulu"]},
+  {"id": "ilkokul", "label": "İlkokul", "distance": 500.0, "uses": ["ilkokul"]},
+  {"id": "ortaokul", "label": "Ortaokul", "distance": 1000.0, "uses": ["ortaokul"]},
+  {"id": "lise", "label": "Lise", "distance": 2500.0, "uses": ["lise"]},
+  {"id": "cami", "label": "Cami (orta)", "distance": 400.0, "uses": ["cami"]},
+  {"id": "mescit", "label": "Mescit", "distance": 150.0, "uses": ["mescit"]}
+ ],
+ "dop": {"most": 0.45, "uses": ["yol", "yaya-yolu", "meydan", "park", "otopark", "genel-otopark", "katli-otopark", "cocuk-bahcesi", "yesil", "pasif-yesil", "dini", "cami", "mescit", "kilise", "sapel", "sinagog", "egitim", "anaokulu", "ilkokul", "ortaokul", "lise", "mesleki-egitim", "ozel-egitim", "halk-egitim", "kres", "pazar", "semt-spor", "saglik", "asm", "hastane", "spor", "acik-spor", "kapali-spor", "belediye-hizmet", "sosyal", "kultur", "teknik", "trafo", "rekreasyon", "mesire", "agaclandirilacak", "resmi", "mezarlik", "terminal"]}
+}

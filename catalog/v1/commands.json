@@ -68628,6 +68628,279 @@
       ]
     },
     {
+      "id": "cad.zoning.analysis",
+      "version": 1,
+      "title": "Plan analizi",
+      "summary": "İmar planının ne verdiğini karar alanlarından okur, hiçbir şey yazmaz: kullanım ve grup alanları (konut, çalışma, sosyal altyapı, açık ve yeşil, teknik altyapı ve ulaşım; yol dahil) ve payları; nüfus (Σ alan × KAKS × konut payı / kişi başına inşaat alanı; KAKS yoksa TAKS × kat, karma kullanımda konut payı 0,30), net ve brüt yoğunluk; EK-2'nin her satırı için gereken, ayrılan ve fark (sütun ilçe nüfusuyla, yoksa planın nüfusuyla ve uyarıyla); kişi başına yeşil alan ve kamuya ait payı (en az %75); MPYY m.12'nin yürüme mesafeleri (konut alanının ağırlık merkezinden kuş uçuşu); yol payı ve DOP tahmini (%45). Kurallar catalog/v1/profiles/imar-plani-analiz.json'dadır. uids verilirse yalnız o karar alanları (yol payı ve DOP yok); verilmezse plan sınırının içindekiler. personArea ve districtPopulation planın ayarının yerine geçer. Uyarılar: district_population_missing, standards_gap, far_missing, outside_plan. Ret: no_entities, invalid_uid, entity_not_found, not_a_decision, not_finite, invalid_input (kişi başına alan 0'dan büyük en çok 1000 m²; ilçe nüfusu 0 olamaz), no_plan_areas.",
+      "aliases": [
+        "plananalizi",
+        "imaranalizi",
+        "donatianalizi"
+      ],
+      "effect": "query",
+      "hosts": [
+        "desktop"
+      ],
+      "headless": true,
+      "requires": [
+        "document"
+      ],
+      "permissions": [],
+      "undo": "none",
+      "cost": "instant",
+      "input": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Input of `cad.zoning.analysis` v1. Without ids the whole plan: the decision areas within its boundary (a boundary\npart, else the profile's boundary layer's areas, else every decision area); with ids those areas, the roads and the\nreadjustment share left out.\n\nRefusals: `invalid_uid`, `entity_not_found`, `not_a_decision` (an id of an object that is no decision area),\n`not_finite` and `invalid_input` (a person's floor area not above 0 or above 1000 m², a district population of 0),\n`no_plan_areas` (the drawing has no decision area).",
+        "properties": {
+          "districtPopulation": {
+            "description": "The district's projected population, which chooses EK-2's column; absent: the plan's\n(`design.districtPopulation`), else the plan's own population, said as a warning.",
+            "format": "uint32",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ],
+            "x-unit": "count"
+          },
+          "personArea": {
+            "description": "The floor area a person is given, m²; absent: the plan's (`settings.zoningPlan.design.personArea`, else 35).",
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ],
+            "x-unit": "area"
+          },
+          "uids": {
+            "description": "The blocks and areas analysed, by persistent id; absent: the whole plan.",
+            "items": {
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "title": "ZoningAnalysis",
+        "type": "object"
+      },
+      "output": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Output of `cad.zoning.analysis` v1.",
+        "properties": {
+          "areas": {
+            "description": "The decision areas counted.",
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer",
+            "x-unit": "count"
+          },
+          "dop": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/AnalysisDop"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "green": {
+            "$ref": "#/$defs/AnalysisGreen"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/$defs/AnalysisGroupArea"
+            },
+            "type": "array"
+          },
+          "level": {
+            "description": "The plan's level (`uip`, `nip` …).",
+            "type": "string"
+          },
+          "planArea": {
+            "description": "The plan's area (its boundary's), or the areas given.",
+            "format": "double",
+            "type": "number",
+            "x-unit": "area"
+          },
+          "population": {
+            "$ref": "#/$defs/AnalysisPopulation"
+          },
+          "revision": {
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "type": "string"
+          },
+          "roadShare": {
+            "description": "The roads: the plan's area the decision areas leave, and the areas of a road's use; none for a selection.",
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ],
+            "x-unit": "1"
+          },
+          "scope": {
+            "$ref": "#/$defs/AnalysisScope"
+          },
+          "standards": {
+            "$ref": "#/$defs/AnalysisStandards"
+          },
+          "unassigned": {
+            "$ref": "#/$defs/AnalysisUseArea",
+            "description": "The areas without a use."
+          },
+          "walking": {
+            "items": {
+              "$ref": "#/$defs/AnalysisWalk"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "scope",
+          "level",
+          "planArea",
+          "areas",
+          "groups",
+          "unassigned",
+          "population",
+          "standards",
+          "green",
+          "walking",
+          "revision"
+        ],
+        "title": "ZoningAnalyzed",
+        "type": "object"
+      },
+      "plan": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Output of `cad.zoning.analysis` v1.",
+        "properties": {
+          "areas": {
+            "description": "The decision areas counted.",
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer",
+            "x-unit": "count"
+          },
+          "dop": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/AnalysisDop"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "green": {
+            "$ref": "#/$defs/AnalysisGreen"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/$defs/AnalysisGroupArea"
+            },
+            "type": "array"
+          },
+          "level": {
+            "description": "The plan's level (`uip`, `nip` …).",
+            "type": "string"
+          },
+          "planArea": {
+            "description": "The plan's area (its boundary's), or the areas given.",
+            "format": "double",
+            "type": "number",
+            "x-unit": "area"
+          },
+          "population": {
+            "$ref": "#/$defs/AnalysisPopulation"
+          },
+          "revision": {
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "type": "string"
+          },
+          "roadShare": {
+            "description": "The roads: the plan's area the decision areas leave, and the areas of a road's use; none for a selection.",
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ],
+            "x-unit": "1"
+          },
+          "scope": {
+            "$ref": "#/$defs/AnalysisScope"
+          },
+          "standards": {
+            "$ref": "#/$defs/AnalysisStandards"
+          },
+          "unassigned": {
+            "$ref": "#/$defs/AnalysisUseArea",
+            "description": "The areas without a use."
+          },
+          "walking": {
+            "items": {
+              "$ref": "#/$defs/AnalysisWalk"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "scope",
+          "level",
+          "planArea",
+          "areas",
+          "groups",
+          "unassigned",
+          "population",
+          "standards",
+          "green",
+          "walking",
+          "revision"
+        ],
+        "title": "ZoningAnalyzed",
+        "type": "object"
+      },
+      "capabilities": {
+        "refusals": [
+          "no_entities",
+          "invalid_uid",
+          "entity_not_found",
+          "not_a_decision",
+          "not_finite",
+          "invalid_input",
+          "no_plan_areas"
+        ],
+        "warnings": [
+          "district_population_missing",
+          "standards_gap",
+          "far_missing",
+          "outside_plan"
+        ]
+      },
+      "examples": [
+        {
+          "title": "Bütün planın analizi",
+          "input": {}
+        },
+        {
+          "title": "İki ada, 40 m² kişi başına alan ve 120.000 ilçe nüfusuyla",
+          "input": {
+            "districtPopulation": 120000,
+            "personArea": 40.0,
+            "uids": [
+              "0192f5c0-1420-7000-8000-000000000001",
+              "0192f5c0-1420-7000-8000-000000000002"
+            ]
+          }
+        }
+      ]
+    },
+    {
       "id": "cad.zoning.draft",
       "version": 1,
       "title": "Plan değişikliği taslağı",
@@ -124191,6 +124464,36 @@
       "meaning": "Kullanımın planın kademesinde MPYY alan sembolü yok; ada sembolsüz kaldı."
     },
     {
+      "code": "no_plan_areas",
+      "kind": "failed",
+      "retryable": false,
+      "meaning": "İmar planının karar alanı yok; önce yolları çizin ya da adalara kullanım verin."
+    },
+    {
+      "code": "district_population_missing",
+      "kind": "warning",
+      "retryable": false,
+      "meaning": "İlçenin projeksiyon nüfusu verilmedi; EK-2'nin sütunu planın kendi nüfusuyla seçildi."
+    },
+    {
+      "code": "standards_gap",
+      "kind": "warning",
+      "retryable": false,
+      "meaning": "EK-2 bu nüfusa bir sütun vermiyor; 501.000 ve üstü sütunu alındı."
+    },
+    {
+      "code": "far_missing",
+      "kind": "warning",
+      "retryable": false,
+      "meaning": "KAKS'ı (ya da TAKS'ı ve kat adedi) olmayan konut alanı nüfusa katılmadı."
+    },
+    {
+      "code": "outside_plan",
+      "kind": "warning",
+      "retryable": false,
+      "meaning": "Plan sınırının dışındaki karar alanı hesaba katılmadı."
+    },
+    {
       "code": "unknown_plan",
       "kind": "failed",
       "retryable": false,
@@ -127973,6 +128276,14 @@
       "meaning": "Yağış şiddeti: mm/sa."
     },
     {
+      "unit": "area-per-person",
+      "meaning": "Bir kişiye düşen alan: m²/kişi (imar planının donatı standartları, kişi başına yeşil alan)."
+    },
+    {
+      "unit": "density",
+      "meaning": "Nüfus yoğunluğu: kişi/ha (imar planının net ve brüt yoğunluğu)."
+    },
+    {
       "unit": "money",
       "meaning": "Para: tanımın para biriminde."
     },
@@ -130598,6 +130909,340 @@
         "profileRevision",
         "surface",
         "surfaceDigest"
+      ],
+      "type": "object"
+    },
+    "AnalysisDop": {
+      "description": "An estimate of the readjustment share (AADHY m.14/2's uses and the roads over the plan's area; at most 45 %, 3194\nm.18): the share itself is worked out from the parcels.",
+      "properties": {
+        "area": {
+          "format": "double",
+          "type": "number",
+          "x-unit": "area"
+        },
+        "over": {
+          "type": "boolean"
+        },
+        "share": {
+          "format": "double",
+          "type": "number",
+          "x-unit": "1"
+        }
+      },
+      "required": [
+        "area",
+        "share",
+        "over"
+      ],
+      "type": "object"
+    },
+    "AnalysisGreen": {
+      "description": "The district's green areas (EK-2 note 9): a person's share, and the public ones' share (at least 75 %).",
+      "properties": {
+        "area": {
+          "format": "double",
+          "type": "number",
+          "x-unit": "area"
+        },
+        "perPerson": {
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ],
+          "x-unit": "area-per-person"
+        },
+        "provinceArea": {
+          "description": "The province's added green (EK-2 note 10).",
+          "format": "double",
+          "type": "number",
+          "x-unit": "area"
+        },
+        "publicArea": {
+          "format": "double",
+          "type": "number",
+          "x-unit": "area"
+        },
+        "publicOk": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "publicShare": {
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ],
+          "x-unit": "1"
+        }
+      },
+      "required": [
+        "area",
+        "publicArea",
+        "provinceArea"
+      ],
+      "type": "object"
+    },
+    "AnalysisGroupArea": {
+      "description": "A group of the area table, its uses in the profile's order (a use of no area left out).",
+      "properties": {
+        "area": {
+          "format": "double",
+          "type": "number",
+          "x-unit": "area"
+        },
+        "id": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "share": {
+          "format": "double",
+          "type": "number",
+          "x-unit": "1"
+        },
+        "uses": {
+          "items": {
+            "$ref": "#/$defs/AnalysisUseArea"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "area",
+        "share",
+        "uses"
+      ],
+      "type": "object"
+    },
+    "AnalysisPopulation": {
+      "description": "The population (MPYY gives no formula; the plan reports' way): Σ area × KAKS × the use's share of dwellings, over the\nfloor area a person is given. KAKS absent: TAKS × storeys (PAİY 5/6), else the area is not counted.",
+      "properties": {
+        "floorArea": {
+          "description": "Σ area × KAKS × share: the dwellings' floor area.",
+          "format": "double",
+          "type": "number",
+          "x-unit": "area"
+        },
+        "grossDensity": {
+          "description": "People a hectare of the plan.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ],
+          "x-unit": "density"
+        },
+        "netDensity": {
+          "description": "People a hectare of that ground; none without it.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ],
+          "x-unit": "density"
+        },
+        "people": {
+          "format": "double",
+          "type": "number",
+          "x-unit": "count"
+        },
+        "personArea": {
+          "format": "double",
+          "type": "number",
+          "x-unit": "area"
+        },
+        "residentialArea": {
+          "description": "Σ area × share: the ground the dwellings have.",
+          "format": "double",
+          "type": "number",
+          "x-unit": "area"
+        },
+        "withoutFar": {
+          "description": "The dwellings' areas without KAKS (nor TAKS and storeys), by persistent id: not counted.",
+          "items": {
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "people",
+        "personArea",
+        "floorArea",
+        "residentialArea",
+        "withoutFar"
+      ],
+      "type": "object"
+    },
+    "AnalysisScope": {
+      "description": "What is analysed: the whole plan or the areas given.",
+      "enum": [
+        "plan",
+        "selection"
+      ],
+      "type": "string"
+    },
+    "AnalysisStandardRow": {
+      "description": "A row of EK-2: required = people × m² a person; provided = the areas of its uses.",
+      "properties": {
+        "difference": {
+          "description": "Provided − required: below 0 the plan is short.",
+          "format": "double",
+          "type": "number",
+          "x-unit": "area"
+        },
+        "id": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "perPerson": {
+          "format": "double",
+          "type": "number",
+          "x-unit": "area-per-person"
+        },
+        "provided": {
+          "format": "double",
+          "type": "number",
+          "x-unit": "area"
+        },
+        "required": {
+          "format": "double",
+          "type": "number",
+          "x-unit": "area"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "perPerson",
+        "required",
+        "provided",
+        "difference"
+      ],
+      "type": "object"
+    },
+    "AnalysisStandards": {
+      "properties": {
+        "basis": {
+          "$ref": "#/$defs/PopulationBasis"
+        },
+        "column": {
+          "description": "EK-2's column, as the table writes it.",
+          "type": "string"
+        },
+        "population": {
+          "description": "The population that chose it.",
+          "format": "double",
+          "type": "number",
+          "x-unit": "count"
+        },
+        "rows": {
+          "items": {
+            "$ref": "#/$defs/AnalysisStandardRow"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "column",
+        "population",
+        "basis",
+        "rows"
+      ],
+      "type": "object"
+    },
+    "AnalysisUseArea": {
+      "description": "A use's area.",
+      "properties": {
+        "area": {
+          "format": "double",
+          "type": "number",
+          "x-unit": "area"
+        },
+        "areas": {
+          "description": "The decision areas it is in (the roads the blocks leave are none).",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer",
+          "x-unit": "count"
+        },
+        "code": {
+          "description": "The profile's code (`yol` for the roads).",
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "share": {
+          "description": "Over the plan's area.",
+          "format": "double",
+          "type": "number",
+          "x-unit": "1"
+        }
+      },
+      "required": [
+        "code",
+        "label",
+        "area",
+        "share",
+        "areas"
+      ],
+      "type": "object"
+    },
+    "AnalysisWalk": {
+      "description": "A facility's walking distance (MPYY m.12): the share of the dwellings' areas whose centroid lies within it of an area\nof the facility, as the crow flies.",
+      "properties": {
+        "distance": {
+          "format": "double",
+          "type": "number",
+          "x-unit": "length"
+        },
+        "facilities": {
+          "description": "The facility's areas in the plan.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer",
+          "x-unit": "count"
+        },
+        "id": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "served": {
+          "description": "Over the dwellings' areas; none without dwellings.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ],
+          "x-unit": "1"
+        },
+        "unserved": {
+          "description": "The dwellings' areas beyond it, by persistent id.",
+          "items": {
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "distance",
+        "facilities",
+        "unserved"
       ],
       "type": "object"
     },
@@ -203697,6 +204342,21 @@
         {
           "const": "outside",
           "description": "Dışındakiler: every object it does not touch.",
+          "type": "string"
+        }
+      ]
+    },
+    "PopulationBasis": {
+      "description": "Where EK-2's column came from.",
+      "oneOf": [
+        {
+          "const": "district",
+          "description": "The district's projected population (EK-2 note 1).",
+          "type": "string"
+        },
+        {
+          "const": "plan",
+          "description": "The plan's own: no district population was given.",
           "type": "string"
         }
       ]

@@ -368,11 +368,15 @@ bağış) / DOP alınacak parsellerin alanı, yedi basamak (AADHY m.4/1-d). Dağ
 - [ ] Gerçek pencerede fareyle kabul (bilgisayar kontrolü kurulunca); imleç yanında adanın nüfusa ve donatıya etkisi
   (IMAR-04'ün analiziyle); yapılaşmasız kullanımların kaynağıyla belirlenmesi (denetim çocuk bahçesine TAKS sorar).
 
-### IMAR-04: Plan analizi paneli [ ]
+### IMAR-04: Plan analizi paneli [~]
 
-- [ ] `cad.zoning.analysis` (salt okunur): §4.9'un bütün sayıları, her sayının formülü ve dayanağı.
-- [ ] Yuvadaki panel; seçime göre; adım listesi; kırmızı aşım.
-- [ ] Bağımsız kaynak: elle hesaplanmış örnek planlar (alan, nüfus, EK-2, yürüme).
+- [x] `cad.zoning.analysis` (salt okunur, 28 ortak durum): alan tablosu, nüfus ve yoğunluk, EK-2, yeşil alan ve kamu
+  payı, yürüme mesafesi, yol payı, DOP tahmini; kurallar `catalog/v1/profiles/imar-plani-analiz.json`'da kaynaklarıyla
+  (ADR 9255 §15); Python, MCP, ajan.
+- [ ] Yuvadaki panel; seçime göre; adım listesi; kırmızı aşım; her sayının formülü ve dayanağı; yürümede dışarıda kalan
+  adaların çizimde işaretlenmesi.
+- [x] Bağımsız kaynak: elle hesaplanmış örnek plan (alan, nüfus, EK-2, yürüme, DOP).
+- [ ] Yol ağı üstünden yürüme mesafesi (bugün kuş uçuşu).
 
 ### IMAR-05: Yol düzenleme [ ]
 

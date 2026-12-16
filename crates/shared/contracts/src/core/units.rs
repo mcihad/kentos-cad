@@ -43,6 +43,14 @@ pub const UNITS: &[(&str, &str)] = &[
     ("discharge", "Debi: m³/s."),
     ("velocity", "Hız: m/s."),
     ("rainfall", "Yağış şiddeti: mm/sa."),
+    (
+        "area-per-person",
+        "Bir kişiye düşen alan: m²/kişi (imar planının donatı standartları, kişi başına yeşil alan).",
+    ),
+    (
+        "density",
+        "Nüfus yoğunluğu: kişi/ha (imar planının net ve brüt yoğunluğu).",
+    ),
     ("money", "Para: tanımın para biriminde."),
     (
         "money/volume",

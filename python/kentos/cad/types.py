@@ -54,6 +54,8 @@ UNITS: dict[str, str] = {
     "discharge": "Debi: m³/s.",
     "velocity": "Hız: m/s.",
     "rainfall": "Yağış şiddeti: mm/sa.",
+    "area-per-person": "Bir kişiye düşen alan: m²/kişi (imar planının donatı standartları, kişi başına yeşil alan).",
+    "density": "Nüfus yoğunluğu: kişi/ha (imar planının net ve brüt yoğunluğu).",
     "money": "Para: tanımın para biriminde.",
     "money/volume": "Birim fiyat: para / m³, tanımın para biriminde.",
     "money/volume-km": "Taşıma birim fiyatı: para / (m³·km), tanımın para biriminde.",
@@ -289,6 +291,16 @@ class AlignmentsEditOperation(_StrEnum):
 
 AlignmentsEditOperationName = Literal["set", "reverse", "remove"]
 """The names of :class:`AlignmentsEditOperation`, for a plain string."""
+
+
+class AnalysisScope(_StrEnum):
+    """What is analysed: the whole plan or the areas given."""
+    PLAN = "plan"
+    SELECTION = "selection"
+
+
+AnalysisScopeName = Literal["plan", "selection"]
+"""The names of :class:`AnalysisScope`, for a plain string."""
 
 
 class AngleUnit(_StrEnum):
@@ -6582,6 +6594,20 @@ class PolygonSelectMode(_StrEnum):
 
 PolygonSelectModeName = Literal["inside", "crossing", "outside"]
 """The names of :class:`PolygonSelectMode`, for a plain string."""
+
+
+class PopulationBasis(_StrEnum):
+    """Where EK-2's column came from.
+
+    - ``district``: The district's projected population (EK-2 note 1).
+    - ``plan``: The plan's own: no district population was given.
+    """
+    DISTRICT = "district"
+    PLAN = "plan"
+
+
+PopulationBasisName = Literal["district", "plan"]
+"""The names of :class:`PopulationBasis`, for a plain string."""
 
 
 class ProfileBands(_StrEnum):
@@ -16847,6 +16873,299 @@ class AlternativeReport(_Model):
             figures=UNSET if "figures" not in data else None if data["figures"] is None else AlternativeFigures.from_json(data["figures"]),
             length=UNSET if "length" not in data else None if data["length"] is None else float(data["length"]),
             problem=data.get("problem", UNSET),
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class AnalysisDop(_Model):
+    """An estimate of the readjustment share (AADHY m.14/2's uses and the roads over the plan's area; at most 45 %, 3194
+    m.18): the share itself is worked out from the parcels.
+    Attributes:
+        area: Unit: area.
+        share: Unit: 1.
+    """
+    area: float
+    share: float
+    over: bool
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["area"] = float(self.area)
+        out["share"] = float(self.share)
+        out["over"] = self.over
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> AnalysisDop:
+        return cls(
+            area=float(data["area"]),
+            share=float(data["share"]),
+            over=data["over"],
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class AnalysisGreen(_Model):
+    """The district's green areas (EK-2 note 9): a person's share, and the public ones' share (at least 75 %).
+    Attributes:
+        area: Unit: area.
+        public_area: Unit: area.
+        province_area: The province's added green (EK-2 note 10). Unit: area.
+        per_person: Unit: area-per-person.
+        public_share: Unit: 1.
+    """
+    area: float
+    public_area: float
+    province_area: float
+    per_person: float | None | Unset = UNSET
+    public_ok: bool | None | Unset = UNSET
+    public_share: float | None | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["area"] = float(self.area)
+        out["publicArea"] = float(self.public_area)
+        out["provinceArea"] = float(self.province_area)
+        if self.per_person is not UNSET:
+            out["perPerson"] = None if self.per_person is None else float(self.per_person)
+        if self.public_ok is not UNSET:
+            out["publicOk"] = self.public_ok
+        if self.public_share is not UNSET:
+            out["publicShare"] = None if self.public_share is None else float(self.public_share)
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> AnalysisGreen:
+        return cls(
+            area=float(data["area"]),
+            public_area=float(data["publicArea"]),
+            province_area=float(data["provinceArea"]),
+            per_person=UNSET if "perPerson" not in data else None if data["perPerson"] is None else float(data["perPerson"]),
+            public_ok=data.get("publicOk", UNSET),
+            public_share=UNSET if "publicShare" not in data else None if data["publicShare"] is None else float(data["publicShare"]),
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class AnalysisGroupArea(_Model):
+    """A group of the area table, its uses in the profile's order (a use of no area left out).
+    Attributes:
+        area: Unit: area.
+        share: Unit: 1.
+    """
+    id: str
+    label: str
+    area: float
+    share: float
+    uses: list[AnalysisUseArea]
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["id"] = self.id
+        out["label"] = self.label
+        out["area"] = float(self.area)
+        out["share"] = float(self.share)
+        out["uses"] = [e0.to_json() for e0 in self.uses]
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> AnalysisGroupArea:
+        return cls(
+            id=data["id"],
+            label=data["label"],
+            area=float(data["area"]),
+            share=float(data["share"]),
+            uses=[AnalysisUseArea.from_json(e0) for e0 in data["uses"]],
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class AnalysisPopulation(_Model):
+    """The population (MPYY gives no formula; the plan reports' way): Σ area × KAKS × the use's share of dwellings, over the
+    floor area a person is given. KAKS absent: TAKS × storeys (PAİY 5/6), else the area is not counted.
+    Attributes:
+        people: Unit: count.
+        person_area: Unit: area.
+        floor_area: Σ area × KAKS × share: the dwellings' floor area. Unit: area.
+        residential_area: Σ area × share: the ground the dwellings have. Unit: area.
+        without_far: The dwellings' areas without KAKS (nor TAKS and storeys), by persistent id: not counted.
+        gross_density: People a hectare of the plan. Unit: density.
+        net_density: People a hectare of that ground; none without it. Unit: density.
+    """
+    people: float
+    person_area: float
+    floor_area: float
+    residential_area: float
+    without_far: list[str]
+    gross_density: float | None | Unset = UNSET
+    net_density: float | None | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["people"] = float(self.people)
+        out["personArea"] = float(self.person_area)
+        out["floorArea"] = float(self.floor_area)
+        out["residentialArea"] = float(self.residential_area)
+        out["withoutFar"] = list(self.without_far)
+        if self.gross_density is not UNSET:
+            out["grossDensity"] = None if self.gross_density is None else float(self.gross_density)
+        if self.net_density is not UNSET:
+            out["netDensity"] = None if self.net_density is None else float(self.net_density)
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> AnalysisPopulation:
+        return cls(
+            people=float(data["people"]),
+            person_area=float(data["personArea"]),
+            floor_area=float(data["floorArea"]),
+            residential_area=float(data["residentialArea"]),
+            without_far=list(data["withoutFar"]),
+            gross_density=UNSET if "grossDensity" not in data else None if data["grossDensity"] is None else float(data["grossDensity"]),
+            net_density=UNSET if "netDensity" not in data else None if data["netDensity"] is None else float(data["netDensity"]),
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class AnalysisStandardRow(_Model):
+    """A row of EK-2: required = people × m² a person; provided = the areas of its uses.
+    Attributes:
+        per_person: Unit: area-per-person.
+        required: Unit: area.
+        provided: Unit: area.
+        difference: Provided − required: below 0 the plan is short. Unit: area.
+    """
+    id: str
+    label: str
+    per_person: float
+    required: float
+    provided: float
+    difference: float
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["id"] = self.id
+        out["label"] = self.label
+        out["perPerson"] = float(self.per_person)
+        out["required"] = float(self.required)
+        out["provided"] = float(self.provided)
+        out["difference"] = float(self.difference)
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> AnalysisStandardRow:
+        return cls(
+            id=data["id"],
+            label=data["label"],
+            per_person=float(data["perPerson"]),
+            required=float(data["required"]),
+            provided=float(data["provided"]),
+            difference=float(data["difference"]),
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class AnalysisStandards(_Model):
+    """
+    Attributes:
+        column: EK-2's column, as the table writes it.
+        population: The population that chose it. Unit: count.
+    """
+    column: str
+    population: float
+    basis: PopulationBasis | PopulationBasisName
+    rows: list[AnalysisStandardRow]
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["column"] = self.column
+        out["population"] = float(self.population)
+        out["basis"] = _enum_out(self.basis)
+        out["rows"] = [e0.to_json() for e0 in self.rows]
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> AnalysisStandards:
+        return cls(
+            column=data["column"],
+            population=float(data["population"]),
+            basis=_enum_in(PopulationBasis, data["basis"]),
+            rows=[AnalysisStandardRow.from_json(e0) for e0 in data["rows"]],
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class AnalysisUseArea(_Model):
+    """A use's area.
+    Attributes:
+        code: The profile's code (`yol` for the roads).
+        area: Unit: area.
+        share: Over the plan's area. Unit: 1.
+        areas: The decision areas it is in (the roads the blocks leave are none). Unit: count.
+    """
+    code: str
+    label: str
+    area: float
+    share: float
+    areas: int
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["code"] = self.code
+        out["label"] = self.label
+        out["area"] = float(self.area)
+        out["share"] = float(self.share)
+        out["areas"] = self.areas
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> AnalysisUseArea:
+        return cls(
+            code=data["code"],
+            label=data["label"],
+            area=float(data["area"]),
+            share=float(data["share"]),
+            areas=data["areas"],
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class AnalysisWalk(_Model):
+    """A facility's walking distance (MPYY m.12): the share of the dwellings' areas whose centroid lies within it of an area
+    of the facility, as the crow flies.
+    Attributes:
+        distance: Unit: length.
+        facilities: The facility's areas in the plan. Unit: count.
+        unserved: The dwellings' areas beyond it, by persistent id.
+        served: Over the dwellings' areas; none without dwellings. Unit: 1.
+    """
+    id: str
+    label: str
+    distance: float
+    facilities: int
+    unserved: list[str]
+    served: float | None | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["id"] = self.id
+        out["label"] = self.label
+        out["distance"] = float(self.distance)
+        out["facilities"] = self.facilities
+        out["unserved"] = list(self.unserved)
+        if self.served is not UNSET:
+            out["served"] = None if self.served is None else float(self.served)
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> AnalysisWalk:
+        return cls(
+            id=data["id"],
+            label=data["label"],
+            distance=float(data["distance"]),
+            facilities=data["facilities"],
+            unserved=list(data["unserved"]),
+            served=UNSET if "served" not in data else None if data["served"] is None else float(data["served"]),
         )
 
 
@@ -129168,6 +129487,106 @@ class Zoning(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
+class ZoningAnalysis(_Model):
+    """Input of `cad.zoning.analysis` v1. Without ids the whole plan: the decision areas within its boundary (a boundary
+    part, else the profile's boundary layer's areas, else every decision area); with ids those areas, the roads and the
+    readjustment share left out.
+
+    Refusals: `invalid_uid`, `entity_not_found`, `not_a_decision` (an id of an object that is no decision area),
+    `not_finite` and `invalid_input` (a person's floor area not above 0 or above 1000 m², a district population of 0),
+    `no_plan_areas` (the drawing has no decision area).
+    Attributes:
+        district_population: The district's projected population, which chooses EK-2's column; absent: the plan's
+            (`design.districtPopulation`), else the plan's own population, said as a warning. Unit: count.
+        person_area: The floor area a person is given, m²; absent: the plan's (`settings.zoningPlan.design.personArea`, else 35). Unit: area.
+        uids: The blocks and areas analysed, by persistent id; absent: the whole plan.
+    """
+    district_population: int | None | Unset = UNSET
+    person_area: float | None | Unset = UNSET
+    uids: list[str] | None | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        if self.district_population is not UNSET:
+            out["districtPopulation"] = self.district_population
+        if self.person_area is not UNSET:
+            out["personArea"] = None if self.person_area is None else float(self.person_area)
+        if self.uids is not UNSET:
+            out["uids"] = None if self.uids is None else list(self.uids)
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> ZoningAnalysis:
+        return cls(
+            district_population=data.get("districtPopulation", UNSET),
+            person_area=UNSET if "personArea" not in data else None if data["personArea"] is None else float(data["personArea"]),
+            uids=UNSET if "uids" not in data else None if data["uids"] is None else list(data["uids"]),
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class ZoningAnalyzed(_Model):
+    """Output of `cad.zoning.analysis` v1.
+    Attributes:
+        level: The plan's level (`uip`, `nip` …).
+        plan_area: The plan's area (its boundary's), or the areas given. Unit: area.
+        areas: The decision areas counted. Unit: count.
+        unassigned: The areas without a use.
+        road_share: The roads: the plan's area the decision areas leave, and the areas of a road's use; none for a selection. Unit: 1.
+    """
+    scope: AnalysisScope | AnalysisScopeName
+    level: str
+    plan_area: float
+    areas: int
+    groups: list[AnalysisGroupArea]
+    unassigned: AnalysisUseArea
+    population: AnalysisPopulation
+    standards: AnalysisStandards
+    green: AnalysisGreen
+    walking: list[AnalysisWalk]
+    revision: str
+    dop: AnalysisDop | None | Unset = UNSET
+    road_share: float | None | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["scope"] = _enum_out(self.scope)
+        out["level"] = self.level
+        out["planArea"] = float(self.plan_area)
+        out["areas"] = self.areas
+        out["groups"] = [e0.to_json() for e0 in self.groups]
+        out["unassigned"] = self.unassigned.to_json()
+        out["population"] = self.population.to_json()
+        out["standards"] = self.standards.to_json()
+        out["green"] = self.green.to_json()
+        out["walking"] = [e0.to_json() for e0 in self.walking]
+        out["revision"] = self.revision
+        if self.dop is not UNSET:
+            out["dop"] = None if self.dop is None else self.dop.to_json()
+        if self.road_share is not UNSET:
+            out["roadShare"] = None if self.road_share is None else float(self.road_share)
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> ZoningAnalyzed:
+        return cls(
+            scope=_enum_in(AnalysisScope, data["scope"]),
+            level=data["level"],
+            plan_area=float(data["planArea"]),
+            areas=data["areas"],
+            groups=[AnalysisGroupArea.from_json(e0) for e0 in data["groups"]],
+            unassigned=AnalysisUseArea.from_json(data["unassigned"]),
+            population=AnalysisPopulation.from_json(data["population"]),
+            standards=AnalysisStandards.from_json(data["standards"]),
+            green=AnalysisGreen.from_json(data["green"]),
+            walking=[AnalysisWalk.from_json(e0) for e0 in data["walking"]],
+            revision=data["revision"],
+            dop=UNSET if "dop" not in data else None if data["dop"] is None else AnalysisDop.from_json(data["dop"]),
+            road_share=UNSET if "roadShare" not in data else None if data["roadShare"] is None else float(data["roadShare"]),
+        )
+
+
+@dataclass(kw_only=True, slots=True)
 class ZoningAreasAssign(_Model):
     """Input of `cad.zoning.areas.assign` v1 (Kullanım and Yapılaşma koşulu, docs/adr/9255 §12): blocks and areas of the
     zoning plan given a use and building conditions, one undo step. Each value is written in the object's field of the
@@ -152993,6 +153412,16 @@ __all__ = [
     "AlternativeApproval",
     "AlternativeFigures",
     "AlternativeReport",
+    "AnalysisDop",
+    "AnalysisGreen",
+    "AnalysisGroupArea",
+    "AnalysisPopulation",
+    "AnalysisScope",
+    "AnalysisScopeName",
+    "AnalysisStandardRow",
+    "AnalysisStandards",
+    "AnalysisUseArea",
+    "AnalysisWalk",
     "AngleArcDimensionMeasure",
     "AngleBlockParameter",
     "AngleConstraintRule",
@@ -155866,6 +156295,8 @@ __all__ = [
     "PolylineEntityGeometry",
     "PolylinePaperCadGeometry",
     "PolylinePlan",
+    "PopulationBasis",
+    "PopulationBasisName",
     "PredefinedPaperAtlasScale",
     "PreflightSheets",
     "PreviousPublication",
@@ -157616,6 +158047,8 @@ __all__ = [
     "Zone",
     "ZoneName",
     "Zoning",
+    "ZoningAnalysis",
+    "ZoningAnalyzed",
     "ZoningAreasAssign",
     "ZoningAreasAssigned",
     "ZoningCheck",

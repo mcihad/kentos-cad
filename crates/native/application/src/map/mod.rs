@@ -97,6 +97,8 @@ pub mod survey_baselines;
 pub mod survey_heights;
 #[cfg(feature = "mod-map")]
 pub mod survey_points;
+#[cfg(feature = "mod-map")]
+pub mod zoning_analysis;
 pub mod zoning_check;
 pub mod zoning_draft;
 #[cfg(feature = "mod-map")]

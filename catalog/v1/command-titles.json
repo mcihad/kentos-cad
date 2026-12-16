@@ -333,6 +333,7 @@
   "cad.zoning.roads.create": "Yol",
   "cad.zoning.parts.set": "Plandaki yeri",
   "cad.zoning.areas.assign": "Kullanım ve yapılaşma koşulu",
+  "cad.zoning.analysis": "Plan analizi",
   "cad.zoning.draft": "Plan değişikliği taslağı",
   "cad.field.package": "Saha paketi",
   "cad.asbuilt.check": "Uygulama kontrolü",

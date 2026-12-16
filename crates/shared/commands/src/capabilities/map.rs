@@ -420,6 +420,26 @@ pub(super) const ENTRIES: &[Entry] = &[
         warnings: &["layer_locked", "layer_hidden", "use_without_symbol"],
         targets: none,
     },
+    // Plan analizi (docs/adr/9255 §15).
+    Entry {
+        id: "cad.zoning.analysis",
+        refusals: &[&[
+            "no_entities",
+            "invalid_uid",
+            "entity_not_found",
+            "not_a_decision",
+            "not_finite",
+            "invalid_input",
+            "no_plan_areas",
+        ]],
+        warnings: &[
+            "district_population_missing",
+            "standards_gap",
+            "far_missing",
+            "outside_plan",
+        ],
+        targets: none,
+    },
     // Plan değişikliği taslağı (plan/map-cad.md MAP-09, docs/adr/5040).
     Entry {
         id: "cad.zoning.draft",

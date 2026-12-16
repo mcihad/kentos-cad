@@ -2,7 +2,8 @@
 
 Tarih: 16 Aralık 2026. Durum: kabul edildi. İlk dilim (çekirdek hesap ve dosya biçimi), ikinci dilim (izleme, Yol ve
 Plandaki yeri komutları ve araçları, şeridin İmar planı çiz grubu) ve üçüncü dilim (MPYY'nin ayrıntılı kullanım
-listesi, Kullanım ve Yapılaşma koşulu fırçaları) yapıldı; sonraki dilimlerin sırası ve kabul ölçüleri
+listesi, Kullanım ve Yapılaşma koşulu fırçaları) ve dördüncü dilimin hesabı (`cad.zoning.analysis`) yapıldı; analiz paneli
+ve sonraki dilimlerin sırası ve kabul ölçüleri
 [plan/imar.md](../../plan/imar.md)'dedir.
 
 İlgili (üçüncü dilim): [ADR 4240](4240-zoning-symbol-from-decision.md) (sembol karardan; tablo burada büyüdü),
@@ -169,6 +170,39 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
     İşaretler (açık) koşulun işaretini etkin katmana koyar. Yol alanı grubu üç küçük düğme oldu (Plan yolu, Kavşak
     temizle, Refüj kapat); Orta hat grubun taşma menüsünde.
 
+15. **Plan analizi: `cad.zoning.analysis` v1** (salt okunur; dördüncü dilim). Kurallar KentOS'un tablosudur
+    (`catalog/v1/profiles/imar-plani-analiz.json`, her biri kaynağıyla); hesap karar alanlarındandır, hiçbir şey yazılmaz.
+    - **Plan alanı** sınırınkidir (sınır parçası; yoksa profilin sınır katmanındaki alanlar; o da yoksa karar alanlarının
+      toplamı). Ağırlık merkezi sınırın içinde olan karar alanı sayılır, dışındakiler `outside_plan` uyarısıyla
+      söylenir. **Yol** planın karar alanlarının bıraktığı yer ile yol ve yaya yolu kullanımlı alanların toplamıdır
+      (köşe kırıkları yoldadır); yol payı ona göre.
+    - **Alan tablosu** plan raporlarının sırasıyla beş gruptur: Konut; Çalışma (ticaret, karma, turizm, sanayi, resmî ve
+      belediye); Sosyal altyapı (eğitim, sağlık, sosyal ve kültürel, spor, ibadet); Açık ve yeşil alanlar (mezarlık
+      dahil; semt spor EK-2'nin yeşil satırında olduğu için burada); Teknik altyapı ve ulaşım (yol dahil). Kullanımsız
+      alan ayrı satırdır; paylar plan alanının.
+    - **Nüfus** (MPYY formül vermez; plan raporlarının yolu): Σ alan × KAKS × konut payı / kişi başına inşaat alanı.
+      KAKS yoksa TAKS × kat (PAİY 5/6); ikisi de yoksa alan nüfusa katılmaz ve adıyla söylenir (`far_missing`). Konut
+      payı konut alanlarında 1, ticaret-konut ve ticaret-turizm-konutta 0,30 (MPYY m.21/10'un en çoğu). Net yoğunluk
+      konuta düşen alanın (Σ alan × pay), brüt yoğunluk plan alanının hektarına.
+    - **EK-2:** sütun ilçenin projeksiyon nüfusuyla (açıklama 1; komutun girdisi, yoksa planın ayarı), o da yoksa planın
+      kendi nüfusuyla seçilir ve söylenir (`district_population_missing`); 500.001–500.999 tabloda yok, sonraki sütun
+      alınır ve söylenir (`standards_gap`). Satırlar EK-2'nin birleşik hücreleriyle: anaokulu, ilkokul, ortaokul, lise
+      grubu (lise, meslek, özel eğitim, halk eğitim; açıklama 3–5), ilçenin açık ve yeşil alanı (çocuk bahçesi, park,
+      meydan, semt spor, botanik parkı, mesire, rekreasyon; açıklama 9), il bütününün eki (hayvanat bahçesi, kent
+      ormanı, ağaçlandırılacak, fuar, hipodrom; açıklama 10), sağlık (özel sağlık dahil; açıklama 8), sosyal ve kültürel
+      (MPYY lejantının bu grubundakiler, semt spor hariç), ibadet, teknik altyapı (yol ve otopark hariç). Gereken =
+      nüfus × m²/kişi, ayrılan = satırın kullanımlarının alanı, fark = ayrılan − gereken; yuvarlanmaz.
+    - **Yeşil alan:** kişi başına ilçe yeşili ve kamuya ait, DOP'a tabi olanların (çocuk bahçesi, park, meydan, semt
+      spor) payı; %75'in altı kırmızıdır (açıklama 9). Genel “Yeşil alan” ve “Pasif yeşil alan” standarda sayılmaz.
+    - **Yürüme mesafesi (MPYY m.12):** konut ve karma alanın ağırlık merkezi, kullanımın herhangi bir alanına (planın
+      dışındakiler de) kuş uçuşu mesafe içindeyse hizmet alır; pay konut alanının alanıyla, dışında kalanlar adıyla.
+      Satırlar: çocuk bahçesi, semt spor, aile sağlığı merkezi, kreş, anaokulu, ilkokul 500 m; ortaokul 1.000 m; lise
+      2.500 m; cami 400 m (orta; küçük caminin 250 m'si büyüklük yazılmadığı için kullanılmaz); mescit 150 m.
+    - **DOP tahmini:** yol ile AADHY m.14/2'nin kullanımlarının alanı / plan alanı; %45'i aşarsa `over` (3194 m.18).
+      Gerçek DOPO kadastro parselleriyle hesaplanır; bu bir tahmindir.
+    - Seçim verilirse yalnız o karar alanları; yol payı ve DOP verilmez, yürüme bütün plandaki donatıya bakar. İki yeni
+      birim: m²/kişi (`area-per-person`) ve kişi/ha (`density`).
+
 ## Modüller ve kanallar
 
 | İş | Mimari | Harita | Yol | CBS |
@@ -188,10 +222,14 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
 | `cad.zoning.areas.assign` | yok: komut Harita'nın işidir (`mod-map`); vaziyet planı imar kararını okur, yazmaz | var | yok | yok: CBS'de karar alanının değerleri tipli katmanın satırıdır, düzenleme oturumuyla yazılır |
 | Kullanım ve Yapılaşma koşulu araçları | yok | var: Plan › İmar planı çiz | yok | yok |
 
+| Dördüncü dilimin işi | Mimari | Harita | Yol | CBS |
+|---|---|---|---|---|
+| `cad.zoning.analysis` (salt okunur) | yok: vaziyet planı tek parseli çizer, planın donatısını hesaplamaz | var | yok | yok: CBS'de imar verisi tipli katmandadır; analizi oradaki sorgular ve raporlar yapar |
+
 | Kanal | Var mı | Gerekçe |
 |---|---|---|
-| Python | var | `kentos.cad.zoning.roads.create`, `kentos.cad.zoning.parts.set`, `kentos.cad.zoning.areas.assign` katalogdan üretilir; aynı komut, aynı denetim ve sonuç |
-| MCP ve yapay zekâ ajanı | var | Katalogdan; üçü de `DESTRUCTIVE` (adaları yeniden biçimlendirir ya da siler, Plandaki yeri nesneyi değiştirir, Kullanım ve yapılaşma koşulu adanın değerlerinin ve sembolünün üstüne yazar) |
+| Python | var | `kentos.cad.zoning.roads.create`, `kentos.cad.zoning.parts.set`, `kentos.cad.zoning.areas.assign`, `kentos.cad.zoning.analysis` katalogdan üretilir; aynı komut, aynı denetim ve sonuç |
+| MCP ve yapay zekâ ajanı | var | Katalogdan; yazan üçü `DESTRUCTIVE` (adaları yeniden biçimlendirir ya da siler, Plandaki yeri nesneyi değiştirir, Kullanım ve yapılaşma koşulu adanın değerlerinin ve sembolünün üstüne yazar); Plan analizi salt okunur |
 | Eklenti | var | `run`/`call` ile aynı komutlar; adaları ve işaretlerin değerlerini izleyici yazar |
 
 ## Seçilmeyenler
@@ -280,6 +318,13 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
   alma; kullanım başıyla yazılır; Shift'le tıklanan adanın kullanımı fırçaya alınır, adasız yere tık yazmaz; Yapılaşma
   koşulu panelde yazılan değerleri ve iki işareti koyar, boş değer dokunmaz, `-` kaldırır, ikinci işaret konmaz,
   sayı olmayan değer reddedilir. `kentos-contracts` bölge sınaması MPYY'nin konut alanlarını ve yeni adları okur.
+- Dördüncü dilim, ortak durumlar: `cad.zoning.analysis` (28), `scripts/fixtures/zoning_analysis_cases.py`: 300 × 200 m'lik
+  planın dikdörtgen alanları, ağırlık merkezleri ve uzaklıkları betikte elle; bütün plan (alan tablosu, nüfus, EK-2,
+  yeşil, yürüme, yol payı, DOP), ilçe nüfusunun dört sütunu ve tablonun boşluğu, kişi başına alan (girdi ve planın
+  ayarı), KAKS'sız konut alanı, seçim, mescidin 150 m'si, DOP'un aşılması, yeşilin kamu payının düşmesi, il bütününün
+  eki, sınırsız ve eski çizim, nazım plan, yaya yolu, ticaret-turizm-konut ve her ret; göreli 1e-9 içinde. Nüfusa bilerek
+  konan hata (karma kullanımın konut payını yok saymak) durumları kırmızıya döndürdü. Kuralların dosyası
+  `kentos-commands` sınamasıyla denetlenir: her kod profilin, her kullanım tek grupta, her satırda dört sütun.
 - `kentos-application` `cad::tests::a_plan_part_is_in_the_look_of_an_object_whose_geometry_is_its_source`: düz yol
   ekseni ve ada geometrisi kaynak olarak saklanır, rolleri `look`'ta kalır ve geri okunur; yazıdaki rol reddedilir.
   Sunucu rolü unutunca sınamanın kırmızıya döndüğü görüldü.

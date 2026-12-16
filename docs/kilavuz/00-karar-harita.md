@@ -2,6 +2,12 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Harita modülünün kararları (çoğu MAP planının maddeleri): ölçme, GNSS, kadastro, imar, arazi, nokta bulutu, paftada kalite. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **Plan analizi (`cad.zoning.analysis`, salt okunur): alan tablosu (konut, çalışma, sosyal altyapı, açık ve yeşil,
+  teknik altyapı ve ulaşım; yol dahil), nüfus (Σ alan × KAKS × konut payı / kişi başına alan; karma %30), EK-2'nin
+  satırları ilçe nüfusunun sütunuyla, kişi başına yeşil ve kamu payı (%75), MPYY m.12'nin yürüme mesafeleri (kuş
+  uçuşu), yol payı ve DOP tahmini (%45). Kurallar `catalog/v1/profiles/imar-plani-analiz.json`'da kaynaklarıyla
+  (16 Aralık 2026; [ADR 9255](../adr/9255-zoning-plan-drawn-from-its-roads.md) §15).**
+
 - **İmar planının adaları fırçayla boyanır: Kullanım (`tool.planUse`) ve Yapılaşma koşulu (`tool.planConditions`)
   tıklanan ya da sürüklenerek geçilen adalara tek adımda yazar (`cad.zoning.areas.assign`); Shift'le tıklanan adanın
   değerleri fırçaya alınır. Kullanım listesi MPYY'nin lejantıdır (83 kod, eski 17'si geçerli; “Ticaret-konut alanı”),
