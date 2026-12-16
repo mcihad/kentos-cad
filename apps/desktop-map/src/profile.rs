@@ -52,6 +52,8 @@ impl ModuleProfile for Map {
             | P::RoadProject
             | P::MapWork
             | P::MapSurvey
+            // Plan analizi: the zoning plan's analysis (plan_analysis_panel.rs, docs/adr/9255 §15).
+            | P::PlanAnalysis
             | P::Assistant
             | P::Extension
             | P::Properties => true,

@@ -61,6 +61,9 @@ pub enum Panel {
     /// GNSS arşivi: a map project's arazi ölçümleri, solutions and accepted points (map_survey_panel.rs,
     /// docs/adr/1340 §6).
     MapSurvey,
+    /// Plan analizi: a zoning plan's analysis as `cad.zoning.analysis` reads it (plan_analysis_panel.rs,
+    /// docs/adr/9255 §15).
+    PlanAnalysis,
     /// Asistan: the user's own AI agent, chatting and drawing (assistant/, docs/adr/8056 §4).
     Assistant,
     /// Eklenti: the extension panel opened from an extension's tab (extensions/panels.rs, docs/adr/8057 §24).
@@ -70,7 +73,7 @@ pub enum Panel {
 
 impl Panel {
     /// Every panel, in the dock's order at start (a module's program docks its own, module_surfaces.rs).
-    pub const ALL: [Panel; 12] = [
+    pub const ALL: [Panel; 13] = [
         Panel::Layers,
         Panel::Processing,
         Panel::Blocks,
@@ -80,6 +83,7 @@ impl Panel {
         Panel::RoadProject,
         Panel::MapWork,
         Panel::MapSurvey,
+        Panel::PlanAnalysis,
         Panel::Assistant,
         Panel::Extension,
         Panel::Properties,
@@ -96,6 +100,7 @@ impl Panel {
             Panel::RoadProject => "Yol projesi",
             Panel::MapWork => "Harita işi",
             Panel::MapSurvey => "GNSS arşivi",
+            Panel::PlanAnalysis => "Plan analizi",
             Panel::Assistant => "Asistan",
             Panel::Extension => "Eklenti",
             Panel::Properties => "Öznitelikler",
@@ -113,6 +118,7 @@ impl Panel {
             Panel::RoadProject => crate::icons::from_web(Some("corridorEditor")),
             Panel::MapWork => crate::icons::from_web(Some("sourceLinked")),
             Panel::MapSurvey => crate::icons::from_web(Some("gnssArchive")),
+            Panel::PlanAnalysis => crate::icons::from_web(Some("planAnalysis")),
             Panel::Assistant => crate::icons::from_web(Some("assistant")),
             Panel::Extension => crate::icons::from_web(Some("extensions")),
             Panel::Properties => Icon::Properties,
@@ -121,7 +127,7 @@ impl Panel {
 
     /// The panels sharing Katmanlar' slot, in their order: İşlemler, Bloklar, Şablonlar and Kaynaklar beside Katmanlar,
     /// as the web's tabs. A panel a module closed comes back to its place in it (module_surfaces.rs).
-    pub(crate) const TOP_SLOT: [Panel; 10] = [
+    pub(crate) const TOP_SLOT: [Panel; 11] = [
         Panel::Layers,
         Panel::Processing,
         Panel::Blocks,
@@ -131,6 +137,7 @@ impl Panel {
         Panel::RoadProject,
         Panel::MapWork,
         Panel::MapSurvey,
+        Panel::PlanAnalysis,
         Panel::Assistant,
     ];
 

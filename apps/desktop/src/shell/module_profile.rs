@@ -127,7 +127,8 @@ impl ModuleProfile for NoProject {
             | P::Navigator
             | P::RoadProject
             | P::MapWork
-            | P::MapSurvey => false,
+            | P::MapSurvey
+            | P::PlanAnalysis => false,
         }
     }
 

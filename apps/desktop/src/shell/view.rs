@@ -137,6 +137,7 @@ impl App {
                     (Panel::RoadProject, _) => pane.scrollable(),
                     (Panel::MapWork, _) => pane.scrollable(),
                     (Panel::MapSurvey, _) => pane.scrollable(),
+                    (Panel::PlanAnalysis, _) => pane.scrollable(),
                     // Asistan's chat scrolls itself, its composer stays at the foot (assistant/view.rs).
                     (Panel::Assistant, _) => pane.actions(self.assistant_actions()),
                     // An extension's panels scroll themselves, their tabs staying at the top: in the pane's own

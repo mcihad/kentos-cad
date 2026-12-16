@@ -1779,6 +1779,10 @@
        {
         "command": "tool.planConditions",
         "size": "large"
+       },
+       {
+        "command": "map.planAnalysis",
+        "size": "large"
        }
       ]
      },

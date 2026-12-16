@@ -473,7 +473,8 @@ fn each_program_docks_its_own_panels() {
             MIMARI,
             &[Layers, Blocks, Templates, Navigator, Assistant, Properties],
         ),
-        // Harita's project tree (docs/adr/1720): its surfaces, pads and what was drawn from them.
+        // Harita's project tree (docs/adr/1720): its surfaces, pads and what was drawn from them; Plan analizi, the
+        // zoning plan's analysis (docs/adr/9255 §15).
         (
             HARITA,
             &[
@@ -484,6 +485,7 @@ fn each_program_docks_its_own_panels() {
                 Sources,
                 MapWork,
                 MapSurvey,
+                PlanAnalysis,
                 RoadProject,
                 Assistant,
                 Properties,

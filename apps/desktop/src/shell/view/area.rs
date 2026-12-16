@@ -494,8 +494,10 @@ impl App {
             // Gezgin: the project's tree (navigator.rs, docs/adr/0778).
             Panel::Navigator => self.navigator_view(),
             Panel::RoadProject => self.road_project_view(),
-            // Harita işi and GNSS arşivi: the module's own panels (docs/adr/9199 §3.3).
-            Panel::MapWork | Panel::MapSurvey => self.module_panel_view(panel),
+            // Harita işi, GNSS arşivi and Plan analizi: the module's own panels (docs/adr/9199 §3.3).
+            Panel::MapWork | Panel::MapSurvey | Panel::PlanAnalysis => {
+                self.module_panel_view(panel)
+            }
             Panel::Assistant => self.assistant_view(),
             Panel::Extension => self.extension_panel_view(),
             // Öznitelikler, editable as the web's (properties/, docs/adr/0063).

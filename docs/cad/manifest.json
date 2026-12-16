@@ -5355,6 +5355,21 @@
    "desktop": "implemented"
   },
   {
+   "id": "map.planAnalysis",
+   "kind": "command",
+   "title": "Plan analizi",
+   "level": "semantic",
+   "via": [
+    "cad.zoning.analysis"
+   ],
+   "operation": null,
+   "python": "kentos.cad.zoning.analysis",
+   "mcp": "cad.zoning.analysis",
+   "note": "Panelin her sayısı cad.zoning.analysis'in cevabı; seçili karar alanları varsa yalnız onlar, panel hesap yapmaz (ADR 9255 §15).",
+   "scope": "cad",
+   "desktop": "implemented"
+  },
+  {
    "id": "map.profile",
    "kind": "command",
    "title": "Boy kesit al…",

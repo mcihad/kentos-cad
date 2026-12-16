@@ -23,6 +23,7 @@ pub(crate) use crate::parcel_report_window::ParcelReportWindowApp;
 pub(crate) use crate::parcels_check_window::ParcelsCheckWindowApp;
 pub(crate) use crate::pipes_check_window::PipesCheckWindowApp;
 pub(crate) use crate::pipes_marks::PipesMarksApp;
+pub(crate) use crate::plan_analysis_panel::PlanAnalysisPanelApp;
 pub(crate) use crate::readjustment_sheet::ReadjustmentSheetApp;
 pub(crate) use crate::readjustment_window::ReadjustmentWindowApp;
 pub(crate) use crate::register_window::RegisterWindowApp;

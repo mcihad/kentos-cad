@@ -74,6 +74,11 @@ impl ModuleParts for Map {
                 Task::none()
             }
             // GNSS arşivi (map_survey_panel.rs, docs/adr/1340 §6).
+            // Plan analizi (plan_analysis_panel.rs, docs/adr/9255 §15).
+            "map.planAnalysis" => {
+                app.show_plan_analysis();
+                Task::none()
+            }
             "map.survey" => {
                 app.show_map_survey();
                 Task::none()
@@ -233,6 +238,8 @@ impl ModuleParts for Map {
             Panel::MapWork => Some(app.map_work_view()),
             // GNSS arşivi: a map project's arazi ölçümleri (map_survey_panel.rs, docs/adr/1340 §6).
             Panel::MapSurvey => Some(app.map_survey_view()),
+            // Plan analizi: the zoning plan's analysis (plan_analysis_panel.rs, docs/adr/9255 §15).
+            Panel::PlanAnalysis => Some(app.plan_analysis_view()),
             _ => None,
         }
     }

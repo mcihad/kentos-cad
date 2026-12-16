@@ -53,7 +53,14 @@ impl ModuleProfile for Gis {
             | P::Assistant
             | P::Extension
             | P::Properties => true,
-            P::Blocks | P::Navigator | P::RoadProject | P::MapWork | P::MapSurvey => false,
+            // Plan analizi reads a CAD drawing's decision areas; a GIS project's zoning data is a typed layer
+            // (docs/adr/9255 §15).
+            P::Blocks
+            | P::Navigator
+            | P::RoadProject
+            | P::MapWork
+            | P::MapSurvey
+            | P::PlanAnalysis => false,
         }
     }
 

@@ -16,6 +16,8 @@ use crate::module_parts::{ModuleDialog, ModuleEvent, ModuleStates};
 pub(crate) struct MapUiState {
     pub(crate) map_work: crate::map_work_panel::PanelState,
     pub(crate) map_survey: crate::map_survey_panel::PanelState,
+    /// Plan analizi (plan_analysis_panel.rs, docs/adr/9255 §15).
+    pub(crate) plan_analysis: crate::plan_analysis_panel::PanelState,
     pub(crate) baselines: crate::baselines_window::State,
     pub(crate) parcels_check: crate::parcels_check_window::State,
     pub(crate) parcel_report: crate::parcel_report_window::State,
@@ -52,6 +54,7 @@ pub(crate) struct MapUiState {
 pub(crate) enum Event {
     MapWork(crate::map_work_panel::Event),
     MapSurvey(crate::map_survey_panel::Event),
+    PlanAnalysis(crate::plan_analysis_panel::Event),
     Baselines(crate::baselines_window::Event),
     ParcelsCheck(crate::parcels_check_window::Event),
     ParcelReport(crate::parcel_report_window::Event),
@@ -223,6 +226,7 @@ impl StateApp for App {
         match event {
             Event::MapWork(e) => self.map_work_event(e),
             Event::MapSurvey(e) => self.map_survey_event(e),
+            Event::PlanAnalysis(e) => self.plan_analysis_event(e),
             Event::Baselines(event) => self.baselines_event(event),
             Event::ParcelsCheck(event) => self.parcels_check_event(event),
             Event::ParcelReport(event) => self.parcel_report_event(event),

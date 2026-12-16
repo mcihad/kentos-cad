@@ -2,8 +2,8 @@
 
 Tarih: 16 Aralık 2026. Durum: kabul edildi. İlk dilim (çekirdek hesap ve dosya biçimi), ikinci dilim (izleme, Yol ve
 Plandaki yeri komutları ve araçları, şeridin İmar planı çiz grubu) ve üçüncü dilim (MPYY'nin ayrıntılı kullanım
-listesi, Kullanım ve Yapılaşma koşulu fırçaları) ve dördüncü dilimin hesabı (`cad.zoning.analysis`) yapıldı; analiz paneli
-ve sonraki dilimlerin sırası ve kabul ölçüleri
+listesi, Kullanım ve Yapılaşma koşulu fırçaları) ve dördüncü dilim (`cad.zoning.analysis` ve Plan analizi paneli) yapıldı;
+sonraki dilimlerin sırası ve kabul ölçüleri
 [plan/imar.md](../../plan/imar.md)'dedir.
 
 İlgili (üçüncü dilim): [ADR 4240](4240-zoning-symbol-from-decision.md) (sembol karardan; tablo burada büyüdü),
@@ -202,6 +202,14 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
       Gerçek DOPO kadastro parselleriyle hesaplanır; bu bir tahmindir.
     - Seçim verilirse yalnız o karar alanları; yol payı ve DOP verilmez, yürüme bütün plandaki donatıya bakar. İki yeni
       birim: m²/kişi (`area-per-person`) ve kişi/ha (`density`).
+16. **Plan analizi paneli** (Plan › İmar planı çiz › Analiz, `map.planAnalysis`): Harita'nın yuvasında, Katmanlar'ın
+    yanında bir sekme. Çizimin sürümü ya da seçim değişince komutu yeniden okur; seçili karar alanı varsa yalnız onlar
+    (“Seçilen 2 karar alanı”), yoksa bütün plan. Bölümler katlanır: Alan dağılımı (grup ve kullanım satırları, alan ve
+    pay, kullanımsız alan, yol payı), Nüfus ve yoğunluk, Donatı (EK-2; ayrılan / gereken), Açık ve yeşil alan, Yürüme
+    mesafesi, DOP tahmini. Her bölümün başında formülü ve dayanağı yazar; eksik, aşım ve kullanımsız alan uyarı
+    rengindedir; yürüme satırı ve KAKS'sız konut satırı dışarıda kalan alanları seçip gösterir. Panel hesap yapmaz;
+    sayılar projenin biçimiyle (alan birimi, ondalık) yazılır, rakamlar kesilmez (ızgaranın ölçü satırı; uyarı renkli
+    biçimi kite eklendi).
 
 ## Modüller ve kanallar
 
@@ -225,6 +233,7 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
 | Dördüncü dilimin işi | Mimari | Harita | Yol | CBS |
 |---|---|---|---|---|
 | `cad.zoning.analysis` (salt okunur) | yok: vaziyet planı tek parseli çizer, planın donatısını hesaplamaz | var | yok | yok: CBS'de imar verisi tipli katmandadır; analizi oradaki sorgular ve raporlar yapar |
+| Plan analizi paneli ve Analiz düğmesi | yok | var: yuvada, Plan › İmar planı çiz | yok: Yol modülü imar planı çizmez | yok: çizimin karar alanlarını okur |
 
 | Kanal | Var mı | Gerekçe |
 |---|---|---|
@@ -325,6 +334,10 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
   eki, sınırsız ve eski çizim, nazım plan, yaya yolu, ticaret-turizm-konut ve her ret; göreli 1e-9 içinde. Nüfusa bilerek
   konan hata (karma kullanımın konut payını yok saymak) durumları kırmızıya döndürdü. Kuralların dosyası
   `kentos-commands` sınamasıyla denetlenir: her kod profilin, her kullanım tek grupta, her satırda dört sütun.
+- `kentos-desktop-map` `plan_analysis_panel_tests` (2 sınama): panel bütün planı, seçilen iki alanı (yol seçimde olsa da)
+  ve çizim değişince yeniden okur; yürüme satırının düğmesi iki konut alanını seçer. `kentos-cad` panel matrisi
+  Harita'nın Plan analizi'ni yuvaya koyduğunu, öbür programların koymadığını sınar. Resimler (`screens`, açık 1440×900
+  ve koyu 1100×650; `.run/gui-evidence/plan-analizi-*`): alan dağılımı ve EK-2 bölümü, seçimle.
 - `kentos-application` `cad::tests::a_plan_part_is_in_the_look_of_an_object_whose_geometry_is_its_source`: düz yol
   ekseni ve ada geometrisi kaynak olarak saklanır, rolleri `look`'ta kalır ve geri okunur; yazıdaki rol reddedilir.
   Sunucu rolü unutunca sınamanın kırmızıya döndüğü görüldü.

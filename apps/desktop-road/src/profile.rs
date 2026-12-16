@@ -50,7 +50,8 @@ impl ModuleProfile for Road {
             | P::Assistant
             | P::Extension
             | P::Properties => true,
-            P::Navigator | P::MapWork | P::MapSurvey => false,
+            // Plan analizi is a zoning plan's: a road project draws no zoning plan (docs/adr/9255 §15).
+            P::Navigator | P::MapWork | P::MapSurvey | P::PlanAnalysis => false,
         }
     }
 

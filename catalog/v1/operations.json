@@ -1352,6 +1352,13 @@
       "level": "query",
       "python": "kentos.address"
     },
+    "map.planAnalysis": {
+      "level": "semantic",
+      "via": [
+        "cad.zoning.analysis"
+      ],
+      "note": "Panelin her sayısı cad.zoning.analysis'in cevabı; seçili karar alanları varsa yalnız onlar, panel hesap yapmaz (ADR 9255 §15)."
+    },
     "map.survey": {
       "level": "semantic",
       "via": [

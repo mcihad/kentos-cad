@@ -281,12 +281,24 @@ impl<'a, Message: Clone + 'a> PropertySheet<'a, Message> {
     /// An opt-in read-only measurement. Keep the ordinary two-column row when
     /// both cells fit; otherwise reserve full width and natural height. Digits
     /// are never elided or reformatted. Editing cells use `row` as before.
-    pub fn measurement(mut self, key: String, value: String, unit: String) -> Self {
+    pub fn measurement(self, key: String, value: String, unit: String) -> Self {
+        self.measurement_marked(key, value, unit, false)
+    }
+
+    /// [`Self::measurement`], its value in the warning colour when `warn`: a shortfall or an excess the rows above
+    /// explain (a zoning plan's analysis).
+    pub fn measurement_marked(
+        mut self,
+        key: String,
+        value: String,
+        unit: String,
+        warn: bool,
+    ) -> Self {
         if self.open {
             let style = typography::current();
             self.rows.push(
                 Responsive::new(move |size| {
-                    measurement_view(&key, &value, &unit, size.width, style)
+                    measurement_view(&key, &value, &unit, size.width, style, warn)
                 })
                 .height(Length::Shrink)
                 .into(),
@@ -354,6 +366,7 @@ fn measurement_view<'a, Message: 'a>(
     unit: &str,
     width: f32,
     style: typography::Typography,
+    warn: bool,
 ) -> Element<'a, Message> {
     use iced::widget::text::Wrapping;
     let number_width = typography::measured_font_width(value, style.body(), style.mono());
@@ -367,13 +380,18 @@ fn measurement_view<'a, Message: 'a>(
             <= width * f32::from(100 - LABEL_SHARE) / 100. - 1. - pad - end;
     let readout = |pad: f32| {
         row![
-            container(
-                label::mono(value.to_owned())
+            container({
+                let shown = label::mono(value.to_owned())
                     .size(style.body())
                     .font(style.mono())
                     .wrapping(Wrapping::Glyph)
-                    .width(Fill)
-            )
+                    .width(Fill);
+                if warn {
+                    shown.style(style::text::warning)
+                } else {
+                    shown
+                }
+            })
             .padding(iced::Padding {
                 left: pad,
                 right: 4.0,
@@ -795,7 +813,7 @@ mod tests {
                 for width in [240., 312., 420., 600.] {
                     for number in ["33440000.00", "-50000000012345678901234567890.123"] {
                         let mut content: Element<'_, ()> =
-                            measurement_view("Alan", number, "mm²", width, style);
+                            measurement_view("Alan", number, "mm²", width, style, false);
                         let mut tree = Tree::new(&content);
                         let node = content.as_widget_mut().layout(
                             &mut tree,
@@ -833,7 +851,7 @@ mod tests {
                     }
                 }
                 let mut compact: Element<'_, ()> =
-                    measurement_view("Alan", "12.00", "m²", 600., style);
+                    measurement_view("Alan", "12.00", "m²", 600., style, false);
                 let mut tree = Tree::new(&compact);
                 let node = compact.as_widget_mut().layout(
                     &mut tree,

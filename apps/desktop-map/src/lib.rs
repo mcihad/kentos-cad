@@ -78,6 +78,8 @@ mod pipes_check_rules;
 mod pipes_check_window;
 #[path = "pipes_marks.rs"]
 mod pipes_marks;
+#[path = "plan_analysis_panel.rs"]
+mod plan_analysis_panel;
 #[path = "readjustment_sheet.rs"]
 mod readjustment_sheet;
 #[path = "readjustment_window.rs"]
@@ -222,6 +224,9 @@ mod pipes_profile_walls_tests;
 #[cfg(test)]
 #[path = "tests/pipes_rules_tests.rs"]
 mod pipes_rules_tests;
+#[cfg(test)]
+#[path = "tests/plan_analysis_panel_tests.rs"]
+mod plan_analysis_panel_tests;
 #[cfg(test)]
 #[path = "tests/plan_signs_tests.rs"]
 mod plan_signs_tests;
