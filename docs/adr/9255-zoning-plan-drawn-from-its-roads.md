@@ -283,6 +283,10 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
     `cad.zoning.roads.create` ile yazılır (adım “Yol”, Yol'un genişliği, türü, dönüş dairesi ve genişlik yazısıyla);
     önizleme bırakacağı adaları komutun planından gösterir. Şeritte Yol düzenle ile bir açılır düğmededir (“Yol
     düzenle ▾”), Yol ve Izgara büyük kalsın diye.
+24. **Çizgiden yol**: Plandaki yeri'nde nesneler seçiliyken Enter seçilen yeri hepsine tek adımda verir
+    (`cad.zoning.parts.set`'e bütün kimlikler; Yol'da Yol aracının genişliği ve türüyle), seçim harcanır, araç kalır;
+    seçim yoksa Enter aracı bitirir. Bir çizimin var olan yol eksenleri böyle bir kerede alınır. Yeni komut yoktur.
+    Yolun bir yere varmayan ucunun söylenmesi kalan iştir.
 
 ## Modüller ve kanallar
 
@@ -432,6 +436,8 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
   kalkması ve her ret. En küçük cephedeki kat artışını 0,50'ye indiren bilerek konan hata durumu kırmızıya döndürdü.
   `kentos-interaction` `plan_roads`: imleç adada on altı parsel gösterir, tık numaralı yazar, tek sırayla yeniden
   bölmek on altıyı kaldırıp sekiz yazar, tek geri alma. Resim: `arac-imar-parsel-*`.
+- Çizgiden yol: `kentos-interaction` `plan_roads`: iki çizgi seçili, Yer Yol, Enter: iki yol, üç ada, “2 nesne planın
+  yol oldu. Planda 3 ada.”, seçim boş, tek geri alma.
 - Paralel yol: komutu `cad.zoning.roads.create`'dir (ortak durumları onundur). `kentos-interaction` `plan_roads`:
   10 m'lik yolun batısına, 40 m derinlik ve 12 m genişlikle tık, yeni yolun ekseni x = 49'da, sınırın güney
   kenarından kuzey kenarına; önizlemede üç ada; tek geri alma “Yol”. Resim: `arac-imar-paralel-yol-*`.

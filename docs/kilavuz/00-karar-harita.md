@@ -2,6 +2,9 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Harita modülünün kararları (çoğu MAP planının maddeleri): ölçme, GNSS, kadastro, imar, arazi, nokta bulutu, paftada kalite. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **Çizgiden yol: Plandaki yeri'nde nesneler seçiliyken Enter seçilen yeri hepsine tek adımda verir (17 Aralık 2026;
+  [ADR 9255](../adr/9255-zoning-plan-drawn-from-its-roads.md) §24).**
+
 - **Paralel yol (Plan › İmar planı çiz › Yol düzenle ▾ › Paralel yol): düz bir yola, tıklanan yanda ada derinliği
   kadar ötede paralel yol; uçları sınıra ya da öbür yollara varır; `cad.zoning.roads.create` ile yazar (17 Aralık
   2026; [ADR 9255](../adr/9255-zoning-plan-drawn-from-its-roads.md) §23).**

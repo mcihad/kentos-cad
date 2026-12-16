@@ -105,11 +105,16 @@ impl PlanPartTool {
             );
             return;
         };
+        self.give_all(&[slot], cx);
+    }
+
+    /// The objects `slots` given the part chosen, in one step (Çizgiden yol: the lines selected, Enter).
+    fn give_all(&mut self, slots: &[kentos_domain::Slot], cx: &mut Context<'_>) -> bool {
         let (part, label, _) = PARTS[self.index()];
         let m = self.memory();
         let road = part == Some(PlanPart::Road);
         let input = ZoningPartsSet {
-            uids: vec![crate::edge::uid(cx.doc, slot)],
+            uids: slots.iter().map(|s| crate::edge::uid(cx.doc, *s)).collect(),
             part,
             width: road.then_some(m.plan_road_width),
             kind: road.then(|| {
@@ -120,21 +125,27 @@ impl PlanPartTool {
             expected_revision: None,
         };
         let result = zoning_roads::parts::execute(&mut ExecutionContext::new(cx.doc), input);
-        if let Some(out) = points::written(result, cx) {
-            let said = match part {
-                Some(_) => format!(
-                    "Nesne planın {} oldu. Planda {} ada.",
-                    label.to_lowercase(),
-                    out.blocks
-                ),
-                None => format!(
-                    "Nesne artık planın parçası değil. Planda {} ada.",
-                    out.blocks
-                ),
-            };
-            cx.say(Level::Success, said);
-            self.has_boundary = has_boundary(cx);
-        }
+        let Some(out) = points::written(result, cx) else {
+            return false;
+        };
+        let what = match out.uids.len() {
+            1 => "Nesne".to_owned(),
+            n => format!("{n} nesne"),
+        };
+        let said = match part {
+            Some(_) => format!(
+                "{what} planın {} oldu. Planda {} ada.",
+                label.to_lowercase(),
+                out.blocks
+            ),
+            None => format!(
+                "{what} artık planın parçası değil. Planda {} ada.",
+                out.blocks
+            ),
+        };
+        cx.say(Level::Success, said);
+        self.has_boundary = has_boundary(cx);
+        true
     }
 }
 
@@ -234,7 +245,7 @@ impl Tool for PlanPartTool {
                 }
                 Some(PlanPart::Road) => {
                     "Yol yapılacak çizginin kenarına tıklayın; Yol aracının genişliği ve türüyle yol olur, adalar \
-                     ona göre yeniden oluşur."
+                     ona göre yeniden oluşur. Çizgiler seçiliyken Enter hepsini tek adımda yol yapar."
                 }
                 Some(PlanPart::Divider) => {
                     "Adayı bölecek çizgiye tıklayın: ada ayrım çizgisi, farklı kullanım ya da yapılaşma koşulunun \
@@ -254,8 +265,16 @@ impl Tool for PlanPartTool {
         key == "Y" && self.choose(value, cx)
     }
 
-    fn confirm(&mut self, _cx: &mut Context<'_>) -> Flow {
-        Flow::Exit
+    /// Enter with objects selected gives them all the part, one step (Çizgiden yol); with none, the tool leaves.
+    fn confirm(&mut self, cx: &mut Context<'_>) -> Flow {
+        let selected: Vec<kentos_domain::Slot> = cx.selection.ids().to_vec();
+        if selected.is_empty() {
+            return Flow::Exit;
+        }
+        if self.give_all(&selected, cx) {
+            cx.selection.clear();
+        }
+        Flow::Stay
     }
 
     fn cancel(&mut self, _cx: &mut Context<'_>) -> bool {

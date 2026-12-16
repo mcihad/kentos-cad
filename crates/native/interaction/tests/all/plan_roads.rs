@@ -322,3 +322,26 @@ fn paralel_yol_draws_a_road_a_block_s_depth_away_between_the_boundaries() {
     );
     assert_eq!(b.doc.undo().as_deref(), Some("Yol"));
 }
+
+/// Çizgiden yol (docs/adr/9255 §24): two lines selected, Plandaki yeri on Yol and Enter make both roads in one step;
+/// the plan has three blocks; one undo takes both back.
+#[test]
+fn enter_gives_every_selected_line_the_part_in_one_step() {
+    let mut b = bench("planPart");
+    b.click(100.0, 0.0);
+    let first = b.add_line("0", [60.0, 0.0], [60.0, 100.0]);
+    let second = b.add_line("0", [140.0, 0.0], [140.0, 100.0]);
+    b.run(|_, cx| cx.selection.set([first, second]));
+    b.start("planPart");
+    assert!(b.run(|s, cx| s.configure("Y", "yol", cx)));
+    b.confirm();
+    assert_eq!(parts(&b, PlanPart::Road).len(), 2);
+    assert_eq!(parts(&b, PlanPart::Block).len(), 3);
+    assert_eq!(
+        b.last_text(),
+        Some("2 nesne planın yol oldu. Planda 3 ada.")
+    );
+    assert!(b.selected().is_empty(), "the selection is spent");
+    assert_eq!(b.doc.undo().as_deref(), Some("Plandaki yeri"));
+    assert!(parts(&b, PlanPart::Road).is_empty());
+}

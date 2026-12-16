@@ -8318,7 +8318,7 @@
       "title": "Plandaki yeri",
       "short": "Plandaki yeri",
       "icon": "planPart",
-      "description": "Çizilmiş bir nesneye imar planındaki yerini verir: plan sınırı, yol, ada bölme çizgisi ya da elle alan; ya da planın parçası olmaktan çıkarır. Nesnenin kenarına tıklanır; adalar aynı adımda yeniden oluşur. Planın sınırı yoksa Sınır'la başlar.",
+      "description": "Çizilmiş bir nesneye imar planındaki yerini verir: plan sınırı, yol, ada bölme çizgisi ya da elle alan; ya da planın parçası olmaktan çıkarır. Nesnenin kenarına tıklanır; nesneler seçiliyken Enter hepsine tek adımda verir (seçili çizgilerden yol). Adalar aynı adımda yeniden oluşur. Planın sınırı yoksa Sınır'la başlar.",
       "aliases": [
         "PLANDAKIYERI",
         "PLANSINIRI",
