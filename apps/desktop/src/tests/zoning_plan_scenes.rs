@@ -231,6 +231,24 @@ fn setbacks(app: &mut App) {
     hover(app, [150.0, 200.0]);
 }
 
+/// İmar planı lejandı placed right of the plan painted with its uses: only the plan's uses, under their groups.
+fn legend(app: &mut App) {
+    parcels(app);
+    let _ = app.update(Message::Run("tool.cancel"));
+    run(app, "tool.planLegend");
+    click(app, [460.0, 320.0]);
+    app.viewport.camera.fit(
+        &kentos_render_wgpu::Bounds {
+            min_x: E + 430.0,
+            min_y: N + 150.0,
+            max_x: E + 580.0,
+            max_y: N + 330.0,
+        },
+        24.0,
+    );
+    hover(app, [520.0, 40.0]);
+}
+
 pub(crate) fn scenes() -> Vec<Scene> {
     vec![
         ("imar-yol-cizerken", drawing),
@@ -244,5 +262,6 @@ pub(crate) fn scenes() -> Vec<Scene> {
         ("imar-yol-izgarasi", grid),
         ("imar-parsel", parcels),
         ("imar-yapi-yaklasma", setbacks),
+        ("imar-lejant", legend),
     ]
 }

@@ -8273,6 +8273,20 @@
       "status": "implemented"
     },
     {
+      "id": "tool.planLegend",
+      "title": "İmar planı lejandı",
+      "short": "Lejant",
+      "icon": "legend",
+      "description": "Planın lejandını tıklanan yere çizer: yalnız planda olan kullanımlar, MPYY lejandının grup adlarının altında, plandaki dolgularıyla. Lejant Plan notları katmanına çizilir; yeniden çizilince eskisinin yerini alır.",
+      "aliases": [
+        "IMARLEJANDI",
+        "PLANLEJANDI"
+      ],
+      "shortcuts": [],
+      "category": "Harita",
+      "status": "implemented"
+    },
+    {
       "id": "tool.planPart",
       "title": "Plandaki yeri",
       "short": "Plandaki yeri",
@@ -16840,6 +16854,12 @@
       "label": "Yapı yaklaşma sınırı",
       "icon": "planSetbacks",
       "productCommand": "cad.zoning.setbacks.draw"
+    },
+    {
+      "id": "planLegend",
+      "label": "İmar planı lejandı",
+      "icon": "legend",
+      "productCommand": "cad.zoning.legend"
     },
     {
       "id": "planUse",

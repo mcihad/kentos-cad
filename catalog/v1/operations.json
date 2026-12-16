@@ -3893,6 +3893,13 @@
       ],
       "note": "Ada, cephe, sıra, artık ve cephe kenarı komuta verilir; parselleri ve numaralarını komut hesaplar, önizleme komutun planından (ADR 9255 §18)."
     },
+    "planLegend": {
+      "level": "semantic",
+      "via": [
+        "cad.zoning.legend"
+      ],
+      "note": "Tıklanan yer komuta verilir; satırları, grupları ve yerleşimi komut hesaplar, önizleme komutun planından (ADR 9255 §21)."
+    },
     "planSetbacks": {
       "level": "semantic",
       "via": [

@@ -34,6 +34,7 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
         cad_zoning_roads_grid(),
         cad_zoning_parcels_layout(),
         cad_zoning_setbacks_draw(),
+        cad_zoning_legend(),
         cad_zoning_draft(),
         cad_field_package(),
         cad_asbuilt_check(),
@@ -740,6 +741,32 @@ fn cad_zoning_areas_assign() -> CommandDescriptor {
             },
         ],
         ..types::of(crate::CAD_ZONING_AREAS_ASSIGN)
+    }
+}
+
+// İmar planı lejandı (docs/adr/9255 §21), held by fixtures/commands/v1/cad.zoning.legend.json.
+fn cad_zoning_legend() -> CommandDescriptor {
+    CommandDescriptor {
+        title: "İmar planı lejandı".into(),
+        summary: "İmar planının lejandını sol üst köşesi at'ta, layerId katmanına çizer; tek geri alma adımı “İmar planı lejandı”. Yalnız plandakiler yazılır: karar alanlarının taşıdığı kullanımlar, MPYY lejandının grup adlarının altında, lejandın sırasıyla. \
+                  Her kullanım bir örnek alan (kullanımın plan kademesindeki alan sembolüyle, planda göründüğü gibi; sembolü olmayanın yalnız çevresi) ve adıdır. Sembolü olmayan kullanımlar “Diğer” başlığı altında, profilin bilmediği kod en sonda yazıldığı gibi. \
+                  Yerleşim yazı yüksekliği H'ye göre (height kâğıt mm, yoksa 2,5; çizim ölçeğiyle metre): başlık LEJANT 1,2H; 2,4H aşağıdan başlayarak grup adı 3H'lik satırda, her kullanım 9H'lik satırda: örnek 8H × 7H (MPYY sembolünün işareti içine sığar), ad 9H sağda, örneğin ortası hizasında. Nesneler “İmar lejandı” özniteliğini taşır; yeniden çizilince eski lejant önce kalkar. \
+                  rows her kullanımın kodunu, adını, grubunu, sembolünü, alan sayısını ve toplam alanını verir. Ret: not_finite, invalid_height, invalid_revision, revision_conflict, no_plan_areas (kullanımı yazılı karar alanı yok), katman (layer_not_found, not_a_layer, layer_locked), eski lejandın kilitli katmandaki nesnesi (layer_locked); gizli katmana layer_hidden uyarısı."
+            .into(),
+        aliases: vec!["imarlejandi".into(), "lejant".into()],
+        effect: CommandEffect::Document,
+        headless: true,
+        requires: vec![CommandRequirement::Document],
+        permissions: vec![],
+        undo: CommandUndo::Step,
+        cost: CommandCost::Instant,
+        capabilities: None,
+        examples: vec![CommandExample {
+            title: "Planın sağına lejant".into(),
+            input: json!({ "at": { "x": 487500.0, "y": 4420300.0 }, "layerId": "plan-notlari" }),
+            output: None,
+        }],
+        ..types::of(crate::CAD_ZONING_LEGEND)
     }
 }
 

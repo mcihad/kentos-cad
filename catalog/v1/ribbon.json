@@ -1854,6 +1854,10 @@
         "size": "large"
        },
        {
+        "command": "tool.planLegend",
+        "size": "large"
+       },
+       {
         "command": "tool.zoningSign",
         "size": "small"
        },

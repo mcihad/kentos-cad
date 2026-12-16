@@ -420,6 +420,17 @@ pub(super) const ENTRIES: &[Entry] = &[
         warnings: &["layer_locked", "layer_hidden", "use_without_symbol"],
         targets: none,
     },
+    // İmar planı lejandı (docs/adr/9255 §21).
+    Entry {
+        id: "cad.zoning.legend",
+        refusals: &[
+            &["not_finite", "invalid_height", "no_plan_areas"],
+            REVISION,
+            LAYER,
+        ],
+        warnings: &["layer_hidden"],
+        targets: none,
+    },
     // Yapı yaklaşma sınırı (docs/adr/9255 §19).
     Entry {
         id: "cad.zoning.setbacks.draw",

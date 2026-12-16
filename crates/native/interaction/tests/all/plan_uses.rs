@@ -135,3 +135,51 @@ fn the_conditions_typed_are_written_with_their_signs_and_a_dash_takes_one_away()
     // A value that is no number is refused and said.
     assert!(!b.run(|s, cx| s.configure("T", "otuz", cx)));
 }
+
+/// İmar planı lejandı (docs/adr/9255 §21): without a use the tool says so and leaves; with two blocks painted, a click
+/// places the legend of their use, one undo step; placed again it takes the old one's place.
+#[test]
+fn the_legend_writes_only_the_uses_the_plan_has_and_takes_the_old_one_s_place() {
+    let mut b = bench();
+    b.start("planLegend");
+    assert!(
+        b.last_text()
+            .is_some_and(|t| t.contains("kullanımı yazılı karar alanı yok")),
+        "{:?}",
+        b.last_text()
+    );
+    b.start("planUse");
+    assert!(b.type_text("ilk"));
+    b.drag([50.0, 50.0], [150.0, 50.0]);
+    let legend = |b: &Bench| -> Vec<Entity> {
+        b.doc
+            .entities()
+            .filter(|e| {
+                e.base()
+                    .attrs
+                    .contains_key(kentos_commands::ZONING_LEGEND_ATTR)
+            })
+            .cloned()
+            .collect()
+    };
+    b.start("planLegend");
+    b.click(250.0, 100.0);
+    let first = legend(&b);
+    // The title, the group's name, the swatch and the use's name.
+    assert_eq!(first.len(), 4, "{first:?}");
+    assert!(first.iter().any(|e| matches!(e, Entity::Polygon(_))
+        && e.base().symbol.as_deref() == Some("mpyy.uip.egitim.ilkokul-alani")));
+    assert_eq!(
+        b.last_text(),
+        Some("İmar planı lejandı yerleşti: 1 kullanım.")
+    );
+    b.start("planLegend");
+    b.click(250.0, 50.0);
+    assert_eq!(legend(&b).len(), 4, "the old legend went");
+    assert_eq!(
+        b.last_text(),
+        Some("İmar planı lejandı yerleşti: 1 kullanım; eskisinin yerini aldı.")
+    );
+    assert_eq!(b.doc.undo().as_deref(), Some("İmar planı lejandı"));
+    assert_eq!(legend(&b).len(), 4, "undo brings the first back");
+}

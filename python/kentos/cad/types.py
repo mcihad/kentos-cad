@@ -130041,6 +130041,156 @@ class ZoningFinding(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
+class ZoningLegend(_Model):
+    """Input of `cad.zoning.legend` v1: the legend's top left at `at`, on `layerId`, its text `height` paper millimetres
+    high (absent: 2.5) at the drawing's scale. One undo step “İmar planı lejandı”.
+
+    The layout in the text's height `H`: the title (“LEJANT”) `1.2H` high at `at`; then, top down from `2.4H` below
+    `at`, a group's name on a line `3H` high (the text `H` high at `at`'s left, level with the line's middle `H` below
+    its top) and each use on a line `9H` high: its swatch `8H` wide and `7H` high from the line's top, drawn in the
+    use's area symbol at the plan's level (an MPYY symbol's mark fits inside; outline only for a use without one), and
+    its name `9H` right of `at`, level with the swatch's middle. The groups and their uses come in the legend's order (the symbol library's); the uses without a symbol
+    after them, in the profile's order, under “Diğer”; a code the profile does not know last, written as it is.
+
+    Refusals, in this order: `not_finite` (`at`, then the height), `invalid_height` (not above 0 or above 50 mm),
+    `invalid_revision`, `revision_conflict` (status `conflict`), `no_plan_areas` (no decision area carries a use), the
+    layer's as every create command's (`layer_not_found`, `not_a_layer`, `layer_locked`), then `layer_locked` again for
+    an old legend's object on a locked layer (nothing is taken away nor drawn). Warnings: `layer_hidden`.
+    Attributes:
+        at: The legend's top left corner. Unit: length.
+        layer_id: The layer it goes on, a layer's id.
+        expected_revision: The document revision the input was prepared against, as decimal text.
+        height: Its text's height on paper, millimetres, above 0 and at most 50; absent: 2.5. Unit: paper-mm.
+    """
+    at: Vec2
+    layer_id: str
+    expected_revision: str | None | Unset = UNSET
+    height: float | None | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["at"] = _vec2_out(self.at)
+        out["layerId"] = self.layer_id
+        if self.expected_revision is not UNSET:
+            out["expectedRevision"] = self.expected_revision
+        if self.height is not UNSET:
+            out["height"] = None if self.height is None else float(self.height)
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> ZoningLegend:
+        return cls(
+            at=Vec2.from_json(data["at"]),
+            layer_id=data["layerId"],
+            expected_revision=data.get("expectedRevision", UNSET),
+            height=UNSET if "height" not in data else None if data["height"] is None else float(data["height"]),
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class ZoningLegendMade(_Model):
+    """Output of `cad.zoning.legend` v1.
+    Attributes:
+        created: The objects drawn, by persistent id.
+        removed: The old legend's objects taken away.
+    """
+    rows: list[ZoningLegendRow]
+    created: list[str]
+    revision: str
+    removed: list[str] | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["rows"] = [e0.to_json() for e0 in self.rows]
+        out["created"] = list(self.created)
+        out["revision"] = self.revision
+        if self.removed is not UNSET:
+            out["removed"] = list(self.removed)
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> ZoningLegendMade:
+        return cls(
+            rows=[ZoningLegendRow.from_json(e0) for e0 in data["rows"]],
+            created=list(data["created"]),
+            revision=data["revision"],
+            removed=list(data["removed"]) if "removed" in data else UNSET,
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class ZoningLegendPlan(_Model):
+    """Plan of `cad.zoning.legend` v1: the rows, the objects execute would draw and the old legend's objects it would take
+    away.
+    Attributes:
+        removed: The old legend's objects, by their persistent ids.
+    """
+    rows: list[ZoningLegendRow]
+    objects: list[NewObject]
+    revision: str
+    removed: list[str] | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["rows"] = [e0.to_json() for e0 in self.rows]
+        out["objects"] = [e0.to_json() for e0 in self.objects]
+        out["revision"] = self.revision
+        if self.removed is not UNSET:
+            out["removed"] = list(self.removed)
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> ZoningLegendPlan:
+        return cls(
+            rows=[ZoningLegendRow.from_json(e0) for e0 in data["rows"]],
+            objects=[NewObject.from_json(e0) for e0 in data["objects"]],
+            revision=data["revision"],
+            removed=list(data["removed"]) if "removed" in data else UNSET,
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class ZoningLegendRow(_Model):
+    """One use of a zoning legend, top down.
+    Attributes:
+        code: The use's code (`Kullanim`).
+        label: Its name as the legend writes it.
+        group: The MPYY legend group it stands under.
+        areas: How many decision areas carry it. Unit: count.
+        area: Their area, m², as drawn. Unit: area.
+        symbol: Its area symbol at the plan's level; absent: none, the swatch is its outline.
+    """
+    code: str
+    label: str
+    group: str
+    areas: int
+    area: float
+    symbol: str | None | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["code"] = self.code
+        out["label"] = self.label
+        out["group"] = self.group
+        out["areas"] = self.areas
+        out["area"] = float(self.area)
+        if self.symbol is not UNSET:
+            out["symbol"] = self.symbol
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> ZoningLegendRow:
+        return cls(
+            code=data["code"],
+            label=data["label"],
+            group=data["group"],
+            areas=data["areas"],
+            area=float(data["area"]),
+            symbol=data.get("symbol", UNSET),
+        )
+
+
+@dataclass(kw_only=True, slots=True)
 class ZoningParcel(_Model):
     """Input of `cad.zoning.parcel` v1: the parcel by its persistent id (a closed line or a polygon; absent: the site
     plan's, docs/adr/8032) and the width of the band along its boundary an overlap must pass to count, metres (absent
@@ -158363,6 +158513,10 @@ __all__ = [
     "ZoningDraftUse",
     "ZoningDrafted",
     "ZoningFinding",
+    "ZoningLegend",
+    "ZoningLegendMade",
+    "ZoningLegendPlan",
+    "ZoningLegendRow",
     "ZoningParcel",
     "ZoningParcelDecided",
     "ZoningParcelsLaidOut",

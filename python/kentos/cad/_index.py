@@ -366,6 +366,7 @@ COMMANDS: dict[str, Any] = {
     "cad.zoning.areas.assign": zoning.areas.assign,
     "cad.zoning.check": zoning.check,
     "cad.zoning.draft": zoning.draft,
+    "cad.zoning.legend": zoning.legend,
     "cad.zoning.parcel": zoning.parcel,
     "cad.zoning.parcels.layout": zoning.parcels.layout,
     "cad.zoning.parts.set": zoning.parts.set,

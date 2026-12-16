@@ -648,7 +648,8 @@ CAD = [
         P("Ada ve parsel", "parcel", [L("tool.parcel"), S("tool.boundary"), S("tool.adjoin"), S("tool.polygonize")],
           overflow=["parcels.check", "map.parcelReport"]),
         # Dağıtım taslağı (a land readjustment's draft) with the plan it carries out.
-        P("İmar planı", "zoningCheck", [L("zoning.check"), S("tool.zoningSign"), S("zoning.bindSymbols"),
+        # İmar planı lejandı beside the check: the plan's uses under their groups (docs/adr/9255 §21).
+        P("İmar planı", "zoningCheck", [L("zoning.check"), L("tool.planLegend"), S("tool.zoningSign"), S("zoning.bindSymbols"),
             FAM("scenarios", "Senaryo oluştur", "small",
                 [("scenario.create", "Senaryo oluştur"), ("scenario.impact", "Senaryo ölçüleri")])],
           overflow=["readjustment.distribute"]),

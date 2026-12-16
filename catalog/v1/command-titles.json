@@ -337,6 +337,7 @@
   "cad.zoning.roads.grid": "Yol ızgarası",
   "cad.zoning.parcels.layout": "Parsellere böl",
   "cad.zoning.setbacks.draw": "Yapı yaklaşma sınırı",
+  "cad.zoning.legend": "İmar planı lejandı",
   "cad.zoning.draft": "Plan değişikliği taslağı",
   "cad.field.package": "Saha paketi",
   "cad.asbuilt.check": "Uygulama kontrolü",

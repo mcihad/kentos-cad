@@ -13181,6 +13181,21 @@
    "desktop": "implemented"
   },
   {
+   "id": "tool.planLegend",
+   "kind": "tool",
+   "title": "İmar planı lejandı",
+   "level": "semantic",
+   "via": [
+    "cad.zoning.legend"
+   ],
+   "operation": null,
+   "python": "kentos.cad.zoning.legend",
+   "mcp": "cad.zoning.legend",
+   "note": "Tıklanan yer komuta verilir; satırları, grupları ve yerleşimi komut hesaplar, önizleme komutun planından (ADR 9255 §21).",
+   "scope": "cad",
+   "desktop": "implemented"
+  },
+  {
    "id": "tool.planParcels",
    "kind": "tool",
    "title": "Parsellere böl",

@@ -254,6 +254,15 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
     iki kavşak arasındaki yola düşer; yön yol boyuncadır, yazı dik okunur. Yol ve Yol ızgarası araçlarında
     “Genişlik yazısı” anahtarı (öntanımlı açık) işareti etkin katmana koydurur. Bağlı işaret yolun değerlerini izler
     (ADR 9378), yerini izlemez: tutamakla taşınan yolun işareti eski yerinde kalır (kalan iş).
+21. **İmar planı lejandı: `cad.zoning.legend` v1** (yedinci dilimin üçüncü parçası): planın lejandı tıklanan yere,
+    yalnız plandakilerle. Satırlar karar alanlarının taşıdığı kullanımlardır (sayıları ve net alanları çıktıda);
+    sıraları ve başlıkları Kullanım'ın paletininki (§12): sembolü olanlar sistem kitaplığındaki yerleriyle, kitaplık
+    klasörünün adı (MPYY lejandının grubu) başlık olarak; sembolü olmayanlar profilin sırasıyla, bilinmeyen kod
+    yazıldığı gibi, ikisi de “Diğer” altında. Her kullanım bir örnek alandır: kullanımın kademedeki alan sembolüyle
+    çizilen çokgen (planda nasıl görünüyorsa öyle; sembolün işareti içine sığsın diye 8H × 7H, H kâğıtta 2,5 mm) ve
+    adı. Nesneler “İmar lejandı” özniteliğini taşır; yeniden çizilen lejant eskisini aynı adımda kaldırır (ADR 9401
+    §10'un kuralı, Renk planı lejandınınki). Araç (`tool.planLegend`, Plan › İmar planı › Lejant) lejandı Plan notları
+    katmanına (yoksa etkin katmana) koyar; kullanım yoksa söyleyip çıkar.
 
 ## Modüller ve kanallar
 
@@ -283,11 +292,12 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
 |---|---|---|---|---|
 | `cad.zoning.roads.grid` ve Yol ızgarası aracı | yok: imar planı Harita'nın işidir | var: Plan › İmar planı çiz | yok: Yol modülü koridor tasarlar | yok: CBS'de çizim nesnesi proje dosyasına yazılmaz |
 | `cad.zoning.parcels.layout` ve Parsellere böl aracı | yok: vaziyet planı tek parseli alır, bölmez | var: Plan › İmar planı çiz | yok | yok: CBS'de parsel verisi tipli katmanın satırıdır |
+| `cad.zoning.legend` ve Lejant aracı | yok: Mimari'nin lejantları kendi işinindir (Renk planı, Malzeme) | var: Plan › İmar planı | yok | yok: CBS'de lejant katman stilinden gelir |
 | `cad.zoning.setbacks.draw` ve Yapı yaklaşma sınırı aracı | yok: Mimari'nin yapı yaklaşma sınırı kendi vaziyet planındadır (imar durumu) | var: Plan › İmar planı çiz | yok | yok |
 
 | Kanal | Var mı | Gerekçe |
 |---|---|---|
-| Python | var | `kentos.cad.zoning.roads.create`, `kentos.cad.zoning.roads.grid`, `kentos.cad.zoning.parcels.layout`, `kentos.cad.zoning.setbacks.draw`, `kentos.cad.zoning.parts.set`, `kentos.cad.zoning.areas.assign`, `kentos.cad.zoning.analysis` katalogdan üretilir; aynı komut, aynı denetim ve sonuç |
+| Python | var | `kentos.cad.zoning.roads.create`, `kentos.cad.zoning.roads.grid`, `kentos.cad.zoning.parcels.layout`, `kentos.cad.zoning.setbacks.draw`, `kentos.cad.zoning.legend`, `kentos.cad.zoning.parts.set`, `kentos.cad.zoning.areas.assign`, `kentos.cad.zoning.analysis` katalogdan üretilir; aynı komut, aynı denetim ve sonuç |
 | MCP ve yapay zekâ ajanı | var | Katalogdan; yazan üçü `DESTRUCTIVE` (adaları yeniden biçimlendirir ya da siler, Plandaki yeri nesneyi değiştirir, Kullanım ve yapılaşma koşulu adanın değerlerinin ve sembolünün üstüne yazar); Plan analizi salt okunur |
 | Eklenti | var | `run`/`call` ile aynı komutlar; adaları ve işaretlerin değerlerini izleyici yazar |
 
@@ -400,6 +410,12 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
   kalkması ve her ret. En küçük cephedeki kat artışını 0,50'ye indiren bilerek konan hata durumu kırmızıya döndürdü.
   `kentos-interaction` `plan_roads`: imleç adada on altı parsel gösterir, tık numaralı yazar, tek sırayla yeniden
   bölmek on altıyı kaldırıp sekiz yazar, tek geri alma. Resim: `arac-imar-parsel-*`.
+- Lejant: `cad.zoning.legend` (27 ortak durum), `scripts/fixtures/zoning_legend_cases.py`: satırlar, sıra, gruplar
+  ve yerleşim kitaplık dosyasından ve sembol tablosundan elle; tek kullanım, aynı gruptan iki, sembolsüz ve bilinmeyen
+  kod, nazım planın sembolleri, karar katmanının çokgeni, karar katmanındaki yazı, delikli ada, eski lejandın
+  kalkması, ikinci çizim, plan ve her ret. “Diğer” başlığını bozan bilerek konan hata on iki durumu kırmızıya döndürdü.
+  `kentos-interaction` `plan_uses`: kullanımsız planda araç söyleyip çıkar; iki adaya ilkokul verilince lejant dört
+  nesne, ikinci yerleştirme eskisinin yerini alır, tek geri alma. Resim: `arac-imar-lejant-*`.
 - Yol genişliği işareti: `cad.zoning.roads.create`'e bir, `cad.zoning.roads.grid`'e bir ortak durum (ızgaranın
   işaretlerinin yeri `zoning_grid_cases.py`'de kesişmelerden elle); işareti yolun ortasına geri koyan bilerek konan
   hata ızgara durumunu kırmızıya döndürdü. Resim: `arac-imar-yol-genisligi-*` (15 m ve 12 m yollar boyunca, kavşağın
