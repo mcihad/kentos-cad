@@ -227,6 +227,8 @@ pub mod plan_road_axis;
 pub mod plan_road_edit;
 #[path = "map/plan_road_grid.rs"]
 pub mod plan_road_grid;
+#[path = "map/plan_road_parallel.rs"]
+pub mod plan_road_parallel;
 #[path = "map/plan_setbacks.rs"]
 pub mod plan_setbacks;
 #[path = "map/plan_use.rs"]

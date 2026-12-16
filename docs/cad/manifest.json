@@ -13301,6 +13301,21 @@
    "desktop": "implemented"
   },
   {
+   "id": "tool.planRoadParallel",
+   "kind": "tool",
+   "title": "Paralel yol",
+   "level": "semantic",
+   "via": [
+    "cad.zoning.roads.create"
+   ],
+   "operation": null,
+   "python": "kentos.cad.zoning.roads.create",
+   "mcp": "cad.zoning.roads.create",
+   "note": "Tıklanan yolun ekseni ada derinliği ve iki genişliğin yarısı kadar ötelenir, durduğu sınır ya da yol eksenine kadar uzatılır; yolu ve adaları komut yazar, önizleme komutun planından (ADR 9255 §23).",
+   "scope": "cad",
+   "desktop": "implemented"
+  },
+  {
    "id": "tool.planSetbacks",
    "kind": "tool",
    "title": "Yapı yaklaşma sınırı",

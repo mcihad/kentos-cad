@@ -283,3 +283,42 @@ fn yol_duzenle_says_what_a_width_changes_and_a_click_writes_it() {
     assert_eq!(b.doc.undo().as_deref(), Some("Yol düzenle"));
     assert_eq!(width(&b).as_deref(), Some("10"));
 }
+
+/// Paralel yol (docs/adr/9255 §23): a click left of a road draws one parallel to it a block's depth away, from the
+/// plan's boundary to its boundary; the block between them is that deep from edge to edge.
+#[test]
+fn paralel_yol_draws_a_road_a_block_s_depth_away_between_the_boundaries() {
+    let mut b = bench("planPart");
+    b.click(100.0, 0.0);
+    b.start("planRoadAxis");
+    assert!(b.run(|s, cx| s.configure("G", "10", cx)));
+    b.click(100.0, 0.0);
+    b.click(100.0, 100.0);
+    b.confirm();
+    b.start("planRoadParallel");
+    assert!(b.run(|s, cx| s.configure("A", "40", cx)));
+    assert!(b.run(|s, cx| s.configure("G", "12", cx)));
+    b.move_to(97.0, 30.0);
+    let preview = b.run(|s, cx| s.preview(&cx.format())).expect("a preview");
+    assert_eq!(preview.areas.len(), 3, "the plan's three blocks with it");
+    b.click(97.0, 30.0);
+    let roads: Vec<Vec<[f64; 2]>> = b
+        .doc
+        .entities()
+        .filter(|e| e.base().look.plan_part == Some(PlanPart::Road))
+        .map(|e| match e {
+            Entity::Polyline(p) => p.pts.iter().map(|q| [q.x - E, q.y - N]).collect(),
+            _ => Vec::new(),
+        })
+        .collect();
+    assert_eq!(roads.len(), 2);
+    // 100 − (40 + (10 + 12) / 2) = 49, from the boundary's south edge to its north edge.
+    let new = &roads[1];
+    assert!(new.iter().all(|p| (p[0] - 49.0).abs() < 1e-9), "{new:?}");
+    let ys: Vec<f64> = new.iter().map(|p| p[1]).collect();
+    assert!(
+        (ys[0] - 0.0).abs() < 1e-9 && (ys[1] - 100.0).abs() < 1e-9,
+        "{ys:?}"
+    );
+    assert_eq!(b.doc.undo().as_deref(), Some("Yol"));
+}

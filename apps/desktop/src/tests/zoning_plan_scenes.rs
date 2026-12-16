@@ -260,6 +260,16 @@ fn road_edit(app: &mut App) {
     hover(app, [209.0, 170.0]);
 }
 
+/// Paralel yol over the four blocks' north-south road, west of it: the road a 40 m block away and the blocks it leaves.
+fn parallel(app: &mut App) {
+    four(app);
+    let _ = app.update(Message::Run("tool.cancel"));
+    run(app, "tool.planRoadParallel");
+    typed(app, "40");
+    hover(app, [195.0, 230.0]);
+    hover(app, [196.0, 240.0]);
+}
+
 pub(crate) fn scenes() -> Vec<Scene> {
     vec![
         ("imar-yol-cizerken", drawing),
@@ -275,5 +285,6 @@ pub(crate) fn scenes() -> Vec<Scene> {
         ("imar-yapi-yaklasma", setbacks),
         ("imar-lejant", legend),
         ("imar-yol-duzenle", road_edit),
+        ("imar-paralel-yol", parallel),
     ]
 }

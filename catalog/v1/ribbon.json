@@ -1773,8 +1773,20 @@
         "size": "large"
        },
        {
-        "command": "tool.planRoadEdit",
-        "size": "large"
+        "key": "planRoadChanges",
+        "size": "large",
+        "split": [
+         {
+          "command": "tool.planRoadEdit",
+          "title": "Yol düzenle",
+          "label": "Yol düzenle"
+         },
+         {
+          "command": "tool.planRoadParallel",
+          "title": "Yol düzenle",
+          "label": "Paralel yol"
+         }
+        ]
        },
        {
         "command": "tool.planPart",

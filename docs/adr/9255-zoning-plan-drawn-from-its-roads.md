@@ -275,6 +275,14 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
     paylaşır; imleç yolun üstündeyken yeni adalar kesik çizgiyle ve etiketinde “Taşıt yolu 15 → 20 m · 4 ada değişir ·
     2 parsele girer” görünür (parsele giriyorsa uyarı renginde); tık yazar, araç sıradaki yolu bekler. Plan analizi
     şeritte İmar denetimi ve Lejant'ın yanına geçti (İmar planı grubu).
+23. **Paralel yol** (`tool.planRoadParallel`, beşinci dilimin üçüncü parçası): düz bir yolun imleç hangi yanındaysa o
+    yanda, ekseni `derinlik + (yolun genişliği + yeni genişlik) / 2` ötede paralel yol: aradaki ada kenardan kenara
+    `derinlik` derindir (Yol ızgarasının Ada derinliği, öntanımlı 40 m). Doğrusu boyunca imlecin iki yanındaki en
+    yakın durakta biter: planın sınırının kenarı ya da başka bir yolun ekseni (orada kavşak olur); durak yoksa kaynak
+    yolun boyu kadardır. Kırık ve kavisli yola paralel yol çizilmez, söylenir. Yeni komut yoktur: yol
+    `cad.zoning.roads.create` ile yazılır (adım “Yol”, Yol'un genişliği, türü, dönüş dairesi ve genişlik yazısıyla);
+    önizleme bırakacağı adaları komutun planından gösterir. Şeritte Yol düzenle ile bir açılır düğmededir (“Yol
+    düzenle ▾”), Yol ve Izgara büyük kalsın diye.
 
 ## Modüller ve kanallar
 
@@ -304,6 +312,7 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
 |---|---|---|---|---|
 | `cad.zoning.roads.grid` ve Yol ızgarası aracı | yok: imar planı Harita'nın işidir | var: Plan › İmar planı çiz | yok: Yol modülü koridor tasarlar | yok: CBS'de çizim nesnesi proje dosyasına yazılmaz |
 | `cad.zoning.parcels.layout` ve Parsellere böl aracı | yok: vaziyet planı tek parseli alır, bölmez | var: Plan › İmar planı çiz | yok | yok: CBS'de parsel verisi tipli katmanın satırıdır |
+| Paralel yol aracı (`cad.zoning.roads.create`'i çağırır) | yok: imar planı Harita'nın işidir | var: Plan › İmar planı çiz › Yol düzenle ▾ | yok: Yol modülünün yolu koridordur | yok |
 | `cad.zoning.roads.edit` ve Yol düzenle aracı | yok: imar planı Harita'nın işidir | var: Plan › İmar planı çiz | yok: Yol modülünün yolu koridordur, enkesitle düzenlenir | yok: CBS'de çizim nesnesi proje dosyasına yazılmaz |
 | `cad.zoning.legend` ve Lejant aracı | yok: Mimari'nin lejantları kendi işinindir (Renk planı, Malzeme) | var: Plan › İmar planı | yok | yok: CBS'de lejant katman stilinden gelir |
 | `cad.zoning.setbacks.draw` ve Yapı yaklaşma sınırı aracı | yok: Mimari'nin yapı yaklaşma sınırı kendi vaziyet planındadır (imar durumu) | var: Plan › İmar planı çiz | yok | yok |
@@ -423,6 +432,9 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
   kalkması ve her ret. En küçük cephedeki kat artışını 0,50'ye indiren bilerek konan hata durumu kırmızıya döndürdü.
   `kentos-interaction` `plan_roads`: imleç adada on altı parsel gösterir, tık numaralı yazar, tek sırayla yeniden
   bölmek on altıyı kaldırıp sekiz yazar, tek geri alma. Resim: `arac-imar-parsel-*`.
+- Paralel yol: komutu `cad.zoning.roads.create`'dir (ortak durumları onundur). `kentos-interaction` `plan_roads`:
+  10 m'lik yolun batısına, 40 m derinlik ve 12 m genişlikle tık, yeni yolun ekseni x = 49'da, sınırın güney
+  kenarından kuzey kenarına; önizlemede üç ada; tek geri alma “Yol”. Resim: `arac-imar-paralel-yol-*`.
 - Yol düzenle: `cad.zoning.roads.edit` (27 ortak durum), `scripts/fixtures/zoning_road_edit_cases.py`: adalar
   `zoning_roads_cases.py`'nin elle halkalarıyla; genişletme ve daraltma, yalnız tür, dönüş dairesinin yazılması ve
   kalkması, iki yolun birinde yalnız iki ada, iki yol bir adımda, aynı genişlikte hiçbir şey yazılmaması, kesilen ve
