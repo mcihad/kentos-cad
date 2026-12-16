@@ -875,6 +875,11 @@ fn the_agent_runs_an_extensions_audit_rule_and_applies_its_fix() {
             .is_some_and(|c| c.starts_with("Çizim denetimden sonra değişti")),
         "{report:#}"
     );
+    // The link is a Unix socket; Windows has none yet.
+    if cfg!(not(unix)) {
+        let _ = std::fs::remove_dir_all(&root);
+        return;
+    }
     // An agent on the link starts a run the same way: its task goes to the runtime with the answer.
     let dir = crate::files_testing::scratch("asistan-denetim-bag");
     let (open, _task) = crate::python::link::Link::open(&dir.join("m.sock"), |heard| {
