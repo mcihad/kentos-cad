@@ -6,7 +6,7 @@
 //! 1440×900 and 1100×650:
 //!
 //! ```text
-//! KENTOS_SHOTS_ONLY=imar-yol-cizerken,imar-yol-dort-ada,imar-yol-ucuncu,imar-plandaki-yeri,imar-kullanim,imar-kullanim-surukle,imar-yapilasma cargo test -p kentos-desktop tools_screens -- --ignored --nocapture
+//! KENTOS_SHOTS_ONLY=imar-yol-cizerken,imar-yol-dort-ada,imar-yol-ucuncu,imar-plandaki-yeri,imar-kullanim,imar-kullanim-surukle,imar-yapilasma,imar-yol-izgarasi cargo test -p kentos-desktop tools_screens -- --ignored --nocapture
 //! ```
 //!
 //! Test code only.
@@ -160,6 +160,23 @@ fn conditions(app: &mut App) {
     hover(app, [260.0, 250.0]);
 }
 
+/// Yol ızgarası on the plan's boundary: 100 × 60 m blocks, 12 m roads, the corner and the first side clicked, the
+/// cursor at the depth: every road and the blocks they would leave shown.
+fn grid(app: &mut App) {
+    opened(app);
+    run(app, "tool.planRoadGrid");
+    for (key, value) in [("B", "100"), ("R", "60"), ("G", "12")] {
+        let _ = app.update(Message::ToolSetting(Commit {
+            tool: "planRoadGrid",
+            key,
+            value: value.into(),
+        }));
+    }
+    click(app, [-10.0, 0.0]);
+    click(app, [440.0, 0.0]);
+    hover(app, [300.0, 320.0]);
+}
+
 pub(crate) fn scenes() -> Vec<Scene> {
     vec![
         ("imar-yol-cizerken", drawing),
@@ -169,5 +186,6 @@ pub(crate) fn scenes() -> Vec<Scene> {
         ("imar-kullanim", painted),
         ("imar-kullanim-surukle", stroke),
         ("imar-yapilasma", conditions),
+        ("imar-yol-izgarasi", grid),
     ]
 }

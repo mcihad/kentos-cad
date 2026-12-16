@@ -1213,6 +1213,7 @@
         "tool.planPart",
         "tool.planRoad",
         "tool.planRoadAxis",
+        "tool.planRoadGrid",
         "tool.planUse",
         "tool.point",
         "tool.pointsBetween",

@@ -242,6 +242,7 @@ tools! {
     crate::symbol_place::ID => crate::symbol_place::SymbolPlace::new(),
     crate::zoning_sign::ID => crate::zoning_sign::ZoningSign::new(),
     crate::plan_road_axis::ID => crate::plan_road_axis::PlanRoadAxis::new(),
+    crate::plan_road_grid::ID => crate::plan_road_grid::PlanRoadGrid::new(),
     crate::plan_part::ID => crate::plan_part::PlanPartTool::new(),
     crate::plan_use::ID => crate::plan_use::PlanUseTool::new(),
     crate::plan_conditions::ID => crate::plan_conditions::PlanConditionsTool::new(),

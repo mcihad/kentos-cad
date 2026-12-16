@@ -1769,6 +1769,10 @@
         "size": "large"
        },
        {
+        "command": "tool.planRoadGrid",
+        "size": "large"
+       },
+       {
         "command": "tool.planPart",
         "size": "large"
        },

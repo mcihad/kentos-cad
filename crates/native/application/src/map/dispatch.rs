@@ -35,6 +35,7 @@ macro_rules! map_commands {
             CAD_ZONING_PARTS_SET => zoning_roads::parts;
             CAD_ZONING_AREAS_ASSIGN => zoning_uses;
             CAD_ZONING_ANALYSIS => zoning_analysis;
+            CAD_ZONING_ROADS_GRID => zoning_grid;
             CAD_ZONING_DRAFT => zoning_draft;
             CAD_READJUSTMENT_DISTRIBUTE => readjustment;
             CAD_READJUSTMENT_SCOPE => readjustment_scope;

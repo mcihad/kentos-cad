@@ -13241,6 +13241,21 @@
    "desktop": "implemented"
   },
   {
+   "id": "tool.planRoadGrid",
+   "kind": "tool",
+   "title": "Yol ızgarası",
+   "level": "semantic",
+   "via": [
+    "cad.zoning.roads.grid"
+   ],
+   "operation": null,
+   "python": "kentos.cad.zoning.roads.grid",
+   "mcp": "cad.zoning.roads.grid",
+   "note": "Köşe, ilk kenarın ucu, derinlik, ada boyu ve derinliği, genişlik, tür ve kenar yolları komuta verilir; yolları komut hesaplar, önizleme komutun planından (ADR 9255 §17).",
+   "scope": "cad",
+   "desktop": "implemented"
+  },
+  {
    "id": "tool.planUse",
    "kind": "tool",
    "title": "Kullanım",

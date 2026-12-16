@@ -103,3 +103,61 @@ fn a_narrow_road_is_drawn_with_a_warning_and_a_width_out_of_range_is_refused() {
         .collect();
     assert_eq!(widths, vec!["8".to_owned(), "8".to_owned()]);
 }
+
+#[test]
+fn yol_izgarasi_draws_a_grid_in_three_clicks_and_one_undo_takes_it_back() {
+    let mut b = bench("planPart");
+    b.click(100.0, 0.0);
+    b.start("planRoadGrid");
+    assert!(b.run(|s, cx| s.configure("B", "95", cx)));
+    assert!(b.run(|s, cx| s.configure("R", "45", cx)));
+    b.click(0.0, 0.0);
+    b.click(200.0, 0.0);
+    // The depth's point: the roads and the blocks they would leave are shown before the click.
+    b.move_to(100.0, 100.0);
+    let preview = b.run(|s, cx| s.preview(&cx.format())).expect("a preview");
+    assert_eq!(preview.areas.len(), 4, "four blocks round the junction");
+    b.click(100.0, 100.0);
+    assert_eq!(parts(&b, PlanPart::Road).len(), 2);
+    assert_eq!(parts(&b, PlanPart::Block).len(), 4);
+    assert!(
+        b.last_text()
+            .is_some_and(|t| t.starts_with("Yol ızgarası çizildi: 2 yol"))
+    );
+    assert_eq!(b.doc.undo().as_deref(), Some("Yol ızgarası"));
+    assert!(parts(&b, PlanPart::Road).is_empty());
+    assert!(parts(&b, PlanPart::Block).is_empty());
+}
+
+#[test]
+fn a_road_s_axis_moved_by_its_grip_takes_its_blocks_with_it_in_one_step() {
+    let mut b = bench("planPart");
+    b.click(100.0, 0.0);
+    b.start("planRoadAxis");
+    b.click(100.0, 0.0);
+    b.click(100.0, 100.0);
+    b.confirm();
+    b.run(|s, cx| s.cancel(cx));
+    let road = parts(&b, PlanPart::Road)[0].base().id;
+    let widest = |b: &Bench| {
+        parts(b, PlanPart::Block)
+            .iter()
+            .filter_map(|e| match e {
+                Entity::Polygon(p) => p.pts.iter().map(|q| q.x - E).reduce(f64::max),
+                _ => None,
+            })
+            .fold(f64::INFINITY, f64::min)
+    };
+    let before = widest(&b);
+    b.selection.set([Slot(road)]);
+    b.click(100.0, 100.0);
+    b.move_to(140.0, 100.0);
+    b.click(140.0, 100.0);
+    assert_eq!(parts(&b, PlanPart::Block).len(), 2, "still two blocks");
+    assert!(
+        widest(&b) > before + 30.0,
+        "the left block reaches the road's moved end"
+    );
+    assert_eq!(b.doc.undo().as_deref(), Some("Tutamaçla düzenle"));
+    assert!((widest(&b) - before).abs() < 1e-6);
+}

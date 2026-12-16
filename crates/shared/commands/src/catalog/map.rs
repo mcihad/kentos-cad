@@ -31,6 +31,7 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
         cad_zoning_parts_set(),
         cad_zoning_areas_assign(),
         cad_zoning_analysis(),
+        cad_zoning_roads_grid(),
         cad_zoning_draft(),
         cad_field_package(),
         cad_asbuilt_check(),
@@ -737,6 +738,32 @@ fn cad_zoning_areas_assign() -> CommandDescriptor {
             },
         ],
         ..types::of(crate::CAD_ZONING_AREAS_ASSIGN)
+    }
+}
+
+// Yol ızgarası (docs/adr/9255 §17), held by fixtures/commands/v1/cad.zoning.roads.grid.json.
+fn cad_zoning_roads_grid() -> CommandDescriptor {
+    CommandDescriptor {
+        title: "Yol ızgarası".into(),
+        summary: "İmar planının yollarını bir dikdörtgen üstünde ızgara olarak çizer; cad.zoning.roads.create gibi yazar, tek geri alma adımı “Yol ızgarası”; adalar aynı adımda çıkar. \
+                  Dikdörtgenin ilk kenarı corner'dan along'a, öbür kenarı depth kadar solunda (eksi: sağında). İlk kenara paralel yollar blockDepth + width, dik yollar blockLength + crossWidth arayla: her tam ada yolların kenarları arasında blockLength × blockDepth'tir. \
+                  edges yoksa ilk yol kenardan bir ada içeride (plan sınırı dış adaların kenarıdır) ve yalnız bütünüyle içeride kalan yol çizilir; edges ile dikdörtgenin her kenarında da yol vardır. \
+                  Ret: not_finite, invalid_input (ilk kenar ya da derinlik 1 m'den az; ada 0'dan büyük en çok 2000 m; sığan yol yok; 1000'den çok yol), plan_road_width, sonra cad.zoning.roads.create'inkiler."
+            .into(),
+        aliases: vec!["yolizgarasi".into(), "izgara".into()],
+        effect: CommandEffect::Document,
+        headless: true,
+        requires: vec![CommandRequirement::Document],
+        permissions: vec![],
+        undo: CommandUndo::Step,
+        cost: CommandCost::Instant,
+        capabilities: None,
+        examples: vec![CommandExample {
+            title: "300 × 200 m'de 100 × 40 m'lik adalar, 10 m'lik yollar".into(),
+            input: json!({ "corner": {"x": 487000.0, "y": 4420000.0}, "along": {"x": 487300.0, "y": 4420000.0}, "depth": 200.0, "blockLength": 100.0, "blockDepth": 40.0, "width": 10.0 }),
+            output: None,
+        }],
+        ..types::of(crate::CAD_ZONING_ROADS_GRID)
     }
 }
 

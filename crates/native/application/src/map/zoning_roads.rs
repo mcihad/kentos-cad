@@ -361,13 +361,22 @@ fn write_roads(
     cx: &mut ExecutionContext<'_>,
     input: ZoningRoadsCreate,
 ) -> CommandResult<ZoningRoadsCreated> {
+    write_roads_as(cx, input, STEP_ROADS)
+}
+
+/// The roads written as one undo step named `step` (Yol, Yol ızgarası); the blocks follow at its end.
+pub(crate) fn write_roads_as(
+    cx: &mut ExecutionContext<'_>,
+    input: ZoningRoadsCreate,
+    step: &str,
+) -> CommandResult<ZoningRoadsCreated> {
     let checked = match check_roads(cx.doc, &input) {
         Ok(r) => r,
         Err(stop) => return stop.into(),
     };
-    cx.doc.name_step(STEP_ROADS);
+    cx.doc.name_step(step);
     let mut warnings = checked.warnings;
-    match open_plan(cx.doc, STEP_ROADS) {
+    match open_plan(cx.doc, step) {
         Ok(w) => warnings.extend(w),
         Err(stop) => return stop.into(),
     }
@@ -383,7 +392,7 @@ fn write_roads(
         .doc
         .plan_faces_with(&entities, &[])
         .map_or(0, |f| f.blocks.len());
-    let slots = match cx.doc.add_many(entities, STEP_ROADS) {
+    let slots = match cx.doc.add_many(entities, step) {
         Ok(s) => s,
         Err(full) => {
             return Stop::failed(error(codes::SLOTS_EXHAUSTED, full.to_string(), None)).into();

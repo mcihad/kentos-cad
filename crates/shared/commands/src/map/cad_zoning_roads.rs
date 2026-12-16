@@ -18,6 +18,10 @@ pub const CAD_ZONING_ROADS_CREATE: &str = "cad.zoning.roads.create";
 pub const CAD_ZONING_ROADS_CREATE_VERSION: u32 = 1;
 pub const CAD_ZONING_PARTS_SET: &str = "cad.zoning.parts.set";
 pub const CAD_ZONING_PARTS_SET_VERSION: u32 = 1;
+pub const CAD_ZONING_ROADS_GRID: &str = "cad.zoning.roads.grid";
+pub const CAD_ZONING_ROADS_GRID_VERSION: u32 = 1;
+/// The longest a grid's block may be along or across, m: a larger one is taken for a mistake.
+pub const MAX_GRID_BLOCK: f64 = 2000.0;
 pub const CAD_ZONING_AREAS_ASSIGN: &str = "cad.zoning.areas.assign";
 pub const CAD_ZONING_AREAS_ASSIGN_VERSION: u32 = 1;
 
@@ -214,6 +218,57 @@ pub struct ZoningPartsSetDone {
     pub blocks: u32,
     #[cfg_attr(feature = "schema", schemars(regex(pattern = REVISION_TEXT)))]
     pub revision: String,
+}
+
+/// Input of `cad.zoning.roads.grid` v1 (Yol ızgarası, docs/adr/9255 §17): a grid of the plan's roads over a rectangle,
+/// written as `cad.zoning.roads.create` writes roads, one undo step “Yol ızgarası”; the blocks follow in the same step.
+/// The rectangle's first side runs from `corner` to `along`, its other side `depth` metres to the left of it (negative:
+/// to the right). The roads along the first side are `blockDepth + width` apart, the roads across it `blockLength +
+/// crossWidth` apart, so every whole block is `blockLength` × `blockDepth` between the roads' edges. Without `edges`
+/// the first road stands a block in from the rectangle's side (the plan's boundary is the outer blocks' edge) and a road
+/// is drawn only where it lies wholly inside; with `edges` a road runs on every side of the rectangle too. Each road
+/// runs the rectangle's whole length.
+///
+/// Refusals, in order: `not_finite`, `invalid_input` (the first side shorter than 1 m, a depth under 1 m, a block not
+/// above 0 or longer than 2000 m, no road fitting, more than 1000 roads), `plan_road_width`, and then
+/// `cad.zoning.roads.create`'s. Warnings: theirs.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ZoningRoadsGrid {
+    /// The layer the roads go on. Absent: the plan's road layer.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub layer_id: Option<String>,
+    /// The rectangle's first corner.
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
+    pub corner: Vec2,
+    /// The end of its first side: the grid's direction and length.
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
+    pub along: Vec2,
+    /// Its extent across the first side, m: positive to the left, negative to the right.
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "m")))]
+    pub depth: f64,
+    /// Ada boyu: a block's length along the first side, between the roads' edges, m.
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "m")))]
+    pub block_length: f64,
+    /// Ada derinliği: a block's depth across it, m.
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "m")))]
+    pub block_depth: f64,
+    /// The width of the roads along the first side, m.
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "m")))]
+    pub width: f64,
+    /// The width of the roads across it, m; absent: `width`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "m")))]
+    pub cross_width: Option<f64>,
+    #[serde(default)]
+    pub kind: ZoningRoadKind,
+    /// A road on each side of the rectangle too.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub edges: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "schema", schemars(regex(pattern = REVISION_TEXT)))]
+    pub expected_revision: Option<String>,
 }
 
 /// Input of `cad.zoning.areas.assign` v1 (Kullanım and Yapılaşma koşulu, docs/adr/9255 §12): blocks and areas of the

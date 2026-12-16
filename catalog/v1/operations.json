@@ -3879,6 +3879,13 @@
       ],
       "note": "Nesne ve plandaki yeri (sınır, yol, bölme çizgisi, elle alan ya da yok) komuta verilir; adaları belge yeniden çıkarır (ADR 9255)."
     },
+    "planRoadGrid": {
+      "level": "semantic",
+      "via": [
+        "cad.zoning.roads.grid"
+      ],
+      "note": "Köşe, ilk kenarın ucu, derinlik, ada boyu ve derinliği, genişlik, tür ve kenar yolları komuta verilir; yolları komut hesaplar, önizleme komutun planından (ADR 9255 §17)."
+    },
     "planUse": {
       "level": "semantic",
       "via": [

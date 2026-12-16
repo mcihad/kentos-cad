@@ -123,6 +123,10 @@ pub struct Memory {
     /// none), docs/adr/9255.
     pub plan_road_width: f64,
     pub plan_road_kind: u8,
+    /// Yol ızgarası's block length and depth, m (between the roads' edges), and whether it draws roads on its border.
+    pub plan_grid_length: f64,
+    pub plan_grid_depth: f64,
+    pub plan_grid_edges: bool,
     pub plan_road_turn: f64,
     /// Plandaki yeri's part (an index of `plan_part::PARTS`); none chosen yet: the plan's boundary while it has none.
     pub plan_part: Option<u8>,
@@ -559,6 +563,9 @@ impl Default for Memory {
             // The spatial plans regulation's narrowest traffic road in a development area (m.26/6-c).
             plan_road_width: 10.0,
             plan_road_kind: 0,
+            plan_grid_length: 100.0,
+            plan_grid_depth: 40.0,
+            plan_grid_edges: false,
             plan_road_turn: 0.0,
             plan_part: None,
             plan_use: None,

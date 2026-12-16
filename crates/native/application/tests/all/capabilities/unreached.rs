@@ -615,6 +615,11 @@ pub(super) const UNREACHED: &[(&str, &str, &str)] = &[
         "Document::add_many yolların toplu yazımını bütün reddeder; son yuva ve atomiklik domain the_last_slot_is_given_and_then_adding_is_refused_whole testinde sınanır (ADR 9255).",
     ),
     (
+        "cad.zoning.roads.grid",
+        "slots_exhausted",
+        "Yol ızgarası yollarını cad.zoning.roads.create'in yazımıyla yazar; Document::add_many'nin toplu reddi orada ve domain the_last_slot_is_given_and_then_adding_is_refused_whole testinde sınanır (ADR 9255).",
+    ),
+    (
         "cad.spaces.discover",
         "space_not_enclosed",
         "Bulunan seed aynı değişmez duvar ağı üzerinde mevcut spaces_create yazıcısıyla yeniden denetlenir. Eşzamanlı geometri değişimi mümkün değildir; bu savunma korunur, asıl kapanmama yolu cad.spaces.create ortak durumlarında sınanır (ADR 0671).",

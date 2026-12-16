@@ -56,12 +56,12 @@ pub struct PlanRoadAxis {
     blocks_now: usize,
 }
 
-fn kind_of(m: &Memory) -> ZoningRoadKind {
+pub(crate) fn kind_of(m: &Memory) -> ZoningRoadKind {
     ZoningRoadKind::ALL[usize::from(m.plan_road_kind).min(ZoningRoadKind::ALL.len() - 1)]
 }
 
 /// The blocks a drawing has now.
-fn blocks_in(cx: &Context<'_>) -> usize {
+pub(crate) fn blocks_in(cx: &Context<'_>) -> usize {
     cx.doc
         .entities()
         .filter(|e| e.base().look.plan_part == Some(PlanPart::Block))
@@ -74,7 +74,7 @@ fn at(p: &kentos_commands::Vec2) -> Vec2 {
 }
 
 /// A ring's outline, its arcs drawn as the preview draws them.
-fn ring_points(pts: &[kentos_commands::Vec2], bulges: Option<&[f64]>) -> Vec<Vec2> {
+pub(crate) fn ring_points(pts: &[kentos_commands::Vec2], bulges: Option<&[f64]>) -> Vec<Vec2> {
     let pts: Vec<Vec2> = pts.iter().map(at).collect();
     bulge_path_outline(
         &kentos_geometry_core::coords::Coords::plane(pts),
@@ -238,20 +238,25 @@ impl PlanRoadAxis {
         true
     }
 
-    fn kind_choices(&self) -> Vec<OptionChoice> {
-        let now = kind_of(&self.memory());
-        ZoningRoadKind::ALL
-            .iter()
-            .map(|k| OptionChoice {
-                label: k.label().to_owned(),
-                typed: k.code().to_owned(),
-                icon: None,
-                preview: None,
-                checked: *k == now,
-                command: None,
-            })
-            .collect()
+    pub(crate) fn kind_choices(&self) -> Vec<OptionChoice> {
+        kind_choices(&self.memory())
     }
+}
+
+/// Tür's choices, the kept one checked (Yol, Yol ızgarası).
+pub(crate) fn kind_choices(m: &Memory) -> Vec<OptionChoice> {
+    let now = kind_of(m);
+    ZoningRoadKind::ALL
+        .iter()
+        .map(|k| OptionChoice {
+            label: k.label().to_owned(),
+            typed: k.code().to_owned(),
+            icon: None,
+            preview: None,
+            checked: *k == now,
+            command: None,
+        })
+        .collect()
 }
 
 impl Tool for PlanRoadAxis {

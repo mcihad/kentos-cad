@@ -130329,6 +130329,79 @@ class ZoningRoadsCreated(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
+class ZoningRoadsGrid(_Model):
+    """Input of `cad.zoning.roads.grid` v1 (Yol ızgarası, docs/adr/9255 §17): a grid of the plan's roads over a rectangle,
+    written as `cad.zoning.roads.create` writes roads, one undo step “Yol ızgarası”; the blocks follow in the same step.
+    The rectangle's first side runs from `corner` to `along`, its other side `depth` metres to the left of it (negative:
+    to the right). The roads along the first side are `blockDepth + width` apart, the roads across it `blockLength +
+    crossWidth` apart, so every whole block is `blockLength` × `blockDepth` between the roads' edges. Without `edges`
+    the first road stands a block in from the rectangle's side (the plan's boundary is the outer blocks' edge) and a road
+    is drawn only where it lies wholly inside; with `edges` a road runs on every side of the rectangle too. Each road
+    runs the rectangle's whole length.
+
+    Refusals, in order: `not_finite`, `invalid_input` (the first side shorter than 1 m, a depth under 1 m, a block not
+    above 0 or longer than 2000 m, no road fitting, more than 1000 roads), `plan_road_width`, and then
+    `cad.zoning.roads.create`'s. Warnings: theirs.
+    Attributes:
+        corner: The rectangle's first corner. Unit: length.
+        along: The end of its first side: the grid's direction and length. Unit: length.
+        depth: Its extent across the first side, m: positive to the left, negative to the right. Unit: m.
+        block_length: Ada boyu: a block's length along the first side, between the roads' edges, m. Unit: m.
+        block_depth: Ada derinliği: a block's depth across it, m. Unit: m.
+        width: The width of the roads along the first side, m. Unit: m.
+        cross_width: The width of the roads across it, m; absent: `width`. Unit: m.
+        edges: A road on each side of the rectangle too.
+        layer_id: The layer the roads go on. Absent: the plan's road layer.
+    """
+    corner: Vec2
+    along: Vec2
+    depth: float
+    block_length: float
+    block_depth: float
+    width: float
+    cross_width: float | None | Unset = UNSET
+    edges: bool | Unset = UNSET
+    expected_revision: str | None | Unset = UNSET
+    kind: ZoningRoadKind | ZoningRoadKindName = ZoningRoadKind.TASIT
+    layer_id: str | None | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["corner"] = _vec2_out(self.corner)
+        out["along"] = _vec2_out(self.along)
+        out["depth"] = float(self.depth)
+        out["blockLength"] = float(self.block_length)
+        out["blockDepth"] = float(self.block_depth)
+        out["width"] = float(self.width)
+        if self.cross_width is not UNSET:
+            out["crossWidth"] = None if self.cross_width is None else float(self.cross_width)
+        if self.edges is not UNSET:
+            out["edges"] = self.edges
+        if self.expected_revision is not UNSET:
+            out["expectedRevision"] = self.expected_revision
+        out["kind"] = _enum_out(self.kind)
+        if self.layer_id is not UNSET:
+            out["layerId"] = self.layer_id
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> ZoningRoadsGrid:
+        return cls(
+            corner=Vec2.from_json(data["corner"]),
+            along=Vec2.from_json(data["along"]),
+            depth=float(data["depth"]),
+            block_length=float(data["blockLength"]),
+            block_depth=float(data["blockDepth"]),
+            width=float(data["width"]),
+            cross_width=UNSET if "crossWidth" not in data else None if data["crossWidth"] is None else float(data["crossWidth"]),
+            edges=data.get("edges", UNSET),
+            expected_revision=data.get("expectedRevision", UNSET),
+            kind=_enum_in(ZoningRoadKind, data["kind"]) if "kind" in data else ZoningRoadKind.TASIT,
+            layer_id=data.get("layerId", UNSET),
+        )
+
+
+@dataclass(kw_only=True, slots=True)
 class ZoningSymbolPick(_Model):
     """The user's symbol for a use at a level: a library id among the level's choices."""
     level: str
@@ -158071,6 +158144,7 @@ __all__ = [
     "ZoningRoadsCreate",
     "ZoningRoadsCreatePlan",
     "ZoningRoadsCreated",
+    "ZoningRoadsGrid",
     "ZoningSymbolKind",
     "ZoningSymbolKindName",
     "ZoningSymbolPick",

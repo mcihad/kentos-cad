@@ -420,6 +420,18 @@ pub(super) const ENTRIES: &[Entry] = &[
         warnings: &["layer_locked", "layer_hidden", "use_without_symbol"],
         targets: none,
     },
+    // Yol ızgarası (docs/adr/9255 §17).
+    Entry {
+        id: "cad.zoning.roads.grid",
+        refusals: &[
+            &["not_finite", "invalid_input", "plan_road_width"],
+            REVISION,
+            LAYER,
+            &["slots_exhausted"],
+        ],
+        warnings: &["layer_hidden", "plan_road_narrow"],
+        targets: none,
+    },
     // Plan analizi (docs/adr/9255 §15).
     Entry {
         id: "cad.zoning.analysis",

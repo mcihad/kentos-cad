@@ -2,7 +2,7 @@
 
 Tarih: 16 Aralık 2026. Durum: kabul edildi. İlk dilim (çekirdek hesap ve dosya biçimi), ikinci dilim (izleme, Yol ve
 Plandaki yeri komutları ve araçları, şeridin İmar planı çiz grubu) ve üçüncü dilim (MPYY'nin ayrıntılı kullanım
-listesi, Kullanım ve Yapılaşma koşulu fırçaları) ve dördüncü dilim (`cad.zoning.analysis` ve Plan analizi paneli) yapıldı;
+listesi, Kullanım ve Yapılaşma koşulu fırçaları) dördüncü dilim (`cad.zoning.analysis` ve Plan analizi paneli) ve beşinci dilimin ilk parçası (Yol ızgarası) yapıldı;
 sonraki dilimlerin sırası ve kabul ölçüleri
 [plan/imar.md](../../plan/imar.md)'dedir.
 
@@ -210,6 +210,17 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
     rengindedir; yürüme satırı ve KAKS'sız konut satırı dışarıda kalan alanları seçip gösterir. Panel hesap yapmaz;
     sayılar projenin biçimiyle (alan birimi, ondalık) yazılır, rakamlar kesilmez (ızgaranın ölçü satırı; uyarı renkli
     biçimi kite eklendi).
+17. **Yol ızgarası: `cad.zoning.roads.grid` v1** (beşinci dilim): bir dikdörtgen üstünde yollar, `cad.zoning.roads.create`
+    gibi yazılır, tek adım “Yol ızgarası”, adalar aynı adımda. Dikdörtgenin ilk kenarı köşeden `along`'a, öbür kenarı
+    `depth` kadar solunda (eksi: sağında). İlk kenara paralel yollar `blockDepth + width`, dik yollar `blockLength +
+    crossWidth` arayla: her tam ada yolların kenarları arasında ada boyu × ada derinliğidir (plan raporları adayı böyle
+    ölçer). `edges` yoksa ilk yol kenardan bir ada ve yarım yol içeride, yalnız bütünüyle içeride kalan yol çizilir
+    (plan sınırı dış adaların kenarıdır); `edges` ile dikdörtgenin her kenarında da yol vardır, son sıra kısa kalabilir.
+    Araç (`tool.planRoadGrid`): köşe, ilk kenarın ucu, derinlik; üçüncü noktada yollar ve doğacak adalar komutun
+    planından görünür (yol ve ada sayısıyla), derinlik sayı olarak da yazılır. Ada boyu ve derinliği (öntanımlı 100 ×
+    40 m, aracın kolaylığı, kural değil), genişlik ve tür Yol'unkiyle ortak, kenarlarda yol panelde.
+    **Eksen tutamakla düzenlenir:** yol bir çoklu çizgidir; seçilip ucu ya da köşesi tutamakla taşınınca adalar
+    izleyiciyle aynı adımda yeniden çıkar (“Tutamaçla düzenle”), ayrı bir araç gerekmez.
 
 ## Modüller ve kanallar
 
@@ -235,9 +246,13 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
 | `cad.zoning.analysis` (salt okunur) | yok: vaziyet planı tek parseli çizer, planın donatısını hesaplamaz | var | yok | yok: CBS'de imar verisi tipli katmandadır; analizi oradaki sorgular ve raporlar yapar |
 | Plan analizi paneli ve Analiz düğmesi | yok | var: yuvada, Plan › İmar planı çiz | yok: Yol modülü imar planı çizmez | yok: çizimin karar alanlarını okur |
 
+| Beşinci dilimin işi | Mimari | Harita | Yol | CBS |
+|---|---|---|---|---|
+| `cad.zoning.roads.grid` ve Yol ızgarası aracı | yok: imar planı Harita'nın işidir | var: Plan › İmar planı çiz | yok: Yol modülü koridor tasarlar | yok: CBS'de çizim nesnesi proje dosyasına yazılmaz |
+
 | Kanal | Var mı | Gerekçe |
 |---|---|---|
-| Python | var | `kentos.cad.zoning.roads.create`, `kentos.cad.zoning.parts.set`, `kentos.cad.zoning.areas.assign`, `kentos.cad.zoning.analysis` katalogdan üretilir; aynı komut, aynı denetim ve sonuç |
+| Python | var | `kentos.cad.zoning.roads.create`, `kentos.cad.zoning.roads.grid`, `kentos.cad.zoning.parts.set`, `kentos.cad.zoning.areas.assign`, `kentos.cad.zoning.analysis` katalogdan üretilir; aynı komut, aynı denetim ve sonuç |
 | MCP ve yapay zekâ ajanı | var | Katalogdan; yazan üçü `DESTRUCTIVE` (adaları yeniden biçimlendirir ya da siler, Plandaki yeri nesneyi değiştirir, Kullanım ve yapılaşma koşulu adanın değerlerinin ve sembolünün üstüne yazar); Plan analizi salt okunur |
 | Eklenti | var | `run`/`call` ile aynı komutlar; adaları ve işaretlerin değerlerini izleyici yazar |
 
@@ -338,6 +353,12 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
   ve çizim değişince yeniden okur; yürüme satırının düğmesi iki konut alanını seçer. `kentos-cad` panel matrisi
   Harita'nın Plan analizi'ni yuvaya koyduğunu, öbür programların koymadığını sınar. Resimler (`screens`, açık 1440×900
   ve koyu 1100×650; `.run/gui-evidence/plan-analizi-*`): alan dağılımı ve EK-2 bölümü, seçimle.
+- Beşinci dilim: `cad.zoning.roads.grid` (23 ortak durum), `scripts/fixtures/zoning_grid_cases.py`: yolların yeri ADR'nin
+  aralık kuralıyla, adalar yol şeritlerinin arasındaki dikdörtgenler, köşe her iki yanı taşıt yoluna bakınca kırık;
+  kenardan içeride iki yol, eksi derinlik, çeyrek döndürülmüş ızgara, sekiz ada, ayrı dik genişlik, kenar yolları ve kısa
+  son sıra, dar yol uyarısı, gizli katman ve her ret. İlk yolun başlangıcından yarım genişliği atan bilerek konan hata
+  yedi durumu kırmızıya döndürdü. `kentos-interaction` `plan_roads`: üç tıkla dört ada, önizlemede dört ada, tek geri
+  alma; yolun ucu tutamakla taşınınca iki ada eğik yolu izler, tek geri alma. Resim: `arac-imar-yol-izgarasi-*`.
 - `kentos-application` `cad::tests::a_plan_part_is_in_the_look_of_an_object_whose_geometry_is_its_source`: düz yol
   ekseni ve ada geometrisi kaynak olarak saklanır, rolleri `look`'ta kalır ve geri okunur; yazıdaki rol reddedilir.
   Sunucu rolü unutunca sınamanın kırmızıya döndüğü görüldü.

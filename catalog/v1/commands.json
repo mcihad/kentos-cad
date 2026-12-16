@@ -68901,6 +68901,222 @@
       ]
     },
     {
+      "id": "cad.zoning.roads.grid",
+      "version": 1,
+      "title": "Yol ızgarası",
+      "summary": "İmar planının yollarını bir dikdörtgen üstünde ızgara olarak çizer; cad.zoning.roads.create gibi yazar, tek geri alma adımı “Yol ızgarası”; adalar aynı adımda çıkar. Dikdörtgenin ilk kenarı corner'dan along'a, öbür kenarı depth kadar solunda (eksi: sağında). İlk kenara paralel yollar blockDepth + width, dik yollar blockLength + crossWidth arayla: her tam ada yolların kenarları arasında blockLength × blockDepth'tir. edges yoksa ilk yol kenardan bir ada içeride (plan sınırı dış adaların kenarıdır) ve yalnız bütünüyle içeride kalan yol çizilir; edges ile dikdörtgenin her kenarında da yol vardır. Ret: not_finite, invalid_input (ilk kenar ya da derinlik 1 m'den az; ada 0'dan büyük en çok 2000 m; sığan yol yok; 1000'den çok yol), plan_road_width, sonra cad.zoning.roads.create'inkiler.",
+      "aliases": [
+        "yolizgarasi",
+        "izgara"
+      ],
+      "effect": "document",
+      "hosts": [
+        "desktop"
+      ],
+      "headless": true,
+      "requires": [
+        "document"
+      ],
+      "permissions": [],
+      "undo": "step",
+      "cost": "instant",
+      "input": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Input of `cad.zoning.roads.grid` v1 (Yol ızgarası, docs/adr/9255 §17): a grid of the plan's roads over a rectangle,\nwritten as `cad.zoning.roads.create` writes roads, one undo step “Yol ızgarası”; the blocks follow in the same step.\nThe rectangle's first side runs from `corner` to `along`, its other side `depth` metres to the left of it (negative:\nto the right). The roads along the first side are `blockDepth + width` apart, the roads across it `blockLength +\ncrossWidth` apart, so every whole block is `blockLength` × `blockDepth` between the roads' edges. Without `edges`\nthe first road stands a block in from the rectangle's side (the plan's boundary is the outer blocks' edge) and a road\nis drawn only where it lies wholly inside; with `edges` a road runs on every side of the rectangle too. Each road\nruns the rectangle's whole length.\n\nRefusals, in order: `not_finite`, `invalid_input` (the first side shorter than 1 m, a depth under 1 m, a block not\nabove 0 or longer than 2000 m, no road fitting, more than 1000 roads), `plan_road_width`, and then\n`cad.zoning.roads.create`'s. Warnings: theirs.",
+        "properties": {
+          "along": {
+            "$ref": "#/$defs/Vec2",
+            "description": "The end of its first side: the grid's direction and length.",
+            "x-unit": "length"
+          },
+          "blockDepth": {
+            "description": "Ada derinliği: a block's depth across it, m.",
+            "format": "double",
+            "type": "number",
+            "x-unit": "m"
+          },
+          "blockLength": {
+            "description": "Ada boyu: a block's length along the first side, between the roads' edges, m.",
+            "format": "double",
+            "type": "number",
+            "x-unit": "m"
+          },
+          "corner": {
+            "$ref": "#/$defs/Vec2",
+            "description": "The rectangle's first corner.",
+            "x-unit": "length"
+          },
+          "crossWidth": {
+            "description": "The width of the roads across it, m; absent: `width`.",
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ],
+            "x-unit": "m"
+          },
+          "depth": {
+            "description": "Its extent across the first side, m: positive to the left, negative to the right.",
+            "format": "double",
+            "type": "number",
+            "x-unit": "m"
+          },
+          "edges": {
+            "description": "A road on each side of the rectangle too.",
+            "type": "boolean"
+          },
+          "expectedRevision": {
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kind": {
+            "$ref": "#/$defs/ZoningRoadKind",
+            "default": "tasit"
+          },
+          "layerId": {
+            "description": "The layer the roads go on. Absent: the plan's road layer.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "width": {
+            "description": "The width of the roads along the first side, m.",
+            "format": "double",
+            "type": "number",
+            "x-unit": "m"
+          }
+        },
+        "required": [
+          "corner",
+          "along",
+          "depth",
+          "blockLength",
+          "blockDepth",
+          "width"
+        ],
+        "title": "ZoningRoadsGrid",
+        "type": "object"
+      },
+      "output": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Output of `cad.zoning.roads.create` v1.",
+        "properties": {
+          "blocks": {
+            "description": "The blocks the plan has with them.",
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer",
+            "x-unit": "count"
+          },
+          "ids": {
+            "items": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "type": "array",
+            "x-unit": "id"
+          },
+          "revision": {
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "type": "string"
+          },
+          "uids": {
+            "description": "The roads written, by persistent id, in the input's order.",
+            "items": {
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "uids",
+          "ids",
+          "blocks",
+          "revision"
+        ],
+        "title": "ZoningRoadsCreated",
+        "type": "object"
+      },
+      "plan": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Plan of `cad.zoning.roads.create` v1: the roads execute would write (`id` 0) and the plan's blocks and edges with\nthem, as polygons; nothing is written (a tool's preview).",
+        "properties": {
+          "blocks": {
+            "items": {
+              "$ref": "#/$defs/Entity"
+            },
+            "type": "array"
+          },
+          "edges": {
+            "items": {
+              "$ref": "#/$defs/Entity"
+            },
+            "type": "array"
+          },
+          "entities": {
+            "items": {
+              "$ref": "#/$defs/Entity"
+            },
+            "type": "array"
+          },
+          "revision": {
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entities",
+          "blocks",
+          "revision"
+        ],
+        "title": "ZoningRoadsCreatePlan",
+        "type": "object"
+      },
+      "capabilities": {
+        "refusals": [
+          "not_finite",
+          "invalid_input",
+          "plan_road_width",
+          "invalid_revision",
+          "revision_conflict",
+          "layer_not_found",
+          "not_a_layer",
+          "layer_locked",
+          "slots_exhausted"
+        ],
+        "warnings": [
+          "layer_hidden",
+          "plan_road_narrow"
+        ]
+      },
+      "examples": [
+        {
+          "title": "300 × 200 m'de 100 × 40 m'lik adalar, 10 m'lik yollar",
+          "input": {
+            "along": {
+              "x": 487300.0,
+              "y": 4420000.0
+            },
+            "blockDepth": 40.0,
+            "blockLength": 100.0,
+            "corner": {
+              "x": 487000.0,
+              "y": 4420000.0
+            },
+            "depth": 200.0,
+            "width": 10.0
+          }
+        }
+      ]
+    },
+    {
       "id": "cad.zoning.draft",
       "version": 1,
       "title": "Plan değişikliği taslağı",

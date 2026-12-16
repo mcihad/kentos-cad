@@ -380,10 +380,12 @@ bağış) / DOP alınacak parsellerin alanı, yedi basamak (AADHY m.4/1-d). Dağ
 - [x] Bağımsız kaynak: elle hesaplanmış örnek plan (alan, nüfus, EK-2, yürüme, DOP).
 - [ ] Yol ağı üstünden yürüme mesafesi (bugün kuş uçuşu).
 
-### IMAR-05: Yol düzenleme [ ]
+### IMAR-05: Yol düzenleme [~]
 
-- [ ] Eksenin tutamaçları; genişliği değiştirince etkilenen ada ve parsel sayısı.
-- [ ] Yol ızgarası; ada derinliğinde paralel yol; Çizgiden yol.
+- [x] Eksenin tutamaçları: yol çoklu çizgidir, tutamakla taşınınca adalar aynı adımda izler (sınandı).
+- [ ] Genişliği değiştirince etkilenen ada ve parsel sayısı.
+- [x] Yol ızgarası (`cad.zoning.roads.grid`, 23 ortak durum; `tool.planRoadGrid`, üç tık).
+- [ ] Ada derinliğinde paralel yol; Çizgiden yol (Plandaki yeri › Yol bugün tek tek yapar).
 - [ ] Kaldırım, refüj, bisiklet şeridi yolun öznitelikleri olarak; e-Plan'ın istediği kapalı alanlar.
 - [ ] Köşe kuralının hazır satırları (§4.2) ve köşe başına istisna.
 
