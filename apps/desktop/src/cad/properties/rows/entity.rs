@@ -236,7 +236,8 @@ pub(super) fn entity_sections(
     let symbol = Some(base.symbol.as_deref());
 
     let mut general = vec![
-        Row::text("Tür", kind_title(e.kind())),
+        // Not Tür alone: a wall, a column, a beam and a slab have a Tür of their own, which changes.
+        Row::text("Nesne türü", kind_title(e.kind())),
         Row::text(
             "Katman",
             if locked {

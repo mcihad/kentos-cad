@@ -17,7 +17,7 @@
 //!
 //!   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 //!   ▾ Bilgiler                      salt okunur
-//!     Tür           │ Kapalı alan
+//!     Nesne türü    │ Kapalı alan
 //!     Alan          │ 486.00                 m²
 //! ```
 //!
@@ -700,7 +700,7 @@ mod tests {
                 .section("Genel", true, ())
                 .row("Katman", value("Parseller", false, None))
                 .part("Bilgiler", "salt okunur", open, ())
-                .row("Tür", value("Kapalı alan", false, None))
+                .row("Nesne türü", value("Kapalı alan", false, None))
                 .section("Bu değer nereden geliyor?", true, ())
                 .row("Renk", value("Katman", false, None))
                 .into()
@@ -711,7 +711,7 @@ mod tests {
         for words in ["Genel", "Katman", "Bilgiler", "salt okunur"] {
             assert!(shown(true, words) > 0 && shown(false, words) > 0, "{words}");
         }
-        for words in ["Tür", "Bu değer nereden geliyor?", "Renk"] {
+        for words in ["Nesne türü", "Bu değer nereden geliyor?", "Renk"] {
             assert_eq!(shown(true, words), 1, "{words}, open");
             assert_eq!(shown(false, words), 0, "{words}, folded");
         }

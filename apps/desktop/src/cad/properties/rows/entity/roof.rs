@@ -24,7 +24,7 @@ pub(super) fn rows(kit: &Kit) -> Vec<Row> {
         Some(v) => metres(label, v).editor(roof_edit(which)),
         None => Row::text(label, "Yok").editor(roof_edit(which)),
     };
-    // Not Tür: the object's own kind is, beside it under Bilgiler.
+    // Named for the roof: what the object is (Nesne türü) is beside it under Bilgiler.
     geo.push(Row::text("Çatı türü", x.kind_name()));
     let mut slopes: Vec<f64> = x.slopes.iter().flatten().copied().collect();
     slopes.dedup_by(|a, b| (*a - *b).abs() < 1e-9);

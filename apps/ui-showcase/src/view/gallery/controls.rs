@@ -527,7 +527,10 @@ impl Showcase {
                 !self.gallery.sheet_closed[2],
                 Message::Gallery(Demo::SheetToggled(2)),
             )
-            .row("Tür", property_grid::value("Kapalı alan", false, None))
+            .row(
+                "Nesne türü",
+                property_grid::value("Kapalı alan", false, None),
+            )
             .row(
                 "Alan",
                 property_grid::value("742.25", true, Some("m²".to_owned())),

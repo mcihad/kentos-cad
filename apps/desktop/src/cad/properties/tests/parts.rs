@@ -230,9 +230,43 @@ fn both_parts_keep_the_rows_in_their_order() {
         let at = format!("{workspace:?} {file} {} #{}", e.kind(), e.base().id);
         in_order(&at, panel);
         let parts = arrange(panel.sections.clone());
-        assert_eq!(parts.facts[0].label, "Tür", "{at}: what it is, first");
+        assert_eq!(
+            parts.facts[0].label, "Nesne türü",
+            "{at}: what it is, first"
+        );
     });
     every_several(|at, panel| in_order(&at, panel));
+}
+
+/// No name of the program's stands for two things: a row right under Bilgiler is not named as one that changes (a wall's
+/// Tür is Duvar or Giydirme cephe; what the object is, is its Nesne türü). The names of attributes, fields and a block's
+/// parameters are their owner's.
+#[test]
+fn nothing_read_has_the_name_of_something_that_changes() {
+    let mut twice = std::collections::BTreeSet::new();
+    let mut look = |kind: &str, panel: &Panel| {
+        let parts = arrange(panel.sections.clone());
+        let owners = |id: &str| {
+            matches!(id, "attrs" | "blockAttrs" | "fields" | "sharedAttrs")
+                || id.starts_with("blockParams")
+        };
+        let names: Vec<&str> = parts
+            .change
+            .iter()
+            .filter(|s| !owners(&s.id))
+            .flat_map(|s| &s.rows)
+            .filter(|r| !r.note)
+            .map(|r| r.label.as_ref())
+            .collect();
+        for r in parts.facts.iter().filter(|r| !r.note) {
+            if names.contains(&r.label.as_ref()) {
+                twice.insert(format!("{kind}: {}", r.label));
+            }
+        }
+    };
+    every_object(|_, _, e, panel| look(e.kind(), panel));
+    every_several(|at, panel| look(&at, panel));
+    assert!(twice.is_empty(), "{twice:#?}");
 }
 
 /// Of several objects, what can only be read of some of them keeps their section's name under Bilgiler: “Kırmalar” is
@@ -468,7 +502,7 @@ fn bilgiler_is_under_what_changes_and_folds_by_its_head() {
         "Katman",
         "Geometri",
         FACTS,
-        "Tür",
+        "Nesne türü",
         "Köşe sayısı",
         "Bu değer nereden geliyor?",
     ];
@@ -491,7 +525,7 @@ fn bilgiler_is_under_what_changes_and_folds_by_its_head() {
         );
     };
     press(&mut snapshot, &mut app);
-    for words in ["Tür", "Köşe sayısı", "Bu değer nereden geliyor?"] {
+    for words in ["Nesne türü", "Köşe sayısı", "Bu değer nereden geliyor?"] {
         assert!(
             shown(&mut snapshot, &app, words).is_none(),
             "{words}, folded"

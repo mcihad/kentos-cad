@@ -21,7 +21,8 @@ Kodda bulunanlar:
   okunur oluyor, nedenini söylemiyordu.
 - Kilitli katman iki yerde ve iki ayrı sözle söyleniyordu: seçimin altında “2 düzenlenebilir · 1 kilitli”, Ortak
   özellikler'in ilk satırında “1 nesne kilitli katmanda: atlanır.” İkisi de çözümü söylemiyordu.
-- Ölçünün ve çatının “Tür” adlı ikişer satırı vardı: biri nesnenin, biri ölçünün ya da çatının türü.
+- “Tür” aynı panelde iki ayrı şeyin adıydı: ölçüde, çatıda, duvarda, kolonda, kirişte, döşemede, görünüm işaretinde ve
+  mutfak modülünde hem nesnenin hem elemanın türü. Duvarda biri değişiyor (Duvar, Giydirme cephe), öbürü değişmiyordu.
 - Açıklama satırları değer sütununa sıkışıyordu.
 
 ## Öbür programlar
@@ -43,7 +44,7 @@ ve nedenini söyler.
 1. **Önce değişenler.** Panel değişen satırlarla başlar. Bölümleri ve sıraları eskisi gibidir (Genel, Geometri, …).
 2. **Altında Bilgiler.** Salt okunan satırlar tek kısımdadır. Başlığının sağında “salt okunur” yazar; üstünde bir aralık ve
    koyu çizgi vardır. Başlığına basınca katlanır. Açık başlar; program açık kaldıkça bırakıldığı gibi durur.
-   - Önce nesnenin ne olduğu (Tür), sonra öbür salt okunanlar kendi sıralarıyla ve başlıksız gelir.
+   - Önce nesnenin ne olduğu (Nesne türü), sonra öbür salt okunanlar kendi sıralarıyla ve başlıksız gelir.
    - Bütünüyle salt okunan bölümler (Temel model görünüşü, Bu değer nereden geliyor?) kendi başlıklarıyla altındadır.
    - Birden çok nesnede yalnız bir türü anlatan satırlar o türün başlığında kalır (“Ölçüler (3)”).
    - Geri alınacak bir şey olunca iş sunan durum satırları (ölçünün Kırmalar'ı, taramanın ilişkisi) o işi sunmadıkları
@@ -67,7 +68,9 @@ ve nedenini söyler.
 6. **Ana ölçüler hep görünür.** Seçim satırının altında bir ya da iki ölçü yazar: önce alan, sonra uzunluk ya da çevre.
    Bunlar Bilgiler'de de durur; alana bakmak için kaydırmak gerekmez.
 7. **Açıklama satırı** panelin genişliğindedir ve bütün okunur.
-8. **Adlar:** ölçüde “Ölçü türü”, çatıda “Çatı türü”.
+8. **Bir ad bir şeyi söyler.** Nesnenin ne olduğu “Nesne türü”dür; “Tür” elemanın değişen türü olarak kalır (Duvar ya da
+   Giydirme cephe, Kolon ya da Dikme). Ölçüde “Ölçü türü”, çatıda “Çatı türü”. Bilgiler'in başlıksız satırlarından hiçbiri
+   değişen bir satırın adını taşımaz; özniteliklerin, alanların ve blok parametrelerinin adı sahibinindir.
 9. **Yeri tek yer bulur.** Satırları kuran kod değişmedi: bölümlerini eskisi gibi verir ve bir satırın değişip değişmediğini
    söyler (`editor`, değeri başka yerden geliyorsa `held_by`). İki kısma `properties/arrange.rs` ayırır. Yeni bir satır
    eklemek için yerini düşünmek gerekmez. Başlık ve uyarı değeri arayüz kitindedir (`PropertySheet::part`,
@@ -123,7 +126,8 @@ bütün kalan bölümlerdendir.
 - `cargo test -p kentos-desktop --lib properties::tests::parts`: ortak örneklerin her nesnesi (her türden, CAD ve CBS
   projesi olarak), her türün nesneleri birlikte ve her örneğin bütün nesneleri birlikte. Hiçbir satır kaybolmaz, sıra
   korunur, Bilgiler'de değişen satır yoktur, değişenlerin arasında kalan her salt okunan satır nedenini söyler, kilitli
-  nesnenin satırları yerindedir. Her sınamanın yakaladığı, koda bilerek konan bir hatayla görüldü.
+  nesnenin satırları yerindedir, hiçbir ad iki ayrı şeyi söylemez. Her sınamanın yakaladığı, koda bilerek konan bir hatayla
+  görüldü.
 - `cargo test -p kentos-ui --features snapshot --lib property_grid`: kapalı kısmın satırları da bölümleri de gösterilmez.
 - Sayım: `cargo test -p kentos-desktop --lib properties::tests::parts::turns -- --ignored --nocapture`.
 - Resimler: `cargo test -p kentos-desktop --lib properties::tests::parts::screens -- --ignored --nocapture`

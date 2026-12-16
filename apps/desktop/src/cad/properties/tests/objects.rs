@@ -228,7 +228,7 @@ fn one_parcel_its_kind_layer_measures_and_attributes() {
     };
     assert_eq!((kind, label), ("Kapalı alan", None));
     assert_eq!(layer, Some(("#E5484D".to_owned(), "Parsel".to_owned())));
-    assert_eq!(value(&app, "Genel", "Tür"), "Kapalı alan");
+    assert_eq!(value(&app, "Genel", "Nesne türü"), "Kapalı alan");
     assert_eq!(value(&app, "Genel", "Renk"), "Katmana göre");
     assert_eq!(value(&app, "Genel", "Sembol"), "Katman stiline göre");
     // 12 × 10 m.

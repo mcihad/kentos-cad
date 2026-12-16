@@ -26,7 +26,7 @@ pub(super) fn dimension(kit: &Kit) -> Vec<Row> {
         .uid(slot)
         .and_then(|uid| doc.model.dimension_set_of_item(uid));
     let style = d.style.unwrap_or(DimensionStyle::Aligned);
-    // Not Tür: the object's own kind is, beside it under Bilgiler.
+    // Named for the dimension: what the object is (Nesne türü) is beside it under Bilgiler.
     geo.push(Row::text(
         "Ölçü türü",
         match style {
