@@ -410,6 +410,15 @@ codes! {
     SIGN_UNBOUND = "sign_unbound", Warning, false, "İmar sembolü hiçbir karar alanının içinde değil; bağlanmadı.";
     /// A sign's value the area has otherwise: the area's kept.
     SIGN_VALUE_KEPT = "sign_value_kept", Warning, false, "Sembolün değeri karar alanınınkinden farklı: alanınki korundu.";
+    // ── İmar planı yollarından (docs/adr/9255) ──────────────────────────
+    /// A road narrower than the spatial plans regulation's least in a development area (m.26/6-c).
+    PLAN_ROAD_NARROW = "plan_road_narrow", Warning, false, "Yol, Mekânsal Planlar Yapım Yönetmeliği'nin gelişme alanındaki en dar ölçüsünden dar (m.26/6-c: taşıt yolu 10 m, yaya yolu 3 m); yine çizildi. 7 m'den dar yoldan parsel cephe alamaz.";
+    /// A road of the plan without a width it can be drawn with, or a turning circle out of range.
+    PLAN_ROAD_WIDTH = "plan_road_width", Failed, false, "Yolun genişliği yok ya da geçersiz: 0'dan büyük, en çok 200 m bir genişlik verin.";
+    /// A part of the zoning plan the object's kind cannot be.
+    NOT_A_PLAN_PART = "not_a_plan_part", Failed, false, "Nesne bu türde imar planı parçası olamaz: sınır kapalı alan ya da daire, yol ve bölme çizgisi çizgi ya da yay, elle alan kapalı alandır.";
+    /// A part the program works out (a block, a road's edge) given by hand.
+    PLAN_PART_DERIVED = "plan_part_derived", Failed, false, "Adayı ve yolun kenarını program yollardan çıkarır; bir nesneye elle verilemez.";
     /// Plan değişikliği taslağı (docs/adr/5040): no plan boundary of the id.
     UNKNOWN_PLAN = "unknown_plan", Failed, false, "Çizimde bu kimlikte (PlanKimlik) plan sınırı yok; planın kimliğini plan sınırından alın.";
     /// Plan değişikliği taslağı (docs/adr/5040): no draft of the id in the project.

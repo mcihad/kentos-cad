@@ -63,6 +63,9 @@ pub(crate) struct Store {
     /// The points whose symbol reads an object's attributes, by that object's persistent id (docs/adr/9378): what a
     /// step that changes or removes the object updates.
     bound: HashMap<Uuid, BTreeSet<Slot>>,
+    /// The objects with a part in the zoning plan (docs/adr/9255): what the plan is worked out from and what it worked
+    /// out.
+    plan: BTreeSet<Slot>,
     /// The hatches whose region follows an object, by that object's
     /// persistent id (docs/adr/0186 §6).
     ties: HashMap<Uuid, BTreeSet<Slot>>,
@@ -246,6 +249,16 @@ impl Store {
         !self.bound.is_empty()
     }
 
+    /// The objects with a part in the zoning plan, in slot order (docs/adr/9255).
+    pub fn plan_slots(&self) -> impl Iterator<Item = Slot> + '_ {
+        self.plan.iter().copied()
+    }
+
+    /// Whether any object has a part in the zoning plan.
+    pub fn has_plan(&self) -> bool {
+        !self.plan.is_empty()
+    }
+
     /// The persistent ids of the objects whose label a text writes.
     pub fn linked_objects(&self) -> impl Iterator<Item = Uuid> + '_ {
         self.links.keys().copied()
@@ -371,6 +384,9 @@ impl Store {
         if let Some(of) = bound_of(stored) {
             self.bound.entry(of).or_default().insert(stored.slot());
         }
+        if stored.entity.base().look.plan_part.is_some() {
+            self.plan.insert(stored.slot());
+        }
         for of in ties_of(stored) {
             self.ties.entry(of).or_default().insert(stored.slot());
         }
@@ -422,6 +438,7 @@ impl Store {
                 self.bound.remove(&of);
             }
         }
+        self.plan.remove(&stored.slot());
         for of in ties_of(stored) {
             if let Some(hatches) = self.ties.get_mut(&of) {
                 hatches.remove(&stored.slot());

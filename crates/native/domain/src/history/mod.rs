@@ -518,6 +518,10 @@ impl Document {
         // Then: the view marks with their targets (docs/adr/0345 §2).
         let marks = self.follow_viewmarks(ops);
         ops.extend(marks);
+        // Then: the zoning plan's blocks and edges with its roads (docs/adr/9255 §8), before the texts, signs, hatches
+        // and dimensions that follow a block.
+        let plan = self.follow_plan(ops);
+        ops.extend(plan);
         // Then: a hatch's ring drawn from its exact boundary, or the boundary dropped (docs/adr/0328 §1).
         let settled = self.settle_boundaries(ops);
         ops.extend(settled);

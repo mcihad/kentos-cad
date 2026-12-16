@@ -371,6 +371,35 @@ pub(super) const ENTRIES: &[Entry] = &[
         warnings: &["sign_unbound", "sign_value_kept"],
         targets: none,
     },
+    // Yol and Plandaki yeri (docs/adr/9255).
+    Entry {
+        id: "cad.zoning.roads.create",
+        refusals: &[
+            &["invalid_input", "not_finite", "plan_road_width"],
+            REVISION,
+            LAYER,
+            &["slots_exhausted"],
+        ],
+        warnings: &["layer_hidden", "plan_road_narrow"],
+        targets: none,
+    },
+    Entry {
+        id: "cad.zoning.parts.set",
+        refusals: &[
+            &[
+                "no_entities",
+                "invalid_uid",
+                "entity_not_found",
+                "plan_part_derived",
+                "not_finite",
+                "plan_road_width",
+            ],
+            REVISION,
+            &["layer_locked", "not_a_plan_part"],
+        ],
+        warnings: &["layer_locked", "plan_road_narrow"],
+        targets: none,
+    },
     // Plan değişikliği taslağı (plan/map-cad.md MAP-09, docs/adr/5040).
     Entry {
         id: "cad.zoning.draft",

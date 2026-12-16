@@ -27,6 +27,8 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
         cad_zoning_symbolize(),
         cad_zoning_symbols_place(),
         cad_zoning_symbols_bind(),
+        cad_zoning_roads_create(),
+        cad_zoning_parts_set(),
         cad_zoning_draft(),
         cad_field_package(),
         cad_asbuilt_check(),
@@ -619,6 +621,80 @@ fn cad_zoning_symbols_place() -> CommandDescriptor {
             },
         ],
         ..types::of(crate::CAD_ZONING_SYMBOLS_PLACE)
+    }
+}
+
+// Yol (docs/adr/9255), held by fixtures/commands/v1/cad.zoning.roads.create.json.
+fn cad_zoning_roads_create() -> CommandDescriptor {
+    CommandDescriptor {
+        title: "Yol".into(),
+        summary: "İmar planının yollarını eksenleriyle çizer; tek geri alma adımı “Yol”. Her yol bir çoklu çizgidir: planPart road, öznitelikleri Genislik (iki ada kenarı arası, m), Tur (tasit, servis, yaya, bisiklet) ve DonusYaricapi (serbest uçtaki dönüş dairesi). \
+                  Adaları komut yazmaz: belge adımın sonunda yolların bıraktığı yeri plan sınırından çıkarır; kavşak kendiliğinden kapanır, iki taşıt yolu arasındaki ada köşesi her kenarın baktığı yolun genişliğine göre kırılır (planın köşe kuralı; öntanımlı 20 m'den dar yolda 5 m, öbüründe 7 m), adalar bölme çizgileriyle bölünür. Yol değişince adalar aynı adımda izler; ada kararını (öznitelikleri) en çok örtüştüğü eski adadan alır. \
+                  Planın ilk yolu, çizimde yoksa imar-plani profilinin katmanlarını ve alanlarını açar ve planın ayarını yazar (adalar Karar alanları katmanına). layerId yolların katmanı; yoksa profilin Yollar katmanı. \
+                  Yolun ucu başka bir yola ya da sınıra kendi yarı genişliğinden az kalmışsa ona varır. Gelişme alanında taşıt yolu 10 m'den, yaya yolu 3 m'den darsa plan_road_narrow uyarısı (MPYY m.26/6-c); yol yine çizilir. \
+                  Ret sırası: invalid_input (yol yok, çok yol, iki noktadan az, büküm sayısı), not_finite, plan_road_width, invalid_revision, revision_conflict, katman (layer_not_found, not_a_layer, layer_locked), slots_exhausted."
+            .into(),
+        aliases: vec!["yol".into(), "imaryolu".into()],
+        effect: CommandEffect::Document,
+        headless: true,
+        requires: vec![CommandRequirement::Document],
+        permissions: vec![],
+        undo: CommandUndo::Step,
+        cost: CommandCost::Instant,
+        capabilities: None,
+        examples: vec![
+            CommandExample {
+                title: "Sınırın içinde kesişen iki taşıt yolu: dört ada".into(),
+                input: json!({ "roads": [
+                    { "pts": [{ "x": 487100.0, "y": 4420000.0 }, { "x": 487100.0, "y": 4420100.0 }], "width": 12.0 },
+                    { "pts": [{ "x": 487000.0, "y": 4420050.0 }, { "x": 487200.0, "y": 4420050.0 }], "width": 10.0 }
+                ] }),
+                output: None,
+            },
+            CommandExample {
+                title: "Ucu dönüş daireli çıkmaz yaya yolu".into(),
+                input: json!({ "roads": [{
+                    "pts": [{ "x": 487020.0, "y": 4420000.0 }, { "x": 487020.0, "y": 4420040.0 }],
+                    "width": 7.0, "kind": "servis", "turn": 9.0
+                }] }),
+                output: None,
+            },
+        ],
+        ..types::of(crate::CAD_ZONING_ROADS_CREATE)
+    }
+}
+
+// Plandaki yeri (docs/adr/9255), held by fixtures/commands/v1/cad.zoning.parts.set.json.
+fn cad_zoning_parts_set() -> CommandDescriptor {
+    CommandDescriptor {
+        title: "Plandaki yeri".into(),
+        summary: "Çizilmiş nesnelere imar planındaki yerini verir ya da alır; tek geri alma adımı “Plandaki yeri”. \
+                  part: boundary (plan sınırı: alan, kapalı çizgi ya da daire), road (yol: çizgi, çoklu çizgi, yay ya da daire; genişliği width ya da nesnenin kendi Genislik'i, türü kind), divider (bölme çizgisi: adayı böler), area (elle alan: adalar çevresinden geçer); yoksa nesne planın parçası olmaktan çıkar. \
+                  Ada (block) ve yolun kenarı (edge) programın çıkardığıdır, verilemez (plan_part_derived). Adalar aynı adımda yeniden çıkar. Planın ilk parçası, çizimde yoksa imar-plani profilinin katmanlarını açar ve planın ayarını yazar. \
+                  Kilitli katmandaki nesne atlanır (layer_locked uyarısı); hepsi kilitliyse ret. \
+                  Ret sırası: no_entities, invalid_uid, entity_not_found, plan_part_derived, not_finite, plan_road_width, invalid_revision, revision_conflict, layer_locked, not_a_plan_part, plan_road_width (genişliksiz yol)."
+            .into(),
+        aliases: vec!["plandakiyeri".into(), "plansiniri".into(), "bolmecizgisi".into()],
+        effect: CommandEffect::Document,
+        headless: true,
+        requires: vec![CommandRequirement::Document],
+        permissions: vec![],
+        undo: CommandUndo::Step,
+        cost: CommandCost::Instant,
+        capabilities: None,
+        examples: vec![
+            CommandExample {
+                title: "Bir kapalı alanı plan sınırı yap".into(),
+                input: json!({ "uids": ["0192f5c0-1420-7000-8000-000000000001"], "part": "boundary" }),
+                output: None,
+            },
+            CommandExample {
+                title: "Çizilmiş eksenleri 15 m'lik yol yap".into(),
+                input: json!({ "uids": ["0192f5c0-1420-7000-8000-000000000002"], "part": "road", "width": 15.0 }),
+                output: None,
+            },
+        ],
+        ..types::of(crate::CAD_ZONING_PARTS_SET)
     }
 }
 

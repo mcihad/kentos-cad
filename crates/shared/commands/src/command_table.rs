@@ -332,6 +332,8 @@ macro_rules! command_table {
             CAD_ZONING_SYMBOLIZE(crate::CAD_ZONING_SYMBOLIZE_VERSION) desktop: crate::ZoningSymbolize => crate::ZoningSymbolized, crate::ZoningSymbolized;
             CAD_ZONING_SYMBOLS_PLACE(crate::CAD_ZONING_SYMBOLS_PLACE_VERSION) desktop: crate::ZoningSymbolsPlace => crate::ZoningSymbolsPlaced, crate::ZoningSymbolsPlacePlan;
             CAD_ZONING_SYMBOLS_BIND(crate::CAD_ZONING_SYMBOLS_BIND_VERSION) desktop: crate::ZoningSymbolsBind => crate::ZoningSymbolsBound, crate::ZoningSymbolsBound;
+            CAD_ZONING_ROADS_CREATE(crate::CAD_ZONING_ROADS_CREATE_VERSION) desktop: crate::ZoningRoadsCreate => crate::ZoningRoadsCreated, crate::ZoningRoadsCreatePlan;
+            CAD_ZONING_PARTS_SET(crate::CAD_ZONING_PARTS_SET_VERSION) desktop: crate::ZoningPartsSet => crate::ZoningPartsSetDone, crate::ZoningPartsSetDone;
             CAD_ZONING_DRAFT(crate::CAD_ZONING_DRAFT_VERSION) desktop: crate::ZoningDraft => crate::ZoningDrafted, crate::ZoningDrafted;
             CAD_SCENARIOS_IMPACT(crate::CAD_SCENARIOS_IMPACT_VERSION) desktop: crate::ScenariosImpact => crate::ScenariosImpacted, crate::ScenariosImpacted;
             CAD_SCENARIOS_RECORD(crate::CAD_SCENARIOS_RECORD_VERSION) desktop: crate::ScenariosRecord => crate::ScenariosRecorded, crate::ScenariosRecorded;

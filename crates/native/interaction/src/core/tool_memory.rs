@@ -119,6 +119,13 @@ pub struct Memory {
     pub road_kerb: f64,
     pub road_median: f64,
     pub road_axis: bool,
+    /// Yol's width (metres), kind (an index of `ZoningRoadKind::ALL`) and turning circle at a free end (metres, 0
+    /// none), docs/adr/9255.
+    pub plan_road_width: f64,
+    pub plan_road_kind: u8,
+    pub plan_road_turn: f64,
+    /// Plandaki yeri's part (an index of `plan_part::PARTS`); none chosen yet: the plan's boundary while it has none.
+    pub plan_part: Option<u8>,
     /// Kavşak temizle's Ada köşesi and Kaldırım köşesi, metres (0: not
     /// rounded; `RoadJunctionsTool.ada`, `.kerb`; docs/adr/0198 §3).
     pub junction_ada: f64,
@@ -544,6 +551,11 @@ impl Default for Memory {
             road_kind: 0,
             road_widths: [10.0, 5.0, 2.5],
             road_kerb: 0.0,
+            // The spatial plans regulation's narrowest traffic road in a development area (m.26/6-c).
+            plan_road_width: 10.0,
+            plan_road_kind: 0,
+            plan_road_turn: 0.0,
+            plan_part: None,
             road_median: 0.0,
             road_axis: false,
             junction_ada: 5.0,

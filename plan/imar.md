@@ -63,9 +63,9 @@ Büyük düğmeler iş sırasıyla: **Sınır · Yol · Ada · Kullanım · Yap�
 | Analiz | Plan analizi | İmar denetimi; Senaryo oluştur ve ölçüleri |
 | Yazı ve çıktı | — | Yol genişliği yazıları; Plan notu; Lejant |
 
-Bugünkü sekmenin yerini bulamayanlar: **Alan işlemleri** (birleştir, kes, böl…) Değiştir sekmesinde zaten vardır;
-**Topoloji** Yönet sekmesine; **Kavşak temizle** ve **Refüj kapat** yalnız eski Plan yolu çizimleri içindir, Plan
-yolu'nun listesine girer. Taşınan her düğme yeni yerinde de aynı komuttur (§25 kural 2: modülün profili).
+Bugünkü sekmenin yerini bulamayanlar: **Alan işlemleri** (birleştir, çıkar, böl, delik…) bir alan seçilince açılan
+**Alan** sekmesinde zaten vardır, Plan'dan çıktı (IMAR-02); **Topoloji** Yönet sekmesine gidecek; **Kavşak temizle** ve
+**Refüj kapat** yalnız eski Plan yolu çizimleri içindir, **Yol alanı** grubunda kaldı. Taşınan her düğme yeni yerinde de aynı komuttur (§25 kural 2: modülün profili).
 
 ### 3.2 Araçlar
 
@@ -342,14 +342,18 @@ bağış) / DOP alınacak parsellerin alanı, yedi basamak (AADHY m.4/1-d). Dağ
 - [x] Sunucu rolü bulut veritabanı projesinde nesnenin `look` sütununda saklar ve dosyanın kuralıyla denetler.
 - [x] Süre ölçümü: 1.600 ada 79,5 ms (ADR 9255 Doğrulama).
 
-### IMAR-02: Sınır ve Yol: ilk çizilebilen plan [ ]
+### IMAR-02: Sınır ve Yol: ilk çizilebilen plan [~]
 
-- [ ] İzleme (`follow_plan`): adalar ve kenarlar aynı adımda; değerlerin taşınması; elle değiştirilen ada `area`.
-- [ ] `cad.zoning.roads.create` ve `cad.zoning.parts.set`; Python, MCP, ajan, eklenti; ortak durumlar.
-- [ ] Araçlar Plan sınırı ve Yol (önizleme: şerit, kavşak, doğacak adalar alanlarıyla; Değince bitir).
-- [ ] Ada ve kenar katmanının ilk kullanımda açılması; planın ayarının ilk yolla yazılması.
-- [ ] Şeridin yeni düzeni (§3.1): Sınır, Yol, Ada; eski düğmelerin yeri.
-- [ ] Gerçek pencerede §3.4'ün ilk satırı (4 tık + 2 Enter) ve resimler.
+- [x] İzleme (`domain plan_follow.rs`): adalar ve kenarlar aynı adımda; kararın taşınması; elle değiştirilen ada `area`;
+  bütün planın taşınması adaları korur.
+- [x] `cad.zoning.roads.create` (29 ortak durum) ve `cad.zoning.parts.set` (25); Python, MCP, ajan, eklenti.
+- [x] Araçlar Yol (`tool.planRoadAxis`; önizleme komutun planından: doğacak adalar dolgulu, ada sayısı ve farkı) ve
+  Plandaki yeri (`tool.planPart`: Sınır, Yol, Bölme çizgisi, Elle alan, Planda değil).
+- [x] İlk yolda ya da parçada profilin katmanlarının ve planın ayarının aynı adımda açılması.
+- [x] Şeritte İmar planı çiz grubu (Yol, Plandaki yeri); Plan yolu ve kavşak araçları Yol alanı grubunda.
+- [ ] Gerçek pencerede §3.4'ün ilk satırı (4 tık + 2 Enter): ekransız resimler çekildi; gerçek fareyle kabul, bilgisayar
+  kontrolü masaüstü uygulamasında kurulunca.
+- [ ] “Değince bitir”, sınırı araçta çizmek, yay eksenli yol, silinen adanın söylenmesi.
 
 ### IMAR-03: Kullanım fırçası ve yapılaşma koşulu [ ]
 

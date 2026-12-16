@@ -6410,6 +6410,20 @@ PlanBoxName = Literal["index", "geometry", "local"]
 """The names of :class:`PlanBox`, for a plain string."""
 
 
+class PlanCornerShape(_StrEnum):
+    """How a block's corner between two roads is drawn (köşe kırığı, docs/adr/9255 §4).
+
+    - ``cut``: Cut straight (kırık), each edge set back by the width of the road it faces.
+    - ``round``: Rounded (yay) by the larger of the two measures.
+    """
+    CUT = "cut"
+    ROUND = "round"
+
+
+PlanCornerShapeName = Literal["cut", "round"]
+"""The names of :class:`PlanCornerShape`, for a plain string."""
+
+
 class PlanNoteKey(_StrEnum):
     """What a plan note gives a value for (docs/adr/8084): a measure a rule of the regulation reads, the plan's value
     coming before the regulations' where PAİY lets a plan say more (69/2–3; 28/1: “uygulama imar planında daha fazla
@@ -6445,6 +6459,29 @@ class PlanNoteKey(_StrEnum):
 
 PlanNoteKeyName = Literal["groundStoreyHeight", "storeyHeight", "buildingHeight", "storeys", "plinthMost", "plinthLeast", "ridgeMost", "roofSlopeMost", "eavesMost", "projectionMost", "basementsMost"]
 """The names of :class:`PlanNoteKey`, for a plain string."""
+
+
+class PlanPart(_StrEnum):
+    """What an object is in the drawing's zoning plan (docs/adr/9255 §2). The plan is worked out from these roles, never
+    from the layer an object lies on: the layer is the user's.
+
+    - ``boundary``: The plan's boundary (plan sınırı): an area or a closed line.
+    - ``road``: A road's centre line (yol aksı); its width is its attribute `Genislik`.
+    - ``divider``: A line that divides the blocks it crosses (bölme çizgisi).
+    - ``block``: A block the roads leave (ada): worked out, it follows them; its attributes are the plan's decision there.
+    - ``area``: An area drawn by hand, or a block changed by hand: the blocks go round it.
+    - ``edge``: The roads' outer edge where the plan has no boundary: worked out, it follows them.
+    """
+    BOUNDARY = "boundary"
+    ROAD = "road"
+    DIVIDER = "divider"
+    BLOCK = "block"
+    AREA = "area"
+    EDGE = "edge"
+
+
+PlanPartName = Literal["boundary", "road", "divider", "block", "area", "edge"]
+"""The names of :class:`PlanPart`, for a plain string."""
 
 
 class PlanRole(_StrEnum):
@@ -10143,6 +10180,24 @@ ZoneName = Literal["residential", "residentialShops", "mixed", "commercial", "ot
 """The names of :class:`Zone`, for a plain string."""
 
 
+class ZoningRoadKind(_StrEnum):
+    """A road's kind (the profile's `Tur`).
+
+    - ``tasit``: Taşıt yolu.
+    - ``servis``: Servis yolu.
+    - ``yaya``: Yaya yolu: vehicles do not turn from it, the blocks' corners at it are not cut.
+    - ``bisiklet``: Bisiklet yolu: as a footpath.
+    """
+    TASIT = "tasit"
+    SERVIS = "servis"
+    YAYA = "yaya"
+    BISIKLET = "bisiklet"
+
+
+ZoningRoadKindName = Literal["tasit", "servis", "yaya", "bisiklet"]
+"""The names of :class:`ZoningRoadKind`, for a plain string."""
+
+
 class ZoningSymbolKind(_StrEnum):
     """Which zoning sign (docs/adr/9378): the MPYY implementation plan's legend (EK-1d, “Yapı düzeni ve yoğunlukları”).
 
@@ -11220,6 +11275,7 @@ class Entity(_Union):
         line_type_scale: float | None | Unset
         line_weight: float | None | Unset
         order: int | None | Unset
+        plan_part: PlanPart | PlanPartName | None | Unset
         symbol: str | None | Unset
         symbol_of: str | None | Unset
         symbol_place: SymbolPlace | None | Unset
@@ -17362,6 +17418,8 @@ class ArcEntity(Entity):
             object (docs/adr/0139). Unit: paper-mm.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
+        plan_part: What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+            a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         symbol: Library symbol overriding the layer's style.
         symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
             id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
@@ -17393,6 +17451,7 @@ class ArcEntity(Entity):
     line_type_scale: float | None | Unset = UNSET
     line_weight: float | None | Unset = UNSET
     order: int | None | Unset = UNSET
+    plan_part: PlanPart | PlanPartName | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
     symbol_of: str | None | Unset = UNSET
     symbol_place: SymbolPlace | None | Unset = UNSET
@@ -17431,6 +17490,8 @@ class ArcEntity(Entity):
             out["lineWeight"] = None if self.line_weight is None else float(self.line_weight)
         if self.order is not UNSET:
             out["order"] = self.order
+        if self.plan_part is not UNSET:
+            out["planPart"] = None if self.plan_part is None else _enum_out(self.plan_part)
         if self.symbol is not UNSET:
             out["symbol"] = self.symbol
         if self.symbol_of is not UNSET:
@@ -17466,6 +17527,7 @@ class ArcEntity(Entity):
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
             order=data.get("order", UNSET),
+            plan_part=UNSET if "planPart" not in data else None if data["planPart"] is None else _enum_in(PlanPart, data["planPart"]),
             symbol=data.get("symbol", UNSET),
             symbol_of=data.get("symbolOf", UNSET),
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
@@ -22028,6 +22090,8 @@ class BeamEntity(Entity):
             absent: 0. Unit: elevation.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
+        plan_part: What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+            a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         rise: How much higher its axis's end is than its start, metres (docs/adr/8130): a sloped member (a rafter, a brace)
             rising evenly along its straight axis, its start where a level one's is, its depth across its axis as a level
             one's; absent: level. Only a member's, on two points; never 0. Unit: elevation.
@@ -22069,6 +22133,7 @@ class BeamEntity(Entity):
     member: Member | None | Unset = UNSET
     offset: float | Unset = UNSET
     order: int | None | Unset = UNSET
+    plan_part: PlanPart | PlanPartName | None | Unset = UNSET
     rise: float | None | Unset = UNSET
     role: BeamRole | BeamRoleName | Unset = UNSET
     symbol: str | None | Unset = UNSET
@@ -22122,6 +22187,8 @@ class BeamEntity(Entity):
             out["offset"] = float(self.offset)
         if self.order is not UNSET:
             out["order"] = self.order
+        if self.plan_part is not UNSET:
+            out["planPart"] = None if self.plan_part is None else _enum_out(self.plan_part)
         if self.rise is not UNSET:
             out["rise"] = None if self.rise is None else float(self.rise)
         if self.role is not UNSET:
@@ -22167,6 +22234,7 @@ class BeamEntity(Entity):
             member=UNSET if "member" not in data else None if data["member"] is None else Member.from_json(data["member"]),
             offset=float(data["offset"]) if "offset" in data else UNSET,
             order=data.get("order", UNSET),
+            plan_part=UNSET if "planPart" not in data else None if data["planPart"] is None else _enum_in(PlanPart, data["planPart"]),
             rise=UNSET if "rise" not in data else None if data["rise"] is None else float(data["rise"]),
             role=_enum_in(BeamRole, data["role"]) if "role" in data else UNSET,
             symbol=data.get("symbol", UNSET),
@@ -26244,6 +26312,8 @@ class CircleEntity(Entity):
             object (docs/adr/0139). Unit: paper-mm.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
+        plan_part: What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+            a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         symbol: Library symbol overriding the layer's style.
         symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
             id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
@@ -26273,6 +26343,7 @@ class CircleEntity(Entity):
     line_type_scale: float | None | Unset = UNSET
     line_weight: float | None | Unset = UNSET
     order: int | None | Unset = UNSET
+    plan_part: PlanPart | PlanPartName | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
     symbol_of: str | None | Unset = UNSET
     symbol_place: SymbolPlace | None | Unset = UNSET
@@ -26309,6 +26380,8 @@ class CircleEntity(Entity):
             out["lineWeight"] = None if self.line_weight is None else float(self.line_weight)
         if self.order is not UNSET:
             out["order"] = self.order
+        if self.plan_part is not UNSET:
+            out["planPart"] = None if self.plan_part is None else _enum_out(self.plan_part)
         if self.symbol is not UNSET:
             out["symbol"] = self.symbol
         if self.symbol_of is not UNSET:
@@ -26342,6 +26415,7 @@ class CircleEntity(Entity):
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
             order=data.get("order", UNSET),
+            plan_part=UNSET if "planPart" not in data else None if data["planPart"] is None else _enum_in(PlanPart, data["planPart"]),
             symbol=data.get("symbol", UNSET),
             symbol_of=data.get("symbolOf", UNSET),
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
@@ -27472,6 +27546,8 @@ class ColumnEntity(Entity):
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
         place: Its place by its grids' labels (“B-3”), which the document writes.
+        plan_part: What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+            a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         rotation: Its turn, radians counter-clockwise, about its reference point. Unit: rad.
         symbol: Library symbol overriding the layer's style.
         symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
@@ -27513,6 +27589,7 @@ class ColumnEntity(Entity):
     member: Member | None | Unset = UNSET
     order: int | None | Unset = UNSET
     place: str | None | Unset = UNSET
+    plan_part: PlanPart | PlanPartName | None | Unset = UNSET
     rotation: float | Unset = UNSET
     shape: ColumnShape | ColumnShapeName | Unset = UNSET
     symbol: str | None | Unset = UNSET
@@ -27574,6 +27651,8 @@ class ColumnEntity(Entity):
             out["order"] = self.order
         if self.place is not UNSET:
             out["place"] = self.place
+        if self.plan_part is not UNSET:
+            out["planPart"] = None if self.plan_part is None else _enum_out(self.plan_part)
         if self.rotation is not UNSET:
             out["rotation"] = float(self.rotation)
         if self.shape is not UNSET:
@@ -27624,6 +27703,7 @@ class ColumnEntity(Entity):
             member=UNSET if "member" not in data else None if data["member"] is None else Member.from_json(data["member"]),
             order=data.get("order", UNSET),
             place=data.get("place", UNSET),
+            plan_part=UNSET if "planPart" not in data else None if data["planPart"] is None else _enum_in(PlanPart, data["planPart"]),
             rotation=float(data["rotation"]) if "rotation" in data else UNSET,
             shape=_enum_in(ColumnShape, data["shape"]) if "shape" in data else UNSET,
             symbol=data.get("symbol", UNSET),
@@ -28462,6 +28542,8 @@ class ConstructionEntity(_Model):
             object (docs/adr/0139). Unit: paper-mm.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
+        plan_part: What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+            a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         symbol: Library symbol overriding the layer's style.
         symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
             id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
@@ -28489,6 +28571,7 @@ class ConstructionEntity(_Model):
     line_type_scale: float | None | Unset = UNSET
     line_weight: float | None | Unset = UNSET
     order: int | None | Unset = UNSET
+    plan_part: PlanPart | PlanPartName | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
     symbol_of: str | None | Unset = UNSET
     symbol_place: SymbolPlace | None | Unset = UNSET
@@ -28524,6 +28607,8 @@ class ConstructionEntity(_Model):
             out["lineWeight"] = None if self.line_weight is None else float(self.line_weight)
         if self.order is not UNSET:
             out["order"] = self.order
+        if self.plan_part is not UNSET:
+            out["planPart"] = None if self.plan_part is None else _enum_out(self.plan_part)
         if self.symbol is not UNSET:
             out["symbol"] = self.symbol
         if self.symbol_of is not UNSET:
@@ -28555,6 +28640,7 @@ class ConstructionEntity(_Model):
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
             order=data.get("order", UNSET),
+            plan_part=UNSET if "planPart" not in data else None if data["planPart"] is None else _enum_in(PlanPart, data["planPart"]),
             symbol=data.get("symbol", UNSET),
             symbol_of=data.get("symbolOf", UNSET),
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
@@ -33869,6 +33955,8 @@ class DimensionEntity(Entity):
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
         overrides: The fields set apart from its style by hand (docs/adr/0322 §5), by name (`DIMENSION_OVERRIDES`): they keep
             their value when the style changes. Empty: each field follows while it holds the style's old value.
+        plan_part: What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+            a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         prefix: Written before the value (and its kind's own prefix).
         refs: The objects its points follow (docs/adr/0249): an associative dimension; none, free points.
         suffix: Written after the value.
@@ -33928,6 +34016,7 @@ class DimensionEntity(Entity):
     options: DimensionOptions | None | Unset = UNSET
     order: int | None | Unset = UNSET
     overrides: list[str] | Unset = UNSET
+    plan_part: PlanPart | PlanPartName | None | Unset = UNSET
     prefix: str | None | Unset = UNSET
     refs: DimensionRefs | None | Unset = UNSET
     style: DimensionStyle | DimensionStyleName | None | Unset = UNSET
@@ -34017,6 +34106,8 @@ class DimensionEntity(Entity):
             out["order"] = self.order
         if self.overrides is not UNSET:
             out["overrides"] = list(self.overrides)
+        if self.plan_part is not UNSET:
+            out["planPart"] = None if self.plan_part is None else _enum_out(self.plan_part)
         if self.prefix is not UNSET:
             out["prefix"] = self.prefix
         if self.refs is not UNSET:
@@ -34092,6 +34183,7 @@ class DimensionEntity(Entity):
             options=UNSET if "options" not in data else None if data["options"] is None else DimensionOptions.from_json(data["options"]),
             order=data.get("order", UNSET),
             overrides=list(data["overrides"]) if "overrides" in data else UNSET,
+            plan_part=UNSET if "planPart" not in data else None if data["planPart"] is None else _enum_in(PlanPart, data["planPart"]),
             prefix=data.get("prefix", UNSET),
             refs=UNSET if "refs" not in data else None if data["refs"] is None else DimensionRefs.from_json(data["refs"]),
             style=UNSET if "style" not in data else None if data["style"] is None else _enum_in(DimensionStyle, data["style"]),
@@ -37730,6 +37822,8 @@ class EllipseEntity(Entity):
             object (docs/adr/0139). Unit: paper-mm.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
+        plan_part: What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+            a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         symbol: Library symbol overriding the layer's style.
         symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
             id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
@@ -37762,6 +37856,7 @@ class EllipseEntity(Entity):
     line_type_scale: float | None | Unset = UNSET
     line_weight: float | None | Unset = UNSET
     order: int | None | Unset = UNSET
+    plan_part: PlanPart | PlanPartName | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
     symbol_of: str | None | Unset = UNSET
     symbol_place: SymbolPlace | None | Unset = UNSET
@@ -37801,6 +37896,8 @@ class EllipseEntity(Entity):
             out["lineWeight"] = None if self.line_weight is None else float(self.line_weight)
         if self.order is not UNSET:
             out["order"] = self.order
+        if self.plan_part is not UNSET:
+            out["planPart"] = None if self.plan_part is None else _enum_out(self.plan_part)
         if self.symbol is not UNSET:
             out["symbol"] = self.symbol
         if self.symbol_of is not UNSET:
@@ -37837,6 +37934,7 @@ class EllipseEntity(Entity):
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
             order=data.get("order", UNSET),
+            plan_part=UNSET if "planPart" not in data else None if data["planPart"] is None else _enum_in(PlanPart, data["planPart"]),
             symbol=data.get("symbol", UNSET),
             symbol_of=data.get("symbolOf", UNSET),
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
@@ -48572,6 +48670,8 @@ class GridEntity(Entity):
             object (docs/adr/0139). Unit: paper-mm.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
+        plan_part: What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+            a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         symbol: Library symbol overriding the layer's style.
         symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
             id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
@@ -48605,6 +48705,7 @@ class GridEntity(Entity):
     line_type_scale: float | None | Unset = UNSET
     line_weight: float | None | Unset = UNSET
     order: int | None | Unset = UNSET
+    plan_part: PlanPart | PlanPartName | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
     symbol_of: str | None | Unset = UNSET
     symbol_place: SymbolPlace | None | Unset = UNSET
@@ -48650,6 +48751,8 @@ class GridEntity(Entity):
             out["lineWeight"] = None if self.line_weight is None else float(self.line_weight)
         if self.order is not UNSET:
             out["order"] = self.order
+        if self.plan_part is not UNSET:
+            out["planPart"] = None if self.plan_part is None else _enum_out(self.plan_part)
         if self.symbol is not UNSET:
             out["symbol"] = self.symbol
         if self.symbol_of is not UNSET:
@@ -48686,6 +48789,7 @@ class GridEntity(Entity):
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
             order=data.get("order", UNSET),
+            plan_part=UNSET if "planPart" not in data else None if data["planPart"] is None else _enum_in(PlanPart, data["planPart"]),
             symbol=data.get("symbol", UNSET),
             symbol_of=data.get("symbolOf", UNSET),
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
@@ -49491,6 +49595,8 @@ class HatchEntity(Entity):
             object (docs/adr/0139). Unit: paper-mm.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
+        plan_part: What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+            a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         symbol: Library symbol overriding the layer's style.
         symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
             id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
@@ -49524,6 +49630,7 @@ class HatchEntity(Entity):
     line_type_scale: float | None | Unset = UNSET
     line_weight: float | None | Unset = UNSET
     order: int | None | Unset = UNSET
+    plan_part: PlanPart | PlanPartName | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
     symbol_of: str | None | Unset = UNSET
     symbol_place: SymbolPlace | None | Unset = UNSET
@@ -49568,6 +49675,8 @@ class HatchEntity(Entity):
             out["lineWeight"] = None if self.line_weight is None else float(self.line_weight)
         if self.order is not UNSET:
             out["order"] = self.order
+        if self.plan_part is not UNSET:
+            out["planPart"] = None if self.plan_part is None else _enum_out(self.plan_part)
         if self.symbol is not UNSET:
             out["symbol"] = self.symbol
         if self.symbol_of is not UNSET:
@@ -49605,6 +49714,7 @@ class HatchEntity(Entity):
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
             order=data.get("order", UNSET),
+            plan_part=UNSET if "planPart" not in data else None if data["planPart"] is None else _enum_in(PlanPart, data["planPart"]),
             symbol=data.get("symbol", UNSET),
             symbol_of=data.get("symbolOf", UNSET),
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
@@ -52477,6 +52587,8 @@ class ImageEntity(Entity):
         opacity: 0.1 to 1; absent: opaque. Unit: 1.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
+        plan_part: What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+            a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         symbol: Library symbol overriding the layer's style.
         symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
             id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
@@ -52513,6 +52625,7 @@ class ImageEntity(Entity):
     mirror: bool | Unset = UNSET
     opacity: float | None | Unset = UNSET
     order: int | None | Unset = UNSET
+    plan_part: PlanPart | PlanPartName | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
     symbol_of: str | None | Unset = UNSET
     symbol_place: SymbolPlace | None | Unset = UNSET
@@ -52561,6 +52674,8 @@ class ImageEntity(Entity):
             out["opacity"] = None if self.opacity is None else float(self.opacity)
         if self.order is not UNSET:
             out["order"] = self.order
+        if self.plan_part is not UNSET:
+            out["planPart"] = None if self.plan_part is None else _enum_out(self.plan_part)
         if self.symbol is not UNSET:
             out["symbol"] = self.symbol
         if self.symbol_of is not UNSET:
@@ -52601,6 +52716,7 @@ class ImageEntity(Entity):
             mirror=data.get("mirror", UNSET),
             opacity=UNSET if "opacity" not in data else None if data["opacity"] is None else float(data["opacity"]),
             order=data.get("order", UNSET),
+            plan_part=UNSET if "planPart" not in data else None if data["planPart"] is None else _enum_in(PlanPart, data["planPart"]),
             symbol=data.get("symbol", UNSET),
             symbol_of=data.get("symbolOf", UNSET),
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
@@ -54767,6 +54883,8 @@ class InsertEntity(Entity):
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
         parameters: Its dynamic block's parameter values that differ from their defaults (docs/adr/0318 §3), by parameter name;
             a lookup's is not kept (its row's values are).
+        plan_part: What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+            a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         symbol: Library symbol overriding the layer's style.
         symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
             id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
@@ -54806,6 +54924,7 @@ class InsertEntity(Entity):
     mirror: bool | Unset = UNSET
     order: int | None | Unset = UNSET
     parameters: dict[str, ParamValue] | Unset = UNSET
+    plan_part: PlanPart | PlanPartName | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
     symbol_of: str | None | Unset = UNSET
     symbol_place: SymbolPlace | None | Unset = UNSET
@@ -54857,6 +54976,8 @@ class InsertEntity(Entity):
             out["order"] = self.order
         if self.parameters is not UNSET:
             out["parameters"] = dict(self.parameters)
+        if self.plan_part is not UNSET:
+            out["planPart"] = None if self.plan_part is None else _enum_out(self.plan_part)
         if self.symbol is not UNSET:
             out["symbol"] = self.symbol
         if self.symbol_of is not UNSET:
@@ -54900,6 +55021,7 @@ class InsertEntity(Entity):
             mirror=data.get("mirror", UNSET),
             order=data.get("order", UNSET),
             parameters=dict(data["parameters"]) if "parameters" in data else UNSET,
+            plan_part=UNSET if "planPart" not in data else None if data["planPart"] is None else _enum_in(PlanPart, data["planPart"]),
             symbol=data.get("symbol", UNSET),
             symbol_of=data.get("symbolOf", UNSET),
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
@@ -61745,6 +61867,8 @@ class LeaderEntity(Entity):
             note is drawn, as a text's mask (docs/adr/0145).
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
+        plan_part: What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+            a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         symbol: Library symbol overriding the layer's style.
         symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
             id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
@@ -61785,6 +61909,7 @@ class LeaderEntity(Entity):
     line_weight: float | None | Unset = UNSET
     mask: bool | Unset = UNSET
     order: int | None | Unset = UNSET
+    plan_part: PlanPart | PlanPartName | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
     symbol_of: str | None | Unset = UNSET
     symbol_place: SymbolPlace | None | Unset = UNSET
@@ -61838,6 +61963,8 @@ class LeaderEntity(Entity):
             out["mask"] = self.mask
         if self.order is not UNSET:
             out["order"] = self.order
+        if self.plan_part is not UNSET:
+            out["planPart"] = None if self.plan_part is None else _enum_out(self.plan_part)
         if self.symbol is not UNSET:
             out["symbol"] = self.symbol
         if self.symbol_of is not UNSET:
@@ -61883,6 +62010,7 @@ class LeaderEntity(Entity):
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
             mask=data.get("mask", UNSET),
             order=data.get("order", UNSET),
+            plan_part=UNSET if "planPart" not in data else None if data["planPart"] is None else _enum_in(PlanPart, data["planPart"]),
             symbol=data.get("symbol", UNSET),
             symbol_of=data.get("symbolOf", UNSET),
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
@@ -62844,6 +62972,8 @@ class LineEntity(Entity):
         mb: The end's measure; absent = none. Unit: measure.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
+        plan_part: What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+            a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         symbol: Library symbol overriding the layer's style.
         symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
             id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
@@ -62874,6 +63004,7 @@ class LineEntity(Entity):
     ma: float | None | Unset = UNSET
     mb: float | None | Unset = UNSET
     order: int | None | Unset = UNSET
+    plan_part: PlanPart | PlanPartName | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
     symbol_of: str | None | Unset = UNSET
     symbol_place: SymbolPlace | None | Unset = UNSET
@@ -62913,6 +63044,8 @@ class LineEntity(Entity):
             out["mb"] = None if self.mb is None else float(self.mb)
         if self.order is not UNSET:
             out["order"] = self.order
+        if self.plan_part is not UNSET:
+            out["planPart"] = None if self.plan_part is None else _enum_out(self.plan_part)
         if self.symbol is not UNSET:
             out["symbol"] = self.symbol
         if self.symbol_of is not UNSET:
@@ -62947,6 +63080,7 @@ class LineEntity(Entity):
             ma=UNSET if "ma" not in data else None if data["ma"] is None else float(data["ma"]),
             mb=UNSET if "mb" not in data else None if data["mb"] is None else float(data["mb"]),
             order=data.get("order", UNSET),
+            plan_part=UNSET if "planPart" not in data else None if data["planPart"] is None else _enum_in(PlanPart, data["planPart"]),
             symbol=data.get("symbol", UNSET),
             symbol_of=data.get("symbolOf", UNSET),
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
@@ -64571,6 +64705,8 @@ class MassEntity(Entity):
         offset: Its bottom above its level's elevation, metres (negative: below it); at most 100 either way. Absent: 0. Unit: elevation.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
+        plan_part: What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+            a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         symbol: Library symbol overriding the layer's style.
         symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
             id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
@@ -64602,6 +64738,7 @@ class MassEntity(Entity):
     name: str | None | Unset = UNSET
     offset: float | Unset = UNSET
     order: int | None | Unset = UNSET
+    plan_part: PlanPart | PlanPartName | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
     symbol_of: str | None | Unset = UNSET
     symbol_place: SymbolPlace | None | Unset = UNSET
@@ -64643,6 +64780,8 @@ class MassEntity(Entity):
             out["offset"] = float(self.offset)
         if self.order is not UNSET:
             out["order"] = self.order
+        if self.plan_part is not UNSET:
+            out["planPart"] = None if self.plan_part is None else _enum_out(self.plan_part)
         if self.symbol is not UNSET:
             out["symbol"] = self.symbol
         if self.symbol_of is not UNSET:
@@ -64677,6 +64816,7 @@ class MassEntity(Entity):
             name=data.get("name", UNSET),
             offset=float(data["offset"]) if "offset" in data else UNSET,
             order=data.get("order", UNSET),
+            plan_part=UNSET if "planPart" not in data else None if data["planPart"] is None else _enum_in(PlanPart, data["planPart"]),
             symbol=data.get("symbol", UNSET),
             symbol_of=data.get("symbolOf", UNSET),
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
@@ -69974,6 +70114,8 @@ class NurbsEntity(Entity):
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
         periodic: Periodic: kept as written.
+        plan_part: What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+            a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         symbol: Library symbol overriding the layer's style.
         symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
             id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
@@ -70009,6 +70151,7 @@ class NurbsEntity(Entity):
     line_weight: float | None | Unset = UNSET
     order: int | None | Unset = UNSET
     periodic: bool | Unset = UNSET
+    plan_part: PlanPart | PlanPartName | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
     symbol_of: str | None | Unset = UNSET
     symbol_place: SymbolPlace | None | Unset = UNSET
@@ -70055,6 +70198,8 @@ class NurbsEntity(Entity):
             out["order"] = self.order
         if self.periodic is not UNSET:
             out["periodic"] = self.periodic
+        if self.plan_part is not UNSET:
+            out["planPart"] = None if self.plan_part is None else _enum_out(self.plan_part)
         if self.symbol is not UNSET:
             out["symbol"] = self.symbol
         if self.symbol_of is not UNSET:
@@ -70096,6 +70241,7 @@ class NurbsEntity(Entity):
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
             order=data.get("order", UNSET),
             periodic=data.get("periodic", UNSET),
+            plan_part=UNSET if "planPart" not in data else None if data["planPart"] is None else _enum_in(PlanPart, data["planPart"]),
             symbol=data.get("symbol", UNSET),
             symbol_of=data.get("symbolOf", UNSET),
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
@@ -70676,6 +70822,8 @@ class OpeningEntity(Entity):
         overrides: The fields of its type it keeps its own value of (örnek istisnası), in the order the fields are listed.
         phase: Its own phase (docs/adr/8039 §1): a new door cut into an existing wall, an existing window closed up. Absent:
             its wall's.
+        plan_part: What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+            a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         show_swing: The swing's arc is drawn. Absent: it is.
         side: The side it opens to. Absent: the path's left.
         sill: Its sill's height above the floor, metres. Unit: elevation.
@@ -70729,6 +70877,7 @@ class OpeningEntity(Entity):
     order: int | None | Unset = UNSET
     overrides: list[OpeningTypeField | OpeningTypeFieldName] | Unset = UNSET
     phase: ArchPhase | ArchPhaseName | None | Unset = UNSET
+    plan_part: PlanPart | PlanPartName | None | Unset = UNSET
     show_swing: bool | Unset = UNSET
     side: OpeningSide | OpeningSideName | Unset = UNSET
     sill: float | None | Unset = UNSET
@@ -70803,6 +70952,8 @@ class OpeningEntity(Entity):
             out["overrides"] = [_enum_out(e0) for e0 in self.overrides]
         if self.phase is not UNSET:
             out["phase"] = None if self.phase is None else _enum_out(self.phase)
+        if self.plan_part is not UNSET:
+            out["planPart"] = None if self.plan_part is None else _enum_out(self.plan_part)
         if self.show_swing is not UNSET:
             out["showSwing"] = self.show_swing
         if self.side is not UNSET:
@@ -70864,6 +71015,7 @@ class OpeningEntity(Entity):
             order=data.get("order", UNSET),
             overrides=[_enum_in(OpeningTypeField, e0) for e0 in data["overrides"]] if "overrides" in data else UNSET,
             phase=UNSET if "phase" not in data else None if data["phase"] is None else _enum_in(ArchPhase, data["phase"]),
+            plan_part=UNSET if "planPart" not in data else None if data["planPart"] is None else _enum_in(PlanPart, data["planPart"]),
             show_swing=data.get("showSwing", UNSET),
             side=_enum_in(OpeningSide, data["side"]) if "side" in data else UNSET,
             sill=UNSET if "sill" not in data else None if data["sill"] is None else float(data["sill"]),
@@ -78320,6 +78472,8 @@ class PathEntity(_Model):
         parts: A polygon's or a polyline's parts past its first, whose own are the
             fields above; absent for one part (docs/adr/0143, 0174). A
             polyline's parts are open, of two vertices or more, without holes.
+        plan_part: What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+            a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         space_separator: Explicit virtual room boundary; absent keeps an ordinary path. Only a
             single planar, widthless polyline may carry the architectural role.
         symbol: Library symbol overriding the layer's style.
@@ -78358,6 +78512,7 @@ class PathEntity(_Model):
     ms: list[float | None] | None | Unset = UNSET
     order: int | None | Unset = UNSET
     parts: list[AreaPart] | None | Unset = UNSET
+    plan_part: PlanPart | PlanPartName | None | Unset = UNSET
     space_separator: ArchInfo | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
     symbol_of: str | None | Unset = UNSET
@@ -78404,6 +78559,8 @@ class PathEntity(_Model):
             out["order"] = self.order
         if self.parts is not UNSET:
             out["parts"] = None if self.parts is None else [e0.to_json() for e0 in self.parts]
+        if self.plan_part is not UNSET:
+            out["planPart"] = None if self.plan_part is None else _enum_out(self.plan_part)
         if self.space_separator is not UNSET:
             out["spaceSeparator"] = None if self.space_separator is None else self.space_separator.to_json()
         if self.symbol is not UNSET:
@@ -78444,6 +78601,7 @@ class PathEntity(_Model):
             ms=UNSET if "ms" not in data else None if data["ms"] is None else [None if e0 is None else float(e0) for e0 in data["ms"]],
             order=data.get("order", UNSET),
             parts=UNSET if "parts" not in data else None if data["parts"] is None else [AreaPart.from_json(e0) for e0 in data["parts"]],
+            plan_part=UNSET if "planPart" not in data else None if data["planPart"] is None else _enum_in(PlanPart, data["planPart"]),
             space_separator=UNSET if "spaceSeparator" not in data else None if data["spaceSeparator"] is None else ArchInfo.from_json(data["spaceSeparator"]),
             symbol=data.get("symbol", UNSET),
             symbol_of=data.get("symbolOf", UNSET),
@@ -80681,6 +80839,94 @@ class PlanConflict(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
+class PlanCornerStep(_Model):
+    """A corner's measure on an edge that faces a road narrower than `below`.
+    Attributes:
+        below: Roads narrower than this, m. Unit: m.
+        size: How far the corner goes back along the edge, or its radius, m; 0: no corner. Unit: m.
+    """
+    below: float
+    size: float
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["below"] = float(self.below)
+        out["size"] = float(self.size)
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> PlanCornerStep:
+        return cls(
+            below=float(data["below"]),
+            size=float(data["size"]),
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class PlanCorners(_Model):
+    """The plan's corner rule: by the width of the road an edge faces.
+    Attributes:
+        beyond: The measure on the roads no step names, m. Unit: m.
+        steps: The narrowest roads first.
+    """
+    beyond: float
+    shape: PlanCornerShape | PlanCornerShapeName = PlanCornerShape.CUT
+    steps: list[PlanCornerStep] | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["beyond"] = float(self.beyond)
+        out["shape"] = _enum_out(self.shape)
+        if self.steps is not UNSET:
+            out["steps"] = [e0.to_json() for e0 in self.steps]
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> PlanCorners:
+        return cls(
+            beyond=float(data["beyond"]),
+            shape=_enum_in(PlanCornerShape, data["shape"]) if "shape" in data else PlanCornerShape.CUT,
+            steps=[PlanCornerStep.from_json(e0) for e0 in data["steps"]] if "steps" in data else UNSET,
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class PlanDesign(_Model):
+    """How the project's zoning plan is worked out from its roads (docs/adr/9255 §6).
+    Attributes:
+        block_layer: The layer a new block lies on, by its id.
+        edge_layer: The layer the roads' outer edge lies on, by its id.
+        district_population: The district's projected population, which chooses the standards' column (EK-2 note 1); absent: the plan's own. Unit: count.
+        person_area: The floor area a person is given, m²: an assumption of the plan, said wherever a population is. Unit: m2.
+    """
+    block_layer: str
+    edge_layer: str
+    corners: PlanCorners = field(default_factory=(lambda: PlanCorners.from_json({'beyond': 7.0, 'shape': 'cut', 'steps': [{'below': 20.0, 'size': 5.0}]})))
+    district_population: int | None | Unset = UNSET
+    person_area: float = 35.0
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["blockLayer"] = self.block_layer
+        out["edgeLayer"] = self.edge_layer
+        out["corners"] = self.corners.to_json()
+        if self.district_population is not UNSET:
+            out["districtPopulation"] = self.district_population
+        out["personArea"] = float(self.person_area)
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> PlanDesign:
+        return cls(
+            block_layer=data["blockLayer"],
+            edge_layer=data["edgeLayer"],
+            corners=PlanCorners.from_json(data["corners"]) if "corners" in data else (lambda: PlanCorners.from_json({'beyond': 7.0, 'shape': 'cut', 'steps': [{'below': 20.0, 'size': 5.0}]}))(),
+            district_population=data.get("districtPopulation", UNSET),
+            person_area=float(data["personArea"]) if "personArea" in data else 35.0,
+        )
+
+
+@dataclass(kw_only=True, slots=True)
 class PlanDraft(_Model):
     """A plan change draft: its id, the plan (`PlanKimlik`) it changes, the drawing's revision it was made from, its
     reason and its changes.
@@ -81638,6 +81884,8 @@ class PointCloudEntity(_Model):
         opacity: 0.1 to 1; absent: opaque. Unit: 1.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
+        plan_part: What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+            a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         symbol: Library symbol overriding the layer's style.
         symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
             id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
@@ -81669,6 +81917,7 @@ class PointCloudEntity(_Model):
     line_weight: float | None | Unset = UNSET
     opacity: float | None | Unset = UNSET
     order: int | None | Unset = UNSET
+    plan_part: PlanPart | PlanPartName | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
     symbol_of: str | None | Unset = UNSET
     symbol_place: SymbolPlace | None | Unset = UNSET
@@ -81709,6 +81958,8 @@ class PointCloudEntity(_Model):
             out["opacity"] = None if self.opacity is None else float(self.opacity)
         if self.order is not UNSET:
             out["order"] = self.order
+        if self.plan_part is not UNSET:
+            out["planPart"] = None if self.plan_part is None else _enum_out(self.plan_part)
         if self.symbol is not UNSET:
             out["symbol"] = self.symbol
         if self.symbol_of is not UNSET:
@@ -81744,6 +81995,7 @@ class PointCloudEntity(_Model):
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
             opacity=UNSET if "opacity" not in data else None if data["opacity"] is None else float(data["opacity"]),
             order=data.get("order", UNSET),
+            plan_part=UNSET if "planPart" not in data else None if data["planPart"] is None else _enum_in(PlanPart, data["planPart"]),
             symbol=data.get("symbol", UNSET),
             symbol_of=data.get("symbolOf", UNSET),
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
@@ -82899,6 +83151,8 @@ class PointEntity(Entity):
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
         parts: A multi-point object's points past its first, whose own are the
             fields above; absent for one point (docs/adr/0174).
+        plan_part: What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+            a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         symbol: Library symbol overriding the layer's style.
         symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
             id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
@@ -82927,6 +83181,7 @@ class PointEntity(Entity):
     line_weight: float | None | Unset = UNSET
     order: int | None | Unset = UNSET
     parts: list[PointPart] | None | Unset = UNSET
+    plan_part: PlanPart | PlanPartName | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
     symbol_of: str | None | Unset = UNSET
     symbol_place: SymbolPlace | None | Unset = UNSET
@@ -82963,6 +83218,8 @@ class PointEntity(Entity):
             out["order"] = self.order
         if self.parts is not UNSET:
             out["parts"] = None if self.parts is None else [e0.to_json() for e0 in self.parts]
+        if self.plan_part is not UNSET:
+            out["planPart"] = None if self.plan_part is None else _enum_out(self.plan_part)
         if self.symbol is not UNSET:
             out["symbol"] = self.symbol
         if self.symbol_of is not UNSET:
@@ -82995,6 +83252,7 @@ class PointEntity(Entity):
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
             order=data.get("order", UNSET),
             parts=UNSET if "parts" not in data else None if data["parts"] is None else [PointPart.from_json(e0) for e0 in data["parts"]],
+            plan_part=UNSET if "planPart" not in data else None if data["planPart"] is None else _enum_in(PlanPart, data["planPart"]),
             symbol=data.get("symbol", UNSET),
             symbol_of=data.get("symbolOf", UNSET),
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
@@ -90013,6 +90271,8 @@ class RailingEntity(Entity):
         offset: Its floor over its storey's, metres; absent: 0. Unit: elevation.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
+        plan_part: What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+            a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         symbol: Library symbol overriding the layer's style.
         symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
             id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
@@ -90047,6 +90307,7 @@ class RailingEntity(Entity):
     line_weight: float | None | Unset = UNSET
     offset: float | Unset = UNSET
     order: int | None | Unset = UNSET
+    plan_part: PlanPart | PlanPartName | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
     symbol_of: str | None | Unset = UNSET
     symbol_place: SymbolPlace | None | Unset = UNSET
@@ -90093,6 +90354,8 @@ class RailingEntity(Entity):
             out["offset"] = float(self.offset)
         if self.order is not UNSET:
             out["order"] = self.order
+        if self.plan_part is not UNSET:
+            out["planPart"] = None if self.plan_part is None else _enum_out(self.plan_part)
         if self.symbol is not UNSET:
             out["symbol"] = self.symbol
         if self.symbol_of is not UNSET:
@@ -90130,6 +90393,7 @@ class RailingEntity(Entity):
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
             offset=float(data["offset"]) if "offset" in data else UNSET,
             order=data.get("order", UNSET),
+            plan_part=UNSET if "planPart" not in data else None if data["planPart"] is None else _enum_in(PlanPart, data["planPart"]),
             symbol=data.get("symbol", UNSET),
             symbol_of=data.get("symbolOf", UNSET),
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
@@ -90285,6 +90549,8 @@ class RampEntity(Entity):
             object (docs/adr/0139). Unit: paper-mm.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
+        plan_part: What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+            a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         railings: Its railings' sides; absent: none (docs/adr/0705 §2, schema 115).
         slope: Its slope, per cent; absent: its rise over its sloped length. Unit: percent.
         symbol: Library symbol overriding the layer's style.
@@ -90320,6 +90586,7 @@ class RampEntity(Entity):
     line_type_scale: float | None | Unset = UNSET
     line_weight: float | None | Unset = UNSET
     order: int | None | Unset = UNSET
+    plan_part: PlanPart | PlanPartName | None | Unset = UNSET
     railings: Railings | RailingsName | None | Unset = UNSET
     slope: float | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
@@ -90366,6 +90633,8 @@ class RampEntity(Entity):
             out["lineWeight"] = None if self.line_weight is None else float(self.line_weight)
         if self.order is not UNSET:
             out["order"] = self.order
+        if self.plan_part is not UNSET:
+            out["planPart"] = None if self.plan_part is None else _enum_out(self.plan_part)
         if self.railings is not UNSET:
             out["railings"] = None if self.railings is None else _enum_out(self.railings)
         if self.slope is not UNSET:
@@ -90406,6 +90675,7 @@ class RampEntity(Entity):
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
             order=data.get("order", UNSET),
+            plan_part=UNSET if "planPart" not in data else None if data["planPart"] is None else _enum_in(PlanPart, data["planPart"]),
             railings=UNSET if "railings" not in data else None if data["railings"] is None else _enum_in(Railings, data["railings"]),
             slope=UNSET if "slope" not in data else None if data["slope"] is None else float(data["slope"]),
             symbol=data.get("symbol", UNSET),
@@ -90658,6 +90928,8 @@ class RasterEntity(Entity):
         opacity: 0.1 to 1; absent: opaque. Unit: 1.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
+        plan_part: What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+            a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         symbol: Library symbol overriding the layer's style.
         symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
             id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
@@ -90698,6 +90970,7 @@ class RasterEntity(Entity):
     line_weight: float | None | Unset = UNSET
     opacity: float | None | Unset = UNSET
     order: int | None | Unset = UNSET
+    plan_part: PlanPart | PlanPartName | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
     symbol_of: str | None | Unset = UNSET
     symbol_place: SymbolPlace | None | Unset = UNSET
@@ -90750,6 +91023,8 @@ class RasterEntity(Entity):
             out["opacity"] = None if self.opacity is None else float(self.opacity)
         if self.order is not UNSET:
             out["order"] = self.order
+        if self.plan_part is not UNSET:
+            out["planPart"] = None if self.plan_part is None else _enum_out(self.plan_part)
         if self.symbol is not UNSET:
             out["symbol"] = self.symbol
         if self.symbol_of is not UNSET:
@@ -90795,6 +91070,7 @@ class RasterEntity(Entity):
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
             opacity=UNSET if "opacity" not in data else None if data["opacity"] is None else float(data["opacity"]),
             order=data.get("order", UNSET),
+            plan_part=UNSET if "planPart" not in data else None if data["planPart"] is None else _enum_in(PlanPart, data["planPart"]),
             symbol=data.get("symbol", UNSET),
             symbol_of=data.get("symbolOf", UNSET),
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
@@ -92858,6 +93134,8 @@ class RecordEntity(Entity):
             object (docs/adr/0139). Unit: paper-mm.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
+        plan_part: What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+            a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         symbol: Library symbol overriding the layer's style.
         symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
             id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
@@ -92884,6 +93162,7 @@ class RecordEntity(Entity):
     line_type_scale: float | None | Unset = UNSET
     line_weight: float | None | Unset = UNSET
     order: int | None | Unset = UNSET
+    plan_part: PlanPart | PlanPartName | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
     symbol_of: str | None | Unset = UNSET
     symbol_place: SymbolPlace | None | Unset = UNSET
@@ -92917,6 +93196,8 @@ class RecordEntity(Entity):
             out["lineWeight"] = None if self.line_weight is None else float(self.line_weight)
         if self.order is not UNSET:
             out["order"] = self.order
+        if self.plan_part is not UNSET:
+            out["planPart"] = None if self.plan_part is None else _enum_out(self.plan_part)
         if self.symbol is not UNSET:
             out["symbol"] = self.symbol
         if self.symbol_of is not UNSET:
@@ -92946,6 +93227,7 @@ class RecordEntity(Entity):
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
             order=data.get("order", UNSET),
+            plan_part=UNSET if "planPart" not in data else None if data["planPart"] is None else _enum_in(PlanPart, data["planPart"]),
             symbol=data.get("symbol", UNSET),
             symbol_of=data.get("symbolOf", UNSET),
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
@@ -98087,6 +98369,8 @@ class RoofEntity(Entity):
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
         overhang: How far its eaves were drawn past the walls' outer faces (saçak), metres. Unit: length.
         parts: Its chimneys, vents and roof windows (docs/adr/8044 §6).
+        plan_part: What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+            a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         snow_guard: Its snow guard (kar siperliği, docs/adr/8044 §8): its distance in from every sloping eaves edge, metres; absent:
             none. Unit: length.
         symbol: Library symbol overriding the layer's style.
@@ -98125,6 +98409,7 @@ class RoofEntity(Entity):
     order: int | None | Unset = UNSET
     overhang: float | None | Unset = UNSET
     parts: list[RoofPart] | Unset = UNSET
+    plan_part: PlanPart | PlanPartName | None | Unset = UNSET
     snow_guard: float | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
     symbol_of: str | None | Unset = UNSET
@@ -98176,6 +98461,8 @@ class RoofEntity(Entity):
             out["overhang"] = None if self.overhang is None else float(self.overhang)
         if self.parts is not UNSET:
             out["parts"] = [e0.to_json() for e0 in self.parts]
+        if self.plan_part is not UNSET:
+            out["planPart"] = None if self.plan_part is None else _enum_out(self.plan_part)
         if self.snow_guard is not UNSET:
             out["snowGuard"] = None if self.snow_guard is None else float(self.snow_guard)
         if self.symbol is not UNSET:
@@ -98218,6 +98505,7 @@ class RoofEntity(Entity):
             order=data.get("order", UNSET),
             overhang=UNSET if "overhang" not in data else None if data["overhang"] is None else float(data["overhang"]),
             parts=[RoofPart.from_json(e0) for e0 in data["parts"]] if "parts" in data else UNSET,
+            plan_part=UNSET if "planPart" not in data else None if data["planPart"] is None else _enum_in(PlanPart, data["planPart"]),
             snow_guard=UNSET if "snowGuard" not in data else None if data["snowGuard"] is None else float(data["snowGuard"]),
             symbol=data.get("symbol", UNSET),
             symbol_of=data.get("symbolOf", UNSET),
@@ -104750,6 +105038,8 @@ class SlabEntity(Entity):
         offset: Its top above its level's elevation, metres (negative: below it); at most 100 either way. Absent: 0. Unit: elevation.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
+        plan_part: What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+            a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         slope: Its slope (docs/adr/8071 §6): a sloped slab rises along its arrow; absent: level.
         symbol: Library symbol overriding the layer's style.
         symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
@@ -104788,6 +105078,7 @@ class SlabEntity(Entity):
     material_id: str | None | Unset = UNSET
     offset: float | Unset = UNSET
     order: int | None | Unset = UNSET
+    plan_part: PlanPart | PlanPartName | None | Unset = UNSET
     role: SlabRole | SlabRoleName | Unset = UNSET
     slope: SlabSlope | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
@@ -104843,6 +105134,8 @@ class SlabEntity(Entity):
             out["offset"] = float(self.offset)
         if self.order is not UNSET:
             out["order"] = self.order
+        if self.plan_part is not UNSET:
+            out["planPart"] = None if self.plan_part is None else _enum_out(self.plan_part)
         if self.role is not UNSET:
             out["role"] = _enum_out(self.role)
         if self.slope is not UNSET:
@@ -104887,6 +105180,7 @@ class SlabEntity(Entity):
             material_id=data.get("materialId", UNSET),
             offset=float(data["offset"]) if "offset" in data else UNSET,
             order=data.get("order", UNSET),
+            plan_part=UNSET if "planPart" not in data else None if data["planPart"] is None else _enum_in(PlanPart, data["planPart"]),
             role=_enum_in(SlabRole, data["role"]) if "role" in data else UNSET,
             slope=UNSET if "slope" not in data else None if data["slope"] is None else SlabSlope.from_json(data["slope"]),
             symbol=data.get("symbol", UNSET),
@@ -106678,6 +106972,8 @@ class SpaceEntity(Entity):
         method: What its rings stand for. Absent: the walls' inner faces.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
+        plan_part: What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+            a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         scope: Unassigned uses only sources without an architectural level; target level must also be absent.
         seed: The point inside it its boundary is found round from the walls; absent: its boundary is drawn. Unit: length.
         sources: Explicit wall/column UUIDs, sorted and unique; absent preserves the legacy source search.
@@ -106724,6 +107020,7 @@ class SpaceEntity(Entity):
     name: str | None | Unset = UNSET
     number: str | None | Unset = UNSET
     order: int | None | Unset = UNSET
+    plan_part: PlanPart | PlanPartName | None | Unset = UNSET
     scope: SpaceScope | SpaceScopeName | Unset = UNSET
     seed: Vec2 | None | Unset = UNSET
     sources: list[str] | None | Unset = UNSET
@@ -106785,6 +107082,8 @@ class SpaceEntity(Entity):
             out["number"] = self.number
         if self.order is not UNSET:
             out["order"] = self.order
+        if self.plan_part is not UNSET:
+            out["planPart"] = None if self.plan_part is None else _enum_out(self.plan_part)
         if self.scope is not UNSET:
             out["scope"] = _enum_out(self.scope)
         if self.seed is not UNSET:
@@ -106839,6 +107138,7 @@ class SpaceEntity(Entity):
             name=data.get("name", UNSET),
             number=data.get("number", UNSET),
             order=data.get("order", UNSET),
+            plan_part=UNSET if "planPart" not in data else None if data["planPart"] is None else _enum_in(PlanPart, data["planPart"]),
             scope=_enum_in(SpaceScope, data["scope"]) if "scope" in data else UNSET,
             seed=UNSET if "seed" not in data else None if data["seed"] is None else Vec2.from_json(data["seed"]),
             sources=UNSET if "sources" not in data else None if data["sources"] is None else list(data["sources"]),
@@ -107759,6 +108059,8 @@ class SplineEntity(Entity):
             object (docs/adr/0139). Unit: paper-mm.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
+        plan_part: What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+            a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         symbol: Library symbol overriding the layer's style.
         symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
             id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
@@ -107787,6 +108089,7 @@ class SplineEntity(Entity):
     line_type_scale: float | None | Unset = UNSET
     line_weight: float | None | Unset = UNSET
     order: int | None | Unset = UNSET
+    plan_part: PlanPart | PlanPartName | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
     symbol_of: str | None | Unset = UNSET
     symbol_place: SymbolPlace | None | Unset = UNSET
@@ -107822,6 +108125,8 @@ class SplineEntity(Entity):
             out["lineWeight"] = None if self.line_weight is None else float(self.line_weight)
         if self.order is not UNSET:
             out["order"] = self.order
+        if self.plan_part is not UNSET:
+            out["planPart"] = None if self.plan_part is None else _enum_out(self.plan_part)
         if self.symbol is not UNSET:
             out["symbol"] = self.symbol
         if self.symbol_of is not UNSET:
@@ -107854,6 +108159,7 @@ class SplineEntity(Entity):
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
             order=data.get("order", UNSET),
+            plan_part=UNSET if "planPart" not in data else None if data["planPart"] is None else _enum_in(PlanPart, data["planPart"]),
             symbol=data.get("symbol", UNSET),
             symbol_of=data.get("symbolOf", UNSET),
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
@@ -108736,6 +109042,8 @@ class StairEntity(Entity):
             object (docs/adr/0139). Unit: paper-mm.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
+        plan_part: What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+            a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         post: A curved stair's centre post, its diameter (docs/adr/0724 §3, schema 125); absent: none. Unit: length.
         railings: Its railings' sides; absent: none (docs/adr/0705 §2, schema 115).
         symbol: Library symbol overriding the layer's style.
@@ -108779,6 +109087,7 @@ class StairEntity(Entity):
     line_weight: float | None | Unset = UNSET
     numbering: bool | Unset = UNSET
     order: int | None | Unset = UNSET
+    plan_part: PlanPart | PlanPartName | None | Unset = UNSET
     post: float | None | Unset = UNSET
     railings: Railings | RailingsName | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
@@ -108832,6 +109141,8 @@ class StairEntity(Entity):
             out["numbering"] = self.numbering
         if self.order is not UNSET:
             out["order"] = self.order
+        if self.plan_part is not UNSET:
+            out["planPart"] = None if self.plan_part is None else _enum_out(self.plan_part)
         if self.post is not UNSET:
             out["post"] = None if self.post is None else float(self.post)
         if self.railings is not UNSET:
@@ -108878,6 +109189,7 @@ class StairEntity(Entity):
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
             numbering=data.get("numbering", UNSET),
             order=data.get("order", UNSET),
+            plan_part=UNSET if "planPart" not in data else None if data["planPart"] is None else _enum_in(PlanPart, data["planPart"]),
             post=UNSET if "post" not in data else None if data["post"] is None else float(data["post"]),
             railings=UNSET if "railings" not in data else None if data["railings"] is None else _enum_in(Railings, data["railings"]),
             symbol=data.get("symbol", UNSET),
@@ -115285,6 +115597,8 @@ class TableEntity(Entity):
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
         overrides: The fields set apart from its style by hand (docs/adr/0322 §5), by name (`TEXT_OVERRIDES`), as a dimension's.
+        plan_part: What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+            a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         source: Where its rows came from (Tabloyu güncelle); absent: written by hand.
         styles: Its cells' styles, a later over an earlier (docs/adr/0327 §1).
         symbol: Library symbol overriding the layer's style.
@@ -115336,6 +115650,7 @@ class TableEntity(Entity):
     oblique: float | None | Unset = UNSET
     order: int | None | Unset = UNSET
     overrides: list[str] | Unset = UNSET
+    plan_part: PlanPart | PlanPartName | None | Unset = UNSET
     source: TableSource | None | Unset = UNSET
     styles: list[CellStyle] | Unset = UNSET
     symbol: str | None | Unset = UNSET
@@ -115406,6 +115721,8 @@ class TableEntity(Entity):
             out["order"] = self.order
         if self.overrides is not UNSET:
             out["overrides"] = list(self.overrides)
+        if self.plan_part is not UNSET:
+            out["planPart"] = None if self.plan_part is None else _enum_out(self.plan_part)
         if self.source is not UNSET:
             out["source"] = None if self.source is None else self.source.to_json()
         if self.styles is not UNSET:
@@ -115464,6 +115781,7 @@ class TableEntity(Entity):
             oblique=UNSET if "oblique" not in data else None if data["oblique"] is None else float(data["oblique"]),
             order=data.get("order", UNSET),
             overrides=list(data["overrides"]) if "overrides" in data else UNSET,
+            plan_part=UNSET if "planPart" not in data else None if data["planPart"] is None else _enum_in(PlanPart, data["planPart"]),
             source=UNSET if "source" not in data else None if data["source"] is None else TableSource.from_json(data["source"]),
             styles=[CellStyle.from_json(e0) for e0 in data["styles"]] if "styles" in data else UNSET,
             symbol=data.get("symbol", UNSET),
@@ -115853,6 +116171,8 @@ class TagEntity(Entity):
             object (docs/adr/0139). Unit: paper-mm.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
+        plan_part: What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+            a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         size: Its words' height on paper, millimetres; absent: 2.5. Unit: paper-mm.
         symbol: Library symbol overriding the layer's style.
         symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
@@ -115887,6 +116207,7 @@ class TagEntity(Entity):
     line_type_scale: float | None | Unset = UNSET
     line_weight: float | None | Unset = UNSET
     order: int | None | Unset = UNSET
+    plan_part: PlanPart | PlanPartName | None | Unset = UNSET
     shape: TagShape | TagShapeName | Unset = UNSET
     size: float | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
@@ -115933,6 +116254,8 @@ class TagEntity(Entity):
             out["lineWeight"] = None if self.line_weight is None else float(self.line_weight)
         if self.order is not UNSET:
             out["order"] = self.order
+        if self.plan_part is not UNSET:
+            out["planPart"] = None if self.plan_part is None else _enum_out(self.plan_part)
         if self.shape is not UNSET:
             out["shape"] = _enum_out(self.shape)
         if self.size is not UNSET:
@@ -115974,6 +116297,7 @@ class TagEntity(Entity):
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
             order=data.get("order", UNSET),
+            plan_part=UNSET if "planPart" not in data else None if data["planPart"] is None else _enum_in(PlanPart, data["planPart"]),
             shape=_enum_in(TagShape, data["shape"]) if "shape" in data else UNSET,
             size=UNSET if "size" not in data else None if data["size"] is None else float(data["size"]),
             symbol=data.get("symbol", UNSET),
@@ -120157,6 +120481,8 @@ class TextEntity(Entity):
         overrides: The fields set apart from its style by hand (docs/adr/0322 §5), by name (`TEXT_OVERRIDES`), as a dimension's.
         path: The curve its letters stand on (Eğri boyunca yazı, docs/adr/0196 §1),
             in its own frame; absent: a straight text.
+        plan_part: What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+            a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         runs: The letters' formats: ranges of the text's Unicode scalar values (not
             UTF-16 units), in order, not overlapping, each with a format; a run
             with no format is not written, and touching runs of one format are one.
@@ -120209,6 +120535,7 @@ class TextEntity(Entity):
     order: int | None | Unset = UNSET
     overrides: list[str] | Unset = UNSET
     path: TextPath | None | Unset = UNSET
+    plan_part: PlanPart | PlanPartName | None | Unset = UNSET
     runs: list[TextRun] | Unset = UNSET
     symbol: str | None | Unset = UNSET
     symbol_of: str | None | Unset = UNSET
@@ -120280,6 +120607,8 @@ class TextEntity(Entity):
             out["overrides"] = list(self.overrides)
         if self.path is not UNSET:
             out["path"] = None if self.path is None else self.path.to_json()
+        if self.plan_part is not UNSET:
+            out["planPart"] = None if self.plan_part is None else _enum_out(self.plan_part)
         if self.runs is not UNSET:
             out["runs"] = [e0.to_json() for e0 in self.runs]
         if self.symbol is not UNSET:
@@ -120336,6 +120665,7 @@ class TextEntity(Entity):
             order=data.get("order", UNSET),
             overrides=list(data["overrides"]) if "overrides" in data else UNSET,
             path=UNSET if "path" not in data else None if data["path"] is None else TextPath.from_json(data["path"]),
+            plan_part=UNSET if "planPart" not in data else None if data["planPart"] is None else _enum_in(PlanPart, data["planPart"]),
             runs=[TextRun.from_json(e0) for e0 in data["runs"]] if "runs" in data else UNSET,
             symbol=data.get("symbol", UNSET),
             symbol_of=data.get("symbolOf", UNSET),
@@ -123507,6 +123837,8 @@ class ViewMarkEntity(_Model):
         mark: The mark's number; empty: a sheet frame's order on its sheet.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
+        plan_part: What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+            a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         radius: A detail's circle's radius. Unit: length.
         size: Its words' height on paper, millimetres; absent: 2.5. Unit: paper-mm.
         symbol: Library symbol overriding the layer's style.
@@ -123542,6 +123874,7 @@ class ViewMarkEntity(_Model):
     line_weight: float | None | Unset = UNSET
     mark: str | Unset = UNSET
     order: int | None | Unset = UNSET
+    plan_part: PlanPart | PlanPartName | None | Unset = UNSET
     radius: float | None | Unset = UNSET
     size: float | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
@@ -123591,6 +123924,8 @@ class ViewMarkEntity(_Model):
             out["mark"] = self.mark
         if self.order is not UNSET:
             out["order"] = self.order
+        if self.plan_part is not UNSET:
+            out["planPart"] = None if self.plan_part is None else _enum_out(self.plan_part)
         if self.radius is not UNSET:
             out["radius"] = None if self.radius is None else float(self.radius)
         if self.size is not UNSET:
@@ -123635,6 +123970,7 @@ class ViewMarkEntity(_Model):
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
             mark=data.get("mark", UNSET),
             order=data.get("order", UNSET),
+            plan_part=UNSET if "planPart" not in data else None if data["planPart"] is None else _enum_in(PlanPart, data["planPart"]),
             radius=UNSET if "radius" not in data else None if data["radius"] is None else float(data["radius"]),
             size=UNSET if "size" not in data else None if data["size"] is None else float(data["size"]),
             symbol=data.get("symbol", UNSET),
@@ -126027,6 +126363,8 @@ class WallEntity(Entity):
         offset: The base line offset: the justification line is the path moved this far to its left (negative: right). Unit: length.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
+        plan_part: What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,
+            a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         style: The project's wall style it was made with, by its id; its components are the style's.
         symbol: Library symbol overriding the layer's style.
         symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
@@ -126068,6 +126406,7 @@ class WallEntity(Entity):
     line_weight: float | None | Unset = UNSET
     offset: float | Unset = UNSET
     order: int | None | Unset = UNSET
+    plan_part: PlanPart | PlanPartName | None | Unset = UNSET
     style: str | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
     symbol_of: str | None | Unset = UNSET
@@ -126127,6 +126466,8 @@ class WallEntity(Entity):
             out["offset"] = float(self.offset)
         if self.order is not UNSET:
             out["order"] = self.order
+        if self.plan_part is not UNSET:
+            out["planPart"] = None if self.plan_part is None else _enum_out(self.plan_part)
         if self.style is not UNSET:
             out["style"] = self.style
         if self.symbol is not UNSET:
@@ -126172,6 +126513,7 @@ class WallEntity(Entity):
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
             offset=float(data["offset"]) if "offset" in data else UNSET,
             order=data.get("order", UNSET),
+            plan_part=UNSET if "planPart" not in data else None if data["planPart"] is None else _enum_in(PlanPart, data["planPart"]),
             style=data.get("style", UNSET),
             symbol=data.get("symbol", UNSET),
             symbol_of=data.get("symbolOf", UNSET),
@@ -129177,13 +129519,98 @@ class ZoningParcelDecided(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
+class ZoningPartsSet(_Model):
+    """Input of `cad.zoning.parts.set` v1: objects drawn given their part in the zoning plan (or none), one undo step
+    “Plandaki yeri”; the blocks are worked out again in the same step.
+
+    Refusals, in order: `no_entities`, `invalid_uid`, `entity_not_found`, `plan_part_derived` (a block or a road's edge:
+    the program works them out), `not_a_plan_part` (an object of a kind that cannot be the part), `not_finite`,
+    `plan_road_width` (a road without a width it can be drawn with), `invalid_revision`, `revision_conflict`,
+    `layer_locked` (every object on a locked layer; some: they are left out, said as a warning). Warnings:
+    `layer_locked`, `plan_road_narrow`.
+    Attributes:
+        uids: The objects, by persistent id.
+        kind: A road's kind; absent: a road keeps its own, one without takes `tasit`.
+        part: Their part; absent: none, they are no part of the plan any more.
+        turn: A road's turning circle at its free ends, m; 0 takes it away. Unit: m.
+        width: A road's width, m: written on every road given; a road that has none needs it. Unit: m.
+    """
+    uids: list[str]
+    expected_revision: str | None | Unset = UNSET
+    kind: ZoningRoadKind | ZoningRoadKindName | None | Unset = UNSET
+    part: PlanPart | PlanPartName | None | Unset = UNSET
+    turn: float | None | Unset = UNSET
+    width: float | None | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["uids"] = list(self.uids)
+        if self.expected_revision is not UNSET:
+            out["expectedRevision"] = self.expected_revision
+        if self.kind is not UNSET:
+            out["kind"] = None if self.kind is None else _enum_out(self.kind)
+        if self.part is not UNSET:
+            out["part"] = None if self.part is None else _enum_out(self.part)
+        if self.turn is not UNSET:
+            out["turn"] = None if self.turn is None else float(self.turn)
+        if self.width is not UNSET:
+            out["width"] = None if self.width is None else float(self.width)
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> ZoningPartsSet:
+        return cls(
+            uids=list(data["uids"]),
+            expected_revision=data.get("expectedRevision", UNSET),
+            kind=UNSET if "kind" not in data else None if data["kind"] is None else _enum_in(ZoningRoadKind, data["kind"]),
+            part=UNSET if "part" not in data else None if data["part"] is None else _enum_in(PlanPart, data["part"]),
+            turn=UNSET if "turn" not in data else None if data["turn"] is None else float(data["turn"]),
+            width=UNSET if "width" not in data else None if data["width"] is None else float(data["width"]),
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class ZoningPartsSetDone(_Model):
+    """Output of `cad.zoning.parts.set` v1.
+    Attributes:
+        uids: The objects changed, by persistent id, in the input's order.
+        blocks: The blocks the plan has after it. Unit: count.
+    """
+    uids: list[str]
+    blocks: int
+    revision: str
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["uids"] = list(self.uids)
+        out["blocks"] = self.blocks
+        out["revision"] = self.revision
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> ZoningPartsSetDone:
+        return cls(
+            uids=list(data["uids"]),
+            blocks=data["blocks"],
+            revision=data["revision"],
+        )
+
+
+@dataclass(kw_only=True, slots=True)
 class ZoningPlanData(_Model):
-    """The project's zoning plan data (schema 250): the kept symbol choices and the plan change drafts."""
+    """The project's zoning plan data (schema 250): the kept symbol choices and the plan change drafts.
+    Attributes:
+        design: How the plan is worked out from its roads (docs/adr/9255; the `.kcad`'s named extension `kentos.plan-parts`);
+            absent: no plan was drawn so.
+    """
+    design: PlanDesign | None | Unset = UNSET
     drafts: list[PlanDraft] | Unset = UNSET
     symbols: list[ZoningSymbolPick] | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
+        if self.design is not UNSET:
+            out["design"] = None if self.design is None else self.design.to_json()
         if self.drafts is not UNSET:
             out["drafts"] = [e0.to_json() for e0 in self.drafts]
         if self.symbols is not UNSET:
@@ -129193,6 +129620,7 @@ class ZoningPlanData(_Model):
     @classmethod
     def from_json(cls, data: Mapping[str, Any]) -> ZoningPlanData:
         return cls(
+            design=UNSET if "design" not in data else None if data["design"] is None else PlanDesign.from_json(data["design"]),
             drafts=[PlanDraft.from_json(e0) for e0 in data["drafts"]] if "drafts" in data else UNSET,
             symbols=[ZoningSymbolPick.from_json(e0) for e0 in data["symbols"]] if "symbols" in data else UNSET,
         )
@@ -129219,6 +129647,143 @@ class ZoningRegion(_Model):
         return cls(
             outer=RingGeometry.from_json(data["outer"]),
             holes=[RingGeometry.from_json(e0) for e0 in data["holes"]] if "holes" in data else UNSET,
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class ZoningRoad(_Model):
+    """A road of the plan: its centre line and its values.
+    Attributes:
+        pts: Its centre line's vertices, at least two. Unit: length.
+        width: Its whole width between the blocks' edges, m. Unit: m.
+        bulges: The bulge of the edge from each vertex (a polyline's); absent: straight. Unit: 1.
+        closed: A ring road: its last vertex joins its first.
+        turn: The radius of the turning circle at an end that meets nothing, m (a dead end's, MPYY m.26/6-ç); absent: none. Unit: m.
+    """
+    pts: list[Vec2]
+    width: float
+    bulges: list[float] | None | Unset = UNSET
+    closed: bool | Unset = UNSET
+    kind: ZoningRoadKind | ZoningRoadKindName = ZoningRoadKind.TASIT
+    turn: float | None | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["pts"] = [_vec2_out(e0) for e0 in self.pts]
+        out["width"] = float(self.width)
+        if self.bulges is not UNSET:
+            out["bulges"] = None if self.bulges is None else [float(e0) for e0 in self.bulges]
+        if self.closed is not UNSET:
+            out["closed"] = self.closed
+        out["kind"] = _enum_out(self.kind)
+        if self.turn is not UNSET:
+            out["turn"] = None if self.turn is None else float(self.turn)
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> ZoningRoad:
+        return cls(
+            pts=[Vec2.from_json(e0) for e0 in data["pts"]],
+            width=float(data["width"]),
+            bulges=UNSET if "bulges" not in data else None if data["bulges"] is None else [float(e0) for e0 in data["bulges"]],
+            closed=data.get("closed", UNSET),
+            kind=_enum_in(ZoningRoadKind, data["kind"]) if "kind" in data else ZoningRoadKind.TASIT,
+            turn=UNSET if "turn" not in data else None if data["turn"] is None else float(data["turn"]),
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class ZoningRoadsCreate(_Model):
+    """Input of `cad.zoning.roads.create` v1: roads of the zoning plan drawn as their centre lines, one undo step “Yol”;
+    the blocks they leave are worked out in the same step.
+
+    Refusals, in order: `invalid_input` (no road, too many, a road with fewer than two vertices or bulges not one per
+    vertex), `not_finite`, `plan_road_width` (a width not above 0 and at most 200 m, a turning circle's radius out of
+    that range), `invalid_revision`, `revision_conflict`, the layer's (`layer_not_found`, `not_a_layer`,
+    `layer_locked`), `slots_exhausted`. Warnings: `layer_hidden`; `plan_road_narrow` (a road narrower than the spatial
+    plans regulation's least in a development area: drawn all the same).
+    Attributes:
+        layer_id: The layer the roads go on. Absent: the plan's road layer, the profile `imar-plani`'s İmar planı › Yollar.
+    """
+    roads: list[ZoningRoad]
+    expected_revision: str | None | Unset = UNSET
+    layer_id: str | None | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["roads"] = [e0.to_json() for e0 in self.roads]
+        if self.expected_revision is not UNSET:
+            out["expectedRevision"] = self.expected_revision
+        if self.layer_id is not UNSET:
+            out["layerId"] = self.layer_id
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> ZoningRoadsCreate:
+        return cls(
+            roads=[ZoningRoad.from_json(e0) for e0 in data["roads"]],
+            expected_revision=data.get("expectedRevision", UNSET),
+            layer_id=data.get("layerId", UNSET),
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class ZoningRoadsCreatePlan(_Model):
+    """Plan of `cad.zoning.roads.create` v1: the roads execute would write (`id` 0) and the plan's blocks and edges with
+    them, as polygons; nothing is written (a tool's preview).
+    """
+    entities: list[Entity]
+    blocks: list[Entity]
+    revision: str
+    edges: list[Entity] | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["entities"] = [e0.to_json() for e0 in self.entities]
+        out["blocks"] = [e0.to_json() for e0 in self.blocks]
+        out["revision"] = self.revision
+        if self.edges is not UNSET:
+            out["edges"] = [e0.to_json() for e0 in self.edges]
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> ZoningRoadsCreatePlan:
+        return cls(
+            entities=[Entity.from_json(e0) for e0 in data["entities"]],
+            blocks=[Entity.from_json(e0) for e0 in data["blocks"]],
+            revision=data["revision"],
+            edges=[Entity.from_json(e0) for e0 in data["edges"]] if "edges" in data else UNSET,
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class ZoningRoadsCreated(_Model):
+    """Output of `cad.zoning.roads.create` v1.
+    Attributes:
+        uids: The roads written, by persistent id, in the input's order.
+        ids: Unit: id.
+        blocks: The blocks the plan has with them. Unit: count.
+    """
+    uids: list[str]
+    ids: list[int]
+    blocks: int
+    revision: str
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["uids"] = list(self.uids)
+        out["ids"] = list(self.ids)
+        out["blocks"] = self.blocks
+        out["revision"] = self.revision
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> ZoningRoadsCreated:
+        return cls(
+            uids=list(data["uids"]),
+            ids=list(data["ids"]),
+            blocks=data["blocks"],
+            revision=data["revision"],
         )
 
 
@@ -155067,6 +155632,11 @@ __all__ = [
     "PlanBox",
     "PlanBoxName",
     "PlanConflict",
+    "PlanCornerShape",
+    "PlanCornerShapeName",
+    "PlanCornerStep",
+    "PlanCorners",
+    "PlanDesign",
     "PlanDraft",
     "PlanDraftChange",
     "PlanLayerRole",
@@ -155075,6 +155645,8 @@ __all__ = [
     "PlanNoteKey",
     "PlanNoteKeyName",
     "PlanNoteText",
+    "PlanPart",
+    "PlanPartName",
     "PlanRoadWork",
     "PlanRole",
     "PlanRoleName",
@@ -156932,8 +157504,16 @@ __all__ = [
     "ZoningFinding",
     "ZoningParcel",
     "ZoningParcelDecided",
+    "ZoningPartsSet",
+    "ZoningPartsSetDone",
     "ZoningPlanData",
     "ZoningRegion",
+    "ZoningRoad",
+    "ZoningRoadKind",
+    "ZoningRoadKindName",
+    "ZoningRoadsCreate",
+    "ZoningRoadsCreatePlan",
+    "ZoningRoadsCreated",
     "ZoningSymbolKind",
     "ZoningSymbolKindName",
     "ZoningSymbolPick",

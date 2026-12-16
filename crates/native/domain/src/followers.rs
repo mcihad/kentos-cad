@@ -35,6 +35,7 @@ impl Document {
         self.store.has_links()
             || self.store.has_ties()
             || self.store.has_bound()
+            || self.store.has_plan()
             || !self.dimension_sets.is_empty()
     }
 
@@ -137,9 +138,12 @@ impl Document {
                 Entity::Tag(_) => true,
                 _ => false,
             };
-            (!self.dimension_sets.is_empty()
-                && (matches!(&*before.entity, Entity::Wall(_) | Entity::Opening(_))
-                    || self.dimension_set_of_item(before.uid).is_some()))
+            // A part of the zoning plan: its blocks follow it (docs/adr/9255 §8).
+            before.entity.base().look.plan_part.is_some()
+                || after.base().look.plan_part.is_some()
+                || (!self.dimension_sets.is_empty()
+                    && (matches!(&*before.entity, Entity::Wall(_) | Entity::Opening(_))
+                        || self.dimension_set_of_item(before.uid).is_some()))
                 || self.store.linked_to(before.uid).next().is_some()
                 || self.store.tied_to(before.uid).next().is_some()
                 || ties(&before.entity)

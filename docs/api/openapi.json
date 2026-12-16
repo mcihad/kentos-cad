@@ -979,6 +979,17 @@
             ],
             "x-unit": "count"
           },
+          "planPart": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanPart"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,\na dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan."
+          },
           "r": {
             "format": "double",
             "type": "number",
@@ -2669,6 +2680,17 @@
               "null"
             ],
             "x-unit": "count"
+          },
+          "planPart": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanPart"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,\na dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan."
           },
           "pts": {
             "description": "Its axis: straight stretches from point to point, at least two points.",
@@ -4836,6 +4858,17 @@
             ],
             "x-unit": "count"
           },
+          "planPart": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanPart"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,\na dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan."
+          },
           "r": {
             "format": "double",
             "type": "number",
@@ -5321,6 +5354,17 @@
               "string",
               "null"
             ]
+          },
+          "planPart": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanPart"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,\na dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan."
           },
           "rotation": {
             "description": "Its turn, radians counter-clockwise, about its reference point.",
@@ -6139,6 +6183,17 @@
           "p": {
             "$ref": "#/components/schemas/Vec2",
             "x-unit": "length"
+          },
+          "planPart": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanPart"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,\na dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan."
           },
           "symbol": {
             "description": "Library symbol overriding the layer's style.",
@@ -8136,6 +8191,17 @@
               "type": "string"
             },
             "type": "array"
+          },
+          "planPart": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanPart"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,\na dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan."
           },
           "prefix": {
             "description": "Written before the value (and its kind's own prefix).",
@@ -10802,6 +10868,17 @@
               "null"
             ],
             "x-unit": "count"
+          },
+          "planPart": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanPart"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,\na dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan."
           },
           "ratio": {
             "format": "double",
@@ -15284,6 +15361,17 @@
             ],
             "x-unit": "count"
           },
+          "planPart": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanPart"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,\na dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan."
+          },
           "pts": {
             "description": "Its start and end.",
             "items": {
@@ -15761,6 +15849,17 @@
           },
           "pattern": {
             "$ref": "#/components/schemas/HatchPattern"
+          },
+          "planPart": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanPart"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,\na dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan."
           },
           "ring": {
             "items": {
@@ -16823,6 +16922,17 @@
             "description": "Its lower left corner.",
             "x-unit": "length"
           },
+          "planPart": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanPart"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,\na dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan."
+          },
           "rotation": {
             "description": "Radians, counter-clockwise from east, about `p`.",
             "format": "double",
@@ -17127,6 +17237,17 @@
             },
             "description": "Its dynamic block's parameter values that differ from their defaults (docs/adr/0318 §3), by parameter name;\na lookup's is not kept (its row's values are).",
             "type": "object"
+          },
+          "planPart": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanPart"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,\na dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan."
           },
           "rotation": {
             "description": "Radians, counter-clockwise from east.",
@@ -19921,6 +20042,17 @@
             ],
             "x-unit": "count"
           },
+          "planPart": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanPart"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,\na dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan."
+          },
           "pts": {
             "description": "At least two: the arrow's tip first, where the landing starts last.",
             "items": {
@@ -20294,6 +20426,17 @@
               "null"
             ],
             "x-unit": "count"
+          },
+          "planPart": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanPart"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,\na dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan."
           },
           "symbol": {
             "description": "Library symbol overriding the layer's style.",
@@ -20936,6 +21079,17 @@
               "$ref": "#/components/schemas/SpacePart"
             },
             "type": "array"
+          },
+          "planPart": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanPart"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,\na dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan."
           },
           "symbol": {
             "description": "Library symbol overriding the layer's style.",
@@ -22653,6 +22807,17 @@
             "description": "Periodic: kept as written.",
             "type": "boolean"
           },
+          "planPart": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanPart"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,\na dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan."
+          },
           "symbol": {
             "description": "Library symbol overriding the layer's style.",
             "type": [
@@ -23300,6 +23465,17 @@
             },
             "type": "array",
             "x-unit": "length"
+          },
+          "planPart": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanPart"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,\na dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan."
           },
           "showSwing": {
             "description": "The swing's arc is drawn. Absent: it is.",
@@ -24329,6 +24505,17 @@
               "null"
             ]
           },
+          "planPart": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanPart"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,\na dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan."
+          },
           "pts": {
             "description": "Its vertices, each with its elevation when the path has any (`null` for a vertex without one).",
             "items": {
@@ -24988,6 +25175,120 @@
           }
         ]
       },
+      "PlanCornerShape": {
+        "description": "How a block's corner between two roads is drawn (köşe kırığı, docs/adr/9255 §4).",
+        "oneOf": [
+          {
+            "const": "cut",
+            "description": "Cut straight (kırık), each edge set back by the width of the road it faces.",
+            "type": "string"
+          },
+          {
+            "const": "round",
+            "description": "Rounded (yay) by the larger of the two measures.",
+            "type": "string"
+          }
+        ]
+      },
+      "PlanCornerStep": {
+        "additionalProperties": false,
+        "description": "A corner's measure on an edge that faces a road narrower than `below`.",
+        "properties": {
+          "below": {
+            "description": "Roads narrower than this, m.",
+            "format": "double",
+            "type": "number",
+            "x-unit": "m"
+          },
+          "size": {
+            "description": "How far the corner goes back along the edge, or its radius, m; 0: no corner.",
+            "format": "double",
+            "type": "number",
+            "x-unit": "m"
+          }
+        },
+        "required": [
+          "below",
+          "size"
+        ],
+        "type": "object"
+      },
+      "PlanCorners": {
+        "additionalProperties": false,
+        "description": "The plan's corner rule: by the width of the road an edge faces.",
+        "properties": {
+          "beyond": {
+            "description": "The measure on the roads no step names, m.",
+            "format": "double",
+            "type": "number",
+            "x-unit": "m"
+          },
+          "shape": {
+            "$ref": "#/components/schemas/PlanCornerShape",
+            "default": "cut"
+          },
+          "steps": {
+            "description": "The narrowest roads first.",
+            "items": {
+              "$ref": "#/components/schemas/PlanCornerStep"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "beyond"
+        ],
+        "type": "object"
+      },
+      "PlanDesign": {
+        "additionalProperties": false,
+        "description": "How the project's zoning plan is worked out from its roads (docs/adr/9255 §6).",
+        "properties": {
+          "blockLayer": {
+            "description": "The layer a new block lies on, by its id.",
+            "type": "string"
+          },
+          "corners": {
+            "$ref": "#/components/schemas/PlanCorners",
+            "default": {
+              "beyond": 7.0,
+              "shape": "cut",
+              "steps": [
+                {
+                  "below": 20.0,
+                  "size": 5.0
+                }
+              ]
+            }
+          },
+          "districtPopulation": {
+            "description": "The district's projected population, which chooses the standards' column (EK-2 note 1); absent: the plan's own.",
+            "format": "uint32",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ],
+            "x-unit": "count"
+          },
+          "edgeLayer": {
+            "description": "The layer the roads' outer edge lies on, by its id.",
+            "type": "string"
+          },
+          "personArea": {
+            "default": 35.0,
+            "description": "The floor area a person is given, m²: an assumption of the plan, said wherever a population is.",
+            "format": "double",
+            "type": "number",
+            "x-unit": "m2"
+          }
+        },
+        "required": [
+          "blockLayer",
+          "edgeLayer"
+        ],
+        "type": "object"
+      },
       "PlanDraft": {
         "additionalProperties": false,
         "description": "A plan change draft: its id, the plan (`PlanKimlik`) it changes, the drawing's revision it was made from, its\nreason and its changes.",
@@ -25125,6 +25426,41 @@
           {
             "const": "basementsMost",
             "description": "Bodrum kat adedi, en çok (docs/adr/8162): a building's storeys under its ground storey, a whole number.",
+            "type": "string"
+          }
+        ]
+      },
+      "PlanPart": {
+        "description": "What an object is in the drawing's zoning plan (docs/adr/9255 §2). The plan is worked out from these roles, never\nfrom the layer an object lies on: the layer is the user's.",
+        "oneOf": [
+          {
+            "const": "boundary",
+            "description": "The plan's boundary (plan sınırı): an area or a closed line.",
+            "type": "string"
+          },
+          {
+            "const": "road",
+            "description": "A road's centre line (yol aksı); its width is its attribute `Genislik`.",
+            "type": "string"
+          },
+          {
+            "const": "divider",
+            "description": "A line that divides the blocks it crosses (bölme çizgisi).",
+            "type": "string"
+          },
+          {
+            "const": "block",
+            "description": "A block the roads leave (ada): worked out, it follows them; its attributes are the plan's decision there.",
+            "type": "string"
+          },
+          {
+            "const": "area",
+            "description": "An area drawn by hand, or a block changed by hand: the blocks go round it.",
+            "type": "string"
+          },
+          {
+            "const": "edge",
+            "description": "The roads' outer edge where the plan has no boundary: worked out, it follows them.",
             "type": "string"
           }
         ]
@@ -25838,6 +26174,17 @@
             ],
             "x-unit": "count"
           },
+          "planPart": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanPart"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,\na dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan."
+          },
           "sources": {
             "items": {
               "$ref": "#/components/schemas/CloudSource"
@@ -26105,6 +26452,17 @@
               "array",
               "null"
             ]
+          },
+          "planPart": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanPart"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,\na dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan."
           },
           "symbol": {
             "description": "Library symbol overriding the layer's style.",
@@ -28927,6 +29285,17 @@
             ],
             "x-unit": "count"
           },
+          "planPart": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanPart"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,\na dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan."
+          },
           "pts": {
             "description": "Its line, the middle of its top rail: straight stretches from point to point, at least two points (three when\nclosed).",
             "items": {
@@ -29168,6 +29537,17 @@
               "null"
             ],
             "x-unit": "count"
+          },
+          "planPart": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanPart"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,\na dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan."
           },
           "pts": {
             "description": "Its centre line, up from its first point.",
@@ -29482,6 +29862,17 @@
               "null"
             ],
             "x-unit": "count"
+          },
+          "planPart": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanPart"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,\na dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan."
           },
           "sample": {
             "$ref": "#/components/schemas/RasterSample"
@@ -30034,6 +30425,17 @@
               "null"
             ],
             "x-unit": "count"
+          },
+          "planPart": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanPart"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,\na dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan."
           },
           "symbol": {
             "description": "Library symbol overriding the layer's style.",
@@ -31660,6 +32062,17 @@
               "$ref": "#/components/schemas/RoofPart"
             },
             "type": "array"
+          },
+          "planPart": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanPart"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,\na dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan."
           },
           "pts": {
             "description": "Its eaves line, closed: at least three points, either way round.",
@@ -33935,6 +34348,17 @@
             },
             "type": "array"
           },
+          "planPart": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanPart"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,\na dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan."
+          },
           "role": {
             "$ref": "#/components/schemas/SlabRole"
           },
@@ -34707,6 +35131,17 @@
             },
             "type": "array"
           },
+          "planPart": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanPart"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,\na dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan."
+          },
           "scope": {
             "$ref": "#/components/schemas/SpaceScope",
             "description": "Unassigned uses only sources without an architectural level; target level must also be absent."
@@ -35046,6 +35481,17 @@
             ],
             "x-unit": "count"
           },
+          "planPart": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanPart"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,\na dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan."
+          },
           "pts": {
             "description": "Its points, each with its elevation when the spline has any (`null` for a point without one).",
             "items": {
@@ -35303,6 +35749,17 @@
               "null"
             ],
             "x-unit": "count"
+          },
+          "planPart": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanPart"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,\na dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan."
           },
           "post": {
             "description": "A curved stair's centre post, its diameter (docs/adr/0724 §3, schema 125); absent: none.",
@@ -38190,6 +38647,17 @@
             "description": "Its top left corner.",
             "x-unit": "length"
           },
+          "planPart": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanPart"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,\na dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan."
+          },
           "rotation": {
             "description": "Degrees counter-clockwise from east: its rows run along it.",
             "format": "double",
@@ -38395,7 +38863,7 @@
             "type": "object"
           },
           {
-            "description": "A CSV or Excel file by its name (and sheet). Linked (docs/adr/0327 §5): its path (absolute, or from the\ndrawing's folder), the SHA-256 of the bytes last read, the cells they gave (the embedded copy: what a cell\nchanged by hand differs from), what is done with such a cell, and an optional unique row key;\nunlinked, it is chosen again to update.",
+            "description": "A CSV, TXT, XLSX or ODS file by its name (and sheet). Linked (docs/adr/0327 §5): its path (absolute, or from the\ndrawing's folder), the SHA-256 of the bytes last read, the cells they gave (the embedded copy: what a cell\nchanged by hand differs from), what is done with such a cell, and an optional unique row key;\nunlinked, it is chosen again to update.",
             "properties": {
               "copy": {
                 "items": {
@@ -38918,6 +39386,17 @@
               "null"
             ],
             "x-unit": "count"
+          },
+          "planPart": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanPart"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,\na dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan."
           },
           "shape": {
             "$ref": "#/components/schemas/TagShape"
@@ -39693,6 +40172,17 @@
               }
             ],
             "description": "The curve its letters stand on (Eğri boyunca yazı, docs/adr/0196 §1),\nin its own frame; absent: a straight text."
+          },
+          "planPart": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanPart"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,\na dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan."
           },
           "rotation": {
             "description": "Degrees, counter-clockwise from east.",
@@ -41140,6 +41630,17 @@
             ],
             "x-unit": "count"
           },
+          "planPart": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanPart"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,\na dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan."
+          },
           "points": {
             "description": "A section's cut line (2 or more points); an elevation's bubble, a detail's circle's middle (one point).",
             "items": {
@@ -42199,6 +42700,17 @@
             ],
             "x-unit": "count"
           },
+          "planPart": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanPart"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,\na dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan."
+          },
           "pts": {
             "items": {
               "$ref": "#/components/schemas/Vec2"
@@ -42951,6 +43463,17 @@
         "additionalProperties": false,
         "description": "The project's zoning plan data (schema 250): the kept symbol choices and the plan change drafts.",
         "properties": {
+          "design": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanDesign"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How the plan is worked out from its roads (docs/adr/9255; the `.kcad`'s named extension `kentos.plan-parts`);\nabsent: no plan was drawn so."
+          },
           "drafts": {
             "items": {
               "$ref": "#/components/schemas/PlanDraft"

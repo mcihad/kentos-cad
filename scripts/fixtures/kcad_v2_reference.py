@@ -8758,7 +8758,7 @@ def extensions_of(content):
     reads another object (ADR 9378), `kentos.hatch-backgrounds` when a hatch has a background (ADR 9382),
     `kentos.working-elevation` when the project names its working elevation (ADR 9407 §4), `kentos.xyz` when an object
     of the drawing or a block has a plane's Z or a curve's Zs (ADR 9407 decision 18), `kentos.plan-parts` when an object
-    of the drawing is a part of its zoning plan (ADR 9255)."""
+    of the drawing is a part of its zoning plan or the project says how its plan is worked out (ADR 9255)."""
     objects = list(content["entities"]) + [e for b in content.get("blocks", []) for e in b.get("entities", [])]
     # The file's own fields: a curve's Zs beside its points.
     flat = [xyz_wire.unwire(e) for e in objects]
@@ -8775,7 +8775,8 @@ def extensions_of(content):
             + (("kentos.working-elevation",) if "workingElevation" in content["settings"] else ())
             + (("kentos.xyz",) if any((e["kind"] in PLANE_Z_KINDS and "z" in e)
                                       or any(zs in e for _, zs in CURVE_ZS.get(e["kind"], ())) for e in flat) else ())
-            + (("kentos.plan-parts",) if any("planPart" in e for e in content["entities"]) else ()))
+            + (("kentos.plan-parts",) if any("planPart" in e for e in content["entities"])
+               or (content["settings"].get("zoningPlan") or {}).get("design") else ()))
 
 
 def normalized(content):

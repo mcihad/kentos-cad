@@ -31,6 +31,8 @@ macro_rules! map_commands {
             CAD_ZONING_SYMBOLIZE => zoning_symbolize;
             CAD_ZONING_SYMBOLS_PLACE => zoning_signs;
             CAD_ZONING_SYMBOLS_BIND => zoning_signs_bind;
+            CAD_ZONING_ROADS_CREATE => zoning_roads;
+            CAD_ZONING_PARTS_SET => zoning_roads::parts;
             CAD_ZONING_DRAFT => zoning_draft;
             CAD_READJUSTMENT_DISTRIBUTE => readjustment;
             CAD_READJUSTMENT_SCOPE => readjustment_scope;

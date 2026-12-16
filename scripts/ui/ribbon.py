@@ -635,7 +635,12 @@ CAD = [
         P("3B", "scene3dView", [L("scene3d.view"), L("gltf.export")]),
     ], works=ROAD),
     T("plan", "Plan", [
-        P("Yol", "planRoad", [L("tool.planRoad"), S("tool.roadJunctions"), S("tool.medianClose"), S("tool.centerline")]),
+        # The plan drawn from its roads (docs/adr/9255): a road is its axis and width, the blocks, the junctions and the
+        # corners follow; an object drawn before is given its part (the boundary, a road, a dividing line, an area).
+        P("İmar planı çiz", "planRoadAxis", [L("tool.planRoadAxis"), L("tool.planPart")]),
+        # Plan yolu draws a road as its areas (docs/adr/0198): for drawings that keep their roads so.
+        P("Yol alanı", "planRoad", [L("tool.planRoad"), S("tool.roadJunctions"), S("tool.medianClose"),
+            S("tool.centerline")]),
         # Parsel alan çizelgesi beside Parsel alan denetimi: a parcel's corners, Y, X, edges and area as a table (ADR 9306).
         P("Ada ve parsel", "parcel", [L("tool.parcel"), S("tool.boundary"), S("tool.adjoin"), S("tool.polygonize")],
           overflow=["parcels.check", "map.parcelReport"]),
@@ -644,13 +649,8 @@ CAD = [
             FAM("scenarios", "Senaryo oluştur", "small",
                 [("scenario.create", "Senaryo oluştur"), ("scenario.impact", "Senaryo ölçüleri")])],
           overflow=["readjustment.distribute"]),
-        P("Alan işlemleri", "areaUnion", [S("tool.areaUnion"), S("tool.areaSubtract"), S("tool.areaIntersect"),
-            S("tool.areaSplit"), S("tool.partsJoin"), S("tool.partsSplit"),
-            FAM("holes", "Delik ekle", "small", [("tool.holeAdd", "Delik ekle"), ("tool.holeRemove", "Deliği sil"),
-                ("tool.holeFill", "Deliği doldur")]),
-            FAM("areaConvert", "Alana çevir", "small", [("tool.toArea", "Alana çevir"),
-                ("tool.toPolyline", "Çizgiye çevir")]),
-            S("tool.edgeShift")]),
+        # The area operations are a selected area's own tab (Alan) in a drawing: the plan's blocks come from its roads
+        # (docs/adr/9255), Plan keeps the plan's work.
         # A parcel's edge lengths and its sheet of corner numbers, edges and area are a map's writing (docs/adr/0802).
         P("Plan yazıları", "coordinateLabel", [S("tool.coordinateLabel"), S("tool.coordinateVertices"),
             S("tool.stationLabels"), S("map.edgeLengths"), S("tool.spot"), S("tool.vertexPoints")],

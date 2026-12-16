@@ -1761,7 +1761,21 @@
     "label": "Plan",
     "panels": [
      {
-      "label": "Yol",
+      "label": "İmar planı çiz",
+      "icon": "planRoadAxis",
+      "items": [
+       {
+        "command": "tool.planRoadAxis",
+        "size": "large"
+       },
+       {
+        "command": "tool.planPart",
+        "size": "large"
+       }
+      ]
+     },
+     {
+      "label": "Yol alanı",
       "icon": "planRoad",
       "items": [
        {
@@ -1843,77 +1857,6 @@
       ],
       "overflow": [
        "readjustment.distribute"
-      ]
-     },
-     {
-      "label": "Alan işlemleri",
-      "icon": "areaUnion",
-      "items": [
-       {
-        "command": "tool.areaUnion",
-        "size": "small"
-       },
-       {
-        "command": "tool.areaSubtract",
-        "size": "small"
-       },
-       {
-        "command": "tool.areaIntersect",
-        "size": "small"
-       },
-       {
-        "command": "tool.areaSplit",
-        "size": "small"
-       },
-       {
-        "command": "tool.partsJoin",
-        "size": "small"
-       },
-       {
-        "command": "tool.partsSplit",
-        "size": "small"
-       },
-       {
-        "key": "holes",
-        "size": "small",
-        "split": [
-         {
-          "command": "tool.holeAdd",
-          "title": "Delik ekle",
-          "label": "Delik ekle"
-         },
-         {
-          "command": "tool.holeRemove",
-          "title": "Delik ekle",
-          "label": "Deliği sil"
-         },
-         {
-          "command": "tool.holeFill",
-          "title": "Delik ekle",
-          "label": "Deliği doldur"
-         }
-        ]
-       },
-       {
-        "key": "areaConvert",
-        "size": "small",
-        "split": [
-         {
-          "command": "tool.toArea",
-          "title": "Alana çevir",
-          "label": "Alana çevir"
-         },
-         {
-          "command": "tool.toPolyline",
-          "title": "Alana çevir",
-          "label": "Çizgiye çevir"
-         }
-        ]
-       },
-       {
-        "command": "tool.edgeShift",
-        "size": "small"
-       }
       ]
      },
      {

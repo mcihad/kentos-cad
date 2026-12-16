@@ -1,0 +1,289 @@
+//! Plandaki yeri (docs/adr/9255): an object drawn before given its part in the zoning plan by a click on its edge,
+//! through `cad.zoning.parts.set`, each its own undo step “Plandaki yeri”; the blocks are worked out again in the same
+//! step. The parts: Sınır (the plan's boundary: an area, a closed line or a circle), Yol (a line made a road at Yol's
+//! width and kind), Bölme çizgisi (a line that divides the blocks it crosses), Elle alan (an area the blocks go round)
+//! and Planda değil (no part any more). While the plan has no boundary the tool starts at Sınır.
+
+use kentos_commands::{CommandResult, PlanPart, ZoningPartsSet, ZoningRoadKind};
+use kentos_geometry_core::tools::point_text::trim_white;
+use kentos_native_application::{ExecutionContext, zoning_roads};
+
+use crate::Vec2;
+use crate::format::Format;
+use crate::log::Level;
+use crate::points;
+use crate::prompt::{Prompt, upper_tr};
+use crate::tool::{Context, Flow, Memory, OptionChoice, Pointer, Preview, Tag, Tool};
+use crate::tool_settings::Setting;
+
+/// Plandaki yeri's id: its command is `tool.planPart`.
+pub const ID: &str = "planPart";
+pub const LABEL: &str = "Plandaki yeri";
+
+/// The parts the tool gives, by `Memory::plan_part`; the last is none.
+pub const PARTS: [(Option<PlanPart>, &str, &str); 5] = [
+    (Some(PlanPart::Boundary), "Sınır", "sinir"),
+    (Some(PlanPart::Road), "Yol", "yol"),
+    (Some(PlanPart::Divider), "Bölme çizgisi", "bolme"),
+    (Some(PlanPart::Area), "Elle alan", "alan"),
+    (None, "Planda değil", "yok"),
+];
+
+/// Plandaki yeri.
+#[derive(Clone, Debug, Default)]
+pub struct PlanPartTool {
+    hover: Option<Vec2>,
+    seen: Option<(Memory, Format)>,
+    /// Whether the plan has a boundary: the part to start at.
+    has_boundary: bool,
+}
+
+/// Whether the drawing's plan has a boundary.
+fn has_boundary(cx: &Context<'_>) -> bool {
+    cx.doc
+        .entities()
+        .any(|e| e.base().look.plan_part == Some(PlanPart::Boundary))
+}
+
+impl PlanPartTool {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    fn see(&mut self, cx: &Context<'_>) {
+        self.seen = Some((*cx.memory, cx.format()));
+    }
+
+    fn memory(&self) -> Memory {
+        self.seen.map(|(m, _)| m).unwrap_or_default()
+    }
+
+    /// The part chosen: the one kept, else Sınır while the plan has no boundary and Bölme çizgisi when it has one.
+    fn index(&self) -> usize {
+        match self.memory().plan_part {
+            Some(i) => usize::from(i).min(PARTS.len() - 1),
+            None if self.has_boundary => 2,
+            None => 0,
+        }
+    }
+
+    fn choices(&self) -> Vec<OptionChoice> {
+        let now = self.index();
+        PARTS
+            .iter()
+            .enumerate()
+            .map(|(i, (_, label, typed))| OptionChoice {
+                label: (*label).to_owned(),
+                typed: (*typed).to_owned(),
+                icon: None,
+                preview: None,
+                checked: i == now,
+                command: None,
+            })
+            .collect()
+    }
+
+    fn choose(&mut self, typed: &str, cx: &mut Context<'_>) -> bool {
+        let word = upper_tr(trim_white(typed));
+        let Some(i) = PARTS
+            .iter()
+            .position(|(_, label, code)| upper_tr(label) == word || upper_tr(code) == word)
+        else {
+            return false;
+        };
+        cx.memory.plan_part = Some(i as u8);
+        self.see(cx);
+        true
+    }
+
+    /// The object whose edge is at `p` given the part chosen.
+    fn give(&mut self, p: Vec2, cx: &mut Context<'_>) {
+        let Some(slot) = crate::continuation::pick_at(p, cx) else {
+            cx.say(
+                Level::Warn,
+                "Tıklanan yerde çizgi ya da alan yok; plandaki yeri verilecek nesnenin kenarına tıklayın.",
+            );
+            return;
+        };
+        let (part, label, _) = PARTS[self.index()];
+        let m = self.memory();
+        let road = part == Some(PlanPart::Road);
+        let input = ZoningPartsSet {
+            uids: vec![crate::edge::uid(cx.doc, slot)],
+            part,
+            width: road.then_some(m.plan_road_width),
+            kind: road.then(|| {
+                ZoningRoadKind::ALL
+                    [usize::from(m.plan_road_kind).min(ZoningRoadKind::ALL.len() - 1)]
+            }),
+            turn: None,
+            expected_revision: None,
+        };
+        let result = zoning_roads::parts::execute(&mut ExecutionContext::new(cx.doc), input);
+        if let Some(out) = points::written(result, cx) {
+            let said = match part {
+                Some(_) => format!(
+                    "Nesne planın {} oldu. Planda {} ada.",
+                    label.to_lowercase(),
+                    out.blocks
+                ),
+                None => format!(
+                    "Nesne artık planın parçası değil. Planda {} ada.",
+                    out.blocks
+                ),
+            };
+            cx.say(Level::Success, said);
+            self.has_boundary = has_boundary(cx);
+        }
+    }
+}
+
+impl Tool for PlanPartTool {
+    fn id(&self) -> &'static str {
+        ID
+    }
+
+    fn label(&self) -> &'static str {
+        LABEL
+    }
+
+    fn prompt(&self) -> Prompt {
+        let (_, label, _) = PARTS[self.index()];
+        Prompt::new(
+            LABEL,
+            "plandaki yeri verilecek çizginin ya da alanın kenarına tıklayın",
+        )
+        .option_with("Yer", "Y", label)
+    }
+
+    fn point_count(&self) -> usize {
+        0
+    }
+
+    fn activate(&mut self, cx: &mut Context<'_>) -> Flow {
+        self.has_boundary = has_boundary(cx);
+        self.see(cx);
+        Flow::Stay
+    }
+
+    fn accepts_points(&self) -> bool {
+        true
+    }
+
+    fn accept_point(&mut self, p: Vec2, cx: &mut Context<'_>) -> bool {
+        self.give(p, cx);
+        self.see(cx);
+        true
+    }
+
+    fn pointer_move(&mut self, p: &Pointer, cx: &mut Context<'_>) {
+        self.see(cx);
+        self.hover = Some(p.world);
+    }
+
+    fn pointer_down(&mut self, p: &Pointer, cx: &mut Context<'_>) {
+        self.accept_point(p.world, cx);
+    }
+
+    fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
+        self.see(cx);
+        let typed = upper_tr(trim_white(text));
+        if typed == "Y" {
+            let next = (self.index() + 1) % PARTS.len();
+            cx.memory.plan_part = Some(next as u8);
+            self.see(cx);
+            return true;
+        }
+        if self.choose(text, cx) {
+            return true;
+        }
+        // A point typed: the object whose edge is there.
+        match cx.typed_point(text, None, self.hover) {
+            Some(p) => self.accept_point(p, cx),
+            None => false,
+        }
+    }
+
+    fn option_choices(&self, key: &str) -> Vec<OptionChoice> {
+        if key == "Y" {
+            self.choices()
+        } else {
+            Vec::new()
+        }
+    }
+
+    fn choose_option(&mut self, key: &str, typed: &str, cx: &mut Context<'_>) -> bool {
+        key == "Y" && self.choose(typed, cx)
+    }
+
+    fn settings(&self, f: &Format) -> Vec<Setting> {
+        let (part, _, _) = PARTS[self.index()];
+        let mut out = vec![Setting::choice("Y", "Yer", self.choices())];
+        if part == Some(PlanPart::Road) {
+            out.push(
+                Setting::text("G", "Genişlik", f.length(self.memory().plan_road_width)).read_only(),
+            );
+        }
+        out.push(Setting::hint(
+            "H",
+            "Nasıl",
+            match part {
+                Some(PlanPart::Boundary) => {
+                    "Plan onama sınırı olacak kapalı çizginin, alanın ya da dairenin kenarına tıklayın. Adalar sınırın \
+                     içinde, yolların bıraktığı yerde oluşur."
+                }
+                Some(PlanPart::Road) => {
+                    "Yol yapılacak çizginin kenarına tıklayın; Yol aracının genişliği ve türüyle yol olur, adalar \
+                     ona göre yeniden oluşur."
+                }
+                Some(PlanPart::Divider) => {
+                    "Adayı bölecek çizgiye tıklayın: ada ayrım çizgisi, farklı kullanım ya da yapılaşma koşulunun \
+                     sınırı. Ucu adanın içinde kalırsa ilk değdiği kenara uzar."
+                }
+                Some(_) => {
+                    "Elle çizilmiş alanın kenarına tıklayın: adalar onun çevresinden geçer, yollar değişse de \
+                     korunur."
+                }
+                None => "Planın parçası olmaktan çıkacak nesnenin kenarına tıklayın.",
+            },
+        ));
+        out
+    }
+
+    fn configure(&mut self, key: &str, value: &str, cx: &mut Context<'_>) -> bool {
+        key == "Y" && self.choose(value, cx)
+    }
+
+    fn confirm(&mut self, _cx: &mut Context<'_>) -> Flow {
+        Flow::Exit
+    }
+
+    fn cancel(&mut self, _cx: &mut Context<'_>) -> bool {
+        false
+    }
+
+    /// Nothing of its own to take back: Ctrl+Z undoes the drawing's last step.
+    fn undo_step(&mut self, _cx: &mut Context<'_>) -> bool {
+        false
+    }
+
+    fn preview(&self, _format: &Format) -> Preview {
+        let mut preview = Preview::default();
+        if let Some(h) = self.hover {
+            let (_, label, _) = PARTS[self.index()];
+            preview.tag = Some(Tag {
+                at: h,
+                lines: vec![label.to_owned()],
+            });
+        }
+        preview
+    }
+}
+
+/// The written result's blocks, for a reader that runs the command itself.
+pub fn blocks_of(result: &CommandResult<kentos_commands::ZoningPartsSetDone>) -> Option<u32> {
+    match result {
+        CommandResult::Completed { output, .. } => Some(output.blocks),
+        _ => None,
+    }
+}

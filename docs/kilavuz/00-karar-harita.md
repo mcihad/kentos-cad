@@ -5,8 +5,11 @@
 - **İmar planı yollarından çizilir: yol bir eksendir, genişliği özniteliğidir (`Genislik`); kavşak, köşe kırığı
   (öntanımlı 20 m'den dar yolda 5 m, öbüründe 7 m; planın kuralı) ve adalar kendiliğinden çıkar. Plandaki yer nesnenin
   rolüdür (`look.planPart`: sınır, yol, bölme çizgisi, ada, elle alan, kenar), katmanı değil; `.kcad`'in adlı uzantısı
-  `kentos.plan-parts`. İlk dilim çekirdek ve dosya biçimi; izleme, Yol aracı, kullanım fırçası, analiz ve şerit
-  plan/imar.md'de (16 Aralık 2026; [ADR 9255](../adr/9255-zoning-plan-drawn-from-its-roads.md)).**
+  `kentos.plan-parts`. Adalar yol değişince aynı adımda izler, kararlarını korur; elle değiştirilen ada elle alan olur.
+  Plan sekmesinin İmar planı çiz grubu: Yol (`cad.zoning.roads.create`; çizerken doğacak adalar görünür) ve Plandaki yeri
+  (`cad.zoning.parts.set`: sınır, yol, bölme çizgisi, elle alan); planın ilk yolu profilin katmanlarını ve planın
+  ayarını kendiliğinden açar. Kullanım fırçası, analiz ve parselasyon plan/imar.md'de (16 Aralık 2026;
+  [ADR 9255](../adr/9255-zoning-plan-drawn-from-its-roads.md)).**
 
 - **Geometri motorunda XYZ: ölçme noktaları ve köşeler Y X Z taşır. Çizim aracında “Z ile çiz” seçilir. Eksik kot
   çizim denetiminde bulunur ve onarılır. Hata elipsi ve ağ dengelemesi ortak lineer cebir temelinden hesaplanır.

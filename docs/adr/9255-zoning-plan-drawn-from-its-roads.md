@@ -1,7 +1,8 @@
 # ADR 9255: İmar planı yollarından çizilir: aks ve genişlik çizilir, kavşak, köşe kırığı ve adalar kendiliğinden çıkar
 
-Tarih: 16 Aralık 2026. Durum: kabul edildi. İlk dilim (çekirdek hesap ve dosya biçimi) yapıldı; sonraki dilimlerin
-sırası ve kabul ölçüleri [plan/imar.md](../../plan/imar.md)'dedir.
+Tarih: 16 Aralık 2026. Durum: kabul edildi. İlk dilim (çekirdek hesap ve dosya biçimi) ve ikinci dilim (izleme, Yol ve
+Plandaki yeri komutları ve araçları, şeridin İmar planı çiz grubu) yapıldı; sonraki dilimlerin sırası ve kabul ölçüleri
+[plan/imar.md](../../plan/imar.md)'dedir.
 
 İlgili: [ADR 0198](0198-plan-roads.md) (Plan yolu), [ADR 1420](1420-zoning-plan-typed-check.md) (tipli imar planı ve
 `cad.zoning.check`), [ADR 5040](5040-zoning-plan-change-draft-and-kept-symbols.md) (imar planının proje verisi),
@@ -99,10 +100,32 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
    yazıcısı aynı kuralı bilir. Bulut veritabanı projesinde sunucu rolü nesnenin `look` sütununda saklar ve aynı kuralla
    denetler: düz çizginin ve alanın kaynağı geometrisidir, `look` tutmasa rol sessizce yitip giderdi (`symbolOf`'un
    BK-91'deki dersi; sütunun kısıtı yalnız biçimdir, göç gerekmez).
-8. **İzleme** (ikinci dilim): plan parçası değişen her adımın sonunda adalar yeniden çıkarılır ve değişiklik aynı geri
-   alma adımına katılır. Yeni ada, en çok örtüştüğü eski adanın özniteliklerini alır; bölünen adanın iki parçası da
-   alır; birleşenlerde büyüğünki kalır ve kaybolan değer söylenir; elle değiştirilen ada `area` olur ve bir daha
-   sessizce ezilmez.
+8. **İzleme** (`domain plan_follow.rs`, ikinci dilim): plan parçası eklenen, silinen ya da değişen (bir adanın yalnız
+   değeri ya da katmanı değişmişse değil) ya da planın ayarı değişen her adımın sonunda adalar ve kenarlar bütün plandan
+   yeniden çıkarılır, değişiklik aynı geri alma adımına katılır; izleyici bağlı yazılardan, işaretlerden, taramalardan ve
+   ölçülerden önce koşar, onlar adayı izler. Aynı yerde kalan ada yazılmaz (1 µm). Öbürlerinde her eski ada en çok
+   örtüştüğü yeni adaya gider ve nesnesini korur: kimliği, kararı (öznitelikleri) ve ona bağlı işaretler yerinde kalır,
+   yalnız biçimi değişir. Eşit örtüşmede adaların sırası seçer (örtüşme µm²'ye yuvarlanır; son basamak seçmez). Eski
+   nesnesi olmayan yeni ada, en çok örtüştüğü eski adanın kararını alır, kararın kendi kimliği (`KararKimlik`) hariç;
+   hiçbiriyle örtüşmeyen boş doğar. Hiçbir yeni adanın almadığı eski ada, bağlı işaretleriyle gider. Biçimi elle değişen
+   ada, yolların bıraktığı adalardan biri değilse (bütün plan taşınmadıysa) `area` olur: adalar onun çevresinden geçer,
+   yol değişince ezilmez. Yeni adalar planın ada katmanına, yoksa sınırın, yoksa bir yolun katmanına gider.
+10. **Komutlar:** `cad.zoning.roads.create` v1 (Yol) yolları eksenleriyle yazar (tek adım “Yol”): çoklu çizgi, `planPart`
+    `road`, `Genislik`, `Tur`, `DonusYaricapi` (0 yok sayılır); katman verilmezse planın yol katmanı. Gelişme alanında
+    taşıt ve servis yolu 10 m'den, yaya yolu 3 m'den darsa `plan_road_narrow` uyarısı (MPYY m.26/6-c), yol yine yazılır.
+    `cad.zoning.parts.set` v1 (Plandaki yeri) çizilmiş nesnelere yerini verir ya da alır (tek adım “Plandaki yeri”):
+    ada ve kenar verilmez (`plan_part_derived`); türü uymayan, açık çizgi sınır ya da kapalı çizgi bölme çizgisi
+    reddedilir (`not_a_plan_part`); genişliksiz yol reddedilir (`plan_road_width`); kilitli katmandaki atlanır. İkisi de
+    adaları yazmaz, izleyici yazar; planları adaların sayısını, Yol'unki adaların kendisini verir. Planın ilk yolu ya da
+    parçası, çizimde yoksa `imar-plani` profilinin katmanlarını, alanlarını ve değer listelerini (Profili uygula'nın
+    kendi yazımıyla) ve planın ayarını aynı adımda açar: adalar Karar alanları'na, kenarlar Yollar'a. Böylece İmar
+    planı denetimi, İmar sembolü ve senaryolar adaları karar alanı olarak tanır; kullanıcı katman seçmez.
+11. **Araçlar ve şerit:** **Yol** (`tool.planRoadAxis`): eksen tıklanır ya da yazılır; Genişlik (hazır 7, 10, 12, 15, 20,
+    25, 30 m; imlecin yanındaki alan da alır), Tür ve Dönüş dairesi Öznitelikler'de; çizerken komutun planı doğacak
+    adaları dolgulu gösterir ve etikette ada sayısını ve farkını yazar; Enter ya da sağ tık yazar, araç sıradaki yolu
+    bekler; dar yolda panel uyarır. **Plandaki yeri** (`tool.planPart`): nesnenin kenarına tıklanır ya da yeri yazılır;
+    Yer (Sınır, Yol, Bölme çizgisi, Elle alan, Planda değil) panelde; planın sınırı yoksa Sınır'la başlar. Plan
+    sekmesinin başında **İmar planı çiz** grubu ikisini taşır; Plan yolu ve kavşak araçları **Yol alanı** grubunda kalır.
 9. **Sekme** (sonraki dilimler): iş sırasıyla Sınır, Yol, Ada, Kullanım, Yapılaşma, Parsel, Analiz. Pencere açmayan
    araçlar; değerler sağ panelde ve komut satırında. Kavşak, köşe ve temizlik ayrı düğme değildir. Ayrıntı
    plan/imar.md'de.
@@ -114,9 +137,17 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
 | Yollardan ada çıkarmak (`planBlocks`) | yok: imar planı Harita'nın işidir; vaziyet planı parsel aracını kullanır | var | yok: Yol modülü mühendislik koridoru tasarlar, imar planı çizmez | yok: CBS'de imar verisi veritabanındaki tipli katmandadır; çizim nesneleri CBS proje dosyasına yazılmaz |
 | `planPart` ve `design`'ın `.kcad`'de okunup yazılması | var: ortak çekirdek | var | var | var: ortak çekirdek okur; CBS projesi çizim nesnesi yazmaz |
 
+| İkinci dilimin işi | Mimari | Harita | Yol | CBS |
+|---|---|---|---|---|
+| İzleme (adalar yollarla aynı adımda) | var: ortak çekirdek; rolü olan nesne yoksa hiç koşmaz | var | var: ortak çekirdek | var: ortak çekirdek |
+| `cad.zoning.roads.create`, `cad.zoning.parts.set` | yok: komut Harita'nın işidir (`mod-map`) | var | yok: Yol modülü koridor tasarlar | yok: CBS'de çizim nesnesi proje dosyasına yazılmaz; imar verisi tipli katmandadır |
+| Yol ve Plandaki yeri araçları, İmar planı çiz grubu | yok | var: Plan sekmesi | yok | yok |
+
 | Kanal | Var mı | Gerekçe |
 |---|---|---|
-| Python, MCP, yapay zekâ ajanı, eklenti | yok (bu dilimde) | Bu dilimde kullanıcıya açılan bir iş yok: çekirdek hesap ve dosya biçimi. Yol, kullanım, parsel ve analiz komutları geldiğinde (plan/imar.md IMAR-02…) her kanal işi arayüzle aynı komutla yapar; hesap çekirdekte kalır |
+| Python | var | `kentos.cad.zoning.roads.create`, `kentos.cad.zoning.parts.set` katalogdan üretilir; aynı komut, aynı denetim ve sonuç |
+| MCP ve yapay zekâ ajanı | var | Katalogdan; ikisi de `DESTRUCTIVE` (adaları yeniden biçimlendirir ya da siler, Plandaki yeri nesneyi değiştirir) |
+| Eklenti | var | `run`/`call` ile aynı komutlar; adaları izleyici yazar |
 
 ## Seçilmeyenler
 
@@ -131,8 +162,13 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
 
 ## Sınırlar
 
-- Bu dilim kullanıcıya bir şey göstermez: komut, araç, izleme ve şerit plan/imar.md'nin sonraki maddeleridir. Bugünkü
-  Plan yolu, Kavşak temizle ve İmar planı denetimi olduğu gibi çalışır.
+- Bugünkü Plan yolu, Kavşak temizle ve İmar planı denetimi olduğu gibi çalışır; Plan yolu'nun çizdiği alanlar plan
+  parçası değildir.
+- Birleşen adalarda kaybolan karar söylenmiyor; komutun sonucu adaların sayısını verir, hangi kararın gittiğini vermez.
+- Silinen ada aynı adımda yeniden doğar (yolların bıraktığı yerdir), kararıyla ama kararın kimliği olmadan; bunu
+  söyleyen ya da silmeyi reddeden bir ileti yok (IMAR-03: ada silinmez, kullanımı verilir).
+- Yol aracında “Değince bitir” yok: yol Enter ya da sağ tıkla biter. Ekseni yay olan yol araçta çizilmiyor (komut
+  bükümü alır).
 - Yolun kaldırımı, refüjü ve bisiklet şeridi (e-Plan bunları kapalı alan ister) yolun öznitelikleri olarak sonraki
   dilimdedir; bugün yolun kapladığı yer tek parçadır.
 - Köşe kuralında alan türüne göre (tarihî, yerleşik, gelişme, çalışma) ayrı tablo yok; plan tek kural taşır. 90°'den çok
@@ -166,6 +202,20 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
 - `kentos-contracts` (`look`, `zoning_plan`): rolün türleri, blok tanımında olmaması, JSON adı; tasarımın her kuralı.
 - `kentos-kcad`: `plan-parts.kcad` örneği ve beş bozuk dosya (uzantısız, bilinmeyen rol, yol alan üstünde, ada çizgi
   üstünde, blok tanımında); `python3 scripts/fixtures/kcad_v2_reference.py --check`.
+- İkinci dilim: `kentos-domain` `plan_follow` (6 sınama): sınırı kesen yol iki ada bırakır, tek geri alma; kesişen yol
+  adaları böler, köşeleri kırar, karar iki yarıya geçer, kimliği eski nesnede kalır; kayan ve genişleyen yol adaları
+  aynı nesnelerde yeniden biçimler, silinen yol adaları birleştirir; elle değiştirilen ada `area` olur ve adalar onun
+  çevresinden geçer; bütün planın taşınması adaları korur; sınırsız planda kapalı yol halkası ada ve kenar verir.
+- Ortak durumlar: `cad.zoning.roads.create` (29) ve `cad.zoning.parts.set` (25), `scripts/fixtures/zoning_roads_cases.py`:
+  adaların halkaları ADR'nin kuralından elle (dikdörtgen sınır, eksene paralel yollar, kırık köşeler, delikli ada, bölme
+  çizgisi), KentOS kodu yok; yetenek denetimi (her kod bir durumda ya da nedeniyle erişilmeyenler listesinde). İzleyiciye
+  bilerek konan bir hata (bölünen adanın yeni yarısında karar kimliği kalır) durumu kırmızıya döndürdü.
+- `kentos-interaction` `plan_roads`: Plandaki yeri kapalı çizgiyi tıklanınca sınır yapar ve planı açar; Yol yazılan
+  genişlikle çizer, çizerken önizleme doğacak adayı doldurur, iki ada tek adımda, tek geri alma; dar yol uyarıyla
+  çizilir, 200 m'yi aşan genişlik reddedilir.
+- Resimler (`tools_screens`, koyu ve açık tema, 1440×900 ve 1100×650, `.run/shots/arac-imar-*`): Yol çizerken,
+  iki yolla dört ada ve açılan İmar planı katmanları, üçüncü yolun önizlemesi, Plandaki yeri. Gerçek pencerede fareyle
+  kabul bu dilimde yapılamadı (bilgisayar kontrolü masaüstü uygulamasında kurulmamıştı, ekran kapalıydı).
 - `kentos-application` `cad::tests::a_plan_part_is_in_the_look_of_an_object_whose_geometry_is_its_source`: düz yol
   ekseni ve ada geometrisi kaynak olarak saklanır, rolleri `look`'ta kalır ve geri okunur; yazıdaki rol reddedilir.
   Sunucu rolü unutunca sınamanın kırmızıya döndüğü görüldü.

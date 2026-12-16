@@ -67953,6 +67953,402 @@
       ]
     },
     {
+      "id": "cad.zoning.roads.create",
+      "version": 1,
+      "title": "Yol",
+      "summary": "İmar planının yollarını eksenleriyle çizer; tek geri alma adımı “Yol”. Her yol bir çoklu çizgidir: planPart road, öznitelikleri Genislik (iki ada kenarı arası, m), Tur (tasit, servis, yaya, bisiklet) ve DonusYaricapi (serbest uçtaki dönüş dairesi). Adaları komut yazmaz: belge adımın sonunda yolların bıraktığı yeri plan sınırından çıkarır; kavşak kendiliğinden kapanır, iki taşıt yolu arasındaki ada köşesi her kenarın baktığı yolun genişliğine göre kırılır (planın köşe kuralı; öntanımlı 20 m'den dar yolda 5 m, öbüründe 7 m), adalar bölme çizgileriyle bölünür. Yol değişince adalar aynı adımda izler; ada kararını (öznitelikleri) en çok örtüştüğü eski adadan alır. Planın ilk yolu, çizimde yoksa imar-plani profilinin katmanlarını ve alanlarını açar ve planın ayarını yazar (adalar Karar alanları katmanına). layerId yolların katmanı; yoksa profilin Yollar katmanı. Yolun ucu başka bir yola ya da sınıra kendi yarı genişliğinden az kalmışsa ona varır. Gelişme alanında taşıt yolu 10 m'den, yaya yolu 3 m'den darsa plan_road_narrow uyarısı (MPYY m.26/6-c); yol yine çizilir. Ret sırası: invalid_input (yol yok, çok yol, iki noktadan az, büküm sayısı), not_finite, plan_road_width, invalid_revision, revision_conflict, katman (layer_not_found, not_a_layer, layer_locked), slots_exhausted.",
+      "aliases": [
+        "yol",
+        "imaryolu"
+      ],
+      "effect": "document",
+      "hosts": [
+        "desktop"
+      ],
+      "headless": true,
+      "requires": [
+        "document"
+      ],
+      "permissions": [],
+      "undo": "step",
+      "cost": "instant",
+      "input": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Input of `cad.zoning.roads.create` v1: roads of the zoning plan drawn as their centre lines, one undo step “Yol”;\nthe blocks they leave are worked out in the same step.\n\nRefusals, in order: `invalid_input` (no road, too many, a road with fewer than two vertices or bulges not one per\nvertex), `not_finite`, `plan_road_width` (a width not above 0 and at most 200 m, a turning circle's radius out of\nthat range), `invalid_revision`, `revision_conflict`, the layer's (`layer_not_found`, `not_a_layer`,\n`layer_locked`), `slots_exhausted`. Warnings: `layer_hidden`; `plan_road_narrow` (a road narrower than the spatial\nplans regulation's least in a development area: drawn all the same).",
+        "properties": {
+          "expectedRevision": {
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "layerId": {
+            "description": "The layer the roads go on. Absent: the plan's road layer, the profile `imar-plani`'s İmar planı › Yollar.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "roads": {
+            "items": {
+              "$ref": "#/$defs/ZoningRoad"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "roads"
+        ],
+        "title": "ZoningRoadsCreate",
+        "type": "object"
+      },
+      "output": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Output of `cad.zoning.roads.create` v1.",
+        "properties": {
+          "blocks": {
+            "description": "The blocks the plan has with them.",
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer",
+            "x-unit": "count"
+          },
+          "ids": {
+            "items": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "type": "array",
+            "x-unit": "id"
+          },
+          "revision": {
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "type": "string"
+          },
+          "uids": {
+            "description": "The roads written, by persistent id, in the input's order.",
+            "items": {
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "uids",
+          "ids",
+          "blocks",
+          "revision"
+        ],
+        "title": "ZoningRoadsCreated",
+        "type": "object"
+      },
+      "plan": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Plan of `cad.zoning.roads.create` v1: the roads execute would write (`id` 0) and the plan's blocks and edges with\nthem, as polygons; nothing is written (a tool's preview).",
+        "properties": {
+          "blocks": {
+            "items": {
+              "$ref": "#/$defs/Entity"
+            },
+            "type": "array"
+          },
+          "edges": {
+            "items": {
+              "$ref": "#/$defs/Entity"
+            },
+            "type": "array"
+          },
+          "entities": {
+            "items": {
+              "$ref": "#/$defs/Entity"
+            },
+            "type": "array"
+          },
+          "revision": {
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entities",
+          "blocks",
+          "revision"
+        ],
+        "title": "ZoningRoadsCreatePlan",
+        "type": "object"
+      },
+      "capabilities": {
+        "refusals": [
+          "invalid_input",
+          "not_finite",
+          "plan_road_width",
+          "invalid_revision",
+          "revision_conflict",
+          "layer_not_found",
+          "not_a_layer",
+          "layer_locked",
+          "slots_exhausted"
+        ],
+        "warnings": [
+          "layer_hidden",
+          "plan_road_narrow"
+        ]
+      },
+      "examples": [
+        {
+          "title": "Sınırın içinde kesişen iki taşıt yolu: dört ada",
+          "input": {
+            "roads": [
+              {
+                "pts": [
+                  {
+                    "x": 487100.0,
+                    "y": 4420000.0
+                  },
+                  {
+                    "x": 487100.0,
+                    "y": 4420100.0
+                  }
+                ],
+                "width": 12.0
+              },
+              {
+                "pts": [
+                  {
+                    "x": 487000.0,
+                    "y": 4420050.0
+                  },
+                  {
+                    "x": 487200.0,
+                    "y": 4420050.0
+                  }
+                ],
+                "width": 10.0
+              }
+            ]
+          }
+        },
+        {
+          "title": "Ucu dönüş daireli çıkmaz yaya yolu",
+          "input": {
+            "roads": [
+              {
+                "kind": "servis",
+                "pts": [
+                  {
+                    "x": 487020.0,
+                    "y": 4420000.0
+                  },
+                  {
+                    "x": 487020.0,
+                    "y": 4420040.0
+                  }
+                ],
+                "turn": 9.0,
+                "width": 7.0
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "cad.zoning.parts.set",
+      "version": 1,
+      "title": "Plandaki yeri",
+      "summary": "Çizilmiş nesnelere imar planındaki yerini verir ya da alır; tek geri alma adımı “Plandaki yeri”. part: boundary (plan sınırı: alan, kapalı çizgi ya da daire), road (yol: çizgi, çoklu çizgi, yay ya da daire; genişliği width ya da nesnenin kendi Genislik'i, türü kind), divider (bölme çizgisi: adayı böler), area (elle alan: adalar çevresinden geçer); yoksa nesne planın parçası olmaktan çıkar. Ada (block) ve yolun kenarı (edge) programın çıkardığıdır, verilemez (plan_part_derived). Adalar aynı adımda yeniden çıkar. Planın ilk parçası, çizimde yoksa imar-plani profilinin katmanlarını açar ve planın ayarını yazar. Kilitli katmandaki nesne atlanır (layer_locked uyarısı); hepsi kilitliyse ret. Ret sırası: no_entities, invalid_uid, entity_not_found, plan_part_derived, not_finite, plan_road_width, invalid_revision, revision_conflict, layer_locked, not_a_plan_part, plan_road_width (genişliksiz yol).",
+      "aliases": [
+        "plandakiyeri",
+        "plansiniri",
+        "bolmecizgisi"
+      ],
+      "effect": "document",
+      "hosts": [
+        "desktop"
+      ],
+      "headless": true,
+      "requires": [
+        "document"
+      ],
+      "permissions": [],
+      "undo": "step",
+      "cost": "instant",
+      "input": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Input of `cad.zoning.parts.set` v1: objects drawn given their part in the zoning plan (or none), one undo step\n“Plandaki yeri”; the blocks are worked out again in the same step.\n\nRefusals, in order: `no_entities`, `invalid_uid`, `entity_not_found`, `plan_part_derived` (a block or a road's edge:\nthe program works them out), `not_a_plan_part` (an object of a kind that cannot be the part), `not_finite`,\n`plan_road_width` (a road without a width it can be drawn with), `invalid_revision`, `revision_conflict`,\n`layer_locked` (every object on a locked layer; some: they are left out, said as a warning). Warnings:\n`layer_locked`, `plan_road_narrow`.",
+        "properties": {
+          "expectedRevision": {
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ZoningRoadKind"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A road's kind; absent: a road keeps its own, one without takes `tasit`."
+          },
+          "part": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/PlanPart"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Their part; absent: none, they are no part of the plan any more."
+          },
+          "turn": {
+            "description": "A road's turning circle at its free ends, m; 0 takes it away.",
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ],
+            "x-unit": "m"
+          },
+          "uids": {
+            "description": "The objects, by persistent id.",
+            "items": {
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "width": {
+            "description": "A road's width, m: written on every road given; a road that has none needs it.",
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ],
+            "x-unit": "m"
+          }
+        },
+        "required": [
+          "uids"
+        ],
+        "title": "ZoningPartsSet",
+        "type": "object"
+      },
+      "output": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Output of `cad.zoning.parts.set` v1.",
+        "properties": {
+          "blocks": {
+            "description": "The blocks the plan has after it.",
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer",
+            "x-unit": "count"
+          },
+          "revision": {
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "type": "string"
+          },
+          "uids": {
+            "description": "The objects changed, by persistent id, in the input's order.",
+            "items": {
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "uids",
+          "blocks",
+          "revision"
+        ],
+        "title": "ZoningPartsSetDone",
+        "type": "object"
+      },
+      "plan": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Output of `cad.zoning.parts.set` v1.",
+        "properties": {
+          "blocks": {
+            "description": "The blocks the plan has after it.",
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer",
+            "x-unit": "count"
+          },
+          "revision": {
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "type": "string"
+          },
+          "uids": {
+            "description": "The objects changed, by persistent id, in the input's order.",
+            "items": {
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "uids",
+          "blocks",
+          "revision"
+        ],
+        "title": "ZoningPartsSetDone",
+        "type": "object"
+      },
+      "capabilities": {
+        "refusals": [
+          "no_entities",
+          "invalid_uid",
+          "entity_not_found",
+          "plan_part_derived",
+          "not_finite",
+          "plan_road_width",
+          "invalid_revision",
+          "revision_conflict",
+          "layer_locked",
+          "not_a_plan_part"
+        ],
+        "warnings": [
+          "layer_locked",
+          "plan_road_narrow"
+        ]
+      },
+      "examples": [
+        {
+          "title": "Bir kapalı alanı plan sınırı yap",
+          "input": {
+            "part": "boundary",
+            "uids": [
+              "0192f5c0-1420-7000-8000-000000000001"
+            ]
+          }
+        },
+        {
+          "title": "Çizilmiş eksenleri 15 m'lik yol yap",
+          "input": {
+            "part": "road",
+            "uids": [
+              "0192f5c0-1420-7000-8000-000000000002"
+            ],
+            "width": 15.0
+          }
+        }
+      ]
+    },
+    {
       "id": "cad.zoning.draft",
       "version": 1,
       "title": "Plan değişikliği taslağı",
@@ -123480,6 +123876,30 @@
       "meaning": "Sembolün değeri karar alanınınkinden farklı: alanınki korundu."
     },
     {
+      "code": "plan_road_narrow",
+      "kind": "warning",
+      "retryable": false,
+      "meaning": "Yol, Mekânsal Planlar Yapım Yönetmeliği'nin gelişme alanındaki en dar ölçüsünden dar (m.26/6-c: taşıt yolu 10 m, yaya yolu 3 m); yine çizildi. 7 m'den dar yoldan parsel cephe alamaz."
+    },
+    {
+      "code": "plan_road_width",
+      "kind": "failed",
+      "retryable": false,
+      "meaning": "Yolun genişliği yok ya da geçersiz: 0'dan büyük, en çok 200 m bir genişlik verin."
+    },
+    {
+      "code": "not_a_plan_part",
+      "kind": "failed",
+      "retryable": false,
+      "meaning": "Nesne bu türde imar planı parçası olamaz: sınır kapalı alan ya da daire, yol ve bölme çizgisi çizgi ya da yay, elle alan kapalı alandır."
+    },
+    {
+      "code": "plan_part_derived",
+      "kind": "failed",
+      "retryable": false,
+      "meaning": "Adayı ve yolun kenarını program yollardan çıkarır; bir nesneye elle verilemez."
+    },
+    {
       "code": "unknown_plan",
       "kind": "failed",
       "retryable": false,
@@ -130561,6 +130981,17 @@
           ],
           "x-unit": "count"
         },
+        "planPart": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PlanPart"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,\na dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan."
+        },
         "r": {
           "format": "double",
           "type": "number",
@@ -136179,6 +136610,17 @@
           ],
           "x-unit": "count"
         },
+        "planPart": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PlanPart"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,\na dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan."
+        },
         "pts": {
           "description": "Its axis: straight stretches from point to point, at least two points.",
           "items": {
@@ -140242,6 +140684,17 @@
           ],
           "x-unit": "count"
         },
+        "planPart": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PlanPart"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,\na dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan."
+        },
         "r": {
           "format": "double",
           "type": "number",
@@ -142166,6 +142619,17 @@
             "null"
           ]
         },
+        "planPart": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PlanPart"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,\na dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan."
+        },
         "rotation": {
           "description": "Its turn, radians counter-clockwise, about its reference point.",
           "format": "double",
@@ -143882,6 +144346,17 @@
         "p": {
           "$ref": "#/$defs/Vec2",
           "x-unit": "length"
+        },
+        "planPart": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PlanPart"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,\na dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan."
         },
         "symbol": {
           "description": "Library symbol overriding the layer's style.",
@@ -150569,6 +151044,17 @@
           },
           "type": "array"
         },
+        "planPart": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PlanPart"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,\na dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan."
+        },
         "prefix": {
           "description": "Written before the value (and its kind's own prefix).",
           "type": [
@@ -155125,6 +155611,17 @@
             "null"
           ],
           "x-unit": "count"
+        },
+        "planPart": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PlanPart"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,\na dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan."
         },
         "ratio": {
           "format": "double",
@@ -163583,6 +164080,17 @@
           ],
           "x-unit": "count"
         },
+        "planPart": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PlanPart"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,\na dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan."
+        },
         "pts": {
           "description": "Its start and end.",
           "items": {
@@ -164775,6 +165283,17 @@
         },
         "pattern": {
           "$ref": "#/$defs/HatchPattern"
+        },
+        "planPart": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PlanPart"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,\na dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan."
         },
         "ring": {
           "items": {
@@ -167880,6 +168399,17 @@
           "description": "Its lower left corner.",
           "x-unit": "length"
         },
+        "planPart": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PlanPart"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,\na dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan."
+        },
         "rotation": {
           "description": "Radians, counter-clockwise from east, about `p`.",
           "format": "double",
@@ -169220,6 +169750,17 @@
           },
           "description": "Its dynamic block's parameter values that differ from their defaults (docs/adr/0318 §3), by parameter name;\na lookup's is not kept (its row's values are).",
           "type": "object"
+        },
+        "planPart": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PlanPart"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,\na dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan."
         },
         "rotation": {
           "description": "Radians, counter-clockwise from east.",
@@ -174021,6 +174562,17 @@
           ],
           "x-unit": "count"
         },
+        "planPart": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PlanPart"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,\na dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan."
+        },
         "pts": {
           "description": "At least two: the arrow's tip first, where the landing starts last.",
           "items": {
@@ -175004,6 +175556,17 @@
             "null"
           ],
           "x-unit": "count"
+        },
+        "planPart": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PlanPart"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,\na dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan."
         },
         "symbol": {
           "description": "Library symbol overriding the layer's style.",
@@ -177244,6 +177807,17 @@
             "$ref": "#/$defs/SpacePart"
           },
           "type": "array"
+        },
+        "planPart": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PlanPart"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,\na dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan."
         },
         "symbol": {
           "description": "Library symbol overriding the layer's style.",
@@ -184553,6 +185127,17 @@
           "description": "Periodic: kept as written.",
           "type": "boolean"
         },
+        "planPart": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PlanPart"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,\na dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan."
+        },
         "symbol": {
           "description": "Library symbol overriding the layer's style.",
           "type": [
@@ -185653,6 +186238,17 @@
           },
           "type": "array",
           "x-unit": "length"
+        },
+        "planPart": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PlanPart"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,\na dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan."
         },
         "showSwing": {
           "description": "The swing's arc is drawn. Absent: it is.",
@@ -198320,6 +198916,17 @@
             "null"
           ]
         },
+        "planPart": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PlanPart"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,\na dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan."
+        },
         "pts": {
           "description": "Its vertices, each with its elevation when the path has any (`null` for a vertex without one).",
           "items": {
@@ -200976,6 +201583,120 @@
       ],
       "type": "object"
     },
+    "PlanCornerShape": {
+      "description": "How a block's corner between two roads is drawn (köşe kırığı, docs/adr/9255 §4).",
+      "oneOf": [
+        {
+          "const": "cut",
+          "description": "Cut straight (kırık), each edge set back by the width of the road it faces.",
+          "type": "string"
+        },
+        {
+          "const": "round",
+          "description": "Rounded (yay) by the larger of the two measures.",
+          "type": "string"
+        }
+      ]
+    },
+    "PlanCornerStep": {
+      "additionalProperties": false,
+      "description": "A corner's measure on an edge that faces a road narrower than `below`.",
+      "properties": {
+        "below": {
+          "description": "Roads narrower than this, m.",
+          "format": "double",
+          "type": "number",
+          "x-unit": "m"
+        },
+        "size": {
+          "description": "How far the corner goes back along the edge, or its radius, m; 0: no corner.",
+          "format": "double",
+          "type": "number",
+          "x-unit": "m"
+        }
+      },
+      "required": [
+        "below",
+        "size"
+      ],
+      "type": "object"
+    },
+    "PlanCorners": {
+      "additionalProperties": false,
+      "description": "The plan's corner rule: by the width of the road an edge faces.",
+      "properties": {
+        "beyond": {
+          "description": "The measure on the roads no step names, m.",
+          "format": "double",
+          "type": "number",
+          "x-unit": "m"
+        },
+        "shape": {
+          "$ref": "#/$defs/PlanCornerShape",
+          "default": "cut"
+        },
+        "steps": {
+          "description": "The narrowest roads first.",
+          "items": {
+            "$ref": "#/$defs/PlanCornerStep"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "beyond"
+      ],
+      "type": "object"
+    },
+    "PlanDesign": {
+      "additionalProperties": false,
+      "description": "How the project's zoning plan is worked out from its roads (docs/adr/9255 §6).",
+      "properties": {
+        "blockLayer": {
+          "description": "The layer a new block lies on, by its id.",
+          "type": "string"
+        },
+        "corners": {
+          "$ref": "#/$defs/PlanCorners",
+          "default": {
+            "beyond": 7.0,
+            "shape": "cut",
+            "steps": [
+              {
+                "below": 20.0,
+                "size": 5.0
+              }
+            ]
+          }
+        },
+        "districtPopulation": {
+          "description": "The district's projected population, which chooses the standards' column (EK-2 note 1); absent: the plan's own.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ],
+          "x-unit": "count"
+        },
+        "edgeLayer": {
+          "description": "The layer the roads' outer edge lies on, by its id.",
+          "type": "string"
+        },
+        "personArea": {
+          "default": 35.0,
+          "description": "The floor area a person is given, m²: an assumption of the plan, said wherever a population is.",
+          "format": "double",
+          "type": "number",
+          "x-unit": "m2"
+        }
+      },
+      "required": [
+        "blockLayer",
+        "edgeLayer"
+      ],
+      "type": "object"
+    },
     "PlanDraft": {
       "additionalProperties": false,
       "description": "A plan change draft: its id, the plan (`PlanKimlik`) it changes, the drawing's revision it was made from, its\nreason and its changes.",
@@ -201154,6 +201875,41 @@
         "scope"
       ],
       "type": "object"
+    },
+    "PlanPart": {
+      "description": "What an object is in the drawing's zoning plan (docs/adr/9255 §2). The plan is worked out from these roles, never\nfrom the layer an object lies on: the layer is the user's.",
+      "oneOf": [
+        {
+          "const": "boundary",
+          "description": "The plan's boundary (plan sınırı): an area or a closed line.",
+          "type": "string"
+        },
+        {
+          "const": "road",
+          "description": "A road's centre line (yol aksı); its width is its attribute `Genislik`.",
+          "type": "string"
+        },
+        {
+          "const": "divider",
+          "description": "A line that divides the blocks it crosses (bölme çizgisi).",
+          "type": "string"
+        },
+        {
+          "const": "block",
+          "description": "A block the roads leave (ada): worked out, it follows them; its attributes are the plan's decision there.",
+          "type": "string"
+        },
+        {
+          "const": "area",
+          "description": "An area drawn by hand, or a block changed by hand: the blocks go round it.",
+          "type": "string"
+        },
+        {
+          "const": "edge",
+          "description": "The roads' outer edge where the plan has no boundary: worked out, it follows them.",
+          "type": "string"
+        }
+      ]
     },
     "PlanRole": {
       "description": "What a layer's line work is read as.",
@@ -201863,6 +202619,17 @@
           ],
           "x-unit": "count"
         },
+        "planPart": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PlanPart"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,\na dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan."
+        },
         "sources": {
           "items": {
             "$ref": "#/$defs/CloudSource"
@@ -202339,6 +203106,17 @@
             "array",
             "null"
           ]
+        },
+        "planPart": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PlanPart"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,\na dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan."
         },
         "symbol": {
           "description": "Library symbol overriding the layer's style.",
@@ -207409,6 +208187,17 @@
           ],
           "x-unit": "count"
         },
+        "planPart": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PlanPart"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,\na dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan."
+        },
         "pts": {
           "description": "Its line, the middle of its top rail: straight stretches from point to point, at least two points (three when\nclosed).",
           "items": {
@@ -207677,6 +208466,17 @@
             "null"
           ],
           "x-unit": "count"
+        },
+        "planPart": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PlanPart"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,\na dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan."
         },
         "pts": {
           "description": "Its centre line, up from its first point.",
@@ -208090,6 +208890,17 @@
             "null"
           ],
           "x-unit": "count"
+        },
+        "planPart": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PlanPart"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,\na dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan."
         },
         "sample": {
           "$ref": "#/$defs/RasterSample"
@@ -209630,6 +210441,17 @@
             "null"
           ],
           "x-unit": "count"
+        },
+        "planPart": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PlanPart"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,\na dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan."
         },
         "symbol": {
           "description": "Library symbol overriding the layer's style.",
@@ -214526,6 +215348,17 @@
             "$ref": "#/$defs/RoofPart"
           },
           "type": "array"
+        },
+        "planPart": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PlanPart"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,\na dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan."
         },
         "pts": {
           "description": "Its eaves line, closed: at least three points, either way round.",
@@ -220492,6 +221325,17 @@
           },
           "type": "array"
         },
+        "planPart": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PlanPart"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,\na dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan."
+        },
         "role": {
           "$ref": "#/$defs/SlabRole"
         },
@@ -222502,6 +223346,17 @@
           },
           "type": "array"
         },
+        "planPart": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PlanPart"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,\na dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan."
+        },
         "scope": {
           "$ref": "#/$defs/SpaceScope",
           "description": "Unassigned uses only sources without an architectural level; target level must also be absent."
@@ -223645,6 +224500,17 @@
           ],
           "x-unit": "count"
         },
+        "planPart": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PlanPart"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,\na dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan."
+        },
         "pts": {
           "description": "Its points, each with its elevation when the spline has any (`null` for a point without one).",
           "items": {
@@ -224786,6 +225652,17 @@
             "null"
           ],
           "x-unit": "count"
+        },
+        "planPart": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PlanPart"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,\na dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan."
         },
         "post": {
           "description": "A curved stair's centre post, its diameter (docs/adr/0724 §3, schema 125); absent: none.",
@@ -231720,6 +232597,17 @@
           "description": "Its top left corner.",
           "x-unit": "length"
         },
+        "planPart": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PlanPart"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,\na dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan."
+        },
         "rotation": {
           "description": "Degrees counter-clockwise from east: its rows run along it.",
           "format": "double",
@@ -232780,6 +233668,17 @@
             "null"
           ],
           "x-unit": "count"
+        },
+        "planPart": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PlanPart"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,\na dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan."
         },
         "shape": {
           "$ref": "#/$defs/TagShape"
@@ -235434,6 +236333,17 @@
             }
           ],
           "description": "The curve its letters stand on (Eğri boyunca yazı, docs/adr/0196 §1),\nin its own frame; absent: a straight text."
+        },
+        "planPart": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PlanPart"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,\na dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan."
         },
         "rotation": {
           "description": "Degrees, counter-clockwise from east.",
@@ -239025,6 +239935,17 @@
           ],
           "x-unit": "count"
         },
+        "planPart": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PlanPart"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,\na dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan."
+        },
         "points": {
           "description": "A section's cut line (2 or more points); an elevation's bubble, a detail's circle's middle (one point).",
           "items": {
@@ -241363,6 +242284,17 @@
             "null"
           ],
           "x-unit": "count"
+        },
+        "planPart": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PlanPart"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What the object is in the drawing's zoning plan (İmar planı, docs/adr/9255): its boundary, a road's centre line,\na dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan."
         },
         "pts": {
           "items": {
@@ -244927,6 +245859,17 @@
       "additionalProperties": false,
       "description": "The project's zoning plan data (schema 250): the kept symbol choices and the plan change drafts.",
       "properties": {
+        "design": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PlanDesign"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "How the plan is worked out from its roads (docs/adr/9255; the `.kcad`'s named extension `kentos.plan-parts`);\nabsent: no plan was drawn so."
+        },
         "drafts": {
           "items": {
             "$ref": "#/$defs/PlanDraft"
@@ -244959,6 +245902,85 @@
         "outer"
       ],
       "type": "object"
+    },
+    "ZoningRoad": {
+      "additionalProperties": false,
+      "description": "A road of the plan: its centre line and its values.",
+      "properties": {
+        "bulges": {
+          "description": "The bulge of the edge from each vertex (a polyline's); absent: straight.",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": [
+            "array",
+            "null"
+          ],
+          "x-unit": "1"
+        },
+        "closed": {
+          "description": "A ring road: its last vertex joins its first.",
+          "type": "boolean"
+        },
+        "kind": {
+          "$ref": "#/$defs/ZoningRoadKind",
+          "default": "tasit"
+        },
+        "pts": {
+          "description": "Its centre line's vertices, at least two.",
+          "items": {
+            "$ref": "#/$defs/Vec2"
+          },
+          "type": "array",
+          "x-unit": "length"
+        },
+        "turn": {
+          "description": "The radius of the turning circle at an end that meets nothing, m (a dead end's, MPYY m.26/6-ç); absent: none.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ],
+          "x-unit": "m"
+        },
+        "width": {
+          "description": "Its whole width between the blocks' edges, m.",
+          "format": "double",
+          "type": "number",
+          "x-unit": "m"
+        }
+      },
+      "required": [
+        "pts",
+        "width"
+      ],
+      "type": "object"
+    },
+    "ZoningRoadKind": {
+      "description": "A road's kind (the profile's `Tur`).",
+      "oneOf": [
+        {
+          "const": "tasit",
+          "description": "Taşıt yolu.",
+          "type": "string"
+        },
+        {
+          "const": "servis",
+          "description": "Servis yolu.",
+          "type": "string"
+        },
+        {
+          "const": "yaya",
+          "description": "Yaya yolu: vehicles do not turn from it, the blocks' corners at it are not cut.",
+          "type": "string"
+        },
+        {
+          "const": "bisiklet",
+          "description": "Bisiklet yolu: as a footpath.",
+          "type": "string"
+        }
+      ]
     },
     "ZoningSymbolKind": {
       "description": "Which zoning sign (docs/adr/9378): the MPYY implementation plan's legend (EK-1d, “Yapı düzeni ve yoğunlukları”).",

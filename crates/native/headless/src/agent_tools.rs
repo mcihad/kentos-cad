@@ -346,6 +346,10 @@ pub const DESTRUCTIVE: &[&str] = &[
     "cad.zoning.symbolize",
     // Plan değişikliği taslağı replaces the project's draft of the id, or takes it out (docs/adr/5040).
     "cad.zoning.draft",
+    // A plan's roads and parts: the blocks they leave are worked out again in the same step, reshaped, joined or taken
+    // away, and Plandaki yeri changes the objects it is given (docs/adr/9255).
+    "cad.zoning.roads.create",
+    "cad.zoning.parts.set",
     // With overwrite it writes over an existing VRT file (docs/adr/0517 §4).
     "cad.rasters.mosaic",
     // With overwrite it writes over an existing GeoTIFF (docs/adr/0644 §3).

@@ -3858,6 +3858,20 @@
       ],
       "note": "Tür, karar alanı, yer, boy ve dönüş komuta verilir; sembol alanın değerlerini okur, alanı belge izler (ADR 9378)."
     },
+    "planRoadAxis": {
+      "level": "semantic",
+      "via": [
+        "cad.zoning.roads.create"
+      ],
+      "note": "Eksen, genişlik, tür ve dönüş dairesi komuta verilir; adaları belge yollardan çıkarır ve izler; önizleme komutun planından (ADR 9255)."
+    },
+    "planPart": {
+      "level": "semantic",
+      "via": [
+        "cad.zoning.parts.set"
+      ],
+      "note": "Nesne ve plandaki yeri (sınır, yol, bölme çizgisi, elle alan ya da yok) komuta verilir; adaları belge yeniden çıkarır (ADR 9255)."
+    },
     "symbolPlace": {
       "level": "semantic",
       "via": [

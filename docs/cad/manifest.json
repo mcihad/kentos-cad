@@ -13151,6 +13151,21 @@
    "desktop": "implemented"
   },
   {
+   "id": "tool.planPart",
+   "kind": "tool",
+   "title": "Plandaki yeri",
+   "level": "semantic",
+   "via": [
+    "cad.zoning.parts.set"
+   ],
+   "operation": null,
+   "python": "kentos.cad.zoning.parts.set",
+   "mcp": "cad.zoning.parts.set",
+   "note": "Nesne ve plandaki yeri (sınır, yol, bölme çizgisi, elle alan ya da yok) komuta verilir; adaları belge yeniden çıkarır (ADR 9255).",
+   "scope": "cad",
+   "desktop": "implemented"
+  },
+  {
    "id": "tool.planRecognize",
    "kind": "command",
    "title": "Planı tanı",
@@ -13177,6 +13192,21 @@
    "python": "kentos.cad.roads.edit",
    "mcp": "cad.roads.edit",
    "note": "Eksen, tür, genişlik, kaldırım, refüj ve Eksen plan işine verilir; alanları komut hesaplar (ADR 0622 §9).",
+   "scope": "cad",
+   "desktop": "implemented"
+  },
+  {
+   "id": "tool.planRoadAxis",
+   "kind": "tool",
+   "title": "Yol",
+   "level": "semantic",
+   "via": [
+    "cad.zoning.roads.create"
+   ],
+   "operation": null,
+   "python": "kentos.cad.zoning.roads.create",
+   "mcp": "cad.zoning.roads.create",
+   "note": "Eksen, genişlik, tür ve dönüş dairesi komuta verilir; adaları belge yollardan çıkarır ve izler; önizleme komutun planından (ADR 9255).",
    "scope": "cad",
    "desktop": "implemented"
   },

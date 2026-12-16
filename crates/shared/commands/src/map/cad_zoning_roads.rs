@@ -1,0 +1,211 @@
+//! A zoning plan drawn from its roads (docs/adr/9255): `cad.zoning.roads.create` (Yol) draws roads as their centre
+//! lines and widths, and `cad.zoning.parts.set` (Plandaki yeri) gives objects already drawn their part in the plan: its
+//! boundary, a road, a dividing line, an area drawn by hand. The blocks the roads leave are worked out in the same undo
+//! step and follow them (the domain's plan_follow.rs); neither command writes a block.
+//!
+//! A plan's first road or part opens what the plan needs and the drawing lacks: the profile `imar-plani`'s layers and
+//! fields, and the plan's settings (`settings.zoningPlan.design`) with the blocks on its decision layer. Nothing is
+//! found by a layer's name: a road on any layer is a road.
+
+use serde::{Deserialize, Serialize};
+
+#[cfg(feature = "schema")]
+use crate::cad::{REVISION_TEXT, UID_TEXT};
+use crate::{Entity, PlanPart, Vec2};
+
+/// The commands' names and versions.
+pub const CAD_ZONING_ROADS_CREATE: &str = "cad.zoning.roads.create";
+pub const CAD_ZONING_ROADS_CREATE_VERSION: u32 = 1;
+pub const CAD_ZONING_PARTS_SET: &str = "cad.zoning.parts.set";
+pub const CAD_ZONING_PARTS_SET_VERSION: u32 = 1;
+
+/// The most roads one call draws.
+pub const MAX_ZONING_ROADS: usize = 1000;
+
+/// A road's kind (the profile's `Tur`).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "camelCase")]
+pub enum ZoningRoadKind {
+    /// Taşıt yolu.
+    #[default]
+    Tasit,
+    /// Servis yolu.
+    Servis,
+    /// Yaya yolu: vehicles do not turn from it, the blocks' corners at it are not cut.
+    Yaya,
+    /// Bisiklet yolu: as a footpath.
+    Bisiklet,
+}
+
+impl ZoningRoadKind {
+    /// Every kind, in the contract's order.
+    pub const ALL: [ZoningRoadKind; 4] = [
+        ZoningRoadKind::Tasit,
+        ZoningRoadKind::Servis,
+        ZoningRoadKind::Yaya,
+        ZoningRoadKind::Bisiklet,
+    ];
+
+    /// Its code, as the profile writes it in `Tur`.
+    pub fn code(self) -> &'static str {
+        match self {
+            ZoningRoadKind::Tasit => "tasit",
+            ZoningRoadKind::Servis => "servis",
+            ZoningRoadKind::Yaya => "yaya",
+            ZoningRoadKind::Bisiklet => "bisiklet",
+        }
+    }
+
+    /// Its name in the interface.
+    pub fn label(self) -> &'static str {
+        match self {
+            ZoningRoadKind::Tasit => "Taşıt yolu",
+            ZoningRoadKind::Servis => "Servis yolu",
+            ZoningRoadKind::Yaya => "Yaya yolu",
+            ZoningRoadKind::Bisiklet => "Bisiklet yolu",
+        }
+    }
+
+    /// The kind of a code; none for another word.
+    pub fn of_code(code: &str) -> Option<ZoningRoadKind> {
+        Self::ALL.into_iter().find(|k| k.code() == code)
+    }
+
+    /// The narrowest the spatial plans regulation lets it be in a development area, m (m.26/6-c: a traffic road 10 m,
+    /// a footpath 3 m); none where it gives none.
+    pub fn least_width(self) -> Option<f64> {
+        match self {
+            ZoningRoadKind::Tasit | ZoningRoadKind::Servis => Some(10.0),
+            ZoningRoadKind::Yaya => Some(3.0),
+            ZoningRoadKind::Bisiklet => None,
+        }
+    }
+}
+
+/// A road of the plan: its centre line and its values.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ZoningRoad {
+    /// Its centre line's vertices, at least two.
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
+    pub pts: Vec<Vec2>,
+    /// The bulge of the edge from each vertex (a polyline's); absent: straight.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "1")))]
+    pub bulges: Option<Vec<f64>>,
+    /// A ring road: its last vertex joins its first.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub closed: bool,
+    /// Its whole width between the blocks' edges, m.
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "m")))]
+    pub width: f64,
+    #[serde(default)]
+    pub kind: ZoningRoadKind,
+    /// The radius of the turning circle at an end that meets nothing, m (a dead end's, MPYY m.26/6-ç); absent: none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "m")))]
+    pub turn: Option<f64>,
+}
+
+/// Input of `cad.zoning.roads.create` v1: roads of the zoning plan drawn as their centre lines, one undo step “Yol”;
+/// the blocks they leave are worked out in the same step.
+///
+/// Refusals, in order: `invalid_input` (no road, too many, a road with fewer than two vertices or bulges not one per
+/// vertex), `not_finite`, `plan_road_width` (a width not above 0 and at most 200 m, a turning circle's radius out of
+/// that range), `invalid_revision`, `revision_conflict`, the layer's (`layer_not_found`, `not_a_layer`,
+/// `layer_locked`), `slots_exhausted`. Warnings: `layer_hidden`; `plan_road_narrow` (a road narrower than the spatial
+/// plans regulation's least in a development area: drawn all the same).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ZoningRoadsCreate {
+    /// The layer the roads go on. Absent: the plan's road layer, the profile `imar-plani`'s İmar planı › Yollar.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub layer_id: Option<String>,
+    pub roads: Vec<ZoningRoad>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "schema", schemars(regex(pattern = REVISION_TEXT)))]
+    pub expected_revision: Option<String>,
+}
+
+/// Output of `cad.zoning.roads.create` v1.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "camelCase")]
+pub struct ZoningRoadsCreated {
+    /// The roads written, by persistent id, in the input's order.
+    #[cfg_attr(feature = "schema", schemars(inner(regex(pattern = UID_TEXT))))]
+    pub uids: Vec<String>,
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "id")))]
+    pub ids: Vec<u32>,
+    /// The blocks the plan has with them.
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
+    pub blocks: u32,
+    #[cfg_attr(feature = "schema", schemars(regex(pattern = REVISION_TEXT)))]
+    pub revision: String,
+}
+
+/// Plan of `cad.zoning.roads.create` v1: the roads execute would write (`id` 0) and the plan's blocks and edges with
+/// them, as polygons; nothing is written (a tool's preview).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "camelCase")]
+pub struct ZoningRoadsCreatePlan {
+    pub entities: Vec<Entity>,
+    pub blocks: Vec<Entity>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub edges: Vec<Entity>,
+    #[cfg_attr(feature = "schema", schemars(regex(pattern = REVISION_TEXT)))]
+    pub revision: String,
+}
+
+/// Input of `cad.zoning.parts.set` v1: objects drawn given their part in the zoning plan (or none), one undo step
+/// “Plandaki yeri”; the blocks are worked out again in the same step.
+///
+/// Refusals, in order: `no_entities`, `invalid_uid`, `entity_not_found`, `plan_part_derived` (a block or a road's edge:
+/// the program works them out), `not_a_plan_part` (an object of a kind that cannot be the part), `not_finite`,
+/// `plan_road_width` (a road without a width it can be drawn with), `invalid_revision`, `revision_conflict`,
+/// `layer_locked` (every object on a locked layer; some: they are left out, said as a warning). Warnings:
+/// `layer_locked`, `plan_road_narrow`.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ZoningPartsSet {
+    /// The objects, by persistent id.
+    #[cfg_attr(feature = "schema", schemars(inner(regex(pattern = UID_TEXT))))]
+    pub uids: Vec<String>,
+    /// Their part; absent: none, they are no part of the plan any more.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub part: Option<PlanPart>,
+    /// A road's width, m: written on every road given; a road that has none needs it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "m")))]
+    pub width: Option<f64>,
+    /// A road's kind; absent: a road keeps its own, one without takes `tasit`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub kind: Option<ZoningRoadKind>,
+    /// A road's turning circle at its free ends, m; 0 takes it away.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "m")))]
+    pub turn: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "schema", schemars(regex(pattern = REVISION_TEXT)))]
+    pub expected_revision: Option<String>,
+}
+
+/// Output of `cad.zoning.parts.set` v1.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "camelCase")]
+pub struct ZoningPartsSetDone {
+    /// The objects changed, by persistent id, in the input's order.
+    #[cfg_attr(feature = "schema", schemars(inner(regex(pattern = UID_TEXT))))]
+    pub uids: Vec<String>,
+    /// The blocks the plan has after it.
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
+    pub blocks: u32,
+    #[cfg_attr(feature = "schema", schemars(regex(pattern = REVISION_TEXT)))]
+    pub revision: String,
+}

@@ -126,6 +126,7 @@ pub struct PlanDesign {
     pub person_area: f64,
     /// The district's projected population, which chooses the standards' column (EK-2 note 1); absent: the plan's own.
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
     pub district_population: Option<u32>,
 }
 

@@ -241,6 +241,8 @@ tools! {
     donut::ID => crate::donut::Donut::new(),
     crate::symbol_place::ID => crate::symbol_place::SymbolPlace::new(),
     crate::zoning_sign::ID => crate::zoning_sign::ZoningSign::new(),
+    crate::plan_road_axis::ID => crate::plan_road_axis::PlanRoadAxis::new(),
+    crate::plan_part::ID => crate::plan_part::PlanPartTool::new(),
     revcloud::ID => crate::revcloud::RevCloud::new(),
     point::SPOT_ID => Point::spot(),
     divide::ID => crate::divide::Divide::new(),
