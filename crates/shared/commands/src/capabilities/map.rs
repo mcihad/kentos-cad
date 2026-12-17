@@ -380,7 +380,7 @@ pub(super) const ENTRIES: &[Entry] = &[
             LAYER,
             &["slots_exhausted"],
         ],
-        warnings: &["layer_hidden", "plan_road_narrow"],
+        warnings: &["layer_hidden", "plan_road_narrow", "plan_road_dead_end"],
         targets: none,
     },
     Entry {

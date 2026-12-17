@@ -315,10 +315,20 @@ def roads_cases():
     out.append(drawn("Sınıra yarı genişliğinden az kalan uç sınırı aşar",
                      r_in(road((100, 3), (100, 97), 10.0)),
                      [road_entity(2, [(100, 3), (100, 97)], 10.0)], sides(10.0)))
-    out.append(drawn("Çıkmaz yol: düz ucunun çevresinden geçen tek ada",
+    # A dead end (MPYY m.26/6-ç, docs/adr/9255 §38): a vehicle road whose end meets no road and not the boundary, with
+    # no turning circle, is said.
+    dead_end = warning("plan_road_dead_end",
+                       "Taşıt yolu 10 m'nin ucu bir yola ya da plan sınırına varmıyor ve dönüş dairesi yok: Mekânsal Planlar Yapım Yönetmeliği m.26/6-ç dönüş kurbu olmadan çıkmaz yol açılmasına izin vermez. Dönüş dairesini verin ya da yolu bir yola bağlayın; yine çizildi.",
+                       "roads[0]")
+    out.append(drawn("Çıkmaz yol: düz ucunun çevresinden geçen tek ada; dönüş kurbu yok uyarısı",
                      r_in(road((100, 0), (100, 60), 10.0)),
                      [road_entity(2, [(100, 0), (100, 60)], 10.0)],
-                     [[(0, 0), (95, 0), (95, 60), (105, 60), (105, 0), (W, 0), (W, H), (0, H)]]))
+                     [[(0, 0), (95, 0), (95, 60), (105, 60), (105, 0), (W, 0), (W, H), (0, H)]],
+                     warnings=[dead_end]))
+    out.append(drawn("Çıkmaz yaya yolu: dönüş kurbu istenmez",
+                     r_in(road((100, 0), (100, 60), 4.0, kind="yaya")),
+                     [road_entity(2, [(100, 0), (100, 60)], 4.0, "yaya")],
+                     [[(0, 0), (98, 0), (98, 60), (102, 60), (102, 0), (W, 0), (W, H), (0, H)]]))
     # A dividing line already drawn: the road's left block is divided where it crosses.
     divided = setup([boundary(1), polyline(2, [(40, 0), (40, H)], "karar", part="divider")])
     out.append(drawn("Bölme çizgisi yolun bıraktığı adayı böler",

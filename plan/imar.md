@@ -392,8 +392,9 @@ bağış) / DOP alınacak parsellerin alanı, yedi basamak (AADHY m.4/1-d). Dağ
 - [x] Yol ızgarası (`cad.zoning.roads.grid`, 23 ortak durum; `tool.planRoadGrid`, üç tık).
 - [x] Ada derinliğinde paralel yol: `tool.planRoadParallel` (`cad.zoning.roads.create` ile), ADR 9255 §23. Kalan:
   kırık yola paralel.
-- [x] Çizgiden yol: Plandaki yeri'nde çizgiler seçiliyken Enter hepsini tek adımda yol yapar (ADR 9255 §24). Kalan:
-  bir yere varmayan uçların listelenmesi.
+- [x] Çizgiden yol: Plandaki yeri'nde çizgiler seçiliyken Enter hepsini tek adımda yol yapar (ADR 9255 §24); Yol bir
+  yere varmayan, dönüş dairesi olmayan taşıt yolunu çıkmaz yol uyarısıyla söyler (§38). Kalan: aynı uyarı Çizgiden yol
+  için.
 - [ ] Kaldırım, refüj, bisiklet şeridi yolun öznitelikleri olarak; e-Plan'ın istediği kapalı alanlar.
 - [x] Köşe kuralının hazır satırları (§4.2): `cad.zoning.design.set` (22 ortak durum), Plan analizi › Planın
   ayarları (ADR 9255 §25); ilçe nüfusu ve kişi başına alan da orada. Kalan: köşe başına istisna.

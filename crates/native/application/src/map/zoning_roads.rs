@@ -317,9 +317,84 @@ fn check_roads(doc: &Document, input: &ZoningRoadsCreate) -> Result<Roads, Stop>
     Ok(Roads { entities, warnings })
 }
 
+/// The dead ends of `input`'s vehicle roads (MPYY m.26/6-ç; docs/adr/9255 §38): an end that comes within half the
+/// road's width of no other road's axis (the plan's or another of `input`'s) and not of the plan boundary, on a road
+/// with no turning circle. A plan without a boundary has none said: its edge is where its roads end.
+fn dead_ends(doc: &Document, input: &ZoningRoadsCreate) -> Vec<CommandWarning> {
+    let boundary = crate::zoning_analysis::boundary(doc);
+    if boundary.is_empty() {
+        return Vec::new();
+    }
+    let rings: Vec<Vec<kentos_geometry_core::Vec2>> = boundary
+        .iter()
+        .flat_map(|a| std::iter::once(&a.outer).chain(a.holes.iter()))
+        .map(|r| {
+            r.pts
+                .iter()
+                .map(|q| kentos_geometry_core::Vec2::new(q.x, q.y))
+                .collect()
+        })
+        .collect();
+    let core = |q: Vec2| kentos_geometry_core::Vec2::new(q.x, q.y);
+    let mut axes: Vec<Vec<kentos_geometry_core::Vec2>> = crate::zoning_layout::road_axes(doc)
+        .into_iter()
+        .map(|(axis, _)| axis)
+        .collect();
+    let first_new = axes.len();
+    axes.extend(
+        input
+            .roads
+            .iter()
+            .map(|r| r.pts.iter().map(|q| core(*q)).collect()),
+    );
+    let near = |p: kentos_geometry_core::Vec2,
+                line: &[kentos_geometry_core::Vec2],
+                closed: bool,
+                reach: f64| {
+        let n = line.len();
+        let segs = if closed { n } else { n.saturating_sub(1) };
+        (0..segs).any(|i| {
+            kentos_geometry_core::geometry::dist_to_segment(p, line[i], line[(i + 1) % n]) <= reach
+        })
+    };
+    let mut out = Vec::new();
+    for (i, r) in input.roads.iter().enumerate() {
+        let vehicle = matches!(r.kind, ZoningRoadKind::Tasit | ZoningRoadKind::Servis);
+        if !vehicle || r.turn.is_some_and(|t| t > 0.0) || r.pts.len() < 2 {
+            continue;
+        }
+        let reach = r.width / 2.0 + 1e-9;
+        let free = [r.pts[0], r.pts[r.pts.len() - 1]].into_iter().any(|end| {
+            let p = core(end);
+            let on_road = axes
+                .iter()
+                .enumerate()
+                .filter(|(k, _)| *k != first_new + i)
+                .any(|(_, axis)| near(p, axis, false, reach));
+            let on_boundary = rings.iter().any(|ring| near(p, ring, true, reach));
+            !on_road && !on_boundary
+        });
+        if free {
+            out.push(CommandWarning {
+                code: codes::PLAN_ROAD_DEAD_END.into(),
+                message: format!(
+                    "{} {} m'nin ucu bir yola ya da plan sınırına varmıyor ve dönüş dairesi yok: Mekânsal Planlar Yapım Yönetmeliği m.26/6-ç dönüş kurbu olmadan çıkmaz yol açılmasına izin vermez. Dönüş dairesini verin ya da yolu bir yola bağlayın; yine çizildi.",
+                    r.kind.label(),
+                    number_text(r.width)
+                ),
+                path: Some(format!("roads[{i}]")),
+            });
+        }
+    }
+    out
+}
+
 /// Checks `input` against the document, writing nothing.
 pub fn validate(cx: &ExecutionContext<'_>, input: &ZoningRoadsCreate) -> CommandResult<()> {
-    checks::passed_with(check_roads(cx.doc, input).map(|r| r.warnings))
+    checks::passed_with(check_roads(cx.doc, input).map(|mut r| {
+        r.warnings.extend(dead_ends(cx.doc, input));
+        r.warnings
+    }))
 }
 
 /// What execute would write now and the plan's blocks with it; writes nothing.
@@ -342,7 +417,11 @@ pub fn plan_in(doc: &Document, input: &ZoningRoadsCreate) -> CommandResult<Zonin
                     edges,
                     revision: doc.revision().to_string(),
                 },
-                warnings: r.warnings,
+                warnings: {
+                    let mut w = r.warnings;
+                    w.extend(dead_ends(doc, input));
+                    w
+                },
             }
         }
         Err(stop) => stop.into(),
@@ -367,7 +446,18 @@ fn write_roads(
     cx: &mut ExecutionContext<'_>,
     input: ZoningRoadsCreate,
 ) -> CommandResult<ZoningRoadsCreated> {
-    write_roads_as(cx, input, STEP_ROADS)
+    // The dead ends as the plan is before the roads go in (Yol ızgarası's roads end at its rectangle: none said).
+    let dead = dead_ends(cx.doc, &input);
+    match write_roads_as(cx, input, STEP_ROADS) {
+        CommandResult::Completed {
+            output,
+            mut warnings,
+        } => {
+            warnings.extend(dead);
+            CommandResult::Completed { output, warnings }
+        }
+        other => other,
+    }
 }
 
 /// The roads written as one undo step named `step` (Yol, Yol ızgarası); the blocks follow at its end.

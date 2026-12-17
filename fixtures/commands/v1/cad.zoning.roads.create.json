@@ -2295,7 +2295,7 @@
       ]
     },
     {
-      "name": "Çıkmaz yol: düz ucunun çevresinden geçen tek ada",
+      "name": "Çıkmaz yol: düz ucunun çevresinden geçen tek ada; dönüş kurbu yok uyarısı",
       "steps": [
         {
           "op": "execute",
@@ -2328,7 +2328,13 @@
               "blocks": 1,
               "revision": "$current"
             },
-            "warnings": []
+            "warnings": [
+              {
+                "code": "plan_road_dead_end",
+                "message": "Taşıt yolu 10 m'nin ucu bir yola ya da plan sınırına varmıyor ve dönüş dairesi yok: Mekânsal Planlar Yapım Yönetmeliği m.26/6-ç dönüş kurbu olmadan çıkmaz yol açılmasına izin vermez. Dönüş dairesini verin ya da yolu bir yola bağlayın; yine çizildi.",
+                "path": "roads[0]"
+              }
+            ]
           },
           "expect": {
             "ids": [
@@ -2382,6 +2388,131 @@
                   },
                   {
                     "x": 487105,
+                    "y": 4420000
+                  },
+                  {
+                    "x": 487200,
+                    "y": 4420000
+                  },
+                  {
+                    "x": 487200,
+                    "y": 4420100
+                  },
+                  {
+                    "x": 487000,
+                    "y": 4420100
+                  }
+                ]
+              }
+            },
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          },
+          "within": 1e-06
+        },
+        {
+          "op": "undo",
+          "returns": "Yol",
+          "expect": {
+            "ids": [
+              1
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Çıkmaz yaya yolu: dönüş kurbu istenmez",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "roads": [
+              {
+                "pts": [
+                  {
+                    "x": 487100,
+                    "y": 4420000
+                  },
+                  {
+                    "x": 487100,
+                    "y": 4420060
+                  }
+                ],
+                "width": 4,
+                "kind": "yaya"
+              }
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "uids": [
+                "$uid"
+              ],
+              "ids": [
+                2
+              ],
+              "blocks": 1,
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3
+            ],
+            "entities": {
+              "2": {
+                "kind": "polyline",
+                "id": 2,
+                "layerId": "yollar",
+                "attrs": {
+                  "Genislik": "4",
+                  "Tur": "yaya"
+                },
+                "planPart": "road",
+                "pts": [
+                  {
+                    "x": 487100,
+                    "y": 4420000
+                  },
+                  {
+                    "x": 487100,
+                    "y": 4420060
+                  }
+                ]
+              },
+              "3": {
+                "kind": "polygon",
+                "id": 3,
+                "layerId": "karar",
+                "attrs": {},
+                "planPart": "block",
+                "pts": [
+                  {
+                    "x": 487000,
+                    "y": 4420000
+                  },
+                  {
+                    "x": 487098,
+                    "y": 4420000
+                  },
+                  {
+                    "x": 487098,
+                    "y": 4420060
+                  },
+                  {
+                    "x": 487102,
+                    "y": 4420060
+                  },
+                  {
+                    "x": 487102,
                     "y": 4420000
                   },
                   {

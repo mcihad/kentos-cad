@@ -412,6 +412,8 @@ codes! {
     SIGN_VALUE_KEPT = "sign_value_kept", Warning, false, "Sembolün değeri karar alanınınkinden farklı: alanınki korundu.";
     // ── İmar planı yollarından (docs/adr/9255) ──────────────────────────
     /// A road narrower than the spatial plans regulation's least in a development area (m.26/6-c).
+    /// Yol: a vehicle road's end that meets no road and not the plan boundary, without a turning circle.
+    PLAN_ROAD_DEAD_END = "plan_road_dead_end", Warning, false, "Çıkmaz yolun ucunda dönüş kurbu yok; Mekânsal Planlar Yapım Yönetmeliği m.26/6-ç dönüş kurbu olmadan çıkmaz yol açılmasına izin vermez. Yol yine çizildi.";
     PLAN_ROAD_NARROW = "plan_road_narrow", Warning, false, "Yol, Mekânsal Planlar Yapım Yönetmeliği'nin gelişme alanındaki en dar ölçüsünden dar (m.26/6-c: taşıt yolu 10 m, yaya yolu 3 m); yine çizildi. 7 m'den dar yoldan parsel cephe alamaz.";
     /// A road of the plan without a width it can be drawn with, or a turning circle out of range.
     PLAN_ROAD_WIDTH = "plan_road_width", Failed, false, "Yolun genişliği yok ya da geçersiz: 0'dan büyük, en çok 200 m bir genişlik verin.";

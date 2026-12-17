@@ -384,6 +384,11 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
     ve elle alanların en büyük tam sayı numarasının bir fazlası) yazılır, sayısal olmayan numara kopyalanmaz. Böylece
     iki ada aynı numarayı taşımaz. Yönetmeliğin “eski numara parsel sayısı en çok olan parçada kalır” kuralı (örtüşme
     yerine parsel sayısı) kalan iştir.
+38. **Çıkmaz yol uyarısı** (MPYY m.26/6-ç: taşıt dönüş kurbu olmadan çıkmaz yol açılamaz; kurbun ölçüsü verilmez):
+    Yol, planın sınırı varken ucu başka bir yolun eksenine ya da plan sınırına kendi yarı genişliği içinde varmayan,
+    dönüş dairesi olmayan taşıt ya da servis yoluna `plan_road_dead_end` uyarısı verir; yol yine çizilir. Yaya ve
+    bisiklet yolu ile sınırı olmayan plan (kenarı yollarının bittiği yerdir) uyarı almaz; Yol ızgarası'nın yolları
+    dikdörtgeninde bittiği için uyarı onun yazımında verilmez.
 
 ## Modüller ve kanallar
 
@@ -539,6 +544,7 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
   kalkması ve her ret. En küçük cephedeki kat artışını 0,50'ye indiren bilerek konan hata durumu kırmızıya döndürdü.
   `kentos-interaction` `plan_roads`: imleç adada on altı parsel gösterir, tık numaralı yazar, tek sırayla yeniden
   bölmek on altıyı kaldırıp sekiz yazar, tek geri alma. Resim: `arac-imar-parsel-*`.
+- Çıkmaz yol: `cad.zoning.roads.create`'in çıkmaz yol durumu uyarıyı aldı, çıkmaz yaya yolu almaz (35).
 - Bölünen adanın numarası: `cad.zoning.roads.create`'e bir durum (34): 101 ve 205 numaralı iki ada yatay yolla
   bölününce eskiler 101 ve 205'i korur, yeniler 206 ve 207 olur. Numarayı kopyalatan bilerek konan hata durumu
   kırmızıya döndürdü; bütün imar komutlarının durumları yeşil.
