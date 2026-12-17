@@ -379,6 +379,11 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
     `STRAIGHT_ON`), orada üçüncü bir yol buluşmuyorsa ikinci bir genişlik yazısı almaz; öbür yolun yazısı (bağlı ya da
     aynı adımda konan) ikisinindir. Parça parça çizilen yol tek yazı taşır; kavşakta, dönemeçte ya da genişlik veya
     tür değişince yol yazısını alır.
+37. **Bölünen adanın numarası** (TKGM 2025/4 m.13/1): yol bir adayı bölünce eski nesne (en çok örtüşen parça) numarasını
+    korur; ayrılan yeni parça kararı alır ama numarayı almaz: sayısal numara yerine planın sıradaki numarası (adaların
+    ve elle alanların en büyük tam sayı numarasının bir fazlası) yazılır, sayısal olmayan numara kopyalanmaz. Böylece
+    iki ada aynı numarayı taşımaz. Yönetmeliğin “eski numara parsel sayısı en çok olan parçada kalır” kuralı (örtüşme
+    yerine parsel sayısı) kalan iştir.
 
 ## Modüller ve kanallar
 
@@ -534,6 +539,9 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
   kalkması ve her ret. En küçük cephedeki kat artışını 0,50'ye indiren bilerek konan hata durumu kırmızıya döndürdü.
   `kentos-interaction` `plan_roads`: imleç adada on altı parsel gösterir, tık numaralı yazar, tek sırayla yeniden
   bölmek on altıyı kaldırıp sekiz yazar, tek geri alma. Resim: `arac-imar-parsel-*`.
+- Bölünen adanın numarası: `cad.zoning.roads.create`'e bir durum (34): 101 ve 205 numaralı iki ada yatay yolla
+  bölününce eskiler 101 ve 205'i korur, yeniler 206 ve 207 olur. Numarayı kopyalatan bilerek konan hata durumu
+  kırmızıya döndürdü; bütün imar komutlarının durumları yeşil.
 - Bir yola bir yazı: `cad.zoning.roads.create`'e üç durum (33): iki parçalı yol tek yazı, türü başka parça ayrı yazı,
   üçüncü yolun kestiği yerde her parça yazısını alır. Kuralı kapatan bilerek konan hata ilk durumu kırmızıya döndürdü.
 - Bitişik yan: `cad.zoning.setbacks.draw`'a üç durum (23): yola dizili üç parsel, ikizde 1–2 eş (ortak yanları 0,

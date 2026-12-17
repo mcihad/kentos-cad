@@ -343,6 +343,16 @@ def roads_cases():
                      [block(3, q[0], {"KararKimlik": "K1", "Kullanim": "konut"}), block(4, q[2]),
                       block(6, q[1], {"Kullanim": "konut"}), block(7, q[3])],
                      setup_=decided, base_ids=[1, 2, 3, 4]))
+    # A numbered block divided: the old object keeps its number, the new half takes the plan's next (§37).
+    numbered = setup([boundary(1), road_entity(2, [(100, 0), (100, H)], 10.0),
+                      block(3, left, {"KararKimlik": "K1", "Kullanim": "konut", "Ada": "101"}),
+                      block(4, right, {"Ada": "205"})])
+    out.append(drawn("Bölünen adanın numarası eski nesnede kalır, yeni yarı planın sıradaki numarasını alır",
+                     r_in(road((0, 50), (W, 50), 10.0)), [road_entity(5, [(0, 50), (W, 50)], 10.0)],
+                     [block(3, q[0], {"KararKimlik": "K1", "Kullanim": "konut", "Ada": "101"}),
+                      block(4, q[2], {"Ada": "205"}),
+                      block(6, q[1], {"Kullanim": "konut", "Ada": "206"}), block(7, q[3], {"Ada": "207"})],
+                     setup_=numbered, base_ids=[1, 2, 3, 4]))
     out.append(drawn("Verilen katmana: Serbest", r_in(road((100, 0), (100, H), 10.0), layerId="serbest"),
                      [road_entity(2, [(100, 0), (100, H)], 10.0, layer="serbest")], sides(10.0)))
     out.append(drawn("Gizli katmana uyarıyla", r_in(road((100, 0), (100, H), 10.0), layerId="gizli"),

@@ -6,7 +6,9 @@
 //! - of the blocks worked out, each old block goes to the one it overlaps most and keeps its object there: its
 //!   attributes (the plan's decision there), the signs bound to it and its id stay, only its shape changes;
 //! - a new block takes the attributes of the old block it overlaps most (a block divided in two: the half that is not
-//!   the old object has its decision too, without the decision's own id), or none where there was no block;
+//!   the old object has its decision too, without the decision's own id), or none where there was no block; a block
+//!   number (`Ada`) it would take is the plan's next instead (one more than the largest), so no two blocks share one
+//!   (TKGM 2025/4 m.13/1: the divided block's others follow the last number; docs/adr/9255 §37);
 //! - an old block no new block takes goes, with the signs bound to it;
 //! - a block whose shape the step changed by hand becomes an area drawn by hand (`area`), unless it is still what the
 //!   roads leave (the whole plan moved): the blocks go round it and no change of a road overwrites it.
@@ -36,6 +38,8 @@ const SAME: f64 = 1e-6;
 const CARRIES: f64 = 0.01e6;
 /// The decision's own id (the profile's `KararKimlik`): a block divided in two keeps it in one half only.
 const DECISION_ID: &str = "KararKimlik";
+/// A block's number: a block divided off takes the plan's next one.
+const BLOCK_NUMBER: &str = "Ada";
 
 fn part(s: &Stored) -> Option<PlanPart> {
     s.entity.base().look.plan_part
@@ -347,6 +351,23 @@ impl Document {
             .collect();
         was.append(&mut gone);
         let was_boxes: Vec<[f64; 4]> = was.iter().map(|w| area_box(&w.area)).collect();
+        // The plan's next block number: one more than the largest whole number its blocks and areas have.
+        let mut next_number = self
+            .store
+            .plan_slots()
+            .filter_map(|slot| self.store.get(slot))
+            .filter(|s| matches!(part_of(s), Some(PlanPart::Block | PlanPart::Area)))
+            .filter_map(|s| {
+                s.entity
+                    .base()
+                    .attrs
+                    .get(BLOCK_NUMBER)?
+                    .trim()
+                    .parse::<u64>()
+                    .ok()
+            })
+            .max()
+            .map_or(1, |n| n.saturating_add(1));
         for (fi, f) in faces.iter().enumerate() {
             match owner[fi] {
                 Some(oi) => {
@@ -381,6 +402,15 @@ impl Document {
                         if let Some((_, k)) = best {
                             attrs = was[k].attrs.clone();
                             attrs.remove(DECISION_ID);
+                            // Its own number: the plan's next, never the block's it was divided from.
+                            if let Some(n) = attrs.get(BLOCK_NUMBER).map(|n| n.trim().to_owned()) {
+                                if n.parse::<u64>().is_ok() {
+                                    attrs.insert(BLOCK_NUMBER.to_owned(), next_number.to_string());
+                                    next_number = next_number.saturating_add(1);
+                                } else {
+                                    attrs.remove(BLOCK_NUMBER);
+                                }
+                            }
                         }
                     }
                     if let Some(op) = self.add_worked_out(new_polygon(f, layer, part, attrs)) {
