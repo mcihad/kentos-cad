@@ -552,6 +552,19 @@ def parts_cases():
                 "steps": [{"op": "plan", "input": p_in([2], "road"),
                            "result": completed({"uids": [zc.uid(2)], "blocks": 2, "revision": "$current"}),
                            "expect": unchanged(PARTS_IDS)}]})
+    # A line from the boundary's corner ending inside the plan (docs/adr/9255 §38): its end meets no road and not the
+    # boundary; without a turning circle it is a dead end, with one it is not. The road covers the corner: one block.
+    for name, extra, said in [
+        ("Çizgiden çıkmaz yol: dönüş kurbu yok uyarısı", {}, [warning(
+            "plan_road_dead_end",
+            "Taşıt yolu 10 m'nin ucu bir yola ya da plan sınırına varmıyor ve dönüş dairesi yok: Mekânsal Planlar Yapım Yönetmeliği m.26/6-ç dönüş kurbu olmadan çıkmaz yol açılmasına izin vermez. Dönüş dairesini verin ya da yolu bir yola bağlayın; yine çizildi.",
+            "uids[0]")]),
+        ("Çizgiden çıkmaz yol dönüş dairesiyle: uyarı yok", {"turn": 9}, []),
+    ]:
+        out.append({"name": name, "setup": setup(bounded),
+                    "steps": [{"op": "plan", "input": p_in([7], "road", width=10, **extra),
+                               "result": completed({"uids": [zc.uid(7)], "blocks": 1, "revision": "$current"}, said),
+                               "expect": unchanged(PARTS_IDS)}]})
     ids = PARTS_IDS
     refuse = [
         refused("Nesne yok", p_in([], "boundary"), "no_entities",

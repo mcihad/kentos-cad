@@ -317,40 +317,57 @@ fn check_roads(doc: &Document, input: &ZoningRoadsCreate) -> Result<Roads, Stop>
     Ok(Roads { entities, warnings })
 }
 
-/// The dead ends of `input`'s vehicle roads (MPYY m.26/6-ç; docs/adr/9255 §38): an end that comes within half the
-/// road's width of no other road's axis (the plan's or another of `input`'s) and not of the plan boundary, on a road
-/// with no turning circle. A plan without a boundary has none said: its edge is where its roads end.
+/// A road about to be written, as the dead-end check reads it: its axis, width, kind, turning circle and input path.
+struct NewRoad {
+    axis: Vec<Vec2>,
+    width: f64,
+    kind: ZoningRoadKind,
+    turn: Option<f64>,
+    path: String,
+}
+
+/// The dead ends of `input`'s vehicle roads (MPYY m.26/6-ç; docs/adr/9255 §38).
 fn dead_ends(doc: &Document, input: &ZoningRoadsCreate) -> Vec<CommandWarning> {
+    let new: Vec<NewRoad> = input
+        .roads
+        .iter()
+        .enumerate()
+        .map(|(i, r)| NewRoad {
+            axis: r.pts.clone(),
+            width: r.width,
+            kind: r.kind,
+            turn: r.turn,
+            path: format!("roads[{i}]"),
+        })
+        .collect();
+    dead_ends_among(doc, &[], &new)
+}
+
+/// The dead ends among `new` roads, the plan's roads but `skip` standing: an end that comes within half the road's
+/// width of no other road's axis (the plan's or another new one's) and not of the plan boundary, on a vehicle or service
+/// road with no turning circle. A plan without a boundary has none said: its edge is where its roads end.
+fn dead_ends_among(doc: &Document, skip: &[Slot], new: &[NewRoad]) -> Vec<CommandWarning> {
+    use kentos_geometry_core::Vec2 as P;
     let boundary = crate::zoning_analysis::boundary(doc);
     if boundary.is_empty() {
         return Vec::new();
     }
-    let rings: Vec<Vec<kentos_geometry_core::Vec2>> = boundary
+    let core = |q: &Vec2| P::new(q.x, q.y);
+    let rings: Vec<Vec<P>> = boundary
         .iter()
         .flat_map(|a| std::iter::once(&a.outer).chain(a.holes.iter()))
-        .map(|r| {
-            r.pts
-                .iter()
-                .map(|q| kentos_geometry_core::Vec2::new(q.x, q.y))
-                .collect()
-        })
+        .map(|r| r.pts.as_slice().to_vec())
         .collect();
-    let core = |q: Vec2| kentos_geometry_core::Vec2::new(q.x, q.y);
-    let mut axes: Vec<Vec<kentos_geometry_core::Vec2>> = crate::zoning_layout::road_axes(doc)
-        .into_iter()
-        .map(|(axis, _)| axis)
+    let mut axes: Vec<Vec<P>> = doc
+        .plan_slots()
+        .filter(|s| !skip.contains(s))
+        .filter_map(|s| doc.get(s))
+        .filter(|e| e.base().look.plan_part == Some(PlanPart::Road))
+        .map(|e| centre_line(e).iter().map(core).collect())
         .collect();
     let first_new = axes.len();
-    axes.extend(
-        input
-            .roads
-            .iter()
-            .map(|r| r.pts.iter().map(|q| core(*q)).collect()),
-    );
-    let near = |p: kentos_geometry_core::Vec2,
-                line: &[kentos_geometry_core::Vec2],
-                closed: bool,
-                reach: f64| {
+    axes.extend(new.iter().map(|r| r.axis.iter().map(core).collect()));
+    let near = |p: P, line: &[P], closed: bool, reach: f64| {
         let n = line.len();
         let segs = if closed { n } else { n.saturating_sub(1) };
         (0..segs).any(|i| {
@@ -358,22 +375,24 @@ fn dead_ends(doc: &Document, input: &ZoningRoadsCreate) -> Vec<CommandWarning> {
         })
     };
     let mut out = Vec::new();
-    for (i, r) in input.roads.iter().enumerate() {
+    for (i, r) in new.iter().enumerate() {
         let vehicle = matches!(r.kind, ZoningRoadKind::Tasit | ZoningRoadKind::Servis);
-        if !vehicle || r.turn.is_some_and(|t| t > 0.0) || r.pts.len() < 2 {
+        if !vehicle || r.turn.is_some_and(|t| t > 0.0) || r.axis.len() < 2 {
             continue;
         }
         let reach = r.width / 2.0 + 1e-9;
-        let free = [r.pts[0], r.pts[r.pts.len() - 1]].into_iter().any(|end| {
-            let p = core(end);
-            let on_road = axes
-                .iter()
-                .enumerate()
-                .filter(|(k, _)| *k != first_new + i)
-                .any(|(_, axis)| near(p, axis, false, reach));
-            let on_boundary = rings.iter().any(|ring| near(p, ring, true, reach));
-            !on_road && !on_boundary
-        });
+        let free = [&r.axis[0], &r.axis[r.axis.len() - 1]]
+            .into_iter()
+            .any(|end| {
+                let p = core(end);
+                let on_road = axes
+                    .iter()
+                    .enumerate()
+                    .filter(|(k, _)| *k != first_new + i)
+                    .any(|(_, axis)| near(p, axis, false, reach));
+                let on_boundary = rings.iter().any(|ring| near(p, ring, true, reach));
+                !on_road && !on_boundary
+            });
         if free {
             out.push(CommandWarning {
                 code: codes::PLAN_ROAD_DEAD_END.into(),
@@ -382,7 +401,7 @@ fn dead_ends(doc: &Document, input: &ZoningRoadsCreate) -> Vec<CommandWarning> {
                     r.kind.label(),
                     number_text(r.width)
                 ),
-                path: Some(format!("roads[{i}]")),
+                path: Some(r.path.clone()),
             });
         }
     }
@@ -603,6 +622,7 @@ fn check_parts(doc: &Document, input: &ZoningPartsSet) -> Result<Parts, Stop> {
     let (open, locked) = checks::skip_locked(doc, found)?;
     let mut warnings: Vec<CommandWarning> = locked.into_iter().collect();
     let mut changes = Vec::with_capacity(open.len());
+    let mut roads = Vec::new();
     let mut seen = HashSet::new();
     for (at, slot, e, uid) in open {
         if !seen.insert(slot) {
@@ -656,9 +676,22 @@ fn check_parts(doc: &Document, input: &ZoningPartsSet) -> Result<Parts, Stop> {
             warnings.extend(narrow(width, kind, path.clone()));
         }
         if next != *e {
+            if input.part == Some(PlanPart::Road)
+                && let Some((width, kind, turn)) = road_values(&next)
+            {
+                roads.push(NewRoad {
+                    axis: centre_line(&next),
+                    width,
+                    kind,
+                    turn,
+                    path: path.clone(),
+                });
+            }
             changes.push((slot, next, uid.clone()));
         }
     }
+    let skip: Vec<Slot> = changes.iter().map(|(s, _, _)| *s).collect();
+    warnings.extend(dead_ends_among(doc, &skip, &roads));
     Ok(Parts { changes, warnings })
 }
 

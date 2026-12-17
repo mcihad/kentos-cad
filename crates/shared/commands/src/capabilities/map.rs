@@ -397,7 +397,7 @@ pub(super) const ENTRIES: &[Entry] = &[
             REVISION,
             &["layer_locked", "not_a_plan_part"],
         ],
-        warnings: &["layer_locked", "plan_road_narrow"],
+        warnings: &["layer_locked", "plan_road_narrow", "plan_road_dead_end"],
         targets: none,
     },
     // Kullanım and Yapılaşma koşulu (docs/adr/9255 §12).
