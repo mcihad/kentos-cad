@@ -346,6 +346,12 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
     planda kuş uçuşu ölçülür, `walking_no_roads` uyarısıyla. Çıktıda `walkingMeasure: network`. Plan analizi ›
     Yürüme mesafesi'nde “Ölçü: Kuş uçuşu / Yol ağı üstünden” seçimi (panelin seçimi, çizime yazılmaz). Yaya yolları
     planın yolu olarak çizildiyse ağa girer.
+31. **Kesilen parseller yol kenarına kırpılır** (`cad.zoning.roads.edit`'in `trimParcels` seçeneği): yeni genişliğin
+    girdiği parseller aynı adımda yeni adalara kırpılır (her birinin adaların içinde kalan en büyük parçası; numarası
+    ve öznitelikleri kalır); yolun bütünüyle aldığı parsel olduğu gibi kalır, adıyla söylenir. Çıktı ve plan
+    `trimmed`; kırpılacak parsel kilitli katmandaysa bütün iş reddedilir. Yol düzenle aracında “Parselleri kırp”
+    anahtarı (öntanımlı açık). Parseller yeniden bölünmez: cephe ve derinlik ölçüleri değişen parsel Parsellere böl'le
+    yeniden bölünür.
 
 ## Modüller ve kanallar
 
@@ -500,6 +506,9 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
   kalkması ve her ret. En küçük cephedeki kat artışını 0,50'ye indiren bilerek konan hata durumu kırmızıya döndürdü.
   `kentos-interaction` `plan_roads`: imleç adada on altı parsel gösterir, tık numaralı yazar, tek sırayla yeniden
   bölmek on altıyı kaldırıp sekiz yazar, tek geri alma. Resim: `arac-imar-parsel-*`.
+- Parsellerin kırpılması: `cad.zoning.roads.edit`'e üç durum (30): 16 m'de yola komşu iki parsel x = 92'de biter,
+  uzaktaki kalır; parsele girmeyen daraltma hiçbir parseli değiştirmez; kilitli parsel katmanı bütünü reddeder.
+  Kırpılan halkayı yazmayan bilerek konan hata durumları kırmızıya döndürdü.
 - Yol ağı üstünden yürüme: `cad.zoning.analysis`'e dört durum (32), `zoning_analysis_cases.py`'nin ayrı yazılmış ağ
   hesabıyla (Dijkstra, çıkış adayları); K1'den camiye 132,5 m (kuş uçuşu 50), yola cephesi olmayan çocuk bahçesine
   ulaşılmaz (kuş uçuşu 327,5), yolsuz planda uyarıyla kuş uçuşu. `kentos-native-application` `zoning_walk`: kavşaktan

@@ -2,6 +2,9 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Harita modülünün kararları (çoğu MAP planının maddeleri): ölçme, GNSS, kadastro, imar, arazi, nokta bulutu, paftada kalite. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **Kesilen parseller yol kenarına kırpılır: Yol düzenle › Parselleri kırp (`trimParcels`), parselin adada kalan
+  en büyük parçası, numarası korunur (17 Aralık 2026; [ADR 9255](../adr/9255-zoning-plan-drawn-from-its-roads.md) §31).**
+
 - **Yol ağı üstünden yürüme (`cad.zoning.analysis` `walking: network`, Plan analizi › Yürüme mesafesi › Ölçü):
   yollar boyunca en kısa yol, donatıya cephe aldığı yoldan; öntanımlı kuş uçuşu (17 Aralık 2026;
   [ADR 9255](../adr/9255-zoning-plan-drawn-from-its-roads.md) §30).**

@@ -130969,20 +130969,24 @@ class ZoningRoadsEdit(_Model):
     turning circle (each absent: as it is; a turning circle of 0 takes it away), one undo step “Yol düzenle”. The
     blocks follow at the step's end, as for a drawn road; the bound width signs take the new values. The parcels are
     not laid out again: those the new width cuts into (more than [`PARCEL_CUT_AREA`] of theirs outside the plan's
-    blocks, where before there was not) are named with `parcels_cut`.
+    blocks, where before there was not) are named with `parcels_cut`, and with `trimParcels` trimmed to the new blocks
+    (a parcel the road takes whole is left as it is, named).
 
     Refusals, in this order: `no_entities`, `invalid_input` (no value given), `invalid_uid`, `entity_not_found`,
     `not_a_plan_road`, `not_finite` and `plan_road_width` (the width, then the turning circle), `invalid_revision`,
-    `revision_conflict`, `layer_locked` (a road on a locked layer: none is changed). Warnings: `plan_road_narrow`,
-    `parcels_cut`.
+    `revision_conflict`, `layer_locked` (a road on a locked layer, or a parcel to trim on one: none is changed).
+    Warnings: `plan_road_narrow`, `parcels_cut`.
     Attributes:
         uids: The roads, by persistent id.
+        trim_parcels: The parcels the new width cuts into are trimmed to the new blocks in the same step (the largest piece of each
+            kept); absent or false: they are named only.
         turn: The turning circle's radius at a free end, m; 0 takes it away. Unit: length.
         width: The width between the two block edges, m, above 0 and at most 200. Unit: length.
     """
     uids: list[str]
     expected_revision: str | None | Unset = UNSET
     kind: ZoningRoadKind | ZoningRoadKindName | None | Unset = UNSET
+    trim_parcels: bool | Unset = UNSET
     turn: float | None | Unset = UNSET
     width: float | None | Unset = UNSET
 
@@ -130993,6 +130997,8 @@ class ZoningRoadsEdit(_Model):
             out["expectedRevision"] = self.expected_revision
         if self.kind is not UNSET:
             out["kind"] = None if self.kind is None else _enum_out(self.kind)
+        if self.trim_parcels is not UNSET:
+            out["trimParcels"] = self.trim_parcels
         if self.turn is not UNSET:
             out["turn"] = None if self.turn is None else float(self.turn)
         if self.width is not UNSET:
@@ -131005,6 +131011,7 @@ class ZoningRoadsEdit(_Model):
             uids=list(data["uids"]),
             expected_revision=data.get("expectedRevision", UNSET),
             kind=UNSET if "kind" not in data else None if data["kind"] is None else _enum_in(ZoningRoadKind, data["kind"]),
+            trim_parcels=data.get("trimParcels", UNSET),
             turn=UNSET if "turn" not in data else None if data["turn"] is None else float(data["turn"]),
             width=UNSET if "width" not in data else None if data["width"] is None else float(data["width"]),
         )
@@ -131016,12 +131023,14 @@ class ZoningRoadsEditPlan(_Model):
     those change and the parcels cut; nothing is written (Yol düzenle's preview).
     Attributes:
         changed_blocks: Unit: count.
+        trimmed: The parcels trimmed to the new blocks (`trimParcels`), by persistent id.
     """
     entities: list[Entity]
     blocks: list[Entity]
     changed_blocks: int
     revision: str
     parcels: list[str] | Unset = UNSET
+    trimmed: list[str] | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
@@ -131031,6 +131040,8 @@ class ZoningRoadsEditPlan(_Model):
         out["revision"] = self.revision
         if self.parcels is not UNSET:
             out["parcels"] = list(self.parcels)
+        if self.trimmed is not UNSET:
+            out["trimmed"] = list(self.trimmed)
         return out
 
     @classmethod
@@ -131041,6 +131052,7 @@ class ZoningRoadsEditPlan(_Model):
             changed_blocks=data["changedBlocks"],
             revision=data["revision"],
             parcels=list(data["parcels"]) if "parcels" in data else UNSET,
+            trimmed=list(data["trimmed"]) if "trimmed" in data else UNSET,
         )
 
 
@@ -131052,12 +131064,14 @@ class ZoningRoadsEdited(_Model):
         blocks: The blocks the plan has with them. Unit: count.
         changed_blocks: Of those, the ones whose outline changed. Unit: count.
         parcels: The parcels the new width cuts into, by persistent id, in the drawing's order.
+        trimmed: The parcels trimmed to the new blocks (`trimParcels`), by persistent id.
     """
     uids: list[str]
     blocks: int
     changed_blocks: int
     revision: str
     parcels: list[str] | Unset = UNSET
+    trimmed: list[str] | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
@@ -131067,6 +131081,8 @@ class ZoningRoadsEdited(_Model):
         out["revision"] = self.revision
         if self.parcels is not UNSET:
             out["parcels"] = list(self.parcels)
+        if self.trimmed is not UNSET:
+            out["trimmed"] = list(self.trimmed)
         return out
 
     @classmethod
@@ -131077,6 +131093,7 @@ class ZoningRoadsEdited(_Model):
             changed_blocks=data["changedBlocks"],
             revision=data["revision"],
             parcels=list(data["parcels"]) if "parcels" in data else UNSET,
+            trimmed=list(data["trimmed"]) if "trimmed" in data else UNSET,
         )
 
 

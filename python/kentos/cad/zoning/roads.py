@@ -194,12 +194,14 @@ class _ZoningRoadsEdit(LocalCommand[ZoningRoadsEdit, ZoningRoadsEdited, ZoningRo
     en çok örtüştüğü yeni adada nesnesini ve kararını korur, biçimi değişir; yola bağlı
     genişlik işaretleri yeni değeri yazar. Parseller yeniden bölünmez. blocks planın ada
     sayısı, changedBlocks biçimi değişenler; parcels yeni genişliğin girdiği parseller
-    (yeni adaların dışında kalan alanı 0,01 m²'den çok artan), parcels_cut uyarısıyla.
-    Değer değişmiyorsa hiçbir şey yazılmaz. Ret: no_entities, invalid_input (değer yok),
-    invalid_uid, entity_not_found, not_a_plan_road, not_finite, plan_road_width,
-    invalid_revision, revision_conflict, layer_locked (kilitli katmandaki yol; hiçbiri
-    değişmez). Uyarı: plan_road_narrow, parcels_cut. Plan yolların yeni hâlini, adaları,
-    değişen ada sayısını ve kesilen parselleri verir.
+    (yeni adaların dışında kalan alanı 0,01 m²'den çok artan), parcels_cut uyarısıyla;
+    trimParcels ile bu parseller aynı adımda yeni adalara kırpılır (adada kalan en büyük
+    parçası, numarası korunur; yolun bütünüyle aldığı parsel kalır), trimmed onları
+    verir. Değer değişmiyorsa hiçbir şey yazılmaz. Ret: no_entities, invalid_input
+    (değer yok), invalid_uid, entity_not_found, not_a_plan_road, not_finite,
+    plan_road_width, invalid_revision, revision_conflict, layer_locked (kilitli
+    katmandaki yol; hiçbiri değişmez). Uyarı: plan_road_narrow, parcels_cut. Plan
+    yolların yeni hâlini, adaları, değişen ada sayısını ve kesilen parselleri verir.
     """
     __slots__ = ()
     id = "cad.zoning.roads.edit"
@@ -218,6 +220,7 @@ class _ZoningRoadsEdit(LocalCommand[ZoningRoadsEdit, ZoningRoadsEdited, ZoningRo
         uids: Sequence[str],
         expected_revision: str | None | Unset = UNSET,
         kind: ZoningRoadKind | ZoningRoadKindName | None | Unset = UNSET,
+        trim_parcels: bool | Unset = UNSET,
         turn: float | None | Unset = UNSET,
         width: float | None | Unset = UNSET,
         request_id: str | None = None,
@@ -230,8 +233,10 @@ class _ZoningRoadsEdit(LocalCommand[ZoningRoadsEdit, ZoningRoadsEdited, ZoningRo
         kararını korur, biçimi değişir; yola bağlı genişlik işaretleri yeni değeri yazar.
         Parseller yeniden bölünmez. blocks planın ada sayısı, changedBlocks biçimi
         değişenler; parcels yeni genişliğin girdiği parseller (yeni adaların dışında kalan
-        alanı 0,01 m²'den çok artan), parcels_cut uyarısıyla. Değer değişmiyorsa hiçbir şey
-        yazılmaz. Ret: no_entities, invalid_input (değer yok), invalid_uid,
+        alanı 0,01 m²'den çok artan), parcels_cut uyarısıyla; trimParcels ile bu parseller
+        aynı adımda yeni adalara kırpılır (adada kalan en büyük parçası, numarası korunur;
+        yolun bütünüyle aldığı parsel kalır), trimmed onları verir. Değer değişmiyorsa
+        hiçbir şey yazılmaz. Ret: no_entities, invalid_input (değer yok), invalid_uid,
         entity_not_found, not_a_plan_road, not_finite, plan_road_width, invalid_revision,
         revision_conflict, layer_locked (kilitli katmandaki yol; hiçbiri değişmez). Uyarı:
         plan_road_narrow, parcels_cut. Plan yolların yeni hâlini, adaları, değişen ada
@@ -242,6 +247,8 @@ class _ZoningRoadsEdit(LocalCommand[ZoningRoadsEdit, ZoningRoadsEdited, ZoningRo
             uids: The roads, by persistent id.
             expected_revision:
             kind:
+            trim_parcels: The parcels the new width cuts into are trimmed to the new blocks in the same step (the largest piece of each
+                kept); absent or false: they are named only.
             turn: The turning circle's radius at a free end, m; 0 takes it away. Unit: length.
             width: The width between the two block edges, m, above 0 and at most 200. Unit: length.
             request_id: Names this write: sent again with the same call it is answered as
@@ -260,6 +267,7 @@ class _ZoningRoadsEdit(LocalCommand[ZoningRoadsEdit, ZoningRoadsEdited, ZoningRo
             uids=list(uids),
             expected_revision=expected_revision,
             kind=kind,
+            trim_parcels=trim_parcels,
             turn=turn,
             width=width,
         ), request_id=request_id, expected=expected)
@@ -272,6 +280,7 @@ class _ZoningRoadsEdit(LocalCommand[ZoningRoadsEdit, ZoningRoadsEdited, ZoningRo
         uids: Sequence[str],
         expected_revision: str | None | Unset = UNSET,
         kind: ZoningRoadKind | ZoningRoadKindName | None | Unset = UNSET,
+        trim_parcels: bool | Unset = UNSET,
         turn: float | None | Unset = UNSET,
         width: float | None | Unset = UNSET,
     ) -> ZoningRoadsEditPlan:
@@ -282,6 +291,7 @@ class _ZoningRoadsEdit(LocalCommand[ZoningRoadsEdit, ZoningRoadsEdited, ZoningRo
             uids=list(uids),
             expected_revision=expected_revision,
             kind=kind,
+            trim_parcels=trim_parcels,
             turn=turn,
             width=width,
         ))
@@ -294,6 +304,7 @@ class _ZoningRoadsEdit(LocalCommand[ZoningRoadsEdit, ZoningRoadsEdited, ZoningRo
         uids: Sequence[str],
         expected_revision: str | None | Unset = UNSET,
         kind: ZoningRoadKind | ZoningRoadKindName | None | Unset = UNSET,
+        trim_parcels: bool | Unset = UNSET,
         turn: float | None | Unset = UNSET,
         width: float | None | Unset = UNSET,
     ) -> list[CommandNote]:
@@ -304,6 +315,7 @@ class _ZoningRoadsEdit(LocalCommand[ZoningRoadsEdit, ZoningRoadsEdited, ZoningRo
             uids=list(uids),
             expected_revision=expected_revision,
             kind=kind,
+            trim_parcels=trim_parcels,
             turn=turn,
             width=width,
         ))
@@ -316,6 +328,7 @@ class _ZoningRoadsEdit(LocalCommand[ZoningRoadsEdit, ZoningRoadsEdited, ZoningRo
         uids: Sequence[str],
         expected_revision: str | None | Unset = UNSET,
         kind: ZoningRoadKind | ZoningRoadKindName | None | Unset = UNSET,
+        trim_parcels: bool | Unset = UNSET,
         turn: float | None | Unset = UNSET,
         width: float | None | Unset = UNSET,
         op: str = "execute",
@@ -331,6 +344,7 @@ class _ZoningRoadsEdit(LocalCommand[ZoningRoadsEdit, ZoningRoadsEdited, ZoningRo
             uids=list(uids),
             expected_revision=expected_revision,
             kind=kind,
+            trim_parcels=trim_parcels,
             turn=turn,
             width=width,
         ), op=op, request_id=request_id, expected=expected)

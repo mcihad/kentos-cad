@@ -69716,7 +69716,7 @@
       "id": "cad.zoning.roads.edit",
       "version": 1,
       "title": "Yol düzenle",
-      "summary": "İmar planının çizilmiş yollarına yeni genişlik, tür ya da dönüş dairesi verir; tek geri alma adımı “Yol düzenle”. uids planın yolları; width, kind, turn verilmeyen olduğu gibi kalır, turn 0 dönüş dairesini kaldırır. Adalar adımın sonunda çizilen yoldaki gibi izler: her eski ada en çok örtüştüğü yeni adada nesnesini ve kararını korur, biçimi değişir; yola bağlı genişlik işaretleri yeni değeri yazar. Parseller yeniden bölünmez. blocks planın ada sayısı, changedBlocks biçimi değişenler; parcels yeni genişliğin girdiği parseller (yeni adaların dışında kalan alanı 0,01 m²'den çok artan), parcels_cut uyarısıyla. Değer değişmiyorsa hiçbir şey yazılmaz. Ret: no_entities, invalid_input (değer yok), invalid_uid, entity_not_found, not_a_plan_road, not_finite, plan_road_width, invalid_revision, revision_conflict, layer_locked (kilitli katmandaki yol; hiçbiri değişmez). Uyarı: plan_road_narrow, parcels_cut. Plan yolların yeni hâlini, adaları, değişen ada sayısını ve kesilen parselleri verir.",
+      "summary": "İmar planının çizilmiş yollarına yeni genişlik, tür ya da dönüş dairesi verir; tek geri alma adımı “Yol düzenle”. uids planın yolları; width, kind, turn verilmeyen olduğu gibi kalır, turn 0 dönüş dairesini kaldırır. Adalar adımın sonunda çizilen yoldaki gibi izler: her eski ada en çok örtüştüğü yeni adada nesnesini ve kararını korur, biçimi değişir; yola bağlı genişlik işaretleri yeni değeri yazar. Parseller yeniden bölünmez. blocks planın ada sayısı, changedBlocks biçimi değişenler; parcels yeni genişliğin girdiği parseller (yeni adaların dışında kalan alanı 0,01 m²'den çok artan), parcels_cut uyarısıyla; trimParcels ile bu parseller aynı adımda yeni adalara kırpılır (adada kalan en büyük parçası, numarası korunur; yolun bütünüyle aldığı parsel kalır), trimmed onları verir. Değer değişmiyorsa hiçbir şey yazılmaz. Ret: no_entities, invalid_input (değer yok), invalid_uid, entity_not_found, not_a_plan_road, not_finite, plan_road_width, invalid_revision, revision_conflict, layer_locked (kilitli katmandaki yol; hiçbiri değişmez). Uyarı: plan_road_narrow, parcels_cut. Plan yolların yeni hâlini, adaları, değişen ada sayısını ve kesilen parselleri verir.",
       "aliases": [
         "yolduzenle",
         "yolgenisligi"
@@ -69735,7 +69735,7 @@
       "input": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
-        "description": "Input of `cad.zoning.roads.edit` v1 (Yol düzenle, docs/adr/9255 §22): the roads `uids` take a new width, kind or\nturning circle (each absent: as it is; a turning circle of 0 takes it away), one undo step “Yol düzenle”. The\nblocks follow at the step's end, as for a drawn road; the bound width signs take the new values. The parcels are\nnot laid out again: those the new width cuts into (more than [`PARCEL_CUT_AREA`] of theirs outside the plan's\nblocks, where before there was not) are named with `parcels_cut`.\n\nRefusals, in this order: `no_entities`, `invalid_input` (no value given), `invalid_uid`, `entity_not_found`,\n`not_a_plan_road`, `not_finite` and `plan_road_width` (the width, then the turning circle), `invalid_revision`,\n`revision_conflict`, `layer_locked` (a road on a locked layer: none is changed). Warnings: `plan_road_narrow`,\n`parcels_cut`.",
+        "description": "Input of `cad.zoning.roads.edit` v1 (Yol düzenle, docs/adr/9255 §22): the roads `uids` take a new width, kind or\nturning circle (each absent: as it is; a turning circle of 0 takes it away), one undo step “Yol düzenle”. The\nblocks follow at the step's end, as for a drawn road; the bound width signs take the new values. The parcels are\nnot laid out again: those the new width cuts into (more than [`PARCEL_CUT_AREA`] of theirs outside the plan's\nblocks, where before there was not) are named with `parcels_cut`, and with `trimParcels` trimmed to the new blocks\n(a parcel the road takes whole is left as it is, named).\n\nRefusals, in this order: `no_entities`, `invalid_input` (no value given), `invalid_uid`, `entity_not_found`,\n`not_a_plan_road`, `not_finite` and `plan_road_width` (the width, then the turning circle), `invalid_revision`,\n`revision_conflict`, `layer_locked` (a road on a locked layer, or a parcel to trim on one: none is changed).\nWarnings: `plan_road_narrow`, `parcels_cut`.",
         "properties": {
           "expectedRevision": {
             "pattern": "^(0|[1-9][0-9]*)$",
@@ -69753,6 +69753,10 @@
                 "type": "null"
               }
             ]
+          },
+          "trimParcels": {
+            "description": "The parcels the new width cuts into are trimmed to the new blocks in the same step (the largest piece of each\nkept); absent or false: they are named only.",
+            "type": "boolean"
           },
           "turn": {
             "description": "The turning circle's radius at a free end, m; 0 takes it away.",
@@ -69817,6 +69821,14 @@
             "pattern": "^(0|[1-9][0-9]*)$",
             "type": "string"
           },
+          "trimmed": {
+            "description": "The parcels trimmed to the new blocks (`trimParcels`), by persistent id.",
+            "items": {
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            "type": "array"
+          },
           "uids": {
             "description": "The roads changed, by persistent id, in the input's order.",
             "items": {
@@ -69867,6 +69879,14 @@
           "revision": {
             "pattern": "^(0|[1-9][0-9]*)$",
             "type": "string"
+          },
+          "trimmed": {
+            "description": "The parcels trimmed to the new blocks (`trimParcels`), by persistent id.",
+            "items": {
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            "type": "array"
           }
         },
         "required": [

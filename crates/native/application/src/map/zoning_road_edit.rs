@@ -9,10 +9,10 @@ use kentos_commands::{
     CommandResult, CommandWarning, Entity, PARCEL_CUT_AREA, PARCEL_LAYER, PlanPart,
     ZoningRoadsEdit, ZoningRoadsEditPlan, ZoningRoadsEdited,
 };
-use kentos_domain::plan_sources::{areas_of, road_width};
+use kentos_domain::plan_sources::{area_geometry, areas_of, road_width};
 use kentos_domain::{Document, Slot};
 use kentos_geometry_core::geom::arrangement::Area;
-use kentos_geometry_core::geom::region::{net_area, subtract_areas};
+use kentos_geometry_core::geom::region::{intersect_area_sets, net_area, subtract_areas};
 
 use crate::checks::{self, Stop, error};
 use crate::{ExecutionContext, codes, zoning_roads};
@@ -26,7 +26,34 @@ struct Checked {
     blocks: Vec<Area>,
     changed_blocks: u32,
     parcels: Vec<String>,
+    /// The parcels trimmed to the new blocks: their slots, new objects and ids.
+    trims: Vec<(Slot, Entity, String)>,
     warnings: Vec<CommandWarning>,
+}
+
+/// The parcel `e` trimmed to `blocks`: its largest piece inside them; none when nothing of it is left.
+fn trimmed(e: &Entity, blocks: &[Area]) -> Option<Entity> {
+    let Entity::Polygon(p) = e else {
+        return None;
+    };
+    let shape = areas_of(e);
+    let near: Vec<Area> = blocks
+        .iter()
+        .filter(|b| shape.iter().any(|s| meet(bounds(s), bounds(b))))
+        .cloned()
+        .collect();
+    let piece = intersect_area_sets(&[shape, near])
+        .into_iter()
+        .filter(|a| net_area(a) > 0.0)
+        .max_by(|a, b| net_area(a).total_cmp(&net_area(b)))?;
+    let (pts, bulges, holes) = area_geometry(&piece);
+    let mut next = p.clone();
+    next.pts = pts;
+    next.bulges = bulges;
+    next.holes = holes;
+    next.zs = None;
+    next.parts = None;
+    Some(Entity::Polygon(next))
 }
 
 /// Whether the object is a road of the plan.
@@ -144,6 +171,7 @@ fn check(doc: &Document, input: &ZoningRoadsEdit) -> Result<Checked, Stop> {
     let kept: HashSet<Vec<(u64, u64)>> = before.iter().map(key).collect();
     let changed_blocks = after.iter().filter(|a| !kept.contains(&key(a))).count();
     let mut parcels = Vec::new();
+    let mut trims = Vec::new();
     for (_, s) in doc.layer_slots(PARCEL_LAYER) {
         let Some(e) = doc.get(s) else { continue };
         if !matches!(e, Entity::Polygon(_)) {
@@ -154,13 +182,39 @@ fn check(doc: &Document, input: &ZoningRoadsEdit) -> Result<Checked, Stop> {
             && let Some(uid) = doc.uid(s)
         {
             parcels.push(uid.to_string());
+            if input.trim_parcels
+                && let Some(next) = trimmed(e, &after)
+            {
+                trims.push((s, next, uid.to_string()));
+            }
         }
     }
+    if !trims.is_empty() && layers.is_locked(PARCEL_LAYER) {
+        let name = layers
+            .get(PARCEL_LAYER)
+            .map_or(PARCEL_LAYER, |n| n.name.as_str())
+            .to_owned();
+        return Err(Stop::failed(error(
+            codes::LAYER_LOCKED,
+            format!(
+                "Kırpılacak parseller kilitli “{name}” katmanında; hiçbir yol değişmedi. Kilidi Katmanlar panelinden açın ya da parselleri kırpmadan deneyin."
+            ),
+            Some("trimParcels".into()),
+        )));
+    }
     if !parcels.is_empty() {
+        let what = if trims.is_empty() {
+            "parseller yeniden bölünmedi. Adayı Parsellere böl ile yeniden bölün.".to_owned()
+        } else {
+            format!(
+                "{} parsel yeni yol kenarına kırpıldı, yeniden bölünmedi.",
+                trims.len()
+            )
+        };
         warnings.push(CommandWarning {
             code: codes::PARCELS_CUT.into(),
             message: format!(
-                "Yolun yeni genişliği {} parsele giriyor; parseller yeniden bölünmedi. Adayı Parsellere böl ile yeniden bölün.",
+                "Yolun yeni genişliği {} parsele giriyor; {what}",
                 parcels.len()
             ),
             path: None,
@@ -171,6 +225,7 @@ fn check(doc: &Document, input: &ZoningRoadsEdit) -> Result<Checked, Stop> {
         blocks: after,
         changed_blocks: u32::try_from(changed_blocks).unwrap_or(u32::MAX),
         parcels,
+        trims,
         warnings,
     })
 }
@@ -207,6 +262,7 @@ pub fn plan_in(doc: &Document, input: &ZoningRoadsEdit) -> CommandResult<ZoningR
                     blocks,
                     changed_blocks: c.changed_blocks,
                     parcels: c.parcels,
+                    trimmed: c.trims.iter().map(|(_, _, u)| u.clone()).collect(),
                     revision: doc.revision().to_string(),
                 },
                 warnings: c.warnings,
@@ -245,12 +301,18 @@ fn write(
         cx.doc.update(slot, entity);
         uids.push(uid);
     }
+    let mut trimmed = Vec::with_capacity(c.trims.len());
+    for (slot, entity, uid) in c.trims {
+        cx.doc.update(slot, entity);
+        trimmed.push(uid);
+    }
     CommandResult::Completed {
         output: ZoningRoadsEdited {
             uids,
             blocks,
             changed_blocks: c.changed_blocks,
             parcels: c.parcels,
+            trimmed,
             revision: cx.doc.revision().to_string(),
         },
         warnings: c.warnings,

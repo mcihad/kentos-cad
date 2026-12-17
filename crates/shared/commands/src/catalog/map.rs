@@ -832,7 +832,7 @@ fn cad_zoning_roads_edit() -> CommandDescriptor {
         title: "Yol düzenle".into(),
         summary: "İmar planının çizilmiş yollarına yeni genişlik, tür ya da dönüş dairesi verir; tek geri alma adımı “Yol düzenle”. uids planın yolları; width, kind, turn verilmeyen olduğu gibi kalır, turn 0 dönüş dairesini kaldırır. \
                   Adalar adımın sonunda çizilen yoldaki gibi izler: her eski ada en çok örtüştüğü yeni adada nesnesini ve kararını korur, biçimi değişir; yola bağlı genişlik işaretleri yeni değeri yazar. Parseller yeniden bölünmez. \
-                  blocks planın ada sayısı, changedBlocks biçimi değişenler; parcels yeni genişliğin girdiği parseller (yeni adaların dışında kalan alanı 0,01 m²'den çok artan), parcels_cut uyarısıyla. Değer değişmiyorsa hiçbir şey yazılmaz. \
+                  blocks planın ada sayısı, changedBlocks biçimi değişenler; parcels yeni genişliğin girdiği parseller (yeni adaların dışında kalan alanı 0,01 m²'den çok artan), parcels_cut uyarısıyla; trimParcels ile bu parseller aynı adımda yeni adalara kırpılır (adada kalan en büyük parçası, numarası korunur; yolun bütünüyle aldığı parsel kalır), trimmed onları verir. Değer değişmiyorsa hiçbir şey yazılmaz. \
                   Ret: no_entities, invalid_input (değer yok), invalid_uid, entity_not_found, not_a_plan_road, not_finite, plan_road_width, invalid_revision, revision_conflict, layer_locked (kilitli katmandaki yol; hiçbiri değişmez). Uyarı: plan_road_narrow, parcels_cut. Plan yolların yeni hâlini, adaları, değişen ada sayısını ve kesilen parselleri verir."
             .into(),
         aliases: vec!["yolduzenle".into(), "yolgenisligi".into()],

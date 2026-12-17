@@ -74,12 +74,13 @@ impl PlanRoadEdit {
         Self::default()
     }
 
-    fn request(uid: &str, width: f64) -> ZoningRoadsEdit {
+    fn request(uid: &str, width: f64, trim: bool) -> ZoningRoadsEdit {
         ZoningRoadsEdit {
             uids: vec![uid.to_owned()],
             width: Some(width),
             kind: None,
             turn: None,
+            trim_parcels: trim,
             expected_revision: None,
         }
     }
@@ -113,11 +114,13 @@ impl PlanRoadEdit {
             self.seen = None;
             return;
         };
-        let plan: Option<ZoningRoadsEditPlan> =
-            match zoning_road_edit::plan_in(cx.doc, &Self::request(&uid, to)) {
-                CommandResult::Completed { output, .. } => Some(output),
-                _ => None,
-            };
+        let plan: Option<ZoningRoadsEditPlan> = match zoning_road_edit::plan_in(
+            cx.doc,
+            &Self::request(&uid, to, cx.memory.plan_trim_parcels),
+        ) {
+            CommandResult::Completed { output, .. } => Some(output),
+            _ => None,
+        };
         self.seen = plan.map(|o| Seen {
             uid,
             width,
@@ -180,18 +183,15 @@ impl Tool for PlanRoadEdit {
                 cx.doc,
                 cx.spatial.store(),
             ),
-            Self::request(&seen.uid, seen.to),
+            Self::request(&seen.uid, seen.to, cx.memory.plan_trim_parcels),
         );
         let Some(done) = points::written(result, cx) else {
             return;
         };
-        let cut = if done.parcels.is_empty() {
-            String::new()
-        } else {
-            format!(
-                "; {} parsele giriyor, parseller yeniden bölünmedi",
-                done.parcels.len()
-            )
+        let cut = match (done.parcels.len(), done.trimmed.len()) {
+            (0, _) => String::new(),
+            (n, 0) => format!("; {n} parsele giriyor, parseller yeniden bölünmedi"),
+            (n, k) => format!("; {n} parsele giriyor, {k} parsel yol kenarına kırpıldı"),
         };
         cx.say(
             if done.parcels.is_empty() {
@@ -215,6 +215,15 @@ impl Tool for PlanRoadEdit {
     }
 
     fn configure(&mut self, key: &str, value: &str, cx: &mut Context<'_>) -> bool {
+        if key == "K" {
+            cx.memory.plan_trim_parcels = trim_white(value) == "yes";
+            self.memory = *cx.memory;
+            self.seen = None;
+            if let Some(h) = self.hover {
+                self.find(h, cx);
+            }
+            return true;
+        }
         if key != "G" {
             return false;
         }
@@ -239,12 +248,13 @@ impl Tool for PlanRoadEdit {
                 crate::plan_road_axis::width_choices(&self.memory, f),
             )
             .open(),
+            Setting::toggle("K", "Parselleri kırp", self.memory.plan_trim_parcels),
             Setting::hint(
                 "P",
                 "Nasıl",
                 "Yolun eksenine tıklayın: yol seçilen genişliği alır, adalar onu izler. İmleç yolun üstündeyken kaç \
-                 adanın değişeceği ve yeni genişliğin kaç parsele gireceği görünür; parseller yeniden bölünmez. \
-                 Genişlik Yol aracınınkiyle aynıdır.",
+                 adanın değişeceği ve yeni genişliğin kaç parsele gireceği görünür. Parselleri kırp açıksa giren \
+                 parseller yeni yol kenarına kırpılır; parseller yeniden bölünmez. Genişlik Yol aracınınkiyle aynıdır.",
             ),
         ]
     }

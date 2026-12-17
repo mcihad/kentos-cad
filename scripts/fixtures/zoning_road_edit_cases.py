@@ -62,7 +62,7 @@ def e_in(uids, **values):
     return {"uids": [zc.uid(u) for u in uids], **values}
 
 
-def edited(name, s_, step_input, roads, blocks, changed, warnings=(), parcels=(), others=None):
+def edited(name, s_, step_input, roads, blocks, changed, warnings=(), parcels=(), others=None, trimmed=()):
     """The roads (entities with their ids) and the blocks after (entities with their ids) written; `others` more
     entities the step changes (a sign)."""
     ids = [e["id"] for e in s_["entities"]]
@@ -70,6 +70,8 @@ def edited(name, s_, step_input, roads, blocks, changed, warnings=(), parcels=()
     out = {"uids": [zc.uid(r["id"]) for r in roads], "blocks": len(blocks), "changedBlocks": changed}
     if parcels:
         out["parcels"] = [zc.uid(p) for p in parcels]
+    if trimmed:
+        out["trimmed"] = [zc.uid(p) for p in trimmed]
     out["revision"] = "$current"
     return {"name": name, "setup": s_, "steps": [
         {"op": "execute", "input": step_input, "result": zr.completed(out, warnings),
@@ -145,6 +147,27 @@ def cases():
                       [block(3, l16, dict(DECISION)), block(4, r16)], 2,
                       warnings=[CUT2],
                       parcels=[6, 7]))
+    # Trimmed: the two parcels on the road's side end at the new block edge, x = 92; the far one stays.
+    def trimmed_parcel(eid, n, box):
+        x0, y0, x1, y1 = box
+        return {"kind": "polygon", "id": eid, "layerId": "parsel", "attrs": {"Ada": "1", "Parsel": str(n)},
+                "pts": [P(x, y) for x, y in zr.lowest_first([(x0, y0), (x1, y0), (x1, y1), (x0, y1)])]}
+    cut2_trimmed = {"code": "parcels_cut",
+                    "message": "Yolun yeni genişliği 2 parsele giriyor; 2 parsel yeni yol kenarına kırpıldı, yeniden bölünmedi."}
+    out.append(edited("Parseller kırpılır: yola giren iki parsel yeni yol kenarında biter", s_p,
+                      e_in([2], width=16, trimParcels=True), [road_entity(2, [(100, 0), (100, H)], 16.0)],
+                      [block(3, l16, dict(DECISION)), block(4, r16)], 2, warnings=[cut2_trimmed], parcels=[6, 7],
+                      others=[trimmed_parcel(6, 2, (40, 0, 92, 50)), trimmed_parcel(7, 3, (40, 50, 92, H))],
+                      trimmed=[6, 7]))
+    out.append(edited("Kırpma istenir ama parsele girilmez: hiçbir parsel değişmez", s_p,
+                      e_in([2], width=8, trimParcels=True), [road_entity(2, [(100, 0), (100, H)], 8.0)],
+                      [block(3, l8, dict(DECISION)), block(4, r8)], 2, warnings=[narrow("Taşıt yolu", 8, 10)]))
+    locked_parcels = one_road(extra=parcels)
+    locked_parcels["layers"] = [dict(n, locked=True) if n["id"] == "parsel" else n for n in locked_parcels["layers"]]
+    out.append(refused("Kırpılacak parseller kilitli katmanda: hiçbir yol değişmez", e_in([2], width=16, trimParcels=True),
+                       "layer_locked",
+                       "Kırpılacak parseller kilitli “Parsel sınırı” katmanında; hiçbir yol değişmedi. Kilidi Katmanlar panelinden açın ya da parselleri kırpmadan deneyin.",
+                       "trimParcels", locked_parcels))
     out.append(edited("Daraltmak parsele girmez", s_p, e_in([2], width=8),
                       [road_entity(2, [(100, 0), (100, H)], 8.0)], [block(3, l8, dict(DECISION)), block(4, r8)], 2,
                       warnings=[narrow("Taşıt yolu", 8, 10)]))

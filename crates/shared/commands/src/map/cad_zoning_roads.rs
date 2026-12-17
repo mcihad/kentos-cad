@@ -571,12 +571,13 @@ pub struct ZoningAreasAssigned {
 /// turning circle (each absent: as it is; a turning circle of 0 takes it away), one undo step “Yol düzenle”. The
 /// blocks follow at the step's end, as for a drawn road; the bound width signs take the new values. The parcels are
 /// not laid out again: those the new width cuts into (more than [`PARCEL_CUT_AREA`] of theirs outside the plan's
-/// blocks, where before there was not) are named with `parcels_cut`.
+/// blocks, where before there was not) are named with `parcels_cut`, and with `trimParcels` trimmed to the new blocks
+/// (a parcel the road takes whole is left as it is, named).
 ///
 /// Refusals, in this order: `no_entities`, `invalid_input` (no value given), `invalid_uid`, `entity_not_found`,
 /// `not_a_plan_road`, `not_finite` and `plan_road_width` (the width, then the turning circle), `invalid_revision`,
-/// `revision_conflict`, `layer_locked` (a road on a locked layer: none is changed). Warnings: `plan_road_narrow`,
-/// `parcels_cut`.
+/// `revision_conflict`, `layer_locked` (a road on a locked layer, or a parcel to trim on one: none is changed).
+/// Warnings: `plan_road_narrow`, `parcels_cut`.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -594,6 +595,10 @@ pub struct ZoningRoadsEdit {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub turn: Option<f64>,
+    /// The parcels the new width cuts into are trimmed to the new blocks in the same step (the largest piece of each
+    /// kept); absent or false: they are named only.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub trim_parcels: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(regex(pattern = REVISION_TEXT)))]
     pub expected_revision: Option<String>,
@@ -617,6 +622,10 @@ pub struct ZoningRoadsEdited {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[cfg_attr(feature = "schema", schemars(inner(regex(pattern = UID_TEXT))))]
     pub parcels: Vec<String>,
+    /// The parcels trimmed to the new blocks (`trimParcels`), by persistent id.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[cfg_attr(feature = "schema", schemars(inner(regex(pattern = UID_TEXT))))]
+    pub trimmed: Vec<String>,
     #[cfg_attr(feature = "schema", schemars(regex(pattern = REVISION_TEXT)))]
     pub revision: String,
 }
@@ -634,6 +643,10 @@ pub struct ZoningRoadsEditPlan {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[cfg_attr(feature = "schema", schemars(inner(regex(pattern = UID_TEXT))))]
     pub parcels: Vec<String>,
+    /// The parcels trimmed to the new blocks (`trimParcels`), by persistent id.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[cfg_attr(feature = "schema", schemars(inner(regex(pattern = UID_TEXT))))]
+    pub trimmed: Vec<String>,
     #[cfg_attr(feature = "schema", schemars(regex(pattern = REVISION_TEXT)))]
     pub revision: String,
 }
