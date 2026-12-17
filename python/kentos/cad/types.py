@@ -6121,6 +6121,20 @@ ParametersOperationName = Literal["get", "set", "reset"]
 """The names of :class:`ParametersOperation`, for a plain string."""
 
 
+class ParcelMethod(_StrEnum):
+    """How a block is laid out (docs/adr/9255 §18, §51).
+
+    - ``strips``: Strips square to the front.
+    - ``box``: The box method: the block halved across its rotated box of least area again and again until a piece is under
+    """
+    STRIPS = "strips"
+    BOX = "box"
+
+
+ParcelMethodName = Literal["strips", "box"]
+"""The names of :class:`ParcelMethod`, for a plain string."""
+
+
 class ParcelRemainder(_StrEnum):
     """What a block's frontage left over when it is not a whole number of parcels becomes.
 
@@ -130863,6 +130877,8 @@ class ZoningParcelsLayout(_Model):
             §34); by the frontage only.
         front: The front: the outer ring's edge from this vertex; absent: the longest. Unit: index.
         frontage: A parcel's width along the front (cephe), m; not read when `area` is given. Unit: m.
+        method: Strips (absent) or the box method (`box`: `area` the target, `frontage` the least road frontage, `front`,
+            `rows`, `remainder` and `cornerWider` not read; docs/adr/9255 §51).
         rows: One row, or two back to back. Unit: count.
     """
     block: str
@@ -130871,6 +130887,7 @@ class ZoningParcelsLayout(_Model):
     expected_revision: str | None | Unset = UNSET
     front: int | None | Unset = UNSET
     frontage: float = 0.0
+    method: ParcelMethod | ParcelMethodName | Unset = UNSET
     remainder: ParcelRemainder | ParcelRemainderName = ParcelRemainder.SPREAD
     rows: int = 1
 
@@ -130886,6 +130903,8 @@ class ZoningParcelsLayout(_Model):
         if self.front is not UNSET:
             out["front"] = self.front
         out["frontage"] = float(self.frontage)
+        if self.method is not UNSET:
+            out["method"] = _enum_out(self.method)
         out["remainder"] = _enum_out(self.remainder)
         out["rows"] = self.rows
         return out
@@ -130899,6 +130918,7 @@ class ZoningParcelsLayout(_Model):
             expected_revision=data.get("expectedRevision", UNSET),
             front=data.get("front", UNSET),
             frontage=float(data["frontage"]) if "frontage" in data else 0.0,
+            method=_enum_in(ParcelMethod, data["method"]) if "method" in data else UNSET,
             remainder=_enum_in(ParcelRemainder, data["remainder"]) if "remainder" in data else ParcelRemainder.SPREAD,
             rows=data["rows"] if "rows" in data else 1,
         )
@@ -157300,6 +157320,8 @@ __all__ = [
     "ParcelDraft",
     "ParcelDraftRow",
     "ParcelInGraph",
+    "ParcelMethod",
+    "ParcelMethodName",
     "ParcelPlan",
     "ParcelRegister",
     "ParcelRemainder",

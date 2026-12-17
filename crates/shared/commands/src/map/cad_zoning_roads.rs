@@ -309,6 +309,20 @@ pub enum ParcelRemainder {
     Separate,
 }
 
+/// How a block is laid out (docs/adr/9255 §18, §51).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "camelCase")]
+pub enum ParcelMethod {
+    /// Strips square to the front.
+    #[default]
+    Strips,
+    /// The box method: the block halved across its rotated box of least area again and again until a piece is under
+    /// twice `area`, each half keeping a road frontage of at least `frontage` (the cut turns a quarter when it would
+    /// not; the piece stays whole when neither does). For large or irregular blocks.
+    Box,
+}
+
 /// Input of `cad.zoning.parcels.layout` v1 (Parsellere böl, docs/adr/9255 §18): a block of the zoning plan laid out in
 /// parcels by strips square to its front, one undo step “Parsellere böl”. The front is an edge of the block's outer
 /// ring (absent: its longest); the strips are `frontage` wide along it, cut square to it across the whole block; with
@@ -352,9 +366,17 @@ pub struct ZoningParcelsLayout {
     /// §34); by the frontage only.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub corner_wider: bool,
+    /// Strips (absent) or the box method (`box`: `area` the target, `frontage` the least road frontage, `front`,
+    /// `rows`, `remainder` and `cornerWider` not read; docs/adr/9255 §51).
+    #[serde(default, skip_serializing_if = "is_strips")]
+    pub method: ParcelMethod,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(regex(pattern = REVISION_TEXT)))]
     pub expected_revision: Option<String>,
+}
+
+fn is_strips(m: &ParcelMethod) -> bool {
+    *m == ParcelMethod::Strips
 }
 
 fn one_row() -> u8 {

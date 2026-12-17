@@ -104,6 +104,11 @@ impl PlanParcels {
             frontage: m.plan_parcel_frontage,
             area: (m.plan_parcel_area > 0.0).then_some(m.plan_parcel_area),
             corner_wider: m.plan_parcel_corner,
+            method: if m.plan_parcel_box {
+                kentos_commands::ParcelMethod::Box
+            } else {
+                kentos_commands::ParcelMethod::Strips
+            },
             rows: m.plan_parcel_rows.clamp(1, 2),
             remainder: REMAINDERS[usize::from(m.plan_parcel_remainder).min(REMAINDERS.len() - 1)].2,
             expected_revision: None,
@@ -167,6 +172,17 @@ impl PlanParcels {
                 cx.memory.plan_parcel_corner = v == "yes";
                 true
             }
+            "Y" => match v {
+                "strips" | "Şerit" => {
+                    cx.memory.plan_parcel_box = false;
+                    true
+                }
+                "box" | "Kutu" => {
+                    cx.memory.plan_parcel_box = true;
+                    true
+                }
+                _ => false,
+            },
             // A parcel's area: “500”, “500 m²”; empty or 0: by the frontage.
             "L" => {
                 let words = v
@@ -306,6 +322,17 @@ impl Tool for PlanParcels {
             REMAINDERS[usize::from(m.plan_parcel_remainder).min(REMAINDERS.len() - 1)].0;
         let items: Vec<(&str, &str)> = REMAINDERS.iter().map(|(t, l, _)| (*t, *l)).collect();
         vec![
+            Setting::choice(
+                "Y",
+                "Yöntem",
+                choices(
+                    &[
+                        ("strips", "Şerit (cepheye dik)"),
+                        ("box", "Kutu (düzensiz ada)"),
+                    ],
+                    if m.plan_parcel_box { "box" } else { "strips" },
+                ),
+            ),
             Setting::text("C", "Cephe", f.length(m.plan_parcel_frontage)),
             Setting::text(
                 "L",
@@ -339,7 +366,9 @@ impl Tool for PlanParcels {
                 "Nasıl",
                 "İmleç adanın üstündeyken parseller görünür; yönetmeliğin en küçük cephesini ya da derinliğini \
                  tutmayanlar kırmızıdır. Parsel alanı yazılırsa her parsel o alanı alacak biçimde kesilir (cephe \
-                 kullanılmaz); boş bırakılırsa cepheyle. Tık parselleri yazar, adanın önceki parselleri kalkar. Numara kuzeybatıdaki \
+                 kullanılmaz); boş bırakılırsa cepheyle. Kutu yöntemi düzensiz adayı en küçük dikdörtgeninin uzun \
+                 kenarına dik ortadan böle böle parsel alanına indirir, her parsel yola en az cephe kadar çıkar; \
+                 parsel alanı ister. Tık parselleri yazar, adanın önceki parselleri kalkar. Numara kuzeybatıdaki \
                  parselden saat yönündedir.",
             ),
         ]

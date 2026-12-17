@@ -8249,7 +8249,7 @@
       "title": "Parsellere böl",
       "short": "Parsel",
       "icon": "planParcels",
-      "description": "İmar planının adasını cepheye dik şeritlerle parsellere böler: imleç adanın üstündeyken parseller görünür, yönetmeliğin en küçük cephesini ya da derinliğini tutmayanlar kırmızıdır; tık yazar, adanın önceki parselleri kalkar. Cephe, sıra (tek ya da iki), artık ve cephe kenarı paneldedir; numara kuzeybatıdaki parselden saat yönündedir.",
+      "description": "İmar planının adasını cepheye dik şeritlerle parsellere böler: imleç adanın üstündeyken parseller görünür, yönetmeliğin en küçük cephesini ya da derinliğini tutmayanlar kırmızıdır; tık yazar, adanın önceki parselleri kalkar. Cephe, sıra (tek ya da iki), artık ve cephe kenarı paneldedir; numara kuzeybatıdaki parselden saat yönündedir. Yöntem Kutu düzensiz adayı en küçük kutusunun uzun kenarına dik ortadan böle böle parsel alanına indirir, her parsel yola çıkar.",
       "aliases": [
         "PARSELLEREBOL",
         "PARSELASYON"

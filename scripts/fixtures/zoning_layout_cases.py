@@ -321,6 +321,146 @@ def laid(name, step_input, ring=None, attrs=None, extra=(), front=None, rows=1, 
         {"op": "undo", "returns": "Parsellere böl", "expect": {"ids": base_ids, "canUndo": False, "canRedo": True}}]}
 
 
+# ── The box method (docs/adr/9255 §51) ─────────────────────────────────────────────────────────────────────────
+
+
+def hull(points):
+    """Counter-clockwise from the lowest point (the westmost of equal ones), no points on the edges."""
+    pts = sorted(set(points), key=lambda q: (q[1], q[0]))
+
+    def cross(o, a, b):
+        return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+    lower, upper = [], []
+    for q in pts:
+        while len(lower) >= 2 and cross(lower[-2], lower[-1], q) <= 0:
+            lower.pop()
+        lower.append(q)
+    for q in reversed(pts):
+        while len(upper) >= 2 and cross(upper[-2], upper[-1], q) <= 0:
+            upper.pop()
+        upper.append(q)
+    return lower[:-1] + upper[:-1]
+
+
+def least_box(ring):
+    """The rotated box of least area: one side on a hull edge, the first edge's of equals. Its centre, its two unit
+    directions and their extents."""
+    h = hull(ring)
+    best = None
+    for i in range(len(h)):
+        a, b = h[i], h[(i + 1) % len(h)]
+        L = math.dist(a, b)
+        u = ((b[0] - a[0]) / L, (b[1] - a[1]) / L)
+        w = (-u[1], u[0])
+        us = [q[0] * u[0] + q[1] * u[1] for q in h]
+        ws = [q[0] * w[0] + q[1] * w[1] for q in h]
+        area = (max(us) - min(us)) * (max(ws) - min(ws))
+        if best is None or area < best[0] - 1e-9:
+            cu, cw = (max(us) + min(us)) / 2, (max(ws) + min(ws)) / 2
+            centre = (u[0] * cu + w[0] * cw, u[1] * cu + w[1] * cw)
+            best = (area, centre, u, max(us) - min(us), w, max(ws) - min(ws))
+    return best[1:]
+
+
+def frontage(r, fronts):
+    total = 0.0
+    for k in range(len(r)):
+        p, q = r[k], r[(k + 1) % len(r)]
+        if any(seg_dist(p, a, b) <= 1e-6 and seg_dist(q, a, b) <= 1e-6 for a, b in fronts):
+            total += math.dist(p, q)
+    return total
+
+
+def box_layout(ring, attrs, target, least_front, roads=(ROAD,)):
+    """The box method on a convex block, by hand: halve across the box's longer side through its centre, else along
+    it, each half fronting a road by at least `least_front`; a piece under twice the target stays."""
+    n = len(ring)
+    fronts = [(ring[i], ring[(i + 1) % n]) for i in range(n) if faces(ring[i], ring[(i + 1) % n], roads)]
+    queue, done = [list(ring)], []
+    while queue:
+        piece = queue.pop(0)
+        if abs(shoelace(piece)) < 2 * target:
+            done.append(piece)
+            continue
+        c, u, lu, w, lw = least_box(piece)
+        long_, short = (u, w) if lu >= lw else (w, u)
+        cut = None
+        for d in (short, long_):
+            side = lambda q, d=d: d[0] * (q[1] - c[1]) - d[1] * (q[0] - c[0])  # noqa: E731
+            halves = [clip(list(piece), side, 1), clip(list(piece), side, -1)]
+            halves = [hh for hh in halves if len(hh) >= 3 and abs(shoelace(hh)) > 1e-6]
+            if len(halves) == 2 and all(frontage(hh, fronts) > 1e-6 and frontage(hh, fronts) + 1e-6 >= least_front
+                                        for hh in halves):
+                cut = halves
+                break
+        if cut:
+            queue += cut
+        else:
+            done.append(piece)
+    pieces = [tidy(r) for r in done]
+
+    # Clockwise round the block: by where each piece's longest road frontage lies along the block's ring
+    # (counter-clockwise from its first vertex), the farthest first; then from the parcel farthest north-west.
+    def place(r):
+        edges = [(r[k], r[(k + 1) % len(r)]) for k in range(len(r))]
+        on = [e for e in edges if any(seg_dist(e[0], a, b) <= 1e-6 and seg_dist(e[1], a, b) <= 1e-6 for a, b in fronts)]
+        if on:
+            a, b = max(on, key=lambda e: math.dist(e[0], e[1]))
+            mid = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+        else:
+            mid = centroid(r)
+        along, best = 0.0, (math.inf, 0.0)
+        for i in range(n):
+            a, b = ring[i], ring[(i + 1) % n]
+            L = math.dist(a, b)
+            k = max(0.0, min(1.0, ((mid[0] - a[0]) * (b[0] - a[0]) + (mid[1] - a[1]) * (b[1] - a[1])) / (L * L)))
+            d = math.dist(mid, (a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k))
+            if d < best[0]:
+                best = (d, along + k * L)
+            along += L
+        return best[1]
+    pieces.sort(key=place, reverse=True)
+    first = 0
+    for i in range(1, len(pieces)):
+        if centroid(pieces[i])[1] - centroid(pieces[i])[0] > centroid(pieces[first])[1] - centroid(pieces[first])[0] + 1e-9:
+            first = i
+    pieces = pieces[first:] + pieces[:first]
+    short = []
+    lst = least(attrs)
+    if lst:
+        for i, r in enumerate(pieces):
+            wide = frontage(r, fronts)
+            deep = abs(shoelace(r)) / wide if wide > 0 else 0.0
+            if wide + 1e-6 < lst[0] or deep + 1e-6 < lst[1]:
+                short.append(str(i + 1))
+    return pieces, short, lst
+
+
+def laid_box(name, step_input, ring=None, attrs=None, side=False):
+    ring = ring or BLOCK
+    attrs = dict(ATTRS if attrs is None else attrs)
+    roads = (ROAD, SIDE) if side else (ROAD,)
+    pieces, short, lst = box_layout(ring, attrs, step_input["area"], step_input.get("frontage", 0), roads)
+    s_ = setup(ring, attrs, side=side)
+    base_ids = [e["id"] for e in s_["entities"]]
+    start = max(base_ids) + 1
+    ids = list(range(start, start + len(pieces)))
+    entities = {str(i): parcel(i, str(k + 1), r, attrs) for k, (i, r) in enumerate(zip(ids, pieces))}
+    warnings = []
+    if short:
+        warnings.append(zr.warning("parcel_below_least",
+                                   f"{len(short)} parsel Planlı Alanlar İmar Yönetmeliği m.6'nın en küçük cephesini ({zr.number_text(lst[0])} m) ya da derinliğini ({zr.number_text(lst[1])} m) tutmuyor: {', '.join(short)}. Yine bölündü.",
+                                   "frontage"))
+    out = {"uids": [f"$uidOf:{i}" for i in ids], "numbers": [str(k + 1) for k in range(len(pieces))],
+           "areas": [abs(shoelace(r)) for r in pieces], "short": short, "removed": 0, "revision": "$current"}
+    expect = {"ids": sorted(set(base_ids) | set(ids)), "entities": entities, "canUndo": True, "dirty": True,
+              "revision": "changed"}
+    return {"name": name, "setup": s_, "steps": [
+        {"op": "execute", "input": step_input, "result": zr.completed(out, warnings), "expect": expect,
+         "within": 1e-6},
+        {"op": "undo", "returns": "Parsellere böl", "expect": {"ids": base_ids, "canUndo": False, "canRedo": True}}]}
+
+
 BASE = setup()
 IDS = [1, 2, 3]
 
@@ -359,6 +499,33 @@ def cases():
         laid("Önceki parseller aynı adımda kalkar",
              l_in(25), extra=[{"kind": "polygon", "id": 4, "layerId": "parsel", "attrs": {"Parsel": "1"},
                                "pts": [P(10, 10), P(40, 10), P(40, 40), P(10, 40)]}]),
+    ]
+    # The box method (docs/adr/9255 §51), its pieces worked out by hand above.
+    four, _, _ = box_layout(BLOCK, ATTRS, 1500, 6)
+    assert len(four) == 4 and all(abs(abs(shoelace(r)) - 2375) < 1e-9 for r in four), four
+    two, _, _ = box_layout(BLOCK, ATTRS, 1500, 30)
+    assert len(two) == 2, two
+    out += [
+        laid_box("Kutu yöntemi, 1500 m²: ada uzun kenarına dik ortadan bölünür, yola çıkmayan bölme döner",
+                 {"block": zc.uid(3), "method": "box", "area": 1500, "frontage": 6}),
+        laid_box("Kutu yöntemi, en az cephe 30 m: 25 m cephe bırakacak bölme yapılmaz",
+                 {"block": zc.uid(3), "method": "box", "area": 1500, "frontage": 30}),
+        laid_box("Kutu yöntemi, eğik kenarlı ada", {"block": zc.uid(3), "method": "box", "area": 1500, "frontage": 6},
+                 ring=SLANTED),
+        laid_box("Kutu yöntemi, köşesi kırık ada", {"block": zc.uid(3), "method": "box", "area": 1000, "frontage": 6},
+                 ring=CUT_BLOCK),
+        # Roads east and north: both cuts keep every half on a road; the cut across the longer side comes first.
+        laid_box("Kutu yöntemi, iki yola bakan ada: önce uzun kenara dik kesim",
+                 {"block": zc.uid(3), "method": "box", "area": 1500, "frontage": 6}, side=True),
+        refused("Kutu yöntemi parsel alanı ister", {"block": zc.uid(3), "method": "box", "frontage": 6},
+                "invalid_input", "Kutu yöntemi parsel alanıyla böler; parsel alanını (area) verin.", "area"),
+        refused("Kutu yönteminde cephe eksi olamaz", {"block": zc.uid(3), "method": "box", "area": 1500, "frontage": -1},
+                "invalid_input",
+                "Kutu yönteminde cephe her parselin yola bakan en az boyudur; 0 ya da daha büyük olmalı, verilen -1.",
+                "frontage"),
+        refused("Yola bakmayan ada kutu yöntemiyle bölünmez", {"block": zc.uid(3), "method": "box", "area": 500},
+                "invalid_input", "Adanın yola bakan kenarı yok; kutu yöntemi her parseli bir yola çıkarır.", "block",
+                setup_=setup([(10.0, 10.0), (60.0, 10.0), (60.0, 60.0), (10.0, 60.0)])),
     ]
     out += [
         refused("Kimlik UUID değil", {"block": "K1", "frontage": 12}, "invalid_uid",

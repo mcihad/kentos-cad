@@ -59,6 +59,7 @@ pub mod offset_bounded;
 pub mod opening_distance;
 pub mod order;
 pub mod overkill;
+pub mod parcel_box;
 pub mod parts;
 pub mod path;
 pub mod pin_match;

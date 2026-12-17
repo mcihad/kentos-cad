@@ -146,6 +146,8 @@ pub struct Memory {
     pub plan_parcel_area: f64,
     /// Whether Parsellere böl widens the strips at a block end that faces a road (a corner parcel's front garden).
     pub plan_parcel_corner: bool,
+    /// Whether Parsellere böl lays out by the box method (docs/adr/9255 §51) instead of strips.
+    pub plan_parcel_box: bool,
     pub plan_parcel_rows: u8,
     pub plan_parcel_remainder: u8,
     pub plan_parcel_near: bool,
@@ -597,6 +599,7 @@ impl Default for Memory {
             plan_parcel_frontage: 15.0,
             plan_parcel_area: 0.0,
             plan_parcel_corner: false,
+            plan_parcel_box: false,
             plan_parcel_rows: 2,
             plan_parcel_remainder: 0,
             plan_parcel_near: false,

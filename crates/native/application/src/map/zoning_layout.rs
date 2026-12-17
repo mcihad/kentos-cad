@@ -21,8 +21,8 @@ use std::collections::BTreeMap;
 
 use kentos_commands::{
     CommandResult, CommandWarning, Entity, EntityBase, MAX_LAYOUT_PARCELS, ObjectLook,
-    PARCEL_LAYER, ParcelRemainder, PathEntity, ZONING_USE_FIELD, ZoningParcelsLaidOut,
-    ZoningParcelsLayout,
+    PARCEL_LAYER, ParcelMethod, ParcelRemainder, PathEntity, ZONING_USE_FIELD,
+    ZoningParcelsLaidOut, ZoningParcelsLayout,
 };
 use kentos_domain::plan_sources::{area_geometry, areas_of};
 use kentos_domain::{Document, Slot, Uuid};
@@ -30,6 +30,7 @@ use kentos_geometry_core::geom::arrangement::{Area, Source};
 use kentos_geometry_core::geom::centroid::shape_centroid;
 use kentos_geometry_core::geom::intersect::Edge;
 use kentos_geometry_core::geom::region::{inside_area, net_area, split_area};
+use kentos_geometry_core::ops::parcel_box::{box_parcels, road_frontage};
 use kentos_geometry_core::vec2::Vec2;
 
 use crate::ExecutionContext;
@@ -212,6 +213,32 @@ fn check(doc: &Document, input: &ZoningParcelsLayout) -> Result<Laid, Stop> {
             "frontage",
         )?,
     }
+    let boxed = input.method == ParcelMethod::Box;
+    if boxed {
+        if input.area.is_none() {
+            return Err(fail(
+                codes::INVALID_INPUT,
+                "Kutu yöntemi parsel alanıyla böler; parsel alanını (area) verin.",
+                "area",
+            ));
+        }
+        checks::finite(
+            input.frontage,
+            "Cephe",
+            "Metre olarak sonlu bir sayı verin.",
+            "frontage",
+        )?;
+        if input.frontage < 0.0 {
+            return Err(fail(
+                codes::INVALID_INPUT,
+                format!(
+                    "Kutu yönteminde cephe her parselin yola bakan en az boyudur; 0 ya da daha büyük olmalı, verilen {}.",
+                    number_text(input.frontage)
+                ),
+                "frontage",
+            ));
+        }
+    }
     if input.rows != 1 && input.rows != 2 {
         return Err(fail(
             codes::INVALID_INPUT,
@@ -318,110 +345,129 @@ fn check(doc: &Document, input: &ZoningParcelsLayout) -> Result<Laid, Stop> {
         });
     let span = smax - smin;
     let at = |ss: f64, tt: f64| v(a.x + ux * ss + nx * tt, a.y + uy * ss + ny * tt);
-    let cuts: Vec<f64> = if let Some(target) = input.area {
-        area_cuts(
-            &area,
-            total,
-            target * f64::from(input.rows),
-            input.remainder,
-            |c| {
-                // The block's area before the line s = c.
-                let slab = Area {
-                    outer: kentos_geometry_core::geom::arrangement::Ring {
-                        pts: kentos_geometry_core::coords::Coords::plane(vec![
-                            at(smin - 1.0, tmin - 1.0),
-                            at(c, tmin - 1.0),
-                            at(c, tmax + 1.0),
-                            at(smin - 1.0, tmax + 1.0),
-                        ]),
-                        bulges: None,
-                    },
-                    holes: Vec::new(),
-                };
-                kentos_geometry_core::geom::region::intersect_areas(&[area.clone(), slab])
-                    .iter()
-                    .map(net_area)
-                    .sum()
-            },
-            (smin, smax),
-        )
-    } else {
-        // A corner strip's extra width at each end that faces a road (cornerWider): the rest is cut as usual.
-        let extra = if input.corner_wider {
-            least(e)
-                .zip(least_corner(e))
-                .map_or(0.0, |((wide, _), corner)| (corner - wide).max(0.0))
-        } else {
-            0.0
-        };
+    // The road fronts: the block's edges that face a road (the box method keeps each parcel on one).
+    let fronts: Vec<(Vec2, Vec2)> = {
         let roads = road_axes(doc);
-        let end_faces = |at_end: &dyn Fn(Vec2) -> bool| {
-            (0..n).any(|i| {
-                let (p, q) = (ring[i], ring[(i + 1) % n]);
-                at_end(p) && at_end(q) && faces_road(p, q, &roads)
-            })
-        };
-        let lead = if extra > 0.0 && end_faces(&|p| s(p) - smin < 1e-6) {
-            extra
-        } else {
-            0.0
-        };
-        let tail = if extra > 0.0 && end_faces(&|p| smax - s(p) < 1e-6) {
-            extra
-        } else {
-            0.0
-        };
-        let (from, span) = (smin + lead, (span - lead - tail).max(0.0));
-        let whole = (span / input.frontage + 1e-9).floor().max(1.0);
-        match input.remainder {
-            ParcelRemainder::Spread => (1..whole as usize)
-                .map(|k| from + k as f64 * span / whole)
-                .collect(),
-            ParcelRemainder::Last => (1..whole as usize)
-                .map(|k| from + k as f64 * input.frontage)
-                .collect(),
-            ParcelRemainder::Separate => (1..=whole as usize)
-                .map(|k| from + k as f64 * input.frontage)
-                .filter(|c| from + span - c > 1e-6)
-                .collect(),
-        }
+        (0..n)
+            .map(|i| (ring[i], ring[(i + 1) % n]))
+            .filter(|(p, q)| faces_road(*p, *q, &roads))
+            .collect()
     };
-    let count = (cuts.len() + 1) * usize::from(input.rows);
-    if count > MAX_LAYOUT_PARCELS {
-        return Err(fail(
-            codes::INVALID_INPUT,
-            format!(
-                "Ada {count} parsele bölünür; bir komutta en çok {MAX_LAYOUT_PARCELS}. Daha geniş bir cephe verin."
-            ),
-            "frontage",
-        ));
-    }
-    let mut edges: Vec<Edge> = cuts
-        .iter()
-        .map(|c| Edge::Seg {
-            a: at(*c, tmin - 1.0),
-            b: at(*c, tmax + 1.0),
-        })
-        .collect();
-    if input.rows == 2 {
-        let mid = (tmin + tmax) / 2.0;
-        edges.push(Edge::Seg {
-            a: at(smin - 1.0, mid),
-            b: at(smax + 1.0, mid),
-        });
-    }
-    let pieces_raw = if edges.is_empty() {
-        vec![area.clone()]
+    let pieces_raw = if boxed {
+        if fronts.is_empty() {
+            return Err(fail(
+                codes::INVALID_INPUT,
+                "Adanın yola bakan kenarı yok; kutu yöntemi her parseli bir yola çıkarır.",
+                "block",
+            ));
+        }
+        box_parcels(&area, &fronts, input.area.unwrap_or(total), input.frontage)
     } else {
-        split_area(
-            &area,
-            &Source {
-                edges,
-                points: None,
-                cut: Some(true),
-                rise: None,
-            },
-        )
+        let cuts: Vec<f64> = if let Some(target) = input.area {
+            area_cuts(
+                &area,
+                total,
+                target * f64::from(input.rows),
+                input.remainder,
+                |c| {
+                    // The block's area before the line s = c.
+                    let slab = Area {
+                        outer: kentos_geometry_core::geom::arrangement::Ring {
+                            pts: kentos_geometry_core::coords::Coords::plane(vec![
+                                at(smin - 1.0, tmin - 1.0),
+                                at(c, tmin - 1.0),
+                                at(c, tmax + 1.0),
+                                at(smin - 1.0, tmax + 1.0),
+                            ]),
+                            bulges: None,
+                        },
+                        holes: Vec::new(),
+                    };
+                    kentos_geometry_core::geom::region::intersect_areas(&[area.clone(), slab])
+                        .iter()
+                        .map(net_area)
+                        .sum()
+                },
+                (smin, smax),
+            )
+        } else {
+            // A corner strip's extra width at each end that faces a road (cornerWider): the rest is cut as usual.
+            let extra = if input.corner_wider {
+                least(e)
+                    .zip(least_corner(e))
+                    .map_or(0.0, |((wide, _), corner)| (corner - wide).max(0.0))
+            } else {
+                0.0
+            };
+            let roads = road_axes(doc);
+            let end_faces = |at_end: &dyn Fn(Vec2) -> bool| {
+                (0..n).any(|i| {
+                    let (p, q) = (ring[i], ring[(i + 1) % n]);
+                    at_end(p) && at_end(q) && faces_road(p, q, &roads)
+                })
+            };
+            let lead = if extra > 0.0 && end_faces(&|p| s(p) - smin < 1e-6) {
+                extra
+            } else {
+                0.0
+            };
+            let tail = if extra > 0.0 && end_faces(&|p| smax - s(p) < 1e-6) {
+                extra
+            } else {
+                0.0
+            };
+            let (from, span) = (smin + lead, (span - lead - tail).max(0.0));
+            let whole = (span / input.frontage + 1e-9).floor().max(1.0);
+            match input.remainder {
+                ParcelRemainder::Spread => (1..whole as usize)
+                    .map(|k| from + k as f64 * span / whole)
+                    .collect(),
+                ParcelRemainder::Last => (1..whole as usize)
+                    .map(|k| from + k as f64 * input.frontage)
+                    .collect(),
+                ParcelRemainder::Separate => (1..=whole as usize)
+                    .map(|k| from + k as f64 * input.frontage)
+                    .filter(|c| from + span - c > 1e-6)
+                    .collect(),
+            }
+        };
+        let count = (cuts.len() + 1) * usize::from(input.rows);
+        if count > MAX_LAYOUT_PARCELS {
+            return Err(fail(
+                codes::INVALID_INPUT,
+                format!(
+                    "Ada {count} parsele bölünür; bir komutta en çok {MAX_LAYOUT_PARCELS}. Daha geniş bir cephe verin."
+                ),
+                "frontage",
+            ));
+        }
+        let mut edges: Vec<Edge> = cuts
+            .iter()
+            .map(|c| Edge::Seg {
+                a: at(*c, tmin - 1.0),
+                b: at(*c, tmax + 1.0),
+            })
+            .collect();
+        if input.rows == 2 {
+            let mid = (tmin + tmax) / 2.0;
+            edges.push(Edge::Seg {
+                a: at(smin - 1.0, mid),
+                b: at(smax + 1.0, mid),
+            });
+        }
+        if edges.is_empty() {
+            vec![area.clone()]
+        } else {
+            split_area(
+                &area,
+                &Source {
+                    edges,
+                    points: None,
+                    cut: Some(true),
+                    rise: None,
+                },
+            )
+        }
     };
     let block_c = centroid;
     let roads_all = road_axes(doc);
@@ -449,11 +495,18 @@ fn check(doc: &Document, input: &ZoningParcelsLayout) -> Result<Laid, Stop> {
                 .filter(|&i| faces_road(pts[i], pts[(i + 1) % pts.len()], &roads_all))
                 .count()
                 >= 2;
+            // The box method's parcel: its road frontage wide, as deep as its area over that.
+            let (wide, deep) = if boxed {
+                let wide = road_frontage(&p, &fronts);
+                (wide, if wide > 0.0 { net_area(&p) / wide } else { 0.0 })
+            } else {
+                (s1 - s0, t1 - t0)
+            };
             Piece {
                 area: p,
                 centroid: c,
-                wide: s1 - s0,
-                deep: t1 - t0,
+                wide,
+                deep,
                 corner,
             }
         })
@@ -476,11 +529,56 @@ fn check(doc: &Document, input: &ZoningParcelsLayout) -> Result<Laid, Stop> {
         let along = if back == ccw { along } else { -along };
         (u8::from(back), along)
     };
-    pieces.sort_by(|p, q| {
-        let (a1, b1) = key(p);
-        let (a2, b2) = key(q);
-        a1.cmp(&a2).then(b1.total_cmp(&b2))
-    });
+    if boxed {
+        // Clockwise round the block: by where the piece's longest road frontage lies along the block's ring (its
+        // middle's place, counter-clockwise from the ring's first vertex), the farthest first.
+        let ccw_ring: Vec<Vec2> = if ccw {
+            ring.clone()
+        } else {
+            ring.iter().rev().copied().collect()
+        };
+        let place = |p: &Piece| -> f64 {
+            let pts = p.area.outer.pts.as_slice();
+            let m = pts.len();
+            let len = |(a, b): &(Vec2, Vec2)| kentos_num::hypot(b.x - a.x, b.y - a.y);
+            let mid = (0..m)
+                .map(|i| (pts[i], pts[(i + 1) % m]))
+                .filter(|(a, b)| {
+                    fronts.iter().any(|(f, g)| {
+                        distance_to_segment(*a, *f, *g) <= 1e-6
+                            && distance_to_segment(*b, *f, *g) <= 1e-6
+                    })
+                })
+                .max_by(|x, y| len(x).total_cmp(&len(y)))
+                .map_or(p.centroid, |(a, b)| v((a.x + b.x) / 2.0, (a.y + b.y) / 2.0));
+            let k = ccw_ring.len();
+            let mut along = 0.0;
+            let mut best = (f64::INFINITY, 0.0);
+            for i in 0..k {
+                let (a, b) = (ccw_ring[i], ccw_ring[(i + 1) % k]);
+                let l = kentos_num::hypot(b.x - a.x, b.y - a.y);
+                if l > 0.0 {
+                    let tt = (((mid.x - a.x) * (b.x - a.x) + (mid.y - a.y) * (b.y - a.y))
+                        / (l * l))
+                        .clamp(0.0, 1.0);
+                    let q = v(a.x + (b.x - a.x) * tt, a.y + (b.y - a.y) * tt);
+                    let d = kentos_num::hypot(mid.x - q.x, mid.y - q.y);
+                    if d < best.0 {
+                        best = (d, along + tt * l);
+                    }
+                }
+                along += l;
+            }
+            best.1
+        };
+        pieces.sort_by(|p, q| place(q).total_cmp(&place(p)));
+    } else {
+        pieces.sort_by(|p, q| {
+            let (a1, b1) = key(p);
+            let (a2, b2) = key(q);
+            a1.cmp(&a2).then(b1.total_cmp(&b2))
+        });
+    }
     if let Some(first) = (0..pieces.len()).fold(None, |best: Option<usize>, i| {
         let nw = |k: usize| pieces[k].centroid.y - pieces[k].centroid.x;
         match best {

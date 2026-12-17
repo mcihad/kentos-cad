@@ -482,6 +482,15 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
     hesaplar; n'inci kaldırım nesnesi n'inci kaldırımı, n'inci refüj n'inci refüjü alır (nesneler ve kimlikleri
     kalır), fazlası ilk alanın katmanına eklenir, eksik kalanı silinir; hepsi aynı geri alma adımındadır. Kilitli
     katmandaki alanlara dokunulmaz. Alan çizilmemişse izleyici hiçbir şey yapmaz (yalnız plan değişen adımda tek tarama).
+51. **Kutu yöntemi (düzensiz ada):** `cad.zoning.parcels.layout`'un `method: box`'ı (araştırma notunun §11.4 tarifi;
+    hesap çekirdekte `ops::parcel_box`): parça, en küçük alanlı döndürülmüş kutusunun (çekirdeğin `min_area_box`'ı)
+    uzun kenarına dik, kutunun ortasından ikiye kesilir; yarılardan biri yola en az cephe (`frontage`) kadar çıkmıyorsa
+    kesim çeyrek döner (uzun kenar boyunca), o da olmuyorsa parça bölünmez; parça hedef alanın (`area`, gerekir) iki
+    katından küçük kalınca durur. Parçalar sırayla kesilir (kuyruk); rasgele kaydırma yoktur, aynı ada aynı parselleri
+    verir. Numara: parselin en uzun yol cephesinin ortasının ada halkasındaki yerine göre saat yönünde, kuzeybatıdaki
+    parselden (AADHY m.21'in sırası). PAİY m.6 denetiminde kutu parselinin cephesi yola bakan boyu, derinliği alanının
+    cepheye oranıdır. Parsellere böl › Yöntem: Şerit ya da Kutu. Yola hiç bakmayan ada reddedilir. İskelet yöntemi
+    kalır: köşe parselleri tarifin “köşeyi dikleştir” adımı olmadan üçgen çıkıyor.
 
 ## Modüller ve kanallar
 
@@ -639,6 +648,11 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
   kalkması ve her ret. En küçük cephedeki kat artışını 0,50'ye indiren bilerek konan hata durumu kırmızıya döndürdü.
   `kentos-interaction` `plan_roads`: imleç adada on altı parsel gösterir, tık numaralı yazar, tek sırayla yeniden
   bölmek on altıyı kaldırıp sekiz yazar, tek geri alma. Resim: `arac-imar-parsel-*`.
+- Kutu yöntemi: `cad.zoning.parcels.layout`'a beş durum ve üç ret (46), başvuru `zoning_layout_cases.py`'nin
+  `box_layout`'u (dışbükey zarf, en küçük kutu, yarı düzlemle kırpma, halka boyunca sıra; KentOS kodu yok): dikdörtgen
+  ada, en az cephenin bölmeyi durdurması, eğik ada, köşesi kırık ada, iki yola bakan ada. Kesimlerin sırası bilerek
+  çevrilince iki yola bakan ada kırmızıya döndü (tek yola bakan adada yola çıkma kuralı iki sırayı da aynı kesime
+  zorladığı için o durumlar yakalamıyordu; bu yüzden eklendi).
 - Yol alanları yolu izler: `cad.zoning.roads.edit`'e bir durum (41): yol 12 m olunca iki kaldırım nesnesi yeni
   kenarlara kayar, kimlikleri kalır. İzleyici bilerek kapatılınca durum kırmızıya döndü.
 - Yol alanları: `cad.zoning.roads.areas` (22 ortak durum), `scripts/fixtures/zoning_road_areas_cases.py`: kaldırım

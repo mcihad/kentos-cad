@@ -2834,6 +2834,8 @@ __all__ = [
     "ParcelDraft",
     "ParcelDraftRow",
     "ParcelInGraph",
+    "ParcelMethod",
+    "ParcelMethodName",
     "ParcelPlan",
     "ParcelRegister",
     "ParcelRemainder",

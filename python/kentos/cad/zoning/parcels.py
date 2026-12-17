@@ -11,6 +11,8 @@ from typing import TYPE_CHECKING, Any  # noqa: F401
 from .._runtime import CommandNote, LocalCommand, Outcome, UNSET, Unset, _opt  # noqa: F401
 from ..protocol import Expected  # noqa: F401
 from ..types import (  # noqa: F401
+    ParcelMethod,
+    ParcelMethodName,
     ParcelRemainder,
     ParcelRemainderName,
     ZoningParcelsLaidOut,
@@ -23,22 +25,28 @@ if TYPE_CHECKING:
 
 class _ZoningParcelsLayout(LocalCommand[ZoningParcelsLayout, ZoningParcelsLaidOut, ZoningParcelsLaidOut]):
     """``cad.zoning.parcels.layout`` v1. Parsellere böl: İmar planının bir adasını cepheye
-    dik şeritlerle parsellere böler; tek geri alma adımı “Parsellere böl”. front adanın
-    dış halkasının kenarı (yoksa yola bakan en uzun kenar, o da yoksa en uzun kenar);
-    frontage parselin cephesi (area verilirse kullanılmaz: şeritler her parsel area m²
-    alacak yerden kesilir, aralık 64 kez ikiye bölünerek); rows 1 ya da 2 (arka arkaya
-    iki sıra); remainder spread (eşit cepheler), last (artık son parsele) ya da separate
-    (artık ayrı parsel). Parseller parsel katmanına (yoksa aynı adımda açılır) Ada,
-    Mahalle ve Pafta adadan, Nitelik Arsa, Parsel numarasıyla yazılır; numara ada
-    çevresinde saat yönünde, kuzeybatıdaki parselden 1 (AADHY m.21). Adanın önceki
-    parselleri aynı adımda kalkar. PAİY m.6'nın kullanım, nizam ve kata göre en küçük
-    cephesini ya da derinliğini tutmayan parseller parcel_below_least uyarısıyla
-    söylenir, yine bölünür. İki kenarı yola bakan köşe parseli m.6/2'ye göre yan bahçe
-    yerine ön bahçeyle ölçülür (ayrıkta ön + yan + 6 m); cornerWider cephe kipinde yola
-    bakan uç şeridi ön − yan bahçe kadar genişletir. Ret: invalid_uid, entity_not_found,
-    not_a_decision, not_finite, invalid_input (olmayan kenar, cephe 0'dan büyük en çok
-    cephe kenarı kadar, sıra 1 ya da 2, 500'den çok parsel), invalid_revision,
-    revision_conflict, layer_locked (parsel katmanı).
+    dik şeritlerle parsellere böler; tek geri alma adımı “Parsellere böl”. method box
+    (kutu yöntemi, düzensiz ada): ada en küçük alanlı döndürülmüş kutusunun uzun
+    kenarına dik, kutunun ortasından ikiye bölünür; yarılardan biri yola en az frontage
+    kadar çıkmıyorsa kesim çeyrek döner, o da olmuyorsa parça bölünmez; parça area'nın
+    iki katından küçük kalınca durur (area gerekir; front, rows, remainder, cornerWider
+    okunmaz). Kutu parselleri ada çevresinde yola bakan kenarlarının yerine göre saat
+    yönünde, kuzeybatıdakinden numaralanır; cephesi yola bakan boyu, derinliği alanının
+    cephesine oranıdır. front adanın dış halkasının kenarı (yoksa yola bakan en uzun
+    kenar, o da yoksa en uzun kenar); frontage parselin cephesi (area verilirse
+    kullanılmaz: şeritler her parsel area m² alacak yerden kesilir, aralık 64 kez ikiye
+    bölünerek); rows 1 ya da 2 (arka arkaya iki sıra); remainder spread (eşit cepheler),
+    last (artık son parsele) ya da separate (artık ayrı parsel). Parseller parsel
+    katmanına (yoksa aynı adımda açılır) Ada, Mahalle ve Pafta adadan, Nitelik Arsa,
+    Parsel numarasıyla yazılır; numara ada çevresinde saat yönünde, kuzeybatıdaki
+    parselden 1 (AADHY m.21). Adanın önceki parselleri aynı adımda kalkar. PAİY m.6'nın
+    kullanım, nizam ve kata göre en küçük cephesini ya da derinliğini tutmayan parseller
+    parcel_below_least uyarısıyla söylenir, yine bölünür. İki kenarı yola bakan köşe
+    parseli m.6/2'ye göre yan bahçe yerine ön bahçeyle ölçülür (ayrıkta ön + yan + 6 m);
+    cornerWider cephe kipinde yola bakan uç şeridi ön − yan bahçe kadar genişletir. Ret:
+    invalid_uid, entity_not_found, not_a_decision, not_finite, invalid_input (olmayan
+    kenar, cephe 0'dan büyük en çok cephe kenarı kadar, sıra 1 ya da 2, 500'den çok
+    parsel), invalid_revision, revision_conflict, layer_locked (parsel katmanı).
     """
     __slots__ = ()
     id = "cad.zoning.parcels.layout"
@@ -60,27 +68,35 @@ class _ZoningParcelsLayout(LocalCommand[ZoningParcelsLayout, ZoningParcelsLaidOu
         expected_revision: str | None | Unset = UNSET,
         front: int | None | Unset = UNSET,
         frontage: float = 0.0,
+        method: ParcelMethod | ParcelMethodName | Unset = UNSET,
         remainder: ParcelRemainder | ParcelRemainderName = ParcelRemainder.SPREAD,
         rows: int = 1,
         request_id: str | None = None,
         expected: Expected | None = None,
     ) -> ZoningParcelsLaidOut:
         """Parsellere böl: İmar planının bir adasını cepheye dik şeritlerle parsellere böler;
-        tek geri alma adımı “Parsellere böl”. front adanın dış halkasının kenarı (yoksa yola
-        bakan en uzun kenar, o da yoksa en uzun kenar); frontage parselin cephesi (area
-        verilirse kullanılmaz: şeritler her parsel area m² alacak yerden kesilir, aralık 64
-        kez ikiye bölünerek); rows 1 ya da 2 (arka arkaya iki sıra); remainder spread (eşit
-        cepheler), last (artık son parsele) ya da separate (artık ayrı parsel). Parseller
-        parsel katmanına (yoksa aynı adımda açılır) Ada, Mahalle ve Pafta adadan, Nitelik
-        Arsa, Parsel numarasıyla yazılır; numara ada çevresinde saat yönünde, kuzeybatıdaki
-        parselden 1 (AADHY m.21). Adanın önceki parselleri aynı adımda kalkar. PAİY m.6'nın
-        kullanım, nizam ve kata göre en küçük cephesini ya da derinliğini tutmayan parseller
-        parcel_below_least uyarısıyla söylenir, yine bölünür. İki kenarı yola bakan köşe
-        parseli m.6/2'ye göre yan bahçe yerine ön bahçeyle ölçülür (ayrıkta ön + yan + 6 m);
-        cornerWider cephe kipinde yola bakan uç şeridi ön − yan bahçe kadar genişletir. Ret:
-        invalid_uid, entity_not_found, not_a_decision, not_finite, invalid_input (olmayan
-        kenar, cephe 0'dan büyük en çok cephe kenarı kadar, sıra 1 ya da 2, 500'den çok
-        parsel), invalid_revision, revision_conflict, layer_locked (parsel katmanı).
+        tek geri alma adımı “Parsellere böl”. method box (kutu yöntemi, düzensiz ada): ada
+        en küçük alanlı döndürülmüş kutusunun uzun kenarına dik, kutunun ortasından ikiye
+        bölünür; yarılardan biri yola en az frontage kadar çıkmıyorsa kesim çeyrek döner, o
+        da olmuyorsa parça bölünmez; parça area'nın iki katından küçük kalınca durur (area
+        gerekir; front, rows, remainder, cornerWider okunmaz). Kutu parselleri ada
+        çevresinde yola bakan kenarlarının yerine göre saat yönünde, kuzeybatıdakinden
+        numaralanır; cephesi yola bakan boyu, derinliği alanının cephesine oranıdır. front
+        adanın dış halkasının kenarı (yoksa yola bakan en uzun kenar, o da yoksa en uzun
+        kenar); frontage parselin cephesi (area verilirse kullanılmaz: şeritler her parsel
+        area m² alacak yerden kesilir, aralık 64 kez ikiye bölünerek); rows 1 ya da 2 (arka
+        arkaya iki sıra); remainder spread (eşit cepheler), last (artık son parsele) ya da
+        separate (artık ayrı parsel). Parseller parsel katmanına (yoksa aynı adımda açılır)
+        Ada, Mahalle ve Pafta adadan, Nitelik Arsa, Parsel numarasıyla yazılır; numara ada
+        çevresinde saat yönünde, kuzeybatıdaki parselden 1 (AADHY m.21). Adanın önceki
+        parselleri aynı adımda kalkar. PAİY m.6'nın kullanım, nizam ve kata göre en küçük
+        cephesini ya da derinliğini tutmayan parseller parcel_below_least uyarısıyla
+        söylenir, yine bölünür. İki kenarı yola bakan köşe parseli m.6/2'ye göre yan bahçe
+        yerine ön bahçeyle ölçülür (ayrıkta ön + yan + 6 m); cornerWider cephe kipinde yola
+        bakan uç şeridi ön − yan bahçe kadar genişletir. Ret: invalid_uid, entity_not_found,
+        not_a_decision, not_finite, invalid_input (olmayan kenar, cephe 0'dan büyük en çok
+        cephe kenarı kadar, sıra 1 ya da 2, 500'den çok parsel), invalid_revision,
+        revision_conflict, layer_locked (parsel katmanı).
 
         Args:
             doc: The drawing it works on.
@@ -93,6 +109,8 @@ class _ZoningParcelsLayout(LocalCommand[ZoningParcelsLayout, ZoningParcelsLaidOu
             expected_revision:
             front: The front: the outer ring's edge from this vertex; absent: the longest. Unit: index.
             frontage: A parcel's width along the front (cephe), m; not read when `area` is given. Unit: m.
+            method: Strips (absent) or the box method (`box`: `area` the target, `frontage` the least road frontage, `front`,
+                `rows`, `remainder` and `cornerWider` not read; docs/adr/9255 §51).
             remainder:
             rows: One row, or two back to back. Unit: count.
             request_id: Names this write: sent again with the same call it is answered as
@@ -114,6 +132,7 @@ class _ZoningParcelsLayout(LocalCommand[ZoningParcelsLayout, ZoningParcelsLaidOu
             expected_revision=expected_revision,
             front=front,
             frontage=frontage,
+            method=method,
             remainder=remainder,
             rows=rows,
         ), request_id=request_id, expected=expected)
@@ -129,6 +148,7 @@ class _ZoningParcelsLayout(LocalCommand[ZoningParcelsLayout, ZoningParcelsLaidOu
         expected_revision: str | None | Unset = UNSET,
         front: int | None | Unset = UNSET,
         frontage: float = 0.0,
+        method: ParcelMethod | ParcelMethodName | Unset = UNSET,
         remainder: ParcelRemainder | ParcelRemainderName = ParcelRemainder.SPREAD,
         rows: int = 1,
     ) -> ZoningParcelsLaidOut:
@@ -142,6 +162,7 @@ class _ZoningParcelsLayout(LocalCommand[ZoningParcelsLayout, ZoningParcelsLaidOu
             expected_revision=expected_revision,
             front=front,
             frontage=frontage,
+            method=method,
             remainder=remainder,
             rows=rows,
         ))
@@ -157,6 +178,7 @@ class _ZoningParcelsLayout(LocalCommand[ZoningParcelsLayout, ZoningParcelsLaidOu
         expected_revision: str | None | Unset = UNSET,
         front: int | None | Unset = UNSET,
         frontage: float = 0.0,
+        method: ParcelMethod | ParcelMethodName | Unset = UNSET,
         remainder: ParcelRemainder | ParcelRemainderName = ParcelRemainder.SPREAD,
         rows: int = 1,
     ) -> list[CommandNote]:
@@ -170,6 +192,7 @@ class _ZoningParcelsLayout(LocalCommand[ZoningParcelsLayout, ZoningParcelsLaidOu
             expected_revision=expected_revision,
             front=front,
             frontage=frontage,
+            method=method,
             remainder=remainder,
             rows=rows,
         ))
@@ -185,6 +208,7 @@ class _ZoningParcelsLayout(LocalCommand[ZoningParcelsLayout, ZoningParcelsLaidOu
         expected_revision: str | None | Unset = UNSET,
         front: int | None | Unset = UNSET,
         frontage: float = 0.0,
+        method: ParcelMethod | ParcelMethodName | Unset = UNSET,
         remainder: ParcelRemainder | ParcelRemainderName = ParcelRemainder.SPREAD,
         rows: int = 1,
         op: str = "execute",
@@ -203,6 +227,7 @@ class _ZoningParcelsLayout(LocalCommand[ZoningParcelsLayout, ZoningParcelsLaidOu
             expected_revision=expected_revision,
             front=front,
             frontage=frontage,
+            method=method,
             remainder=remainder,
             rows=rows,
         ), op=op, request_id=request_id, expected=expected)

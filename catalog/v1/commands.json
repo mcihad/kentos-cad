@@ -69172,7 +69172,7 @@
       "id": "cad.zoning.parcels.layout",
       "version": 1,
       "title": "Parsellere böl",
-      "summary": "İmar planının bir adasını cepheye dik şeritlerle parsellere böler; tek geri alma adımı “Parsellere böl”. front adanın dış halkasının kenarı (yoksa yola bakan en uzun kenar, o da yoksa en uzun kenar); frontage parselin cephesi (area verilirse kullanılmaz: şeritler her parsel area m² alacak yerden kesilir, aralık 64 kez ikiye bölünerek); rows 1 ya da 2 (arka arkaya iki sıra); remainder spread (eşit cepheler), last (artık son parsele) ya da separate (artık ayrı parsel). Parseller parsel katmanına (yoksa aynı adımda açılır) Ada, Mahalle ve Pafta adadan, Nitelik Arsa, Parsel numarasıyla yazılır; numara ada çevresinde saat yönünde, kuzeybatıdaki parselden 1 (AADHY m.21). Adanın önceki parselleri aynı adımda kalkar. PAİY m.6'nın kullanım, nizam ve kata göre en küçük cephesini ya da derinliğini tutmayan parseller parcel_below_least uyarısıyla söylenir, yine bölünür. İki kenarı yola bakan köşe parseli m.6/2'ye göre yan bahçe yerine ön bahçeyle ölçülür (ayrıkta ön + yan + 6 m); cornerWider cephe kipinde yola bakan uç şeridi ön − yan bahçe kadar genişletir. Ret: invalid_uid, entity_not_found, not_a_decision, not_finite, invalid_input (olmayan kenar, cephe 0'dan büyük en çok cephe kenarı kadar, sıra 1 ya da 2, 500'den çok parsel), invalid_revision, revision_conflict, layer_locked (parsel katmanı).",
+      "summary": "İmar planının bir adasını cepheye dik şeritlerle parsellere böler; tek geri alma adımı “Parsellere böl”. method box (kutu yöntemi, düzensiz ada): ada en küçük alanlı döndürülmüş kutusunun uzun kenarına dik, kutunun ortasından ikiye bölünür; yarılardan biri yola en az frontage kadar çıkmıyorsa kesim çeyrek döner, o da olmuyorsa parça bölünmez; parça area'nın iki katından küçük kalınca durur (area gerekir; front, rows, remainder, cornerWider okunmaz). Kutu parselleri ada çevresinde yola bakan kenarlarının yerine göre saat yönünde, kuzeybatıdakinden numaralanır; cephesi yola bakan boyu, derinliği alanının cephesine oranıdır. front adanın dış halkasının kenarı (yoksa yola bakan en uzun kenar, o da yoksa en uzun kenar); frontage parselin cephesi (area verilirse kullanılmaz: şeritler her parsel area m² alacak yerden kesilir, aralık 64 kez ikiye bölünerek); rows 1 ya da 2 (arka arkaya iki sıra); remainder spread (eşit cepheler), last (artık son parsele) ya da separate (artık ayrı parsel). Parseller parsel katmanına (yoksa aynı adımda açılır) Ada, Mahalle ve Pafta adadan, Nitelik Arsa, Parsel numarasıyla yazılır; numara ada çevresinde saat yönünde, kuzeybatıdaki parselden 1 (AADHY m.21). Adanın önceki parselleri aynı adımda kalkar. PAİY m.6'nın kullanım, nizam ve kata göre en küçük cephesini ya da derinliğini tutmayan parseller parcel_below_least uyarısıyla söylenir, yine bölünür. İki kenarı yola bakan köşe parseli m.6/2'ye göre yan bahçe yerine ön bahçeyle ölçülür (ayrıkta ön + yan + 6 m); cornerWider cephe kipinde yola bakan uç şeridi ön − yan bahçe kadar genişletir. Ret: invalid_uid, entity_not_found, not_a_decision, not_finite, invalid_input (olmayan kenar, cephe 0'dan büyük en çok cephe kenarı kadar, sıra 1 ya da 2, 500'den çok parsel), invalid_revision, revision_conflict, layer_locked (parsel katmanı).",
       "aliases": [
         "parsellerebol",
         "parselasyon"
@@ -69234,6 +69234,10 @@
             "format": "double",
             "type": "number",
             "x-unit": "m"
+          },
+          "method": {
+            "$ref": "#/$defs/ParcelMethod",
+            "description": "Strips (absent) or the box method (`box`: `area` the target, `frontage` the least road frontage, `front`,\n`rows`, `remainder` and `cornerWider` not read; docs/adr/9255 §51)."
           },
           "remainder": {
             "$ref": "#/$defs/ParcelRemainder",
@@ -201305,6 +201309,21 @@
         "neighbours"
       ],
       "type": "object"
+    },
+    "ParcelMethod": {
+      "description": "How a block is laid out (docs/adr/9255 §18, §51).",
+      "oneOf": [
+        {
+          "const": "strips",
+          "description": "Strips square to the front.",
+          "type": "string"
+        },
+        {
+          "const": "box",
+          "description": "The box method: the block halved across its rotated box of least area again and again until a piece is under\ntwice `area`, each half keeping a road frontage of at least `frontage` (the cut turns a quarter when it would\nnot; the piece stays whole when neither does). For large or irregular blocks.",
+          "type": "string"
+        }
+      ]
     },
     "ParcelRegister": {
       "additionalProperties": false,

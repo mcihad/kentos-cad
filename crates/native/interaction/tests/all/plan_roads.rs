@@ -767,3 +767,35 @@ fn yol_duzenle_writes_the_sidewalk_and_the_median() {
     assert_eq!(attr(&b, "Kaldirim"), None);
     assert_eq!(attr(&b, "Refuj").as_deref(), Some("2"));
 }
+
+/// Parsellere böl's box method (docs/adr/9255 §51): the left block 95 × 100 m beside the road, Yöntem Kutu and
+/// 1500 m²: halved across its longer side to 95 × 50, then (a cut across 95 m would leave a half off the road) along
+/// it to 95 × 25: four parcels of 2375 m², each on the road; one undo step.
+#[test]
+fn parsellere_bol_by_the_box_method_keeps_every_parcel_on_the_road() {
+    let mut b = bench("planPart");
+    b.click(100.0, 0.0);
+    b.start("planRoadAxis");
+    b.click(100.0, 0.0);
+    b.click(100.0, 100.0);
+    b.confirm();
+    b.start("planParcels");
+    assert!(b.run(|s, cx| s.configure("Y", "box", cx)));
+    assert!(b.run(|s, cx| s.configure("L", "1500", cx)));
+    assert!(b.run(|s, cx| s.configure("C", "6", cx)));
+    b.click(50.0, 50.0);
+    let areas: Vec<f64> = b
+        .doc
+        .entities()
+        .filter(|e| e.base().layer_id == "parsel")
+        .map(|e| {
+            kentos_domain::plan_sources::areas_of(e)
+                .iter()
+                .map(kentos_geometry_core::geom::region::net_area)
+                .sum()
+        })
+        .collect();
+    assert_eq!(areas.len(), 4, "{areas:?} {:?}", b.said(0));
+    assert!(areas.iter().all(|a| (a - 2375.0).abs() < 1e-6), "{areas:?}");
+    assert_eq!(b.doc.undo().as_deref(), Some("Parsellere böl"));
+}
