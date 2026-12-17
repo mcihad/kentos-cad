@@ -134,6 +134,11 @@ pub struct Memory {
     /// Whether Yol ends a road at a point that meets a road or the plan boundary (“Değince bitir”); off until tried in
     /// the real window (plan/imar.md).
     pub plan_road_finish_on_touch: bool,
+    /// Yol düzenle's sidewalk, median and bicycle lane, m (docs/adr/9255 §46); below 0: left as the road has it, 0:
+    /// taken away.
+    pub plan_road_sidewalk: f64,
+    pub plan_road_median: f64,
+    pub plan_road_cycle: f64,
     /// Parsellere böl's frontage, m, its rows (1 or 2), its remainder (an index of `plan_parcels::REMAINDERS`) and whether
     /// the edge nearest the cursor is the front.
     pub plan_parcel_frontage: f64,
@@ -586,6 +591,9 @@ impl Default for Memory {
             plan_road_signs: true,
             plan_trim_parcels: true,
             plan_road_finish_on_touch: false,
+            plan_road_sidewalk: -1.0,
+            plan_road_median: -1.0,
+            plan_road_cycle: -1.0,
             plan_parcel_frontage: 15.0,
             plan_parcel_area: 0.0,
             plan_parcel_corner: false,

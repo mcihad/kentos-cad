@@ -399,7 +399,9 @@ bağış) / DOP alınacak parsellerin alanı, yedi basamak (AADHY m.4/1-d). Dağ
   da (§42), kavisli yola da (§45).
 - [x] Çizgiden yol: Plandaki yeri'nde çizgiler seçiliyken Enter hepsini tek adımda yol yapar (ADR 9255 §24); Yol bir
   yere varmayan, dönüş dairesi olmayan taşıt yolunu çıkmaz yol uyarısıyla söyler; Çizgiden yol da (§38).
-- [ ] Kaldırım, refüj, bisiklet şeridi yolun öznitelikleri olarak; e-Plan'ın istediği kapalı alanlar.
+- [~] Kaldırım, refüj, bisiklet şeridi yolun öznitelikleri olarak: `cad.zoning.roads.edit` (`sidewalk`, `median`,
+  `cycle`), Yol düzenle'nin alanları, yönetmeliklerin en darına uyarı (ADR 9255 §46). Kalan: e-Plan'ın istediği kapalı
+  alanlar (kaldırım ve refüj çokgenleri).
 - [x] Köşe kuralının hazır satırları (§4.2): `cad.zoning.design.set` (22 ortak durum), Plan analizi › Planın
   ayarları (ADR 9255 §25); ilçe nüfusu ve kişi başına alan da orada. Kalan: köşe başına istisna.
 

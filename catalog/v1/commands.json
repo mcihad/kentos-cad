@@ -69897,7 +69897,7 @@
       "id": "cad.zoning.roads.edit",
       "version": 1,
       "title": "Yol düzenle",
-      "summary": "İmar planının çizilmiş yollarına yeni genişlik, tür ya da dönüş dairesi verir; tek geri alma adımı “Yol düzenle”. uids planın yolları; width, kind, turn verilmeyen olduğu gibi kalır, turn 0 dönüş dairesini kaldırır. Adalar adımın sonunda çizilen yoldaki gibi izler: her eski ada en çok örtüştüğü yeni adada nesnesini ve kararını korur, biçimi değişir; yola bağlı genişlik işaretleri yeni değeri yazar. Parseller yeniden bölünmez. blocks planın ada sayısı, changedBlocks biçimi değişenler; parcels yeni genişliğin girdiği parseller (yeni adaların dışında kalan alanı 0,01 m²'den çok artan), parcels_cut uyarısıyla; trimParcels ile bu parseller aynı adımda yeni adalara kırpılır (adada kalan en büyük parçası, numarası korunur; yolun bütünüyle aldığı parsel kalır), trimmed onları verir. Değer değişmiyorsa hiçbir şey yazılmaz. Ret: no_entities, invalid_input (değer yok), invalid_uid, entity_not_found, not_a_plan_road, not_finite, plan_road_width, invalid_revision, revision_conflict, layer_locked (kilitli katmandaki yol; hiçbiri değişmez). Uyarı: plan_road_narrow, parcels_cut. Plan yolların yeni hâlini, adaları, değişen ada sayısını ve kesilen parselleri verir.",
+      "summary": "İmar planının çizilmiş yollarına yeni genişlik, tür ya da dönüş dairesi verir; tek geri alma adımı “Yol düzenle”. uids planın yolları; width, kind, turn verilmeyen olduğu gibi kalır, turn 0 dönüş dairesini kaldırır. Adalar adımın sonunda çizilen yoldaki gibi izler: her eski ada en çok örtüştüğü yeni adada nesnesini ve kararını korur, biçimi değişir; yola bağlı genişlik işaretleri yeni değeri yazar. Parseller yeniden bölünmez. blocks planın ada sayısı, changedBlocks biçimi değişenler; parcels yeni genişliğin girdiği parseller (yeni adaların dışında kalan alanı 0,01 m²'den çok artan), parcels_cut uyarısıyla; trimParcels ile bu parseller aynı adımda yeni adalara kırpılır (adada kalan en büyük parçası, numarası korunur; yolun bütünüyle aldığı parsel kalır), trimmed onları verir. Değer değişmiyorsa hiçbir şey yazılmaz. Ret: no_entities, invalid_input (değer yok), invalid_uid, entity_not_found, not_a_plan_road, not_finite, plan_road_width, invalid_revision, revision_conflict, layer_locked (kilitli katmandaki yol; hiçbiri değişmez). sidewalk (her yandaki kaldırım), median (ortadaki refüj) ve cycle (her yandaki bisiklet şeridi) yolun öznitelikleridir (Kaldirim, Refuj, BisikletSeridi; 0 kaldırır): iki kaldırım, refüj ve iki şerit taşıt yoluna yer bırakmalı (yoksa plan_road_width). Uyarı: plan_road_narrow, parcels_cut, sidewalk_narrow (2,25 m'den dar kaldırım, Yaya Yolları ve Kaldırımlar Yönetmeliği Ek-2 Tablo-1), cycle_narrow (1,30 m'den dar bisiklet şeridi, Bisiklet Yolları Yönetmeliği m.4/8). Plan yolların yeni hâlini, adaları, değişen ada sayısını ve kesilen parselleri verir.",
       "aliases": [
         "yolduzenle",
         "yolgenisligi"
@@ -69916,8 +69916,17 @@
       "input": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
-        "description": "Input of `cad.zoning.roads.edit` v1 (Yol düzenle, docs/adr/9255 §22): the roads `uids` take a new width, kind or\nturning circle (each absent: as it is; a turning circle of 0 takes it away), one undo step “Yol düzenle”. The\nblocks follow at the step's end, as for a drawn road; the bound width signs take the new values. The parcels are\nnot laid out again: those the new width cuts into (more than [`PARCEL_CUT_AREA`] of theirs outside the plan's\nblocks, where before there was not) are named with `parcels_cut`, and with `trimParcels` trimmed to the new blocks\n(a parcel the road takes whole is left as it is, named).\n\nRefusals, in this order: `no_entities`, `invalid_input` (no value given), `invalid_uid`, `entity_not_found`,\n`not_a_plan_road`, `not_finite` and `plan_road_width` (the width, then the turning circle), `invalid_revision`,\n`revision_conflict`, `layer_locked` (a road on a locked layer, or a parcel to trim on one: none is changed).\nWarnings: `plan_road_narrow`, `parcels_cut`.",
+        "description": "Input of `cad.zoning.roads.edit` v1 (Yol düzenle, docs/adr/9255 §22): the roads `uids` take a new width, kind or\nturning circle (each absent: as it is; a turning circle of 0 takes it away), one undo step “Yol düzenle”. The\nblocks follow at the step's end, as for a drawn road; the bound width signs take the new values. The parcels are\nnot laid out again: those the new width cuts into (more than [`PARCEL_CUT_AREA`] of theirs outside the plan's\nblocks, where before there was not) are named with `parcels_cut`, and with `trimParcels` trimmed to the new blocks\n(a parcel the road takes whole is left as it is, named).\n\nRefusals, in this order: `no_entities`, `invalid_input` (no value given), `invalid_uid`, `entity_not_found`,\n`not_a_plan_road`, `not_finite` and `plan_road_width` (the width, then the turning circle), `invalid_revision`,\n`revision_conflict`, `layer_locked` (a road on a locked layer, or a parcel to trim on one: none is changed).\nWarnings: `plan_road_narrow`, `parcels_cut`, `sidewalk_narrow` (a sidewalk under 2.25 m), `cycle_narrow` (a bicycle\nlane under 1.30 m). The sidewalk, median and bicycle lane (docs/adr/9255 §46) are the road's attributes: two\nsidewalks, the median and two lanes must leave a carriageway (else `plan_road_width`).",
         "properties": {
+          "cycle": {
+            "description": "The bicycle lane on each side, m (`BisikletSeridi`); 0 takes it away.",
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ],
+            "x-unit": "length"
+          },
           "expectedRevision": {
             "pattern": "^(0|[1-9][0-9]*)$",
             "type": [
@@ -69934,6 +69943,24 @@
                 "type": "null"
               }
             ]
+          },
+          "median": {
+            "description": "The median down the middle, m (`Refuj`); 0 takes it away.",
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ],
+            "x-unit": "length"
+          },
+          "sidewalk": {
+            "description": "The sidewalk on each side, m (`Kaldirim`); 0 takes it away.",
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ],
+            "x-unit": "length"
           },
           "trimParcels": {
             "description": "The parcels the new width cuts into are trimmed to the new blocks in the same step (the largest piece of each\nkept); absent or false: they are named only.",
@@ -70094,7 +70121,9 @@
         ],
         "warnings": [
           "plan_road_narrow",
-          "parcels_cut"
+          "parcels_cut",
+          "sidewalk_narrow",
+          "cycle_narrow"
         ]
       },
       "examples": [
@@ -126338,6 +126367,18 @@
       "kind": "failed",
       "retryable": false,
       "meaning": "Nesne imar planının yolu değil; genişliği ve türü yalnız planın yollarında değişir."
+    },
+    {
+      "code": "sidewalk_narrow",
+      "kind": "warning",
+      "retryable": false,
+      "meaning": "Kaldırım, Yaya Yolları ve Kaldırımların Tasarım Kuralları Hakkında Yönetmelik'in Ek-2 Tablo-1'indeki en dar ölçüden (2,25 m) dar; yine yazıldı."
+    },
+    {
+      "code": "cycle_narrow",
+      "kind": "warning",
+      "retryable": false,
+      "meaning": "Bisiklet şeridi, Bisiklet Yolları Yönetmeliği'nin en az ölçüsünden (1,30 m, m.4/8) dar; yine yazıldı."
     },
     {
       "code": "parcels_cut",

@@ -498,7 +498,12 @@ pub(super) const ENTRIES: &[Entry] = &[
             REVISION,
             &["layer_locked"],
         ],
-        warnings: &["plan_road_narrow", "parcels_cut"],
+        warnings: &[
+            "plan_road_narrow",
+            "parcels_cut",
+            "sidewalk_narrow",
+            "cycle_narrow",
+        ],
         targets: none,
     },
     // İmar planı lejandı (docs/adr/9255 §21).

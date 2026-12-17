@@ -69,18 +69,31 @@ fn rings(e: &Entity) -> Vec<Vec<Vec2>> {
         .collect()
 }
 
+/// A sidewalk's, median's or lane's field: its length, or “—” when the road keeps its own.
+fn section_text(v: f64) -> String {
+    if v < 0.0 {
+        "—".into()
+    } else {
+        format!("{} m", number_text(v))
+    }
+}
+
 impl PlanRoadEdit {
     pub fn new() -> Self {
         Self::default()
     }
 
-    fn request(uid: &str, width: f64, trim: bool) -> ZoningRoadsEdit {
+    fn request(uid: &str, width: f64, m: &Memory) -> ZoningRoadsEdit {
+        let given = |v: f64| (v >= 0.0).then_some(v);
         ZoningRoadsEdit {
             uids: vec![uid.to_owned()],
             width: Some(width),
             kind: None,
             turn: None,
-            trim_parcels: trim,
+            sidewalk: given(m.plan_road_sidewalk),
+            median: given(m.plan_road_median),
+            cycle: given(m.plan_road_cycle),
+            trim_parcels: m.plan_trim_parcels,
             expected_revision: None,
         }
     }
@@ -114,13 +127,11 @@ impl PlanRoadEdit {
             self.seen = None;
             return;
         };
-        let plan: Option<ZoningRoadsEditPlan> = match zoning_road_edit::plan_in(
-            cx.doc,
-            &Self::request(&uid, to, cx.memory.plan_trim_parcels),
-        ) {
-            CommandResult::Completed { output, .. } => Some(output),
-            _ => None,
-        };
+        let plan: Option<ZoningRoadsEditPlan> =
+            match zoning_road_edit::plan_in(cx.doc, &Self::request(&uid, to, cx.memory)) {
+                CommandResult::Completed { output, .. } => Some(output),
+                _ => None,
+            };
         self.seen = plan.map(|o| Seen {
             uid,
             width,
@@ -184,7 +195,7 @@ impl Tool for PlanRoadEdit {
                 cx.doc,
                 cx.spatial.store(),
             ),
-            Self::request(&seen.uid, seen.to, cx.memory.plan_trim_parcels),
+            Self::request(&seen.uid, seen.to, cx.memory),
         );
         let Some(done) = points::written(result, cx) else {
             return;
@@ -226,6 +237,35 @@ impl Tool for PlanRoadEdit {
             }
             return true;
         }
+        // Kaldırım, Refüj, Bisiklet şeridi: a length, 0 takes it away, empty or “—” leaves the road's.
+        if let Some(field) = match key {
+            "S" => Some(&mut cx.memory.plan_road_sidewalk),
+            "R" => Some(&mut cx.memory.plan_road_median),
+            "B" => Some(&mut cx.memory.plan_road_cycle),
+            _ => None,
+        } {
+            let words = trim_white(value).trim_end_matches('m').trim().to_owned();
+            let v = if words.is_empty() || words == "—" || words == "-" {
+                -1.0
+            } else {
+                match words.replace(',', ".").parse::<f64>() {
+                    Ok(v)
+                        if v.is_finite()
+                            && (0.0..=kentos_commands::MAX_PLAN_ROAD_WIDTH).contains(&v) =>
+                    {
+                        v
+                    }
+                    _ => return false,
+                }
+            };
+            *field = v;
+            self.memory = *cx.memory;
+            self.seen = None;
+            if let Some(h) = self.hover {
+                self.find(h, cx);
+            }
+            return true;
+        }
         if key != "G" {
             return false;
         }
@@ -251,12 +291,25 @@ impl Tool for PlanRoadEdit {
             )
             .open(),
             Setting::toggle("K", "Parselleri kırp", self.memory.plan_trim_parcels),
+            Setting::text(
+                "S",
+                "Kaldırım",
+                section_text(self.memory.plan_road_sidewalk),
+            ),
+            Setting::text("R", "Refüj", section_text(self.memory.plan_road_median)),
+            Setting::text(
+                "B",
+                "Bisiklet şeridi",
+                section_text(self.memory.plan_road_cycle),
+            ),
             Setting::hint(
                 "P",
                 "Nasıl",
                 "Yolun eksenine tıklayın: yol seçilen genişliği alır, adalar onu izler. İmleç yolun üstündeyken kaç \
                  adanın değişeceği ve yeni genişliğin kaç parsele gireceği görünür. Parselleri kırp açıksa giren \
-                 parseller yeni yol kenarına kırpılır; parseller yeniden bölünmez. Genişlik Yol aracınınkiyle aynıdır.",
+                 parseller yeni yol kenarına kırpılır; parseller yeniden bölünmez. Genişlik Yol aracınınkiyle aynıdır. \
+                 Kaldırım ve bisiklet şeridi her yandakidir, refüj ortadaki; yazılanı tıklanan yol alır, 0 kaldırır, \
+                 boş bırakılan yolun kendi değeridir.",
             ),
         ]
     }

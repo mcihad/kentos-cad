@@ -131196,17 +131196,25 @@ class ZoningRoadsEdit(_Model):
     Refusals, in this order: `no_entities`, `invalid_input` (no value given), `invalid_uid`, `entity_not_found`,
     `not_a_plan_road`, `not_finite` and `plan_road_width` (the width, then the turning circle), `invalid_revision`,
     `revision_conflict`, `layer_locked` (a road on a locked layer, or a parcel to trim on one: none is changed).
-    Warnings: `plan_road_narrow`, `parcels_cut`.
+    Warnings: `plan_road_narrow`, `parcels_cut`, `sidewalk_narrow` (a sidewalk under 2.25 m), `cycle_narrow` (a bicycle
+    lane under 1.30 m). The sidewalk, median and bicycle lane (docs/adr/9255 §46) are the road's attributes: two
+    sidewalks, the median and two lanes must leave a carriageway (else `plan_road_width`).
     Attributes:
         uids: The roads, by persistent id.
+        cycle: The bicycle lane on each side, m (`BisikletSeridi`); 0 takes it away. Unit: length.
+        median: The median down the middle, m (`Refuj`); 0 takes it away. Unit: length.
+        sidewalk: The sidewalk on each side, m (`Kaldirim`); 0 takes it away. Unit: length.
         trim_parcels: The parcels the new width cuts into are trimmed to the new blocks in the same step (the largest piece of each
             kept); absent or false: they are named only.
         turn: The turning circle's radius at a free end, m; 0 takes it away. Unit: length.
         width: The width between the two block edges, m, above 0 and at most 200. Unit: length.
     """
     uids: list[str]
+    cycle: float | None | Unset = UNSET
     expected_revision: str | None | Unset = UNSET
     kind: ZoningRoadKind | ZoningRoadKindName | None | Unset = UNSET
+    median: float | None | Unset = UNSET
+    sidewalk: float | None | Unset = UNSET
     trim_parcels: bool | Unset = UNSET
     turn: float | None | Unset = UNSET
     width: float | None | Unset = UNSET
@@ -131214,10 +131222,16 @@ class ZoningRoadsEdit(_Model):
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
         out["uids"] = list(self.uids)
+        if self.cycle is not UNSET:
+            out["cycle"] = None if self.cycle is None else float(self.cycle)
         if self.expected_revision is not UNSET:
             out["expectedRevision"] = self.expected_revision
         if self.kind is not UNSET:
             out["kind"] = None if self.kind is None else _enum_out(self.kind)
+        if self.median is not UNSET:
+            out["median"] = None if self.median is None else float(self.median)
+        if self.sidewalk is not UNSET:
+            out["sidewalk"] = None if self.sidewalk is None else float(self.sidewalk)
         if self.trim_parcels is not UNSET:
             out["trimParcels"] = self.trim_parcels
         if self.turn is not UNSET:
@@ -131230,8 +131244,11 @@ class ZoningRoadsEdit(_Model):
     def from_json(cls, data: Mapping[str, Any]) -> ZoningRoadsEdit:
         return cls(
             uids=list(data["uids"]),
+            cycle=UNSET if "cycle" not in data else None if data["cycle"] is None else float(data["cycle"]),
             expected_revision=data.get("expectedRevision", UNSET),
             kind=UNSET if "kind" not in data else None if data["kind"] is None else _enum_in(ZoningRoadKind, data["kind"]),
+            median=UNSET if "median" not in data else None if data["median"] is None else float(data["median"]),
+            sidewalk=UNSET if "sidewalk" not in data else None if data["sidewalk"] is None else float(data["sidewalk"]),
             trim_parcels=data.get("trimParcels", UNSET),
             turn=UNSET if "turn" not in data else None if data["turn"] is None else float(data["turn"]),
             width=UNSET if "width" not in data else None if data["width"] is None else float(data["width"]),

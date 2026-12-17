@@ -15,6 +15,7 @@ vertical roads and their blocks. What the ADR says, by hand:
 - The width sign bound to a road takes its new attributes.
 """
 
+import copy
 import json
 import sys
 from pathlib import Path
@@ -116,6 +117,36 @@ def cases():
     out.append(edited("Dönüş dairesi 0: kalkar", s_turn, e_in([2], turn=0),
                       [road_entity(2, [(100, 0), (100, H)], 10.0)],
                       [block(3, zr.sides(10.0)[0], dict(DECISION)), block(4, zr.sides(10.0)[1])], 0))
+    # The road's cross-section (docs/adr/9255 §46): sidewalk, median and bicycle lane are its attributes; the blocks
+    # stay (the width between the block edges is the same).
+    sides10 = [block(3, zr.sides(10.0)[0], dict(DECISION)), block(4, zr.sides(10.0)[1])]
+
+    def sectioned(width=10.0, **attrs):
+        e = road_entity(2, [(100, 0), (100, H)], width)
+        e["attrs"] = {**e["attrs"], **attrs}
+        return e
+    out.append(edited("Kaldırım 3 m: yolun özniteliği, adalar değişmez", s1, e_in([2], sidewalk=3),
+                      [sectioned(Kaldirim="3")], sides10, 0))
+    out.append(edited("Kaldırım 2 m: yönetmeliğin en darı 2,25 m, uyarıyla", s1, e_in([2], sidewalk=2),
+                      [sectioned(Kaldirim="2")], sides10, 0,
+                      warnings=[zr.warning("sidewalk_narrow",
+                                           "Kaldırım 2 m: Yaya Yolları ve Kaldırımların Tasarım Kuralları Hakkında "
+                                           "Yönetmelik'in Ek-2 Tablo-1'indeki en dar ölçü 2,25 m'dir (konut alanında "
+                                           "sokak); yine yazıldı.", "sidewalk")]))
+    out.append(edited("Refüj 2 m ve bisiklet şeridi 1,5 m", s1, e_in([2], median=2, cycle=1.5),
+                      [sectioned(Refuj="2", BisikletSeridi="1.5")], sides10, 0))
+    out.append(edited("Bisiklet şeridi 1 m: en azı 1,30 m, uyarıyla", s1, e_in([2], cycle=1),
+                      [sectioned(BisikletSeridi="1")], sides10, 0,
+                      warnings=[zr.warning("cycle_narrow",
+                                           "Bisiklet şeridi 1 m: Bisiklet Yolları Yönetmeliği tek yönlü şeride en az "
+                                           "1,30 m ister (m.4/8, Ek-1), emniyet mesafesi ayrıca; yine yazıldı.",
+                                           "cycle")]))
+    s_walk = copy.deepcopy(s1)
+    s_walk["entities"][1]["attrs"]["Kaldirim"] = "3"
+    out.append(edited("Kaldırım 0: kalkar", s_walk, e_in([2], sidewalk=0), [sectioned()], sides10, 0))
+    l12, r12 = zr.sides(12.0)
+    out.append(edited("Genişlik 12 m ve kaldırım 3 m birlikte: adalar daralır", s1, e_in([2], width=12, sidewalk=3),
+                      [sectioned(12.0, Kaldirim="3")], [block(3, l12, dict(DECISION)), block(4, r12)], 2))
     s2 = two_roads()
     out.append(edited("Bir yolun genişliği: yalnız iki yanındaki adalar değişir", s2, e_in([2], width=14),
                       [road_entity(2, [(60, 0), (60, H)], 14.0)],
@@ -197,7 +228,19 @@ def cases():
         refused("Yol yok", e_in([], width=12), "no_entities",
                 "Düzenlenecek yol yok. En az bir nesnenin kalıcı kimliğini verin.", "uids", s1),
         refused("Değer yok", e_in([2]), "invalid_input",
-                "Yolun yeni değeri verilmedi; genişlik, tür ya da dönüş dairesinden en az birini verin.", None, s1),
+                "Yolun yeni değeri verilmedi; genişlik, tür, dönüş dairesi, kaldırım, refüj ya da bisiklet şeridinden en az birini verin.",
+                None, s1),
+        refused("Kaldırımlar ve refüj yolu dolduruyor: 2 × 4 + 2 = 10 m", e_in([2], sidewalk=4, median=2),
+                "plan_road_width",
+                "Kaldırımlar (8 m), refüj (2 m) ve bisiklet şeritleri (0 m) 10 m'lik yolun tamamını kaplıyor; taşıt "
+                "yoluna yer kalmıyor. Yolu genişletin ya da bunları daraltın.", "uids[0]", s1),
+        refused("Kaldırım sonlu değil", e_in([2], sidewalk=3), "not_finite",
+                zr.not_finite_text("Kaldırımın genişliği", "Metre olarak sonlu bir sayı verin."), "sidewalk", s1,
+                {"sidewalk": "NaN"}),
+        refused("Refüj eksi", e_in([2], median=-1), "plan_road_width",
+                "Refüjün genişliği -1 m; 0'dan büyük, en çok 200 m olmalı.", "median", s1),
+        refused("Bisiklet şeridi 250 m", e_in([2], cycle=250), "plan_road_width",
+                "Bisiklet şeridinin genişliği 250 m; 0'dan büyük, en çok 200 m olmalı.", "cycle", s1),
         refused("Kimlik UUID değil", {"uids": ["K1"], "width": 12}, "invalid_uid",
                 "“K1” geçerli bir nesne kimliği değil; kimlik küçük harfli, tireli bir UUID'dir (01925f3e-7c1a-7d2b-9e4f-0a1b2c3d4e5f gibi). Kimliği nesneyi oluşturan komutun çıktısından ya da çizimden alın.",
                 "uids[0]", s1),

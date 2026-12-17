@@ -438,6 +438,10 @@ codes! {
     /// Yol düzenle: an object that is not a road of the zoning plan.
     NOT_A_PLAN_ROAD = "not_a_plan_road", Failed, false, "Nesne imar planının yolu değil; genişliği ve türü yalnız planın yollarında değişir.";
     /// Yol düzenle: parcels a road's new width cuts into.
+    /// Yol düzenle: a sidewalk narrower than the pedestrian ways regulation's narrowest (2.25 m).
+    SIDEWALK_NARROW = "sidewalk_narrow", Warning, false, "Kaldırım, Yaya Yolları ve Kaldırımların Tasarım Kuralları Hakkında Yönetmelik'in Ek-2 Tablo-1'indeki en dar ölçüden (2,25 m) dar; yine yazıldı.";
+    /// Yol düzenle: a bicycle lane narrower than the bicycle ways regulation's least (1.30 m).
+    CYCLE_NARROW = "cycle_narrow", Warning, false, "Bisiklet şeridi, Bisiklet Yolları Yönetmeliği'nin en az ölçüsünden (1,30 m, m.4/8) dar; yine yazıldı.";
     PARCELS_CUT = "parcels_cut", Warning, false, "Yolun yeni genişliği parsellere giriyor; parseller yeniden bölünmedi.";
     /// Parsellere böl: parcels below Planlı Alanlar İmar Yönetmeliği m.6's least frontage or depth.
     PARCEL_BELOW_LEAST = "parcel_below_least", Warning, false, "Parsel yönetmeliğin en küçük cephesini ya da derinliğini tutmuyor; yine bölündü.";

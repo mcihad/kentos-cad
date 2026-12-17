@@ -209,8 +209,14 @@ class _ZoningRoadsEdit(LocalCommand[ZoningRoadsEdit, ZoningRoadsEdited, ZoningRo
     verir. Değer değişmiyorsa hiçbir şey yazılmaz. Ret: no_entities, invalid_input
     (değer yok), invalid_uid, entity_not_found, not_a_plan_road, not_finite,
     plan_road_width, invalid_revision, revision_conflict, layer_locked (kilitli
-    katmandaki yol; hiçbiri değişmez). Uyarı: plan_road_narrow, parcels_cut. Plan
-    yolların yeni hâlini, adaları, değişen ada sayısını ve kesilen parselleri verir.
+    katmandaki yol; hiçbiri değişmez). sidewalk (her yandaki kaldırım), median (ortadaki
+    refüj) ve cycle (her yandaki bisiklet şeridi) yolun öznitelikleridir (Kaldirim,
+    Refuj, BisikletSeridi; 0 kaldırır): iki kaldırım, refüj ve iki şerit taşıt yoluna
+    yer bırakmalı (yoksa plan_road_width). Uyarı: plan_road_narrow, parcels_cut,
+    sidewalk_narrow (2,25 m'den dar kaldırım, Yaya Yolları ve Kaldırımlar Yönetmeliği
+    Ek-2 Tablo-1), cycle_narrow (1,30 m'den dar bisiklet şeridi, Bisiklet Yolları
+    Yönetmeliği m.4/8). Plan yolların yeni hâlini, adaları, değişen ada sayısını ve
+    kesilen parselleri verir.
     """
     __slots__ = ()
     id = "cad.zoning.roads.edit"
@@ -227,8 +233,11 @@ class _ZoningRoadsEdit(LocalCommand[ZoningRoadsEdit, ZoningRoadsEdited, ZoningRo
         /,
         *,
         uids: Sequence[str],
+        cycle: float | None | Unset = UNSET,
         expected_revision: str | None | Unset = UNSET,
         kind: ZoningRoadKind | ZoningRoadKindName | None | Unset = UNSET,
+        median: float | None | Unset = UNSET,
+        sidewalk: float | None | Unset = UNSET,
         trim_parcels: bool | Unset = UNSET,
         turn: float | None | Unset = UNSET,
         width: float | None | Unset = UNSET,
@@ -247,15 +256,23 @@ class _ZoningRoadsEdit(LocalCommand[ZoningRoadsEdit, ZoningRoadsEdited, ZoningRo
         yolun bütünüyle aldığı parsel kalır), trimmed onları verir. Değer değişmiyorsa
         hiçbir şey yazılmaz. Ret: no_entities, invalid_input (değer yok), invalid_uid,
         entity_not_found, not_a_plan_road, not_finite, plan_road_width, invalid_revision,
-        revision_conflict, layer_locked (kilitli katmandaki yol; hiçbiri değişmez). Uyarı:
-        plan_road_narrow, parcels_cut. Plan yolların yeni hâlini, adaları, değişen ada
-        sayısını ve kesilen parselleri verir.
+        revision_conflict, layer_locked (kilitli katmandaki yol; hiçbiri değişmez). sidewalk
+        (her yandaki kaldırım), median (ortadaki refüj) ve cycle (her yandaki bisiklet
+        şeridi) yolun öznitelikleridir (Kaldirim, Refuj, BisikletSeridi; 0 kaldırır): iki
+        kaldırım, refüj ve iki şerit taşıt yoluna yer bırakmalı (yoksa plan_road_width).
+        Uyarı: plan_road_narrow, parcels_cut, sidewalk_narrow (2,25 m'den dar kaldırım, Yaya
+        Yolları ve Kaldırımlar Yönetmeliği Ek-2 Tablo-1), cycle_narrow (1,30 m'den dar
+        bisiklet şeridi, Bisiklet Yolları Yönetmeliği m.4/8). Plan yolların yeni hâlini,
+        adaları, değişen ada sayısını ve kesilen parselleri verir.
 
         Args:
             doc: The drawing it works on.
             uids: The roads, by persistent id.
+            cycle: The bicycle lane on each side, m (`BisikletSeridi`); 0 takes it away. Unit: length.
             expected_revision:
             kind:
+            median: The median down the middle, m (`Refuj`); 0 takes it away. Unit: length.
+            sidewalk: The sidewalk on each side, m (`Kaldirim`); 0 takes it away. Unit: length.
             trim_parcels: The parcels the new width cuts into are trimmed to the new blocks in the same step (the largest piece of each
                 kept); absent or false: they are named only.
             turn: The turning circle's radius at a free end, m; 0 takes it away. Unit: length.
@@ -274,8 +291,11 @@ class _ZoningRoadsEdit(LocalCommand[ZoningRoadsEdit, ZoningRoadsEdited, ZoningRo
         """
         return self.execute_input(doc, ZoningRoadsEdit(
             uids=list(uids),
+            cycle=cycle,
             expected_revision=expected_revision,
             kind=kind,
+            median=median,
+            sidewalk=sidewalk,
             trim_parcels=trim_parcels,
             turn=turn,
             width=width,
@@ -287,8 +307,11 @@ class _ZoningRoadsEdit(LocalCommand[ZoningRoadsEdit, ZoningRoadsEdited, ZoningRo
         /,
         *,
         uids: Sequence[str],
+        cycle: float | None | Unset = UNSET,
         expected_revision: str | None | Unset = UNSET,
         kind: ZoningRoadKind | ZoningRoadKindName | None | Unset = UNSET,
+        median: float | None | Unset = UNSET,
+        sidewalk: float | None | Unset = UNSET,
         trim_parcels: bool | Unset = UNSET,
         turn: float | None | Unset = UNSET,
         width: float | None | Unset = UNSET,
@@ -298,8 +321,11 @@ class _ZoningRoadsEdit(LocalCommand[ZoningRoadsEdit, ZoningRoadsEdited, ZoningRo
         """
         return self.plan_input(doc, ZoningRoadsEdit(
             uids=list(uids),
+            cycle=cycle,
             expected_revision=expected_revision,
             kind=kind,
+            median=median,
+            sidewalk=sidewalk,
             trim_parcels=trim_parcels,
             turn=turn,
             width=width,
@@ -311,8 +337,11 @@ class _ZoningRoadsEdit(LocalCommand[ZoningRoadsEdit, ZoningRoadsEdited, ZoningRo
         /,
         *,
         uids: Sequence[str],
+        cycle: float | None | Unset = UNSET,
         expected_revision: str | None | Unset = UNSET,
         kind: ZoningRoadKind | ZoningRoadKindName | None | Unset = UNSET,
+        median: float | None | Unset = UNSET,
+        sidewalk: float | None | Unset = UNSET,
         trim_parcels: bool | Unset = UNSET,
         turn: float | None | Unset = UNSET,
         width: float | None | Unset = UNSET,
@@ -322,8 +351,11 @@ class _ZoningRoadsEdit(LocalCommand[ZoningRoadsEdit, ZoningRoadsEdited, ZoningRo
         """
         return self.validate_input(doc, ZoningRoadsEdit(
             uids=list(uids),
+            cycle=cycle,
             expected_revision=expected_revision,
             kind=kind,
+            median=median,
+            sidewalk=sidewalk,
             trim_parcels=trim_parcels,
             turn=turn,
             width=width,
@@ -335,8 +367,11 @@ class _ZoningRoadsEdit(LocalCommand[ZoningRoadsEdit, ZoningRoadsEdited, ZoningRo
         /,
         *,
         uids: Sequence[str],
+        cycle: float | None | Unset = UNSET,
         expected_revision: str | None | Unset = UNSET,
         kind: ZoningRoadKind | ZoningRoadKindName | None | Unset = UNSET,
+        median: float | None | Unset = UNSET,
+        sidewalk: float | None | Unset = UNSET,
         trim_parcels: bool | Unset = UNSET,
         turn: float | None | Unset = UNSET,
         width: float | None | Unset = UNSET,
@@ -351,8 +386,11 @@ class _ZoningRoadsEdit(LocalCommand[ZoningRoadsEdit, ZoningRoadsEdited, ZoningRo
         """
         return self.answer_input(doc, ZoningRoadsEdit(
             uids=list(uids),
+            cycle=cycle,
             expected_revision=expected_revision,
             kind=kind,
+            median=median,
+            sidewalk=sidewalk,
             trim_parcels=trim_parcels,
             turn=turn,
             width=width,

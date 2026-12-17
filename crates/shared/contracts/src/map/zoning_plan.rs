@@ -45,6 +45,17 @@ pub const PLAN_ROAD_WIDTH: &str = "Genislik";
 pub const PLAN_ROAD_KIND: &str = "Tur";
 /// The radius of the turning circle at a road's free ends, m.
 pub const PLAN_ROAD_TURN: &str = "DonusYaricapi";
+/// A road's sidewalk on each side, m (docs/adr/9255 §46).
+pub const PLAN_ROAD_SIDEWALK: &str = "Kaldirim";
+/// A road's median down its middle, m.
+pub const PLAN_ROAD_MEDIAN: &str = "Refuj";
+/// A road's bicycle lane on each side, m.
+pub const PLAN_ROAD_CYCLE: &str = "BisikletSeridi";
+/// The narrowest sidewalk the pedestrian ways regulation's table gives (Yaya Yolları ve Kaldırımların Tasarım Kuralları
+/// Hakkında Yönetmelik, 2024, Ek-2 Tablo-1: a street in a dwelling area), m.
+pub const LEAST_SIDEWALK: f64 = 2.25;
+/// The narrowest one-way bicycle lane (Bisiklet Yolları Yönetmeliği m.4/8, Ek-1: 0.90 m and 0.20 m lines each side), m.
+pub const LEAST_CYCLE: f64 = 1.30;
 /// The kinds of road vehicles do not turn from: a block's corner at one is not set back.
 pub const PLAN_FOOT_KINDS: [&str; 2] = ["yaya", "bisiklet"];
 /// The widest road a plan has, m (the profile `imar-plani`'s limit).

@@ -433,6 +433,18 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
     durdurur. Yayın içinde ada derinliği yayın yarıçapını aşarsa paralel yol çizilmez, araç söyler. Aynı doğrultuda
     süren düz parçalar tek parçadır (gereksiz köşe yazılmaz). Uzatma 20 km'dir: daha uzunu yer ölçüsünün son
     basamaklarını yitirir (10⁶ m'de dört basamak), sınamada fazladan köşe olarak görüldü.
+46. **Yolun enkesiti: kaldırım, refüj, bisiklet şeridi** (ilk adım: öznitelikler). Kaynaklar: kaldırımın ölçüsü
+    Yaya Yolları ve Kaldırımların Tasarım Kuralları Hakkında Yönetmelik'te (RG 07.11.2023/32362, yürürlük 01.07.2024)
+    Ek-2 Tablo-1'dedir: yol sınıfına (sokak, cadde, bulvar) ve çevreye göre 2,25–5,50 m, en darı konut alanında sokak
+    2,25 m; bisiklet şeridi Bisiklet Yolları Yönetmeliği m.4/8 ve Ek-1'e göre tek yönde en az 1,30 m, emniyet mesafesi
+    ayrıca (araştırma notu `docs/research/2026-12-16-imar-plani-geometri-hesap.md` §1.3, `…-mekansal-planlar.md` §3.2).
+    `cad.zoning.roads.edit` `sidewalk` (her yandaki kaldırım), `median` (ortadaki refüj), `cycle` (her yandaki bisiklet
+    şeridi) alır; yolun öznitelikleri `Kaldirim`, `Refuj`, `BisikletSeridi`'dir, 0 kaldırır. İki kaldırım, refüj ve iki
+    şerit taşıt yoluna yer bırakmalıdır (yoksa `plan_road_width`); 2,25 m'den dar kaldırıma `sidewalk_narrow`, 1,30
+    m'den dar şeride `cycle_narrow` uyarısı. Tablonun sınıf ve çevre ayrımı program tarafından sorulmaz (yolun
+    kademesi tutulmaz, §5): en darı uyarının eşiğidir. Yol düzenle'de Kaldırım, Refüj ve Bisiklet şeridi alanları
+    (boş: yolun kendi değeri). Adalar değişmez: yolun genişliği blok kenarları arasıdır. Kalan: e-Plan'ın istediği
+    kapalı alanlar (kaldırım ve refüj çokgenleri) ve Yol'un kendi alanları.
 
 ## Modüller ve kanallar
 
@@ -589,6 +601,10 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
   kalkması ve her ret. En küçük cephedeki kat artışını 0,50'ye indiren bilerek konan hata durumu kırmızıya döndürdü.
   `kentos-interaction` `plan_roads`: imleç adada on altı parsel gösterir, tık numaralı yazar, tek sırayla yeniden
   bölmek on altıyı kaldırıp sekiz yazar, tek geri alma. Resim: `arac-imar-parsel-*`.
+- Yolun enkesiti: `cad.zoning.roads.edit`'e dokuz durum (40): kaldırım, dar kaldırım uyarısı, refüj ve şerit, dar
+  şerit uyarısı, 0 kaldırır, genişlikle birlikte, yolu dolduran enkesit ret, sonlu olmayan ve aralık dışı değerler;
+  kentos-interaction `plan_roads::yol_duzenle_writes_the_sidewalk_and_the_median`. Dolu enkesit denetimi bilerek
+  kapatılınca ret durumu kırmızıya döndü.
 - Yay: kentos-interaction `plan_roads::yay_draws_an_arc_tangent_to_the_part_before` (çeyrek çember, büküm
   −(√2 − 1), önizlemenin ortası yarıçap 40'ta). Bükümün işareti bilerek çevrilince kırmızıya döndü.
 - Kırık yola paralel: kentos-interaction `plan_roads::paralel_yol_follows_a_broken_road_with_its_bend` (köşesi

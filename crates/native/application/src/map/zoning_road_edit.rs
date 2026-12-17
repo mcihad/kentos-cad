@@ -99,12 +99,96 @@ fn outside(parcel: &[Area], blocks: &[Area]) -> f64 {
     subtract_areas(parcel, &near).iter().map(net_area).sum()
 }
 
+/// A road's sidewalk, median and bicycle lane given (docs/adr/9255 §46): written to `next` (0 takes one away), the ones
+/// not given kept. Two sidewalks, the median and two lanes must leave a carriageway in `width`; a sidewalk or a lane
+/// narrower than its regulation's least is said.
+fn section(
+    next: &mut Entity,
+    width: f64,
+    input: &ZoningRoadsEdit,
+    path: &str,
+) -> Result<Vec<CommandWarning>, Stop> {
+    use kentos_commands::{
+        LEAST_CYCLE, LEAST_SIDEWALK, PLAN_ROAD_CYCLE, PLAN_ROAD_MEDIAN, PLAN_ROAD_SIDEWALK,
+    };
+    let attrs = &mut next.base_mut().attrs;
+    for (value, field) in [
+        (input.sidewalk, PLAN_ROAD_SIDEWALK),
+        (input.median, PLAN_ROAD_MEDIAN),
+        (input.cycle, PLAN_ROAD_CYCLE),
+    ] {
+        match value {
+            Some(v) if v > 0.0 => {
+                attrs.insert(field.into(), zoning_roads::number_text(v));
+            }
+            Some(_) => {
+                attrs.remove(field);
+            }
+            None => {}
+        }
+    }
+    let value = |field: &str| {
+        attrs
+            .get(field)
+            .and_then(|v| v.trim().replace(',', ".").parse::<f64>().ok())
+            .filter(|v| v.is_finite() && *v > 0.0)
+            .unwrap_or(0.0)
+    };
+    let (sidewalk, median, cycle) = (
+        value(PLAN_ROAD_SIDEWALK),
+        value(PLAN_ROAD_MEDIAN),
+        value(PLAN_ROAD_CYCLE),
+    );
+    let taken = 2.0 * sidewalk + median + 2.0 * cycle;
+    if taken > 0.0 && taken >= width {
+        return Err(Stop::failed(error(
+            codes::PLAN_ROAD_WIDTH,
+            format!(
+                "Kaldırımlar ({} m), refüj ({} m) ve bisiklet şeritleri ({} m) {} m'lik yolun tamamını kaplıyor; taşıt yoluna yer kalmıyor. Yolu genişletin ya da bunları daraltın.",
+                zoning_roads::number_text(2.0 * sidewalk),
+                zoning_roads::number_text(median),
+                zoning_roads::number_text(2.0 * cycle),
+                zoning_roads::number_text(width)
+            ),
+            Some(path.to_owned()),
+        )));
+    }
+    let mut warnings = Vec::new();
+    if sidewalk > 0.0 && sidewalk < LEAST_SIDEWALK && input.sidewalk.is_some() {
+        warnings.push(CommandWarning {
+            code: codes::SIDEWALK_NARROW.into(),
+            message: format!(
+                "Kaldırım {} m: Yaya Yolları ve Kaldırımların Tasarım Kuralları Hakkında Yönetmelik'in Ek-2 Tablo-1'indeki en dar ölçü 2,25 m'dir (konut alanında sokak); yine yazıldı.",
+                zoning_roads::number_text(sidewalk)
+            ),
+            path: Some("sidewalk".into()),
+        });
+    }
+    if cycle > 0.0 && cycle < LEAST_CYCLE && input.cycle.is_some() {
+        warnings.push(CommandWarning {
+            code: codes::CYCLE_NARROW.into(),
+            message: format!(
+                "Bisiklet şeridi {} m: Bisiklet Yolları Yönetmeliği tek yönlü şeride en az 1,30 m ister (m.4/8, Ek-1), emniyet mesafesi ayrıca; yine yazıldı.",
+                zoning_roads::number_text(cycle)
+            ),
+            path: Some("cycle".into()),
+        });
+    }
+    Ok(warnings)
+}
+
 fn check(doc: &Document, input: &ZoningRoadsEdit) -> Result<Checked, Stop> {
     checks::uids(&input.uids, "Düzenlenecek yol yok.")?;
-    if input.width.is_none() && input.kind.is_none() && input.turn.is_none() {
+    if input.width.is_none()
+        && input.kind.is_none()
+        && input.turn.is_none()
+        && input.sidewalk.is_none()
+        && input.median.is_none()
+        && input.cycle.is_none()
+    {
         return Err(Stop::failed(error(
             codes::INVALID_INPUT,
-            "Yolun yeni değeri verilmedi; genişlik, tür ya da dönüş dairesinden en az birini verin.".into(),
+            "Yolun yeni değeri verilmedi; genişlik, tür, dönüş dairesi, kaldırım, refüj ya da bisiklet şeridinden en az birini verin.".into(),
             None,
         )));
     }
@@ -125,6 +209,17 @@ fn check(doc: &Document, input: &ZoningRoadsEdit) -> Result<Checked, Stop> {
         && t != 0.0
     {
         zoning_roads::width_ok(t, "Dönüş dairesinin yarıçapı", "turn")?;
+    }
+    for (value, what, path) in [
+        (input.sidewalk, "Kaldırımın genişliği", "sidewalk"),
+        (input.median, "Refüjün genişliği", "median"),
+        (input.cycle, "Bisiklet şeridinin genişliği", "cycle"),
+    ] {
+        if let Some(v) = value
+            && v != 0.0
+        {
+            zoning_roads::width_ok(v, what, path)?;
+        }
     }
     checks::revision(doc, input.expected_revision.as_deref())?;
     let layers = doc.layers();
@@ -153,11 +248,15 @@ fn check(doc: &Document, input: &ZoningRoadsEdit) -> Result<Checked, Stop> {
         let (width, kind) = (input.width.unwrap_or(width), input.kind.unwrap_or(kind));
         let mut next = (*e).clone();
         zoning_roads::road_attrs(&mut next.base_mut().attrs, width, kind, input.turn);
+        warnings.extend(section(&mut next, width, input, &format!("uids[{at}]"))?);
         if let Some(w) = zoning_roads::narrow(width, kind, format!("uids[{at}]")) {
             warnings.push(w);
         }
         changes.push((*slot, next, (*uid).clone()));
     }
+    // A sidewalk or a lane given to many roads is said once.
+    let mut said = HashSet::new();
+    warnings.retain(|w| said.insert((w.code.clone(), w.message.clone())));
     let slots: Vec<Slot> = changes.iter().map(|(s, _, _)| *s).collect();
     let roads: Vec<Entity> = changes.iter().map(|(_, e, _)| e.clone()).collect();
     let before = doc

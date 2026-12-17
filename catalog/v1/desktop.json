@@ -8305,7 +8305,7 @@
       "title": "Yol düzenle",
       "short": "Yol düzenle",
       "icon": "planRoadEdit",
-      "description": "Çizilmiş bir yola seçilen genişliği verir; adalar onu izler, yola bağlı genişlik yazısı yeni değeri yazar. İmleç yolun üstündeyken kaç adanın değişeceği ve yeni genişliğin kaç parsele gireceği görünür; parseller yeniden bölünmez.",
+      "description": "Çizilmiş bir yola seçilen genişliği verir; adalar onu izler, yola bağlı genişlik yazısı yeni değeri yazar. İmleç yolun üstündeyken kaç adanın değişeceği ve yeni genişliğin kaç parsele gireceği görünür; parseller yeniden bölünmez. Kaldırım, refüj ve bisiklet şeridi de buradan verilir.",
       "aliases": [
         "YOLDUZENLE",
         "YOLGENISLIGI"

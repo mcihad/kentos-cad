@@ -588,7 +588,9 @@ pub struct ZoningAreasAssigned {
 /// Refusals, in this order: `no_entities`, `invalid_input` (no value given), `invalid_uid`, `entity_not_found`,
 /// `not_a_plan_road`, `not_finite` and `plan_road_width` (the width, then the turning circle), `invalid_revision`,
 /// `revision_conflict`, `layer_locked` (a road on a locked layer, or a parcel to trim on one: none is changed).
-/// Warnings: `plan_road_narrow`, `parcels_cut`.
+/// Warnings: `plan_road_narrow`, `parcels_cut`, `sidewalk_narrow` (a sidewalk under 2.25 m), `cycle_narrow` (a bicycle
+/// lane under 1.30 m). The sidewalk, median and bicycle lane (docs/adr/9255 §46) are the road's attributes: two
+/// sidewalks, the median and two lanes must leave a carriageway (else `plan_road_width`).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -606,6 +608,18 @@ pub struct ZoningRoadsEdit {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub turn: Option<f64>,
+    /// The sidewalk on each side, m (`Kaldirim`); 0 takes it away.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
+    pub sidewalk: Option<f64>,
+    /// The median down the middle, m (`Refuj`); 0 takes it away.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
+    pub median: Option<f64>,
+    /// The bicycle lane on each side, m (`BisikletSeridi`); 0 takes it away.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
+    pub cycle: Option<f64>,
     /// The parcels the new width cuts into are trimmed to the new blocks in the same step (the largest piece of each
     /// kept); absent or false: they are named only.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]

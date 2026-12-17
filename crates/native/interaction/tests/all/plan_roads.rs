@@ -729,3 +729,41 @@ fn paralel_yol_follows_a_curved_road_with_an_arc_about_the_same_centre() {
         "{bulges:?}"
     );
 }
+
+/// Yol düzenle's cross-section (docs/adr/9255 §46): Kaldırım 3 m and Refüj 2 m given, a click on the road writes them
+/// as its attributes with its width; Kaldırım 0 then takes the sidewalk away, the median kept (Refüj left “—”).
+#[test]
+fn yol_duzenle_writes_the_sidewalk_and_the_median() {
+    let mut b = bench("planPart");
+    b.click(100.0, 0.0);
+    b.start("planRoadAxis");
+    b.click(100.0, 0.0);
+    b.click(100.0, 100.0);
+    b.confirm();
+    b.start("planRoadEdit");
+    assert!(b.run(|s, cx| s.configure("S", "3", cx)));
+    assert!(b.run(|s, cx| s.configure("R", "2 m", cx)));
+    assert!(
+        !b.run(|s, cx| s.configure("B", "on", cx)),
+        "a lane must be a length"
+    );
+    b.click(101.0, 50.0);
+    let attr = |b: &Bench, k: &str| {
+        b.doc
+            .entities()
+            .find(|e| e.base().look.plan_part == Some(PlanPart::Road))
+            .and_then(|e| e.base().attrs.get(k).cloned())
+    };
+    assert_eq!(
+        attr(&b, "Kaldirim").as_deref(),
+        Some("3"),
+        "{:?}",
+        b.said(0)
+    );
+    assert_eq!(attr(&b, "Refuj").as_deref(), Some("2"));
+    assert!(b.run(|s, cx| s.configure("S", "0", cx)));
+    assert!(b.run(|s, cx| s.configure("R", "", cx)));
+    b.click(101.0, 50.0);
+    assert_eq!(attr(&b, "Kaldirim"), None);
+    assert_eq!(attr(&b, "Refuj").as_deref(), Some("2"));
+}
