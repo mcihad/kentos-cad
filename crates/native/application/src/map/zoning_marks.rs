@@ -72,6 +72,21 @@ fn text(at: Vec2, words: String, height: f64) -> EntityGeometry {
     }
 }
 
+/// A block's ring drawn `by` inside it, so the mark's line does not lie on the block's edge (docs/adr/9255 §48); the
+/// ring itself when the block is too narrow for it (a moved edge would turn back).
+fn inside(r: &Ring, by: f64) -> Ring {
+    let ring = kentos_geometry_core::geom::region::orient_ring(r, true);
+    let n = ring.pts.len();
+    let moved = kentos_geometry_core::geom::space::moved_ring(&ring, &vec![-by; n]);
+    let (a, b) = (ring.pts.as_slice(), moved.pts.as_slice());
+    let kept = b.len() == n
+        && (0..n).all(|i| {
+            let j = (i + 1) % n;
+            (b[j].x - b[i].x) * (a[j].x - a[i].x) + (b[j].y - b[i].y) * (a[j].y - a[i].y) > 0.0
+        });
+    if kept { moved } else { ring }
+}
+
 fn outline(r: &Ring) -> EntityGeometry {
     let bulges = r
         .bulges
@@ -191,7 +206,7 @@ fn check(doc: &Document, input: &ZoningAnalysisMark) -> Result<Checked, Stop> {
             continue;
         };
         for a in kentos_domain::plan_sources::areas_of(e) {
-            objects.push(object(outline(&a.outer), "sınır"));
+            objects.push(object(outline(&inside(&a.outer, 0.5 * h)), "sınır"));
         }
         let Some(at) = middle(e) else { continue };
         let n = m.lines.len() as f64;

@@ -129641,11 +129641,11 @@ class ZoningAnalysisMark(_Model):
     step “Plan analizi işareti”.
 
     Every dwellings' area `cad.zoning.analysis` names (a walking rule's `unserved`, `population.withoutFar`), in the
-    plan's order of decision areas, takes a closed line along each outer ring of its area and its lines of text: one a
-    walking rule it is beyond, in the rules' order (“<label> <distance> m dışında”), then “KAKS yok” when it has none.
-    The lines stand `1.5H` apart, centred on the area's centroid (on its farthest point from its edges when the
-    centroid is outside), the middle of the lines there. A plan that leaves no area outside takes no mark, the old
-    marks taken away all the same.
+    plan's order of decision areas, takes a closed line along each outer ring of its area, half the text's height inside
+    it (the ring itself when the area is too narrow), and its lines of text: one a walking rule it is beyond, in the
+    rules' order (“<label> <distance> m dışında”), then “KAKS yok” when it has none. The lines stand `1.5H` apart,
+    centred on the area's centroid (on its farthest point from its edges when the centroid is outside), the middle of
+    the lines there. A plan that leaves no area outside takes no mark, the old marks taken away all the same.
 
     Refusals, in this order: `not_finite` (the height), `invalid_height` (not above 0 or above 50 mm), `invalid_revision`,
     `revision_conflict` (status `conflict`), the analysis's (`no_plan_areas`), the layer's as every create command's

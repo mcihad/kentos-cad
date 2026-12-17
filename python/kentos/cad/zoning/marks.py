@@ -28,7 +28,8 @@ class _ZoningMarksWrite(LocalCommand[ZoningAnalysisMark, ZoningAnalysisMarked, Z
     olarak işaretler; tek geri alma adımı “Plan analizi işareti”. Hesap analizin
     kendisidir; bu komut yeniden hesaplamaz. İşaretlenen her alan (bir yürüme kuralının
     unserved'ı ya da KAKS'sız konut, population.withoutFar) planın karar alanı
-    sırasıyla: alanın her dış halkası boyunca kapalı bir çizgi ve içinde satırları:
+    sırasıyla: alanın her dış halkası boyunca, yazı yüksekliğinin yarısı kadar içeride
+    kapalı bir çizgi (alan buna dar gelirse halkanın kendisi) ve içinde satırları:
     dışında kaldığı her yürüme mesafesi kuralların sırasıyla (“<ad> <mesafe> m
     dışında”), KAKS'ı yoksa “KAKS yok”. Satırlar 1,5H arayla, ortaları alanın ağırlık
     merkezinde (merkez alanın dışındaysa kenarlarından en uzak noktasında); H yazı
@@ -67,7 +68,8 @@ class _ZoningMarksWrite(LocalCommand[ZoningAnalysisMark, ZoningAnalysisMarked, Z
         adımı “Plan analizi işareti”. Hesap analizin kendisidir; bu komut yeniden
         hesaplamaz. İşaretlenen her alan (bir yürüme kuralının unserved'ı ya da KAKS'sız
         konut, population.withoutFar) planın karar alanı sırasıyla: alanın her dış halkası
-        boyunca kapalı bir çizgi ve içinde satırları: dışında kaldığı her yürüme mesafesi
+        boyunca, yazı yüksekliğinin yarısı kadar içeride kapalı bir çizgi (alan buna dar
+        gelirse halkanın kendisi) ve içinde satırları: dışında kaldığı her yürüme mesafesi
         kuralların sırasıyla (“<ad> <mesafe> m dışında”), KAKS'ı yoksa “KAKS yok”. Satırlar
         1,5H arayla, ortaları alanın ağırlık merkezinde (merkez alanın dışındaysa
         kenarlarından en uzak noktasında); H yazı yüksekliği (height kâğıt mm, yoksa 2,5;

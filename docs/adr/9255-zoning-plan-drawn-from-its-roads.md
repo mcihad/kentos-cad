@@ -419,8 +419,7 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
     Nesneler “Plan analizi” özniteliğini taşır; yeniden işaretlenince eskiler aynı adımda kalkar (docs/adr/9401 §10);
     dışarıda kalan yoksa yalnız eskiler kalkar, eski de yoksa hiçbir şey yazılmaz, adım açılmaz. Panelde Plan
     analizi › Yürüme mesafesi'nin başında “Çizimde: Dışarıda kalanları işaretle” (panelin ölçüsüyle, Plan notları
-    katmanına; yoksa etkin katmana). Kalan: çizginin ada sınırından ayrı görünmesi (bugün katmanın çizgisiyle, ada
-    sınırının üstünde).
+    katmanına; yoksa etkin katmana). Çizgi ada sınırının içindedir (§48).
 44. **Yay eksenli yol araçta:** Yol'da Yay (A) açıkken sonraki parçalar, önceki parçaya teğet yaydır: yalnız bitiş
     noktası tıklanır; büküm, teğetle kirişin arasındaki açının yarısının tanjantıdır (bir sonraki yay bu yayın bitiş
     teğetinden sürer). İlk parça düzdür (teğeti yoktur); geriye dönen nokta (teğetle 178°'den çok açı) alınmaz, araç
@@ -462,6 +461,9 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
     - Şeritte Plan › İmar planı › Yol alanları (`map.planRoadAreas`): planın yol katmanına (yoksa etkin katmana).
     Kalan: alanların yol değişince kendiliğinden yenilenmesi (bugün düğmeyle yeniden çizilir), e-Plan sınıf adları
     (PlanGML XSD'si bekleniyor).
+48. **İşaret çizgisi ada sınırının içinde:** Analizi çizime işaretle'nin çizgisi alanın halkasından yazı
+    yüksekliğinin yarısı kadar içeridedir (ortak çekirdeğin `moved_ring`'iyle, her kenar aynı uzaklıkta); ada sınırının
+    üstüne düşüp görünmez olmaz. Alan buna dar gelirse (ötelenen bir kenar ters dönerse) halkanın kendisi çizilir.
 
 ## Modüller ve kanallar
 

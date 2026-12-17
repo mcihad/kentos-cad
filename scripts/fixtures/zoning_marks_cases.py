@@ -8,7 +8,8 @@ Writes fixtures/commands/v1/cad.zoning.marks.write.json. The plan is Plan analiz
 which dwellings' areas are beyond a walking distance and which have no KAKS is that script's reference, worked out
 there by hand from rectangles. What the ADR says the marks are, by hand:
 
-- Every area the analysis leaves outside, in the plan's order of decision areas: a closed line along its outer ring,
+- Every area the analysis leaves outside, in the plan's order of decision areas: a closed line along its outer ring
+  half a text height inside it (§48),
   then its lines of text, each walking rule it is beyond in the rules' order (“<label> <distance> m dışında”), then
   “KAKS yok” when it has no KAKS.
 - The lines are H = height / 1000 × the drawing's scale high (2.5 mm at 1:1000: 2.5 m), centred, 1.5H apart, their
@@ -62,8 +63,10 @@ def objects(rows, height=2.5):
     out = []
     for r in rows:
         x0, y0, x1, y1 = r["box"]
-        out.append(({"kind": "polyline", "pts": [P(x0, y0), P(x1, y0), P(x1, y1), P(x0, y1)], "closed": True},
-                    "sınır"))
+        # The line half a text height inside the area (§48), off its edge.
+        d = 0.5 * h
+        out.append(({"kind": "polyline", "pts": [P(x0 + d, y0 + d), P(x1 - d, y0 + d), P(x1 - d, y1 - d),
+                                                  P(x0 + d, y1 - d)], "closed": True}, "sınır"))
         cx, cy = (x0 + x1) / 2.0, (y0 + y1) / 2.0
         n = len(r["lines"])
         for i, line in enumerate(r["lines"]):
