@@ -357,7 +357,7 @@ bağış) / DOP alınacak parsellerin alanı, yedi basamak (AADHY m.4/1-d). Dağ
 - [x] Silinen adanın söylenmesi: yol araçları kararıyla kalkan adayı adıyla söyler (ADR 9255 §39).
 - [x] “Değince bitir”: Yol › Öznitelikler, öntanımlı kapalı (ADR 9255 §41). Kalan: gerçek pencerede denenip
   öntanımlısının kararı.
-- [x] Yay eksenli yol araçta: Yol › Yay (A), öncekine teğet (ADR 9255 §44). Kalan: üç noktalı ya da yarıçaplı yay.
+- [x] Yay eksenli yol araçta: Yol › Yay (A): teğet ya da üç nokta (ADR 9255 §44, §52). Kalan: yarıçapı verilen yay.
 
 ### IMAR-03: Kullanım fırçası ve yapılaşma koşulu [~]
 

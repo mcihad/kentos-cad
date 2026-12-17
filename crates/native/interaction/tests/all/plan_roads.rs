@@ -799,3 +799,42 @@ fn parsellere_bol_by_the_box_method_keeps_every_parcel_on_the_road() {
     assert!(areas.iter().all(|a| (a - 2375.0).abs() < 1e-6), "{areas:?}");
     assert_eq!(b.doc.undo().as_deref(), Some("Parsellere böl"));
 }
+
+/// Yay üç nokta (docs/adr/9255 §52): A twice, then from (20, 0) a click at (40, 10) the arc passes through and one at
+/// (60, 0) its end: the arc's sagitta is 10 over a half chord of 20, bowing left of travel, bulge −10/20 = −0.5; Esc
+/// after a through point takes the point back, not the road's last point.
+#[test]
+fn yay_through_a_point_draws_the_arc_by_three_points() {
+    let mut b = bench("planPart");
+    b.click(100.0, 0.0);
+    b.start("planRoadAxis");
+    b.click(20.0, 0.0);
+    assert!(b.type_text("A"));
+    assert!(b.type_text("A"));
+    b.click(30.0, 30.0);
+    assert!(
+        b.run(|s, cx| s.cancel(cx)),
+        "Esc takes the through point back"
+    );
+    assert_eq!(b.points(), 1);
+    b.click(40.0, 10.0);
+    assert_eq!(b.points(), 1, "a through point is no vertex");
+    b.click(60.0, 0.0);
+    b.confirm();
+    let road = b
+        .doc
+        .entities()
+        .find(|e| e.base().look.plan_part == Some(PlanPart::Road))
+        .cloned()
+        .expect("the road");
+    let Entity::Polyline(p) = road else {
+        panic!("a polyline: {road:?}")
+    };
+    let pts: Vec<[f64; 2]> = p.pts.iter().map(|q| [q.x - E, q.y - N]).collect();
+    assert_eq!(pts, vec![[20.0, 0.0], [60.0, 0.0]]);
+    let bulges = p.bulges.expect("bulges");
+    assert!(
+        (bulges[0] + 0.5).abs() < 1e-12 && bulges[1] == 0.0,
+        "{bulges:?}"
+    );
+}

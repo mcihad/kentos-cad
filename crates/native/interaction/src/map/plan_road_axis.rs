@@ -11,7 +11,7 @@
 //! them while the tool runs and the value field beside the cursor takes the width.
 
 use kentos_commands::{CommandResult, PlanPart, ZoningRoad, ZoningRoadKind, ZoningRoadsCreate};
-use kentos_geometry_core::geom::bulge::{bulge_path_length, bulge_path_outline};
+use kentos_geometry_core::geom::bulge::{bulge_path_length, bulge_path_outline, bulge_via};
 use kentos_geometry_core::geometry::dist;
 use kentos_geometry_core::tools::point_text::trim_white;
 use kentos_native_application::zoning_roads::{self, number_text};
@@ -61,8 +61,39 @@ pub struct PlanRoadAxis {
     sign_layer: Option<String>,
     /// Each part's bulge so far (0: straight), one fewer than the points.
     bulges: Vec<f64>,
-    /// Whether the next parts are arcs tangent to the part before them.
-    arc: bool,
+    /// How the next parts are drawn: straight, arcs tangent to the part before, or arcs through a point.
+    arc: ArcMode,
+    /// The point a three-point arc passes through, clicked before its end.
+    through: Option<Vec2>,
+}
+
+/// Yay's modes (docs/adr/9255 §44, §52).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+enum ArcMode {
+    #[default]
+    Off,
+    /// An arc tangent to the part before: its end alone.
+    Tangent,
+    /// An arc through a point: the point, then its end.
+    Through,
+}
+
+impl ArcMode {
+    fn next(self) -> ArcMode {
+        match self {
+            ArcMode::Off => ArcMode::Tangent,
+            ArcMode::Tangent => ArcMode::Through,
+            ArcMode::Through => ArcMode::Off,
+        }
+    }
+
+    fn label(self) -> &'static str {
+        match self {
+            ArcMode::Off => "kapalı",
+            ArcMode::Tangent => "teğet",
+            ArcMode::Through => "üç nokta",
+        }
+    }
 }
 
 /// The bulge of the arc from `a`, leaving it along `dir`, to `b`: the angle from the tangent to the chord is a quarter
@@ -146,16 +177,27 @@ impl PlanRoadAxis {
         self.seen.map(|(_, f)| f).unwrap_or_default()
     }
 
-    /// The bulge of the part from the last point to `p`: an arc tangent to the part before when Yay is on.
+    /// The bulge of the part from the last point to `p`: an arc tangent to the part before (Yay teğet), an arc through
+    /// the point clicked (Yay üç nokta), else straight. None when a tangent arc would turn back.
     fn bulge_to(&self, p: Vec2) -> Option<f64> {
-        if !self.arc {
-            return Some(0.0);
+        match self.arc {
+            ArcMode::Off => Some(0.0),
+            ArcMode::Tangent => {
+                let (Some(last), Some(dir)) =
+                    (self.d.last(), end_direction(&self.d.pts, &self.bulges))
+                else {
+                    return Some(0.0);
+                };
+                tangent_bulge(dir, last, p)
+            }
+            ArcMode::Through => Some(
+                self.d
+                    .last()
+                    .zip(self.through)
+                    .and_then(|(last, m)| bulge_via(last, m, p))
+                    .unwrap_or(0.0),
+            ),
         }
-        let (Some(last), Some(dir)) = (self.d.last(), end_direction(&self.d.pts, &self.bulges))
-        else {
-            return Some(0.0);
-        };
-        tangent_bulge(dir, last, p)
     }
 
     /// The road along `pts` and its parts' `bulges` at the kept values, as the command takes it.
@@ -217,6 +259,7 @@ impl PlanRoadAxis {
         self.see(cx);
         let pts = self.d.pts.clone();
         let bulges = std::mem::take(&mut self.bulges);
+        self.through = None;
         if pts.len() < 2 {
             self.d.reset();
             return;
@@ -303,7 +346,10 @@ impl PlanRoadAxis {
             }
             "G" => self.asking = Some(Asking::Width),
             "D" => self.asking = Some(Asking::Turn),
-            "A" => self.arc = !self.arc,
+            "A" => {
+                self.arc = self.arc.next();
+                self.through = None;
+            }
             _ => return false,
         }
         self.see(cx);
@@ -381,7 +427,7 @@ impl Tool for PlanRoadAxis {
                         "yok".to_owned()
                     },
                 )
-                .option_with("Yay", "A", if self.arc { "açık" } else { "kapalı" })
+                .option_with("Yay", "A", self.arc.label())
         };
         match self.asking {
             Some(Asking::Width) => Prompt::new(
@@ -405,11 +451,18 @@ impl Tool for PlanRoadAxis {
                 LABEL,
                 "eksenin sonraki noktasını belirtin; bir yola ya da sınıra değen nokta, Enter ya da sağ tık yolu bitirir",
             )),
-            None if self.arc && self.d.pts.len() >= 2 => options(Prompt::new(
+            None if self.arc == ArcMode::Through && self.through.is_none() => {
+                options(Prompt::new(LABEL, "yayın geçeceği noktayı belirtin"))
+            }
+            None if self.arc == ArcMode::Through => options(Prompt::new(
+                LABEL,
+                "yayın bitiş noktasını belirtin; Esc geçiş noktasını kaldırır",
+            )),
+            None if self.arc == ArcMode::Tangent && self.d.pts.len() >= 2 => options(Prompt::new(
                 LABEL,
                 "yayın bitiş noktasını belirtin (önceki parçaya teğet); Enter ya da sağ tık yolu bitirir",
             )),
-            None if self.arc => options(Prompt::new(
+            None if self.arc == ArcMode::Tangent => options(Prompt::new(
                 LABEL,
                 "ilk parça düzdür, yay ondan sonra gelir: eksenin sonraki noktasını belirtin",
             )),
@@ -443,6 +496,22 @@ impl Tool for PlanRoadAxis {
         if self.d.last().is_some_and(|q| dist(q, p) < points::SAME) {
             return true;
         }
+        // Yay üç nokta: the first click after a point is the point the arc passes through.
+        if self.arc == ArcMode::Through && !self.d.pts.is_empty() && self.through.is_none() {
+            self.through = Some(p);
+            self.see(cx);
+            return true;
+        }
+        if self.arc == ArcMode::Through
+            && let (Some(last), Some(m)) = (self.d.last(), self.through)
+            && bulge_via(last, m, p).is_none()
+        {
+            cx.say(
+                Level::Warn,
+                "Yayın üç noktası bir doğru üstünde; bitişi başka yere verin ya da Esc ile geçiş noktasını kaldırın.",
+            );
+            return true;
+        }
         let bulge = if self.d.pts.is_empty() {
             None
         } else {
@@ -460,6 +529,7 @@ impl Tool for PlanRoadAxis {
         self.d.begin(p, cx);
         self.d.pts.push(p);
         self.bulges.extend(bulge);
+        self.through = None;
         self.see(cx);
         // Değince bitir: a point after the first that meets a road or the boundary ends the road.
         if cx.memory.plan_road_finish_on_touch
@@ -640,6 +710,9 @@ impl Tool for PlanRoadAxis {
             return true;
         }
         self.ghost = None;
+        if self.through.take().is_some() {
+            return true;
+        }
         let popped = self.d.pts.pop().is_some();
         self.bulges.truncate(self.d.pts.len().saturating_sub(1));
         popped

@@ -491,6 +491,10 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
     parselden (AADHY m.21'in sırası). PAİY m.6 denetiminde kutu parselinin cephesi yola bakan boyu, derinliği alanının
     cepheye oranıdır. Parsellere böl › Yöntem: Şerit ya da Kutu. Yola hiç bakmayan ada reddedilir. İskelet yöntemi
     kalır: köşe parselleri tarifin “köşeyi dikleştir” adımı olmadan üçgen çıkıyor.
+52. **Üç noktalı yay:** Yol'un Yay seçeneği üç kiplidir (A ile döner): kapalı, teğet (§44), üç nokta. Üç noktada
+    bir noktadan sonraki ilk tık yayın geçeceği noktadır (köşe değildir), sonraki tık bitişi; büküm üç noktadan açısız
+    hesaplanır (çekirdeğin `bulge_via`'sı, ADR 0288). Üç nokta bir doğru üstündeyse araç söyler ve bitişi almaz; Esc önce
+    geçiş noktasını kaldırır. İlk parça da üç noktalı olabilir.
 
 ## Modüller ve kanallar
 
@@ -564,7 +568,7 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
   görünmez, çizimde görünür.
 - Fırçanın sürüklemesi adaların içinden geçer: yolun üstünden geçmek ara vermez, aynı basışta öbür adaya geçilir.
 - “Değince bitir” öntanımlı kapalıdır (§41): gerçek pencerede denenince öntanımlısı kararlaştırılır. Yay araçta
-  yalnız öncekine teğettir (§44); üç noktalı ya da yarıçapı verilen yay yoktur.
+  teğet ya da üç noktalıdır (§44, §52); yarıçapı verilen yay yoktur.
 - Yolun kaldırımı, refüjü ve bisiklet şeridi (e-Plan bunları kapalı alan ister) yolun öznitelikleri olarak sonraki
   dilimdedir; bugün yolun kapladığı yer tek parçadır.
 - Köşe kuralında alan türüne göre (tarihî, yerleşik, gelişme, çalışma) ayrı tablo yok; plan tek kural taşır. 90°'den çok
@@ -664,6 +668,8 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
   şerit uyarısı, 0 kaldırır, genişlikle birlikte, yolu dolduran enkesit ret, sonlu olmayan ve aralık dışı değerler;
   kentos-interaction `plan_roads::yol_duzenle_writes_the_sidewalk_and_the_median`. Dolu enkesit denetimi bilerek
   kapatılınca ret durumu kırmızıya döndü.
+- Üç noktalı yay: kentos-interaction `plan_roads::yay_through_a_point_draws_the_arc_by_three_points` (sehim 10,
+  yarım kiriş 20: büküm −0,5; Esc geçiş noktasını alır). Geçiş noktası bilerek yok sayılınca kırmızıya döndü.
 - Yay: kentos-interaction `plan_roads::yay_draws_an_arc_tangent_to_the_part_before` (çeyrek çember, büküm
   −(√2 − 1), önizlemenin ortası yarıçap 40'ta). Bükümün işareti bilerek çevrilince kırmızıya döndü.
 - Kırık yola paralel: kentos-interaction `plan_roads::paralel_yol_follows_a_broken_road_with_its_bend` (köşesi
