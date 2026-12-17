@@ -130719,31 +130719,36 @@ class ZoningParcelsLayout(_Model):
     the block's north-west, clockwise (AADHY m.21); the block's parcels of before are taken away in the same step.
 
     Refusals, in order: `invalid_uid`, `entity_not_found`, `not_a_decision` (no block, area or decision polygon),
-    `not_finite`, `invalid_input` (a front edge the ring has not, a frontage not above 0 or longer than the front, rows
-    other than 1 or 2, more than 500 parcels), `invalid_revision`, `revision_conflict`, `layer_locked` (the parcel
+    `not_finite`, `invalid_input` (a front edge the ring has not, a frontage not above 0 or longer than the front, an
+    area not above 0 or larger than a row of the block, rows other than 1 or 2, more than 500 parcels), `invalid_revision`, `revision_conflict`, `layer_locked` (the parcel
     layer). Warning: `parcel_below_least` (parcels narrower or shallower than Planlı Alanlar İmar Yönetmeliği m.6's
     least for the block's use, order and storeys; laid out all the same).
     Attributes:
         block: The block, by persistent id.
-        frontage: A parcel's width along the front (cephe), m. Unit: m.
+        area: A parcel's area, m² (docs/adr/9255 §33): the strips are cut where the block's area before them reaches the
+            parcels' areas (rows × area a strip), the remainder by `remainder`; absent: by `frontage`. Unit: m2.
         front: The front: the outer ring's edge from this vertex; absent: the longest. Unit: index.
+        frontage: A parcel's width along the front (cephe), m; not read when `area` is given. Unit: m.
         rows: One row, or two back to back. Unit: count.
     """
     block: str
-    frontage: float
+    area: float | None | Unset = UNSET
     expected_revision: str | None | Unset = UNSET
     front: int | None | Unset = UNSET
+    frontage: float = 0.0
     remainder: ParcelRemainder | ParcelRemainderName = ParcelRemainder.SPREAD
     rows: int = 1
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
         out["block"] = self.block
-        out["frontage"] = float(self.frontage)
+        if self.area is not UNSET:
+            out["area"] = None if self.area is None else float(self.area)
         if self.expected_revision is not UNSET:
             out["expectedRevision"] = self.expected_revision
         if self.front is not UNSET:
             out["front"] = self.front
+        out["frontage"] = float(self.frontage)
         out["remainder"] = _enum_out(self.remainder)
         out["rows"] = self.rows
         return out
@@ -130752,9 +130757,10 @@ class ZoningParcelsLayout(_Model):
     def from_json(cls, data: Mapping[str, Any]) -> ZoningParcelsLayout:
         return cls(
             block=data["block"],
-            frontage=float(data["frontage"]),
+            area=UNSET if "area" not in data else None if data["area"] is None else float(data["area"]),
             expected_revision=data.get("expectedRevision", UNSET),
             front=data.get("front", UNSET),
+            frontage=float(data["frontage"]) if "frontage" in data else 0.0,
             remainder=_enum_in(ParcelRemainder, data["remainder"]) if "remainder" in data else ParcelRemainder.SPREAD,
             rows=data["rows"] if "rows" in data else 1,
         )

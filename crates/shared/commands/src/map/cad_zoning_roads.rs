@@ -317,8 +317,8 @@ pub enum ParcelRemainder {
 /// the block's north-west, clockwise (AADHY m.21); the block's parcels of before are taken away in the same step.
 ///
 /// Refusals, in order: `invalid_uid`, `entity_not_found`, `not_a_decision` (no block, area or decision polygon),
-/// `not_finite`, `invalid_input` (a front edge the ring has not, a frontage not above 0 or longer than the front, rows
-/// other than 1 or 2, more than 500 parcels), `invalid_revision`, `revision_conflict`, `layer_locked` (the parcel
+/// `not_finite`, `invalid_input` (a front edge the ring has not, a frontage not above 0 or longer than the front, an
+/// area not above 0 or larger than a row of the block, rows other than 1 or 2, more than 500 parcels), `invalid_revision`, `revision_conflict`, `layer_locked` (the parcel
 /// layer). Warning: `parcel_below_least` (parcels narrower or shallower than Planlı Alanlar İmar Yönetmeliği m.6's
 /// least for the block's use, order and storeys; laid out all the same).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -332,9 +332,15 @@ pub struct ZoningParcelsLayout {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "index")))]
     pub front: Option<u32>,
-    /// A parcel's width along the front (cephe), m.
+    /// A parcel's width along the front (cephe), m; not read when `area` is given.
+    #[serde(default)]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "m")))]
     pub frontage: f64,
+    /// A parcel's area, m² (docs/adr/9255 §33): the strips are cut where the block's area before them reaches the
+    /// parcels' areas (rows × area a strip), the remainder by `remainder`; absent: by `frontage`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "m2")))]
+    pub area: Option<f64>,
     /// One row, or two back to back.
     #[serde(default = "one_row")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]

@@ -359,6 +359,11 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
     mahallenin son numarasıdır (kadastronun izleme cetvelinden, TKGM 2025/4 m.17; numaralar planındır). `Ada`
     özniteliği yazılır, numarası zaten öyle olan ada değişmez; kilitli katmandaki ada bütünü reddeder. Araç: Ada ›
     “Adaları numarala · son ada no” alanına yazılan sayı bütün adaları ondan sonra numaralar.
+33. **Parsellere böl hedef alanla** (`cad.zoning.parcels.layout`'un `area` seçeneği): bir parselin alanı verilince
+    cephe kullanılmaz; şerit kesimleri adanın o çizgiye kadarki alanının k × sıra × alana (eşit dağıtımda k × toplam
+    / n'ye) eriştiği yerdedir, aralık 64 kez ikiye bölünerek bulunur (adanın alanı çizgiyle artar). Artık kuralları
+    (eşit, son, ayrı) aynıdır; düzgün olmayan adada eşit alanlı parsellerin cepheleri eşit değildir. Alan 0'dan büyük,
+    en çok adanın bir sırası kadardır. Araç: Parsellere böl › Parsel alanı (boşsa cepheyle).
 
 ## Modüller ve kanallar
 
@@ -514,6 +519,9 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
   kalkması ve her ret. En küçük cephedeki kat artışını 0,50'ye indiren bilerek konan hata durumu kırmızıya döndürdü.
   `kentos-interaction` `plan_roads`: imleç adada on altı parsel gösterir, tık numaralı yazar, tek sırayla yeniden
   bölmek on altıyı kaldırıp sekiz yazar, tek geri alma. Resim: `arac-imar-parsel-*`.
+- Hedef alan: `cad.zoning.parcels.layout`'a beş durum ve üç ret (33), referansın kesimleri kırpılan çokgenin alanı
+  üstünden ayrı bir ikiye bölmeyle; eğik kenarlı adada eşit alanlı parseller. İkiye bölmeyi dört adıma indiren bilerek
+  konan hata beş durumu kırmızıya döndürdü. `plan_roads`: 2 000 m² ile 95 × 100 m'lik ada dört 2 375 m²'lik parsel.
 - Adaları numarala: `cad.zoning.blocks.number` (20 ortak durum), `scripts/fixtures/zoning_block_numbers_cases.py`:
   kuralın ayrı yazılmış hesabıyla; 3 × 2 ızgarada 4, 5, 6, 3, 2, 1 sırası (kuzeybatıdan halka), son numaradan devam,
   alt küme, 4 × 2 ve 3 × 3 ızgara, aynı yönde iki ada, büyük adanın merkezi çekmesi, eski numaraların değişmesi, plan,

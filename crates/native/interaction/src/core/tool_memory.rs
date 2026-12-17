@@ -134,6 +134,8 @@ pub struct Memory {
     /// Parsellere böl's frontage, m, its rows (1 or 2), its remainder (an index of `plan_parcels::REMAINDERS`) and whether
     /// the edge nearest the cursor is the front.
     pub plan_parcel_frontage: f64,
+    /// Parsellere böl's parcel area, m²; 0: by the frontage.
+    pub plan_parcel_area: f64,
     pub plan_parcel_rows: u8,
     pub plan_parcel_remainder: u8,
     pub plan_parcel_near: bool,
@@ -579,6 +581,7 @@ impl Default for Memory {
             plan_road_signs: true,
             plan_trim_parcels: true,
             plan_parcel_frontage: 15.0,
+            plan_parcel_area: 0.0,
             plan_parcel_rows: 2,
             plan_parcel_remainder: 0,
             plan_parcel_near: false,

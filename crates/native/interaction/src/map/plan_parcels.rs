@@ -102,6 +102,7 @@ impl PlanParcels {
                 None
             },
             frontage: m.plan_parcel_frontage,
+            area: (m.plan_parcel_area > 0.0).then_some(m.plan_parcel_area),
             rows: m.plan_parcel_rows.clamp(1, 2),
             remainder: REMAINDERS[usize::from(m.plan_parcel_remainder).min(REMAINDERS.len() - 1)].2,
             expected_revision: None,
@@ -161,6 +162,25 @@ impl PlanParcels {
     fn set(&mut self, key: &str, value: &str, cx: &mut Context<'_>) -> bool {
         let v = trim_white(value);
         let taken = match key {
+            // A parcel's area: “500”, “500 m²”; empty or 0: by the frontage.
+            "L" => {
+                let words = v
+                    .trim_end_matches("m²")
+                    .trim_end_matches("m2")
+                    .trim()
+                    .replace(',', ".");
+                match if words.is_empty() {
+                    Ok(0.0)
+                } else {
+                    words.parse::<f64>()
+                } {
+                    Ok(a) if a.is_finite() && (0.0..=1_000_000.0).contains(&a) => {
+                        cx.memory.plan_parcel_area = a;
+                        true
+                    }
+                    _ => false,
+                }
+            }
             "C" => match cx.typed_length(v.trim_end_matches('m').trim()) {
                 Some(w) if w > 0.0 && w <= 2000.0 => {
                     cx.memory.plan_parcel_frontage = w;
@@ -282,6 +302,15 @@ impl Tool for PlanParcels {
         let items: Vec<(&str, &str)> = REMAINDERS.iter().map(|(t, l, _)| (*t, *l)).collect();
         vec![
             Setting::text("C", "Cephe", f.length(m.plan_parcel_frontage)),
+            Setting::text(
+                "L",
+                "Parsel alanı",
+                if m.plan_parcel_area > 0.0 {
+                    f.area(m.plan_parcel_area)
+                } else {
+                    "Cepheyle".into()
+                },
+            ),
             Setting::choice(
                 "S",
                 "Sıra",
@@ -303,7 +332,8 @@ impl Tool for PlanParcels {
                 "H",
                 "Nasıl",
                 "İmleç adanın üstündeyken parseller görünür; yönetmeliğin en küçük cephesini ya da derinliğini \
-                 tutmayanlar kırmızıdır. Tık parselleri yazar, adanın önceki parselleri kalkar. Numara kuzeybatıdaki \
+                 tutmayanlar kırmızıdır. Parsel alanı yazılırsa her parsel o alanı alacak biçimde kesilir (cephe \
+                 kullanılmaz); boş bırakılırsa cepheyle. Tık parselleri yazar, adanın önceki parselleri kalkar. Numara kuzeybatıdaki \
                  parselden saat yönündedir.",
             ),
         ]

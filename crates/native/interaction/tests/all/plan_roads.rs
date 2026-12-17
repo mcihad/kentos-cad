@@ -488,3 +488,33 @@ fn ada_defines_a_block_by_a_click_inside_the_lines_and_kullanim_paints_it() {
     b.click(-20.0, -20.0);
     assert_eq!(b.last_text(), Some("1 ada: İlkokul alanı."));
 }
+
+/// Parsellere böl by a parcel's area (docs/adr/9255 §33): 2 000 m² a parcel on the 95 × 100 m block, the remainder
+/// spread: four parcels of 2 375 m², one undo step.
+#[test]
+fn parsellere_bol_by_area_cuts_parcels_of_equal_area() {
+    let mut b = bench("planPart");
+    b.click(100.0, 0.0);
+    b.start("planRoadAxis");
+    b.click(100.0, 0.0);
+    b.click(100.0, 100.0);
+    b.confirm();
+    b.start("planParcels");
+    assert!(b.run(|s, cx| s.configure("L", "2000", cx)));
+    assert!(b.run(|s, cx| s.configure("S", "1", cx)));
+    b.click(50.0, 50.0);
+    let areas: Vec<f64> = b
+        .doc
+        .entities()
+        .filter(|e| e.base().layer_id == "parsel")
+        .map(|e| {
+            kentos_domain::plan_sources::areas_of(e)
+                .iter()
+                .map(kentos_geometry_core::geom::region::net_area)
+                .sum()
+        })
+        .collect();
+    assert_eq!(areas.len(), 4, "{areas:?}");
+    assert!(areas.iter().all(|a| (a - 2375.0).abs() < 1e-6), "{areas:?}");
+    assert_eq!(b.doc.undo().as_deref(), Some("Parsellere böl"));
+}

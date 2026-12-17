@@ -38,6 +38,8 @@ P, W, H = zr.P, zr.W, zr.H
 ROAD = ((100.0, 0.0), (100.0, H), 10.0)
 BLOCK = [(0.0, 0.0), (95.0, 0.0), (95.0, 100.0), (0.0, 100.0)]
 CUT_BLOCK = zr.block_ring(0, 0, 95, 45, {"ur": (5, 5)})
+# A block whose far edge runs slanted: equal areas are not equal widths.
+SLANTED = [(0.0, 0.0), (95.0, 0.0), (95.0, 100.0), (30.0, 100.0)]
 ATTRS = {"KararKimlik": "K1", "Kullanim": "gelisme-konut", "Nizam": "A", "KatAdedi": "3", "Ada": "101"}
 EPS = 1e-9
 
@@ -136,7 +138,7 @@ def least(attrs):
     return base + sides * side, depth
 
 
-def layout(ring, attrs, frontage, front=None, rows=1, remainder="spread"):
+def layout(ring, attrs, frontage, front=None, rows=1, remainder="spread", area=None):
     n = len(ring)
     length = lambda i: math.dist(ring[i], ring[(i + 1) % n])  # noqa: E731
     if front is None:
@@ -159,13 +161,40 @@ def layout(ring, attrs, frontage, front=None, rows=1, remainder="spread"):
     smin, smax = min(map(s, ring)), max(map(s, ring))
     tmin, tmax = min(map(t, ring)), max(map(t, ring))
     span = smax - smin
-    whole = max(math.floor(span / frontage + 1e-9), 1)
-    if remainder == "spread":
-        cuts = [smin + k * span / whole for k in range(1, whole)]
-    elif remainder == "last":
-        cuts = [smin + k * frontage for k in range(1, whole)]
+    if area is not None:
+        # The cuts where the block's area before them reaches the running totals (docs/adr/9255 §33), by halving.
+        total = abs(shoelace(ring))
+        strip = area * rows
+        whole = max(math.floor(total / strip + 1e-9), 1)
+        if remainder == "spread":
+            goals = [k * total / whole for k in range(1, whole)]
+        elif remainder == "last":
+            goals = [k * strip for k in range(1, whole)]
+        else:
+            goals = [k * strip for k in range(1, whole + 1) if total - k * strip > 1e-6 * total]
+
+        def before(c):
+            part = clip(list(ring), lambda p_: s(p_) - c, -1)
+            return abs(shoelace(part)) if len(part) >= 3 else 0.0
+
+        cuts = []
+        for goal in goals:
+            lo, hi = smin, smax
+            for _ in range(200):
+                mid = (lo + hi) / 2
+                if before(mid) < goal:
+                    lo = mid
+                else:
+                    hi = mid
+            cuts.append((lo + hi) / 2)
     else:
-        cuts = [x for x in (smin + k * frontage for k in range(1, whole + 1)) if smax - x > 1e-6]
+        whole = max(math.floor(span / frontage + 1e-9), 1)
+        if remainder == "spread":
+            cuts = [smin + k * span / whole for k in range(1, whole)]
+        elif remainder == "last":
+            cuts = [smin + k * frontage for k in range(1, whole)]
+        else:
+            cuts = [x for x in (smin + k * frontage for k in range(1, whole + 1)) if smax - x > 1e-6]
     bounds = [smin - 1] + cuts + [smax + 1]
     rows_t = [(tmin - 1, tmax + 1)] if rows == 1 else [(tmin - 1, (tmin + tmax) / 2), ((tmin + tmax) / 2, tmax + 1)]
     pieces = []
@@ -213,6 +242,13 @@ def parcel(eid, number, ring, block_attrs):
             "pts": [P(x, y) for x, y in ring]}
 
 
+def a_in(area, **extra):
+    """Parsellere böl by a parcel's area (docs/adr/9255 §33)."""
+    out = {"block": zc.uid(3), "area": zr.plain(area)}
+    out.update(extra)
+    return out
+
+
 def l_in(frontage, **extra):
     out = {"block": zc.uid(3), "frontage": zr.plain(frontage)}
     out.update(extra)
@@ -222,7 +258,8 @@ def l_in(frontage, **extra):
 def laid(name, step_input, ring=None, attrs=None, extra=(), front=None, rows=1, remainder="spread"):
     ring = ring or BLOCK
     attrs = dict(ATTRS if attrs is None else attrs)
-    pieces, short, lst = layout(ring, attrs, step_input["frontage"], front, rows, remainder)
+    pieces, short, lst = layout(ring, attrs, step_input.get("frontage", 0), front, rows, remainder,
+                                step_input.get("area"))
     s_ = setup(ring, attrs, extra)
     base_ids = [e["id"] for e in s_["entities"]]
     removed = [e["id"] for e in extra]
@@ -269,6 +306,11 @@ def cases():
         laid("Park: yönetmelik en küçük vermez", l_in(5), attrs={"KararKimlik": "K1", "Kullanim": "park"}),
         laid("Sanayi: en küçük cephe 30 m", l_in(25), attrs={**ATTRS, "Kullanim": "sanayi"}),
         laid("Köşesi kırık ada: köşedeki parsel kırığı alır", l_in(19), ring=CUT_BLOCK),
+        laid("Parsel alanı 1000 m²: eşit alanlı dokuz parsel, cephe kullanılmaz", a_in(1000)),
+        laid("Parsel alanı 1200 m², artık son parsele", a_in(1200, remainder="last"), remainder="last"),
+        laid("Parsel alanı 1200 m², artık ayrı parsel", a_in(1200, remainder="separate"), remainder="separate"),
+        laid("İki sıra, parsel alanı 500 m²", a_in(500, rows=2), rows=2),
+        laid("Eğik kenarlı adada eşit alanlı parseller: kesimler eşit aralıklı değil", a_in(800), ring=SLANTED),
         laid("Önceki parseller aynı adımda kalkar",
              l_in(25), extra=[{"kind": "polygon", "id": 4, "layerId": "parsel", "attrs": {"Parsel": "1"},
                                "pts": [P(10, 10), P(40, 10), P(40, 40), P(10, 40)]}]),
@@ -287,6 +329,12 @@ def cases():
         refused("Cephe kenardan uzun", l_in(150), "invalid_input",
                 "Cephe 0'dan büyük, en çok cephe kenarı kadar (100 m) olmalı; verilen 150.", "frontage"),
         refused("Üç sıra", l_in(12, rows=3), "invalid_input", "Sıra 1 ya da 2 olur; verilen 3.", "rows"),
+        refused("Parsel alanı 0", a_in(0), "invalid_input",
+                "Parsel alanı 0'dan büyük, en çok adanın bir sırası kadar (9500 m²) olmalı; verilen 0.", "area"),
+        refused("Parsel alanı adanın bir sırasından büyük", a_in(5000, rows=2), "invalid_input",
+                "Parsel alanı 0'dan büyük, en çok adanın bir sırası kadar (4750 m²) olmalı; verilen 5000.", "area"),
+        refused("Parsel alanı sonlu değil", a_in(1000), "not_finite",
+                zr.not_finite_text("Parsel alanı", "Metrekare olarak sonlu bir sayı verin."), "area", {"area": "NaN"}),
         refused("Olmayan kenar", l_in(12, front=9), "invalid_input",
                 "Adanın dış halkasında 4 kenar var; 9. kenar yok (0'dan sayılır).", "front"),
         refused("Beş yüz parselden çok", l_in(0.1, rows=2), "invalid_input",

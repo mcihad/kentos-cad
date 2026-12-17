@@ -51,9 +51,10 @@ class _ZoningParcelsLayout(LocalCommand[ZoningParcelsLayout, ZoningParcelsLaidOu
         /,
         *,
         block: str,
-        frontage: float,
+        area: float | None | Unset = UNSET,
         expected_revision: str | None | Unset = UNSET,
         front: int | None | Unset = UNSET,
+        frontage: float = 0.0,
         remainder: ParcelRemainder | ParcelRemainderName = ParcelRemainder.SPREAD,
         rows: int = 1,
         request_id: str | None = None,
@@ -76,9 +77,11 @@ class _ZoningParcelsLayout(LocalCommand[ZoningParcelsLayout, ZoningParcelsLaidOu
         Args:
             doc: The drawing it works on.
             block: The block, by persistent id.
-            frontage: A parcel's width along the front (cephe), m. Unit: m.
+            area: A parcel's area, m² (docs/adr/9255 §33): the strips are cut where the block's area before them reaches the
+                parcels' areas (rows × area a strip), the remainder by `remainder`; absent: by `frontage`. Unit: m2.
             expected_revision:
             front: The front: the outer ring's edge from this vertex; absent: the longest. Unit: index.
+            frontage: A parcel's width along the front (cephe), m; not read when `area` is given. Unit: m.
             remainder:
             rows: One row, or two back to back. Unit: count.
             request_id: Names this write: sent again with the same call it is answered as
@@ -95,9 +98,10 @@ class _ZoningParcelsLayout(LocalCommand[ZoningParcelsLayout, ZoningParcelsLaidOu
         """
         return self.execute_input(doc, ZoningParcelsLayout(
             block=block,
-            frontage=frontage,
+            area=area,
             expected_revision=expected_revision,
             front=front,
+            frontage=frontage,
             remainder=remainder,
             rows=rows,
         ), request_id=request_id, expected=expected)
@@ -108,9 +112,10 @@ class _ZoningParcelsLayout(LocalCommand[ZoningParcelsLayout, ZoningParcelsLaidOu
         /,
         *,
         block: str,
-        frontage: float,
+        area: float | None | Unset = UNSET,
         expected_revision: str | None | Unset = UNSET,
         front: int | None | Unset = UNSET,
+        frontage: float = 0.0,
         remainder: ParcelRemainder | ParcelRemainderName = ParcelRemainder.SPREAD,
         rows: int = 1,
     ) -> ZoningParcelsLaidOut:
@@ -119,9 +124,10 @@ class _ZoningParcelsLayout(LocalCommand[ZoningParcelsLayout, ZoningParcelsLaidOu
         """
         return self.plan_input(doc, ZoningParcelsLayout(
             block=block,
-            frontage=frontage,
+            area=area,
             expected_revision=expected_revision,
             front=front,
+            frontage=frontage,
             remainder=remainder,
             rows=rows,
         ))
@@ -132,9 +138,10 @@ class _ZoningParcelsLayout(LocalCommand[ZoningParcelsLayout, ZoningParcelsLaidOu
         /,
         *,
         block: str,
-        frontage: float,
+        area: float | None | Unset = UNSET,
         expected_revision: str | None | Unset = UNSET,
         front: int | None | Unset = UNSET,
+        frontage: float = 0.0,
         remainder: ParcelRemainder | ParcelRemainderName = ParcelRemainder.SPREAD,
         rows: int = 1,
     ) -> list[CommandNote]:
@@ -143,9 +150,10 @@ class _ZoningParcelsLayout(LocalCommand[ZoningParcelsLayout, ZoningParcelsLaidOu
         """
         return self.validate_input(doc, ZoningParcelsLayout(
             block=block,
-            frontage=frontage,
+            area=area,
             expected_revision=expected_revision,
             front=front,
+            frontage=frontage,
             remainder=remainder,
             rows=rows,
         ))
@@ -156,9 +164,10 @@ class _ZoningParcelsLayout(LocalCommand[ZoningParcelsLayout, ZoningParcelsLaidOu
         /,
         *,
         block: str,
-        frontage: float,
+        area: float | None | Unset = UNSET,
         expected_revision: str | None | Unset = UNSET,
         front: int | None | Unset = UNSET,
+        frontage: float = 0.0,
         remainder: ParcelRemainder | ParcelRemainderName = ParcelRemainder.SPREAD,
         rows: int = 1,
         op: str = "execute",
@@ -172,9 +181,10 @@ class _ZoningParcelsLayout(LocalCommand[ZoningParcelsLayout, ZoningParcelsLaidOu
         """
         return self.answer_input(doc, ZoningParcelsLayout(
             block=block,
-            frontage=frontage,
+            area=area,
             expected_revision=expected_revision,
             front=front,
+            frontage=frontage,
             remainder=remainder,
             rows=rows,
         ), op=op, request_id=request_id, expected=expected)

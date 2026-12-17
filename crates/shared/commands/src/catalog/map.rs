@@ -754,7 +754,7 @@ fn cad_zoning_parcels_layout() -> CommandDescriptor {
     CommandDescriptor {
         title: "Parsellere böl".into(),
         summary: "İmar planının bir adasını cepheye dik şeritlerle parsellere böler; tek geri alma adımı “Parsellere böl”. \
-                  front adanın dış halkasının kenarı (yoksa yola bakan en uzun kenar, o da yoksa en uzun kenar); frontage parselin cephesi; rows 1 ya da 2 (arka arkaya iki sıra); remainder spread (eşit cepheler), last (artık son parsele) ya da separate (artık ayrı parsel). \
+                  front adanın dış halkasının kenarı (yoksa yola bakan en uzun kenar, o da yoksa en uzun kenar); frontage parselin cephesi (area verilirse kullanılmaz: şeritler her parsel area m² alacak yerden kesilir, aralık 64 kez ikiye bölünerek); rows 1 ya da 2 (arka arkaya iki sıra); remainder spread (eşit cepheler), last (artık son parsele) ya da separate (artık ayrı parsel). \
                   Parseller parsel katmanına (yoksa aynı adımda açılır) Ada, Mahalle ve Pafta adadan, Nitelik Arsa, Parsel numarasıyla yazılır; numara ada çevresinde saat yönünde, kuzeybatıdaki parselden 1 (AADHY m.21). Adanın önceki parselleri aynı adımda kalkar. \
                   PAİY m.6'nın kullanım, nizam ve kata göre en küçük cephesini ya da derinliğini tutmayan parseller parcel_below_least uyarısıyla söylenir, yine bölünür. \
                   Ret: invalid_uid, entity_not_found, not_a_decision, not_finite, invalid_input (olmayan kenar, cephe 0'dan büyük en çok cephe kenarı kadar, sıra 1 ya da 2, 500'den çok parsel), invalid_revision, revision_conflict, layer_locked (parsel katmanı)."

@@ -5,7 +5,8 @@
 //! - **Front:** an edge of the block's outer ring (absent: its longest); u runs along it, n into the block.
 //! - **Strips:** the block's extent along u is cut square to it every `frontage`: `spread` shares the remainder out
 //!   (n = ⌊extent / frontage⌋ equal parcels), `last` gives it to the last parcel, `separate` makes it a parcel of its
-//!   own. With two rows the block is cut along the middle of its depth too.
+//!   own. With two rows the block is cut along the middle of its depth too. With `area` the cuts are where the block's
+//!   area before them reaches k × rows × area (spread: k × total / n), found by halving the interval 64 times.
 //! - **Numbers:** clockwise round the block (the front row along the front, the back row back), from the parcel
 //!   farthest north-west (AADHY m.21), from 1.
 //! - **Least (PAİY m.6):** for dwellings and commerce a frontage of 6 m (≤ 4 storeys; 6 + 0,60 a storey above 4; 12 m
@@ -149,12 +150,20 @@ fn check(doc: &Document, input: &ZoningParcelsLayout) -> Result<Laid, Stop> {
             "block",
         ));
     }
-    checks::finite(
-        input.frontage,
-        "Cephe",
-        "Metre olarak sonlu bir sayı verin.",
-        "frontage",
-    )?;
+    match input.area {
+        Some(a) => checks::finite(
+            a,
+            "Parsel alanı",
+            "Metrekare olarak sonlu bir sayı verin.",
+            "area",
+        )?,
+        None => checks::finite(
+            input.frontage,
+            "Cephe",
+            "Metre olarak sonlu bir sayı verin.",
+            "frontage",
+        )?,
+    }
     if input.rows != 1 && input.rows != 2 {
         return Err(fail(
             codes::INVALID_INPUT,
@@ -215,7 +224,21 @@ fn check(doc: &Document, input: &ZoningParcelsLayout) -> Result<Laid, Stop> {
     };
     let (a, b) = (ring[front], ring[(front + 1) % n]);
     let length = edge_len(front);
-    if input.frontage <= 0.0 || input.frontage > length {
+    let total = net_area(&area);
+    if let Some(target) = input.area
+        && !(target > 0.0 && target * f64::from(input.rows) <= total)
+    {
+        return Err(fail(
+            codes::INVALID_INPUT,
+            format!(
+                "Parsel alanı 0'dan büyük, en çok adanın bir sırası kadar ({} m²) olmalı; verilen {}.",
+                number_text(total / f64::from(input.rows)),
+                number_text(target)
+            ),
+            "area",
+        ));
+    }
+    if input.area.is_none() && (input.frontage <= 0.0 || input.frontage > length) {
         return Err(fail(
             codes::INVALID_INPUT,
             format!(
@@ -246,18 +269,48 @@ fn check(doc: &Document, input: &ZoningParcelsLayout) -> Result<Laid, Stop> {
             (lo.min(t(*p)), hi.max(t(*p)))
         });
     let span = smax - smin;
-    let whole = (span / input.frontage + 1e-9).floor().max(1.0);
-    let cuts: Vec<f64> = match input.remainder {
-        ParcelRemainder::Spread => (1..whole as usize)
-            .map(|k| smin + k as f64 * span / whole)
-            .collect(),
-        ParcelRemainder::Last => (1..whole as usize)
-            .map(|k| smin + k as f64 * input.frontage)
-            .collect(),
-        ParcelRemainder::Separate => (1..=whole as usize)
-            .map(|k| smin + k as f64 * input.frontage)
-            .filter(|c| smax - c > 1e-6)
-            .collect(),
+    let at = |ss: f64, tt: f64| v(a.x + ux * ss + nx * tt, a.y + uy * ss + ny * tt);
+    let cuts: Vec<f64> = if let Some(target) = input.area {
+        area_cuts(
+            &area,
+            total,
+            target * f64::from(input.rows),
+            input.remainder,
+            |c| {
+                // The block's area before the line s = c.
+                let slab = Area {
+                    outer: kentos_geometry_core::geom::arrangement::Ring {
+                        pts: kentos_geometry_core::coords::Coords::plane(vec![
+                            at(smin - 1.0, tmin - 1.0),
+                            at(c, tmin - 1.0),
+                            at(c, tmax + 1.0),
+                            at(smin - 1.0, tmax + 1.0),
+                        ]),
+                        bulges: None,
+                    },
+                    holes: Vec::new(),
+                };
+                kentos_geometry_core::geom::region::intersect_areas(&[area.clone(), slab])
+                    .iter()
+                    .map(net_area)
+                    .sum()
+            },
+            (smin, smax),
+        )
+    } else {
+        let whole = (span / input.frontage + 1e-9).floor().max(1.0);
+        match input.remainder {
+            ParcelRemainder::Spread => (1..whole as usize)
+                .map(|k| smin + k as f64 * span / whole)
+                .collect(),
+            ParcelRemainder::Last => (1..whole as usize)
+                .map(|k| smin + k as f64 * input.frontage)
+                .collect(),
+            ParcelRemainder::Separate => (1..=whole as usize)
+                .map(|k| smin + k as f64 * input.frontage)
+                .filter(|c| smax - c > 1e-6)
+                .collect(),
+        }
     };
     let count = (cuts.len() + 1) * usize::from(input.rows);
     if count > MAX_LAYOUT_PARCELS {
@@ -269,7 +322,6 @@ fn check(doc: &Document, input: &ZoningParcelsLayout) -> Result<Laid, Stop> {
             "frontage",
         ));
     }
-    let at = |ss: f64, tt: f64| v(a.x + ux * ss + nx * tt, a.y + uy * ss + ny * tt);
     let mut edges: Vec<Edge> = cuts
         .iter()
         .map(|c| Edge::Seg {
@@ -594,4 +646,42 @@ fn write(
         output: out,
         warnings: laid.warnings,
     }
+}
+
+/// The cuts along u for parcels of `strip` m² a strip (rows × area): where `before(c)`, the block's area before the line
+/// s = c, reaches each running total, found by halving `range` 64 times (the area grows with c).
+fn area_cuts(
+    _block: &Area,
+    total: f64,
+    strip: f64,
+    remainder: ParcelRemainder,
+    before: impl Fn(f64) -> f64,
+    range: (f64, f64),
+) -> Vec<f64> {
+    let whole = (total / strip + 1e-9).floor().max(1.0) as usize;
+    let targets: Vec<f64> = match remainder {
+        ParcelRemainder::Spread => (1..whole)
+            .map(|k| k as f64 * total / whole as f64)
+            .collect(),
+        ParcelRemainder::Last => (1..whole).map(|k| k as f64 * strip).collect(),
+        ParcelRemainder::Separate => (1..=whole)
+            .map(|k| k as f64 * strip)
+            .filter(|a| total - a > 1e-6 * total)
+            .collect(),
+    };
+    targets
+        .into_iter()
+        .map(|goal| {
+            let (mut lo, mut hi) = range;
+            for _ in 0..64 {
+                let mid = (lo + hi) / 2.0;
+                if before(mid) < goal {
+                    lo = mid;
+                } else {
+                    hi = mid;
+                }
+            }
+            (lo + hi) / 2.0
+        })
+        .collect()
 }

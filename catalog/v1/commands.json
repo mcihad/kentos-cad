@@ -69170,7 +69170,7 @@
       "id": "cad.zoning.parcels.layout",
       "version": 1,
       "title": "Parsellere böl",
-      "summary": "İmar planının bir adasını cepheye dik şeritlerle parsellere böler; tek geri alma adımı “Parsellere böl”. front adanın dış halkasının kenarı (yoksa yola bakan en uzun kenar, o da yoksa en uzun kenar); frontage parselin cephesi; rows 1 ya da 2 (arka arkaya iki sıra); remainder spread (eşit cepheler), last (artık son parsele) ya da separate (artık ayrı parsel). Parseller parsel katmanına (yoksa aynı adımda açılır) Ada, Mahalle ve Pafta adadan, Nitelik Arsa, Parsel numarasıyla yazılır; numara ada çevresinde saat yönünde, kuzeybatıdaki parselden 1 (AADHY m.21). Adanın önceki parselleri aynı adımda kalkar. PAİY m.6'nın kullanım, nizam ve kata göre en küçük cephesini ya da derinliğini tutmayan parseller parcel_below_least uyarısıyla söylenir, yine bölünür. Ret: invalid_uid, entity_not_found, not_a_decision, not_finite, invalid_input (olmayan kenar, cephe 0'dan büyük en çok cephe kenarı kadar, sıra 1 ya da 2, 500'den çok parsel), invalid_revision, revision_conflict, layer_locked (parsel katmanı).",
+      "summary": "İmar planının bir adasını cepheye dik şeritlerle parsellere böler; tek geri alma adımı “Parsellere böl”. front adanın dış halkasının kenarı (yoksa yola bakan en uzun kenar, o da yoksa en uzun kenar); frontage parselin cephesi (area verilirse kullanılmaz: şeritler her parsel area m² alacak yerden kesilir, aralık 64 kez ikiye bölünerek); rows 1 ya da 2 (arka arkaya iki sıra); remainder spread (eşit cepheler), last (artık son parsele) ya da separate (artık ayrı parsel). Parseller parsel katmanına (yoksa aynı adımda açılır) Ada, Mahalle ve Pafta adadan, Nitelik Arsa, Parsel numarasıyla yazılır; numara ada çevresinde saat yönünde, kuzeybatıdaki parselden 1 (AADHY m.21). Adanın önceki parselleri aynı adımda kalkar. PAİY m.6'nın kullanım, nizam ve kata göre en küçük cephesini ya da derinliğini tutmayan parseller parcel_below_least uyarısıyla söylenir, yine bölünür. Ret: invalid_uid, entity_not_found, not_a_decision, not_finite, invalid_input (olmayan kenar, cephe 0'dan büyük en çok cephe kenarı kadar, sıra 1 ya da 2, 500'den çok parsel), invalid_revision, revision_conflict, layer_locked (parsel katmanı).",
       "aliases": [
         "parsellerebol",
         "parselasyon"
@@ -69189,8 +69189,17 @@
       "input": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
-        "description": "Input of `cad.zoning.parcels.layout` v1 (Parsellere böl, docs/adr/9255 §18): a block of the zoning plan laid out in\nparcels by strips square to its front, one undo step “Parsellere böl”. The front is an edge of the block's outer\nring (absent: its longest); the strips are `frontage` wide along it, cut square to it across the whole block; with\ntwo rows the block is cut along the middle of its depth too, the back row facing the other side. The parcels go on\nthe parcel layer (opened in the step when the drawing lacks it) with the parcel's attributes, numbered from 1 from\nthe block's north-west, clockwise (AADHY m.21); the block's parcels of before are taken away in the same step.\n\nRefusals, in order: `invalid_uid`, `entity_not_found`, `not_a_decision` (no block, area or decision polygon),\n`not_finite`, `invalid_input` (a front edge the ring has not, a frontage not above 0 or longer than the front, rows\nother than 1 or 2, more than 500 parcels), `invalid_revision`, `revision_conflict`, `layer_locked` (the parcel\nlayer). Warning: `parcel_below_least` (parcels narrower or shallower than Planlı Alanlar İmar Yönetmeliği m.6's\nleast for the block's use, order and storeys; laid out all the same).",
+        "description": "Input of `cad.zoning.parcels.layout` v1 (Parsellere böl, docs/adr/9255 §18): a block of the zoning plan laid out in\nparcels by strips square to its front, one undo step “Parsellere böl”. The front is an edge of the block's outer\nring (absent: its longest); the strips are `frontage` wide along it, cut square to it across the whole block; with\ntwo rows the block is cut along the middle of its depth too, the back row facing the other side. The parcels go on\nthe parcel layer (opened in the step when the drawing lacks it) with the parcel's attributes, numbered from 1 from\nthe block's north-west, clockwise (AADHY m.21); the block's parcels of before are taken away in the same step.\n\nRefusals, in order: `invalid_uid`, `entity_not_found`, `not_a_decision` (no block, area or decision polygon),\n`not_finite`, `invalid_input` (a front edge the ring has not, a frontage not above 0 or longer than the front, an\narea not above 0 or larger than a row of the block, rows other than 1 or 2, more than 500 parcels), `invalid_revision`, `revision_conflict`, `layer_locked` (the parcel\nlayer). Warning: `parcel_below_least` (parcels narrower or shallower than Planlı Alanlar İmar Yönetmeliği m.6's\nleast for the block's use, order and storeys; laid out all the same).",
         "properties": {
+          "area": {
+            "description": "A parcel's area, m² (docs/adr/9255 §33): the strips are cut where the block's area before them reaches the\nparcels' areas (rows × area a strip), the remainder by `remainder`; absent: by `frontage`.",
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ],
+            "x-unit": "m2"
+          },
           "block": {
             "description": "The block, by persistent id.",
             "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
@@ -69214,7 +69223,8 @@
             "x-unit": "index"
           },
           "frontage": {
-            "description": "A parcel's width along the front (cephe), m.",
+            "default": 0.0,
+            "description": "A parcel's width along the front (cephe), m; not read when `area` is given.",
             "format": "double",
             "type": "number",
             "x-unit": "m"
@@ -69234,8 +69244,7 @@
           }
         },
         "required": [
-          "block",
-          "frontage"
+          "block"
         ],
         "title": "ZoningParcelsLayout",
         "type": "object"
