@@ -369,8 +369,9 @@ bağış) / DOP alınacak parsellerin alanı, yedi basamak (AADHY m.4/1-d). Dağ
   renk örnekleriyle liste; başıyla yazılan kullanım); şeritte İmar planı çiz grubunda.
 - [x] Adanın rengi kullanımının MPYY sembolünden (katman stili değil); işaretler koşulla konur, bağlı işaret izler.
 - [x] Boş değerin yanında PAİY öntanımlısı (8/5, 5/6, 9, 23; TAKS × kat çarpımıyla); yazılmaz.
-- [ ] Gerçek pencerede fareyle kabul (bilgisayar kontrolü kurulunca); imleç yanında adanın nüfusa ve donatıya etkisi
-  (IMAR-04'ün analiziyle); yapılaşmasız kullanımların kaynağıyla belirlenmesi (denetim çocuk bahçesine TAKS sorar).
+- [x] İmleç yanında adanın nüfusa ve donatıya etkisi, analizin kendisiyle (ADR 9255 §53).
+- [ ] Gerçek pencerede fareyle kabul (bilgisayar kontrolü kurulunca); yapılaşmasız kullanımların kaynağıyla
+  belirlenmesi (denetim çocuk bahçesine TAKS sorar).
 
 ### IMAR-04: Plan analizi paneli [~]
 

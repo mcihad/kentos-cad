@@ -495,6 +495,11 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
     bir noktadan sonraki ilk tık yayın geçeceği noktadır (köşe değildir), sonraki tık bitişi; büküm üç noktadan açısız
     hesaplanır (çekirdeğin `bulge_via`'sı, ADR 0288). Üç nokta bir doğru üstündeyse araç söyler ve bitişi almaz; Esc önce
     geçiş noktasını kaldırır. İlk parça da üç noktalı olabilir.
+53. **Kullanımın etkisi imlecin yanında:** Kullanım fırçası imlecin altındaki adaya seçilen kullanım verilirse plana
+    ne olacağını etiketinde söyler: nüfus değişirse “Nüfus a → b kişi”, dengesi değişen EK-2 satırları (ilk üçü,
+    “İlkokul: 1.200 m² eksik → 8.300 m² fazla”), kişi başına yeşil alan. Hesap analizin kendisidir
+    (`zoning_analysis::what_if`: bütün planın analizi bugün ve o adanın kullanımı başka okunarak); ada, kullanım ya da
+    çizim değişince yeniden hesaplanır. Fırçanın ada bulamadığında söylediği iletinin eksik noktası da düzeldi.
 
 ## Modüller ve kanallar
 
@@ -668,6 +673,8 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
   şerit uyarısı, 0 kaldırır, genişlikle birlikte, yolu dolduran enkesit ret, sonlu olmayan ve aralık dışı değerler;
   kentos-interaction `plan_roads::yol_duzenle_writes_the_sidewalk_and_the_median`. Dolu enkesit denetimi bilerek
   kapatılınca ret durumu kırmızıya döndü.
+- Kullanımın etkisi: kentos-interaction `plan_roads::kullanim_says_what_the_use_does_to_the_plan_before_the_click`
+  (doğu adası KAKS 1 konut, batıya İlkokul: satır eksikten fazlaya). Varsayım bilerek yok sayılınca kırmızıya döndü.
 - Üç noktalı yay: kentos-interaction `plan_roads::yay_through_a_point_draws_the_arc_by_three_points` (sehim 10,
   yarım kiriş 20: büküm −0,5; Esc geçiş noktasını alır). Geçiş noktası bilerek yok sayılınca kırmızıya döndü.
 - Yay: kentos-interaction `plan_roads::yay_draws_an_arc_tangent_to_the_part_before` (çeyrek çember, büküm

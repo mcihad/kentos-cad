@@ -120,6 +120,25 @@ pub(crate) fn analyse(
     doc: &Document,
     input: &ZoningAnalysis,
 ) -> Result<(ZoningAnalyzed, Vec<CommandWarning>), Stop> {
+    analyse_as(doc, input, None)
+}
+
+/// The whole plan's analysis now and with the decision area `uid` given the use `usage` (docs/adr/9255 §53): what
+/// Kullanım's tag says of a block before it is painted. The same analysis, one area's use read otherwise; none when
+/// the plan cannot be analysed.
+pub fn what_if(doc: &Document, uid: &str, usage: &str) -> Option<(ZoningAnalyzed, ZoningAnalyzed)> {
+    let input = ZoningAnalysis::default();
+    let (now, _) = analyse_as(doc, &input, None).ok()?;
+    let (then, _) = analyse_as(doc, &input, Some((uid, usage))).ok()?;
+    Some((now, then))
+}
+
+/// [`analyse`] with one decision area's use read as `usage` (by its persistent id).
+fn analyse_as(
+    doc: &Document,
+    input: &ZoningAnalysis,
+    over: Option<(&str, &str)>,
+) -> Result<(ZoningAnalyzed, Vec<CommandWarning>), Stop> {
     let rules: ZoningAnalysisRules = builtin_zoning_analysis_rules().ok_or_else(|| {
         fail(
             codes::INVALID_INPUT,
@@ -169,6 +188,14 @@ pub(crate) fn analyse(
     let every: Vec<Decision> = zoning_uses::decision_slots(doc)
         .into_iter()
         .filter_map(|s| doc.get(s).map(|e| read(doc, s, e)))
+        .map(|mut d| {
+            if let Some((uid, usage)) = over
+                && d.uid == uid
+            {
+                d.usage = usage.to_owned();
+            }
+            d
+        })
         .collect();
     let bounds = boundary(doc);
     // The areas analysed.

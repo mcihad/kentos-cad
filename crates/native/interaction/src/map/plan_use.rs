@@ -43,6 +43,61 @@ pub struct PlanUseTool {
     palette: Vec<PaletteUse>,
     /// The profile's uses, code and name, in its order (`Memory::plan_use` is an index of it).
     uses: Vec<(String, String)>,
+    /// The block under the cursor's effect with the chosen use: for which block, use and revision, and its lines.
+    effect: Option<(EffectKey, Vec<String>)>,
+}
+
+/// What an effect was worked out for: the block's persistent id, the use's code and the drawing's revision.
+type EffectKey = (String, String, u64);
+
+/// What changes when a block takes a use, as the tag says it: the population, EK-2's rows whose balance moves (the
+/// first three), the green area a person has.
+fn effect_lines(
+    now: &kentos_commands::ZoningAnalyzed,
+    then: &kentos_commands::ZoningAnalyzed,
+    f: &Format,
+) -> Vec<String> {
+    let mut out = Vec::new();
+    let (a, b) = (now.population.people, then.population.people);
+    if (a - b).abs() >= 0.5 {
+        out.push(format!(
+            "Nüfus {} → {} kişi",
+            kentos_num::round_half_up(a),
+            kentos_num::round_half_up(b)
+        ));
+    }
+    let balance = |d: f64| {
+        if d < 0.0 {
+            format!("{} eksik", f.area(-d))
+        } else {
+            format!("{} fazla", f.area(d))
+        }
+    };
+    for (r0, r1) in now
+        .standards
+        .rows
+        .iter()
+        .zip(&then.standards.rows)
+        .filter(|(r0, r1)| r0.id == r1.id && (r0.difference - r1.difference).abs() >= 0.5)
+        .take(3)
+    {
+        out.push(format!(
+            "{}: {} → {}",
+            r0.label,
+            balance(r0.difference),
+            balance(r1.difference)
+        ));
+    }
+    if let (Some(g0), Some(g1)) = (now.green.per_person, then.green.per_person)
+        && (g0 - g1).abs() >= 0.005
+    {
+        out.push(format!(
+            "Yeşil alan kişi başına {} → {}",
+            f.area(g0),
+            f.area(g1)
+        ));
+    }
+    out
 }
 
 /// A colour written `#RRGGBB`, kept for as long as the program runs so a menu may name it (`OptionChoice::preview`).
@@ -91,6 +146,28 @@ impl PlanUseTool {
                 .first()
                 .map(|u| (u.code.clone(), u.label.clone())),
         }
+    }
+
+    /// The block under the cursor's effect on the plan if it took the chosen use (docs/adr/9255 §53): the analysis now
+    /// and with it, worked out again only when the block, the use or the drawing changed.
+    fn weigh(&mut self, cx: &Context<'_>) {
+        let (Some(slot), Some((code, _))) = (self.under.slot, self.chosen()) else {
+            self.effect = None;
+            return;
+        };
+        let Some(uid) = cx.doc.uid(slot).map(|u| u.to_string()) else {
+            self.effect = None;
+            return;
+        };
+        let key = (uid.clone(), code.clone(), cx.doc.revision());
+        if self.effect.as_ref().is_some_and(|(k, _)| *k == key) {
+            return;
+        }
+        let f = cx.format();
+        let lines = kentos_native_application::zoning_analysis::what_if(cx.doc, &uid, &code)
+            .map(|(now, then)| effect_lines(&now, &then, &f))
+            .unwrap_or_default();
+        self.effect = Some((key, lines));
     }
 
     fn chosen_label(&self) -> String {
@@ -303,6 +380,7 @@ impl Tool for PlanUseTool {
         self.see(cx);
         self.hover = Some(p.raw);
         self.under.at(p.raw, cx);
+        self.weigh(cx);
         if let Some(stroke) = &mut self.stroke {
             stroke.pass(p.raw, cx);
         }
@@ -320,7 +398,7 @@ impl Tool for PlanUseTool {
         } else {
             cx.say(
                 Level::Warn,
-                "Tıklanan yerde ada yok; kullanım adanın içine tıklanarak verilir Burası ada değilse önce Ada ile tanımlayın.",
+                "Tıklanan yerde ada yok; kullanım adanın içine tıklanarak verilir. Burası ada değilse önce Ada ile tanımlayın.",
             );
         }
     }
@@ -422,10 +500,11 @@ impl Tool for PlanUseTool {
                     (Some(_), true) => format!("{NONE_LABEL} → {to}"),
                     (Some(_), false) => format!("{} → {to}", self.label_of(&now)),
                 };
-                preview.tag = Some(Tag {
-                    at: h,
-                    lines: vec![line],
-                });
+                let mut lines = vec![line];
+                if let Some((_, effect)) = &self.effect {
+                    lines.extend(effect.iter().cloned());
+                }
+                preview.tag = Some(Tag { at: h, lines });
             }
         }
         preview

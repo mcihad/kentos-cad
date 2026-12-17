@@ -838,3 +838,61 @@ fn yay_through_a_point_draws_the_arc_by_three_points() {
         "{bulges:?}"
     );
 }
+
+/// Kullanım's tag weighs the block under the cursor (docs/adr/9255 §53): the east block dwellings at KAKS 1 (people
+/// for EK-2), İlkokul chosen, the cursor over the west block: the tag says İlkokul's row goes from short to over,
+/// worked out by the plan's analysis with that block's use read as İlkokul.
+#[test]
+fn kullanim_says_what_the_use_does_to_the_plan_before_the_click() {
+    let mut b = bench("planPart");
+    b.click(100.0, 0.0);
+    b.start("planRoadAxis");
+    b.click(100.0, 0.0);
+    b.click(100.0, 100.0);
+    b.confirm();
+    let east = b
+        .doc
+        .entities()
+        .filter(|e| e.base().look.plan_part == Some(PlanPart::Block))
+        .find(|e| match e {
+            Entity::Polygon(p) => p.pts.iter().all(|q| q.x - E > 100.0),
+            _ => false,
+        })
+        .map(|e| b.doc.uid(Slot(e.base().id)).expect("a uid").to_string())
+        .expect("the east block");
+    let result = kentos_native_application::zoning_uses::execute(
+        &mut kentos_native_application::ExecutionContext::new(&mut b.doc),
+        kentos_commands::ZoningAreasAssign {
+            uids: vec![east],
+            usage: Some(Some("konut".into())),
+            order: None,
+            floors: None,
+            height: None,
+            taks: None,
+            kaks: Some(Some(1.0)),
+            front: None,
+            side: None,
+            rear: None,
+            sign_layer_id: None,
+            expected_revision: None,
+        },
+    );
+    assert!(
+        matches!(result, kentos_commands::CommandResult::Completed { .. }),
+        "{result:?}"
+    );
+    b.start("planUse");
+    assert!(b.type_text("ilk"));
+    b.move_to(50.0, 50.0);
+    let lines = b
+        .run(|s, cx| s.preview(&cx.format()))
+        .and_then(|p| p.tag)
+        .map(|t| t.lines)
+        .unwrap_or_default();
+    assert!(
+        lines
+            .iter()
+            .any(|l| l.starts_with("İlkokul: ") && l.contains("eksik → ") && l.ends_with("fazla")),
+        "{lines:?}"
+    );
+}
