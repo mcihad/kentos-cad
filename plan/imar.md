@@ -353,7 +353,8 @@ bağış) / DOP alınacak parsellerin alanı, yedi basamak (AADHY m.4/1-d). Dağ
 - [x] Şeritte İmar planı çiz grubu (Yol, Plandaki yeri); Plan yolu ve kavşak araçları Yol alanı grubunda.
 - [ ] Gerçek pencerede §3.4'ün ilk satırı (4 tık + 2 Enter): ekransız resimler çekildi; gerçek fareyle kabul, bilgisayar
   kontrolü masaüstü uygulamasında kurulunca.
-- [ ] “Değince bitir”, sınırı araçta çizmek, yay eksenli yol, silinen adanın söylenmesi.
+- [x] Sınırı araçta çizmek: Plandaki yeri › Sınır köşelerle (ADR 9255 §28).
+- [ ] “Değince bitir”, yay eksenli yol, silinen adanın söylenmesi.
 
 ### IMAR-03: Kullanım fırçası ve yapılaşma koşulu [~]
 
@@ -386,8 +387,8 @@ bağış) / DOP alınacak parsellerin alanı, yedi basamak (AADHY m.4/1-d). Dağ
 
 - [x] Eksenin tutamaçları: yol çoklu çizgidir, tutamakla taşınınca adalar aynı adımda izler (sınandı).
 - [x] Genişliği değiştirince etkilenen ada ve parsel sayısı: `cad.zoning.roads.edit` (27 ortak durum),
-  `tool.planRoadEdit` (Plan › İmar planı çiz › Yol düzenle), ADR 9255 §22. Kalan: kesilen parsellerin yeniden
-  bölünmesi (IMAR-06 “parseller adayı izler”).
+  `tool.planRoadEdit` (Plan › İmar planı çiz › Yol düzenle), ADR 9255 §22; kesilen parseller yol kenarına kırpılır
+  (§31). Kalan: kırpılan parselin yeniden bölünmesi.
 - [x] Yol ızgarası (`cad.zoning.roads.grid`, 23 ortak durum; `tool.planRoadGrid`, üç tık).
 - [x] Ada derinliğinde paralel yol: `tool.planRoadParallel` (`cad.zoning.roads.create` ile), ADR 9255 §23. Kalan:
   kırık yola paralel.
@@ -409,7 +410,7 @@ bağış) / DOP alınacak parsellerin alanı, yedi basamak (AADHY m.4/1-d). Dağ
   › Parselleri kırp; ADR 9255 §31). Kalan: kırpılan parselin yeniden bölünmesi, tutamakla taşınan yolda kırpma.
 - [x] PAİY m.6'nın en küçük ölçüleri kırmızı (Parsellere böl'ün önizlemesi ve `parcel_below_least`, §18).
 
-### IMAR-07: Yapı yaklaşma sınırı ve yazılar [~]
+### IMAR-07: Yapı yaklaşma sınırı ve yazılar [x]
 
 - [x] Çekmelerden yapı yaklaşma sınırı (ön, yan, arka; köşe parselde iki ön; TAKS ile karşılaştırma):
   `cad.zoning.setbacks.draw` (23 ortak durum), `tool.planSetbacks`; ikiz ve blokta bitişik yan (ADR 9255 §35).
@@ -417,7 +418,7 @@ bağış) / DOP alınacak parsellerin alanı, yedi basamak (AADHY m.4/1-d). Dağ
   arasındaki en uzun parçanın ortasına (`signLayerId`, ADR 9255 §20); yol taşınınca işaret yolun boyundaki yerini
   korur ve yolla döner; aynı genişlikte dümdüz süren parçalar tek yazı taşır (ADR 9255 §36).
 - [x] Lejant yalnız plandakilerle: `cad.zoning.legend` (27 ortak durum), `tool.planLegend` (Plan › İmar planı ›
-  Lejant), ADR 9255 §21. Kalan: plan notu (planın notlar listesi; bugün Plan notları katmanına yazı).
+  Lejant), ADR 9255 §21.
 - [x] Plan notu: `cad.zoning.notes.write` (32 ortak durum), Plan analizi › Plan notları (ADR 9255 §27).
 
 ### IMAR-09: Ada tanımı ve boş plan [x]
@@ -430,7 +431,7 @@ bağış) / DOP alınacak parsellerin alanı, yedi basamak (AADHY m.4/1-d). Dağ
   Adaları numarala (ADR 9255 §32). Bölünen adanın yeni parçası sıradaki numarayı alır (§37). Kalan: eski numaranın
   parsel sayısı çok olan parçada kalması (TKGM 2025/4 m.13/1; bugün örtüşmesi çok olan).
 
-### IMAR-08: DOP ve teslim [ ]
+### IMAR-08: DOP ve teslim [~]
 
 - [x] DOP tahmini panelde (Plan analizi › DOP tahmini, §16). Kalan: gerçek DOPO MAP-11 ile.
 - [ ] PlanGML aktarımı (TODOS GIS-41). Araştırma ve öneri:
