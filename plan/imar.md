@@ -403,7 +403,8 @@ bağış) / DOP alınacak parsellerin alanı, yedi basamak (AADHY m.4/1-d). Dağ
   alanları `cad.zoning.roads.areas` (22 ortak durum), Plan › İmar planı › Yol alanları (§47). Kalan: alanların yol
   değişince kendiliğinden yenilenmesi.
 - [x] Köşe kuralının hazır satırları (§4.2): `cad.zoning.design.set` (22 ortak durum), Plan analizi › Planın
-  ayarları (ADR 9255 §25); ilçe nüfusu ve kişi başına alan da orada. Kalan: köşe başına istisna.
+  ayarları (ADR 9255 §25); ilçe nüfusu ve kişi başına alan da orada. Kalan: köşe başına istisna; seçenekler ve öneri
+  ADR 9255 §49'da (A: yolun özniteliği, şemasız; B: köşe nesnesi, adlı uzantı ister), sahibin kararını bekler.
 
 ### IMAR-06: Parselasyon [~]
 

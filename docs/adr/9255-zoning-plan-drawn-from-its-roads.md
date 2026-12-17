@@ -464,6 +464,19 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
 48. **İşaret çizgisi ada sınırının içinde:** Analizi çizime işaretle'nin çizgisi alanın halkasından yazı
     yüksekliğinin yarısı kadar içeridedir (ortak çekirdeğin `moved_ring`'iyle, her kenar aynı uzaklıkta); ada sınırının
     üstüne düşüp görünmez olmaz. Alan buna dar gelirse (ötelenen bir kenar ters dönerse) halkanın kendisi çizilir.
+49. **Köşe başına istisna: öneri, sahibin kararını bekler.** Köşe kuralı bugün planındır (§25): her köşe, baktığı
+    iki yolun genişliğine göre kuralın ölçüsünü alır. Bir köşeye başka ölçü vermenin üç yolu tartıldı:
+    - **A. Yolun özniteliği** `KoseOlcusu` (m; 0 köşesiz): bu yola bakan kenarların ölçüsü kuralın yerine geçer.
+      Öznitelik serbest olduğu için `.kcad` şeması değişmez (ADR 9404 korunur); çekirdeğin `PlanRoad`'ına isteğe
+      bağlı bir alan, Yol düzenle'ye bir değer. Kabadır: yolun bütün köşeleri birlikte değişir.
+    - **B. Köşe istisnası nesnesi:** kavşağın köşesine konan bir nokta (planın yeni parçası “köşe”) ölçüsüyle; adalar
+      yeniden kırılınca o noktaya en yakın köşe onun ölçüsünü alır. Tam köşe başınadır, ama `PlanPart`'a yeni değer
+      belgenin paylaşılan şemasına yeni alandır: ADR 9404 §3'e göre adlı zorunlu uzantı (`kentos.zoning-corners`),
+      iki okuyucunun listesi ve iki örnek dosya ister.
+    - **C. Adanın özniteliği** (köşenin sırası ve ölçüsü): ada nesnesi izleyiciyle korunur, ama ada biçim değişince
+      köşelerin sırası kayar; istisna yanlış köşeye geçer. Seçilmez.
+    Öneri: önce A (şemasız, hemen yapılabilir, çoğu istisna bir yolun bütününe ilişkindir: tarihî doku, dar sokak),
+    tam köşe başına gerekirse B uzantıyla. Karar sahibindir; verilene kadar madde açık kalır.
 
 ## Modüller ve kanallar
 
