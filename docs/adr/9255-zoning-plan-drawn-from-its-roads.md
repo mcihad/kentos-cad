@@ -410,6 +410,17 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
     geometri çekirdeğinin ötelemesi), uçları dümdüz sürer ve imlecin iki yanında en yakın durduran yerde (plan sınırı ya
     da başka yolun ekseni) kesilir. Kavisli (bükümlü) yola paralel yol çizilmez, araç söyler. Araç işidir: komut aynı
     `cad.zoning.roads.create`'tir.
+43. **Analizi çizime işaretle: `cad.zoning.marks.write` v1:** Plan analizi'nin dışarıda bıraktığı konut alanları
+    (bir yürüme kuralının `unserved`'ı, KAKS'sız konut `population.withoutFar`) çizimde kalıcı işaret alır: alanın her
+    dış halkası boyunca kapalı çizgi ve içinde satırları, dışında kaldığı her yürüme mesafesi kuralların sırasıyla
+    (“İlkokul 500 m dışında”), KAKS'ı yoksa “KAKS yok”. Satırlar 1,5H arayla, ortaları alanın ağırlık merkezinde
+    (merkez dışarıdaysa kenarlardan en uzak noktada); H yazı yüksekliğidir (öntanımlı 2,5 kâğıt mm). Hesap analizin
+    kendisidir (`zoning_analysis::analyse`): işaret komutu yeniden hesaplamaz, panel ve kanallar aynı sonucu yazar.
+    Nesneler “Plan analizi” özniteliğini taşır; yeniden işaretlenince eskiler aynı adımda kalkar (docs/adr/9401 §10);
+    dışarıda kalan yoksa yalnız eskiler kalkar, eski de yoksa hiçbir şey yazılmaz, adım açılmaz. Panelde Plan
+    analizi › Yürüme mesafesi'nin başında “Çizimde: Dışarıda kalanları işaretle” (panelin ölçüsüyle, Plan notları
+    katmanına; yoksa etkin katmana). Kalan: çizginin ada sınırından ayrı görünmesi (bugün katmanın çizgisiyle, ada
+    sınırının üstünde).
 
 ## Modüller ve kanallar
 
@@ -448,12 +459,13 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
 | Paralel yol aracı (`cad.zoning.roads.create`'i çağırır) | yok: imar planı Harita'nın işidir | var: Plan › İmar planı çiz › Yol düzenle ▾ | yok: Yol modülünün yolu koridordur | yok |
 | `cad.zoning.roads.edit` ve Yol düzenle aracı | yok: imar planı Harita'nın işidir | var: Plan › İmar planı çiz | yok: Yol modülünün yolu koridordur, enkesitle düzenlenir | yok: CBS'de çizim nesnesi proje dosyasına yazılmaz |
 | `cad.zoning.legend` ve Lejant aracı | yok: Mimari'nin lejantları kendi işinindir (Renk planı, Malzeme) | var: Plan › İmar planı | yok | yok: CBS'de lejant katman stilinden gelir |
+| `cad.zoning.marks.write` ve Dışarıda kalanları işaretle (Plan analizi paneli) | yok: vaziyet planı planın donatısını hesaplamaz | var: Plan analizi › Yürüme mesafesi | yok: Yol modülü imar planı çizmez | yok: CBS'de analiz tipli katmanın sorgusudur; çizim nesnesi proje dosyasına yazılmaz |
 | `cad.zoning.setbacks.draw` ve Yapı yaklaşma sınırı aracı | yok: Mimari'nin yapı yaklaşma sınırı kendi vaziyet planındadır (imar durumu) | var: Plan › İmar planı çiz | yok | yok |
 
 | Kanal | Var mı | Gerekçe |
 |---|---|---|
-| Python | var | `kentos.cad.zoning.roads.create`, `kentos.cad.zoning.roads.grid`, `kentos.cad.zoning.parcels.layout`, `kentos.cad.zoning.setbacks.draw`, `kentos.cad.zoning.legend`, `kentos.cad.zoning.roads.edit`, `kentos.cad.zoning.design.set`, `kentos.cad.zoning.notes.write`, `kentos.cad.zoning.blocks.define`, `kentos.cad.zoning.blocks.number`, `kentos.cad.zoning.parts.set`, `kentos.cad.zoning.areas.assign`, `kentos.cad.zoning.analysis` katalogdan üretilir; aynı komut, aynı denetim ve sonuç |
-| MCP ve yapay zekâ ajanı | var | Katalogdan; yazan üçü `DESTRUCTIVE` (adaları yeniden biçimlendirir ya da siler, Plandaki yeri nesneyi değiştirir, Kullanım ve yapılaşma koşulu adanın değerlerinin ve sembolünün üstüne yazar); Plan analizi salt okunur |
+| Python | var | `kentos.cad.zoning.roads.create`, `kentos.cad.zoning.roads.grid`, `kentos.cad.zoning.parcels.layout`, `kentos.cad.zoning.setbacks.draw`, `kentos.cad.zoning.legend`, `kentos.cad.zoning.roads.edit`, `kentos.cad.zoning.design.set`, `kentos.cad.zoning.notes.write`, `kentos.cad.zoning.blocks.define`, `kentos.cad.zoning.blocks.number`, `kentos.cad.zoning.parts.set`, `kentos.cad.zoning.areas.assign`, `kentos.cad.zoning.analysis`, `kentos.cad.zoning.marks.write` katalogdan üretilir; aynı komut, aynı denetim ve sonuç |
+| MCP ve yapay zekâ ajanı | var | Katalogdan; yazan üçü `DESTRUCTIVE` (adaları yeniden biçimlendirir ya da siler, Plandaki yeri nesneyi değiştirir, Kullanım ve yapılaşma koşulu adanın değerlerinin ve sembolünün üstüne yazar); Plan analizi salt okunur; Analizi çizime işaretle eski işaretleri sildiği için `DESTRUCTIVE` |
 | Eklenti | var | `run`/`call` ile aynı komutlar; adaları ve işaretlerin değerlerini izleyici yazar |
 
 ## Seçilmeyenler
@@ -567,6 +579,11 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
   bölmek on altıyı kaldırıp sekiz yazar, tek geri alma. Resim: `arac-imar-parsel-*`.
 - Kırık yola paralel: kentos-interaction `plan_roads::paralel_yol_follows_a_broken_road_with_its_bend` (köşesi
   (100, 50) olan yolun 50 m ötesi; uçlar ve gönye köşesi bağımsız hesapla). Köşe bilerek atlanınca kırmızıya döndü.
+- Analizi çizime işaretle: `cad.zoning.marks.write` (25 ortak durum), `scripts/fixtures/zoning_marks_cases.py`:
+  hangi alanın dışarıda kaldığı Plan analizi'nin bağımsız başvurusundan (`zoning_analysis_cases.py`), satırlar,
+  yerleri, eski işaretlerin kalkması, plan, retler; kentos-desktop-map
+  `marking_writes_the_dwellings_left_outside_on_the_notes_layer_once`; resimler `plan-analizi-yurume-*`,
+  `plan-analizi-isaretli-*`. “KAKS yok” satırı bilerek değiştirilince durumu kırmızıya döndü.
 - Değince bitir: kentos-interaction `plan_roads::a_road_ends_where_it_meets_a_road_when_asked` (kapalıyken yola
   değen nokta köşedir; açıkken yazar; boşa tık köşedir). Yazım bilerek kaldırılınca kırmızıya döndü.
 - Parsel sayısı: `cad.zoning.roads.create`'e bir durum (36): üç parsellik üst parça 101'i tutar, tek parsellik alt

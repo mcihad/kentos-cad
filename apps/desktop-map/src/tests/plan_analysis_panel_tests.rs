@@ -100,6 +100,37 @@ fn a_walking_row_selects_the_dwellings_beyond_it() {
     assert_eq!(picked, vec![3, 6], "K1 and K4, the dwellings");
 }
 
+/// Dışarıda kalanları işaretle (docs/adr/9255 §43): the two dwellings, each beyond seven walking distances, marked on
+/// the plan's notes layer — an outline and seven lines each — in one step; pressed again, the old marks give way.
+#[test]
+fn marking_writes_the_dwellings_left_outside_on_the_notes_layer_once() {
+    let mut app = opened();
+    let marks = |app: &App| -> Vec<(String, String)> {
+        app.document
+            .as_ref()
+            .expect("a drawing")
+            .model
+            .entities()
+            .filter_map(|e| {
+                let what = e.base().attrs.get(kentos_commands::ZONING_MARK_ATTR)?;
+                Some((e.base().layer_id.clone(), what.clone()))
+            })
+            .collect()
+    };
+    let _ = app.update(Message::from(map::Event::PlanAnalysis(P::Mark)));
+    let first = marks(&app);
+    assert_eq!(first.len(), 2 + 14, "{first:?}");
+    assert!(
+        first.iter().all(|(layer, _)| layer == "notlar"),
+        "{first:?}"
+    );
+    assert_eq!(first.iter().filter(|(_, w)| w == "sınır").count(), 2);
+    let _ = app.update(Message::from(map::Event::PlanAnalysis(P::Mark)));
+    assert_eq!(marks(&app).len(), 16, "the old marks gave way");
+    let doc = app.document.as_mut().expect("a drawing");
+    assert_eq!(doc.model.undo().as_deref(), Some("Plan analizi işareti"));
+}
+
 /// The step list (docs/adr/9255 §26): the shared cases' plan has its boundary, one road, seven decision areas (one
 /// outside the boundary) of which one has no use and two a building condition, and no parcels. An empty drawing has
 /// none of them.
@@ -325,6 +356,30 @@ fn screens() {
             let _ = app.update(Message::from(map::Event::PlanAnalysis(P::Toggle(key))));
         }
         shot(&mut app, "donati");
+        // Only the walking distances open, the marks' row under them (docs/adr/9255 §43); then back as they were.
+        let only_walking = ["donati", "yesil", "dop", "not"];
+        for key in only_walking {
+            let _ = app.update(Message::from(map::Event::PlanAnalysis(P::Toggle(key))));
+        }
+        // Öznitelikler closed for the picture: the panel has the column's height.
+        app.docks
+            .update(kentos_ui::widget::docking::Event::Closed(Panel::Properties));
+        shot(&mut app, "yurume");
+        // The marks pressed: each dwelling's outline and what it lacks, in the drawing; then taken back.
+        let _ = app.update(Message::from(map::Event::PlanAnalysis(P::Mark)));
+        shot(&mut app, "isaretli");
+        let _ = app.document.as_mut().expect("a drawing").model.undo();
+        app.docks
+            .update(kentos_ui::widget::docking::Event::Selected(
+                Panel::Properties,
+            ));
+        app.docks
+            .update(kentos_ui::widget::docking::Event::Selected(
+                Panel::PlanAnalysis,
+            ));
+        for key in only_walking {
+            let _ = app.update(Message::from(map::Event::PlanAnalysis(P::Toggle(key))));
+        }
         // EK-2 and the rest closed, Planın ayarları open again.
         for key in ["donati", "yesil", "yurume", "dop", "ayar"] {
             let _ = app.update(Message::from(map::Event::PlanAnalysis(P::Toggle(key))));

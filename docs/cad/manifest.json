@@ -5360,12 +5360,13 @@
    "title": "Plan analizi",
    "level": "semantic",
    "via": [
-    "cad.zoning.analysis"
+    "cad.zoning.analysis",
+    "cad.zoning.marks.write"
    ],
    "operation": null,
-   "python": "kentos.cad.zoning.analysis",
-   "mcp": "cad.zoning.analysis",
-   "note": "Panelin her sayısı cad.zoning.analysis'in cevabı; seçili karar alanları varsa yalnız onlar, panel hesap yapmaz (ADR 9255 §15).",
+   "python": "kentos.cad.zoning.analysis, kentos.cad.zoning.marks.write",
+   "mcp": "cad.zoning.analysis, cad.zoning.marks.write",
+   "note": "Panelin her sayısı cad.zoning.analysis'in cevabı; seçili karar alanları varsa yalnız onlar, panel hesap yapmaz (ADR 9255 §15). Dışarıda kalanları işaretle cad.zoning.marks.write ile çizime yazar (§43).",
    "scope": "cad",
    "desktop": "implemented"
   },

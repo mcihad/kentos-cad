@@ -381,7 +381,9 @@ bağış) / DOP alınacak parsellerin alanı, yedi basamak (AADHY m.4/1-d). Dağ
   ve dayanağı; yürümede ve KAKS'sızda dışarıda kalan adaları seçip gösteren düğme.
 - [x] Panelden ilçe nüfusunu ve kişi başına alanı yazmak: Planın ayarları (ADR 9255 §25).
 - [x] Adım listesi (§3.3): panelin başında, boş çizimde de; her satır aracını başlatır (ADR 9255 §26).
-- [ ] Dışarıda kalan adaların çizimde kalıcı işareti.
+- [x] Dışarıda kalan adaların çizimde kalıcı işareti: `cad.zoning.marks.write` (25 ortak durum), Plan analizi ›
+  Yürüme mesafesi › Dışarıda kalanları işaretle (ADR 9255 §43). Kalan: işaret çizgisinin ada sınırından ayrı
+  görünmesi.
 - [x] Bağımsız kaynak: elle hesaplanmış örnek plan (alan, nüfus, EK-2, yürüme, DOP).
 - [x] Yol ağı üstünden yürüme mesafesi: `walking: network`, Plan analizi › Yürüme mesafesi › Ölçü (ADR 9255 §30);
   öntanımlı kuş uçuşu.

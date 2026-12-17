@@ -110,6 +110,8 @@ pub mod zoning_grid;
 #[cfg(feature = "mod-map")]
 pub mod zoning_layout;
 pub mod zoning_legend;
+#[cfg(feature = "mod-map")]
+pub mod zoning_marks;
 pub mod zoning_notes;
 pub mod zoning_road_edit;
 #[cfg(feature = "mod-map")]

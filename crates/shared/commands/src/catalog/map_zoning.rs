@@ -56,6 +56,32 @@ pub(super) fn cad_zoning_legend() -> CommandDescriptor {
     }
 }
 
+// Analizi çizime işaretle (docs/adr/9255 §43), held by fixtures/commands/v1/cad.zoning.marks.write.json.
+pub(super) fn cad_zoning_marks_write() -> CommandDescriptor {
+    CommandDescriptor {
+        title: "Analizi çizime işaretle".into(),
+        summary: "İmar planının analizinin (cad.zoning.analysis) dışarıda bıraktığı konut alanlarını layerId katmanına kalıcı olarak işaretler; tek geri alma adımı “Plan analizi işareti”. Hesap analizin kendisidir; bu komut yeniden hesaplamaz. \
+                  İşaretlenen her alan (bir yürüme kuralının unserved'ı ya da KAKS'sız konut, population.withoutFar) planın karar alanı sırasıyla: alanın her dış halkası boyunca kapalı bir çizgi ve içinde satırları: dışında kaldığı her yürüme mesafesi kuralların sırasıyla (“<ad> <mesafe> m dışında”), KAKS'ı yoksa “KAKS yok”. Satırlar 1,5H arayla, ortaları alanın ağırlık merkezinde (merkez alanın dışındaysa kenarlarından en uzak noktasında); H yazı yüksekliği (height kâğıt mm, yoksa 2,5; çizim ölçeğiyle metre). walking yürümenin ölçüsü (straight kuş uçuşu, network yol ağı). \
+                  Nesneler “Plan analizi” özniteliğini taşır; yeniden işaretlenince eski işaretler önce kalkar; dışarıda kalan alan yoksa yalnız eskiler kalkar. marks her alanın kimliğini ve satırlarını verir. \
+                  Ret: not_finite, invalid_height, invalid_revision, revision_conflict, analizin reddi (no_plan_areas), katman (layer_not_found, not_a_layer, layer_locked), eski işaretin kilitli katmandaki nesnesi (layer_locked). Uyarı: layer_hidden, walking_no_roads (yolu olmayan planda yol ağı istenince kuş uçuşu)."
+            .into(),
+        aliases: vec!["analiziisaretle".into(), "hizmetdisi".into()],
+        effect: CommandEffect::Document,
+        headless: true,
+        requires: vec![CommandRequirement::Document],
+        permissions: vec![],
+        undo: CommandUndo::Step,
+        cost: CommandCost::Instant,
+        capabilities: None,
+        examples: vec![CommandExample {
+            title: "Dışarıda kalan konut alanlarını Plan notları katmanına işaretle".into(),
+            input: json!({ "layerId": "plan-notlari", "walking": "network" }),
+            output: None,
+        }],
+        ..types::of(crate::CAD_ZONING_MARKS_WRITE)
+    }
+}
+
 // Yol düzenle (docs/adr/9255 §22), held by fixtures/commands/v1/cad.zoning.roads.edit.json.
 pub(super) fn cad_zoning_roads_edit() -> CommandDescriptor {
     CommandDescriptor {

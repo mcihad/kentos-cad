@@ -33,7 +33,9 @@ class _ZoningPartsSet(LocalCommand[ZoningPartsSet, ZoningPartsSetDone, ZoningPar
     çıkardığıdır, verilemez (plan_part_derived). Adalar aynı adımda yeniden çıkar.
     Planın ilk parçası, çizimde yoksa imar-plani profilinin katmanlarını açar ve planın
     ayarını yazar. Kilitli katmandaki nesne atlanır (layer_locked uyarısı); hepsi
-    kilitliyse ret. Ret sırası: no_entities, invalid_uid, entity_not_found,
+    kilitliyse ret. Dar yola plan_road_narrow, planın sınırı varken ucu bir yola ya da
+    sınıra varmayan, dönüş dairesi olmayan taşıt yoluna plan_road_dead_end uyarısı (MPYY
+    m.26/6-ç); yol yine verilir. Ret sırası: no_entities, invalid_uid, entity_not_found,
     plan_part_derived, not_finite, plan_road_width, invalid_revision, revision_conflict,
     layer_locked, not_a_plan_part, plan_road_width (genişliksiz yol).
     """
@@ -68,10 +70,12 @@ class _ZoningPartsSet(LocalCommand[ZoningPartsSet, ZoningPartsSetDone, ZoningPar
         Ada (block) ve yolun kenarı (edge) programın çıkardığıdır, verilemez
         (plan_part_derived). Adalar aynı adımda yeniden çıkar. Planın ilk parçası, çizimde
         yoksa imar-plani profilinin katmanlarını açar ve planın ayarını yazar. Kilitli
-        katmandaki nesne atlanır (layer_locked uyarısı); hepsi kilitliyse ret. Ret sırası:
-        no_entities, invalid_uid, entity_not_found, plan_part_derived, not_finite,
-        plan_road_width, invalid_revision, revision_conflict, layer_locked, not_a_plan_part,
-        plan_road_width (genişliksiz yol).
+        katmandaki nesne atlanır (layer_locked uyarısı); hepsi kilitliyse ret. Dar yola
+        plan_road_narrow, planın sınırı varken ucu bir yola ya da sınıra varmayan, dönüş
+        dairesi olmayan taşıt yoluna plan_road_dead_end uyarısı (MPYY m.26/6-ç); yol yine
+        verilir. Ret sırası: no_entities, invalid_uid, entity_not_found, plan_part_derived,
+        not_finite, plan_road_width, invalid_revision, revision_conflict, layer_locked,
+        not_a_plan_part, plan_road_width (genişliksiz yol).
 
         Args:
             doc: The drawing it works on.

@@ -1355,9 +1355,10 @@
     "map.planAnalysis": {
       "level": "semantic",
       "via": [
-        "cad.zoning.analysis"
+        "cad.zoning.analysis",
+        "cad.zoning.marks.write"
       ],
-      "note": "Panelin her sayısı cad.zoning.analysis'in cevabı; seçili karar alanları varsa yalnız onlar, panel hesap yapmaz (ADR 9255 §15)."
+      "note": "Panelin her sayısı cad.zoning.analysis'in cevabı; seçili karar alanları varsa yalnız onlar, panel hesap yapmaz (ADR 9255 §15). Dışarıda kalanları işaretle cad.zoning.marks.write ile çizime yazar (§43)."
     },
     "map.survey": {
       "level": "semantic",

@@ -343,6 +343,7 @@ macro_rules! command_table {
             CAD_ZONING_DESIGN_SET(crate::CAD_ZONING_DESIGN_SET_VERSION) desktop: crate::ZoningDesignSet => crate::ZoningDesignDone, crate::ZoningDesignDone;
             CAD_ZONING_ROADS_EDIT(crate::CAD_ZONING_ROADS_EDIT_VERSION) desktop: crate::ZoningRoadsEdit => crate::ZoningRoadsEdited, crate::ZoningRoadsEditPlan;
             CAD_ZONING_LEGEND(crate::CAD_ZONING_LEGEND_VERSION) desktop: crate::ZoningLegend => crate::ZoningLegendMade, crate::ZoningLegendPlan;
+            CAD_ZONING_MARKS_WRITE(crate::CAD_ZONING_MARKS_WRITE_VERSION) desktop: crate::ZoningAnalysisMark => crate::ZoningAnalysisMarked, crate::ZoningAnalysisMarkPlan;
             CAD_ZONING_AREAS_ASSIGN(crate::CAD_ZONING_AREAS_ASSIGN_VERSION) desktop: crate::ZoningAreasAssign => crate::ZoningAreasAssigned, crate::ZoningAreasAssigned;
             CAD_ZONING_ANALYSIS(crate::CAD_ZONING_ANALYSIS_VERSION) desktop: crate::ZoningAnalysis => crate::ZoningAnalyzed, crate::ZoningAnalyzed;
             CAD_ZONING_DRAFT(crate::CAD_ZONING_DRAFT_VERSION) desktop: crate::ZoningDraft => crate::ZoningDrafted, crate::ZoningDrafted;

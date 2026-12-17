@@ -330,6 +330,8 @@ pub const DESTRUCTIVE: &[&str] = &[
     "cad.zoning.roads.edit",
     // İmar planı lejandı takes the drawing's old zoning legend away (docs/adr/9255 §21).
     "cad.zoning.legend",
+    // Analizi çizime işaretle takes the old analysis marks away (docs/adr/9255 §43).
+    "cad.zoning.marks.write",
     // Kaçış yolları takes the drawing's old escape marks away (docs/adr/8035 §2).
     "cad.arch.escapes",
     // Gölge takes the drawing's old shadows away (docs/adr/8177 §3).

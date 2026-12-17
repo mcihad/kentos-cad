@@ -42,10 +42,14 @@ class _ZoningRoadsCreate(LocalCommand[ZoningRoadsCreate, ZoningRoadsCreated, Zon
     yoksa imar-plani profilinin katmanlarını ve alanlarını açar ve planın ayarını yazar
     (adalar Karar alanları katmanına). layerId yolların katmanı; yoksa profilin Yollar
     katmanı. signLayerId verilirse her yolun genişlik işareti (İmar sembolü › Yol
-    genişliği) yola bağlı, ortasında, yol boyunca okunur biçimde aynı adımda o katmana
-    konur. Yolun ucu başka bir yola ya da sınıra kendi yarı genişliğinden az kalmışsa
-    ona varır. Gelişme alanında taşıt yolu 10 m'den, yaya yolu 3 m'den darsa
-    plan_road_narrow uyarısı (MPYY m.26/6-c); yol yine çizilir. Ret sırası:
+    genişliği) yola bağlı, kavşaklar arasındaki en uzun parçasının ortasında, yol
+    boyunca okunur biçimde aynı adımda o katmana konur; aynı genişlik ve türdeki yazılı
+    bir yolu dümdüz sürdüren yol (orada üçüncü yol yoksa) yazı almaz. Yolun ucu başka
+    bir yola ya da sınıra kendi yarı genişliğinden az kalmışsa ona varır. Gelişme
+    alanında taşıt yolu 10 m'den, yaya yolu 3 m'den darsa plan_road_narrow uyarısı (MPYY
+    m.26/6-c); planın sınırı varken ucu bir yola ya da sınıra (yarı genişliği içinde)
+    varmayan, dönüş dairesi olmayan taşıt ya da servis yoluna plan_road_dead_end uyarısı
+    (m.26/6-ç: dönüş kurbu olmadan çıkmaz yol açılamaz); yol yine çizilir. Ret sırası:
     invalid_input (yol yok, çok yol, iki noktadan az, büküm sayısı), not_finite,
     plan_road_width, invalid_revision, revision_conflict, katman (layer_not_found,
     not_a_layer, layer_locked), slots_exhausted.
@@ -82,13 +86,18 @@ class _ZoningRoadsCreate(LocalCommand[ZoningRoadsCreate, ZoningRoadsCreated, Zon
         alır. Planın ilk yolu, çizimde yoksa imar-plani profilinin katmanlarını ve
         alanlarını açar ve planın ayarını yazar (adalar Karar alanları katmanına). layerId
         yolların katmanı; yoksa profilin Yollar katmanı. signLayerId verilirse her yolun
-        genişlik işareti (İmar sembolü › Yol genişliği) yola bağlı, ortasında, yol boyunca
-        okunur biçimde aynı adımda o katmana konur. Yolun ucu başka bir yola ya da sınıra
-        kendi yarı genişliğinden az kalmışsa ona varır. Gelişme alanında taşıt yolu 10
-        m'den, yaya yolu 3 m'den darsa plan_road_narrow uyarısı (MPYY m.26/6-c); yol yine
-        çizilir. Ret sırası: invalid_input (yol yok, çok yol, iki noktadan az, büküm
-        sayısı), not_finite, plan_road_width, invalid_revision, revision_conflict, katman
-        (layer_not_found, not_a_layer, layer_locked), slots_exhausted.
+        genişlik işareti (İmar sembolü › Yol genişliği) yola bağlı, kavşaklar arasındaki en
+        uzun parçasının ortasında, yol boyunca okunur biçimde aynı adımda o katmana konur;
+        aynı genişlik ve türdeki yazılı bir yolu dümdüz sürdüren yol (orada üçüncü yol
+        yoksa) yazı almaz. Yolun ucu başka bir yola ya da sınıra kendi yarı genişliğinden az
+        kalmışsa ona varır. Gelişme alanında taşıt yolu 10 m'den, yaya yolu 3 m'den darsa
+        plan_road_narrow uyarısı (MPYY m.26/6-c); planın sınırı varken ucu bir yola ya da
+        sınıra (yarı genişliği içinde) varmayan, dönüş dairesi olmayan taşıt ya da servis
+        yoluna plan_road_dead_end uyarısı (m.26/6-ç: dönüş kurbu olmadan çıkmaz yol
+        açılamaz); yol yine çizilir. Ret sırası: invalid_input (yol yok, çok yol, iki
+        noktadan az, büküm sayısı), not_finite, plan_road_width, invalid_revision,
+        revision_conflict, katman (layer_not_found, not_a_layer, layer_locked),
+        slots_exhausted.
 
         Args:
             doc: The drawing it works on.

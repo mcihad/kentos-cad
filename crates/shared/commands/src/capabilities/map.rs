@@ -512,6 +512,18 @@ pub(super) const ENTRIES: &[Entry] = &[
         warnings: &["layer_hidden"],
         targets: none,
     },
+    // Analizi çizime işaretle (docs/adr/9255 §43).
+    Entry {
+        id: "cad.zoning.marks.write",
+        refusals: &[
+            &["not_finite", "invalid_height"],
+            REVISION,
+            &["no_plan_areas"],
+            LAYER,
+        ],
+        warnings: &["layer_hidden", "walking_no_roads"],
+        targets: none,
+    },
     // Yapı yaklaşma sınırı (docs/adr/9255 §19).
     Entry {
         id: "cad.zoning.setbacks.draw",

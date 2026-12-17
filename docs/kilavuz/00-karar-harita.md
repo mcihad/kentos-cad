@@ -2,6 +2,10 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Harita modülünün kararları (çoğu MAP planının maddeleri): ölçme, GNSS, kadastro, imar, arazi, nokta bulutu, paftada kalite. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **Analizi çizime işaretle: Plan analizi'nin dışarıda bıraktığı konut alanları sınırları ve eksikleriyle çizime
+  yazılır, yeniden işaretlenince eskiler kalkar (`cad.zoning.marks.write`; 17 Aralık 2026;
+  [ADR 9255](../adr/9255-zoning-plan-drawn-from-its-roads.md) §43).**
+
 - **Paralel yol kırık yola da çizer: köşeler gönye, uçlar en yakın yola ya da sınıra kadar (17 Aralık 2026;
   [ADR 9255](../adr/9255-zoning-plan-drawn-from-its-roads.md) §42).**
 

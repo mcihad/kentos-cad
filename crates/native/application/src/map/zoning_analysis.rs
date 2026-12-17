@@ -116,7 +116,7 @@ fn distance_to(a: &Area, p: Vec2) -> f64 {
 }
 
 /// The analysis, or why there is none.
-fn analyse(
+pub(crate) fn analyse(
     doc: &Document,
     input: &ZoningAnalysis,
 ) -> Result<(ZoningAnalyzed, Vec<CommandWarning>), Stop> {

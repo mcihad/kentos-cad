@@ -69728,6 +69728,172 @@
       ]
     },
     {
+      "id": "cad.zoning.marks.write",
+      "version": 1,
+      "title": "Analizi çizime işaretle",
+      "summary": "İmar planının analizinin (cad.zoning.analysis) dışarıda bıraktığı konut alanlarını layerId katmanına kalıcı olarak işaretler; tek geri alma adımı “Plan analizi işareti”. Hesap analizin kendisidir; bu komut yeniden hesaplamaz. İşaretlenen her alan (bir yürüme kuralının unserved'ı ya da KAKS'sız konut, population.withoutFar) planın karar alanı sırasıyla: alanın her dış halkası boyunca kapalı bir çizgi ve içinde satırları: dışında kaldığı her yürüme mesafesi kuralların sırasıyla (“<ad> <mesafe> m dışında”), KAKS'ı yoksa “KAKS yok”. Satırlar 1,5H arayla, ortaları alanın ağırlık merkezinde (merkez alanın dışındaysa kenarlarından en uzak noktasında); H yazı yüksekliği (height kâğıt mm, yoksa 2,5; çizim ölçeğiyle metre). walking yürümenin ölçüsü (straight kuş uçuşu, network yol ağı). Nesneler “Plan analizi” özniteliğini taşır; yeniden işaretlenince eski işaretler önce kalkar; dışarıda kalan alan yoksa yalnız eskiler kalkar. marks her alanın kimliğini ve satırlarını verir. Ret: not_finite, invalid_height, invalid_revision, revision_conflict, analizin reddi (no_plan_areas), katman (layer_not_found, not_a_layer, layer_locked), eski işaretin kilitli katmandaki nesnesi (layer_locked). Uyarı: layer_hidden, walking_no_roads (yolu olmayan planda yol ağı istenince kuş uçuşu).",
+      "aliases": [
+        "analiziisaretle",
+        "hizmetdisi"
+      ],
+      "effect": "document",
+      "hosts": [
+        "desktop"
+      ],
+      "headless": true,
+      "requires": [
+        "document"
+      ],
+      "permissions": [],
+      "undo": "step",
+      "cost": "instant",
+      "input": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Input of `cad.zoning.marks.write` v1: the marks on `layerId`, their text `height` paper millimetres high (absent:\n2.5) at the drawing's scale, the walking distances measured as `walking` says (absent: as the crow flies). One undo\nstep “Plan analizi işareti”.\n\nEvery dwellings' area `cad.zoning.analysis` names (a walking rule's `unserved`, `population.withoutFar`), in the\nplan's order of decision areas, takes a closed line along each outer ring of its area and its lines of text: one a\nwalking rule it is beyond, in the rules' order (“<label> <distance> m dışında”), then “KAKS yok” when it has none.\nThe lines stand `1.5H` apart, centred on the area's centroid (on its farthest point from its edges when the\ncentroid is outside), the middle of the lines there. A plan that leaves no area outside takes no mark, the old\nmarks taken away all the same.\n\nRefusals, in this order: `not_finite` (the height), `invalid_height` (not above 0 or above 50 mm), `invalid_revision`,\n`revision_conflict` (status `conflict`), the analysis's (`no_plan_areas`), the layer's as every create command's\n(`layer_not_found`, `not_a_layer`, `layer_locked`), then `layer_locked` again for an old mark on a locked layer\n(nothing is taken away nor drawn). Warnings: `layer_hidden`, the analysis's `walking_no_roads`.",
+        "properties": {
+          "expectedRevision": {
+            "description": "The document revision the input was prepared against, as decimal text.",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "height": {
+            "description": "Their text's height on paper, millimetres, above 0 and at most 50; absent: 2.5.",
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ],
+            "x-unit": "paper-mm"
+          },
+          "layerId": {
+            "description": "The layer the marks go on, a layer's id.",
+            "type": "string"
+          },
+          "walking": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/WalkingMeasure"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How the walking distances are measured: as the crow flies (absent) or along the plan's roads."
+          }
+        },
+        "required": [
+          "layerId"
+        ],
+        "title": "ZoningAnalysisMark",
+        "type": "object"
+      },
+      "output": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Output of `cad.zoning.marks.write` v1.",
+        "properties": {
+          "created": {
+            "description": "The objects drawn, by persistent id.",
+            "items": {
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "marks": {
+            "items": {
+              "$ref": "#/$defs/ZoningMarkRow"
+            },
+            "type": "array"
+          },
+          "removed": {
+            "description": "The old marks taken away.",
+            "items": {
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "revision": {
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "marks",
+          "created",
+          "revision"
+        ],
+        "title": "ZoningAnalysisMarked",
+        "type": "object"
+      },
+      "plan": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Plan of `cad.zoning.marks.write` v1: the areas, the objects execute would draw and the old marks it would take\naway.",
+        "properties": {
+          "marks": {
+            "items": {
+              "$ref": "#/$defs/ZoningMarkRow"
+            },
+            "type": "array"
+          },
+          "objects": {
+            "items": {
+              "$ref": "#/$defs/NewObject"
+            },
+            "type": "array"
+          },
+          "removed": {
+            "description": "The old marks, by their persistent ids.",
+            "items": {
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "revision": {
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "marks",
+          "objects",
+          "revision"
+        ],
+        "title": "ZoningAnalysisMarkPlan",
+        "type": "object"
+      },
+      "capabilities": {
+        "refusals": [
+          "not_finite",
+          "invalid_height",
+          "invalid_revision",
+          "revision_conflict",
+          "no_plan_areas",
+          "layer_not_found",
+          "not_a_layer",
+          "layer_locked"
+        ],
+        "warnings": [
+          "layer_hidden",
+          "walking_no_roads"
+        ]
+      },
+      "examples": [
+        {
+          "title": "Dışarıda kalan konut alanlarını Plan notları katmanına işaretle",
+          "input": {
+            "layerId": "plan-notlari",
+            "walking": "network"
+          }
+        }
+      ]
+    },
+    {
       "id": "cad.zoning.roads.edit",
       "version": 1,
       "title": "Yol düzenle",
@@ -248692,6 +248858,26 @@
         "group",
         "areas",
         "area"
+      ],
+      "type": "object"
+    },
+    "ZoningMarkRow": {
+      "description": "One area marked: its persistent id and its lines of text.",
+      "properties": {
+        "lines": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "uid": {
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "uid",
+        "lines"
       ],
       "type": "object"
     },

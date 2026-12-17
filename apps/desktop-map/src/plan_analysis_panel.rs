@@ -17,10 +17,12 @@ use iced::widget::{button, column, container, row};
 use iced::{Center, Element, Fill, Task};
 use kentos_commands::{
     CommandResult, PlanCornerPreset, PopulationBasis, WalkingMeasure, ZoningAnalysis,
-    ZoningAnalyzed, ZoningDesignSet,
+    ZoningAnalysisMark, ZoningAnalyzed, ZoningDesignSet,
 };
 use kentos_interaction::Level;
-use kentos_native_application::{ExecutionContext, zoning_analysis, zoning_design, zoning_uses};
+use kentos_native_application::{
+    ExecutionContext, zoning_analysis, zoning_design, zoning_marks, zoning_uses,
+};
 use kentos_ui::label;
 use kentos_ui::widget::property_grid::{self, PropertySheet};
 use kentos_ui::widget::{EditCell, Menu};
@@ -56,6 +58,8 @@ pub enum Event {
     Note(usize, String),
     /// The walking distances measured so.
     Walking(WalkingMeasure),
+    /// The dwellings the analysis leaves outside marked in the drawing (`cad.zoning.marks.write`).
+    Mark,
 }
 
 pub(crate) fn msg(e: Event) -> Message {
@@ -148,6 +152,7 @@ impl PlanAnalysisPanelApp for App {
             }
             Event::Select(uids) => self.select_uids(&uids),
             Event::Note(at, text) => crate::plan_notes_view::set(self, at, text),
+            Event::Mark => plan_marks(self),
             Event::Walking(measure) => {
                 let state = &mut self.modules.map_mut().plan_analysis;
                 state.walking = measure;
@@ -432,6 +437,17 @@ impl PlanAnalysisPanelApp for App {
                 } else {
                     "Konut alanının ağırlık merkezinden donatı alanına kuş uçuşu (MPYY m.12; metin “takriben” der). Pay konut alanının alanıyla; düğme dışarıda kalanları seçer."
                 }));
+            sheet = sheet
+                .row(
+                    "Çizimde",
+                    button(label::caption("Dışarıda kalanları işaretle"))
+                        .style(kentos_ui::style::button::subtle)
+                        .padding([2, 6])
+                        .on_press(msg(Event::Mark)),
+                )
+                .note(note(
+                    "Yürüme mesafesinin dışında kalan ve KAKS'ı olmayan konut alanlarını, sınırları ve eksikleriyle Plan notları katmanına kalıcı olarak yazar; yeniden işaretlenince eskiler kalkar.",
+                ));
             for w in &a.walking {
                 let name = format!("{} ({})", w.label, f.length(w.distance));
                 sheet = match (w.served, w.facilities) {
@@ -480,6 +496,32 @@ impl PlanAnalysisPanelApp for App {
         ]
         .width(Fill)
         .into()
+    }
+}
+
+/// The dwellings the plan's analysis leaves outside marked on the plan's notes layer (the active layer when the drawing
+/// has none), measured as the panel measures, said in the status bar.
+fn plan_marks(app: &mut App) {
+    let walking = app.modules.map().plan_analysis.walking;
+    let Some(doc) = app.document.as_mut() else {
+        return;
+    };
+    let layer_id = kentos_native_application::zoning_roads::class_layer(&doc.model, "plan-notu")
+        .unwrap_or_else(|| doc.model.layers().active().to_owned());
+    let input = ZoningAnalysisMark {
+        layer_id,
+        height: None,
+        walking: Some(walking),
+        expected_revision: None,
+    };
+    let result = zoning_marks::execute(&mut ExecutionContext::new(&mut doc.model), input);
+    if let Some(done) = app.answered(result) {
+        let said = match (done.marks.len(), done.removed.is_empty()) {
+            (0, true) => "Dışarıda kalan konut alanı yok; işaretlenecek bir şey yok.".to_owned(),
+            (0, false) => "Dışarıda kalan konut alanı yok; eski işaretler kaldırıldı.".to_owned(),
+            (n, _) => format!("{n} konut alanı eksikleriyle işaretlendi."),
+        };
+        app.say(Level::Success, said);
     }
 }
 

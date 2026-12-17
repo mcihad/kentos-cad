@@ -129635,6 +129635,117 @@ class ZoningAnalysis(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
+class ZoningAnalysisMark(_Model):
+    """Input of `cad.zoning.marks.write` v1: the marks on `layerId`, their text `height` paper millimetres high (absent:
+    2.5) at the drawing's scale, the walking distances measured as `walking` says (absent: as the crow flies). One undo
+    step “Plan analizi işareti”.
+
+    Every dwellings' area `cad.zoning.analysis` names (a walking rule's `unserved`, `population.withoutFar`), in the
+    plan's order of decision areas, takes a closed line along each outer ring of its area and its lines of text: one a
+    walking rule it is beyond, in the rules' order (“<label> <distance> m dışında”), then “KAKS yok” when it has none.
+    The lines stand `1.5H` apart, centred on the area's centroid (on its farthest point from its edges when the
+    centroid is outside), the middle of the lines there. A plan that leaves no area outside takes no mark, the old
+    marks taken away all the same.
+
+    Refusals, in this order: `not_finite` (the height), `invalid_height` (not above 0 or above 50 mm), `invalid_revision`,
+    `revision_conflict` (status `conflict`), the analysis's (`no_plan_areas`), the layer's as every create command's
+    (`layer_not_found`, `not_a_layer`, `layer_locked`), then `layer_locked` again for an old mark on a locked layer
+    (nothing is taken away nor drawn). Warnings: `layer_hidden`, the analysis's `walking_no_roads`.
+    Attributes:
+        layer_id: The layer the marks go on, a layer's id.
+        expected_revision: The document revision the input was prepared against, as decimal text.
+        height: Their text's height on paper, millimetres, above 0 and at most 50; absent: 2.5. Unit: paper-mm.
+        walking: How the walking distances are measured: as the crow flies (absent) or along the plan's roads.
+    """
+    layer_id: str
+    expected_revision: str | None | Unset = UNSET
+    height: float | None | Unset = UNSET
+    walking: WalkingMeasure | WalkingMeasureName | None | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["layerId"] = self.layer_id
+        if self.expected_revision is not UNSET:
+            out["expectedRevision"] = self.expected_revision
+        if self.height is not UNSET:
+            out["height"] = None if self.height is None else float(self.height)
+        if self.walking is not UNSET:
+            out["walking"] = None if self.walking is None else _enum_out(self.walking)
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> ZoningAnalysisMark:
+        return cls(
+            layer_id=data["layerId"],
+            expected_revision=data.get("expectedRevision", UNSET),
+            height=UNSET if "height" not in data else None if data["height"] is None else float(data["height"]),
+            walking=UNSET if "walking" not in data else None if data["walking"] is None else _enum_in(WalkingMeasure, data["walking"]),
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class ZoningAnalysisMarkPlan(_Model):
+    """Plan of `cad.zoning.marks.write` v1: the areas, the objects execute would draw and the old marks it would take
+    away.
+    Attributes:
+        removed: The old marks, by their persistent ids.
+    """
+    marks: list[ZoningMarkRow]
+    objects: list[NewObject]
+    revision: str
+    removed: list[str] | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["marks"] = [e0.to_json() for e0 in self.marks]
+        out["objects"] = [e0.to_json() for e0 in self.objects]
+        out["revision"] = self.revision
+        if self.removed is not UNSET:
+            out["removed"] = list(self.removed)
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> ZoningAnalysisMarkPlan:
+        return cls(
+            marks=[ZoningMarkRow.from_json(e0) for e0 in data["marks"]],
+            objects=[NewObject.from_json(e0) for e0 in data["objects"]],
+            revision=data["revision"],
+            removed=list(data["removed"]) if "removed" in data else UNSET,
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class ZoningAnalysisMarked(_Model):
+    """Output of `cad.zoning.marks.write` v1.
+    Attributes:
+        created: The objects drawn, by persistent id.
+        removed: The old marks taken away.
+    """
+    marks: list[ZoningMarkRow]
+    created: list[str]
+    revision: str
+    removed: list[str] | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["marks"] = [e0.to_json() for e0 in self.marks]
+        out["created"] = list(self.created)
+        out["revision"] = self.revision
+        if self.removed is not UNSET:
+            out["removed"] = list(self.removed)
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> ZoningAnalysisMarked:
+        return cls(
+            marks=[ZoningMarkRow.from_json(e0) for e0 in data["marks"]],
+            created=list(data["created"]),
+            revision=data["revision"],
+            removed=list(data["removed"]) if "removed" in data else UNSET,
+        )
+
+
+@dataclass(kw_only=True, slots=True)
 class ZoningAnalyzed(_Model):
     """Output of `cad.zoning.analysis` v1.
     Attributes:
@@ -130481,6 +130592,26 @@ class ZoningLegendRow(_Model):
             areas=data["areas"],
             area=float(data["area"]),
             symbol=data.get("symbol", UNSET),
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class ZoningMarkRow(_Model):
+    """One area marked: its persistent id and its lines of text."""
+    uid: str
+    lines: list[str]
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["uid"] = self.uid
+        out["lines"] = list(self.lines)
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> ZoningMarkRow:
+        return cls(
+            uid=data["uid"],
+            lines=list(data["lines"]),
         )
 
 
@@ -159058,6 +159189,9 @@ __all__ = [
     "ZoneName",
     "Zoning",
     "ZoningAnalysis",
+    "ZoningAnalysisMark",
+    "ZoningAnalysisMarkPlan",
+    "ZoningAnalysisMarked",
     "ZoningAnalyzed",
     "ZoningAreasAssign",
     "ZoningAreasAssigned",
@@ -159080,6 +159214,7 @@ __all__ = [
     "ZoningLegendMade",
     "ZoningLegendPlan",
     "ZoningLegendRow",
+    "ZoningMarkRow",
     "ZoningNotesPlan",
     "ZoningNotesWrite",
     "ZoningNotesWritten",
