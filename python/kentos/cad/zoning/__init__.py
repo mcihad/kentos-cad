@@ -13,6 +13,8 @@ from ..protocol import Expected  # noqa: F401
 from ..types import (  # noqa: F401
     Vec2,
     Vec2Like,
+    WalkingMeasure,
+    WalkingMeasureName,
     ZoningAnalysis,
     ZoningAnalyzed,
     ZoningCheck,
@@ -78,6 +80,7 @@ class _ZoningAnalysis(LocalCommand[ZoningAnalysis, ZoningAnalyzed, ZoningAnalyze
         district_population: int | None | Unset = UNSET,
         person_area: float | None | Unset = UNSET,
         uids: Sequence[str] | None | Unset = UNSET,
+        walking: WalkingMeasure | WalkingMeasureName | None | Unset = UNSET,
         request_id: str | None = None,
         expected: Expected | None = None,
     ) -> ZoningAnalyzed:
@@ -103,6 +106,7 @@ class _ZoningAnalysis(LocalCommand[ZoningAnalysis, ZoningAnalyzed, ZoningAnalyze
                 (`design.districtPopulation`), else the plan's own population, said as a warning. Unit: count.
             person_area: The floor area a person is given, m²; absent: the plan's (`settings.zoningPlan.design.personArea`, else 35). Unit: area.
             uids: The blocks and areas analysed, by persistent id; absent: the whole plan.
+            walking: How the walking distances are measured: as the crow flies (absent) or along the plan's roads.
             request_id: Names this write: sent again with the same call it is answered as
                 before and applied once (docs/adr/0253 §6).
             expected: What must still hold (:class:`Expected`: the revision, stamps, a plan's
@@ -119,6 +123,7 @@ class _ZoningAnalysis(LocalCommand[ZoningAnalysis, ZoningAnalyzed, ZoningAnalyze
             district_population=district_population,
             person_area=person_area,
             uids=_opt(uids, lambda x: list(x)),
+            walking=walking,
         ), request_id=request_id, expected=expected)
 
     def plan(
@@ -129,6 +134,7 @@ class _ZoningAnalysis(LocalCommand[ZoningAnalysis, ZoningAnalyzed, ZoningAnalyze
         district_population: int | None | Unset = UNSET,
         person_area: float | None | Unset = UNSET,
         uids: Sequence[str] | None | Unset = UNSET,
+        walking: WalkingMeasure | WalkingMeasureName | None | Unset = UNSET,
     ) -> ZoningAnalyzed:
         """What it would write, with nothing written; the plan's ``revision``, given as
         ``expected_revision``, writes exactly this plan or nothing.
@@ -137,6 +143,7 @@ class _ZoningAnalysis(LocalCommand[ZoningAnalysis, ZoningAnalyzed, ZoningAnalyze
             district_population=district_population,
             person_area=person_area,
             uids=_opt(uids, lambda x: list(x)),
+            walking=walking,
         ))
 
     def validate(
@@ -147,6 +154,7 @@ class _ZoningAnalysis(LocalCommand[ZoningAnalysis, ZoningAnalyzed, ZoningAnalyze
         district_population: int | None | Unset = UNSET,
         person_area: float | None | Unset = UNSET,
         uids: Sequence[str] | None | Unset = UNSET,
+        walking: WalkingMeasure | WalkingMeasureName | None | Unset = UNSET,
     ) -> list[CommandNote]:
         """Checks the input against the drawing, writing nothing; its warnings.
         A refusal raises as for the call.
@@ -155,6 +163,7 @@ class _ZoningAnalysis(LocalCommand[ZoningAnalysis, ZoningAnalyzed, ZoningAnalyze
             district_population=district_population,
             person_area=person_area,
             uids=_opt(uids, lambda x: list(x)),
+            walking=walking,
         ))
 
     def answer(
@@ -165,6 +174,7 @@ class _ZoningAnalysis(LocalCommand[ZoningAnalysis, ZoningAnalyzed, ZoningAnalyze
         district_population: int | None | Unset = UNSET,
         person_area: float | None | Unset = UNSET,
         uids: Sequence[str] | None | Unset = UNSET,
+        walking: WalkingMeasure | WalkingMeasureName | None | Unset = UNSET,
         op: str = "execute",
         request_id: str | None = None,
         expected: Expected | None = None,
@@ -178,6 +188,7 @@ class _ZoningAnalysis(LocalCommand[ZoningAnalysis, ZoningAnalyzed, ZoningAnalyze
             district_population=district_population,
             person_area=person_area,
             uids=_opt(uids, lambda x: list(x)),
+            walking=walking,
         ), op=op, request_id=request_id, expected=expected)
 
 

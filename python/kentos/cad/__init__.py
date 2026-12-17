@@ -4724,6 +4724,8 @@ __all__ = [
     "VolumesUncertainty",
     "VolumesWritten",
     "WORLD_UCS",
+    "WalkingMeasure",
+    "WalkingMeasureName",
     "WallAnchor",
     "WallAnchorName",
     "WallCadElement",

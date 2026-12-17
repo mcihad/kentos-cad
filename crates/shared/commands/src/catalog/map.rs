@@ -960,7 +960,7 @@ fn cad_zoning_roads_grid() -> CommandDescriptor {
 // Plan analizi (docs/adr/9255 §15), held by fixtures/commands/v1/cad.zoning.analysis.json.
 fn cad_zoning_analysis() -> CommandDescriptor {
     CommandDescriptor {
-        title: "Plan analizi".into(),
+        title: "Plan analizi walking network ise yürüme yol ağı üstünden ölçülür: konut alanından en yakın yola, yollar boyunca, donatının cephe aldığı yoldan alana; yolu olmayan planda kuş uçuşu, walking_no_roads uyarısıyla.".into(),
         summary: "İmar planının ne verdiğini karar alanlarından okur, hiçbir şey yazmaz: kullanım ve grup alanları (konut, çalışma, sosyal altyapı, açık ve yeşil, teknik altyapı ve ulaşım; yol dahil) ve payları; nüfus (Σ alan × KAKS × konut payı / kişi başına inşaat alanı; KAKS yoksa TAKS × kat, karma kullanımda konut payı 0,30), net ve brüt yoğunluk; EK-2'nin her satırı için gereken, ayrılan ve fark (sütun ilçe nüfusuyla, yoksa planın nüfusuyla ve uyarıyla); kişi başına yeşil alan ve kamuya ait payı (en az %75); MPYY m.12'nin yürüme mesafeleri (konut alanının ağırlık merkezinden kuş uçuşu); yol payı ve DOP tahmini (%45). \
                   Kurallar catalog/v1/profiles/imar-plani-analiz.json'dadır. uids verilirse yalnız o karar alanları (yol payı ve DOP yok); verilmezse plan sınırının içindekiler. personArea ve districtPopulation planın ayarının yerine geçer. \
                   Uyarılar: district_population_missing, standards_gap, far_missing, outside_plan. Ret: no_entities, invalid_uid, entity_not_found, not_a_decision, not_finite, invalid_input (kişi başına alan 0'dan büyük en çok 1000 m²; ilçe nüfusu 0 olamaz), no_plan_areas."

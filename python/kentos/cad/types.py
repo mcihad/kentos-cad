@@ -9721,6 +9721,20 @@ VolumeSourceKindName = Literal["corridor", "alignment", "profile", "template", "
 """The names of :class:`VolumeSourceKind`, for a plain string."""
 
 
+class WalkingMeasure(_StrEnum):
+    """How a walking distance is measured (docs/adr/9255 §30).
+
+    - ``straight``: From a dwellings' area's centroid straight to the facility's area.
+    - ``network``: Into the plan's roads at their nearest point, along them, out to the facility's area from a road it fronts.
+    """
+    STRAIGHT = "straight"
+    NETWORK = "network"
+
+
+WalkingMeasureName = Literal["straight", "network"]
+"""The names of :class:`WalkingMeasure`, for a plain string."""
+
+
 class WallAnchor(_StrEnum):
     """Which end of an edge stays when its length changes (docs/adr/0728 §3).
 
@@ -129571,10 +129585,12 @@ class ZoningAnalysis(_Model):
             (`design.districtPopulation`), else the plan's own population, said as a warning. Unit: count.
         person_area: The floor area a person is given, m²; absent: the plan's (`settings.zoningPlan.design.personArea`, else 35). Unit: area.
         uids: The blocks and areas analysed, by persistent id; absent: the whole plan.
+        walking: How the walking distances are measured: as the crow flies (absent) or along the plan's roads.
     """
     district_population: int | None | Unset = UNSET
     person_area: float | None | Unset = UNSET
     uids: list[str] | None | Unset = UNSET
+    walking: WalkingMeasure | WalkingMeasureName | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
@@ -129584,6 +129600,8 @@ class ZoningAnalysis(_Model):
             out["personArea"] = None if self.person_area is None else float(self.person_area)
         if self.uids is not UNSET:
             out["uids"] = None if self.uids is None else list(self.uids)
+        if self.walking is not UNSET:
+            out["walking"] = None if self.walking is None else _enum_out(self.walking)
         return out
 
     @classmethod
@@ -129592,6 +129610,7 @@ class ZoningAnalysis(_Model):
             district_population=data.get("districtPopulation", UNSET),
             person_area=UNSET if "personArea" not in data else None if data["personArea"] is None else float(data["personArea"]),
             uids=UNSET if "uids" not in data else None if data["uids"] is None else list(data["uids"]),
+            walking=UNSET if "walking" not in data else None if data["walking"] is None else _enum_in(WalkingMeasure, data["walking"]),
         )
 
 
@@ -129604,6 +129623,7 @@ class ZoningAnalyzed(_Model):
         areas: The decision areas counted. Unit: count.
         unassigned: The areas without a use.
         road_share: The roads: the plan's area the decision areas leave, and the areas of a road's use; none for a selection. Unit: 1.
+        walking_measure: How the walking distances were measured; absent: as the crow flies.
     """
     scope: AnalysisScope | AnalysisScopeName
     level: str
@@ -129618,6 +129638,7 @@ class ZoningAnalyzed(_Model):
     revision: str
     dop: AnalysisDop | None | Unset = UNSET
     road_share: float | None | Unset = UNSET
+    walking_measure: WalkingMeasure | WalkingMeasureName | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
@@ -129636,6 +129657,8 @@ class ZoningAnalyzed(_Model):
             out["dop"] = None if self.dop is None else self.dop.to_json()
         if self.road_share is not UNSET:
             out["roadShare"] = None if self.road_share is None else float(self.road_share)
+        if self.walking_measure is not UNSET:
+            out["walkingMeasure"] = _enum_out(self.walking_measure)
         return out
 
     @classmethod
@@ -129654,6 +129677,7 @@ class ZoningAnalyzed(_Model):
             revision=data["revision"],
             dop=UNSET if "dop" not in data else None if data["dop"] is None else AnalysisDop.from_json(data["dop"]),
             road_share=UNSET if "roadShare" not in data else None if data["roadShare"] is None else float(data["roadShare"]),
+            walking_measure=_enum_in(WalkingMeasure, data["walkingMeasure"]) if "walkingMeasure" in data else UNSET,
         )
 
 
@@ -158773,6 +158797,8 @@ __all__ = [
     "VolumesStates",
     "VolumesUncertainty",
     "VolumesWritten",
+    "WalkingMeasure",
+    "WalkingMeasureName",
     "WallAnchor",
     "WallAnchorName",
     "WallCadElement",

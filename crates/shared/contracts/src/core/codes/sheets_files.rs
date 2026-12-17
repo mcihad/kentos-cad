@@ -443,6 +443,8 @@ codes! {
     NO_PLAN_AREAS = "no_plan_areas", Failed, false, "İmar planının karar alanı yok; önce yolları çizin ya da adalara kullanım verin.";
     /// Plan analizi: no district population: EK-2's column was chosen by the plan's own.
     DISTRICT_POPULATION_MISSING = "district_population_missing", Warning, false, "İlçenin projeksiyon nüfusu verilmedi; EK-2'nin sütunu planın kendi nüfusuyla seçildi.";
+    /// Plan analizi: walking along the roads asked of a plan without roads: measured as the crow flies.
+    WALKING_NO_ROADS = "walking_no_roads", Warning, false, "Planda yol yok; yürüme mesafeleri kuş uçuşu ölçüldü.";
     /// Plan analizi: a population EK-2 has no column for (500.001–500.999): the next one was taken.
     STANDARDS_GAP = "standards_gap", Warning, false, "EK-2 bu nüfusa bir sütun vermiyor; 501.000 ve üstü sütunu alındı.";
     /// Plan analizi: dwellings' areas without KAKS (nor TAKS and storeys): not counted in the population.

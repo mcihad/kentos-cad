@@ -19,8 +19,8 @@ use std::collections::HashMap;
 use kentos_commands::{
     AnalysisDop, AnalysisGreen, AnalysisGroupArea, AnalysisPopulation, AnalysisScope,
     AnalysisStandardRow, AnalysisStandards, AnalysisUseArea, AnalysisWalk, CommandResult,
-    CommandWarning, Entity, PlanPart, PopulationBasis, ZONING_USE_FIELD, ZoningAnalysis,
-    ZoningAnalysisRules, ZoningAnalyzed, builtin_zoning_analysis_rules,
+    CommandWarning, Entity, PlanPart, PopulationBasis, WalkingMeasure, ZONING_USE_FIELD,
+    ZoningAnalysis, ZoningAnalysisRules, ZoningAnalyzed, builtin_zoning_analysis_rules,
 };
 use kentos_domain::{Document, Slot};
 use kentos_geometry_core::geom::arrangement::Area;
@@ -417,6 +417,24 @@ fn analyse(
         .filter(|d| residential.contains_key(d.usage.as_str()))
         .collect();
     let home_area: f64 = homes.iter().map(|d| d.area).sum();
+    // Along the roads when asked and the plan has some; else as the crow flies, said.
+    let mut walking_measure = input.walking.unwrap_or_default();
+    let network = match walking_measure {
+        WalkingMeasure::Network => {
+            let net = crate::zoning_walk::Network::of(&crate::zoning_layout::road_axes(doc));
+            if net.is_none() {
+                walking_measure = WalkingMeasure::Straight;
+                warnings.push(CommandWarning {
+                    code: codes::WALKING_NO_ROADS.into(),
+                    message: "Planda yol yok; yürüme mesafeleri kuş uçuşu ölçüldü. Yol ağı üstünden ölçmek için yolları Yol ile çizin."
+                        .into(),
+                    path: Some("walking".into()),
+                });
+            }
+            net
+        }
+        WalkingMeasure::Straight => None,
+    };
     let walking = rules
         .walking
         .iter()
@@ -427,10 +445,13 @@ fn analyse(
             let mut unserved = Vec::new();
             for h in &homes {
                 let near = h.centroid.is_some_and(|c| {
-                    facilities
-                        .iter()
-                        .flat_map(|f| f.shapes.iter())
-                        .any(|a| distance_to(a, c) <= w.distance)
+                    facilities.iter().flat_map(|f| f.shapes.iter()).any(|a| {
+                        let d = match &network {
+                            Some(net) => net.walk(c, a, distance_to),
+                            None => distance_to(a, c),
+                        };
+                        d <= w.distance
+                    })
                 });
                 if near {
                     served_area += h.area;
@@ -482,6 +503,7 @@ fn analyse(
             standards,
             green,
             walking,
+            walking_measure,
             dop,
             revision: doc.revision().to_string(),
         },

@@ -1216,6 +1216,3073 @@
       ]
     },
     {
+      "name": "Yol ağı üstünden yürüme: yola cephesi olmayan çocuk bahçesine ulaşılmaz",
+      "setup": {
+        "format": "kentos.document",
+        "version": 2,
+        "name": "İmar planı",
+        "settings": {
+          "srid": 5254,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "grad",
+          "plotScale": 1000.0,
+          "workspace": "cad",
+          "cadWork": "map",
+          "zoningPlan": {
+            "design": {
+              "corners": {
+                "shape": "cut",
+                "steps": [
+                  {
+                    "below": 20.0,
+                    "size": 5.0
+                  }
+                ],
+                "beyond": 7.0
+              },
+              "blockLayer": "karar",
+              "edgeLayer": "yollar",
+              "personArea": 35.0
+            }
+          }
+        },
+        "origin": {
+          "x": 487000.0,
+          "y": 4420000.0
+        },
+        "layers": [
+          {
+            "id": "0",
+            "name": "0",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "imar",
+            "name": "İmar planı",
+            "type": "group",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": [
+              {
+                "id": "plan",
+                "name": "Plan sınırı",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "fg",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              },
+              {
+                "id": "karar",
+                "name": "Karar alanları",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "fg",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              },
+              {
+                "id": "notlar",
+                "name": "Plan notları",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "fg",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              },
+              {
+                "id": "yollar",
+                "name": "Yollar",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "fg",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              }
+            ]
+          },
+          {
+            "id": "serbest",
+            "name": "Serbest",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "gizli",
+            "name": "Gizli",
+            "type": "layer",
+            "visible": false,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "kilitli",
+            "name": "Kilitli",
+            "type": "layer",
+            "visible": true,
+            "locked": true,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          }
+        ],
+        "activeLayer": "karar",
+        "entities": [
+          {
+            "kind": "polygon",
+            "id": 1,
+            "layerId": "plan",
+            "attrs": {
+              "PlanKimlik": "P1",
+              "Seviye": "uip"
+            },
+            "pts": [
+              {
+                "x": 487000,
+                "y": 4420000
+              },
+              {
+                "x": 487300,
+                "y": 4420000
+              },
+              {
+                "x": 487300,
+                "y": 4420200
+              },
+              {
+                "x": 487000,
+                "y": 4420200
+              }
+            ],
+            "planPart": "boundary"
+          },
+          {
+            "kind": "polyline",
+            "id": 2,
+            "layerId": "yollar",
+            "attrs": {
+              "Genislik": "10",
+              "Tur": "tasit"
+            },
+            "planPart": "road",
+            "pts": [
+              {
+                "x": 487150,
+                "y": 4420000
+              },
+              {
+                "x": 487150,
+                "y": 4420200
+              }
+            ]
+          },
+          {
+            "kind": "polygon",
+            "id": 3,
+            "layerId": "karar",
+            "attrs": {
+              "KararKimlik": "K1",
+              "Kullanim": "gelisme-konut",
+              "KAKS": "1.2"
+            },
+            "pts": [
+              {
+                "x": 487000,
+                "y": 4420000
+              },
+              {
+                "x": 487145,
+                "y": 4420000
+              },
+              {
+                "x": 487145,
+                "y": 4420100
+              },
+              {
+                "x": 487000,
+                "y": 4420100
+              }
+            ],
+            "planPart": "block"
+          },
+          {
+            "kind": "polygon",
+            "id": 4,
+            "layerId": "karar",
+            "attrs": {
+              "KararKimlik": "K2",
+              "Kullanim": "park"
+            },
+            "pts": [
+              {
+                "x": 487000,
+                "y": 4420100
+              },
+              {
+                "x": 487070,
+                "y": 4420100
+              },
+              {
+                "x": 487070,
+                "y": 4420200
+              },
+              {
+                "x": 487000,
+                "y": 4420200
+              }
+            ],
+            "planPart": "area"
+          },
+          {
+            "kind": "polygon",
+            "id": 5,
+            "layerId": "karar",
+            "attrs": {
+              "KararKimlik": "K3",
+              "Kullanim": "ilkokul"
+            },
+            "pts": [
+              {
+                "x": 487070,
+                "y": 4420100
+              },
+              {
+                "x": 487145,
+                "y": 4420100
+              },
+              {
+                "x": 487145,
+                "y": 4420200
+              },
+              {
+                "x": 487070,
+                "y": 4420200
+              }
+            ],
+            "planPart": "block"
+          },
+          {
+            "kind": "polygon",
+            "id": 6,
+            "layerId": "karar",
+            "attrs": {
+              "KararKimlik": "K4",
+              "Kullanim": "ticaret-konut",
+              "TAKS": "0.4",
+              "KatAdedi": "5"
+            },
+            "pts": [
+              {
+                "x": 487155,
+                "y": 4420000
+              },
+              {
+                "x": 487300,
+                "y": 4420000
+              },
+              {
+                "x": 487300,
+                "y": 4420100
+              },
+              {
+                "x": 487155,
+                "y": 4420100
+              }
+            ],
+            "planPart": "block"
+          },
+          {
+            "kind": "polygon",
+            "id": 7,
+            "layerId": "karar",
+            "attrs": {
+              "KararKimlik": "K5",
+              "Kullanim": "cami"
+            },
+            "pts": [
+              {
+                "x": 487155,
+                "y": 4420100
+              },
+              {
+                "x": 487230,
+                "y": 4420100
+              },
+              {
+                "x": 487230,
+                "y": 4420200
+              },
+              {
+                "x": 487155,
+                "y": 4420200
+              }
+            ],
+            "planPart": "block"
+          },
+          {
+            "kind": "polygon",
+            "id": 8,
+            "layerId": "karar",
+            "attrs": {
+              "KararKimlik": "K6"
+            },
+            "pts": [
+              {
+                "x": 487230,
+                "y": 4420100
+              },
+              {
+                "x": 487300,
+                "y": 4420100
+              },
+              {
+                "x": 487300,
+                "y": 4420200
+              },
+              {
+                "x": 487230,
+                "y": 4420200
+              }
+            ],
+            "planPart": "block"
+          },
+          {
+            "kind": "polygon",
+            "id": 9,
+            "layerId": "karar",
+            "attrs": {
+              "KararKimlik": "K7",
+              "Kullanim": "cocuk-bahcesi"
+            },
+            "pts": [
+              {
+                "x": 487400,
+                "y": 4420000
+              },
+              {
+                "x": 487450,
+                "y": 4420000
+              },
+              {
+                "x": 487450,
+                "y": 4420050
+              },
+              {
+                "x": 487400,
+                "y": 4420050
+              }
+            ]
+          }
+        ],
+        "uids": [
+          "0192f5c0-1420-7000-8000-000000000001",
+          "0192f5c0-1420-7000-8000-000000000002",
+          "0192f5c0-1420-7000-8000-000000000003",
+          "0192f5c0-1420-7000-8000-000000000004",
+          "0192f5c0-1420-7000-8000-000000000005",
+          "0192f5c0-1420-7000-8000-000000000006",
+          "0192f5c0-1420-7000-8000-000000000007",
+          "0192f5c0-1420-7000-8000-000000000008",
+          "0192f5c0-1420-7000-8000-000000000009"
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      },
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "walking": "network"
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "scope": "plan",
+              "level": "uip",
+              "planArea": 60000.0,
+              "areas": 6,
+              "groups": [
+                {
+                  "id": "konut",
+                  "label": "Konut",
+                  "area": 14500.0,
+                  "share": 0.24166666666666667,
+                  "uses": [
+                    {
+                      "code": "gelisme-konut",
+                      "label": "Gelişme konut alanı",
+                      "area": 14500.0,
+                      "share": 0.24166666666666667,
+                      "areas": 1
+                    }
+                  ]
+                },
+                {
+                  "id": "calisma",
+                  "label": "Çalışma",
+                  "area": 14500.0,
+                  "share": 0.24166666666666667,
+                  "uses": [
+                    {
+                      "code": "ticaret-konut",
+                      "label": "Ticaret-konut alanı",
+                      "area": 14500.0,
+                      "share": 0.24166666666666667,
+                      "areas": 1
+                    }
+                  ]
+                },
+                {
+                  "id": "sosyal",
+                  "label": "Sosyal altyapı",
+                  "area": 15000.0,
+                  "share": 0.25,
+                  "uses": [
+                    {
+                      "code": "ilkokul",
+                      "label": "İlkokul alanı",
+                      "area": 7500.0,
+                      "share": 0.125,
+                      "areas": 1
+                    },
+                    {
+                      "code": "cami",
+                      "label": "Cami",
+                      "area": 7500.0,
+                      "share": 0.125,
+                      "areas": 1
+                    }
+                  ]
+                },
+                {
+                  "id": "yesil",
+                  "label": "Açık ve yeşil alanlar",
+                  "area": 7000.0,
+                  "share": 0.11666666666666667,
+                  "uses": [
+                    {
+                      "code": "park",
+                      "label": "Park",
+                      "area": 7000.0,
+                      "share": 0.11666666666666667,
+                      "areas": 1
+                    }
+                  ]
+                },
+                {
+                  "id": "teknik",
+                  "label": "Teknik altyapı ve ulaşım",
+                  "area": 2000.0,
+                  "share": 0.03333333333333333,
+                  "uses": [
+                    {
+                      "code": "yol",
+                      "label": "Yol",
+                      "area": 2000.0,
+                      "share": 0.03333333333333333,
+                      "areas": 0
+                    }
+                  ]
+                }
+              ],
+              "unassigned": {
+                "code": "",
+                "label": "Kullanımsız",
+                "area": 7000.0,
+                "share": 0.11666666666666667,
+                "areas": 1
+              },
+              "roadShare": 0.03333333333333333,
+              "population": {
+                "people": 745.7142857142857,
+                "personArea": 35.0,
+                "floorArea": 26100.0,
+                "residentialArea": 18850.0,
+                "netDensity": 395.60439560439556,
+                "grossDensity": 124.28571428571428,
+                "withoutFar": []
+              },
+              "standards": {
+                "column": "0–75.000",
+                "population": 745.7142857142857,
+                "basis": "plan",
+                "rows": [
+                  {
+                    "id": "anaokulu",
+                    "label": "Anaokulu",
+                    "perPerson": 0.5,
+                    "required": 372.85714285714283,
+                    "provided": 0,
+                    "difference": -372.85714285714283
+                  },
+                  {
+                    "id": "ilkokul",
+                    "label": "İlkokul",
+                    "perPerson": 2.0,
+                    "required": 1491.4285714285713,
+                    "provided": 7500.0,
+                    "difference": 6008.571428571428
+                  },
+                  {
+                    "id": "ortaokul",
+                    "label": "Ortaokul",
+                    "perPerson": 2.0,
+                    "required": 1491.4285714285713,
+                    "provided": 0,
+                    "difference": -1491.4285714285713
+                  },
+                  {
+                    "id": "lise",
+                    "label": "Lise grubu",
+                    "perPerson": 2.0,
+                    "required": 1491.4285714285713,
+                    "provided": 0,
+                    "difference": -1491.4285714285713
+                  },
+                  {
+                    "id": "yesil",
+                    "label": "Açık ve yeşil alan (ilçe)",
+                    "perPerson": 10.0,
+                    "required": 7457.142857142857,
+                    "provided": 7000.0,
+                    "difference": -457.1428571428569
+                  },
+                  {
+                    "id": "yesil-il",
+                    "label": "Açık ve yeşil alan (il bütünü, ek)",
+                    "perPerson": 5.0,
+                    "required": 3728.5714285714284,
+                    "provided": 0,
+                    "difference": -3728.5714285714284
+                  },
+                  {
+                    "id": "saglik",
+                    "label": "Sağlık",
+                    "perPerson": 1.5,
+                    "required": 1118.5714285714284,
+                    "provided": 0,
+                    "difference": -1118.5714285714284
+                  },
+                  {
+                    "id": "sosyal",
+                    "label": "Sosyal ve kültürel tesis",
+                    "perPerson": 0.75,
+                    "required": 559.2857142857142,
+                    "provided": 0,
+                    "difference": -559.2857142857142
+                  },
+                  {
+                    "id": "ibadet",
+                    "label": "İbadet yeri",
+                    "perPerson": 0.5,
+                    "required": 372.85714285714283,
+                    "provided": 7500.0,
+                    "difference": 7127.142857142857
+                  },
+                  {
+                    "id": "teknik",
+                    "label": "Teknik altyapı (yol ve otopark hariç)",
+                    "perPerson": 1.0,
+                    "required": 745.7142857142857,
+                    "provided": 0,
+                    "difference": -745.7142857142857
+                  }
+                ]
+              },
+              "green": {
+                "area": 7000.0,
+                "perPerson": 9.386973180076629,
+                "publicArea": 7000.0,
+                "publicShare": 1.0,
+                "publicOk": true,
+                "provinceArea": 0
+              },
+              "walking": [
+                {
+                  "id": "cocuk-bahcesi",
+                  "label": "Çocuk bahçesi ve oyun alanı",
+                  "distance": 500.0,
+                  "facilities": 1,
+                  "served": 0.0,
+                  "unserved": [
+                    "0192f5c0-1420-7000-8000-000000000003",
+                    "0192f5c0-1420-7000-8000-000000000006"
+                  ]
+                },
+                {
+                  "id": "semt-spor",
+                  "label": "Semt spor alanı",
+                  "distance": 500.0,
+                  "facilities": 0,
+                  "served": 0.0,
+                  "unserved": [
+                    "0192f5c0-1420-7000-8000-000000000003",
+                    "0192f5c0-1420-7000-8000-000000000006"
+                  ]
+                },
+                {
+                  "id": "asm",
+                  "label": "Aile sağlığı merkezi",
+                  "distance": 500.0,
+                  "facilities": 0,
+                  "served": 0.0,
+                  "unserved": [
+                    "0192f5c0-1420-7000-8000-000000000003",
+                    "0192f5c0-1420-7000-8000-000000000006"
+                  ]
+                },
+                {
+                  "id": "kres",
+                  "label": "Kreş",
+                  "distance": 500.0,
+                  "facilities": 0,
+                  "served": 0.0,
+                  "unserved": [
+                    "0192f5c0-1420-7000-8000-000000000003",
+                    "0192f5c0-1420-7000-8000-000000000006"
+                  ]
+                },
+                {
+                  "id": "anaokulu",
+                  "label": "Anaokulu",
+                  "distance": 500.0,
+                  "facilities": 0,
+                  "served": 0.0,
+                  "unserved": [
+                    "0192f5c0-1420-7000-8000-000000000003",
+                    "0192f5c0-1420-7000-8000-000000000006"
+                  ]
+                },
+                {
+                  "id": "ilkokul",
+                  "label": "İlkokul",
+                  "distance": 500.0,
+                  "facilities": 1,
+                  "served": 1.0,
+                  "unserved": []
+                },
+                {
+                  "id": "ortaokul",
+                  "label": "Ortaokul",
+                  "distance": 1000.0,
+                  "facilities": 0,
+                  "served": 0.0,
+                  "unserved": [
+                    "0192f5c0-1420-7000-8000-000000000003",
+                    "0192f5c0-1420-7000-8000-000000000006"
+                  ]
+                },
+                {
+                  "id": "lise",
+                  "label": "Lise",
+                  "distance": 2500.0,
+                  "facilities": 0,
+                  "served": 0.0,
+                  "unserved": [
+                    "0192f5c0-1420-7000-8000-000000000003",
+                    "0192f5c0-1420-7000-8000-000000000006"
+                  ]
+                },
+                {
+                  "id": "cami",
+                  "label": "Cami (orta)",
+                  "distance": 400.0,
+                  "facilities": 1,
+                  "served": 1.0,
+                  "unserved": []
+                },
+                {
+                  "id": "mescit",
+                  "label": "Mescit",
+                  "distance": 150.0,
+                  "facilities": 0,
+                  "served": 0.0,
+                  "unserved": [
+                    "0192f5c0-1420-7000-8000-000000000003",
+                    "0192f5c0-1420-7000-8000-000000000006"
+                  ]
+                }
+              ],
+              "walkingMeasure": "network",
+              "dop": {
+                "area": 24000.0,
+                "share": 0.4,
+                "over": false
+              },
+              "revision": "$current"
+            },
+            "warnings": [
+              {
+                "code": "outside_plan",
+                "message": "1 karar alanı plan sınırının dışında; hesaba katılmadı."
+              },
+              {
+                "code": "district_population_missing",
+                "message": "İlçenin projeksiyon nüfusu verilmedi; EK-2'nin sütunu planın kendi nüfusuyla seçildi (açıklama 1 ilçe nüfusunu ister).",
+                "path": "districtPopulation"
+              }
+            ]
+          },
+          "within": 1e-09,
+          "relative": true,
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9
+            ],
+            "canUndo": false,
+            "canRedo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Kuş uçuşu açıkça istenir: öntanımlı ile aynı",
+      "setup": {
+        "format": "kentos.document",
+        "version": 2,
+        "name": "İmar planı",
+        "settings": {
+          "srid": 5254,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "grad",
+          "plotScale": 1000.0,
+          "workspace": "cad",
+          "cadWork": "map",
+          "zoningPlan": {
+            "design": {
+              "corners": {
+                "shape": "cut",
+                "steps": [
+                  {
+                    "below": 20.0,
+                    "size": 5.0
+                  }
+                ],
+                "beyond": 7.0
+              },
+              "blockLayer": "karar",
+              "edgeLayer": "yollar",
+              "personArea": 35.0
+            }
+          }
+        },
+        "origin": {
+          "x": 487000.0,
+          "y": 4420000.0
+        },
+        "layers": [
+          {
+            "id": "0",
+            "name": "0",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "imar",
+            "name": "İmar planı",
+            "type": "group",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": [
+              {
+                "id": "plan",
+                "name": "Plan sınırı",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "fg",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              },
+              {
+                "id": "karar",
+                "name": "Karar alanları",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "fg",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              },
+              {
+                "id": "notlar",
+                "name": "Plan notları",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "fg",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              },
+              {
+                "id": "yollar",
+                "name": "Yollar",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "fg",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              }
+            ]
+          },
+          {
+            "id": "serbest",
+            "name": "Serbest",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "gizli",
+            "name": "Gizli",
+            "type": "layer",
+            "visible": false,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "kilitli",
+            "name": "Kilitli",
+            "type": "layer",
+            "visible": true,
+            "locked": true,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          }
+        ],
+        "activeLayer": "karar",
+        "entities": [
+          {
+            "kind": "polygon",
+            "id": 1,
+            "layerId": "plan",
+            "attrs": {
+              "PlanKimlik": "P1",
+              "Seviye": "uip"
+            },
+            "pts": [
+              {
+                "x": 487000,
+                "y": 4420000
+              },
+              {
+                "x": 487300,
+                "y": 4420000
+              },
+              {
+                "x": 487300,
+                "y": 4420200
+              },
+              {
+                "x": 487000,
+                "y": 4420200
+              }
+            ],
+            "planPart": "boundary"
+          },
+          {
+            "kind": "polyline",
+            "id": 2,
+            "layerId": "yollar",
+            "attrs": {
+              "Genislik": "10",
+              "Tur": "tasit"
+            },
+            "planPart": "road",
+            "pts": [
+              {
+                "x": 487150,
+                "y": 4420000
+              },
+              {
+                "x": 487150,
+                "y": 4420200
+              }
+            ]
+          },
+          {
+            "kind": "polygon",
+            "id": 3,
+            "layerId": "karar",
+            "attrs": {
+              "KararKimlik": "K1",
+              "Kullanim": "gelisme-konut",
+              "KAKS": "1.2"
+            },
+            "pts": [
+              {
+                "x": 487000,
+                "y": 4420000
+              },
+              {
+                "x": 487145,
+                "y": 4420000
+              },
+              {
+                "x": 487145,
+                "y": 4420100
+              },
+              {
+                "x": 487000,
+                "y": 4420100
+              }
+            ],
+            "planPart": "block"
+          },
+          {
+            "kind": "polygon",
+            "id": 4,
+            "layerId": "karar",
+            "attrs": {
+              "KararKimlik": "K2",
+              "Kullanim": "park"
+            },
+            "pts": [
+              {
+                "x": 487000,
+                "y": 4420100
+              },
+              {
+                "x": 487070,
+                "y": 4420100
+              },
+              {
+                "x": 487070,
+                "y": 4420200
+              },
+              {
+                "x": 487000,
+                "y": 4420200
+              }
+            ],
+            "planPart": "area"
+          },
+          {
+            "kind": "polygon",
+            "id": 5,
+            "layerId": "karar",
+            "attrs": {
+              "KararKimlik": "K3",
+              "Kullanim": "ilkokul"
+            },
+            "pts": [
+              {
+                "x": 487070,
+                "y": 4420100
+              },
+              {
+                "x": 487145,
+                "y": 4420100
+              },
+              {
+                "x": 487145,
+                "y": 4420200
+              },
+              {
+                "x": 487070,
+                "y": 4420200
+              }
+            ],
+            "planPart": "block"
+          },
+          {
+            "kind": "polygon",
+            "id": 6,
+            "layerId": "karar",
+            "attrs": {
+              "KararKimlik": "K4",
+              "Kullanim": "ticaret-konut",
+              "TAKS": "0.4",
+              "KatAdedi": "5"
+            },
+            "pts": [
+              {
+                "x": 487155,
+                "y": 4420000
+              },
+              {
+                "x": 487300,
+                "y": 4420000
+              },
+              {
+                "x": 487300,
+                "y": 4420100
+              },
+              {
+                "x": 487155,
+                "y": 4420100
+              }
+            ],
+            "planPart": "block"
+          },
+          {
+            "kind": "polygon",
+            "id": 7,
+            "layerId": "karar",
+            "attrs": {
+              "KararKimlik": "K5",
+              "Kullanim": "cami"
+            },
+            "pts": [
+              {
+                "x": 487155,
+                "y": 4420100
+              },
+              {
+                "x": 487230,
+                "y": 4420100
+              },
+              {
+                "x": 487230,
+                "y": 4420200
+              },
+              {
+                "x": 487155,
+                "y": 4420200
+              }
+            ],
+            "planPart": "block"
+          },
+          {
+            "kind": "polygon",
+            "id": 8,
+            "layerId": "karar",
+            "attrs": {
+              "KararKimlik": "K6"
+            },
+            "pts": [
+              {
+                "x": 487230,
+                "y": 4420100
+              },
+              {
+                "x": 487300,
+                "y": 4420100
+              },
+              {
+                "x": 487300,
+                "y": 4420200
+              },
+              {
+                "x": 487230,
+                "y": 4420200
+              }
+            ],
+            "planPart": "block"
+          },
+          {
+            "kind": "polygon",
+            "id": 9,
+            "layerId": "karar",
+            "attrs": {
+              "KararKimlik": "K7",
+              "Kullanim": "cocuk-bahcesi"
+            },
+            "pts": [
+              {
+                "x": 487400,
+                "y": 4420000
+              },
+              {
+                "x": 487450,
+                "y": 4420000
+              },
+              {
+                "x": 487450,
+                "y": 4420050
+              },
+              {
+                "x": 487400,
+                "y": 4420050
+              }
+            ]
+          }
+        ],
+        "uids": [
+          "0192f5c0-1420-7000-8000-000000000001",
+          "0192f5c0-1420-7000-8000-000000000002",
+          "0192f5c0-1420-7000-8000-000000000003",
+          "0192f5c0-1420-7000-8000-000000000004",
+          "0192f5c0-1420-7000-8000-000000000005",
+          "0192f5c0-1420-7000-8000-000000000006",
+          "0192f5c0-1420-7000-8000-000000000007",
+          "0192f5c0-1420-7000-8000-000000000008",
+          "0192f5c0-1420-7000-8000-000000000009"
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      },
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "walking": "straight"
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "scope": "plan",
+              "level": "uip",
+              "planArea": 60000.0,
+              "areas": 6,
+              "groups": [
+                {
+                  "id": "konut",
+                  "label": "Konut",
+                  "area": 14500.0,
+                  "share": 0.24166666666666667,
+                  "uses": [
+                    {
+                      "code": "gelisme-konut",
+                      "label": "Gelişme konut alanı",
+                      "area": 14500.0,
+                      "share": 0.24166666666666667,
+                      "areas": 1
+                    }
+                  ]
+                },
+                {
+                  "id": "calisma",
+                  "label": "Çalışma",
+                  "area": 14500.0,
+                  "share": 0.24166666666666667,
+                  "uses": [
+                    {
+                      "code": "ticaret-konut",
+                      "label": "Ticaret-konut alanı",
+                      "area": 14500.0,
+                      "share": 0.24166666666666667,
+                      "areas": 1
+                    }
+                  ]
+                },
+                {
+                  "id": "sosyal",
+                  "label": "Sosyal altyapı",
+                  "area": 15000.0,
+                  "share": 0.25,
+                  "uses": [
+                    {
+                      "code": "ilkokul",
+                      "label": "İlkokul alanı",
+                      "area": 7500.0,
+                      "share": 0.125,
+                      "areas": 1
+                    },
+                    {
+                      "code": "cami",
+                      "label": "Cami",
+                      "area": 7500.0,
+                      "share": 0.125,
+                      "areas": 1
+                    }
+                  ]
+                },
+                {
+                  "id": "yesil",
+                  "label": "Açık ve yeşil alanlar",
+                  "area": 7000.0,
+                  "share": 0.11666666666666667,
+                  "uses": [
+                    {
+                      "code": "park",
+                      "label": "Park",
+                      "area": 7000.0,
+                      "share": 0.11666666666666667,
+                      "areas": 1
+                    }
+                  ]
+                },
+                {
+                  "id": "teknik",
+                  "label": "Teknik altyapı ve ulaşım",
+                  "area": 2000.0,
+                  "share": 0.03333333333333333,
+                  "uses": [
+                    {
+                      "code": "yol",
+                      "label": "Yol",
+                      "area": 2000.0,
+                      "share": 0.03333333333333333,
+                      "areas": 0
+                    }
+                  ]
+                }
+              ],
+              "unassigned": {
+                "code": "",
+                "label": "Kullanımsız",
+                "area": 7000.0,
+                "share": 0.11666666666666667,
+                "areas": 1
+              },
+              "roadShare": 0.03333333333333333,
+              "population": {
+                "people": 745.7142857142857,
+                "personArea": 35.0,
+                "floorArea": 26100.0,
+                "residentialArea": 18850.0,
+                "netDensity": 395.60439560439556,
+                "grossDensity": 124.28571428571428,
+                "withoutFar": []
+              },
+              "standards": {
+                "column": "0–75.000",
+                "population": 745.7142857142857,
+                "basis": "plan",
+                "rows": [
+                  {
+                    "id": "anaokulu",
+                    "label": "Anaokulu",
+                    "perPerson": 0.5,
+                    "required": 372.85714285714283,
+                    "provided": 0,
+                    "difference": -372.85714285714283
+                  },
+                  {
+                    "id": "ilkokul",
+                    "label": "İlkokul",
+                    "perPerson": 2.0,
+                    "required": 1491.4285714285713,
+                    "provided": 7500.0,
+                    "difference": 6008.571428571428
+                  },
+                  {
+                    "id": "ortaokul",
+                    "label": "Ortaokul",
+                    "perPerson": 2.0,
+                    "required": 1491.4285714285713,
+                    "provided": 0,
+                    "difference": -1491.4285714285713
+                  },
+                  {
+                    "id": "lise",
+                    "label": "Lise grubu",
+                    "perPerson": 2.0,
+                    "required": 1491.4285714285713,
+                    "provided": 0,
+                    "difference": -1491.4285714285713
+                  },
+                  {
+                    "id": "yesil",
+                    "label": "Açık ve yeşil alan (ilçe)",
+                    "perPerson": 10.0,
+                    "required": 7457.142857142857,
+                    "provided": 7000.0,
+                    "difference": -457.1428571428569
+                  },
+                  {
+                    "id": "yesil-il",
+                    "label": "Açık ve yeşil alan (il bütünü, ek)",
+                    "perPerson": 5.0,
+                    "required": 3728.5714285714284,
+                    "provided": 0,
+                    "difference": -3728.5714285714284
+                  },
+                  {
+                    "id": "saglik",
+                    "label": "Sağlık",
+                    "perPerson": 1.5,
+                    "required": 1118.5714285714284,
+                    "provided": 0,
+                    "difference": -1118.5714285714284
+                  },
+                  {
+                    "id": "sosyal",
+                    "label": "Sosyal ve kültürel tesis",
+                    "perPerson": 0.75,
+                    "required": 559.2857142857142,
+                    "provided": 0,
+                    "difference": -559.2857142857142
+                  },
+                  {
+                    "id": "ibadet",
+                    "label": "İbadet yeri",
+                    "perPerson": 0.5,
+                    "required": 372.85714285714283,
+                    "provided": 7500.0,
+                    "difference": 7127.142857142857
+                  },
+                  {
+                    "id": "teknik",
+                    "label": "Teknik altyapı (yol ve otopark hariç)",
+                    "perPerson": 1.0,
+                    "required": 745.7142857142857,
+                    "provided": 0,
+                    "difference": -745.7142857142857
+                  }
+                ]
+              },
+              "green": {
+                "area": 7000.0,
+                "perPerson": 9.386973180076629,
+                "publicArea": 7000.0,
+                "publicShare": 1.0,
+                "publicOk": true,
+                "provinceArea": 0
+              },
+              "walking": [
+                {
+                  "id": "cocuk-bahcesi",
+                  "label": "Çocuk bahçesi ve oyun alanı",
+                  "distance": 500.0,
+                  "facilities": 1,
+                  "served": 1.0,
+                  "unserved": []
+                },
+                {
+                  "id": "semt-spor",
+                  "label": "Semt spor alanı",
+                  "distance": 500.0,
+                  "facilities": 0,
+                  "served": 0.0,
+                  "unserved": [
+                    "0192f5c0-1420-7000-8000-000000000003",
+                    "0192f5c0-1420-7000-8000-000000000006"
+                  ]
+                },
+                {
+                  "id": "asm",
+                  "label": "Aile sağlığı merkezi",
+                  "distance": 500.0,
+                  "facilities": 0,
+                  "served": 0.0,
+                  "unserved": [
+                    "0192f5c0-1420-7000-8000-000000000003",
+                    "0192f5c0-1420-7000-8000-000000000006"
+                  ]
+                },
+                {
+                  "id": "kres",
+                  "label": "Kreş",
+                  "distance": 500.0,
+                  "facilities": 0,
+                  "served": 0.0,
+                  "unserved": [
+                    "0192f5c0-1420-7000-8000-000000000003",
+                    "0192f5c0-1420-7000-8000-000000000006"
+                  ]
+                },
+                {
+                  "id": "anaokulu",
+                  "label": "Anaokulu",
+                  "distance": 500.0,
+                  "facilities": 0,
+                  "served": 0.0,
+                  "unserved": [
+                    "0192f5c0-1420-7000-8000-000000000003",
+                    "0192f5c0-1420-7000-8000-000000000006"
+                  ]
+                },
+                {
+                  "id": "ilkokul",
+                  "label": "İlkokul",
+                  "distance": 500.0,
+                  "facilities": 1,
+                  "served": 1.0,
+                  "unserved": []
+                },
+                {
+                  "id": "ortaokul",
+                  "label": "Ortaokul",
+                  "distance": 1000.0,
+                  "facilities": 0,
+                  "served": 0.0,
+                  "unserved": [
+                    "0192f5c0-1420-7000-8000-000000000003",
+                    "0192f5c0-1420-7000-8000-000000000006"
+                  ]
+                },
+                {
+                  "id": "lise",
+                  "label": "Lise",
+                  "distance": 2500.0,
+                  "facilities": 0,
+                  "served": 0.0,
+                  "unserved": [
+                    "0192f5c0-1420-7000-8000-000000000003",
+                    "0192f5c0-1420-7000-8000-000000000006"
+                  ]
+                },
+                {
+                  "id": "cami",
+                  "label": "Cami (orta)",
+                  "distance": 400.0,
+                  "facilities": 1,
+                  "served": 1.0,
+                  "unserved": []
+                },
+                {
+                  "id": "mescit",
+                  "label": "Mescit",
+                  "distance": 150.0,
+                  "facilities": 0,
+                  "served": 0.0,
+                  "unserved": [
+                    "0192f5c0-1420-7000-8000-000000000003",
+                    "0192f5c0-1420-7000-8000-000000000006"
+                  ]
+                }
+              ],
+              "dop": {
+                "area": 24000.0,
+                "share": 0.4,
+                "over": false
+              },
+              "revision": "$current"
+            },
+            "warnings": [
+              {
+                "code": "outside_plan",
+                "message": "1 karar alanı plan sınırının dışında; hesaba katılmadı."
+              },
+              {
+                "code": "district_population_missing",
+                "message": "İlçenin projeksiyon nüfusu verilmedi; EK-2'nin sütunu planın kendi nüfusuyla seçildi (açıklama 1 ilçe nüfusunu ister).",
+                "path": "districtPopulation"
+              }
+            ]
+          },
+          "within": 1e-09,
+          "relative": true,
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9
+            ],
+            "canUndo": false,
+            "canRedo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Seçilen konut yol ağı üstünden",
+      "setup": {
+        "format": "kentos.document",
+        "version": 2,
+        "name": "İmar planı",
+        "settings": {
+          "srid": 5254,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "grad",
+          "plotScale": 1000.0,
+          "workspace": "cad",
+          "cadWork": "map",
+          "zoningPlan": {
+            "design": {
+              "corners": {
+                "shape": "cut",
+                "steps": [
+                  {
+                    "below": 20.0,
+                    "size": 5.0
+                  }
+                ],
+                "beyond": 7.0
+              },
+              "blockLayer": "karar",
+              "edgeLayer": "yollar",
+              "personArea": 35.0
+            }
+          }
+        },
+        "origin": {
+          "x": 487000.0,
+          "y": 4420000.0
+        },
+        "layers": [
+          {
+            "id": "0",
+            "name": "0",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "imar",
+            "name": "İmar planı",
+            "type": "group",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": [
+              {
+                "id": "plan",
+                "name": "Plan sınırı",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "fg",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              },
+              {
+                "id": "karar",
+                "name": "Karar alanları",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "fg",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              },
+              {
+                "id": "notlar",
+                "name": "Plan notları",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "fg",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              },
+              {
+                "id": "yollar",
+                "name": "Yollar",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "fg",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              }
+            ]
+          },
+          {
+            "id": "serbest",
+            "name": "Serbest",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "gizli",
+            "name": "Gizli",
+            "type": "layer",
+            "visible": false,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "kilitli",
+            "name": "Kilitli",
+            "type": "layer",
+            "visible": true,
+            "locked": true,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          }
+        ],
+        "activeLayer": "karar",
+        "entities": [
+          {
+            "kind": "polygon",
+            "id": 1,
+            "layerId": "plan",
+            "attrs": {
+              "PlanKimlik": "P1",
+              "Seviye": "uip"
+            },
+            "pts": [
+              {
+                "x": 487000,
+                "y": 4420000
+              },
+              {
+                "x": 487300,
+                "y": 4420000
+              },
+              {
+                "x": 487300,
+                "y": 4420200
+              },
+              {
+                "x": 487000,
+                "y": 4420200
+              }
+            ],
+            "planPart": "boundary"
+          },
+          {
+            "kind": "polyline",
+            "id": 2,
+            "layerId": "yollar",
+            "attrs": {
+              "Genislik": "10",
+              "Tur": "tasit"
+            },
+            "planPart": "road",
+            "pts": [
+              {
+                "x": 487150,
+                "y": 4420000
+              },
+              {
+                "x": 487150,
+                "y": 4420200
+              }
+            ]
+          },
+          {
+            "kind": "polygon",
+            "id": 3,
+            "layerId": "karar",
+            "attrs": {
+              "KararKimlik": "K1",
+              "Kullanim": "gelisme-konut",
+              "KAKS": "1.2"
+            },
+            "pts": [
+              {
+                "x": 487000,
+                "y": 4420000
+              },
+              {
+                "x": 487145,
+                "y": 4420000
+              },
+              {
+                "x": 487145,
+                "y": 4420100
+              },
+              {
+                "x": 487000,
+                "y": 4420100
+              }
+            ],
+            "planPart": "block"
+          },
+          {
+            "kind": "polygon",
+            "id": 4,
+            "layerId": "karar",
+            "attrs": {
+              "KararKimlik": "K2",
+              "Kullanim": "park"
+            },
+            "pts": [
+              {
+                "x": 487000,
+                "y": 4420100
+              },
+              {
+                "x": 487070,
+                "y": 4420100
+              },
+              {
+                "x": 487070,
+                "y": 4420200
+              },
+              {
+                "x": 487000,
+                "y": 4420200
+              }
+            ],
+            "planPart": "area"
+          },
+          {
+            "kind": "polygon",
+            "id": 5,
+            "layerId": "karar",
+            "attrs": {
+              "KararKimlik": "K3",
+              "Kullanim": "ilkokul"
+            },
+            "pts": [
+              {
+                "x": 487070,
+                "y": 4420100
+              },
+              {
+                "x": 487145,
+                "y": 4420100
+              },
+              {
+                "x": 487145,
+                "y": 4420200
+              },
+              {
+                "x": 487070,
+                "y": 4420200
+              }
+            ],
+            "planPart": "block"
+          },
+          {
+            "kind": "polygon",
+            "id": 6,
+            "layerId": "karar",
+            "attrs": {
+              "KararKimlik": "K4",
+              "Kullanim": "ticaret-konut",
+              "TAKS": "0.4",
+              "KatAdedi": "5"
+            },
+            "pts": [
+              {
+                "x": 487155,
+                "y": 4420000
+              },
+              {
+                "x": 487300,
+                "y": 4420000
+              },
+              {
+                "x": 487300,
+                "y": 4420100
+              },
+              {
+                "x": 487155,
+                "y": 4420100
+              }
+            ],
+            "planPart": "block"
+          },
+          {
+            "kind": "polygon",
+            "id": 7,
+            "layerId": "karar",
+            "attrs": {
+              "KararKimlik": "K5",
+              "Kullanim": "cami"
+            },
+            "pts": [
+              {
+                "x": 487155,
+                "y": 4420100
+              },
+              {
+                "x": 487230,
+                "y": 4420100
+              },
+              {
+                "x": 487230,
+                "y": 4420200
+              },
+              {
+                "x": 487155,
+                "y": 4420200
+              }
+            ],
+            "planPart": "block"
+          },
+          {
+            "kind": "polygon",
+            "id": 8,
+            "layerId": "karar",
+            "attrs": {
+              "KararKimlik": "K6"
+            },
+            "pts": [
+              {
+                "x": 487230,
+                "y": 4420100
+              },
+              {
+                "x": 487300,
+                "y": 4420100
+              },
+              {
+                "x": 487300,
+                "y": 4420200
+              },
+              {
+                "x": 487230,
+                "y": 4420200
+              }
+            ],
+            "planPart": "block"
+          },
+          {
+            "kind": "polygon",
+            "id": 9,
+            "layerId": "karar",
+            "attrs": {
+              "KararKimlik": "K7",
+              "Kullanim": "cocuk-bahcesi"
+            },
+            "pts": [
+              {
+                "x": 487400,
+                "y": 4420000
+              },
+              {
+                "x": 487450,
+                "y": 4420000
+              },
+              {
+                "x": 487450,
+                "y": 4420050
+              },
+              {
+                "x": 487400,
+                "y": 4420050
+              }
+            ]
+          }
+        ],
+        "uids": [
+          "0192f5c0-1420-7000-8000-000000000001",
+          "0192f5c0-1420-7000-8000-000000000002",
+          "0192f5c0-1420-7000-8000-000000000003",
+          "0192f5c0-1420-7000-8000-000000000004",
+          "0192f5c0-1420-7000-8000-000000000005",
+          "0192f5c0-1420-7000-8000-000000000006",
+          "0192f5c0-1420-7000-8000-000000000007",
+          "0192f5c0-1420-7000-8000-000000000008",
+          "0192f5c0-1420-7000-8000-000000000009"
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      },
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "uids": [
+              "0192f5c0-1420-7000-8000-000000000003"
+            ],
+            "walking": "network"
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "scope": "selection",
+              "level": "uip",
+              "planArea": 14500.0,
+              "areas": 1,
+              "groups": [
+                {
+                  "id": "konut",
+                  "label": "Konut",
+                  "area": 14500.0,
+                  "share": 1.0,
+                  "uses": [
+                    {
+                      "code": "gelisme-konut",
+                      "label": "Gelişme konut alanı",
+                      "area": 14500.0,
+                      "share": 1.0,
+                      "areas": 1
+                    }
+                  ]
+                },
+                {
+                  "id": "calisma",
+                  "label": "Çalışma",
+                  "area": 0,
+                  "share": 0.0,
+                  "uses": []
+                },
+                {
+                  "id": "sosyal",
+                  "label": "Sosyal altyapı",
+                  "area": 0,
+                  "share": 0.0,
+                  "uses": []
+                },
+                {
+                  "id": "yesil",
+                  "label": "Açık ve yeşil alanlar",
+                  "area": 0,
+                  "share": 0.0,
+                  "uses": []
+                },
+                {
+                  "id": "teknik",
+                  "label": "Teknik altyapı ve ulaşım",
+                  "area": 0,
+                  "share": 0.0,
+                  "uses": []
+                }
+              ],
+              "unassigned": {
+                "code": "",
+                "label": "Kullanımsız",
+                "area": 0,
+                "share": 0.0,
+                "areas": 0
+              },
+              "population": {
+                "people": 497.14285714285717,
+                "personArea": 35.0,
+                "floorArea": 17400.0,
+                "residentialArea": 14500.0,
+                "netDensity": 342.8571428571429,
+                "grossDensity": 342.8571428571429,
+                "withoutFar": []
+              },
+              "standards": {
+                "column": "0–75.000",
+                "population": 497.14285714285717,
+                "basis": "plan",
+                "rows": [
+                  {
+                    "id": "anaokulu",
+                    "label": "Anaokulu",
+                    "perPerson": 0.5,
+                    "required": 248.57142857142858,
+                    "provided": 0,
+                    "difference": -248.57142857142858
+                  },
+                  {
+                    "id": "ilkokul",
+                    "label": "İlkokul",
+                    "perPerson": 2.0,
+                    "required": 994.2857142857143,
+                    "provided": 0,
+                    "difference": -994.2857142857143
+                  },
+                  {
+                    "id": "ortaokul",
+                    "label": "Ortaokul",
+                    "perPerson": 2.0,
+                    "required": 994.2857142857143,
+                    "provided": 0,
+                    "difference": -994.2857142857143
+                  },
+                  {
+                    "id": "lise",
+                    "label": "Lise grubu",
+                    "perPerson": 2.0,
+                    "required": 994.2857142857143,
+                    "provided": 0,
+                    "difference": -994.2857142857143
+                  },
+                  {
+                    "id": "yesil",
+                    "label": "Açık ve yeşil alan (ilçe)",
+                    "perPerson": 10.0,
+                    "required": 4971.428571428572,
+                    "provided": 0,
+                    "difference": -4971.428571428572
+                  },
+                  {
+                    "id": "yesil-il",
+                    "label": "Açık ve yeşil alan (il bütünü, ek)",
+                    "perPerson": 5.0,
+                    "required": 2485.714285714286,
+                    "provided": 0,
+                    "difference": -2485.714285714286
+                  },
+                  {
+                    "id": "saglik",
+                    "label": "Sağlık",
+                    "perPerson": 1.5,
+                    "required": 745.7142857142858,
+                    "provided": 0,
+                    "difference": -745.7142857142858
+                  },
+                  {
+                    "id": "sosyal",
+                    "label": "Sosyal ve kültürel tesis",
+                    "perPerson": 0.75,
+                    "required": 372.8571428571429,
+                    "provided": 0,
+                    "difference": -372.8571428571429
+                  },
+                  {
+                    "id": "ibadet",
+                    "label": "İbadet yeri",
+                    "perPerson": 0.5,
+                    "required": 248.57142857142858,
+                    "provided": 0,
+                    "difference": -248.57142857142858
+                  },
+                  {
+                    "id": "teknik",
+                    "label": "Teknik altyapı (yol ve otopark hariç)",
+                    "perPerson": 1.0,
+                    "required": 497.14285714285717,
+                    "provided": 0,
+                    "difference": -497.14285714285717
+                  }
+                ]
+              },
+              "green": {
+                "area": 0,
+                "perPerson": 0.0,
+                "publicArea": 0,
+                "provinceArea": 0
+              },
+              "walking": [
+                {
+                  "id": "cocuk-bahcesi",
+                  "label": "Çocuk bahçesi ve oyun alanı",
+                  "distance": 500.0,
+                  "facilities": 1,
+                  "served": 0.0,
+                  "unserved": [
+                    "0192f5c0-1420-7000-8000-000000000003"
+                  ]
+                },
+                {
+                  "id": "semt-spor",
+                  "label": "Semt spor alanı",
+                  "distance": 500.0,
+                  "facilities": 0,
+                  "served": 0.0,
+                  "unserved": [
+                    "0192f5c0-1420-7000-8000-000000000003"
+                  ]
+                },
+                {
+                  "id": "asm",
+                  "label": "Aile sağlığı merkezi",
+                  "distance": 500.0,
+                  "facilities": 0,
+                  "served": 0.0,
+                  "unserved": [
+                    "0192f5c0-1420-7000-8000-000000000003"
+                  ]
+                },
+                {
+                  "id": "kres",
+                  "label": "Kreş",
+                  "distance": 500.0,
+                  "facilities": 0,
+                  "served": 0.0,
+                  "unserved": [
+                    "0192f5c0-1420-7000-8000-000000000003"
+                  ]
+                },
+                {
+                  "id": "anaokulu",
+                  "label": "Anaokulu",
+                  "distance": 500.0,
+                  "facilities": 0,
+                  "served": 0.0,
+                  "unserved": [
+                    "0192f5c0-1420-7000-8000-000000000003"
+                  ]
+                },
+                {
+                  "id": "ilkokul",
+                  "label": "İlkokul",
+                  "distance": 500.0,
+                  "facilities": 1,
+                  "served": 1.0,
+                  "unserved": []
+                },
+                {
+                  "id": "ortaokul",
+                  "label": "Ortaokul",
+                  "distance": 1000.0,
+                  "facilities": 0,
+                  "served": 0.0,
+                  "unserved": [
+                    "0192f5c0-1420-7000-8000-000000000003"
+                  ]
+                },
+                {
+                  "id": "lise",
+                  "label": "Lise",
+                  "distance": 2500.0,
+                  "facilities": 0,
+                  "served": 0.0,
+                  "unserved": [
+                    "0192f5c0-1420-7000-8000-000000000003"
+                  ]
+                },
+                {
+                  "id": "cami",
+                  "label": "Cami (orta)",
+                  "distance": 400.0,
+                  "facilities": 1,
+                  "served": 1.0,
+                  "unserved": []
+                },
+                {
+                  "id": "mescit",
+                  "label": "Mescit",
+                  "distance": 150.0,
+                  "facilities": 0,
+                  "served": 0.0,
+                  "unserved": [
+                    "0192f5c0-1420-7000-8000-000000000003"
+                  ]
+                }
+              ],
+              "walkingMeasure": "network",
+              "revision": "$current"
+            },
+            "warnings": [
+              {
+                "code": "district_population_missing",
+                "message": "İlçenin projeksiyon nüfusu verilmedi; EK-2'nin sütunu planın kendi nüfusuyla seçildi (açıklama 1 ilçe nüfusunu ister).",
+                "path": "districtPopulation"
+              }
+            ]
+          },
+          "within": 1e-09,
+          "relative": true,
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9
+            ],
+            "canUndo": false,
+            "canRedo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Yolu olmayan planda yol ağı: kuş uçuşu, uyarıyla",
+      "setup": {
+        "format": "kentos.document",
+        "version": 2,
+        "name": "İmar planı",
+        "settings": {
+          "srid": 5254,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "grad",
+          "plotScale": 1000.0,
+          "workspace": "cad",
+          "cadWork": "map",
+          "zoningPlan": {
+            "design": {
+              "corners": {
+                "shape": "cut",
+                "steps": [
+                  {
+                    "below": 20.0,
+                    "size": 5.0
+                  }
+                ],
+                "beyond": 7.0
+              },
+              "blockLayer": "karar",
+              "edgeLayer": "yollar",
+              "personArea": 35.0
+            }
+          }
+        },
+        "origin": {
+          "x": 487000.0,
+          "y": 4420000.0
+        },
+        "layers": [
+          {
+            "id": "0",
+            "name": "0",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "imar",
+            "name": "İmar planı",
+            "type": "group",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": [
+              {
+                "id": "plan",
+                "name": "Plan sınırı",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "fg",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              },
+              {
+                "id": "karar",
+                "name": "Karar alanları",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "fg",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              },
+              {
+                "id": "notlar",
+                "name": "Plan notları",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "fg",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              },
+              {
+                "id": "yollar",
+                "name": "Yollar",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "fg",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              }
+            ]
+          },
+          {
+            "id": "serbest",
+            "name": "Serbest",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "gizli",
+            "name": "Gizli",
+            "type": "layer",
+            "visible": false,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "kilitli",
+            "name": "Kilitli",
+            "type": "layer",
+            "visible": true,
+            "locked": true,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          }
+        ],
+        "activeLayer": "karar",
+        "entities": [
+          {
+            "kind": "polygon",
+            "id": 1,
+            "layerId": "plan",
+            "attrs": {
+              "PlanKimlik": "P1",
+              "Seviye": "uip"
+            },
+            "pts": [
+              {
+                "x": 487000,
+                "y": 4420000
+              },
+              {
+                "x": 487300,
+                "y": 4420000
+              },
+              {
+                "x": 487300,
+                "y": 4420200
+              },
+              {
+                "x": 487000,
+                "y": 4420200
+              }
+            ],
+            "planPart": "boundary"
+          },
+          {
+            "kind": "polygon",
+            "id": 3,
+            "layerId": "karar",
+            "attrs": {
+              "KararKimlik": "K1",
+              "Kullanim": "gelisme-konut",
+              "KAKS": "1.2"
+            },
+            "pts": [
+              {
+                "x": 487000,
+                "y": 4420000
+              },
+              {
+                "x": 487145,
+                "y": 4420000
+              },
+              {
+                "x": 487145,
+                "y": 4420100
+              },
+              {
+                "x": 487000,
+                "y": 4420100
+              }
+            ],
+            "planPart": "block"
+          },
+          {
+            "kind": "polygon",
+            "id": 4,
+            "layerId": "karar",
+            "attrs": {
+              "KararKimlik": "K2",
+              "Kullanim": "park"
+            },
+            "pts": [
+              {
+                "x": 487000,
+                "y": 4420100
+              },
+              {
+                "x": 487070,
+                "y": 4420100
+              },
+              {
+                "x": 487070,
+                "y": 4420200
+              },
+              {
+                "x": 487000,
+                "y": 4420200
+              }
+            ],
+            "planPart": "area"
+          },
+          {
+            "kind": "polygon",
+            "id": 5,
+            "layerId": "karar",
+            "attrs": {
+              "KararKimlik": "K3",
+              "Kullanim": "ilkokul"
+            },
+            "pts": [
+              {
+                "x": 487070,
+                "y": 4420100
+              },
+              {
+                "x": 487145,
+                "y": 4420100
+              },
+              {
+                "x": 487145,
+                "y": 4420200
+              },
+              {
+                "x": 487070,
+                "y": 4420200
+              }
+            ],
+            "planPart": "block"
+          },
+          {
+            "kind": "polygon",
+            "id": 6,
+            "layerId": "karar",
+            "attrs": {
+              "KararKimlik": "K4",
+              "Kullanim": "ticaret-konut",
+              "TAKS": "0.4",
+              "KatAdedi": "5"
+            },
+            "pts": [
+              {
+                "x": 487155,
+                "y": 4420000
+              },
+              {
+                "x": 487300,
+                "y": 4420000
+              },
+              {
+                "x": 487300,
+                "y": 4420100
+              },
+              {
+                "x": 487155,
+                "y": 4420100
+              }
+            ],
+            "planPart": "block"
+          },
+          {
+            "kind": "polygon",
+            "id": 7,
+            "layerId": "karar",
+            "attrs": {
+              "KararKimlik": "K5",
+              "Kullanim": "cami"
+            },
+            "pts": [
+              {
+                "x": 487155,
+                "y": 4420100
+              },
+              {
+                "x": 487230,
+                "y": 4420100
+              },
+              {
+                "x": 487230,
+                "y": 4420200
+              },
+              {
+                "x": 487155,
+                "y": 4420200
+              }
+            ],
+            "planPart": "block"
+          },
+          {
+            "kind": "polygon",
+            "id": 8,
+            "layerId": "karar",
+            "attrs": {
+              "KararKimlik": "K6"
+            },
+            "pts": [
+              {
+                "x": 487230,
+                "y": 4420100
+              },
+              {
+                "x": 487300,
+                "y": 4420100
+              },
+              {
+                "x": 487300,
+                "y": 4420200
+              },
+              {
+                "x": 487230,
+                "y": 4420200
+              }
+            ],
+            "planPart": "block"
+          },
+          {
+            "kind": "polygon",
+            "id": 9,
+            "layerId": "karar",
+            "attrs": {
+              "KararKimlik": "K7",
+              "Kullanim": "cocuk-bahcesi"
+            },
+            "pts": [
+              {
+                "x": 487400,
+                "y": 4420000
+              },
+              {
+                "x": 487450,
+                "y": 4420000
+              },
+              {
+                "x": 487450,
+                "y": 4420050
+              },
+              {
+                "x": 487400,
+                "y": 4420050
+              }
+            ]
+          }
+        ],
+        "uids": [
+          "0192f5c0-1420-7000-8000-000000000001",
+          "0192f5c0-1420-7000-8000-000000000003",
+          "0192f5c0-1420-7000-8000-000000000004",
+          "0192f5c0-1420-7000-8000-000000000005",
+          "0192f5c0-1420-7000-8000-000000000006",
+          "0192f5c0-1420-7000-8000-000000000007",
+          "0192f5c0-1420-7000-8000-000000000008",
+          "0192f5c0-1420-7000-8000-000000000009"
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      },
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "walking": "network"
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "scope": "plan",
+              "level": "uip",
+              "planArea": 60000.0,
+              "areas": 6,
+              "groups": [
+                {
+                  "id": "konut",
+                  "label": "Konut",
+                  "area": 14500.0,
+                  "share": 0.24166666666666667,
+                  "uses": [
+                    {
+                      "code": "gelisme-konut",
+                      "label": "Gelişme konut alanı",
+                      "area": 14500.0,
+                      "share": 0.24166666666666667,
+                      "areas": 1
+                    }
+                  ]
+                },
+                {
+                  "id": "calisma",
+                  "label": "Çalışma",
+                  "area": 14500.0,
+                  "share": 0.24166666666666667,
+                  "uses": [
+                    {
+                      "code": "ticaret-konut",
+                      "label": "Ticaret-konut alanı",
+                      "area": 14500.0,
+                      "share": 0.24166666666666667,
+                      "areas": 1
+                    }
+                  ]
+                },
+                {
+                  "id": "sosyal",
+                  "label": "Sosyal altyapı",
+                  "area": 15000.0,
+                  "share": 0.25,
+                  "uses": [
+                    {
+                      "code": "ilkokul",
+                      "label": "İlkokul alanı",
+                      "area": 7500.0,
+                      "share": 0.125,
+                      "areas": 1
+                    },
+                    {
+                      "code": "cami",
+                      "label": "Cami",
+                      "area": 7500.0,
+                      "share": 0.125,
+                      "areas": 1
+                    }
+                  ]
+                },
+                {
+                  "id": "yesil",
+                  "label": "Açık ve yeşil alanlar",
+                  "area": 7000.0,
+                  "share": 0.11666666666666667,
+                  "uses": [
+                    {
+                      "code": "park",
+                      "label": "Park",
+                      "area": 7000.0,
+                      "share": 0.11666666666666667,
+                      "areas": 1
+                    }
+                  ]
+                },
+                {
+                  "id": "teknik",
+                  "label": "Teknik altyapı ve ulaşım",
+                  "area": 2000.0,
+                  "share": 0.03333333333333333,
+                  "uses": [
+                    {
+                      "code": "yol",
+                      "label": "Yol",
+                      "area": 2000.0,
+                      "share": 0.03333333333333333,
+                      "areas": 0
+                    }
+                  ]
+                }
+              ],
+              "unassigned": {
+                "code": "",
+                "label": "Kullanımsız",
+                "area": 7000.0,
+                "share": 0.11666666666666667,
+                "areas": 1
+              },
+              "roadShare": 0.03333333333333333,
+              "population": {
+                "people": 745.7142857142857,
+                "personArea": 35.0,
+                "floorArea": 26100.0,
+                "residentialArea": 18850.0,
+                "netDensity": 395.60439560439556,
+                "grossDensity": 124.28571428571428,
+                "withoutFar": []
+              },
+              "standards": {
+                "column": "0–75.000",
+                "population": 745.7142857142857,
+                "basis": "plan",
+                "rows": [
+                  {
+                    "id": "anaokulu",
+                    "label": "Anaokulu",
+                    "perPerson": 0.5,
+                    "required": 372.85714285714283,
+                    "provided": 0,
+                    "difference": -372.85714285714283
+                  },
+                  {
+                    "id": "ilkokul",
+                    "label": "İlkokul",
+                    "perPerson": 2.0,
+                    "required": 1491.4285714285713,
+                    "provided": 7500.0,
+                    "difference": 6008.571428571428
+                  },
+                  {
+                    "id": "ortaokul",
+                    "label": "Ortaokul",
+                    "perPerson": 2.0,
+                    "required": 1491.4285714285713,
+                    "provided": 0,
+                    "difference": -1491.4285714285713
+                  },
+                  {
+                    "id": "lise",
+                    "label": "Lise grubu",
+                    "perPerson": 2.0,
+                    "required": 1491.4285714285713,
+                    "provided": 0,
+                    "difference": -1491.4285714285713
+                  },
+                  {
+                    "id": "yesil",
+                    "label": "Açık ve yeşil alan (ilçe)",
+                    "perPerson": 10.0,
+                    "required": 7457.142857142857,
+                    "provided": 7000.0,
+                    "difference": -457.1428571428569
+                  },
+                  {
+                    "id": "yesil-il",
+                    "label": "Açık ve yeşil alan (il bütünü, ek)",
+                    "perPerson": 5.0,
+                    "required": 3728.5714285714284,
+                    "provided": 0,
+                    "difference": -3728.5714285714284
+                  },
+                  {
+                    "id": "saglik",
+                    "label": "Sağlık",
+                    "perPerson": 1.5,
+                    "required": 1118.5714285714284,
+                    "provided": 0,
+                    "difference": -1118.5714285714284
+                  },
+                  {
+                    "id": "sosyal",
+                    "label": "Sosyal ve kültürel tesis",
+                    "perPerson": 0.75,
+                    "required": 559.2857142857142,
+                    "provided": 0,
+                    "difference": -559.2857142857142
+                  },
+                  {
+                    "id": "ibadet",
+                    "label": "İbadet yeri",
+                    "perPerson": 0.5,
+                    "required": 372.85714285714283,
+                    "provided": 7500.0,
+                    "difference": 7127.142857142857
+                  },
+                  {
+                    "id": "teknik",
+                    "label": "Teknik altyapı (yol ve otopark hariç)",
+                    "perPerson": 1.0,
+                    "required": 745.7142857142857,
+                    "provided": 0,
+                    "difference": -745.7142857142857
+                  }
+                ]
+              },
+              "green": {
+                "area": 7000.0,
+                "perPerson": 9.386973180076629,
+                "publicArea": 7000.0,
+                "publicShare": 1.0,
+                "publicOk": true,
+                "provinceArea": 0
+              },
+              "walking": [
+                {
+                  "id": "cocuk-bahcesi",
+                  "label": "Çocuk bahçesi ve oyun alanı",
+                  "distance": 500.0,
+                  "facilities": 1,
+                  "served": 1.0,
+                  "unserved": []
+                },
+                {
+                  "id": "semt-spor",
+                  "label": "Semt spor alanı",
+                  "distance": 500.0,
+                  "facilities": 0,
+                  "served": 0.0,
+                  "unserved": [
+                    "0192f5c0-1420-7000-8000-000000000003",
+                    "0192f5c0-1420-7000-8000-000000000006"
+                  ]
+                },
+                {
+                  "id": "asm",
+                  "label": "Aile sağlığı merkezi",
+                  "distance": 500.0,
+                  "facilities": 0,
+                  "served": 0.0,
+                  "unserved": [
+                    "0192f5c0-1420-7000-8000-000000000003",
+                    "0192f5c0-1420-7000-8000-000000000006"
+                  ]
+                },
+                {
+                  "id": "kres",
+                  "label": "Kreş",
+                  "distance": 500.0,
+                  "facilities": 0,
+                  "served": 0.0,
+                  "unserved": [
+                    "0192f5c0-1420-7000-8000-000000000003",
+                    "0192f5c0-1420-7000-8000-000000000006"
+                  ]
+                },
+                {
+                  "id": "anaokulu",
+                  "label": "Anaokulu",
+                  "distance": 500.0,
+                  "facilities": 0,
+                  "served": 0.0,
+                  "unserved": [
+                    "0192f5c0-1420-7000-8000-000000000003",
+                    "0192f5c0-1420-7000-8000-000000000006"
+                  ]
+                },
+                {
+                  "id": "ilkokul",
+                  "label": "İlkokul",
+                  "distance": 500.0,
+                  "facilities": 1,
+                  "served": 1.0,
+                  "unserved": []
+                },
+                {
+                  "id": "ortaokul",
+                  "label": "Ortaokul",
+                  "distance": 1000.0,
+                  "facilities": 0,
+                  "served": 0.0,
+                  "unserved": [
+                    "0192f5c0-1420-7000-8000-000000000003",
+                    "0192f5c0-1420-7000-8000-000000000006"
+                  ]
+                },
+                {
+                  "id": "lise",
+                  "label": "Lise",
+                  "distance": 2500.0,
+                  "facilities": 0,
+                  "served": 0.0,
+                  "unserved": [
+                    "0192f5c0-1420-7000-8000-000000000003",
+                    "0192f5c0-1420-7000-8000-000000000006"
+                  ]
+                },
+                {
+                  "id": "cami",
+                  "label": "Cami (orta)",
+                  "distance": 400.0,
+                  "facilities": 1,
+                  "served": 1.0,
+                  "unserved": []
+                },
+                {
+                  "id": "mescit",
+                  "label": "Mescit",
+                  "distance": 150.0,
+                  "facilities": 0,
+                  "served": 0.0,
+                  "unserved": [
+                    "0192f5c0-1420-7000-8000-000000000003",
+                    "0192f5c0-1420-7000-8000-000000000006"
+                  ]
+                }
+              ],
+              "dop": {
+                "area": 24000.0,
+                "share": 0.4,
+                "over": false
+              },
+              "revision": "$current"
+            },
+            "warnings": [
+              {
+                "code": "outside_plan",
+                "message": "1 karar alanı plan sınırının dışında; hesaba katılmadı."
+              },
+              {
+                "code": "district_population_missing",
+                "message": "İlçenin projeksiyon nüfusu verilmedi; EK-2'nin sütunu planın kendi nüfusuyla seçildi (açıklama 1 ilçe nüfusunu ister).",
+                "path": "districtPopulation"
+              },
+              {
+                "code": "walking_no_roads",
+                "message": "Planda yol yok; yürüme mesafeleri kuş uçuşu ölçüldü. Yol ağı üstünden ölçmek için yolları Yol ile çizin.",
+                "path": "walking"
+              }
+            ]
+          },
+          "within": 1e-09,
+          "relative": true,
+          "expect": {
+            "ids": [
+              1,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9
+            ],
+            "canUndo": false,
+            "canRedo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
       "name": "İlçe nüfusu 120.000: EK-2'nin ikinci sütunu",
       "setup": {
         "format": "kentos.document",

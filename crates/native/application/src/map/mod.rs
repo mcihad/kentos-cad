@@ -120,3 +120,4 @@ pub mod zoning_steps;
 pub mod zoning_symbolize;
 #[cfg(feature = "mod-map")]
 pub mod zoning_uses;
+pub mod zoning_walk;

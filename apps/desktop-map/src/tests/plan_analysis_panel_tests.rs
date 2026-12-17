@@ -135,6 +135,34 @@ fn emptied() -> App {
     app
 }
 
+/// The walking measure (docs/adr/9255 §30): along the roads the children's garden, fronting no road, is beyond every
+/// dwelling; back to the crow's flight it is within reach again.
+#[test]
+fn the_walking_distances_are_measured_along_the_roads_when_chosen() {
+    let mut app = opened();
+    let garden = |a: &ZoningAnalyzed| {
+        a.walking
+            .iter()
+            .find(|w| w.id == "cocuk-bahcesi")
+            .map(|w| w.unserved.len())
+            .expect("the children's garden row")
+    };
+    assert_eq!(garden(&read(&app)), 0);
+    let _ = app.update(Message::from(map::Event::PlanAnalysis(P::Walking(
+        kentos_commands::WalkingMeasure::Network,
+    ))));
+    let along = read(&app);
+    assert_eq!(
+        along.walking_measure,
+        kentos_commands::WalkingMeasure::Network
+    );
+    assert_eq!(garden(&along), 2, "K1 and K4");
+    let _ = app.update(Message::from(map::Event::PlanAnalysis(P::Walking(
+        kentos_commands::WalkingMeasure::Straight,
+    ))));
+    assert_eq!(garden(&read(&app)), 0);
+}
+
 /// Plan notları (docs/adr/9255 §27): notes added, changed and emptied in the panel are the drawing's notes block, each
 /// one undo step; the block stands right of the plan's boundary.
 #[test]

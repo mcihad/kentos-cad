@@ -16,8 +16,8 @@ use std::collections::HashSet;
 use iced::widget::{button, column, container, row};
 use iced::{Center, Element, Fill, Task};
 use kentos_commands::{
-    CommandResult, PlanCornerPreset, PopulationBasis, ZoningAnalysis, ZoningAnalyzed,
-    ZoningDesignSet,
+    CommandResult, PlanCornerPreset, PopulationBasis, WalkingMeasure, ZoningAnalysis,
+    ZoningAnalyzed, ZoningDesignSet,
 };
 use kentos_interaction::Level;
 use kentos_native_application::{ExecutionContext, zoning_analysis, zoning_design, zoning_uses};
@@ -36,6 +36,8 @@ type Read = (String, Vec<String>, CommandResult<ZoningAnalyzed>);
 pub(crate) struct PanelState {
     pub(crate) read: RefCell<Option<Read>>,
     pub(crate) closed: HashSet<&'static str>,
+    /// How the walking distances are measured (docs/adr/9255 §30): the panel's choice, not the drawing's.
+    pub(crate) walking: WalkingMeasure,
 }
 
 #[derive(Clone, Debug)]
@@ -52,6 +54,8 @@ pub enum Event {
     District(String),
     /// A plan note at its place given a text (the next place: a new note; empty: taken away).
     Note(usize, String),
+    /// The walking distances measured so.
+    Walking(WalkingMeasure),
 }
 
 pub(crate) fn msg(e: Event) -> Message {
@@ -113,6 +117,7 @@ impl PlanAnalysisPanelApp for App {
             uids: (!chosen.is_empty()).then(|| chosen.clone()),
             person_area: None,
             district_population: None,
+            walking: Some(self.modules.map().plan_analysis.walking),
         };
         let answer = zoning_analysis::run(model, &input);
         *kept = Some((revision, chosen, answer.clone()));
@@ -143,6 +148,12 @@ impl PlanAnalysisPanelApp for App {
             }
             Event::Select(uids) => self.select_uids(&uids),
             Event::Note(at, text) => crate::plan_notes_view::set(self, at, text),
+            Event::Walking(measure) => {
+                let state = &mut self.modules.map_mut().plan_analysis;
+                state.walking = measure;
+                // Read again: the answer kept was measured the other way.
+                *state.read.borrow_mut() = None;
+            }
             Event::Corners(preset) => plan_design_set(
                 self,
                 ZoningDesignSet {
@@ -395,9 +406,32 @@ impl PlanAnalysisPanelApp for App {
             msg(Event::Toggle(WALKING)),
         );
         if open(WALKING) {
-            sheet = sheet.note(note(
-                "Konut alanının ağırlık merkezinden donatı alanına kuş uçuşu (MPYY m.12; metin “takriben” der). Pay konut alanının alanıyla; düğme dışarıda kalanları seçer.",
-            ));
+            let network = a.walking_measure == WalkingMeasure::Network;
+            sheet = sheet
+                .row(
+                    "Ölçü",
+                    property_grid::choice(
+                        if network {
+                            "Yol ağı üstünden"
+                        } else {
+                            "Kuş uçuşu"
+                        },
+                        None,
+                        || {
+                            Menu::new()
+                                .item("Kuş uçuşu", msg(Event::Walking(WalkingMeasure::Straight)))
+                                .item(
+                                    "Yol ağı üstünden",
+                                    msg(Event::Walking(WalkingMeasure::Network)),
+                                )
+                        },
+                    ),
+                )
+                .note(note(if network {
+                    "Konut alanının ağırlık merkezinden en yakın yola, yollar boyunca, donatı alanının cephe aldığı yoldan alana (MPYY m.12; metin “takriben” der). Pay konut alanının alanıyla; düğme dışarıda kalanları seçer."
+                } else {
+                    "Konut alanının ağırlık merkezinden donatı alanına kuş uçuşu (MPYY m.12; metin “takriben” der). Pay konut alanının alanıyla; düğme dışarıda kalanları seçer."
+                }));
             for w in &a.walking {
                 let name = format!("{} ({})", w.label, f.length(w.distance));
                 sheet = match (w.served, w.facilities) {

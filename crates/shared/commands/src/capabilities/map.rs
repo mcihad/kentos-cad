@@ -557,6 +557,7 @@ pub(super) const ENTRIES: &[Entry] = &[
             "standards_gap",
             "far_missing",
             "outside_plan",
+            "walking_no_roads",
         ],
         targets: none,
     },

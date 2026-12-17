@@ -379,7 +379,8 @@ bağış) / DOP alınacak parsellerin alanı, yedi basamak (AADHY m.4/1-d). Dağ
 - [x] Adım listesi (§3.3): panelin başında, boş çizimde de; her satır aracını başlatır (ADR 9255 §26).
 - [ ] Dışarıda kalan adaların çizimde kalıcı işareti.
 - [x] Bağımsız kaynak: elle hesaplanmış örnek plan (alan, nüfus, EK-2, yürüme, DOP).
-- [ ] Yol ağı üstünden yürüme mesafesi (bugün kuş uçuşu).
+- [x] Yol ağı üstünden yürüme mesafesi: `walking: network`, Plan analizi › Yürüme mesafesi › Ölçü (ADR 9255 §30);
+  öntanımlı kuş uçuşu.
 
 ### IMAR-05: Yol düzenleme [~]
 
@@ -437,4 +438,5 @@ bağış) / DOP alınacak parsellerin alanı, yedi basamak (AADHY m.4/1-d). Dağ
 - “Değince bitir” gerçek pencerede denenmeden öntanımlı yapılmaz.
 - Kullanım listesinin genişlemesi `imar-plani` profilinin `Kullanim` alanını değiştirir; eski kodlar (17) korunur,
   yeniler eklenir: profilin sürümü.
-- Yürüme mesafesinin yol ağı üstünden hesabı yaya yollarını da ister; ilk sürüm kuş uçuşu.
+- Yürüme mesafesinin yol ağı üstünden hesabı yaya yollarını da ister: planın yolu olarak çizilen yaya yolu ağa girer
+  (ADR 9255 §30); hangi ölçünün öntanımlı olacağı açık (bugün kuş uçuşu).

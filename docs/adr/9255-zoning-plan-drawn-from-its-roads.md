@@ -336,6 +336,16 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
     (`tool.planBlock`, Plan › İmar planı çiz › Ada, Yol'un yanında büyük düğme): imleç altındaki bölge “Ada 3 ·
     10.000 m²” ile gösterilir, ada olan yerde “Zaten ada · Ada 7”; Ada no yazılırsa sıradakine o verilir. Şeritte
     grup sekiz düğmede kalsın diye Parsellere böl ile Yapı yaklaşma sınırı “Parsel ▾” altına geçti.
+30. **Yol ağı üstünden yürüme** (`cad.zoning.analysis`'in `walking: network` seçeneği; öntanımlı kuş uçuşu, bugünkü
+    sonuçlar değişmez): ağ planın yol eksenleridir, kesiştikleri ya da değdikleri yerde bölünür. Konut alanının
+    ağırlık merkezi ağın en yakın noktasına düz girer (kendi adasının içinden), yollar boyunca en kısa yoldan
+    (Dijkstra) gider, donatı alanına cephe aldığı bir yoldan çıkar: alanın eksene uzaklığı yarım yol genişliğinden
+    (ve 1 mm hesap payından, `FRONT_TOLERANCE`) çok değilse; başka bir adanın içinden kestirme yoktur. Çıkış adayları
+    ağın düğümleri, alanın köşelerinin parçalar üstündeki ayakları ve parçaların alan kenarlarıyla kesişmeleridir
+    (bir parçanın çokgene en yakın noktası bunlardan biridir). Yola cephesi olmayan donatıya ulaşılamaz. Yolu olmayan
+    planda kuş uçuşu ölçülür, `walking_no_roads` uyarısıyla. Çıktıda `walkingMeasure: network`. Plan analizi ›
+    Yürüme mesafesi'nde “Ölçü: Kuş uçuşu / Yol ağı üstünden” seçimi (panelin seçimi, çizime yazılmaz). Yaya yolları
+    planın yolu olarak çizildiyse ağa girer.
 
 ## Modüller ve kanallar
 
@@ -490,6 +500,11 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
   kalkması ve her ret. En küçük cephedeki kat artışını 0,50'ye indiren bilerek konan hata durumu kırmızıya döndürdü.
   `kentos-interaction` `plan_roads`: imleç adada on altı parsel gösterir, tık numaralı yazar, tek sırayla yeniden
   bölmek on altıyı kaldırıp sekiz yazar, tek geri alma. Resim: `arac-imar-parsel-*`.
+- Yol ağı üstünden yürüme: `cad.zoning.analysis`'e dört durum (32), `zoning_analysis_cases.py`'nin ayrı yazılmış ağ
+  hesabıyla (Dijkstra, çıkış adayları); K1'den camiye 132,5 m (kuş uçuşu 50), yola cephesi olmayan çocuk bahçesine
+  ulaşılmaz (kuş uçuşu 327,5), yolsuz planda uyarıyla kuş uçuşu. `kentos-native-application` `zoning_walk`: kavşaktan
+  dolaşan yürüyüş 250 m (adanın içinden kestirme yok; elle hesap önce 260 yazmıştı, sınama yakaladı). Cephe şartını
+  kaldıran bilerek konan hata yol ağı durumlarını kırmızıya döndürdü.
 - Ada: `cad.zoning.blocks.define` (23 ortak durum), `scripts/fixtures/zoning_blocks_cases.py`: çizgilerle iki kare,
   bölgeler ve numaralar elle; soldaki kare Ada 1, verilen numara, boşlukların atılması, en büyük numaranın bir fazlası,
   sayı olmayan numara, delik, gizli katman, katmanları olmayan çizim (aynı adımda açılır), plan, ikinci ada ve her ret.

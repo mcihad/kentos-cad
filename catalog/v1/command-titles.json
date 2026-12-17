@@ -333,7 +333,7 @@
   "cad.zoning.roads.create": "Yol",
   "cad.zoning.parts.set": "Plandaki yeri",
   "cad.zoning.areas.assign": "Kullanım ve yapılaşma koşulu",
-  "cad.zoning.analysis": "Plan analizi",
+  "cad.zoning.analysis": "Plan analizi walking network ise yürüme yol ağı üstünden ölçülür: konut alanından en yakın yola, yollar boyunca, donatının cephe aldığı yoldan alana; yolu olmayan planda kuş uçuşu, walking_no_roads uyarısıyla.",
   "cad.zoning.roads.grid": "Yol ızgarası",
   "cad.zoning.parcels.layout": "Parsellere böl",
   "cad.zoning.setbacks.draw": "Yapı yaklaşma sınırı",

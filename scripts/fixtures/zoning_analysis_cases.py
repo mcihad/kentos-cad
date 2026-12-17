@@ -74,16 +74,19 @@ AREAS = [
 ]
 
 
-def drawing(areas=None, boundary=True, boundary_part=True, level="uip", settings=None):
+ROAD = ([(150.0, 0.0), (150.0, H)], 10.0)
+
+
+def drawing(areas=None, boundary=True, boundary_part=True, level="uip", settings=None, road=True):
     areas = AREAS if areas is None else areas
     out = []
     if boundary:
         b = rect_entity(1, (0, 0, W, H), "plan", {"PlanKimlik": "P1", "Seviye": level},
                         "boundary" if boundary_part else None)
         out.append(b)
-    road = {"kind": "polyline", "id": 2, "layerId": "yollar", "attrs": {"Genislik": "10", "Tur": "tasit"},
-            "planPart": "road", "pts": [P(150, 0), P(150, H)]}
-    out.append(road)
+    if road:
+        out.append({"kind": "polyline", "id": 2, "layerId": "yollar", "attrs": {"Genislik": "10", "Tur": "tasit"},
+                    "planPart": "road", "pts": [P(*q) for q in ROAD[0]]})
     for eid, box, attrs, part in areas:
         out.append(rect_entity(eid, box, "karar", attrs, part))
     s = zr.setup(out)
@@ -124,6 +127,99 @@ def distance(p, box):
     return math.hypot(dx, dy)
 
 
+def network_walk(p, box, roads):
+    """Along the roads (docs/adr/9255 §30): into the nearest point of the axes, along them (Dijkstra over the axes
+    cut where they meet), out to the box from a road it fronts (no farther than half the width + 1 mm)."""
+    pieces = [(a, b, w / 2) for pts, w in roads for a, b in zip(pts, pts[1:]) if a != b]
+    if not pieces:
+        return math.inf
+    nodes, index = [], {}
+
+    def node(q):
+        if q not in index:
+            index[q] = len(nodes)
+            nodes.append(q)
+        return index[q]
+
+    def cross(a, b, c, d):
+        rx, ry, sx, sy = b[0] - a[0], b[1] - a[1], d[0] - c[0], d[1] - c[1]
+        den = rx * sy - ry * sx
+        if den == 0:
+            return None
+        qx, qy = c[0] - a[0], c[1] - a[1]
+        t, u = (qx * sy - qy * sx) / den, (qx * ry - qy * rx) / den
+        return (t, u) if 0 <= t <= 1 and 0 <= u <= 1 else None
+
+    along = [[(0.0, node(a)), (1.0, node(b))] for a, b, _ in pieces]
+    for i in range(len(pieces)):
+        for j in range(i + 1, len(pieces)):
+            (a, b, _), (c, d, _) = pieces[i], pieces[j]
+            h = cross(a, b, c, d)
+            if h:
+                q = (a[0] + (b[0] - a[0]) * h[0], a[1] + (b[1] - a[1]) * h[0])
+                q = next((e for e in (a, b, c, d) if math.dist(e, q) == 0), q)
+                n = node(q)
+                along[i].append((h[0], n))
+                along[j].append((h[1], n))
+    links = {n: [] for n in range(len(nodes))}
+    half_of = [0.0] * len(nodes)
+    for (a, b, half), lst in zip(pieces, along):
+        lst.sort()
+        for (_, m), (_, n) in zip(lst, lst[1:]):
+            if m != n:
+                d = math.dist(nodes[m], nodes[n])
+                links[m].append((n, d))
+                links[n].append((m, d))
+        for _, n in lst:
+            half_of[n] = max(half_of[n], half)
+
+    def foot(q, a, b):
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        t = max(0.0, min(1.0, ((q[0] - a[0]) * dx + (q[1] - a[1]) * dy) / (dx * dx + dy * dy)))
+        return t, (a[0] + dx * t, a[1] + dy * t)
+
+    entry = min(range(len(pieces)), key=lambda i: math.dist(p, foot(p, *pieces[i][:2])[1]))
+    t0, f0 = foot(p, *pieces[entry][:2])
+    into = math.dist(p, f0)
+    dist = [math.inf] * len(nodes)
+    for (s, m), (e, n) in zip(along[entry], along[entry][1:]):
+        if s <= t0 <= e:
+            dist[m] = min(dist[m], into + math.dist(f0, nodes[m]))
+            dist[n] = min(dist[n], into + math.dist(f0, nodes[n]))
+    done = set()
+    while len(done) < len(nodes):
+        m = min((n for n in range(len(nodes)) if n not in done), key=lambda n: dist[n])
+        if dist[m] == math.inf:
+            break
+        done.add(m)
+        for n, d in links[m]:
+            dist[n] = min(dist[n], dist[m] + d)
+    tol = 1e-3
+    best = into + distance(f0, box) if distance(f0, box) <= pieces[entry][2] + tol else math.inf
+    for n, q in enumerate(nodes):
+        if distance(q, box) <= half_of[n] + tol:
+            best = min(best, dist[n] + distance(q, box))
+    x0, y0, x1, y1 = box
+    corners = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+    for i, (a, b, half) in enumerate(pieces):
+        shares = [foot(c, a, b)[0] for c in corners]
+        for k in range(4):
+            h = cross(a, b, corners[k], corners[(k + 1) % 4])
+            if h:
+                shares.append(h[0])
+        for t in shares:
+            q = (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
+            d = distance(q, box)
+            if d > half + tol:
+                continue
+            cost = min((dist[n] + math.dist(nodes[n], q) for (s, m), (e, n2) in zip(along[i], along[i][1:])
+                        if s <= t <= e for n in (m, n2)), default=math.inf)
+            if i == entry:
+                cost = min(cost, into + math.dist(f0, q))
+            best = min(best, cost + d)
+    return best
+
+
 def number(attrs, f):
     v = attrs.get(f)
     try:
@@ -132,7 +228,8 @@ def number(attrs, f):
         return None
 
 
-def analysis(areas=None, uids=None, boundary=True, person_area=35.0, district=None, level="uip"):
+def analysis(areas=None, uids=None, boundary=True, person_area=35.0, district=None, level="uip", walking=None,
+             road_axes=(ROAD,)):
     areas = AREAS if areas is None else areas
     every = [{"id": eid, "uid": zc.uid(eid), "box": box, "use": attrs.get("Kullanim", "").strip(),
               "area": area_of(box), "c": centroid(box), "attrs": attrs} for eid, box, attrs, part in areas]
@@ -251,12 +348,19 @@ def analysis(areas=None, uids=None, boundary=True, person_area=35.0, district=No
     # Walking.
     homes = [d for d in chosen if d["use"] in shares]
     home_area = sum(d["area"] for d in homes)
+    network = walking == "network" and bool(road_axes)
+    if walking == "network" and not road_axes:
+        warnings.append(("walking_no_roads",
+                         "Planda yol yok; yürüme mesafeleri kuş uçuşu ölçüldü. Yol ağı üstünden ölçmek için yolları Yol ile çizin.",
+                         "walking"))
     walking = []
     for w in RULES["walking"]:
         fac = [d for d in every if d["use"] in w["uses"]]
         served, unserved = 0.0, []
         for h in homes:
-            if any(distance(h["c"], f["box"]) <= w["distance"] for f in fac):
+            reach = (lambda f: network_walk(h["c"], f["box"], list(road_axes))) if network else \
+                (lambda f: distance(h["c"], f["box"]))
+            if any(reach(f) <= w["distance"] for f in fac):
                 served += h["area"]
             else:
                 unserved.append(h["uid"])
@@ -270,6 +374,8 @@ def analysis(areas=None, uids=None, boundary=True, person_area=35.0, district=No
     if scope == "plan":
         out["roadShare"] = share(road_area)
     out.update({"population": population, "standards": standards, "green": green, "walking": walking})
+    if network:
+        out["walkingMeasure"] = "network"
     if scope == "plan":
         dop = road_area + sum(used(u)[0] for u in RULES["dop"]["uses"] if u not in roads)
         out["dop"] = {"area": dop, "share": share(dop), "over": share(dop) > RULES["dop"]["most"]}
@@ -306,6 +412,13 @@ def refused(name, step_input, code, message, path, non_finite=None, setup_=None)
 def cases():
     out = []
     out.append(case("Bütün plan: alanlar, nüfus, EK-2, yeşil, yürüme, yol payı ve DOP; ilçe nüfusu yok", BASE, {}))
+    out.append(case("Yol ağı üstünden yürüme: yola cephesi olmayan çocuk bahçesine ulaşılmaz", BASE,
+                    {"walking": "network"}, walking="network"))
+    out.append(case("Kuş uçuşu açıkça istenir: öntanımlı ile aynı", BASE, {"walking": "straight"}))
+    out.append(case("Seçilen konut yol ağı üstünden", BASE, {"uids": [zc.uid(3)], "walking": "network"},
+                    uids=[3], walking="network"))
+    out.append(case("Yolu olmayan planda yol ağı: kuş uçuşu, uyarıyla", drawing(road=False), {"walking": "network"},
+                    walking="network", road_axes=()))
     out.append(case("İlçe nüfusu 120.000: EK-2'nin ikinci sütunu", BASE, {"districtPopulation": 120000},
                     district=120000))
     out.append(case("İlçe nüfusu 200.000: üçüncü sütun", BASE, {"districtPopulation": 200000}, district=200000))

@@ -129,6 +129,27 @@ pub struct ZoningAnalysis {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
     pub district_population: Option<u32>,
+    /// How the walking distances are measured: as the crow flies (absent) or along the plan's roads.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub walking: Option<WalkingMeasure>,
+}
+
+/// How a walking distance is measured (docs/adr/9255 §30).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "camelCase")]
+pub enum WalkingMeasure {
+    /// From a dwellings' area's centroid straight to the facility's area.
+    #[default]
+    Straight,
+    /// Into the plan's roads at their nearest point, along them, out to the facility's area from a road it fronts.
+    Network,
+}
+
+impl WalkingMeasure {
+    pub fn is_straight(&self) -> bool {
+        *self == WalkingMeasure::Straight
+    }
 }
 
 /// What is analysed: the whole plan or the areas given.
@@ -325,6 +346,9 @@ pub struct ZoningAnalyzed {
     pub standards: AnalysisStandards,
     pub green: AnalysisGreen,
     pub walking: Vec<AnalysisWalk>,
+    /// How the walking distances were measured; absent: as the crow flies.
+    #[serde(default, skip_serializing_if = "WalkingMeasure::is_straight")]
+    pub walking_measure: WalkingMeasure,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub dop: Option<AnalysisDop>,
     #[cfg_attr(feature = "schema", schemars(regex(pattern = REVISION_TEXT)))]
