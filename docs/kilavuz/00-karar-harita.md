@@ -2,6 +2,9 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Harita modülünün kararları (çoğu MAP planının maddeleri): ölçme, GNSS, kadastro, imar, arazi, nokta bulutu, paftada kalite. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **İkiz ve blokta bitişik yan: Yapı yaklaşma sınırı blokta komşu parsellerin ortak yanını, ikizde numara eşlerinin
+  (1–2, 3–4) ortak yanını 0 alır (17 Aralık 2026; [ADR 9255](../adr/9255-zoning-plan-drawn-from-its-roads.md) §35).**
+
 - **Köşe parseli (PAİY m.6/2): iki kenarı yola bakan parsel ön + yan + 6 m ister; Parsellere böl › Köşe parseli geniş
   uç şeridi ön − yan bahçe kadar genişletir (17 Aralık 2026; [ADR 9255](../adr/9255-zoning-plan-drawn-from-its-roads.md) §34).**
 

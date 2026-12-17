@@ -7,6 +7,10 @@
 //! - **Distances:** the block's `OnCekme`, `YanCekme`, `ArkaCekme`, else Planlı Alanlar İmar Yönetmeliği m.23's: front
 //!   5 m, side 3 m and 0,50 a storey above 4, rear as the side; a bitişik block's sides 0. The block is the decision
 //!   area the parcel's centroid lies in.
+//! - **Attached sides (docs/adr/9255 §35):** in a blok block a side shared with another parcel of the block is 0 (the
+//!   end parcels keep the side garden on their outer side, blok başı); in an ikiz block the parcels pair by their
+//!   numbers, 1 with 2, 3 with 4 …, and the side a pair shares is 0. A side is shared when its middle lies on an edge
+//!   of the other parcel (within [`SHARED`]).
 //! - **Line:** the parcel cut by each edge's inward offset (the half-planes' intersection: exact for a convex parcel).
 //! - **TAKS (PAİY 20/3):** the building area against TAKS × the parcel's area; the smaller governs.
 
@@ -62,6 +66,16 @@ fn clip(ring: &[Vec2], a: Vec2, n: (f64, f64), d: f64) -> Vec<Vec2> {
 }
 
 /// A parcel's setback distances by its block: front, side, rear.
+/// How near an edge's middle must lie to another parcel's edge to be their shared side, m.
+pub const SHARED: f64 = 1e-6;
+
+/// A parcel's ring counter-clockwise, its number and the block it lies in.
+struct Neighbour {
+    ring: Vec<Vec2>,
+    number: Option<u64>,
+    block: Option<Slot>,
+}
+
 fn distances(block: Option<&Entity>) -> (f64, f64, f64) {
     let attr = |k: &str| {
         block
@@ -148,6 +162,41 @@ fn check(doc: &Document, input: &ZoningSetbacksDraw) -> Result<Checked, Stop> {
     }
     let roads = road_axes(doc);
     let decisions = zoning_uses::decision_slots(doc);
+    let block_of = |c: Option<Vec2>| {
+        c.and_then(|c| {
+            decisions.iter().copied().find(|s| {
+                doc.get(*s)
+                    .is_some_and(|b| areas_of(b).iter().any(|a| inside_area(a, c)))
+            })
+        })
+    };
+    // Every parcel of the drawing: the neighbours a side may be shared with.
+    let neighbours: Vec<(Slot, Neighbour)> = doc
+        .layer_slots(PARCEL_LAYER)
+        .filter_map(|(_, s)| {
+            let e = doc.get(s)?;
+            if !is_parcel(e) {
+                return None;
+            }
+            let a = areas_of(e)
+                .into_iter()
+                .max_by(|a, b| net_area(a).total_cmp(&net_area(b)))?;
+            let ring: Vec<Vec2> = a.outer.pts.iter().map(|p| v(p.x, p.y)).collect();
+            let number = e
+                .base()
+                .attrs
+                .get("Parsel")
+                .and_then(|n| n.trim().parse::<u64>().ok());
+            Some((
+                s,
+                Neighbour {
+                    ring,
+                    number,
+                    block: block_of(centroid_of(e)),
+                },
+            ))
+        })
+        .collect();
     let mut lines = Vec::new();
     let mut rows = Vec::new();
     let mut empty = Vec::new();
@@ -174,6 +223,28 @@ fn check(doc: &Document, input: &ZoningSetbacksDraw) -> Result<Checked, Stop> {
                 .find(|b| areas_of(b).iter().any(|a| inside_area(a, c)))
         });
         let (front, side, rear) = distances(block);
+        // The parcels this one is attached to: a blok block's others, an ikiz block's twin.
+        let order = block
+            .and_then(|b| b.base().attrs.get(zoning_uses::ORDER_FIELD))
+            .map(|o| o.trim().to_owned())
+            .unwrap_or_default();
+        let here = block_of(c);
+        let own = number.trim().parse::<u64>().ok();
+        let twin = own.map(|n| if n % 2 == 1 { n + 1 } else { n - 1 });
+        let partners: Vec<&Neighbour> = neighbours
+            .iter()
+            .filter(|(s, nb)| {
+                *s != *slot
+                    && nb.block.is_some()
+                    && nb.block == here
+                    && match order.as_str() {
+                        "BL" => true,
+                        "I" => twin.is_some() && nb.number == twin,
+                        _ => false,
+                    }
+            })
+            .map(|(_, nb)| nb)
+            .collect();
         let n = ring.len();
         let edge = |i: usize| (ring[i], ring[(i + 1) % n]);
         let len = |i: usize| {
@@ -205,12 +276,22 @@ fn check(doc: &Document, input: &ZoningSetbacksDraw) -> Result<Checked, Stop> {
             }
         };
         let first = outward(fronts[0]);
+        let shared = |i: usize| {
+            let (a, b) = edge(i);
+            let m = v((a.x + b.x) / 2.0, (a.y + b.y) / 2.0);
+            partners.iter().any(|nb| {
+                let k = nb.ring.len();
+                (0..k).any(|j| distance_to_segment(m, nb.ring[j], nb.ring[(j + 1) % k]) < SHARED)
+            })
+        };
         let mut cut = ring.clone();
         for i in 0..n {
             let d = if fronts.contains(&i) {
                 front
             } else if outward(i).0 * first.0 + outward(i).1 * first.1 < -0.5 {
                 rear
+            } else if shared(i) {
+                0.0
             } else {
                 side
             };

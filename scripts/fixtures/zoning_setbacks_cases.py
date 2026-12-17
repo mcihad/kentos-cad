@@ -69,7 +69,16 @@ def seg_dist(p, a, b):
     return zl.seg_dist(p, a, b)
 
 
-def setback(box, attrs, roads):
+def on_box(m, box):
+    """Whether the point lies on the rectangle's boundary."""
+    x0, y0, x1, y1 = box
+    return any(seg_dist(m, a, b) < 1e-6 for a, b in [((x0, y0), (x1, y0)), ((x1, y0), (x1, y1)),
+                                                      ((x1, y1), (x0, y1)), ((x0, y1), (x0, y0))])
+
+
+def setback(box, attrs, roads, partners=()):
+    """`partners`: the boxes of the parcels this one is attached to (docs/adr/9255 §35): a side whose middle lies on
+    one of them is 0."""
     ring = rect(*box)
     n = len(ring)
     edge = lambda i: (ring[i], ring[(i + 1) % n])  # noqa: E731
@@ -103,7 +112,16 @@ def setback(box, attrs, roads):
     cut = list(ring)
     for i in range(n):
         o = outward(i)
-        d = front if i in fronts else (rear if o[0] * first[0] + o[1] * first[1] < -0.5 else side)
+        a_, b_ = edge(i)
+        mid = ((a_[0] + b_[0]) / 2, (a_[1] + b_[1]) / 2)
+        if i in fronts:
+            d = front
+        elif o[0] * first[0] + o[1] * first[1] < -0.5:
+            d = rear
+        elif any(on_box(mid, pb) for pb in partners):
+            d = 0.0
+        else:
+            d = side
         if d <= 0 or len(cut) < 3:
             continue
         a, _ = edge(i)
@@ -119,12 +137,21 @@ def drawn(name, s_, step_input, chosen, attrs=None, roads=((100, 0, 100, H),), r
     start = max(base_ids) + 1
     entities, rows, uids, empty, frontless = {}, [], [], [], []
     nid = start
-    for e in chosen:
+    def box_of(e):
         xs = [p["x"] - zr.X0 for p in e["pts"]]
         ys = [p["y"] - zr.Y0 for p in e["pts"]]
-        box = (min(xs), min(ys), max(xs), max(ys))
-        ring, area, no_front = setback(box, attrs, roads)
+        return (min(xs), min(ys), max(xs), max(ys))
+
+    every = [e for e in s_["entities"] if e.get("layerId") == "parsel"]
+    order = attrs.get("Nizam", "")
+    for e in chosen:
+        box = box_of(e)
         number = e["attrs"]["Parsel"]
+        n = int(number) if number.isdigit() else None
+        twin = (n + 1 if n % 2 == 1 else n - 1) if n is not None else None
+        partners = [box_of(o) for o in every if o["id"] != e["id"] and (
+            order == "BL" or (order == "I" and twin is not None and o["attrs"]["Parsel"] == str(twin)))]
+        ring, area, no_front = setback(box, attrs, roads, partners)
         if no_front:
             frontless.append(number)
         parcel_area = (box[2] - box[0]) * (box[3] - box[1])
@@ -195,8 +222,15 @@ def cases():
               {**ATTRS, "KatAdedi": "8"}),
     ]
     out.append(drawn("Ada ve parseli birlikte verilir: her parsel bir kez", BASE, s_in(4, 3), [A, B]))
-    out.append(drawn("İkiz nizam: yanlar yine çekilir", setup([A, B], {**ATTRS, "Nizam": "I"}), s_in(4), [A],
+    out.append(drawn("İkiz nizam: arka arkaya iki parselin ortak kenarı arkadır, çekilir", setup([A, B], {**ATTRS, "Nizam": "I"}), s_in(4), [A],
                      {**ATTRS, "Nizam": "I"}))
+    # Three parcels side by side along the road, 25 m each (docs/adr/9255 §35).
+    row = [parcel(4, (47.5, 0, 95, 25), "1"), parcel(5, (47.5, 25, 95, 50), "2"), parcel(6, (47.5, 50, 95, 75), "3")]
+    out.append(drawn("İkiz nizam: 1 ile 2 eş, ortak yanları bitişik; 3'ün yanları çekilir",
+                     setup(row, {**ATTRS, "Nizam": "I"}), s_in(3), row, {**ATTRS, "Nizam": "I"}))
+    out.append(drawn("Blok nizam: komşu parsellerin ortak yanları bitişik, blok başlarının dış yanı çekilir",
+                     setup(row, {**ATTRS, "Nizam": "BL"}), s_in(3), row, {**ATTRS, "Nizam": "BL"}))
+    out.append(drawn("Ayrık nizam: bütün yanlar çekilir", setup(row), s_in(3), row))
     loose = parcel(4, (105, 0, 150, 40), "7")
     out.append(drawn("Adanın içinde olmayan parsel: yönetmeliğin çekmeleri", setup([loose]), s_in(4), [loose], {}))
     corner = parcel(5, (60, 0, 95, 45), "1")

@@ -9,7 +9,7 @@ pub(super) fn cad_zoning_setbacks_draw() -> CommandDescriptor {
     CommandDescriptor {
         title: "Yapı yaklaşma sınırı".into(),
         summary: "Her parselin yapı yaklaşma sınırını içine çizer; tek geri alma adımı “Yapı yaklaşma sınırı”. uids parseller (parsel katmanının alanları) ya da adalar (parselleri). \
-                  Yola bakan kenar ön (köşe parselde iki), ilk önün karşısındaki arka, kalanlar yan; mesafeler adanın OnCekme, YanCekme, ArkaCekme'si, yoksa PAİY m.23: ön 5, yan ve arka 3 m ve 4'ün üstündeki her kat için 0,50; bitişik nizamda yan 0. \
+                  Yola bakan kenar ön (köşe parselde iki), ilk önün karşısındaki arka, kalanlar yan; mesafeler adanın OnCekme, YanCekme, ArkaCekme'si, yoksa PAİY m.23: ön 5, yan ve arka 3 m ve 4'ün üstündeki her kat için 0,50; bitişik nizamda yan 0; blokta komşu parselle ortak yan, ikizde numara eşiyle (1–2, 3–4) ortak yan 0. \
                   Sınır yapi-yaklasma katmanına (yoksa aynı adımda açılır, kesik çizgi) kapalı çizgi olarak yazılır, önceki sınır kalkar. Her parsel için yapılaşabilir alan ve TAKS × parsel alanı verilir; küçük olan geçerlidir (PAİY 20/3). \
                   Uyarı: setback_empty (çekmelere yetmeyen parsel), no_road_front (yola bakmayan parsel; en uzun kenarı ön). Ret: no_entities, invalid_uid, entity_not_found, not_a_parcel, invalid_revision, revision_conflict, layer_locked."
             .into(),

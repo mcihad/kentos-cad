@@ -370,6 +370,11 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
     ikiz ve blokta ön + 6 m, bitişikte 6 m; uyarı iki ölçüyü de söyler (“12 m, köşe parselde 14 m”). `cornerWider`
     (Parsellere böl › Köşe parseli geniş) cephe kipinde yola bakan uçtaki şeridi ön bahçe − yan bahçe kadar genişletir;
     kalan uzunluk artık kuralıyla bölünür.
+35. **İkiz ve blokta bitişik yan** (Yapı yaklaşma sınırı): blok nizamlı adada parselin adanın başka bir parseliyle
+    ortak yan kenarı bitişiktir (0); uçtaki parsel (blok başı) dış yanında yan bahçe alır, PAİY m.6'nın blok başı
+    cephesiyle tutarlı. İkiz nizamda parseller numaralarıyla eşleşir (1 ile 2, 3 ile 4 …; programın kuralı, Parsellere
+    böl'ün numaralamasıyla eşler yan yanadır) ve eşlerin ortak yan kenarı 0'dır. Ortak kenar: kenarın ortası öbür
+    parselin bir kenarı üstünde (1e-6 m). Arka arkaya iki parselin ortak kenarı arkadır, çekilir.
 
 ## Modüller ve kanallar
 
@@ -525,6 +530,9 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
   kalkması ve her ret. En küçük cephedeki kat artışını 0,50'ye indiren bilerek konan hata durumu kırmızıya döndürdü.
   `kentos-interaction` `plan_roads`: imleç adada on altı parsel gösterir, tık numaralı yazar, tek sırayla yeniden
   bölmek on altıyı kaldırıp sekiz yazar, tek geri alma. Resim: `arac-imar-parsel-*`.
+- Bitişik yan: `cad.zoning.setbacks.draw`'a üç durum (23): yola dizili üç parsel, ikizde 1–2 eş (ortak yanları 0,
+  3'ün iki yanı 3 m), blokta komşular 0 ve uçlar dışta 3 m, ayrıkta hepsi 3 m. Eşleşmeyi bozan bilerek konan hata ikiz
+  durumunu kırmızıya döndürdü.
 - Köşe parseli: `cad.zoning.parcels.layout`'a beş durum (38), adanın kuzeyinde yan yolla: uçtaki 12,5 m'lik parsel
   14 m'yi tutmaz; genişletilen uç şerit 16 m; eşit dağıtımda kalanlar eşit; yan yol yoksa genişleme yok; bitişikte 6 m.
   Köşe kuralını kaldıran bilerek konan hata durumları kırmızıya döndürdü.
