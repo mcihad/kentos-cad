@@ -518,3 +518,30 @@ fn parsellere_bol_by_area_cuts_parcels_of_equal_area() {
     assert!(areas.iter().all(|a| (a - 2375.0).abs() < 1e-6), "{areas:?}");
     assert_eq!(b.doc.undo().as_deref(), Some("Parsellere böl"));
 }
+
+/// A road that takes a decided block away says so (docs/adr/9255 §39): the left block given İlkokul, a road 95 m wide
+/// over it; the message names the block and its use.
+#[test]
+fn a_road_taking_a_decided_block_away_says_which() {
+    let mut b = bench("planPart");
+    b.click(100.0, 0.0);
+    b.start("planRoadAxis");
+    b.click(100.0, 0.0);
+    b.click(100.0, 100.0);
+    b.confirm();
+    b.start("planUse");
+    assert!(b.type_text("ilk"));
+    b.click(50.0, 50.0);
+    b.start("planRoadAxis");
+    assert!(b.run(|s, cx| s.configure("G", "95", cx)));
+    b.click(47.5, 0.0);
+    b.click(47.5, 100.0);
+    b.confirm();
+    assert!(
+        b.said(0)
+            .iter()
+            .any(|(_, t)| t.contains("Kararıyla kalkan ada: İlkokul alanı.")),
+        "{:?}",
+        b.said(0)
+    );
+}

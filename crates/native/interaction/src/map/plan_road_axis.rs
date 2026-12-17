@@ -172,6 +172,7 @@ impl PlanRoadAxis {
             return;
         }
         let before = blocks_in(cx);
+        let decided = crate::plan_brush::decided_blocks(cx);
         let m = self.memory();
         let result = zoning_roads::execute(
             &mut kentos_native_application::ExecutionContext::new(cx.doc),
@@ -185,10 +186,15 @@ impl PlanRoadAxis {
                 std::cmp::Ordering::Less => format!(" ({} birleşti)", before - after),
                 std::cmp::Ordering::Equal => String::new(),
             };
+            let gone = crate::plan_brush::gone_words(&decided, cx);
             cx.say(
-                Level::Success,
+                if gone.is_empty() {
+                    Level::Success
+                } else {
+                    Level::Warn
+                },
                 format!(
-                    "{} eklendi: {} genişlik, {} uzunluk. Planda {} ada{change}.",
+                    "{} eklendi: {} genişlik, {} uzunluk. Planda {} ada{change}.{gone}",
                     kind_of(&m).label(),
                     f.length(m.plan_road_width),
                     f.length(path_length(&pts, false)),

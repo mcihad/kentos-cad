@@ -389,6 +389,10 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
     dönüş dairesi olmayan taşıt ya da servis yoluna `plan_road_dead_end` uyarısı verir; yol yine çizilir. Yaya ve
     bisiklet yolu ile sınırı olmayan plan (kenarı yollarının bittiği yerdir) uyarı almaz; Yol ızgarası'nın yolları
     dikdörtgeninde bittiği için uyarı onun yazımında verilmez.
+39. **Silinen adanın söylenmesi:** Yol, Paralel yol ve Yol düzenle, yazdıkları adımda kararı (kullanımı) olan bir
+    adayı ya da alanı kaldırırsa iletileri onu adıyla söyler (“Kararıyla kalkan ada: Ada 105, İlkokul alanı.”) ve
+    uyarı düzeyine geçer; adım geri alınabilir. Bu aracın iletisidir: komutun çıktısı değişmez (izleyici kaldırılan
+    adayı adımın sonunda siler, §2).
 
 ## Modüller ve kanallar
 

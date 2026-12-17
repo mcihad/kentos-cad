@@ -354,7 +354,8 @@ bağış) / DOP alınacak parsellerin alanı, yedi basamak (AADHY m.4/1-d). Dağ
 - [ ] Gerçek pencerede §3.4'ün ilk satırı (4 tık + 2 Enter): ekransız resimler çekildi; gerçek fareyle kabul, bilgisayar
   kontrolü masaüstü uygulamasında kurulunca.
 - [x] Sınırı araçta çizmek: Plandaki yeri › Sınır köşelerle (ADR 9255 §28).
-- [ ] “Değince bitir”, yay eksenli yol, silinen adanın söylenmesi.
+- [x] Silinen adanın söylenmesi: yol araçları kararıyla kalkan adayı adıyla söyler (ADR 9255 §39).
+- [ ] “Değince bitir”, yay eksenli yol.
 
 ### IMAR-03: Kullanım fırçası ve yapılaşma koşulu [~]
 

@@ -20,6 +20,60 @@ pub const NO_BLOCKS: &str = "Planda henüz ada yok. Ada tanımlamak için Plan �
      çevrili alanın içine tıklayın; numarası kendiliğinden verilir. Plan sınırı ve yolları çizerseniz adalar yolların \
      arasında kendiliğinden de oluşur.";
 
+/// The plan's blocks and areas that carry a decision (a use), by persistent id, with their words (“Ada 105, İlkokul
+/// alanı”): what a road tool says of the ones its road takes away (docs/adr/9255 §39).
+pub fn decided_blocks(cx: &Context<'_>) -> Vec<(kentos_domain::Uuid, String)> {
+    let labels = kentos_native_application::zoning_uses::uses();
+    let doc = &*cx.doc;
+    doc.plan_slots()
+        .filter_map(|s| Some((doc.uid(s)?, doc.get(s)?)))
+        .filter(|(_, e)| {
+            matches!(
+                e.base().look.plan_part,
+                Some(kentos_commands::PlanPart::Block | kentos_commands::PlanPart::Area)
+            )
+        })
+        .filter_map(|(uid, e)| {
+            let usage = e
+                .base()
+                .attrs
+                .get(kentos_commands::ZONING_USE_FIELD)?
+                .trim()
+                .to_owned();
+            if usage.is_empty() {
+                return None;
+            }
+            let label = labels
+                .iter()
+                .find(|u| u.code == usage)
+                .map_or(usage.clone(), |u| u.label.clone());
+            let words = match e.base().attrs.get(kentos_commands::BLOCK_NUMBER_FIELD) {
+                Some(n) if !n.trim().is_empty() => format!("Ada {}, {label}", n.trim()),
+                _ => label,
+            };
+            Some((uid, words))
+        })
+        .collect()
+}
+
+/// What a road tool adds to its message of the decided blocks `before` it took away: empty when none went.
+pub fn gone_words(before: &[(kentos_domain::Uuid, String)], cx: &Context<'_>) -> String {
+    let gone: Vec<&str> = before
+        .iter()
+        .filter(|(uid, _)| cx.doc.slot_of(*uid).is_none())
+        .map(|(_, w)| w.as_str())
+        .collect();
+    if gone.is_empty() {
+        String::new()
+    } else {
+        format!(
+            " Kararıyla kalkan {}: {}.",
+            if gone.len() == 1 { "ada" } else { "adalar" },
+            gone.join("; ")
+        )
+    }
+}
+
 /// Whether the plan has no block, said with [`NO_BLOCKS`] when so: the block tools leave then.
 pub fn said_no_blocks(cx: &mut Context<'_>) -> bool {
     let none = kentos_native_application::zoning_uses::decision_slots(cx.doc).is_empty();

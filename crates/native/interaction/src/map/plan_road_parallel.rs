@@ -248,6 +248,7 @@ impl Tool for PlanRoadParallel {
                 return;
             }
         };
+        let decided = crate::plan_brush::decided_blocks(cx);
         let result = zoning_roads::execute(
             &mut kentos_native_application::ExecutionContext::with_store(
                 cx.doc,
@@ -259,10 +260,15 @@ impl Tool for PlanRoadParallel {
             return;
         };
         let m = self.memory;
+        let gone = crate::plan_brush::gone_words(&decided, cx);
         cx.say(
-            Level::Success,
+            if gone.is_empty() {
+                Level::Success
+            } else {
+                Level::Warn
+            },
             format!(
-                "{} {} m paralel yol, ada derinliği {} m: planın {} adası var.",
+                "{} {} m paralel yol, ada derinliği {} m: planın {} adası var.{gone}",
                 crate::plan_road_axis::kind_of(&m).label(),
                 number_text(m.plan_road_width),
                 number_text(m.plan_grid_depth),

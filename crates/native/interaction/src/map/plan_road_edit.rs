@@ -178,6 +178,7 @@ impl Tool for PlanRoadEdit {
             );
             return;
         };
+        let decided = crate::plan_brush::decided_blocks(cx);
         let result = zoning_road_edit::execute(
             &mut kentos_native_application::ExecutionContext::with_store(
                 cx.doc,
@@ -193,14 +194,15 @@ impl Tool for PlanRoadEdit {
             (n, 0) => format!("; {n} parsele giriyor, parseller yeniden bölünmedi"),
             (n, k) => format!("; {n} parsele giriyor, {k} parsel yol kenarına kırpıldı"),
         };
+        let gone = crate::plan_brush::gone_words(&decided, cx);
         cx.say(
-            if done.parcels.is_empty() {
+            if done.parcels.is_empty() && gone.is_empty() {
                 Level::Success
             } else {
                 Level::Warn
             },
             format!(
-                "{} {} m: {} ada değişti{cut}.",
+                "{} {} m: {} ada değişti{cut}.{gone}",
                 seen.kind,
                 number_text(seen.to),
                 done.changed_blocks
