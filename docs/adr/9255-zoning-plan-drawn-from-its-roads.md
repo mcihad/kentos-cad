@@ -399,6 +399,12 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
     parsel sayısı eşitse ya da parsel yoksa örtüşmesi çok olana (§37). Parsel, planın parçası olmayan, `Parsel`
     numarası taşıyan çokgendir; hangi parçada olduğu dış halkasının ağırlık merkezinden bilinir. Sıradaki numarayı alan
     parçanın parselleri (`Ada`'sı eski numara olanlar) aynı adımda yeni numarayı alır; adım geri alınınca hepsi döner.
+41. **Değince bitir:** Yol'un Öznitelikler'inde “Değince bitir” anahtarı vardır (kısa adı B). Açıkken ilkinden sonraki
+    nokta bir yolun eksenine (kendi ya da o yolun yarı genişliğinden, hangisi büyükse, yakın) ya da plan sınırına
+    (kendi yarı genişliğinden yakın) değerse yol o noktada yazılır, Enter gerekmez; boşa tık köşe ekler. Değme ölçüsü
+    çıkmaz yol uyarısınınkiyle aynıdır (`zoning_roads::meets_plan`). Plan, öntanımlının gerçek pencerede denenmeden açık
+    yapılmamasını ister: öntanımlı kapalıdır. Araç işidir: komut aynı `cad.zoning.roads.create`'tir; Python, MCP ve
+    ajan yolu noktalarıyla verir.
 
 ## Modüller ve kanallar
 
@@ -469,8 +475,8 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
 - Kullanım listesindeki renk örneği düz dolgu rengidir; taramalı sembollerin (eğitim, sağlık, park…) deseni listede
   görünmez, çizimde görünür.
 - Fırçanın sürüklemesi adaların içinden geçer: yolun üstünden geçmek ara vermez, aynı basışta öbür adaya geçilir.
-- Yol aracında “Değince bitir” yok: yol Enter ya da sağ tıkla biter. Ekseni yay olan yol araçta çizilmiyor (komut
-  bükümü alır).
+- “Değince bitir” öntanımlı kapalıdır (§41): gerçek pencerede denenince öntanımlısı kararlaştırılır. Ekseni yay olan
+  yol araçta çizilmiyor (komut bükümü alır).
 - Yolun kaldırımı, refüjü ve bisiklet şeridi (e-Plan bunları kapalı alan ister) yolun öznitelikleri olarak sonraki
   dilimdedir; bugün yolun kapladığı yer tek parçadır.
 - Köşe kuralında alan türüne göre (tarihî, yerleşik, gelişme, çalışma) ayrı tablo yok; plan tek kural taşır. 90°'den çok
@@ -554,6 +560,8 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
   kalkması ve her ret. En küçük cephedeki kat artışını 0,50'ye indiren bilerek konan hata durumu kırmızıya döndürdü.
   `kentos-interaction` `plan_roads`: imleç adada on altı parsel gösterir, tık numaralı yazar, tek sırayla yeniden
   bölmek on altıyı kaldırıp sekiz yazar, tek geri alma. Resim: `arac-imar-parsel-*`.
+- Değince bitir: kentos-interaction `plan_roads::a_road_ends_where_it_meets_a_road_when_asked` (kapalıyken yola
+  değen nokta köşedir; açıkken yazar; boşa tık köşedir). Yazım bilerek kaldırılınca kırmızıya döndü.
 - Parsel sayısı: `cad.zoning.roads.create`'e bir durum (36): üç parsellik üst parça 101'i tutar, tek parsellik alt
   parça ve parseli 206 olur. Parsel sayımı bilerek kapatılınca durum kırmızıya döndü; planın bütün komutlarının
   durumları yeşil.

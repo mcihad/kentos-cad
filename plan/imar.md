@@ -355,7 +355,9 @@ bağış) / DOP alınacak parsellerin alanı, yedi basamak (AADHY m.4/1-d). Dağ
   kontrolü masaüstü uygulamasında kurulunca.
 - [x] Sınırı araçta çizmek: Plandaki yeri › Sınır köşelerle (ADR 9255 §28).
 - [x] Silinen adanın söylenmesi: yol araçları kararıyla kalkan adayı adıyla söyler (ADR 9255 §39).
-- [ ] “Değince bitir”, yay eksenli yol.
+- [x] “Değince bitir”: Yol › Öznitelikler, öntanımlı kapalı (ADR 9255 §41). Kalan: gerçek pencerede denenip
+  öntanımlısının kararı.
+- [ ] Yay eksenli yol araçta.
 
 ### IMAR-03: Kullanım fırçası ve yapılaşma koşulu [~]
 

@@ -545,3 +545,34 @@ fn a_road_taking_a_decided_block_away_says_which() {
         b.said(0)
     );
 }
+
+/// Değince bitir (docs/adr/9255 §41): off (the default), a point on a road is a corner and the road waits for Enter;
+/// on, the second road's point within the first road's width ends it; a point meeting nothing stays a corner.
+#[test]
+fn a_road_ends_where_it_meets_a_road_when_asked() {
+    let mut b = bench("planPart");
+    b.click(100.0, 0.0);
+    b.start("planRoadAxis");
+    b.click(100.0, 0.0);
+    b.click(100.0, 100.0);
+    b.confirm();
+    let written = |said: Vec<(kentos_interaction::Level, &str)>| {
+        said.iter().filter(|(_, t)| t.contains("eklendi")).count()
+    };
+    assert_eq!(written(b.said(0)), 1);
+    b.click(0.0, 50.0);
+    b.click(100.0, 50.0);
+    assert_eq!(written(b.said(0)), 1, "kapalıyken yola değen nokta köşedir");
+    assert_eq!(b.points(), 2);
+    b.confirm();
+    assert_eq!(written(b.said(0)), 2);
+    assert!(b.run(|s, cx| s.configure("B", "yes", cx)));
+    b.click(0.0, 80.0);
+    b.click(98.0, 80.0);
+    assert_eq!(written(b.said(0)), 3, "{:?}", b.said(0));
+    assert_eq!(b.points(), 0);
+    b.click(150.0, 20.0);
+    b.click(150.0, 30.0);
+    assert_eq!(written(b.said(0)), 3, "boşa tık köşe ekler");
+    assert_eq!(b.points(), 2);
+}

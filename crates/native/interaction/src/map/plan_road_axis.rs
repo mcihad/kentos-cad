@@ -345,6 +345,10 @@ impl Tool for PlanRoadAxis {
             None if self.d.pts.is_empty() => {
                 options(Prompt::new(LABEL, "yol ekseninin ilk noktasını belirtin"))
             }
+            None if m.plan_road_finish_on_touch => options(Prompt::new(
+                LABEL,
+                "eksenin sonraki noktasını belirtin; bir yola ya da sınıra değen nokta, Enter ya da sağ tık yolu bitirir",
+            )),
             None => options(Prompt::new(
                 LABEL,
                 "eksenin sonraki noktasını belirtin; Enter ya da sağ tık yolu bitirir",
@@ -378,6 +382,17 @@ impl Tool for PlanRoadAxis {
         self.d.begin(p, cx);
         self.d.pts.push(p);
         self.see(cx);
+        // Değince bitir: a point after the first that meets a road or the boundary ends the road.
+        if cx.memory.plan_road_finish_on_touch
+            && self.d.pts.len() >= 2
+            && zoning_roads::meets_plan(
+                cx.doc,
+                kentos_commands::Vec2 { x: p.x, y: p.y },
+                cx.memory.plan_road_width,
+            )
+        {
+            self.write(cx);
+        }
         true
     }
 
@@ -442,6 +457,7 @@ impl Tool for PlanRoadAxis {
             Setting::choice("G", "Genişlik", width_choices(&m, f)).open(),
             Setting::choice("T", "Tür", self.kind_choices()),
             Setting::toggle("Y", "Genişlik yazısı", m.plan_road_signs),
+            Setting::toggle("B", "Değince bitir", m.plan_road_finish_on_touch),
             Setting::text(
                 "D",
                 "Dönüş dairesi",
@@ -490,6 +506,10 @@ impl Tool for PlanRoadAxis {
             "T" => self.choose_option("T", value, cx),
             "Y" => {
                 cx.memory.plan_road_signs = trim_white(value) == "yes";
+                true
+            }
+            "B" => {
+                cx.memory.plan_road_finish_on_touch = trim_white(value) == "yes";
                 true
             }
             "D" => {

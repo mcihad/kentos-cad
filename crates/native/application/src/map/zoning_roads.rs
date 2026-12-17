@@ -343,6 +343,37 @@ fn dead_ends(doc: &Document, input: &ZoningRoadsCreate) -> Vec<CommandWarning> {
     dead_ends_among(doc, &[], &new)
 }
 
+/// Whether a road `width` wide ending at `p` meets the plan: within half its width (or half the other road's, the
+/// wider) of a road's axis, or within half its width of the plan boundary. Yol's “Değince bitir” (docs/adr/9255 §41)
+/// and the dead-end warning read the same reach.
+pub fn meets_plan(doc: &Document, p: Vec2, width: f64) -> bool {
+    use kentos_geometry_core::Vec2 as P;
+    let at = P::new(p.x, p.y);
+    let reach = width / 2.0 + 1e-9;
+    let core = |q: &Vec2| P::new(q.x, q.y);
+    let near = |line: &[P], closed: bool, reach: f64| {
+        let n = line.len();
+        let segs = if closed { n } else { n.saturating_sub(1) };
+        (0..segs).any(|i| {
+            kentos_geometry_core::geometry::dist_to_segment(at, line[i], line[(i + 1) % n]) <= reach
+        })
+    };
+    let on_road = doc
+        .plan_slots()
+        .filter_map(|s| doc.get(s))
+        .filter(|e| e.base().look.plan_part == Some(PlanPart::Road))
+        .any(|e| {
+            let other = road_values(e).map_or(0.0, |(w, _, _)| w / 2.0 + 1e-9);
+            let axis: Vec<P> = centre_line(e).iter().map(core).collect();
+            near(&axis, false, reach.max(other))
+        });
+    on_road
+        || crate::zoning_analysis::boundary(doc)
+            .iter()
+            .flat_map(|a| std::iter::once(&a.outer).chain(a.holes.iter()))
+            .any(|r| near(r.pts.as_slice(), true, reach))
+}
+
 /// The dead ends among `new` roads, the plan's roads but `skip` standing: an end that comes within half the road's
 /// width of no other road's axis (the plan's or another new one's) and not of the plan boundary, on a vehicle or service
 /// road with no turning circle. A plan without a boundary has none said: its edge is where its roads end.

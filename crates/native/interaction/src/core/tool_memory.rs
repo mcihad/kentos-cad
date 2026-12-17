@@ -131,6 +131,9 @@ pub struct Memory {
     pub plan_road_signs: bool,
     /// Whether Yol düzenle trims the parcels a wider road cuts into.
     pub plan_trim_parcels: bool,
+    /// Whether Yol ends a road at a point that meets a road or the plan boundary (“Değince bitir”); off until tried in
+    /// the real window (plan/imar.md).
+    pub plan_road_finish_on_touch: bool,
     /// Parsellere böl's frontage, m, its rows (1 or 2), its remainder (an index of `plan_parcels::REMAINDERS`) and whether
     /// the edge nearest the cursor is the front.
     pub plan_parcel_frontage: f64,
@@ -582,6 +585,7 @@ impl Default for Memory {
             plan_grid_edges: false,
             plan_road_signs: true,
             plan_trim_parcels: true,
+            plan_road_finish_on_touch: false,
             plan_parcel_frontage: 15.0,
             plan_parcel_area: 0.0,
             plan_parcel_corner: false,
