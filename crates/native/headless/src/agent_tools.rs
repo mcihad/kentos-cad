@@ -318,6 +318,8 @@ pub const DESTRUCTIVE: &[&str] = &[
     "cad.legends.materials",
     // A colour plan legend takes the drawing's old one away (docs/adr/8176 §3.3).
     "cad.legends.colors",
+    // Adaları numarala writes over the blocks' numbers (docs/adr/9255 §32).
+    "cad.zoning.blocks.number",
     // Ada opens the plan's layers when the drawing lacks them (docs/adr/9255 §29).
     "cad.zoning.blocks.define",
     // Plan notları takes the drawing's old notes block away (docs/adr/9255 §27).

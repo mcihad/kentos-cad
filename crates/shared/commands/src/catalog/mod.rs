@@ -27,6 +27,8 @@ mod gis;
 #[cfg(feature = "schema")]
 mod map;
 #[cfg(feature = "schema")]
+mod map_zoning;
+#[cfg(feature = "schema")]
 mod project;
 #[cfg(feature = "schema")]
 mod protocol;

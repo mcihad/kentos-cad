@@ -43,6 +43,7 @@ macro_rules! map_commands {
             CAD_ZONING_DESIGN_SET => zoning_design;
             CAD_ZONING_NOTES_WRITE => zoning_notes;
             CAD_ZONING_BLOCKS_DEFINE => zoning_blocks;
+            CAD_ZONING_BLOCKS_NUMBER => zoning_block_numbers;
             CAD_ZONING_DRAFT => zoning_draft;
             CAD_READJUSTMENT_DISTRIBUTE => readjustment;
             CAD_READJUSTMENT_SCOPE => readjustment_scope;

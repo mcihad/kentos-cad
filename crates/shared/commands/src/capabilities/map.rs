@@ -420,6 +420,23 @@ pub(super) const ENTRIES: &[Entry] = &[
         warnings: &["layer_locked", "layer_hidden", "use_without_symbol"],
         targets: none,
     },
+    // Adaları numarala (docs/adr/9255 §32).
+    Entry {
+        id: "cad.zoning.blocks.number",
+        refusals: &[
+            &[
+                "no_entities",
+                "invalid_uid",
+                "entity_not_found",
+                "not_a_decision",
+                "no_plan_areas",
+            ],
+            REVISION,
+            &["layer_locked"],
+        ],
+        warnings: &[],
+        targets: none,
+    },
     // Ada (docs/adr/9255 §29).
     Entry {
         id: "cad.zoning.blocks.define",

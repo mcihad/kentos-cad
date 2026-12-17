@@ -70435,6 +70435,125 @@
       ]
     },
     {
+      "id": "cad.zoning.blocks.number",
+      "version": 1,
+      "title": "Adaları numarala",
+      "summary": "İmar planının adalarına numara verir; tek geri alma adımı “Adaları numarala”. AADHY m.21: düzenleme sahasının kuzeybatısından saat yönünde, mahallenin son ada numarasından (after; yoksa 0) devam. Sıra sabit kuraldır: adaların ağırlık merkezleri, alanlarıyla ağırlıklı ortak merkezlerinin çevresinde, en kuzeybatıdaki adadan (kuzey eksi doğu en büyük) başlayarak saat yönünde; aynı yöndekilerden merkeze yakın olan önce, sonra çizimdeki sıra. uids yalnız bu adalar; yoksa bütün karar alanları. Ada özniteliği yazılır; numara zaten öyleyse dokunulmaz. Numaralar planındır; kesin numarayı kadastronun izleme cetveli verir (TKGM 2025/4 m.17). Ret: no_entities, invalid_uid, entity_not_found, not_a_decision, no_plan_areas, invalid_revision, revision_conflict, layer_locked (kilitli katmandaki ada; hiçbiri numaralanmaz). Plan sırayı ve numaraları verir.",
+      "aliases": [
+        "adanumarala",
+        "adano"
+      ],
+      "effect": "document",
+      "hosts": [
+        "desktop"
+      ],
+      "headless": true,
+      "requires": [
+        "document"
+      ],
+      "permissions": [],
+      "undo": "step",
+      "cost": "instant",
+      "input": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Input of `cad.zoning.blocks.number` v1 (Adaları numarala, docs/adr/9255 §32): the blocks numbered as AADHY m.21\nsays, from the north-west of the area clockwise, continuing from the neighbourhood's last block number `after`\n(0: from 1). The order: the blocks' centroids round the area-weighted centroid of them all, clockwise from the\nblock farthest north-west (the largest north minus east), equal directions the nearer first. `uids`: these\nblocks only; absent: every decision area. One undo step “Adaları numarala”. The numbers are the plan's, not yet the\ncadastre's (its follow-up sheet gives them, TKGM 2025/4 m.17).\n\nRefusals, in this order: `no_entities`, `invalid_uid`, `entity_not_found`, `not_a_decision`, `no_plan_areas` (no\ndecision area), `invalid_revision`, `revision_conflict`, `layer_locked` (a block on a locked layer: none is\nnumbered).",
+        "properties": {
+          "after": {
+            "default": 0,
+            "description": "The neighbourhood's last block number; the first block takes the next.",
+            "format": "uint64",
+            "minimum": 0,
+            "type": "integer",
+            "x-unit": "count"
+          },
+          "expectedRevision": {
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "uids": {
+            "items": {
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "title": "ZoningBlocksNumber",
+        "type": "object"
+      },
+      "output": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Output (and plan) of `cad.zoning.blocks.number` v1: the blocks in their order with their numbers.",
+        "properties": {
+          "blocks": {
+            "items": {
+              "$ref": "#/$defs/BlockNumberRow"
+            },
+            "type": "array"
+          },
+          "revision": {
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "blocks",
+          "revision"
+        ],
+        "title": "ZoningBlocksNumbered",
+        "type": "object"
+      },
+      "plan": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Output (and plan) of `cad.zoning.blocks.number` v1: the blocks in their order with their numbers.",
+        "properties": {
+          "blocks": {
+            "items": {
+              "$ref": "#/$defs/BlockNumberRow"
+            },
+            "type": "array"
+          },
+          "revision": {
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "blocks",
+          "revision"
+        ],
+        "title": "ZoningBlocksNumbered",
+        "type": "object"
+      },
+      "capabilities": {
+        "refusals": [
+          "no_entities",
+          "invalid_uid",
+          "entity_not_found",
+          "not_a_decision",
+          "no_plan_areas",
+          "invalid_revision",
+          "revision_conflict",
+          "layer_locked"
+        ]
+      },
+      "examples": [
+        {
+          "title": "Mahallenin son ada numarası 120",
+          "input": {
+            "after": 120
+          }
+        }
+      ]
+    },
+    {
       "id": "cad.zoning.draft",
       "version": 1,
       "title": "Plan değişikliği taslağı",
@@ -140060,6 +140179,23 @@
       "required": [
         "keep",
         "merge"
+      ],
+      "type": "object"
+    },
+    "BlockNumberRow": {
+      "description": "A block and the number it takes.",
+      "properties": {
+        "number": {
+          "type": "string"
+        },
+        "uid": {
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "uid",
+        "number"
       ],
       "type": "object"
     },

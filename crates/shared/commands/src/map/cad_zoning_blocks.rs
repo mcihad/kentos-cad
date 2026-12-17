@@ -65,3 +65,54 @@ pub struct ZoningBlockDefinePlan {
     #[cfg_attr(feature = "schema", schemars(regex(pattern = REVISION_TEXT)))]
     pub revision: String,
 }
+
+// ── cad.zoning.blocks.number ──────────────────────────────────────────────────────────────────────────────────
+
+pub const CAD_ZONING_BLOCKS_NUMBER: &str = "cad.zoning.blocks.number";
+pub const CAD_ZONING_BLOCKS_NUMBER_VERSION: u32 = 1;
+
+/// Input of `cad.zoning.blocks.number` v1 (Adaları numarala, docs/adr/9255 §32): the blocks numbered as AADHY m.21
+/// says, from the north-west of the area clockwise, continuing from the neighbourhood's last block number `after`
+/// (0: from 1). The order: the blocks' centroids round the area-weighted centroid of them all, clockwise from the
+/// block farthest north-west (the largest north minus east), equal directions the nearer first. `uids`: these
+/// blocks only; absent: every decision area. One undo step “Adaları numarala”. The numbers are the plan's, not yet the
+/// cadastre's (its follow-up sheet gives them, TKGM 2025/4 m.17).
+///
+/// Refusals, in this order: `no_entities`, `invalid_uid`, `entity_not_found`, `not_a_decision`, `no_plan_areas` (no
+/// decision area), `invalid_revision`, `revision_conflict`, `layer_locked` (a block on a locked layer: none is
+/// numbered).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ZoningBlocksNumber {
+    /// The neighbourhood's last block number; the first block takes the next.
+    #[serde(default)]
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
+    pub after: u64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "schema", schemars(inner(regex(pattern = UID_TEXT))))]
+    pub uids: Option<Vec<String>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "schema", schemars(regex(pattern = REVISION_TEXT)))]
+    pub expected_revision: Option<String>,
+}
+
+/// A block and the number it takes.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "camelCase")]
+pub struct BlockNumberRow {
+    #[cfg_attr(feature = "schema", schemars(regex(pattern = UID_TEXT)))]
+    pub uid: String,
+    pub number: String,
+}
+
+/// Output (and plan) of `cad.zoning.blocks.number` v1: the blocks in their order with their numbers.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "camelCase")]
+pub struct ZoningBlocksNumbered {
+    pub blocks: Vec<BlockNumberRow>,
+    #[cfg_attr(feature = "schema", schemars(regex(pattern = REVISION_TEXT)))]
+    pub revision: String,
+}

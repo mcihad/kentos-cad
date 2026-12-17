@@ -2,7 +2,8 @@
 //! edges, parcel lines, a closed line), through `cad.zoning.blocks.define`: the region is written on the plan's
 //! decision layer with its number, one step “Ada tanımla”. The region under the cursor is shown with the number it
 //! would take; a place already a block says which. The number typed (Ada no) goes to the next block, else the next
-//! number. The tool stays for the next block.
+//! number. Son ada no numbers every block afresh from the north-west clockwise, after the neighbourhood's last number,
+//! through `cad.zoning.blocks.number` (§32). The tool stays for the next block.
 
 use kentos_commands::{EntitiesBoundary, NewLook, TrimBoundaries, ZoningBlocksDefine};
 use kentos_geometry_core::entity::polygon_ring;
@@ -200,7 +201,44 @@ impl Tool for PlanBlock {
         self.configure("N", text, cx)
     }
 
-    fn configure(&mut self, key: &str, value: &str, _cx: &mut Context<'_>) -> bool {
+    fn configure(&mut self, key: &str, value: &str, cx: &mut Context<'_>) -> bool {
+        if key == "S" {
+            let v = trim_white(value).trim().replace('.', "");
+            let Ok(after) = (if v.is_empty() {
+                Ok(0)
+            } else {
+                v.parse::<u64>()
+            }) else {
+                return false;
+            };
+            let input = kentos_commands::ZoningBlocksNumber {
+                after,
+                uids: None,
+                expected_revision: None,
+            };
+            let result = kentos_native_application::zoning_block_numbers::execute(
+                &mut ExecutionContext::new(cx.doc),
+                input,
+            );
+            if let Some(done) = points::written(result, cx) {
+                let range = match (done.blocks.first(), done.blocks.last()) {
+                    (Some(a), Some(b)) if a.number != b.number => {
+                        format!("{}–{}", a.number, b.number)
+                    }
+                    (Some(a), _) => a.number.clone(),
+                    _ => String::new(),
+                };
+                cx.say(
+                    Level::Success,
+                    format!(
+                        "{} ada kuzeybatıdan saat yönünde numaralandı: {range}.",
+                        done.blocks.len()
+                    ),
+                );
+                self.next = zoning_blocks::next_number(cx.doc);
+            }
+            return true;
+        }
         if key != "N" {
             return false;
         }
@@ -216,12 +254,14 @@ impl Tool for PlanBlock {
     fn settings(&self, _f: &Format) -> Vec<Setting> {
         vec![
             Setting::text("N", "Ada no", self.number_now()),
+            Setting::text("S", "Adaları numarala · son ada no", String::new()),
             Setting::hint(
                 "P",
                 "Nasıl",
                 "Ada olacak alanın içine tıklayın: yolların, parsellerin ya da kapalı bir çizginin çevirdiği alan ada \
                  olur, Karar alanları katmanına numarasıyla yazılır (içteki kapalı çizgiler delik). Numara boşsa \
-                 sıradaki verilir. Sonra Kullanım ile kullanımını, Yapılaşma ile koşullarını verin.",
+                 sıradaki verilir. Sonra Kullanım ile kullanımını, Yapılaşma ile koşullarını verin. Adaları numarala'ya \
+                 mahallenin son ada numarası yazılınca bütün adalar kuzeybatıdan saat yönünde ondan sonra numaralanır.",
             ),
         ]
     }

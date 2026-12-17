@@ -472,6 +472,16 @@ fn ada_defines_a_block_by_a_click_inside_the_lines_and_kullanim_paints_it() {
     );
     assert_eq!(b.doc.undo().as_deref(), Some("Ada tanımla"));
     assert_eq!(numbers(&b), ["1"]);
+    // Son ada no 120: both blocks numbered afresh from the north-west, 121 and 122.
+    b.click(20.0, -20.0);
+    assert!(b.run(|s, cx| s.configure("S", "120", cx)));
+    assert_eq!(numbers(&b), ["121", "122"]);
+    assert_eq!(
+        b.last_text(),
+        Some("2 ada kuzeybatıdan saat yönünde numaralandı: 121–122.")
+    );
+    assert_eq!(b.doc.undo().as_deref(), Some("Adaları numarala"));
+    assert!(b.doc.undo().is_some());
     // Kullanım works on the block defined.
     b.start("planUse");
     assert!(b.type_text("ilk"));

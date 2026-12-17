@@ -23235,6 +23235,26 @@ class BlockMerge(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
+class BlockNumberRow(_Model):
+    """A block and the number it takes."""
+    uid: str
+    number: str
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["uid"] = self.uid
+        out["number"] = self.number
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> BlockNumberRow:
+        return cls(
+            uid=data["uid"],
+            number=data["number"],
+        )
+
+
+@dataclass(kw_only=True, slots=True)
 class BlockParameterGroup(_Model):
     """A property-panel heading and the exact parameter names it contains, in display order."""
     name: str
@@ -129899,6 +129919,63 @@ class ZoningBlocksDefine(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
+class ZoningBlocksNumber(_Model):
+    """Input of `cad.zoning.blocks.number` v1 (Adaları numarala, docs/adr/9255 §32): the blocks numbered as AADHY m.21
+    says, from the north-west of the area clockwise, continuing from the neighbourhood's last block number `after`
+    (0: from 1). The order: the blocks' centroids round the area-weighted centroid of them all, clockwise from the
+    block farthest north-west (the largest north minus east), equal directions the nearer first. `uids`: these
+    blocks only; absent: every decision area. One undo step “Adaları numarala”. The numbers are the plan's, not yet the
+    cadastre's (its follow-up sheet gives them, TKGM 2025/4 m.17).
+
+    Refusals, in this order: `no_entities`, `invalid_uid`, `entity_not_found`, `not_a_decision`, `no_plan_areas` (no
+    decision area), `invalid_revision`, `revision_conflict`, `layer_locked` (a block on a locked layer: none is
+    numbered).
+    Attributes:
+        after: The neighbourhood's last block number; the first block takes the next. Unit: count.
+    """
+    after: int = 0
+    expected_revision: str | None | Unset = UNSET
+    uids: list[str] | None | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["after"] = self.after
+        if self.expected_revision is not UNSET:
+            out["expectedRevision"] = self.expected_revision
+        if self.uids is not UNSET:
+            out["uids"] = None if self.uids is None else list(self.uids)
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> ZoningBlocksNumber:
+        return cls(
+            after=data["after"] if "after" in data else 0,
+            expected_revision=data.get("expectedRevision", UNSET),
+            uids=UNSET if "uids" not in data else None if data["uids"] is None else list(data["uids"]),
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class ZoningBlocksNumbered(_Model):
+    """Output (and plan) of `cad.zoning.blocks.number` v1: the blocks in their order with their numbers."""
+    blocks: list[BlockNumberRow]
+    revision: str
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["blocks"] = [e0.to_json() for e0 in self.blocks]
+        out["revision"] = self.revision
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> ZoningBlocksNumbered:
+        return cls(
+            blocks=[BlockNumberRow.from_json(e0) for e0 in data["blocks"]],
+            revision=data["revision"],
+        )
+
+
+@dataclass(kw_only=True, slots=True)
 class ZoningCheck(_Model):
     """Input of `cad.zoning.check` v1: the tolerance (metres, a piece of an overlap or of a gap narrower than it is not
     counted, docs/adr/0202 §2; none: 0.01). Refusal: `invalid_input` (`tolerance` not finite or under 0.000001).
@@ -154629,6 +154706,7 @@ __all__ = [
     "BlockInserted",
     "BlockMatch",
     "BlockMerge",
+    "BlockNumberRow",
     "BlockParameter",
     "BlockParameterGroup",
     "BlockPublication",
@@ -158973,6 +159051,8 @@ __all__ = [
     "ZoningBlockDefinePlan",
     "ZoningBlockDefined",
     "ZoningBlocksDefine",
+    "ZoningBlocksNumber",
+    "ZoningBlocksNumbered",
     "ZoningCheck",
     "ZoningChecked",
     "ZoningDesignDone",

@@ -352,6 +352,13 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
     `trimmed`; kırpılacak parsel kilitli katmandaysa bütün iş reddedilir. Yol düzenle aracında “Parselleri kırp”
     anahtarı (öntanımlı açık). Parseller yeniden bölünmez: cephe ve derinlik ölçüleri değişen parsel Parsellere böl'le
     yeniden bölünür.
+32. **Adaları numarala: `cad.zoning.blocks.number` v1** (AADHY m.21: düzenleme sahasının kuzeybatısından saat yönünde,
+    mahallenin son ada numarasından devam): “saat yönünde” sabit bir kurala çevrildi: adaların ağırlık merkezleri,
+    alanlarıyla ağırlıklı ortak merkezlerinin çevresinde, en kuzeybatıdaki adadan (kuzey eksi doğu en büyük) başlayarak
+    saat yönündeki açılarına göre; aynı yöndekilerden merkeze yakın olan önce, sonra çizimin sırası. `after`
+    mahallenin son numarasıdır (kadastronun izleme cetvelinden, TKGM 2025/4 m.17; numaralar planındır). `Ada`
+    özniteliği yazılır, numarası zaten öyle olan ada değişmez; kilitli katmandaki ada bütünü reddeder. Araç: Ada ›
+    “Adaları numarala · son ada no” alanına yazılan sayı bütün adaları ondan sonra numaralar.
 
 ## Modüller ve kanallar
 
@@ -381,6 +388,7 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
 |---|---|---|---|---|
 | `cad.zoning.roads.grid` ve Yol ızgarası aracı | yok: imar planı Harita'nın işidir | var: Plan › İmar planı çiz | yok: Yol modülü koridor tasarlar | yok: CBS'de çizim nesnesi proje dosyasına yazılmaz |
 | `cad.zoning.parcels.layout` ve Parsellere böl aracı | yok: vaziyet planı tek parseli alır, bölmez | var: Plan › İmar planı çiz | yok | yok: CBS'de parsel verisi tipli katmanın satırıdır |
+| `cad.zoning.blocks.number` (Ada › Adaları numarala) | yok | var | yok | yok |
 | `cad.zoning.blocks.define` ve Ada aracı | yok: imar planı Harita'nın işidir | var: Plan › İmar planı çiz › Ada | yok | yok: CBS'de ada tipli katmanın satırıdır |
 | Sınırın doğrudan çizilmesi (Plandaki yeri › Sınır) | yok | var | yok | yok |
 | `cad.zoning.notes.write` ve Plan notları (Plan analizi paneli) | yok: Mimari'nin notları paftadadır | var: Plan analizi › Plan notları | yok | yok |
@@ -393,7 +401,7 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
 
 | Kanal | Var mı | Gerekçe |
 |---|---|---|
-| Python | var | `kentos.cad.zoning.roads.create`, `kentos.cad.zoning.roads.grid`, `kentos.cad.zoning.parcels.layout`, `kentos.cad.zoning.setbacks.draw`, `kentos.cad.zoning.legend`, `kentos.cad.zoning.roads.edit`, `kentos.cad.zoning.design.set`, `kentos.cad.zoning.notes.write`, `kentos.cad.zoning.blocks.define`, `kentos.cad.zoning.parts.set`, `kentos.cad.zoning.areas.assign`, `kentos.cad.zoning.analysis` katalogdan üretilir; aynı komut, aynı denetim ve sonuç |
+| Python | var | `kentos.cad.zoning.roads.create`, `kentos.cad.zoning.roads.grid`, `kentos.cad.zoning.parcels.layout`, `kentos.cad.zoning.setbacks.draw`, `kentos.cad.zoning.legend`, `kentos.cad.zoning.roads.edit`, `kentos.cad.zoning.design.set`, `kentos.cad.zoning.notes.write`, `kentos.cad.zoning.blocks.define`, `kentos.cad.zoning.blocks.number`, `kentos.cad.zoning.parts.set`, `kentos.cad.zoning.areas.assign`, `kentos.cad.zoning.analysis` katalogdan üretilir; aynı komut, aynı denetim ve sonuç |
 | MCP ve yapay zekâ ajanı | var | Katalogdan; yazan üçü `DESTRUCTIVE` (adaları yeniden biçimlendirir ya da siler, Plandaki yeri nesneyi değiştirir, Kullanım ve yapılaşma koşulu adanın değerlerinin ve sembolünün üstüne yazar); Plan analizi salt okunur |
 | Eklenti | var | `run`/`call` ile aynı komutlar; adaları ve işaretlerin değerlerini izleyici yazar |
 
@@ -506,6 +514,11 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
   kalkması ve her ret. En küçük cephedeki kat artışını 0,50'ye indiren bilerek konan hata durumu kırmızıya döndürdü.
   `kentos-interaction` `plan_roads`: imleç adada on altı parsel gösterir, tık numaralı yazar, tek sırayla yeniden
   bölmek on altıyı kaldırıp sekiz yazar, tek geri alma. Resim: `arac-imar-parsel-*`.
+- Adaları numarala: `cad.zoning.blocks.number` (20 ortak durum), `scripts/fixtures/zoning_block_numbers_cases.py`:
+  kuralın ayrı yazılmış hesabıyla; 3 × 2 ızgarada 4, 5, 6, 3, 2, 1 sırası (kuzeybatıdan halka), son numaradan devam,
+  alt küme, 4 × 2 ve 3 × 3 ızgara, aynı yönde iki ada, büyük adanın merkezi çekmesi, eski numaraların değişmesi, plan,
+  değişmeyen numara ve her ret. Yakını önce alan kuralı ters çeviren bilerek konan hata iki durumu kırmızıya döndürdü.
+  `plan_roads`: Ada aracında son ada no 120 iki adayı 121–122 yapar, tek geri alma.
 - Parsellerin kırpılması: `cad.zoning.roads.edit`'e üç durum (30): 16 m'de yola komşu iki parsel x = 92'de biter,
   uzaktaki kalır; parsele girmeyen daraltma hiçbir parseli değiştirmez; kilitli parsel katmanı bütünü reddeder.
   Kırpılan halkayı yazmayan bilerek konan hata durumları kırmızıya döndürdü.
