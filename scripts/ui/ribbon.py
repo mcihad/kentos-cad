@@ -646,9 +646,11 @@ CAD = [
                 [("tool.planRoadEdit", "Yol düzenle"), ("tool.planRoadParallel", "Paralel yol")]),
             L("tool.planPart"), L("tool.planUse"), L("tool.planConditions"), FAM("planParcelWork", "Parsel", "large",
                 [("tool.planParcels", "Parsellere böl"), ("tool.planSetbacks", "Yapı yaklaşma sınırı")])]),
-        # Plan yolu draws a road as its areas (docs/adr/0198): for drawings that keep their roads so.
-        P("Yol alanı", "planRoad", [S("tool.planRoad"), S("tool.roadJunctions"), S("tool.medianClose")],
-          overflow=["tool.centerline"]),
+        # Plan yolu draws a road as its areas (docs/adr/0198): for drawings that keep their roads so. Yol alanları draws a
+        # zoning plan's sidewalks and medians from its roads (docs/adr/9255 §47); Refüj kapat, for Plan yolu's, waits in
+        # Diğer so the tab fits 1100 px.
+        P("Yol alanı", "planRoad", [S("tool.planRoad"), S("tool.roadJunctions"), S("map.planRoadAreas")],
+          overflow=["tool.medianClose", "tool.centerline"]),
         # Parsel alan çizelgesi beside Parsel alan denetimi: a parcel's corners, Y, X, edges and area as a table (ADR 9306).
         P("Ada ve parsel", "parcel", [L("tool.parcel"), S("tool.boundary"), S("tool.adjoin"), S("tool.polygonize")],
           overflow=["parcels.check", "map.parcelReport"]),

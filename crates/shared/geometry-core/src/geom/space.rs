@@ -270,8 +270,10 @@ fn reaches(r: &Ring, faces: &[(Shape, f64)], method: Method) -> Vec<f64> {
         .collect()
 }
 
-/// The ring with each edge moved right by its reach.
-pub(crate) fn moved_ring(r: &Ring, reach: &[f64]) -> Ring {
+/// The ring with each edge moved right by its reach: consecutive moved edges meet where their lines (an arc's tangent
+/// at the vertex) cross, an arc keeps its bulge (the same centre); a space's boundary by its method, a road's sidewalk round
+/// its block (docs/adr/9255 §47).
+pub fn moved_ring(r: &Ring, reach: &[f64]) -> Ring {
     let n = r.pts.len();
     let bulge = |i: usize| r.bulges.as_ref().map_or(0.0, |b| b[i % n]);
     let mut pts = Vec::with_capacity(n);

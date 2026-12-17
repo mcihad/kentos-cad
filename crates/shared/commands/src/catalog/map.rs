@@ -36,6 +36,7 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
         super::map_zoning::cad_zoning_setbacks_draw(),
         super::map_zoning::cad_zoning_legend(),
         super::map_zoning::cad_zoning_marks_write(),
+        super::map_zoning::cad_zoning_roads_areas(),
         super::map_zoning::cad_zoning_roads_edit(),
         super::map_zoning::cad_zoning_design_set(),
         super::map_zoning::cad_zoning_notes_write(),

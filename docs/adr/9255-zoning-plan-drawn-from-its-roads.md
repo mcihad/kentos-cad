@@ -445,6 +445,23 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
     kademesi tutulmaz, §5): en darı uyarının eşiğidir. Yol düzenle'de Kaldırım, Refüj ve Bisiklet şeridi alanları
     (boş: yolun kendi değeri). Adalar değişmez: yolun genişliği blok kenarları arasıdır. Kalan: e-Plan'ın istediği
     kapalı alanlar (kaldırım ve refüj çokgenleri) ve Yol'un kendi alanları.
+47. **Yol alanları: `cad.zoning.roads.areas` v1** (e-Plan kaldırımı ve refüjü kapalı alan ister; çizgi hatadır, araştırma
+    notu `docs/research/2026-12-16-imar-plani-turkiye-pratigi.md`). Alanlar yolların enkesitinden (§46) çizilir, ayrı
+    bir veri değildir:
+    - **Kaldırım** adanın çevresidir: adanın bir yola bakan her kenarı (ortası eksenden yarı genişlik kadar uzakta,
+      milimetreyle) o yolun kaldırımı kadar dışarı ötelenir; hiçbir yola bakmayan ama bir yolun yarı genişliği ve
+      kaldırımı içinde kalan kenar (köşe kırığı) en geniş böyle kaldırım kadar; plan sınırındaki kenar kalır. Ardışık
+      ötelenen kenarlar doğrularının kesiştiği yerde buluşur, yay aynı merkezli yaydır (ortak çekirdeğin
+      `geom::space::moved_ring`'i, mahallerin yöntemiyle aynı; dışa açıldı). Kaldırım bu halkanın adadan arta
+      kalanıdır. Bordür köşesi böylece ada köşesinin kaldırım kadar ötesidir (araştırma notunun eş merkezli kuralı).
+    - **Refüj** yolun ekseni çevresinde refüj genişliğinde şerittir, öbür yolların şeritleri (kendi genişlikleri,
+      uçları en geniş yolun yarısı kadar uzatılmış) çıkarılır: kavşakta açılır, T kavşağında yan yolun genişliğince.
+    - Halkalar saat yönünün tersine, en alt köşeden; parçalar en alt köşelerine göre; önce kaldırımlar (ada sırası),
+      sonra refüjler (yol sırası). Nesneler “Yol alanı” (kaldırım, refüj) özniteliğini taşır; yeniden çizilince
+      eskiler aynı adımda kalkar. Bisiklet şeridinin kapalı alanı çizilmez (e-Plan istemez; şerit öznitelik kalır).
+    - Şeritte Plan › İmar planı › Yol alanları (`map.planRoadAreas`): planın yol katmanına (yoksa etkin katmana).
+    Kalan: alanların yol değişince kendiliğinden yenilenmesi (bugün düğmeyle yeniden çizilir), e-Plan sınıf adları
+    (PlanGML XSD'si bekleniyor).
 
 ## Modüller ve kanallar
 
@@ -483,13 +500,14 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
 | Paralel yol aracı (`cad.zoning.roads.create`'i çağırır) | yok: imar planı Harita'nın işidir | var: Plan › İmar planı çiz › Yol düzenle ▾ | yok: Yol modülünün yolu koridordur | yok |
 | `cad.zoning.roads.edit` ve Yol düzenle aracı | yok: imar planı Harita'nın işidir | var: Plan › İmar planı çiz | yok: Yol modülünün yolu koridordur, enkesitle düzenlenir | yok: CBS'de çizim nesnesi proje dosyasına yazılmaz |
 | `cad.zoning.legend` ve Lejant aracı | yok: Mimari'nin lejantları kendi işinindir (Renk planı, Malzeme) | var: Plan › İmar planı | yok | yok: CBS'de lejant katman stilinden gelir |
+| `cad.zoning.roads.areas` ve Yol alanları düğmesi | yok: imar planı Harita'nın işidir; Mimari'nin vaziyet planı yolu çizmez | var: Plan › İmar planı | yok: Yol modülünün kaldırımı enkesitin parçasıdır, koridorla çizilir | yok: CBS'de çizim nesnesi proje dosyasına yazılmaz |
 | `cad.zoning.marks.write` ve Dışarıda kalanları işaretle (Plan analizi paneli) | yok: vaziyet planı planın donatısını hesaplamaz | var: Plan analizi › Yürüme mesafesi | yok: Yol modülü imar planı çizmez | yok: CBS'de analiz tipli katmanın sorgusudur; çizim nesnesi proje dosyasına yazılmaz |
 | `cad.zoning.setbacks.draw` ve Yapı yaklaşma sınırı aracı | yok: Mimari'nin yapı yaklaşma sınırı kendi vaziyet planındadır (imar durumu) | var: Plan › İmar planı çiz | yok | yok |
 
 | Kanal | Var mı | Gerekçe |
 |---|---|---|
-| Python | var | `kentos.cad.zoning.roads.create`, `kentos.cad.zoning.roads.grid`, `kentos.cad.zoning.parcels.layout`, `kentos.cad.zoning.setbacks.draw`, `kentos.cad.zoning.legend`, `kentos.cad.zoning.roads.edit`, `kentos.cad.zoning.design.set`, `kentos.cad.zoning.notes.write`, `kentos.cad.zoning.blocks.define`, `kentos.cad.zoning.blocks.number`, `kentos.cad.zoning.parts.set`, `kentos.cad.zoning.areas.assign`, `kentos.cad.zoning.analysis`, `kentos.cad.zoning.marks.write` katalogdan üretilir; aynı komut, aynı denetim ve sonuç |
-| MCP ve yapay zekâ ajanı | var | Katalogdan; yazan üçü `DESTRUCTIVE` (adaları yeniden biçimlendirir ya da siler, Plandaki yeri nesneyi değiştirir, Kullanım ve yapılaşma koşulu adanın değerlerinin ve sembolünün üstüne yazar); Plan analizi salt okunur; Analizi çizime işaretle eski işaretleri sildiği için `DESTRUCTIVE` |
+| Python | var | `kentos.cad.zoning.roads.create`, `kentos.cad.zoning.roads.grid`, `kentos.cad.zoning.parcels.layout`, `kentos.cad.zoning.setbacks.draw`, `kentos.cad.zoning.legend`, `kentos.cad.zoning.roads.edit`, `kentos.cad.zoning.design.set`, `kentos.cad.zoning.notes.write`, `kentos.cad.zoning.blocks.define`, `kentos.cad.zoning.blocks.number`, `kentos.cad.zoning.parts.set`, `kentos.cad.zoning.areas.assign`, `kentos.cad.zoning.analysis`, `kentos.cad.zoning.marks.write`, `kentos.cad.zoning.roads.areas` katalogdan üretilir; aynı komut, aynı denetim ve sonuç |
+| MCP ve yapay zekâ ajanı | var | Katalogdan; yazan üçü `DESTRUCTIVE` (adaları yeniden biçimlendirir ya da siler, Plandaki yeri nesneyi değiştirir, Kullanım ve yapılaşma koşulu adanın değerlerinin ve sembolünün üstüne yazar); Plan analizi salt okunur; Analizi çizime işaretle ve Yol alanları eskilerini sildiği için `DESTRUCTIVE` |
 | Eklenti | var | `run`/`call` ile aynı komutlar; adaları ve işaretlerin değerlerini izleyici yazar |
 
 ## Seçilmeyenler
@@ -601,6 +619,11 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
   kalkması ve her ret. En küçük cephedeki kat artışını 0,50'ye indiren bilerek konan hata durumu kırmızıya döndürdü.
   `kentos-interaction` `plan_roads`: imleç adada on altı parsel gösterir, tık numaralı yazar, tek sırayla yeniden
   bölmek on altıyı kaldırıp sekiz yazar, tek geri alma. Resim: `arac-imar-parsel-*`.
+- Yol alanları: `cad.zoning.roads.areas` (22 ortak durum), `scripts/fixtures/zoning_road_areas_cases.py`: kaldırım
+  halkası düz kenarlarda doğruların kesişimiyle elle, refüj eksene dik şeritlerle; tek yol, kesişen yollar ve köşe
+  kırıkları, tek yolun kaldırımı, farklı kaldırım ve refüj, iki yol arasındaki adanın iki parçası, eskilerin kalkması,
+  plan, retler. Köşe kırığının ölçüsü bilerek kapatılınca üç durum kırmızıya döndü. kentos-desktop-map
+  `yol_alanlari_draws_the_sidewalks_on_the_road_layer`.
 - Yolun enkesiti: `cad.zoning.roads.edit`'e dokuz durum (40): kaldırım, dar kaldırım uyarısı, refüj ve şerit, dar
   şerit uyarısı, 0 kaldırır, genişlikle birlikte, yolu dolduran enkesit ret, sonlu olmayan ve aralık dışı değerler;
   kentos-interaction `plan_roads::yol_duzenle_writes_the_sidewalk_and_the_median`. Dolu enkesit denetimi bilerek

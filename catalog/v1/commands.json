@@ -69894,6 +69894,163 @@
       ]
     },
     {
+      "id": "cad.zoning.roads.areas",
+      "version": 1,
+      "title": "Yol alanları",
+      "summary": "İmar planının yollarının e-Plan'ın istediği kapalı alanlarını, yolların enkesitinden (Kaldirim, Refuj) layerId katmanına çizer; tek geri alma adımı “Yol alanları”. Adanın kaldırımı: adanın bir yola bakan her kenarı (ortası yolun ekseninden yarı genişliği kadar uzakta, milimetreyle) o yolun kaldırımı kadar dışarı ötelenir; hiçbir yola bakmayan ama bir yolun yarı genişliği ve kaldırımı içinde kalan kenar (iki yol arasındaki köşe kırığı) en geniş böyle kaldırım kadar; öbürleri kalır. Ardışık ötelenen kenarlar doğrularının kesiştiği yerde buluşur (yay aynı merkezli yaydır); kaldırım bu halkanın adadan arta kalanıdır, her parçası kapalı alan. Yolun refüjü: ekseni çevresinde refüj genişliğinde şerit, öbür yolların şeritleri (kendi genişlikleri, uçları en geniş yolun yarısı kadar uzatılmış) çıkarılarak: refüj kavşakta açılır. Halkalar saat yönünün tersine, en alt köşeden (x, sonra y); önce adaların kaldırımları planın ada sırasıyla, sonra refüjler; parçalar en alt köşelerine göre. Nesneler “Yol alanı” özniteliğini taşır (kaldırım, refüj); yeniden çizilince eskiler önce kalkar; kaldırımı ve refüjü olmayan planda yalnız eskiler kalkar. Ret: invalid_revision, revision_conflict, no_zoning_plan (planın yolu yok), katman (layer_not_found, not_a_layer, layer_locked), eski yol alanının kilitli katmandaki nesnesi (layer_locked); gizli katmana layer_hidden uyarısı.",
+      "aliases": [
+        "yolalanlari",
+        "kaldirim",
+        "refuj"
+      ],
+      "effect": "document",
+      "hosts": [
+        "desktop"
+      ],
+      "headless": true,
+      "requires": [
+        "document"
+      ],
+      "permissions": [],
+      "undo": "step",
+      "cost": "instant",
+      "input": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Input of `cad.zoning.roads.areas` v1: the areas on `layerId`. One undo step “Yol alanları”.\n\n- A block's sidewalk: each edge of the block that faces a road (half the road's width from its axis, to a\n  millimetre) moves out by that road's `Kaldirim`; an edge that faces none but lies within a road's band and its\n  sidewalk (a corner cut between two roads) by the widest such sidewalk; the others stay. Consecutive moved edges\n  meet where their lines cross (an arc stays an arc about its centre). The sidewalk is that ring less the block:\n  its pieces, each a closed area.\n- A road's median: the band `Refuj` wide about its axis, less every other road's band (its width, its ends run on\n  by half the widest road): the median opens where a road meets or crosses it.\n\nRings run counter-clockwise from their lowest vertex (by x, then y), the sidewalks in the plan's order of blocks,\nthen the medians in the plan's order of roads. A plan whose roads have neither draws none, the old areas taken away\nall the same.\n\nRefusals, in this order: `invalid_revision`, `revision_conflict` (status `conflict`), `no_zoning_plan` (no road),\nthe layer's as every create command's (`layer_not_found`, `not_a_layer`, `layer_locked`), then `layer_locked` again\nfor an old area on a locked layer (nothing is taken away nor drawn). Warnings: `layer_hidden`.",
+        "properties": {
+          "expectedRevision": {
+            "description": "The document revision the input was prepared against, as decimal text.",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "layerId": {
+            "description": "The layer the areas go on, a layer's id.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "layerId"
+        ],
+        "title": "ZoningRoadAreas",
+        "type": "object"
+      },
+      "output": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Output of `cad.zoning.roads.areas` v1.",
+        "properties": {
+          "created": {
+            "description": "The objects drawn, by persistent id.",
+            "items": {
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "medians": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer",
+            "x-unit": "count"
+          },
+          "removed": {
+            "description": "The old areas taken away.",
+            "items": {
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "revision": {
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "type": "string"
+          },
+          "sidewalks": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer",
+            "x-unit": "count"
+          }
+        },
+        "required": [
+          "sidewalks",
+          "medians",
+          "created",
+          "revision"
+        ],
+        "title": "ZoningRoadAreasMade",
+        "type": "object"
+      },
+      "plan": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Plan of `cad.zoning.roads.areas` v1: how many sidewalk and median areas, the objects execute would draw and the\nold areas it would take away.",
+        "properties": {
+          "medians": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer",
+            "x-unit": "count"
+          },
+          "objects": {
+            "items": {
+              "$ref": "#/$defs/NewObject"
+            },
+            "type": "array"
+          },
+          "removed": {
+            "description": "The old areas, by their persistent ids.",
+            "items": {
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "revision": {
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "type": "string"
+          },
+          "sidewalks": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer",
+            "x-unit": "count"
+          }
+        },
+        "required": [
+          "sidewalks",
+          "medians",
+          "objects",
+          "revision"
+        ],
+        "title": "ZoningRoadAreasPlan",
+        "type": "object"
+      },
+      "capabilities": {
+        "refusals": [
+          "invalid_revision",
+          "revision_conflict",
+          "no_zoning_plan",
+          "layer_not_found",
+          "not_a_layer",
+          "layer_locked"
+        ],
+        "warnings": [
+          "layer_hidden"
+        ]
+      },
+      "examples": [
+        {
+          "title": "Kaldırım ve refüjleri Yollar katmanına çiz",
+          "input": {
+            "layerId": "yollar"
+          }
+        }
+      ]
+    },
+    {
       "id": "cad.zoning.roads.edit",
       "version": 1,
       "title": "Yol düzenle",

@@ -1835,11 +1835,12 @@
         "size": "small"
        },
        {
-        "command": "tool.medianClose",
+        "command": "map.planRoadAreas",
         "size": "small"
        }
       ],
       "overflow": [
+       "tool.medianClose",
        "tool.centerline"
       ]
      },

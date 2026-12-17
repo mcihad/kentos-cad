@@ -965,6 +965,7 @@
         "map.featuresReconcile",
         "map.parcelReport",
         "map.planAnalysis",
+        "map.planRoadAreas",
         "map.profile",
         "map.sheet",
         "map.survey",

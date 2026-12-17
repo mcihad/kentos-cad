@@ -8358,6 +8358,20 @@
       "status": "implemented"
     },
     {
+      "id": "map.planRoadAreas",
+      "title": "Yol alanları",
+      "short": "Yol alanları",
+      "icon": "planRoadEdit",
+      "description": "İmar planının yollarının kaldırımlarını ve refüjlerini kapalı alan olarak planın yol katmanına çizer; e-Plan bu alanları kapalı ister. Ölçüler yolların öznitelikleridir (Yol düzenle'de Kaldırım, Refüj); yeniden çizilince eskiler kalkar. cad.zoning.roads.areas ile.",
+      "aliases": [
+        "YOLALANLARI",
+        "KALDIRIMCIZ"
+      ],
+      "shortcuts": [],
+      "category": "Harita",
+      "status": "implemented"
+    },
+    {
       "id": "map.planAnalysis",
       "title": "Plan analizi",
       "short": "Analiz",

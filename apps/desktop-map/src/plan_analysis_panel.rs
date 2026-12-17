@@ -525,6 +525,36 @@ fn plan_marks(app: &mut App) {
     }
 }
 
+/// `map.planRoadAreas`: the plan's sidewalks and medians drawn as closed areas on its road layer (the active layer when
+/// the drawing has none), said in the status bar.
+pub(crate) fn plan_road_areas(app: &mut App) {
+    let Some(doc) = app.document.as_mut() else {
+        return;
+    };
+    let layer_id = kentos_native_application::zoning_roads::class_layer(&doc.model, "yol-aksi")
+        .unwrap_or_else(|| doc.model.layers().active().to_owned());
+    let input = kentos_commands::ZoningRoadAreas {
+        layer_id,
+        expected_revision: None,
+    };
+    let result = kentos_native_application::zoning_road_areas::execute(
+        &mut ExecutionContext::new(&mut doc.model),
+        input,
+    );
+    if let Some(done) = app.answered(result) {
+        let said = if done.sidewalks + done.medians == 0 {
+            "Planın yollarında kaldırım ve refüj yok; Yol düzenle'de Kaldırım ve Refüj verin."
+                .to_owned()
+        } else {
+            format!(
+                "Yol alanları çizildi: {} kaldırım, {} refüj.",
+                done.sidewalks, done.medians
+            )
+        };
+        app.say(Level::Success, said);
+    }
+}
+
 /// An input of Planın ayarları that changes nothing yet.
 fn design_input() -> ZoningDesignSet {
     ZoningDesignSet {

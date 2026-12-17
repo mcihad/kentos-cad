@@ -79,6 +79,11 @@ impl ModuleParts for Map {
                 app.show_plan_analysis();
                 Task::none()
             }
+            // Yol alanları (plan_analysis_panel.rs, docs/adr/9255 §47).
+            "map.planRoadAreas" => {
+                crate::plan_analysis_panel::plan_road_areas(app);
+                Task::none()
+            }
             "map.survey" => {
                 app.show_map_survey();
                 Task::none()

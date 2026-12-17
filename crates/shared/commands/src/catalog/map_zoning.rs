@@ -56,6 +56,33 @@ pub(super) fn cad_zoning_legend() -> CommandDescriptor {
     }
 }
 
+// Yol alanları (docs/adr/9255 §47), held by fixtures/commands/v1/cad.zoning.roads.areas.json.
+pub(super) fn cad_zoning_roads_areas() -> CommandDescriptor {
+    CommandDescriptor {
+        title: "Yol alanları".into(),
+        summary: "İmar planının yollarının e-Plan'ın istediği kapalı alanlarını, yolların enkesitinden (Kaldirim, Refuj) layerId katmanına çizer; tek geri alma adımı “Yol alanları”. \
+                  Adanın kaldırımı: adanın bir yola bakan her kenarı (ortası yolun ekseninden yarı genişliği kadar uzakta, milimetreyle) o yolun kaldırımı kadar dışarı ötelenir; hiçbir yola bakmayan ama bir yolun yarı genişliği ve kaldırımı içinde kalan kenar (iki yol arasındaki köşe kırığı) en geniş böyle kaldırım kadar; öbürleri kalır. Ardışık ötelenen kenarlar doğrularının kesiştiği yerde buluşur (yay aynı merkezli yaydır); kaldırım bu halkanın adadan arta kalanıdır, her parçası kapalı alan. \
+                  Yolun refüjü: ekseni çevresinde refüj genişliğinde şerit, öbür yolların şeritleri (kendi genişlikleri, uçları en geniş yolun yarısı kadar uzatılmış) çıkarılarak: refüj kavşakta açılır. \
+                  Halkalar saat yönünün tersine, en alt köşeden (x, sonra y); önce adaların kaldırımları planın ada sırasıyla, sonra refüjler; parçalar en alt köşelerine göre. Nesneler “Yol alanı” özniteliğini taşır (kaldırım, refüj); yeniden çizilince eskiler önce kalkar; kaldırımı ve refüjü olmayan planda yalnız eskiler kalkar. \
+                  Ret: invalid_revision, revision_conflict, no_zoning_plan (planın yolu yok), katman (layer_not_found, not_a_layer, layer_locked), eski yol alanının kilitli katmandaki nesnesi (layer_locked); gizli katmana layer_hidden uyarısı."
+            .into(),
+        aliases: vec!["yolalanlari".into(), "kaldirim".into(), "refuj".into()],
+        effect: CommandEffect::Document,
+        headless: true,
+        requires: vec![CommandRequirement::Document],
+        permissions: vec![],
+        undo: CommandUndo::Step,
+        cost: CommandCost::Instant,
+        capabilities: None,
+        examples: vec![CommandExample {
+            title: "Kaldırım ve refüjleri Yollar katmanına çiz".into(),
+            input: json!({ "layerId": "yollar" }),
+            output: None,
+        }],
+        ..types::of(crate::CAD_ZONING_ROADS_AREAS)
+    }
+}
+
 // Analizi çizime işaretle (docs/adr/9255 §43), held by fixtures/commands/v1/cad.zoning.marks.write.json.
 pub(super) fn cad_zoning_marks_write() -> CommandDescriptor {
     CommandDescriptor {

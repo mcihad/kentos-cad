@@ -131079,6 +131079,119 @@ class ZoningRoad(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
+class ZoningRoadAreas(_Model):
+    """Input of `cad.zoning.roads.areas` v1: the areas on `layerId`. One undo step “Yol alanları”.
+
+    - A block's sidewalk: each edge of the block that faces a road (half the road's width from its axis, to a
+      millimetre) moves out by that road's `Kaldirim`; an edge that faces none but lies within a road's band and its
+      sidewalk (a corner cut between two roads) by the widest such sidewalk; the others stay. Consecutive moved edges
+      meet where their lines cross (an arc stays an arc about its centre). The sidewalk is that ring less the block:
+      its pieces, each a closed area.
+    - A road's median: the band `Refuj` wide about its axis, less every other road's band (its width, its ends run on
+      by half the widest road): the median opens where a road meets or crosses it.
+
+    Rings run counter-clockwise from their lowest vertex (by x, then y), the sidewalks in the plan's order of blocks,
+    then the medians in the plan's order of roads. A plan whose roads have neither draws none, the old areas taken away
+    all the same.
+
+    Refusals, in this order: `invalid_revision`, `revision_conflict` (status `conflict`), `no_zoning_plan` (no road),
+    the layer's as every create command's (`layer_not_found`, `not_a_layer`, `layer_locked`), then `layer_locked` again
+    for an old area on a locked layer (nothing is taken away nor drawn). Warnings: `layer_hidden`.
+    Attributes:
+        layer_id: The layer the areas go on, a layer's id.
+        expected_revision: The document revision the input was prepared against, as decimal text.
+    """
+    layer_id: str
+    expected_revision: str | None | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["layerId"] = self.layer_id
+        if self.expected_revision is not UNSET:
+            out["expectedRevision"] = self.expected_revision
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> ZoningRoadAreas:
+        return cls(
+            layer_id=data["layerId"],
+            expected_revision=data.get("expectedRevision", UNSET),
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class ZoningRoadAreasMade(_Model):
+    """Output of `cad.zoning.roads.areas` v1.
+    Attributes:
+        sidewalks: Unit: count.
+        medians: Unit: count.
+        created: The objects drawn, by persistent id.
+        removed: The old areas taken away.
+    """
+    sidewalks: int
+    medians: int
+    created: list[str]
+    revision: str
+    removed: list[str] | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["sidewalks"] = self.sidewalks
+        out["medians"] = self.medians
+        out["created"] = list(self.created)
+        out["revision"] = self.revision
+        if self.removed is not UNSET:
+            out["removed"] = list(self.removed)
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> ZoningRoadAreasMade:
+        return cls(
+            sidewalks=data["sidewalks"],
+            medians=data["medians"],
+            created=list(data["created"]),
+            revision=data["revision"],
+            removed=list(data["removed"]) if "removed" in data else UNSET,
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class ZoningRoadAreasPlan(_Model):
+    """Plan of `cad.zoning.roads.areas` v1: how many sidewalk and median areas, the objects execute would draw and the
+    old areas it would take away.
+    Attributes:
+        sidewalks: Unit: count.
+        medians: Unit: count.
+        removed: The old areas, by their persistent ids.
+    """
+    sidewalks: int
+    medians: int
+    objects: list[NewObject]
+    revision: str
+    removed: list[str] | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["sidewalks"] = self.sidewalks
+        out["medians"] = self.medians
+        out["objects"] = [e0.to_json() for e0 in self.objects]
+        out["revision"] = self.revision
+        if self.removed is not UNSET:
+            out["removed"] = list(self.removed)
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> ZoningRoadAreasPlan:
+        return cls(
+            sidewalks=data["sidewalks"],
+            medians=data["medians"],
+            objects=[NewObject.from_json(e0) for e0 in data["objects"]],
+            revision=data["revision"],
+            removed=list(data["removed"]) if "removed" in data else UNSET,
+        )
+
+
+@dataclass(kw_only=True, slots=True)
 class ZoningRoadsCreate(_Model):
     """Input of `cad.zoning.roads.create` v1: roads of the zoning plan drawn as their centre lines, one undo step “Yol”;
     the blocks they leave are worked out in the same step.
@@ -159244,6 +159357,9 @@ __all__ = [
     "ZoningPlanData",
     "ZoningRegion",
     "ZoningRoad",
+    "ZoningRoadAreas",
+    "ZoningRoadAreasMade",
+    "ZoningRoadAreasPlan",
     "ZoningRoadKind",
     "ZoningRoadKindName",
     "ZoningRoadsCreate",

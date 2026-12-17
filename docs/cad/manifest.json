@@ -5371,6 +5371,21 @@
    "desktop": "implemented"
   },
   {
+   "id": "map.planRoadAreas",
+   "kind": "command",
+   "title": "Yol alanları",
+   "level": "semantic",
+   "via": [
+    "cad.zoning.roads.areas"
+   ],
+   "operation": null,
+   "python": "kentos.cad.zoning.roads.areas",
+   "mcp": "cad.zoning.roads.areas",
+   "note": "Yolların kaldırımları ve refüjleri kapalı alan olarak planın yol katmanına (yoksa etkin katmana) çizilir; hesap komutundur (ADR 9255 §47).",
+   "scope": "cad",
+   "desktop": "implemented"
+  },
+  {
    "id": "map.profile",
    "kind": "command",
    "title": "Boy kesit al…",

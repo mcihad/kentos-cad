@@ -517,6 +517,13 @@ pub(super) const ENTRIES: &[Entry] = &[
         warnings: &["layer_hidden"],
         targets: none,
     },
+    // Yol alanları (docs/adr/9255 §47).
+    Entry {
+        id: "cad.zoning.roads.areas",
+        refusals: &[REVISION, &["no_zoning_plan"], LAYER],
+        warnings: &["layer_hidden"],
+        targets: none,
+    },
     // Analizi çizime işaretle (docs/adr/9255 §43).
     Entry {
         id: "cad.zoning.marks.write",

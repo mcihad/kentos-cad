@@ -131,6 +131,57 @@ fn marking_writes_the_dwellings_left_outside_on_the_notes_layer_once() {
     assert_eq!(doc.model.undo().as_deref(), Some("Plan analizi işareti"));
 }
 
+/// Yol alanları (docs/adr/9255 §47): without a sidewalk nor a median nothing is drawn, said; the road given Kaldırım 3 m
+/// in Yol düzenle's command, the button draws the two blocks' sidewalks beside it on the road layer, one undo step.
+#[test]
+fn yol_alanlari_draws_the_sidewalks_on_the_road_layer() {
+    let mut app = opened();
+    let _ = app.update(Message::Run("map.planRoadAreas"));
+    let areas = |app: &App| -> Vec<String> {
+        app.document
+            .as_ref()
+            .expect("a drawing")
+            .model
+            .entities()
+            .filter(|e| {
+                e.base()
+                    .attrs
+                    .contains_key(kentos_commands::ZONING_ROAD_AREA_ATTR)
+            })
+            .map(|e| e.base().layer_id.clone())
+            .collect()
+    };
+    assert!(areas(&app).is_empty());
+    let doc = app.document.as_mut().expect("a drawing");
+    let road = doc.model.uid(Slot(2)).expect("the road").to_string();
+    let result = kentos_native_application::zoning_road_edit::execute(
+        &mut kentos_native_application::ExecutionContext::new(&mut doc.model),
+        kentos_commands::ZoningRoadsEdit {
+            uids: vec![road],
+            width: None,
+            kind: None,
+            turn: None,
+            sidewalk: Some(3.0),
+            median: None,
+            cycle: None,
+            trim_parcels: false,
+            expected_revision: None,
+        },
+    );
+    assert!(
+        matches!(result, CommandResult::Completed { .. }),
+        "{result:?}"
+    );
+    let _ = app.update(Message::Run("map.planRoadAreas"));
+    let drawn = areas(&app);
+    assert!(
+        !drawn.is_empty() && drawn.iter().all(|l| l == "yollar"),
+        "{drawn:?}"
+    );
+    let doc = app.document.as_mut().expect("a drawing");
+    assert_eq!(doc.model.undo().as_deref(), Some("Yol alanları"));
+}
+
 /// The step list (docs/adr/9255 §26): the shared cases' plan has its boundary, one road, seven decision areas (one
 /// outside the boundary) of which one has no use and two a building condition, and no parcels. An empty drawing has
 /// none of them.

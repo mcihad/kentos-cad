@@ -384,6 +384,8 @@ pub mod cad_zoning_marks;
 pub mod cad_zoning_notes;
 #[path = "arch/cad_zoning_parcel.rs"]
 pub mod cad_zoning_parcel;
+#[path = "map/cad_zoning_road_areas.rs"]
+pub mod cad_zoning_road_areas;
 #[path = "map/cad_zoning_roads.rs"]
 pub mod cad_zoning_roads;
 #[path = "map/cad_zoning_signs.rs"]
@@ -672,6 +674,7 @@ pub use cad_zoning_draft::*;
 pub use cad_zoning_legend::*;
 pub use cad_zoning_marks::*;
 pub use cad_zoning_notes::*;
+pub use cad_zoning_road_areas::*;
 pub use cad_zoning_roads::*;
 pub use cad_zoning_signs::*;
 pub use cad_zoning_symbols::*;
