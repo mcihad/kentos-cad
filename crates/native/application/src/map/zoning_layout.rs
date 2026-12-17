@@ -12,7 +12,10 @@
 //! - **Least (PAİY m.6):** for dwellings and commerce a frontage of 6 m (≤ 4 storeys; 6 + 0,60 a storey above 4; 12 m
 //!   from 10), plus the side gardens the order asks (ayrık two, ikiz and blok one, bitişik none; 3 m, 0,50 a storey
 //!   above 4), and a depth of 13 m plus the front garden (`OnCekme`, else 5 m); industry 30 m, a fuel station 40 m.
-//!   A parcel below them is named in a warning and laid out all the same.
+//!   A parcel below them is named in a warning and laid out all the same. A corner parcel (two of its edges facing a
+//!   road) takes the front garden in place of the side garden on its road side (m.6/2): ayrık front + side + 6 m, ikiz
+//!   and blok front + 6 m. With `cornerWider` the strips at an end of the block that faces a road are wider by the
+//!   front garden less the side garden (docs/adr/9255 §34).
 
 use std::collections::BTreeMap;
 
@@ -102,6 +105,51 @@ struct Piece {
     centroid: Vec2,
     wide: f64,
     deep: f64,
+    /// Two of its edges face a road.
+    corner: bool,
+}
+
+/// Whether the edge `a`–`b` faces a road of `roads`: its middle half the road's width from the axis (as Yapı yaklaşma
+/// sınırı reads a front).
+fn faces_road(a: Vec2, b: Vec2, roads: &[(Vec<Vec2>, f64)]) -> bool {
+    let m = v((a.x + b.x) / 2.0, (a.y + b.y) / 2.0);
+    roads.iter().any(|(axis, w)| {
+        axis.windows(2)
+            .any(|s| (distance_to_segment(m, s[0], s[1]) - w / 2.0).abs() < 0.05)
+    })
+}
+
+/// The least frontage of a corner parcel of the block (m.6/2): the front garden in place of one side garden; none
+/// where `least` gives none.
+pub fn least_corner(e: &Entity) -> Option<f64> {
+    let (wide, _) = least(e)?;
+    let attr = |k: &str| {
+        e.base()
+            .attrs
+            .get(k)
+            .map(|v| v.trim().replace(',', "."))
+            .unwrap_or_default()
+    };
+    let usage = attr(ZONING_USE_FIELD);
+    if usage.starts_with("sanayi") || usage == "kucuk-sanayi" || usage == "akaryakit" {
+        return Some(wide);
+    }
+    let storeys = attr(zoning_uses::FLOORS_FIELD)
+        .parse::<f64>()
+        .ok()
+        .filter(|v| v.is_finite())
+        .unwrap_or(4.0)
+        .max(1.0);
+    let side = 3.0 + 0.5 * (storeys - 4.0).max(0.0);
+    let front = attr(zoning_uses::FRONT_FIELD)
+        .parse::<f64>()
+        .ok()
+        .filter(|v| v.is_finite())
+        .unwrap_or(5.0);
+    Some(match attr(zoning_uses::ORDER_FIELD).as_str() {
+        "B" => wide,
+        _ => wide - side + front,
+    })
 }
 
 /// What may be written.
@@ -298,17 +346,43 @@ fn check(doc: &Document, input: &ZoningParcelsLayout) -> Result<Laid, Stop> {
             (smin, smax),
         )
     } else {
+        // A corner strip's extra width at each end that faces a road (cornerWider): the rest is cut as usual.
+        let extra = if input.corner_wider {
+            least(e)
+                .zip(least_corner(e))
+                .map_or(0.0, |((wide, _), corner)| (corner - wide).max(0.0))
+        } else {
+            0.0
+        };
+        let roads = road_axes(doc);
+        let end_faces = |at_end: &dyn Fn(Vec2) -> bool| {
+            (0..n).any(|i| {
+                let (p, q) = (ring[i], ring[(i + 1) % n]);
+                at_end(p) && at_end(q) && faces_road(p, q, &roads)
+            })
+        };
+        let lead = if extra > 0.0 && end_faces(&|p| s(p) - smin < 1e-6) {
+            extra
+        } else {
+            0.0
+        };
+        let tail = if extra > 0.0 && end_faces(&|p| smax - s(p) < 1e-6) {
+            extra
+        } else {
+            0.0
+        };
+        let (from, span) = (smin + lead, (span - lead - tail).max(0.0));
         let whole = (span / input.frontage + 1e-9).floor().max(1.0);
         match input.remainder {
             ParcelRemainder::Spread => (1..whole as usize)
-                .map(|k| smin + k as f64 * span / whole)
+                .map(|k| from + k as f64 * span / whole)
                 .collect(),
             ParcelRemainder::Last => (1..whole as usize)
-                .map(|k| smin + k as f64 * input.frontage)
+                .map(|k| from + k as f64 * input.frontage)
                 .collect(),
             ParcelRemainder::Separate => (1..=whole as usize)
-                .map(|k| smin + k as f64 * input.frontage)
-                .filter(|c| smax - c > 1e-6)
+                .map(|k| from + k as f64 * input.frontage)
+                .filter(|c| from + span - c > 1e-6)
                 .collect(),
         }
     };
@@ -350,6 +424,7 @@ fn check(doc: &Document, input: &ZoningParcelsLayout) -> Result<Laid, Stop> {
         )
     };
     let block_c = centroid;
+    let roads_all = road_axes(doc);
     let mut pieces: Vec<Piece> = pieces_raw
         .into_iter()
         .filter(|p| net_area(p) > 1e-6)
@@ -370,11 +445,16 @@ fn check(doc: &Document, input: &ZoningParcelsLayout) -> Result<Laid, Stop> {
             let (t0, t1) = range(&t);
             let (geometry_pts, _, _) = area_geometry(&p);
             let c = shape_of_points(&geometry_pts).unwrap_or(block_c);
+            let corner = (0..pts.len())
+                .filter(|&i| faces_road(pts[i], pts[(i + 1) % pts.len()], &roads_all))
+                .count()
+                >= 2;
             Piece {
                 area: p,
                 centroid: c,
                 wide: s1 - s0,
                 deep: t1 - t0,
+                corner,
             }
         })
         .collect();
@@ -436,18 +516,29 @@ fn check(doc: &Document, input: &ZoningParcelsLayout) -> Result<Laid, Stop> {
     let mut short = Vec::new();
     let mut warnings = Vec::new();
     if let Some((least_wide, least_deep)) = least(e) {
+        let corner_wide = least_corner(e).unwrap_or(least_wide);
+        let has_corner = pieces.iter().any(|p| p.corner);
         for (i, p) in pieces.iter().enumerate() {
-            if p.wide + 1e-6 < least_wide || p.deep + 1e-6 < least_deep {
+            let wide = if p.corner { corner_wide } else { least_wide };
+            if p.wide + 1e-6 < wide || p.deep + 1e-6 < least_deep {
                 short.push((i + 1).to_string());
             }
         }
         if !short.is_empty() {
+            let frontage = if has_corner && corner_wide != least_wide {
+                format!(
+                    "{} m, köşe parselde {} m",
+                    number_text(least_wide),
+                    number_text(corner_wide)
+                )
+            } else {
+                format!("{} m", number_text(least_wide))
+            };
             warnings.push(CommandWarning {
                 code: codes::PARCEL_BELOW_LEAST.into(),
                 message: format!(
-                    "{} parsel Planlı Alanlar İmar Yönetmeliği m.6'nın en küçük cephesini ({} m) ya da derinliğini ({} m) tutmuyor: {}. Yine bölündü.",
+                    "{} parsel Planlı Alanlar İmar Yönetmeliği m.6'nın en küçük cephesini ({frontage}) ya da derinliğini ({} m) tutmuyor: {}. Yine bölündü.",
                     short.len(),
-                    number_text(least_wide),
                     number_text(least_deep),
                     short.join(", ")
                 ),

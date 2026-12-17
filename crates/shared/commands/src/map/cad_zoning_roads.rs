@@ -347,6 +347,11 @@ pub struct ZoningParcelsLayout {
     pub rows: u8,
     #[serde(default)]
     pub remainder: ParcelRemainder,
+    /// The strips at an end of the block that faces a road are made wider by the front garden less the side garden
+    /// (Planlı Alanlar İmar Yönetmeliği m.6/2: a corner parcel takes the front garden on its road side; docs/adr/9255
+    /// §34); by the frontage only.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub corner_wider: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(regex(pattern = REVISION_TEXT)))]
     pub expected_revision: Option<String>,

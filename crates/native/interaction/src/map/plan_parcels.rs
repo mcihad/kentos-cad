@@ -103,6 +103,7 @@ impl PlanParcels {
             },
             frontage: m.plan_parcel_frontage,
             area: (m.plan_parcel_area > 0.0).then_some(m.plan_parcel_area),
+            corner_wider: m.plan_parcel_corner,
             rows: m.plan_parcel_rows.clamp(1, 2),
             remainder: REMAINDERS[usize::from(m.plan_parcel_remainder).min(REMAINDERS.len() - 1)].2,
             expected_revision: None,
@@ -162,6 +163,10 @@ impl PlanParcels {
     fn set(&mut self, key: &str, value: &str, cx: &mut Context<'_>) -> bool {
         let v = trim_white(value);
         let taken = match key {
+            "W" => {
+                cx.memory.plan_parcel_corner = v == "yes";
+                true
+            }
             // A parcel's area: “500”, “500 m²”; empty or 0: by the frontage.
             "L" => {
                 let words = v
@@ -319,6 +324,7 @@ impl Tool for PlanParcels {
                     if m.plan_parcel_rows == 1 { "1" } else { "2" },
                 ),
             ),
+            Setting::toggle("W", "Köşe parseli geniş", m.plan_parcel_corner),
             Setting::choice("A", "Artık", choices(&items, remainder)),
             Setting::choice(
                 "K",

@@ -130727,12 +130727,16 @@ class ZoningParcelsLayout(_Model):
         block: The block, by persistent id.
         area: A parcel's area, m² (docs/adr/9255 §33): the strips are cut where the block's area before them reaches the
             parcels' areas (rows × area a strip), the remainder by `remainder`; absent: by `frontage`. Unit: m2.
+        corner_wider: The strips at an end of the block that faces a road are made wider by the front garden less the side garden
+            (Planlı Alanlar İmar Yönetmeliği m.6/2: a corner parcel takes the front garden on its road side; docs/adr/9255
+            §34); by the frontage only.
         front: The front: the outer ring's edge from this vertex; absent: the longest. Unit: index.
         frontage: A parcel's width along the front (cephe), m; not read when `area` is given. Unit: m.
         rows: One row, or two back to back. Unit: count.
     """
     block: str
     area: float | None | Unset = UNSET
+    corner_wider: bool | Unset = UNSET
     expected_revision: str | None | Unset = UNSET
     front: int | None | Unset = UNSET
     frontage: float = 0.0
@@ -130744,6 +130748,8 @@ class ZoningParcelsLayout(_Model):
         out["block"] = self.block
         if self.area is not UNSET:
             out["area"] = None if self.area is None else float(self.area)
+        if self.corner_wider is not UNSET:
+            out["cornerWider"] = self.corner_wider
         if self.expected_revision is not UNSET:
             out["expectedRevision"] = self.expected_revision
         if self.front is not UNSET:
@@ -130758,6 +130764,7 @@ class ZoningParcelsLayout(_Model):
         return cls(
             block=data["block"],
             area=UNSET if "area" not in data else None if data["area"] is None else float(data["area"]),
+            corner_wider=data.get("cornerWider", UNSET),
             expected_revision=data.get("expectedRevision", UNSET),
             front=data.get("front", UNSET),
             frontage=float(data["frontage"]) if "frontage" in data else 0.0,

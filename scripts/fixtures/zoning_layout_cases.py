@@ -51,10 +51,16 @@ def layers(locked=False, parcels=False):
     return out
 
 
-def setup(ring=None, attrs=None, extra=(), locked=False):
+# A side road along the block's north edge (docs/adr/9255 §34): the parcels at that end are corner parcels.
+SIDE = ((0.0, 105.0), (200.0, 105.0), 10.0)
+
+
+def setup(ring=None, attrs=None, extra=(), locked=False, side=False):
     ents = [zr.boundary(1), zr.road_entity(2, [ROAD[0], ROAD[1]], ROAD[2]),
             zr.block(3, ring or BLOCK, dict(ATTRS if attrs is None else attrs))]
     ents += list(extra)
+    if side:
+        ents.append(zr.road_entity(9, [SIDE[0], SIDE[1]], SIDE[2]))
     return zr.setup(ents, layer_tree=layers(locked, bool(extra)))
 
 
@@ -138,15 +144,32 @@ def least(attrs):
     return base + sides * side, depth
 
 
-def layout(ring, attrs, frontage, front=None, rows=1, remainder="spread", area=None):
+def least_corner(attrs):
+    """PAİY m.6/2: a corner parcel takes the front garden in place of the side garden on its road side."""
+    lst = least(attrs)
+    if lst is None:
+        return None
+    use = attrs.get("Kullanim", "")
+    if use.startswith("sanayi") or use == "kucuk-sanayi" or use == "akaryakit" or attrs.get("Nizam") == "B":
+        return lst[0]
+    num = lambda k: float(attrs[k].replace(",", ".")) if k in attrs else None  # noqa: E731
+    storeys = max(num("KatAdedi") or 4.0, 1.0)
+    side = 3.0 + 0.5 * max(storeys - 4.0, 0.0)
+    front = num("OnCekme") if num("OnCekme") is not None else 5.0
+    return lst[0] - side + front
+
+
+def faces(a, b, roads):
+    m = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+    return any(abs(seg_dist(m, ra, rb) - w / 2) < 0.05 for ra, rb, w in roads)
+
+
+def layout(ring, attrs, frontage, front=None, rows=1, remainder="spread", area=None, roads=(ROAD,), wider=False):
     n = len(ring)
     length = lambda i: math.dist(ring[i], ring[(i + 1) % n])  # noqa: E731
     if front is None:
-        a_, b_, w = ROAD
-        faces = [i for i in range(n)
-                 if abs(seg_dist(((ring[i][0] + ring[(i + 1) % n][0]) / 2, (ring[i][1] + ring[(i + 1) % n][1]) / 2),
-                                 a_, b_) - w / 2) < 0.05]
-        pool = faces or list(range(n))
+        facing = [i for i in range(n) if faces(ring[i], ring[(i + 1) % n], roads)]
+        pool = facing or list(range(n))
         front = pool[0]
         for i in pool[1:]:
             if length(i) > length(front):
@@ -188,13 +211,24 @@ def layout(ring, attrs, frontage, front=None, rows=1, remainder="spread", area=N
                     hi = mid
             cuts.append((lo + hi) / 2)
     else:
-        whole = max(math.floor(span / frontage + 1e-9), 1)
+        extra = 0.0
+        if wider and least(attrs) is not None:
+            extra = max(least_corner(attrs) - least(attrs)[0], 0.0)
+
+        def end_faces(at_end):
+            return any(at_end(ring[i]) and at_end(ring[(i + 1) % n]) and faces(ring[i], ring[(i + 1) % n], roads)
+                       for i in range(n))
+
+        lead = extra if extra > 0 and end_faces(lambda q: s(q) - smin < 1e-6) else 0.0
+        tail = extra if extra > 0 and end_faces(lambda q: smax - s(q) < 1e-6) else 0.0
+        start, sp = smin + lead, max(span - lead - tail, 0.0)
+        whole = max(math.floor(sp / frontage + 1e-9), 1)
         if remainder == "spread":
-            cuts = [smin + k * span / whole for k in range(1, whole)]
+            cuts = [start + k * sp / whole for k in range(1, whole)]
         elif remainder == "last":
-            cuts = [smin + k * frontage for k in range(1, whole)]
+            cuts = [start + k * frontage for k in range(1, whole)]
         else:
-            cuts = [x for x in (smin + k * frontage for k in range(1, whole + 1)) if smax - x > 1e-6]
+            cuts = [x for x in (start + k * frontage for k in range(1, whole + 1)) if start + sp - x > 1e-6]
     bounds = [smin - 1] + cuts + [smax + 1]
     rows_t = [(tmin - 1, tmax + 1)] if rows == 1 else [(tmin - 1, (tmin + tmax) / 2), ((tmin + tmax) / 2, tmax + 1)]
     pieces = []
@@ -224,12 +258,16 @@ def layout(ring, attrs, frontage, front=None, rows=1, remainder="spread", area=N
     pieces = pieces[first:] + pieces[:first]
     short = []
     lst = least(attrs)
+    corners = [sum(faces(r[k], r[(k + 1) % len(r)], roads) for k in range(len(r))) >= 2 for r in pieces]
     if lst:
+        corner_wide = least_corner(attrs)
         for i, r in enumerate(pieces):
             wide = max(map(s, r)) - min(map(s, r))
             deep = max(map(t, r)) - min(map(t, r))
-            if wide + 1e-6 < lst[0] or deep + 1e-6 < lst[1]:
+            if wide + 1e-6 < (corner_wide if corners[i] else lst[0]) or deep + 1e-6 < lst[1]:
                 short.append(str(i + 1))
+        if any(corners) and corner_wide != lst[0]:
+            lst = (f"{zr.number_text(lst[0])} m, köşe parselde {zr.number_text(corner_wide)}", lst[1])
     return pieces, short, lst
 
 
@@ -255,12 +293,13 @@ def l_in(frontage, **extra):
     return out
 
 
-def laid(name, step_input, ring=None, attrs=None, extra=(), front=None, rows=1, remainder="spread"):
+def laid(name, step_input, ring=None, attrs=None, extra=(), front=None, rows=1, remainder="spread", side=False):
     ring = ring or BLOCK
     attrs = dict(ATTRS if attrs is None else attrs)
+    roads = (ROAD, SIDE) if side else (ROAD,)
     pieces, short, lst = layout(ring, attrs, step_input.get("frontage", 0), front, rows, remainder,
-                                step_input.get("area"))
-    s_ = setup(ring, attrs, extra)
+                                step_input.get("area"), roads, step_input.get("cornerWider", False))
+    s_ = setup(ring, attrs, extra, side=side)
     base_ids = [e["id"] for e in s_["entities"]]
     removed = [e["id"] for e in extra]
     start = max(base_ids) + 1
@@ -269,7 +308,7 @@ def laid(name, step_input, ring=None, attrs=None, extra=(), front=None, rows=1, 
     warnings = []
     if short:
         warnings.append(zr.warning("parcel_below_least",
-                                   f"{len(short)} parsel Planlı Alanlar İmar Yönetmeliği m.6'nın en küçük cephesini ({zr.number_text(lst[0])} m) ya da derinliğini ({zr.number_text(lst[1])} m) tutmuyor: {', '.join(short)}. Yine bölündü.",
+                                   f"{len(short)} parsel Planlı Alanlar İmar Yönetmeliği m.6'nın en küçük cephesini ({lst[0] if isinstance(lst[0], str) else zr.number_text(lst[0])} m) ya da derinliğini ({zr.number_text(lst[1])} m) tutmuyor: {', '.join(short)}. Yine bölündü.",
                                    "frontage"))
     out = {"uids": [f"$uidOf:{i}" for i in ids], "numbers": [str(k + 1) for k in range(len(pieces))],
            "areas": [abs(shoelace(r)) for r in pieces], "short": short, "removed": len(removed),
@@ -311,6 +350,12 @@ def cases():
         laid("Parsel alanı 1200 m², artık ayrı parsel", a_in(1200, remainder="separate"), remainder="separate"),
         laid("İki sıra, parsel alanı 500 m²", a_in(500, rows=2), rows=2),
         laid("Eğik kenarlı adada eşit alanlı parseller: kesimler eşit aralıklı değil", a_in(800), ring=SLANTED),
+        laid("Yan yola bakan uç parsel köşe parselidir: en küçük cephesi 14 m", l_in(12), side=True),
+        laid("Köşe parseli geniş: yan yola bakan uç şerit 2 m geniş, artık son parsele",
+             l_in(12, remainder="last", cornerWider=True), remainder="last", side=True),
+        laid("Köşe parseli geniş, eşit dağıtım: kalan şeritler eşit", l_in(12, cornerWider=True), side=True),
+        laid("Köşe parseli geniş ama yan yol yok: hiçbir şerit genişlemez", l_in(12, cornerWider=True)),
+        laid("Bitişik nizamda köşe parseli de 6 m", l_in(10), attrs={**ATTRS, "Nizam": "B"}, side=True),
         laid("Önceki parseller aynı adımda kalkar",
              l_in(25), extra=[{"kind": "polygon", "id": 4, "layerId": "parsel", "attrs": {"Parsel": "1"},
                                "pts": [P(10, 10), P(40, 10), P(40, 40), P(10, 40)]}]),

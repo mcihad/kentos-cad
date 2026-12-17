@@ -402,7 +402,9 @@ bağış) / DOP alınacak parsellerin alanı, yedi basamak (AADHY m.4/1-d). Dağ
 - [x] `cad.zoning.parcels.layout` şerit yöntemi (25 ortak durum): cephe, tek ya da iki sıra, artık (eşit, son, ayrı),
   cephe kenarı; numara kuzeybatıdan saat yönünde; `tool.planParcels` önizlemeli tek tık.
 - [x] Alan hedefli bölme: `area` (Parsellere böl › Parsel alanı), ADR 9255 §33.
-- [ ] İskelet ve kutu yöntemi (düzensiz ada), köşe parselin fazladan ön bahçesi.
+- [x] Köşe parselin fazladan ön bahçesi: köşe parseli m.6/2 ölçüsüyle denetlenir, `cornerWider` uç şeridi genişletir
+  (ADR 9255 §34).
+- [ ] İskelet ve kutu yöntemi (düzensiz ada).
 - [~] Parseller adayı izler: yol genişleyince kesilen parseller yeni yol kenarına kırpılır (`trimParcels`, Yol düzenle
   › Parselleri kırp; ADR 9255 §31). Kalan: kırpılan parselin yeniden bölünmesi, tutamakla taşınan yolda kırpma.
 - [x] PAİY m.6'nın en küçük ölçüleri kırmızı (Parsellere böl'ün önizlemesi ve `parcel_below_least`, §18).

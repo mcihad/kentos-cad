@@ -364,6 +364,12 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
     / n'ye) eriştiği yerdedir, aralık 64 kez ikiye bölünerek bulunur (adanın alanı çizgiyle artar). Artık kuralları
     (eşit, son, ayrı) aynıdır; düzgün olmayan adada eşit alanlı parsellerin cepheleri eşit değildir. Alan 0'dan büyük,
     en çok adanın bir sırası kadardır. Araç: Parsellere böl › Parsel alanı (boşsa cepheyle).
+34. **Köşe parseli** (Planlı Alanlar İmar Yönetmeliği m.6/2: köşe parselde yol yanındaki yan bahçe yerine ön bahçe
+    mesafesi alınır): Parsellere böl iki kenarı yola bakan parseli (Yapı yaklaşma sınırı'nın ölçüsüyle: kenar ortası
+    eksenden yarım genişlik, 5 cm) köşe parseli sayar; en küçük cephesi ayrık nizamda ön + yan + 6 m (2–4 katta 14 m),
+    ikiz ve blokta ön + 6 m, bitişikte 6 m; uyarı iki ölçüyü de söyler (“12 m, köşe parselde 14 m”). `cornerWider`
+    (Parsellere böl › Köşe parseli geniş) cephe kipinde yola bakan uçtaki şeridi ön bahçe − yan bahçe kadar genişletir;
+    kalan uzunluk artık kuralıyla bölünür.
 
 ## Modüller ve kanallar
 
@@ -519,6 +525,9 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
   kalkması ve her ret. En küçük cephedeki kat artışını 0,50'ye indiren bilerek konan hata durumu kırmızıya döndürdü.
   `kentos-interaction` `plan_roads`: imleç adada on altı parsel gösterir, tık numaralı yazar, tek sırayla yeniden
   bölmek on altıyı kaldırıp sekiz yazar, tek geri alma. Resim: `arac-imar-parsel-*`.
+- Köşe parseli: `cad.zoning.parcels.layout`'a beş durum (38), adanın kuzeyinde yan yolla: uçtaki 12,5 m'lik parsel
+  14 m'yi tutmaz; genişletilen uç şerit 16 m; eşit dağıtımda kalanlar eşit; yan yol yoksa genişleme yok; bitişikte 6 m.
+  Köşe kuralını kaldıran bilerek konan hata durumları kırmızıya döndürdü.
 - Hedef alan: `cad.zoning.parcels.layout`'a beş durum ve üç ret (33), referansın kesimleri kırpılan çokgenin alanı
   üstünden ayrı bir ikiye bölmeyle; eğik kenarlı adada eşit alanlı parseller. İkiye bölmeyi dört adıma indiren bilerek
   konan hata beş durumu kırmızıya döndürdü. `plan_roads`: 2 000 m² ile 95 × 100 m'lik ada dört 2 375 m²'lik parsel.
