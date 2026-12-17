@@ -623,3 +623,45 @@ fn paralel_yol_follows_a_broken_road_with_its_bend() {
     assert!((corner[0] - lower(corner[1])).abs() < 1e-9, "{new:?}");
     assert!((corner[0] - upper(corner[1])).abs() < 1e-9, "{new:?}");
 }
+
+/// Yay (docs/adr/9255 §44): a straight part up from (20, 0) to (20, 40), then A and a click at (60, 80): a quarter
+/// circle about (60, 40) turning right, tangent to the part before — its bulge −tan(22.5°) = −(√2 − 1); the road keeps
+/// it, the last point's bulge 0.
+#[test]
+fn yay_draws_an_arc_tangent_to_the_part_before() {
+    let mut b = bench("planPart");
+    b.click(100.0, 0.0);
+    b.start("planRoadAxis");
+    b.click(20.0, 0.0);
+    b.click(20.0, 40.0);
+    assert!(b.type_text("A"));
+    // The preview draws the arc: many points along it, the middle one on the circle about (60, 40) of radius 40.
+    b.move_to(60.0, 80.0);
+    let preview = b.run(|s, cx| s.preview(&cx.format())).expect("a preview");
+    let arc = &preview.strokes[0].pts;
+    assert!(arc.len() > 4, "{arc:?}");
+    let mid = arc[arc.len() / 2 + 1];
+    let r = kentos_num::hypot(mid.x - E - 60.0, mid.y - N - 40.0);
+    assert!((r - 40.0).abs() < 1e-6, "{mid:?}");
+    b.click(60.0, 80.0);
+    b.confirm();
+    let road = b
+        .doc
+        .entities()
+        .find(|e| e.base().look.plan_part == Some(PlanPart::Road))
+        .cloned()
+        .expect("the road");
+    let Entity::Polyline(p) = road else {
+        panic!("a polyline: {road:?}")
+    };
+    let pts: Vec<[f64; 2]> = p.pts.iter().map(|q| [q.x - E, q.y - N]).collect();
+    assert_eq!(pts, vec![[20.0, 0.0], [20.0, 40.0], [60.0, 80.0]]);
+    let bulges = p.bulges.expect("bulges");
+    let quarter = 2.0_f64.sqrt() - 1.0;
+    assert_eq!(bulges.len(), 3);
+    assert!(
+        bulges[0].abs() < 1e-12 && bulges[2].abs() < 1e-12,
+        "{bulges:?}"
+    );
+    assert!((bulges[1] + quarter).abs() < 1e-12, "{bulges:?}");
+}

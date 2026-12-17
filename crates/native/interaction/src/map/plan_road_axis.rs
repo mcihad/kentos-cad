@@ -4,12 +4,15 @@
 //! or a right click writes the road in one step “Yol”; the blocks follow it in the same step. The tool stays for the
 //! next road.
 //!
+//! Yay (A, docs/adr/9255 §44) makes the next parts arcs, each tangent to the part before it (the first part straight),
+//! a road's curve drawn with its end point alone.
+//!
 //! Genişlik (G), Tür (T) and Dönüş (D) stay for as long as the app lives ([`crate::tool::Memory`]); the panel shows
 //! them while the tool runs and the value field beside the cursor takes the width.
 
 use kentos_commands::{CommandResult, PlanPart, ZoningRoad, ZoningRoadKind, ZoningRoadsCreate};
-use kentos_geometry_core::geom::bulge::bulge_path_outline;
-use kentos_geometry_core::geometry::{dist, path_length};
+use kentos_geometry_core::geom::bulge::{bulge_path_length, bulge_path_outline};
+use kentos_geometry_core::geometry::dist;
 use kentos_geometry_core::tools::point_text::trim_white;
 use kentos_native_application::zoning_roads::{self, number_text};
 use kentos_num::TAU;
@@ -56,6 +59,38 @@ pub struct PlanRoadAxis {
     blocks_now: usize,
     /// The layer the width signs go on (the active one), when they are placed.
     sign_layer: Option<String>,
+    /// Each part's bulge so far (0: straight), one fewer than the points.
+    bulges: Vec<f64>,
+    /// Whether the next parts are arcs tangent to the part before them.
+    arc: bool,
+}
+
+/// The bulge of the arc from `a`, leaving it along `dir`, to `b`: the angle from the tangent to the chord is a quarter
+/// of the arc's turn doubled (bulge = tan(turn / 4) = tan(that angle / 2)). None when `b` lies (almost) behind `a`.
+fn tangent_bulge(dir: Vec2, a: Vec2, b: Vec2) -> Option<f64> {
+    let (cx, cy) = (b.x - a.x, b.y - a.y);
+    let alpha = kentos_num::atan2(dir.x * cy - dir.y * cx, dir.x * cx + dir.y * cy);
+    (alpha.abs() < 0.99 * kentos_num::PI).then(|| kentos_num::tan(alpha / 2.0))
+}
+
+/// The direction a path of `pts` and part `bulges` leaves its last point: its last chord turned by half its arc.
+fn end_direction(pts: &[Vec2], bulges: &[f64]) -> Option<Vec2> {
+    let n = pts.len();
+    if n < 2 {
+        return None;
+    }
+    let (a, b) = (pts[n - 2], pts[n - 1]);
+    let turn = 2.0 * kentos_num::atan(bulges.get(n - 2).copied().unwrap_or(0.0));
+    let c = kentos_num::atan2(b.y - a.y, b.x - a.x) + turn;
+    Some(Vec2::new(kentos_num::cos(c), kentos_num::sin(c)))
+}
+
+/// A road's bulges as the command takes them: one a point, the last 0; none when every part is straight.
+fn wire_bulges(bulges: &[f64]) -> Option<Vec<f64>> {
+    bulges
+        .iter()
+        .any(|b| *b != 0.0)
+        .then(|| bulges.iter().copied().chain([0.0]).collect())
 }
 
 /// The layer Yol's and Yol ızgarası's width signs go on: the active one, when Genişlik yazısı is on.
@@ -111,12 +146,24 @@ impl PlanRoadAxis {
         self.seen.map(|(_, f)| f).unwrap_or_default()
     }
 
-    /// The road along `pts` at the kept values, as the command takes it.
-    fn road(&self, pts: &[Vec2]) -> ZoningRoad {
+    /// The bulge of the part from the last point to `p`: an arc tangent to the part before when Yay is on.
+    fn bulge_to(&self, p: Vec2) -> Option<f64> {
+        if !self.arc {
+            return Some(0.0);
+        }
+        let (Some(last), Some(dir)) = (self.d.last(), end_direction(&self.d.pts, &self.bulges))
+        else {
+            return Some(0.0);
+        };
+        tangent_bulge(dir, last, p)
+    }
+
+    /// The road along `pts` and its parts' `bulges` at the kept values, as the command takes it.
+    fn road(&self, pts: &[Vec2], bulges: &[f64]) -> ZoningRoad {
         let m = self.memory();
         ZoningRoad {
             pts: points::wire_all(pts),
-            bulges: None,
+            bulges: wire_bulges(bulges),
             closed: false,
             width: m.plan_road_width,
             kind: kind_of(&m),
@@ -124,10 +171,10 @@ impl PlanRoadAxis {
         }
     }
 
-    fn command(&self, pts: &[Vec2]) -> ZoningRoadsCreate {
+    fn command(&self, pts: &[Vec2], bulges: &[f64]) -> ZoningRoadsCreate {
         ZoningRoadsCreate {
             layer_id: None,
-            roads: vec![self.road(pts)],
+            roads: vec![self.road(pts, bulges)],
             sign_layer_id: self.sign_layer.clone(),
             expected_revision: None,
         }
@@ -137,11 +184,13 @@ impl PlanRoadAxis {
     fn work_out(&mut self, to: Vec2, cx: &Context<'_>) {
         let mut pts = self.d.pts.clone();
         pts.push(to);
+        let mut bulges = self.bulges.clone();
+        bulges.push(self.bulge_to(to).unwrap_or(0.0));
         if pts.len() < 2 || pts.windows(2).all(|w| dist(w[0], w[1]) < points::SAME) {
             self.ghost = None;
             return;
         }
-        self.ghost = match zoning_roads::plan_in(cx.doc, &self.command(&pts)) {
+        self.ghost = match zoning_roads::plan_in(cx.doc, &self.command(&pts, &bulges)) {
             CommandResult::Completed { output, .. } => Some(Ghost {
                 rings: output
                     .blocks
@@ -167,6 +216,7 @@ impl PlanRoadAxis {
     fn write(&mut self, cx: &mut Context<'_>) {
         self.see(cx);
         let pts = self.d.pts.clone();
+        let bulges = std::mem::take(&mut self.bulges);
         if pts.len() < 2 {
             self.d.reset();
             return;
@@ -176,7 +226,7 @@ impl PlanRoadAxis {
         let m = self.memory();
         let result = zoning_roads::execute(
             &mut kentos_native_application::ExecutionContext::new(cx.doc),
-            self.command(&pts),
+            self.command(&pts, &bulges),
         );
         let f = cx.format();
         if points::written(result, cx).is_some() {
@@ -197,7 +247,11 @@ impl PlanRoadAxis {
                     "{} eklendi: {} genişlik, {} uzunluk. Planda {} ada{change}.{gone}",
                     kind_of(&m).label(),
                     f.length(m.plan_road_width),
-                    f.length(path_length(&pts, false)),
+                    f.length(bulge_path_length(
+                        &pts,
+                        wire_bulges(&bulges).as_deref(),
+                        false
+                    )),
                     after
                 ),
             );
@@ -249,6 +303,7 @@ impl PlanRoadAxis {
             }
             "G" => self.asking = Some(Asking::Width),
             "D" => self.asking = Some(Asking::Turn),
+            "A" => self.arc = !self.arc,
             _ => return false,
         }
         self.see(cx);
@@ -326,6 +381,7 @@ impl Tool for PlanRoadAxis {
                         "yok".to_owned()
                     },
                 )
+                .option_with("Yay", "A", if self.arc { "açık" } else { "kapalı" })
         };
         match self.asking {
             Some(Asking::Width) => Prompt::new(
@@ -348,6 +404,14 @@ impl Tool for PlanRoadAxis {
             None if m.plan_road_finish_on_touch => options(Prompt::new(
                 LABEL,
                 "eksenin sonraki noktasını belirtin; bir yola ya da sınıra değen nokta, Enter ya da sağ tık yolu bitirir",
+            )),
+            None if self.arc && self.d.pts.len() >= 2 => options(Prompt::new(
+                LABEL,
+                "yayın bitiş noktasını belirtin (önceki parçaya teğet); Enter ya da sağ tık yolu bitirir",
+            )),
+            None if self.arc => options(Prompt::new(
+                LABEL,
+                "ilk parça düzdür, yay ondan sonra gelir: eksenin sonraki noktasını belirtin",
             )),
             None => options(Prompt::new(
                 LABEL,
@@ -379,8 +443,23 @@ impl Tool for PlanRoadAxis {
         if self.d.last().is_some_and(|q| dist(q, p) < points::SAME) {
             return true;
         }
+        let bulge = if self.d.pts.is_empty() {
+            None
+        } else {
+            match self.bulge_to(p) {
+                Some(b) => Some(b),
+                None => {
+                    cx.say(
+                        Level::Warn,
+                        "Yay geriye dönemez: noktayı önceki parçanın gidişi yönünde verin ya da Yay'ı kapatın (A).",
+                    );
+                    return true;
+                }
+            }
+        };
         self.d.begin(p, cx);
         self.d.pts.push(p);
+        self.bulges.extend(bulge);
         self.see(cx);
         // Değince bitir: a point after the first that meets a road or the boundary ends the road.
         if cx.memory.plan_road_finish_on_touch
@@ -561,7 +640,9 @@ impl Tool for PlanRoadAxis {
             return true;
         }
         self.ghost = None;
-        self.d.pts.pop().is_some()
+        let popped = self.d.pts.pop().is_some();
+        self.bulges.truncate(self.d.pts.len().saturating_sub(1));
+        popped
     }
 
     fn undo_step(&mut self, cx: &mut Context<'_>) -> bool {
@@ -582,16 +663,28 @@ impl Tool for PlanRoadAxis {
             return preview;
         }
         let axis: Vec<Vec2> = self.d.pts.iter().copied().chain([h]).collect();
+        let mut bulges = self.bulges.clone();
+        bulges.push(self.bulge_to(h).unwrap_or(0.0));
+        let bulges = wire_bulges(&bulges);
+        let drawn = match &bulges {
+            Some(b) => bulge_path_outline(
+                &kentos_geometry_core::coords::Coords::plane(axis.clone()),
+                Some(b),
+                false,
+                TAU / SEGMENTS,
+            ),
+            None => axis.clone(),
+        };
         preview
             .strokes
-            .push(Stroke::dashed(axis.clone(), false, [8.0, 3.0]));
+            .push(Stroke::dashed(drawn, false, [8.0, 3.0]));
         let m = self.memory();
         let mut lines = vec![
             kind_of(&m).label().to_owned(),
             format!(
                 "{} × {}",
                 format.length(m.plan_road_width),
-                format.length(path_length(&axis, false))
+                format.length(bulge_path_length(&axis, bulges.as_deref(), false))
             ),
         ];
         if let Some(g) = &self.ghost {

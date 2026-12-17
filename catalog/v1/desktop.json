@@ -8221,7 +8221,7 @@
       "title": "Yol",
       "short": "Yol",
       "icon": "planRoadAxis",
-      "description": "İmar planının yolunu ekseninden çizer: eksen tıklanır, genişlik ve tür paneldedir. Kavşak, köşe kırığı ve adalar yolların bıraktığı yerde kendiliğinden oluşur; çizerken doğacak adalar alanlarıyla görünür. Yol değişince adalar onu izler, ada kararını korur. Enter ya da sağ tık yolu bitirir.",
+      "description": "İmar planının yolunu ekseninden çizer: eksen tıklanır, genişlik ve tür paneldedir. Kavşak, köşe kırığı ve adalar yolların bıraktığı yerde kendiliğinden oluşur; çizerken doğacak adalar alanlarıyla görünür. Yol değişince adalar onu izler, ada kararını korur. Yay (A) sonraki parçaları öncekine teğet yay yapar. Enter ya da sağ tık yolu bitirir.",
       "aliases": [
         "YOL",
         "IMARYOLU"

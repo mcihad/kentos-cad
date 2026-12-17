@@ -421,6 +421,11 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
     analizi › Yürüme mesafesi'nin başında “Çizimde: Dışarıda kalanları işaretle” (panelin ölçüsüyle, Plan notları
     katmanına; yoksa etkin katmana). Kalan: çizginin ada sınırından ayrı görünmesi (bugün katmanın çizgisiyle, ada
     sınırının üstünde).
+44. **Yay eksenli yol araçta:** Yol'da Yay (A) açıkken sonraki parçalar, önceki parçaya teğet yaydır: yalnız bitiş
+    noktası tıklanır; büküm, teğetle kirişin arasındaki açının yarısının tanjantıdır (bir sonraki yay bu yayın bitiş
+    teğetinden sürer). İlk parça düzdür (teğeti yoktur); geriye dönen nokta (teğetle 178°'den çok açı) alınmaz, araç
+    söyler. Önizleme yayı çizer, uzunluk yay boyudur; komut aynı `cad.zoning.roads.create`'tir (`bulges`), Python,
+    MCP ve ajan yolu bükümleriyle verir. Kavisli yola paralel yol hâlâ çizilmez.
 
 ## Modüller ve kanallar
 
@@ -492,8 +497,8 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
 - Kullanım listesindeki renk örneği düz dolgu rengidir; taramalı sembollerin (eğitim, sağlık, park…) deseni listede
   görünmez, çizimde görünür.
 - Fırçanın sürüklemesi adaların içinden geçer: yolun üstünden geçmek ara vermez, aynı basışta öbür adaya geçilir.
-- “Değince bitir” öntanımlı kapalıdır (§41): gerçek pencerede denenince öntanımlısı kararlaştırılır. Ekseni yay olan
-  yol araçta çizilmiyor (komut bükümü alır).
+- “Değince bitir” öntanımlı kapalıdır (§41): gerçek pencerede denenince öntanımlısı kararlaştırılır. Yay araçta
+  yalnız öncekine teğettir (§44); üç noktalı ya da yarıçapı verilen yay yoktur.
 - Yolun kaldırımı, refüjü ve bisiklet şeridi (e-Plan bunları kapalı alan ister) yolun öznitelikleri olarak sonraki
   dilimdedir; bugün yolun kapladığı yer tek parçadır.
 - Köşe kuralında alan türüne göre (tarihî, yerleşik, gelişme, çalışma) ayrı tablo yok; plan tek kural taşır. 90°'den çok
@@ -577,6 +582,8 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
   kalkması ve her ret. En küçük cephedeki kat artışını 0,50'ye indiren bilerek konan hata durumu kırmızıya döndürdü.
   `kentos-interaction` `plan_roads`: imleç adada on altı parsel gösterir, tık numaralı yazar, tek sırayla yeniden
   bölmek on altıyı kaldırıp sekiz yazar, tek geri alma. Resim: `arac-imar-parsel-*`.
+- Yay: kentos-interaction `plan_roads::yay_draws_an_arc_tangent_to_the_part_before` (çeyrek çember, büküm
+  −(√2 − 1), önizlemenin ortası yarıçap 40'ta). Bükümün işareti bilerek çevrilince kırmızıya döndü.
 - Kırık yola paralel: kentos-interaction `plan_roads::paralel_yol_follows_a_broken_road_with_its_bend` (köşesi
   (100, 50) olan yolun 50 m ötesi; uçlar ve gönye köşesi bağımsız hesapla). Köşe bilerek atlanınca kırmızıya döndü.
 - Analizi çizime işaretle: `cad.zoning.marks.write` (25 ortak durum), `scripts/fixtures/zoning_marks_cases.py`:
