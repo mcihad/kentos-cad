@@ -405,6 +405,11 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
     çıkmaz yol uyarısınınkiyle aynıdır (`zoning_roads::meets_plan`). Plan, öntanımlının gerçek pencerede denenmeden açık
     yapılmamasını ister: öntanımlı kapalıdır. Araç işidir: komut aynı `cad.zoning.roads.create`'tir; Python, MCP ve
     ajan yolu noktalarıyla verir.
+42. **Kırık yola paralel yol:** Paralel yol kırık (köşeli) yola da paralel çizer: imlecin yanı yolun ona en yakın
+    parçasına göre bulunur; yeni eksen yolun bütün ekseninin ötelenmişidir (köşeler gönye, sivri köşe pahlı; ortak
+    geometri çekirdeğinin ötelemesi), uçları dümdüz sürer ve imlecin iki yanında en yakın durduran yerde (plan sınırı ya
+    da başka yolun ekseni) kesilir. Kavisli (bükümlü) yola paralel yol çizilmez, araç söyler. Araç işidir: komut aynı
+    `cad.zoning.roads.create`'tir.
 
 ## Modüller ve kanallar
 
@@ -560,6 +565,8 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
   kalkması ve her ret. En küçük cephedeki kat artışını 0,50'ye indiren bilerek konan hata durumu kırmızıya döndürdü.
   `kentos-interaction` `plan_roads`: imleç adada on altı parsel gösterir, tık numaralı yazar, tek sırayla yeniden
   bölmek on altıyı kaldırıp sekiz yazar, tek geri alma. Resim: `arac-imar-parsel-*`.
+- Kırık yola paralel: kentos-interaction `plan_roads::paralel_yol_follows_a_broken_road_with_its_bend` (köşesi
+  (100, 50) olan yolun 50 m ötesi; uçlar ve gönye köşesi bağımsız hesapla). Köşe bilerek atlanınca kırmızıya döndü.
 - Değince bitir: kentos-interaction `plan_roads::a_road_ends_where_it_meets_a_road_when_asked` (kapalıyken yola
   değen nokta köşedir; açıkken yazar; boşa tık köşedir). Yazım bilerek kaldırılınca kırmızıya döndü.
 - Parsel sayısı: `cad.zoning.roads.create`'e bir durum (36): üç parsellik üst parça 101'i tutar, tek parsellik alt

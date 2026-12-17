@@ -1,7 +1,8 @@
-//! Paralel yol (docs/adr/9255 §23): a road drawn parallel to a straight road of the plan, a block's depth away on the
-//! side the cursor is: its axis `depth + (the road's width + the new width) / 2` from the road's, so the block between
-//! them is `depth` deep from edge to edge. Along its line it runs between what stops it nearest on both sides of the
-//! cursor: the plan's boundary or another road's axis (there it meets it, a junction). The blocks it would leave follow
+//! Paralel yol (docs/adr/9255 §23, §42): a road drawn parallel to a road of the plan, straight or broken, a block's depth
+//! away on the side the cursor is (of the road's segment nearest it): its axis `depth + (the road's width + the new
+//! width) / 2` from the road's, its corners mitred (sharp ones bevelled), so the block between them is `depth` deep
+//! from edge to edge. Along its line, its ends running on straight, it runs between what stops it nearest on both sides
+//! of the cursor: the plan's boundary or another road's axis (there it meets it, a junction). The blocks it would leave follow
 //! the cursor; a click writes it through `cad.zoning.roads.create` (one step “Yol”) with Yol's width, kind and width
 //! sign. The tool stays for the next.
 
@@ -26,7 +27,7 @@ pub const LABEL: &str = "Paralel yol";
 /// The road the cursor is over and the parallel road there.
 #[derive(Clone, Debug)]
 struct Seen {
-    axis: [Vec2; 2],
+    axis: Vec<Vec2>,
     blocks: Vec<Vec<Vec<Vec2>>>,
 }
 
@@ -41,6 +42,109 @@ pub struct PlanRoadParallel {
 
 fn v(p: kentos_commands::Vec2) -> Vec2 {
     Vec2::new(p.x, p.y)
+}
+
+fn core(p: Vec2) -> kentos_geometry_core::Vec2 {
+    kentos_geometry_core::Vec2::new(p.x, p.y)
+}
+
+/// The parallel road's line measured along: its vertices, each segment's length and where it starts, its ends running
+/// on straight beyond the first and the last vertex.
+struct Along {
+    pts: Vec<Vec2>,
+    lengths: Vec<f64>,
+    starts: Vec<f64>,
+    total: f64,
+}
+
+impl Along {
+    /// None when the line has no length.
+    fn of(pts: Vec<Vec2>) -> Option<Along> {
+        let lengths: Vec<f64> = pts
+            .windows(2)
+            .map(|w| kentos_num::hypot(w[1].x - w[0].x, w[1].y - w[0].y))
+            .collect();
+        if lengths.is_empty() || lengths.iter().any(|l| *l <= 0.0) {
+            return None;
+        }
+        let mut starts = Vec::with_capacity(lengths.len());
+        let mut total = 0.0;
+        for l in &lengths {
+            starts.push(total);
+            total += l;
+        }
+        Some(Along {
+            pts,
+            lengths,
+            starts,
+            total,
+        })
+    }
+
+    /// Where segment `i`'s parameter `t` may lie: in [0, 1], the first segment before 0 too, the last beyond 1.
+    fn reaches(&self, i: usize, t: f64) -> bool {
+        let last = self.lengths.len() - 1;
+        (t >= 0.0 || i == 0) && (t <= 1.0 || i == last)
+    }
+
+    /// The place along the line nearest `p`.
+    fn place(&self, p: Vec2) -> f64 {
+        (0..self.lengths.len())
+            .map(|i| {
+                let (a, b) = (self.pts[i], self.pts[i + 1]);
+                let l = self.lengths[i];
+                let raw = ((p.x - a.x) * (b.x - a.x) + (p.y - a.y) * (b.y - a.y)) / (l * l);
+                let last = self.lengths.len() - 1;
+                let t = match (i == 0, i == last) {
+                    (true, true) => raw,
+                    (true, false) => raw.min(1.0),
+                    (false, true) => raw.max(0.0),
+                    (false, false) => raw.clamp(0.0, 1.0),
+                };
+                let q = Vec2::new(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t);
+                (
+                    kentos_num::hypot(p.x - q.x, p.y - q.y),
+                    self.starts[i] + t * l,
+                )
+            })
+            .min_by(|x, y| x.0.total_cmp(&y.0))
+            .map_or(0.0, |(_, s)| s)
+    }
+
+    /// Where the segment `stop` crosses the line, as places along it.
+    fn crossings(&self, [s, t]: [Vec2; 2]) -> Vec<f64> {
+        (0..self.lengths.len())
+            .filter_map(|i| {
+                let h = line_line(self.pts[i], self.pts[i + 1], s, t)?;
+                ((0.0..=1.0).contains(&h.u) && self.reaches(i, h.t))
+                    .then(|| self.starts[i] + h.t * self.lengths[i])
+            })
+            .collect()
+    }
+
+    /// The point at place `s` along the line.
+    fn point(&self, s: f64) -> Vec2 {
+        let last = self.lengths.len() - 1;
+        let i = (0..=last)
+            .find(|&i| s < self.starts[i] + self.lengths[i])
+            .unwrap_or(last);
+        let i = if s < 0.0 { 0 } else { i };
+        let (a, b) = (self.pts[i], self.pts[i + 1]);
+        let t = (s - self.starts[i]) / self.lengths[i];
+        Vec2::new(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t)
+    }
+
+    /// The line from place `from` to place `to`: its ends and the vertices between.
+    fn between(&self, from: f64, to: f64) -> Vec<Vec2> {
+        let mut out = vec![self.point(from)];
+        for k in 1..self.pts.len() - 1 {
+            if self.starts[k] > from && self.starts[k] < to {
+                out.push(self.pts[k]);
+            }
+        }
+        out.push(self.point(to));
+        out
+    }
 }
 
 /// The plan's road nearest `p` within its half width (at least 3 mm on paper): its object.
@@ -89,10 +193,10 @@ impl PlanRoadParallel {
         Self::default()
     }
 
-    fn road(&self, axis: [Vec2; 2]) -> ZoningRoad {
+    fn road(&self, axis: &[Vec2]) -> ZoningRoad {
         let m = self.memory;
         ZoningRoad {
-            pts: points::wire_all(&axis),
+            pts: points::wire_all(axis),
             bulges: None,
             closed: false,
             width: m.plan_road_width,
@@ -101,7 +205,7 @@ impl PlanRoadParallel {
         }
     }
 
-    fn command(&self, axis: [Vec2; 2]) -> ZoningRoadsCreate {
+    fn command(&self, axis: &[Vec2]) -> ZoningRoadsCreate {
         ZoningRoadsCreate {
             layer_id: None,
             roads: vec![self.road(axis)],
@@ -118,63 +222,70 @@ impl PlanRoadParallel {
             self.seen = None;
             return;
         };
-        let axis = zoning_roads::centre_line(e);
-        let straight = matches!(e, Entity::Line(_))
-            || matches!(e, Entity::Polyline(pl) if pl.pts.len() == 2 && pl.bulges.as_ref().is_none_or(|b| b.iter().all(|x| *x == 0.0)));
-        if !straight || axis.len() != 2 {
-            self.seen = Some(Err("Kırık ya da kavisli yola paralel yol çizilmez".into()));
+        let axis: Vec<Vec2> = zoning_roads::centre_line(e).into_iter().map(v).collect();
+        let bent = matches!(e, Entity::Polyline(pl) if pl.bulges.as_ref().is_some_and(|b| b.iter().any(|x| *x != 0.0)));
+        if bent || axis.len() < 2 {
+            self.seen = Some(Err("Kavisli yola paralel yol çizilmez".into()));
             return;
         }
-        let (a, b) = (v(axis[0]), v(axis[1]));
         let Some((width, _, _)) = road_values(e) else {
             self.seen = None;
             return;
         };
-        let length = kentos_num::hypot(b.x - a.x, b.y - a.y);
-        if length <= 0.0 {
+        // The cursor's side of the road's segment nearest it: left of the road's direction is +1.
+        let Some(k) = (0..axis.len() - 1).min_by(|&i, &j| {
+            let d = |s: usize| {
+                kentos_geometry_core::geometry::dist_to_segment(
+                    core(p),
+                    core(axis[s]),
+                    core(axis[s + 1]),
+                )
+            };
+            d(i).total_cmp(&d(j))
+        }) else {
             self.seen = None;
             return;
-        }
-        let dir = Vec2::new((b.x - a.x) / length, (b.y - a.y) / length);
-        // The cursor's side: left of the road's direction is +1.
-        let side = if dir.x * (p.y - a.y) - dir.y * (p.x - a.x) >= 0.0 {
+        };
+        let (a, b) = (axis[k], axis[k + 1]);
+        let side = if (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x) >= 0.0 {
             1.0
         } else {
             -1.0
         };
         let m = self.memory;
         let off = side * (m.plan_grid_depth + (width + m.plan_road_width) / 2.0);
-        let (c, d) = (
-            Vec2::new(a.x - dir.y * off, a.y + dir.x * off),
-            Vec2::new(b.x - dir.y * off, b.y + dir.x * off),
-        );
+        let core_axis: Vec<_> = axis.iter().map(|q| core(*q)).collect();
+        let path: Vec<Vec2> =
+            kentos_geometry_core::geom::offset::offset_path(&core_axis, off, false)
+                .into_iter()
+                .map(|q| Vec2::new(q.x, q.y))
+                .collect();
+        let Some(line) = Along::of(path) else {
+            self.seen = None;
+            return;
+        };
         // Along the new line, the stops nearest the cursor's place on it on both sides; none: the road's own ends.
-        let at = (p.x - c.x) * dir.x + (p.y - c.y) * dir.y;
+        let at = line.place(p);
         let mut before = 0.0_f64.min(at);
-        let mut after = length.max(at);
+        let mut after = line.total.max(at);
         let (mut got_before, mut got_after) = (false, false);
-        for [s, t] in stoppers(cx, e) {
-            let Some(h) = line_line(c, d, s, t).filter(|h| (0.0..=1.0).contains(&h.u)) else {
-                continue;
-            };
-            let along = h.t * length;
-            if along <= at && (!got_before || along > before) {
-                before = along;
-                got_before = true;
-            } else if along > at && (!got_after || along < after) {
-                after = along;
-                got_after = true;
+        for stop in stoppers(cx, e) {
+            for along in line.crossings(stop) {
+                if along <= at && (!got_before || along > before) {
+                    before = along;
+                    got_before = true;
+                } else if along > at && (!got_after || along < after) {
+                    after = along;
+                    got_after = true;
+                }
             }
         }
         if after - before <= m.plan_road_width {
             self.seen = Some(Err("Burada paralel yola yer yok".into()));
             return;
         }
-        let axis = [
-            Vec2::new(c.x + dir.x * before, c.y + dir.y * before),
-            Vec2::new(c.x + dir.x * after, c.y + dir.y * after),
-        ];
-        self.seen = Some(match zoning_roads::plan_in(cx.doc, &self.command(axis)) {
+        let axis = line.between(before, after);
+        self.seen = Some(match zoning_roads::plan_in(cx.doc, &self.command(&axis)) {
             CommandResult::Completed { output, .. } => Ok(Seen {
                 axis,
                 blocks: output
@@ -235,7 +346,7 @@ impl Tool for PlanRoadParallel {
     fn pointer_down(&mut self, p: &Pointer, cx: &mut Context<'_>) {
         self.find(p.world, cx);
         let axis = match &self.seen {
-            Some(Ok(s)) => s.axis,
+            Some(Ok(s)) => s.axis.clone(),
             Some(Err(why)) => {
                 cx.say(Level::Info, format!("{why}."));
                 return;
@@ -254,7 +365,7 @@ impl Tool for PlanRoadParallel {
                 cx.doc,
                 cx.spatial.store(),
             ),
-            self.command(axis),
+            self.command(&axis),
         );
         let Some(done) = points::written(result, cx) else {
             return;
@@ -345,7 +456,7 @@ impl Tool for PlanRoadParallel {
                 }
                 preview
                     .strokes
-                    .push(Stroke::solid(s.axis.to_vec(), false).tone(Tone::Accent));
+                    .push(Stroke::solid(s.axis.clone(), false).tone(Tone::Accent));
                 vec![format!(
                     "Paralel yol · ada derinliği {} m",
                     number_text(self.memory.plan_grid_depth)

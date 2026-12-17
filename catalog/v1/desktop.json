@@ -8292,7 +8292,7 @@
       "title": "Paralel yol",
       "short": "Paralel yol",
       "icon": "planRoadParallel",
-      "description": "Var olan düz bir yola paralel yeni yol çizer: tıklanan yanda, aradaki ada derinliği kadar ötede; uçları planın sınırına ya da öbür yollara varır. Bırakacağı adalar imleçle görünür; genişlik, tür ve genişlik yazısı Yol aracınınkilerdir.",
+      "description": "Var olan düz ya da kırık bir yola paralel yeni yol çizer: tıklanan yanda, köşeleriyle, aradaki ada derinliği kadar ötede; uçları planın sınırına ya da öbür yollara varır. Bırakacağı adalar imleçle görünür; genişlik, tür ve genişlik yazısı Yol aracınınkilerdir.",
       "aliases": [
         "PARALELYOL"
       ],

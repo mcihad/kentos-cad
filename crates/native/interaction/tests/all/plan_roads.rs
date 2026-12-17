@@ -576,3 +576,50 @@ fn a_road_ends_where_it_meets_a_road_when_asked() {
     assert_eq!(written(b.said(0)), 3, "boşa tık köşe ekler");
     assert_eq!(b.points(), 2);
 }
+
+/// Paralel yol by a broken road (docs/adr/9255 §42): a road bent at (100, 50) from (80, 0) to (120, 100) — two
+/// segments; the parallel road on its left keeps the bend, its corner mitred, every vertex `40 + (10 + 10) / 2 = 50`
+/// from the segments it follows, and runs from the boundary's south edge to its north edge.
+#[test]
+fn paralel_yol_follows_a_broken_road_with_its_bend() {
+    let mut b = bench("planPart");
+    b.click(100.0, 0.0);
+    b.start("planRoadAxis");
+    assert!(b.run(|s, cx| s.configure("G", "10", cx)));
+    b.click(80.0, 0.0);
+    b.click(100.0, 50.0);
+    b.click(120.0, 100.0);
+    b.confirm();
+    b.start("planRoadParallel");
+    assert!(b.run(|s, cx| s.configure("A", "40", cx)));
+    b.click(102.0, 60.0);
+    let roads: Vec<Vec<[f64; 2]>> = b
+        .doc
+        .entities()
+        .filter(|e| e.base().look.plan_part == Some(PlanPart::Road))
+        .map(|e| match e {
+            Entity::Polyline(p) => p.pts.iter().map(|q| [q.x - E, q.y - N]).collect(),
+            _ => Vec::new(),
+        })
+        .collect();
+    assert_eq!(roads.len(), 2, "{:?}", b.said(0));
+    let new = &roads[1];
+    assert_eq!(new.len(), 3, "{new:?}");
+    // Each segment offset left by d = 50 moves by d·(−dy, dx)/len; along it x grows 20 m for every 50 m of y.
+    let len = (20.0_f64 * 20.0 + 50.0 * 50.0).sqrt();
+    let (nx, ny) = (-50.0 / len * 50.0, 20.0 / len * 50.0);
+    let lower = |y: f64| 80.0 + nx + (y - ny) * 20.0 / 50.0;
+    let upper = |y: f64| 100.0 + nx + (y - 50.0 - ny) * 20.0 / 50.0;
+    assert!(
+        (new[0][1] - 0.0).abs() < 1e-9 && (new[0][0] - lower(0.0)).abs() < 1e-9,
+        "{new:?}"
+    );
+    assert!(
+        (new[2][1] - 100.0).abs() < 1e-9 && (new[2][0] - upper(100.0)).abs() < 1e-9,
+        "{new:?}"
+    );
+    // The mitre: on both offset lines.
+    let corner = new[1];
+    assert!((corner[0] - lower(corner[1])).abs() < 1e-9, "{new:?}");
+    assert!((corner[0] - upper(corner[1])).abs() < 1e-9, "{new:?}");
+}
