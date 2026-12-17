@@ -425,7 +425,10 @@ bağış) / DOP alınacak parsellerin alanı, yedi basamak (AADHY m.4/1-d). Dağ
 ### IMAR-08: DOP ve teslim [ ]
 
 - [x] DOP tahmini panelde (Plan analizi › DOP tahmini, §16). Kalan: gerçek DOPO MAP-11 ile.
-- [ ] PlanGML aktarımı (TODOS GIS-41; şema `uip.V.1.1.7.xsd`).
+- [ ] PlanGML aktarımı (TODOS GIS-41). Araştırma ve öneri:
+  [docs/research/2026-12-17-plangml.md](../docs/research/2026-12-17-plangml.md). Resmî XSD paketi bekleniyor (Bakanlığın
+  yayımladığı adres 17 Aralık 2026'da 404, e-Plan doğrulama sayfası yanıt vermedi); `uip.V.1.1.7` adı resmî dosyadan
+  doğrulanmadı.
 
 ## 7. Açık sorular
 
