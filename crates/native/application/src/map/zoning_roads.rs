@@ -415,13 +415,23 @@ pub(crate) fn write_roads_as(
                     .collect()
             })
             .collect();
-        let made: Vec<Entity> = slots
-            .iter()
-            .filter_map(|s| {
-                let uid = cx.doc.uid(*s)?;
-                crate::zoning_signs::road_sign(cx.doc.get(*s)?, &others, uid, layer)
-            })
-            .collect();
+        // One sign a road: a road that runs straight on from a signed road of its width takes none (§36).
+        let mut signed = std::collections::HashSet::new();
+        let mut made: Vec<Entity> = Vec::new();
+        for s in &slots {
+            let Some(uid) = cx.doc.uid(*s) else { continue };
+            if crate::zoning_signs::continues_a_signed_road(cx.doc, *s, &signed) {
+                continue;
+            }
+            if let Some(sign) = cx
+                .doc
+                .get(*s)
+                .and_then(|e| crate::zoning_signs::road_sign(e, &others, uid, layer))
+            {
+                made.push(sign);
+                signed.insert(uid);
+            }
+        }
         match cx.doc.add_many(made, step) {
             Ok(placed) => {
                 signs = placed

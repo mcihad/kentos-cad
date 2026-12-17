@@ -415,7 +415,7 @@ bağış) / DOP alınacak parsellerin alanı, yedi basamak (AADHY m.4/1-d). Dağ
   `cad.zoning.setbacks.draw` (23 ortak durum), `tool.planSetbacks`; ikiz ve blokta bitişik yan (ADR 9255 §35).
 - [x] Yol genişliği yazıları kendiliğinden: Yol ve Yol ızgarası her yola bağlı işaretini aynı adımda koyar, kavşaklar
   arasındaki en uzun parçanın ortasına (`signLayerId`, ADR 9255 §20); yol taşınınca işaret yolun boyundaki yerini
-  korur ve yolla döner. Kalan: aynı genişlikteki komşu yollarda tek işaret.
+  korur ve yolla döner; aynı genişlikte dümdüz süren parçalar tek yazı taşır (ADR 9255 §36).
 - [x] Lejant yalnız plandakilerle: `cad.zoning.legend` (27 ortak durum), `tool.planLegend` (Plan › İmar planı ›
   Lejant), ADR 9255 §21. Kalan: plan notu (planın notlar listesi; bugün Plan notları katmanına yazı).
 - [x] Plan notu: `cad.zoning.notes.write` (32 ortak durum), Plan analizi › Plan notları (ADR 9255 §27).

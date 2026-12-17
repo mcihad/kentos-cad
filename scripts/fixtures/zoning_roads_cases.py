@@ -269,6 +269,32 @@ def roads_cases():
                      signs=[{"kind": "point", "id": 3, "layerId": "serbest", "attrs": {"Genislik": "10", "Tur": "tasit"},
                              "symbol": "genel.nokta.imar.yol-genisligi", "symbolOf": "$uidOf:2", "p": P(100, 50),
                              "symbolPlace": {"size": 3.5, "unit": "paper", "angle": 90}}]))
+    # One sign a road (docs/adr/9255 §36): a road running straight on from a signed road of its width and kind, where
+    # no third road meets, takes none.
+    def sign(sid, rid, at, angle, width="10", kind="tasit"):
+        place = {"size": 3.5, "unit": "paper"}
+        if angle:
+            place["angle"] = angle
+        return {"kind": "point", "id": sid, "layerId": "serbest", "attrs": {"Genislik": width, "Tur": kind},
+                "symbol": "genel.nokta.imar.yol-genisligi", "symbolOf": f"$uidOf:{rid}", "p": P(*at),
+                "symbolPlace": place}
+    out.append(drawn("Aynı yolun iki parçası tek yazı alır: ikinci parça birincinin devamı",
+                     r_in(road((100, 0), (100, 50), 10.0), road((100, 50), (100, H), 10.0), signLayerId="serbest"),
+                     [road_entity(2, [(100, 0), (100, 50)], 10.0), road_entity(3, [(100, 50), (100, H)], 10.0)],
+                     sides(10.0), signs=[sign(4, 2, (100, 25), 90)]))
+    out.append(drawn("Türü başka parça kendi yazısını alır",
+                     r_in(road((100, 0), (100, 50), 10.0), road((100, 50), (100, H), 10.0, kind="servis"),
+                          signLayerId="serbest"),
+                     [road_entity(2, [(100, 0), (100, 50)], 10.0),
+                      road_entity(3, [(100, 50), (100, H)], 10.0, "servis")],
+                     sides(10.0), signs=[sign(4, 2, (100, 25), 90), sign(5, 3, (100, 75), 90, kind="servis")]))
+    out.append(drawn("Üçüncü yolun kestiği yerde parçalar ayrı yoldur: her biri yazısını alır",
+                     r_in(road((0, 50), (W, 50), 10.0), road((100, 0), (100, 50), 10.0),
+                          road((100, 50), (100, H), 10.0), signLayerId="serbest"),
+                     [road_entity(2, [(0, 50), (W, 50)], 10.0), road_entity(3, [(100, 0), (100, 50)], 10.0),
+                      road_entity(4, [(100, 50), (100, H)], 10.0)],
+                     crossing(), signs=[sign(5, 2, (50, 50), 0), sign(6, 3, (100, 25), 90),
+                                        sign(7, 4, (100, 75), 90)]))
     out.append(drawn("Kesişen iki taşıt yolu tek komutta: dört ada, kavşakta köşeler 5 m kırık",
                      r_in(road((100, 0), (100, H), 10.0), road((0, 50), (W, 50), 10.0)),
                      [road_entity(2, [(100, 0), (100, H)], 10.0), road_entity(3, [(0, 50), (W, 50)], 10.0)],

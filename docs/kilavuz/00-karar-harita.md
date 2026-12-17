@@ -2,6 +2,9 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Harita modülünün kararları (çoğu MAP planının maddeleri): ölçme, GNSS, kadastro, imar, arazi, nokta bulutu, paftada kalite. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **Bir yola bir yazı: aynı genişlik ve türdeki yolu dümdüz sürdüren parça, orada başka yol buluşmuyorsa ikinci
+  genişlik yazısını almaz (17 Aralık 2026; [ADR 9255](../adr/9255-zoning-plan-drawn-from-its-roads.md) §36).**
+
 - **İkiz ve blokta bitişik yan: Yapı yaklaşma sınırı blokta komşu parsellerin ortak yanını, ikizde numara eşlerinin
   (1–2, 3–4) ortak yanını 0 alır (17 Aralık 2026; [ADR 9255](../adr/9255-zoning-plan-drawn-from-its-roads.md) §35).**
 

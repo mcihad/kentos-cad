@@ -503,6 +503,761 @@
       ]
     },
     {
+      "name": "Aynı yolun iki parçası tek yazı alır: ikinci parça birincinin devamı",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "roads": [
+              {
+                "pts": [
+                  {
+                    "x": 487100,
+                    "y": 4420000
+                  },
+                  {
+                    "x": 487100,
+                    "y": 4420050
+                  }
+                ],
+                "width": 10
+              },
+              {
+                "pts": [
+                  {
+                    "x": 487100,
+                    "y": 4420050
+                  },
+                  {
+                    "x": 487100,
+                    "y": 4420100
+                  }
+                ],
+                "width": 10
+              }
+            ],
+            "signLayerId": "serbest"
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "uids": [
+                "$uid",
+                "$uid"
+              ],
+              "ids": [
+                2,
+                3
+              ],
+              "blocks": 2,
+              "revision": "$current",
+              "signs": [
+                "$uidOf:4"
+              ]
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            "entities": {
+              "2": {
+                "kind": "polyline",
+                "id": 2,
+                "layerId": "yollar",
+                "attrs": {
+                  "Genislik": "10",
+                  "Tur": "tasit"
+                },
+                "planPart": "road",
+                "pts": [
+                  {
+                    "x": 487100,
+                    "y": 4420000
+                  },
+                  {
+                    "x": 487100,
+                    "y": 4420050
+                  }
+                ]
+              },
+              "3": {
+                "kind": "polyline",
+                "id": 3,
+                "layerId": "yollar",
+                "attrs": {
+                  "Genislik": "10",
+                  "Tur": "tasit"
+                },
+                "planPart": "road",
+                "pts": [
+                  {
+                    "x": 487100,
+                    "y": 4420050
+                  },
+                  {
+                    "x": 487100,
+                    "y": 4420100
+                  }
+                ]
+              },
+              "4": {
+                "kind": "point",
+                "id": 4,
+                "layerId": "serbest",
+                "attrs": {
+                  "Genislik": "10",
+                  "Tur": "tasit"
+                },
+                "symbol": "genel.nokta.imar.yol-genisligi",
+                "symbolOf": "$uidOf:2",
+                "p": {
+                  "x": 487100,
+                  "y": 4420025
+                },
+                "symbolPlace": {
+                  "size": 3.5,
+                  "unit": "paper",
+                  "angle": 90
+                }
+              },
+              "5": {
+                "kind": "polygon",
+                "id": 5,
+                "layerId": "karar",
+                "attrs": {},
+                "planPart": "block",
+                "pts": [
+                  {
+                    "x": 487000,
+                    "y": 4420000
+                  },
+                  {
+                    "x": 487095,
+                    "y": 4420000
+                  },
+                  {
+                    "x": 487095,
+                    "y": 4420100
+                  },
+                  {
+                    "x": 487000,
+                    "y": 4420100
+                  }
+                ]
+              },
+              "6": {
+                "kind": "polygon",
+                "id": 6,
+                "layerId": "karar",
+                "attrs": {},
+                "planPart": "block",
+                "pts": [
+                  {
+                    "x": 487105,
+                    "y": 4420000
+                  },
+                  {
+                    "x": 487200,
+                    "y": 4420000
+                  },
+                  {
+                    "x": 487200,
+                    "y": 4420100
+                  },
+                  {
+                    "x": 487105,
+                    "y": 4420100
+                  }
+                ]
+              }
+            },
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          },
+          "within": 1e-06
+        },
+        {
+          "op": "undo",
+          "returns": "Yol",
+          "expect": {
+            "ids": [
+              1
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Türü başka parça kendi yazısını alır",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "roads": [
+              {
+                "pts": [
+                  {
+                    "x": 487100,
+                    "y": 4420000
+                  },
+                  {
+                    "x": 487100,
+                    "y": 4420050
+                  }
+                ],
+                "width": 10
+              },
+              {
+                "pts": [
+                  {
+                    "x": 487100,
+                    "y": 4420050
+                  },
+                  {
+                    "x": 487100,
+                    "y": 4420100
+                  }
+                ],
+                "width": 10,
+                "kind": "servis"
+              }
+            ],
+            "signLayerId": "serbest"
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "uids": [
+                "$uid",
+                "$uid"
+              ],
+              "ids": [
+                2,
+                3
+              ],
+              "blocks": 2,
+              "revision": "$current",
+              "signs": [
+                "$uidOf:4",
+                "$uidOf:5"
+              ]
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "entities": {
+              "2": {
+                "kind": "polyline",
+                "id": 2,
+                "layerId": "yollar",
+                "attrs": {
+                  "Genislik": "10",
+                  "Tur": "tasit"
+                },
+                "planPart": "road",
+                "pts": [
+                  {
+                    "x": 487100,
+                    "y": 4420000
+                  },
+                  {
+                    "x": 487100,
+                    "y": 4420050
+                  }
+                ]
+              },
+              "3": {
+                "kind": "polyline",
+                "id": 3,
+                "layerId": "yollar",
+                "attrs": {
+                  "Genislik": "10",
+                  "Tur": "servis"
+                },
+                "planPart": "road",
+                "pts": [
+                  {
+                    "x": 487100,
+                    "y": 4420050
+                  },
+                  {
+                    "x": 487100,
+                    "y": 4420100
+                  }
+                ]
+              },
+              "4": {
+                "kind": "point",
+                "id": 4,
+                "layerId": "serbest",
+                "attrs": {
+                  "Genislik": "10",
+                  "Tur": "tasit"
+                },
+                "symbol": "genel.nokta.imar.yol-genisligi",
+                "symbolOf": "$uidOf:2",
+                "p": {
+                  "x": 487100,
+                  "y": 4420025
+                },
+                "symbolPlace": {
+                  "size": 3.5,
+                  "unit": "paper",
+                  "angle": 90
+                }
+              },
+              "5": {
+                "kind": "point",
+                "id": 5,
+                "layerId": "serbest",
+                "attrs": {
+                  "Genislik": "10",
+                  "Tur": "servis"
+                },
+                "symbol": "genel.nokta.imar.yol-genisligi",
+                "symbolOf": "$uidOf:3",
+                "p": {
+                  "x": 487100,
+                  "y": 4420075
+                },
+                "symbolPlace": {
+                  "size": 3.5,
+                  "unit": "paper",
+                  "angle": 90
+                }
+              },
+              "6": {
+                "kind": "polygon",
+                "id": 6,
+                "layerId": "karar",
+                "attrs": {},
+                "planPart": "block",
+                "pts": [
+                  {
+                    "x": 487000,
+                    "y": 4420000
+                  },
+                  {
+                    "x": 487095,
+                    "y": 4420000
+                  },
+                  {
+                    "x": 487095,
+                    "y": 4420100
+                  },
+                  {
+                    "x": 487000,
+                    "y": 4420100
+                  }
+                ]
+              },
+              "7": {
+                "kind": "polygon",
+                "id": 7,
+                "layerId": "karar",
+                "attrs": {},
+                "planPart": "block",
+                "pts": [
+                  {
+                    "x": 487105,
+                    "y": 4420000
+                  },
+                  {
+                    "x": 487200,
+                    "y": 4420000
+                  },
+                  {
+                    "x": 487200,
+                    "y": 4420100
+                  },
+                  {
+                    "x": 487105,
+                    "y": 4420100
+                  }
+                ]
+              }
+            },
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          },
+          "within": 1e-06
+        },
+        {
+          "op": "undo",
+          "returns": "Yol",
+          "expect": {
+            "ids": [
+              1
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Üçüncü yolun kestiği yerde parçalar ayrı yoldur: her biri yazısını alır",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "roads": [
+              {
+                "pts": [
+                  {
+                    "x": 487000,
+                    "y": 4420050
+                  },
+                  {
+                    "x": 487200,
+                    "y": 4420050
+                  }
+                ],
+                "width": 10
+              },
+              {
+                "pts": [
+                  {
+                    "x": 487100,
+                    "y": 4420000
+                  },
+                  {
+                    "x": 487100,
+                    "y": 4420050
+                  }
+                ],
+                "width": 10
+              },
+              {
+                "pts": [
+                  {
+                    "x": 487100,
+                    "y": 4420050
+                  },
+                  {
+                    "x": 487100,
+                    "y": 4420100
+                  }
+                ],
+                "width": 10
+              }
+            ],
+            "signLayerId": "serbest"
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "uids": [
+                "$uid",
+                "$uid",
+                "$uid"
+              ],
+              "ids": [
+                2,
+                3,
+                4
+              ],
+              "blocks": 4,
+              "revision": "$current",
+              "signs": [
+                "$uidOf:5",
+                "$uidOf:6",
+                "$uidOf:7"
+              ]
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11
+            ],
+            "entities": {
+              "2": {
+                "kind": "polyline",
+                "id": 2,
+                "layerId": "yollar",
+                "attrs": {
+                  "Genislik": "10",
+                  "Tur": "tasit"
+                },
+                "planPart": "road",
+                "pts": [
+                  {
+                    "x": 487000,
+                    "y": 4420050
+                  },
+                  {
+                    "x": 487200,
+                    "y": 4420050
+                  }
+                ]
+              },
+              "3": {
+                "kind": "polyline",
+                "id": 3,
+                "layerId": "yollar",
+                "attrs": {
+                  "Genislik": "10",
+                  "Tur": "tasit"
+                },
+                "planPart": "road",
+                "pts": [
+                  {
+                    "x": 487100,
+                    "y": 4420000
+                  },
+                  {
+                    "x": 487100,
+                    "y": 4420050
+                  }
+                ]
+              },
+              "4": {
+                "kind": "polyline",
+                "id": 4,
+                "layerId": "yollar",
+                "attrs": {
+                  "Genislik": "10",
+                  "Tur": "tasit"
+                },
+                "planPart": "road",
+                "pts": [
+                  {
+                    "x": 487100,
+                    "y": 4420050
+                  },
+                  {
+                    "x": 487100,
+                    "y": 4420100
+                  }
+                ]
+              },
+              "5": {
+                "kind": "point",
+                "id": 5,
+                "layerId": "serbest",
+                "attrs": {
+                  "Genislik": "10",
+                  "Tur": "tasit"
+                },
+                "symbol": "genel.nokta.imar.yol-genisligi",
+                "symbolOf": "$uidOf:2",
+                "p": {
+                  "x": 487050,
+                  "y": 4420050
+                },
+                "symbolPlace": {
+                  "size": 3.5,
+                  "unit": "paper"
+                }
+              },
+              "6": {
+                "kind": "point",
+                "id": 6,
+                "layerId": "serbest",
+                "attrs": {
+                  "Genislik": "10",
+                  "Tur": "tasit"
+                },
+                "symbol": "genel.nokta.imar.yol-genisligi",
+                "symbolOf": "$uidOf:3",
+                "p": {
+                  "x": 487100,
+                  "y": 4420025
+                },
+                "symbolPlace": {
+                  "size": 3.5,
+                  "unit": "paper",
+                  "angle": 90
+                }
+              },
+              "7": {
+                "kind": "point",
+                "id": 7,
+                "layerId": "serbest",
+                "attrs": {
+                  "Genislik": "10",
+                  "Tur": "tasit"
+                },
+                "symbol": "genel.nokta.imar.yol-genisligi",
+                "symbolOf": "$uidOf:4",
+                "p": {
+                  "x": 487100,
+                  "y": 4420075
+                },
+                "symbolPlace": {
+                  "size": 3.5,
+                  "unit": "paper",
+                  "angle": 90
+                }
+              },
+              "8": {
+                "kind": "polygon",
+                "id": 8,
+                "layerId": "karar",
+                "attrs": {},
+                "planPart": "block",
+                "pts": [
+                  {
+                    "x": 487000,
+                    "y": 4420000
+                  },
+                  {
+                    "x": 487095,
+                    "y": 4420000
+                  },
+                  {
+                    "x": 487095,
+                    "y": 4420040
+                  },
+                  {
+                    "x": 487090,
+                    "y": 4420045
+                  },
+                  {
+                    "x": 487000,
+                    "y": 4420045
+                  }
+                ]
+              },
+              "9": {
+                "kind": "polygon",
+                "id": 9,
+                "layerId": "karar",
+                "attrs": {},
+                "planPart": "block",
+                "pts": [
+                  {
+                    "x": 487000,
+                    "y": 4420055
+                  },
+                  {
+                    "x": 487090,
+                    "y": 4420055
+                  },
+                  {
+                    "x": 487095,
+                    "y": 4420060
+                  },
+                  {
+                    "x": 487095,
+                    "y": 4420100
+                  },
+                  {
+                    "x": 487000,
+                    "y": 4420100
+                  }
+                ]
+              },
+              "10": {
+                "kind": "polygon",
+                "id": 10,
+                "layerId": "karar",
+                "attrs": {},
+                "planPart": "block",
+                "pts": [
+                  {
+                    "x": 487105,
+                    "y": 4420000
+                  },
+                  {
+                    "x": 487200,
+                    "y": 4420000
+                  },
+                  {
+                    "x": 487200,
+                    "y": 4420045
+                  },
+                  {
+                    "x": 487110,
+                    "y": 4420045
+                  },
+                  {
+                    "x": 487105,
+                    "y": 4420040
+                  }
+                ]
+              },
+              "11": {
+                "kind": "polygon",
+                "id": 11,
+                "layerId": "karar",
+                "attrs": {},
+                "planPart": "block",
+                "pts": [
+                  {
+                    "x": 487105,
+                    "y": 4420060
+                  },
+                  {
+                    "x": 487110,
+                    "y": 4420055
+                  },
+                  {
+                    "x": 487200,
+                    "y": 4420055
+                  },
+                  {
+                    "x": 487200,
+                    "y": 4420100
+                  },
+                  {
+                    "x": 487105,
+                    "y": 4420100
+                  }
+                ]
+              }
+            },
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          },
+          "within": 1e-06
+        },
+        {
+          "op": "undo",
+          "returns": "Yol",
+          "expect": {
+            "ids": [
+              1
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
       "name": "Kesişen iki taşıt yolu tek komutta: dört ada, kavşakta köşeler 5 m kırık",
       "steps": [
         {

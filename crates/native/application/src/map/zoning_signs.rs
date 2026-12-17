@@ -294,6 +294,75 @@ pub fn sign_in(
     }))
 }
 
+/// How straight one road must run on from another to be the same road for its width sign: the cosine of 1°.
+pub const STRAIGHT_ON: f64 = 0.999_847_695_156_391_2;
+
+/// Whether the road at `slot` runs on straight, end to end, from a road of the same width and kind that has its width
+/// sign (bound to it, or among `signed`, the roads given one in this step), where no third road meets (docs/adr/9255
+/// §36): it takes no second sign.
+pub fn continues_a_signed_road(
+    doc: &Document,
+    slot: kentos_domain::Slot,
+    signed: &std::collections::HashSet<Uuid>,
+) -> bool {
+    let Some(e) = doc.get(slot) else {
+        return false;
+    };
+    let Some(values) = crate::zoning_roads::road_values(e) else {
+        return false;
+    };
+    let axis = crate::zoning_roads::centre_line(e);
+    if axis.len() < 2 {
+        return false;
+    }
+    let others: Vec<(kentos_domain::Slot, &Entity, Vec<Vec2>)> = doc
+        .plan_slots()
+        .filter(|s| *s != slot)
+        .filter_map(|s| {
+            let o = doc.get(s)?;
+            (o.base().look.plan_part == Some(kentos_commands::PlanPart::Road))
+                .then(|| (s, o, crate::zoning_roads::centre_line(o)))
+        })
+        .collect();
+    let unit = |a: Vec2, b: Vec2| {
+        let l = kentos_num::hypot(b.x - a.x, b.y - a.y);
+        (l > 0.0).then(|| ((b.x - a.x) / l, (b.y - a.y) / l))
+    };
+    let ends = [
+        (axis[0], axis[1]),
+        (axis[axis.len() - 1], axis[axis.len() - 2]),
+    ];
+    ends.iter().any(|&(p, next)| {
+        let meeting: Vec<&(kentos_domain::Slot, &Entity, Vec<Vec2>)> = others
+            .iter()
+            .filter(|(_, _, o)| o.windows(2).any(|w| dist_to_segment(p, w[0], w[1]) <= 1e-9))
+            .collect();
+        let [(other_slot, other, o)] = meeting.as_slice() else {
+            return false;
+        };
+        let continues_from = if o[0] == p {
+            Some(o[1])
+        } else if o[o.len() - 1] == p {
+            Some(o[o.len() - 2])
+        } else {
+            None
+        };
+        let (Some(away), Some(d1)) = (continues_from, unit(p, next)) else {
+            return false;
+        };
+        let Some(d2) = unit(p, away) else {
+            return false;
+        };
+        let has_sign = doc
+            .uid(*other_slot)
+            .is_some_and(|u| signed.contains(&u) || !doc.bound_symbols(u).is_empty());
+        d1.0 * d2.0 + d1.1 * d2.1 <= -STRAIGHT_ON
+            && crate::zoning_roads::road_values(other).map(|v| (v.0, v.1))
+                == Some((values.0, values.1))
+            && has_sign
+    })
+}
+
 /// A road's width sign bound to it (`uid`) on `layer`: in the road's longest stretch between crossings with the plan's
 /// road axes `others` ([`road_sign_place`]), turned along it so its text reads upright (the library's own size), saying the road's values. None for a road without length.
 pub fn road_sign(road: &Entity, others: &[Vec<Vec2>], uid: Uuid, layer: &str) -> Option<Entity> {

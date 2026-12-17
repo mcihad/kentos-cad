@@ -375,6 +375,10 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
     cephesiyle tutarlı. İkiz nizamda parseller numaralarıyla eşleşir (1 ile 2, 3 ile 4 …; programın kuralı, Parsellere
     böl'ün numaralamasıyla eşler yan yanadır) ve eşlerin ortak yan kenarı 0'dır. Ortak kenar: kenarın ortası öbür
     parselin bir kenarı üstünde (1e-6 m). Arka arkaya iki parselin ortak kenarı arkadır, çekilir.
+36. **Bir yola bir yazı**: aynı genişlik ve türdeki bir yolu ucundan dümdüz sürdüren yol (yönleri 1°'den az sapar,
+    `STRAIGHT_ON`), orada üçüncü bir yol buluşmuyorsa ikinci bir genişlik yazısı almaz; öbür yolun yazısı (bağlı ya da
+    aynı adımda konan) ikisinindir. Parça parça çizilen yol tek yazı taşır; kavşakta, dönemeçte ya da genişlik veya
+    tür değişince yol yazısını alır.
 
 ## Modüller ve kanallar
 
@@ -530,6 +534,8 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
   kalkması ve her ret. En küçük cephedeki kat artışını 0,50'ye indiren bilerek konan hata durumu kırmızıya döndürdü.
   `kentos-interaction` `plan_roads`: imleç adada on altı parsel gösterir, tık numaralı yazar, tek sırayla yeniden
   bölmek on altıyı kaldırıp sekiz yazar, tek geri alma. Resim: `arac-imar-parsel-*`.
+- Bir yola bir yazı: `cad.zoning.roads.create`'e üç durum (33): iki parçalı yol tek yazı, türü başka parça ayrı yazı,
+  üçüncü yolun kestiği yerde her parça yazısını alır. Kuralı kapatan bilerek konan hata ilk durumu kırmızıya döndürdü.
 - Bitişik yan: `cad.zoning.setbacks.draw`'a üç durum (23): yola dizili üç parsel, ikizde 1–2 eş (ortak yanları 0,
   3'ün iki yanı 3 m), blokta komşular 0 ve uçlar dışta 3 m, ayrıkta hepsi 3 m. Eşleşmeyi bozan bilerek konan hata ikiz
   durumunu kırmızıya döndürdü.
