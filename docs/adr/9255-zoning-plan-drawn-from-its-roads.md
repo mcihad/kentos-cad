@@ -426,6 +426,13 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
     teğetinden sürer). İlk parça düzdür (teğeti yoktur); geriye dönen nokta (teğetle 178°'den çok açı) alınmaz, araç
     söyler. Önizleme yayı çizer, uzunluk yay boyudur; komut aynı `cad.zoning.roads.create`'tir (`bulges`), Python,
     MCP ve ajan yolu bükümleriyle verir. Kavisli yola paralel yol hâlâ çizilmez.
+45. **Kavisli yola paralel yol:** Paralel yol yaylı yola da paralel çizer: yeni eksen yolun bütün ekseninin
+    bükümlü ötelemesidir (ortak geometri çekirdeğinin `offset_bulge_path`'i; yay aynı merkezli yaydır), uçları
+    teğetleri boyunca dümdüz 20 km sürer ve imlecin iki yanında en yakın durduran yerde kesilir; kesilen yayın bükümü
+    kalan açısındandır. Durduranlar plan sınırı ile öbür yolların eksenleridir; yaylı yolun ekseni yayı boyunca
+    durdurur. Yayın içinde ada derinliği yayın yarıçapını aşarsa paralel yol çizilmez, araç söyler. Aynı doğrultuda
+    süren düz parçalar tek parçadır (gereksiz köşe yazılmaz). Uzatma 20 km'dir: daha uzunu yer ölçüsünün son
+    basamaklarını yitirir (10⁶ m'de dört basamak), sınamada fazladan köşe olarak görüldü.
 
 ## Modüller ve kanallar
 
@@ -586,6 +593,11 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
   −(√2 − 1), önizlemenin ortası yarıçap 40'ta). Bükümün işareti bilerek çevrilince kırmızıya döndü.
 - Kırık yola paralel: kentos-interaction `plan_roads::paralel_yol_follows_a_broken_road_with_its_bend` (köşesi
   (100, 50) olan yolun 50 m ötesi; uçlar ve gönye köşesi bağımsız hesapla). Köşe bilerek atlanınca kırmızıya döndü.
+  İlk sınamanın yolu (80, 0)–(100, 50)–(120, 100) tek doğru üstündeydi, kırık değildi; §45'te gerçek kırıkla
+  yeniden yazıldı.
+- Kavisli yola paralel: `plan_roads::paralel_yol_follows_a_curved_road_with_an_arc_about_the_same_centre` (yayın
+  içinde ret; dışında x = 50'den yarıçapı 90 yaya, y = 100'de kesilir, bükümü bağımsız hesapla). Yayın bükümü
+  bilerek sıfırlanınca kırmızıya döndü.
 - Analizi çizime işaretle: `cad.zoning.marks.write` (25 ortak durum), `scripts/fixtures/zoning_marks_cases.py`:
   hangi alanın dışarıda kaldığı Plan analizi'nin bağımsız başvurusundan (`zoning_analysis_cases.py`), satırlar,
   yerleri, eski işaretlerin kalkması, plan, retler; kentos-desktop-map

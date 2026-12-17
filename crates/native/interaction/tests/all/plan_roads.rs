@@ -577,53 +577,6 @@ fn a_road_ends_where_it_meets_a_road_when_asked() {
     assert_eq!(b.points(), 2);
 }
 
-/// Paralel yol by a broken road (docs/adr/9255 §42): a road bent at (100, 50) from (80, 0) to (120, 100) — two
-/// segments; the parallel road on its left keeps the bend, its corner mitred, every vertex `40 + (10 + 10) / 2 = 50`
-/// from the segments it follows, and runs from the boundary's south edge to its north edge.
-#[test]
-fn paralel_yol_follows_a_broken_road_with_its_bend() {
-    let mut b = bench("planPart");
-    b.click(100.0, 0.0);
-    b.start("planRoadAxis");
-    assert!(b.run(|s, cx| s.configure("G", "10", cx)));
-    b.click(80.0, 0.0);
-    b.click(100.0, 50.0);
-    b.click(120.0, 100.0);
-    b.confirm();
-    b.start("planRoadParallel");
-    assert!(b.run(|s, cx| s.configure("A", "40", cx)));
-    b.click(102.0, 60.0);
-    let roads: Vec<Vec<[f64; 2]>> = b
-        .doc
-        .entities()
-        .filter(|e| e.base().look.plan_part == Some(PlanPart::Road))
-        .map(|e| match e {
-            Entity::Polyline(p) => p.pts.iter().map(|q| [q.x - E, q.y - N]).collect(),
-            _ => Vec::new(),
-        })
-        .collect();
-    assert_eq!(roads.len(), 2, "{:?}", b.said(0));
-    let new = &roads[1];
-    assert_eq!(new.len(), 3, "{new:?}");
-    // Each segment offset left by d = 50 moves by d·(−dy, dx)/len; along it x grows 20 m for every 50 m of y.
-    let len = (20.0_f64 * 20.0 + 50.0 * 50.0).sqrt();
-    let (nx, ny) = (-50.0 / len * 50.0, 20.0 / len * 50.0);
-    let lower = |y: f64| 80.0 + nx + (y - ny) * 20.0 / 50.0;
-    let upper = |y: f64| 100.0 + nx + (y - 50.0 - ny) * 20.0 / 50.0;
-    assert!(
-        (new[0][1] - 0.0).abs() < 1e-9 && (new[0][0] - lower(0.0)).abs() < 1e-9,
-        "{new:?}"
-    );
-    assert!(
-        (new[2][1] - 100.0).abs() < 1e-9 && (new[2][0] - upper(100.0)).abs() < 1e-9,
-        "{new:?}"
-    );
-    // The mitre: on both offset lines.
-    let corner = new[1];
-    assert!((corner[0] - lower(corner[1])).abs() < 1e-9, "{new:?}");
-    assert!((corner[0] - upper(corner[1])).abs() < 1e-9, "{new:?}");
-}
-
 /// Yay (docs/adr/9255 §44): a straight part up from (20, 0) to (20, 40), then A and a click at (60, 80): a quarter
 /// circle about (60, 40) turning right, tangent to the part before — its bulge −tan(22.5°) = −(√2 − 1); the road keeps
 /// it, the last point's bulge 0.
@@ -664,4 +617,115 @@ fn yay_draws_an_arc_tangent_to_the_part_before() {
         "{bulges:?}"
     );
     assert!((bulges[1] + quarter).abs() < 1e-12, "{bulges:?}");
+}
+
+/// Paralel yol by a broken road (docs/adr/9255 §42): a road bent at (100, 50) from (80, 0) up to (100, 100) — a
+/// slanted segment, then a vertical one; the parallel road on its left keeps the bend, its corner mitred, every vertex
+/// `40 + (10 + 10) / 2 = 50` from the segments it follows, and runs from the boundary's south edge to its north edge.
+#[test]
+fn paralel_yol_follows_a_broken_road_with_its_bend() {
+    let mut b = bench("planPart");
+    b.click(100.0, 0.0);
+    b.start("planRoadAxis");
+    assert!(b.run(|s, cx| s.configure("G", "10", cx)));
+    b.click(80.0, 0.0);
+    b.click(100.0, 50.0);
+    b.click(100.0, 100.0);
+    b.confirm();
+    b.start("planRoadParallel");
+    assert!(b.run(|s, cx| s.configure("A", "40", cx)));
+    b.click(98.0, 70.0);
+    let roads: Vec<Vec<[f64; 2]>> = b
+        .doc
+        .entities()
+        .filter(|e| e.base().look.plan_part == Some(PlanPart::Road))
+        .map(|e| match e {
+            Entity::Polyline(p) => p.pts.iter().map(|q| [q.x - E, q.y - N]).collect(),
+            _ => Vec::new(),
+        })
+        .collect();
+    assert_eq!(roads.len(), 2, "{:?}", b.said(0));
+    let new = &roads[1];
+    assert_eq!(new.len(), 3, "{new:?}");
+    // Each segment offset left by d = 50 moves by d·(−dy, dx)/len: the slanted one by 50·(−50, 20)/√2900 (x grows 20
+    // m for every 50 m of y along it), the vertical one to x = 100 − 50 = 50.
+    let len = kentos_num::hypot(20.0, 50.0);
+    let (nx, ny) = (-50.0 / len * 50.0, 20.0 / len * 50.0);
+    let lower = |y: f64| 80.0 + nx + (y - ny) * 20.0 / 50.0;
+    assert!(
+        (new[0][1] - 0.0).abs() < 1e-9 && (new[0][0] - lower(0.0)).abs() < 1e-9,
+        "{new:?}"
+    );
+    assert!(
+        (new[2][1] - 100.0).abs() < 1e-9 && (new[2][0] - 50.0).abs() < 1e-9,
+        "{new:?}"
+    );
+    // The mitre: on both offset lines.
+    let corner = new[1];
+    assert!((corner[0] - lower(corner[1])).abs() < 1e-9, "{new:?}");
+    assert!((corner[0] - 50.0).abs() < 1e-9, "{new:?}");
+}
+
+/// Paralel yol by a curved road (docs/adr/9255 §45): a straight part from (100, 0) up to (100, 20), then a quarter
+/// circle about (140, 20) turning right to (140, 60), then east to the boundary at (200, 60). On the curve's inside the
+/// parallel road 40 + 10 = 50 away would pass the centre (radius 40 − 50): refused. On its outside it keeps the curve:
+/// x = 50 up to (50, 20), then the arc about (140, 20) of radius 90 until the boundary's north edge, y = 100.
+#[test]
+fn paralel_yol_follows_a_curved_road_with_an_arc_about_the_same_centre() {
+    let mut b = bench("planPart");
+    b.click(100.0, 0.0);
+    b.start("planRoadAxis");
+    b.click(100.0, 0.0);
+    b.click(100.0, 20.0);
+    assert!(b.type_text("A"));
+    b.click(140.0, 60.0);
+    assert!(b.type_text("A"));
+    b.click(200.0, 60.0);
+    b.confirm();
+    b.start("planRoadParallel");
+    assert!(b.run(|s, cx| s.configure("A", "40", cx)));
+    // Inside the curve: no room.
+    b.click(102.0, 10.0);
+    assert!(
+        b.last_text().is_some_and(|t| t.contains("çok dar")),
+        "{:?}",
+        b.said(0)
+    );
+    // Outside: up x = 50, then the arc of radius 90 about (140, 20) to y = 100.
+    b.click(98.0, 10.0);
+    let road = b
+        .doc
+        .entities()
+        .filter(|e| e.base().look.plan_part == Some(PlanPart::Road))
+        .nth(1)
+        .cloned()
+        .unwrap_or_else(|| panic!("no parallel road: {:?}", b.said(0)));
+    let Entity::Polyline(p) = road else {
+        panic!("a polyline: {road:?}")
+    };
+    let pts: Vec<[f64; 2]> = p.pts.iter().map(|q| [q.x - E, q.y - N]).collect();
+    assert_eq!(pts.len(), 3, "{pts:?}");
+    // y = 100 on the circle: x = 140 − √(90² − 80²).
+    let h = (90.0_f64 * 90.0 - 80.0 * 80.0).sqrt();
+    assert!(
+        (pts[0][0] - 50.0).abs() < 1e-9 && pts[0][1].abs() < 1e-9,
+        "{pts:?}"
+    );
+    assert!(
+        (pts[1][0] - 50.0).abs() < 1e-9 && (pts[1][1] - 20.0).abs() < 1e-9,
+        "{pts:?}"
+    );
+    assert!(
+        (pts[2][0] - (140.0 - h)).abs() < 1e-6 && (pts[2][1] - 100.0).abs() < 1e-6,
+        "{pts:?}"
+    );
+    // The arc's bulge: the turn from (50, 20) to there about (140, 20), clockwise: tan(turn / 4).
+    let a0 = kentos_num::atan2(0.0, -90.0);
+    let a1 = kentos_num::atan2(80.0, -h);
+    let bulges = p.bulges.expect("an arc");
+    assert!(bulges[0].abs() < 1e-12, "{bulges:?}");
+    assert!(
+        (bulges[1] - kentos_num::tan((a1 - a0) / 4.0)).abs() < 1e-9,
+        "{bulges:?}"
+    );
 }

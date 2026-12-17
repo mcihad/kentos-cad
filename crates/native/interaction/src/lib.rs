@@ -223,6 +223,8 @@ pub mod plan_legend;
 pub mod plan_parcels;
 #[path = "map/plan_part.rs"]
 pub mod plan_part;
+#[path = "map/plan_road_along.rs"]
+mod plan_road_along;
 #[path = "map/plan_road_axis.rs"]
 pub mod plan_road_axis;
 #[path = "map/plan_road_edit.rs"]
