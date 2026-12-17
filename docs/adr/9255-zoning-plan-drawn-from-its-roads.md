@@ -253,7 +253,11 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
     kesişmeleri arasındaki en uzun parçanın ortasıdır (eşitlerde yolun başından ilki): işaret kavşağın üstüne değil,
     iki kavşak arasındaki yola düşer; yön yol boyuncadır, yazı dik okunur. Yol ve Yol ızgarası araçlarında
     “Genişlik yazısı” anahtarı (öntanımlı açık) işareti etkin katmana koydurur. Bağlı işaret yolun değerlerini izler
-    (ADR 9378), yerini izlemez: tutamakla taşınan yolun işareti eski yerinde kalır (kalan iş).
+    (ADR 9378); yerini de izler (17 Aralık 2026): yolun ekseni bir adımda değişince (tutamak, düzenleme, hangi komut
+    olursa) yola bağlı nokta yolun boyunun aynı payında, eksenin solundan aynı uzaklıkta kalır ve yolla döner (yazı dik
+    okunur); çekirdeğin sembol izleyicisi yapar (`road_sign_follow.rs`), değişiklik adıma katılır, tek geri alma.
+    Bunun için Yol'un koyduğu işaret düz yolda da boyunu (`symbolPlace`, 3,5 mm) yazar; boyu yazılı olmayan işaret
+    (İmar sembolü'nün düz yola koyduğu) yerini izler, dönüşünü izlemez.
 21. **İmar planı lejandı: `cad.zoning.legend` v1** (yedinci dilimin üçüncü parçası): planın lejandı tıklanan yere,
     yalnız plandakilerle. Satırlar karar alanlarının taşıdığı kullanımlardır (sayıları ve net alanları çıktıda);
     sıraları ve başlıkları Kullanım'ın paletininki (§12): sembolü olanlar sistem kitaplığındaki yerleriyle, kitaplık
@@ -484,6 +488,10 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
   kalkması, ikinci çizim, plan ve her ret. “Diğer” başlığını bozan bilerek konan hata on iki durumu kırmızıya döndürdü.
   `kentos-interaction` `plan_uses`: kullanımsız planda araç söyleyip çıkar; iki adaya ilkokul verilince lejant dört
   nesne, ikinci yerleştirme eskisinin yerini alır, tek geri alma. Resim: `arac-imar-lejant-*`.
+- Yolu izleyen işaret: `kentos-domain` `road_sign_follow` (payı ve uzaklığı elle: kuzeye giden yolun ortasının 2 m
+  solu, doğuya dönen iki kat uzun yolda (100, 2)); `kentos-interaction` `plan_roads`: yolun ucu tutamakla (100, 100)'den
+  (140, 100)'e, işaret (100, 50)'den (120, 50)'ye ve atan2(100, 40) açısına, geri alınca yerine. İzlemeyi kapatan
+  bilerek konan hata sınamayı kırmızıya döndürdü.
 - Yol genişliği işareti: `cad.zoning.roads.create`'e bir, `cad.zoning.roads.grid`'e bir ortak durum (ızgaranın
   işaretlerinin yeri `zoning_grid_cases.py`'de kesişmelerden elle); işareti yolun ortasına geri koyan bilerek konan
   hata ızgara durumunu kırmızıya döndürdü. Resim: `arac-imar-yol-genisligi-*` (15 m ve 12 m yollar boyunca, kavşağın

@@ -307,7 +307,8 @@ pub fn road_sign(road: &Entity, others: &[Vec<Vec2>], uid: Uuid, layer: &str) ->
     Some(Entity::Point(PointEntity {
         base: EntityBase {
             look: ObjectLook {
-                symbol_place: (deg != 0.0).then_some(SymbolPlace {
+                // Its size written even level, so its turn can follow the road (road_sign_follow.rs).
+                symbol_place: Some(SymbolPlace {
                     size: paper,
                     unit: SymbolSizeUnit::Paper,
                     angle: deg,

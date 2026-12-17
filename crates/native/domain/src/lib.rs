@@ -103,6 +103,7 @@ mod review_notes;
 mod road_alignments;
 mod road_profiles;
 mod road_sections;
+mod road_sign_follow;
 mod room_height;
 pub mod room_names;
 pub mod room_openings;

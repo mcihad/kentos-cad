@@ -9,9 +9,12 @@
 //! - a bound point the step changed itself (moved, turned, given another symbol) keeps its bond and takes its object's
 //!   attributes again: its values are never its own.
 //!
+//! - a point bound to a road whose axis the step changed keeps its place along the road and turns with it
+//!   (road_sign_follow.rs).
+//!
 //! The changes join the step: one undo takes back a decision's new KAKS and its symbols' with it.
 
-use std::collections::{HashSet, VecDeque};
+use std::collections::{HashMap, HashSet, VecDeque};
 use std::sync::Arc;
 
 use crate::document::Document;
@@ -35,7 +38,18 @@ impl Document {
         let mut objects: VecDeque<Uuid> = VecDeque::new();
         let mut seen: HashSet<Uuid> = HashSet::new();
         let mut points: Vec<Slot> = Vec::new();
+        // The roads whose axis the step changed: their axis before it.
+        let mut roads: HashMap<Uuid, Vec<kentos_contracts::Vec2>> = HashMap::new();
         for op in ops {
+            if let Op::Update { before, after } = op
+                && let (Some(old), Some(new)) = (
+                    crate::road_sign_follow::axis(&before.entity),
+                    crate::road_sign_follow::axis(&after.entity),
+                )
+                && old != new
+            {
+                roads.entry(after.uid).or_insert(old);
+            }
             let stored = match op {
                 Op::Add(s) | Op::Remove(s) => s,
                 Op::Update { after, .. } => after,
@@ -66,8 +80,13 @@ impl Document {
                 None => out.push(Op::Remove(current)),
                 Some(object) => {
                     let attrs = &object.entity.base().attrs;
-                    if current.entity.base().attrs != *attrs {
-                        let mut next = (*current.entity).clone();
+                    // A road's sign keeps its place along the road when the road's axis moved.
+                    let placed = roads.get(&object.uid).and_then(|old| {
+                        let new = crate::road_sign_follow::axis(&object.entity)?;
+                        crate::road_sign_follow::follow(&current.entity, old, &new)
+                    });
+                    if current.entity.base().attrs != *attrs || placed.is_some() {
+                        let mut next = placed.unwrap_or_else(|| (*current.entity).clone());
                         next.base_mut().attrs = attrs.clone();
                         out.push(Op::Update {
                             after: Stored {

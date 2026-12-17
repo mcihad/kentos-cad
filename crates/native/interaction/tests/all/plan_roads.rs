@@ -158,8 +158,36 @@ fn a_road_s_axis_moved_by_its_grip_takes_its_blocks_with_it_in_one_step() {
         widest(&b) > before + 30.0,
         "the left block reaches the road's moved end"
     );
+    // The road's width sign keeps its place along the road and turns with it (docs/adr/9255 §20).
+    let sign = |b: &Bench| {
+        b.doc
+            .entities()
+            .find_map(|e| match e {
+                Entity::Point(p) if e.base().look.symbol_of.is_some() => Some((
+                    p.p.x - E,
+                    p.p.y - N,
+                    e.base().look.symbol_place.map_or(0.0, |s| s.angle),
+                )),
+                _ => None,
+            })
+            .expect("the road's width sign")
+    };
+    let (x, y, deg) = sign(&b);
+    // The axis from (100, 0) to (140, 100): the middle (120, 50), along it atan2(100, 40).
+    assert!(
+        (x - 120.0).abs() < 1e-9 && (y - 50.0).abs() < 1e-9,
+        "({x}, {y})"
+    );
+    let along = kentos_num::atan2(100.0, 40.0).to_degrees();
+    assert!((deg - along).abs() < 1e-9, "{deg} against {along}");
     assert_eq!(b.doc.undo().as_deref(), Some("Tutamaçla düzenle"));
     assert!((widest(&b) - before).abs() < 1e-6);
+    let (x, y, deg) = sign(&b);
+    assert_eq!(
+        (x, y, deg),
+        (100.0, 50.0, 90.0),
+        "undo takes the sign back too"
+    );
 }
 
 #[test]

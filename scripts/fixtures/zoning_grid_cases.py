@@ -148,8 +148,10 @@ def road_sign(sid, rid, pts, w, layer, axes):
     e = {"kind": "point", "id": sid, "layerId": layer, "attrs": {"Genislik": zr.number_text(w), "Tur": "tasit"},
          "symbol": "genel.nokta.imar.yol-genisligi", "symbolOf": f"$uidOf:{rid}",
          "p": P(x0 + (x1 - x0) * m, y0 + (y1 - y0) * m)}
+    # Its size is written even level (the turn can follow the road); a turn of 0 is not written.
+    e["symbolPlace"] = {"size": 3.5, "unit": "paper"}
     if deg != 0:
-        e["symbolPlace"] = {"size": 3.5, "unit": "paper", "angle": zr.plain(deg)}
+        e["symbolPlace"]["angle"] = zr.plain(deg)
     return e
 
 

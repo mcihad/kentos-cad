@@ -409,8 +409,8 @@ bağış) / DOP alınacak parsellerin alanı, yedi basamak (AADHY m.4/1-d). Dağ
 - [x] Çekmelerden yapı yaklaşma sınırı (ön, yan, arka; köşe parselde iki ön; TAKS ile karşılaştırma):
   `cad.zoning.setbacks.draw` (20 ortak durum), `tool.planSetbacks`. Kalan: ikiz ve blokta bitişik yanın seçilmesi.
 - [x] Yol genişliği yazıları kendiliğinden: Yol ve Yol ızgarası her yola bağlı işaretini aynı adımda koyar, kavşaklar
-  arasındaki en uzun parçanın ortasına (`signLayerId`, ADR 9255 §20). Kalan: tutamakla taşınan yolun işaretinin yeri
-  izlemesi; aynı genişlikteki komşu yollarda tek işaret.
+  arasındaki en uzun parçanın ortasına (`signLayerId`, ADR 9255 §20); yol taşınınca işaret yolun boyundaki yerini
+  korur ve yolla döner. Kalan: aynı genişlikteki komşu yollarda tek işaret.
 - [x] Lejant yalnız plandakilerle: `cad.zoning.legend` (27 ortak durum), `tool.planLegend` (Plan › İmar planı ›
   Lejant), ADR 9255 §21. Kalan: plan notu (planın notlar listesi; bugün Plan notları katmanına yazı).
 - [ ] Plan notu.
