@@ -51,6 +51,12 @@ pub const PLAN_ROAD_SIDEWALK: &str = "Kaldirim";
 pub const PLAN_ROAD_MEDIAN: &str = "Refuj";
 /// A road's bicycle lane on each side, m.
 pub const PLAN_ROAD_CYCLE: &str = "BisikletSeridi";
+/// The attribute a plan's road areas carry (docs/adr/9255 §47), with what each is: what new areas take away and the
+/// follower redraws.
+pub const ZONING_ROAD_AREA_ATTR: &str = "Yol alanı";
+/// A road area's kinds.
+pub const ROAD_AREA_SIDEWALK: &str = "kaldırım";
+pub const ROAD_AREA_MEDIAN: &str = "refüj";
 /// The narrowest sidewalk the pedestrian ways regulation's table gives (Yaya Yolları ve Kaldırımların Tasarım Kuralları
 /// Hakkında Yönetmelik, 2024, Ek-2 Tablo-1: a street in a dwelling area), m.
 pub const LEAST_SIDEWALK: f64 = 2.25;

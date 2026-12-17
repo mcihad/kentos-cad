@@ -101,6 +101,7 @@ pub mod provisions;
 pub mod renovation_legend;
 mod review_notes;
 mod road_alignments;
+pub mod road_areas_follow;
 mod road_profiles;
 mod road_sections;
 mod road_sign_follow;

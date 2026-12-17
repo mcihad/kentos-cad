@@ -47,10 +47,11 @@ class _ZoningRoadsAreas(LocalCommand[ZoningRoadAreas, ZoningRoadAreasMade, Zonin
     Halkalar saat yönünün tersine, en alt köşeden (x, sonra y); önce adaların
     kaldırımları planın ada sırasıyla, sonra refüjler; parçalar en alt köşelerine göre.
     Nesneler “Yol alanı” özniteliğini taşır (kaldırım, refüj); yeniden çizilince eskiler
-    önce kalkar; kaldırımı ve refüjü olmayan planda yalnız eskiler kalkar. Ret:
-    invalid_revision, revision_conflict, no_zoning_plan (planın yolu yok), katman
-    (layer_not_found, not_a_layer, layer_locked), eski yol alanının kilitli katmandaki
-    nesnesi (layer_locked); gizli katmana layer_hidden uyarısı.
+    önce kalkar; kaldırımı ve refüjü olmayan planda yalnız eskiler kalkar. Çizilmiş
+    alanlar planın bir parçası değişince aynı adımda izler (belgenin izleyicisi, aynı
+    hesap). Ret: invalid_revision, revision_conflict, no_zoning_plan (planın yolu yok),
+    katman (layer_not_found, not_a_layer, layer_locked), eski yol alanının kilitli
+    katmandaki nesnesi (layer_locked); gizli katmana layer_hidden uyarısı.
     """
     __slots__ = ()
     id = "cad.zoning.roads.areas"
@@ -85,10 +86,11 @@ class _ZoningRoadsAreas(LocalCommand[ZoningRoadAreas, ZoningRoadAreasMade, Zonin
         (x, sonra y); önce adaların kaldırımları planın ada sırasıyla, sonra refüjler;
         parçalar en alt köşelerine göre. Nesneler “Yol alanı” özniteliğini taşır (kaldırım,
         refüj); yeniden çizilince eskiler önce kalkar; kaldırımı ve refüjü olmayan planda
-        yalnız eskiler kalkar. Ret: invalid_revision, revision_conflict, no_zoning_plan
-        (planın yolu yok), katman (layer_not_found, not_a_layer, layer_locked), eski yol
-        alanının kilitli katmandaki nesnesi (layer_locked); gizli katmana layer_hidden
-        uyarısı.
+        yalnız eskiler kalkar. Çizilmiş alanlar planın bir parçası değişince aynı adımda
+        izler (belgenin izleyicisi, aynı hesap). Ret: invalid_revision, revision_conflict,
+        no_zoning_plan (planın yolu yok), katman (layer_not_found, not_a_layer,
+        layer_locked), eski yol alanının kilitli katmandaki nesnesi (layer_locked); gizli
+        katmana layer_hidden uyarısı.
 
         Args:
             doc: The drawing it works on.

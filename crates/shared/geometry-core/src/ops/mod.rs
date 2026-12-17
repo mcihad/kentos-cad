@@ -64,6 +64,7 @@ pub mod path;
 pub mod pin_match;
 pub mod plan_blocks;
 pub mod plan_recognition;
+pub mod plan_road_areas;
 pub mod plan_roads;
 pub mod point_editor;
 pub mod polygonize;

@@ -459,8 +459,7 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
       sonra refüjler (yol sırası). Nesneler “Yol alanı” (kaldırım, refüj) özniteliğini taşır; yeniden çizilince
       eskiler aynı adımda kalkar. Bisiklet şeridinin kapalı alanı çizilmez (e-Plan istemez; şerit öznitelik kalır).
     - Şeritte Plan › İmar planı › Yol alanları (`map.planRoadAreas`): planın yol katmanına (yoksa etkin katmana).
-    Kalan: alanların yol değişince kendiliğinden yenilenmesi (bugün düğmeyle yeniden çizilir), e-Plan sınıf adları
-    (PlanGML XSD'si bekleniyor).
+    Yol değişince alanlar kendiliğinden izler (§50). Kalan: e-Plan sınıf adları (PlanGML XSD'si bekleniyor).
 48. **İşaret çizgisi ada sınırının içinde:** Analizi çizime işaretle'nin çizgisi alanın halkasından yazı
     yüksekliğinin yarısı kadar içeridedir (ortak çekirdeğin `moved_ring`'iyle, her kenar aynı uzaklıkta); ada sınırının
     üstüne düşüp görünmez olmaz. Alan buna dar gelirse (ötelenen bir kenar ters dönerse) halkanın kendisi çizilir.
@@ -477,6 +476,12 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
       köşelerin sırası kayar; istisna yanlış köşeye geçer. Seçilmez.
     Öneri: önce A (şemasız, hemen yapılabilir, çoğu istisna bir yolun bütününe ilişkindir: tarihî doku, dar sokak),
     tam köşe başına gerekirse B uzantıyla. Karar sahibindir; verilene kadar madde açık kalır.
+50. **Yol alanları yolu izler:** alan hesabı ortak çekirdektedir (`ops::plan_road_areas`; komut ve izleyici aynı
+    işlevi çağırır). Belgenin izleyicisi, adaların izleyicisinden hemen sonra (`follow_into`): adım planın bir parçasını
+    değiştirdiyse ve çizimde “Yol alanı” taşıyan nesne varsa alanları yeni adalardan ve yolların enkesitinden yeniden
+    hesaplar; n'inci kaldırım nesnesi n'inci kaldırımı, n'inci refüj n'inci refüjü alır (nesneler ve kimlikleri
+    kalır), fazlası ilk alanın katmanına eklenir, eksik kalanı silinir; hepsi aynı geri alma adımındadır. Kilitli
+    katmandaki alanlara dokunulmaz. Alan çizilmemişse izleyici hiçbir şey yapmaz (yalnız plan değişen adımda tek tarama).
 
 ## Modüller ve kanallar
 
@@ -634,6 +639,8 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
   kalkması ve her ret. En küçük cephedeki kat artışını 0,50'ye indiren bilerek konan hata durumu kırmızıya döndürdü.
   `kentos-interaction` `plan_roads`: imleç adada on altı parsel gösterir, tık numaralı yazar, tek sırayla yeniden
   bölmek on altıyı kaldırıp sekiz yazar, tek geri alma. Resim: `arac-imar-parsel-*`.
+- Yol alanları yolu izler: `cad.zoning.roads.edit`'e bir durum (41): yol 12 m olunca iki kaldırım nesnesi yeni
+  kenarlara kayar, kimlikleri kalır. İzleyici bilerek kapatılınca durum kırmızıya döndü.
 - Yol alanları: `cad.zoning.roads.areas` (22 ortak durum), `scripts/fixtures/zoning_road_areas_cases.py`: kaldırım
   halkası düz kenarlarda doğruların kesişimiyle elle, refüj eksene dik şeritlerle; tek yol, kesişen yollar ve köşe
   kırıkları, tek yolun kaldırımı, farklı kaldırım ve refüj, iki yol arasındaki adanın iki parçası, eskilerin kalkması,

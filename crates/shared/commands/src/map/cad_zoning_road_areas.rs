@@ -10,8 +10,6 @@ use crate::cad::{REVISION_TEXT, UID_TEXT};
 
 pub const CAD_ZONING_ROADS_AREAS: &str = "cad.zoning.roads.areas";
 pub const CAD_ZONING_ROADS_AREAS_VERSION: u32 = 1;
-/// The attribute the road areas carry (`kaldırım`, `refüj`): what new areas take away.
-pub const ZONING_ROAD_AREA_ATTR: &str = "Yol alanı";
 
 /// Input of `cad.zoning.roads.areas` v1: the areas on `layerId`. One undo step “Yol alanları”.
 ///

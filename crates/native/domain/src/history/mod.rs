@@ -522,6 +522,9 @@ impl Document {
         // and dimensions that follow a block.
         let plan = self.follow_plan(ops);
         ops.extend(plan);
+        // Then: the road areas drawn from the roads and the blocks just worked out (docs/adr/9255 §50).
+        let areas = self.follow_road_areas(ops);
+        ops.extend(areas);
         // Then: a hatch's ring drawn from its exact boundary, or the boundary dropped (docs/adr/0328 §1).
         let settled = self.settle_boundaries(ops);
         ops.extend(settled);

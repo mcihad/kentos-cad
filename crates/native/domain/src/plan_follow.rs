@@ -59,7 +59,7 @@ fn same_shape(a: &Entity, b: &Entity) -> bool {
 }
 
 /// The part's area worked out: its ring as a polygon's geometry.
-fn set_geometry(p: &mut PathEntity, a: &Area) {
+pub(crate) fn set_geometry(p: &mut PathEntity, a: &Area) {
     let (pts, bulges, holes) = area_geometry(a);
     p.pts = pts;
     p.bulges = bulges;

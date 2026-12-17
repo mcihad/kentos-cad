@@ -26,6 +26,8 @@ sys.path.insert(0, str(ROOT / "scripts/fixtures"))
 import zoning_check_cases as zc  # noqa: E402
 import zoning_roads_cases as zr  # noqa: E402
 
+P = zr.P
+
 OUT = ROOT / "fixtures" / "commands" / "v1" / "cad.zoning.roads.edit.json"
 STEP = "Yol düzenle"
 P, H, W = zr.P, zr.H, zr.W
@@ -144,6 +146,19 @@ def cases():
     s_walk = copy.deepcopy(s1)
     s_walk["entities"][1]["attrs"]["Kaldirim"] = "3"
     out.append(edited("Kaldırım 0: kalkar", s_walk, e_in([2], sidewalk=0), [sectioned()], sides10, 0))
+    # The road areas drawn follow the road (docs/adr/9255 §50): its sidewalks move with the blocks' edges in the same
+    # step, the same objects.
+    def area(eid, x0, x1):
+        return {"kind": "polygon", "id": eid, "layerId": "yollar", "attrs": {"Yol alanı": "kaldırım"},
+                "pts": [P(x0, 0), P(x1, 0), P(x1, H), P(x0, H)]}
+    s_areas = copy.deepcopy(s1)
+    s_areas["entities"][1]["attrs"]["Kaldirim"] = "3"
+    s_areas["entities"] += [area(5, 95, 98), area(6, 102, 105)]
+    s_areas["uids"] += [zc.uid(5), zc.uid(6)]
+    l12a, r12a = zr.sides(12.0)
+    out.append(edited("Çizilmiş yol alanları yolu izler: kaldırımlar yeni kenarlara kayar", s_areas, e_in([2], width=12),
+                      [sectioned(12.0, Kaldirim="3")], [block(3, l12a, dict(DECISION)), block(4, r12a)], 2,
+                      others=[area(5, 94, 97), area(6, 103, 106)]))
     l12, r12 = zr.sides(12.0)
     out.append(edited("Genişlik 12 m ve kaldırım 3 m birlikte: adalar daralır", s1, e_in([2], width=12, sidewalk=3),
                       [sectioned(12.0, Kaldirim="3")], [block(3, l12, dict(DECISION)), block(4, r12)], 2))
