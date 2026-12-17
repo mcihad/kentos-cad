@@ -34,6 +34,7 @@ if TYPE_CHECKING:
     from ..document import Document
 
 from . import areas
+from . import blocks
 from . import design
 from . import notes
 from . import parcels
@@ -934,4 +935,4 @@ symbolize = _ZoningSymbolize()
 """Sembolü karardan ver (``cad.zoning.symbolize``)."""
 
 
-__all__ = ["analysis", "areas", "check", "design", "draft", "legend", "notes", "parcel", "parcels", "parts", "roads", "setbacks", "symbolize", "symbols"]
+__all__ = ["analysis", "areas", "blocks", "check", "design", "draft", "legend", "notes", "parcel", "parcels", "parts", "roads", "setbacks", "symbolize", "symbols"]

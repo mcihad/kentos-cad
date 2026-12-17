@@ -8273,6 +8273,21 @@
       "status": "implemented"
     },
     {
+      "id": "tool.planBlock",
+      "title": "Ada",
+      "short": "Ada",
+      "icon": "planBlock",
+      "description": "Ada tanımlar: yolların, parsellerin ya da kapalı bir çizginin çevirdiği alanın içine tıklanınca orası ada olur, Karar alanları katmanına numarasıyla yazılır (numara boşsa sıradaki). Sonra Kullanım ile kullanımı, Yapılaşma ile koşulları verilir.",
+      "aliases": [
+        "ADA",
+        "ADATANIMLA",
+        "ADAOLUSTUR"
+      ],
+      "shortcuts": [],
+      "category": "Harita",
+      "status": "implemented"
+    },
+    {
       "id": "tool.planRoadParallel",
       "title": "Paralel yol",
       "short": "Paralel yol",
@@ -16881,6 +16896,12 @@
       "label": "Yapı yaklaşma sınırı",
       "icon": "planSetbacks",
       "productCommand": "cad.zoning.setbacks.draw"
+    },
+    {
+      "id": "planBlock",
+      "label": "Ada",
+      "icon": "planBlock",
+      "productCommand": "cad.zoning.blocks.define"
     },
     {
       "id": "planRoadParallel",
@@ -28006,6 +28027,7 @@
     "planConditions": "<path d=\"M2.5 3.5h15v13h-15z\"/><circle cx=\"10\" cy=\"10\" r=\"4.2\"/><path d=\"M5.8 10h8.4\"/>",
     "planRoadGrid": "<path d=\"M2.5 2.5h15v15h-15z\" stroke-dasharray=\"2.5 1.5\"/><path d=\"M2.5 7.5h15M2.5 12.5h15M7.5 2.5v15M12.5 2.5v15\" stroke-width=\"1.6\"/>",
     "planParcels": "<path d=\"M2.5 4.5h15v11h-15z\"/><path d=\"M6.5 4.5v11M10.5 4.5v11M14.5 4.5v11\"/><path d=\"M2.5 10h15\" stroke-dasharray=\"1.6 1.2\"/>",
+    "planBlock": "<path d=\"M3.5 3.5h13v13h-13z\"/><path d=\"M7.2 13.5 10 6.5l2.8 7M8.3 11h3.4\"/>",
     "planRoadParallel": "<path d=\"M5 2.5v15M15 2.5v15\"/><path d=\"M7.5 10h5\" stroke-dasharray=\"1.6 1.4\"/>",
     "planRoadEdit": "<path d=\"M7 2.5v15M13 2.5v15\"/><path d=\"M3.5 10h3M16.5 10h-3\"/><path d=\"M4.5 8.5 3 10l1.5 1.5M15.5 8.5 17 10l-1.5 1.5\"/>",
     "planSetbacks": "<path d=\"M2.5 3.5h15v13h-15z\"/><path d=\"M6 7h9v6H6z\" stroke-dasharray=\"2 1.4\"/>",

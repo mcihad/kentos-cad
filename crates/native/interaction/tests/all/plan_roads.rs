@@ -373,3 +373,108 @@ fn enter_gives_every_selected_line_the_part_in_one_step() {
     assert_eq!(b.doc.undo().as_deref(), Some("Plandaki yeri"));
     assert!(parts(&b, PlanPart::Road).is_empty());
 }
+
+/// Sınır drawn directly (docs/adr/9255 §28): on a plan without blocks Kullanım says what a block is and leaves;
+/// Plandaki yeri's clicks where no line is are the boundary's corners, Backspace takes one back, Enter closes it in
+/// one step; a road across it then leaves two blocks.
+#[test]
+fn the_boundary_is_drawn_by_its_corners_and_a_block_tool_says_how_blocks_come() {
+    let mut b = bench("planUse");
+    assert!(
+        b.last_text()
+            .is_some_and(|t| t.starts_with("Planda henüz ada yok.")),
+        "{:?}",
+        b.last_text()
+    );
+    b.start("planPart");
+    for [x, y] in [[20.0, 20.0], [180.0, 20.0], [180.0, 80.0], [150.0, 90.0]] {
+        b.click(x, y);
+    }
+    assert!(b.undo_step(), "Backspace takes the last corner back");
+    b.click(20.0, 80.0);
+    b.move_to(60.0, 60.0);
+    let preview = b.run(|s, cx| s.preview(&cx.format())).expect("a preview");
+    assert_eq!(
+        preview.ring.map(|r| r.len()),
+        Some(5),
+        "four corners and the cursor"
+    );
+    b.confirm();
+    let boundary = parts(&b, PlanPart::Boundary);
+    assert_eq!(boundary.len(), 1);
+    match &boundary[0] {
+        Entity::Polygon(p) => assert_eq!(p.pts.len(), 4),
+        other => panic!("a polygon: {other:?}"),
+    }
+    assert!(
+        b.last_text()
+            .is_some_and(|t| t.starts_with("Plan sınırı çizildi: 4 köşe.")),
+        "{:?}",
+        b.last_text()
+    );
+    assert_eq!(b.doc.undo().as_deref(), Some("Plan sınırı"));
+    assert!(
+        parts(&b, PlanPart::Boundary).is_empty(),
+        "one undo takes it back"
+    );
+    assert!(b.doc.redo().is_some());
+    b.start("planRoadAxis");
+    b.click(100.0, 20.0);
+    b.click(100.0, 80.0);
+    b.confirm();
+    assert_eq!(parts(&b, PlanPart::Block).len(), 2);
+}
+
+/// Ada (docs/adr/9255 §29): on a drawing of plain lines, a click inside the region they close makes it block 1 on the
+/// plan's decision layer (the layers opened in the same step), the next click block 2, a click on a block already
+/// says which; Kullanım then paints it.
+#[test]
+fn ada_defines_a_block_by_a_click_inside_the_lines_and_kullanim_paints_it() {
+    let mut b = bench("planBlock");
+    // Two squares south of the plan's rectangle, inside the bench's view (x within ±50, y within ±37.5).
+    b.add_path(
+        "0",
+        &[[-40.0, -35.0], [40.0, -35.0], [40.0, -5.0], [-40.0, -5.0]],
+        true,
+    );
+    b.add_line("0", [0.0, -35.0], [0.0, -5.0]);
+    b.move_to(-20.0, -20.0);
+    let preview = b.run(|s, cx| s.preview(&cx.format())).expect("a preview");
+    assert_eq!(preview.areas.len(), 1, "the region under the cursor");
+    assert_eq!(
+        preview.tag.map(|t| t.lines[0].clone()).as_deref(),
+        Some("Ada 1")
+    );
+    b.click(-20.0, -20.0);
+    assert!(
+        b.last_text()
+            .is_some_and(|t| t.starts_with("Ada 1 tanımlandı.")),
+        "{:?}",
+        b.last_text()
+    );
+    assert!(b.run(|s, cx| s.configure("N", "105", cx)));
+    b.click(20.0, -20.0);
+    let numbers = |b: &Bench| {
+        let mut n: Vec<String> = b
+            .doc
+            .entities()
+            .filter(|e| kentos_native_application::zoning_uses::is_decision(&b.doc, e))
+            .filter_map(|e| e.base().attrs.get("Ada").cloned())
+            .collect();
+        n.sort();
+        n
+    };
+    assert_eq!(numbers(&b), ["1", "105"]);
+    b.click(20.0, -20.0);
+    assert_eq!(
+        b.last_text(),
+        Some("Burası zaten bir ada (Ada 105). Kullanımını Kullanım, koşullarını Yapılaşma verir.")
+    );
+    assert_eq!(b.doc.undo().as_deref(), Some("Ada tanımla"));
+    assert_eq!(numbers(&b), ["1"]);
+    // Kullanım works on the block defined.
+    b.start("planUse");
+    assert!(b.type_text("ilk"));
+    b.click(-20.0, -20.0);
+    assert_eq!(b.last_text(), Some("1 ada: İlkokul alanı."));
+}

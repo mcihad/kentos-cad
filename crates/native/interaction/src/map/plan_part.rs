@@ -3,6 +3,10 @@
 //! step. The parts: Sınır (the plan's boundary: an area, a closed line or a circle), Yol (a line made a road at Yol's
 //! width and kind), Bölme çizgisi (a line that divides the blocks it crosses), Elle alan (an area the blocks go round)
 //! and Planda değil (no part any more). While the plan has no boundary the tool starts at Sınır.
+//!
+//! Sınır needs nothing drawn before (docs/adr/9255 §28): a click where no line is starts the boundary's corners, each
+//! click one more, Enter closes it (at least three), Backspace takes the last back and Esc drops them; the polygon is
+//! drawn and made the plan's boundary in one step “Plan sınırı”.
 
 use kentos_commands::{CommandResult, PlanPart, ZoningPartsSet, ZoningRoadKind};
 use kentos_geometry_core::tools::point_text::trim_white;
@@ -36,7 +40,12 @@ pub struct PlanPartTool {
     seen: Option<(Memory, Format)>,
     /// Whether the plan has a boundary: the part to start at.
     has_boundary: bool,
+    /// The boundary's corners being drawn.
+    corners: Vec<Vec2>,
 }
+
+/// The step a boundary drawn with the tool is.
+pub const BOUNDARY_STEP: &str = "Plan sınırı";
 
 /// Whether the drawing's plan has a boundary.
 fn has_boundary(cx: &Context<'_>) -> bool {
@@ -96,9 +105,26 @@ impl PlanPartTool {
         true
     }
 
-    /// The object whose edge is at `p` given the part chosen.
+    /// The object whose edge is at `p` given the part chosen; for Sınır, where no line is (or once corners are being
+    /// drawn), a corner of the boundary.
     fn give(&mut self, p: Vec2, cx: &mut Context<'_>) {
-        let Some(slot) = crate::continuation::pick_at(p, cx) else {
+        let boundary = PARTS[self.index()].0 == Some(PlanPart::Boundary);
+        let picked = if self.corners.is_empty() {
+            crate::continuation::pick_at(p, cx)
+        } else {
+            None
+        };
+        if boundary && picked.is_none() {
+            self.corners.push(p);
+            if self.corners.len() == 1 {
+                cx.say(
+                    Level::Info,
+                    "Sınırın köşelerini sırayla tıklayın; Enter sınırı kapatır, Geri tuşu son köşeyi alır, Esc bırakır.",
+                );
+            }
+            return;
+        }
+        let Some(slot) = picked else {
             cx.say(
                 Level::Warn,
                 "Tıklanan yerde çizgi ya da alan yok; plandaki yeri verilecek nesnenin kenarına tıklayın.",
@@ -149,6 +175,63 @@ impl PlanPartTool {
     }
 }
 
+impl PlanPartTool {
+    /// The boundary's corners drawn as a polygon and made the plan's boundary, one step “Plan sınırı”.
+    fn close_boundary(&mut self, cx: &mut Context<'_>) {
+        if self.corners.len() < 3 {
+            cx.say(
+                Level::Warn,
+                "Sınırın en az üç köşesi olur; köşeleri tıklamayı sürdürün ya da Esc ile bırakın.",
+            );
+            return;
+        }
+        let pts = points::wire_all(&self.corners);
+        let group = cx.doc.begin_group(BOUNDARY_STEP);
+        let made = points::write_objects(
+            vec![kentos_commands::EntityGeometry::Polygon {
+                pts,
+                bulges: None,
+                holes: None,
+                zs: None,
+                parts: None,
+            }],
+            None,
+            cx,
+        );
+        let Some(made) = made else {
+            cx.doc.cancel_group(group);
+            return;
+        };
+        let input = ZoningPartsSet {
+            uids: made.created,
+            part: Some(PlanPart::Boundary),
+            width: None,
+            kind: None,
+            turn: None,
+            expected_revision: None,
+        };
+        let result = zoning_roads::parts::execute(&mut ExecutionContext::new(cx.doc), input);
+        let Some(out) = points::written(result, cx) else {
+            cx.doc.cancel_group(group);
+            return;
+        };
+        cx.doc.end_group(group);
+        cx.say(
+            Level::Success,
+            format!(
+                "Plan sınırı çizildi: {} köşe. Şimdi Yol ya da Izgara ile yolları çizin; adalar yolların arasında kendiliğinden oluşur. Planda {} ada.",
+                self.corners.len(),
+                out.blocks
+            ),
+        );
+        self.corners.clear();
+        self.has_boundary = true;
+        // Done with the boundary: the next click gives a part, by default a dividing line.
+        cx.memory.plan_part = None;
+        self.see(cx);
+    }
+}
+
 impl Tool for PlanPartTool {
     fn id(&self) -> &'static str {
         ID
@@ -168,7 +251,7 @@ impl Tool for PlanPartTool {
     }
 
     fn point_count(&self) -> usize {
-        0
+        self.corners.len()
     }
 
     fn activate(&mut self, cx: &mut Context<'_>) -> Flow {
@@ -265,8 +348,13 @@ impl Tool for PlanPartTool {
         key == "Y" && self.choose(value, cx)
     }
 
-    /// Enter with objects selected gives them all the part, one step (Çizgiden yol); with none, the tool leaves.
+    /// Enter closes the boundary being drawn; with objects selected it gives them all the part, one step (Çizgiden
+    /// yol); with neither, the tool leaves.
     fn confirm(&mut self, cx: &mut Context<'_>) -> Flow {
+        if !self.corners.is_empty() {
+            self.close_boundary(cx);
+            return Flow::Stay;
+        }
         let selected: Vec<kentos_domain::Slot> = cx.selection.ids().to_vec();
         if selected.is_empty() {
             return Flow::Exit;
@@ -277,22 +365,34 @@ impl Tool for PlanPartTool {
         Flow::Stay
     }
 
+    /// Esc drops the boundary's corners being drawn.
     fn cancel(&mut self, _cx: &mut Context<'_>) -> bool {
-        false
+        let had = !self.corners.is_empty();
+        self.corners.clear();
+        had
     }
 
-    /// Nothing of its own to take back: Ctrl+Z undoes the drawing's last step.
+    /// Backspace takes the last corner back; else nothing of its own: Ctrl+Z undoes the drawing's last step.
     fn undo_step(&mut self, _cx: &mut Context<'_>) -> bool {
-        false
+        self.corners.pop().is_some()
     }
 
     fn preview(&self, _format: &Format) -> Preview {
         let mut preview = Preview::default();
         if let Some(h) = self.hover {
             let (_, label, _) = PARTS[self.index()];
+            let line = if self.corners.is_empty() {
+                label.to_owned()
+            } else {
+                // The boundary being drawn, closed through the cursor.
+                let mut ring = self.corners.clone();
+                ring.push(h);
+                preview.ring = Some(ring);
+                format!("Sınır · {} köşe · Enter kapatır", self.corners.len() + 1)
+            };
             preview.tag = Some(Tag {
                 at: h,
-                lines: vec![label.to_owned()],
+                lines: vec![line],
             });
         }
         preview

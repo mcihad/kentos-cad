@@ -318,6 +318,24 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
     katmanı. Yeniden yazılınca eski blok aynı adımda kalkar (ADR 9401 §10); boş liste bloğu kaldırır. Arayüz: Plan
     analizi › Plan notları: her not bir satır, en altta Yeni not; değiştirilen, boşaltılan (silinir) ya da eklenen not
     bütün listeyi tek adımda yeniden yazar; değişmeyen not hiçbir şey yazmaz.
+28. **Boş plan ve sınırın doğrudan çizilmesi** (sahibin sözü, 17 Aralık 2026: “tıkladığınız yerde ada yok diyor, ada
+    nedir ve nasıl oluşturulur”): Plandaki yeri › Sınır önce çizilmiş bir çizgi beklemez; çizgi olmayan yere tık sınırın
+    köşesidir, Enter kapatır (en az üç), Geri tuşu son köşeyi alır, Esc bırakır; çokgen çizilir ve planın sınırı
+    yapılır, tek adım “Plan sınırı” (`cad.entities.create` ve `cad.zoning.parts.set` bir grupta). Ada isteyen araçlar
+    (Kullanım, Yapılaşma koşulu, Parsellere böl, Yapı yaklaşma sınırı) planda hiç ada yokken adanın ne olduğunu ve
+    nasıl tanımlanacağını söyleyip çıkar; adanın dışına tıklanınca da Ada aracını gösterir.
+
+29. **Ada: `cad.zoning.blocks.define` v1** (aynı gün, sahibin sözü: “ada nedir ve nasıl tanımlanır sen anlamıyorsun,
+    burada ada tanımlama nerede”): ada elle de tanımlanır. Çizgilerin (yol kenarları, parsel sınırları, kapalı bir
+    çizgi) kapattığı bölgenin içine tık, `cad.entities.boundary`'nin bulduğu bölgeyi (içteki kapalı çizgiler delik)
+    planın Karar alanları katmanına `Ada` numarasıyla yazar; orada karar alanıdır ve Kullanım, Yapılaşma koşulu,
+    Parsellere böl, Plan analizi ona yoldan çıkan adaya çalıştığı gibi çalışır. Numara verilen (1–20 karakter), yoksa
+    karar alanlarının en büyük tam sayı numarasının bir fazlası, o da yoksa 1. Zaten ada olan yere tık
+    `already_a_block` (numarası söylenir); çizimde planın katmanları yoksa aynı adımda açılır (ilk yolun açtığı gibi).
+    Adanın plandaki yeri yoktur (yolların izleyicisine girmez): elle tanımlanan ada yol değişince değişmez. Araç
+    (`tool.planBlock`, Plan › İmar planı çiz › Ada, Yol'un yanında büyük düğme): imleç altındaki bölge “Ada 3 ·
+    10.000 m²” ile gösterilir, ada olan yerde “Zaten ada · Ada 7”; Ada no yazılırsa sıradakine o verilir. Şeritte
+    grup sekiz düğmede kalsın diye Parsellere böl ile Yapı yaklaşma sınırı “Parsel ▾” altına geçti.
 
 ## Modüller ve kanallar
 
@@ -347,6 +365,8 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
 |---|---|---|---|---|
 | `cad.zoning.roads.grid` ve Yol ızgarası aracı | yok: imar planı Harita'nın işidir | var: Plan › İmar planı çiz | yok: Yol modülü koridor tasarlar | yok: CBS'de çizim nesnesi proje dosyasına yazılmaz |
 | `cad.zoning.parcels.layout` ve Parsellere böl aracı | yok: vaziyet planı tek parseli alır, bölmez | var: Plan › İmar planı çiz | yok | yok: CBS'de parsel verisi tipli katmanın satırıdır |
+| `cad.zoning.blocks.define` ve Ada aracı | yok: imar planı Harita'nın işidir | var: Plan › İmar planı çiz › Ada | yok | yok: CBS'de ada tipli katmanın satırıdır |
+| Sınırın doğrudan çizilmesi (Plandaki yeri › Sınır) | yok | var | yok | yok |
 | `cad.zoning.notes.write` ve Plan notları (Plan analizi paneli) | yok: Mimari'nin notları paftadadır | var: Plan analizi › Plan notları | yok | yok |
 | Adım listesi (Plan analizi panelinin başı) | yok | var: Plan analizi | yok | yok |
 | `cad.zoning.design.set` ve Planın ayarları (Plan analizi paneli) | yok: imar planı Harita'nın işidir | var: Plan analizi › Planın ayarları | yok | yok: CBS'de imar planı yollarından çizilmez |
@@ -357,7 +377,7 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
 
 | Kanal | Var mı | Gerekçe |
 |---|---|---|
-| Python | var | `kentos.cad.zoning.roads.create`, `kentos.cad.zoning.roads.grid`, `kentos.cad.zoning.parcels.layout`, `kentos.cad.zoning.setbacks.draw`, `kentos.cad.zoning.legend`, `kentos.cad.zoning.roads.edit`, `kentos.cad.zoning.design.set`, `kentos.cad.zoning.notes.write`, `kentos.cad.zoning.parts.set`, `kentos.cad.zoning.areas.assign`, `kentos.cad.zoning.analysis` katalogdan üretilir; aynı komut, aynı denetim ve sonuç |
+| Python | var | `kentos.cad.zoning.roads.create`, `kentos.cad.zoning.roads.grid`, `kentos.cad.zoning.parcels.layout`, `kentos.cad.zoning.setbacks.draw`, `kentos.cad.zoning.legend`, `kentos.cad.zoning.roads.edit`, `kentos.cad.zoning.design.set`, `kentos.cad.zoning.notes.write`, `kentos.cad.zoning.blocks.define`, `kentos.cad.zoning.parts.set`, `kentos.cad.zoning.areas.assign`, `kentos.cad.zoning.analysis` katalogdan üretilir; aynı komut, aynı denetim ve sonuç |
 | MCP ve yapay zekâ ajanı | var | Katalogdan; yazan üçü `DESTRUCTIVE` (adaları yeniden biçimlendirir ya da siler, Plandaki yeri nesneyi değiştirir, Kullanım ve yapılaşma koşulu adanın değerlerinin ve sembolünün üstüne yazar); Plan analizi salt okunur |
 | Eklenti | var | `run`/`call` ile aynı komutlar; adaları ve işaretlerin değerlerini izleyici yazar |
 
@@ -470,6 +490,12 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
   kalkması ve her ret. En küçük cephedeki kat artışını 0,50'ye indiren bilerek konan hata durumu kırmızıya döndürdü.
   `kentos-interaction` `plan_roads`: imleç adada on altı parsel gösterir, tık numaralı yazar, tek sırayla yeniden
   bölmek on altıyı kaldırıp sekiz yazar, tek geri alma. Resim: `arac-imar-parsel-*`.
+- Ada: `cad.zoning.blocks.define` (23 ortak durum), `scripts/fixtures/zoning_blocks_cases.py`: çizgilerle iki kare,
+  bölgeler ve numaralar elle; soldaki kare Ada 1, verilen numara, boşlukların atılması, en büyük numaranın bir fazlası,
+  sayı olmayan numara, delik, gizli katman, katmanları olmayan çizim (aynı adımda açılır), plan, ikinci ada ve her ret.
+  Sıradaki numarayı bozan bilerek konan hata üç durumu kırmızıya döndürdü. `kentos-interaction` `plan_roads`: iki kare
+  Ada 1 ve Ada 105, ada olan yere tık söylenir, tek geri alma, Kullanım tanımlanan adayı boyar; sınır köşelerle çizilir
+  (Geri tuşu, Enter, tek geri alma) ve adasız planda Kullanım ne yapılacağını söyler. Resim: `arac-imar-ada-*`.
 - Plan notları: `cad.zoning.notes.write` (32 ortak durum), `scripts/fixtures/zoning_notes_cases.py`: yer, katman,
   yerleşim ve öznitelikler elle; üç not, tek not, verilen yer ve katman, 3,5 mm (köşeden 2H = 7 m: elle hesap önce
   sabit 5 m yazmıştı, durum yakaladı), boşlukların atılması, eski bloğun kalkması, boş liste, sınırsız çizim, iki plan,

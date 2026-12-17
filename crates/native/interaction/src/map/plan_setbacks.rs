@@ -108,7 +108,10 @@ impl Tool for PlanSetbacks {
         0
     }
 
-    fn activate(&mut self, _cx: &mut Context<'_>) -> Flow {
+    fn activate(&mut self, cx: &mut Context<'_>) -> Flow {
+        if crate::plan_brush::said_no_blocks(cx) {
+            return Flow::Exit;
+        }
         Flow::Stay
     }
 

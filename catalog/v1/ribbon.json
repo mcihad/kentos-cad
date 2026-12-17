@@ -1769,6 +1769,10 @@
         "size": "large"
        },
        {
+        "command": "tool.planBlock",
+        "size": "large"
+       },
+       {
         "command": "tool.planRoadGrid",
         "size": "large"
        },
@@ -1801,12 +1805,20 @@
         "size": "large"
        },
        {
-        "command": "tool.planParcels",
-        "size": "large"
-       },
-       {
-        "command": "tool.planSetbacks",
-        "size": "large"
+        "key": "planParcelWork",
+        "size": "large",
+        "split": [
+         {
+          "command": "tool.planParcels",
+          "title": "Parsel",
+          "label": "Parsellere böl"
+         },
+         {
+          "command": "tool.planSetbacks",
+          "title": "Parsel",
+          "label": "Yapı yaklaşma sınırı"
+         }
+        ]
        }
       ]
      },

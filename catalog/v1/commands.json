@@ -70245,6 +70245,156 @@
       ]
     },
     {
+      "id": "cad.zoning.blocks.define",
+      "version": 1,
+      "title": "Ada tanımla",
+      "summary": "İmar planına elle ada tanımlar; tek geri alma adımı “Ada tanımla”. at noktasının çevresinde çizgilerin kapattığı bölge (cad.entities.boundary'nin bulduğu; içteki kapalı çizgiler delik) planın Karar alanları katmanına, Ada özniteliği numarasıyla yazılır; orada karar alanıdır: Kullanım, Yapılaşma koşulu, Parsellere böl ve Plan analizi ona çalışır. number ada numarasıdır (1–20 karakter, baştaki ve sondaki boşluk atılır); yoksa karar alanlarının en büyük tam sayı numarasının bir fazlası, o da yoksa 1. boundaries ve boundaryLayer bölgeyi saran çizgileri sınırlar (cad.entities.boundary'ninki gibi). Çizimde planın katmanları yoksa aynı adımda açılır. Ret: invalid_input (numara boş ya da uzun), not_finite, already_a_block (nokta zaten bir adanın içinde; adanın numarası söylenir), sonra cad.entities.boundary'ninkiler (no_entities, invalid_uid, invalid_revision, revision_conflict, entity_not_found, layer_not_found, not_enclosed) ve Karar alanları katmanınınkiler (not_a_layer, layer_locked); gizli katmana layer_hidden uyarısı. Plan yazılacak adayı ve numarasını verir.",
+      "aliases": [
+        "ada",
+        "adatanimla",
+        "adaolustur"
+      ],
+      "effect": "document",
+      "hosts": [
+        "desktop"
+      ],
+      "headless": true,
+      "requires": [
+        "document"
+      ],
+      "permissions": [],
+      "undo": "step",
+      "cost": "instant",
+      "input": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Input of `cad.zoning.blocks.define` v1: the region around `at` becomes a block numbered `number` (absent: one more\nthan the largest number the plan's decision areas have, else 1). `boundaries` and `boundaryLayer` are\n`cad.entities.boundary`'s: the line work that bounds the region. One undo step “Ada tanımla”.\n\nRefusals, in this order: `invalid_input` (a number empty or over 20 characters), `not_finite` (`at`),\n`already_a_block` (`at` inside a decision area), then `cad.entities.boundary`'s (`not_finite`, `no_entities`,\n`invalid_uid`, `invalid_revision`, `revision_conflict`, `entity_not_found`, `layer_not_found`, `not_enclosed`) and\nthe decision layer's as every create command's (`not_a_layer`, `layer_locked`). Warnings: `layer_hidden`.",
+        "properties": {
+          "at": {
+            "$ref": "#/$defs/Vec2",
+            "x-unit": "length"
+          },
+          "boundaries": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/TrimBoundaries"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "boundaryLayer": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "expectedRevision": {
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "number": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "at"
+        ],
+        "title": "ZoningBlocksDefine",
+        "type": "object"
+      },
+      "output": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Output of `cad.zoning.blocks.define` v1.",
+        "properties": {
+          "id": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer",
+            "x-unit": "id"
+          },
+          "number": {
+            "type": "string"
+          },
+          "revision": {
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "type": "string"
+          },
+          "uid": {
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "uid",
+          "id",
+          "number",
+          "revision"
+        ],
+        "title": "ZoningBlockDefined",
+        "type": "object"
+      },
+      "plan": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Plan of `cad.zoning.blocks.define` v1: the block as it would be written (`id` 0) and its number; nothing is written.",
+        "properties": {
+          "entity": {
+            "$ref": "#/$defs/Entity"
+          },
+          "number": {
+            "type": "string"
+          },
+          "revision": {
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entity",
+          "number",
+          "revision"
+        ],
+        "title": "ZoningBlockDefinePlan",
+        "type": "object"
+      },
+      "capabilities": {
+        "refusals": [
+          "invalid_input",
+          "not_finite",
+          "already_a_block",
+          "no_entities",
+          "invalid_uid",
+          "invalid_revision",
+          "revision_conflict",
+          "entity_not_found",
+          "layer_not_found",
+          "not_enclosed",
+          "layer_locked"
+        ],
+        "warnings": [
+          "layer_hidden"
+        ]
+      },
+      "examples": [
+        {
+          "title": "Çizgilerle çevrili alanı ada yap",
+          "input": {
+            "at": {
+              "x": 487030.0,
+              "y": 4420040.0
+            }
+          }
+        }
+      ]
+    },
+    {
       "id": "cad.zoning.draft",
       "version": 1,
       "title": "Plan değişikliği taslağı",
@@ -125818,6 +125968,12 @@
       "kind": "warning",
       "retryable": false,
       "meaning": "Parsel hiçbir yola bakmıyor; en uzun kenarı ön sayıldı."
+    },
+    {
+      "code": "already_a_block",
+      "kind": "failed",
+      "retryable": false,
+      "meaning": "Tıklanan yer zaten bir ada; yeni ada tanımlanmadı."
     },
     {
       "code": "no_zoning_plan",

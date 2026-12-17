@@ -99,8 +99,9 @@ pub mod survey_heights;
 pub mod survey_points;
 #[cfg(feature = "mod-map")]
 pub mod zoning_analysis;
-pub mod zoning_check;
 #[cfg(feature = "mod-map")]
+pub mod zoning_blocks;
+pub mod zoning_check;
 pub mod zoning_design;
 pub mod zoning_draft;
 #[cfg(feature = "mod-map")]

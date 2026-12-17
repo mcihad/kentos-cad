@@ -13150,6 +13150,21 @@
    "desktop": "implemented"
   },
   {
+   "id": "tool.planBlock",
+   "kind": "tool",
+   "title": "Ada",
+   "level": "semantic",
+   "via": [
+    "cad.zoning.blocks.define"
+   ],
+   "operation": null,
+   "python": "kentos.cad.zoning.blocks.define",
+   "mcp": "cad.zoning.blocks.define",
+   "note": "Tıklanan nokta ve ada numarası komuta verilir; bölgeyi, numarayı ve katmanı komut bulur, önizleme bölge komutunun bölgesinden (ADR 9255 §29).",
+   "scope": "cad",
+   "desktop": "implemented"
+  },
+  {
    "id": "tool.planConditions",
    "kind": "tool",
    "title": "Yapılaşma koşulu",

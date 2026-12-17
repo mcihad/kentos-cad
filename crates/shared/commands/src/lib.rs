@@ -370,6 +370,8 @@ pub mod cad_walls_partition;
 pub mod cad_zoning;
 #[path = "map/cad_zoning_analysis.rs"]
 pub mod cad_zoning_analysis;
+#[path = "map/cad_zoning_blocks.rs"]
+pub mod cad_zoning_blocks;
 #[path = "map/cad_zoning_design.rs"]
 pub mod cad_zoning_design;
 #[path = "map/cad_zoning_draft.rs"]
@@ -662,6 +664,7 @@ pub use cad_walls::*;
 pub use cad_walls_partition::*;
 pub use cad_zoning::*;
 pub use cad_zoning_analysis::*;
+pub use cad_zoning_blocks::*;
 pub use cad_zoning_design::*;
 pub use cad_zoning_draft::*;
 pub use cad_zoning_legend::*;

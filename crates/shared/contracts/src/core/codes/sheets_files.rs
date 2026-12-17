@@ -427,6 +427,8 @@ codes! {
     SETBACK_EMPTY = "setback_empty", Warning, false, "Parsel çekmelerine yetmiyor; yapı yaklaşma sınırı çizilmedi.";
     /// Yapı yaklaşma sınırı: a parcel facing no road.
     NO_ROAD_FRONT = "no_road_front", Warning, false, "Parsel hiçbir yola bakmıyor; en uzun kenarı ön sayıldı.";
+    /// Ada: a point already inside a block (a decision area).
+    ALREADY_A_BLOCK = "already_a_block", Failed, false, "Tıklanan yer zaten bir ada; yeni ada tanımlanmadı.";
     /// Planın ayarları: a project without a zoning plan drawn from its roads.
     NO_ZONING_PLAN = "no_zoning_plan", Failed, false, "Projede yollarından çizilen imar planı yok; önce Yol ile planın ilk yolunu çizin.";
     /// Planın ayarları: a corner rule or an assumption out of its range.

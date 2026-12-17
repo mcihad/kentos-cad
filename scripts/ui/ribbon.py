@@ -640,11 +640,12 @@ CAD = [
         # The blocks are then painted with their uses and building conditions (§12), a click or a stroke each.
         # Yol düzenle gives a drawn road another width, the blocks following (§22); Paralel yol draws one a block's
         # depth from a road (§23): one button, the road's changes.
-        P("İmar planı çiz", "planRoadAxis", [L("tool.planRoadAxis"), L("tool.planRoadGrid"),
+        # Ada defines a block by a click inside the lines that close it (§29): beside Yol, large.
+        P("İmar planı çiz", "planRoadAxis", [L("tool.planRoadAxis"), L("tool.planBlock"), L("tool.planRoadGrid"),
             FAM("planRoadChanges", "Yol düzenle", "large",
                 [("tool.planRoadEdit", "Yol düzenle"), ("tool.planRoadParallel", "Paralel yol")]),
-            L("tool.planPart"), L("tool.planUse"), L("tool.planConditions"), L("tool.planParcels"),
-            L("tool.planSetbacks")]),
+            L("tool.planPart"), L("tool.planUse"), L("tool.planConditions"), FAM("planParcelWork", "Parsel", "large",
+                [("tool.planParcels", "Parsellere böl"), ("tool.planSetbacks", "Yapı yaklaşma sınırı")])]),
         # Plan yolu draws a road as its areas (docs/adr/0198): for drawings that keep their roads so.
         P("Yol alanı", "planRoad", [S("tool.planRoad"), S("tool.roadJunctions"), S("tool.medianClose")],
           overflow=["tool.centerline"]),

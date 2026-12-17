@@ -15,6 +15,20 @@ use crate::edge;
 use crate::tool::{Area, Context, Tone};
 
 /// The decision area around `p`: the smallest, on an unlocked layer.
+/// What a tool that works on blocks says on a plan without one (docs/adr/9255 §28): what a block is and how one comes.
+pub const NO_BLOCKS: &str = "Planda henüz ada yok. Ada tanımlamak için Plan › İmar planı çiz › Ada ile çizgilerle \
+     çevrili alanın içine tıklayın; numarası kendiliğinden verilir. Plan sınırı ve yolları çizerseniz adalar yolların \
+     arasında kendiliğinden de oluşur.";
+
+/// Whether the plan has no block, said with [`NO_BLOCKS`] when so: the block tools leave then.
+pub fn said_no_blocks(cx: &mut Context<'_>) -> bool {
+    let none = kentos_native_application::zoning_uses::decision_slots(cx.doc).is_empty();
+    if none {
+        cx.say(crate::log::Level::Info, NO_BLOCKS);
+    }
+    none
+}
+
 pub fn area_at(p: Vec2, cx: &Context<'_>) -> Option<Slot> {
     cx.spatial
         .containing(p)

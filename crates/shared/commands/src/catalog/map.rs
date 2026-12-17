@@ -38,6 +38,7 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
         cad_zoning_roads_edit(),
         cad_zoning_design_set(),
         cad_zoning_notes_write(),
+        cad_zoning_blocks_define(),
         cad_zoning_draft(),
         cad_field_package(),
         cad_asbuilt_check(),
@@ -744,6 +745,31 @@ fn cad_zoning_areas_assign() -> CommandDescriptor {
             },
         ],
         ..types::of(crate::CAD_ZONING_AREAS_ASSIGN)
+    }
+}
+
+// Ada (docs/adr/9255 §29), held by fixtures/commands/v1/cad.zoning.blocks.define.json.
+fn cad_zoning_blocks_define() -> CommandDescriptor {
+    CommandDescriptor {
+        title: "Ada tanımla".into(),
+        summary: "İmar planına elle ada tanımlar; tek geri alma adımı “Ada tanımla”. at noktasının çevresinde çizgilerin kapattığı bölge (cad.entities.boundary'nin bulduğu; içteki kapalı çizgiler delik) planın Karar alanları katmanına, Ada özniteliği numarasıyla yazılır; orada karar alanıdır: Kullanım, Yapılaşma koşulu, Parsellere böl ve Plan analizi ona çalışır. \
+                  number ada numarasıdır (1–20 karakter, baştaki ve sondaki boşluk atılır); yoksa karar alanlarının en büyük tam sayı numarasının bir fazlası, o da yoksa 1. boundaries ve boundaryLayer bölgeyi saran çizgileri sınırlar (cad.entities.boundary'ninki gibi). Çizimde planın katmanları yoksa aynı adımda açılır. \
+                  Ret: invalid_input (numara boş ya da uzun), not_finite, already_a_block (nokta zaten bir adanın içinde; adanın numarası söylenir), sonra cad.entities.boundary'ninkiler (no_entities, invalid_uid, invalid_revision, revision_conflict, entity_not_found, layer_not_found, not_enclosed) ve Karar alanları katmanınınkiler (not_a_layer, layer_locked); gizli katmana layer_hidden uyarısı. Plan yazılacak adayı ve numarasını verir."
+            .into(),
+        aliases: vec!["ada".into(), "adatanimla".into(), "adaolustur".into()],
+        effect: CommandEffect::Document,
+        headless: true,
+        requires: vec![CommandRequirement::Document],
+        permissions: vec![],
+        undo: CommandUndo::Step,
+        cost: CommandCost::Instant,
+        capabilities: None,
+        examples: vec![CommandExample {
+            title: "Çizgilerle çevrili alanı ada yap".into(),
+            input: json!({ "at": { "x": 487030.0, "y": 4420040.0 } }),
+            output: None,
+        }],
+        ..types::of(crate::CAD_ZONING_BLOCKS_DEFINE)
     }
 }
 

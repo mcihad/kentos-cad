@@ -345,7 +345,7 @@ impl PlanConditionsTool {
         let Some(slot) = plan_brush::area_at(p, cx) else {
             cx.say(
                 Level::Warn,
-                "Tıklanan yerde ada yok; koşulları alınacak adanın içine tıklayın.",
+                "Tıklanan yerde ada yok; koşulları alınacak adanın içine tıklayın Burası ada değilse önce Ada ile tanımlayın.",
             );
             return;
         };
@@ -504,6 +504,9 @@ impl Tool for PlanConditionsTool {
     }
 
     fn activate(&mut self, cx: &mut Context<'_>) -> Flow {
+        if crate::plan_brush::said_no_blocks(cx) {
+            return Flow::Exit;
+        }
         self.orders = zoning_uses::orders()
             .into_iter()
             .map(|o| (o.code, o.label))
@@ -565,7 +568,7 @@ impl Tool for PlanConditionsTool {
         } else {
             cx.say(
                 Level::Warn,
-                "Tıklanan yerde ada yok; koşul adanın içine tıklanarak verilir.",
+                "Tıklanan yerde ada yok; koşul adanın içine tıklanarak verilir Burası ada değilse önce Ada ile tanımlayın.",
             );
         }
     }

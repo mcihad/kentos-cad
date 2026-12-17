@@ -246,6 +246,7 @@ tools! {
     crate::plan_parcels::ID => crate::plan_parcels::PlanParcels::new(),
     crate::plan_setbacks::ID => crate::plan_setbacks::PlanSetbacks::new(),
     crate::plan_legend::ID => crate::plan_legend::PlanLegend::new(),
+    crate::plan_block::ID => crate::plan_block::PlanBlock::new(),
     crate::plan_road_edit::ID => crate::plan_road_edit::PlanRoadEdit::new(),
     crate::plan_road_parallel::ID => crate::plan_road_parallel::PlanRoadParallel::new(),
     crate::plan_part::ID => crate::plan_part::PlanPartTool::new(),

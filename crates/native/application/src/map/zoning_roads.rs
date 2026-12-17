@@ -62,7 +62,7 @@ pub fn class_layer(doc: &Document, id: &str) -> Option<String> {
 
 /// What a plan's first part needs and the drawing lacks: the profile's layers when the decision or road layer is
 /// missing, and the plan's settings when it has none. Written in the step that is open.
-fn open_plan(doc: &mut Document, label: &str) -> Result<Vec<CommandWarning>, Stop> {
+pub(crate) fn open_plan(doc: &mut Document, label: &str) -> Result<Vec<CommandWarning>, Stop> {
     let mut warnings = Vec::new();
     if class_layer(doc, "karar-alani").is_none() || class_layer(doc, "yol-aksi").is_none() {
         let Some(p) = builtin_profile(ZONING_PROFILE) else {

@@ -420,6 +420,25 @@ pub(super) const ENTRIES: &[Entry] = &[
         warnings: &["layer_locked", "layer_hidden", "use_without_symbol"],
         targets: none,
     },
+    // Ada (docs/adr/9255 §29).
+    Entry {
+        id: "cad.zoning.blocks.define",
+        refusals: &[
+            &[
+                "invalid_input",
+                "not_finite",
+                "already_a_block",
+                "no_entities",
+                "invalid_uid",
+            ],
+            REVISION,
+            &["entity_not_found", "layer_not_found", "not_enclosed"],
+            // The decision layer is the profile's, a layer: never a group, never missing.
+            &["layer_locked"],
+        ],
+        warnings: &["layer_hidden"],
+        targets: none,
+    },
     // Plan notları (docs/adr/9255 §27).
     Entry {
         id: "cad.zoning.notes.write",

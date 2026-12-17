@@ -129780,6 +129780,101 @@ class ZoningAreasAssigned(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
+class ZoningBlockDefinePlan(_Model):
+    """Plan of `cad.zoning.blocks.define` v1: the block as it would be written (`id` 0) and its number; nothing is written."""
+    entity: Entity
+    number: str
+    revision: str
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["entity"] = self.entity.to_json()
+        out["number"] = self.number
+        out["revision"] = self.revision
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> ZoningBlockDefinePlan:
+        return cls(
+            entity=Entity.from_json(data["entity"]),
+            number=data["number"],
+            revision=data["revision"],
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class ZoningBlockDefined(_Model):
+    """Output of `cad.zoning.blocks.define` v1.
+    Attributes:
+        id: Unit: id.
+    """
+    uid: str
+    id: int
+    number: str
+    revision: str
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["uid"] = self.uid
+        out["id"] = self.id
+        out["number"] = self.number
+        out["revision"] = self.revision
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> ZoningBlockDefined:
+        return cls(
+            uid=data["uid"],
+            id=data["id"],
+            number=data["number"],
+            revision=data["revision"],
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class ZoningBlocksDefine(_Model):
+    """Input of `cad.zoning.blocks.define` v1: the region around `at` becomes a block numbered `number` (absent: one more
+    than the largest number the plan's decision areas have, else 1). `boundaries` and `boundaryLayer` are
+    `cad.entities.boundary`'s: the line work that bounds the region. One undo step “Ada tanımla”.
+
+    Refusals, in this order: `invalid_input` (a number empty or over 20 characters), `not_finite` (`at`),
+    `already_a_block` (`at` inside a decision area), then `cad.entities.boundary`'s (`not_finite`, `no_entities`,
+    `invalid_uid`, `invalid_revision`, `revision_conflict`, `entity_not_found`, `layer_not_found`, `not_enclosed`) and
+    the decision layer's as every create command's (`not_a_layer`, `layer_locked`). Warnings: `layer_hidden`.
+    Attributes:
+        at: Unit: length.
+    """
+    at: Vec2
+    boundaries: TrimBoundaries | None | Unset = UNSET
+    boundary_layer: str | None | Unset = UNSET
+    expected_revision: str | None | Unset = UNSET
+    number: str | None | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["at"] = _vec2_out(self.at)
+        if self.boundaries is not UNSET:
+            out["boundaries"] = None if self.boundaries is None else self.boundaries.to_json()
+        if self.boundary_layer is not UNSET:
+            out["boundaryLayer"] = self.boundary_layer
+        if self.expected_revision is not UNSET:
+            out["expectedRevision"] = self.expected_revision
+        if self.number is not UNSET:
+            out["number"] = self.number
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> ZoningBlocksDefine:
+        return cls(
+            at=Vec2.from_json(data["at"]),
+            boundaries=UNSET if "boundaries" not in data else None if data["boundaries"] is None else TrimBoundaries.from_json(data["boundaries"]),
+            boundary_layer=data.get("boundaryLayer", UNSET),
+            expected_revision=data.get("expectedRevision", UNSET),
+            number=data.get("number", UNSET),
+        )
+
+
+@dataclass(kw_only=True, slots=True)
 class ZoningCheck(_Model):
     """Input of `cad.zoning.check` v1: the tolerance (metres, a piece of an overlap or of a gap narrower than it is not
     counted, docs/adr/0202 §2; none: 0.01). Refusal: `invalid_input` (`tolerance` not finite or under 0.000001).
@@ -158832,6 +158927,9 @@ __all__ = [
     "ZoningAnalyzed",
     "ZoningAreasAssign",
     "ZoningAreasAssigned",
+    "ZoningBlockDefinePlan",
+    "ZoningBlockDefined",
+    "ZoningBlocksDefine",
     "ZoningCheck",
     "ZoningChecked",
     "ZoningDesignDone",

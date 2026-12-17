@@ -270,6 +270,46 @@ fn parallel(app: &mut App) {
     hover(app, [196.0, 240.0]);
 }
 
+/// A drawing of plain lines, as an old plan comes in: a 300 × 200 m rectangle cut into six squares.
+fn lined() -> Objects {
+    let mut o = Objects::new();
+    o.path(
+        "cizim",
+        &[[0.0, 0.0], [300.0, 0.0], [300.0, 200.0], [0.0, 200.0]],
+        true,
+    );
+    o.path("cizim", &[[100.0, 0.0], [100.0, 200.0]], false);
+    o.path("cizim", &[[200.0, 0.0], [200.0, 200.0]], false);
+    o.path("cizim", &[[0.0, 100.0], [300.0, 100.0]], false);
+    o
+}
+
+/// Ada over the lined drawing: two squares made blocks 1 and 2, the cursor in a third: “Ada 3” and its region.
+fn blocks_by_hand(app: &mut App) {
+    open_edited(app, lined(), |d| {
+        let s = &mut d["settings"];
+        s["workspace"] = json!(Workspace::Cad.id());
+        s["cadWork"] = json!(CadWork::Map.id());
+        s["plotScale"] = json!(1000.0);
+    });
+    app.tab = "plan";
+    app.command_expanded = false;
+    app.viewport.camera.fit(
+        &kentos_render_wgpu::Bounds {
+            min_x: E - 20.0,
+            min_y: N - 20.0,
+            max_x: E + 320.0,
+            max_y: N + 220.0,
+        },
+        24.0,
+    );
+    run(app, "tool.planBlock");
+    click(app, [50.0, 50.0]);
+    click(app, [150.0, 50.0]);
+    hover(app, [240.0, 140.0]);
+    hover(app, [250.0, 150.0]);
+}
+
 pub(crate) fn scenes() -> Vec<Scene> {
     vec![
         ("imar-yol-cizerken", drawing),
@@ -286,5 +326,6 @@ pub(crate) fn scenes() -> Vec<Scene> {
         ("imar-lejant", legend),
         ("imar-yol-duzenle", road_edit),
         ("imar-paralel-yol", parallel),
+        ("imar-ada", blocks_by_hand),
     ]
 }

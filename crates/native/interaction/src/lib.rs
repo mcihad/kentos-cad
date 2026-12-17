@@ -211,6 +211,8 @@ mod fence;
 pub mod find_replace;
 #[path = "viewer_tools/measured.rs"]
 pub mod measured;
+#[path = "map/plan_block.rs"]
+pub mod plan_block;
 #[path = "map/plan_brush.rs"]
 pub mod plan_brush;
 #[path = "map/plan_conditions.rs"]

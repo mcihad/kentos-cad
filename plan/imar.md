@@ -415,6 +415,13 @@ bağış) / DOP alınacak parsellerin alanı, yedi basamak (AADHY m.4/1-d). Dağ
   Lejant), ADR 9255 §21. Kalan: plan notu (planın notlar listesi; bugün Plan notları katmanına yazı).
 - [x] Plan notu: `cad.zoning.notes.write` (32 ortak durum), Plan analizi › Plan notları (ADR 9255 §27).
 
+### IMAR-09: Ada tanımı ve boş plan [x]
+
+- [x] Ada elle tanımlanır: `cad.zoning.blocks.define` (23 ortak durum), `tool.planBlock` (Plan › İmar planı çiz ›
+  Ada); çizgilerle çevrili alanın içine tık, numarası kendiliğinden (ADR 9255 §29).
+- [x] Sınır doğrudan çizilir (Plandaki yeri › Sınır, köşeler ve Enter); ada isteyen araçlar adasız planda yol gösterir
+  (ADR 9255 §28).
+
 ### IMAR-08: DOP ve teslim [ ]
 
 - [x] DOP tahmini panelde (Plan analizi › DOP tahmini, §16). Kalan: gerçek DOPO MAP-11 ile.

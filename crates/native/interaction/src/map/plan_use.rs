@@ -182,7 +182,7 @@ impl PlanUseTool {
         let Some(e) = plan_brush::area_at(p, cx).and_then(|s| cx.doc.get(s)) else {
             cx.say(
                 Level::Warn,
-                "Tıklanan yerde ada yok; kullanımı alınacak adanın içine tıklayın.",
+                "Tıklanan yerde ada yok; kullanımı alınacak adanın içine tıklayın Burası ada değilse önce Ada ile tanımlayın.",
             );
             return;
         };
@@ -257,6 +257,9 @@ impl Tool for PlanUseTool {
     }
 
     fn activate(&mut self, cx: &mut Context<'_>) -> Flow {
+        if crate::plan_brush::said_no_blocks(cx) {
+            return Flow::Exit;
+        }
         self.read(cx);
         self.see(cx);
         Flow::Stay
@@ -317,7 +320,7 @@ impl Tool for PlanUseTool {
         } else {
             cx.say(
                 Level::Warn,
-                "Tıklanan yerde ada yok; kullanım adanın içine tıklanarak verilir.",
+                "Tıklanan yerde ada yok; kullanım adanın içine tıklanarak verilir Burası ada değilse önce Ada ile tanımlayın.",
             );
         }
     }
