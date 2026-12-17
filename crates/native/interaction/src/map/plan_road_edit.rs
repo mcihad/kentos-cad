@@ -202,8 +202,12 @@ impl Tool for PlanRoadEdit {
         };
         let cut = match (done.parcels.len(), done.trimmed.len()) {
             (0, _) => String::new(),
-            (n, 0) => format!("; {n} parsele giriyor, parseller yeniden bölünmedi"),
-            (n, k) => format!("; {n} parsele giriyor, {k} parsel yol kenarına kırpıldı"),
+            (n, 0) => format!(
+                "; {n} parsele giriyor, parseller yeniden bölünmedi (Parsellere böl adaya tıklanınca eskilerin yerine yenilerini böler)"
+            ),
+            (n, k) => format!(
+                "; {n} parsele giriyor, {k} parsel yol kenarına kırpıldı (yeniden bölmek için Parsellere böl'le adaya tıklayın)"
+            ),
         };
         let gone = crate::plan_brush::gone_words(&decided, cx);
         cx.say(

@@ -392,7 +392,7 @@ bağış) / DOP alınacak parsellerin alanı, yedi basamak (AADHY m.4/1-d). Dağ
 - [x] Eksenin tutamaçları: yol çoklu çizgidir, tutamakla taşınınca adalar aynı adımda izler (sınandı).
 - [x] Genişliği değiştirince etkilenen ada ve parsel sayısı: `cad.zoning.roads.edit` (27 ortak durum),
   `tool.planRoadEdit` (Plan › İmar planı çiz › Yol düzenle), ADR 9255 §22; kesilen parseller yol kenarına kırpılır
-  (§31). Kalan: kırpılan parselin yeniden bölünmesi.
+  (§31); kırpılan parseller Parsellere böl'le yeniden bölünür, ileti bunu söyler.
 - [x] Yol ızgarası (`cad.zoning.roads.grid`, 23 ortak durum; `tool.planRoadGrid`, üç tık).
 - [x] Ada derinliğinde paralel yol: `tool.planRoadParallel` (`cad.zoning.roads.create` ile), ADR 9255 §23; kırık yola
   da (§42), kavisli yola da (§45).
@@ -415,7 +415,8 @@ bağış) / DOP alınacak parsellerin alanı, yedi basamak (AADHY m.4/1-d). Dağ
   (ADR 9255 §34).
 - [ ] İskelet ve kutu yöntemi (düzensiz ada).
 - [~] Parseller adayı izler: yol genişleyince kesilen parseller yeni yol kenarına kırpılır (`trimParcels`, Yol düzenle
-  › Parselleri kırp; ADR 9255 §31). Kalan: kırpılan parselin yeniden bölünmesi, tutamakla taşınan yolda kırpma.
+  › Parselleri kırp; ADR 9255 §31). Yeniden bölme Parsellere böl'dür (adanın eski parsellerini kaldırıp yenilerini
+  böler); Yol düzenle'nin iletisi bunu söyler. Kalan: tutamakla taşınan yolda kırpma.
 - [x] PAİY m.6'nın en küçük ölçüleri kırmızı (Parsellere böl'ün önizlemesi ve `parcel_below_least`, §18).
 
 ### IMAR-07: Yapı yaklaşma sınırı ve yazılar [x]
