@@ -21,7 +21,9 @@ fn fixtures() -> String {
         .canonicalize()
         .expect("the fixtures")
         .to_string_lossy()
-        .into_owned()
+        // Into JSON text: Windows's verbatim prefix off and its backslashes forward, or they read as escapes.
+        .trim_start_matches(r"\\?\")
+        .replace('\\', "/")
 }
 
 /// `map.work.query`'s drawing (map_work_cases.py): the campaign, the two orthophotos, the CAD reference held by a

@@ -13,7 +13,9 @@ fn fixtures() -> String {
         .canonicalize()
         .expect("the fixtures")
         .to_string_lossy()
-        .into_owned()
+        // Into JSON text: Windows's verbatim prefix off and its backslashes forward, or they read as escapes.
+        .trim_start_matches(r"\\?\")
+        .replace('\\', "/")
 }
 
 /// `map.survey.query`'s drawing (map_survey_cases.py), its paths made absolute.
