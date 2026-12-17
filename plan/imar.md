@@ -413,7 +413,7 @@ bağış) / DOP alınacak parsellerin alanı, yedi basamak (AADHY m.4/1-d). Dağ
   korur ve yolla döner. Kalan: aynı genişlikteki komşu yollarda tek işaret.
 - [x] Lejant yalnız plandakilerle: `cad.zoning.legend` (27 ortak durum), `tool.planLegend` (Plan › İmar planı ›
   Lejant), ADR 9255 §21. Kalan: plan notu (planın notlar listesi; bugün Plan notları katmanına yazı).
-- [ ] Plan notu.
+- [x] Plan notu: `cad.zoning.notes.write` (32 ortak durum), Plan analizi › Plan notları (ADR 9255 §27).
 
 ### IMAR-08: DOP ve teslim [ ]
 

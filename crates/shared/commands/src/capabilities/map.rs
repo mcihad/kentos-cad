@@ -420,6 +420,17 @@ pub(super) const ENTRIES: &[Entry] = &[
         warnings: &["layer_locked", "layer_hidden", "use_without_symbol"],
         targets: none,
     },
+    // Plan notları (docs/adr/9255 §27).
+    Entry {
+        id: "cad.zoning.notes.write",
+        refusals: &[
+            &["invalid_input", "not_finite", "invalid_height"],
+            REVISION,
+            LAYER,
+        ],
+        warnings: &["layer_hidden"],
+        targets: none,
+    },
     // Planın ayarları (docs/adr/9255 §25).
     Entry {
         id: "cad.zoning.design.set",

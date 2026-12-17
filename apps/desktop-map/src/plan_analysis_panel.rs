@@ -50,6 +50,8 @@ pub enum Event {
     PersonArea(String),
     /// The district's population, as typed; empty takes it away.
     District(String),
+    /// A plan note at its place given a text (the next place: a new note; empty: taken away).
+    Note(usize, String),
 }
 
 pub(crate) fn msg(e: Event) -> Message {
@@ -140,6 +142,7 @@ impl PlanAnalysisPanelApp for App {
                 }
             }
             Event::Select(uids) => self.select_uids(&uids),
+            Event::Note(at, text) => crate::plan_notes_view::set(self, at, text),
             Event::Corners(preset) => plan_design_set(
                 self,
                 ZoningDesignSet {
@@ -260,6 +263,7 @@ impl PlanAnalysisPanelApp for App {
         };
         // The plan's assumptions first: they decide what the sections below say.
         let mut sheet = plan_settings_rows(self, PropertySheet::new(), open(SETTINGS));
+        sheet = crate::plan_notes_view::rows(self, sheet, open(crate::plan_notes_view::NOTES));
         // The area table.
         sheet = sheet.section("Alan dağılımı", open(AREAS), msg(Event::Toggle(AREAS)));
         if open(AREAS) {

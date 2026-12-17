@@ -130289,6 +130289,116 @@ class ZoningLegendRow(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
+class ZoningNotesPlan(_Model):
+    """Plan of `cad.zoning.notes.write` v1: the objects execute would draw and the old block's it would take away."""
+    objects: list[NewObject]
+    revision: str
+    removed: list[str] | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["objects"] = [e0.to_json() for e0 in self.objects]
+        out["revision"] = self.revision
+        if self.removed is not UNSET:
+            out["removed"] = list(self.removed)
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> ZoningNotesPlan:
+        return cls(
+            objects=[NewObject.from_json(e0) for e0 in data["objects"]],
+            revision=data["revision"],
+            removed=list(data["removed"]) if "removed" in data else UNSET,
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class ZoningNotesWrite(_Model):
+    """Input of `cad.zoning.notes.write` v1: the plan's notes, in order (none: the block is taken away). One undo step
+    “Plan notları”.
+
+    The place: `at` (the title's top left), else the old block's, else right of the plan boundary's top right corner
+    (`2H` beyond it). The layer: `layerId`, else the old block's, else the profile's notes layer, else the active one.
+    The layout in the text's height `H` (`height` paper mm at the drawing's scale, absent 2.5): the title `1.2H` high at
+    the place; the notes' text `H` high, its top left `2.4H` below, wrapped in a box `width` paper mm wide (absent 150),
+    each note on its own line as “n. note”.
+
+    Refusals, in this order: `invalid_input` (more than 60 notes, an empty note, a note over 1 000 characters, no place
+    to put a first block), `not_finite` (`at`, the height, the width), `invalid_height` (not above 0 or above 50 mm),
+    `invalid_input` (a width out of 20–1 000 mm), `invalid_revision`, `revision_conflict`, the layer's as every create
+    command's (`layer_not_found`, `not_a_layer`, `layer_locked`), then `layer_locked` for an old block's object on a
+    locked layer. Warnings: `layer_hidden`.
+    Attributes:
+        at: The title's top left corner. Unit: length.
+        height: The text's height on paper, mm. Unit: paper-mm.
+        width: The box's width on paper, mm. Unit: paper-mm.
+    """
+    notes: list[str]
+    at: Vec2 | None | Unset = UNSET
+    expected_revision: str | None | Unset = UNSET
+    height: float | None | Unset = UNSET
+    layer_id: str | None | Unset = UNSET
+    width: float | None | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["notes"] = list(self.notes)
+        if self.at is not UNSET:
+            out["at"] = None if self.at is None else _vec2_out(self.at)
+        if self.expected_revision is not UNSET:
+            out["expectedRevision"] = self.expected_revision
+        if self.height is not UNSET:
+            out["height"] = None if self.height is None else float(self.height)
+        if self.layer_id is not UNSET:
+            out["layerId"] = self.layer_id
+        if self.width is not UNSET:
+            out["width"] = None if self.width is None else float(self.width)
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> ZoningNotesWrite:
+        return cls(
+            notes=list(data["notes"]),
+            at=UNSET if "at" not in data else None if data["at"] is None else Vec2.from_json(data["at"]),
+            expected_revision=data.get("expectedRevision", UNSET),
+            height=UNSET if "height" not in data else None if data["height"] is None else float(data["height"]),
+            layer_id=data.get("layerId", UNSET),
+            width=UNSET if "width" not in data else None if data["width"] is None else float(data["width"]),
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class ZoningNotesWritten(_Model):
+    """Output of `cad.zoning.notes.write` v1.
+    Attributes:
+        notes: How many notes the block has. Unit: count.
+    """
+    notes: int
+    revision: str
+    created: list[str] | Unset = UNSET
+    removed: list[str] | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["notes"] = self.notes
+        out["revision"] = self.revision
+        if self.created is not UNSET:
+            out["created"] = list(self.created)
+        if self.removed is not UNSET:
+            out["removed"] = list(self.removed)
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> ZoningNotesWritten:
+        return cls(
+            notes=data["notes"],
+            revision=data["revision"],
+            created=list(data["created"]) if "created" in data else UNSET,
+            removed=list(data["removed"]) if "removed" in data else UNSET,
+        )
+
+
+@dataclass(kw_only=True, slots=True)
 class ZoningParcel(_Model):
     """Input of `cad.zoning.parcel` v1: the parcel by its persistent id (a closed line or a polygon; absent: the site
     plan's, docs/adr/8032) and the width of the band along its boundary an overlap must pass to count, metres (absent
@@ -158736,6 +158846,9 @@ __all__ = [
     "ZoningLegendMade",
     "ZoningLegendPlan",
     "ZoningLegendRow",
+    "ZoningNotesPlan",
+    "ZoningNotesWrite",
+    "ZoningNotesWritten",
     "ZoningParcel",
     "ZoningParcelDecided",
     "ZoningParcelsLaidOut",

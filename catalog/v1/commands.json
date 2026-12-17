@@ -70071,6 +70071,180 @@
       ]
     },
     {
+      "id": "cad.zoning.notes.write",
+      "version": 1,
+      "title": "Plan notları",
+      "summary": "İmar planının notlarını (plan hükümlerini) çizer; tek geri alma adımı “Plan notları”. notes sırasıyla notlardır (en çok 60, her biri en çok 1 000 karakter, boş olmaz; baştaki ve sondaki boşluk atılır); boş liste notları kaldırır. Başlık PLAN NOTLARI ve notlar tek çok satırlı yazıdır: her not kendi satırında “n. not”, kutu genişliği width (kâğıt mm, yoksa 150; 20–1 000) içinde sarılır; yazı yüksekliği height (kâğıt mm, yoksa 2,5), başlık 1,2 katı, yazı başlığın 2,4H altında. Notlar yazının Not 1, Not 2… özniteliklerinde de durur, oradan geri okunur. Yer at, yoksa eski notların yeri, yoksa plan sınırının sağ üst köşesinin 2H doğusu; katman layerId, yoksa eski notlarınki, yoksa profilin Plan notları katmanı, yoksa etkin katman. Nesneler “Plan notları” özniteliğini taşır; yeniden yazılınca eski notlar aynı adımda kalkar. Ret: invalid_input (çok not, boş not, uzun not, yer yok, genişlik aralık dışı), not_finite, invalid_height, invalid_revision, revision_conflict, katman (layer_not_found, not_a_layer, layer_locked), eski notların kilitli katmandaki nesnesi (layer_locked); gizli katmana layer_hidden uyarısı.",
+      "aliases": [
+        "plannotlari",
+        "planhukumleri"
+      ],
+      "effect": "document",
+      "hosts": [
+        "desktop"
+      ],
+      "headless": true,
+      "requires": [
+        "document"
+      ],
+      "permissions": [],
+      "undo": "step",
+      "cost": "instant",
+      "input": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Input of `cad.zoning.notes.write` v1: the plan's notes, in order (none: the block is taken away). One undo step\n“Plan notları”.\n\nThe place: `at` (the title's top left), else the old block's, else right of the plan boundary's top right corner\n(`2H` beyond it). The layer: `layerId`, else the old block's, else the profile's notes layer, else the active one.\nThe layout in the text's height `H` (`height` paper mm at the drawing's scale, absent 2.5): the title `1.2H` high at\nthe place; the notes' text `H` high, its top left `2.4H` below, wrapped in a box `width` paper mm wide (absent 150),\neach note on its own line as “n. note”.\n\nRefusals, in this order: `invalid_input` (more than 60 notes, an empty note, a note over 1 000 characters, no place\nto put a first block), `not_finite` (`at`, the height, the width), `invalid_height` (not above 0 or above 50 mm),\n`invalid_input` (a width out of 20–1 000 mm), `invalid_revision`, `revision_conflict`, the layer's as every create\ncommand's (`layer_not_found`, `not_a_layer`, `layer_locked`), then `layer_locked` for an old block's object on a\nlocked layer. Warnings: `layer_hidden`.",
+        "properties": {
+          "at": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Vec2"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The title's top left corner.",
+            "x-unit": "length"
+          },
+          "expectedRevision": {
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "height": {
+            "description": "The text's height on paper, mm.",
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ],
+            "x-unit": "paper-mm"
+          },
+          "layerId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "width": {
+            "description": "The box's width on paper, mm.",
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ],
+            "x-unit": "paper-mm"
+          }
+        },
+        "required": [
+          "notes"
+        ],
+        "title": "ZoningNotesWrite",
+        "type": "object"
+      },
+      "output": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Output of `cad.zoning.notes.write` v1.",
+        "properties": {
+          "created": {
+            "items": {
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "notes": {
+            "description": "How many notes the block has.",
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer",
+            "x-unit": "count"
+          },
+          "removed": {
+            "items": {
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "revision": {
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "notes",
+          "revision"
+        ],
+        "title": "ZoningNotesWritten",
+        "type": "object"
+      },
+      "plan": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Plan of `cad.zoning.notes.write` v1: the objects execute would draw and the old block's it would take away.",
+        "properties": {
+          "objects": {
+            "items": {
+              "$ref": "#/$defs/NewObject"
+            },
+            "type": "array"
+          },
+          "removed": {
+            "items": {
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "revision": {
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "objects",
+          "revision"
+        ],
+        "title": "ZoningNotesPlan",
+        "type": "object"
+      },
+      "capabilities": {
+        "refusals": [
+          "invalid_input",
+          "not_finite",
+          "invalid_height",
+          "invalid_revision",
+          "revision_conflict",
+          "layer_not_found",
+          "not_a_layer",
+          "layer_locked"
+        ],
+        "warnings": [
+          "layer_hidden"
+        ]
+      },
+      "examples": [
+        {
+          "title": "İki not",
+          "input": {
+            "notes": [
+              "Bu plan 1/1000 ölçekli uygulama imar planıdır.",
+              "Plan onama sınırı içinde PAİY hükümleri geçerlidir."
+            ]
+          }
+        }
+      ]
+    },
+    {
       "id": "cad.zoning.draft",
       "version": 1,
       "title": "Plan değişikliği taslağı",

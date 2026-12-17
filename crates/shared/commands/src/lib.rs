@@ -376,6 +376,8 @@ pub mod cad_zoning_design;
 pub mod cad_zoning_draft;
 #[path = "map/cad_zoning_legend.rs"]
 pub mod cad_zoning_legend;
+#[path = "map/cad_zoning_notes.rs"]
+pub mod cad_zoning_notes;
 #[path = "arch/cad_zoning_parcel.rs"]
 pub mod cad_zoning_parcel;
 #[path = "map/cad_zoning_roads.rs"]
@@ -663,6 +665,7 @@ pub use cad_zoning_analysis::*;
 pub use cad_zoning_design::*;
 pub use cad_zoning_draft::*;
 pub use cad_zoning_legend::*;
+pub use cad_zoning_notes::*;
 pub use cad_zoning_roads::*;
 pub use cad_zoning_signs::*;
 pub use cad_zoning_symbols::*;

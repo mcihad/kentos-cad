@@ -310,6 +310,14 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
     başlanır (sihirbaz ve hoş geldin penceresi yok). Sayımlar ortak çekirdektedir (`zoning_steps::read`; sınır analizin
     sınırı, adalar karar alanları, yapılaşma KAKS, TAKS ya da kat adedi yazılı olan), panel saymaz; düğmeler araç
     komutlarını çalıştırır. Yeni ürün komutu yoktur (yalnız okur).
+27. **Plan notları: `cad.zoning.notes.write` v1**: planın notları (plan hükümleri) çizimdeki not bloğudur: başlık
+    “PLAN NOTLARI” ve notların tek çok satırlı yazısı (her not kendi satırında “n. not”, kutu genişliğinde sarılır).
+    Notlar yazının `Not 1`, `Not 2`… özniteliklerinde durur ve oradan geri okunur (`zoning_notes::notes`): proje
+    dosyasının biçimine yeni alan gerekmez (ADR 9404'ün donmuş şeması korunur). Yer `at`, yoksa eski bloğun, yoksa
+    plan sınırının sağ üst köşesinin 2H doğusu; katman `layerId`, yoksa eski bloğun, yoksa profilin Plan notları
+    katmanı. Yeniden yazılınca eski blok aynı adımda kalkar (ADR 9401 §10); boş liste bloğu kaldırır. Arayüz: Plan
+    analizi › Plan notları: her not bir satır, en altta Yeni not; değiştirilen, boşaltılan (silinir) ya da eklenen not
+    bütün listeyi tek adımda yeniden yazar; değişmeyen not hiçbir şey yazmaz.
 
 ## Modüller ve kanallar
 
@@ -339,6 +347,7 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
 |---|---|---|---|---|
 | `cad.zoning.roads.grid` ve Yol ızgarası aracı | yok: imar planı Harita'nın işidir | var: Plan › İmar planı çiz | yok: Yol modülü koridor tasarlar | yok: CBS'de çizim nesnesi proje dosyasına yazılmaz |
 | `cad.zoning.parcels.layout` ve Parsellere böl aracı | yok: vaziyet planı tek parseli alır, bölmez | var: Plan › İmar planı çiz | yok | yok: CBS'de parsel verisi tipli katmanın satırıdır |
+| `cad.zoning.notes.write` ve Plan notları (Plan analizi paneli) | yok: Mimari'nin notları paftadadır | var: Plan analizi › Plan notları | yok | yok |
 | Adım listesi (Plan analizi panelinin başı) | yok | var: Plan analizi | yok | yok |
 | `cad.zoning.design.set` ve Planın ayarları (Plan analizi paneli) | yok: imar planı Harita'nın işidir | var: Plan analizi › Planın ayarları | yok | yok: CBS'de imar planı yollarından çizilmez |
 | Paralel yol aracı (`cad.zoning.roads.create`'i çağırır) | yok: imar planı Harita'nın işidir | var: Plan › İmar planı çiz › Yol düzenle ▾ | yok: Yol modülünün yolu koridordur | yok |
@@ -348,7 +357,7 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
 
 | Kanal | Var mı | Gerekçe |
 |---|---|---|
-| Python | var | `kentos.cad.zoning.roads.create`, `kentos.cad.zoning.roads.grid`, `kentos.cad.zoning.parcels.layout`, `kentos.cad.zoning.setbacks.draw`, `kentos.cad.zoning.legend`, `kentos.cad.zoning.roads.edit`, `kentos.cad.zoning.design.set`, `kentos.cad.zoning.parts.set`, `kentos.cad.zoning.areas.assign`, `kentos.cad.zoning.analysis` katalogdan üretilir; aynı komut, aynı denetim ve sonuç |
+| Python | var | `kentos.cad.zoning.roads.create`, `kentos.cad.zoning.roads.grid`, `kentos.cad.zoning.parcels.layout`, `kentos.cad.zoning.setbacks.draw`, `kentos.cad.zoning.legend`, `kentos.cad.zoning.roads.edit`, `kentos.cad.zoning.design.set`, `kentos.cad.zoning.notes.write`, `kentos.cad.zoning.parts.set`, `kentos.cad.zoning.areas.assign`, `kentos.cad.zoning.analysis` katalogdan üretilir; aynı komut, aynı denetim ve sonuç |
 | MCP ve yapay zekâ ajanı | var | Katalogdan; yazan üçü `DESTRUCTIVE` (adaları yeniden biçimlendirir ya da siler, Plandaki yeri nesneyi değiştirir, Kullanım ve yapılaşma koşulu adanın değerlerinin ve sembolünün üstüne yazar); Plan analizi salt okunur |
 | Eklenti | var | `run`/`call` ile aynı komutlar; adaları ve işaretlerin değerlerini izleyici yazar |
 
@@ -461,6 +470,11 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
   kalkması ve her ret. En küçük cephedeki kat artışını 0,50'ye indiren bilerek konan hata durumu kırmızıya döndürdü.
   `kentos-interaction` `plan_roads`: imleç adada on altı parsel gösterir, tık numaralı yazar, tek sırayla yeniden
   bölmek on altıyı kaldırıp sekiz yazar, tek geri alma. Resim: `arac-imar-parsel-*`.
+- Plan notları: `cad.zoning.notes.write` (32 ortak durum), `scripts/fixtures/zoning_notes_cases.py`: yer, katman,
+  yerleşim ve öznitelikler elle; üç not, tek not, verilen yer ve katman, 3,5 mm (köşeden 2H = 7 m: elle hesap önce
+  sabit 5 m yazmıştı, durum yakaladı), boşlukların atılması, eski bloğun kalkması, boş liste, sınırsız çizim, iki plan,
+  ikinci yazım ve her ret. Satır biçimini bozan bilerek konan hata on üç durumu kırmızıya döndürdü. `plan_analysis_panel_tests`:
+  panelden ekleme, değiştirme, boşaltma, değişmeyen not, tek geri alma. Resim: `plan-analizi-notlar-*`.
 - Adım listesi: `kentos-desktop-map` `plan_analysis_panel_tests`: analizin ortak planında sınır 60.000 m², bir yol,
   yedi karar alanı (biri kullanımsız, ikisi koşullu), parsel yok; boş çizimde hiçbiri. Resim: `plan-analizi-bos-*`
   (boş plan: Sınır çiz, Yol, Izgara).

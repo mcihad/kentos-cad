@@ -37,6 +37,7 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
         cad_zoning_legend(),
         cad_zoning_roads_edit(),
         cad_zoning_design_set(),
+        cad_zoning_notes_write(),
         cad_zoning_draft(),
         cad_field_package(),
         cad_asbuilt_check(),
@@ -743,6 +744,32 @@ fn cad_zoning_areas_assign() -> CommandDescriptor {
             },
         ],
         ..types::of(crate::CAD_ZONING_AREAS_ASSIGN)
+    }
+}
+
+// Plan notları (docs/adr/9255 §27), held by fixtures/commands/v1/cad.zoning.notes.write.json.
+fn cad_zoning_notes_write() -> CommandDescriptor {
+    CommandDescriptor {
+        title: "Plan notları".into(),
+        summary: "İmar planının notlarını (plan hükümlerini) çizer; tek geri alma adımı “Plan notları”. notes sırasıyla notlardır (en çok 60, her biri en çok 1 000 karakter, boş olmaz; baştaki ve sondaki boşluk atılır); boş liste notları kaldırır. \
+                  Başlık PLAN NOTLARI ve notlar tek çok satırlı yazıdır: her not kendi satırında “n. not”, kutu genişliği width (kâğıt mm, yoksa 150; 20–1 000) içinde sarılır; yazı yüksekliği height (kâğıt mm, yoksa 2,5), başlık 1,2 katı, yazı başlığın 2,4H altında. Notlar yazının Not 1, Not 2… özniteliklerinde de durur, oradan geri okunur. \
+                  Yer at, yoksa eski notların yeri, yoksa plan sınırının sağ üst köşesinin 2H doğusu; katman layerId, yoksa eski notlarınki, yoksa profilin Plan notları katmanı, yoksa etkin katman. Nesneler “Plan notları” özniteliğini taşır; yeniden yazılınca eski notlar aynı adımda kalkar. \
+                  Ret: invalid_input (çok not, boş not, uzun not, yer yok, genişlik aralık dışı), not_finite, invalid_height, invalid_revision, revision_conflict, katman (layer_not_found, not_a_layer, layer_locked), eski notların kilitli katmandaki nesnesi (layer_locked); gizli katmana layer_hidden uyarısı."
+            .into(),
+        aliases: vec!["plannotlari".into(), "planhukumleri".into()],
+        effect: CommandEffect::Document,
+        headless: true,
+        requires: vec![CommandRequirement::Document],
+        permissions: vec![],
+        undo: CommandUndo::Step,
+        cost: CommandCost::Instant,
+        capabilities: None,
+        examples: vec![CommandExample {
+            title: "İki not".into(),
+            input: json!({ "notes": ["Bu plan 1/1000 ölçekli uygulama imar planıdır.", "Plan onama sınırı içinde PAİY hükümleri geçerlidir."] }),
+            output: None,
+        }],
+        ..types::of(crate::CAD_ZONING_NOTES_WRITE)
     }
 }
 

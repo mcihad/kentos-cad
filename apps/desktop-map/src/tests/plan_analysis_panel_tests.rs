@@ -135,6 +135,50 @@ fn emptied() -> App {
     app
 }
 
+/// Plan notları (docs/adr/9255 §27): notes added, changed and emptied in the panel are the drawing's notes block, each
+/// one undo step; the block stands right of the plan's boundary.
+#[test]
+fn the_plan_s_notes_are_written_in_the_panel() {
+    let mut app = opened();
+    let send = |app: &mut App, e: P| {
+        let _ = app.update(Message::from(map::Event::PlanAnalysis(e)));
+    };
+    let notes = |app: &App| {
+        kentos_native_application::zoning_notes::notes(
+            &app.document.as_ref().expect("a drawing").model,
+        )
+    };
+    send(&mut app, P::Note(0, "Birinci not.".into()));
+    send(&mut app, P::Note(1, " İkinci not. ".into()));
+    assert_eq!(notes(&app), ["Birinci not.", "İkinci not."]);
+    send(&mut app, P::Note(0, "Değişen not.".into()));
+    assert_eq!(notes(&app), ["Değişen not.", "İkinci not."]);
+    send(&mut app, P::Note(0, String::new()));
+    assert_eq!(notes(&app), ["İkinci not."]);
+    // A note left as it was writes nothing; an empty new one neither.
+    let revision = app.document.as_ref().map(|d| d.model.revision());
+    send(&mut app, P::Note(0, "İkinci not.".into()));
+    send(&mut app, P::Note(1, "  ".into()));
+    assert_eq!(app.document.as_ref().map(|d| d.model.revision()), revision);
+    let doc = app.document.as_mut().expect("a drawing");
+    assert_eq!(doc.model.undo().as_deref(), Some("Plan notları"));
+    assert_eq!(notes(&app), ["Değişen not.", "İkinci not."]);
+    // The block: its title and its text.
+    let marked = app
+        .document
+        .as_ref()
+        .expect("a drawing")
+        .model
+        .entities()
+        .filter(|e| {
+            e.base()
+                .attrs
+                .contains_key(kentos_commands::PLAN_NOTES_ATTR)
+        })
+        .count();
+    assert_eq!(marked, 2);
+}
+
 /// Planın ayarları (docs/adr/9255 §25): a ready corner rule, the district's population typed with its thousands' dots
 /// and taken away by an empty value, each one undo step; a person's area that is no number is said and changes
 /// nothing.
@@ -258,5 +302,20 @@ fn screens() {
             let _ = app.update(Message::from(map::Event::PlanAnalysis(P::Toggle(key))));
         }
         shot(&mut app, "ayarlar");
+        // Two notes written, Planın ayarları closed: Plan notları in sight.
+        for (at, words) in [
+            (0, "Bu plan 1/1000 ölçekli uygulama imar planıdır."),
+            (
+                1,
+                "Ticaret alanlarında bodrum katlar otopark olarak kullanılır.",
+            ),
+        ] {
+            let _ = app.update(Message::from(map::Event::PlanAnalysis(P::Note(
+                at,
+                words.into(),
+            ))));
+        }
+        let _ = app.update(Message::from(map::Event::PlanAnalysis(P::Toggle("ayar"))));
+        shot(&mut app, "notlar");
     }
 }

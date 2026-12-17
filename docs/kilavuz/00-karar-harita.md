@@ -2,6 +2,10 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Harita modülünün kararları (çoğu MAP planının maddeleri): ölçme, GNSS, kadastro, imar, arazi, nokta bulutu, paftada kalite. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **Plan notları (`cad.zoning.notes.write`, Plan analizi › Plan notları): notlar çizimdeki PLAN NOTLARI bloğudur,
+  yazının özniteliklerinden geri okunur; panelde satır satır yazılır, boşaltılan silinir (17 Aralık 2026;
+  [ADR 9255](../adr/9255-zoning-plan-drawn-from-its-roads.md) §27).**
+
 - **Adım listesi: Plan analizi panelinin başında Sınır, Yol, Ada, Yapılaşma, Parsel, Donatı; her satır durumunu
   yazar ve aracını başlatır, boş çizimde de görünür (17 Aralık 2026;
   [ADR 9255](../adr/9255-zoning-plan-drawn-from-its-roads.md) §26).**
