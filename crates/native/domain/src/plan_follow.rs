@@ -41,6 +41,9 @@ const DECISION_ID: &str = "KararKimlik";
 /// A block's number: a block divided off takes the plan's next one.
 const BLOCK_NUMBER: &str = "Ada";
 
+/// A parcel's number: a polygon outside the plan carrying it is a parcel, its block's by its `Ada`.
+const PARCEL_NUMBER: &str = "Parsel";
+
 fn part(s: &Stored) -> Option<PlanPart> {
     s.entity.base().look.plan_part
 }
@@ -107,6 +110,57 @@ fn overlap(a: &Area, b: &Area) -> f64 {
         .map(net_area)
         .sum();
     kentos_num::round_half_up(m2 * 1e6)
+}
+
+/// A parcel as the follower counts it (TKGM 2025/4 m.13/1, docs/adr/9255 §40): its slot, a point inside it (its outer
+/// ring's centroid) and its block number.
+struct Parcel {
+    slot: Slot,
+    at: [f64; 2],
+    block: String,
+}
+
+impl Parcel {
+    fn of(stored: &Stored) -> Option<Parcel> {
+        let Entity::Polygon(p) = &*stored.entity else {
+            return None;
+        };
+        let base = stored.entity.base();
+        if base.look.plan_part.is_some()
+            || base
+                .attrs
+                .get(PARCEL_NUMBER)
+                .is_none_or(|n| n.trim().is_empty())
+        {
+            return None;
+        }
+        let area = polygon_areas(p).into_iter().next()?;
+        let ring: Vec<[f64; 2]> = area
+            .outer
+            .pts
+            .as_slice()
+            .iter()
+            .map(|q| [q.x, q.y])
+            .collect();
+        Some(Parcel {
+            slot: stored.slot(),
+            at: kentos_geometry_core::geometry::ring_centroid(&ring)?,
+            block: base
+                .attrs
+                .get(BLOCK_NUMBER)
+                .map(|n| n.trim().to_owned())
+                .unwrap_or_default(),
+        })
+    }
+}
+
+/// Whether `p` lies inside `a`: in its outer ring and in none of its holes.
+fn inside(p: [f64; 2], a: &Area) -> bool {
+    let ring = |r: &kentos_geometry_core::geom::arrangement::Ring| -> Vec<[f64; 2]> {
+        r.pts.as_slice().iter().map(|q| [q.x, q.y]).collect()
+    };
+    let in_ring = |r| kentos_geometry_core::geometry::point_in_ring(p, &ring(r));
+    in_ring(&a.outer) && !a.holes.iter().any(in_ring)
 }
 
 /// An object of the plan worked out before: its slot, its area and its attributes.
@@ -319,22 +373,42 @@ impl Document {
                 owner[fi] = Some(oi);
             }
         }
-        // The rest by how much they overlap, the most first.
+        // The rest by the parcels they share, the most first (TKGM 2025/4 m.13/1: a divided block's number stays with
+        // the piece holding most of its parcels), then by how much they overlap.
         let face_boxes: Vec<[f64; 4]> = faces.iter().map(area_box).collect();
         let old_boxes: Vec<[f64; 4]> = old.iter().map(|w| area_box(&w.area)).collect();
-        let mut pairs: Vec<(f64, usize, usize)> = Vec::new();
+        let mut pairs: Vec<(usize, f64, usize, usize)> = Vec::new();
         for fi in (0..faces.len()).filter(|&fi| owner[fi].is_none()) {
             for oi in (0..old.len()).filter(|&oi| !taken[oi]) {
                 if boxes_meet(&face_boxes[fi], &old_boxes[oi]) {
                     let o = overlap(&faces[fi], &old[oi].area);
                     if o > CARRIES {
-                        pairs.push((o, fi, oi));
+                        pairs.push((0, o, fi, oi));
                     }
                 }
             }
         }
-        pairs.sort_by(|a, b| b.0.total_cmp(&a.0).then(a.1.cmp(&b.1)).then(a.2.cmp(&b.2)));
-        for &(_, fi, oi) in &pairs {
+        let parcels: Vec<Parcel> = if part == PlanPart::Block && !pairs.is_empty() {
+            self.store.iter().filter_map(Parcel::of).collect()
+        } else {
+            Vec::new()
+        };
+        if !parcels.is_empty() {
+            for pair in &mut pairs {
+                let (f, w) = (&faces[pair.2], &old[pair.3].area);
+                pair.0 = parcels
+                    .iter()
+                    .filter(|q| inside(q.at, f) && inside(q.at, w))
+                    .count();
+            }
+        }
+        pairs.sort_by(|a, b| {
+            b.0.cmp(&a.0)
+                .then(b.1.total_cmp(&a.1))
+                .then(a.2.cmp(&b.2))
+                .then(a.3.cmp(&b.3))
+        });
+        for &(_, _, fi, oi) in &pairs {
             if owner[fi].is_none() && !taken[oi] {
                 owner[fi] = Some(oi);
                 taken[oi] = true;
@@ -402,10 +476,17 @@ impl Document {
                         if let Some((_, k)) = best {
                             attrs = was[k].attrs.clone();
                             attrs.remove(DECISION_ID);
-                            // Its own number: the plan's next, never the block's it was divided from.
+                            // Its own number: the plan's next, never the block's it was divided from; its parcels
+                            // take it with it.
                             if let Some(n) = attrs.get(BLOCK_NUMBER).map(|n| n.trim().to_owned()) {
                                 if n.parse::<u64>().is_ok() {
-                                    attrs.insert(BLOCK_NUMBER.to_owned(), next_number.to_string());
+                                    let number = next_number.to_string();
+                                    for q in
+                                        parcels.iter().filter(|q| q.block == n && inside(q.at, f))
+                                    {
+                                        self.renumber(q.slot, &number, out);
+                                    }
+                                    attrs.insert(BLOCK_NUMBER.to_owned(), number);
                                     next_number = next_number.saturating_add(1);
                                 } else {
                                     attrs.remove(BLOCK_NUMBER);
@@ -429,6 +510,26 @@ impl Document {
                 out.push(op);
             }
         }
+    }
+
+    /// Gives the parcel at `slot` the block `number`.
+    fn renumber(&mut self, slot: Slot, number: &str, out: &mut Vec<Op>) {
+        let Some(before) = self.store.get(slot).cloned() else {
+            return;
+        };
+        let mut next = (*before.entity).clone();
+        next.base_mut()
+            .attrs
+            .insert(BLOCK_NUMBER.to_owned(), number.to_owned());
+        let op = Op::Update {
+            after: Stored {
+                uid: before.uid,
+                entity: Arc::new(next),
+            },
+            before,
+        };
+        self.apply_op(&op);
+        out.push(op);
     }
 
     /// Writes a worked out object in a new slot; none when the drawing has no slot left.

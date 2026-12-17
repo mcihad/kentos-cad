@@ -394,6 +394,11 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
     adayı ya da alanı kaldırırsa iletileri onu adıyla söyler (“Kararıyla kalkan ada: Ada 105, İlkokul alanı.”) ve
     uyarı düzeyine geçer; adım geri alınabilir. Bu aracın iletisidir: komutun çıktısı değişmez (izleyici kaldırılan
     adayı adımın sonunda siler, §2).
+40. **Bölünen adanın numarası parseli çok olan parçada** (TKGM 2025/4 m.13/1): yol bir adayı bölünce eski ada
+    nesnesi (kimliği, numarası, kararının kimliği) içinde eski adanın parsellerinden en çoğunu tutan parçaya gider;
+    parsel sayısı eşitse ya da parsel yoksa örtüşmesi çok olana (§37). Parsel, planın parçası olmayan, `Parsel`
+    numarası taşıyan çokgendir; hangi parçada olduğu dış halkasının ağırlık merkezinden bilinir. Sıradaki numarayı alan
+    parçanın parselleri (`Ada`'sı eski numara olanlar) aynı adımda yeni numarayı alır; adım geri alınınca hepsi döner.
 
 ## Modüller ve kanallar
 
@@ -549,6 +554,9 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
   kalkması ve her ret. En küçük cephedeki kat artışını 0,50'ye indiren bilerek konan hata durumu kırmızıya döndürdü.
   `kentos-interaction` `plan_roads`: imleç adada on altı parsel gösterir, tık numaralı yazar, tek sırayla yeniden
   bölmek on altıyı kaldırıp sekiz yazar, tek geri alma. Resim: `arac-imar-parsel-*`.
+- Parsel sayısı: `cad.zoning.roads.create`'e bir durum (36): üç parsellik üst parça 101'i tutar, tek parsellik alt
+  parça ve parseli 206 olur. Parsel sayımı bilerek kapatılınca durum kırmızıya döndü; planın bütün komutlarının
+  durumları yeşil.
 - Çıkmaz yol: `cad.zoning.roads.create`'in çıkmaz yol durumu uyarıyı aldı, çıkmaz yaya yolu almaz (35);
   `cad.zoning.parts.set`'e iki durum: dönüş dairesiz çizgi uyarı alır, dairesiyle almaz (27). Denetim bilerek
   kapatılınca ikisinin uyarı durumu kırmızıya döndü.

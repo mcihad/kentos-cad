@@ -429,8 +429,8 @@ bağış) / DOP alınacak parsellerin alanı, yedi basamak (AADHY m.4/1-d). Dağ
 - [x] Sınır doğrudan çizilir (Plandaki yeri › Sınır, köşeler ve Enter); ada isteyen araçlar adasız planda yol gösterir
   (ADR 9255 §28).
 - [x] Ada numarası kuzeybatıdan saat yönünde, son numaradan devam: `cad.zoning.blocks.number` (20 ortak durum), Ada ›
-  Adaları numarala (ADR 9255 §32). Bölünen adanın yeni parçası sıradaki numarayı alır (§37). Kalan: eski numaranın
-  parsel sayısı çok olan parçada kalması (TKGM 2025/4 m.13/1; bugün örtüşmesi çok olan).
+  Adaları numarala (ADR 9255 §32). Bölünen adanın yeni parçası sıradaki numarayı alır (§37); eski numara parseli çok
+  olan parçada kalır, öbür parçanın parselleri yeni numarayı alır (TKGM 2025/4 m.13/1, §40).
 
 ### IMAR-08: DOP ve teslim [~]
 

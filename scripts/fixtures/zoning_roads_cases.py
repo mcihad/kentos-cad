@@ -363,6 +363,25 @@ def roads_cases():
                       block(4, q[2], {"Ada": "205"}),
                       block(6, q[1], {"Kullanim": "konut", "Ada": "206"}), block(7, q[3], {"Ada": "207"})],
                      setup_=numbered, base_ids=[1, 2, 3, 4]))
+    # TKGM 2025/4 m.13/1 (§40): the divided block's number stays with the piece holding most of its parcels, here the
+    # upper one (three parcels against one); the lower takes the plan's next number and its parcel takes it too.
+    def parcel(pid, x0, y0, x1, y1, number, ada="101"):
+        return {"kind": "polygon", "id": pid, "layerId": "0", "attrs": {"Ada": ada, "Parsel": number},
+                "pts": [P(x0, y0), P(x1, y0), P(x1, y1), P(x0, y1)]}
+    parcels = [parcel(5, 0, 60, 30, H, "1"), parcel(6, 30, 60, 60, H, "2"), parcel(7, 60, 60, 90, H, "3"),
+               parcel(8, 0, 0, 30, 40, "4")]
+    parcelled = setup([boundary(1), road_entity(2, [(100, 0), (100, H)], 10.0),
+                       block(3, left, {"KararKimlik": "K1", "Kullanim": "konut", "Ada": "101"}),
+                       block(4, right, {"Ada": "205"})] + parcels)
+    case = drawn("Bölünen adanın numarası parseli çok olan parçada kalır; öbür parça ve parseli sıradaki numarayı alır",
+                 r_in(road((0, 50), (W, 50), 10.0)), [road_entity(9, [(0, 50), (W, 50)], 10.0)],
+                 [block(3, q[1], {"KararKimlik": "K1", "Kullanim": "konut", "Ada": "101"}),
+                  block(4, q[2], {"Ada": "205"}),
+                  block(10, q[0], {"Kullanim": "konut", "Ada": "206"}), block(11, q[3], {"Ada": "207"})],
+                 setup_=parcelled, base_ids=[1, 2, 3, 4, 5, 6, 7, 8])
+    case["steps"][0]["expect"]["entities"]["8"] = parcel(8, 0, 0, 30, 40, "4", ada="206")
+    case["steps"][0]["expect"]["entities"]["5"] = parcel(5, 0, 60, 30, H, "1")
+    out.append(case)
     out.append(drawn("Verilen katmana: Serbest", r_in(road((100, 0), (100, H), 10.0), layerId="serbest"),
                      [road_entity(2, [(100, 0), (100, H)], 10.0, layer="serbest")], sides(10.0)))
     out.append(drawn("Gizli katmana uyarıyla", r_in(road((100, 0), (100, H), 10.0), layerId="gizli"),

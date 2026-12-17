@@ -4311,6 +4311,679 @@
       }
     },
     {
+      "name": "Bölünen adanın numarası parseli çok olan parçada kalır; öbür parça ve parseli sıradaki numarayı alır",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "roads": [
+              {
+                "pts": [
+                  {
+                    "x": 487000,
+                    "y": 4420050
+                  },
+                  {
+                    "x": 487200,
+                    "y": 4420050
+                  }
+                ],
+                "width": 10
+              }
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "uids": [
+                "$uid"
+              ],
+              "ids": [
+                9
+              ],
+              "blocks": 4,
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11
+            ],
+            "entities": {
+              "9": {
+                "kind": "polyline",
+                "id": 9,
+                "layerId": "yollar",
+                "attrs": {
+                  "Genislik": "10",
+                  "Tur": "tasit"
+                },
+                "planPart": "road",
+                "pts": [
+                  {
+                    "x": 487000,
+                    "y": 4420050
+                  },
+                  {
+                    "x": 487200,
+                    "y": 4420050
+                  }
+                ]
+              },
+              "3": {
+                "kind": "polygon",
+                "id": 3,
+                "layerId": "karar",
+                "attrs": {
+                  "KararKimlik": "K1",
+                  "Kullanim": "konut",
+                  "Ada": "101"
+                },
+                "planPart": "block",
+                "pts": [
+                  {
+                    "x": 487000,
+                    "y": 4420055
+                  },
+                  {
+                    "x": 487090,
+                    "y": 4420055
+                  },
+                  {
+                    "x": 487095,
+                    "y": 4420060
+                  },
+                  {
+                    "x": 487095,
+                    "y": 4420100
+                  },
+                  {
+                    "x": 487000,
+                    "y": 4420100
+                  }
+                ]
+              },
+              "4": {
+                "kind": "polygon",
+                "id": 4,
+                "layerId": "karar",
+                "attrs": {
+                  "Ada": "205"
+                },
+                "planPart": "block",
+                "pts": [
+                  {
+                    "x": 487105,
+                    "y": 4420000
+                  },
+                  {
+                    "x": 487200,
+                    "y": 4420000
+                  },
+                  {
+                    "x": 487200,
+                    "y": 4420045
+                  },
+                  {
+                    "x": 487110,
+                    "y": 4420045
+                  },
+                  {
+                    "x": 487105,
+                    "y": 4420040
+                  }
+                ]
+              },
+              "10": {
+                "kind": "polygon",
+                "id": 10,
+                "layerId": "karar",
+                "attrs": {
+                  "Kullanim": "konut",
+                  "Ada": "206"
+                },
+                "planPart": "block",
+                "pts": [
+                  {
+                    "x": 487000,
+                    "y": 4420000
+                  },
+                  {
+                    "x": 487095,
+                    "y": 4420000
+                  },
+                  {
+                    "x": 487095,
+                    "y": 4420040
+                  },
+                  {
+                    "x": 487090,
+                    "y": 4420045
+                  },
+                  {
+                    "x": 487000,
+                    "y": 4420045
+                  }
+                ]
+              },
+              "11": {
+                "kind": "polygon",
+                "id": 11,
+                "layerId": "karar",
+                "attrs": {
+                  "Ada": "207"
+                },
+                "planPart": "block",
+                "pts": [
+                  {
+                    "x": 487105,
+                    "y": 4420060
+                  },
+                  {
+                    "x": 487110,
+                    "y": 4420055
+                  },
+                  {
+                    "x": 487200,
+                    "y": 4420055
+                  },
+                  {
+                    "x": 487200,
+                    "y": 4420100
+                  },
+                  {
+                    "x": 487105,
+                    "y": 4420100
+                  }
+                ]
+              },
+              "8": {
+                "kind": "polygon",
+                "id": 8,
+                "layerId": "0",
+                "attrs": {
+                  "Ada": "206",
+                  "Parsel": "4"
+                },
+                "pts": [
+                  {
+                    "x": 487000,
+                    "y": 4420000
+                  },
+                  {
+                    "x": 487030,
+                    "y": 4420000
+                  },
+                  {
+                    "x": 487030,
+                    "y": 4420040
+                  },
+                  {
+                    "x": 487000,
+                    "y": 4420040
+                  }
+                ]
+              },
+              "5": {
+                "kind": "polygon",
+                "id": 5,
+                "layerId": "0",
+                "attrs": {
+                  "Ada": "101",
+                  "Parsel": "1"
+                },
+                "pts": [
+                  {
+                    "x": 487000,
+                    "y": 4420060
+                  },
+                  {
+                    "x": 487030,
+                    "y": 4420060
+                  },
+                  {
+                    "x": 487030,
+                    "y": 4420100
+                  },
+                  {
+                    "x": 487000,
+                    "y": 4420100
+                  }
+                ]
+              }
+            },
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          },
+          "within": 1e-06
+        },
+        {
+          "op": "undo",
+          "returns": "Yol",
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ],
+      "setup": {
+        "format": "kentos.document",
+        "version": 2,
+        "name": "İmar planı",
+        "settings": {
+          "srid": 5254,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "grad",
+          "plotScale": 1000.0,
+          "workspace": "cad",
+          "cadWork": "map",
+          "zoningPlan": {
+            "design": {
+              "corners": {
+                "shape": "cut",
+                "steps": [
+                  {
+                    "below": 20.0,
+                    "size": 5.0
+                  }
+                ],
+                "beyond": 7.0
+              },
+              "blockLayer": "karar",
+              "edgeLayer": "yollar",
+              "personArea": 35.0
+            }
+          }
+        },
+        "origin": {
+          "x": 487000.0,
+          "y": 4420000.0
+        },
+        "layers": [
+          {
+            "id": "0",
+            "name": "0",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "imar",
+            "name": "İmar planı",
+            "type": "group",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": [
+              {
+                "id": "plan",
+                "name": "Plan sınırı",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "fg",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              },
+              {
+                "id": "karar",
+                "name": "Karar alanları",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "fg",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              },
+              {
+                "id": "notlar",
+                "name": "Plan notları",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "fg",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              },
+              {
+                "id": "yollar",
+                "name": "Yollar",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "fg",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              }
+            ]
+          },
+          {
+            "id": "serbest",
+            "name": "Serbest",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "gizli",
+            "name": "Gizli",
+            "type": "layer",
+            "visible": false,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "kilitli",
+            "name": "Kilitli",
+            "type": "layer",
+            "visible": true,
+            "locked": true,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          }
+        ],
+        "activeLayer": "karar",
+        "entities": [
+          {
+            "kind": "polygon",
+            "id": 1,
+            "layerId": "plan",
+            "attrs": {
+              "PlanKimlik": "P1",
+              "Seviye": "uip"
+            },
+            "pts": [
+              {
+                "x": 487000,
+                "y": 4420000
+              },
+              {
+                "x": 487200,
+                "y": 4420000
+              },
+              {
+                "x": 487200,
+                "y": 4420100
+              },
+              {
+                "x": 487000,
+                "y": 4420100
+              }
+            ],
+            "planPart": "boundary"
+          },
+          {
+            "kind": "polyline",
+            "id": 2,
+            "layerId": "yollar",
+            "attrs": {
+              "Genislik": "10",
+              "Tur": "tasit"
+            },
+            "planPart": "road",
+            "pts": [
+              {
+                "x": 487100,
+                "y": 4420000
+              },
+              {
+                "x": 487100,
+                "y": 4420100
+              }
+            ]
+          },
+          {
+            "kind": "polygon",
+            "id": 3,
+            "layerId": "karar",
+            "attrs": {
+              "KararKimlik": "K1",
+              "Kullanim": "konut",
+              "Ada": "101"
+            },
+            "planPart": "block",
+            "pts": [
+              {
+                "x": 487000,
+                "y": 4420000
+              },
+              {
+                "x": 487095,
+                "y": 4420000
+              },
+              {
+                "x": 487095,
+                "y": 4420100
+              },
+              {
+                "x": 487000,
+                "y": 4420100
+              }
+            ]
+          },
+          {
+            "kind": "polygon",
+            "id": 4,
+            "layerId": "karar",
+            "attrs": {
+              "Ada": "205"
+            },
+            "planPart": "block",
+            "pts": [
+              {
+                "x": 487105,
+                "y": 4420000
+              },
+              {
+                "x": 487200,
+                "y": 4420000
+              },
+              {
+                "x": 487200,
+                "y": 4420100
+              },
+              {
+                "x": 487105,
+                "y": 4420100
+              }
+            ]
+          },
+          {
+            "kind": "polygon",
+            "id": 5,
+            "layerId": "0",
+            "attrs": {
+              "Ada": "101",
+              "Parsel": "1"
+            },
+            "pts": [
+              {
+                "x": 487000,
+                "y": 4420060
+              },
+              {
+                "x": 487030,
+                "y": 4420060
+              },
+              {
+                "x": 487030,
+                "y": 4420100
+              },
+              {
+                "x": 487000,
+                "y": 4420100
+              }
+            ]
+          },
+          {
+            "kind": "polygon",
+            "id": 6,
+            "layerId": "0",
+            "attrs": {
+              "Ada": "101",
+              "Parsel": "2"
+            },
+            "pts": [
+              {
+                "x": 487030,
+                "y": 4420060
+              },
+              {
+                "x": 487060,
+                "y": 4420060
+              },
+              {
+                "x": 487060,
+                "y": 4420100
+              },
+              {
+                "x": 487030,
+                "y": 4420100
+              }
+            ]
+          },
+          {
+            "kind": "polygon",
+            "id": 7,
+            "layerId": "0",
+            "attrs": {
+              "Ada": "101",
+              "Parsel": "3"
+            },
+            "pts": [
+              {
+                "x": 487060,
+                "y": 4420060
+              },
+              {
+                "x": 487090,
+                "y": 4420060
+              },
+              {
+                "x": 487090,
+                "y": 4420100
+              },
+              {
+                "x": 487060,
+                "y": 4420100
+              }
+            ]
+          },
+          {
+            "kind": "polygon",
+            "id": 8,
+            "layerId": "0",
+            "attrs": {
+              "Ada": "101",
+              "Parsel": "4"
+            },
+            "pts": [
+              {
+                "x": 487000,
+                "y": 4420000
+              },
+              {
+                "x": 487030,
+                "y": 4420000
+              },
+              {
+                "x": 487030,
+                "y": 4420040
+              },
+              {
+                "x": 487000,
+                "y": 4420040
+              }
+            ]
+          }
+        ],
+        "uids": [
+          "0192f5c0-1420-7000-8000-000000000001",
+          "0192f5c0-1420-7000-8000-000000000002",
+          "0192f5c0-1420-7000-8000-000000000003",
+          "0192f5c0-1420-7000-8000-000000000004",
+          "0192f5c0-1420-7000-8000-000000000005",
+          "0192f5c0-1420-7000-8000-000000000006",
+          "0192f5c0-1420-7000-8000-000000000007",
+          "0192f5c0-1420-7000-8000-000000000008"
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      }
+    },
+    {
       "name": "Verilen katmana: Serbest",
       "steps": [
         {
