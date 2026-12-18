@@ -896,3 +896,63 @@ fn kullanim_says_what_the_use_does_to_the_plan_before_the_click() {
         "{lines:?}"
     );
 }
+
+/// Parsellere böl's skeleton method (docs/adr/9255 §54): roads 10 m wide at x = 20 and 100 and y = 20 and 80 leave a
+/// block 70 × 50 m in the middle, its corners cut 5 m by the plan's rule. The corners go to the longer south and north
+/// edges, whose strips are 25 m deep and, at 15 m a parcel, cut every 17.5 m: eight parcels, every one on a road, the
+/// four at the corners on two and short of the cut corner's 12.5 m². The settings the method does not read are not
+/// shown.
+#[test]
+fn parsellere_bol_by_the_skeleton_gives_every_parcel_a_road_and_the_corners_to_the_longer_edge() {
+    let mut b = bench("planPart");
+    b.click(100.0, 0.0);
+    b.start("planRoadAxis");
+    b.type_text("G");
+    b.type_text("10");
+    for (a, c) in [
+        ((20.0, 0.0), (20.0, 100.0)),
+        ((100.0, 0.0), (100.0, 100.0)),
+        ((0.0, 20.0), (200.0, 20.0)),
+        ((0.0, 80.0), (200.0, 80.0)),
+    ] {
+        b.click(a.0, a.1);
+        b.click(c.0, c.1);
+        b.confirm();
+    }
+    b.start("planParcels");
+    assert!(b.run(|s, cx| s.configure("Y", "skeleton", cx)));
+    assert!(b.run(|s, cx| s.configure("C", "15", cx)));
+    let keys: Vec<String> = b.run(|s, cx| {
+        s.settings(&cx.format())
+            .into_iter()
+            .map(|g| g.key.to_string())
+            .collect()
+    });
+    assert!(
+        !keys.iter().any(|k| k == "L" || k == "S" || k == "K"),
+        "{keys:?}"
+    );
+    b.move_to(60.0, 50.0);
+    let preview = b.run(|s, cx| s.preview(&cx.format())).expect("a preview");
+    assert_eq!(preview.areas.len(), 8, "{:?}", b.said(0));
+    b.click(60.0, 50.0);
+    let mut areas: Vec<f64> = b
+        .doc
+        .entities()
+        .filter(|e| e.base().layer_id == "parsel")
+        .map(|e| {
+            kentos_domain::plan_sources::areas_of(e)
+                .iter()
+                .map(kentos_geometry_core::geom::region::net_area)
+                .sum()
+        })
+        .collect();
+    areas.sort_by(f64::total_cmp);
+    assert_eq!(areas.len(), 8, "{areas:?} {:?}", b.said(0));
+    assert!(
+        areas[..4].iter().all(|a| (a - 425.0).abs() < 1e-6)
+            && areas[4..].iter().all(|a| (a - 437.5).abs() < 1e-6),
+        "{areas:?}"
+    );
+    assert_eq!(b.doc.undo().as_deref(), Some("Parsellere böl"));
+}

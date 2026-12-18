@@ -3,10 +3,15 @@
 //! plan, those below the regulation's least in the danger tone, their count beside the cursor; a click writes them in
 //! one step “Parsellere böl”, the block's parcels of before taken away. The tool stays for the next block.
 //!
-//! - **Cephe (C)** a parcel's frontage; **Sıra (S)** one row or two; **Artık (A)** shared out, to the last parcel or a
-//!   parcel of its own; **Cephe kenarı (K)** the longest edge facing a road, or the edge nearest the cursor.
+//! - **Yöntem (Y)** strips square to the front, the box method (§51) or the skeleton method (§54); **Cephe (C)** a
+//!   parcel's frontage; **Sıra (S)** one row or two; **Artık (A)** shared out, to the last parcel or a parcel of its
+//!   own; **Cephe kenarı (K)** the longest edge facing a road, or the edge nearest the cursor. A setting the method does
+//!   not read is not shown: rows and the front edge are the strips', the parcel's area not the skeleton's.
+//!
+//! The preview is worked out again only when the block, the drawing or the command changes (the skeleton is dearer
+//! than a pointer move).
 
-use kentos_commands::{CommandResult, Entity, ParcelRemainder, ZoningParcelsLayout};
+use kentos_commands::{CommandResult, Entity, ParcelMethod, ParcelRemainder, ZoningParcelsLayout};
 use kentos_geometry_core::tools::point_text::trim_white;
 use kentos_native_application::zoning_layout;
 use kentos_native_application::zoning_roads::number_text;
@@ -39,6 +44,9 @@ struct Ghost {
     short: Vec<bool>,
 }
 
+/// What the preview was worked out from: the block, the drawing's revision and the command.
+type Worked = (kentos_domain::Slot, u64, ZoningParcelsLayout);
+
 /// Parsellere böl.
 #[derive(Clone, Debug, Default)]
 pub struct PlanParcels {
@@ -46,6 +54,18 @@ pub struct PlanParcels {
     block: Option<kentos_domain::Slot>,
     seen: Option<Memory>,
     ghost: Option<Ghost>,
+    worked: Option<Worked>,
+}
+
+/// The method Parsellere böl lays out by.
+fn method_of(m: &Memory) -> ParcelMethod {
+    if m.plan_parcel_skeleton {
+        ParcelMethod::Skeleton
+    } else if m.plan_parcel_box {
+        ParcelMethod::Box
+    } else {
+        ParcelMethod::Strips
+    }
 }
 
 impl PlanParcels {
@@ -102,13 +122,11 @@ impl PlanParcels {
                 None
             },
             frontage: m.plan_parcel_frontage,
-            area: (m.plan_parcel_area > 0.0).then_some(m.plan_parcel_area),
+            // The skeleton cuts by the frontage alone.
+            area: (m.plan_parcel_area > 0.0 && method_of(&m) != ParcelMethod::Skeleton)
+                .then_some(m.plan_parcel_area),
             corner_wider: m.plan_parcel_corner,
-            method: if m.plan_parcel_box {
-                kentos_commands::ParcelMethod::Box
-            } else {
-                kentos_commands::ParcelMethod::Strips
-            },
+            method: method_of(&m),
             rows: m.plan_parcel_rows.clamp(1, 2),
             remainder: REMAINDERS[usize::from(m.plan_parcel_remainder).min(REMAINDERS.len() - 1)].2,
             expected_revision: None,
@@ -117,34 +135,46 @@ impl PlanParcels {
 
     fn work_out(&mut self, p: Vec2, cx: &Context<'_>) {
         self.block = plan_brush::area_at(p, cx);
-        self.ghost = self
+        let input = self
             .block
-            .and_then(|s| self.command(s, p, cx))
-            .and_then(|input| match zoning_layout::plan_in(cx.doc, &input) {
-                CommandResult::Completed { output, .. } => Some(Ghost {
-                    rings: output
-                        .entities
-                        .iter()
-                        .filter_map(|e| match e {
-                            Entity::Polygon(q) => Some(ring_points(&q.pts, q.bulges.as_deref())),
-                            _ => None,
-                        })
-                        .collect(),
-                    short: output
-                        .numbers
-                        .iter()
-                        .map(|n| output.short.contains(n))
-                        .collect(),
-                }),
-                _ => None,
-            });
+            .and_then(|s| self.command(s, p, cx).map(|i| (s, i)));
+        let key = input
+            .as_ref()
+            .map(|(s, i)| (*s, cx.doc.revision(), i.clone()));
+        if key.is_some() && key == self.worked {
+            return;
+        }
+        self.worked = key;
+        self.ghost =
+            input
+                .map(|(_, i)| i)
+                .and_then(|input| match zoning_layout::plan_in(cx.doc, &input) {
+                    CommandResult::Completed { output, .. } => Some(Ghost {
+                        rings: output
+                            .entities
+                            .iter()
+                            .filter_map(|e| match e {
+                                Entity::Polygon(q) => {
+                                    Some(ring_points(&q.pts, q.bulges.as_deref()))
+                                }
+                                _ => None,
+                            })
+                            .collect(),
+                        short: output
+                            .numbers
+                            .iter()
+                            .map(|n| output.short.contains(n))
+                            .collect(),
+                    }),
+                    _ => None,
+                });
     }
 
     fn write(&mut self, p: Vec2, cx: &mut Context<'_>) {
         let Some(slot) = plan_brush::area_at(p, cx) else {
             cx.say(
                 Level::Warn,
-                "Tıklanan yerde ada yok; parsellenecek adanın içine tıklayın Burası ada değilse önce Ada ile tanımlayın.",
+                "Tıklanan yerde ada yok; parsellenecek adanın içine tıklayın. Burası ada değilse önce Ada ile tanımlayın.",
             );
             return;
         };
@@ -175,10 +205,16 @@ impl PlanParcels {
             "Y" => match v {
                 "strips" | "Şerit" => {
                     cx.memory.plan_parcel_box = false;
+                    cx.memory.plan_parcel_skeleton = false;
                     true
                 }
                 "box" | "Kutu" => {
                     cx.memory.plan_parcel_box = true;
+                    cx.memory.plan_parcel_skeleton = false;
+                    true
+                }
+                "skeleton" | "İskelet" => {
+                    cx.memory.plan_parcel_skeleton = true;
                     true
                 }
                 _ => false,
@@ -321,7 +357,8 @@ impl Tool for PlanParcels {
         let remainder =
             REMAINDERS[usize::from(m.plan_parcel_remainder).min(REMAINDERS.len() - 1)].0;
         let items: Vec<(&str, &str)> = REMAINDERS.iter().map(|(t, l, _)| (*t, *l)).collect();
-        vec![
+        let method = method_of(&m);
+        let mut out = vec![
             Setting::choice(
                 "Y",
                 "Yöntem",
@@ -329,12 +366,19 @@ impl Tool for PlanParcels {
                     &[
                         ("strips", "Şerit (cepheye dik)"),
                         ("box", "Kutu (düzensiz ada)"),
+                        ("skeleton", "İskelet (her parsel yola)"),
                     ],
-                    if m.plan_parcel_box { "box" } else { "strips" },
+                    match method {
+                        ParcelMethod::Strips => "strips",
+                        ParcelMethod::Box => "box",
+                        ParcelMethod::Skeleton => "skeleton",
+                    },
                 ),
             ),
             Setting::text("C", "Cephe", f.length(m.plan_parcel_frontage)),
-            Setting::text(
+        ];
+        if method != ParcelMethod::Skeleton {
+            out.push(Setting::text(
                 "L",
                 "Parsel alanı",
                 if m.plan_parcel_area > 0.0 {
@@ -342,36 +386,49 @@ impl Tool for PlanParcels {
                 } else {
                     "Cepheyle".into()
                 },
-            ),
-            Setting::choice(
+            ));
+        }
+        if method == ParcelMethod::Strips {
+            out.push(Setting::choice(
                 "S",
                 "Sıra",
                 choices(
                     &[("1", "Tek sıra"), ("2", "İki sıra (arka arkaya)")],
                     if m.plan_parcel_rows == 1 { "1" } else { "2" },
                 ),
-            ),
-            Setting::toggle("W", "Köşe parseli geniş", m.plan_parcel_corner),
-            Setting::choice("A", "Artık", choices(&items, remainder)),
-            Setting::choice(
+            ));
+        }
+        if method != ParcelMethod::Box {
+            out.push(Setting::toggle(
+                "W",
+                "Köşe parseli geniş",
+                m.plan_parcel_corner,
+            ));
+            out.push(Setting::choice("A", "Artık", choices(&items, remainder)));
+        }
+        if method == ParcelMethod::Strips {
+            out.push(Setting::choice(
                 "K",
                 "Cephe kenarı",
                 choices(
                     &[("road", "Yola bakan en uzun"), ("near", "İmlece en yakın")],
                     if m.plan_parcel_near { "near" } else { "road" },
                 ),
-            ),
-            Setting::hint(
+            ));
+        }
+        out.push(
+Setting::hint(
                 "H",
                 "Nasıl",
                 "İmleç adanın üstündeyken parseller görünür; yönetmeliğin en küçük cephesini ya da derinliğini \
                  tutmayanlar kırmızıdır. Parsel alanı yazılırsa her parsel o alanı alacak biçimde kesilir (cephe \
                  kullanılmaz); boş bırakılırsa cepheyle. Kutu yöntemi düzensiz adayı en küçük dikdörtgeninin uzun \
                  kenarına dik ortadan böle böle parsel alanına indirir, her parsel yola en az cephe kadar çıkar; \
-                 parsel alanı ister. Tık parselleri yazar, adanın önceki parselleri kalkar. Numara kuzeybatıdaki \
-                 parselden saat yönündedir.",
-            ),
-        ]
+                 parsel alanı ister. İskelet yöntemi adayı yola bakan her kenarın şeridine ayırır, köşeyi geniş \
+                 yola verip dik keser, her şeridi cepheye dik böler; her parsel yola çıkar. Tık parselleri yazar, \
+                 adanın önceki parselleri kalkar. Numara kuzeybatıdaki parselden saat yönündedir.",
+        ));
+        out
     }
 
     fn configure(&mut self, key: &str, value: &str, cx: &mut Context<'_>) -> bool {

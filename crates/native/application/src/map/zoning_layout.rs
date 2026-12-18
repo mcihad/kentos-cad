@@ -27,10 +27,14 @@ use kentos_commands::{
 use kentos_domain::plan_sources::{area_geometry, areas_of};
 use kentos_domain::{Document, Slot, Uuid};
 use kentos_geometry_core::geom::arrangement::{Area, Source};
+use kentos_geometry_core::geom::bulge::{bulge_arc, bulge_at, segment_mid};
 use kentos_geometry_core::geom::centroid::shape_centroid;
 use kentos_geometry_core::geom::intersect::Edge;
 use kentos_geometry_core::geom::region::{inside_area, net_area, split_area};
 use kentos_geometry_core::ops::parcel_box::{box_parcels, road_frontage};
+use kentos_geometry_core::ops::parcel_skeleton::{
+    Remainder, SkeletonFail, SkeletonLayout, skeleton_parcels,
+};
 use kentos_geometry_core::vec2::Vec2;
 
 use crate::ExecutionContext;
@@ -239,6 +243,26 @@ fn check(doc: &Document, input: &ZoningParcelsLayout) -> Result<Laid, Stop> {
             ));
         }
     }
+    let skeleton = input.method == ParcelMethod::Skeleton;
+    if skeleton {
+        if input.area.is_some() {
+            return Err(fail(
+                codes::INVALID_INPUT,
+                "İskelet yöntemi parselleri cepheyle böler; parsel alanı verilmez. Alanla bölmek için şerit ya da kutu yöntemini seçin.",
+                "area",
+            ));
+        }
+        if input.frontage <= 0.0 {
+            return Err(fail(
+                codes::INVALID_INPUT,
+                format!(
+                    "İskelet yönteminde cephe 0'dan büyük olmalı; verilen {}.",
+                    number_text(input.frontage)
+                ),
+                "frontage",
+            ));
+        }
+    }
     if input.rows != 1 && input.rows != 2 {
         return Err(fail(
             codes::INVALID_INPUT,
@@ -313,7 +337,7 @@ fn check(doc: &Document, input: &ZoningParcelsLayout) -> Result<Laid, Stop> {
             "area",
         ));
     }
-    if input.area.is_none() && (input.frontage <= 0.0 || input.frontage > length) {
+    if !skeleton && input.area.is_none() && (input.frontage <= 0.0 || input.frontage > length) {
         return Err(fail(
             codes::INVALID_INPUT,
             format!(
@@ -362,6 +386,14 @@ fn check(doc: &Document, input: &ZoningParcelsLayout) -> Result<Laid, Stop> {
             ));
         }
         box_parcels(&area, &fronts, input.area.unwrap_or(total), input.frontage)
+            .into_iter()
+            .map(|a| (a, None))
+            .collect()
+    } else if skeleton {
+        skeleton_pieces(doc, e, &area, input)?
+            .into_iter()
+            .map(|p| (p.area, Some(p.wide)))
+            .collect()
     } else {
         let cuts: Vec<f64> = if let Some(target) = input.area {
             area_cuts(
@@ -456,7 +488,7 @@ fn check(doc: &Document, input: &ZoningParcelsLayout) -> Result<Laid, Stop> {
             });
         }
         if edges.is_empty() {
-            vec![area.clone()]
+            vec![(area.clone(), None)]
         } else {
             split_area(
                 &area,
@@ -467,14 +499,17 @@ fn check(doc: &Document, input: &ZoningParcelsLayout) -> Result<Laid, Stop> {
                     rise: None,
                 },
             )
+            .into_iter()
+            .map(|a| (a, None))
+            .collect()
         }
     };
     let block_c = centroid;
     let roads_all = road_axes(doc);
     let mut pieces: Vec<Piece> = pieces_raw
         .into_iter()
-        .filter(|p| net_area(p) > 1e-6)
-        .map(|p| {
+        .filter(|(p, _)| net_area(p) > 1e-6)
+        .map(|(p, own_wide)| {
             let pts: Vec<Vec2> = (0..p.outer.pts.len())
                 .map(|i| {
                     let q = p.outer.pts[i];
@@ -495,8 +530,11 @@ fn check(doc: &Document, input: &ZoningParcelsLayout) -> Result<Laid, Stop> {
                 .filter(|&i| faces_road(pts[i], pts[(i + 1) % pts.len()], &roads_all))
                 .count()
                 >= 2;
-            // The box method's parcel: its road frontage wide, as deep as its area over that.
-            let (wide, deep) = if boxed {
+            // The box method's parcel: its road frontage wide, as deep as its area over that; the skeleton's: along
+            // its own front.
+            let (wide, deep) = if let Some(wide) = own_wide {
+                (wide, if wide > 0.0 { net_area(&p) / wide } else { 0.0 })
+            } else if boxed {
                 let wide = road_frontage(&p, &fronts);
                 (wide, if wide > 0.0 { net_area(&p) / wide } else { 0.0 })
             } else {
@@ -529,7 +567,7 @@ fn check(doc: &Document, input: &ZoningParcelsLayout) -> Result<Laid, Stop> {
         let along = if back == ccw { along } else { -along };
         (u8::from(back), along)
     };
-    if boxed {
+    if boxed || skeleton {
         // Clockwise round the block: by where the piece's longest road frontage lies along the block's ring (its
         // middle's place, counter-clockwise from the ring's first vertex), the farthest first.
         let ccw_ring: Vec<Vec2> = if ccw {
@@ -660,13 +698,128 @@ pub(crate) fn road_axes(doc: &Document) -> Vec<(Vec<Vec2>, f64)> {
         .filter(|e| e.base().look.plan_part == Some(kentos_commands::PlanPart::Road))
         .filter_map(|e| {
             let (w, _, _) = crate::zoning_roads::road_values(e)?;
-            let axis = crate::zoning_roads::centre_line(e)
-                .into_iter()
-                .map(|p| v(p.x, p.y))
-                .collect();
+            let axis = match e {
+                Entity::Polyline(l) => flat_axis(&l.pts, l.bulges.as_deref()),
+                _ => crate::zoning_roads::centre_line(e)
+                    .into_iter()
+                    .map(|p| v(p.x, p.y))
+                    .collect(),
+            };
             Some((axis, w))
         })
         .collect()
+}
+
+/// A road's axis as points: an arc by points no farther than 5 mm from it (a front is read 5 cm from half the width).
+fn flat_axis(pts: &[kentos_commands::Vec2], bulges: Option<&[f64]>) -> Vec<Vec2> {
+    let mut out: Vec<Vec2> = Vec::with_capacity(pts.len());
+    for i in 0..pts.len() {
+        let a = v(pts[i].x, pts[i].y);
+        out.push(a);
+        let Some(b) = pts.get(i + 1).map(|q| v(q.x, q.y)) else {
+            break;
+        };
+        if let Some(arc) = bulge_arc(a, b, bulge_at(bulges, i)) {
+            let step = 2.0 * kentos_num::acos(1.0 - kentos_num::minimum(0.005 / arc.r, 1.0));
+            let pieces = ((arc.sweep.abs() / step).ceil() as usize).clamp(1, 256);
+            for k in 1..pieces {
+                let t = arc.a0 + arc.sweep * k as f64 / pieces as f64;
+                out.push(v(
+                    arc.c.x + arc.r * kentos_num::cos(t),
+                    arc.c.y + arc.r * kentos_num::sin(t),
+                ));
+            }
+        }
+    }
+    out
+}
+
+/// The road an edge of a block faces (its middle, an arc's on the arc, half the road's width from the axis): its place
+/// among `roads` and its width.
+fn road_faced(mid: Vec2, roads: &[(Vec<Vec2>, f64)]) -> Option<(usize, f64)> {
+    roads
+        .iter()
+        .position(|(axis, w)| {
+            axis.windows(2)
+                .any(|s| (distance_to_segment(mid, s[0], s[1]) - w / 2.0).abs() < 0.05)
+        })
+        .map(|k| (k, roads[k].1))
+}
+
+/// The block's parcels by its skeleton (docs/adr/9255 §54), refused with the reason.
+fn skeleton_pieces(
+    doc: &Document,
+    e: &Entity,
+    area: &Area,
+    input: &ZoningParcelsLayout,
+) -> Result<Vec<kentos_geometry_core::ops::parcel_skeleton::SkeletonParcel>, Stop> {
+    let roads = road_axes(doc);
+    let pts = area.outer.pts.as_slice();
+    let n = pts.len();
+    let bulges = area.outer.bulges.as_deref();
+    let edge_roads = (0..n)
+        .map(|i| {
+            road_faced(
+                segment_mid(pts[i], pts[(i + 1) % n], bulge_at(bulges, i)),
+                &roads,
+            )
+        })
+        .collect();
+    let corner_extra = if input.corner_wider {
+        least(e)
+            .zip(least_corner(e))
+            .map_or(0.0, |((wide, _), corner)| (corner - wide).max(0.0))
+    } else {
+        0.0
+    };
+    // The plan's corner rule's largest measure: a cut corner's ends lie no farther from the sharp corner.
+    let rule =
+        crate::zoning_roads::design_of(doc).map_or_else(Default::default, |d| d.corners.clone());
+    let corner_measure = rule
+        .steps
+        .iter()
+        .fold(rule.beyond, |m, s| kentos_num::maximum(m, s.size));
+    let layout = SkeletonLayout {
+        roads: edge_roads,
+        frontage: input.frontage,
+        corner_extra,
+        remainder: match input.remainder {
+            ParcelRemainder::Spread => Remainder::Spread,
+            ParcelRemainder::Last => Remainder::Last,
+            ParcelRemainder::Separate => Remainder::Separate,
+        },
+        corner_measure,
+    };
+    skeleton_parcels(area, &layout).map_err(|f| match f {
+        SkeletonFail::Holes => fail(
+            codes::INVALID_INPUT,
+            "Delikli ada iskelet yöntemiyle bölünmez; şerit ya da kutu yöntemini seçin.",
+            "block",
+        ),
+        SkeletonFail::NoRoad => fail(
+            codes::INVALID_INPUT,
+            "Adanın yola bakan kenarı yok; iskelet yöntemi her parseli bir yola çıkarır.",
+            "block",
+        ),
+        SkeletonFail::Collinear => fail(
+            codes::INVALID_INPUT,
+            "Adanın yola bakan bir kenarı, yola bakmayan bir kenarla bir doğru üstünde sürüyor; iskelet bu adayı \
+             bölemez. Kutu yöntemini seçin.",
+            "block",
+        ),
+        SkeletonFail::Stuck => fail(
+            codes::INVALID_INPUT,
+            "Adanın iskeleti çıkarılamadı; kutu yöntemini seçin.",
+            "block",
+        ),
+        SkeletonFail::TooMany(count) => fail(
+            codes::INVALID_INPUT,
+            format!(
+                "Ada {count} parsele bölünür; bir komutta en çok {MAX_LAYOUT_PARCELS}. Daha geniş bir cephe verin."
+            ),
+            "frontage",
+        ),
+    })
 }
 
 /// How far `p` is from the segment `a`–`b`: the core's.

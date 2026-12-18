@@ -757,10 +757,11 @@ fn cad_zoning_parcels_layout() -> CommandDescriptor {
         title: "Parsellere böl".into(),
         summary: "İmar planının bir adasını cepheye dik şeritlerle parsellere böler; tek geri alma adımı “Parsellere böl”. \
                   method box (kutu yöntemi, düzensiz ada): ada en küçük alanlı döndürülmüş kutusunun uzun kenarına dik, kutunun ortasından ikiye bölünür; yarılardan biri yola en az frontage kadar çıkmıyorsa kesim çeyrek döner, o da olmuyorsa parça bölünmez; parça area'nın iki katından küçük kalınca durur (area gerekir; front, rows, remainder, cornerWider okunmaz). Kutu parselleri ada çevresinde yola bakan kenarlarının yerine göre saat yönünde, kuzeybatıdakinden numaralanır; cephesi yola bakan boyu, derinliği alanının cephesine oranıdır. \
+                  method skeleton (iskelet yöntemi, her parsel yola): yola bakan her kenar adanın düz iskeletindeki yüzünü şerit alır (plan sınırı gibi yola bakmayan kenar durur); aynı yola bakıp 30°'den az dönen kenarlar tek cephedir. İki cephenin köşesi geniş yola, genişlik eşitse uzun cepheye verilir ve dikleştirilir: köşeyi kaybeden şerit köşegenin ucundan kendi cephesine dik kesilir. Her şerit cephesinin kendisine kalan boyunca frontage arayla cepheye dik bölünür (remainder ve cornerWider şerit yöntemindeki gibi; area verilmez, rows ve front okunmaz). Kırık ya da yuvarlatılmış köşe (uçları planın köşe kuralının en büyük ölçüsü içinde) iskelet için keskinleşir, parseller sonunda adaya kesilir. Yola çıkmayan parça en uzun ortak kenarlı komşusuna katılır. Numara ve cephe kutu yöntemindeki gibi; cephe parselin kendi cephesi boyunca. \
                   front adanın dış halkasının kenarı (yoksa yola bakan en uzun kenar, o da yoksa en uzun kenar); frontage parselin cephesi (area verilirse kullanılmaz: şeritler her parsel area m² alacak yerden kesilir, aralık 64 kez ikiye bölünerek); rows 1 ya da 2 (arka arkaya iki sıra); remainder spread (eşit cepheler), last (artık son parsele) ya da separate (artık ayrı parsel). \
                   Parseller parsel katmanına (yoksa aynı adımda açılır) Ada, Mahalle ve Pafta adadan, Nitelik Arsa, Parsel numarasıyla yazılır; numara ada çevresinde saat yönünde, kuzeybatıdaki parselden 1 (AADHY m.21). Adanın önceki parselleri aynı adımda kalkar. \
                   PAİY m.6'nın kullanım, nizam ve kata göre en küçük cephesini ya da derinliğini tutmayan parseller parcel_below_least uyarısıyla söylenir, yine bölünür. İki kenarı yola bakan köşe parseli m.6/2'ye göre yan bahçe yerine ön bahçeyle ölçülür (ayrıkta ön + yan + 6 m); cornerWider cephe kipinde yola bakan uç şeridi ön − yan bahçe kadar genişletir. \
-                  Ret: invalid_uid, entity_not_found, not_a_decision, not_finite, invalid_input (olmayan kenar, cephe 0'dan büyük en çok cephe kenarı kadar, sıra 1 ya da 2, 500'den çok parsel), invalid_revision, revision_conflict, layer_locked (parsel katmanı)."
+                  Ret: invalid_uid, entity_not_found, not_a_decision, not_finite, invalid_input (olmayan kenar, cephe 0'dan büyük en çok cephe kenarı kadar, sıra 1 ya da 2, 500'den çok parsel; iskelette parsel alanı, delikli ada, yola bakmayan ada, yola bakan kenarın bakmayanla bir doğru üstünde sürmesi), invalid_revision, revision_conflict, layer_locked (parsel katmanı)."
             .into(),
         aliases: vec!["parsellerebol".into(), "parselasyon".into()],
         effect: CommandEffect::Document,
@@ -770,11 +771,18 @@ fn cad_zoning_parcels_layout() -> CommandDescriptor {
         undo: CommandUndo::Step,
         cost: CommandCost::Instant,
         capabilities: None,
-        examples: vec![CommandExample {
-            title: "Adayı 12 m cepheli iki sıra parsele böl".into(),
-            input: json!({ "block": "0192f5c0-1420-7000-8000-000000000003", "frontage": 12.0, "rows": 2 }),
-            output: None,
-        }],
+        examples: vec![
+            CommandExample {
+                title: "Adayı 12 m cepheli iki sıra parsele böl".into(),
+                input: json!({ "block": "0192f5c0-1420-7000-8000-000000000003", "frontage": 12.0, "rows": 2 }),
+                output: None,
+            },
+            CommandExample {
+                title: "Dört yanı yol olan adayı iskeletle 12 m cepheli parsellere böl".into(),
+                input: json!({ "block": "0192f5c0-1420-7000-8000-000000000003", "method": "skeleton", "frontage": 12.0 }),
+                output: None,
+            },
+        ],
         ..types::of(crate::CAD_ZONING_PARCELS_LAYOUT)
     }
 }

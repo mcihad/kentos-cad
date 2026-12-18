@@ -461,12 +461,304 @@ def laid_box(name, step_input, ring=None, attrs=None, side=False):
         {"op": "undo", "returns": "Parsellere böl", "expect": {"ids": base_ids, "canUndo": False, "canRedo": True}}]}
 
 
+# ── The skeleton method (docs/adr/9255 §54) ────────────────────────────────────────────────────────────────────
+# Roads round the block 0..95 × 0..100: east the plan's road, the others outside the plan's boundary.
+WEST = ((-5.0, -10.0), (-5.0, 110.0), 10.0)
+SOUTH = ((-10.0, -5.0), (110.0, -5.0), 10.0)
+NORTH = ((-10.0, 105.0), (110.0, 105.0), 10.0)
+WIDE_NORTH = ((-10.0, 110.0), (110.0, 110.0), 20.0)
+# The largest measure of the plan's corner rule (zoning_roads_cases.RULE): a cut corner's ends lie no farther from the
+# sharp corner.
+REACH = 7.0
+
+
+def sk_setup(ring, roads, attrs=None, holes=None):
+    """The block with the east road (entity 2) and the other roads (9, 10, …)."""
+    ents = [zr.boundary(1), zr.road_entity(2, [ROAD[0], ROAD[1]], ROAD[2]),
+            zr.block(3, ring, dict(ATTRS if attrs is None else attrs), holes)]
+    ents += [zr.road_entity(9 + k, [a, b], w) for k, (a, b, w) in enumerate(roads)]
+    return zr.setup(ents, layer_tree=layers())
+
+
+def road_of(a, b, roads):
+    """The road an edge faces (its middle half the road's width from the axis): its index and width; none."""
+    m = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+    for k, (ra, rb, w) in enumerate(roads):
+        if abs(seg_dist(m, ra, rb) - w / 2) < 0.05:
+            return k, w
+    return None
+
+
+def unit(a, b):
+    L = math.dist(a, b)
+    return ((b[0] - a[0]) / L, (b[1] - a[1]) / L)
+
+
+def cross2(u, v):
+    return u[0] * v[1] - u[1] * v[0]
+
+
+def restore(ring, facing):
+    """The block's corners cut between two roads made sharp again: an edge facing no road between two that face one,
+    turning left, the lines of the two meeting ahead of both no farther than REACH from its ends. The polygon and the
+    block edge each of its edges runs along."""
+    n = len(ring)
+    cut = {}
+    for i in range(n):
+        if facing[i] is None and facing[i - 1] is not None and facing[(i + 1) % n] is not None:
+            a, b = ring[i], ring[(i + 1) % n]
+            d1, d2 = unit(ring[i - 1], a), unit(b, ring[(i + 2) % n])
+            c = cross2(d1, d2)
+            if c > 1e-12:
+                ba = (b[0] - a[0], b[1] - a[1])
+                s, u = cross2(ba, d2) / c, cross2(d1, ba) / c
+                if 0 < s <= REACH + 1e-9 and 0 < u <= REACH + 1e-9:
+                    cut[i] = (a[0] + d1[0] * s, a[1] + d1[1] * s)
+    poly, origin = [], []
+    for j in range(n):
+        if j in cut:
+            poly.append(cut[j])
+            origin.append((j + 1) % n)
+        elif (j - 1) % n not in cut:
+            poly.append(ring[j])
+            origin.append(j)
+    return poly, origin
+
+
+def sk_faces(poly, moving):
+    """Each moving edge's face of a convex polygon: the points it reaches first, every moving edge at speed 1 (the
+    least distance to its line); the polygon clipped by a half-plane for each other moving edge."""
+    n = len(poly)
+
+    def d(k, p):
+        a, u = poly[k], unit(poly[k], poly[(k + 1) % n])
+        return (p[0] - a[0]) * -u[1] + (p[1] - a[1]) * u[0]
+    out = {}
+    for k in range(n):
+        if moving[k]:
+            f = list(poly)
+            for j in range(n):
+                if j != k and moving[j]:
+                    f = clip(f, lambda p, j=j, k=k: d(j, p) - d(k, p), 1)
+            out[k] = f
+    return out, d
+
+
+def merge_parts(parts):
+    """Convex pieces that share whole edges as one ring."""
+    parts = [list(p) for p in parts]
+    ring = parts.pop(0)
+    near = lambda p, q: math.dist(p, q) < 1e-7  # noqa: E731
+    while parts:
+        for pi, other in enumerate(parts):
+            done = False
+            for i in range(len(ring)):
+                a, b = ring[i], ring[(i + 1) % len(ring)]
+                m = len(other)
+                for j in range(m):
+                    if near(other[j], b) and near(other[(j + 1) % m], a):
+                        ring = ring[:i + 1] + [other[(j + 2 + k) % m] for k in range(m - 2)] + ring[i + 1:]
+                        done = True
+                        break
+                if done:
+                    break
+            if done:
+                parts.pop(pi)
+                break
+        else:
+            raise AssertionError(f"pieces do not share an edge: {ring} {parts}")
+    return ring
+
+
+def on_edges(r, edges):
+    """How long the ring runs along the segments."""
+    total = 0.0
+    for k in range(len(r)):
+        p, q = r[k], r[(k + 1) % len(r)]
+        if any(seg_dist(p, a, b) <= 1e-6 and seg_dist(q, a, b) <= 1e-6 for a, b in edges):
+            total += math.dist(p, q)
+    return total
+
+
+def skeleton_layout(ring, attrs, frontage_, roads, remainder="spread", wider=False):
+    """The skeleton method on a convex block, by hand (docs/adr/9255 §54): every edge facing a road its strip (its
+    face of the straight skeleton), a corner given to the wider road (the longer edge of equals, the edge before it of
+    equal ones) and squared: the strip losing it is cut square to its front from the end of the corner's diagonal. Each
+    strip is cut square to its front every frontage along what of the front is left to it."""
+    n = len(ring)
+    facing = [road_of(ring[i], ring[(i + 1) % n], roads) for i in range(n)]
+    poly, origin = restore(ring, facing)
+    m = len(poly)
+    road = [facing[o] for o in origin]
+    moving = [r is not None for r in road]
+    for i in range(m):
+        if moving[i] and moving[i - 1] and road[i][0] == road[i - 1][0]:
+            raise AssertionError("one front of two edges: not in these cases")
+    faces_, d = sk_faces(poly, moving)
+    length = lambda k: math.dist(poly[k], poly[(k + 1) % m])  # noqa: E731
+    strips = {k: [f] for k, f in faces_.items() if len(f) >= 3}
+    lost, won = {}, set()
+    for v in range(m):
+        ei, eo = (v - 1) % m, v
+        if not (moving[ei] and moving[eo]):
+            continue
+        if cross2(unit(poly[ei], poly[v]), unit(poly[v], poly[(v + 1) % m])) <= 1e-12:
+            continue
+        wi, wo = road[ei][1], road[eo][1]
+        if abs(wi - wo) > 1e-9:
+            win = ei if wi > wo else eo
+        elif abs(length(ei) - length(eo)) > 1e-9:
+            win = ei if length(ei) > length(eo) else eo
+        else:
+            win = ei
+        lose = eo if win == ei else ei
+        shared = [q for q in faces_[lose] if any(math.dist(q, r) < 1e-7 for r in faces_[win])]
+        top = max(shared, key=lambda q: d(lose, q))
+        a, u = poly[lose], unit(poly[lose], poly[(lose + 1) % m])
+        s_ = (top[0] - a[0]) * u[0] + (top[1] - a[1]) * u[1]
+        foot = (a[0] + u[0] * s_, a[1] + u[1] * s_)
+        f = s_ if lose == eo else length(lose) - s_
+        end = "start" if lose == eo else "end"
+        other = lost.get((lose, "end" if end == "start" else "start"), 0.0)
+        if not (1e-9 < f < length(lose) - 1e-9) or f + other > length(lose) + 1e-9:
+            continue
+        lost[(lose, end)] = f
+        won.add((win, "end" if win == ei else "start"))
+        g = lambda p, foot=foot, top=top: cross2((top[0] - foot[0], top[1] - foot[1]), (p[0] - foot[0], p[1] - foot[1]))  # noqa: E731
+        keep = 1 if g(poly[v]) > 0 else -1
+        moved = [clip(list(p), g, keep) for p in strips.get(lose, [])]
+        rest = [clip(list(p), g, -keep) for p in strips.get(lose, [])]
+        strips[win] += [p for p in moved if len(p) >= 3 and abs(shoelace(p)) > 1e-9]
+        strips[lose] = [p for p in rest if len(p) >= 3 and abs(shoelace(p)) > 1e-9]
+    extra = 0.0
+    if wider and least(attrs) is not None:
+        extra = max(least_corner(attrs) - least(attrs)[0], 0.0)
+    pieces = []
+    count = 0
+    for k in sorted(strips):
+        if not strips[k]:
+            continue
+        L = length(k)
+        lead = extra if (k, "start") in won else 0.0
+        tail = extra if (k, "end") in won else 0.0
+        from_ = lost.get((k, "start"), 0.0) + lead
+        span = max(L - lost.get((k, "end"), 0.0) - tail - from_, 0.0)
+        cuts = []
+        if span > 1e-9:
+            whole = max(math.floor(span / frontage_ + 1e-9), 1)
+            if remainder == "spread":
+                cuts = [from_ + i * span / whole for i in range(1, whole)]
+            elif remainder == "last":
+                cuts = [from_ + i * frontage_ for i in range(1, whole)]
+            else:
+                cuts = [c for c in (from_ + i * frontage_ for i in range(1, whole + 1)) if from_ + span - c > 1e-6]
+        count += len(cuts) + 1
+        a, u = poly[k], unit(poly[k], poly[(k + 1) % m])
+        s = lambda p, a=a, u=u: (p[0] - a[0]) * u[0] + (p[1] - a[1]) * u[1]  # noqa: E731
+        bounds = [-math.inf] + cuts + [math.inf]
+        for lo, hi in zip(bounds, bounds[1:]):
+            parts = []
+            for part in strips[k]:
+                q = list(part)
+                if lo > -math.inf:
+                    q = clip(q, lambda p, lo=lo, s=s: s(p) - lo, 1)
+                if hi < math.inf:
+                    q = clip(q, lambda p, hi=hi, s=s: s(p) - hi, -1)
+                if len(q) >= 3 and abs(shoelace(q)) > 1e-9:
+                    parts.append(q)
+            if parts:
+                pieces.append((merge_parts(parts), k))
+    if count > 500:
+        return None, count
+    fronts_p = [(poly[k], poly[(k + 1) % m]) for k in range(m) if moving[k]]
+    out = []
+    for r, k in pieces:
+        assert on_edges(r, fronts_p) > 1e-6, r
+        wide = on_edges(r, [(poly[k], poly[(k + 1) % m])])
+        final = r
+        if poly != ring:
+            for i in range(n):
+                a, b = ring[i], ring[(i + 1) % n]
+                final = clip(final, lambda p, a=a, b=b: cross2((b[0] - a[0], b[1] - a[1]), (p[0] - a[0], p[1] - a[1])), 1)
+        out.append((tidy(final), wide))
+    return out, count
+
+
+def sk_laid(name, step_input, roads, ring=None, attrs=None):
+    """A case of the skeleton method: what skeleton_layout gives, numbered as the box method numbers."""
+    ring = ring or BLOCK
+    attrs = dict(ATTRS if attrs is None else attrs)
+    every = [ROAD] + list(roads)
+    laid_, _ = skeleton_layout(ring, attrs, step_input["frontage"], every, step_input.get("remainder", "spread"),
+                               step_input.get("cornerWider", False))
+    n = len(ring)
+    fronts = [(ring[i], ring[(i + 1) % n]) for i in range(n) if faces(ring[i], ring[(i + 1) % n], every)]
+    pieces = [r for r, _ in laid_]
+    wides = {id(r): w for r, w in laid_}
+
+    def place(r):
+        edges = [(r[k], r[(k + 1) % len(r)]) for k in range(len(r))]
+        on = [e for e in edges if any(seg_dist(e[0], a, b) <= 1e-6 and seg_dist(e[1], a, b) <= 1e-6 for a, b in fronts)]
+        if on:
+            a, b = max(on, key=lambda e: math.dist(e[0], e[1]))
+            mid = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+        else:
+            mid = centroid(r)
+        along, best = 0.0, (math.inf, 0.0)
+        for i in range(n):
+            a, b = ring[i], ring[(i + 1) % n]
+            L = math.dist(a, b)
+            k = max(0.0, min(1.0, ((mid[0] - a[0]) * (b[0] - a[0]) + (mid[1] - a[1]) * (b[1] - a[1])) / (L * L)))
+            d = math.dist(mid, (a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k))
+            if d < best[0]:
+                best = (d, along + k * L)
+            along += L
+        return best[1]
+    pieces.sort(key=place, reverse=True)
+    first = 0
+    for i in range(1, len(pieces)):
+        if centroid(pieces[i])[1] - centroid(pieces[i])[0] > centroid(pieces[first])[1] - centroid(pieces[first])[0] + 1e-9:
+            first = i
+    pieces = pieces[first:] + pieces[:first]
+    short = []
+    lst = least(attrs)
+    warnings = []
+    if lst:
+        corner_wide = least_corner(attrs)
+        corners = [sum(faces(r[k], r[(k + 1) % len(r)], every) for k in range(len(r))) >= 2 for r in pieces]
+        for i, r in enumerate(pieces):
+            wide = wides[id(r)]
+            deep = abs(shoelace(r)) / wide if wide > 0 else 0.0
+            if wide + 1e-6 < (corner_wide if corners[i] else lst[0]) or deep + 1e-6 < lst[1]:
+                short.append(str(i + 1))
+        if short:
+            text = (f"{zr.number_text(lst[0])} m, köşe parselde {zr.number_text(corner_wide)} m"
+                    if any(corners) and corner_wide != lst[0] else f"{zr.number_text(lst[0])} m")
+            warnings.append(zr.warning("parcel_below_least",
+                                       f"{len(short)} parsel Planlı Alanlar İmar Yönetmeliği m.6'nın en küçük cephesini ({text}) ya da derinliğini ({zr.number_text(lst[1])} m) tutmuyor: {', '.join(short)}. Yine bölündü.",
+                                       "frontage"))
+    s_ = sk_setup(ring, roads, attrs)
+    base_ids = [e["id"] for e in s_["entities"]]
+    start = max(base_ids) + 1
+    ids = list(range(start, start + len(pieces)))
+    entities = {str(i): parcel(i, str(k + 1), r, attrs) for k, (i, r) in enumerate(zip(ids, pieces))}
+    out = {"uids": [f"$uidOf:{i}" for i in ids], "numbers": [str(k + 1) for k in range(len(pieces))],
+           "areas": [abs(shoelace(r)) for r in pieces], "short": short, "removed": 0, "revision": "$current"}
+    expect = {"ids": sorted(set(base_ids) | set(ids)), "entities": entities, "canUndo": True, "dirty": True,
+              "revision": "changed"}
+    return {"name": name, "setup": s_, "steps": [
+        {"op": "execute", "input": step_input, "result": zr.completed(out, warnings), "expect": expect,
+         "within": 1e-6},
+        {"op": "undo", "returns": "Parsellere böl", "expect": {"ids": base_ids, "canUndo": False, "canRedo": True}}]}
+
+
 BASE = setup()
 IDS = [1, 2, 3]
 
 
 def refused(name, step_input, code, message, path, non_finite=None, setup_=None):
-    c = zr.refused(name, step_input, code, message, path, IDS, non_finite)
+    ids = [e["id"] for e in setup_["entities"]] if setup_ is not None else IDS
+    c = zr.refused(name, step_input, code, message, path, ids, non_finite)
     c["setup"] = setup_ if setup_ is not None else BASE
     return c
 
@@ -526,6 +818,52 @@ def cases():
         refused("Yola bakmayan ada kutu yöntemiyle bölünmez", {"block": zc.uid(3), "method": "box", "area": 500},
                 "invalid_input", "Adanın yola bakan kenarı yok; kutu yöntemi her parseli bir yola çıkarır.", "block",
                 setup_=setup([(10.0, 10.0), (60.0, 10.0), (60.0, 60.0), (10.0, 60.0)])),
+    ]
+    # The skeleton method (docs/adr/9255 §54), its strips worked out by hand above.
+    every = [NORTH, WEST, SOUTH]
+    cut = zr.block_ring(0, 0, 95, 100, {"ll": (5, 5), "lr": (5, 7), "ur": (5, 5), "ul": (7, 5)})
+    four, _ = skeleton_layout(BLOCK, ATTRS, 12, [ROAD] + every)
+    assert len(four) == 16 and all(abs(abs(shoelace(r)) - 593.75) < 1e-9 for r, _ in four), four
+    big, count = skeleton_layout(BLOCK, ATTRS, 0.1, [ROAD] + every)
+    assert big is None and count == 2000, count
+    out += [
+        sk_laid("İskelet yöntemi, dört yanı yol: köşeler uzun kenarın yoluna, şeritler cepheye dik",
+                {"block": zc.uid(3), "method": "skeleton", "frontage": 12}, every),
+        sk_laid("İskelet yöntemi, kuzey yolu geniş: üst köşeler geniş yola geçer",
+                {"block": zc.uid(3), "method": "skeleton", "frontage": 12}, [WIDE_NORTH, WEST, SOUTH]),
+        sk_laid("İskelet yöntemi, güneyi plan sınırı: yan şeritler sınıra dayanır",
+                {"block": zc.uid(3), "method": "skeleton", "frontage": 12}, [NORTH, WEST]),
+        sk_laid("İskelet yöntemi, artık son parsele",
+                {"block": zc.uid(3), "method": "skeleton", "frontage": 15, "remainder": "last"}, every),
+        sk_laid("İskelet yöntemi, artık ayrı parsel",
+                {"block": zc.uid(3), "method": "skeleton", "frontage": 15, "remainder": "separate"}, every),
+        sk_laid("İskelet yöntemi, köşe parseli geniş: köşeyi alan şeridin uçları 2 m geniş",
+                {"block": zc.uid(3), "method": "skeleton", "frontage": 12, "cornerWider": True}, every),
+        sk_laid("İskelet yöntemi, kırık köşeli ada: köşe kırığı köşe parselinden düşer",
+                {"block": zc.uid(3), "method": "skeleton", "frontage": 12}, every, ring=cut),
+        sk_laid("İskelet yöntemi, kırık köşe kuralın ölçüsünden büyük: o köşe dikleşmez",
+                {"block": zc.uid(3), "method": "skeleton", "frontage": 12}, every,
+                ring=zr.block_ring(0, 0, 95, 100, {"ll": (10, 10)})),
+        sk_laid("İskelet yöntemi, sanayi: en küçük cephe 30 m",
+                {"block": zc.uid(3), "method": "skeleton", "frontage": 25}, every,
+                attrs={**ATTRS, "Kullanim": "sanayi"}),
+        refused("İskelet yöntemi parsel alanı almaz",
+                {"block": zc.uid(3), "method": "skeleton", "area": 500, "frontage": 12}, "invalid_input",
+                "İskelet yöntemi parselleri cepheyle böler; parsel alanı verilmez. Alanla bölmek için şerit ya da kutu "
+                "yöntemini seçin.", "area"),
+        refused("İskelet yönteminde cephe 0'dan büyük", {"block": zc.uid(3), "method": "skeleton", "frontage": 0},
+                "invalid_input", "İskelet yönteminde cephe 0'dan büyük olmalı; verilen 0.", "frontage"),
+        refused("Yola bakmayan ada iskelet yöntemiyle bölünmez",
+                {"block": zc.uid(3), "method": "skeleton", "frontage": 12}, "invalid_input",
+                "Adanın yola bakan kenarı yok; iskelet yöntemi her parseli bir yola çıkarır.", "block",
+                setup_=setup([(10.0, 10.0), (60.0, 10.0), (60.0, 60.0), (10.0, 60.0)])),
+        refused("Delikli ada iskelet yöntemiyle bölünmez",
+                {"block": zc.uid(3), "method": "skeleton", "frontage": 12}, "invalid_input",
+                "Delikli ada iskelet yöntemiyle bölünmez; şerit ya da kutu yöntemini seçin.", "block",
+                setup_=sk_setup(BLOCK, every, holes=[zr.hole_ring(40, 40, 50, 50)])),
+        refused("İskelet yöntemi, beş yüz parselden çok", {"block": zc.uid(3), "method": "skeleton", "frontage": 0.1},
+                "invalid_input", "Ada 2000 parsele bölünür; bir komutta en çok 500. Daha geniş bir cephe verin.",
+                "frontage", setup_=sk_setup(BLOCK, every)),
     ]
     out += [
         refused("Kimlik UUID değil", {"block": "K1", "frontage": 12}, "invalid_uid",

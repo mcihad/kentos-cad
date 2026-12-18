@@ -414,8 +414,10 @@ bağış) / DOP alınacak parsellerin alanı, yedi basamak (AADHY m.4/1-d). Dağ
 - [x] Alan hedefli bölme: `area` (Parsellere böl › Parsel alanı), ADR 9255 §33.
 - [x] Köşe parselin fazladan ön bahçesi: köşe parseli m.6/2 ölçüsüyle denetlenir, `cornerWider` uç şeridi genişletir
   (ADR 9255 §34).
-- [~] Kutu yöntemi (düzensiz ada): `method: box`, Parsellere böl › Yöntem › Kutu (ADR 9255 §51). Kalan: iskelet yöntemi
-  (köşeyi dikleştirme adımıyla).
+- [x] Kutu yöntemi (düzensiz ada): `method: box`, Parsellere böl › Yöntem › Kutu (ADR 9255 §51).
+- [~] İskelet yöntemi (her parsel yola): `method: skeleton`, Parsellere böl › Yöntem › İskelet; köşe geniş yola verilip
+  dikleştirilir, kırık köşe kuralın ölçüsü içindeyse keskinleşip parsel adaya kesilir (ADR 9255 §54). Kalan: eşit alan,
+  en çok derinlik (iç alan), köşeye tıklayınca öbür yola geçirmek.
 - [~] Parseller adayı izler: yol genişleyince kesilen parseller yeni yol kenarına kırpılır (`trimParcels`, Yol düzenle
   › Parselleri kırp; ADR 9255 §31). Yeniden bölme Parsellere böl'dür (adanın eski parsellerini kaldırıp yenilerini
   böler); Yol düzenle'nin iletisi bunu söyler. Kalan: tutamakla taşınan yolda kırpma.

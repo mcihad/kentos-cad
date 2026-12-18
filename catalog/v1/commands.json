@@ -69172,7 +69172,7 @@
       "id": "cad.zoning.parcels.layout",
       "version": 1,
       "title": "Parsellere böl",
-      "summary": "İmar planının bir adasını cepheye dik şeritlerle parsellere böler; tek geri alma adımı “Parsellere böl”. method box (kutu yöntemi, düzensiz ada): ada en küçük alanlı döndürülmüş kutusunun uzun kenarına dik, kutunun ortasından ikiye bölünür; yarılardan biri yola en az frontage kadar çıkmıyorsa kesim çeyrek döner, o da olmuyorsa parça bölünmez; parça area'nın iki katından küçük kalınca durur (area gerekir; front, rows, remainder, cornerWider okunmaz). Kutu parselleri ada çevresinde yola bakan kenarlarının yerine göre saat yönünde, kuzeybatıdakinden numaralanır; cephesi yola bakan boyu, derinliği alanının cephesine oranıdır. front adanın dış halkasının kenarı (yoksa yola bakan en uzun kenar, o da yoksa en uzun kenar); frontage parselin cephesi (area verilirse kullanılmaz: şeritler her parsel area m² alacak yerden kesilir, aralık 64 kez ikiye bölünerek); rows 1 ya da 2 (arka arkaya iki sıra); remainder spread (eşit cepheler), last (artık son parsele) ya da separate (artık ayrı parsel). Parseller parsel katmanına (yoksa aynı adımda açılır) Ada, Mahalle ve Pafta adadan, Nitelik Arsa, Parsel numarasıyla yazılır; numara ada çevresinde saat yönünde, kuzeybatıdaki parselden 1 (AADHY m.21). Adanın önceki parselleri aynı adımda kalkar. PAİY m.6'nın kullanım, nizam ve kata göre en küçük cephesini ya da derinliğini tutmayan parseller parcel_below_least uyarısıyla söylenir, yine bölünür. İki kenarı yola bakan köşe parseli m.6/2'ye göre yan bahçe yerine ön bahçeyle ölçülür (ayrıkta ön + yan + 6 m); cornerWider cephe kipinde yola bakan uç şeridi ön − yan bahçe kadar genişletir. Ret: invalid_uid, entity_not_found, not_a_decision, not_finite, invalid_input (olmayan kenar, cephe 0'dan büyük en çok cephe kenarı kadar, sıra 1 ya da 2, 500'den çok parsel), invalid_revision, revision_conflict, layer_locked (parsel katmanı).",
+      "summary": "İmar planının bir adasını cepheye dik şeritlerle parsellere böler; tek geri alma adımı “Parsellere böl”. method box (kutu yöntemi, düzensiz ada): ada en küçük alanlı döndürülmüş kutusunun uzun kenarına dik, kutunun ortasından ikiye bölünür; yarılardan biri yola en az frontage kadar çıkmıyorsa kesim çeyrek döner, o da olmuyorsa parça bölünmez; parça area'nın iki katından küçük kalınca durur (area gerekir; front, rows, remainder, cornerWider okunmaz). Kutu parselleri ada çevresinde yola bakan kenarlarının yerine göre saat yönünde, kuzeybatıdakinden numaralanır; cephesi yola bakan boyu, derinliği alanının cephesine oranıdır. method skeleton (iskelet yöntemi, her parsel yola): yola bakan her kenar adanın düz iskeletindeki yüzünü şerit alır (plan sınırı gibi yola bakmayan kenar durur); aynı yola bakıp 30°'den az dönen kenarlar tek cephedir. İki cephenin köşesi geniş yola, genişlik eşitse uzun cepheye verilir ve dikleştirilir: köşeyi kaybeden şerit köşegenin ucundan kendi cephesine dik kesilir. Her şerit cephesinin kendisine kalan boyunca frontage arayla cepheye dik bölünür (remainder ve cornerWider şerit yöntemindeki gibi; area verilmez, rows ve front okunmaz). Kırık ya da yuvarlatılmış köşe (uçları planın köşe kuralının en büyük ölçüsü içinde) iskelet için keskinleşir, parseller sonunda adaya kesilir. Yola çıkmayan parça en uzun ortak kenarlı komşusuna katılır. Numara ve cephe kutu yöntemindeki gibi; cephe parselin kendi cephesi boyunca. front adanın dış halkasının kenarı (yoksa yola bakan en uzun kenar, o da yoksa en uzun kenar); frontage parselin cephesi (area verilirse kullanılmaz: şeritler her parsel area m² alacak yerden kesilir, aralık 64 kez ikiye bölünerek); rows 1 ya da 2 (arka arkaya iki sıra); remainder spread (eşit cepheler), last (artık son parsele) ya da separate (artık ayrı parsel). Parseller parsel katmanına (yoksa aynı adımda açılır) Ada, Mahalle ve Pafta adadan, Nitelik Arsa, Parsel numarasıyla yazılır; numara ada çevresinde saat yönünde, kuzeybatıdaki parselden 1 (AADHY m.21). Adanın önceki parselleri aynı adımda kalkar. PAİY m.6'nın kullanım, nizam ve kata göre en küçük cephesini ya da derinliğini tutmayan parseller parcel_below_least uyarısıyla söylenir, yine bölünür. İki kenarı yola bakan köşe parseli m.6/2'ye göre yan bahçe yerine ön bahçeyle ölçülür (ayrıkta ön + yan + 6 m); cornerWider cephe kipinde yola bakan uç şeridi ön − yan bahçe kadar genişletir. Ret: invalid_uid, entity_not_found, not_a_decision, not_finite, invalid_input (olmayan kenar, cephe 0'dan büyük en çok cephe kenarı kadar, sıra 1 ya da 2, 500'den çok parsel; iskelette parsel alanı, delikli ada, yola bakmayan ada, yola bakan kenarın bakmayanla bir doğru üstünde sürmesi), invalid_revision, revision_conflict, layer_locked (parsel katmanı).",
       "aliases": [
         "parsellerebol",
         "parselasyon"
@@ -69191,7 +69191,7 @@
       "input": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
-        "description": "Input of `cad.zoning.parcels.layout` v1 (Parsellere böl, docs/adr/9255 §18): a block of the zoning plan laid out in\nparcels by strips square to its front, one undo step “Parsellere böl”. The front is an edge of the block's outer\nring (absent: its longest); the strips are `frontage` wide along it, cut square to it across the whole block; with\ntwo rows the block is cut along the middle of its depth too, the back row facing the other side. The parcels go on\nthe parcel layer (opened in the step when the drawing lacks it) with the parcel's attributes, numbered from 1 from\nthe block's north-west, clockwise (AADHY m.21); the block's parcels of before are taken away in the same step.\n\nRefusals, in order: `invalid_uid`, `entity_not_found`, `not_a_decision` (no block, area or decision polygon),\n`not_finite`, `invalid_input` (a front edge the ring has not, a frontage not above 0 or longer than the front, an\narea not above 0 or larger than a row of the block, rows other than 1 or 2, more than 500 parcels), `invalid_revision`, `revision_conflict`, `layer_locked` (the parcel\nlayer). Warning: `parcel_below_least` (parcels narrower or shallower than Planlı Alanlar İmar Yönetmeliği m.6's\nleast for the block's use, order and storeys; laid out all the same).",
+        "description": "Input of `cad.zoning.parcels.layout` v1 (Parsellere böl, docs/adr/9255 §18): a block of the zoning plan laid out in\nparcels by strips square to its front, one undo step “Parsellere böl”. The front is an edge of the block's outer\nring (absent: its longest); the strips are `frontage` wide along it, cut square to it across the whole block; with\ntwo rows the block is cut along the middle of its depth too, the back row facing the other side. The parcels go on\nthe parcel layer (opened in the step when the drawing lacks it) with the parcel's attributes, numbered from 1 from\nthe block's north-west, clockwise (AADHY m.21); the block's parcels of before are taken away in the same step.\n\nRefusals, in order: `invalid_uid`, `entity_not_found`, `not_a_decision` (no block, area or decision polygon),\n`not_finite`, `invalid_input` (a front edge the ring has not, a frontage not above 0 or longer than the front, an\narea not above 0 or larger than a row of the block, rows other than 1 or 2, more than 500 parcels; the skeleton\nmethod: an area, a block with holes, facing no road, or whose edge facing a road runs on in line with one that does\nnot), `invalid_revision`, `revision_conflict`, `layer_locked` (the parcel layer). Warning: `parcel_below_least` (parcels narrower or shallower than Planlı Alanlar İmar Yönetmeliği m.6's\nleast for the block's use, order and storeys; laid out all the same).",
         "properties": {
           "area": {
             "description": "A parcel's area, m² (docs/adr/9255 §33): the strips are cut where the block's area before them reaches the\nparcels' areas (rows × area a strip), the remainder by `remainder`; absent: by `frontage`.",
@@ -69412,6 +69412,14 @@
             "block": "0192f5c0-1420-7000-8000-000000000003",
             "frontage": 12.0,
             "rows": 2
+          }
+        },
+        {
+          "title": "Dört yanı yol olan adayı iskeletle 12 m cepheli parsellere böl",
+          "input": {
+            "block": "0192f5c0-1420-7000-8000-000000000003",
+            "frontage": 12.0,
+            "method": "skeleton"
           }
         }
       ]
@@ -201311,7 +201319,7 @@
       "type": "object"
     },
     "ParcelMethod": {
-      "description": "How a block is laid out (docs/adr/9255 §18, §51).",
+      "description": "How a block is laid out (docs/adr/9255 §18, §51, §54).",
       "oneOf": [
         {
           "const": "strips",
@@ -201321,6 +201329,11 @@
         {
           "const": "box",
           "description": "The box method: the block halved across its rotated box of least area again and again until a piece is under\ntwice `area`, each half keeping a road frontage of at least `frontage` (the cut turns a quarter when it would\nnot; the piece stays whole when neither does). For large or irregular blocks.",
+          "type": "string"
+        },
+        {
+          "const": "skeleton",
+          "description": "The skeleton method (docs/adr/9255 §54): each edge facing a road gets its strip of the block's straight\nskeleton, a corner goes to the wider road and is squared, each strip is cut square to its front every\n`frontage`; every parcel faces a road. No `area`, `rows` or `front`.",
           "type": "string"
         }
       ]

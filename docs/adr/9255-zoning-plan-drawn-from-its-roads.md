@@ -490,7 +490,7 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
     verir. Numara: parselin en uzun yol cephesinin ortasının ada halkasındaki yerine göre saat yönünde, kuzeybatıdaki
     parselden (AADHY m.21'in sırası). PAİY m.6 denetiminde kutu parselinin cephesi yola bakan boyu, derinliği alanının
     cepheye oranıdır. Parsellere böl › Yöntem: Şerit ya da Kutu. Yola hiç bakmayan ada reddedilir. İskelet yöntemi
-    kalır: köşe parselleri tarifin “köşeyi dikleştir” adımı olmadan üçgen çıkıyor.
+    §54'tedir.
 52. **Üç noktalı yay:** Yol'un Yay seçeneği üç kiplidir (A ile döner): kapalı, teğet (§44), üç nokta. Üç noktada
     bir noktadan sonraki ilk tık yayın geçeceği noktadır (köşe değildir), sonraki tık bitişi; büküm üç noktadan açısız
     hesaplanır (çekirdeğin `bulge_via`'sı, ADR 0288). Üç nokta bir doğru üstündeyse araç söyler ve bitişi almaz; Esc önce
@@ -500,6 +500,25 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
     “İlkokul: 1.200 m² eksik → 8.300 m² fazla”), kişi başına yeşil alan. Hesap analizin kendisidir
     (`zoning_analysis::what_if`: bütün planın analizi bugün ve o adanın kullanımı başka okunarak); ada, kullanım ya da
     çizim değişince yeniden hesaplanır. Fırçanın ada bulamadığında söylediği iletinin eksik noktası da düzeldi.
+54. **İskelet yöntemi (her parsel yola):** `cad.zoning.parcels.layout`'un `method: skeleton`'ı (araştırma notunun §11.3
+    tarifi; hesap çekirdekte `ops::parcel_skeleton`, iskelet çatının iskeletidir: `geom::roof_skeleton`). Yola bakan her
+    kenar adanın içine aynı hızla yürür, bakmayan (plan sınırı) durur; her yol kenarının iskelet yüzü onun şerididir.
+    Aynı yola bakıp 30°'den az dönen ardışık kenarlar tek cephedir (köşe kuralının yol dönemeci ölçüsü, §4). İki cephe
+    sola dönen bir köşede buluşunca köşe geniş yola verilir; genişlikler eşitse uzun cepheye, o da eşitse halkada önce
+    gelene. Köşeyi kaybeden şerit, köşenin köşegeninin öbür ucundan kendi cephesine dik kesilir ve köşe tarafı kazanana
+    geçer (tarifin “köşeyi dikleştir” adımı): köşe parseli dik kenarlı olur, iki yola bakar. Dikmenin ayağı kaybedenin
+    kenarından taşıyorsa ya da kenarın öbür ucunun kaybettiğini aşıyorsa o köşe dikleşmez. Her şerit, cephesinin kendisine
+    kalan boyunca `frontage` aralıkla cepheye dik kesilir; artık şerit yöntemindeki gibi paylaştırılır, `cornerWider`
+    köşeyi alan uçları köşe parselinin fazlası kadar genişletir. Yola çıkmayan parça en uzun ortak kenarlı komşusuna
+    katılır. Kırık ya da yuvarlatılmış köşe (yola bakmayan, iki yol kenarı arasında sola dönen kenar; uçları keskin
+    köşeden planın köşe kuralının en büyük ölçüsünden uzak değil, yay ise iki kenara teğet ve yarıçapı o ölçüyü
+    aşmıyor) iskelet için keskin köşeye döner, parseller sonunda adaya kesilir: köşe parseli kırığı kaybeder (tarifin
+    örneğindeki gibi). Öbür yaylar dışlarından düz kenarlarla sarılır. Numara ve PAİY m.6 denetimi kutu yöntemindeki
+    gibidir; cephe parselin kendi cephesi boyunca ölçülür. Retler: parsel alanı verilirse (iskelet cepheyle böler),
+    cephe 0 ya da eksiyse, ada delikliyse, yola hiç bakmıyorsa, yola bakan kenar bakmayanla bir doğru üstünde sürüyorsa
+    (çekirdeğin iskeleti bu durumu reddeder, araştırma notunun §11.6'sı), 500 parseli aşarsa. Parsellere böl › Yöntem:
+    Şerit, Kutu ya da İskelet; İskelet'te Parsel alanı, Sıra ve Cephe kenarı ayarları gizlenir. Kalan: eşit alan
+    (tarifin 7. adımı), en çok derinlik (iç alan bırakmak) ve köşeye tıklayınca öbür yola geçirmek.
 
 ## Modüller ve kanallar
 
@@ -662,6 +681,16 @@ Ayrıntı ve kaynaklar beş nottadır; kararı belirleyenler:
   ada, en az cephenin bölmeyi durdurması, eğik ada, köşesi kırık ada, iki yola bakan ada. Kesimlerin sırası bilerek
   çevrilince iki yola bakan ada kırmızıya döndü (tek yola bakan adada yola çıkma kuralı iki sırayı da aynı kesime
   zorladığı için o durumlar yakalamıyordu; bu yüzden eklendi).
+- İskelet yöntemi: `cad.zoning.parcels.layout`'a dokuz durum ve beş ret (60), başvuru `zoning_layout_cases.py`'nin
+  `skeleton_layout`'u (KentOS kodu yok; dışbükey adada iskelet yüzü, en az uzaklık/hız alt zarfı olarak yarı düzlemlerle
+  kırpılır, kinetik iskeletten bağımsız): dört yanı yol, geniş kuzey yolu, plan sınırına dayanan ada, artık son ve ayrı,
+  köşe parseli geniş, kırık köşeli ada (5 ve 7 m'lik kırıklar keskinleşir), kuralın ölçüsünden büyük kırık (dikleşmez),
+  sanayi. Köşenin kazananı bilerek ters çevrilince geniş yol durumu, kaybedenin cephe başı bilerek sıfırlanınca iki durum
+  kırmızıya döndü. `kentos-interaction` `plan_roads`: dört yolun bıraktığı kırık köşeli 70 × 50 m adada İskelet 15 m
+  cepheyle sekiz parsel (köşeler 425, öbürleri 437,5 m²), yönteme uymayan ayarlar gizli; kırığın keskinleşmesi bilerek
+  kapatılınca kırmızıya döndü. `kentos-geometry-core` `parcel_skeleton` ve `roof_skeleton`: aynı adanın ve çatının
+  projeksiyonlu koordinatlarda (487 km doğu, 4 420 km kuzey) aynı sonucu; düzeltmeden önce çatı sınaması kırmızıydı
+  (bütün yüzler boş çıkıyordu).
 - Yol alanları yolu izler: `cad.zoning.roads.edit`'e bir durum (41): yol 12 m olunca iki kaldırım nesnesi yeni
   kenarlara kayar, kimlikleri kalır. İzleyici bilerek kapatılınca durum kırmızıya döndü.
 - Yol alanları: `cad.zoning.roads.areas` (22 ortak durum), `scripts/fixtures/zoning_road_areas_cases.py`: kaldırım
