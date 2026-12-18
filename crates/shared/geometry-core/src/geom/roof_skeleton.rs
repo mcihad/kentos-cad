@@ -101,6 +101,30 @@ pub(crate) type Face = Vec<(Vec2, f64)>;
 /// into the roof a unit of rise (0: a gable end): each edge's face counter-clockwise from its own edge, its points with
 /// their rise; none for a gable end.
 pub(crate) fn faces(ring: &[Vec2], speeds: &[f64]) -> Result<Vec<Option<Face>>, Fail> {
+    // Worked out about the ring's first point and moved back: far from the origin (a projected plan's coordinates, a
+    // few million metres) the moving lines' offsets are millions and their events are lost in the last digits. A
+    // point of the ring comes back bit for bit (the difference of two near numbers is exact).
+    let Some(o) = ring.first().copied() else {
+        return Ok(Vec::new());
+    };
+    let near: Vec<Vec2> = ring
+        .iter()
+        .map(|q| Vec2::new(q.x - o.x, q.y - o.y))
+        .collect();
+    Ok(faces_near(&near, speeds)?
+        .into_iter()
+        .map(|f| {
+            f.map(|face| {
+                face.into_iter()
+                    .map(|(q, z)| (Vec2::new(q.x + o.x, q.y + o.y), z))
+                    .collect()
+            })
+        })
+        .collect())
+}
+
+/// [`faces`] of a ring near the origin.
+fn faces_near(ring: &[Vec2], speeds: &[f64]) -> Result<Vec<Option<Face>>, Fail> {
     let n = ring.len();
     let size = kentos_num::maximum(
         ring.iter().fold(0.0_f64, |m, q| {
@@ -386,6 +410,30 @@ mod tests {
             && (z - 3.0).abs() < 1e-9));
         assert!((area(south) - (10.0 + 4.0) / 2.0 * 3.0).abs() < 1e-9);
         assert!((area(f[1].as_ref().unwrap()) - 6.0 * 3.0 / 2.0).abs() < 1e-9);
+    }
+
+    /// The rectangle where a projected plan has it, about 487 km east and 4 420 km north: the same faces, moved.
+    #[test]
+    fn far_from_the_origin_the_faces_are_the_same() {
+        let (x0, y0) = (487000.0, 4420000.0);
+        let near = [p(0.0, 0.0), p(10.0, 0.0), p(10.0, 6.0), p(0.0, 6.0)];
+        let far: Vec<Vec2> = near.iter().map(|q| p(q.x + x0, q.y + y0)).collect();
+        let (a, b) = (
+            faces(&near, &[1.0; 4]).unwrap(),
+            faces(&far, &[1.0; 4]).unwrap(),
+        );
+        for (fa, fb) in a.iter().zip(&b) {
+            let (fa, fb) = (fa.as_ref().unwrap(), fb.as_ref().unwrap());
+            assert_eq!(fa.len(), fb.len(), "{fb:?}");
+            for ((qa, za), (qb, zb)) in fa.iter().zip(fb) {
+                assert!(
+                    (qb.x - x0 - qa.x).abs() < 1e-9
+                        && (qb.y - y0 - qa.y).abs() < 1e-9
+                        && (za - zb).abs() < 1e-9,
+                    "{fb:?}"
+                );
+            }
+        }
     }
 
     /// The same rectangle with gable ends east and west: two faces, each half of it, the ridge the full length.
