@@ -2,8 +2,8 @@
 //! projection with its central meridian and scale factor, what the heights are, the coordinates' epoch, the second
 //! system and the EPSG code. A sheet's texts read them from here (`@datum`, `@elipsoit`, `@projeksiyon`,
 //! `@kot_sistemi`, `@epok`, `@ikinci_sistem`, `@epsg_kodu`), so a title block says what the project is and never what
-//! someone typed once (the plan: “datum/epok ve kalite notları aynı proje bilgisinden gelsin”). The project's
-//! expressions (`crate::variables`) keep the built-ins they share with the web's reference; these are the sheets'.
+//! someone typed once. The project's variables
+//! (`crate::variables`) keep their own built-ins; these are the sheets'.
 //!
 //! A registry system gives every one; a project's own definition gives its name (`@koordinat_sistemi`) only, the rest
 //! none (not guessed). A project without a system has none.
@@ -12,27 +12,6 @@ use kentos_contracts::{HeightKind, ProjectSettings};
 
 use crate::crs::{LOCAL_SRID, datum_label, system};
 use crate::systems;
-
-/// The facts' variable names and what each holds, in the order the builder lists them. Not reserved: a project's or a
-/// sheet's own variable of a name comes first, so a drawing that has one stays as it was.
-pub const FACT_VARIABLES: [(&str, &str); 7] = [
-    ("datum", "Koordinat sisteminin datumu (kayıtlı sistemlerde)"),
-    ("elipsoit", "Datumun elipsoidi (kayıtlı sistemlerde)"),
-    (
-        "projeksiyon",
-        "Projeksiyon, dilim orta meridyeni ve ölçek katsayısı (kayıtlı sistemlerde)",
-    ),
-    (
-        "kot_sistemi",
-        "Kotların türü, düşey sistemi ve geoit modeli",
-    ),
-    ("epok", "Koordinatların epoku (ondalık yıl)"),
-    ("ikinci_sistem", "Projenin ikinci koordinat sisteminin adı"),
-    (
-        "epsg_kodu",
-        "Koordinat sisteminin EPSG kodu yazıyla (EPSG:5256)",
-    ),
-];
 
 /// The facts; an empty text or none where the project does not say it.
 #[derive(Clone, Debug, Default, PartialEq)]

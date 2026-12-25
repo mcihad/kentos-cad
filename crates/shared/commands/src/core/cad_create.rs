@@ -111,21 +111,12 @@ pub struct NewObject {
     /// layer's style.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub symbol: Option<String>,
-    /// The object whose label this new text writes (Etiketleri yazıya
-    /// çevir's “Nesneye bağlı”, docs/adr/0175 §4): its persistent id
-    /// (lowercase UUID text with hyphens), an object of the drawing. On a
-    /// text only; with `labelScale` the text then follows the object as its
-    /// label, without it a point's name (`TextEntity.label_of`). Absent: a text of its own.
+    /// The point whose name this new text writes (docs/adr/9314): its persistent id (lowercase UUID text
+    /// with hyphens), a point of the drawing; the text moves with it. On a text only (`TextEntity.label_of`).
+    /// Absent: a text of its own.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(regex(pattern = UID_TEXT)))]
     pub label_of: Option<String>,
-    /// The scale's denominator (1:N) the linked label is written at:
-    /// finite, over 0 (`TextEntity.label_scale`). Given with `labelOf`;
-    /// `labelOf` without it links the text to a point as its name, which
-    /// moves with the point (docs/adr/9314; another object: `invalid_link`).
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "scale")))]
-    pub label_scale: Option<f64>,
     /// Its own transparency, 0 (opaque) to 0.9 (`ObjectLook.transparency`, docs/adr/0260 §2): Tarama's
     /// (docs/adr/0332 §1). Absent: its layer's.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -159,9 +150,8 @@ pub struct NewObject {
 /// edge is an arc), `empty_text` (a text whose text is empty or only white space),
 /// `invalid_elevations`, `not_finite`, `invalid_radius`, `invalid_scale` (an
 /// insert's), `invalid_line_weight` (the object's weight not from 0 to 100
-/// mm), `invalid_link` (`labelOf` or `labelScale` on an object that is not
-/// a text, one without the other, an id that is not lowercase UUID text
-/// with hyphens, a scale not finite or not over 0; docs/adr/0175 §4); then
+/// mm), `invalid_link` (`labelOf` on an object that is not a text, or an id
+/// that is not lowercase UUID text with hyphens; docs/adr/9314); then
 /// `invalid_revision`, `revision_conflict` (status `conflict`),
 /// `layer_not_found`, `not_a_layer`, `layer_locked`, `unknown_block` (each
 /// insert's block, in order; docs/adr/0144), `link_not_found` (each linked

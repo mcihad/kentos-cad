@@ -168,17 +168,9 @@ pub struct ImportDecision {
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum CrsSource {
-    /// A GeoJSON file without a `crs` member: RFC 7946 makes it WGS 84 longitude, latitude.
-    Rfc7946,
-    /// A GeoJSON file's legacy `crs` member (the 2008 specification).
-    GeoJsonCrs,
-    /// A Shapefile's `.prj` (WKT).
-    Prj,
     /// An NCZ drawing's MPROJ block (datum, projection, zone) and the
     /// SRS its TILED_XML block names (docs/adr/0138).
     Ncz,
-    /// A KML or KMZ file: OGC KML 2.2 makes it WGS 84 longitude, latitude.
-    Kml,
 }
 
 /// The coordinate system a file declares: what the file says, never a

@@ -25626,9 +25626,8 @@ class EntitiesCreate(_Model):
     edge is an arc), `empty_text` (a text whose text is empty or only white space),
     `invalid_elevations`, `not_finite`, `invalid_radius`, `invalid_scale` (an
     insert's), `invalid_line_weight` (the object's weight not from 0 to 100
-    mm), `invalid_link` (`labelOf` or `labelScale` on an object that is not
-    a text, one without the other, an id that is not lowercase UUID text
-    with hyphens, a scale not finite or not over 0; docs/adr/0175 §4); then
+    mm), `invalid_link` (`labelOf` on an object that is not a text, or an id
+    that is not lowercase UUID text with hyphens; docs/adr/9314); then
     `invalid_revision`, `revision_conflict` (status `conflict`),
     `layer_not_found`, `not_a_layer`, `layer_locked`, `unknown_block` (each
     insert's block, in order; docs/adr/0144), `link_not_found` (each linked
@@ -41082,15 +41081,9 @@ class NewObject(_Model):
             Absent: none.
         color: Colour override (`EntityBase.color`). Absent: the layer's colour (katmana göre).
         label: The text shown beside it (`EntityBase.label`). Absent: none.
-        label_of: The object whose label this new text writes (Etiketleri yazıya
-            çevir's “Nesneye bağlı”, docs/adr/0175 §4): its persistent id
-            (lowercase UUID text with hyphens), an object of the drawing. On a
-            text only; with `labelScale` the text then follows the object as its
-            label, without it a point's name (`TextEntity.label_of`). Absent: a text of its own.
-        label_scale: The scale's denominator (1:N) the linked label is written at:
-            finite, over 0 (`TextEntity.label_scale`). Given with `labelOf`;
-            `labelOf` without it links the text to a point as its name, which
-            moves with the point (docs/adr/9314; another object: `invalid_link`). Unit: scale.
+        label_of: The point whose name this new text writes (docs/adr/9314): its persistent id (lowercase UUID text
+            with hyphens), a point of the drawing; the text moves with it. On a text only (`TextEntity.label_of`).
+            Absent: a text of its own.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1): a type of the project's line types, its
             nearest built-in the object's `lineType` unless one is given. Absent: none (its `lineType`, or its layer's).
         line_type: Its own line type (docs/adr/0260 §2): what the tools give a new object
@@ -41113,7 +41106,6 @@ class NewObject(_Model):
     color: str | None | Unset = UNSET
     label: str | None | Unset = UNSET
     label_of: str | None | Unset = UNSET
-    label_scale: float | None | Unset = UNSET
     line_pattern: str | None | Unset = UNSET
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_weight: float | None | Unset = UNSET
@@ -41134,8 +41126,6 @@ class NewObject(_Model):
             out["label"] = self.label
         if self.label_of is not UNSET:
             out["labelOf"] = self.label_of
-        if self.label_scale is not UNSET:
-            out["labelScale"] = None if self.label_scale is None else float(self.label_scale)
         if self.line_pattern is not UNSET:
             out["linePattern"] = self.line_pattern
         if self.line_type is not UNSET:
@@ -41159,7 +41149,6 @@ class NewObject(_Model):
             color=data.get("color", UNSET),
             label=data.get("label", UNSET),
             label_of=data.get("labelOf", UNSET),
-            label_scale=UNSET if "labelScale" not in data else None if data["labelScale"] is None else float(data["labelScale"]),
             line_pattern=data.get("linePattern", UNSET),
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
@@ -48669,7 +48658,7 @@ class PhotosEdit(_Model):
     picture embedded does (docs/adr/0092).
 
     Refusals: `invalid_uid`, `entity_not_found`, `layer_locked`, `attachment_not_found`, `not_a_photo` (an address, a
-    document), `photo_in_cloud` (a cloud project's photo), `unknown_asset` (an embedded photo the library
+    document), `photo_in_cloud` (an older file's photo whose bytes are not in the project), `unknown_asset` (an embedded photo the library
     has not), `invalid_file_path`, `file_not_found`, `import_unreadable` (a file or picture that does not read),
     `invalid_count` (no edit or more than 64), `invalid_photo_edit`, `invalid_revision`, `revision_conflict`.
     Attributes:
@@ -66179,13 +66168,13 @@ class TextEntity(Entity):
         color: Colour override; absent = the layer's colour ("katmana göre").
         fields: Ranges of its letters bound to a source (docs/adr/0325 §1), in order, not overlapping; absent: none.
         font: Its typeface; absent: the project's, in the look of docs/adr/0055.
-        label_of: The object whose label this text writes, its persistent id: with `label_scale` it follows the object as its
-            label at that scale (Etiketleri yazıya çevir's “Nesneye bağlı”, docs/adr/0175 §4); without, a point's name
-            written where it was put, moved as the point moves (docs/adr/9314). Absent: a text of its own.
-            A scale is never given without it.
+        label_of: The point whose name this text writes, its persistent id: it moves as the point moves (docs/adr/9314). With
+            `label_scale`, the object whose label an older file wrote: the text goes with it, and stays where it is as a
+            text of its own once either changes (docs/adr/9500). Absent: a text of its own.
         label_pins: Its labels moved, turned, pinned or hidden by hand,
             one a class at most.
-        label_scale: The scale's denominator (1:N) the linked label is written at; finite, over 0; absent: a point's name. Unit: scale.
+        label_scale: The scale's denominator (1:N) an older file's label was written at; finite, over 0, never without `label_of`;
+            absent: a point's name. Unit: scale.
         layout: Its indents, tab stops and columns (docs/adr/0324 §1); absent: none, a tab every
             `DEFAULT_TAB` heights, one column.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:

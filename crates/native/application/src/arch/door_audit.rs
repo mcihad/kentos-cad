@@ -451,7 +451,7 @@ fn straight_clearance(rect: [V; 4], obstacles: &[&Obstacle]) -> f64 {
     let mut stops = vec![0.0, width];
     for ring in bodies.iter().flatten() {
         stops.extend(
-            kentos_geometry_core::labels::geom::clip_ring(ring, [0.0, 0.0, width, depth])
+            kentos_geometry_core::geom::rings::clip_ring(ring, [0.0, 0.0, width, depth])
                 .into_iter()
                 .map(|p| p.x.clamp(0.0, width)),
         );

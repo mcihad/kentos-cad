@@ -8,7 +8,7 @@
 //! - **SVG:** its drawing as the atlas reads it (`svg::picture`), its colours given by the symbol
 //!   (`apply_svg_params`), its viewBox fitted into the marker's box as `xMidYMid meet`; a path's fill a filled area of
 //!   its rings, its stroke lines at its width; curves cut into 16 chords each, as the plotter cuts them.
-//! - **Text:** a text of the layer's size (a label's size is its text's height, as Etiketleri yazıya çevir writes it),
+//! - **Text:** a text of the layer's size (the size is the text's height),
 //!   aligned at its anchor; a formula's text read from the given attributes, else its fallback.
 //! - **Picture (raster):** left out and named (`left_out`).
 //!

@@ -30,5 +30,8 @@ küçük `kentos-formula` crate'i alır (`crates/shared/formula`).
 
 - Eski `.kcad` dosyaları ve eklenti manifestleri okunmaya devam eder; giden kısımların alanları bu yüzden sözleşmede
   kalır.
+- Eski dosyada bir nesnenin etiketini yazan yazı (`labelOf` ile `labelScale`) çizilmeye devam eder. Nesnesi silinince
+  silinir; nesnesi ya da kendisi değişince bağı kopar ve olduğu yerde kalır. Noktanın adı (`labelScale`'siz bağ, ADR
+  9314) noktasını izlemeyi sürdürür. `cad.entities.create` yalnız noktanın adını bağlar.
 - ADR'ler alan başına tek karar dosyasında birleşti. Eski numaraların yeri [dizindedir](README.md).
 - Silinen metinler git geçmişindedir.

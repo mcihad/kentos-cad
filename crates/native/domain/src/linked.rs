@@ -1,34 +1,25 @@
-//! Linked texts (docs/adr/0175 §4): a text that writes an object's label
-//! (`labelOf`, `labelScale`) keeps following it. Before a step is recorded
-//! (`commit`), its changes are read:
+//! Point names (docs/adr/9314): a text linked to a point without a scale
+//! (`labelOf`) writes the point's name and keeps following it. Before a step
+//! is recorded (`commit`), its changes are read:
 //!
-//! - an object the step changed has its linked texts written again by the
-//!   label rule (`label_text_of`): from its label now, its layer's label
-//!   style (or its kind's default), the project's typeface and the text's
-//!   scale; a text the rule no longer writes (no label, out of the style's
-//!   scale range, too small) stays where it is and loses its link;
-//! - an object the step removed takes its linked texts with it;
-//! - a linked text the step itself edited (its place, text, height, turn or
-//!   alignment) loses its link, unless its object changed in the same step
-//!   (then the rule writes it).
+//! - it moves as far as its point moves, unless the step moved it too, and
+//!   its text is the point's name; a point without a name takes it away;
+//! - a point the step removed takes its name with it;
+//! - moved, turned or resized by hand it keeps its link; its text retyped by
+//!   hand, it loses it.
 //!
-//! A text linked without a scale is a point's name (docs/adr/9314): it is
-//! written where it was put and moves as far as its point moves, unless the
-//! step moved it too; its text is the point's name, and a point without a
-//! name takes it away. Moved, turned or resized by hand it keeps its link; its
-//! text retyped by hand, it loses it.
+//! A text linked with a scale (`labelScale`) wrote an object's label in an
+//! older file. No label is drawn now (docs/adr/9500): it goes with its
+//! object, and once the object or the text itself changes it is a text of its
+//! own, where it stands.
 //!
 //! The changes join the step: one undo takes them back with the rest, and
-//! undo and redo replay what was recorded. The web's is `CadDocument`'s
-//! `followLinks`; both run `fixtures/document-ops/v1/linked-texts.json`.
+//! undo and redo replay what was recorded; `fixtures/document-ops/v1/linked-texts.json`.
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::Arc;
 
-use kentos_contracts::{DrawingFont, Entity, TextAlign, TextEntity, Vec2, default_label};
-use kentos_geometry_core::api::json::{FromJson, Json};
-use kentos_geometry_core::entity::Entity as CoreEntity;
-use kentos_geometry_core::ops::label_text::{fill_template, label_text_of};
+use kentos_contracts::{DrawingFont, Entity, TextEntity, Vec2};
 use kentos_geometry_core::text::Font;
 
 use crate::document::Document;
@@ -117,41 +108,6 @@ impl Document {
             .any(|t| matches!(self.get(t), Some(Entity::Text(text)) if names(text)))
     }
 
-    /// The linked text `text` written again for its object `object` now, or
-    /// none when the rule writes nothing (docs/adr/0175 §4).
-    fn rewritten(&self, text: &TextEntity, object: &Entity) -> Option<TextEntity> {
-        let label = object.base().label.as_deref().filter(|l| !l.is_empty())?;
-        let style = self
-            .layers()
-            .get(&object.base().layer_id)
-            .and_then(|l| l.style.label.clone())
-            .or_else(|| default_label(object.kind()))?;
-        let scale = text.label_scale?;
-        // The geometry core reads the contract's own JSON for an object.
-        let json = serde_json::to_string(object).ok()?;
-        let core = CoreEntity::from_json(&Json::parse(&json).ok()?).ok()?;
-        let font = font_of(self.settings().drawing_font);
-        // The label engine places it alone, its layer's point symbol beside it.
-        let point = self
-            .layers()
-            .get(&object.base().layer_id)
-            .and_then(|l| l.style.point.as_ref())
-            .map_or(0.0, |p| p.size);
-        let style_json = Json::parse(&serde_json::to_string(&style).ok()?).ok()?;
-        let filled = fill_template(style.template.as_deref(), label);
-        let t = label_text_of(&core.shape, &filled, &style_json, scale, point, font)?;
-        Some(TextEntity {
-            p: Vec2 { x: t.p.x, y: t.p.y },
-            text: t.text,
-            height: t.height,
-            rotation: t.rotation,
-            align: TextAlign::ALL
-                .into_iter()
-                .find(|a| a.name() == t.align.name()),
-            ..text.clone()
-        })
-    }
-
     /// What keeps the linked texts with their objects after `ops` (a step
     /// about to be recorded), applied: the step takes them in.
     pub(crate) fn follow_links(&mut self, ops: &[Op]) -> Vec<Op> {
@@ -228,9 +184,8 @@ impl Document {
                             }
                         }
                     }
-                    Some(object) => self
-                        .rewritten(text, &object.entity)
-                        .unwrap_or_else(|| unlinked(text)),
+                    // An older file's label: the text stays where it stands.
+                    Some(_) => unlinked(text),
                 };
                 if next != *text {
                     out.push(Op::Update {

@@ -24,7 +24,7 @@ use std::collections::BTreeMap;
 
 use kentos_commands::{
     CommandResult, CommandWarning, CreateOperation, EntitiesCreate, EntitiesCreatePlan,
-    EntitiesCreated, Entity, EntityBase, EntityGeometry, EntityId, NewObject, label_scale_ok,
+    EntitiesCreated, Entity, EntityBase, EntityGeometry, EntityId, NewObject,
 };
 use kentos_domain::{Document, Uuid, labels};
 
@@ -270,7 +270,7 @@ fn check(doc: &Document, input: &EntitiesCreate) -> Result<Checked, Stop> {
             .map(|(i, o)| (i, &o.geometry)),
         "objects",
     )?;
-    // A linked text's object is the drawing's (docs/adr/0175 §4); a name's, a point (docs/adr/9314).
+    // A name's object is a point of the drawing (docs/adr/9314).
     for (i, object) in input.objects.iter().enumerate() {
         let Some(of) = &object.label_of else {
             continue;
@@ -284,13 +284,13 @@ fn check(doc: &Document, input: &EntitiesCreate) -> Result<Checked, Stop> {
                 Some(format!("objects[{i}].labelOf")),
             )));
         };
-        if object.label_scale.is_none() && !matches!(doc.get(slot), Some(Entity::Point(_))) {
+        if !matches!(doc.get(slot), Some(Entity::Point(_))) {
             return Err(Stop::failed(error(
                 codes::INVALID_LINK,
                 format!(
-                    "Ölçeksiz bağ bir noktanın adıdır; “{of}” kimlikli nesne nokta değil. Ölçeği verin ya da bir noktaya bağlayın."
+                    "Bağlı yazı bir noktanın adıdır; “{of}” kimlikli nesne nokta değil. Bir noktanın kimliğini verin."
                 ),
-                Some(format!("objects[{i}].labelScale")),
+                Some(format!("objects[{i}].labelOf")),
             )));
         }
     }
@@ -377,9 +377,8 @@ fn placed_points(
     Ok(out)
 }
 
-/// A new object's link to the object whose label it writes, when it has one
-/// (docs/adr/0175 §4): a text's, both fields, the id a persistent id's text,
-/// the scale finite and over 0 (`invalid_link`).
+/// A new text's link to the point whose name it writes, when it has one
+/// (docs/adr/9314): a text's, the id a persistent id's text (`invalid_link`).
 fn check_link(object: &NewObject, i: usize) -> Result<(), Stop> {
     let refuse = |field: &str, message: String| {
         Err(Stop::failed(error(
@@ -388,42 +387,22 @@ fn check_link(object: &NewObject, i: usize) -> Result<(), Stop> {
             Some(format!("objects[{i}].{field}")),
         )))
     };
-    let (of, scale) = (&object.label_of, object.label_scale);
-    if of.is_none() && scale.is_none() {
+    let Some(of) = &object.label_of else {
         return Ok(());
-    }
+    };
     if !matches!(object.geometry, EntityGeometry::Text { .. }) {
-        let field = if of.is_some() {
-            "labelOf"
-        } else {
-            "labelScale"
-        };
         return refuse(
-            field,
+            "labelOf",
             format!(
-                "Yalnız yazı bir nesnenin etiketine bağlanır; {}. nesne yazı değil. Bağı kaldırın.",
+                "Yalnız yazı bir noktanın adı olur; {}. nesne yazı değil. Bağı kaldırın.",
                 i + 1
             ),
         );
     }
-    // A scale names the object it is the label of; an object without a scale is a point's name (docs/adr/9314).
-    let Some(of) = of else {
-        return refuse(
-            "labelOf",
-            "Bağlı yazının ölçeği nesnesiyle birlikte verilir. Nesnenin kimliğini verin ya da ölçeği kaldırın.".into(),
-        );
-    };
     if !checks::is_uid_text(of) {
         return refuse(
             "labelOf",
             format!("Bağlı nesnenin kimliği küçük harfli, tireli bir UUID olmalı; “{of}” verildi."),
-        );
-    }
-    if scale.is_some_and(|n| !label_scale_ok(n)) {
-        return refuse(
-            "labelScale",
-            "Bağlı yazının ölçeği (1:N'deki N) sonlu ve sıfırdan büyük olmalı. Ölçeği düzeltin."
-                .into(),
         );
     }
     // A linked text has no curve (docs/adr/0196 §1).
@@ -491,10 +470,9 @@ fn entities(
                     }
                 }
             }
-            // A linked text knows its object (docs/adr/0175 §4).
+            // A point's name knows its point (docs/adr/9314).
             if let Entity::Text(text) = &mut entity {
                 text.label_of = object.label_of.as_deref().and_then(EntityId::parse);
-                text.label_scale = object.label_of.as_ref().and(object.label_scale);
             }
             entity
         })

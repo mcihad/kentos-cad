@@ -107,7 +107,7 @@ fn hatched_seed(h: &HatchEntity, seed: Vec2) -> Vec2 {
     let rings: Vec<Vec<CoreVec2>> = std::iter::once(ring(&h.ring))
         .chain(holes.iter().cloned())
         .collect();
-    if kentos_geometry_core::labels::geom::inside_rings(core(seed), &rings) {
+    if kentos_geometry_core::geom::rings::inside_rings(core(seed), &rings) {
         return seed;
     }
     let shape = kentos_geometry_core::entity::Shape::Polygon {

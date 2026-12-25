@@ -2,7 +2,7 @@
 //! dash, and preserve an ink run through a polyline corner. Iced's LineDash
 //! walker visits pattern boundaries only and cannot express a distance phase.
 use iced::{Point, Rectangle};
-use kentos_geometry_core::{Vec2, labels::geom::clip_path};
+use kentos_geometry_core::{Vec2, geom::rings::clip_path};
 
 const PIECE_LIMIT: usize = 100_000;
 

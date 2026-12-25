@@ -380,7 +380,6 @@ fn form_screens() {
                     attrs: None,
                     label: None,
                     label_of: None,
-                    label_scale: None,
                     symbol: None,
                     order: None,
                     transparency: None,

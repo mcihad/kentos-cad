@@ -165,7 +165,6 @@ fn objects(
         label: None,
         symbol: None,
         label_of: None,
-        label_scale: None,
         transparency: None,
         order: None,
         background: None,

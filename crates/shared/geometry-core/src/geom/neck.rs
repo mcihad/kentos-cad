@@ -22,8 +22,8 @@ use std::collections::{BinaryHeap, HashMap};
 use std::f64::consts::{PI, SQRT_2};
 
 use crate::Vec2;
+use crate::geom::rings::{inside_rings, pole, segment_distance2, signed_distance};
 use crate::geometry::{point_in_polygon, signed_area};
-use crate::labels::geom::{inside_rings, pole, segment_distance2, signed_distance};
 use crate::vec2::cross;
 use crate::vec2::sub;
 use kentos_num::{maximum, minimum};

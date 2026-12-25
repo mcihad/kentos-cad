@@ -61,7 +61,6 @@ fn object(geometry: EntityGeometry, color: Option<&str>, what: &str) -> NewObjec
         attrs: Some(std::iter::once((MARK_ATTR.to_owned(), what.to_owned())).collect()),
         label: None,
         label_of: None,
-        label_scale: None,
         symbol: None,
         order: None,
         transparency: None,

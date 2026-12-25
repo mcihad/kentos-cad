@@ -1,8 +1,8 @@
-//! “Bu koordinatlar hangi sistemde?”. A file that says nothing of its system (DXF, a coordinate list, a Shapefile
-//! without .prj) starts at the project's system; one that says (GeoJSON, a .prj, an NCZ's MPROJ;
+//! “Bu koordinatlar hangi sistemde?”. A file that says nothing of its system (DXF, a coordinate list)
+//! starts at the project's system; one that says (an NCZ's MPROJ;
 //! [`CrsQuestion::declare`]) starts at what it says, or at no choice when that could not be read: a statement is never
 //! guessed into a system. Another system than the project's blocks the import, as coordinates are never reprojected
-//! silently (CLAUDE.md §5); a GeoJSON, Shapefile or KML window may move them into the project's system when the user
+//! silently (CLAUDE.md §5); the import window may move them into the project's system when the user
 //! ticks “Projenin sistemine çevir”, the way and its accuracy said first. The user may say the file
 //! is in the project's system after all (a file that claims WGS 84 but holds TM coordinates); the window then says what
 //! that means. Where the extent is known, coordinates that cannot be in the chosen system are pointed out. The systems
@@ -12,8 +12,7 @@
 use iced::widget::{Column, button, column, container, row, scrollable, text};
 use iced::{Center, Element, Fill, Length};
 use kentos_commands::{
-    Bounds, Convention, CrsDefinition, CrsPlane, CrsSource, CrsSystem, DatumRef, DeclaredCrs,
-    ProjectSettings,
+    Bounds, Convention, CrsDefinition, CrsPlane, CrsSystem, DatumRef, DeclaredCrs, ProjectSettings,
 };
 use kentos_geometry_core::crs as core;
 use kentos_interaction::Format;
@@ -56,58 +55,21 @@ pub fn title_of(srid: u32) -> String {
     system(srid).map_or_else(|| format!("EPSG:{srid}"), title)
 }
 
-/// Where a file's statement of its system comes from.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Said {
-    /// RFC 7946 GeoJSON: no `crs` member, so WGS 84 longitude, latitude.
-    Rfc7946,
-    /// A GeoJSON file's legacy `crs` member.
-    GeoJsonCrs,
-    /// A Shapefile's .prj.
-    Prj,
-    /// An NCZ's MPROJ and TILED_XML blocks (docs/adr/0138).
-    Ncz,
-    /// A KML or KMZ file: WGS 84 longitude, latitude.
-    Kml,
-    /// The file says nothing (a Shapefile without .prj).
-    Nothing,
-}
-
-/// What a file says of its coordinate system (GeoJSON, Shapefile).
+/// What a file says of its coordinate system (an NCZ's MPROJ and TILED_XML blocks, docs/adr/0138).
 #[derive(Debug, Clone, PartialEq)]
 pub struct Statement {
     /// The EPSG code the statement names, when it could be read.
     pub srid: Option<u32>,
-    /// The statement as the file writes it; empty when the file says nothing.
+    /// The statement as the file writes it.
     pub text: String,
-    pub source: Said,
 }
 
 impl Statement {
-    /// What a reader found: a GeoJSON file that
-    /// declares nothing is RFC 7946's; a Shapefile without .prj says nothing.
-    pub fn of(declared: Option<&DeclaredCrs>, shapefile: bool) -> Self {
-        let Some(d) = declared else {
-            return Self {
-                srid: None,
-                text: String::new(),
-                source: if shapefile {
-                    Said::Nothing
-                } else {
-                    Said::Rfc7946
-                },
-            };
-        };
+    /// What a reader found.
+    pub fn of(d: &DeclaredCrs) -> Self {
         Self {
             srid: d.srid,
             text: d.text.clone(),
-            source: match d.source {
-                CrsSource::Rfc7946 => Said::Rfc7946,
-                CrsSource::GeoJsonCrs => Said::GeoJsonCrs,
-                CrsSource::Prj => Said::Prj,
-                CrsSource::Ncz => Said::Ncz,
-                CrsSource::Kml => Said::Kml,
-            },
         }
     }
 }
@@ -180,8 +142,7 @@ pub struct CrsQuestion {
     pub srid: Option<u32>,
     statement: Option<Statement>,
     bounds: Option<Bounds>,
-    /// The window can move the coordinates into the project's system
-    /// (GeoJSON, Shapefile, KML).
+    /// The window can move the coordinates into the project's system.
     pub convertible: bool,
     /// The user asked for the move (“Projenin sistemine çevir”).
     pub convert: bool,
@@ -243,10 +204,8 @@ impl CrsQuestion {
     /// file says nothing, none when the statement cannot be read).
     pub fn declare(&mut self, project: u32, statement: Option<Statement>, bounds: Option<Bounds>) {
         self.srid = match &statement {
-            Some(st) if st.source != Said::Nothing => {
-                st.srid.filter(|srid| system(*srid).is_some())
-            }
-            _ => Some(project),
+            Some(st) => st.srid.filter(|srid| system(*srid).is_some()),
+            None => Some(project),
         };
         self.statement = statement;
         self.bounds = bounds;
@@ -272,25 +231,13 @@ impl CrsQuestion {
         let code = st
             .srid
             .map_or_else(String::new, |srid| format!(" (EPSG:{srid})"));
-        Some(match (st.source, st.srid) {
-            (Said::Rfc7946, _) => "Dosya: RFC 7946 GeoJSON, crs üyesi yok; koordinatları WGS 84 boylam, enlem (EPSG:4326) olmalı.".to_owned(),
-            (Said::GeoJsonCrs, Some(_)) => format!("Dosyanın crs üyesi: “{}”{code}.", st.text),
-            (Said::GeoJsonCrs, None) => format!(
-                "Dosyanın crs üyesi okunamadı ({}); koordinatların sistemini siz seçin.",
-                st.text
-            ),
-            (Said::Prj, Some(_)) => format!("Dosyanın .prj'si: “{}”{code}.", st.text),
-            (Said::Prj, None) => format!(
-                "Dosyanın .prj'si tanınmadı (“{}”); koordinatların sistemini siz seçin.",
-                st.text
-            ),
-            (Said::Ncz, Some(_)) => format!("Dosyanın bildirdiği sistem: “{}”{code}.", st.text),
-            (Said::Ncz, None) => format!(
+        Some(if st.srid.is_some() {
+            format!("Dosyanın bildirdiği sistem: “{}”{code}.", st.text)
+        } else {
+            format!(
                 "Dosyanın bildirdiği sistem bir EPSG koduna karşılık gelmiyor (“{}”); koordinatların sistemini siz seçin.",
                 st.text
-            ),
-            (Said::Kml, _) => "Dosya: KML; koordinatları WGS 84 boylam, enlem (EPSG:4326).".to_owned(),
-            (Said::Nothing, _) => "Dosya koordinat sistemini belirtmiyor (.prj yok): projenin sistemi seçili; koordinatların bu sistemde olduğundan emin olun.".to_owned(),
+            )
         })
     }
 
@@ -342,7 +289,6 @@ impl CrsQuestion {
             return notes;
         };
         if let Some(st) = st
-            && st.source != Said::Nothing
             && let Some(said) = st.srid
             && said != source.srid
         {
@@ -428,11 +374,7 @@ impl CrsQuestion {
     ) -> Element<'a, Message> {
         let project = own.srid;
         let list = systems();
-        let said = self
-            .statement
-            .as_ref()
-            .filter(|st| st.source != Said::Nothing)
-            .and_then(|st| st.srid);
+        let said = self.statement.as_ref().and_then(|st| st.srid);
         let choices = list.iter().map(|s| {
             let is_own = if s.srid == project {
                 ", projenin sistemi"
@@ -987,11 +929,7 @@ mod tests {
     #[test]
     fn a_local_project_takes_any_files_coordinates_as_they_are() {
         let mut q = CrsQuestion::new(LOCAL_SRID);
-        q.declare(
-            LOCAL_SRID,
-            statement(Some(5256), "EPSG:5256", Said::Prj),
-            None,
-        );
+        q.declare(LOCAL_SRID, statement(Some(5256), "EPSG:5256"), None);
         assert!(q.matches(&LOCAL_SRID.into()));
         assert!(warnings(&q, LOCAL_SRID).is_empty());
         let notes = q.notes(&LOCAL_SRID.into(), &Format::default());
@@ -1029,11 +967,7 @@ mod tests {
                 |n| matches!(n, Note::Hint(h) if h.starts_with("Projenin sistemi (Şantiye (özel sistem))"))
             )
         );
-        q.declare(
-            LOCAL_SRID,
-            statement(Some(5256), "EPSG:5256", Said::Prj),
-            None,
-        );
+        q.declare(LOCAL_SRID, statement(Some(5256), "EPSG:5256"), None);
         assert!(!q.matches(&own));
         let w = q
             .notes(&own, &Format::default())
@@ -1059,11 +993,10 @@ mod tests {
         assert!(CrsQuestion::new(LOCAL_SRID).matches(&Project::of(&local)));
     }
 
-    fn statement(srid: Option<u32>, text: &str, source: Said) -> Option<Statement> {
+    fn statement(srid: Option<u32>, text: &str) -> Option<Statement> {
         Some(Statement {
             srid,
             text: text.to_owned(),
-            source,
         })
     }
 
@@ -1075,17 +1008,15 @@ mod tests {
             max_x: 32.9,
             max_y: 40.0,
         };
-        // RFC 7946: WGS 84, which a TM36 project cannot take in.
+        // WGS 84, which a TM36 project cannot take in.
         let mut q = CrsQuestion::new(5256);
-        q.declare(
-            5256,
-            statement(Some(4326), "", Said::Rfc7946),
-            Some(degrees),
-        );
+        q.declare(5256, statement(Some(4326), "WGS 84"), Some(degrees));
         assert_eq!(q.srid, Some(4326));
         assert!(!q.matches(&5256.into()));
         let notes = q.notes(&5256.into(), &Format::default());
-        assert!(matches!(&notes[0], Note::Hint(h) if h.starts_with("Dosya: RFC 7946")));
+        assert!(
+            matches!(&notes[0], Note::Hint(h) if h.starts_with("Dosyanın bildirdiği sistem: “WGS 84”"))
+        );
         // The user says it is TM36 after all: allowed, and what it means is said;
         // degrees in a metre system are pointed out.
         q.pick(5256);
@@ -1093,8 +1024,8 @@ mod tests {
         let w = warnings(&q, 5256).join(" ");
         assert!(w.contains("Dosya EPSG:4326 diyor"), "{w}");
         assert!(w.contains("derece (boylam, enlem) gibi görünüyor"), "{w}");
-        // A .prj that could not be read: no answer until the user gives one.
-        q.declare(5256, statement(None, "Garip_Sistem", Said::Prj), None);
+        // A statement that names no code: no answer until the user gives one.
+        q.declare(5256, statement(None, "Garip_Sistem"), None);
         assert_eq!(q.srid, None);
         assert!(!q.matches(&5256.into()));
         assert!(
@@ -1103,23 +1034,16 @@ mod tests {
             )
         );
         // A system KentOS does not know: said, and no answer.
-        q.declare(
-            5256,
-            statement(Some(2193), "EPSG:2193", Said::GeoJsonCrs),
-            None,
-        );
+        q.declare(5256, statement(Some(2193), "EPSG:2193"), None);
         assert_eq!(q.srid, None);
         assert!(
             warnings(&q, 5256)
                 .join(" ")
                 .contains("EPSG:2193 KentOS'ta tanımlı değil")
         );
-        // Nothing said (no .prj): the project's system, and the user is asked to be sure.
-        q.declare(5256, statement(None, "", Said::Nothing), None);
+        // Nothing said: the project's system.
+        q.declare(5256, None, None);
         assert!(q.matches(&5256.into()));
-        assert!(
-            matches!(&q.notes(&5256.into(), &Format::default())[0], Note::Hint(h) if h.contains(".prj yok"))
-        );
         // Metres in a geographic system.
         let metres = Bounds {
             min_x: 452_000.0,
@@ -1127,7 +1051,7 @@ mod tests {
             max_x: 453_000.0,
             max_y: 4_421_000.0,
         };
-        q.declare(5256, statement(Some(4326), "", Said::Rfc7946), Some(metres));
+        q.declare(5256, statement(Some(4326), "WGS 84"), Some(metres));
         assert!(
             warnings(&q, 5256)
                 .join(" ")

@@ -154,7 +154,7 @@ fn check(doc: &Document, input: &PhotosEdit) -> Result<Planned, Stop> {
         return Err(refuse(
             codes::PHOTO_IN_CLOUD,
             format!(
-                "“{}” bulutta saklanan bir fotoğraf; düzenlenen hâli bulut projesinin içinden, fotoğrafın penceresinden gönderilir.",
+                "“{}” dosyası bu projede olmayan bir fotoğraf; düzenlenemez. Fotoğrafı bilgisayarınızdan yeniden ekleyin.",
                 a.name
             ),
             "index",

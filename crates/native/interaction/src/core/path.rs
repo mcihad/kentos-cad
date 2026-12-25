@@ -260,7 +260,7 @@ enum Spec {
 fn write_loop_room(pts: &[Vec2], bulges: &[f64], cx: &mut Context<'_>) -> Option<f64> {
     use crate::arch_layer::Kind;
     let ring = bulge_path_outline(pts, Some(bulges), true, DEFAULT_STEP);
-    let (seed, _) = kentos_geometry_core::labels::geom::pole(&[ring], 0.01)?;
+    let (seed, _) = kentos_geometry_core::geom::rings::pole(&[ring], 0.01)?;
     let space = kentos_commands::NewSpace {
         seed: Some(points::wire(seed)),
         scope: Some(kentos_commands::SpaceScope::Project),

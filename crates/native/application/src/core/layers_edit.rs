@@ -56,7 +56,6 @@ pub fn new_object(e: &Entity) -> Option<NewObject> {
         attrs: Some(e.base().attrs.clone()),
         label: e.base().label.clone(),
         label_of: None,
-        label_scale: None,
         transparency: None,
         order: None,
         symbol: e.base().symbol.clone(),

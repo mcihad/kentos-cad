@@ -1394,8 +1394,7 @@ fn measure(text: &str, font: Font) -> Measure {
     m
 }
 
-/// A text to come, faint, drawn as a text object will be (Etiketleri yazıya
-/// çevir's and Koordinat yaz's previews, docs/adr/0175 §3, 0185 §5): `at` its point on the screen, `size` px high,
+/// A text to come, faint, drawn as a text object will be: `at` its point on the screen, `size` px high,
 /// turned `angle` (screen radians), its point on its alignment (`along` of
 /// its width, `up` of its height over its baseline), in its face and width
 /// factor; over its mask in `halo` when it will have one.

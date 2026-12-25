@@ -4383,11 +4383,9 @@ class _EntitiesSelect(LocalCommand[EntitiesSelect, EntitiesSelected, EntitiesSel
     katmanları, açıklama temsili ve kırpması uygulanır; uid modelin özgün kimliğidir.
     properties bölgesi source bölgesini query ile daraltır: textHeightMin/Max gerçek
     model metresi, assignedColor nesnenin kendi rengi (byLayer: kendi rengi yok),
-    displayedColor katmandan çözülmüş CAD rengi (tema paletinden önce; tematik renderer
-    bulunan çizimde reddedilir), expression katman süzgeci dili ve proje çizim
-    birimindeki geometri okumalarıdır. Blokta hedef yerleştirmedir; tanım üyeleri
-    değiştirilmez. İç içe properties reddedilir. Çizimi değiştirmez; plan aynı cevabı
-    verir.
+    displayedColor katmandan çözülmüş CAD rengi (tema paletinden önce). Blokta hedef
+    yerleştirmedir; tanım üyeleri değiştirilmez. İç içe properties reddedilir. Çizimi
+    değiştirmez; plan aynı cevabı verir.
     """
     __slots__ = ()
     id = "cad.entities.select"
@@ -4420,11 +4418,9 @@ class _EntitiesSelect(LocalCommand[EntitiesSelect, EntitiesSelected, EntitiesSel
         verilirse pafta viewport katmanları, açıklama temsili ve kırpması uygulanır; uid
         modelin özgün kimliğidir. properties bölgesi source bölgesini query ile daraltır:
         textHeightMin/Max gerçek model metresi, assignedColor nesnenin kendi rengi (byLayer:
-        kendi rengi yok), displayedColor katmandan çözülmüş CAD rengi (tema paletinden önce;
-        tematik renderer bulunan çizimde reddedilir), expression katman süzgeci dili ve
-        proje çizim birimindeki geometri okumalarıdır. Blokta hedef yerleştirmedir; tanım
-        üyeleri değiştirilmez. İç içe properties reddedilir. Çizimi değiştirmez; plan aynı
-        cevabı verir.
+        kendi rengi yok), displayedColor katmandan çözülmüş CAD rengi (tema paletinden
+        önce). Blokta hedef yerleştirmedir; tanım üyeleri değiştirilmez. İç içe properties
+        reddedilir. Çizimi değiştirmez; plan aynı cevabı verir.
 
         Args:
             doc: The drawing it works on.

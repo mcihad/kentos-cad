@@ -681,10 +681,7 @@ impl App {
                         // An NCZ says what its coordinates are in (its MPROJ); a DXF says nothing, the choice stays
                         // and its extent tells where a move goes (Projenin sistemine çevir).
                         if s.source == Source::Ncz {
-                            let statement = r
-                                .declared_crs
-                                .as_ref()
-                                .map(|d| Statement::of(Some(d), false));
+                            let statement = r.declared_crs.as_ref().map(Statement::of);
                             s.crs.declare(project, statement, r.bounds);
                         } else {
                             s.crs.extent(r.bounds);

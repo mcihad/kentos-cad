@@ -799,7 +799,7 @@ pub struct Preview {
     pub labels: Vec<Label>,
     /// The lines of a hatch to come, drawn faint (docs/adr/0062).
     pub hatch: Vec<[Vec2; 2]>,
-    /// Texts to come, drawn faint as text objects are drawn (Etiketleri yazıya çevir, docs/adr/0175 §3).
+    /// Texts to come, drawn faint as text objects are drawn.
     pub texts: Vec<TextGhost>,
     /// A table's words to come, drawn faint in its face (Tablo ekle's
     /// placement, docs/adr/0184 §3).

@@ -141,9 +141,9 @@
       ]
     },
     {
-      "name": "bulutta saklanan fotoğraf burada düzenlenmez",
+      "name": "dosyası projede olmayan (eski dosyadaki cloud:) fotoğraf düzenlenmez",
       "steps": [
-        {"op": "execute", "input": {"uid": "$uidOf:1", "index": 5, "edits": [{"op": "turn", "quarters": 1}], "drawing": "$fixture:image/v1/ekler.kcad"}, "result": {"status": "failed", "error": {"code": "photo_in_cloud", "message": "“Saha” bulutta saklanan bir fotoğraf; düzenlenen hâli bulut projesinin içinden, fotoğrafın penceresinden gönderilir.", "path": "index"}}, "expect": {"canUndo": false, "revision": "same"}}
+        {"op": "execute", "input": {"uid": "$uidOf:1", "index": 5, "edits": [{"op": "turn", "quarters": 1}], "drawing": "$fixture:image/v1/ekler.kcad"}, "result": {"status": "failed", "error": {"code": "photo_in_cloud", "message": "“Saha” dosyası bu projede olmayan bir fotoğraf; düzenlenemez. Fotoğrafı bilgisayarınızdan yeniden ekleyin.", "path": "index"}}, "expect": {"canUndo": false, "revision": "same"}}
       ]
     },
     {

@@ -41,7 +41,6 @@ fn stale_form(doc: &mut kentos_domain::Document) {
             attrs: None,
             label: None,
             label_of: None,
-            label_scale: None,
             symbol: None,
             order: None,
             transparency: None,

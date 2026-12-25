@@ -329,7 +329,6 @@ pub(crate) fn write_objects_each(
                 attrs: cx.template_attrs(attrs),
                 label: cx.template_label(),
                 label_of: None,
-                label_scale: None,
                 symbol: cx.template_symbol(),
                 order: None,
                 transparency: None,

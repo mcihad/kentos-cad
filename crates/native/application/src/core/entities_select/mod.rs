@@ -377,7 +377,7 @@ fn check(doc: &Document, input: &EntitiesSelect) -> Result<(), Stop> {
                 Some("region.source".into()),
             )));
         }
-        properties::check(doc, query)?;
+        properties::check(query)?;
         return check(
             doc,
             &EntitiesSelect {

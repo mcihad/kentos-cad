@@ -28873,7 +28873,7 @@
       "cost": "instant",
       "input": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "description": "Input of `cad.entities.create` v1: new objects on a named layer, written\nas one undo step. Everything the command depends on is here (TODOS.md\nCMD-07): the tool fills `layerId` from the active layer and each object's\n`color` from the current colour; the command reads neither.\n\nThe objects are written in their order, each with a new persistent id.\nThe undo step is named after `operation`, or “Ekle”.\n\nRefusals (`CommandError.code`), checked in this order: `no_objects`, then\neach object's geometry in order: `too_few_points` (a polyline),\n`too_few_corners` (a closed area's or a hatch's ring or hole, by\n`cad.entities.edit`'s rule: a closed area's may have 2 corners when an\nedge is an arc), `empty_text` (a text whose text is empty or only white space),\n`invalid_elevations`, `not_finite`, `invalid_radius`, `invalid_scale` (an\ninsert's), `invalid_line_weight` (the object's weight not from 0 to 100\nmm), `invalid_link` (`labelOf` or `labelScale` on an object that is not\na text, one without the other, an id that is not lowercase UUID text\nwith hyphens, a scale not finite or not over 0; docs/adr/0175 §4); then\n`invalid_revision`, `revision_conflict` (status `conflict`),\n`layer_not_found`, `not_a_layer`, `layer_locked`, `unknown_block` (each\ninsert's block, in order; docs/adr/0144), `link_not_found` (each linked\ntext's object, in order: no object of the drawing has that id), then\n`invalid_attribute` and `attribute_required` (each object's attributes by\nthe layer's fields, objects in order, names in theirs, at\n`objects[i].attrs.<name>`), then an associative\ndimension's places (docs/adr/0250): `entity_not_found` (a live\nreference's object, at `objects[i].geometry.refs.<point>.uid`),\n`no_such_place` (a place its object has not, at `….place`); on the\ndesktop also `slots_exhausted`. Warning: `layer_hidden` (they are written\nall the same). A dimension's references must hold (`invalid_refs`,\nwith the geometry's checks).\n\nAn associative dimension (`refs`, docs/adr/0249) is made by its places:\neach point with a live reference is written where its place is now,\nwhatever coordinates were given for it; a broken reference's point is\nwritten as given.\n\nA layer with fields: a value given to a field's key is\nwritten in its canonical text; a value that does not keep the field's\nrules is refused (`invalid_attribute`), an empty one of a required field\ntoo (`attribute_required`); a field an object does not give takes its\ndefault. A required field without a value or a default is not refused.",
+        "description": "Input of `cad.entities.create` v1: new objects on a named layer, written\nas one undo step. Everything the command depends on is here (TODOS.md\nCMD-07): the tool fills `layerId` from the active layer and each object's\n`color` from the current colour; the command reads neither.\n\nThe objects are written in their order, each with a new persistent id.\nThe undo step is named after `operation`, or “Ekle”.\n\nRefusals (`CommandError.code`), checked in this order: `no_objects`, then\neach object's geometry in order: `too_few_points` (a polyline),\n`too_few_corners` (a closed area's or a hatch's ring or hole, by\n`cad.entities.edit`'s rule: a closed area's may have 2 corners when an\nedge is an arc), `empty_text` (a text whose text is empty or only white space),\n`invalid_elevations`, `not_finite`, `invalid_radius`, `invalid_scale` (an\ninsert's), `invalid_line_weight` (the object's weight not from 0 to 100\nmm), `invalid_link` (`labelOf` on an object that is not a text, or an id\nthat is not lowercase UUID text with hyphens; docs/adr/9314); then\n`invalid_revision`, `revision_conflict` (status `conflict`),\n`layer_not_found`, `not_a_layer`, `layer_locked`, `unknown_block` (each\ninsert's block, in order; docs/adr/0144), `link_not_found` (each linked\ntext's object, in order: no object of the drawing has that id), then\n`invalid_attribute` and `attribute_required` (each object's attributes by\nthe layer's fields, objects in order, names in theirs, at\n`objects[i].attrs.<name>`), then an associative\ndimension's places (docs/adr/0250): `entity_not_found` (a live\nreference's object, at `objects[i].geometry.refs.<point>.uid`),\n`no_such_place` (a place its object has not, at `….place`); on the\ndesktop also `slots_exhausted`. Warning: `layer_hidden` (they are written\nall the same). A dimension's references must hold (`invalid_refs`,\nwith the geometry's checks).\n\nAn associative dimension (`refs`, docs/adr/0249) is made by its places:\neach point with a live reference is written where its place is now,\nwhatever coordinates were given for it; a broken reference's point is\nwritten as given.\n\nA layer with fields: a value given to a field's key is\nwritten in its canonical text; a value that does not keep the field's\nrules is refused (`invalid_attribute`), an empty one of a required field\ntoo (`attribute_required`); a field an object does not give takes its\ndefault. A required field without a value or a default is not refused.",
         "properties": {
           "expectedRevision": {
             "description": "The document revision the input was prepared against, as decimal text\n(from a plan, or the document). When given and the document is no\nlonger at it, nothing is written and the answer is `conflict`.",
@@ -38520,7 +38520,7 @@
       "input": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
-        "description": "Input of `cad.photos.edit` v1 (docs/adr/0887 §4): an object's photo edited and kept: the edited copy goes\ninto the project's library (Ekler) and the attachment names it, its name and note kept; the photo it was (embedded\nor a file) is not changed. One undo step “Fotoğrafı düzenle”; the library's new picture stays after an undo, as a\npicture embedded does (docs/adr/0092).\n\nRefusals: `invalid_uid`, `entity_not_found`, `layer_locked`, `attachment_not_found`, `not_a_photo` (an address, a\ndocument), `photo_in_cloud` (a cloud project's photo), `unknown_asset` (an embedded photo the library\nhas not), `invalid_file_path`, `file_not_found`, `import_unreadable` (a file or picture that does not read),\n`invalid_count` (no edit or more than 64), `invalid_photo_edit`, `invalid_revision`, `revision_conflict`.",
+        "description": "Input of `cad.photos.edit` v1 (docs/adr/0887 §4): an object's photo edited and kept: the edited copy goes\ninto the project's library (Ekler) and the attachment names it, its name and note kept; the photo it was (embedded\nor a file) is not changed. One undo step “Fotoğrafı düzenle”; the library's new picture stays after an undo, as a\npicture embedded does (docs/adr/0092).\n\nRefusals: `invalid_uid`, `entity_not_found`, `layer_locked`, `attachment_not_found`, `not_a_photo` (an address, a\ndocument), `photo_in_cloud` (an older file's photo whose bytes are not in the project), `unknown_asset` (an embedded photo the library\nhas not), `invalid_file_path`, `file_not_found`, `import_unreadable` (a file or picture that does not read),\n`invalid_count` (no edit or more than 64), `invalid_photo_edit`, `invalid_revision`, `revision_conflict`.",
         "properties": {
           "drawing": {
             "description": "The drawing's file, an absolute path: a linked photo's relative path is read beside it (and in the project's\nsearch paths).",
@@ -46237,7 +46237,7 @@
       "id": "cad.entities.select",
       "version": 1,
       "title": "Nesne seç",
-      "summary": "Bir bölgenin, listenin ya da benzerliğin nesnelerini kalıcı kimlikleriyle verir: pencere, kesişen kutu, çit, çokgen (içindekiler, kesişenler, dışındakiler), daire, noktayı içeren alanlar (küçükten büyüğe), bir tıklamanın adayları, hepsi, verilenler (önceki seçim), ters çevir ve benzerleri (tür, katman, renk, sembol). Seçim süzgecinin türleri ve katman listesiyle süzülür, dışarıda kalanlar sayılır. Yalnız gösterilen nesneler sayılır (gizli katman, katman süzgeci ve zaman penceresi dışarıda); kilitli katmanınkiler seçilir. Araçlar aynı sorguyla seçer. modelScope verilirse pafta viewport katmanları, açıklama temsili ve kırpması uygulanır; uid modelin özgün kimliğidir. properties bölgesi source bölgesini query ile daraltır: textHeightMin/Max gerçek model metresi, assignedColor nesnenin kendi rengi (byLayer: kendi rengi yok), displayedColor katmandan çözülmüş CAD rengi (tema paletinden önce; tematik renderer bulunan çizimde reddedilir), expression katman süzgeci dili ve proje çizim birimindeki geometri okumalarıdır. Blokta hedef yerleştirmedir; tanım üyeleri değiştirilmez. İç içe properties reddedilir. Çizimi değiştirmez; plan aynı cevabı verir.",
+      "summary": "Bir bölgenin, listenin ya da benzerliğin nesnelerini kalıcı kimlikleriyle verir: pencere, kesişen kutu, çit, çokgen (içindekiler, kesişenler, dışındakiler), daire, noktayı içeren alanlar (küçükten büyüğe), bir tıklamanın adayları, hepsi, verilenler (önceki seçim), ters çevir ve benzerleri (tür, katman, renk, sembol). Seçim süzgecinin türleri ve katman listesiyle süzülür, dışarıda kalanlar sayılır. Yalnız gösterilen nesneler sayılır (gizli katman, katman süzgeci ve zaman penceresi dışarıda); kilitli katmanınkiler seçilir. Araçlar aynı sorguyla seçer. modelScope verilirse pafta viewport katmanları, açıklama temsili ve kırpması uygulanır; uid modelin özgün kimliğidir. properties bölgesi source bölgesini query ile daraltır: textHeightMin/Max gerçek model metresi, assignedColor nesnenin kendi rengi (byLayer: kendi rengi yok), displayedColor katmandan çözülmüş CAD rengi (tema paletinden önce). Blokta hedef yerleştirmedir; tanım üyeleri değiştirilmez. İç içe properties reddedilir. Çizimi değiştirmez; plan aynı cevabı verir.",
       "aliases": [
         "sec",
         "select"
@@ -51664,7 +51664,7 @@
       "code": "photo_in_cloud",
       "kind": "failed",
       "retryable": false,
-      "meaning": "Fotoğraf bulutta saklanıyor; düzenlenen hâli bulut projesinin içinden gönderilir."
+      "meaning": "Fotoğrafın dosyası bu projede yok; düzenlenemez."
     },
     {
       "code": "invalid_photo_edit",
@@ -92416,21 +92416,12 @@
           ]
         },
         "labelOf": {
-          "description": "The object whose label this new text writes (Etiketleri yazıya\nçevir's “Nesneye bağlı”, docs/adr/0175 §4): its persistent id\n(lowercase UUID text with hyphens), an object of the drawing. On a\ntext only; with `labelScale` the text then follows the object as its\nlabel, without it a point's name (`TextEntity.label_of`). Absent: a text of its own.",
+          "description": "The point whose name this new text writes (docs/adr/9314): its persistent id (lowercase UUID text\nwith hyphens), a point of the drawing; the text moves with it. On a text only (`TextEntity.label_of`).\nAbsent: a text of its own.",
           "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
           "type": [
             "string",
             "null"
           ]
-        },
-        "labelScale": {
-          "description": "The scale's denominator (1:N) the linked label is written at:\nfinite, over 0 (`TextEntity.label_scale`). Given with `labelOf`;\n`labelOf` without it links the text to a point as its name, which\nmoves with the point (docs/adr/9314; another object: `invalid_link`).",
-          "format": "double",
-          "type": [
-            "number",
-            "null"
-          ],
-          "x-unit": "scale"
         },
         "linePattern": {
           "description": "Its own project line type by its name (docs/adr/0313 §1): a type of the project's line types, its\nnearest built-in the object's `lineType` unless one is given. Absent: none (its `lineType`, or its layer's).",
@@ -128037,7 +128028,7 @@
               "type": "null"
             }
           ],
-          "description": "The object whose label this text writes, its persistent id: with `label_scale` it follows the object as its\nlabel at that scale (Etiketleri yazıya çevir's “Nesneye bağlı”, docs/adr/0175 §4); without, a point's name\nwritten where it was put, moved as the point moves (docs/adr/9314). Absent: a text of its own.\nA scale is never given without it."
+          "description": "The point whose name this text writes, its persistent id: it moves as the point moves (docs/adr/9314). With\n`label_scale`, the object whose label an older file wrote: the text goes with it, and stays where it is as a\ntext of its own once either changes (docs/adr/9500). Absent: a text of its own."
         },
         "labelPins": {
           "description": "Its labels moved, turned, pinned or hidden by hand,\none a class at most.",
@@ -128047,7 +128038,7 @@
           "type": "array"
         },
         "labelScale": {
-          "description": "The scale's denominator (1:N) the linked label is written at; finite, over 0; absent: a point's name.",
+          "description": "The scale's denominator (1:N) an older file's label was written at; finite, over 0, never without `label_of`;\nabsent: a point's name.",
           "format": "double",
           "type": [
             "number",

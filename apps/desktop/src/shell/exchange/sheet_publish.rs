@@ -929,7 +929,7 @@ impl App {
                         format!(
                             "{} {}{}{}",
                             f.name,
-                            f.denominator.map_or_else(|| "atlas".into(), scale_text),
+                            f.denominator.map_or_else(|| "ölçeksiz".into(), scale_text),
                             if f.locked {
                                 " · kilitli"
                             } else {

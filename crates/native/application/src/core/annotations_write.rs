@@ -376,7 +376,6 @@ fn create_input(laid: &Laid, input: &AnnotationsWrite) -> EntitiesCreate {
                 attrs: attrs.clone(),
                 label: None,
                 label_of: None,
-                label_scale: None,
                 symbol: None,
                 order: None,
                 transparency: None,

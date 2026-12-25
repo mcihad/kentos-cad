@@ -54,7 +54,7 @@ pub fn width_of(parts: &[SpacePart]) -> (f64, Option<V>) {
         .iter()
         .filter_map(|p| {
             let rings = rings_of(p);
-            kentos_geometry_core::labels::geom::pole(&rings, PRECISION).map(|(p, d)| {
+            kentos_geometry_core::geom::rings::pole(&rings, PRECISION).map(|(p, d)| {
                 let c = centroid(&rings[0]);
                 let inside = c.is_some_and(|c| point_in_rings(c, &rings));
                 match c.filter(|_| inside).map(|c| (c, ring_distance(&rings, c))) {

@@ -113,7 +113,6 @@ fn check(doc: &Document, input: &ArchEscapes) -> Result<Checked, Stop> {
             attrs: Some(std::iter::once((MARK_ATTR.to_owned(), w.words.to_owned())).collect()),
             label: None,
             label_of: None,
-            label_scale: None,
             symbol: None,
             order: None,
             transparency: None,

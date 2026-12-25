@@ -88,7 +88,7 @@ fn ids(list: &[Entity]) -> Vec<u32> {
 }
 
 #[test]
-fn a_linked_text_in_the_window_follows_its_object_and_the_plan_shows_it() {
+fn an_older_label_in_the_window_lets_go_of_its_object_and_the_plan_shows_it() {
     let mut doc = drawing();
     let before = doc.get(Slot(3)).cloned();
     // The window takes the polyline's vertex (10, 40) and the text's insertion point (5, 40).
@@ -99,11 +99,15 @@ fn a_linked_text_in_the_window_follows_its_object_and_the_plan_shows_it() {
         vec![2],
         "the text does not stretch by itself"
     );
-    assert_eq!(ids(&planned.dependents), vec![3], "it follows its polyline");
+    assert_eq!(
+        ids(&planned.dependents),
+        vec![3],
+        "it changes with its polyline"
+    );
     let Some(Entity::Text(t)) = planned.dependents.first() else {
         panic!("a text")
     };
-    assert!(t.label_of.is_some(), "still linked");
+    assert!(t.label_of.is_none(), "a text of its own, where it stands");
     assert_eq!(doc.get(Slot(3)).cloned(), before, "the plan writes nothing");
 
     let done = stretch::execute(&mut ExecutionContext::new(&mut doc), stretch);

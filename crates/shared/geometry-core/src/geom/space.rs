@@ -365,7 +365,7 @@ pub fn label_at(parts: &[Area]) -> Option<Vec2> {
     let size = ring_edges(&largest.outer)
         .iter()
         .fold(0.0, |m, e| maximum(m, crate::ops::edges::edge_length(e)));
-    crate::labels::geom::pole(&rings, maximum(size / 100.0, 1e-3)).map(|(p, _)| p)
+    crate::geom::rings::pole(&rings, maximum(size / 100.0, 1e-3)).map(|(p, _)| p)
 }
 
 /// The label's lines: its number, its name, its area (two decimals, m²).

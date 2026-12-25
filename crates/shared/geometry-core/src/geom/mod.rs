@@ -37,6 +37,7 @@ pub mod quadrature;
 pub mod railing;
 pub mod raster;
 pub mod region;
+pub mod rings;
 pub mod roof;
 pub(crate) mod roof_skeleton;
 pub mod section;

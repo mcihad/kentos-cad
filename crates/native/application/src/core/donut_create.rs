@@ -73,7 +73,6 @@ fn made(input: &DonutCreate) -> Result<EntitiesCreate, Stop> {
             label: input.label.clone(),
             symbol: input.symbol.clone(),
             label_of: None,
-            label_scale: None,
             transparency: None,
             order: None,
             background: None,

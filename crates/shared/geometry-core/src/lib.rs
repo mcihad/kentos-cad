@@ -28,7 +28,6 @@ pub mod entity;
 pub mod geodesy;
 pub mod geom;
 pub mod geometry;
-pub mod labels;
 pub mod measure;
 pub mod ops;
 pub mod predicates;

@@ -360,14 +360,17 @@ pub fn platform_lines(new: &Manifest, old: Option<&Manifest>) -> Vec<String> {
             names(dropped)
         ));
     }
-    let runtime = |r: Runtime| match r {
-        Runtime::Desktop => "KentOS masaüstünde",
-        Runtime::Headless => "MCP ajanlarında ve KentOS'un Python kitaplığında",
-        Runtime::Cloud => "bulutta (sunucunun işlerinde)",
-    };
-    for r in [Runtime::Desktop, Runtime::Headless, Runtime::Cloud] {
+    // An older manifest may name the cloud (`Runtime::Cloud`): there is none to run in, so nothing is said of it.
+    let runtimes = [
+        (Runtime::Desktop, "KentOS masaüstünde"),
+        (
+            Runtime::Headless,
+            "MCP ajanlarında ve KentOS'un Python kitaplığında",
+        ),
+    ];
+    for (r, place) in runtimes {
         if old.runtimes.contains(&r) && !new.runtimes.contains(&r) {
-            out.push(format!("Artık {} çalışmıyor.", runtime(r)));
+            out.push(format!("Artık {place} çalışmıyor."));
         }
     }
     if !added.is_empty() {
@@ -376,9 +379,9 @@ pub fn platform_lines(new: &Manifest, old: Option<&Manifest>) -> Vec<String> {
             names(added)
         ));
     }
-    for r in [Runtime::Desktop, Runtime::Headless, Runtime::Cloud] {
+    for (r, place) in runtimes {
         if new.runtimes.contains(&r) && !old.runtimes.contains(&r) {
-            out.push(format!("Artık {} da çalışıyor.", runtime(r)));
+            out.push(format!("Artık {place} da çalışıyor."));
         }
     }
     out
@@ -420,7 +423,7 @@ mod tests {
     }
 
     /// An update says the systems and runtimes it drops, then those it adds; a first install and the same places say
-    /// nothing; no system written is every system.
+    /// nothing; no system written is every system. An older manifest's cloud is not spoken of.
     #[test]
     fn an_update_says_where_it_no_longer_runs() {
         let every = manifest(&[], &["desktop", "headless"]);
@@ -429,14 +432,12 @@ mod tests {
             platform_lines(&two, Some(&every)),
             [
                 "Artık şu sistemlerde çalışmıyor: Windows.",
-                "Artık MCP ajanlarında ve KentOS'un Python kitaplığında çalışmıyor.",
-                "Artık bulutta (sunucunun işlerinde) da çalışıyor."
+                "Artık MCP ajanlarında ve KentOS'un Python kitaplığında çalışmıyor."
             ]
         );
         assert_eq!(
             platform_lines(&every, Some(&two)),
             [
-                "Artık bulutta (sunucunun işlerinde) çalışmıyor.",
                 "Artık şu sistemlerde de çalışıyor: Windows.",
                 "Artık MCP ajanlarında ve KentOS'un Python kitaplığında da çalışıyor."
             ]

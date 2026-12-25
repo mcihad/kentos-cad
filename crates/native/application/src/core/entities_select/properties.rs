@@ -12,7 +12,7 @@ fn fail(message: &str, field: &str) -> Stop {
     ))
 }
 
-pub(super) fn check(doc: &Document, q: &SelectProperties) -> Result<(), Stop> {
+pub(super) fn check(q: &SelectProperties) -> Result<(), Stop> {
     if q.block_path.len() > kentos_commands::SUBREF_PATH_DEPTH {
         return Err(fail(
             "Blok parçası yolu en çok 16 düzey olabilir.",
@@ -58,19 +58,6 @@ pub(super) fn check(doc: &Document, q: &SelectProperties) -> Result<(), Stop> {
                 name,
             ));
         }
-    }
-    // A thematic symbol may paint different parts in different colours. Never call the layer's fallback its displayed colour.
-    if q.displayed_color.is_some()
-        && doc
-            .layers()
-            .leaves()
-            .iter()
-            .any(|l| l.style.renderer.is_some())
-    {
-        return Err(fail(
-            "Tematik katman görünüşü bulunan çizimde tek CAD görünür rengi sorgulanamaz. Atanan renk veya tematik ifade kullanın.",
-            "displayedColor",
-        ));
     }
     Ok(())
 }

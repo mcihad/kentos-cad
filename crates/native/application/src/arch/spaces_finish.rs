@@ -17,7 +17,7 @@ use kentos_commands::{
     HatchPatternType, PatternLine, SpaceEntity, SpacesFinish, SpacesFinished, Vec2,
 };
 use kentos_domain::{Document, NewLayer, Slot, Uuid};
-use kentos_geometry_core::labels::geom::pole;
+use kentos_geometry_core::geom::rings::pole;
 use kentos_geometry_core::tools::hatch::choice_named;
 use kentos_geometry_core::vec2::Vec2 as CoreVec2;
 

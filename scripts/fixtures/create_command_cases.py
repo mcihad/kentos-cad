@@ -110,10 +110,9 @@ def made(obj, slot, layer_id="yapi"):
     # An object template's symbol, written as given (docs/adr/0176 §3).
     if "symbol" in obj:
         out["symbol"] = obj["symbol"]
-    # A linked text knows its object and its scale (docs/adr/0175 §4).
+    # A point's name knows its point (docs/adr/9314).
     if out["kind"] == "text" and "labelOf" in obj:
         out["labelOf"] = obj["labelOf"]
-        out["labelScale"] = obj["labelScale"]
     # Its own line type and project pattern (docs/adr/0313 §1): a pattern given alone takes its nearest built-in.
     if "linePattern" in obj:
         out["lineType"] = obj.get("lineType", NEAREST[obj["linePattern"]])
@@ -359,16 +358,14 @@ LINE = {"kind": "line", "a": P(487000, 4420010), "b": P(487010, 4420010)}
 NOT_IN_DRAWING = "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d4ffe"
 NIL = "00000000-0000-0000-0000-000000000000"
 # A scale names the object it is the label of; an object without a scale is a point's name (docs/adr/9314).
-SCALE_ALONE = "Bağlı yazının ölçeği nesnesiyle birlikte verilir. Nesnenin kimliğini verin ya da ölçeği kaldırın."
 
 
 def not_a_point(of):
-    return f"Ölçeksiz bağ bir noktanın adıdır; “{of}” kimlikli nesne nokta değil. Ölçeği verin ya da bir noktaya bağlayın."
-SCALE = "Bağlı yazının ölçeği (1:N'deki N) sonlu ve sıfırdan büyük olmalı. Ölçeği düzeltin."
+    return f"Bağlı yazı bir noktanın adıdır; “{of}” kimlikli nesne nokta değil. Bir noktanın kimliğini verin."
 
 
 def not_a_text(n, field):
-    return failed("invalid_link", f"Yalnız yazı bir nesnenin etiketine bağlanır; {n}. nesne yazı değil. Bağı kaldırın.", f"objects[{n - 1}].{field}")
+    return failed("invalid_link", f"Yalnız yazı bir noktanın adı olur; {n}. nesne yazı değil. Bağı kaldırın.", f"objects[{n - 1}].{field}")
 
 
 def link_not_found(uid_text, i):
@@ -376,60 +373,43 @@ def link_not_found(uid_text, i):
 
 
 cases.append({
-    "name": "Nesneye bağlı: yazı etiketini yazdığı nesnenin kalıcı kimliğini ve ölçeğini taşır; plan gösterir, yazma yazar, geri alma ve yineleme",
-    "note": "ADR 0175 §4. Bağlı yazı 1 yuvasındaki çizginin etiketini 1:1000'de yazar.",
+    "name": "bağ yalnız yazıda, yalnız noktaya ve kalıcı kimlik yazımıyla olur: invalid_link, her nesnenin geometrisinden sonra, sürümden önce",
     "steps": [
-        {"op": "plan", "input": {"layerId": "yapi", "objects": [O(LINKED_TEXT, labelOf=uid(1), labelScale=1000)]},
-         "result": {"status": "completed", "output": {"entities": [made(O(LINKED_TEXT, labelOf=uid(1), labelScale=1000), 0)], "revision": "$current"}, "warnings": []}, "expect": NOTHING},
-        {"op": "execute", "input": {"layerId": "yapi", "objects": [O(LINKED_TEXT, labelOf=uid(1), labelScale=1000), O(LINKED_TEXT)]}, "result": done([3, 4]),
-         "expect": {"ids": IDS + [3, 4], "entities": {"3": made(O(LINKED_TEXT, labelOf=uid(1), labelScale=1000), 3), "4": made(O(LINKED_TEXT), 4)}, "revision": "changed"}},
-        {"op": "undo", "returns": "Ekle", "expect": {"ids": IDS, "canUndo": False, "canRedo": True}},
-        {"op": "redo", "returns": "Ekle", "expect": {"ids": IDS + [3, 4], "entities": {"3": made(O(LINKED_TEXT, labelOf=uid(1), labelScale=1000), 3)}}},
-    ],
-})
-
-cases.append({
-    "name": "bağ yalnız yazıda, ölçek nesnesiyle, ölçeksiz bağ yalnız noktaya, kalıcı kimlik yazımıyla ve sonlu, sıfırdan büyük ölçekle olur: invalid_link, her nesnenin geometrisinden sonra, sürümden önce",
-    "steps": [
-        {"op": "execute", "input": {"layerId": "yapi", "objects": [O(LINE, labelOf=uid(1), labelScale=1000)], "expectedRevision": "999"}, "result": not_a_text(1, "labelOf"),
-         "note": "Çizgi bir etiketi yazmaz; sürüm denetimi daha sonra.", "expect": NOTHING},
-        {"op": "execute", "input": {"layerId": "yapi", "objects": [O(LINE, labelScale=1000)]}, "result": not_a_text(1, "labelScale"), "expect": NOTHING},
-        {"op": "execute", "input": {"layerId": "yapi", "objects": [O(LINKED_TEXT), O(LINKED_TEXT, labelOf=uid(1))]}, "result": failed("invalid_link", not_a_point(uid(1)), "objects[1].labelScale"),
-         "note": "Ölçeksiz bağ bir noktanın adıdır; 1 yuvasındaki çizgi nokta değil.", "expect": NOTHING},
-        {"op": "execute", "input": {"layerId": "yapi", "objects": [O(LINKED_TEXT, labelScale=1000)]}, "result": failed("invalid_link", SCALE_ALONE, "objects[0].labelOf"), "expect": NOTHING},
-        {"op": "execute", "input": {"layerId": "yapi", "objects": [O(LINKED_TEXT, labelOf="Hat-1", labelScale=1000)]},
+        {"op": "execute", "input": {"layerId": "yapi", "objects": [O(LINE, labelOf=uid(1))], "expectedRevision": "999"}, "result": not_a_text(1, "labelOf"),
+         "note": "Çizgi bir ad yazmaz; sürüm denetimi daha sonra.", "expect": NOTHING},
+        {"op": "execute", "input": {"layerId": "yapi", "objects": [O(LINKED_TEXT), O(LINKED_TEXT, labelOf=uid(1))]}, "result": failed("invalid_link", not_a_point(uid(1)), "objects[1].labelOf"),
+         "note": "1 yuvasındaki çizgi nokta değil.", "expect": NOTHING},
+        {"op": "execute", "input": {"layerId": "yapi", "objects": [O(LINKED_TEXT, labelOf="Hat-1")]},
          "result": failed("invalid_link", "Bağlı nesnenin kimliği küçük harfli, tireli bir UUID olmalı; “Hat-1” verildi.", "objects[0].labelOf"), "expect": NOTHING},
-        {"op": "execute", "input": {"layerId": "yapi", "objects": [O(LINKED_TEXT, labelOf=uid(1), labelScale=0)]}, "result": failed("invalid_link", SCALE, "objects[0].labelScale"), "expect": NOTHING},
-        {"op": "execute", "input": {"layerId": "yapi", "objects": [O(LINKED_TEXT, labelOf=uid(1), labelScale=-500)]}, "result": failed("invalid_link", SCALE, "objects[0].labelScale"), "expect": NOTHING},
-        {"op": "execute", "input": {"layerId": "yapi", "objects": [O(LINKED_TEXT, labelOf=uid(1), labelScale=1000)]}, "nonFinite": {"objects[0].labelScale": "Infinity"},
-         "result": failed("invalid_link", SCALE, "objects[0].labelScale"), "expect": NOTHING},
-        {"op": "execute", "input": {"layerId": "yapi", "objects": [O({**LINKED_TEXT, "text": " "}, labelOf=uid(1), labelScale=0)]},
+        {"op": "execute", "input": {"layerId": "yapi", "objects": [O({**LINKED_TEXT, "text": " "}, labelOf="Hat-1")]},
          "result": failed("empty_text", "Yazının metni boş olamaz; yalnız boşluktan oluşan metin de boştur. Yazıya bir metin verin.", "objects[0].geometry.text"),
          "note": "Geometri önce denetlenir.", "expect": NOTHING},
     ],
 })
 
-# A point's name (docs/adr/9314): a text linked to a point without a scale.
+# A point's name (docs/adr/9314): a text linked to a point.
 NAMED_POINT = {"kind": "point", "p": P(487020, 4420020)}
 NAME_TEXT = {**LINKED_TEXT, "text": "N1"}
 FIRST = max(IDS) + 1
 cases.append({
-    "name": "ölçeksiz bağ bir noktanın adıdır: yazı noktaya ölçeksiz bağlanır (ADR 9314)",
+    "name": "bağlı yazı bir noktanın adıdır; plan gösterir, geri alma ve yineleme (ADR 9314)",
     "steps": [
         {"op": "execute", "input": {"layerId": "yapi", "objects": [O(NAMED_POINT, label="N1")]}, "result": done([FIRST]),
          "expect": {"ids": IDS + [FIRST]}},
         {"op": "execute", "input": {"layerId": "yapi", "objects": [O(NAME_TEXT, labelOf=uid(FIRST))]}, "result": done([FIRST + 1]),
          "expect": {"ids": IDS + [FIRST, FIRST + 1], "entities": {str(FIRST + 1): {**made(O(NAME_TEXT), FIRST + 1), "labelOf": uid(FIRST)}}}},
+        {"op": "undo", "returns": "Ekle", "expect": {"ids": IDS + [FIRST], "canRedo": True}},
+        {"op": "redo", "returns": "Ekle", "expect": {"ids": IDS + [FIRST, FIRST + 1], "entities": {str(FIRST + 1): {**made(O(NAME_TEXT), FIRST + 1), "labelOf": uid(FIRST)}}}},
     ],
 })
 
 cases.append({
-    "name": "bağlı yazının nesnesi çizimin olmalı: link_not_found, sırayla; katman denetiminden sonra",
+    "name": "bağlı yazının noktası çizimin olmalı: link_not_found; katman denetiminden sonra",
     "steps": [
-        {"op": "execute", "input": {"layerId": "yapi", "objects": [O(LINKED_TEXT, labelOf=uid(2), labelScale=1000), O(LINKED_TEXT, labelOf=NOT_IN_DRAWING, labelScale=1000)]},
-         "result": link_not_found(NOT_IN_DRAWING, 1), "note": "2 yuvasındaki daire çizimde; ikinci yazının nesnesi yok.", "expect": NOTHING},
-        {"op": "execute", "input": {"layerId": "yapi", "objects": [O(LINKED_TEXT, labelOf=NIL, labelScale=1000)]}, "result": link_not_found(NIL, 0), "expect": NOTHING},
-        {"op": "execute", "input": {"layerId": "kilitli", "objects": [O(LINKED_TEXT, labelOf=NOT_IN_DRAWING, labelScale=1000)]}, "result": locked("Kilitli katman"), "expect": NOTHING},
+        {"op": "execute", "input": {"layerId": "yapi", "objects": [O(LINKED_TEXT), O(LINKED_TEXT, labelOf=NOT_IN_DRAWING)]},
+         "result": link_not_found(NOT_IN_DRAWING, 1), "note": "İkinci yazının noktası yok.", "expect": NOTHING},
+        {"op": "execute", "input": {"layerId": "yapi", "objects": [O(LINKED_TEXT, labelOf=NIL)]}, "result": link_not_found(NIL, 0), "expect": NOTHING},
+        {"op": "execute", "input": {"layerId": "kilitli", "objects": [O(LINKED_TEXT, labelOf=NOT_IN_DRAWING)]}, "result": locked("Kilitli katman"), "expect": NOTHING},
     ],
 })
 
@@ -1377,7 +1357,7 @@ cases.append({
          "result": failed("invalid_path", path_message("line"), "objects[0].geometry.path"), "expect": NOTHING},
         {"op": "execute", "input": {"layerId": "yapi", "objects": [O({**CURVED, "boxWidth": 30})]},
          "result": failed("invalid_path", path_message("line"), "objects[0].geometry.path"), "expect": NOTHING},
-        {"op": "execute", "input": {"layerId": "yapi", "objects": [O(CURVED, labelOf=uid(1), labelScale=1000)]},
+        {"op": "execute", "input": {"layerId": "yapi", "objects": [O(CURVED, labelOf=uid(1))]},
          "result": failed("invalid_path", path_message("linked"), "objects[0].geometry.path"), "expect": NOTHING},
         {"op": "execute", "input": {"layerId": "yapi", "objects": [O({**CURVED, "path": {"pts": []}})]}, "nonFinite": {"objects[0].geometry.rotation": "NaN"},
          "result": not_finite(1), "note": "Sonlu olmayan sayı eğriden önce.", "expect": NOTHING},

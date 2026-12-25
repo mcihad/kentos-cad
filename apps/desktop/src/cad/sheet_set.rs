@@ -327,7 +327,7 @@ impl App {
                         .map(|f| {
                             let scale = f
                                 .scale
-                                .map_or_else(|| "atlas".to_owned(), |n| format!("1:{n}"));
+                                .map_or_else(|| "ölçeksiz".to_owned(), |n| format!("1:{n}"));
                             let marks = if f.marks.is_empty() {
                                 String::new()
                             } else {

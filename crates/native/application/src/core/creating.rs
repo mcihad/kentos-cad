@@ -45,7 +45,6 @@ pub(crate) fn input_as(
                 label: look.label.clone(),
                 symbol: look.symbol.clone(),
                 label_of: None,
-                label_scale: None,
                 transparency: None,
                 order: None,
                 background: None,

@@ -416,7 +416,6 @@ pub fn objects_of(doc: &Document, shadows: &[Hour]) -> Vec<NewObject> {
         attrs: Some(std::iter::once((MARK_ATTR.to_owned(), what.to_owned())).collect()),
         label: None,
         label_of: None,
-        label_scale: None,
         symbol: None,
         order: None,
         transparency: None,

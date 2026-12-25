@@ -261,7 +261,7 @@ fn draw(doc: &Document, input: &ArchWalk) -> Result<ArchWalked, Stop> {
             inside_area(area, at)
                 || edges(std::slice::from_ref(area)).iter().any(|e| {
                     let Edge::Seg { a, b } = *e else { return false };
-                    kentos_geometry_core::labels::geom::segment_distance2(at, a, b)
+                    kentos_geometry_core::geom::rings::segment_distance2(at, a, b)
                         <= kentos_num::powi(radius + 2.0 * MARGIN, 2)
                 })
         })
@@ -287,7 +287,7 @@ fn first_outside(area: &Area, boundary: &[Edge], a: Point, b: Point) -> Option<P
             !inside_area(area, p)
                 && !boundary.iter().any(|e| {
                     let Edge::Seg { a, b } = *e else { return false };
-                    kentos_geometry_core::labels::geom::segment_distance2(p, a, b) < 1e-14
+                    kentos_geometry_core::geom::rings::segment_distance2(p, a, b) < 1e-14
                 })
         })
         .map(|w| point_at(&line, w[0]))

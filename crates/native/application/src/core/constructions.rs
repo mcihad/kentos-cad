@@ -554,7 +554,6 @@ fn create_input(input: &ConstructionsCreate) -> Result<EntitiesCreate, Stop> {
                 label: input.label.clone(),
                 symbol: input.symbol.clone(),
                 label_of: None,
-                label_scale: None,
                 order: None,
                 transparency: None,
                 background: None,

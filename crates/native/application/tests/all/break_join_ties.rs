@@ -92,7 +92,7 @@ fn hatch_tied(doc: &Document) -> bool {
 }
 
 #[test]
-fn a_linked_text_follows_the_first_piece_of_a_break() {
+fn an_older_label_lets_go_of_a_broken_object_and_stays() {
     let mut doc = drawing();
     let of = label_of(&doc, 5);
     let input = EntitiesBreak {
@@ -105,11 +105,7 @@ fn a_linked_text_follows_the_first_piece_of_a_break() {
         &mut ExecutionContext::new(&mut doc),
         input,
     ));
-    assert_eq!(
-        label_of(&doc, 5),
-        of,
-        "still the polyline's, which kept its id"
-    );
+    assert_eq!(label_of(&doc, 5), None, "a text of its own now");
     doc.undo();
     assert_eq!(label_of(&doc, 5), of);
 }
@@ -142,9 +138,8 @@ fn a_joined_member_takes_its_linked_text_the_kept_one_keeps_its_own() {
 }
 
 #[test]
-fn a_reversed_object_keeps_its_linked_text_and_its_hatch() {
+fn a_reversed_object_keeps_its_hatch() {
     let mut doc = drawing();
-    let of = label_of(&doc, 5);
     let input = EntitiesReverse {
         uids: vec![uid(&doc, 4), uid(&doc, 1)],
         expected_revision: None,
@@ -153,7 +148,6 @@ fn a_reversed_object_keeps_its_linked_text_and_its_hatch() {
         &mut ExecutionContext::new(&mut doc),
         input,
     ));
-    assert_eq!(label_of(&doc, 5), of);
     assert!(
         hatch_tied(&doc),
         "the area is closed as before: the hatch follows it"
